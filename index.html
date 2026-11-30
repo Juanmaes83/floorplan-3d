@@ -4593,7 +4593,7 @@ function abort3D(){
 // A held entry that no narrative took over (the chapter could not start, another stop was chosen…) rises at once.
 function releaseHeldEntry(){if(!heldEntry)return;heldEntry=null;grow=furnGrow=1;applyGrow();orbit.enabled=true;requestFrame();}
 async function exit(){
-  presentationAmbienceEnd();presentationLivingDrawingEnd();
+  presentationAmbienceEnd();presentationLivingDrawingEnd();clearWaypointMarker();
   if(architecturalQualityProject){resetArchitecturalQuality();opt.surfaceQuality='base';}
   heldEntry=null;
   if (opt.mode === 'walk'){ walkCtl.unlock(); stopTouchWalk(); $('#hint3d').textContent = HINT_ORBIT; $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'none';
@@ -4714,7 +4714,7 @@ function setMode(m){
     $('#walkOverlay').style.display = 'flex';
     syncHint3d();
   } else {
-    walkCtl.unlock(); stopTouchWalk(); orbit.enabled = true;
+    walkCtl.unlock(); stopTouchWalk(); orbit.enabled = true; clearWaypointMarker();
     $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'none';
     syncHint3d();
     orbit.target.set(0, 0, 0); flyTo(isoWhole());
@@ -4762,17 +4762,49 @@ function walkToRoom(id){
  camera.position.set(wx(spot[0]),1.6,wz(spot[1]));camera.lookAt(wx(far[0]),1.6,wz(far[1]));
  renderer.render(scene,camera);return true;
 }
-// NAV-3D: «Volver a la entrada». Solo la puerta de entrada REAL del plano (door.entry); sin ella no se inventa otra.
-// Mismo criterio que walkStart: un punto libre a 0,5–1,2 m del umbral, mirando hacia dentro de la vivienda.
-function walkToEntrance(){
- if(!active||contextLost||opt.mode!=='walk'||anim)return {ok:false,reason:'unavailable'};
+// NAV-3D: la entrada. Solo la puerta de entrada REAL del plano (door.entry); sin ella no se inventa otra. Mismo criterio
+// que walkStart: un punto libre a 0,5–1,2 m del umbral, mirando hacia dentro. entranceSpot() no mueve nada: es el punto
+// que usan «Ir a la entrada» (salto) y «Caminar hasta la entrada» (ruta desde donde se está).
+function entranceSpot(){
+ if(!active||contextLost)return {ok:false,reason:'unavailable'};
  const entry=geometry.doors.filter(d=>d.entry);if(!entry.length)return {ok:false,reason:'no-entry'};
  const inside=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
  const free=p=>geometry.rooms.some(r=>inside(p,r.poly))&&!blocked(wx(p[0]),wz(p[1]),.3);
  for(const d of entry){const m=[d.h[0]+d.c[0]*d.len/2,d.h[1]+d.c[1]*d.len/2];
   for(const k of [700,900,1200,500])for(const side of [1,-1]){const at=[m[0]+d.o[0]*k*side,m[1]+d.o[1]*k*side];
-   if(free(at)){camera.position.set(wx(at[0]),1.6,wz(at[1]));camera.lookAt(wx(at[0]+d.o[0]*side*1000),1.6,wz(at[1]+d.o[1]*side*1000));renderer.render(scene,camera);requestFrame();return {ok:true,doorId:d.id};}}}
+   if(free(at))return {ok:true,doorId:d.id,at,look:[at[0]+d.o[0]*side*1000,at[1]+d.o[1]*side*1000]};}}
  return {ok:false,reason:'no-free-spot'};
+}
+function walkToEntrance(){
+ if(!active||contextLost||opt.mode!=='walk'||anim)return {ok:false,reason:'unavailable'};
+ const s=entranceSpot();if(!s.ok)return s;
+ camera.position.set(wx(s.at[0]),1.6,wz(s.at[1]));camera.lookAt(wx(s.look[0]),1.6,wz(s.look[1]));renderer.render(scene,camera);requestFrame();
+ return {ok:true,doorId:s.doorId};
+}
+// NAV-3D: marcador del destino DENTRO del 3D. Solo dibuja lo que le pasa el destino (js/nav3d-ui.js, la única autoridad):
+// un aro en el suelo, una columna fina y translúcida que se desvanece al acercarse (nunca tapa la vista de cerca) y la
+// ruta como línea discontinua sobre el suelo. Misma escena y mismo pintado bajo demanda (requestFrame): ni renderizador ni
+// bucle nuevos. No entra en ningún rayo de selección (no está en archUp/archFloor/furnG y su raycast es nulo), solo se ve
+// en el paseo y se libera entero al quitarlo.
+let waypointG=null,waypointInfo=null;
+function clearWaypointMarker(){if(!waypointG)return;waypointG.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.();});scene?.remove(waypointG);waypointG=null;waypointInfo=null;requestFrame();}
+function setWaypointMarker(spec){
+ clearWaypointMarker();
+ if(!spec||!active||contextLost||!scene||!Number.isFinite(spec.x)||!Number.isFinite(spec.y))return false;
+ const g=new THREE.Group();g.userData.nav3dWaypoint=true;
+ const col=0xb7791f,x=wx(spec.x),z=wz(spec.y);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.28,.38,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));
+ ring.rotation.x=-Math.PI/2;ring.position.set(x,.025,z);ring.renderOrder=3;
+ const beamMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.3,depthWrite:false});
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.2,12,1,true),beamMat);beam.position.set(x,1.1,z);beam.renderOrder=3;
+ // De cerca (< 1,8 m) la columna se apaga del todo: el destino nunca se interpone entre la persona y la estancia.
+ beam.onBeforeRender=(r,sc,cam)=>{const d=Math.hypot(cam.position.x-x,cam.position.z-z);beamMat.opacity=d<1.8?0:Math.min(.3,(d-1.8)*.2);};
+ g.add(ring,beam);
+ const pts=(spec.path||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y));
+ if(pts.length>1){const geo=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(wx(p.x),.03,wz(p.y))));
+  const line=new THREE.Line(geo,new THREE.LineDashedMaterial({color:col,dashSize:.25,gapSize:.18,transparent:true,opacity:.9,depthWrite:false}));line.computeLineDistances();line.renderOrder=3;g.add(line);}
+ g.traverse(o=>{o.raycast=()=>{};});g.visible=opt.mode==='walk';
+ scene.add(g);waypointG=g;waypointInfo={x:spec.x,y:spec.y,pathPoints:pts.length,state:spec.state||null};requestFrame();return true;
 }
 function blocked(x, z, r = .22){
   for(const w of colliders){const c=Math.cos(w.angle),s=Math.sin(w.angle),dx=x-w.x,dz=z-w.z;
@@ -6130,7 +6162,9 @@ function navFocusRoom(id){
 }
 Object.assign(window.View3D,{setWhiteModel:navSetWhite,setAllDoors:navSetAllDoors,setNavMode:navSetMode,focusRoom:navFocusRoom,refreshWhiteModel:navWhiteApply});
 // NAV-3D Waypoint: «Volver a la entrada» (solo la entrada real) y si el plano tiene una.
-window.View3D.walkToEntrance=walkToEntrance;
+window.View3D.walkToEntrance=walkToEntrance;window.View3D.entranceSpot=entranceSpot;
+window.View3D.setWaypointMarker=setWaypointMarker;
+Object.defineProperty(window.View3D,'waypointMarker',{get:()=>waypointG?{...waypointInfo,visible:waypointG.visible&&!!waypointG.parent,children:waypointG.children.length,pickable:false}:null});
 Object.defineProperty(window.View3D,'hasEntrance',{get:()=>!!geometry?.doors?.some(d=>d.entry)});
 Object.defineProperty(window.View3D,'navState',{get:()=>({active,available:active&&!contextLost,mode:opt.mode,roof:!!opt.roof,roofStatus:roofResult?.status||'unavailable',roofReason:roofResult?.reason||null,
   furniture:!!opt.furn,white:navWhite,whiteMeshes:navWhiteSaved.size,cut:opt.cut,levelView,doors:navDoors(),busy:!!anim||!!fly,presentation:!!window.FloorPlanPresentation?.active})});

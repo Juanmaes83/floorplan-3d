@@ -34,6 +34,7 @@ test('escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, can
     assert.equal(await page.locator('#nav3dDest li').first().locator('[data-act=direct]').innerText(),'Ir directamente');
     assert.equal(await page.evaluate(()=>document.activeElement.closest('#nav3dDest')!==null),true,'el foco entra en la lista');
     await page.keyboard.press('Escape');assert.equal(await page.locator('#nav3dDest').isVisible(),false);assert.equal(await page.evaluate(()=>document.activeElement.id),'nav3dWayPick','Escape devuelve el foco');
+    const canvases0=await page.evaluate(()=>document.querySelectorAll('canvas').length);
     const start=await pose(page),rooms=await classify(page);
     assert.ok(rooms.ready.length>=1,'hay destinos con camino a pie: '+JSON.stringify(Object.fromEntries(Object.entries(rooms).map(([k,v])=>[k,v.map(r=>r.label)]))));
     // NAV-02/03: marcar destino desde la lista → ruta desde donde estás; la cámara NO se mueve.
@@ -46,7 +47,12 @@ test('escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, can
     assert.match(w.text,new RegExp(`^${dest.label} · [\\d,]+ m · (sigue de frente|gira a la izquierda|gira a la derecha|date la vuelta)`));
     assert.ok(await page.locator('#nav3dRoute').getAttribute('points').then(p=>p.split(' ').length>=2),'ruta dibujada en el plano');
     assert.ok(+(await page.locator('#nav3dDestPin').getAttribute('r'))>0,'marcador de destino');
-    assert.equal(await page.locator('#nav3dWayCancel').isVisible(),true);assert.equal(await page.locator('#nav3dWayPick').innerText(),'Cambiar destino');assert.equal(await page.locator('#nav3dEntrance').innerText(),'Volver a la entrada (salto de cámara)');
+    // P1 auditoría: el mismo destino DENTRO del 3D (aro, columna y ruta en el suelo), sin renderizador nuevo ni selección.
+    const mk=await page.evaluate(()=>View3D.waypointMarker),pinAt=await page.evaluate(()=>[+document.querySelector('#nav3dDestPin').getAttribute('cx'),+document.querySelector('#nav3dDestPin').getAttribute('cy')]);
+    assert.equal(mk?.visible,true,'marcador 3D visible en el paseo');assert.ok(mk.pathPoints>1,'ruta en el suelo');assert.equal(mk.pickable,false);
+    assert.ok(Math.abs(mk.x-pinAt[0])<2&&Math.abs(mk.y-pinAt[1])<2,'el 3D y el plano señalan el mismo punto (una sola autoridad)');
+    assert.equal(await page.evaluate(()=>document.querySelectorAll('canvas').length),canvases0,'sin renderizador nuevo');
+    assert.equal(await page.locator('#nav3dWayCancel').isVisible(),true);assert.equal(await page.locator('#nav3dWayPick').innerText(),'Cambiar destino');assert.equal(await page.locator('#nav3dEntrance').textContent(),'Ir a la entrada (salto de cámara)');assert.equal(await page.locator('#nav3dEntranceWalk').textContent(),'Caminar hasta la entrada');
     // PERF-01: quieto no se recalcula (nada por fotograma).
     const plans0=w.plans;await page.waitForTimeout(2500);assert.equal((await wp(page)).plans,plans0,'sin recálculo mientras no hay desvío');
     // NAV-05: la persona camina por la ruta → «navegando», el restante baja.
@@ -70,9 +76,10 @@ test('escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, can
     await page.locator('#nav3dWayCancel').click();await waitState(page,'cancelled');
     assert.equal(await page.locator('#nav3dWayStatus').innerText(),'Destino cancelado.');assert.equal(await page.locator('#nav3dWayCancel').isVisible(),false);
     assert.equal(await page.locator('#nav3dRoute').getAttribute('points'),'','sin ruta tras cancelar');
+    assert.equal(await page.evaluate(()=>View3D.waypointMarker),null,'el marcador 3D se retira al cancelar');
     // NAV-13: «Volver a la entrada» (el piso de ejemplo tiene una puerta de entrada marcada).
     assert.equal(await page.evaluate(()=>View3D.hasEntrance),true);
-    await page.locator('#nav3dWayPick').click();await page.locator('#nav3dEntrance').click();assert.match(await page.locator('#nav3dWayStatus').innerText(),/Has vuelto a la entrada \(salto de cámara\)/);
+    await page.locator('#nav3dWayPick').click();await page.locator('#nav3dEntrance').click();assert.match(await page.locator('#nav3dWayStatus').innerText(),/Has vuelto a la entrada \(salto de cámara\)/);assert.equal(await page.locator('#nav3dDest').isVisible(),false);
     const atEntrance=await pose(page);assert.equal((await page.evaluate(([x,y])=>View3D.walkBlockedAt(x,y),[atEntrance.x,atEntrance.y])).by,null,'punto libre');
     assert.ok(await page.evaluate(p=>View3D.renderedGeometry.doors.filter(d=>d.entry).some(d=>Math.hypot(d.rect.center[0]-p.x,d.rect.center[1]-p.y)<1500),atEntrance),'junto a la entrada real');
     // NAV-08: ruta imposible → mensaje, alternativas, la cámara no se mueve; «Ir directamente» sí, y lo dice.
@@ -91,7 +98,7 @@ test('escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, can
       w=await wp(page);if(w.route?.doorIds?.length)assert.match(w.text,/puerta cerrada en el camino/);await page.evaluate(()=>View3D.setAllDoors(true));}
     // Salir del paseo: el destino termina con la visita; nada queda abierto.
     await page.locator('#nav3dToggle').click();await page.locator('#nav3dMode-interior').click();await page.waitForFunction(()=>!View3D.walking()&&!View3D.navState.busy);
-    await waitState(page,'none');assert.equal(await page.locator('#nav3dMap').isVisible(),false);assert.equal(await page.locator('#nav3dDest').isVisible(),false);
+    await waitState(page,'none');assert.equal(await page.locator('#nav3dMap').isVisible(),false);assert.equal(await page.evaluate(()=>View3D.waypointMarker),null,'sin marcador fuera del paseo');assert.equal(await page.locator('#nav3dDest').isVisible(),false);
     assert.deepEqual(await K.snapshot(page),before,'la visita no cambia el proyecto, el historial ni la biblioteca');
     assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
   }finally{await context.close();}
@@ -143,6 +150,99 @@ test(`teléfono ${viewport.width}x${viewport.height}: lista como hoja inferior, 
     // El joystick no queda tapado por el plano ni por la guía.
     if(await page.locator('#joy').isVisible())assert.equal(K.overlaps(await K.box(page,'#joy'),mapBox),false,'el plano no tapa el joystick');
     await page.screenshot({path:require('node:path').join(require('node:os').tmpdir(),`nav3d-waypoint-${viewport.width}x${viewport.height}.png`)});
+    assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
+  }finally{await context.close();}
+});
+
+// ── Auditoría NAV-3D (P0): «Ir directamente» solo anuncia un salto CONFIRMADO ─────────────────────────────────────────
+test('P0 «Ir directamente»: estancia inválida, cámara ocupada y posición no confirmada no se anuncian como éxito',{timeout:300000},async()=>{
+  const {context,page,watch}=await K.editor(env,{viewport:{width:1440,height:900}});
+  try{
+    await K.open3D(page);await walk(page);const p0=await pose(page);
+    const direct=key=>page.evaluate(k=>RubikNav3D.direct(k),key);
+    const failed=async(reason,re)=>{const w=await wp(page);assert.deepEqual({ok:w.lastDirect.ok,reason:w.lastDirect.reason},{ok:false,reason},reason);
+      const text=await page.locator('#nav3dWayStatus').innerText();assert.match(text,re,reason);assert.doesNotMatch(text,/Salto de cámara a/,'sin éxito anunciado');assert.deepEqual(await pose(page),p0,'la cámara no se movió');};
+    await direct('::no-existe');await failed('no-room',/no te hemos movido/);
+    const target=await page.evaluate(()=>{const p=View3D.walkPose();return RubikNav3D.groups[0].rooms.find(r=>{const g=View3D.renderedGeometry.rooms.find(x=>x.id===r.roomId);return g&&!RubikNav3DWaypoint.inside(g.poly,p.x,p.y)&&View3D.focusRoom&&true;});});
+    await page.evaluate(()=>{window.__focus=View3D.focusRoom;View3D.focusRoom=()=>({ok:false,reason:'busy'});});
+    await direct(target.key);await failed('busy',/La cámara está en movimiento: no te hemos movido/);
+    // El 3D dice «hecho» pero la cámara no está en la estancia: no se da por hecho.
+    await page.evaluate(()=>{View3D.focusRoom=()=>({ok:true,how:'walk'});});
+    await direct(target.key);await failed('not-positioned',/no damos el salto por hecho/);
+    await page.evaluate(()=>{View3D.focusRoom=window.__focus;});
+    await direct(target.key);const w=await wp(page);assert.equal(w.lastDirect.ok,true);
+    assert.equal(await page.locator('#nav3dWayStatus').innerText(),`Salto de cámara a ${target.label}: no es un recorrido.`);assert.notDeepEqual(await pose(page),p0);
+    assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
+  }finally{await context.close();}
+});
+
+test('P0 «Ir directamente» a otra planta que no termina de cargar: se dice, no se anuncia',{timeout:300000},async()=>{
+  const {context,page,watch}=await K.editor(env,{viewport:{width:1280,height:720}});
+  try{
+    await K.importBuilding(page);await K.open3D(page);await walk(page);const p0=await pose(page),level0=await page.evaluate(()=>FloorPlanBuildingUI.context.levelId);
+    const there=(await page.evaluate(()=>RubikNav3D.groups)).find(g=>!g.active);
+    await page.evaluate(()=>{FloorPlanBuildingUI.__select=FloorPlanBuildingUI.selectLevel;FloorPlanBuildingUI.selectLevel=()=>{};});
+    await page.evaluate(k=>RubikNav3D.direct(k),there.rooms[0].key);
+    const w=await wp(page);assert.deepEqual({ok:w.lastDirect.ok,reason:w.lastDirect.reason},{ok:false,reason:'level-not-ready'});
+    assert.match(await page.locator('#nav3dWayStatus').innerText(),/La planta no terminó de cargarse: no te hemos movido/);
+    assert.deepEqual(await pose(page),p0);assert.equal(await page.evaluate(()=>FloorPlanBuildingUI.context.levelId),level0);
+    await page.evaluate(()=>{FloorPlanBuildingUI.selectLevel=FloorPlanBuildingUI.__select;});
+    assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
+  }finally{await context.close();}
+});
+
+// ── Auditoría NAV-3D (P1): recorrido CONTINUO con los controles reales (W y ratón con el puntero capturado) ────────────
+// Sin K.standAt: la persona gira con el ratón y camina con W siguiendo la ruta que le da la interfaz. Llega, se desvía,
+// la ruta se recalcula, vuelve a llegar, camina hasta la entrada y sale; el proyecto queda intacto.
+test('P1 recorrido continuo con teclado y ratón: llegada, desvío y recálculo, caminar hasta la entrada y salida',{timeout:600000},async t=>{
+  const {context,page,watch}=await K.editor(env,{viewport:{width:1440,height:900}});
+  try{
+    const before=await K.snapshot(page);await K.open3D(page);await walk(page);
+    await page.evaluate(()=>View3D.setAllDoors(true));
+    const hold=async ms=>{await page.keyboard.down('KeyW');await page.waitForTimeout(ms);await page.keyboard.up('KeyW');await page.waitForTimeout(100);};
+    const turn=async e=>{await page.evaluate(px=>{for(let k=0;k<4;k++)document.dispatchEvent(new MouseEvent('mousemove',{movementX:px/4,movementY:0}));},e/0.002);await page.waitForTimeout(150);};
+    const heading=p=>Math.atan2(p.dy,p.dx),norm=e=>{while(e>Math.PI)e-=2*Math.PI;while(e<-Math.PI)e+=2*Math.PI;return e;};
+    const lock=async()=>{await page.locator('#walkStart').click();await page.waitForFunction(()=>!!document.pointerLockElement,null,{timeout:10000});};
+    // Sigue la ruta VIGENTE del destino (la interfaz la recalcula si hace falta) hasta llegar.
+    const follow=async(maxSteps=160)=>{let steps=0;for(;steps<maxSteps;steps++){const w=await wp(page);if(w.state==='arrived')return steps;
+      const p=await pose(page),path=await page.evaluate(()=>{const r=RubikNav3D.waypoint.route;return r?r.points:null;});if(!path){await page.waitForTimeout(200);continue;}
+      let best=0,bd=Infinity;path.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=i;}});
+      let k=best;while(k<path.length-1&&Math.hypot(path[k].x-p.x,path[k].y-p.y)<500)k++;const aim=path[k];
+      const e=norm(Math.atan2(aim.y-p.y,aim.x-p.x)-heading(p));if(Math.abs(e)>.12){await turn(e);continue;}
+      await hold(Math.min(700,Math.hypot(aim.x-p.x,aim.y-p.y)*1.1));}
+      return steps;};
+    // Destino: el más largo con camino a pie desde aquí, elegido en la interfaz (pausado: en escritorio la tarjeta del paseo es la pausa).
+    const dest=(await classify(page)).ready.sort((a,b)=>b.lengthMm-a.lengthMm)[0];
+    await page.locator('#nav3dWayPick').click();await page.locator(`#nav3dDest li[data-key="${dest.key}"] [data-act=mark]`).click();await waitState(page,'ready');
+    await lock();const p0=await pose(page);
+    // Medio camino a pie, con controles reales.
+    const half=(await wp(page)).route.lengthMm/2;for(let n=0;n<80&&(await wp(page)).progress?.remainingMm>half;n++){
+      const p=await pose(page),path=(await wp(page)).route.points;let k=0,bd=Infinity;path.forEach((q,i)=>{const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;k=i;}});while(k<path.length-1&&Math.hypot(path[k].x-p.x,path[k].y-p.y)<500)k++;
+      const e=norm(Math.atan2(path[k].y-p.y,path[k].x-p.x)-heading(p));if(Math.abs(e)>.12)await turn(e);else await hold(500);}
+    assert.equal((await wp(page)).state,'navigating','caminando con W, el destino pasa a «navegando»');
+    assert.ok(Math.hypot((await pose(page)).x-p0.x,(await pose(page)).y-p0.y)>800,'la persona se ha desplazado de verdad');
+    // Desvío: se gira 100° y camina; la ruta se recalcula (con límite) desde la nueva posición.
+    const plans0=(await wp(page)).plans,route0=JSON.stringify((await wp(page)).route.points);
+    await turn(1.75);let deviated=false;for(let n=0;n<8&&!deviated;n++){await hold(600);const w=await wp(page);deviated=w.plans>plans0||w.progress?.deviated;}
+    await page.waitForFunction(n=>RubikNav3D.waypoint.plans>n,plans0,{timeout:15000}).catch(()=>{});
+    const w1=await wp(page);t.diagnostic(`desvío: ${w1.plans-plans0} recálculo(s), estado ${w1.state}`);
+    if(w1.state!=='arrived'){assert.ok(w1.plans>plans0,'el desvío provoca un recálculo');assert.notEqual(JSON.stringify(w1.route?.points),route0,'ruta nueva desde la nueva posición');}
+    // Vuelve a la ruta y llega.
+    const steps=await follow();t.diagnostic(`llegada en ${steps} pasos de control`);
+    await waitState(page,'arrived',20000);assert.equal((await wp(page)).text,`Has llegado a ${dest.label}.`);
+    // Caminar hasta la entrada: pausa (Esc), se elige en la lista, se reanuda y se camina.
+    await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.pointerLockElement);
+    await page.locator('#nav3dWayPick').click();await page.locator('#nav3dEntranceWalk').click();await waitState(page,['ready','arrived']);
+    const we=await wp(page);assert.ok(we.point,'destino: la entrada real');
+    t.diagnostic(`entrada: ${we.state}${we.route?`, ${we.route.lengthMm} mm a pie`:''}`);
+    if(we.state==='ready'){assert.equal((await page.evaluate(()=>View3D.waypointMarker))?.visible,true);await lock();await follow();await waitState(page,'arrived',20000);
+      assert.equal((await wp(page)).text,'Has llegado a la entrada.');
+      const pe=await pose(page);assert.ok(Math.hypot(pe.x-we.point[0],pe.y-we.point[1])<600,'junto a la entrada real');}
+    // Salida: Esc y vista interior; nada queda del destino y el proyecto no ha cambiado.
+    await page.keyboard.press('Escape');await page.locator('#nav3dToggle').click();await page.locator('#nav3dMode-interior').click();
+    await page.waitForFunction(()=>!View3D.walking()&&!View3D.navState.busy);await waitState(page,'none');
+    assert.equal(await page.evaluate(()=>View3D.waypointMarker),null);
+    assert.deepEqual(await K.snapshot(page),before,'proyecto, historial y biblioteca intactos');
     assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
   }finally{await context.close();}
 });

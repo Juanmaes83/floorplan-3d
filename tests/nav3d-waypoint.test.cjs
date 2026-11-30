@@ -85,3 +85,40 @@ test('NAV-11 guía en ES/EN sin chino y alternativas con nombre',()=>{
  assert.equal(W.alternativeLabel('direct'),'Ir directamente (salto de cámara)');assert.equal(W.alternativeLabel('change_level','en'),'Change level');
  for(const s of W.STATES)for(const lang of ['es','en'])assert.doesNotMatch(W.guidance({state:s,label:'X',progress:p,code:'obstructed',lang}),/[㐀-鿿]/);
 });
+
+// Auditoría NAV-3D (P0): la firma debe cambiar con TODO lo que cambia una ruta, no solo con recuentos.
+test('NAV-10b invalidación completa: rotación de muro, vértice de estancia, puertas, ventanas y mobiliario',()=>{
+ const doors=geometry.doors.map(d=>({id:d.id,open:true})),base=()=>({project:structuredClone(reference),projectId:reference.id,levelId:null,geometry:structuredClone(geometry),doorStates:doors});
+ const s0=W.signature(base());assert.equal(W.signature(base()),s0,'estable');
+ const cases={
+  'rotación de un muro (mismo centro y largo)':b=>{b.geometry.walls[0].angle=(b.geometry.walls[0].angle||0)+0.2;},
+  'vértice de una estancia (mismo número de vértices)':b=>{b.geometry.rooms[0].poly[0]=[b.geometry.rooms[0].poly[0][0]+300,b.geometry.rooms[0].poly[0][1]];},
+  'ancho de una puerta (mismo centro)':b=>{b.geometry.doors[0].rect.spanMm+=200;},
+  'altura de una puerta':b=>{b.geometry.doors[0].height=1.5;},
+  'una ventana':b=>{if(!b.geometry.windows.length)b.geometry.windows.push({center:[0,0],angle:0,spanMm:900,thickness:150});else b.geometry.windows[0].spanMm+=100;},
+  'mobiliario movido':b=>{b.project.objects[0].position={x:b.project.objects[0].position.x+500,y:b.project.objects[0].position.y};},
+  'mobiliario girado':b=>{b.project.objects[0].rotationDeg=(b.project.objects[0].rotationDeg||0)+45;},
+  'estado de una puerta':b=>{b.doorStates=doors.map((d,i)=>i?d:{...d,open:false});}};
+ for(const [name,mutate] of Object.entries(cases)){const b=base();mutate(b);assert.notEqual(W.signature(b),s0,name);}
+ // Alcance (proyecto y planta) legible aparte: decide «invalidar» frente a «recalcular».
+ assert.equal(W.scope(s0),W.scope(W.signature({...base(),doorStates:doors.map((d,i)=>i?d:{...d,open:false})})));
+ assert.notEqual(W.scope(s0),W.scope(W.signature({...base(),levelId:'L2'})));
+});
+
+// Auditoría NAV-3D (P1): «Caminar hasta la entrada» es una ruta desde donde estás hasta la entrada REAL; no se inventa.
+test('NAV-13b caminar hasta la entrada: ruta desde la posición actual, llegada por proximidad, sin entrada no hay destino',()=>{
+ const d=entry,m=[d.h[0]+d.c[0]*d.len/2,d.h[1]+d.c[1]*d.len/2];
+ const spot=[700,900,1200,500].flatMap(k=>[1,-1].map(s=>[m[0]+d.o[0]*k*s,m[1]+d.o[1]*k*s])).find(p=>geometry.rooms.some(r=>W.inside(r.poly,...p)));
+ assert.ok(spot,'la entrada real tiene un punto dentro de una estancia');
+ const far=geometry.rooms.map(r=>({r,c:r.poly.reduce((a,p)=>[a[0]+p[0]/r.poly.length,a[1]+p[1]/r.poly.length],[0,0])})).filter(x=>!W.inside(x.r.poly,...spot))
+  .map(x=>({...x,res:W.planFrom({project:reference,geometry,pose:{x:x.c[0],y:x.c[1],dx:1,dy:0},target:{point:spot},planner:Route})})).find(x=>x.res.state==='ready');
+ assert.ok(far,'desde alguna estancia hay camino a pie hasta la entrada');
+ const end=far.res.route.path.at(-1);assert.ok(Math.hypot(end.x-spot[0],end.y-spot[1])<1000,'la ruta termina junto a la entrada');
+ assert.ok(Math.hypot(far.res.route.points[0].x-far.c[0],far.res.route.points[0].y-far.c[1])<=1200,'empieza donde está la persona');
+ assert.equal(W.planFrom({project:reference,geometry,pose:{x:spot[0]+100,y:spot[1],dx:1,dy:0},target:{point:spot},planner:Route}).state,'arrived');
+ assert.equal(W.progress(far.res.route,{x:spot[0]+300,y:spot[1],dx:1,dy:0},null,{arriveAt:spot}).arrived,true,'llega a menos de 60 cm');
+ assert.equal(W.progress(far.res.route,{x:far.c[0],y:far.c[1],dx:1,dy:0},null,{arriveAt:spot}).arrived,false);
+ assert.equal(W.planFrom({project:reference,geometry,pose:{x:spot[0],y:spot[1],dx:1,dy:0},target:{point:[-99999,-99999]},planner:Route}).code,'no_entry','un punto fuera del plano no es una entrada');
+ assert.match(W.guidance({state:'unreachable',label:'la entrada',code:'no_entry'}),/entrada marcada/);
+ assert.equal(W.guidance({state:'navigating',label:'la entrada',progress:{valid:true,remainingMm:3000,turn:'ahead'}}),'La entrada · 3 m · sigue de frente');
+});

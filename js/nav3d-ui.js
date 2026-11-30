@@ -73,10 +73,11 @@
  const destNote=make('p',{id:'nav3dDestNote',class:'nav3d-note'},dest);
  // «Volver a la entrada» va aparte de las estancias: es un salto a la entrada real, no un destino.
  const destEntry=make('div',{class:'nav3d-dest-entry'},dest);
+ const entranceWalkBtn=make('button',{id:'nav3dEntranceWalk',type:'button',class:'btn primary'},destEntry);
  const entranceBtn=make('button',{id:'nav3dEntrance',type:'button',class:'btn'},destEntry);
  const destList=make('div',{id:'nav3dDestList',class:'nav3d-dest-list'},dest);
  // Estado del destino (de la visita: nunca se guarda en el proyecto).
- let wp={state:'none',key:null,label:'',route:null,sig:'',lastPlanAt:-Infinity,code:null,alternatives:[],startPose:null,progress:null,levelId:null,roomId:null},destOpener=null,destKey='';
+ let wp={state:'none',key:null,label:'',point:null,route:null,sig:'',lastPlanAt:-Infinity,code:null,alternatives:[],startPose:null,progress:null,levelId:null,roomId:null},destOpener=null,destKey='';
 
  // ── Estado derivado (sin copia propia) ───────────────────────────────────────────────────────────────────────────
  let openBeforeWalk=false,groups=[],roomsKey='',levelList=[],busyGoing=false,stateKey='',whiteBeforePresentation=false,lastMode=null;
@@ -109,9 +110,10 @@
  const waitFor=(fn,ms=4000)=>new Promise(res=>{const t0=performance.now();const step=()=>{let ok=false;try{ok=fn();}catch{}if(ok)return res(true);if(performance.now()-t0>ms)return res(false);requestAnimationFrame(step);};step();});
  const settled=()=>{const s=V()?.navState;return !!s&&s.available&&!s.busy;};
 
+ // Devuelve {ok,how} o {ok:false,reason}: quien llama (el destino) solo anuncia un salto que de verdad ocurrió.
  async function goRoom(k){
-  const target=C.parseKey(k);if(!target||busyGoing)return;
-  const g=groups.find(g=>g.rooms.some(r=>r.key===k)),room=g?.rooms.find(r=>r.key===k);if(!room)return;
+  const target=C.parseKey(k);if(!target)return {ok:false,reason:'no-room'};if(busyGoing)return {ok:false,reason:'busy'};
+  const g=groups.find(g=>g.rooms.some(r=>r.key===k)),room=g?.rooms.find(r=>r.key===k);if(!room)return {ok:false,reason:'no-room'};
   busyGoing=true;sync(true);
   try{
    const ctx=window.FloorPlanBuildingUI?.context;
@@ -119,14 +121,16 @@
     say(t(`Cambiando a la planta «${g.name}»…`,`Switching to level «${g.name}»…`));
     window.FloorPlanBuildingUI.selectLevel(target.levelId);
     const ready=await waitFor(()=>window.FloorPlanBuildingUI.context?.levelId===target.levelId&&V().renderedGeometry?.rooms?.some(r=>r.id===target.roomId)&&settled());
-    if(!ready){say(t('La planta no terminó de prepararse; vuelve a intentarlo.','The level did not finish loading; try again.'));return;}
-   }else if(!await waitFor(settled,2500)){say(reasonText.busy);return;}
+    if(!ready){say(t('La planta no terminó de prepararse; vuelve a intentarlo.','The level did not finish loading; try again.'));return {ok:false,reason:'level-not-ready'};}
+   }else if(!await waitFor(settled,2500)){say(reasonText.busy);return {ok:false,reason:'busy'};}
    const r=V().focusRoom(target.roomId);
-   if(!r?.ok){say(reasonText[r?.reason]||reasonText['3d-unavailable']);return;}
+   if(!r?.ok){say(reasonText[r?.reason]||reasonText['3d-unavailable']);return {ok:false,reason:r?.reason||'3d-unavailable'};}
    const where=g&&groups.length>1?t(` (${g.name})`,` (${g.name})`):'';
    say(r.how==='walk'?t(`Te hemos situado en «${room.label}»${where}: es un salto de cámara a un punto libre, no un recorrido.`,`You are now in «${room.label}»${where}: a camera jump to a free spot, not a route.`)
     :t(`Encuadre de «${room.label}»${where}.`,`Framing «${room.label}»${where}.`)+(r.roofHidden?t(' Cubierta oculta para ver el interior.',' Roof hidden to see inside.'):''));
-  }finally{busyGoing=false;roomSelect.value='';sync(true);}
+   return {ok:true,how:r.how,roomId:target.roomId,levelId:target.levelId};
+  }catch{return {ok:false,reason:'3d-unavailable'};}
+  finally{busyGoing=false;roomSelect.value='';sync(true);}
  }
  async function goLevel(levelId){
   const ctx=window.FloorPlanBuildingUI?.context;if(!ctx||ctx.levelId===levelId||busyGoing)return;
@@ -198,61 +202,81 @@
  // ── NAV-3D Waypoint ──────────────────────────────────────────────────────────────────────────────────────────────
  // Tres acciones distintas: «Marcar destino» (ruta desde donde estás; caminas tú), «Ir directamente» (salto de cámara,
  // dicho así) y «Volver a la entrada» (solo con entrada real). Salir de la visita es otra cosa y no vive aquí.
- let wpPaintKey='',wpHold=false,wpNote='';
+ let wpPaintKey='',wpHold=false,wpNote='',wpNoteUntil=0,wpMarkerKey='';
  const wpActive=()=>!!W&&W.ACTIVE.has(wp.state);
  const wpGo=event=>{const to=W?.next(wp.state,event);if(!to)return false;wp.state=to;return true;};
- function wpContext(){const ctx=window.FloorPlanBuildingUI?.context;return {projectId:window.FloorPlanApp?.project?.id||null,levelId:ctx&&ctx.levels>1?ctx.levelId:null};}
+ function wpContext(){const ctx=window.FloorPlanBuildingUI?.context,project=window.FloorPlanApp?.project;return {project,projectId:project?.id||null,levelId:ctx&&ctx.levels>1?ctx.levelId:null};}
  const wpSig=()=>W.signature({...wpContext(),geometry:V()?.renderedGeometry,doorStates:V()?.walkDoors||[]});
  const wpLabel=key=>{for(const g of groups)for(const r of g.rooms)if(r.key===key)return r.label;return '';};
  function wpCompute(){
   if(!W||!wp.key)return;
   if(wp.state!=='computing'&&!['compute','deviate','leave'].some(wpGo))return;
-  const target=C.parseKey(wp.key),c=wpContext(),pose=V()?.walkPose?.();
+  const target=wp.point?{point:wp.point,levelId:wp.levelId}:C.parseKey(wp.key),c=wpContext(),pose=V()?.walkPose?.();
   const r=W.planFrom({project:window.FloorPlanApp?.project,geometry:V()?.renderedGeometry,pose,target,activeLevelId:c.levelId,planner:window.FloorPlanPresentationRoute});
   wp.lastPlanAt=performance.now();wp.sig=wpSig();wp.code=r.code;wp.alternatives=r.alternatives||[];wp.progress=null;wp.plans=(wp.plans||0)+1;
   if(r.state==='ready'){wp.route=r.route;wp.startPose=pose;wpGo('ready');}else{wp.route=null;wpGo(r.state==='arrived'?'arrived':'unreachable');}
   wpTick(true);
  }
+ const ENTRANCE='nav3d:entrance';
  function wpMark(key){
-  if(!W)return false;refreshRooms();const label=wpLabel(key),target=C.parseKey(key);if(!label||!target)return false;
+  if(!W)return false;refreshRooms();
+  let fields;
+  if(key===ENTRANCE){const spot=V()?.entranceSpot?.();
+   if(!spot?.ok){wpFlash(spot?.reason==='no-entry'?t('Este plano no tiene una puerta de entrada marcada: no se inventa otra.','This plan has no entrance door marked: none is invented.'):t('No hay un punto libre junto a la entrada.','There is no free spot by the entrance.'));closeDest(false);wpTick(true);return false;}
+   fields={label:t('la entrada','the entrance'),point:spot.at,levelId:wpContext().levelId,roomId:null};}
+  else{const label=wpLabel(key),target=C.parseKey(key);if(!label||!target)return false;fields={label,point:null,levelId:target.levelId,roomId:target.roomId};}
   if(!wpGo('select')){wpGo('cancel');wpGo('select');}
-  Object.assign(wp,{key,label,levelId:target.levelId,roomId:target.roomId,route:null,code:null,alternatives:[],progress:null,startPose:null});wpNote='';
+  Object.assign(wp,{key,...fields,route:null,code:null,alternatives:[],progress:null,startPose:null});wpNote='';wpNoteUntil=0;
   closeDest(false);wpCompute();return true;
  }
  function wpCancel(){if(!wpGo('cancel'))return false;wp.route=null;wp.progress=null;wpTick(true);wayPick.focus({preventScroll:true});return true;}
+ // «Ir directamente»: el aviso de éxito exige que goRoom confirme el salto Y que la cámara del paseo quede de verdad
+ // dentro de la estancia (mismo criterio que la llegada). Cualquier otro caso se dice como fallo y nada se da por hecho.
+ const directFail=()=>({busy:t('La cámara está en movimiento: no te hemos movido. Vuelve a intentarlo.','The camera is moving: you have not been moved. Try again.'),
+  'level-not-ready':t('La planta no terminó de cargarse: no te hemos movido.','The level did not finish loading: you have not been moved.'),
+  'no-room':t('Esa estancia ya no está en el plano: no te hemos movido.','That room is no longer on the plan: you have not been moved.'),
+  'no-free-spot':t('No hay un punto libre dentro de esa estancia: no te hemos movido.','There is no free spot inside that room: you have not been moved.'),
+  'not-positioned':t('No se pudo confirmar tu posición en esa estancia: no damos el salto por hecho.','Your position in that room could not be confirmed: the jump is not taken as done.'),
+  '3d-unavailable':t('La vista 3D no está disponible: no te hemos movido.','The 3D view is not available: you have not been moved.')});
+ function wpFlash(text,ms=6000){wpNote=text;wpNoteUntil=performance.now()+ms;}
  async function wpDirect(key){
-  const label=wpLabel(key);wpHold=true;
-  try{await goRoom(key);}finally{wpHold=false;}
+  const label=wpLabel(key),target=C.parseKey(key);wpHold=true;let r;
+  try{r=await goRoom(key);}finally{wpHold=false;}
+  if(r?.ok&&V()?.navState?.mode==='walk'){const p=V()?.walkPose?.(),room=V()?.renderedGeometry?.rooms?.find(x=>x.id===target?.roomId);
+   if(!p||!room||!W.inside(room.poly,p.x,p.y))r={ok:false,reason:'not-positioned'};}
+  wp.lastDirect={key,ok:!!r?.ok,reason:r?.ok?null:(r?.reason||'3d-unavailable')};
+  if(!r?.ok){wpFlash(directFail()[wp.lastDirect.reason]||directFail()['3d-unavailable']);wpTick(true);return r;}
   if(wp.key&&(wpActive()||['unreachable','invalidated'].includes(wp.state))){wp.sig=wpSig();wpCompute();}
-  else{wpGo('reset');wpNote=t(`Salto de cámara a ${label}: no es un recorrido.`,`Camera jump to ${label}: not a route.`);wpTick(true);}
+  else{wpGo('reset');wpFlash(t(`Salto de cámara a ${label}: no es un recorrido.`,`Camera jump to ${label}: not a route.`),8000);wpTick(true);}
+  return r;
  }
  function wpEntrance(){
   closeDest(false);const r=V()?.walkToEntrance?.();
-  wpNote=r?.ok?t('Has vuelto a la entrada (salto de cámara).','Back at the entrance (camera jump).')
+  wpFlash(r?.ok?t('Has vuelto a la entrada (salto de cámara).','Back at the entrance (camera jump).')
    :r?.reason==='no-entry'?t('Este plano no tiene una puerta de entrada marcada: no se inventa otra.','This plan has no entrance door marked: none is invented.')
-   :t('No hay un punto libre junto a la entrada.','There is no free spot by the entrance.');
+   :t('No hay un punto libre junto a la entrada.','There is no free spot by the entrance.'));
   if(r?.ok&&wp.key&&(wpActive()||wp.state==='unreachable')){wp.sig=wpSig();wpCompute();}else{wpGo('reset');wpTick(true);}
   return r;
  }
  async function wpAlternative(a){
-  const target=C.parseKey(wp.key);if(!target)return;
-  if(a==='direct')return wpDirect(wp.key);
+  const target=wp.point?{levelId:wp.levelId}:C.parseKey(wp.key);if(!target)return;
+  if(a==='direct')return wp.point?wpEntrance():wpDirect(wp.key);
   if(a==='open_doors'){V()?.setAllDoors?.(true);wp.sig=wpSig();return wpCompute();}
   if(a==='change_level'&&target.levelId){wpHold=true;try{await goLevel(target.levelId);}finally{wpHold=false;}wp.sig=wpSig();wpCompute();}
  }
  function wpTick(force){
   if(!W)return;
   const s=V()?.navState,walking=!!s?.available&&s.mode==='walk';
-  if(!walking){if(wp.state!=='none'||wpNote){wp={...wp,state:'none',key:null,label:'',route:null,progress:null,roomId:null};wpNote='';}closeDest(false);return wpPaint(force);}
+  if(!walking){if(wp.state!=='none'||wpNote){wp={...wp,state:'none',key:null,label:'',point:null,route:null,progress:null,roomId:null};wpNote='';}if(wpMarkerKey){wpMarkerKey='';V()?.setWaypointMarker?.(null);}closeDest(false);return wpPaint(force);}
   if(!wpHold&&wp.key&&(wpActive()||wp.state==='unreachable')&&wp.state!=='computing'){
    const sig=wpSig();
    if(sig!==wp.sig){
-    const scope=x=>x.split('|').slice(0,2).join('|'),roomGone=(wp.levelId||null)===(wpContext().levelId||null)&&!V()?.renderedGeometry?.rooms?.some(r=>r.id===wp.roomId);
+    const scope=W.scope,roomGone=wp.point?!V()?.hasEntrance:(wp.levelId||null)===(wpContext().levelId||null)&&!V()?.renderedGeometry?.rooms?.some(r=>r.id===wp.roomId);
     // Otro proyecto, otra planta o la estancia ya no existe → el destino deja de valer. Puertas o geometría → se recalcula.
     if(scope(sig)!==scope(wp.sig)||roomGone){if(wpGo('invalidate')){wp.route=null;wp.progress=null;}wp.sig=sig;}
     else if(performance.now()-wp.lastPlanAt>=600)return wpCompute();
    }else if(wp.route&&(wp.state==='ready'||wp.state==='navigating')){
-    const pose=V()?.walkPose?.(),room=V()?.renderedGeometry?.rooms?.find(r=>r.id===wp.roomId),p=W.progress(wp.route,pose,room?.poly);wp.progress=p;
+    const pose=V()?.walkPose?.(),room=wp.point?null:V()?.renderedGeometry?.rooms?.find(r=>r.id===wp.roomId),p=W.progress(wp.route,pose,room?.poly,{arriveAt:wp.point});wp.progress=p;
     if(p.valid&&p.arrived){wpGo('arrived');wp.route=null;}
     else if(p.valid&&W.shouldReplan({deviated:p.deviated,now:performance.now(),lastPlanAt:wp.lastPlanAt}))return wpCompute();
     else if(wp.state==='ready'&&pose&&wp.startPose&&Math.hypot(pose.x-wp.startPose.x,pose.y-wp.startPose.y)>300)wpGo('move');
@@ -263,7 +287,9 @@
  function wpPaint(force){
   if(!W)return;
   const states=V()?.walkDoors||[],closed=wp.route?.doorIds?.length?states.filter(d=>!d.open&&wp.route.doorIds.includes(d.id)).length:0;
-  const text=(wp.state==='none'?'':W.guidance({state:wp.state,label:wp.label,progress:wp.progress,code:wp.code,closedDoors:closed,lang:lang()}))||wpNote;
+  // Un aviso reciente (fallo de un salto, vuelta a la entrada) se ve unos segundos aunque haya un destino activo.
+  const guide=wp.state==='none'?'':W.guidance({state:wp.state,label:wp.label,progress:wp.progress,code:wp.code,closedDoors:closed,lang:lang()});
+  const text=(wpNote&&performance.now()<wpNoteUntil?wpNote:'')||guide||wpNote;
   const hasEntry=!!V()?.hasEntrance,narrow=matchMedia('(max-width:699px), (max-height:500px)').matches;
   const k=JSON.stringify([narrow,text,wp.state,wp.alternatives,lang(),wp.route?.lengthMm,wp.route?.points?.length,mapKey,hasEntry,wp.roomId]);if(!force&&k===wpPaintKey)return;wpPaintKey=k;
   wayStatus.textContent=text;way.dataset.state=wp.state;map.dataset.way=wp.state;
@@ -271,14 +297,20 @@
   const pick=wpActive()?t('Cambiar destino','Change destination'):t('Elegir destino','Choose destination'),cancel=t('Cancelar destino','Cancel destination');
   wayPick.textContent=narrow&&wpActive()?t('Cambiar','Change'):pick;wayPick.setAttribute('aria-label',pick);
   wayCancel.hidden=!wpActive();wayCancel.textContent=narrow?t('Cancelar','Cancel'):cancel;wayCancel.setAttribute('aria-label',cancel);
-  entranceBtn.textContent=t('Volver a la entrada (salto de cámara)','Back to the entrance (camera jump)');entranceBtn.disabled=!hasEntry;
-  if(hasEntry)entranceBtn.removeAttribute('title');else entranceBtn.title=t('Este plano no tiene una puerta de entrada marcada.','This plan has no entrance door marked.');
+  entranceWalkBtn.textContent=t('Caminar hasta la entrada','Walk to the entrance');entranceWalkBtn.disabled=!hasEntry;
+  entranceBtn.textContent=t('Ir a la entrada (salto de cámara)','Go to the entrance (camera jump)');entranceBtn.disabled=!hasEntry;
+  for(const b of [entranceWalkBtn,entranceBtn])if(hasEntry)b.removeAttribute('title');else b.title=t('Este plano no tiene una puerta de entrada marcada.','This plan has no entrance door marked.');
   wayAlt.replaceChildren();wayAlt.hidden=wp.state!=='unreachable'||!wp.alternatives.length;
   if(!wayAlt.hidden)for(const a of wp.alternatives){const b=make('button',{type:'button',class:'btn','data-alt':a},wayAlt,W.alternativeLabel(a,lang()));b.onclick=()=>wpAlternative(a);}
   const pts=wp.route?.path||[];routeLine.setAttribute('points',pts.map(p=>`${Math.round(p.x)},${Math.round(p.y)}`).join(' '));
-  const room=wp.roomId&&(wpActive()||wp.state==='unreachable')&&mapData?.rooms?.find(r=>r.id===wp.roomId);
-  if(room){const c=room.poly.reduce((a,p)=>[a[0]+p[0]/room.poly.length,a[1]+p[1]/room.poly.length],[0,0]);destPin.setAttribute('cx',Math.round(c[0]));destPin.setAttribute('cy',Math.round(c[1]));destPin.setAttribute('r',Math.round((mapData.size||5000)*.03));}else destPin.setAttribute('r',0);
-  destPin.dataset.state=wp.state;routeG.style.display=pts.length>1||room?'':'none';
+  const shown=wpActive()||wp.state==='unreachable',room=shown&&!wp.point&&wp.roomId&&mapData?.rooms?.find(r=>r.id===wp.roomId);
+  const pin=!shown?null:wp.point?wp.point:room?room.poly.reduce((a,p)=>[a[0]+p[0]/room.poly.length,a[1]+p[1]/room.poly.length],[0,0]):null;
+  if(pin&&mapData){destPin.setAttribute('cx',Math.round(pin[0]));destPin.setAttribute('cy',Math.round(pin[1]));destPin.setAttribute('r',Math.round((mapData.size||5000)*.03));}else destPin.setAttribute('r',0);
+  // El mismo destino, dentro del 3D: solo con una ruta a pie vigente (el 3D no inventa un destino que el plano no tiene).
+  const spec=pin&&wp.route&&(wp.state==='ready'||wp.state==='navigating')?{x:pin[0],y:pin[1],path:wp.route.path,state:wp.state}:null;
+  const mk=spec?JSON.stringify([Math.round(spec.x),Math.round(spec.y),wp.route.lengthMm,wp.route.path.length]):'';
+  if(mk!==wpMarkerKey){wpMarkerKey=mk;V()?.setWaypointMarker?.(spec);}
+  destPin.dataset.state=wp.state;routeG.style.display=pts.length>1||pin?'':'none';
   roomsG.querySelectorAll('.nav3d-map-room').forEach(p=>p.classList.toggle('dest',!!room&&p.dataset.roomId===wp.roomId));
  }
  function openDest(focusRoomId){
@@ -299,7 +331,7 @@
  }
  function closeDest(restore=true){if(dest.hidden)return;dest.hidden=true;wayPick.setAttribute('aria-expanded','false');if(restore)(destOpener?.isConnected&&destOpener!==document.body?destOpener:wayPick).focus({preventScroll:true});}
  wayPick.onclick=()=>dest.hidden?openDest(null):closeDest();
- wayCancel.onclick=wpCancel;entranceBtn.onclick=wpEntrance;destClose.onclick=()=>closeDest();
+ wayCancel.onclick=wpCancel;entranceBtn.onclick=wpEntrance;entranceWalkBtn.onclick=()=>wpMark(ENTRANCE);destClose.onclick=()=>closeDest();
  dest.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDest();}});
 
  // ── Sincronización con el estado real ───────────────────────────────────────────────────────────────────────────
@@ -383,7 +415,7 @@
  if(document.body.classList.contains('m3d'))wake();
  window.RubikNav3D={sync:()=>sync(true),get frames(){return frames;},get looping(){return !!raf;},get groups(){return structuredClone(groups);},goRoom,goLevel,goMode,get open(){return open;},setOpen(v){open=!!v;userToggled=true;sync(true);},
   get marker(){return {state:map.dataset.state||null,transform:markerG.getAttribute('transform'),caption:mapCaption.textContent,hidden:map.hidden};},
-  get waypoint(){return {state:wp.state,key:wp.key,label:wp.label,roomId:wp.roomId,code:wp.code,alternatives:[...wp.alternatives],plans:wp.plans||0,text:wayStatus.textContent,
+  get waypoint(){return {point:wp.point?[...wp.point]:null,state:wp.state,key:wp.key,lastDirect:wp.lastDirect?{...wp.lastDirect}:null,label:wp.label,roomId:wp.roomId,code:wp.code,alternatives:[...wp.alternatives],plans:wp.plans||0,text:wayStatus.textContent,
    route:wp.route?{lengthMm:wp.route.lengthMm,points:wp.route.points.map(p=>({...p})),doorIds:[...wp.route.doorIds]}:null,progress:wp.progress?{...wp.progress}:null};},
-  mark:wpMark,cancel:wpCancel,direct:wpDirect,entrance:wpEntrance,openDestinations:openDest,closeDestinations:closeDest};
+  ENTRANCE,mark:wpMark,cancel:wpCancel,direct:wpDirect,entrance:wpEntrance,openDestinations:openDest,closeDestinations:closeDest};
 })();
