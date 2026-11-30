@@ -168,6 +168,27 @@ HEAD auditado `53a8403e`. Las pruebas nuevas se ejecutaron sobre ese HEAD (antes
 
 Navegadores: **Chromium** (Playwright 1243). **Firefox: NOT_RUN. WebKit: NOT_RUN.**
 
+## 9 bis. Regresión sobre el código definitivo `fb89283d` (30/11/2026, Chromium 1243, una suite cada vez)
+
+| Suite | Resultado | Tiempo | Notas |
+|---|---|---|---|
+| Unitarias: `nav3d-waypoint` 12, `nav3d-core` 8, `presentation-route` 5, `r02a-passage-indicative` 13, `ent01-preview-unit` 3, `client-delivery-core` 9 | PASS | ≤ 1 s | — |
+| `nav3d-waypoint.browser` | PASS 9/9 | 324 s | incluye P0, P1 continuo y Auditoría 2 |
+| `nav3d.browser` | PASS 6/6 | 201 s | — |
+| `ent01-preview.browser` | PASS 3/3 | 52 s | un plano, una salida |
+| `walk-controls.browser` | PASS 8/8 | 442 s | el fallo anterior era por carga en paralelo |
+| `walk.browser` | PASS 2/2 | 102 s | — |
+| `presentation-route.browser` | PASS 8/8 | 523 s | el tiempo agotado anterior era por carga en paralelo |
+| `presentation-minimap.browser` | PASS 5/5 | 153 s | — |
+| `presentation-visit.browser` | PASS 6/6 | 246 s | — |
+| `delivery-3d-link.browser` | PASS 1/1 | 6 s | — |
+| `no-chinese-display.browser` | PASS 7/7 | 51 s | — |
+| `bpdp-routes.browser` | PASS 2/2 | 782 s | con su servidor en 43987 sobre el mismo árbol |
+| `ft3d-8-delivery.browser` | PASS 6/6 | 437 s | — |
+| `presentation.browser` | 58 PASS · **1 FAIL heredado** | 1627 s | R2 P16 «long HTML-like room name… 1440x900» falla igual en master `dacb5d39` (mismo error, misma prueba; el código de master `a0a6e2a9` es idéntico) |
+
+Firefox: **NOT_RUN**. WebKit: **NOT_RUN** (no instalado en este entorno). Hardware físico: **NOT_RUN**.
+
 ## 10. Solicitud de auditoría independiente (Codex)
 
 Se pide a Codex una auditoría independiente de `claude/nav3d-waypoint` en el HEAD publicado en el informe, sin fusionar ni abrir PR. Incluye las verificaciones B1–B3 del §8 bis: reproducir `NAV-22`, `NAV-23` y la prueba «Auditoría 2», e intentar romperlas con rutas, entradas y polígonos propios. Alcance:
