@@ -122,3 +122,24 @@ test('NAV-13b caminar hasta la entrada: ruta desde la posición actual, llegada 
  assert.match(W.guidance({state:'unreachable',label:'la entrada',code:'no_entry'}),/entrada marcada/);
  assert.equal(W.guidance({state:'navigating',label:'la entrada',progress:{valid:true,remainingMm:3000,turn:'ahead'}}),'La entrada · 3 m · sigue de frente');
 });
+
+// Auditoría 2 · punto 1: la identidad de una ruta es su trazado, no su longitud redondeada ni su número de puntos.
+test('NAV-22 routeKey: misma longitud y mismos puntos, trazado distinto → otra clave',()=>{
+ const a={lengthMm:5000,path:[{x:0,y:0},{x:2500,y:0},{x:5000,y:0}]},b={lengthMm:5000,path:a.path.map(p=>({x:p.x,y:p.y+50}))};
+ assert.equal(W.routeKey(a),W.routeKey(structuredClone(a)),'estable');assert.notEqual(W.routeKey(a),W.routeKey(b),'desplazada 5 cm');
+ assert.notEqual(W.routeKey(a),W.routeKey({...a,path:[a.path[0],{x:2500,y:40},a.path[2]]}),'un vértice movido 4 cm');
+ assert.equal(W.routeKey(null),'');
+});
+// Auditoría 2 · punto 3: el marcador de una estancia cae en un punto accesible, también en polígonos cóncavos.
+test('NAV-23 roomAnchor: dentro de la estancia y lejos de sus bordes, incluidos polígonos cóncavos',()=>{
+ const L=[[0,0],[6000,0],[6000,1000],[1000,1000],[1000,6000],[0,6000]];   // L delgada: el centroide de vértices cae fuera
+ const avg=L.reduce((a,p)=>[a[0]+p[0]/L.length,a[1]+p[1]/L.length],[0,0]);assert.equal(W.inside(L,...avg),false,'el centroide simple queda FUERA (caso que fallaba)');
+ const p=W.roomAnchor(L);assert.ok(W.inside(L,p[0],p[1]),'dentro');assert.ok(W.edgeDistance(L,p[0],p[1])>=400,'con holgura: '+W.edgeDistance(L,p[0],p[1]));
+ const U=[[0,0],[5000,0],[5000,5000],[3800,5000],[3800,1200],[1200,1200],[1200,5000],[0,5000]];const q=W.roomAnchor(U);
+ assert.ok(W.inside(U,q[0],q[1])&&W.edgeDistance(U,q[0],q[1])>=500,'U: '+q);
+ const sq=[[0,0],[4000,0],[4000,4000],[0,4000]];assert.deepEqual(W.roomAnchor(sq).map(Math.round),[2000,2000],'convexo: el centro');
+ // Con ruta, el final de la ruta (ya validado con margen de paso por el planificador) es el punto del destino.
+ assert.deepEqual(W.roomAnchor(L,{path:[{x:9000,y:9000},{x:500,y:3000}]}),[500,3000]);
+ assert.notDeepEqual(W.roomAnchor(L,{path:[{x:9000,y:9000},{x:3000,y:3000}]}),[3000,3000],'un final fuera de la estancia no se usa');
+ for(const r of geometry.rooms.filter(r=>r.poly?.length>=3)){const a=W.roomAnchor(r.poly);assert.ok(W.inside(r.poly,a[0],a[1]),r.id);}
+});

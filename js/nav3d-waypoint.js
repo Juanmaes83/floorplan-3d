@@ -68,6 +68,27 @@
  const length=path=>path.reduce((s,p,i)=>i?s+Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y):s,0);
 
  // Proyección de la posición sobre la ruta: distancia a la ruta, índice del punto más cercano y metros restantes.
+ // Identidad de una ruta: su TRAZADO (puntos redondeados al mm), no su longitud redondeada ni su número de puntos. Es la
+ // clave con la que el plano y el 3D deciden si repintan: una ruta nueva con la misma longitud y los mismos puntos se dibuja.
+ function routeKey(route){const P=route?.path?.length?route.path:route?.points;if(!P?.length)return '';return hash(P.map(p=>Math.round(p.x)+','+Math.round(p.y)).join(';'));}
+ // Distancia (mm) de un punto al borde más cercano del polígono.
+ function edgeDistance(poly,x,y){let d=Infinity;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[j],b=poly[i],dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L2));d=Math.min(d,Math.hypot(x-(a[0]+dx*t),y-(a[1]+dy*t)));}return d;}
+ // Punto ACCESIBLE donde se señala una estancia (plano y 3D):
+ //  1) con ruta a pie, su final, que el planificador ya validó con margen de paso y está dentro de la estancia;
+ //  2) si no, el centro si está dentro y con holgura; 3) si no (polígonos cóncavos: L, U…), el punto interior más alejado
+ //     de los bordes en una rejilla fina (aproximación del polo de inaccesibilidad). Nunca un punto fuera de la estancia.
+ function roomAnchor(poly,route=null){
+  if(!Array.isArray(poly)||poly.length<3)return null;
+  const end=route?.path?.length?route.path.at(-1):route?.points?.at?.(-1);
+  if(end&&Number.isFinite(end.x)&&inside(poly,end.x,end.y))return [end.x,end.y];
+  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const c=[(x0+x1)/2,(y0+y1)/2];if(inside(poly,...c)&&edgeDistance(poly,...c)>=Math.min(x1-x0,y1-y0)*.3)return c;
+  let best=null,bd=-1;const n=40,sx=(x1-x0)/n,sy=(y1-y0)/n;
+  for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const x=x0+i*sx,y=y0+j*sy;if(!inside(poly,x,y))continue;const d=edgeDistance(poly,x,y);if(d>bd){bd=d;best=[x,y];}}
+  // Refinado local alrededor del mejor punto de la rejilla.
+  if(best)for(let k=0;k<3;k++){const st=Math.max(sx,sy)/(2<<k);for(const [dx,dy] of [[st,0],[-st,0],[0,st],[0,-st],[st,st],[-st,-st],[st,-st],[-st,st]]){const x=best[0]+dx,y=best[1]+dy;if(inside(poly,x,y)){const d=edgeDistance(poly,x,y);if(d>bd){bd=d;best=[x,y];}}}}
+  return best||poly[0];
+ }
  const ARRIVE_MM=600;
  // roomPoly: se llega al entrar en la estancia; arriveAt [x,y]: se llega a menos de ARRIVE_MM del punto (la entrada).
  function progress(route,pose,roomPoly,{deviateMm=900,lookAheadMm=1400,arriveAt=null}={}){
@@ -119,6 +140,6 @@
  const ALTERNATIVE={es:{direct:'Ir directamente (salto de cámara)',change_level:'Cambiar de planta',open_doors:'Abrir todas las puertas'},en:{direct:'Go directly (camera jump)',change_level:'Change level',open_doors:'Open all doors'}};
  const alternativeLabel=(a,lang='es')=>ALTERNATIVE[lang==='en'?'en':'es'][a]||a;
 
- const api={STATES,TRANSITIONS,ACTIVE,ARRIVE_MM,next,signature,scope,planFrom,progress,turnTo,shouldReplan,guidance,alternativeLabel,inside};
+ const api={STATES,TRANSITIONS,ACTIVE,ARRIVE_MM,next,signature,scope,routeKey,edgeDistance,roomAnchor,planFrom,progress,turnTo,shouldReplan,guidance,alternativeLabel,inside};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.RubikNav3DWaypoint=api;
 })(globalThis);

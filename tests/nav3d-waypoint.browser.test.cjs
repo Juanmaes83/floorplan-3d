@@ -246,3 +246,52 @@ test('P1 recorrido continuo con teclado y ratón: llegada, desvío y recálculo,
     assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
   }finally{await context.close();}
 });
+
+// ── Auditoría 2 de NAV-3D ─────────────────────────────────────────────────────────────────────────────────────────────
+// 1) Plano y 3D muestran SIEMPRE la ruta vigente, aunque una ruta nueva conserve longitud redondeada y número de puntos.
+// 2) «Caminar hasta la entrada» sigue a la entrada real si su geometría cambia, y se invalida si deja de haber entrada.
+// 3) El marcador de cada estancia cae en un punto accesible (dentro, con holgura, libre de colisión), también si es cóncava.
+test('Auditoría 2 · sincronía 2D/3D con la misma longitud, entrada que cambia o desaparece y marcador accesible',{timeout:400000},async t=>{
+  const {context,page,watch}=await K.editor(env,{viewport:{width:1440,height:900}});
+  try{
+    await K.open3D(page);await walk(page);
+    // (1) Destino con ruta y, después, un planificador que devuelve la MISMA ruta desplazada 6 cm (misma longitud y puntos).
+    const dest=(await classify(page)).ready.sort((a,b)=>b.lengthMm-a.lengthMm)[0];
+    await page.evaluate(k=>RubikNav3D.mark(k),dest.key);await waitState(page,'ready');
+    const before=await wp(page);
+    await page.evaluate(()=>{const orig=FloorPlanPresentationRoute.plan;window.__plan=orig;FloorPlanPresentationRoute.plan=(...a)=>{const r=orig(...a);if(r.kind!=='interior')return r;
+      const sh=p=>({...p,y:p.y+60});return {...r,points:r.points.map(sh),path:(r.path||[]).map(sh)};};});
+    await page.evaluate(()=>View3D.setAllDoors(false));      // cambia la firma → se recalcula
+    await page.waitForFunction(n=>RubikNav3D.waypoint.plans>n,before.plans,{timeout:20000});await page.waitForTimeout(400);
+    const after=await wp(page);
+    assert.equal(after.route.lengthMm,before.route.lengthMm,'misma longitud redondeada');assert.equal(after.route.points.length,before.route.points.length,'mismos puntos');
+    assert.notDeepEqual(after.route.points,before.route.points,'pero otro trazado');
+    const drawn=await page.locator('#nav3dRoute').getAttribute('points'),first=drawn.split(' ')[0].split(',').map(Number);
+    const path0=await page.evaluate(()=>{const r=RubikNav3D.waypoint.route;return r&&r.points[0];});
+    assert.ok(Math.abs(first[1]-path0.y)<2,`el plano dibuja la ruta vigente (y ${first[1]} frente a ${path0.y})`);
+    const mk=await page.evaluate(()=>View3D.waypointMarker);assert.ok(Math.abs(mk.first.y-path0.y)<2,`el 3D dibuja la ruta vigente (y ${mk.first.y} frente a ${path0.y})`);
+    await page.evaluate(()=>{FloorPlanPresentationRoute.plan=window.__plan;View3D.setAllDoors(true);});
+    // (3) Marcador accesible: para cada destino con ruta, el punto del marcador está dentro, libre y coincide en plano y 3D.
+    for(const r of (await classify(page)).ready.slice(0,4)){await page.evaluate(k=>RubikNav3D.mark(k),r.key);await waitState(page,['ready','arrived']);if((await wp(page)).state!=='ready')continue;
+      const a=await page.evaluate(id=>{const m=View3D.waypointMarker,g=View3D.renderedGeometry.rooms.find(x=>x.id===id);return {m,inside:RubikNav3DWaypoint.inside(g.poly,m.x,m.y),edge:RubikNav3DWaypoint.edgeDistance(g.poly,m.x,m.y),blocked:View3D.walkBlockedAt(m.x,m.y).by,pin:[+document.querySelector('#nav3dDestPin').getAttribute('cx'),+document.querySelector('#nav3dDestPin').getAttribute('cy')]};},r.roomId);
+      assert.ok(a.inside,`${r.label}: dentro`);assert.equal(a.blocked,null,`${r.label}: sin colisión`);assert.ok(a.edge>=200,`${r.label}: holgura ${a.edge}`);
+      assert.ok(Math.abs(a.pin[0]-a.m.x)<2&&Math.abs(a.pin[1]-a.m.y)<2,`${r.label}: mismo punto en plano y 3D`);}
+    // (2) Caminar hasta la entrada y desplazar la puerta de entrada REAL del proyecto.
+    await page.evaluate(()=>RubikNav3D.cancel());
+    await page.evaluate(k=>RubikNav3D.mark(k),await page.evaluate(()=>RubikNav3D.ENTRANCE));await waitState(page,['ready','arrived']);
+    const e0=await wp(page),spot0=await page.evaluate(()=>View3D.entranceSpot().at);assert.deepEqual(e0.point,spot0);
+    const moved=await page.evaluate(()=>{const id=View3D.renderedGeometry.doors.find(d=>d.entry).id,o=project.openings.find(x=>x.id===id),w=project.walls.find(x=>x.id===o.wallId),len=Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y);
+      const room=len-o.widthMm-o.offsetMm;let d;if(Math.max(room,o.offsetMm)>=150){d=o.offsetMm>=room?-Math.min(400,o.offsetMm):Math.min(400,room);mutate(()=>{o.offsetMm+=d;});}else{d=-300;mutate(()=>{o.widthMm-=300;});}return d;});
+    t.diagnostic(`puerta de entrada: cambio de ${moved} mm (desplazamiento o anchura)`);assert.ok(Math.abs(moved)>=100,'hay sitio para desplazar la puerta');
+    await page.waitForFunction(p=>{const s=View3D.entranceSpot();return s.ok&&Math.hypot(s.at[0]-p[0],s.at[1]-p[1])>50;},spot0,{timeout:20000});
+    const spot1=await page.evaluate(()=>View3D.entranceSpot().at);
+    await page.waitForFunction(s=>{const w=RubikNav3D.waypoint;return w.point&&Math.hypot(w.point[0]-s[0],w.point[1]-s[1])<1;},spot1,{timeout:20000});
+    const e1=await wp(page);assert.ok(['ready','arrived','computing'].includes(e1.state),e1.state);assert.notDeepEqual(e1.point,e0.point,'el destino sigue a la entrada desplazada');
+    // Ya no hay entrada: el destino no se conserva con un punto viejo.
+    await page.evaluate(()=>{const id=View3D.renderedGeometry.doors.find(d=>d.entry).id;mutate(()=>{project.openings.find(x=>x.id===id).isEntrance=false;});});
+    await waitState(page,'invalidated',20000);assert.match(await page.locator('#nav3dWayStatus').innerText(),/ya no es válido/);
+    assert.equal(await page.evaluate(()=>View3D.waypointMarker),null,'sin marcador 3D de un destino inválido');
+    assert.equal(await page.locator('#nav3dEntranceWalk').isDisabled(),true,'sin entrada, «Caminar hasta la entrada» no se ofrece');
+    assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
+  }finally{await context.close();}
+});

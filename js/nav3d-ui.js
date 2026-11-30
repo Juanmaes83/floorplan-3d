@@ -273,7 +273,9 @@
    if(sig!==wp.sig){
     const scope=W.scope,roomGone=wp.point?!V()?.hasEntrance:(wp.levelId||null)===(wpContext().levelId||null)&&!V()?.renderedGeometry?.rooms?.some(r=>r.id===wp.roomId);
     // Otro proyecto, otra planta o la estancia ya no existe → el destino deja de valer. Puertas o geometría → se recalcula.
-    if(scope(sig)!==scope(wp.sig)||roomGone){if(wpGo('invalidate')){wp.route=null;wp.progress=null;}wp.sig=sig;}
+    // La entrada se vuelve a leer de la geometría: si se movió, el destino la sigue; si dejó de existir, no se conserva.
+    let entranceGone=false;if(wp.point&&!roomGone){const spot=V()?.entranceSpot?.();if(!spot?.ok)entranceGone=true;else if(Math.hypot(spot.at[0]-wp.point[0],spot.at[1]-wp.point[1])>=1)wp.point=spot.at;}
+    if(scope(sig)!==scope(wp.sig)||roomGone||entranceGone){if(wpGo('invalidate')){wp.route=null;wp.progress=null;}wp.sig=sig;}
     else if(performance.now()-wp.lastPlanAt>=600)return wpCompute();
    }else if(wp.route&&(wp.state==='ready'||wp.state==='navigating')){
     const pose=V()?.walkPose?.(),room=wp.point?null:V()?.renderedGeometry?.rooms?.find(r=>r.id===wp.roomId),p=W.progress(wp.route,pose,room?.poly,{arriveAt:wp.point});wp.progress=p;
@@ -291,7 +293,7 @@
   const guide=wp.state==='none'?'':W.guidance({state:wp.state,label:wp.label,progress:wp.progress,code:wp.code,closedDoors:closed,lang:lang()});
   const text=(wpNote&&performance.now()<wpNoteUntil?wpNote:'')||guide||wpNote;
   const hasEntry=!!V()?.hasEntrance,narrow=matchMedia('(max-width:699px), (max-height:500px)').matches;
-  const k=JSON.stringify([narrow,text,wp.state,wp.alternatives,lang(),wp.route?.lengthMm,wp.route?.points?.length,mapKey,hasEntry,wp.roomId]);if(!force&&k===wpPaintKey)return;wpPaintKey=k;
+  const rk=W.routeKey(wp.route),k=JSON.stringify([narrow,text,wp.state,wp.alternatives,lang(),rk,wp.point,mapKey,hasEntry,wp.roomId]);if(!force&&k===wpPaintKey)return;wpPaintKey=k;
   wayStatus.textContent=text;way.dataset.state=wp.state;map.dataset.way=wp.state;
   // En el teléfono el plano es estrecho: rótulos cortos a la vista y el nombre completo para el lector de pantalla.
   const pick=wpActive()?t('Cambiar destino','Change destination'):t('Elegir destino','Choose destination'),cancel=t('Cancelar destino','Cancel destination');
@@ -304,11 +306,12 @@
   if(!wayAlt.hidden)for(const a of wp.alternatives){const b=make('button',{type:'button',class:'btn','data-alt':a},wayAlt,W.alternativeLabel(a,lang()));b.onclick=()=>wpAlternative(a);}
   const pts=wp.route?.path||[];routeLine.setAttribute('points',pts.map(p=>`${Math.round(p.x)},${Math.round(p.y)}`).join(' '));
   const shown=wpActive()||wp.state==='unreachable',room=shown&&!wp.point&&wp.roomId&&mapData?.rooms?.find(r=>r.id===wp.roomId);
-  const pin=!shown?null:wp.point?wp.point:room?room.poly.reduce((a,p)=>[a[0]+p[0]/room.poly.length,a[1]+p[1]/room.poly.length],[0,0]):null;
+  // Punto accesible de la estancia (final de la ruta o interior con holgura, también en cóncavas): el mismo en plano y 3D.
+  const pin=!shown?null:wp.point?wp.point:room?W.roomAnchor(room.poly,wp.route):null;
   if(pin&&mapData){destPin.setAttribute('cx',Math.round(pin[0]));destPin.setAttribute('cy',Math.round(pin[1]));destPin.setAttribute('r',Math.round((mapData.size||5000)*.03));}else destPin.setAttribute('r',0);
   // El mismo destino, dentro del 3D: solo con una ruta a pie vigente (el 3D no inventa un destino que el plano no tiene).
   const spec=pin&&wp.route&&(wp.state==='ready'||wp.state==='navigating')?{x:pin[0],y:pin[1],path:wp.route.path,state:wp.state}:null;
-  const mk=spec?JSON.stringify([Math.round(spec.x),Math.round(spec.y),wp.route.lengthMm,wp.route.path.length]):'';
+  const mk=spec?JSON.stringify([Math.round(spec.x),Math.round(spec.y),rk]):'';
   if(mk!==wpMarkerKey){wpMarkerKey=mk;V()?.setWaypointMarker?.(spec);}
   destPin.dataset.state=wp.state;routeG.style.display=pts.length>1||pin?'':'none';
   roomsG.querySelectorAll('.nav3d-map-room').forEach(p=>p.classList.toggle('dest',!!room&&p.dataset.roomId===wp.roomId));

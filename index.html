@@ -4804,7 +4804,7 @@ function setWaypointMarker(spec){
  if(pts.length>1){const geo=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(wx(p.x),.03,wz(p.y))));
   const line=new THREE.Line(geo,new THREE.LineDashedMaterial({color:col,dashSize:.25,gapSize:.18,transparent:true,opacity:.9,depthWrite:false}));line.computeLineDistances();line.renderOrder=3;g.add(line);}
  g.traverse(o=>{o.raycast=()=>{};});g.visible=opt.mode==='walk';
- scene.add(g);waypointG=g;waypointInfo={x:spec.x,y:spec.y,pathPoints:pts.length,state:spec.state||null};requestFrame();return true;
+ scene.add(g);waypointG=g;waypointInfo={x:spec.x,y:spec.y,pathPoints:pts.length,first:pts[0]?{x:pts[0].x,y:pts[0].y}:null,last:pts.length?{x:pts.at(-1).x,y:pts.at(-1).y}:null,state:spec.state||null};requestFrame();return true;
 }
 function blocked(x, z, r = .22){
   for(const w of colliders){const c=Math.cos(w.angle),s=Math.sin(w.angle),dx=x-w.x,dz=z-w.z;
