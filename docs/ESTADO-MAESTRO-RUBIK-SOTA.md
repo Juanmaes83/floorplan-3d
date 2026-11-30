@@ -142,7 +142,12 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
   - **Pruebas locales en Chromium:** unitarias de presupuesto y BC3 **105/105**; navegador **24/24**.
     - Navegador: `bc3-comparar-aplicar` 2/2, `bc3-revision-humana` 2/2 (escritorio y 390 px), `budget-ui` 4/4, `perla-dialog-assistant` 2/2, `cabecera-proyectos` 2/2, `h02-cabecera-economica` 2/2, `ux07-ent04-budget` 3/3 y `no-chinese-display` 7/7.
     - Cubren búsqueda, bloqueo por unidad, revisión, cancelación sin cambios, aplicación y recarga con persistencia (#323).
-  - **Pendiente:** PR de integración y su CI, Preview del SHA, G7 de Codex sobre la composición y G8 del propietario.
+  - **PR [#327](https://github.com/Juanmaes83/floorplan-3d/pull/327)** (borrador), HEAD `f94dea14cad8d6528a10bde42d8c389e22e68359`, árbol `d62fd92e`.
+  - **CI 30/30 success** (1 skipped: full-regression).
+  - Defectos que la CI encontró y se corrigieron:
+    1. Las dos pruebas BC3 no estaban registradas en `tests/regression-partitions.json`. Ahora están en la partición bloqueante.
+    2. **Defecto real de la rama BC3:** el acceso del Asistente en Presupuesto ocupaba todo el ancho del diálogo y un clic fuera del botón no abría el panel. Lo detectó la prueba bloqueante `e2-comparativas`. Ahora el acceso ocupa solo su botón, como en los demás diálogos. `e2-comparativas` 14/14.
+  - **Pendiente:** G7 de Codex sobre `f94dea14` y G8 del propietario.
 
 **C-02b — Cero fallos heredados en master** (decisión del propietario, 30/11/2026).
 
