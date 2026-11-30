@@ -3,7 +3,10 @@
    the same bytes. The interface (tour-video-ui.js, cut V2) previews this same Blob and downloads it. The container is the first type the browser really supports, H.264 MP4
    first; a WebM file is never renamed .mp4. Cancelling leaves no Blob. */
 (()=>{'use strict';
- const TYPES=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+ // H.264 «avc3» primero: lleva los parámetros del códec dentro del flujo, así que el codificador puede renovarlos a mitad
+ // de la grabación sin invalidar el archivo. Con «avc1» Chromium avisa («the codec description is not supposed to change»)
+ // cuando su codificador los cambia (visto en la CI de #324). «avc1» y WebM quedan como alternativas.
+ const TYPES=['video/mp4;codecs=avc3.42E01E','video/mp4;codecs=avc3','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
  const pickType=()=>TYPES.find(t=>window.MediaRecorder?.isTypeSupported?.(t))||null;
  const extension=type=>type.startsWith('video/mp4')?'mp4':'webm';
  const wait=(ms,signal)=>new Promise((resolve,reject)=>{const t=setTimeout(resolve,ms);signal?.addEventListener('abort',()=>{clearTimeout(t);reject(new DOMException('Grabación cancelada','AbortError'));},{once:true});});
