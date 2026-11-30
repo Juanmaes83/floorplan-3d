@@ -1,0 +1,93 @@
+== antes/video-recorrido-22368c30-avc3-fragmentado.mp4
+TOP: {'ftyp': 1, 'moov': 1, 'moof': 2, 'mdat': 2, 'mfra': 1}
+mvhd size=120 timescale=1000 duration=10790
+mdhd size=44 timescale=30000 duration=10790
+stts size=16 entries=0
+stsz size=20 entries=0
+stco size=16 entries=0
+stsd size=198 entries=1 sample_entry=avc3 1280x720 [pasp; btrt; avcC profile=66 compat=192 level=32 nSPS=1 nPPS=1 sps=6742c0208c680500; colr]
+profile=Constrained Baseline|codec_tag_string=avc3|width=1280|height=720|pix_fmt=yuv420p|level=32|color_range=pc|nb_frames=N/A
+duration=10.790500
+sha256 c74ce40eca5a88a4baf30989f23f25f8bca277a8ed4136b484a385092452933e · fotogramas decodificados 10 · avisos 4
+== variantes/A-avc3-fragmentado-original.mp4
+TOP: {'ftyp': 1, 'moov': 1, 'moof': 2, 'mdat': 2, 'mfra': 1}
+mvhd size=120 timescale=1000 duration=10790
+mdhd size=44 timescale=30000 duration=10790
+stts size=16 entries=0
+stsz size=20 entries=0
+stco size=16 entries=0
+stsd size=198 entries=1 sample_entry=avc3 1280x720 [pasp; btrt; avcC profile=66 compat=192 level=32 nSPS=1 nPPS=1 sps=6742c0208c680500; colr]
+profile=Constrained Baseline|codec_tag_string=avc3|width=1280|height=720|pix_fmt=yuv420p|level=32|color_range=pc|nb_frames=N/A
+duration=10.790500
+sha256 c74ce40eca5a88a4baf30989f23f25f8bca277a8ed4136b484a385092452933e · fotogramas decodificados 10 · avisos 4
+== variantes/B-avc3-progresivo-remux.mp4
+TOP: {'ftyp': 1, 'moov': 1, 'free': 1, 'mdat': 1}
+mvhd size=108 timescale=1000 duration=11424
+mdhd size=32 timescale=30000 duration=342716
+stsd size=198 entries=1 sample_entry=avc3 1280x720 [avcC profile=66 compat=192 level=32 nSPS=1 nPPS=1 sps=6742c0208c680500; colr; pasp; btrt]
+stts size=96 entries=10
+stss size=24 entries=2
+stsz size=60 entries=10
+stco size=20 entries=1
+profile=Constrained Baseline|codec_tag_string=avc3|width=1280|height=720|pix_fmt=yuv420p|level=32|color_range=tv|nb_frames=10
+duration=11.423867
+sha256 a52d6f0472bc2a7b0cbaadab9683b7f11018a420cbf9d701fdb9e4942823f8a4 · fotogramas decodificados 10 · avisos 1
+== variantes/C-avc1-progresivo-remux.mp4
+TOP: {'ftyp': 1, 'moov': 1, 'free': 1, 'mdat': 1}
+mvhd size=108 timescale=1000 duration=11424
+mdhd size=32 timescale=30000 duration=342716
+stsd size=198 entries=1 sample_entry=avc1 1280x720 [avcC profile=66 compat=192 level=32 nSPS=1 nPPS=1 sps=6742c0208c680500; colr; pasp; btrt]
+stts size=96 entries=10
+stss size=24 entries=2
+stsz size=60 entries=10
+stco size=20 entries=1
+profile=Constrained Baseline|codec_tag_string=avc1|width=1280|height=720|pix_fmt=yuv420p|level=32|color_range=tv|nb_frames=10
+duration=11.423867
+sha256 095ecc1f9eb1b90b31b4661767d0e3ad53aff16f95aa8b6c5e664ddd3149bb13 · fotogramas decodificados 10 · avisos 1
+== variantes/D-avc1-fragmentado-remux.mp4
+TOP: {'ftyp': 1, 'moov': 1, 'moof': 2, 'mdat': 2, 'mfra': 1}
+mvhd size=108 timescale=1000 duration=0
+mdhd size=32 timescale=30000 duration=0
+stsd size=198 entries=1 sample_entry=avc1 1280x720 [avcC profile=66 compat=192 level=32 nSPS=1 nPPS=1 sps=6742c0208c680500; colr; pasp; btrt]
+stts size=16 entries=0
+stsz size=20 entries=0
+stco size=16 entries=0
+profile=Constrained Baseline|codec_tag_string=avc1|width=1280|height=720|pix_fmt=yuv420p|level=32|color_range=pc|nb_frames=N/A
+duration=11.423867
+sha256 ca37e2c36d8a44efc447394682e3b1d0507d8c9fb118335eab40625d2f256c70 · fotogramas decodificados 10 · avisos 4
+== despues/E1-producto-avc1-indexado-p10-grabacion1.mp4
+TOP: {'ftyp': 1, 'mdat': 1, 'moov': 1}
+mvhd size=108 timescale=1000 duration=12400
+mdhd size=32 timescale=90000 duration=1116000
+stsd size=143 entries=1 sample_entry=avc1 1280x720 [avcC profile=66 compat=192 level=31 nSPS=1 nPPS=1 sps=6742c01f8c680500]
+stts size=24 entries=1
+stss size=68 entries=13
+stsz size=1508 entries=372
+stco size=20 entries=1
+profile=Constrained Baseline|codec_tag_string=avc1|width=1280|height=720|pix_fmt=yuv420p|level=31|color_range=tv|nb_frames=372
+duration=12.400000
+sha256 31eb893c7bdd25ca9a8fcf1789abd92ca0a860b5e76b72945fa816bcbd09209f · fotogramas decodificados 372 · avisos 0
+== despues/E2-producto-avc1-indexado-p10-grabacion2.mp4
+TOP: {'ftyp': 1, 'mdat': 1, 'moov': 1}
+mvhd size=108 timescale=1000 duration=12900
+mdhd size=32 timescale=90000 duration=1161000
+stsd size=143 entries=1 sample_entry=avc1 1280x720 [avcC profile=66 compat=192 level=31 nSPS=1 nPPS=1 sps=6742c01f8c680500]
+stts size=24 entries=1
+stss size=68 entries=13
+stsz size=1568 entries=387
+stco size=20 entries=1
+profile=Constrained Baseline|codec_tag_string=avc1|width=1280|height=720|pix_fmt=yuv420p|level=31|color_range=tv|nb_frames=387
+duration=12.900000
+sha256 ee0a682e1170e1d695bd4e710d9b9d0428603f69123fdf8a17e6500247b484e0 · fotogramas decodificados 387 · avisos 0
+== despues/E3-producto-avc1-indexado-secuencia-larga-3-paradas.mp4
+TOP: {'ftyp': 1, 'mdat': 1, 'moov': 1}
+mvhd size=108 timescale=1000 duration=13967
+mdhd size=32 timescale=90000 duration=1257000
+stsd size=143 entries=1 sample_entry=avc1 1280x720 [avcC profile=66 compat=192 level=31 nSPS=1 nPPS=1 sps=6742c01f8c680500]
+stts size=24 entries=1
+stss size=72 entries=14
+stsz size=1696 entries=419
+stco size=20 entries=1
+profile=Constrained Baseline|codec_tag_string=avc1|width=1280|height=720|pix_fmt=yuv420p|level=31|color_range=tv|nb_frames=419
+duration=13.966667
+sha256 61fa75e06c1740b9405090677afb2adeb36980076b976cfc438c43672edf9ef7 · fotogramas decodificados 419 · avisos 0

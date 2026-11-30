@@ -1,0 +1,7 @@
+{"engine":"chromium","file":"A-avc3-fragmentado-original.mp4","result":"ended","duration":10.7905,"currentTime":10.79,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":9179}
+{"engine":"chromium","file":"B-avc3-progresivo-remux.mp4","result":"ended","duration":11.423867,"currentTime":11.424,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":11432}
+{"engine":"chromium","file":"C-avc1-progresivo-remux.mp4","result":"ended","duration":11.423867,"currentTime":11.424,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":11438}
+{"engine":"chromium","file":"D-avc1-fragmentado-remux.mp4","result":"ended","duration":11.423867,"currentTime":11.424,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":11433}
+{"engine":"chromium","file":"E1-producto-avc1-indexado-p10-grabacion1.mp4","result":"ended","duration":12.4,"currentTime":12.4,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":12421}
+{"engine":"chromium","file":"E2-producto-avc1-indexado-p10-grabacion2.mp4","result":"ended","duration":12.9,"currentTime":12.9,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":12910}
+{"engine":"chromium","file":"E3-producto-avc1-indexado-secuencia-larga-3-paradas.mp4","result":"ended","duration":13.966667,"currentTime":13.967,"ended":true,"error":null,"readyState":4,"w":1280,"h":720,"ms":13978}
