@@ -1,0 +1,111 @@
+/* NAV-3D Waypoint · núcleo PURO del destino de la visita 3D (sin DOM, sin 3D, sin escritura en el proyecto).
+   · Estados: none, selected, computing, ready, navigating, arrived, unreachable, invalidated, cancelled. Solo las
+     transiciones de TRANSITIONS son válidas; cualquier otra se rechaza (no hay estados «imposibles» en la interfaz).
+   · Ruta: la de FloorPlanPresentationRoute.plan (muros, huecos, puertas, margen de paso), calculada desde la posición
+     ACTUAL del visitante (options.origin). Un resultado «aéreo» del planificador NO es una ruta: el destino queda
+     inaccesible con su motivo y alternativas. Nunca hay teletransporte silencioso.
+   · Plantas: la ruta solo existe dentro de la planta activa. No se inventan escaleras ni conexiones verticales.
+   · Desvío: distancia a la ruta > deviateMm → nuevo cálculo, como mucho uno cada replanMs (no por fotograma).
+   · Invalidación: la firma une proyecto, planta, geometría y puertas; si cambia, la ruta deja de valer.
+   Coordenadas del plano en mm (las de View3D.walkPose y renderedGeometry). */
+(function(root){
+ 'use strict';
+ const STATES=Object.freeze(['none','selected','computing','ready','navigating','arrived','unreachable','invalidated','cancelled']);
+ // estado → eventos admitidos → estado siguiente
+ const TRANSITIONS=Object.freeze({
+  none:{select:'selected'},
+  selected:{compute:'computing',cancel:'cancelled',select:'selected'},
+  computing:{ready:'ready',unreachable:'unreachable',arrived:'arrived',cancel:'cancelled',invalidate:'invalidated'},
+  ready:{move:'navigating',arrived:'arrived',deviate:'computing',invalidate:'invalidated',cancel:'cancelled',select:'selected'},
+  navigating:{arrived:'arrived',deviate:'computing',invalidate:'invalidated',cancel:'cancelled',select:'selected'},
+  arrived:{select:'selected',cancel:'cancelled',leave:'computing',invalidate:'invalidated'},
+  unreachable:{select:'selected',cancel:'cancelled',compute:'computing',invalidate:'invalidated'},
+  invalidated:{compute:'computing',select:'selected',cancel:'cancelled'},
+  cancelled:{select:'selected',reset:'none'}});
+ function next(state,event){const to=TRANSITIONS[state]?.[event];return to||null;}
+ const ACTIVE=new Set(['selected','computing','ready','navigating','arrived']);
+
+ const inside=(poly,x,y)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
+ const validPose=p=>!!p&&[p.x,p.y].every(Number.isFinite);
+
+ // Firma de invalidación: cualquier cambio de proyecto, planta, muros, estancias o estado de puertas la cambia.
+ function signature({projectId,levelId,geometry,doorStates}={}){
+  const g=geometry||{},r=v=>Math.round(v||0);
+  const walls=(g.walls||[]).map(w=>[r(w.center?.[0]),r(w.center?.[1]),r(w.spanMm),w.status||''].join(':')).join(';');
+  const rooms=(g.rooms||[]).map(x=>x.id+':'+(x.poly||[]).length).join(';');
+  const doors=(doorStates||[]).map(d=>d.id+(d.open?'+':'-')).join(';');
+  return [projectId||'',levelId||'',walls.length,hash(walls),rooms,(g.doors||[]).length,doors].join('|');
+ }
+ function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
+
+ // Plan desde la posición actual. target={roomId,levelId}; activeLevelId=planta del 3D; planner=FloorPlanPresentationRoute.
+ // Devuelve {state:'ready'|'arrived'|'unreachable', route?, code, reason, alternatives[]}.
+ function planFrom({project,geometry,pose,target,activeLevelId=null,planner,options={}}){
+  const alt=(...a)=>a;
+  if(!target?.roomId)return {state:'unreachable',code:'no_target',alternatives:alt()};
+  if((target.levelId||null)!==(activeLevelId||null))return {state:'unreachable',code:'other_level',alternatives:alt('direct','change_level')};
+  const room=geometry?.rooms?.find(r=>r.id===target.roomId&&r.poly?.length>=3);
+  if(!room)return {state:'unreachable',code:'no_room',alternatives:alt()};
+  if(!validPose(pose))return {state:'unreachable',code:'no_pose',alternatives:alt('direct')};
+  if(inside(room.poly,pose.x,pose.y))return {state:'arrived',code:'inside',alternatives:alt()};
+  if(!planner?.plan)return {state:'unreachable',code:'no_planner',alternatives:alt('direct')};
+  let r;try{r=planner.plan(project,geometry,target.roomId,{...options,origin:[pose.x,pose.y]});}catch{r=null;}
+  if(!r)return {state:'unreachable',code:'planner_error',alternatives:alt('direct')};
+  if(r.kind!=='interior'){const code=r.code||'obstructed';return {state:'unreachable',code,alternatives:code==='obstructed'||code==='no_free'?alt('open_doors','direct'):alt('direct')};}
+  const path=(r.path&&r.path.length>1?r.path:r.points).map(p=>({x:p.x,y:p.y}));
+  return {state:'ready',code:'clear',route:{points:r.points.map(p=>({x:p.x,y:p.y})),path,lengthMm:Math.round(r.lengthMm||length(path)),doorIds:[...(r.doorIds||[])],visited:r.visited||0},alternatives:alt()};
+ }
+ const length=path=>path.reduce((s,p,i)=>i?s+Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y):s,0);
+
+ // Proyección de la posición sobre la ruta: distancia a la ruta, índice del punto más cercano y metros restantes.
+ function progress(route,pose,roomPoly,{deviateMm=900,lookAheadMm=1400}={}){
+  if(!route?.path?.length||!validPose(pose))return {valid:false};
+  if(roomPoly&&inside(roomPoly,pose.x,pose.y))return {valid:true,arrived:true,deviated:false,remainingMm:0,offPathMm:0,turn:'arrived'};
+  const P=route.path;let best=Infinity,at=0,tAt=0;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((pose.x-a.x)*dx+(pose.y-a.y)*dy)/L2));
+   const d=Math.hypot(pose.x-(a.x+dx*t),pose.y-(a.y+dy*t));if(d<best){best=d;at=i;tAt=t;}}
+  let remaining=Math.hypot(P[at].x-P[at-1].x,P[at].y-P[at-1].y)*(1-tAt);for(let i=at+1;i<P.length;i++)remaining+=Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y);
+  // Punto de referencia ~lookAhead por delante en la ruta → giro relativo a la mirada.
+  let ahead=P.at(-1),acc=0;for(let i=at;i<P.length;i++){acc+=Math.hypot(P[i].x-(i===at?pose.x:P[i-1].x),P[i].y-(i===at?pose.y:P[i-1].y));if(acc>=lookAheadMm){ahead=P[i];break;}}
+  const turn=turnTo(pose,ahead);
+  return {valid:true,arrived:false,deviated:best>deviateMm,offPathMm:Math.round(best),remainingMm:Math.round(remaining+best),turn,index:at};
+ }
+ // Plano con y hacia abajo (la misma convención que el 3D: +z a la derecha de quien mira hacia +x).
+ function turnTo(pose,p){
+  if(![pose.dx,pose.dy].every(Number.isFinite)||Math.hypot(pose.dx,pose.dy)<.5)return 'unknown';
+  let d=Math.atan2(p.y-pose.y,p.x-pose.x)-Math.atan2(pose.dy,pose.dx);while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
+  const deg=d*180/Math.PI;return Math.abs(deg)<=30?'ahead':Math.abs(deg)>=140?'back':deg>0?'right':'left';
+ }
+ // Recálculo por desvío: nunca más de uno cada minMs.
+ function shouldReplan({deviated,now,lastPlanAt=-Infinity,minMs=1500}){return !!deviated&&now-lastPlanAt>=minMs;}
+
+ // Textos de la guía (ES/EN). label = nombre ya traducido (nm / FloorPlanDisplayName).
+ const TURN={es:{ahead:'sigue de frente',left:'gira a la izquierda',right:'gira a la derecha',back:'date la vuelta',unknown:'sigue la línea del plano'},
+  en:{ahead:'keep straight on',left:'turn left',right:'turn right',back:'turn around',unknown:'follow the line on the map'}};
+ const REASON={es:{other_level:'está en otra planta y la visita no tiene escaleras ni conexiones verticales modeladas',no_room:'ya no está en esta planta',
+   no_pose:'tu posición no está disponible ahora',obstructed:'muros, puertas o huecos estrechos impiden un camino a pie seguro',no_free:'no hay espacio libre para pasar junto a ti o dentro de la estancia',
+   budget:'el plano es demasiado grande para calcular el camino a pie',interpolation:'el camino no conserva el margen de paso',planner_error:'no se pudo calcular el camino',no_planner:'no se pudo calcular el camino',no_target:'no hay destino'},
+  en:{other_level:'is on another level and the visit has no stairs or vertical links modelled',no_room:'is no longer on this level',no_pose:'your position is not available right now',
+   obstructed:'walls, doors or narrow openings prevent a safe walking path',no_free:'there is no free space to pass next to you or inside the room',budget:'the plan is too large to compute a walking path',
+   interpolation:'the path does not keep the passage margin',planner_error:'the path could not be computed',no_planner:'the path could not be computed',no_target:'there is no destination'}};
+ const metres=(mm,lang)=>(Math.max(0,mm)/1000).toLocaleString(lang==='en'?'en-GB':'es-ES',{maximumFractionDigits:mm<10000?1:0});
+ function guidance({state,label,progress:p,code,closedDoors=0,lang='es'}){
+  const en=lang==='en',T=TURN[en?'en':'es'],R=REASON[en?'en':'es'];
+  switch(state){
+   case 'selected':case 'computing':return en?`Calculating the way to ${label}…`:`Calculando el camino a ${label}…`;
+   case 'ready':case 'navigating':{if(!p?.valid)return en?`Destination: ${label}. Follow the line on the map.`:`Destino: ${label}. Sigue la línea del plano.`;
+    const door=closedDoors?(en?' · a closed door is on the way: tap it to open it':' · hay una puerta cerrada en el camino: tócala para abrirla'):'';
+    return (en?`${label} · ${metres(p.remainingMm,lang)} m · ${T[p.turn]||T.unknown}`:`${label} · ${metres(p.remainingMm,lang)} m · ${T[p.turn]||T.unknown}`)+door;}
+   case 'arrived':return en?`You have reached ${label}.`:`Has llegado a ${label}.`;
+   case 'unreachable':return en?`No walking path to ${label}: it ${R[code]||R.obstructed}. Nothing has moved.`:`No hay camino a pie hasta ${label}: ${code==='other_level'||code==='no_room'?'la estancia '+(R[code]):R[code]||R.obstructed}. No te hemos movido.`;
+   case 'invalidated':return en?`The destination ${label} is no longer valid (the project, level or plan changed).`:`El destino ${label} ya no es válido (cambió el proyecto, la planta o el plano).`;
+   case 'cancelled':return en?'Destination cancelled.':'Destino cancelado.';
+   default:return '';
+  }
+ }
+ const ALTERNATIVE={es:{direct:'Ir directamente (salto de cámara)',change_level:'Cambiar de planta',open_doors:'Abrir todas las puertas'},en:{direct:'Go directly (camera jump)',change_level:'Change level',open_doors:'Open all doors'}};
+ const alternativeLabel=(a,lang='es')=>ALTERNATIVE[lang==='en'?'en':'es'][a]||a;
+
+ const api={STATES,TRANSITIONS,ACTIVE,next,signature,planFrom,progress,turnTo,shouldReplan,guidance,alternativeLabel,inside};
+ if(typeof module==='object'&&module.exports)module.exports=api;else root.RubikNav3DWaypoint=api;
+})(globalThis);
