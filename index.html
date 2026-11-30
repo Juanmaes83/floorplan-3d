@@ -937,6 +937,7 @@ const ES_TEXT = {
   "WASD moves · mouse looks · Shift runs · E opens or closes a door · Esc pauses": "WASD para moverse · ratón para mirar · Mayús para correr · E abre o cierra una puerta · Esc para pausar",
   "Tap to start at the front door": "Pulsa para empezar desde la puerta principal",
   "Joystick moves · drag on screen to look": "Usa el joystick para moverte y arrastra la pantalla para mirar",
+  "Tap a door to open or close it · \"Leave the visit\" returns to the cover": "Toca una puerta para abrirla o cerrarla · «Salir de la visita» vuelve a la portada",
   "Tap a door to open or close it · \"Exit walk\" returns to orbit": "Toca una puerta para abrirla o cerrarla · «Salir del recorrido» vuelve a la vista aérea",
   "Click to start at the front door": "Pulsa para empezar desde la puerta principal",
   "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> runs": "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> moverse · ratón mirar · <kbd>Mayús</kbd> correr",
@@ -4761,6 +4762,18 @@ function walkToRoom(id){
  camera.position.set(wx(spot[0]),1.6,wz(spot[1]));camera.lookAt(wx(far[0]),1.6,wz(far[1]));
  renderer.render(scene,camera);return true;
 }
+// NAV-3D: «Volver a la entrada». Solo la puerta de entrada REAL del plano (door.entry); sin ella no se inventa otra.
+// Mismo criterio que walkStart: un punto libre a 0,5–1,2 m del umbral, mirando hacia dentro de la vivienda.
+function walkToEntrance(){
+ if(!active||contextLost||opt.mode!=='walk'||anim)return {ok:false,reason:'unavailable'};
+ const entry=geometry.doors.filter(d=>d.entry);if(!entry.length)return {ok:false,reason:'no-entry'};
+ const inside=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+ const free=p=>geometry.rooms.some(r=>inside(p,r.poly))&&!blocked(wx(p[0]),wz(p[1]),.3);
+ for(const d of entry){const m=[d.h[0]+d.c[0]*d.len/2,d.h[1]+d.c[1]*d.len/2];
+  for(const k of [700,900,1200,500])for(const side of [1,-1]){const at=[m[0]+d.o[0]*k*side,m[1]+d.o[1]*k*side];
+   if(free(at)){camera.position.set(wx(at[0]),1.6,wz(at[1]));camera.lookAt(wx(at[0]+d.o[0]*side*1000),1.6,wz(at[1]+d.o[1]*side*1000));renderer.render(scene,camera);requestFrame();return {ok:true,doorId:d.id};}}}
+ return {ok:false,reason:'no-free-spot'};
+}
 function blocked(x, z, r = .22){
   for(const w of colliders){const c=Math.cos(w.angle),s=Math.sin(w.angle),dx=x-w.x,dz=z-w.z;
     if(Math.abs(dx*c+dz*s)<w.length/2+r&&Math.abs(-dx*s+dz*c)<w.thickness/2+r)return true;}
@@ -4855,16 +4868,19 @@ function syncCutBtns(){ document.querySelectorAll('[data-cut]').forEach(b => b.c
 // The entry card must fit the scene it covers (a short laptop window leaves little room under the toolbars).
 function fitWalkCard(){ const o = $('#walkOverlay'), card = o.querySelector('.walk-card'); if (!o.offsetHeight) return; o.classList.remove('tight'); if (card.offsetHeight > o.clientHeight - 8) o.classList.add('tight'); }
 new ResizeObserver(fitWalkCard).observe($('#walkOverlay'));
+const CLIENT_VISIT = () => document.documentElement.classList.contains('delivery-client');
 function syncWalkTexts(){
   // What the walk is, how to move with this device, how to leave; one primary action. The guided tour with stops
   // is the presentation: named, not duplicated here.
   const t = COARSE
     ? [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'), tr('左下摇杆移动 · 在画面上拖动转向', 'Joystick moves · drag on screen to look'),
-       tr('点门开关 · 点「退出漫游」回到鸟瞰', 'Tap a door to open or close it · "Exit walk" returns to orbit')]
+       CLIENT_VISIT() ? tr('点门开关 · 点「退出参观」回到封面', 'Tap a door to open or close it · "Leave the visit" returns to the cover') : tr('点门开关 · 点「退出漫游」回到鸟瞰', 'Tap a door to open or close it · "Exit walk" returns to orbit')]
     : [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'),
        tr('<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动 · 鼠标转向 · <kbd>Shift</kbd> 快走', '<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> runs'),
        tr('<kbd>E</kbd> 开关正前方的门 · <kbd>Esc</kbd> 暂停', '<kbd>E</kbd> opens or closes the door ahead · <kbd>Esc</kbd> pauses')];
-  t.push(tr('向客户分站展示，请用「展示我的住宅」。', 'To show it to a client with stops, use «Present my home».'));
+  // NAV-3D: in the client file the only exit is the bar's «Salir de la visita» and there is no «Present my home».
+  if (!CLIENT_VISIT()) t.push(tr('向客户分站展示，请用「展示我的住宅」。', 'To show it to a client with stops, use «Present my home».'));
+  else t.push('');
   t.forEach((h, i) => SafeDOM.markup($('#wo' + (i + 1)), h));
   syncHint3d();
 }
@@ -6113,6 +6129,9 @@ function navFocusRoom(id){
   flyToRoom(id);return {ok:true,how:'frame',roofHidden};
 }
 Object.assign(window.View3D,{setWhiteModel:navSetWhite,setAllDoors:navSetAllDoors,setNavMode:navSetMode,focusRoom:navFocusRoom,refreshWhiteModel:navWhiteApply});
+// NAV-3D Waypoint: «Volver a la entrada» (solo la entrada real) y si el plano tiene una.
+window.View3D.walkToEntrance=walkToEntrance;
+Object.defineProperty(window.View3D,'hasEntrance',{get:()=>!!geometry?.doors?.some(d=>d.entry)});
 Object.defineProperty(window.View3D,'navState',{get:()=>({active,available:active&&!contextLost,mode:opt.mode,roof:!!opt.roof,roofStatus:roofResult?.status||'unavailable',roofReason:roofResult?.reason||null,
   furniture:!!opt.furn,white:navWhite,whiteMeshes:navWhiteSaved.size,cut:opt.cut,levelView,doors:navDoors(),busy:!!anim||!!fly,presentation:!!window.FloorPlanPresentation?.active})});
 window.View3D.presentationVisitPlan=(roomId,region)=>{const r=roomVisitPlan(roomId,region);return r.ok?{ok:true,code:'clear',landing:r.landing,lengthMm:r.plan.lengthMm,doorIds:[...(r.plan.doorIds||[])],duration:r.moves.duration}:{ok:false,code:r.code,reason:r.reason};};
@@ -6240,7 +6259,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- NAV3D V1 · Navegación 3D profesional (Ola 2 · corte 2a): panel de modos, plantas, estancias y visualización y
      minimapa del paseo. Solo estado temporal de la vista 3D; no escribe en el proyecto. -->
 <link rel="stylesheet" href="css/nav3d.css">
-<script src="js/label-layout-core.js"></script><script src="js/rubik-labels.js"></script><script src="js/nav3d-core.js"></script><script src="js/nav3d-ui.js"></script>
+<script src="js/label-layout-core.js"></script><script src="js/rubik-labels.js"></script><script src="js/nav3d-core.js"></script><script src="js/nav3d-waypoint.js"></script><script src="js/nav3d-ui.js"></script>
 <!-- UX-12 + UX-13 · amueblamiento inteligente V1 (propuesta por estancia; solo se guarda al «Aplicar», en un paso del commit) -->
 <script src="js/smart-furnishing-core.js"></script><script src="js/smart-furnishing-ui.js"></script>
 <!-- MUE-01 «Traer mi mueble» y FOT-01 «Reformar desde fotografía» (Ola 3, preparación). Fotos solo en este navegador

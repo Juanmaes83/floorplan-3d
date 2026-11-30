@@ -117,22 +117,12 @@ html.delivery-client .delivery-bar .delivery-bar-exit{border-color:var(--ink);fo
 html.delivery-client .delivery-bar .delivery-bar-exit::before{content:"←";margin-right:6px}
 @media (prefers-reduced-motion:reduce){:is(html.delivery-client,#professionalWorkspace) .btn{transition:none!important;transform:none!important}}
 
-/* ── Free-walk mini-map (on the presentation's .presentation-minimap base) ─────────────────────────────────────── */
-html.delivery-client .delivery-map{top:12px;left:12px;z-index:20;width:min(300px,calc(100% - 24px));padding:8px;display:grid;gap:6px}
-.delivery-map-head{display:flex;align-items:center;gap:8px;min-width:0}
-.delivery-map-here{margin:0;flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.delivery-map-here::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#d13932;box-shadow:0 0 0 2px #fff,0 0 0 3px #d13932;vertical-align:1px}
-html.delivery-client .delivery-map .delivery-map-toggle{width:auto;min-height:40px;padding:0 12px;font-size:13px;flex:none}
-.delivery-map-panel[hidden]{display:none}
-html.delivery-client .delivery-map svg{height:210px;cursor:default;touch-action:manipulation}
-.delivery-map .presentation-minimap-room.selectable{fill:#e7ece9;transition:fill .15s ease}
-.delivery-map .presentation-minimap-room.selectable:hover{fill:#c8dedb}
-.delivery-map .presentation-minimap-room.active{fill:#9fcfca;stroke:#184e52}
-.delivery-map-label{fill:#2b3034;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none;paint-order:stroke;stroke:#f2f0ea;stroke-width:40}
-.delivery-map-cone{fill:rgba(209,57,50,.28);stroke:#d13932;stroke-width:40;stroke-linejoin:round}
-.delivery-map-dot{fill:#d13932;stroke:#fff;stroke-width:80}
-.delivery-map-you{pointer-events:none}
-.delivery-map-note{margin:0;font-size:12px;color:var(--warn)}.delivery-map-note:empty{display:none}
-.delivery-map.is-collapsed{width:auto;max-width:calc(100% - 24px)}
-@media (max-width:520px){html.delivery-client .delivery-map{width:min(200px,calc(100% - 24px))}html.delivery-client .delivery-map svg{height:132px}}
-@media (max-height:520px) and (orientation:landscape){html.delivery-client .delivery-map{width:210px}html.delivery-client .delivery-map svg{height:118px}}
+/* ── Visit (NAV-3D) ───────────────────────────────────────────────────────────────────────────────────────────────
+   One map (the 3D view's #nav3dMap) and one way out (the bar's «Salir de la visita»). The editor's controls never show
+   in the client's visit: the editing dock, the editor's «Vista aérea / Recorrer» switch, the editor's navigation panel
+   and the walk's own exit button (the bar is the exit; in the client file it returns to the cover). */
+html.delivery-client.delivery-in-visit :is(#mobileDock,#modes3d,#nav3d,#walkExit,#assistantOpen,#fab),
+html.delivery-client.delivery-in-visit body #stage :is(#mobileDock,#modes3d,#nav3d,#walkExit,#assistantOpen,#fab){display:none!important}
+html.delivery-client.delivery-in-visit #stage #joy{bottom:28px}
+html.delivery-client .nav3d-map{top:12px}
+html.delivery-client #wo4{display:none}

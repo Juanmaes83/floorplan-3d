@@ -54,6 +54,29 @@
  const cone=svg('path',{class:'nav3d-map-cone'},markerG),dot=svg('circle',{class:'nav3d-map-dot',cx:0,cy:0},markerG);
  const mapCaption=make('p',{id:'nav3dMapCaption',class:'nav3d-map-caption','aria-live':'polite'},mapPanel);
  let mapOpen=true,mapData=null,mapKey='',lastMarker='';
+ // ── NAV-3D Waypoint: destino dentro del MISMO minimapa (no hay otro plano ni otra salida) ─────────────────────────
+ // La guía y sus acciones quedan fuera del panel plegable: con «Ocultar plano» sigue visible a dónde vas. El plano
+ // sigue dejando pasar el gesto a la escena (UX-22): el destino se elige en la lista accesible, no tocando el dibujo.
+ const W=window.RubikNav3DWaypoint;
+ const routeG=svg('g',{id:'nav3dRouteLayer',class:'nav3d-map-route-layer'});mapSvg.insertBefore(routeG,markerG);
+ const routeLine=svg('polyline',{id:'nav3dRoute',class:'nav3d-map-route'},routeG),destPin=svg('circle',{id:'nav3dDestPin',class:'nav3d-map-dest',r:0},routeG);
+ const way=make('div',{id:'nav3dWay',class:'nav3d-way'},map);
+ const wayStatus=make('p',{id:'nav3dWayStatus',class:'nav3d-way-status',role:'status','aria-live':'polite'},way);
+ const wayAlt=make('div',{id:'nav3dWayAlt',class:'nav3d-way-actions',hidden:''},way);
+ const wayRow=make('div',{class:'nav3d-way-actions'},way);
+ const wayPick=make('button',{id:'nav3dWayPick',type:'button',class:'btn','aria-haspopup':'dialog','aria-controls':'nav3dDest','aria-expanded':'false'},wayRow);
+ const wayCancel=make('button',{id:'nav3dWayCancel',type:'button',class:'btn',hidden:''},wayRow);
+ // La lista vive en el escenario (no en #view3d): por encima de las barras del lienzo, que también son del escenario.
+ const dest=make('section',{id:'nav3dDest',class:'nav3d-dest',role:'dialog','aria-modal':'false','aria-labelledby':'nav3dDestTitle',hidden:''},stage);
+ const destHead=make('div',{class:'nav3d-dest-head'},dest);make('h2',{id:'nav3dDestTitle'},destHead);
+ const destClose=make('button',{id:'nav3dDestClose',type:'button',class:'btn'},destHead);
+ const destNote=make('p',{id:'nav3dDestNote',class:'nav3d-note'},dest);
+ // «Volver a la entrada» va aparte de las estancias: es un salto a la entrada real, no un destino.
+ const destEntry=make('div',{class:'nav3d-dest-entry'},dest);
+ const entranceBtn=make('button',{id:'nav3dEntrance',type:'button',class:'btn'},destEntry);
+ const destList=make('div',{id:'nav3dDestList',class:'nav3d-dest-list'},dest);
+ // Estado del destino (de la visita: nunca se guarda en el proyecto).
+ let wp={state:'none',key:null,label:'',route:null,sig:'',lastPlanAt:-Infinity,code:null,alternatives:[],startPose:null,progress:null,levelId:null,roomId:null},destOpener=null,destKey='';
 
  // ── Estado derivado (sin copia propia) ───────────────────────────────────────────────────────────────────────────
  let openBeforeWalk=false,groups=[],roomsKey='',levelList=[],busyGoing=false,stateKey='',whiteBeforePresentation=false,lastMode=null;
@@ -172,6 +195,113 @@
    :m.state==='between'?lvl+t('Entre estancias','Between rooms'):m.state==='outside'?lvl+t('Fuera del plano','Outside the plan'):lvl+t('Posición no disponible','Position unavailable');
  }
 
+ // ── NAV-3D Waypoint ──────────────────────────────────────────────────────────────────────────────────────────────
+ // Tres acciones distintas: «Marcar destino» (ruta desde donde estás; caminas tú), «Ir directamente» (salto de cámara,
+ // dicho así) y «Volver a la entrada» (solo con entrada real). Salir de la visita es otra cosa y no vive aquí.
+ let wpPaintKey='',wpHold=false,wpNote='';
+ const wpActive=()=>!!W&&W.ACTIVE.has(wp.state);
+ const wpGo=event=>{const to=W?.next(wp.state,event);if(!to)return false;wp.state=to;return true;};
+ function wpContext(){const ctx=window.FloorPlanBuildingUI?.context;return {projectId:window.FloorPlanApp?.project?.id||null,levelId:ctx&&ctx.levels>1?ctx.levelId:null};}
+ const wpSig=()=>W.signature({...wpContext(),geometry:V()?.renderedGeometry,doorStates:V()?.walkDoors||[]});
+ const wpLabel=key=>{for(const g of groups)for(const r of g.rooms)if(r.key===key)return r.label;return '';};
+ function wpCompute(){
+  if(!W||!wp.key)return;
+  if(wp.state!=='computing'&&!['compute','deviate','leave'].some(wpGo))return;
+  const target=C.parseKey(wp.key),c=wpContext(),pose=V()?.walkPose?.();
+  const r=W.planFrom({project:window.FloorPlanApp?.project,geometry:V()?.renderedGeometry,pose,target,activeLevelId:c.levelId,planner:window.FloorPlanPresentationRoute});
+  wp.lastPlanAt=performance.now();wp.sig=wpSig();wp.code=r.code;wp.alternatives=r.alternatives||[];wp.progress=null;wp.plans=(wp.plans||0)+1;
+  if(r.state==='ready'){wp.route=r.route;wp.startPose=pose;wpGo('ready');}else{wp.route=null;wpGo(r.state==='arrived'?'arrived':'unreachable');}
+  wpTick(true);
+ }
+ function wpMark(key){
+  if(!W)return false;refreshRooms();const label=wpLabel(key),target=C.parseKey(key);if(!label||!target)return false;
+  if(!wpGo('select')){wpGo('cancel');wpGo('select');}
+  Object.assign(wp,{key,label,levelId:target.levelId,roomId:target.roomId,route:null,code:null,alternatives:[],progress:null,startPose:null});wpNote='';
+  closeDest(false);wpCompute();return true;
+ }
+ function wpCancel(){if(!wpGo('cancel'))return false;wp.route=null;wp.progress=null;wpTick(true);wayPick.focus({preventScroll:true});return true;}
+ async function wpDirect(key){
+  const label=wpLabel(key);wpHold=true;
+  try{await goRoom(key);}finally{wpHold=false;}
+  if(wp.key&&(wpActive()||['unreachable','invalidated'].includes(wp.state))){wp.sig=wpSig();wpCompute();}
+  else{wpGo('reset');wpNote=t(`Salto de cámara a ${label}: no es un recorrido.`,`Camera jump to ${label}: not a route.`);wpTick(true);}
+ }
+ function wpEntrance(){
+  closeDest(false);const r=V()?.walkToEntrance?.();
+  wpNote=r?.ok?t('Has vuelto a la entrada (salto de cámara).','Back at the entrance (camera jump).')
+   :r?.reason==='no-entry'?t('Este plano no tiene una puerta de entrada marcada: no se inventa otra.','This plan has no entrance door marked: none is invented.')
+   :t('No hay un punto libre junto a la entrada.','There is no free spot by the entrance.');
+  if(r?.ok&&wp.key&&(wpActive()||wp.state==='unreachable')){wp.sig=wpSig();wpCompute();}else{wpGo('reset');wpTick(true);}
+  return r;
+ }
+ async function wpAlternative(a){
+  const target=C.parseKey(wp.key);if(!target)return;
+  if(a==='direct')return wpDirect(wp.key);
+  if(a==='open_doors'){V()?.setAllDoors?.(true);wp.sig=wpSig();return wpCompute();}
+  if(a==='change_level'&&target.levelId){wpHold=true;try{await goLevel(target.levelId);}finally{wpHold=false;}wp.sig=wpSig();wpCompute();}
+ }
+ function wpTick(force){
+  if(!W)return;
+  const s=V()?.navState,walking=!!s?.available&&s.mode==='walk';
+  if(!walking){if(wp.state!=='none'||wpNote){wp={...wp,state:'none',key:null,label:'',route:null,progress:null,roomId:null};wpNote='';}closeDest(false);return wpPaint(force);}
+  if(!wpHold&&wp.key&&(wpActive()||wp.state==='unreachable')&&wp.state!=='computing'){
+   const sig=wpSig();
+   if(sig!==wp.sig){
+    const scope=x=>x.split('|').slice(0,2).join('|'),roomGone=(wp.levelId||null)===(wpContext().levelId||null)&&!V()?.renderedGeometry?.rooms?.some(r=>r.id===wp.roomId);
+    // Otro proyecto, otra planta o la estancia ya no existe → el destino deja de valer. Puertas o geometría → se recalcula.
+    if(scope(sig)!==scope(wp.sig)||roomGone){if(wpGo('invalidate')){wp.route=null;wp.progress=null;}wp.sig=sig;}
+    else if(performance.now()-wp.lastPlanAt>=600)return wpCompute();
+   }else if(wp.route&&(wp.state==='ready'||wp.state==='navigating')){
+    const pose=V()?.walkPose?.(),room=V()?.renderedGeometry?.rooms?.find(r=>r.id===wp.roomId),p=W.progress(wp.route,pose,room?.poly);wp.progress=p;
+    if(p.valid&&p.arrived){wpGo('arrived');wp.route=null;}
+    else if(p.valid&&W.shouldReplan({deviated:p.deviated,now:performance.now(),lastPlanAt:wp.lastPlanAt}))return wpCompute();
+    else if(wp.state==='ready'&&pose&&wp.startPose&&Math.hypot(pose.x-wp.startPose.x,pose.y-wp.startPose.y)>300)wpGo('move');
+   }
+  }
+  wpPaint(force);
+ }
+ function wpPaint(force){
+  if(!W)return;
+  const states=V()?.walkDoors||[],closed=wp.route?.doorIds?.length?states.filter(d=>!d.open&&wp.route.doorIds.includes(d.id)).length:0;
+  const text=(wp.state==='none'?'':W.guidance({state:wp.state,label:wp.label,progress:wp.progress,code:wp.code,closedDoors:closed,lang:lang()}))||wpNote;
+  const hasEntry=!!V()?.hasEntrance,narrow=matchMedia('(max-width:699px), (max-height:500px)').matches;
+  const k=JSON.stringify([narrow,text,wp.state,wp.alternatives,lang(),wp.route?.lengthMm,wp.route?.points?.length,mapKey,hasEntry,wp.roomId]);if(!force&&k===wpPaintKey)return;wpPaintKey=k;
+  wayStatus.textContent=text;way.dataset.state=wp.state;map.dataset.way=wp.state;
+  // En el teléfono el plano es estrecho: rótulos cortos a la vista y el nombre completo para el lector de pantalla.
+  const pick=wpActive()?t('Cambiar destino','Change destination'):t('Elegir destino','Choose destination'),cancel=t('Cancelar destino','Cancel destination');
+  wayPick.textContent=narrow&&wpActive()?t('Cambiar','Change'):pick;wayPick.setAttribute('aria-label',pick);
+  wayCancel.hidden=!wpActive();wayCancel.textContent=narrow?t('Cancelar','Cancel'):cancel;wayCancel.setAttribute('aria-label',cancel);
+  entranceBtn.textContent=t('Volver a la entrada (salto de cámara)','Back to the entrance (camera jump)');entranceBtn.disabled=!hasEntry;
+  if(hasEntry)entranceBtn.removeAttribute('title');else entranceBtn.title=t('Este plano no tiene una puerta de entrada marcada.','This plan has no entrance door marked.');
+  wayAlt.replaceChildren();wayAlt.hidden=wp.state!=='unreachable'||!wp.alternatives.length;
+  if(!wayAlt.hidden)for(const a of wp.alternatives){const b=make('button',{type:'button',class:'btn','data-alt':a},wayAlt,W.alternativeLabel(a,lang()));b.onclick=()=>wpAlternative(a);}
+  const pts=wp.route?.path||[];routeLine.setAttribute('points',pts.map(p=>`${Math.round(p.x)},${Math.round(p.y)}`).join(' '));
+  const room=wp.roomId&&(wpActive()||wp.state==='unreachable')&&mapData?.rooms?.find(r=>r.id===wp.roomId);
+  if(room){const c=room.poly.reduce((a,p)=>[a[0]+p[0]/room.poly.length,a[1]+p[1]/room.poly.length],[0,0]);destPin.setAttribute('cx',Math.round(c[0]));destPin.setAttribute('cy',Math.round(c[1]));destPin.setAttribute('r',Math.round((mapData.size||5000)*.03));}else destPin.setAttribute('r',0);
+  destPin.dataset.state=wp.state;routeG.style.display=pts.length>1||room?'':'none';
+  roomsG.querySelectorAll('.nav3d-map-room').forEach(p=>p.classList.toggle('dest',!!room&&p.dataset.roomId===wp.roomId));
+ }
+ function openDest(focusRoomId){
+  refreshRooms();
+  $('#nav3dDestTitle').textContent=t('Elegir destino','Choose a destination');destClose.textContent=t('Cerrar','Close');
+  destNote.textContent=t('«Marcar destino» dibuja en el plano el camino desde donde estás y caminas tú. «Ir directamente» es un salto de cámara.','«Set destination» draws the way from where you are on the map and you walk it. «Go directly» is a camera jump.');
+  const k=JSON.stringify([groups.map(g=>[g.levelId,g.name,g.active,g.rooms.map(r=>[r.key,r.label])]),lang()]);
+  if(k!==destKey){destKey=k;destList.replaceChildren();
+   for(const g of groups){const sec=make('section',{class:'nav3d-dest-level','data-level':g.levelId||''},destList);
+    if(groups.length>1)make('h3',{},sec,g.name+(g.active?t(' · planta actual',' · current level'):''));
+    const ul=make('ul',{},sec);
+    for(const r of g.rooms){const li=make('li',{'data-key':r.key,'data-room-id':r.roomId},ul);make('span',{class:'nav3d-dest-name'},li,r.label);
+     const m=make('button',{type:'button',class:'btn primary','data-act':'mark','aria-label':t(`Marcar destino: ${r.label}`,`Set destination: ${r.label}`)},li,t('Marcar destino','Set destination'));m.onclick=()=>wpMark(r.key);
+     const d=make('button',{type:'button',class:'btn','data-act':'direct','aria-label':t(`Ir directamente a ${r.label} (salto de cámara)`,`Go directly to ${r.label} (camera jump)`)},li,t('Ir directamente','Go directly'));d.onclick=()=>{closeDest(false);wpDirect(r.key);};}}}
+  if(dest.hidden)destOpener=document.activeElement;dest.hidden=false;wayPick.setAttribute('aria-expanded','true');
+  const li=(focusRoomId&&destList.querySelector(`li[data-room-id="${CSS.escape(focusRoomId)}"]`))||destList.querySelector('li');
+  li?.scrollIntoView({block:'nearest'});li?.querySelector('button')?.focus({preventScroll:true});
+ }
+ function closeDest(restore=true){if(dest.hidden)return;dest.hidden=true;wayPick.setAttribute('aria-expanded','false');if(restore)(destOpener?.isConnected&&destOpener!==document.body?destOpener:wayPick).focus({preventScroll:true});}
+ wayPick.onclick=()=>dest.hidden?openDest(null):closeDest();
+ wayCancel.onclick=wpCancel;entranceBtn.onclick=wpEntrance;destClose.onclick=()=>closeDest();
+ dest.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeDest();}});
+
  // ── Sincronización con el estado real ───────────────────────────────────────────────────────────────────────────
  function setBtn(b,c,text){b.textContent=text;if(!c)return;b.disabled=!!c.disabled;if('pressed' in c)b.setAttribute('aria-pressed',String(!!c.pressed));b.classList.toggle('on',!!c.pressed);if(c.reason)b.title=c.reason;else b.removeAttribute('title');}
  function sync(force){
@@ -187,6 +317,7 @@
    const clear=r&&r.height&&r.left<st.right&&r.right>st.left&&r.top<st.bottom?Math.max(0,Math.round(st.bottom-r.top+8)):0;/* en horizontal la barra va al lado: no invade */if(stage.style.getPropertyValue('--nav3d-dock-clear')!==clear+'px')stage.style.setProperty('--nav3d-dock-clear',clear+'px');}
   else if(stage.style.getPropertyValue('--nav3d-dock-clear'))stage.style.removeProperty('--nav3d-dock-clear');
   map.hidden=!(in3d&&walking);
+  if(W&&!wpHold)wpTick(force);
   if(!map.hidden){mapToggle.textContent=mapOpen?t('Ocultar plano','Hide map'):t('Mostrar plano','Show map');mapToggle.setAttribute('aria-expanded',String(mapOpen));mapPanel.hidden=!mapOpen;map.classList.toggle('collapsed',!mapOpen);if(mapOpen)updateMarker(force);}
   // Al empezar a caminar el panel se recoge (vista despejada; queda la pastilla para volver a abrirlo) y el minimapa toma
   // el relevo; al volver a la observación se reabre como estaba antes en escritorio.
@@ -243,5 +374,8 @@
  addEventListener('floorplan-3d-context-lost',()=>{whiteBeforePresentation=false;sync(true);});
  if(document.body.classList.contains('m3d'))wake();
  window.RubikNav3D={sync:()=>sync(true),get frames(){return frames;},get looping(){return !!raf;},get groups(){return structuredClone(groups);},goRoom,goLevel,goMode,get open(){return open;},setOpen(v){open=!!v;userToggled=true;sync(true);},
-  get marker(){return {state:map.dataset.state||null,transform:markerG.getAttribute('transform'),caption:mapCaption.textContent,hidden:map.hidden};}};
+  get marker(){return {state:map.dataset.state||null,transform:markerG.getAttribute('transform'),caption:mapCaption.textContent,hidden:map.hidden};},
+  get waypoint(){return {state:wp.state,key:wp.key,label:wp.label,roomId:wp.roomId,code:wp.code,alternatives:[...wp.alternatives],plans:wp.plans||0,text:wayStatus.textContent,
+   route:wp.route?{lengthMm:wp.route.lengthMm,points:wp.route.points.map(p=>({...p})),doorIds:[...wp.route.doorIds]}:null,progress:wp.progress?{...wp.progress}:null};},
+  mark:wpMark,cancel:wpCancel,direct:wpDirect,entrance:wpEntrance,openDestinations:openDest,closeDestinations:closeDest};
 })();
