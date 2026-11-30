@@ -118,6 +118,24 @@ HEAD auditado `53a8403e`. Las pruebas nuevas se ejecutaron sobre ese HEAD (antes
 - En el teléfono en horizontal el dibujo del plano encoge a 36 px con un destino activo.
 - El recorrido continuo usa el ratón bajo puntero capturado (escritorio); el joystick táctil no se recorre de punta a punta (el joystick sí está cubierto por `nav3d.browser` y `walk-controls`).
 
+## 8 bis. Auditoría 2 (30/11/2026) · confirmadas las cinco correcciones en `cdc91ee9`; tres verificaciones previas a integración
+
+| # | Verificación | Antes (`cdc91ee9`) | Corrección | Después |
+|---|---|---|---|---|
+| B1 | Plano y 3D con una ruta nueva de igual longitud redondeada y número de puntos | Las claves de repintado eran `[lengthMm, nº de puntos]`. El plano solo se repintaba si cambiaba el texto de la guía; el marcador 3D no se reconstruía. Sonda: longitud 8948 → 8948, 9 → 9 puntos, trazado distinto. `NAV-22` y la prueba de navegador «Auditoría 2» FALLAN | `routeKey` (trazado al mm) en ambas claves; el marcador expone `first`/`last` | Con la ruta desplazada 6 cm por un planificador sustituido, plano y 3D dibujan la ruta vigente. PASA |
+| B2 | «Caminar hasta la entrada» cuando cambia la geometría de la entrada | Tras estrechar 300 mm la puerta de entrada real (`mutate`), la entrada pasó a `[5520,8605]` y el destino siguió en `[5520,8755]` con estado «alcanzado». Al quitar `isEntrance` sí se invalidaba | Al cambiar la firma se vuelve a leer `View3D.entranceSpot()`: si se movió, el destino la sigue y se recalcula; si no hay entrada, se invalida y se retira el marcador | El destino sigue a la entrada desplazada; sin entrada pasa a `invalidated`, sin marcador 3D y con «Caminar hasta la entrada» desactivado. PASA |
+| B3 | Marcador de estancia en un punto accesible, también en cóncavas | Centroide de vértices: en una L delgada cae FUERA de la estancia. En el piso de ejemplo ninguna estancia es cóncava (sonda) | `roomAnchor`: final de la ruta (validado con margen) o punto interior más alejado de los bordes (rejilla 40×40 con refinado) | L y U: dentro y a ≥ 400/500 mm de los bordes (`NAV-23`). En el ejemplo, cada destino con ruta: dentro, sin colisión (`walkBlockedAt`), ≥ 200 mm del borde y el mismo punto en plano y 3D. PASA |
+
+**Pendientes de la misión, NO cerrados por terminar Waypoint:**
+
+| Pendiente | Estado |
+|---|---|
+| Botón Atrás del sistema (`popstate`) en la visita | Sin implementar |
+| Joystick táctil: ergonomía, precisión y modo inmersivo (cabecera fuera de la vista, pantalla completa), según el hallazgo en móvil físico (`codex/auditoria-324-villa-linde` · `HANDOFF-RECORRIDO-3D-MOVIL.md`, 28/11) | Sin implementar |
+| Etiquetas de estancias durante la visita (menos invasivas) | Sin implementar |
+| Portada del Archivo para el cliente (rediseño, imagen en color, declaraciones online/offline) | Sin implementar; se mantiene la existente |
+| Blueprint (BP-01..03) | Responsabilidad de Claude Code 2; aquí solo el contrato del §7 |
+
 ## 9. Matriz de pruebas (estado real de esta entrega)
 
 | Id | Qué | Prueba | Estado |
@@ -152,7 +170,7 @@ Navegadores: **Chromium** (Playwright 1243). **Firefox: NOT_RUN. WebKit: NOT_RUN
 
 ## 10. Solicitud de auditoría independiente (Codex)
 
-Se pide a Codex una auditoría independiente de `claude/nav3d-waypoint` en el HEAD publicado en el informe, sin fusionar ni abrir PR. Alcance:
+Se pide a Codex una auditoría independiente de `claude/nav3d-waypoint` en el HEAD publicado en el informe, sin fusionar ni abrir PR. Incluye las verificaciones B1–B3 del §8 bis: reproducir `NAV-22`, `NAV-23` y la prueba «Auditoría 2», e intentar romperlas con rutas, entradas y polígonos propios. Alcance:
 
 1. **A1:** comprobar que `RubikNav3DWaypoint.signature` cambia con cualquier mutación de geometría que altere `FloorPlanPresentationRoute.plan`. Probar mutaciones propias además de las 8 de `NAV-10b`. Comprobar también que el alcance (`scope`) solo cambia con el proyecto o la planta.
 2. **A2:** intentar provocar un «Salto de cámara a…» sin que la cámara esté dentro de la estancia. Caminos: `RubikNav3D.direct`, alternativas de ruta imposible, cambio de planta.
