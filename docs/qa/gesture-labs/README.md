@@ -1,5 +1,9 @@
 # Gesture Labs §6 · ensayo aislado «Presentar con gestos»
 
+> **30/11/2026 · NO-GO del propietario tras la prueba con webcam física.** Sustituye a esta versión el encargo
+> [Gesture Labs V2 · Focus Experience](v2/ENCARGO-GESTURE-LABS-V2.md) (bloque A-08, fase 2), registrado y aún no iniciado.
+> Este documento describe la versión anterior y se conserva como base de reutilización.
+
 > **Estado (27/11, noche):** pendiente. Queda fuera de la tanda de integración de §9 y Entregar. Falta la prueba del
 > propietario con la cámara frontal del móvil, y la evolución se define con Codex. Avances y evidencias se conservan en esta
 > rama para retomarlos con la guía de auditoría y laboratorios.
