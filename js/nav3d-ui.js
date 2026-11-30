@@ -317,6 +317,14 @@
    const clear=r&&r.height&&r.left<st.right&&r.right>st.left&&r.top<st.bottom?Math.max(0,Math.round(st.bottom-r.top+8)):0;/* en horizontal la barra va al lado: no invade */if(stage.style.getPropertyValue('--nav3d-dock-clear')!==clear+'px')stage.style.setProperty('--nav3d-dock-clear',clear+'px');}
   else if(stage.style.getPropertyValue('--nav3d-dock-clear'))stage.style.removeProperty('--nav3d-dock-clear');
   map.hidden=!(in3d&&walking);
+  // Introducción del paseo en táctil: solo «Empezar el recorrido» (las acciones del destino llegan al empezar). En escritorio
+  // esa tarjeta es también la pausa del ratón capturado, el único momento en que se puede pulsar: ahí se mantienen.
+  const intro=walking&&$('#walkOverlay')?.style.display==='flex'&&matchMedia('(pointer: coarse)').matches;
+  if(way.hidden!==intro){way.hidden=intro;if(intro)closeDest(false);}
+  // El plano nunca baja hasta un control del paseo que quede debajo (joystick, «Salir del recorrido»): tope medido.
+  if(walking&&!map.hidden){const mr=map.getBoundingClientRect();let cap=Infinity;
+   for(const el of [$('#walkExit'),$('#joy')]){if(!el?.offsetParent)continue;const r=el.getBoundingClientRect();if(r.width&&r.left<mr.right&&r.right>mr.left&&r.top>mr.top)cap=Math.min(cap,Math.floor(r.top-mr.top-8));}
+   const v=Number.isFinite(cap)?Math.max(120,cap)+'px':'';if(map.style.maxHeight!==v)map.style.maxHeight=v;}
   if(W&&!wpHold)wpTick(force);
   if(!map.hidden){mapToggle.textContent=mapOpen?t('Ocultar plano','Hide map'):t('Mostrar plano','Show map');mapToggle.setAttribute('aria-expanded',String(mapOpen));mapPanel.hidden=!mapOpen;map.classList.toggle('collapsed',!mapOpen);if(mapOpen)updateMarker(force);}
   // Al empezar a caminar el panel se recoge (vista despejada; queda la pastilla para volver a abrirlo) y el minimapa toma
