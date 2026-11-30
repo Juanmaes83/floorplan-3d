@@ -106,13 +106,24 @@ test('V1 a recorder that fails to build or to start leaves nothing blocked',{tim
  const outcome=await page.evaluate(async()=>{const Real=window.MediaRecorder,limit=ms=>new Promise((_,ko)=>setTimeout(()=>ko(Error('hung')),ms)),out={};
   const attempt=async name=>{const t0=performance.now();try{await Promise.race([FloorPlanTourRecorder.record({holdMs:200}),limit(15000)]);out[name]={result:'resolved'};}
    catch(e){out[name]={result:e.message,ms:Math.round(performance.now()-t0),busy:FloorPlanTourRecorder.busy,active:FloorPlanPresentation.active};}};
+  // MediaRecorder is the fallback when WebCodecs H.264 is missing: both of its failures are checked on that path.
+  const RealVE=window.VideoEncoder;window.VideoEncoder=undefined;
   class NoBuild extends Real{constructor(){throw new DOMException('no encoder','NotSupportedError');}}
   window.MediaRecorder=NoBuild;await attempt('build');
   class NoStart extends Real{start(){throw new DOMException('cannot start','InvalidStateError');}}
   window.MediaRecorder=NoStart;await attempt('start');
-  window.MediaRecorder=Real;const ok=await FloorPlanTourRecorder.record({holdMs:200});out.after={bytes:ok.blob.size,busy:FloorPlanTourRecorder.busy};return out;});
+  window.MediaRecorder=Real;
+  // C-01 #324: the same guarantees on the WebCodecs path (the one Chromium uses): an encoder that cannot be built, and
+  // one that fails while encoding (its error callback) — neither leaves a file, a blocked recorder or a hung promise.
+  class NoEncoder{static isConfigSupported(c){return RealVE.isConfigSupported(c);}constructor(){throw new DOMException('no h264 encoder','NotSupportedError');}}
+  window.VideoEncoder=NoEncoder;await attempt('encoderBuild');
+  class BadEncoder extends RealVE{constructor(init){super({...init,output:()=>{}});this._err=init.error;}encode(f,o){super.encode(f,o);if(!this._fired){this._fired=true;setTimeout(()=>this._err(new DOMException('encode failed','EncodingError')),0);}}}
+  window.VideoEncoder=BadEncoder;await attempt('encoderRun');
+  window.VideoEncoder=RealVE;const ok=await FloorPlanTourRecorder.record({holdMs:200});out.after={bytes:ok.blob.size,busy:FloorPlanTourRecorder.busy,container:ok.container};return out;});
  await fs.mkdir(OUT,{recursive:true});await fs.writeFile(path.join(OUT,'failures.json'),JSON.stringify(outcome,null,1));
  assert.equal(outcome.build.result,'no encoder');assert.equal(outcome.build.busy,false);assert.equal(outcome.build.active,true);
  assert.equal(outcome.start.result,'cannot start');assert.equal(outcome.start.busy,false);assert.ok(outcome.start.ms<10000,JSON.stringify(outcome.start));
- assert.ok(outcome.after.bytes>0);assert.equal(outcome.after.busy,false);assert.deepEqual(errors,[]);
+ assert.equal(outcome.encoderBuild.result,'no h264 encoder');assert.equal(outcome.encoderBuild.busy,false);assert.equal(outcome.encoderBuild.active,true);
+ assert.equal(outcome.encoderRun.busy,false,JSON.stringify(outcome.encoderRun));assert.equal(outcome.encoderRun.active,true);assert.ok(outcome.encoderRun.result!=='resolved'&&outcome.encoderRun.result!=='hung',JSON.stringify(outcome.encoderRun));
+ assert.ok(outcome.after.bytes>0);assert.equal(outcome.after.busy,false);assert.equal(outcome.after.container,'mp4-indexed');assert.deepEqual(errors,[]);
 });

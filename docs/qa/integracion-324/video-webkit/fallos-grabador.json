@@ -1,0 +1,31 @@
+{
+ "build": {
+  "result": "no encoder",
+  "ms": 42,
+  "busy": false,
+  "active": true
+ },
+ "start": {
+  "result": "cannot start",
+  "ms": 2949,
+  "busy": false,
+  "active": true
+ },
+ "encoderBuild": {
+  "result": "no h264 encoder",
+  "ms": 1589,
+  "busy": false,
+  "active": true
+ },
+ "encoderRun": {
+  "result": "encode failed",
+  "ms": 7401,
+  "busy": false,
+  "active": true
+ },
+ "after": {
+  "bytes": 594561,
+  "busy": false,
+  "container": "mp4-indexed"
+ }
+}
