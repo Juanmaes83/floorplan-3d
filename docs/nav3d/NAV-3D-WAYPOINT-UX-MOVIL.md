@@ -48,8 +48,9 @@ Solo valen las transiciones de la tabla. Por ejemplo, `none → move` o `unreach
 | Acción | Qué hace | Dónde | Nunca |
 |---|---|---|---|
 | **Marcar destino** | Calcula la ruta desde la posición ACTUAL, la dibuja en el plano y guía («Cocina · 6,2 m · gira a la izquierda»). La persona camina. | Lista «Elegir destino». El dibujo del plano sigue dejando pasar el gesto a la escena (contrato UX-22 vigente), así que no se elige tocándolo | Mover la cámara |
-| **Ir directamente** | Salto de cámara a un punto libre de la estancia (`focusRoom`/`walkToRoom`), dicho así en el botón y en el aviso. | Lista, o alternativa de una ruta imposible | Presentarse como recorrido |
-| **Volver a la entrada** | Salto a un punto libre junto a la puerta de entrada REAL (`door.entry`), mirando hacia dentro. | Primera fila de «Elegir destino», separada de las estancias y rotulada «(salto de cámara)» | Inventar una entrada: sin `entry`, el botón queda desactivado y lo explica |
+| **Ir directamente** | Salto de cámara a un punto libre de la estancia (`focusRoom`/`walkToRoom`), dicho así en el botón y en el aviso. El aviso de éxito exige que `goRoom` confirme el salto Y que la cámara quede dentro de la estancia; si no, se dice el fallo («no te hemos movido» / «no damos el salto por hecho»). | Lista, o alternativa de una ruta imposible | Presentarse como recorrido; anunciar un salto no confirmado |
+| **Caminar hasta la entrada** | Destino «punto»: ruta a pie desde la posición actual hasta la entrada REAL (`View3D.entranceSpot`); se llega a menos de 60 cm. | Primera fila de «Elegir destino», separada de las estancias | Inventar una entrada o un acceso: sin `entry` el botón queda desactivado; sin camino, `unreachable` con «Ir a la entrada (salto)» como alternativa |
+| **Ir a la entrada (salto de cámara)** | Salto a un punto libre junto a la puerta de entrada REAL, mirando hacia dentro. | Misma fila, como alternativa | Igual que arriba |
 | **Cancelar destino** | Quita ruta y marcador. | Junto a «Cambiar destino» en el plano (solo con destino). En el teléfono los rótulos son «Cambiar» y «Cancelar», con el nombre completo en `aria-label` | — |
 | **Salir de la visita** | Vuelve al contexto anterior. | Barra del archivo; en el editor, «Salir del recorrido» | Duplicarse: en el archivo se oculta `#walkExit` |
 | **Mostrar plano / Ocultar plano** | Pliega el plano. La guía y sus acciones siguen visibles. | Único botón del único plano | — |
@@ -63,10 +64,11 @@ Lista accesible: diálogo no modal `#nav3dDest`, agrupado por planta (con «· p
 3. **Guía**: el punto de la ruta ~1,4 m por delante, respecto a la mirada (±30° de frente, ≥140° date la vuelta). Convención: con y hacia abajo en el plano, +z queda a la derecha de quien mira +x (igual en el 3D). Si una puerta CERRADA corta la ruta, se avisa.
 4. **Desvío e invalidación**:
    - A más de 900 mm de la ruta, se recalcula como mucho una vez cada 1,5 s (`shouldReplan`). Quieto, no se recalcula: la prueba comprueba 0 cálculos en 2,5 s.
-   - La firma (`signature`) combina proyecto, planta, muros (hash), estancias y estado de cada puerta.
+   - La firma (`signature`) es la AUTORIDAD CANÓNICA del producto para lo que cambia un recorrido, `RubikPassageIndicative.signature` (R02-A, en master): estancias con sus vértices, muros con centro, ángulo, largo, grosor y estado, puertas con rectángulo y altura, ventanas, correderas, envolvente y mobiliario con posición, tamaño y giro. Se le añade el estado abierto/cerrado de cada puerta (de la visita). Formato `proyecto|planta|hash`; `scope()` lee el alcance.
    - Si cambia el proyecto o la planta, o desaparece la estancia, el destino pasa a `invalidated`. Si cambian las puertas o la geometría, se recalcula.
 5. **Multiplanta**: la ruta solo existe en la planta activa. Un destino en otra planta da `other_level` («la visita no tiene escaleras ni conexiones verticales modeladas») con «Ir directamente» y «Cambiar de planta». No se inventan escaleras.
-6. **Rendimiento**: sin bucle nuevo ni renderizador nuevo. Todo cuelga del sondeo de 250 ms de `nav3d-ui.js`. Un cálculo sobre el piso de ejemplo cabe holgado en 400 ms (prueba unitaria).
+6. **Rendimiento**: sin bucle nuevo ni renderizador nuevo. Todo cuelga del sondeo de 250 ms de `nav3d-ui.js`. Un cálculo sobre el piso de ejemplo cabe holgado en 400 ms (prueba unitaria); una firma cuesta ~0,5 ms.
+7. **Destino en el 3D** (`View3D.setWaypointMarker`): aro en el suelo, columna fina y translúcida que se apaga a menos de 1,8 m (nunca se interpone de cerca) y la ruta como línea discontinua sobre el suelo. Misma escena y mismo pintado bajo demanda; no entra en ningún rayo de selección; solo se ve en el paseo y solo con una ruta a pie vigente; se libera al cancelar, al llegar, al salir del paseo y al salir del 3D. Lo alimenta únicamente el destino de `nav3d-ui.js` (una sola autoridad: el plano y el 3D señalan el mismo punto, prueba incluida).
 
 ## 5. Archivo para el cliente
 
@@ -84,7 +86,7 @@ Lista accesible: diálogo no modal `#nav3dDest`, agrupado por planta (con «· p
 | `js/presentation-route.js` | Claude `f7cf38c7` | `options.origin` (compatible) | ninguno (#296 no lo toca) |
 | `js/delivery-client.js` | Claude `8c5ee2a7` | fuera el segundo plano | ninguno |
 | `css/nav3d.css`, `css/delivery-client.css` | juanmaes83, Juanmaes83 | estilos del destino; ocultar el editor en la visita | ninguno |
-| `index.html` | juanmaes83 `aa2c2702` | `walkToEntrance`, `hasEntrance`, texto del paseo del cliente y carga del script | #324 (líneas 649, 826, 2924 y 6175–6204; las de NAV-3D están en ~700, ~940, ~4760, ~4880 y ~6125: sin solape textual) |
+| `index.html` | juanmaes83 `aa2c2702` | `entranceSpot`, `walkToEntrance`, `hasEntrance`, `setWaypointMarker`, texto del paseo del cliente y carga del script | #324 (líneas 649, 826, 2924 y 6175–6204; las de NAV-3D están en ~700, ~940, ~4760, ~4880 y ~6125: sin solape textual) |
 | `tests/ent01-preview.browser.test.cjs` | Juanmaes83 | un plano y una salida | ninguno |
 
 ## 7. Traspaso a Claude Code 2 · Blueprint (P0, solo contrato)
@@ -96,7 +98,27 @@ No se ha modificado código de Blueprint (`bpdp/runtime/blueprint-app.js`, `bpdp
 - **BP-03 · Destino**: si incorpora ir a una estancia, usar `RubikNav3DWaypoint` (núcleo puro, sin DOM): `planFrom` con su propio planificador o `FloorPlanPresentationRoute`, los estados de §2.1 y los textos de `guidance`. «Ir directamente» siempre se declara salto. Nunca hay teletransporte silencioso ni escaleras inventadas.
 - Pruebas que debe añadir: Escape/Atrás por niveles, un plano visible, una salida visible, sin chino en ES/EN, 360×800 y 844×390 sin desbordes.
 
-## 8. Matriz de pruebas (estado real de esta entrega)
+## 8. Auditoría independiente (30/11/2026) · HOLD → hallazgos y evidencia
+
+HEAD auditado `53a8403e`. Las pruebas nuevas se ejecutaron sobre ese HEAD (antes) y sobre el HEAD corregido (después).
+
+| # | Hallazgo | Antes (53a8403e) | Corrección | Después |
+|---|---|---|---|---|
+| A1 (P0) | La firma no recogía toda la geometría | De 8 cambios que alteran una ruta, solo detectaba el estado de una puerta. No detectaba: rotación de muro, vértice de estancia, ancho de puerta, altura de puerta, ventana, mueble movido, mueble girado. `NAV-10b` FALLA | Firma = autoridad canónica `RubikPassageIndicative.signature` + estado de puertas; `scope()` aparte | 8/8 detectados; `NAV-10b` PASA |
+| A2 (P0) | «Ir directamente» anunciaba éxito sin confirmarlo | Con la cámara ocupada: «Salto de cámara a Balcón-lavadero: no es un recorrido.» y la cámara NO se movió. Con una estancia inexistente: «Salto de cámara a : no es un recorrido.». Las pruebas P0 FALLAN | `goRoom` devuelve `{ok,reason}`; éxito solo si se confirma y la cámara queda dentro de la estancia | Estancia inválida, cámara ocupada, planta que no carga y posición no confirmada: aviso de fallo, la cámara no se mueve; éxito real anunciado. PASA |
+| A3 (P1) | Sin destino dentro del 3D | No existía | `View3D.setWaypointMarker` (§4.7) | Visible en el paseo, mismo punto que el plano, sin canvas nuevo, sin selección, retirado al cancelar o salir. PASA |
+| A4 (P1) | Sin «Caminar hasta la entrada» | Solo salto | Destino «punto» a la entrada real (§3) | Ruta desde la posición actual, llegada a < 60 cm; sin entrada no hay destino. `NAV-13b` y recorrido continuo PASAN |
+| A5 (P1) | Prueba continua solo con `K.standAt` | — | Recorrido con W y ratón bajo el puntero capturado (como `walk-controls`) | Llegada, desvío con recálculo (1 recálculo; ruta nueva), caminar hasta la entrada y salida con el proyecto intacto. PASA |
+
+**Composición** (sin fusionar): `git merge-tree` del HEAD con `origin/master` `dacb5d39` (que ya es ancestro) y con #324 `7cea42dd` sale limpio, sin conflictos. #324 está en verde en CI en `7cea42dd`.
+
+**Riesgos abiertos**:
+- Firefox y WebKit: NOT_RUN.
+- La columna del marcador 3D es de color fijo (ámbar) y no se ha medido su contraste sobre todos los acabados.
+- En el teléfono en horizontal el dibujo del plano encoge a 36 px con un destino activo.
+- El recorrido continuo usa el ratón bajo puntero capturado (escritorio); el joystick táctil no se recorre de punta a punta (el joystick sí está cubierto por `nav3d.browser` y `walk-controls`).
+
+## 9. Matriz de pruebas (estado real de esta entrega)
 
 | Id | Qué | Prueba | Estado |
 |---|---|---|---|
@@ -111,7 +133,12 @@ No se ha modificado código de Blueprint (`bpdp/runtime/blueprint-app.js`, `bpdp
 | NAV-10 | Invalidación (planta) y recálculo (puertas) | unit + browser | PASS |
 | NAV-11 | Guía ES/EN sin chino | unit | PASS |
 | NAV-12 | Lista accesible: grupos, foco, Escape | browser 1440 | PASS |
-| NAV-13 | Volver a la entrada real | browser 1440 | PASS |
+| NAV-13 | Ir a la entrada real (salto) | browser 1440 | PASS |
+| NAV-13b | Caminar hasta la entrada (ruta) | unit + browser continuo | PASS |
+| NAV-10b | Firma completa (8 cambios) | unit (antes: FALLA) | PASS |
+| NAV-19 | «Ir directamente» confirmado (4 fallos y éxito) | browser 1440 y 1280 (antes: FALLA) | PASS |
+| NAV-20 | Destino en el 3D | browser 1440 | PASS |
+| NAV-21 | Recorrido continuo con controles reales | browser 1440 (antes: FALLA) | PASS |
 | NAV-14..18 | Atrás del sistema, etiquetas de estancias menos invasivas, ajuste fino del joystick, portada rediseñada, ZH | — | PENDIENTE (siguiente corte) |
 | UX-01 | Un plano en la visita (editor y archivo) | browser + `ent01-preview` | PASS |
 | UX-02 | Una salida en el archivo; sin controles del editor | `ent01-preview` 1440 y 390 | PASS |
@@ -121,4 +148,16 @@ No se ha modificado código de Blueprint (`bpdp/runtime/blueprint-app.js`, `bpdp
 | DATA-01 | Proyecto, historial y biblioteca intactos; sin peticiones externas | browser 1440 | PASS |
 | PERF-01 | Sin recálculo por fotograma; un cálculo < 400 ms | unit + browser | PASS |
 
-Navegadores: solo **Chromium** (Playwright 1243). Firefox y WebKit no se han ejecutado en este entorno: no se declara PASS para ellos.
+Navegadores: **Chromium** (Playwright 1243). **Firefox: NOT_RUN. WebKit: NOT_RUN.**
+
+## 10. Solicitud de auditoría independiente (Codex)
+
+Se pide a Codex una auditoría independiente de `claude/nav3d-waypoint` en el HEAD publicado en el informe, sin fusionar ni abrir PR. Alcance:
+
+1. **A1:** comprobar que `RubikNav3DWaypoint.signature` cambia con cualquier mutación de geometría que altere `FloorPlanPresentationRoute.plan`. Probar mutaciones propias además de las 8 de `NAV-10b`. Comprobar también que el alcance (`scope`) solo cambia con el proyecto o la planta.
+2. **A2:** intentar provocar un «Salto de cámara a…» sin que la cámara esté dentro de la estancia. Caminos: `RubikNav3D.direct`, alternativas de ruta imposible, cambio de planta.
+3. **A3:** confirmar que el marcador 3D no crea renderizador ni bucle, no entra en `walkAim` ni en la selección, y se libera (`View3D.waypointMarker === null`) en cancelación, llegada, salida del paseo y salida del 3D.
+4. **A4:** «Caminar hasta la entrada» en un plano sin `door.entry`: no debe aparecer ningún destino ni acceso inventado.
+5. **A5:** reproducir el recorrido continuo (`P1 recorrido continuo…` en `tests/nav3d-waypoint.browser.test.cjs`) y revisar que no usa `K.standAt`.
+6. **Regresión:** ejecutar `nav3d.browser`, `walk-controls`, `presentation-route`, `ft3d-8-delivery`, `ent01-preview` y las pruebas NAV, y caracterizar cualquier tiempo agotado.
+7. **Navegadores:** Firefox y WebKit si el entorno lo permite. Si no, mantener NOT_RUN.
