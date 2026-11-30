@@ -28,6 +28,12 @@ Prevalece el texto del contrato (§6):
 |---|---|
 | «Puño cerrado → pasar del plano al 3D / detener» | El puño **detiene y bloquea; nunca avanza** de escena (§8). Del plano al 3D se pasa señalando a la derecha |
 | «Entregar en la misma PR activa (#324) o en una de continuación» | **No alterar #324** (§2). Se entrega en esta rama aislada, sin PR productiva sin autorización |
+| «Gestión de la cámara: encender al entrar al módulo» | **La cámara solo se activa por decisión voluntaria de la persona, nunca automáticamente al entrar** (§12; ratificado por el propietario el 30/11/2026). Al entrar está apagada y la experiencia funciona sin ella |
+
+**Aprobación del propietario (30/11/2026) sobre `e309a95e`:**
+- Registro aprobado. A-08 sigue en fase 2 y no se adelanta su implementación ni se interrumpe la fase 1.
+- Cuando llegue su turno, el **primer corte obligatorio** es la corrección de privacidad de la cámara.
+- Mientras tanto, **V1 sigue en NO-GO y no se promueve**.
 
 ## 1. Prueba humana del propietario sobre la versión actual
 
