@@ -144,6 +144,22 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
     - Cubren búsqueda, bloqueo por unidad, revisión, cancelación sin cambios, aplicación y recarga con persistencia (#323).
   - **Pendiente:** PR de integración y su CI, Preview del SHA, G7 de Codex sobre la composición y G8 del propietario.
 
+**C-02b — Cero fallos heredados en master** (decisión del propietario, 30/11/2026).
+
+- Objetivo: que master no tenga pruebas en rojo. Va justo después de C-02 y antes de C-03.
+- Fallos conocidos y registrados:
+  - G-02;
+  - R2 P16;
+  - Estudio de imágenes;
+  - `tour-recorder` V1 l.83 (queda en pantalla un texto «grabar/record»);
+  - el fallo «de entorno» de la regresión de C-01.
+- Método:
+  1. Reproducir la regresión completa sobre el master vigente y listar **todo** lo que esté en rojo, con evidencia.
+  2. Corregir cada fallo en un cambio mínimo con su prueba, respetando la política de defectos heredados (§3): sin relajar aserciones ni cambiar funciones ajenas.
+  3. Si un fallo resulta ser una aserción obsoleta, se documenta y se pide decisión antes de cambiarla.
+  4. Se cierra con los mismos gates que el resto de candidatos y con la verificación de master tras la fusión.
+- **Decisión:** obligatorio antes de C-03; responsable, Claude Code 1.
+
 **C-03 — §5.3 Presupuestar y Analizar.**
 
 - Rama: claude/ux-presupuestar-analizar@32de044cd9cd6a6ec2c58d0f63fb97049d693ddb. Regresión local publicada 153/153 en su contexto histórico; Preview/corte aprobados.
@@ -359,6 +375,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 30/11/2026 | 1.0.4 | C-02b «Cero fallos heredados en master» añadido a la cola tras C-02 (decisión del propietario). | **Cola: C-02 → C-02b → C-03.** |
 | 30/11/2026 | 1.0.3 | C-01: G7 PASS de Codex, G8 del propietario (Safari real), fusión de #324 sobre `7f586f01` → master `e63ad7f9` y verificación de rutas críticas 32/32. A-08: Gesture Labs V1 en NO-GO y V2 registrado. C-02: composición iniciada (Claude Code 1). | **C-01 INTEGRADO. C-02 en cierre.** |
 | 30/11/2026 | 1.0.2 | C-01 #324: corrección del bloqueo MP4 de P10 (WebCodecs + `FloorPlanConstructionMp4`), evidencia y batería para WebKit (Claude Code 1). | **C-01 en HOLD hasta el G7 dirigido de Codex en WebKit Windows.** |
 | 30/11/2026 | 1.0.1 | C-01 #324: composición con `a0a6e2a9`, evidencia del vídeo avc3 y estado G0–G8 (Claude Code 1). Rama `claude/integracion-cabecera-entregar`; código = `7cea42dd`. | **C-01 en cierre: pendiente full-regression, G7 Codex y G8 propietario.** |
