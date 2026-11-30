@@ -125,6 +125,10 @@ test(`teléfono ${viewport.width}x${viewport.height}: lista como hoja inferior, 
     await page.waitForFunction(()=>View3D.walking()&&!View3D.navState.busy&&!document.querySelector('#nav3dMap').hidden);
     assert.deepEqual(await visibleMaps(page),['nav3dMap']);
     if(await page.locator('#nav3dMapPanel').isHidden())assert.ok(viewport.height<520,'solo en horizontal empieza plegado');
+    // INTRODUCCIÓN: solo «Empezar el recorrido»; las acciones del destino llegan al empezar.
+    if(await page.locator('#walkStart').isVisible()){await page.waitForFunction(()=>document.querySelector('#nav3dWay').hidden);
+      await page.locator('#walkStart').tap();await page.locator('#joy').waitFor({state:'visible'});}
+    await page.waitForFunction(()=>!document.querySelector('#nav3dWay').hidden);
     await page.locator('#nav3dWayPick').tap();const vp=page.viewportSize(),sheet=await K.box(page,'#nav3dDest');
     assert.ok(sheet.left>=0&&sheet.right<=vp.width&&sheet.top>=0&&sheet.bottom<=vp.height,'hoja dentro de la pantalla '+JSON.stringify(sheet));
     for(const b of await page.locator('#nav3dDest li .btn').all())if(await b.isVisible())assert.ok((await b.boundingBox()).height>=43,'toque de 44 px');
@@ -137,7 +141,6 @@ test(`teléfono ${viewport.width}x${viewport.height}: lista como hoja inferior, 
     assert.equal(await page.locator('#nav3dMapToggle').innerText(),'Mostrar plano');assert.equal(await page.locator('#nav3dWayStatus').isVisible(),true);
     const mapBox=await K.box(page,'#nav3dMap');assert.ok(mapBox.right<=vp.width&&mapBox.bottom<=vp.height,'el plano cabe');
     // El joystick no queda tapado por el plano ni por la guía.
-    await page.evaluate(()=>document.querySelector('#walkStart')?.click());
     if(await page.locator('#joy').isVisible())assert.equal(K.overlaps(await K.box(page,'#joy'),mapBox),false,'el plano no tapa el joystick');
     await page.screenshot({path:require('node:path').join(require('node:os').tmpdir(),`nav3d-waypoint-${viewport.width}x${viewport.height}.png`)});
     assert.deepEqual(watch.errors,[]);assert.deepEqual(watch.external,[]);
