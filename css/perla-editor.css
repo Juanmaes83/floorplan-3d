@@ -632,5 +632,6 @@ body.perla #guideBar .guide-identity{flex:1 1 100%;min-width:0;width:auto!import
 body.perla.perla-guide-open #perlaPrimary{display:none!important}
 @media (min-width:1101px){body.perla.perla-guide-open #guideBar:not([hidden]){right:calc(var(--perla-inspector-w,300px) + 14px);width:min(560px,calc(100vw - var(--perla-inspector-w,300px) - 290px))}}
 /* §5.2 · En la ficha Presupuesto, el Asistente va en su propia fila al final, nunca sobre encabezados, celdas ni «Revisado». */
-/* C-02: el acceso ocupa solo su botón (alineado a la derecha) para que todo su recuadro sea pulsable, como en los demás diálogos. */
-#budgetDialog>#assistantAccess{position:static!important;margin:12px 0 0 auto!important;inset:auto!important;transform:none!important}
+/* C-02: en todos los anchos (también ≤760 px, donde «dialog #assistantAccess» lo hace fila centrada), el acceso ocupa solo su
+   botón, alineado a la derecha en su propia fila al final: la zona pulsable coincide con el botón visible. */
+#budgetDialog>#assistantAccess{position:static!important;display:block!important;width:max-content!important;max-width:100%!important;margin:12px 0 calc(8px + env(safe-area-inset-bottom)) auto!important;padding:0!important;border:0!important;background:none!important;inset:auto!important;transform:none!important}

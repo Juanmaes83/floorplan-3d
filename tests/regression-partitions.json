@@ -3,6 +3,7 @@
  "blocking": [
   "tests/auditoria-324.browser.test.cjs",
   "tests/bc3-comparar-aplicar.browser.test.cjs",
+  "tests/c02-asistente-presupuesto.browser.test.cjs",
   "tests/bc3-revision-humana.browser.test.cjs",
   "tests/cabecera-proyectos.browser.test.cjs",
   "tests/dossier-cliente.browser.test.cjs",

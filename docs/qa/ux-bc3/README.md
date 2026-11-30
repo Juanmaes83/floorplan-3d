@@ -69,3 +69,17 @@ explicado por unidad), `r4-revisar-presupuesto-1440` (tras aplicar ROBLE). Escri
 - CI: no ejecutada (los workflows no se disparan en ramas `claude/…`).
 - Aprobación humana: sí (ver arriba). Fusión, activación y producción: decisión aparte.
 - Hecho: §5.2 completo. Falta: nada en este corte. Decisión del propietario: integración.
+
+## C-02 · Integración sobre master `e63ad7f9` y G7 de Codex (30/11/2026)
+
+**Asistente en la ficha Presupuesto.** Va en su propia fila al final del diálogo, alineado a la derecha. Su zona pulsable coincide con el botón visible a cualquier ancho. A ≤760 px se anula la regla general `dialog #assistantAccess`, que lo convertía en una fila centrada de 316 px.
+
+Prueba permanente y bloqueante: `tests/c02-asistente-presupuesto.browser.test.cjs`, a 1440 y 390 px. Comprueba:
+- que el acceso es el último elemento del diálogo;
+- que su alto y su ancho son los del botón y que está alineado a la derecha, en su propia fila;
+- que pulsar junto a cada borde abre el panel y que Escape lo cierra sin cerrar el presupuesto;
+- que ninguna casilla «Revisado» queda tapada.
+
+Falla con `f94dea14` a 390 px y pasa con la corrección. Capturas en [`c02-g7/`](c02-g7/).
+
+**Historial desde el proyecto de ejemplo.** Es un defecto heredado de master: la identidad de la entrada del ejemplo cambia en cada carga. La corrección toca la persistencia compartida, así que se presenta aparte como diagnóstico y propuesta y no forma parte de este cambio.
