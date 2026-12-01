@@ -147,7 +147,19 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
   - Defectos que la CI encontró y se corrigieron:
     1. Las dos pruebas BC3 no estaban registradas en `tests/regression-partitions.json`. Ahora están en la partición bloqueante.
     2. **Defecto real de la rama BC3:** el acceso del Asistente en Presupuesto ocupaba todo el ancho del diálogo y un clic fuera del botón no abría el panel. Lo detectó la prueba bloqueante `e2-comparativas`. Ahora el acceso ocupa solo su botón, como en los demás diálogos. `e2-comparativas` 14/14.
-  - **Pendiente:** G7 de Codex sobre `f94dea14` y G8 del propietario.
+  - **G7 de Codex sobre `f94dea14` (30/11): HOLD**, con dos criterios abiertos:
+    1. El Asistente en Presupuesto a 390 px.
+    2. El historial BC3 desde el proyecto de ejemplo. Es heredado de master.
+  - **Criterio 1, resuelto en `ae462f43d6b6f241d164b2903f24bd1d2f21f0ed`**, con CI 30/30 y una prueba bloqueante nueva (`c02-asistente-presupuesto`).
+  - **Criterio 2, diagnóstico y propuesta fuera de #327:**
+    - Rama `claude/c02-identidad-ejemplo@90a72617`.
+    - Causa: sin sesión de persistencia (Preview y Production), la entrada del ejemplo cambiaba de identidad en cada carga. Afecta a unos 20 módulos que guardan datos por entrada.
+    - Propuesta: identidad determinista hasta la primera escritura de la colección.
+    - Pruebas: falla en master y pasa con la propuesta. Regresión de navegador 251/252; el único rojo es R2 P16, heredado.
+  - **Pendiente:**
+    - nuevo G7 de Codex sobre `ae462f43` y sobre la propuesta ([entrega](https://github.com/Juanmaes83/floorplan-3d/pull/327#issuecomment-7296351902));
+    - decisión: incorporar la propuesta a #327 o integrarla como candidato propio tras C-02;
+    - G8 del propietario.
 
 **C-02b — Cero fallos heredados en master** (decisión del propietario, 30/11/2026).
 
@@ -164,6 +176,11 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
   3. Si un fallo resulta ser una aserción obsoleta, se documenta y se pide decisión antes de cambiarla.
   4. Se cierra con los mismos gates que el resto de candidatos y con la verificación de master tras la fusión.
 - **Decisión:** obligatorio antes de C-03; responsable, Claude Code 1.
+- **Estado según Codex (01/12/2026):**
+  - En sus pruebas dirigidas sobre `e63ad7f9` pasaron G-02, R2 P16 y Estudio de imágenes.
+  - La última ejecución completa de la partición historical en master fue la de `dacb5d39`: 35 suites, sin rojos.
+  - **Para `e63ad7f9`, la partición historical completa está NOT_RUN.**
+- **Observación local (Claude Code 1):** `presentation` · «R2 P16 … 1440x900» falla en master `e63ad7f9`, dos veces de dos, en Chromium sin GPU. La parada seleccionada se sale 12 px de la tarjeta. Hay que clasificarlo por entorno.
 
 **C-03 — §5.3 Presupuestar y Analizar.**
 
