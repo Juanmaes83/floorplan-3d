@@ -37,6 +37,7 @@ El encargo los declara opcionales. Si se recuperan en fase 2, el contrato está 
   - Curva cuadrática: con poco recorrido el paso es lento y el giro fino.
   - El teclado de escritorio no cambia. El joystick del recorrido del editor gana el mismo giro; su entrada, sus controles y su salida no cambian.
 - **Ayuda:** dice «Joystick: arriba y abajo para avanzar, a los lados para girar». En inglés tiene su texto; en chino, el suyo.
+- **Tarjeta de entrada táctil del cliente:** nombra su salida real, «Salir de la visita», que vuelve a la portada. Antes nombraba «Salir del recorrido», el botón del editor, que en la visita ya no está.
 - **Inmersión en el teléfono** (`css/delivery-client.css`, `js/delivery-client.js`):
   - Una sola salida: «Salir de la visita».
   - Sin el Asistente sobre la escena.
@@ -51,15 +52,15 @@ El encargo los declara opcionales. Si se recuperan en fase 2, el contrato está 
 
 ## Evidencia
 
-**Vídeos del recorrido continuo** (Playwright + Chromium; se regeneran con [`herramientas/grabar-visita.cjs`](herramientas/grabar-visita.cjs)). Pasos y segundos en [`video/capitulos.json`](video/capitulos.json):
-- [`video/movil-390x844.mp4`](video/movil-390x844.mp4), 77 s:
+**Vídeos del recorrido continuo** (Playwright + Chromium). Se regeneran con [`herramientas/grabar-visita.cjs`](herramientas/grabar-visita.cjs), que graba en WebM; aquí van convertidos a MP4 H.264 para abrirlos en el móvil. Pasos y segundos en [`video/capitulos.json`](video/capitulos.json):
+- [`video/movil-390x844.mp4`](video/movil-390x844.mp4), 60 s:
   1. Entregar → «Revisar como cliente» → portada → «Explorar la vivienda».
   2. Joystick: avance corto, giro a cada lado, soltar y cancelar.
   3. Delante de una puerta y cruzarla con el joystick.
   4. Plano.
   5. Capa abierta y Escape.
   6. Atrás → portada → retomar en el mismo punto → salir.
-- [`video/escritorio-1440x900.mp4`](video/escritorio-1440x900.mp4), 68 s:
+- [`video/escritorio-1440x900.mp4`](video/escritorio-1440x900.mp4), 48 s:
   1. Cursor libre → mirada con el ratón → caminar.
   2. Esc → clic fuera (sigue en pausa) → plano al primer clic.
   3. Reanudar con el mismo encuadre → salir.
@@ -80,7 +81,31 @@ Todas revisadas: sin texto en chino.
 
 ## Pruebas
 
-RESULTADOS_PRUEBAS
+Local, Chromium headless, sobre esta rama (`CHROME` del entorno, `THREE_LOCAL_DIR` con el 3D local), una suite cada vez:
+
+| Suite | Resultado |
+|---|---|
+| `c05-visita-movil` (nueva, **bloqueante**) | **4/4** |
+| `visita-3d-controles` (§5.1, pasa a **bloqueante**) | 5/5 |
+| `walk-controls` | 8/8 (ver nota) |
+| `walk` | 2/2 |
+| `nav3d` | 6/6 |
+| `ent01-preview` | 3/3 |
+| `delivery-3d-link` | 1/1 |
+| `no-chinese-display` | 7/7 |
+| `integration-v1` | 3/3 |
+| `e2-comparativas` | 14/14 |
+| `client-share` | 2/2 |
+| `territory-integration` | 3/3 |
+| `presentation` | 58/59 |
+| Guarda de cobertura (`check-browser-test-coverage`) | 0 sin cubrir |
+
+- **`presentation`:** el único fallo es `R2 P16 long HTML-like room name … 1440x900`. Es el defecto previo de master que ya documentan §5.1 y NAV-3D: la última parada sobresale 12 px de la tarjeta. Es ajeno a este corte.
+- **`walk-controls`:** daba 6/8 sobre §5.1 sola (`e20644b9`), con los mismos dos fallos que en esta rama. Sus aserciones seguían esperando el comportamiento anterior a §5.1:
+  - reanudar pulsando en cualquier punto de la capa;
+  - el botón «Empezar el recorrido» en escritorio.
+  Se han alineado con §5.1 aprobado: se reanuda con «Reanudar recorrido» y el botón de escritorio es «Activar mirada con el ratón». No se ha quitado ninguna comprobación.
+- **Disco lleno:** una primera tanda falló porque el disco del entorno se llenó: el navegador se cerraba en segundos y apareció «FloorPlanPackage is not defined». Tras liberar espacio, todas las suites se repitieron completas.
 
 ## Límites
 
