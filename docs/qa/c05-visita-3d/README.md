@@ -128,7 +128,13 @@ Local, Chromium headless, sobre esta rama (`CHROME` del entorno, `THREE_LOCAL_DI
 
 **Validación con el Chromium de CI:**
 
-RESULTADOS_AVISO
+| Ejecución | `ade32c17` (antes) | Con la corrección |
+|---|---|---|
+| Caso de escritorio aislado, 10 veces | 7/10 (3 fallos en `:38:106`) | **10/10** |
+| `visita-3d-controles` completa, 3 veces | 4/5 en CI | **5/5, 5/5, 5/5** |
+| `c05-visita-movil` completa | 4/4 en CI | **4/4** |
+
+Detalle: [`aviso-captura/correccion-validacion.txt`](aviso-captura/correccion-validacion.txt). El producto no cambia, así que el resto de la evidencia de C-05 (regresión, vídeos, capturas y Preview) sigue siendo válida tal cual.
 
 ## Límites
 
