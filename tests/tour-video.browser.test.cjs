@@ -86,7 +86,8 @@ test('SCULPT plan and drone use the active project and the presentation recorder
  assert.match(await report.innerText(),/87,18 m²/);
  await report.locator('#planAnalysisInput').fill('3');
  await report.getByRole('button',{name:'Calcular',exact:true}).click();
- assert.match(await report.innerText(),/Retranqueo pendiente de parcela/);
+ // §5.3 (C-03, texto aprobado por el propietario el 27/11): sin parcela, la sección «Retranqueo» dice que falta la parcela y ofrece primero el emplazamiento.
+ assert.match(await report.innerText(),/Retranqueo[\s\S]*Falta la parcela\./);assert.equal(await report.locator('#planCheckSite').innerText(),'Configurar emplazamiento');
  await report.getByRole('button',{name:'Cerrar',exact:true}).click();
  await page.getByRole('button',{name:'Sol directo por estancia',exact:true}).click();
  assert.match(await report.innerText(),/Revisa la ubicación/);
