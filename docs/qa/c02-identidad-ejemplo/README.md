@@ -1,6 +1,10 @@
 # C-02 · Identidad del proyecto de ejemplo: diagnóstico y propuesta
 
-**Estado: PROPUESTA. No está incorporada a #327.** Toca la persistencia compartida (`js/project-library.js`). Según el G7 de Codex sobre `f94dea14`, se presenta antes de incorporarla.
+**Estado: INCORPORADA a la candidata de #327** por decisión del propietario del 01/12/2026, tras la verificación de Codex. Propuesta original en `claude/c02-identidad-ejemplo@90a72617`. Toca la persistencia compartida (`js/project-library.js`).
+
+**Límite de la corrección:**
+- Estabiliza la identidad de la entrada **para los cambios que se hagan a partir de ahora**.
+- Los historiales y demás registros que ya quedaron huérfanos con identidades aleatorias anteriores **quedan fuera de esta entrega**: no se migran.
 
 **Rama:** `claude/c02-identidad-ejemplo`, con base en master `e63ad7f9`.
 
