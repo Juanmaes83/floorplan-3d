@@ -88,12 +88,37 @@
   const x=btn(tx('Salir de la visita','Leave the visit','退出参观'),bar,'btn delivery-bar-exit');x.id='deliveryExit';x.onclick=leave;
  }
  let watch=0;
+ // ── C-05 · inmersión, Atrás por niveles y vuelta al mismo punto ──────────────────────────────────────────────────
+ // En el teléfono la visita pide pantalla completa (dentro del gesto que la abre; si el navegador no puede, la vista
+ // ocupa ya toda la pantalla y solo queda la barra con la salida). Atrás cierra primero la capa abierta (un diálogo) y,
+ // sin capas, vuelve a la portada: la revisión no cambia y «Explorar la vivienda» retoma la visita donde se dejó.
+ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function enterImmersive(){if(!touch||fsEl())return;const de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen;
+  if(req)try{Promise.resolve(req.call(de,{navigationUI:'hide'})).catch(()=>{});}catch{}}
+ function exitImmersive(){if(!fsEl())return;const x=document.exitFullscreen||document.webkitExitFullscreen;try{Promise.resolve(x?.call(document)).catch(()=>{});}catch{}}
+ let lastPose=null,visitEntry=false,skipPop=false;
+ // Atrás por niveles. Una capa abierta (diálogo modal) se cierra con la «petición de cierre» del navegador: en Android el
+ // gesto Atrás la cierra sin navegar, igual que Escape. Si un navegador sin ese mecanismo llega aquí con una capa abierta,
+ // se cierra y la visita conserva su entrada. Sin capas, Atrás vuelve a la portada. Solo se añaden entradas de historial
+ // dentro del gesto que abre la visita: Chrome salta con Atrás las añadidas sin gesto.
+ // En captura y sin propagar: el Atrás de la visita es de la visita (el enrutador del editor no debe actuar por él).
+ addEventListener('popstate',e=>{
+  if(skipPop){skipPop=false;e.stopImmediatePropagation();return;}
+  if(!visitEntry||mode==='gate')return;
+  e.stopImmediatePropagation();
+  const layer=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.closest('#deliveryGate')).pop();
+  if(layer){layer.close();history.pushState({rubikVisit:mode},'');return;}
+  visitEntry=false;leave({fromBack:true});
+ },true);
  async function visit(kind){
   gate.hidden=true;document.documentElement.classList.add('delivery-in-visit');mode=kind;
+  enterImmersive();if(!visitEntry){history.pushState({rubikVisit:kind},'');visitEntry=true;}
   try{
    if(kind==='walk'){
     if(!await app.enterPresentation3D())throw Error('3d');
-    showBar(tx('Exploración libre','Free exploration','自由探索'));document.querySelector('[data-mode="walk"]')?.click();openMap();
+    showBar(tx('Exploración libre','Free exploration','自由探索'));document.querySelector('[data-mode="walk"]')?.click();
+    if(lastPose&&lastPose.revision===snap?.revision)window.View3D?.setWalkPose?.(lastPose.pose);
+    openMap();
    }else{
     showBar(tx('Presentación preparada','Prepared presentation','预设展示'));seedPresentation();
     window.FloorPlanPresentation.open();
@@ -104,9 +129,12 @@
     watch=setInterval(()=>{if(mode!=='guided')return clearInterval(watch);const on=!!window.FloorPlanPresentation.active;if(on)seen=true;
      if((seen&&!on&&!document.querySelector('#presentationConfig[open]'))||(!seen&&Date.now()-since>90000))leave();},700);
    }
-  }catch{render('ready');}
+  }catch{exitImmersive();if(visitEntry){visitEntry=false;skipPop=true;history.back();}render('ready');}
  }
- function leave(){
+ function leave({fromBack=false}={}){
+  if(mode==='walk'){const pose=window.View3D?.walkPose?.();if(pose)lastPose={pose,revision:snap?.revision};}
+  exitImmersive();
+  if(visitEntry&&!fromBack){visitEntry=false;skipPop=true;history.back();}
   clearInterval(watch);closeMap();
   if(window.FloorPlanPresentation?.active)document.querySelector('#presentationClose')?.click();
   document.querySelector('#walkExit')?.offsetParent&&document.querySelector('#walkExit').click();
