@@ -26,6 +26,12 @@ const normal = {
 const defaultOutput = path.join(os.tmpdir(), 'rubik-sculpt-complex-' + process.pid);
 const output = process.env.RUBIK_SCULPT_EVIDENCE || defaultOutput;
 
+async function open(page, reload = false) {
+  if (reload) await page.reload();
+  else await page.goto(URL);
+  await page.waitForFunction(() => !document.getElementById('plan').disabled);
+}
+
 async function post(page, payload, endpoint = '/api/evaluate') {
   return page.evaluate(async ({payload, endpoint}) => {
     const response = await fetch(endpoint, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
@@ -64,7 +70,7 @@ async function save(page, control, filename) {
 }
 
 async function browserRun(page) {
-  await page.goto(URL);
+  await open(page);
   await calibrate(page);
   await submitTrace(page, 'area', lShape.points);
   for (const hole of lShape.holes) await submitTrace(page, 'hole', hole);
@@ -90,7 +96,7 @@ async function browserRun(page) {
   assert.deepEqual(doc.measurements.traces.map(t => [t.unit, t.value]), [['m2', 7.5], ['m2', 4], ['m', 7], ['m', 5], ['unit', 3]]);
   assert.deepEqual(doc.calculated.lines.map(t => t.subtotalNet), [287.5, 96, 45]);
   assert.equal(doc.calculated.totals.net.amount, 428.5);
-  await page.reload();
+  await open(page, true);
   assert.match(await page.locator('#total').innerText(), /428,50/);
   // The earlier laboratory saved applied flags and the report without a revision or a separate snapshot.
   await page.evaluate(() => {
@@ -100,7 +106,7 @@ async function browserRun(page) {
     delete saved.appliedReport;
     localStorage.setItem(key, JSON.stringify(saved));
   });
-  await page.reload();
+  await open(page, true);
   assert.match(await page.locator('#total').innerText(), /428,50/);
   assert.ok(await page.locator('#pdf').isEnabled());
   return {quantities: [7.5, 4, 7, 5, 3], net: 428.5};
@@ -111,9 +117,9 @@ async function concurrentRun(context, reverse = false) {
   const b = await context.newPage();
   const [writer, stale] = reverse ? [b, a] : [a, b];
   try {
-    await writer.goto(URL);
+    await open(writer);
     await calibrate(writer);
-    await stale.goto(URL);
+    await open(stale);
     await drawTrace(stale, 'line', bent.points);
     await submitTrace(writer, 'area', lShape.points);
     await writer.locator('#approve').click();
@@ -144,7 +150,7 @@ async function concurrentRun(context, reverse = false) {
     await stale.locator('#approve').click();
     await stale.locator('#apply').click();
     await stale.waitForFunction(() => document.getElementById('total').textContent.includes('256,00'));
-    await writer.reload();
+    await open(writer, true);
     assert.match(await writer.locator('#total').innerText(), /256,00/);
     return {preserved: 200, reapplied: 256, draftPreserved: true};
   } finally { await context.close(); }
@@ -154,9 +160,9 @@ async function simultaneousRun(context) {
   const a = await context.newPage();
   const b = await context.newPage();
   try {
-    await a.goto(URL);
+    await open(a);
     await calibrate(a);
-    await b.goto(URL);
+    await open(b);
     await drawTrace(a, 'area', adjacent.points);
     await drawTrace(b, 'line', bent.points);
     // Both saves queue against the same snapshot before either can write it.
@@ -198,7 +204,7 @@ async function simultaneousRun(context) {
     }
   }
   try {
-    await page.goto(URL);
+    await open(page);
     const send = async (traces, override = {}) => post(page, {...normal, traces, ...override});
     const status = async (traces, override) => (await send(traces, override)).status;
     await check('L cóncava, dos deducciones, zona adyacente, polilínea y diagonal 3-4-5', async () => {

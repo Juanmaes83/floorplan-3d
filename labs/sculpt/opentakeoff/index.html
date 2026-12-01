@@ -7,6 +7,7 @@
 <title>RUBIK · Medición sobre plano PDF</title>
 <style>
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{font:15px/1.5 system-ui;color:#172d32;background:#f1f3f1;--ink:#20484d;--line:#cbd6d2}
 body{margin:0} header{background:#153f44;color:white;padding:18px max(24px,calc((100vw - 1200px)/2));font-weight:700}
 main{max-width:1248px;margin:auto;padding:24px} h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.15;margin:0 0 7px}
@@ -19,6 +20,8 @@ button,select,input{font:inherit;border:1px solid #aebfba;border-radius:6px;padd
 button{cursor:pointer} button.primary{background:#20595d;color:#fff;border-color:#20595d} button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:2px solid #237f93;outline-offset:2px} input{width:7em}
 #sheet{display:block;width:100%;height:auto;background:#fafbf8;border:1px solid var(--line);touch-action:manipulation;cursor:crosshair}
+#sheet.portrait{max-height:720px}
+#snapOn{width:auto}
 #status{min-height:3em;font-weight:600;margin:8px 0 0;color:var(--ink)} #status[data-error=true]{color:#8f2f24}
 table{width:100%;border-collapse:collapse;font-size:.88rem} th,td{padding:5px;text-align:left;border-bottom:1px solid #dfe7e4}
 a{color:#245b62}.total{font-weight:700;margin:8px 0}
@@ -35,10 +38,16 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
 <div class="columns">
 <section class="card" aria-label="Plano y trazados">
   <div class="row"><label for="plan">Plano de ensayo</label>
-  <select id="plan"><option value="vector">V‑01 · Vectorial</option><option value="scan">R‑01 · Rasterizado</option></select>
+  <select id="plan" disabled><option value="vector">V‑01 · Vectorial</option><option value="scan">R‑01 · Rasterizado</option><option value="expediente">Expediente de reforma</option><option value="rotado">R‑90 · Escaneado girado</option></select>
   <a id="source" href="/fixtures/vector.pdf" target="_blank" rel="noopener">Ver PDF fuente</a></div>
+  <div class="row" id="sheetNavigation" hidden>
+    <label for="sheetSelect">Hoja</label><select id="sheetSelect"></select>
+    <label for="revisionSelect">Revisión</label><select id="revisionSelect"></select>
+  </div>
+  <p class="micro" id="sheetInfo"></p>
   <svg id="sheet" viewBox="0 0 720 480" role="img" aria-label="Plano de reforma con cotas y trazados">
     <image id="preview" width="720" height="480"></image><g id="drawing" pointer-events="none"></g>
+    <circle id="snapDot" r="5" fill="#08738a" stroke="white" stroke-width="1.5" pointer-events="none" style="display:none"></circle>
   </svg>
   <div id="conflict" class="conflict" hidden>
     <p role="alert">Otra pestaña guardó una revisión de esta hoja. El presupuesto guardado se conserva. Carga esa revisión y comprueba tu borrador antes de guardar.</p>
@@ -49,14 +58,15 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
 <section aria-label="Herramientas de medición">
   <div class="card">
     <h2>Calibrar y medir</h2>
-    <div class="row"><label for="tool">Herramienta</label><select id="tool">
+    <div class="row"><label for="tool">Herramienta</label><select id="tool" disabled>
       <option value="primary">Primera cota</option><option value="check">Segunda cota</option>
       <option value="area">Superficie</option><option value="hole">Deducción</option>
       <option value="line">Longitud</option><option value="count">Recuento</option>
     </select></div>
     <div class="row" id="metreRow"><label for="metres">Cota en metros</label><input id="metres" type="number" min="0.001" step="any"></div>
+    <div class="row" id="snapRow" hidden><label><input type="checkbox" id="snapOn"> Ajustar a extremos vectoriales</label></div>
     <p id="instruction" class="micro"></p>
-    <div class="row"><button id="finish" class="primary">Guardar trazado</button><button id="undo">Quitar último punto</button><button id="discard">Descartar borrador</button></div>
+    <div class="row"><button id="finish" class="primary" disabled>Guardar trazado</button><button id="undo" disabled>Quitar último punto</button><button id="discard" disabled>Descartar borrador</button></div>
   </div>
   <div class="card">
     <h2>Revisión y presupuesto</h2>
@@ -64,8 +74,8 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
     <table><thead><tr><th>Concepto</th><th>En revisión</th><th>Aplicada</th><th>Importe</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="total" id="total"></p>
     <p id="budgetState" class="micro" role="status"></p>
-    <div class="row"><button id="remove">Quitar última medición</button><button id="approve" class="primary">Aprobar mediciones</button><button id="apply">Aplicar al presupuesto</button></div>
-    <div class="row"><button id="pdf">PDF marcado</button><button id="report">Informe y presupuesto JSON</button></div>
+    <div class="row"><button id="remove" disabled>Quitar última medición</button><button id="approve" class="primary" disabled>Aprobar mediciones</button><button id="apply" disabled>Aplicar al presupuesto</button></div>
+    <div class="row"><button id="pdf" disabled>PDF marcado</button><button id="report" disabled>Informe y presupuesto JSON</button></div>
     <p class="micro">Precios sintéticos sin IVA. La aprobación se refiere a las cantidades.</p>
   </div>
 </section>

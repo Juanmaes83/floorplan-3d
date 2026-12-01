@@ -22,8 +22,10 @@ let focusedKind = null;
 let storedSnapshot;
 let conflict = false;
 let sharedSegments = [];
+let catalogue = [];
+let activeSheet;
 
-const savedKey = () => 'sculpt-opentakeoff-v1-' + $('plan').value;
+const savedKey = () => 'sculpt-opentakeoff-v1-' + activeSheet.key;
 const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null});
 
 function status(message, error = false) {
@@ -32,15 +34,16 @@ function status(message, error = false) {
 }
 
 function budget() {
-  const projectId = 'reforma-sintetica-' + $('plan').value;
-  const model = budgetCore.createBudget({id: 'sculpt-' + projectId, subject: {type: 'project', id: projectId}});
+  const projectId = 'reforma-sintetica-' + activeSheet.document;
+  const budgetId = 'sculpt-reforma-sintetica-' + activeSheet.key;
+  const model = budgetCore.createBudget({id: budgetId, subject: {type: 'project', id: projectId}});
   const traces = state.appliedReport?.traces || [];
   model.items = Object.entries(labels).map(([kind, description]) => {
     const sources = traces.filter(t => t.kind === kind);
     const unit = {area: 'm2', line: 'm', count: 'unit'}[kind];
     const quantity = sources.length
       ? budgetCore.manualQuantity({value: sources.reduce((sum, t) => sum + t.value, 0), unit, status: 'measured',
-          label: 'PDF ' + state.appliedReport.sheet + ' · ' + sources.map(t => t.id).join(', ')})
+          label: 'PDF ' + state.appliedReport.sheet + ' · ' + (state.appliedReport.revision || 'R1') + ' · ' + sources.map(t => t.id).join(', ')})
       : budgetCore.quantityFrom7A({value: null, unit, status: 'unavailable', complete: false, ref: {kind}});
     return budgetCore.createItem({id: kind, description, quantity, ...budgetCore.manualPrice({unitPrice: prices[kind]})});
   });
@@ -71,6 +74,7 @@ function paint(kind, points, closed = false, pending = false, emphasis = false) 
 }
 
 function render() {
+  const canMeasure = activeSheet.measurable && !conflict;
   const kind = $('tool').value;
   $('metreRow').hidden = !['primary', 'check'].includes(kind);
   $('metreRow').style.display = $('metreRow').hidden ? 'none' : '';
@@ -110,7 +114,7 @@ function render() {
       link.setAttribute('aria-pressed', String(focusedKind === line.id));
       link.onclick = () => {
         focusedKind = focusedKind === line.id ? null : line.id;
-        status(focusedKind ? 'Hoja ' + state.report.sheet + ' · trazado ' + data.map(t => t.id).join(', ') : 'Trazados de la hoja.');
+        status(focusedKind ? 'Hoja ' + state.report.sheet + ' · trazado ' + data.map(t => t.id).join(', ') + ' · ' + activeSheet.revision : 'Trazados de la hoja.');
         $('sheet').scrollIntoView({block: 'nearest'});
         render();
         [...$('rows').querySelectorAll('button')].find(button => button.textContent === line.description)?.focus({preventScroll: true});
@@ -128,13 +132,14 @@ function render() {
     ? 'Se conserva el presupuesto aplicado hasta que apruebes y apliques las mediciones nuevas.' : '';
   $('conflict').hidden = !conflict;
   $('loadSaved').disabled = busy;
-  $('plan').disabled = $('tool').disabled = busy;
-  $('finish').disabled = busy || conflict || draft.length === 0;
+  $('plan').disabled = $('sheetSelect').disabled = $('revisionSelect').disabled = busy;
+  $('tool').disabled = busy || !activeSheet.measurable;
+  $('finish').disabled = busy || !canMeasure || draft.length === 0;
   $('undo').disabled = $('discard').disabled = busy || draft.length === 0;
-  $('remove').disabled = busy || conflict || !state.traces.length;
-  $('approve').disabled = busy || conflict || draft.length > 0 || !state.report?.traces.length || state.approved;
-  $('apply').disabled = busy || conflict || draft.length > 0 || !state.approved;
-  $('pdf').disabled = $('report').disabled = busy || conflict || !state.appliedReport;
+  $('remove').disabled = busy || !canMeasure || !state.traces.length;
+  $('approve').disabled = busy || !canMeasure || draft.length > 0 || !state.report?.traces.length || state.approved;
+  $('apply').disabled = busy || !canMeasure || draft.length > 0 || !state.approved;
+  $('pdf').disabled = $('report').disabled = busy || !canMeasure || !state.appliedReport;
 }
 
 function loadSaved() {
@@ -146,14 +151,44 @@ function loadSaved() {
   focusedKind = null;
 }
 
-function load() {
-  const plan = $('plan').value;
-  $('preview').setAttribute('href', '/fixtures/' + plan + '.png');
-  $('source').href = '/fixtures/' + plan + '.pdf';
+function options(element, values, preferred) {
+  element.replaceChildren(...values.map(([value, label]) => new Option(label, value)));
+  if (values.some(([value]) => value === preferred)) element.value = preferred;
+}
+
+function chooseSheet(keepPosition = false) {
+  const documentId = $('plan').value;
+  const entries = catalogue.filter(sheet => sheet.document === documentId);
+  const revision = keepPosition ? $('revisionSelect').value : '';
+  const sheetId = keepPosition ? $('sheetSelect').value : '';
+  const revisions = [...new Set(entries.map(sheet => sheet.revision))].reverse();
+  options($('revisionSelect'), revisions.map(value => [value, value]), revision);
+  const sheets = entries.filter(sheet => sheet.revision === $('revisionSelect').value);
+  options($('sheetSelect'), sheets.map(sheet => [sheet.id, sheet.id + ' · ' + sheet.label]), sheetId);
+  $('sheetNavigation').hidden = entries.length === 1;
+  load(sheets.find(sheet => sheet.id === $('sheetSelect').value));
+}
+
+function load(sheet) {
+  activeSheet = sheet;
+  $('preview').setAttribute('href', sheet.preview);
+  $('preview').setAttribute('width', sheet.width);
+  $('preview').setAttribute('height', sheet.height);
+  $('sheet').setAttribute('viewBox', '0 0 ' + sheet.width + ' ' + sheet.height);
+  $('sheet').classList.toggle('portrait', sheet.height > sheet.width);
+  $('source').href = sheet.pdf + '#page=' + sheet.page;
+  $('sheetInfo').textContent = sheet.id + ' · ' + sheet.revision + ' · Hoja ' + sheet.page + ' de ' + sheet.pageCount
+    + (sheet.rotation ? ' · Rotación PDF de ' + sheet.rotation + '°' : '');
+  $('snapRow').hidden = !sheet.snap.length;
+  $('snapOn').checked = sheet.document === 'expediente' && sheet.snap.length > 0;
+  $('snapDot').style.display = 'none';
   loadSaved();
   draft = [];
   $('tool').value = state.report ? 'area' : state.primary ? 'check' : 'primary';
-  status(state.appliedReport ? 'Partidas y mediciones recuperadas de esta hoja.' : 'Selecciona los puntos sobre el plano.');
+  if (!sheet.measurable) status('Hoja de detalle. Excluida del presupuesto.');
+  else if (state.appliedReport) status('Partidas y mediciones recuperadas de esta hoja.');
+  else if (sheet.revision !== 'R1' && !state.primary) status('Revisión pendiente de medir. Las cantidades de la revisión anterior siguen disponibles en su hoja.');
+  else status('Selecciona los puntos sobre el plano.');
   render();
 }
 
@@ -168,7 +203,7 @@ async function request(path, data) {
 }
 
 async function validate(next) {
-  return (await request('/api/evaluate', {...next, plan: $('plan').value})).json();
+  return (await request('/api/evaluate', {...next, plan: activeSheet.key, sourceSha256: activeSheet.sourceSha256})).json();
 }
 
 async function commit(next) {
@@ -188,7 +223,7 @@ async function commit(next) {
 }
 
 async function action(callback) {
-  if (busy) return;
+  if (busy || !activeSheet) return;
   busy = true;
   sharedSegments = [];
   render();
@@ -206,7 +241,8 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-$('plan').onchange = load;
+$('plan').onchange = () => chooseSheet();
+$('sheetSelect').onchange = $('revisionSelect').onchange = () => chooseSheet(true);
 $('tool').onchange = () => { draft = []; sharedSegments = []; render(); };
 $('loadSaved').onclick = () => {
   loadSaved();
@@ -214,19 +250,45 @@ $('loadSaved').onclick = () => {
   render();
 };
 window.addEventListener('storage', event => {
-  if (event.storageArea !== localStorage || (event.key !== savedKey() && event.key !== null)) return;
+  if (!activeSheet || event.storageArea !== localStorage || (event.key !== savedKey() && event.key !== null)) return;
   if (localStorage.getItem(savedKey()) !== storedSnapshot) {
     conflict = true;
     render();
   }
 });
+function sheetPoint(event) {
+  const matrix = $('sheet').getScreenCTM();
+  const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+  if (pt.x < 0 || pt.x > activeSheet.width || pt.y < 0 || pt.y > activeSheet.height) return null;
+  let nearest = null;
+  let distance = 9;
+  if ($('snapOn').checked) {
+    for (const point of activeSheet.snap) {
+      const screen = new DOMPoint(...point).matrixTransform(matrix);
+      const pixels = Math.hypot(screen.x - event.clientX, screen.y - event.clientY);
+      if (pixels < distance) { distance = pixels; nearest = point; }
+    }
+  }
+  return {point: nearest || [Math.round(pt.x), Math.round(pt.y)], snapped: !!nearest};
+}
+
+$('snapOn').onchange = $('sheet').onpointerleave = () => { $('snapDot').style.display = 'none'; };
+$('sheet').onpointermove = event => {
+  if (!activeSheet?.measurable || busy) return;
+  const hit = sheetPoint(event);
+  const dot = $('snapDot');
+  dot.style.display = hit?.snapped ? '' : 'none';
+  if (hit?.snapped) {
+    dot.setAttribute('cx', hit.point[0]);
+    dot.setAttribute('cy', hit.point[1]);
+  }
+};
 $('sheet').onclick = event => {
-  if (busy) return;
-  const sheet = $('sheet');
-  const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(sheet.getScreenCTM().inverse());
-  if (pt.x < 0 || pt.x > 720 || pt.y < 0 || pt.y > 480) return;
+  if (!activeSheet?.measurable || busy) return;
+  const hit = sheetPoint(event);
+  if (!hit) return;
   sharedSegments = [];
-  draft.push([Math.round(pt.x), Math.round(pt.y)]);
+  draft.push(hit.point);
   render();
 };
 $('undo').onclick = () => { draft.pop(); sharedSegments = []; render(); };
@@ -294,8 +356,12 @@ $('report').onclick = () => {
 };
 $('pdf').onclick = () => action(async () => {
   const report = state.appliedReport;
-  const response = await request('/api/export', {plan: report.plan, ...report.references, traces: report.traces, approved: true});
-  download(await response.blob(), report.sheet + '-marcado.pdf');
+  const response = await request('/api/export', {plan: report.plan, ...report.references, traces: report.traces,
+    sourceSha256: report.sourceSha256, approved: true});
+  download(await response.blob(), report.sheet + '-' + (report.revision || 'R1') + '-marcado.pdf');
   status('PDF marcado descargado.');
 });
-load();
+fetch('/api/sheets').then(response => response.json()).then(sheets => {
+  catalogue = sheets;
+  chooseSheet();
+}).catch(() => status('No se pudo abrir el catálogo de planos.', true));

@@ -3,6 +3,8 @@ from pathlib import Path
 from subprocess import run
 from tempfile import TemporaryDirectory
 
+from pypdf import PdfReader, PdfWriter
+
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 
@@ -63,7 +65,29 @@ def preview(pdf, target, dpi):
     run(["pdftoppm", "-r", str(dpi), "-singlefile", "-png", str(pdf), str(target)], check=True)
 
 
-if __name__ == "__main__":
+def make_catalogue():
+    from sheet_sources import SHEETS
+    with TemporaryDirectory() as temp:
+        temp = Path(temp)
+        for revision, width in (("r1", 4), ("r2", 5)):
+            plan(temp / "baja.pdf", width, 60, 3, f"A-01 · Planta baja · {revision.upper()}")
+            plan(temp / "alta.pdf", 5, 50, 2, "A-02 · Planta alta")
+            plan(temp / "detalle.pdf", 4, 60, 3, "D-01 · Detalle · Excluido del cómputo")
+            writer = PdfWriter()
+            for name in ("baja", "alta", "detalle"):
+                writer.append(temp / f"{name}.pdf")
+            writer.write(ROOT / f"expediente-{revision}.pdf")
+        writer = PdfWriter(clone_from=str(ROOT / "scan.pdf"))
+        writer.pages[0].rotate(90)
+        writer.write(ROOT / "scan-rotado.pdf")
+    for key, sheet in SHEETS.items():
+        if key in {"vector", "scan"}:
+            continue
+        run(["pdftoppm", "-r", "96", "-f", str(sheet.page), "-l", str(sheet.page),
+             "-singlefile", "-png", str(sheet.pdf), str(ROOT / key)], check=True)
+
+
+def make_original_plans():
     ROOT.mkdir(exist_ok=True)
     plan(ROOT / "vector.pdf", 4, 60, 3, "V-01 · PDF vectorial")
     with TemporaryDirectory() as temp:
@@ -75,3 +99,12 @@ if __name__ == "__main__":
         c.save()
     for name in ("vector", "scan"):
         preview(ROOT / f"{name}.pdf", ROOT / name, 96)
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--catalogue-only", action="store_true", help="Conserva los dos PDF de los ensayos anteriores.")
+    if not parser.parse_args().catalogue_only:
+        make_original_plans()
+    make_catalogue()

@@ -1,5 +1,4 @@
-"""Loopback-only SCULPT demo for the two bundled synthetic PDF sources."""
-import hashlib
+"""Loopback-only SCULPT demo for the bundled synthetic PDF catalogue."""
 import io
 import json
 import math
@@ -13,9 +12,9 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
 from shapely.geometry import LineString, MultiPoint, Polygon
 
+from sheet_sources import SHEETS, catalogue, display_box
+
 ROOT = Path(__file__).resolve().parent
-PLANS = {"vector": "V-01", "scan": "R-01"}
-W, H = 720, 480
 KINDS = {"area": "m2", "line": "m", "count": "unit"}
 
 
@@ -32,21 +31,21 @@ def linear_parts(geometry):
     return [segment for part in getattr(geometry, "geoms", ()) for segment in linear_parts(part)]
 
 
-def points(raw, minimum, maximum=80):
+def points(raw, size, minimum, maximum=80):
     if not isinstance(raw, list) or not minimum <= len(raw) <= maximum:
         raise ValueError(f"El trazado necesita entre {minimum} y {maximum} puntos.")
     for pair in raw:
         if (not isinstance(pair, list) or len(pair) != 2
                 or any(type(n) not in (int, float) or not math.isfinite(n) for n in pair)
-                or not (0 <= pair[0] <= W and 0 <= pair[1] <= H)):
+                or not (0 <= pair[0] <= size[0] and 0 <= pair[1] <= size[1])):
             raise ValueError("Hay un punto fuera de la hoja.")
     return raw
 
 
-def calibration(data):
+def calibration(data, size):
     def reference(key):
         ref = data.get(key) or {}
-        ends = points(ref.get("points"), 2, 2)
+        ends = points(ref.get("points"), size, 2, 2)
         metres = ref.get("metres")
         if type(metres) not in (int, float) or not math.isfinite(metres) or metres <= 0:
             raise ValueError("Introduce una cota real positiva en metros.")
@@ -70,9 +69,9 @@ def calibration(data):
     return scale, error
 
 
-def trace_geometry(trace):
+def trace_geometry(trace, size):
     kind = trace["kind"]
-    ring = points(trace["points"], {"area": 3, "line": 2, "count": 1}[kind])
+    ring = points(trace["points"], size, {"area": 3, "line": 2, "count": 1}[kind])
     if len({tuple(p) for p in ring}) != len(ring):
         raise ValueError("El trazado contiene puntos repetidos.")
     holes = trace.get("holes", [])
@@ -80,7 +79,7 @@ def trace_geometry(trace):
         raise ValueError("Las deducciones solo se aplican a superficies.")
     if kind == "area":
         outer = Polygon(ring)
-        cutouts = [Polygon(points(hole, 3)) for hole in holes]
+        cutouts = [Polygon(points(hole, size, 3)) for hole in holes]
         if any(not cut.is_valid or not outer.contains_properly(cut) for cut in cutouts):
             raise ValueError("Cada deducción debe quedar por completo dentro del contorno.")
         shape = Polygon(ring, holes)
@@ -92,9 +91,15 @@ def trace_geometry(trace):
 
 def evaluate(data):
     plan = data["plan"]
-    ref = PLANS[plan]
-    source = ROOT / "fixtures" / f"{plan}.pdf"
-    scale, error = calibration(data)
+    sheet = SHEETS[plan]
+    ref = sheet.sheet
+    if not sheet.measurable:
+        raise ValueError("Esta hoja de detalle está excluida del cómputo.")
+    source_hash = sheet.hash()
+    if data.get("sourceSha256", source_hash) != source_hash:
+        raise ValueError("La huella del PDF no coincide con la revisión guardada.")
+    size = display_box(sheet.reader_page())
+    scale, error = calibration(data, size)
     traces = data["traces"]
     if not isinstance(traces, list) or len(traces) > 24:
         raise ValueError("El ensayo admite hasta 24 mediciones por hoja.")
@@ -102,7 +107,7 @@ def evaluate(data):
     result = []
     for trace in traces:
         kind = trace["kind"]
-        geom = trace_geometry(trace)
+        geom = trace_geometry(trace, size)
         if any(kind == prev_kind and geom.equals(prev) for prev_kind, prev in seen):
             raise ValueError("Medición duplicada en la misma hoja.")
         if kind == "area" and any(k == kind and geom.intersection(p).area > 1e-6 for k, p in seen):
@@ -126,25 +131,33 @@ def evaluate(data):
         value = geom.area * scale**2 if kind == "area" else geom.length * scale if kind == "line" else len(geom.geoms)
         result.append(dict(trace, id=f"{ref}-{len(result) + 1:02d}", unit=KINDS[kind], value=round(value, 3)))
     return {
-        "plan": plan, "sheet": ref, "page": 1, "sourceSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "plan": plan, "sheet": ref, "document": sheet.document, "revision": sheet.revision,
+        "page": sheet.page, "sourceSha256": source_hash,
         "metresPerPoint": scale, "verificationError": error, "references": {k: data[k] for k in ("primary", "check")},
         "traces": result,
     }
 
 
 def marked_pdf(report):
-    source = ROOT / "fixtures" / f'{report["plan"]}.pdf'
+    sheet = SHEETS[report["plan"]]
+    if sheet.hash() != report["sourceSha256"]:
+        raise ValueError("El PDF fuente cambió durante la exportación.")
+    writer = PdfWriter()
+    page = writer.add_page(sheet.reader_page())
+    if page.rotation:
+        page.transfer_rotation_to_content()
+    width, height = display_box(page)
     overlay = io.BytesIO()
-    c = Canvas(overlay, pagesize=(W, H))
+    c = Canvas(overlay, pagesize=(width, height))
     colors = {"area": "#147d73", "line": "#923d26", "count": "#3e4b96"}
     labels = {"area": "Superficie neta", "line": "Longitud", "count": "Recuento"}
     units = {"m2": "m²", "m": "m", "unit": "ud"}
 
     def stroke(ring, close=False):
         path = c.beginPath()
-        path.moveTo(ring[0][0], H - ring[0][1])
+        path.moveTo(ring[0][0], height - ring[0][1])
         for x, y in ring[1:]:
-            path.lineTo(x, H - y)
+            path.lineTo(x, height - y)
         if close:
             path.close()
         c.drawPath(path)
@@ -155,7 +168,7 @@ def marked_pdf(report):
         c.setLineWidth(2)
         if kind == "count":
             for x, y in ring:
-                c.circle(x, H - y, 11)
+                c.circle(x, height - y, 11)
         else:
             stroke(ring, kind == "area")
             for hole in trace.get("holes", []):
@@ -163,23 +176,22 @@ def marked_pdf(report):
                 stroke(hole, True)
                 c.setDash()
     c.setFillColor(HexColor("#153f44"))
-    c.rect(42, 59, 636, 57, fill=1, stroke=0)
+    c.rect(42, 59, width - 84, 57, fill=1, stroke=0)
     c.setFillColor(HexColor("#ffffff"))
     c.setFont("Helvetica-Bold", 11)
-    c.drawString(53, 101, f'RUBIK  |  {report["sheet"]}  |  Mediciones aprobadas en el ensayo')
+    c.drawString(53, 101, f'RUBIK  |  {report["sheet"]} · {report["revision"]}  |  Mediciones aprobadas')
     c.setFont("Helvetica", 9)
     for index, kind in enumerate(colors):
         values = [t["value"] for t in report["traces"] if t["kind"] == kind]
         value = sum(values)
         shown = f"{value:.2f}".replace(".", ",") if kind != "count" else str(int(value))
         quantity = f"{shown} {units[KINDS[kind]]}" if values else "Sin medir"
-        c.drawString(53 + index * 205, 84, f"{labels[kind]}  {quantity}")
-    c.drawString(53, 68, f'Hoja 1  |  Huella del PDF fuente: {report["sourceSha256"][:16]}  |  Medición manual calibrada')
+        c.drawString(53 + index * (width - 100) / 3, 84, f"{labels[kind]}  {quantity}")
+    c.drawString(53, 68, f'Hoja {report["page"]}  |  Huella del PDF fuente: {report["sourceSha256"][:16]}  |  Medición manual calibrada')
     c.showPage()
     c.save()
     overlay.seek(0)
-    writer = PdfWriter(clone_from=str(source))
-    writer.pages[0].merge_page(PdfReader(overlay).pages[0])
+    page.merge_page(PdfReader(overlay).pages[0])
     target = io.BytesIO()
     writer.write(target)
     return target.getvalue()
@@ -197,10 +209,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path == "/api/sheets":
+            self.respond(200, json.dumps(catalogue()).encode(), "application/json")
+            return
         routes = {"/": ROOT / "index.html", "/app.js": ROOT / "app.js",
                   "/budget-core.js": ROOT.parents[2] / "js" / "budget-core.js"}
-        routes.update({f"/fixtures/{p}.{ext}": ROOT / "fixtures" / f"{p}.{ext}"
-                       for p in PLANS for ext in ("pdf", "png")})
+        routes.update({f"/fixtures/{s.filename}": s.pdf for s in SHEETS.values()})
+        routes.update({f"/fixtures/{key}.png": ROOT / "fixtures" / f"{key}.png" for key in SHEETS})
         path = routes.get(self.path)
         if not path:
             self.respond(404, b"Not found", "text/plain")

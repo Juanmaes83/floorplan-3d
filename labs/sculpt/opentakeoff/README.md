@@ -2,7 +2,7 @@
 
 **Actualización.** Los tres fallos de la [segunda tanda](PRUEBAS-COMPLEJAS.md) quedan corregidos en el laboratorio. El [expediente de cierre](CIERRE-CORRECCIONES.md) contiene las comprobaciones y la evidencia del flujo corregido.
 
-La [auditoría comparativa con OpenTakeoff](AUDITORIA-OPEN-TAKEOFF.md) recoge las piedras nuevas, su ubicación propuesta en RUBIK y los contratos de integración pendientes.
+La [auditoría comparativa con OpenTakeoff](AUDITORIA-OPEN-TAKEOFF.md) recoge las piedras nuevas, su ubicación propuesta en RUBIK y los contratos de integración pendientes. El [expediente multipágina](EXPEDIENTE-PDF.md) demuestra la revisión por hoja, el ajuste vectorial y la medición de un escaneado girado.
 
 **Dictamen del ensayo.** GO para preparar un corte de fase 2 sobre medición manual de PDF. La integración de producto queda pendiente de un ensayo con planos variados y de la revisión del modelo de procedencia. El laboratorio corre en local y se limita a dos hojas sintéticas de una página.
 
@@ -49,4 +49,4 @@ Abre `http://127.0.0.1:8765`. Elige una hoja. Marca primero los extremos de la c
 
 Para regenerar los planos y sus imágenes se requiere Poppler (`pdftoppm`) en PATH. Los fixtures ya están incluidos. Para repetir la grabación instala `playwright` en un directorio de dependencias aparte, hazlo disponible mediante `NODE_PATH` y ejecuta `node verify.cjs` con Chrome instalado. `RUBIK_SCULPT_EVIDENCE` permite dirigir la salida a una carpeta vacía y `RUBIK_SCULPT_URL` permite sustituir el puerto del laboratorio. Ejecuta `python verify_pdf.py <carpeta>` para comprobar los entregables. La ejecución local puede producir WEBM, que se convierte a MP4 con FFmpeg.
 
-**Límites.** El prototipo usa una imagen renderizada del PDF con coordenadas de página. Admite solo los dos archivos incluidos. La precisión acreditada corresponde a sus cotas conocidas y a los clics del ensayo; falta medir planos de distinta escala, rotación, calidad, varias hojas y distintas convenciones de dibujo. Tampoco se validaron móvil físico, control de acceso, edición multiusuario, persistencia de producto ni formatos automáticos de OpenTakeoff. El siguiente corte debe contrastar esos planos con un técnico y definir qué cantidades puede consumir una partida sin perder la revisión original.
+**Límites.** El prototipo usa una imagen renderizada del PDF con coordenadas de página y un catálogo cerrado de archivos sintéticos. La precisión acreditada corresponde a las cotas y trazados ensayados. El [expediente multipágina](EXPEDIENTE-PDF.md) amplía esa cobertura a dos escalas y un escaneado girado. Quedan por validar la carga de PDF externos, convenciones de dibujo diferentes, móvil físico, control de acceso, edición multiusuario, persistencia de producto y formatos automáticos de OpenTakeoff.

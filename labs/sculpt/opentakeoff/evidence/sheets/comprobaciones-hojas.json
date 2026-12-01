@@ -1,0 +1,16 @@
+{
+  "browser": "157.0.8103.80",
+  "measuredAreasM2": [
+    11,
+    14,
+    14,
+    14
+  ],
+  "pageAndRevisionBound": true,
+  "detailBlocked": true,
+  "wrongHashBlocked": true,
+  "originalAfterNewRevisionAndReload": "identical JSON",
+  "vectorSnapAtOffsetPx": 2,
+  "scannedPageRotation": 90,
+  "errors": []
+}
