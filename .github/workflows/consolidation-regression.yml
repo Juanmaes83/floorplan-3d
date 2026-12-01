@@ -61,35 +61,6 @@ jobs:
           name: consolidation-contract-${{ github.event.pull_request.head.sha || github.sha }}
           path: qa-results/consolidation
           if-no-files-found: ignore
-  # C-05 · Visita 3D del cliente (BLOCKING), en paralelo con `contract`: la partición bloqueante ya ronda 42-43 de sus
-  # 45 min, así que la visita (móvil táctil, Atrás por niveles y §5.1 en escritorio, ~5 min) va en su propio trabajo.
-  visita-3d:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.13.0'
-      - name: Playwright and Chromium
-        run: |
-          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
-          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
-          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
-          echo "CHROME=$(NODE_PATH=$RUNNER_TEMP/pw/node_modules node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
-          echo "THREE_LOCAL_DIR=$GITHUB_WORKSPACE/vendor/three" >> "$GITHUB_ENV"
-      - name: Visita 3D del cliente (C-05 y §5.1)
-        run: |
-          mkdir -p qa-results/visita-3d
-          C05_SHOTS=qa-results/visita-3d VISITA_SHOTS=qa-results/visita-3d node --test --test-concurrency=1 tests/c05-visita-movil.browser.test.cjs tests/visita-3d-controles.browser.test.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: visita-3d-${{ github.event.pull_request.head.sha || github.sha }}
-          path: qa-results/visita-3d
-          if-no-files-found: ignore
   historical:
     needs: guard
     runs-on: ubuntu-latest

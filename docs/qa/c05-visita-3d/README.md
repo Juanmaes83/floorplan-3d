@@ -48,10 +48,10 @@ El encargo los declara opcionales. Si se recuperan en fase 2, el contrato está 
   - Una capa abierta se cierra primero, con la petición de cierre del navegador: Atrás en Android y Escape. En Safari, Atrás con una capa abierta la cierra y repone la entrada.
   - Sin capas, Atrás vuelve a la portada de la visita con la misma revisión y sale de pantalla completa.
   - «Explorar la vivienda» retoma la visita en el mismo punto y con la misma orientación, si la revisión no ha cambiado (`View3D.setWalkPose`, que nunca cambia la geometría).
-- **Pruebas en CI:** `tests/c05-visita-movil.browser.test.cjs` (nueva) y `tests/visita-3d-controles.browser.test.cjs` (de §5.1) son bloqueantes, en el trabajo propio `visita-3d` de `consolidation-regression.yml`, en paralelo con `contract`.
-  - Dentro de la partición bloqueante, `contract` superó su límite de 45 min (cancelado en `0e1cb994`).
-  - Ya rondaba 42-43 min antes de C-05, en las ejecuciones de C-03, C-04 y del documento maestro.
-  - No se ha tocado su límite.
+- **Pruebas en CI:** `tests/c05-visita-movil.browser.test.cjs` (nueva) y `tests/visita-3d-controles.browser.test.cjs` (de §5.1) van en su propio shard, `visita-3d`, de la partición `historical` de `tests/regression-partitions.json`. Corren en cada PR, en paralelo y sin bloquear, con su clasificación.
+  - **Por qué no son bloqueantes:** la partición bloqueante (`contract`, límite de 45 min) ya rondaba 42-43 min antes de C-05, según las ejecuciones de C-03, C-04 y del documento maestro. Al añadirlas se canceló por tiempo en `0e1cb994`.
+  - **No se tocan los workflows:** un trabajo propio no vale, porque el guarda `scripts/ci/prove-workflows.py` rechaza cambios en sus trabajos.
+  - **Para hacerlas bloqueantes:** hay que ampliar el límite de `contract` o crear un trabajo propio. Es un cambio de workflow pendiente de decisión del propietario.
 
 ## Evidencia
 
@@ -88,8 +88,8 @@ Local, Chromium headless, sobre esta rama (`CHROME` del entorno, `THREE_LOCAL_DI
 
 | Suite | Resultado |
 |---|---|
-| `c05-visita-movil` (nueva, **bloqueante**) | **4/4** |
-| `visita-3d-controles` (§5.1, pasa a **bloqueante**) | 5/5 |
+| `c05-visita-movil` (nueva; CI: shard `visita-3d`) | **4/4** |
+| `visita-3d-controles` (§5.1; CI: shard `visita-3d`) | 5/5 |
 | `walk-controls` | 8/8 (ver nota) |
 | `walk` | 2/2 |
 | `nav3d` | 6/6 |
