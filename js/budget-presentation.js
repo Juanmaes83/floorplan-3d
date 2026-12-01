@@ -129,7 +129,8 @@
     ['subject_id',report=>report.subject.id],
     ['chapter_id',(_report,line)=>line.chapterId],
     ['item_id',(_report,line)=>line.id],
-    ['description',(_report,line)=>line.description],
+    ['description',(_report,line)=>line.quantity.source?.pdf && /^[\s\u0000-\u001f]*[=+@-]/.test(line.description)
+      ? "'"+line.description : line.description],
     ['context_scope',(report,line)=>contextForLine(line,report.subject)?.scope ?? null],
     ['context_id',(report,line)=>contextForLine(line,report.subject)?.id ?? null],
     ['quantity_value',(_report,line)=>line.quantity.value],
@@ -170,7 +171,14 @@
     if (typeof bom !== 'boolean') fail('bom must be boolean');
     const report = buildReport(budget);
     if (scope !== null && typeof scope !== 'string') fail('scope must be a string or null');
-    const cols = scope ? [...csvColumns, ['scope',() => scope]] : csvColumns;
+    const cols = [...csvColumns];
+    if(scope)cols.push(['scope',() => scope]);
+    if(report.lines.some(line=>line.quantity.source?.pdf))cols.push(
+      ['pdf_revision',(_report,line)=>line.quantity.source?.pdf?.revision],
+      ['pdf_sheet',(_report,line)=>line.quantity.source?.pdf?.page],
+      ['pdf_sha256',(_report,line)=>line.quantity.source?.pdf?.hash],
+      ['pdf_measurement_id',(_report,line)=>line.quantity.source?.pdf?.measurementId],
+    );
     const rows = [cols.map(([name]) => csvCell(name,delimiter)).join(delimiter)];
     for (const line of report.lines){
       rows.push(cols.map(([,getter]) => csvCell(getter(report,line),delimiter)).join(delimiter));

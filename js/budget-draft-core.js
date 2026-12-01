@@ -22,17 +22,26 @@
   return out;
  }
  const CHAPTERS=['floors','walls','partitions','carpentry'];
- const sameQuantity=(a,b)=>a&&b&&a.unit===b.unit&&Math.abs(a.value-b.value)<1e-6;
+ const sameQuantity=(a,b)=>a&&b&&a.unit===b.unit&&Math.abs(a.value-b.value)<1e-6
+  && (a.source?.pdf?.measurementId||null)===(b.source?.pdf?.measurementId||null);
  // previous: the budget kept for this project (or null). tariff: {tariffKey:{unitPrice,label}} the studio's own prices.
  // extraLines / extraChapters (CAT-04): lines of other RUBIK sources (products placed from «Mis catálogos») with the
  // same shape as lines(); they get exactly the same treatment (kept prices, references and reviews) and never a tariff
  // price unless they declare a tariffKey. Without them the result is unchanged.
- function draft(project,{previous=null,tariff={},taxRatePercent=21,name=v=>v,labels,now=new Date().toISOString(),extraLines=[],extraChapters=[]}={}){
+ function draft(project,{previous=null,tariff={},taxRatePercent=21,name=v=>v,labels,now=new Date().toISOString(),extraLines=[],extraChapters=[],pdfQuantities=[]}={}){
   const prev=previous?B.validateBudget(B.upgradeBudget?B.upgradeBudget(previous):previous):null,old=new Map((prev?.items||[]).map(i=>[i.id,i]));
   const b=B.createBudget({id:prev?.id||`bud_${project.id}`,subject:{type:'project',id:project.id},title:labels.title,taxRatePercent:prev?prev.taxRatePercent:taxRatePercent});
   CHAPTERS.forEach((c,i)=>b.chapters.push(B.createChapter({id:c,title:labels.chapters[c],order:i})));
   extraChapters.forEach((c,i)=>{if(!b.chapters.some(x=>x.id===c.id))b.chapters.push(B.createChapter({id:c.id,title:c.title,order:CHAPTERS.length+i}));});
   const all=[...lines(project,{name,labels}),...extraLines];
+  for(const pdf of pdfQuantities){
+   const existing=all.find(line=>line.key===pdf.key);
+   if(existing&&existing.quantity.unit!==pdf.quantity.unit)continue;
+   if(existing){existing.quantity=pdf.quantity;continue;}
+     if(!pdf.standalone)continue;
+   if(!b.chapters.some(c=>c.id===pdf.chapter))b.chapters.push(B.createChapter({id:pdf.chapter,title:labels.pdfChapter,order:CHAPTERS.length+extraChapters.length}));
+   all.push(pdf);
+  }
   const changed=[],unitConflicts=[];
   const conflictLabel=(from,to)=>(typeof labels.unitConflict==='function'?labels.unitConflict(from,to):`La unidad de la partida ha cambiado (${from} → ${to}): se conserva tu precio por ${from} con su origen y la cantidad queda pendiente; revisa la partida o quita el precio para usar la nueva unidad`);
   for(const raw of all){

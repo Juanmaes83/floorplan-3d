@@ -2977,7 +2977,7 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
   // UX-12: la propuesta de amueblamiento se aplica igual, en un solo paso del commit (validación, deshacer y guardado).
   applyFurnishing(fn){const before=snap();let r;try{r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}if(!r?.ok)return r||{ok:false};project=r.project;if(!commit(before))return {ok:false,explanation:['No se ha podido guardar el cambio.']};validateSel();renderAll();return {ok:true};},
   // CAT-04: a project extension written by a CAT-IA tool (visual references), in one step of the commit (validation, undo, save).
-  applyExtension(fn){const before=snap();let r;try{r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}if(!r?.ok)return r||{ok:false};project=r.project;if(!commit(before))return {ok:false,explanation:['No se ha podido guardar el cambio.']};validateSel();renderAll();return {ok:true};},
+  applyExtension(fn,{requireSave=false,requireCurrentLibrary=false}={}){const before=snap();let r;try{if(requireCurrentLibrary&&!library?.matchesStorage())return {ok:false,explanation:['stale']};r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}if(!r?.ok)return r||{ok:false};project=r.project;if(!commit(before,{requireSave}))return {ok:false,explanation:['No se ha podido guardar el cambio.']};validateSel();renderAll();return {ok:true};},
   applyAssistant(fn){
     const before=snap(),entry=library.activeId(),level=library.activeLevelId();let r;
     try{r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}
@@ -6225,6 +6225,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/quantity-schedule-core.js"></script>
 <script src="js/quantity-schedule-ui.js"></script>
 <script src="js/budget-core.js"></script>
+<script src="js/pdf-measurements-core.js"></script>
 <script src="js/budget-presentation.js"></script>
 <script src="js/budget-draft-core.js"></script>
 <script src="js/revision-budget-core.js"></script>
@@ -6235,6 +6236,8 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/budget-ui.js"></script>
 <script src="js/economic-dossier-core.js"></script>
 <script src="js/economic-dossier-ui.js"></script>
+<script src="js/pdf-measurements-export.js"></script>
+<script src="js/pdf-measurements-ui.js"></script>
 <script src="js/client-delivery-core.js"></script>
 <script src="js/delivery-map-core.js"></script>
 <script src="js/delivery-preview-ui.js"></script>

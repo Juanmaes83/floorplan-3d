@@ -1,0 +1,35 @@
+{
+  "engine": "chromium",
+  "browser": "157.0.8103.80",
+  "authority": true,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "project": "prj_reference-home",
+  "entry": "prj_4f402a1180a9126b2f68935f22997bdb",
+  "item": "pdf-49272355-85b8-40d3-b008-3d881fc54fb7",
+  "originalHashes": {
+    "first": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0",
+    "second": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8"
+  },
+  "quantities": [
+    11,
+    14
+  ],
+  "price": 25,
+  "net": 350,
+  "review": "unreviewed",
+  "revision": {
+    "projectId": "prj_reference-home",
+    "measurementId": "pdf-0b314567-16a9-4d98-b36d-6e9f5457d418",
+    "hash": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8",
+    "page": 1,
+    "revision": 2
+  },
+  "markedPdfHash": "9f4d83ff65ccd8ffd13465d289bf6d50b3b559b60010bdb240022aac4738696c",
+  "rotatedRaster": true,
+  "staleTabBlocked": true,
+  "identicalReattachmentRestoresSource": true,
+  "pageErrors": []
+}

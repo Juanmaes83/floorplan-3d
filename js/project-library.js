@@ -31,7 +31,7 @@
     for(const basis of [0x811c9dc5,0x050c5d1f,0x1b873593,0x27d4eb2f]){let h=basis>>>0;for(const ch of 'entry:'+from){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}out+=h.toString(16).padStart(8,'0');}
     return 'prj_'+out;}
   function load(storage,seed){
-    let data;const raw=storage.getItem(KEY);
+    let data;const raw=storage.getItem(KEY);let stored=raw;
     if(raw!==null){
       data=JSON.parse(raw);
       if(data.version!==1||!Array.isArray(data.entries)||!data.entries.length)throw Error('Invalid local project collection');
@@ -52,7 +52,7 @@
         const b=Core.clone(src);if(b.id===`bud_${from}`)b.id=`bud_${to}`;if(b.subject&&b.subject.type==='project'&&b.subject.id===from)b.subject={...b.subject,id:to};all[to]=b;n++;}
       if(!n)return undefined;storage.setItem(BUDGETS,JSON.stringify(all));return raw;}
     // One write of the collection, preceded by the budget forks it needs. Either both are stored or neither is.
-    function commit(next,forks){const before=forkBudgets(forks);try{storage.setItem(KEY,JSON.stringify(next));}catch(e){if(before!==undefined){try{storage.setItem(BUDGETS,before);}catch{}}throw e;}}
+    function commit(next,forks){const before=forkBudgets(forks);try{const value=JSON.stringify(next);storage.setItem(KEY,value);stored=value;}catch(e){if(before!==undefined){try{storage.setItem(BUDGETS,before);}catch{}}throw e;}}
     // External file: keep its id if free, otherwise a new one (returns the id it came with, or null).
     const reidentify=(n,p)=>{if(!idsOf(n).has(p.id))return null;const from=p.id;p.id=Core.id('prj');return from;};
     let migration={reidentified:[],failed:false};
@@ -74,6 +74,7 @@
     function store(e,project){if(e.kind==='building')e.building=Building.setProject(e.building,e.activeLevelId,project);else e.project=Core.clone(project);}
     function entry(next,id){const e=next.entries.find(e=>e.id===id);if(!e)throw Error('Proyecto no encontrado');return e;}
     return {
+      matchesStorage:()=>storage.getItem(KEY)===stored,
       // Building entries also expose `project` (their active level) for read-only callers such as the guide.
       all:()=>Core.clone(data.entries.map(view)),
       // Every 1.x project stored in the collection, including all levels of every building (image cleanup uses it).
