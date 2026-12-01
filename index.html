@@ -945,6 +945,7 @@ const ES_TEXT = {
   "Joystick moves · drag on screen to look": "Usa el joystick para moverte y arrastra la pantalla para mirar",
   "Joystick: up and down to walk, sideways to turn · drag on screen to look": "Joystick: arriba y abajo para avanzar, a los lados para girar · arrastra la pantalla para mirar",
   "Tap a door to open or close it · \"Exit walk\" returns to orbit": "Toca una puerta para abrirla o cerrarla · «Salir del recorrido» vuelve a la vista aérea",
+  "Tap a door to open or close it · \"Leave the visit\" returns to the start": "Toca una puerta para abrirla o cerrarla · «Salir de la visita» vuelve a la portada",
   "Click to start at the front door": "Pulsa para empezar desde la puerta principal",
   "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> runs": "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> moverse · ratón mirar · <kbd>Mayús</kbd> correr",
   "<kbd>E</kbd> opens or closes the door ahead · <kbd>Esc</kbd> pauses": "<kbd>E</kbd> abre o cierra la puerta de delante · <kbd>Esc</kbd> pausa",
@@ -4911,7 +4912,9 @@ function syncWalkTexts(){
   // is the presentation: named, not duplicated here.
   const t = COARSE
     ? [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'), tr('摇杆：上下前进后退，左右转向 · 在画面上拖动看四周', 'Joystick: up and down to walk, sideways to turn · drag on screen to look'),
-       tr('点门开关 · 点「退出漫游」回到鸟瞰', 'Tap a door to open or close it · "Exit walk" returns to orbit')]
+       // C-05: en la visita del cliente la única salida es «Salir de la visita» (vuelve a la portada).
+       document.documentElement.classList.contains('delivery-client') ? tr('点门开关 · 点「退出参观」回到封面', 'Tap a door to open or close it · "Leave the visit" returns to the start')
+         : tr('点门开关 · 点「退出漫游」回到鸟瞰', 'Tap a door to open or close it · "Exit walk" returns to orbit')]
     : [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'),
        tr('<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动 · 鼠标转向 · <kbd>Shift</kbd> 快走', '<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> runs'),
        tr('<kbd>E</kbd> 开关正前方的门 · <kbd>Esc</kbd> 暂停', '<kbd>E</kbd> opens or closes the door ahead · <kbd>Esc</kbd> pauses')];

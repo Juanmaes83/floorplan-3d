@@ -26,6 +26,8 @@ async function visit(viewport){
 // «Explorar la vivienda» → tarjeta de entrada → «Empezar» (toque) → joystick.
 async function enter(pop){
  await pop.locator('#deliveryWalk').tap();await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
+ // La tarjeta de entrada nombra la única salida de la visita, no la del recorrido del editor.
+ const card=await pop.locator('#walkOverlay').innerText();assert.doesNotMatch(card,/Salir del recorrido/);assert.match(card,/Salir de la visita/);
  await pop.locator('#walkStart').tap();await pop.waitForFunction(()=>window.View3D?.walkPose?.()&&document.getElementById('joy')?.style.display==='block',null,{timeout:60000});}
 const pose=p=>p.evaluate(()=>View3D.walkPose());
 const yaw=q=>Math.atan2(q.dy,q.dx);
