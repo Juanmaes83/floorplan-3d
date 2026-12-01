@@ -1,0 +1,407 @@
+{
+  "measurementReview": "approved",
+  "measurements": {
+    "plan": "scan",
+    "sheet": "R-01",
+    "page": 1,
+    "sourceSha256": "7bef8bcebddd621517b8a33332d8c6af5c930654f8e86e3ff2bdba2d3e159ae7",
+    "metresPerPoint": 0.02,
+    "verificationError": 0,
+    "references": {
+      "primary": {
+        "points": [
+          [
+            110,
+            112
+          ],
+          [
+            360,
+            112
+          ]
+        ],
+        "metres": 5
+      },
+      "check": {
+        "points": [
+          [
+            80,
+            142
+          ],
+          [
+            80,
+            292
+          ]
+        ],
+        "metres": 3
+      }
+    },
+    "traces": [
+      {
+        "kind": "area",
+        "points": [
+          [
+            110,
+            142
+          ],
+          [
+            360,
+            142
+          ],
+          [
+            360,
+            292
+          ],
+          [
+            110,
+            292
+          ]
+        ],
+        "holes": [
+          [
+            [
+              160,
+              192
+            ],
+            [
+              210,
+              192
+            ],
+            [
+              210,
+              242
+            ],
+            [
+              160,
+              242
+            ]
+          ]
+        ],
+        "id": "R-01-01",
+        "unit": "m2",
+        "value": 14
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            110,
+            142
+          ],
+          [
+            360,
+            142
+          ]
+        ],
+        "holes": [],
+        "id": "R-01-02",
+        "unit": "m",
+        "value": 5
+      },
+      {
+        "kind": "count",
+        "points": [
+          [
+            331,
+            269
+          ],
+          [
+            299,
+            269
+          ]
+        ],
+        "holes": [],
+        "id": "R-01-03",
+        "unit": "unit",
+        "value": 2
+      }
+    ]
+  },
+  "budget": {
+    "schema": "rubik-sota.floorplan-budget",
+    "schemaVersion": "1.1.0",
+    "id": "sculpt-reforma-sintetica-scan",
+    "subject": {
+      "type": "project",
+      "id": "reforma-sintetica-scan"
+    },
+    "title": "Presupuesto",
+    "currency": "EUR",
+    "taxRatePercent": null,
+    "chapters": [],
+    "items": [
+      {
+        "id": "area",
+        "chapterId": null,
+        "description": "Pavimento",
+        "quantity": {
+          "value": 14,
+          "unit": "m2",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF R-01 · R-01-01"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 25,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null
+      },
+      {
+        "id": "line",
+        "chapterId": null,
+        "description": "Remate lineal",
+        "quantity": {
+          "value": 5,
+          "unit": "m",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF R-01 · R-01-02"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 8,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null
+      },
+      {
+        "id": "count",
+        "chapterId": null,
+        "description": "Puntos señalados",
+        "quantity": {
+          "value": 2,
+          "unit": "unit",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF R-01 · R-01-03"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 15,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null
+      }
+    ]
+  },
+  "calculated": {
+    "schema": "rubik-sota.floorplan-budget",
+    "schemaVersion": "1.1.0",
+    "budgetId": "sculpt-reforma-sintetica-scan",
+    "subject": {
+      "type": "project",
+      "id": "reforma-sintetica-scan"
+    },
+    "title": "Presupuesto",
+    "currency": "EUR",
+    "taxRatePercent": null,
+    "lines": [
+      {
+        "id": "area",
+        "chapterId": null,
+        "description": "Pavimento",
+        "quantity": {
+          "value": 14,
+          "unit": "m2",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF R-01 · R-01-01"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 25,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null,
+        "budgetQuantity": 14,
+        "effectiveTaxRatePercent": null,
+        "subtotalNet": 350,
+        "taxAmount": null,
+        "subtotalGross": null,
+        "pricingComplete": true,
+        "taxComplete": false
+      },
+      {
+        "id": "line",
+        "chapterId": null,
+        "description": "Remate lineal",
+        "quantity": {
+          "value": 5,
+          "unit": "m",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF R-01 · R-01-02"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 8,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null,
+        "budgetQuantity": 5,
+        "effectiveTaxRatePercent": null,
+        "subtotalNet": 40,
+        "taxAmount": null,
+        "subtotalGross": null,
+        "pricingComplete": true,
+        "taxComplete": false
+      },
+      {
+        "id": "count",
+        "chapterId": null,
+        "description": "Puntos señalados",
+        "quantity": {
+          "value": 2,
+          "unit": "unit",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF R-01 · R-01-03"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 15,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null,
+        "budgetQuantity": 2,
+        "effectiveTaxRatePercent": null,
+        "subtotalNet": 30,
+        "taxAmount": null,
+        "subtotalGross": null,
+        "pricingComplete": true,
+        "taxComplete": false
+      }
+    ],
+    "chapters": [],
+    "unassigned": {
+      "itemIds": [
+        "area",
+        "line",
+        "count"
+      ],
+      "totals": {
+        "net": {
+          "amount": 420,
+          "complete": true,
+          "missingItemIds": []
+        },
+        "tax": {
+          "amount": null,
+          "complete": false,
+          "missingItemIds": [
+            "area",
+            "line",
+            "count"
+          ]
+        },
+        "gross": {
+          "amount": null,
+          "complete": false,
+          "missingItemIds": [
+            "area",
+            "line",
+            "count"
+          ]
+        },
+        "unpricedItemIds": [],
+        "unavailableQuantityItemIds": [],
+        "incompleteQuantityItemIds": [],
+        "unreviewedPriceItemIds": [
+          "area",
+          "line",
+          "count"
+        ],
+        "reviewComplete": false
+      }
+    },
+    "totals": {
+      "net": {
+        "amount": 420,
+        "complete": true,
+        "missingItemIds": []
+      },
+      "tax": {
+        "amount": null,
+        "complete": false,
+        "missingItemIds": [
+          "area",
+          "line",
+          "count"
+        ]
+      },
+      "gross": {
+        "amount": null,
+        "complete": false,
+        "missingItemIds": [
+          "area",
+          "line",
+          "count"
+        ]
+      },
+      "unpricedItemIds": [],
+      "unavailableQuantityItemIds": [],
+      "incompleteQuantityItemIds": [],
+      "unreviewedPriceItemIds": [
+        "area",
+        "line",
+        "count"
+      ],
+      "reviewComplete": false
+    }
+  }
+}

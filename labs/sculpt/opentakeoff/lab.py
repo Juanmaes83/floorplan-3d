@@ -1,0 +1,211 @@
+"""Loopback-only SCULPT demo for the two bundled synthetic PDF sources."""
+import hashlib
+import io
+import json
+import math
+import mimetypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from pypdf import PdfReader, PdfWriter
+from reportlab.lib.colors import HexColor
+from reportlab.pdfgen.canvas import Canvas
+from shapely.geometry import LineString, MultiPoint, Polygon
+
+ROOT = Path(__file__).resolve().parent
+PLANS = {"vector": "V-01", "scan": "R-01"}
+W, H = 720, 480
+KINDS = {"area": "m2", "line": "m", "count": "unit"}
+
+
+def points(raw, minimum, maximum=80):
+    if not isinstance(raw, list) or not minimum <= len(raw) <= maximum:
+        raise ValueError(f"El trazado necesita entre {minimum} y {maximum} puntos.")
+    for pair in raw:
+        if (not isinstance(pair, list) or len(pair) != 2
+                or any(type(n) not in (int, float) or not math.isfinite(n) for n in pair)
+                or not (0 <= pair[0] <= W and 0 <= pair[1] <= H)):
+            raise ValueError("Hay un punto fuera de la hoja.")
+    return raw
+
+
+def calibration(data):
+    def reference(key):
+        ref = data.get(key) or {}
+        ends = points(ref.get("points"), 2, 2)
+        metres = ref.get("metres")
+        if type(metres) not in (int, float) or not math.isfinite(metres) or metres <= 0:
+            raise ValueError("Introduce una cota real positiva en metros.")
+        distance = math.dist(*ends)
+        if distance < 10:
+            raise ValueError("Selecciona dos extremos distintos de la cota.")
+        return distance, metres
+
+    length, metres = reference("primary")
+    check_length, check_metres = reference("check")
+    a, b = data["primary"]["points"]
+    c, d = data["check"]["points"]
+    direction = (b[0] - a[0], b[1] - a[1])
+    check_direction = (d[0] - c[0], d[1] - c[1])
+    if abs(sum(x * y for x, y in zip(direction, check_direction))) / (length * check_length) > 0.9:
+        raise ValueError("Usa una segunda cota en otra dirección para verificar la escala.")
+    scale = metres / length
+    error = abs(check_length * scale / check_metres - 1)
+    if error > 0.02:
+        raise ValueError("Escala incompatible. La segunda cota difiere más del 2 %.")
+    return scale, error
+
+
+def trace_geometry(trace):
+    kind = trace["kind"]
+    ring = points(trace["points"], {"area": 3, "line": 2, "count": 1}[kind])
+    if len({tuple(p) for p in ring}) != len(ring):
+        raise ValueError("El trazado contiene puntos repetidos.")
+    holes = trace.get("holes", [])
+    if holes and kind != "area":
+        raise ValueError("Las deducciones solo se aplican a superficies.")
+    if kind == "area":
+        outer = Polygon(ring)
+        cutouts = [Polygon(points(hole, 3)) for hole in holes]
+        if any(not cut.is_valid or not outer.contains_properly(cut) for cut in cutouts):
+            raise ValueError("Cada deducción debe quedar por completo dentro del contorno.")
+        shape = Polygon(ring, holes)
+        if not shape.is_valid or shape.area <= 0:
+            raise ValueError("Revisa el contorno y las deducciones. Hay cruces o solapes.")
+        return shape
+    return LineString(ring) if kind == "line" else MultiPoint(ring)
+
+
+def evaluate(data):
+    plan = data["plan"]
+    ref = PLANS[plan]
+    source = ROOT / "fixtures" / f"{plan}.pdf"
+    scale, error = calibration(data)
+    traces = data["traces"]
+    if not isinstance(traces, list) or len(traces) > 24:
+        raise ValueError("El ensayo admite hasta 24 mediciones por hoja.")
+    seen = []
+    result = []
+    for trace in traces:
+        kind = trace["kind"]
+        geom = trace_geometry(trace)
+        if any(kind == prev_kind and geom.equals(prev) for prev_kind, prev in seen):
+            raise ValueError("Medición duplicada en la misma hoja.")
+        if kind == "area" and any(k == kind and geom.intersection(p).area > 1e-6 for k, p in seen):
+            raise ValueError("Hay superficies solapadas. Corrige el trazado antes de llevarlo a presupuesto.")
+        if kind == "count" and any(k == kind and geom.intersects(p) for k, p in seen):
+            raise ValueError("Hay elementos contados más de una vez.")
+        seen.append((kind, geom))
+        value = geom.area * scale**2 if kind == "area" else geom.length * scale if kind == "line" else len(geom.geoms)
+        result.append(dict(trace, id=f"{ref}-{len(result) + 1:02d}", unit=KINDS[kind], value=round(value, 3)))
+    return {
+        "plan": plan, "sheet": ref, "page": 1, "sourceSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "metresPerPoint": scale, "verificationError": error, "references": {k: data[k] for k in ("primary", "check")},
+        "traces": result,
+    }
+
+
+def marked_pdf(report):
+    source = ROOT / "fixtures" / f'{report["plan"]}.pdf'
+    overlay = io.BytesIO()
+    c = Canvas(overlay, pagesize=(W, H))
+    colors = {"area": "#147d73", "line": "#923d26", "count": "#3e4b96"}
+    labels = {"area": "Superficie neta", "line": "Longitud", "count": "Recuento"}
+    units = {"m2": "m²", "m": "m", "unit": "ud"}
+
+    def stroke(ring, close=False):
+        path = c.beginPath()
+        path.moveTo(ring[0][0], H - ring[0][1])
+        for x, y in ring[1:]:
+            path.lineTo(x, H - y)
+        if close:
+            path.close()
+        c.drawPath(path)
+
+    for trace in report["traces"]:
+        kind, ring = trace["kind"], trace["points"]
+        c.setStrokeColor(HexColor(colors[kind]))
+        c.setLineWidth(2)
+        if kind == "count":
+            for x, y in ring:
+                c.circle(x, H - y, 11)
+        else:
+            stroke(ring, kind == "area")
+            for hole in trace.get("holes", []):
+                c.setDash(4, 3)
+                stroke(hole, True)
+                c.setDash()
+    c.setFillColor(HexColor("#153f44"))
+    c.rect(42, 59, 636, 57, fill=1, stroke=0)
+    c.setFillColor(HexColor("#ffffff"))
+    c.setFont("Helvetica-Bold", 11)
+    c.drawString(53, 101, f'RUBIK  |  {report["sheet"]}  |  Mediciones aprobadas en el ensayo')
+    c.setFont("Helvetica", 9)
+    for index, kind in enumerate(colors):
+        values = [t["value"] for t in report["traces"] if t["kind"] == kind]
+        value = sum(values)
+        shown = f"{value:.2f}".replace(".", ",") if kind != "count" else str(int(value))
+        quantity = f"{shown} {units[KINDS[kind]]}" if values else "Sin medir"
+        c.drawString(53 + index * 205, 84, f"{labels[kind]}  {quantity}")
+    c.drawString(53, 68, f'Hoja 1  |  Huella del PDF fuente: {report["sourceSha256"][:16]}  |  Medición manual calibrada')
+    c.showPage()
+    c.save()
+    overlay.seek(0)
+    writer = PdfWriter(clone_from=str(source))
+    writer.pages[0].merge_page(PdfReader(overlay).pages[0])
+    target = io.BytesIO()
+    writer.write(target)
+    return target.getvalue()
+
+
+class Handler(BaseHTTPRequestHandler):
+    def respond(self, status, data, mime, filename=None):
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        routes = {"/": ROOT / "index.html", "/app.js": ROOT / "app.js",
+                  "/budget-core.js": ROOT.parents[2] / "js" / "budget-core.js"}
+        routes.update({f"/fixtures/{p}.{ext}": ROOT / "fixtures" / f"{p}.{ext}"
+                       for p in PLANS for ext in ("pdf", "png")})
+        path = routes.get(self.path)
+        if not path:
+            self.respond(404, b"Not found", "text/plain")
+            return
+        self.respond(200, path.read_bytes(), mimetypes.guess_type(path)[0] or "application/octet-stream")
+
+    def do_POST(self):
+        expected = f"http://127.0.0.1:{self.server.server_port}"
+        if self.headers.get("Origin") != expected or self.path not in {"/api/evaluate", "/api/export"}:
+            self.respond(403, b"Forbidden", "text/plain")
+            return
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size < 100_000:
+                raise ValueError("Solicitud fuera de los límites del laboratorio.")
+            payload = json.loads(self.rfile.read(size))
+            report = evaluate(payload)
+            if self.path == "/api/export":
+                if payload.get("approved") is not True or not report["traces"]:
+                    raise ValueError("Aprueba las mediciones antes de descargar el PDF.")
+                self.respond(200, marked_pdf(report), "application/pdf", f'{report["sheet"]}-marcado.pdf')
+                return
+            self.respond(200, json.dumps(report).encode(), "application/json")
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            self.respond(422, json.dumps({"error": str(error)}).encode(), "application/json")
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=8765)
+    args = parser.parse_args()
+    with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
+        print(f"http://127.0.0.1:{server.server_port}", flush=True)
+        server.serve_forever()
