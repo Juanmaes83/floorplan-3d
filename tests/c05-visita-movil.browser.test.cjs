@@ -31,15 +31,15 @@ const pose=p=>p.evaluate(()=>View3D.walkPose());
 const yaw=q=>Math.atan2(q.dy,q.dx);
 const dYaw=(a,b)=>{let d=yaw(b)-yaw(a);while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d;};
 // Mantiene el dedo en el joystick desplazado (fx,fy) × radio útil durante ms; termina con touchEnd o touchCancel.
-// end=null deja el dedo puesto (endTouch lo levanta después).
-async function endTouch(p){const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+// end=null deja el dedo puesto y devuelve la sesión CDP: endTouch(sesión) lo levanta después (el toque vive en esa sesión).
+async function endTouch(cdp){await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
 async function stick(p,fx,fy,ms,end='touchEnd'){
  const cdp=await p.context().newCDPSession(p),j=await p.locator('#joy').boundingBox(),k=await p.locator('#joy i').boundingBox();
  const R=Math.max(1,(j.width-k.width)/2),cx=j.x+j.width/2,cy=j.y+j.height/2;
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:7}]});
  for(let i=1;i<=4;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+fx*R*i/4,y:cy+fy*R*i/4,id:7}]});
  await p.waitForTimeout(ms);
- if(end)await cdp.send('Input.dispatchTouchEvent',{type:end,touchPoints:[]});await cdp.detach();}
+ if(!end)return cdp;await cdp.send('Input.dispatchTouchEvent',{type:end,touchPoints:[]});await cdp.detach();}
 async function surface(p){return p.evaluate(()=>{const vis=s=>[...document.querySelectorAll(s)].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');
  const box=s=>{const n=vis(s)[0];if(!n)return null;const r=n.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};};
  const ov=(a,b)=>!!a&&!!b&&a.l<b.r&&b.l<a.r&&a.t<b.b&&b.t<a.b;const map=box('#deliveryMap, #nav3dMap'),joy=box('#joy'),exit=box('#deliveryExit'),hint=box('#hint3d');
@@ -73,8 +73,8 @@ test(`C-05 · móvil ${vp.width}×${vp.height}: superficie inmersiva, joystick p
   await stick(pop,0,-1,500,'touchCancel');a=await pose(pop);await pop.waitForTimeout(700);b=await pose(pop);
   assert.deepEqual(b,a,'cancelar el gesto detiene el movimiento');
   // Pausar (la ventana pierde el foco o pasa a segundo plano) con el dedo aún en el joystick también para.
-  await stick(pop,0,-1,400,null);await pop.evaluate(()=>dispatchEvent(new Event('blur')));a=await pose(pop);await pop.waitForTimeout(700);b=await pose(pop);
-  await endTouch(pop);assert.deepEqual(b,a,'pausar detiene el movimiento aunque el dedo siga en el joystick');
+  const held=await stick(pop,0,-1,400,null);await pop.evaluate(()=>dispatchEvent(new Event('blur')));a=await pose(pop);await pop.waitForTimeout(700);b=await pose(pop);
+  await endTouch(held);assert.deepEqual(b,a,'pausar detiene el movimiento aunque el dedo siga en el joystick');
   if(shots)await pop.screenshot({path:path.join(shots,`c05-${tag}-2-tras-moverse.png`)});
   assert.deepEqual(w.errors.filter(e=>!/module script.*MIME type/.test(e)),[]);
  }finally{await ctx.close();}
