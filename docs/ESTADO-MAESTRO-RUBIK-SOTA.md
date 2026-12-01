@@ -156,7 +156,15 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
     - Causa: sin sesión de persistencia (Preview y Production), la entrada del ejemplo cambiaba de identidad en cada carga. Afecta a unos 20 módulos que guardan datos por entrada.
     - Propuesta: identidad determinista hasta la primera escritura de la colección.
     - Pruebas: falla en master y pasa con la propuesta. Regresión de navegador 251/252; el único rojo es R2 P16, heredado.
-  - **Pendiente:**
+  - **Decisión del propietario (01/12/2026):** se incorpora a #327 la corrección de identidad. Codex verificó el Asistente en la Preview de `ae462f43` y, por separado, las pruebas de identidad. El historial tras recargar forma parte de la aceptación de C-02.
+  - **Candidata conjunta:** `8c710373cd12ddadf9dd434c3cf94ab439eff15d`, árbol `476834d1`, [Preview](https://floorplan-3d-f8czwm6y9-juanma-espinosas-projects.vercel.app).
+    - **CI 35/35 success** ([ejecución](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46609788701)). La partición bloqueante pasa 214/214 e incluye `c02-asistente-presupuesto`, `c02-bc3-recarga` y `c02-identidad-ejemplo`.
+    - Aceptación BC3 con recarga normal, desde el ejemplo y desde una copia, con y sin sesión: PASS 4/4. Sin la corrección falla el ejemplo sin sesión.
+    - Expediente: `docs/qa/ux-bc3/c02-candidata/`.
+    - **Límite:** la corrección estabiliza la entrada para los cambios futuros. Los historiales ya huérfanos quedan fuera de esta entrega.
+  - **Pendiente:** G7 de Codex sobre `8c710373` ([entrega](https://github.com/Juanmaes83/floorplan-3d/pull/327)) y autorización de fusión del propietario.
+  - Historial previo:
+  - ~~Pendiente~~ (superado):
     - nuevo G7 de Codex sobre `ae462f43` y sobre la propuesta ([entrega](https://github.com/Juanmaes83/floorplan-3d/pull/327#issuecomment-7296351902));
     - decisión: incorporar la propuesta a #327 o integrarla como candidato propio tras C-02;
     - G8 del propietario.
