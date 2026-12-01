@@ -1,7 +1,9 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0  
-**Fecha de corte:** 30 de noviembre de 2026  
+**Versión:** 1.0.5
+
+**Fecha de corte:** 1 de diciembre de 2026
+
 **Repositorio de producto:** [Juanmaes83/floorplan-3d](https://github.com/Juanmaes83/floorplan-3d)  
 **Repositorio de laboratorio:** [Juanmaes83/rubik-sculpt-simulator-lab](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab)  
 **Propietario y autoridad de aceptación:** Juanma  
@@ -36,11 +38,13 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 
 **Estado global a 30/11: CONSOLIDACIÓN ABIERTA, NO-GO para declarar RUBIK terminado ni lanzar una fusión indiscriminada.**
 
-## 2. Fotografía verificable del repositorio a 30/11/2026
+## 2. Fotografía verificable del repositorio a 01/12/2026
 
 | Referencia | Estado observado | Consecuencia |
 |---|---|---|
-| master | dacb5d395abf32449102d73ffd03200e6c09c019 → **e63ad7f9b2a3f17003cf7b6c2ebfba07e9ff1b96** (30/11, fusión de #324) | Base vigente desde el 30/11. Reconsultar inmediatamente antes de trabajar. |
+| master | **`bf79a52e03dce1df4389806c2adba334db6af175`** (01/12, fusión de #327) | Base vigente de C-02b. Reconsultar antes de trabajar. |
+| PR [#327](https://github.com/Juanmaes83/floorplan-3d/pull/327) | **Fusionada** el 01/12 sobre `8c710373cd12ddadf9dd434c3cf94ab439eff15d`. | C-02 integrado en master. |
+| Vercel · alias `git-master` | Sigue sirviendo `e63ad7f9`. [Build del merge omitido](https://vercel.com/juanma-espinosas-projects/floorplan-3d/J5Az5meZEUUsjadWTP1qtG8a4kcX). | Los builds automáticos de Production están pausados por autorización de Juanma. Las Previews siguen habilitadas. |
 | PR [#324](https://github.com/Juanmaes83/floorplan-3d/pull/324) | **Fusionada** el 30/11 sobre el SHA auditado 7f586f01945a1c7bd89491d061e9f9b04a94bc05 (merge e63ad7f9) | C-01 cerrado (§4.2). Production desplegada automáticamente desde master. |
 | Rama NAV-3D | claude/nav3d-waypoint@cdc91ee96dbe23bfea1c718dc6ccd875208fd4a8 | Código publicado y Preview exacta; no PR. Regresión final y cierre UX todavía pendientes. |
 | PR [#310](https://github.com/Juanmaes83/floorplan-3d/pull/310) | Abierta/draft, HEAD 2c7e77392a6137be2d1efb5674fd774385942e85; GitHub señala mergeable=false | A0 no está integrado. Gate de concurrencia WebKit/Firefox y reconciliación con base efectiva. |
@@ -133,7 +137,7 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 - Rama: claude/ux-bc3@a9bac71854272b88d23bcdbde337ced5c4ba37a4. Preview aprobada previamente.
 - Falta: componer después de #324 y comprobar conflicto en css/perla-editor.css, sin perder persistencia de precios de #323. Repetir el mismo BC3 sintético: búsqueda, bloqueo, revisión, cancelación, aplicación y recarga.
 - **Decisión:** candidata prioritaria tras #324; no incorporar un catálogo gestionado sin permisos.
-- **EN CIERRE desde el 30/11/2026 (Claude Code 1).**
+- **Histórico de preparación · 30/11/2026 · Claude Code 1.**
   - Composición en la rama `claude/integracion-bc3`: master `e63ad7f9` + `claude/ux-bc3@a9bac718`.
   - Su código es idéntico al SHA aprobado por el propietario (`cb51c9a1`); entre ambos solo cambian documentos.
   - Único conflicto: aditivo, en `css/perla-editor.css`. Se conservan las reglas §9 de #324 y la regla §5.2 del Asistente en Presupuesto.
@@ -162,7 +166,9 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
     - Aceptación BC3 con recarga normal, desde el ejemplo y desde una copia, con y sin sesión: PASS 4/4. Sin la corrección falla el ejemplo sin sesión.
     - Expediente: `docs/qa/ux-bc3/c02-candidata/`.
     - **Límite:** la corrección estabiliza la entrada para los cambios futuros. Los historiales ya huérfanos quedan fuera de esta entrega.
-  - **Pendiente:** G7 de Codex sobre `8c710373` ([entrega](https://github.com/Juanmaes83/floorplan-3d/pull/327)) y autorización de fusión del propietario.
+  - **Cierre 01/12/2026 · Codex. C-02 INTEGRADO.** G7 PASS en la Preview exacta desde el ejemplo y una copia, a 1440 y 390 px, con recarga normal. CI final de la PR: 36 comprobaciones verdes y una omitida, `full-regression`. [Checks de #327](https://github.com/Juanmaes83/floorplan-3d/pull/327/checks)
+  - **G8.** Juanma autorizó exclusivamente `8c710373cd12ddadf9dd434c3cf94ab439eff15d`. [#327 se fusionó](https://github.com/Juanmaes83/floorplan-3d/pull/327) como `bf79a52e03dce1df4389806c2adba334db6af175`. Árbol auditado y árbol de master iguales (`476834d1e105c3640080bcbd8ccea26bbaa0d84f`). Pruebas dirigidas posfusión **8/8** en Chromium y guard con cero archivos de pruebas sin cubrir. [Checks posfusión en GitHub](https://github.com/Juanmaes83/floorplan-3d/commit/bf79a52e03dce1df4389806c2adba334db6af175/checks)
+  - Vercel omitió el build del merge por `Ignored Build Step`; el alias `git-master` sigue sirviendo `e63ad7f9`.
   - Historial previo:
   - ~~Pendiente~~ (superado):
     - nuevo G7 de Codex sobre `ae462f43` y sobre la propuesta ([entrega](https://github.com/Juanmaes83/floorplan-3d/pull/327#issuecomment-7296351902));
@@ -190,10 +196,14 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
   - **Para `e63ad7f9`, la partición historical completa está NOT_RUN.**
 - **Observación local (Claude Code 1):** `presentation` · «R2 P16 … 1440x900» falla en master `e63ad7f9`, dos veces de dos, en Chromium sin GPU. La parada seleccionada se sale 12 px de la tarjeta. Hay que clasificarlo por entorno.
 
+- **Corte vigente · 01/12/2026 · Codex.** En master `bf79a52e`, Chromium local: G-02, P16 (1440×900) y Estudio de imágenes **3/3 PASS**; novato V5, escritorio y móvil, **2/2 PASS**. Conservar el contraste de P16 que sí falló en el entorno de Claude. La partición `historical` de la candidata BC3 registró 35 suites y cero rojos en el mismo árbol que master. Ese resultado corresponde al evento de PR. [Ejecución](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46609788701)
+- **`tour-recorder` V1.** Fallo reproducido en master en la aserción final que exigía la ausencia del texto «Grabar vídeo». Juanma autorizó actualizar solo ese contrato. [Parche publicado `190ea8b6`](https://github.com/Juanmaes83/floorplan-3d/commit/190ea8b68a24e03b0f4de6a69eaeafc260e99749), base `bf79a52e`. Suite completa **4/4 PASS** en Chromium y MP4 H.264 1280×720 reconocido por FFprobe. La prueba comprueba que la acción vuelve a estar disponible y conserva todas las validaciones del vídeo. Pendiente de incorporar a una candidata de C-02b y de autorización de fusión.
+- **Siguiente.** Reutilizar la evidencia del mismo árbol, revisar el resultado final de los checks en master y cubrir solo los huecos materiales. C-03 sigue después del cierre de C-02b.
+
 **C-03 — §5.3 Presupuestar y Analizar.**
 
 - Rama: claude/ux-presupuestar-analizar@32de044cd9cd6a6ec2c58d0f63fb97049d693ddb. Regresión local publicada 153/153 en su contexto histórico; Preview/corte aprobados.
-- Falta: componer sobre master posterior a #324 y a la decisión de BC3; resolver el conflicto de css/perla-presupuestar.css; confirmar plan vacío, borrador, plan revisado, cantidades y navegación. Verificar no pérdida de presupuesto.
+- Tras el cierre de C-02b, componer sobre master vigente. La simulación sobre la candidata BC3 confirmó un conflicto en `css/perla-presupuestar.css`. Verificar plan vacío, borrador, plan revisado, cantidades, navegación y conservación de los precios BC3.
 - **Decisión:** candidata prioritaria; no repetir la implementación.
 
 **C-04 — Corrección puntual MDT05.**
@@ -405,6 +415,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 01/12/2026 | 1.0.5 | Codex registra la fusión de C-02 (#327), las 8 pruebas posfusión, la pausa de builds de Production y el parche dirigido de C-02b. | **C-02 INTEGRADO en master. C-02b en curso.** |
 | 30/11/2026 | 1.0.4 | C-02b «Cero fallos heredados en master» añadido a la cola tras C-02 (decisión del propietario). | **Cola: C-02 → C-02b → C-03.** |
 | 30/11/2026 | 1.0.3 | C-01: G7 PASS de Codex, G8 del propietario (Safari real), fusión de #324 sobre `7f586f01` → master `e63ad7f9` y verificación de rutas críticas 32/32. A-08: Gesture Labs V1 en NO-GO y V2 registrado. C-02: composición iniciada (Claude Code 1). | **C-01 INTEGRADO. C-02 en cierre.** |
 | 30/11/2026 | 1.0.2 | C-01 #324: corrección del bloqueo MP4 de P10 (WebCodecs + `FloorPlanConstructionMp4`), evidencia y batería para WebKit (Claude Code 1). | **C-01 en HOLD hasta el G7 dirigido de Codex en WebKit Windows.** |
