@@ -1,0 +1,26 @@
+{
+ "ref": "3662001TF3136S",
+ "ok": true,
+ "recuadroOriginal": {
+  "minX": 233530.41,
+  "minY": 4015990.75,
+  "maxX": 233655.45,
+  "maxY": 4016079.67
+ },
+ "peticionWCS": [
+  [
+   "x(233530.41,233655.45)",
+   "y(4015990.75,4016079.67)"
+  ]
+ ],
+ "terreno": [
+  "Terreno / elevación",
+  "Cotas contextuales MDT05 primera cobertura; no es topografía certificada ni sitúa la vivienda.",
+  "Fuente · IGN/IDEE MDT05 · primera cobertura",
+  "invalid-terrain-response",
+  "Cargar terreno",
+  "Guardar configuración",
+  "Eliminar terreno"
+ ],
+ "errores": []
+}

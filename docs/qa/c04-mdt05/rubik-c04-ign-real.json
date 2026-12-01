@@ -1,0 +1,46 @@
+{
+ "ref": "3662001TF3136S",
+ "ok": true,
+ "recuadroOriginal": {
+  "minX": 233530.41,
+  "minY": 4015990.75,
+  "maxX": 233655.45,
+  "maxY": 4016079.67
+ },
+ "peticionWCS": [
+  [
+   "x(233530,233660)",
+   "y(4015990,4016080)"
+  ]
+ ],
+ "terreno": [
+  "Terreno / elevación",
+  "Cotas contextuales MDT05 primera cobertura; no es topografía certificada ni sitúa la vivienda.",
+  "Fuente · IGN/IDEE MDT05 · primera cobertura",
+  "Disponible en esta sesión.",
+  "Producto",
+  "MDT05 primera cobertura · Sistema Cartográfico Nacional",
+  "Cobertura",
+  "Elevacion25830_5",
+  "CRS",
+  "EPSG:25830",
+  "Resolución de malla",
+  "5 m",
+  "Referencia vertical",
+  "orthometric",
+  "Recuperada",
+  "2026-12-01T12:25:17.119Z",
+  "Atribución",
+  "MDT05-cob1 2008–2015 · Sistema Cartográfico Nacional (IGN, FEGA y Comunidades autónomas) · CC BY 4.0",
+  "Licencia",
+  "CC BY 4.0",
+  "Mínimo en sesión",
+  "138.997 m",
+  "Máximo en sesión",
+  "189.404 m",
+  "Cargar / actualizar terreno",
+  "Guardar configuración",
+  "Eliminar terreno"
+ ],
+ "errores": []
+}
