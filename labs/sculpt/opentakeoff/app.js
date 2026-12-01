@@ -24,6 +24,7 @@ let conflict = false;
 let sharedSegments = [];
 let catalogue = [];
 let activeSheet;
+let citation;
 
 const savedKey = (sheet = activeSheet) => 'sculpt-opentakeoff-v1-' + sheet.key;
 const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null, marks:[]});
@@ -41,7 +42,20 @@ const compareControl = setupRevisionCompare({
   reportDownload:(data,name) => download(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}),name),
 });
 const reviewMarks = setupReviewMarks({getState:() => state, sheet:() => activeSheet, commit, act:action,
-  redraw:render, message:status, drawing:$('drawing')});
+  redraw:render, message:status, drawing:$('drawing'),onStart:()=>symbolProbe.reset()});
+const symbolProbe=setupSymbolProbe({
+  sheet:()=>activeSheet, redraw:render, message:status, drawing:$('drawing'),
+  canStart:()=>activeSheet?.key==='symbols'&&!busy&&!conflict&&!draft.length&&!!state.report,
+  useDraft:points=>{$('tool').value='count';draft=points;render();},onStart:()=>reviewMarks.end(),
+});
+setupSheetSearch({sheets:()=>catalogue,current:()=>activeSheet,download:(data,name)=>download(
+  new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name),onCitation:hit=>{
+    const source=catalogue.find(sheet=>sheet.key===hit.key&&sheet.sourceSha256===hit.sha256);
+    if(!source)return;
+    $('sheetSelect').value=source.id;$('revisionSelect').value=source.revision;chooseSheet(true);
+    citation=hit;status('Cita · '+hit.sheet+' · '+hit.revision+' · '+hit.text);
+    $('sheet').scrollIntoView({block:'nearest'});render();
+  }});
 
 function status(message, error = false) {
   $('status').textContent = message;
@@ -103,6 +117,14 @@ function render() {
   }
   paint(kind, draft, false, true);
   reviewMarks.render(busy,canMeasure);
+  symbolProbe.render(busy);
+  if(citation) {
+    const [x,y,r,b]=citation.bbox;
+    const mark=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    for(const [k,v] of Object.entries({x,y,width:r-x,height:b-y,fill:'#f4bb4455',stroke:'#9a6623',
+      'stroke-width':1.5,'data-citation':''})) mark.setAttribute(k,v);
+    $('drawing').append(mark);
+  }
   for (const segment of sharedSegments) {
     const mark = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
     mark.setAttribute('points', segment.map(point => point.join(',')).join(' '));
@@ -149,7 +171,7 @@ function render() {
     ? 'Se conserva el presupuesto aplicado hasta que apruebes y apliques las mediciones nuevas.' : '';
   $('conflict').hidden = !conflict;
   $('loadSaved').disabled = busy;
-  $('plan').disabled = $('sheetSelect').disabled = $('revisionSelect').disabled = busy;
+  $('plan').disabled = $('sheetSearchOpen').disabled = $('sheetSelect').disabled = $('revisionSelect').disabled = busy;
   $('tool').disabled = busy || !activeSheet.measurable;
   $('finish').disabled = busy || !canMeasure || draft.length === 0;
   $('undo').disabled = $('discard').disabled = busy || draft.length === 0;
@@ -188,6 +210,7 @@ function chooseSheet(keepPosition = false) {
 
 function load(sheet) {
   activeSheet = sheet;
+  citation = null;
   $('preview').setAttribute('href', sheet.preview);
   $('preview').setAttribute('width', sheet.width);
   $('preview').setAttribute('height', sheet.height);
@@ -201,6 +224,7 @@ function load(sheet) {
   $('snapDot').style.display = 'none';
   loadSaved();
   reviewMarks.end();
+  symbolProbe.reset();
   $('markAnnex').checked=false;
   draft = [];
   $('tool').value = state.report ? 'area' : state.primary ? 'check' : 'primary';
@@ -307,6 +331,7 @@ $('sheet').onclick = event => {
   const hit = sheetPoint(event);
   if (!hit) return;
   if(reviewMarks.pick(hit.point))return;
+  if(symbolProbe.pick(hit.point))return;
   sharedSegments = [];
   draft.push(hit.point);
   render();

@@ -40,6 +40,9 @@ SHEETS = {
     "exp-alta-r2": Sheet("A-02", "expediente", "expediente-r2.pdf", 2, "R2", "Planta alta"),
     "exp-detalle-r2": Sheet("D-01", "expediente", "expediente-r2.pdf", 3, "R2", "Detalle (excluido)", measurable=False),
     "scan-rotado": Sheet("R-90", "rotado", "scan-rotado.pdf", 1, "R1", "Escaneado girado", vector=False),
+    "acabados-planta": Sheet("F-01", "acabados", "acabados-index.pdf", 1, "R1", "Cuadro de acabados · planta baja", measurable=False),
+    "acabados-alta": Sheet("F-02", "acabados", "acabados-index.pdf", 2, "R1", "Cuadro de acabados · planta alta", measurable=False),
+    "symbols": Sheet("S-01", "simbolos", "simbolos.pdf", 1, "R1", "Planta con símbolos de ensayo"),
 }
 
 

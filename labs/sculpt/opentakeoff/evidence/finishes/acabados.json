@@ -1,0 +1,347 @@
+{
+  "rooms": [
+    {
+      "id": "living",
+      "name": "Salón",
+      "material": "Madera",
+      "gross": 20,
+      "deducted": 3.6,
+      "net": 16.4,
+      "segments": [
+        [
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            2.2
+          ]
+        ],
+        [
+          [
+            0,
+            0.6
+          ],
+          [
+            0,
+            1.5
+          ]
+        ],
+        [
+          [
+            2,
+            4
+          ],
+          [
+            2.6,
+            4
+          ]
+        ],
+        [
+          [
+            2.6,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          [
+            3.5,
+            4
+          ]
+        ]
+      ],
+      "evidence": [
+        "p1",
+        "p2",
+        "p3",
+        "p3-duplicate"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Cocina",
+      "material": "Cerámica",
+      "gross": 16,
+      "deducted": 1.2,
+      "net": 14.8,
+      "segments": [
+        [
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            2.2
+          ]
+        ]
+      ],
+      "evidence": [
+        "p1"
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "Distribuidor",
+      "material": "Madera",
+      "gross": 16,
+      "deducted": 3.5,
+      "net": 12.5,
+      "segments": [
+        [
+          [
+            2,
+            4
+          ],
+          [
+            2.6,
+            4
+          ]
+        ],
+        [
+          [
+            2.6,
+            4
+          ],
+          [
+            3,
+            4
+          ]
+        ],
+        [
+          [
+            3,
+            4
+          ],
+          [
+            3.5,
+            4
+          ]
+        ],
+        [
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ]
+        ]
+      ],
+      "evidence": [
+        "p3",
+        "p3-duplicate",
+        "j1"
+      ]
+    },
+    {
+      "id": "bath",
+      "name": "Baño",
+      "material": "Cerámica",
+      "gross": 12,
+      "deducted": 2,
+      "net": 10,
+      "segments": [
+        [
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ]
+        ]
+      ],
+      "evidence": [
+        "j1"
+      ]
+    }
+  ],
+  "joints": [
+    {
+      "rooms": [
+        "Cocina",
+        "Salón"
+      ],
+      "materials": [
+        "Cerámica",
+        "Madera"
+      ],
+      "length": 1.2,
+      "segments": [
+        [
+          [
+            6,
+            1
+          ],
+          [
+            6,
+            2.2
+          ]
+        ]
+      ],
+      "evidence": [
+        "p1"
+      ]
+    },
+    {
+      "rooms": [
+        "Baño",
+        "Distribuidor"
+      ],
+      "materials": [
+        "Cerámica",
+        "Madera"
+      ],
+      "length": 2,
+      "segments": [
+        [
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            6
+          ]
+        ]
+      ],
+      "evidence": [
+        "j1"
+      ]
+    }
+  ],
+  "recipes": [
+    {
+      "material": "Cerámica",
+      "name": "Adhesivo",
+      "unit": "kg",
+      "rate": 4.5,
+      "waste": 10,
+      "package": 25,
+      "baseArea": 24,
+      "required": 118.8,
+      "packages": 5,
+      "purchased": 125
+    },
+    {
+      "material": "Madera",
+      "name": "Tarima en cajas",
+      "unit": "m²",
+      "rate": 1,
+      "waste": 7,
+      "package": 2.2,
+      "baseArea": 36,
+      "required": 38.52,
+      "packages": 18,
+      "purchased": 39.6
+    }
+  ],
+  "geometry": [
+    {
+      "id": "living",
+      "name": "Salón",
+      "material": "Madera",
+      "ring": [
+        [
+          0,
+          0
+        ],
+        [
+          6,
+          0
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Cocina",
+      "material": "Cerámica",
+      "ring": [
+        [
+          6,
+          0
+        ],
+        [
+          10,
+          0
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          6,
+          4
+        ]
+      ]
+    },
+    {
+      "id": "hall",
+      "name": "Distribuidor",
+      "material": "Madera",
+      "ring": [
+        [
+          0,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          0,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "bath",
+      "name": "Baño",
+      "material": "Cerámica",
+      "ring": [
+        [
+          6,
+          4
+        ],
+        [
+          10,
+          4
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          6,
+          6
+        ]
+      ]
+    }
+  ],
+  "skirtingTotal": 53.7,
+  "jointTotal": 3.2
+}

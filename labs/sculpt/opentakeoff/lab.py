@@ -15,6 +15,8 @@ from shapely.geometry import LineString, MultiPoint, Polygon
 from sheet_sources import SHEETS, catalogue, display_box
 from revision_compare import compare
 from review_marks import annex, draw_marks, export_marks
+from finish_takeoff import MODEL, takeoff
+from symbol_probe import sweep
 
 ROOT = Path(__file__).resolve().parent
 KINDS = {"area": "m2", "line": "m", "count": "unit"}
@@ -218,12 +220,20 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
+        if self.path == "/api/finishes":
+            self.respond(200, json.dumps(takeoff(MODEL)).encode(), "application/json")
+            return
         if self.path == "/api/sheets":
             self.respond(200, json.dumps(catalogue()).encode(), "application/json")
             return
         routes = {"/": ROOT / "index.html", "/app.js": ROOT / "app.js",
                   "/revision-compare-ui.js": ROOT / "revision-compare-ui.js",
                   "/review-marks-ui.js": ROOT / "review-marks-ui.js",
+                  "/finish-takeoff-ui.js": ROOT / "finish-takeoff-ui.js",
+                  "/sheet-search-ui.js": ROOT / "sheet-search-ui.js",
+                  "/symbol-probe-ui.js": ROOT / "symbol-probe-ui.js",
+                  "/pdfjs/pdf.min.mjs": ROOT.parents[2] / "vendor" / "pdfjs" / "pdf.min.mjs",
+                  "/pdfjs/pdf.worker.min.mjs": ROOT.parents[2] / "vendor" / "pdfjs" / "pdf.worker.min.mjs",
                   "/budget-core.js": ROOT.parents[2] / "js" / "budget-core.js"}
         routes.update({f"/fixtures/{s.filename}": s.pdf for s in SHEETS.values()})
         routes.update({f"/fixtures/{key}.png": ROOT / "fixtures" / f"{key}.png" for key in SHEETS})
@@ -231,11 +241,12 @@ class Handler(BaseHTTPRequestHandler):
         if not path:
             self.respond(404, b"Not found", "text/plain")
             return
-        self.respond(200, path.read_bytes(), mimetypes.guess_type(path)[0] or "application/octet-stream")
+        mime = "text/javascript" if path.suffix==".mjs" else mimetypes.guess_type(path)[0]
+        self.respond(200, path.read_bytes(), mime or "application/octet-stream")
 
     def do_POST(self):
         expected = f"http://127.0.0.1:{self.server.server_port}"
-        if self.headers.get("Origin") != expected or self.path not in {"/api/evaluate", "/api/export", "/api/compare"}:
+        if self.headers.get("Origin") != expected or self.path not in {"/api/evaluate", "/api/export", "/api/compare", "/api/symbols"}:
             self.respond(403, b"Forbidden", "text/plain")
             return
         try:
@@ -246,6 +257,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/compare":
                 result = compare(payload, evaluate, trace_geometry)
                 self.respond(200, json.dumps(result).encode(), "application/json")
+                return
+            if self.path == "/api/symbols":
+                self.respond(200, json.dumps(sweep(payload)).encode(), "application/json")
                 return
             report = evaluate(payload)
             if self.path == "/api/export":

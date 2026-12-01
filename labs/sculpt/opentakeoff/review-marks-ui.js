@@ -1,6 +1,6 @@
 'use strict';
 
-function setupReviewMarks({getState, sheet, commit, act, redraw, message, drawing}) {
+function setupReviewMarks({getState, sheet, commit, act, redraw, message, drawing, onStart}) {
   const el = id => document.getElementById(id);
   const type = el('markType'), text = el('markText'), target = el('markTarget'), add = el('markAdd');
   const kindNames = {note:'Nota', dimension:'Cota de comprobación', clarification:'Aclaración'};
@@ -78,6 +78,7 @@ function setupReviewMarks({getState, sheet, commit, act, redraw, message, drawin
     if(anchor.length)draw(type.value,anchor,'',true);
   }
   el('markStart').onclick=()=>{
+    onStart();
     enabled=true;anchor=[];focusMark=null;
     el('markStatus').textContent=type.value==='dimension'?'Marca dos extremos en el plano.':'Marca un punto en el plano.';
     el('sheet').scrollIntoView({block:'nearest'});redraw();

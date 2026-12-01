@@ -1,0 +1,12 @@
+{
+  "candidateCount": 4,
+  "legendExcluded": 1,
+  "rotatedCandidatesSelected": 3,
+  "distractorRejected": true,
+  "legendSampleRejected": true,
+  "explicitChoiceRequired": true,
+  "budgetBeforeApproval": false,
+  "confirmedCount": 3,
+  "netAfterApproval": 45,
+  "errors": []
+}

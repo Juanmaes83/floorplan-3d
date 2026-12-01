@@ -1,0 +1,22 @@
+{
+  "query": "TAR-09",
+  "total": 1,
+  "noTextSheets": [],
+  "citations": [
+    {
+      "key": "acabados-alta",
+      "sheet": "F-02",
+      "page": 2,
+      "revision": "R1",
+      "sha256": "1f83c28b8a59720b734cfbe13f409caecb2901f0d0427c614095ace8445bb093",
+      "text": "TAR-09 Tarima de fresno",
+      "bbox": [
+        217.20599999999996,
+        97.94799999999998,
+        375.14,
+        110.89800000000002
+      ],
+      "source": "vector-text"
+    }
+  ]
+}

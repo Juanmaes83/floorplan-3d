@@ -65,6 +65,67 @@ def preview(pdf, target, dpi):
     run(["pdftoppm", "-r", str(dpi), "-singlefile", "-png", str(pdf), str(target)], check=True)
 
 
+def make_finish_schedule():
+    c = Canvas(str(ROOT/"acabados-index.pdf"), pagesize=(W,H), invariant=1)
+    for title, lines in (
+        ("F-01 · Cuadro de acabados / Planta baja", [
+            "SAL-01   Salón principal   TAR-18 Tarima de roble",
+            "COC-01   Cocina   CER-07 Gres porcelánico",
+            "BAN-01   Baño de invitados   CER-07 Gres porcelánico",
+        ]),
+        ("F-02 · Cuadro de acabados / Planta alta", [
+            "SAL-02   Salón de lectura   TAR-09 Tarima de fresno",
+            "BAN-02   Baño de planta alta   CER-12 Baldosa mate",
+        ]),
+    ):
+        c.setFont("Helvetica-Bold",22)
+        c.drawString(46,428,title)
+        c.setStrokeColor(HexColor("#153f44"))
+        c.line(46,408,660,408)
+        c.setFont("Helvetica",14)
+        for index,line in enumerate(lines):
+            c.drawString(46,372-33*index,line)
+        c.setFont("Helvetica",10)
+        c.drawString(46,42,"Ensayo SCULPT · Cuadro sintético sin datos de clientes")
+        c.showPage()
+    c.save()
+
+
+def make_symbols():
+    c=Canvas(str(ROOT/"simbolos.pdf"), pagesize=(W,H), invariant=1)
+    c.setFont("Helvetica-Bold",22)
+    c.drawString(46,428,"S-01 · Recuento de símbolos en planta")
+    c.setFont("Helvetica",11)
+    c.drawString(65,400,"5,00 m")
+    c.drawString(27,245,"3,00 m")
+    c.rect(65,98,415,267)
+    c.line(75,387,375,387)
+    c.line(50,350,50,170)
+
+    def symbol(x,y,angle=0,radius=9,mode="full"):
+        c.saveState()
+        c.translate(x,H-y)
+        c.rotate(angle)
+        if mode!="cross":
+            c.circle(0,0,radius)
+        if mode!="ring":
+            c.line(-radius*.65,0,radius*.65,0)
+            if mode!="partial":
+                c.line(0,-radius*.65,0,radius*.65)
+        c.restoreState()
+
+    for args in [(140,170),(220,210,29),(315,275,68),(415,320,12)]:
+        symbol(*args)
+    symbol(115,300,mode="ring")
+    symbol(285,172,mode="partial")
+    symbol(188,320,mode="cross")
+    symbol(416,180,radius=15)
+    symbol(528,180)
+    c.drawString(552,296,"Leyenda: símbolo")
+    c.drawString(55,46,"Planta sintética · Los símbolos de leyenda quedan fuera del recuento")
+    c.save()
+
+
 def make_catalogue():
     from sheet_sources import SHEETS
     with TemporaryDirectory() as temp:
@@ -80,6 +141,8 @@ def make_catalogue():
         writer = PdfWriter(clone_from=str(ROOT / "scan.pdf"))
         writer.pages[0].rotate(90)
         writer.write(ROOT / "scan-rotado.pdf")
+    make_finish_schedule()
+    make_symbols()
     for key, sheet in SHEETS.items():
         if key in {"vector", "scan"}:
             continue
@@ -105,6 +168,20 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument("--catalogue-only", action="store_true", help="Conserva los dos PDF de los ensayos anteriores.")
-    if not parser.parse_args().catalogue_only:
-        make_original_plans()
-    make_catalogue()
+    parser.add_argument("--schedule-only", action="store_true", help="Genera únicamente el cuadro de acabados.")
+    parser.add_argument("--symbols-only", action="store_true", help="Genera únicamente la hoja de símbolos.")
+    args = parser.parse_args()
+    if args.schedule_only or args.symbols_only:
+        if args.schedule_only:
+            make_finish_schedule()
+        if args.symbols_only:
+            make_symbols()
+        from sheet_sources import SHEETS
+        selected = (["acabados-planta","acabados-alta"] if args.schedule_only else []) + (["symbols"] if args.symbols_only else [])
+        for key in selected:
+            sheet=SHEETS[key]
+            run(["pdftoppm","-r","96","-f",str(sheet.page),"-l",str(sheet.page),"-singlefile","-png",str(sheet.pdf),str(ROOT/key)],check=True)
+    else:
+        if not args.catalogue_only:
+            make_original_plans()
+        make_catalogue()

@@ -37,6 +37,8 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
 #markList{margin:8px 0;padding-left:18px}#markList li{margin:8px 0}#markList span{display:block;color:#594942}
 #markList button:not(.trace-link){font-size:.82rem;margin:4px 4px 0 0;padding:4px 6px}
 #markAnnex{width:auto}
+#finishMap{display:block;width:100%;max-height:340px}
+.table-scroll{overflow:auto}
 @media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:16px}}
 @media(max-width:600px){.compare-panes{grid-template-columns:1fr}}
 </style>
@@ -46,10 +48,12 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
 <main>
 <h1>Medición sobre plano PDF</h1>
 <p class="subtitle">Calibra la hoja, revisa tus trazados y lleva las cantidades aprobadas al presupuesto de ensayo.</p>
+<div class="row"><button id="finishOpen" type="button">Rodapiés, juntas y consumos</button></div>
 <div class="columns">
 <section class="card" aria-label="Plano y trazados">
   <div class="row"><label for="plan">Plano de ensayo</label>
-  <select id="plan" disabled><option value="vector">V‑01 · Vectorial</option><option value="scan">R‑01 · Rasterizado</option><option value="expediente">Expediente de reforma</option><option value="rotado">R‑90 · Escaneado girado</option></select>
+  <select id="plan" disabled><option value="vector">V‑01 · Vectorial</option><option value="scan">R‑01 · Rasterizado</option><option value="expediente">Expediente de reforma</option><option value="rotado">R‑90 · Escaneado girado</option><option value="acabados">Cuadro de acabados</option><option value="simbolos">S-01 · Símbolos de planta</option></select>
+  <button id="sheetSearchOpen" type="button" disabled>Buscar en el plano</button>
   <a id="source" href="/fixtures/vector.pdf" target="_blank" rel="noopener">Ver PDF fuente</a></div>
   <div class="row" id="sheetNavigation" hidden>
     <label for="sheetSelect">Hoja</label><select id="sheetSelect"></select>
@@ -79,6 +83,13 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
     <div class="row" id="snapRow" hidden><label><input type="checkbox" id="snapOn"> Ajustar a extremos vectoriales</label></div>
     <p id="instruction" class="micro"></p>
     <div class="row"><button id="finish" class="primary" disabled>Guardar trazado</button><button id="undo" disabled>Quitar último punto</button><button id="discard" disabled>Descartar borrador</button></div>
+  </div>
+  <div class="card" id="symbolsCard" hidden>
+    <h2>Recuento asistido</h2>
+    <div class="row"><button id="symbolStart" type="button">Buscar símbolos similares</button>
+      <button id="symbolCancel" type="button" hidden>Cancelar búsqueda</button></div>
+    <p id="symbolStatus" class="micro" role="status"></p><ol id="symbolCandidates"></ol>
+    <button id="symbolUse" type="button" disabled>Usar selección como borrador</button>
   </div>
   <details class="card" id="marksCard">
     <summary>Notas y aclaraciones de esta hoja</summary>
@@ -123,6 +134,26 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
   <table id="compareTable" hidden><thead><tr><th>Medición aplicada</th><th>Cantidad de origen</th><th>Resultado</th></tr></thead><tbody id="compareRows"></tbody></table>
   <button id="compareOrigin" type="button" hidden>Abrir la hoja de origen</button>
 </dialog>
-<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/review-marks-ui.js"></script><script src="/app.js"></script>
+<dialog id="finishDialog" aria-labelledby="finishTitle">
+  <div class="dialog-head"><h2 id="finishTitle">Rodapiés, juntas y consumos</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <p class="micro">Modelo sintético de cuatro estancias. Los huecos se deducen de cada borde y las juntas requieren un paso o encuentro abierto entre acabados distintos.</p>
+  <svg id="finishMap" viewBox="-.2 -.2 10.4 6.4" role="img" aria-label="Planta de ensayo, huecos en naranja y juntas en verde discontinuo"></svg>
+  <p class="micro">Naranja: interrupciones del rodapié · Verde discontinuo: juntas entre acabados</p>
+  <p id="finishTotal" class="total" role="status">Calculando…</p>
+  <div class="table-scroll"><table><caption>Rodapié por estancia</caption><thead><tr><th>Estancia</th><th>Perímetro</th><th>Deducciones</th><th>Neto</th></tr></thead><tbody id="finishSkirting"></tbody></table>
+  <table><caption>Juntas</caption><thead><tr><th>Estancias</th><th>Acabados</th><th>Longitud</th></tr></thead><tbody id="finishJoints"></tbody></table>
+  <table><caption>Recetas de consumo</caption><thead><tr><th>Material</th><th>Superficie</th><th>Consumo</th><th>Merma</th><th>Necesario</th><th>Compra</th><th>Total comprado</th></tr></thead><tbody id="finishRecipes"></tbody></table></div>
+  <button id="finishDownload" type="button" disabled>Descargar cantidades y consumos</button>
+</dialog>
+<dialog id="sheetSearch" aria-labelledby="sheetSearchTitle">
+  <div class="dialog-head"><h2 id="sheetSearchTitle">Buscar en el plano</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <p id="sheetSearchScope" class="micro"></p>
+  <form id="sheetSearchForm" class="row"><label for="sheetSearchQuery">Texto o código</label>
+    <input type="search" id="sheetSearchQuery" maxlength="80" style="width:min(310px,100%)" required>
+    <button class="primary">Buscar</button></form>
+  <p id="sheetSearchStatus" role="status"></p><ul id="sheetSearchResults"></ul>
+  <button id="sheetSearchSave" type="button" disabled>Descargar citas</button>
+</dialog>
+<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/review-marks-ui.js"></script><script src="/sheet-search-ui.js"></script><script src="/symbol-probe-ui.js"></script><script src="/app.js"></script><script src="/finish-takeoff-ui.js"></script>
 </body>
 </html>
