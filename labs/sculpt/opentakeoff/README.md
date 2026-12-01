@@ -2,6 +2,8 @@
 
 **Actualización.** Los tres fallos de la [segunda tanda](PRUEBAS-COMPLEJAS.md) quedan corregidos en el laboratorio. El [expediente de cierre](CIERRE-CORRECCIONES.md) contiene las comprobaciones y la evidencia del flujo corregido.
 
+La [auditoría comparativa con OpenTakeoff](AUDITORIA-OPEN-TAKEOFF.md) recoge las piedras nuevas, su ubicación propuesta en RUBIK y los contratos de integración pendientes.
+
 **Dictamen del ensayo.** GO para preparar un corte de fase 2 sobre medición manual de PDF. La integración de producto queda pendiente de un ensayo con planos variados y de la revisión del modelo de procedencia. El laboratorio corre en local y se limita a dos hojas sintéticas de una página.
 
 ## Origen y destino
