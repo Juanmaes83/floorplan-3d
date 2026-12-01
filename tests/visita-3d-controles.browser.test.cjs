@@ -34,11 +34,14 @@ test('§5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa s
   assert.doesNotMatch(await pop.locator('#deliveryBar').innerText(),CJK,'título sin chino');
   if(shots)await pop.screenshot({path:shots+'/1-inicio-cursor-libre.png'});
   // Activar la mirada: captura real del ratón y aviso persistente.
-  await pop.click('#walkStart');await pop.waitForFunction(()=>!!document.pointerLockElement);
+  // pointerLockElement existe un instante antes de que llegue el evento «lock» (pointerlockchange), que es el que muestra
+  // el aviso y marca data-walk-lock: se espera a ese evento, como en la prueba de la barra (CI ade32c17: leído antes).
+  await pop.click('#walkStart');await pop.waitForFunction(()=>!!document.pointerLockElement&&document.body.dataset.walkLock==='on');
   assert.equal(await pop.locator('#walkLockHint').innerText(),'Esc · Pausar y mostrar controles');assert.equal(await pop.locator('#walkLockHint').isVisible(),true);
   // Moverse y mirar.
   const p0=await pose(pop);await pop.mouse.move(700,450);await pop.mouse.move(760,430,{steps:6});await pop.keyboard.down('KeyW');await pop.waitForTimeout(600);await pop.keyboard.up('KeyW');await pop.waitForTimeout(200);
   const p1=await pose(pop);assert.notEqual(p1,p0,'el recorrido se mueve');
+  assert.equal(await pop.locator('#walkLockHint').isVisible(),true,'el aviso sigue visible mientras dura la captura');
   if(shots)await pop.screenshot({path:shots+'/2-mirada-capturada.png'});
   // Esc: pausa con encuadre intacto; los controles responden al momento y pulsar la escena no recaptura.
   await pop.keyboard.press('Escape');await pop.waitForFunction(()=>!document.pointerLockElement&&document.getElementById('walkOverlay').classList.contains('paused'));
