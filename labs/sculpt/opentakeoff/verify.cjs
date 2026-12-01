@@ -3,11 +3,12 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const {chromium} = require('playwright');
 
 const url = process.env.RUBIK_SCULPT_URL || 'http://127.0.0.1:8765';
-const out = process.env.RUBIK_SCULPT_EVIDENCE || path.join(__dirname, 'evidence');
+const out = process.env.RUBIK_SCULPT_EVIDENCE || path.join(os.tmpdir(), 'rubik-sculpt-evidence-' + process.pid);
 const fixtures = [
   {plan: 'vector', sheet: 'V-01', width: 4, scale: 60, count: 3, total: 352},
   {plan: 'scan', sheet: 'R-01', width: 5, scale: 50, count: 2, total: 420},
@@ -99,6 +100,7 @@ async function verify(page, fixture) {
 
 (async () => {
   await fs.mkdir(out, {recursive: true});
+  console.log('Evidencia del recorrido en ' + out);
   const browser = await chromium.launch({channel: 'chrome'});
   const context = await browser.newContext({viewport: {width: 1330, height: 900}, recordVideo: {dir: out, size: {width: 1280, height: 864}}});
   const page = await context.newPage();
