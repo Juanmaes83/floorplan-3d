@@ -1,0 +1,145 @@
+{
+  "browser": "157.0.8103.80",
+  "results": [
+    {
+      "name": "L cóncava, dos deducciones, zona adyacente, polilínea y diagonal 3-4-5",
+      "status": "PASS",
+      "actual": [
+        7.5,
+        4,
+        7,
+        5,
+        3
+      ]
+    },
+    {
+      "name": "Dos áreas con borde común se admiten",
+      "status": "PASS",
+      "actual": 200
+    },
+    {
+      "name": "Un punto de contacto entre áreas se admite",
+      "status": "PASS",
+      "actual": 200
+    },
+    {
+      "name": "Solape positivo de un punto de PDF de anchura",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Duplicado con vértices en orden inverso",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Polígono cruzado",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Deducciones que se solapan",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Deducción que sale del contorno",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Deducción tangente al contorno",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Duplicado en recuento parcial",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Solape parcial de longitudes",
+      "status": "FAIL",
+      "expected": {
+        "status": 422,
+        "acceptedMetres": null
+      },
+      "actual": {
+        "status": 200,
+        "acceptedMetres": 8
+      },
+      "detail": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   acceptedMetres: 8,\n+   status: 200\n-   acceptedMetres: null,\n-   status: 422\n  }\n"
+    },
+    {
+      "name": "Escala dentro del umbral, desviación 1,67 %",
+      "status": "PASS",
+      "actual": 200
+    },
+    {
+      "name": "Escala fuera del umbral, desviación 2,22 %",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Escala exactamente en el 2 %",
+      "status": "FAIL",
+      "expected": 200,
+      "actual": 422,
+      "detail": "Expected values to be strictly deep-equal:\n\n422 !== 200\n"
+    },
+    {
+      "name": "Verificar con cotas paralelas",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Coordenadas fuera de página",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "24 zonas contiguas de 0,1 m² suman 2,4 m²",
+      "status": "PASS",
+      "actual": 2.4
+    },
+    {
+      "name": "Se conserva el límite declarado de 24 trazados",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "Exportación de trazados pendientes de revisión",
+      "status": "PASS",
+      "actual": 422
+    },
+    {
+      "name": "UI real: mediciones complejas, presupuesto, PDF, JSON y reapertura",
+      "status": "PASS",
+      "actual": {
+        "quantities": [
+          7.5,
+          4,
+          7,
+          5,
+          3
+        ],
+        "net": 428.5
+      }
+    },
+    {
+      "name": "Guardar desde dos pestañas con estados distintos",
+      "status": "FAIL",
+      "actual": {
+        "before": "Subtotal de partidas medidas sin IVA: 200,00 €",
+        "after": "Sin cantidades aplicadas",
+        "rows": "Pavimento\t—\t—\nRemate lineal\t7 m\t—\nPuntos señalados\t—\t—",
+        "lost": true
+      }
+    },
+    {
+      "name": "Errores de JavaScript en la sesión principal",
+      "status": "PASS",
+      "actual": []
+    }
+  ]
+}

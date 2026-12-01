@@ -1,5 +1,7 @@
 # SCULPT · Medición trazable desde PDF
 
+**Actualización.** La [segunda tanda](PRUEBAS-COMPLEJAS.md) confirma el flujo complejo en una sesión y registra tres fallos. Integración en HOLD hasta cerrar la pérdida de datos entre pestañas y el doble cómputo lineal.
+
 **Dictamen del ensayo.** GO para preparar un corte de fase 2 sobre medición manual de PDF. La integración de producto queda pendiente de un ensayo con planos variados y de la revisión del modelo de procedencia. El laboratorio corre en local y se limita a dos hojas sintéticas de una página.
 
 ## Origen y destino

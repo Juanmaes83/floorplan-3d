@@ -1,0 +1,483 @@
+{
+  "measurementReview": "approved",
+  "measurements": {
+    "plan": "vector",
+    "sheet": "V-01",
+    "page": 1,
+    "sourceSha256": "a07e50bfa154d74e5559894ccd0b4c5b0b787f5e521052fbf71999cb83853d77",
+    "metresPerPoint": 0.016666666666666666,
+    "verificationError": 0,
+    "references": {
+      "primary": {
+        "points": [
+          [
+            110,
+            112
+          ],
+          [
+            350,
+            112
+          ]
+        ],
+        "metres": 4
+      },
+      "check": {
+        "points": [
+          [
+            80,
+            142
+          ],
+          [
+            80,
+            322
+          ]
+        ],
+        "metres": 3
+      }
+    },
+    "traces": [
+      {
+        "kind": "area",
+        "points": [
+          [
+            110,
+            142
+          ],
+          [
+            350,
+            142
+          ],
+          [
+            350,
+            202
+          ],
+          [
+            230,
+            202
+          ],
+          [
+            230,
+            322
+          ],
+          [
+            110,
+            322
+          ]
+        ],
+        "holes": [
+          [
+            [
+              130,
+              170
+            ],
+            [
+              160,
+              170
+            ],
+            [
+              160,
+              200
+            ],
+            [
+              130,
+              200
+            ]
+          ],
+          [
+            [
+              175,
+              240
+            ],
+            [
+              205,
+              240
+            ],
+            [
+              205,
+              270
+            ],
+            [
+              175,
+              270
+            ]
+          ]
+        ],
+        "id": "V-01-01",
+        "unit": "m2",
+        "value": 7.5
+      },
+      {
+        "kind": "area",
+        "points": [
+          [
+            230,
+            202
+          ],
+          [
+            350,
+            202
+          ],
+          [
+            350,
+            322
+          ],
+          [
+            230,
+            322
+          ]
+        ],
+        "holes": [],
+        "id": "V-01-02",
+        "unit": "m2",
+        "value": 4
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            110,
+            142
+          ],
+          [
+            350,
+            142
+          ],
+          [
+            350,
+            322
+          ]
+        ],
+        "holes": [],
+        "id": "V-01-03",
+        "unit": "m",
+        "value": 7
+      },
+      {
+        "kind": "line",
+        "points": [
+          [
+            350,
+            322
+          ],
+          [
+            110,
+            142
+          ]
+        ],
+        "holes": [],
+        "id": "V-01-04",
+        "unit": "m",
+        "value": 5
+      },
+      {
+        "kind": "count",
+        "points": [
+          [
+            260,
+            299
+          ],
+          [
+            292,
+            299
+          ],
+          [
+            321,
+            299
+          ]
+        ],
+        "holes": [],
+        "id": "V-01-05",
+        "unit": "unit",
+        "value": 3
+      }
+    ]
+  },
+  "budget": {
+    "schema": "rubik-sota.floorplan-budget",
+    "schemaVersion": "1.1.0",
+    "id": "sculpt-reforma-sintetica-vector",
+    "subject": {
+      "type": "project",
+      "id": "reforma-sintetica-vector"
+    },
+    "title": "Presupuesto",
+    "currency": "EUR",
+    "taxRatePercent": null,
+    "chapters": [],
+    "items": [
+      {
+        "id": "area",
+        "chapterId": null,
+        "description": "Pavimento",
+        "quantity": {
+          "value": 11.5,
+          "unit": "m2",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF V-01 · V-01-01, V-01-02"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 25,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null
+      },
+      {
+        "id": "line",
+        "chapterId": null,
+        "description": "Remate lineal",
+        "quantity": {
+          "value": 12,
+          "unit": "m",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF V-01 · V-01-03, V-01-04"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 8,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null
+      },
+      {
+        "id": "count",
+        "chapterId": null,
+        "description": "Puntos señalados",
+        "quantity": {
+          "value": 3,
+          "unit": "unit",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF V-01 · V-01-05"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 15,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null
+      }
+    ]
+  },
+  "calculated": {
+    "schema": "rubik-sota.floorplan-budget",
+    "schemaVersion": "1.1.0",
+    "budgetId": "sculpt-reforma-sintetica-vector",
+    "subject": {
+      "type": "project",
+      "id": "reforma-sintetica-vector"
+    },
+    "title": "Presupuesto",
+    "currency": "EUR",
+    "taxRatePercent": null,
+    "lines": [
+      {
+        "id": "area",
+        "chapterId": null,
+        "description": "Pavimento",
+        "quantity": {
+          "value": 11.5,
+          "unit": "m2",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF V-01 · V-01-01, V-01-02"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 25,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null,
+        "budgetQuantity": 11.5,
+        "effectiveTaxRatePercent": null,
+        "subtotalNet": 287.5,
+        "taxAmount": null,
+        "subtotalGross": null,
+        "pricingComplete": true,
+        "taxComplete": false
+      },
+      {
+        "id": "line",
+        "chapterId": null,
+        "description": "Remate lineal",
+        "quantity": {
+          "value": 12,
+          "unit": "m",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF V-01 · V-01-03, V-01-04"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 8,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null,
+        "budgetQuantity": 12,
+        "effectiveTaxRatePercent": null,
+        "subtotalNet": 96,
+        "taxAmount": null,
+        "subtotalGross": null,
+        "pricingComplete": true,
+        "taxComplete": false
+      },
+      {
+        "id": "count",
+        "chapterId": null,
+        "description": "Puntos señalados",
+        "quantity": {
+          "value": 3,
+          "unit": "unit",
+          "status": "measured",
+          "complete": true,
+          "source": {
+            "type": "manual",
+            "label": "PDF V-01 · V-01-05"
+          }
+        },
+        "wastePercent": 0,
+        "unitPrice": 15,
+        "priceSource": {
+          "type": "manual",
+          "label": "Manual",
+          "asOf": null
+        },
+        "review": {
+          "status": "unreviewed",
+          "reviewedAt": null
+        },
+        "priceReference": null,
+        "budgetQuantity": 3,
+        "effectiveTaxRatePercent": null,
+        "subtotalNet": 45,
+        "taxAmount": null,
+        "subtotalGross": null,
+        "pricingComplete": true,
+        "taxComplete": false
+      }
+    ],
+    "chapters": [],
+    "unassigned": {
+      "itemIds": [
+        "area",
+        "line",
+        "count"
+      ],
+      "totals": {
+        "net": {
+          "amount": 428.5,
+          "complete": true,
+          "missingItemIds": []
+        },
+        "tax": {
+          "amount": null,
+          "complete": false,
+          "missingItemIds": [
+            "area",
+            "line",
+            "count"
+          ]
+        },
+        "gross": {
+          "amount": null,
+          "complete": false,
+          "missingItemIds": [
+            "area",
+            "line",
+            "count"
+          ]
+        },
+        "unpricedItemIds": [],
+        "unavailableQuantityItemIds": [],
+        "incompleteQuantityItemIds": [],
+        "unreviewedPriceItemIds": [
+          "area",
+          "line",
+          "count"
+        ],
+        "reviewComplete": false
+      }
+    },
+    "totals": {
+      "net": {
+        "amount": 428.5,
+        "complete": true,
+        "missingItemIds": []
+      },
+      "tax": {
+        "amount": null,
+        "complete": false,
+        "missingItemIds": [
+          "area",
+          "line",
+          "count"
+        ]
+      },
+      "gross": {
+        "amount": null,
+        "complete": false,
+        "missingItemIds": [
+          "area",
+          "line",
+          "count"
+        ]
+      },
+      "unpricedItemIds": [],
+      "unavailableQuantityItemIds": [],
+      "incompleteQuantityItemIds": [],
+      "unreviewedPriceItemIds": [
+        "area",
+        "line",
+        "count"
+      ],
+      "reviewComplete": false
+    }
+  }
+}
