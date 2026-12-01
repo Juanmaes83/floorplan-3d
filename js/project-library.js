@@ -26,6 +26,10 @@
      of the saved document: no amount is computed (that stays in FloorPlanBudget.calculateBudget). */
   const BUDGETS='rubik-budget-v1';
   const projectsIn=e=>e.kind==='building'?e.building.levels.map(l=>l.project):[e.project];
+  // Deterministic prj_ + 32 hex from a string (four FNV-1a 32-bit lanes); random when there is nothing to derive from.
+  function seedEntryId(from){if(typeof from!=='string'||!from)return Core.id('prj');let out='';
+    for(const basis of [0x811c9dc5,0x050c5d1f,0x1b873593,0x27d4eb2f]){let h=basis>>>0;for(const ch of 'entry:'+from){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}out+=h.toString(16).padStart(8,'0');}
+    return 'prj_'+out;}
   function load(storage,seed){
     let data;const raw=storage.getItem(KEY);
     if(raw!==null){
@@ -34,7 +38,11 @@
       const ids=new Set();for(const e of data.entries){if(typeof e.id!=='string'||ids.has(e.id)||typeof e.name!=='string'||!e.name.trim()||e.variantOf!==undefined&&typeof e.variantOf!=='string')throw Error('Invalid local project entry');ids.add(e.id);
         if(e.kind==='building'){Building.validate(e.building);if(!e.building.levels.some(l=>l.id===e.activeLevelId))throw Error('Invalid active level');}else Core.validate(e.project);}
       if(!ids.has(data.activeId))throw Error('Invalid active project');
-    }else{const id=Core.id('prj');data={version:1,activeId:id,entries:[{id,name:'Proyecto inicial',project:Core.clone(seed)}]};}
+    }else{
+      // Not written yet: the initial entry gets an identity derived from its seed project, so it is the SAME on every load
+      // until the first write (which then keeps it). Records keyed by entry (price history, plans, deliveries, brand…) made
+      // before that write survive a reload. Same format as Core.id, never equal to the project id. Loading writes nothing.
+      const id=seedEntryId(seed&&seed.id);data={version:1,activeId:id,entries:[{id,name:'Proyecto inicial',project:Core.clone(seed)}]};}
     const idsOf=n=>new Set(n.entries.flatMap(e=>projectsIn(e).map(p=>p.id)));
     // Copies budget[from] → budget[to] for each pair (never over an existing one). Returns the previous raw value when
     // it wrote, so a failed collection write can put it back; throws if the budgets cannot be written.

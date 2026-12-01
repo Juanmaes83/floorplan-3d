@@ -24,3 +24,10 @@ test('failed or invalid file imports leave every entry and the active project un
  storage.setItem=()=>{throw Error('quota');};visible.objects.pop();assert.throws(()=>library.importProject(visible,Core.initial(),'Nuevo'),/quota/);
  assert.equal(library.activeId(),active);assert.deepEqual(library.all(),before);assert.equal(map.get(Library.KEY),saved);
 });
+test('identity: before the collection is ever written, the initial entry keeps the same id on every load (records keyed by entry survive a reload)',()=>{
+ const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)},seed=Core.initial();
+ const a=Library.load(storage,seed),b=Library.load(storage,Core.clone(seed));
+ assert.equal(map.has(Library.KEY),false,'loading alone writes nothing');assert.equal(a.activeId(),b.activeId(),'same entry identity across loads');
+ a.save(a.project());const c=Library.load(storage,Core.initial());assert.equal(c.activeId(),a.activeId(),'the first write keeps that identity');
+ c.create('Otro');assert.notEqual(c.activeId(),a.activeId(),'new entries still get their own identity');assert.match(c.activeId(),/^prj_[0-9a-f]{32}$/);
+});
