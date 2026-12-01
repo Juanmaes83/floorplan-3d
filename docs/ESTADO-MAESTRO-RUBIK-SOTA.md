@@ -1,6 +1,6 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.6
+**Versión:** 1.0.7
 
 **Fecha de corte:** 1 de diciembre de 2026
 
@@ -22,7 +22,7 @@
 6. Si una afirmación no está demostrada, usar **NO ACREDITADO**, **NOT_RUN** o **PENDIENTE**, nunca inventar un PASS.
 7. Si surge conflicto entre un párrafo histórico de los handoffs y un estado remoto actual, prevalece la evidencia del **SHA actual** y queda registrada la discrepancia.
 
-**Alcance de esta versión.** Registra el cierre de C-02b en master, la comprobación posfusión y la evidencia disponible de C-03. Las observaciones de C-03 comunicadas por Claude están pendientes de verificación sobre un SHA publicado.
+**Alcance de esta versión.** Registra el cierre de C-03 y C-04 en master, las evidencias de CI y la preparación de C-05 sobre la base vigente.
 
 ## 1. Objetivo de producto y criterio de cierre
 
@@ -36,17 +36,18 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 - **FASE 2 — TERMINAR LO AVANZADO:** corregir y validar módulos ya implementados o en laboratorios; integrarlos uno por uno una vez cerrados. No reescribirlos desde cero.
 - **FASE 3 — DESARROLLAR LO NO INICIADO:** abrir nuevos cortes solo cuando la base consolidada sea estable, con alcance, propietario, contrato y pruebas. Priorizar valor para el piloto.
 
-**Estado global al 01/12.** C-01, C-02 y C-02b están integrados. C-03 es el siguiente candidato de fase 1. El MVP queda pendiente de la aceptación transversal del §10 sobre una sola candidata.
+**Estado global al 01/12.** C-01, C-02, C-02b, C-03 y C-04 están integrados. C-05 es el siguiente corte de fase 1, con gate de composición Visita 3D/NAV-3D. El MVP queda pendiente de la aceptación transversal del §10 sobre una sola candidata.
 
 ## 2. Fotografía verificable del repositorio a 01/12/2026
 
 | Referencia | Estado observado | Consecuencia |
 |---|---|---|
-| master | **`a6c9e0e127736e429568d5c9d974a1cd45dbb74c`** (01/12, fusión de #328) | Base de C-03. Reconsultar antes de abrir o actualizar su PR. |
+| master | **`6f1794dd59d454bc89887b2e14e34d4fc8f232ef`** (01/12, fusión de #330) | Base comprobada para C-05. Reconsultar antes de componer. |
 | PR [#328](https://github.com/Juanmaes83/floorplan-3d/pull/328) | **Fusionada** sobre `0d07e0ecf4f732e538d2afb538d6b00db6b47230`. | C-02b integrado en master. |
-| C-03 · `claude/integracion-c03` | Composición local comunicada por Claude. Rama y PR de integración pendientes de publicación. | Dos fallos de Blueprint/Despiece pendientes de clasificación. Ver §4.2. |
+| PR [#329](https://github.com/Juanmaes83/floorplan-3d/pull/329) | **Fusionada** sobre `754be98f14ffa0ff00e635d92116b3b0bb671018`. | C-03 en master `f0e065f5`. |
+| PR [#330](https://github.com/Juanmaes83/floorplan-3d/pull/330) | **Fusionada** sobre `f23dfe36bbe44c041488265b6959398df8f7de0a`. | C-04 en master `6f1794dd`. |
 | PR [#327](https://github.com/Juanmaes83/floorplan-3d/pull/327) | **Fusionada** el 01/12 sobre `8c710373cd12ddadf9dd434c3cf94ab439eff15d`. | C-02 integrado en master. |
-| Vercel · alias `git-master` | Sigue sirviendo `e63ad7f9`. Vercel omitió los builds de [#327](https://vercel.com/juanma-espinosas-projects/floorplan-3d/J5Az5meZEUUsjadWTP1qtG8a4kcX) y [#328](https://vercel.com/juanma-espinosas-projects/floorplan-3d/HF21YVwPWUFyQTbU2Bc7NtdkbbP1). | Los builds automáticos de Production están pausados por autorización de Juanma. Las Previews siguen habilitadas. |
+| Vercel · alias `git-master` | Verificado tras #330: Production `READY`, sirviendo `e63ad7f9`, [despliegue activo](https://vercel.com/juanma-espinosas-projects/floorplan-3d/dpl_5PHfSdWV236rVDqaF9e3gthmX8UQ). | La regla `Ignored Build Step` omite los builds automáticos de Production y master. Las Previews siguen habilitadas. |
 | PR [#324](https://github.com/Juanmaes83/floorplan-3d/pull/324) | **Fusionada** el 30/11 sobre el SHA auditado 7f586f01945a1c7bd89491d061e9f9b04a94bc05 (merge e63ad7f9) | C-01 cerrado (§4.2). Production desplegada automáticamente desde master. |
 | Rama NAV-3D | claude/nav3d-waypoint@cdc91ee96dbe23bfea1c718dc6ccd875208fd4a8 | Código publicado y Preview exacta; no PR. Regresión final y cierre UX todavía pendientes. |
 | PR [#310](https://github.com/Juanmaes83/floorplan-3d/pull/310) | Abierta/draft, HEAD 2c7e77392a6137be2d1efb5674fd774385942e85; GitHub señala mergeable=false | A0 no está integrado. Gate de concurrencia WebKit/Firefox y reconciliación con base efectiva. |
@@ -201,28 +202,25 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 - **Corte vigente · 01/12/2026 · Codex.** En master `bf79a52e`, Chromium local: G-02, P16 (1440×900) y Estudio de imágenes **3/3 PASS**; novato V5, escritorio y móvil, **2/2 PASS**. Conservar el contraste de P16 que sí falló en el entorno de Claude. La partición `historical` de la candidata BC3 registró 35 suites y cero rojos en el mismo árbol que master. Ese resultado corresponde al evento de PR. [Ejecución](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46609788701)
 - **`tour-recorder` V1.** Fallo reproducido en master en la aserción final que exigía la ausencia del texto «Grabar vídeo». Juanma autorizó actualizar solo ese contrato. [Parche publicado `190ea8b6`](https://github.com/Juanmaes83/floorplan-3d/commit/190ea8b68a24e03b0f4de6a69eaeafc260e99749), base `bf79a52e`. Suite completa **4/4 PASS** en Chromium y MP4 H.264 1280×720 reconocido por FFprobe. La prueba comprueba que la acción vuelve a estar disponible y conserva todas las validaciones del vídeo. Recuperado sin cambios funcionales en la candidata de #328.
 - **Cierre 01/12/2026 · Codex.** Juanma autorizó `0d07e0ecf4f732e538d2afb538d6b00db6b47230`. [#328](https://github.com/Juanmaes83/floorplan-3d/pull/328) se fusionó como `a6c9e0e127736e429568d5c9d974a1cd45dbb74c`, árbol auditado `6b4351bd38a0102c60fa770de5b7cce3a6ca810e`. La CI de la PR cerró con 20 checks verdes y uno omitido, incluido el estado Vercel en el recuento. Contrato bloqueante 73/73 unitarias y 214/214 de navegador. Las 35 suites históricas están en verde. Posfusión, el grabador pasó **4/4** en Chromium local sobre master. [Checks de #328](https://github.com/Juanmaes83/floorplan-3d/pull/328/checks) · [Checks posfusión](https://github.com/Juanmaes83/floorplan-3d/commit/a6c9e0e127736e429568d5c9d974a1cd45dbb74c/checks)
-- **Alcance de CI.** `recorder-focus-and-labels` ejecuta `tour-recorder-ci.browser.test.cjs`. Sobre `tour-recorder.browser.test.cjs` solo hace comprobación sintáctica. El 4/4 completo está acreditado por ejecuciones locales de Claude y Codex. Evaluar la cobertura permanente como ajuste de CI separado, teniendo en cuenta el tiempo de ejecución. P16 queda como defecto preexistente con resultados distintos según el entorno.
+- **Alcance de CI.** En C-02b la suite completa `tour-recorder.browser.test.cjs` se acreditó 4/4 en local. C-03 la incorporó a la CI bloqueante. P16 queda como defecto preexistente con resultados distintos según el entorno.
 
-**C-03 — §5.3 Presupuestar y Analizar.**
+**C-03 — §5.3 Presupuestar y Analizar · INTEGRADO el 01/12.**
 
-- Rama: claude/ux-presupuestar-analizar@32de044cd9cd6a6ec2c58d0f63fb97049d693ddb. Regresión local publicada 153/153 en su contexto histórico; Preview/corte aprobados.
-- **Avanzado · 01/12/2026.** Claude informa de composición local sobre `a6c9e0e1`, con árbol de producto equivalente al ya probado (`5f5d0737`, dato comunicado). Conservó `.budget-scope` de master y las reglas de Analizar y miniatura de §5.3. La prueba conjunta de BC3 y plan de obra pasa 2/2 según el informe de Claude. El SHA conjunto y sus resultados aún están pendientes de publicación.
-- **Pendiente de clasificación.** `bpdp-routes`: conexión rechazada. `bpdp-candidate`: timeout esperando «Preparar vídeo». C-03 toca el espacio de trabajo compartido, por lo que ambos fallos deben contrastarse sobre master y candidata con el mismo navegador y entorno. Si el fallo es propio de C-03, corregirlo y repetir la prueba afectada. Si es heredado o del entorno, dejar evidencia reproducible en el expediente.
-- **Entrega para G7.** Un solo SHA, CI y una Preview. Acreditar plan vacío, borrador y revisado, cantidades y vuelta desde Analizar, con precio, procedencia e historial BC3 conservados tras recarga. Reutilizar resultados donde la equivalencia del árbol de producto esté demostrada.
-- **Decisión:** candidata prioritaria; no repetir la implementación.
+- Juanma aprobó visualmente el recorrido y autorizó la fusión. [#329](https://github.com/Juanmaes83/floorplan-3d/pull/329) se fusionó desde `754be98f14ffa0ff00e635d92116b3b0bb671018` como `f0e065f5cbf9f6ff402aa3afe7563227ca8f6979`, con el mismo árbol `86c370877677729af8094b8e9a589dfa17fc2b24`. [CI final: 35 checks de GitHub más Vercel en verde, uno omitido](https://github.com/Juanmaes83/floorplan-3d/pull/329/checks).
+- Plan vacío, borrador y revisado, cantidades y vuelta desde Analizar con precio, procedencia e historial BC3 conservados tras recarga (prueba dirigida 2/2). Las suites CI de Blueprint/Despiece pasaron sobre el SHA final. El timeout local del vídeo se conserva como incidencia local. La aserción de `tour-video` se ajustó al texto ya aprobado de Retranqueo. [Expediente](https://github.com/Juanmaes83/floorplan-3d/tree/754be98f14ffa0ff00e635d92116b3b0bb671018/docs/qa/ux-presupuestar-analizar/c03).
 
-**C-04 — Corrección puntual MDT05.**
+**C-04 — Corrección puntual MDT05 · INTEGRADO el 01/12.**
 
-- Fuente: claude/pelicula-efectos, commit histórico 6c88d08e; cambia la alineación del WCS MDT05 a la malla nativa y añade prueba terrain-provider.
-- Falta: aislar exclusivamente el proveedor y su prueba, comparar con master, reproducir sobre geometría no alineada y revisar atribuciones y pruebas de no regresión.
-- **Decisión:** valorable como parche independiente si cumple gates; nunca arrastrar la rama completa de películas.
+- [Parche de origen](https://github.com/Juanmaes83/floorplan-3d/commit/6c88d08e). La [candidata limpia #330](https://github.com/Juanmaes83/floorplan-3d/pull/330) recupera solo el proveedor y su prueba. Se verificó su identidad con el corte `82d157f3` validado contra el IGN. El recuadro desalineado se amplía a la malla de 5 m, el terreno cubre el recuadro original y la app muestra fuente, CRS y atribución. El recuadro ya alineado conserva su petición. El expediente integrado contiene el panel recortado y las respuestas del IGN. [Evidencia](https://github.com/Juanmaes83/floorplan-3d/tree/f23dfe36bbe44c041488265b6959398df8f7de0a/docs/qa/c04-mdt05).
+- G7 de Codex: GO sobre `f23dfe36bbe44c041488265b6959398df8f7de0a`. [CI](https://github.com/Juanmaes83/floorplan-3d/pull/330/checks): 23 checks de GitHub más Vercel en verde, uno omitido. Terreno PASS. [`contract`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46647451315/job/142667157266): 73/73 unitarias y 227/227 de navegador tras un único relanzamiento. El fallo inicial de foco de cabecera no se repitió. Su causa exacta no quedó confirmada.
+- Juanma autorizó el SHA exacto. Codex fusionó como `6f1794dd59d454bc89887b2e14e34d4fc8f232ef` y comprobó que master conserva el árbol auditado `afc737fb6fec78a2c5c1dbf47440c7d939db7c65`. Production sigue en `e63ad7f9` con los builds automáticos pausados. La rama de evidencia inicial queda fuera de esta fusión.
 
-**C-05 — §5.1 Visita 3D anterior.**
+**C-05 — §5.1 Visita 3D · SIGUIENTE CORTE.**
 
-- Rama: claude/ux-visita-3d@e20644b9b23341b0d27424cf3e0380ca8c6f6f94. Preview aprobada en su corte.
-- **DEPENDENCIA NUEVA:** NAV-3D desarrolla el mismo visor, entradas/salidas, controles y minimapa. No fusionar esta rama entera sin comparar capacidades y propietarios.
-- Falta: matriz delta §5.1 vs master vs NAV, elegir una sola autoridad para cada función, preservar pausa, cámara, Escape, ratón, foco y salida.
-- **Decisión:** HOLD de integración hasta resolver el solapamiento; recuperar únicamente mejoras sin duplicación ni regresión.
+- Referencias: [Visita 3D §5.1](https://github.com/Juanmaes83/floorplan-3d/blob/e20644b9b23341b0d27424cf3e0380ca8c6f6f94/docs/qa/ux-visita-3d/README.md), con aprobación histórica sobre `8136afe0`; [NAV-3D](https://github.com/Juanmaes83/floorplan-3d/blob/a1a50b77dc4c0a6de27ad998debf9d1f5d6bc67e/docs/nav3d/NAV-3D-WAYPOINT-UX-MOVIL.md); [hallazgo de Juanma en móvil](https://github.com/Juanmaes83/floorplan-3d/blob/codex/auditoria-324-villa-linde/docs/qa/auditoria-324-villa-linde/HANDOFF-RECORRIDO-3D-MOVIL.md).
+- Comparar por capacidad el master vigente, §5.1 y NAV-3D. Conservar lo ya operativo, recuperar el delta útil y demostrar que recorrido, cámara, minimapa y salida tienen una sola autoridad. Si NAV es una dependencia bloqueante, documentar qué impide aislar el delta y qué decisión requiere.
+- Aceptación: desde Entregar → Revisar como cliente → Explorar la vivienda, entrar, orientarse, cruzar una puerta, salir y recuperar el contexto. En escritorio, cursor libre al entrar, pausa con Escape, controles accesibles y reanudación sin salto ni recaptura accidental. En móvil físico vertical y horizontal, movimiento y giro precisos, parada al soltar o cancelar el gesto, escena inmersiva, un minimapa y una salida visible, con Atrás por niveles. La vista del cliente mantiene fuera los controles del editor. Acreditar también la entrada y el retorno del recorrido del editor.
+- **Integración pendiente:** un SHA, una Preview, evidencia continua y pruebas dirigidas sobre la composición; G7 de Codex, aceptación visual de Juanma y autorización del SHA final.
 
 **C-06 — Muros descubiertos, curvas y composición geométrica.**
 
@@ -302,7 +300,7 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 
 ### Ciclo repetible por cada candidato
 
-1. **Elegir el siguiente candidato de fase 1** que no esté bloqueado por otro. El corte vigente es C-03.
+1. **Elegir el siguiente candidato de fase 1** que no esté bloqueado por otro. El corte vigente es C-05, condicionado a resolver su composición con NAV-3D.
 2. Recuperar su **último HEAD y contrato**, no reconstruir el desarrollo ni crear otra rama de implementación sin necesidad.
 3. Revisar únicamente **delta contra master actual**, propietarios de archivos y PR simultáneas. No hacer otra auditoría global.
 4. Crear un **worktree temporal de composición**, sin tocar master ni otras ramas.
@@ -317,10 +315,9 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 
 **Orden propuesto de la primera cola:**
 
-- **C-01, C-02 y C-02b · integrados.** Cierres en #324, #327 y #328.
-- **C-03 · siguiente decisión de integración.** Clasificar los dos fallos, validar la candidata final y obtener aprobación del SHA.
-- **C-04 · territorio MDT05.** Parche aislado con 6/6 unitarias en la preparación local de Codex sobre la candidata BC3. Falta validar el servicio real sobre la base final.
-- **C-05 y C-06 · recuperación condicionada.** Visita y muros pueden pasar a fase 2 si NAV o A0 bloquean su composición.
+- **C-01 a C-04 · integrados, incluido C-02b.** Cierres en #324, #327, #328, #329 y #330.
+- **C-05 · siguiente.** Recuperar la Visita 3D aprobada sobre master y contrastar el solapamiento con NAV-3D antes de la validación móvil.
+- **C-06 · condicionado a A0.** Mantener su gate geométrico y de persistencia separado.
 - Con la fase 1 asentada, terminar las capacidades avanzadas que hagan falta para el piloto. La aceptación del MVP se hace sobre una sola candidata siguiendo el §10.
 
 Este es un **orden de aceptación**, no una orden de fusionar automáticamente.
@@ -370,7 +367,7 @@ Este es un **orden de aceptación**, no una orden de fusionar automáticamente.
 | Decisión | Estado al 01/12 | Umbral para solicitarla |
 |---|---|---|
 | Integración de #324, #327 y #328 | Autorizaciones ejecutadas por SHA | C-01, C-02 y C-02b en master |
-| Autorizar C-03 §5.3 | Aprobación visual histórica registrada. Candidata conjunta pendiente. | SHA final, fallos clasificados, CI, Preview y G7 |
+| Integración de C-03 §5.3 y C-04 MDT05 | Autorizaciones ejecutadas por SHA | #329 y #330 en master; Production preservada |
 | Autorizar Visita §5.1 | Aprobación visual histórica. Composición pendiente. | Delta contra master y NAV con recorridos validados |
 | Aprobar arreglo MDT05 aislado | Pendiente | Verificación de WCS real, prueba y ausencia de efectos laterales |
 | Autorizar A0/F0 y muros | Pendiente | Gate WebKit/Firefox y persistencia sobre base efectiva |
@@ -421,6 +418,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 01/12/2026 | 1.0.7 | Codex registra #329 y #330 fusionadas, verificación de árboles, CI y Production preservada. | **C-03 y C-04 integrados. C-05 es el siguiente corte, condicionado a la composición con NAV-3D.** |
 | 01/12/2026 | 1.0.6 | Codex registra #328 integrado, grabador posfusión 4/4, Production preservada y estado comunicado de C-03. | **C-02b INTEGRADO. C-03 pendiente de clasificar dos fallos y publicar candidata.** |
 | 01/12/2026 | 1.0.5 | Codex registra la fusión de C-02 (#327), las 8 pruebas posfusión, la pausa de builds de Production y el parche dirigido de C-02b. | **C-02 INTEGRADO en master. C-02b en curso.** |
 | 30/11/2026 | 1.0.4 | C-02b «Cero fallos heredados en master» añadido a la cola tras C-02 (decisión del propietario). | **Cola: C-02 → C-02b → C-03.** |
