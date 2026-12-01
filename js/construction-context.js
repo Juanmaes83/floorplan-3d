@@ -204,7 +204,7 @@
   if(snap.recordError)return {text:R.human(snap.recordError),tone:'bad'};
   const corr=R.correspondence(snap.record,{subject:snap.subject,revision:snap.revision}),plan=corr.find(c=>c.aspect==='plan');
   const s=snap.record?.schedule;let text=RESULT_TEXT[plan.result];
-  if(s){const b=S.bounds(s);text=`${s.tasks.length} ${s.tasks.length===1?'tarea':'tareas'}${b.startDate?` · ${day(b.startDate)} – ${day(b.endDate)}`:''} · ${s.review.status==='reviewed'?'revisado (declarado)':'borrador'}`;}
+  if(s&&!s.tasks.length)text='Borrador · 0 tareas';else if(s){const b=S.bounds(s);text=`${s.tasks.length} ${s.tasks.length===1?'tarea':'tareas'}${b.startDate?` · ${day(b.startDate)} – ${day(b.endDate)}`:''} · ${s.review.status==='reviewed'?'revisado (declarado)':'borrador'}`;}
   return {text,tone:plan.result==='match'?'ok':plan.result==='absent'?'':'warn',result:plan.result,corr};
  }
  /* Recorrido de obra (novice guide): the five steps of the construction flow in order, each with its real state and ONE
@@ -232,7 +232,7 @@
    {k:'precios',t:'Pon precio a las partidas',done:isBuilding||total>0&&priced===total,
     s:isBuilding?'En un edificio, cada planta tiene su presupuesto: ábrelo desde la planta.':total?`${priced} de ${total} partidas con precio${priced<total?' · las que no tienen precio no suman':''}`:'Todavía no hay partidas: dibuja estancias y huecos en Diseñar.',
     a:isBuilding||!total?null:budgetAction},
-   {k:'plan',t:'Crea el plan de obra',done:!!sch&&tasks.length>0,s:sch?`${tasks.length} ${tasks.length===1?'tarea':'tareas'} guardadas${sch.review?.status==='reviewed'?' · revisado':' · en borrador: cuando lo compruebes, márcalo como revisado en el plan'}`:'Añade las tareas con sus fechas y dependencias.',
+   {k:'plan',t:'Crea el plan de obra',done:!!sch&&tasks.length>0,s:sch?`${tasks.length} ${tasks.length===1?'tarea guardada':'tareas guardadas'}${sch.review?.status==='reviewed'?' · revisado':' · en borrador: cuando lo compruebes, márcalo como revisado en el plan'}`:'Añade las tareas con sus fechas y dependencias.',
     a:planAction},
    {k:'vinculos',t:'Vincula cada tarea con lo que construye',done:works.length>0&&withEl===works.length&&(isBuilding||withIt>0),
     s:tasks.length?`${withEl} de ${works.length} ${works.length===1?'trabajo':'trabajos'} con elementos del proyecto${isBuilding?'':` · ${withIt} con partidas del presupuesto`}`:'Primero crea el plan de obra.',
@@ -259,7 +259,7 @@
    const st=planState(snap),c=card(grid,'Plan de obra',st.text);c.dataset.module='construction-plan';c.id='constructionPlanCard';sym(c,'plan');
    if(st.result==='obsolete')detail(c,'El proyecto ha cambiado desde que guardaste el plan: revisa los vínculos y vuelve a guardarlo.');
    detail(c,snap.subject.type==='building'?'Tareas, fechas, dependencias y elementos de las dos plantas. Los importes se consultan por planta: RUBIK todavía no tiene presupuesto de edificio.':'Tareas, fechas, dependencias, elementos del proyecto y reparto de partidas del presupuesto. Nada cambia de fecha sin tu decisión.');
-   route(c,snap.record?.schedule?'Abrir plan de obra':'Crear plan de obra','construction-plan',()=>window.FloorPlanConstructionPlanUI.open(),true);
+   const sch=snap.record?.schedule;route(c,!sch?'Crear plan de obra':sch.tasks.length?'Abrir plan de obra':'Añadir primera tarea','construction-plan',()=>window.FloorPlanConstructionPlanUI.open({addTask:!!sch&&!sch.tasks.length}),true);
    if(snap.record?.schedule)route(c,'Ver evolución','construction-evolution',()=>openEvolution());
    const managed=window.FloorPlanCostCatalog?.managedStatus?.();
    const p=card(grid,'Precios de referencia',managed?'Bases de precios que aportes y tarifa del estudio':'No disponible');p.dataset.module='reference-prices';p.id='referencePricesCard';sym(p,'prices');
