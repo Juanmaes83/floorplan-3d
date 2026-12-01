@@ -81,6 +81,9 @@
   "presentation-d": [
    "tests/presentation.browser.test.cjs"
   ],
+  "pdf-measurements": [
+   "tests/pdf-measurements.browser.test.cjs"
+  ],
   "editor": [
    "tests/build-measure-search.browser.test.cjs",
    "tests/furniture-overlaps.browser.test.cjs",
@@ -111,6 +114,7 @@
   ]
  },
  "classification": {
+  "tests/pdf-measurements.browser.test.cjs": "PDF externo: recorrido nuevo documentado de Analizar a D4. Shard propio para respetar el tiempo de contract; comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/h02-cabecera-economica.browser.test.cjs": "H02 (#253): nueva y verde en local (2026-11-18). Bloqueante desde su alta.",
   "tests/h01-dossier-inventario.browser.test.cjs": "H01 (#252): nueva y verde en local (2026-11-18). Bloqueante desde su alta.",
   "tests/e2-comparativas.browser.test.cjs": "E2 (#251): nueva y verde en local (7/7, 2026-11-18). Bloqueante desde su alta.",

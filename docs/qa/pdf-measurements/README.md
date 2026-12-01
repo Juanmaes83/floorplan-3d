@@ -27,7 +27,9 @@ Se usaron dos revisiones de un expediente sintético externo de tres hojas y un 
 
 ## Reproducir
 
-Con Playwright instalado en el entorno de pruebas y sus navegadores disponibles, asigna `PDF_MEASURE_FIXTURES` a la carpeta del laboratorio con `expediente-r1.pdf`, `expediente-r2.pdf` y `scan-rotado.pdf`. Asigna `PDF_MEASURE_OUTPUT` a una carpeta temporal vacía. Ejecuta `node docs/qa/pdf-measurements/verify.cjs`. Para reproducir las variantes, usa `PDF_MEASURE_AUTHORITY=1`, `PDF_MEASURE_MOBILE=1` o `PDF_MEASURE_BROWSER=firefox` / `webkit`. El valor `PDF_MEASURE_RECORD=1` habilita el vídeo.
+Con Playwright instalado en el entorno de pruebas y sus navegadores disponibles, asigna `PDF_MEASURE_FIXTURES` a `tests/fixtures/pdf-measurements` y `PDF_MEASURE_OUTPUT` a una carpeta temporal vacía. Ejecuta `node docs/qa/pdf-measurements/verify.cjs`. Para reproducir las variantes, usa `PDF_MEASURE_AUTHORITY=1`, `PDF_MEASURE_MOBILE=1` o `PDF_MEASURE_BROWSER=firefox` / `webkit`. El valor `PDF_MEASURE_RECORD=1` habilita el vídeo.
+
+La CI ejecuta `tests/pdf-measurements.browser.test.cjs` en el shard `historical (pdf-measurements)`. Ese caso debe aparecer en verde en su log para aceptar esta candidata. El shard se ejecuta en paralelo con `contract`.
 
 ```text
 node --test tests/pdf-measurements.test.cjs tests/project-library.test.cjs tests/budget-draft.test.cjs tests/budget-core.test.cjs tests/budget-presentation.test.cjs tests/economic-dossier.test.cjs tests/bc3-budget.test.cjs tests/budget-cost-bridge.test.cjs
