@@ -1,7 +1,7 @@
 // UX-312 PERLA: la guía es un panel a demanda («Tareas del proyecto», V4); antes de «Cerrar guía» se abre ese panel.
 // Tour video V1 (internal): the active presentation is recorded into one video Blob; the same Blob plays in a
 // <video> (the future preview), its frames show the 3D scene and nothing else, and cancelling leaves no Blob.
-// The interface offers no recording yet: no visible text says «Grabar».
+// When recording ends, the presentation can start another recording.
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
 const {execFile}=require('node:child_process'),{promisify}=require('node:util'),run=promisify(execFile);
@@ -77,10 +77,11 @@ test('V1 records the presentation stops into one playable video of the 3D scene 
  assert.notEqual(ffprobe.status,'failed',JSON.stringify(ffprobe));
  if(ffprobe.status==='passed'){assert.equal(ffprobe.streams[0].width,1280);assert.equal(ffprobe.streams[0].height,720);}
  else t.diagnostic('ffprobe missing: external check not done');
- // The presentation is back on its view and still running; the interface offers no recording.
+ // The presentation is back on its view, and the recording action is ready again.
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true);assert.equal(await page.evaluate(()=>FloorPlanPresentation.current?.kind),before);
  assert.equal(await page.evaluate(()=>FloorPlanTourRecorder.busy),false);
- assert.equal(await page.getByText(/grabar|grabación|record/i).count(),0);
+ const recordAgain=page.getByRole('button',{name:'Grabar vídeo',exact:true}).and(page.locator('#presentationVideo[data-state="listo"][aria-disabled="false"]'));
+ await recordAgain.click({trial:true});
  await page.screenshot({path:path.join(OUT,'presentation-after.png')});assert.deepEqual(errors,[]);
 });
 

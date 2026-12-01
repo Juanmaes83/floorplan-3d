@@ -1,0 +1,7 @@
+ok 1 - V1 records the presentation stops into one playable video of the 3D scene only
+ok 2 - V1 cancel leaves no video and frees the recorder
+ok 3 - V1 refuses to record without an active presentation
+ok 4 - V1 a recorder that fails to build or to start leaves nothing blocked
+# tests 4
+# pass 4
+# fail 0
