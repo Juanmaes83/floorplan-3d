@@ -1,0 +1,11 @@
+1 # pass 1 # fail 0 
+2 # pass 1 # fail 0 
+3 # pass 1 # fail 0 
+4 # pass 0 # fail 1 
+5 # pass 1 # fail 0 
+6 # pass 1 # fail 0 
+7 # pass 0 # fail 1 
+8 # pass 1 # fail 0 
+9 # pass 1 # fail 0 
+10 # pass 0 # fail 1 
+DONE

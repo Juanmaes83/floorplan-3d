@@ -110,6 +110,26 @@ Local, Chromium headless, sobre esta rama (`CHROME` del entorno, `THREE_LOCAL_DI
   Se han alineado con §5.1 aprobado: se reanuda con «Reanudar recorrido» y el botón de escritorio es «Activar mirada con el ratón». No se ha quitado ninguna comprobación.
 - **Disco lleno:** una primera tanda falló porque el disco del entorno se llenó: el navegador se cerraba en segundos y apareció «FloorPlanPackage is not defined». Tras liberar espacio, todas las suites se repitieron completas.
 
+## Fallo de CI en `ade32c17`: aviso «Esc · Pausar y mostrar controles»
+
+**Qué falló.** En el shard `historical (visita-3d)` ([log](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46695421561/job/142814424868)), `c05-visita-movil` dio 4/4 y `visita-3d-controles` 4/5. El caso de escritorio 1440×900 falló en la línea 38: el ratón estaba capturado y el texto del aviso era correcto, pero `isVisible()` devolvió `false`. TAP del artefacto: [`aviso-captura/ci-ade32c17-visita-3d-controles.tap`](aviso-captura/ci-ade32c17-visita-3d-controles.tap).
+
+**Reproducción con el Chromium de CI.** Playwright 1.62.1 con `chromium-1234` (Chrome 151.0.7922.34), igual que el workflow, y `RENDER_TIME_SCALE=3`. Se ejecutó 10 veces el caso aislado tal como está en `ade32c17`: falla **3 de 10**, con el mismo error en la misma posición que en CI, `:38:106` y `false !== true`. Ver [`original-ade32c17-10-ejecuciones.txt`](aviso-captura/original-ade32c17-10-ejecuciones.txt) y [`original-ade32c17-fallo-4.log`](aviso-captura/original-ade32c17-fallo-4.log).
+
+**Diagnóstico** con la sonda [`herramientas/sonda-aviso-captura.cjs`](herramientas/sonda-aviso-captura.cjs). La sonda registra `pointerLockElement`, el atributo `hidden` del aviso y su visibilidad real en cada fotograma. Registros: [`sonda-cpu1.json`](aviso-captura/sonda-cpu1.json) y [`sonda-cpu4.json`](aviso-captura/sonda-cpu4.json).
+- **La prueba consulta antes de que aparezca el aviso.** Se tomó el estado dentro de la misma condición que espera la prueba (`pointerLockElement` existe), en el instante en que se cumple. En 5 de 6 ejecuciones sin ralentizar, el aviso aún tenía `hidden` y `data-walk-lock` aún no valía `on`.
+  - El navegador fija `pointerLockElement` antes de entregar `pointerlockchange`.
+  - El manejador `lock` de `PointerLockControls` es el que quita `hidden` al aviso y marca `data-walk-lock`, unos 1,5-2 ms después y en otra tarea.
+  - Que la lectura siguiente de Playwright llegue antes o después de ese intervalo depende de la máquina: en CI llegó antes.
+- **El aviso no se oculta durante la captura.** Una vez visible, sigue visible en cada fotograma hasta Escape, en 12 de 12 ejecuciones (6 normales y 6 con la CPU ralentizada ×4), con W y ratón en movimiento (15 de 15 muestras en 3 s).
+- **Escape funciona.** En las 12 ejecuciones el recorrido queda en pausa («Recorrido en pausa», «Reanudar recorrido»), «Ocultar plano» responde al primer clic, no se recaptura el ratón y la cámara conserva posición y orientación.
+
+**Corrección mínima, solo en la prueba.** El producto se comporta como se pide, así que no cambia. La línea 38 espera lo mismo que ya esperaba el caso de la barra de la misma suite (línea 102): `pointerLockElement` y `data-walk-lock="on"`, que marca el mismo manejador que muestra el aviso. La aserción de visibilidad se mantiene inmediata y estricta. Se añade además que el aviso **siga visible** tras moverse con el ratón capturado.
+
+**Validación con el Chromium de CI:**
+
+RESULTADOS_AVISO
+
 ## Límites
 
 - **Dispositivo físico: NOT_RUN.** No hay teléfono en este entorno. El tacto se simula con eventos táctiles del navegador (CDP) en Chromium. La ergonomía real del pulgar, la pantalla completa y el Atrás del sistema se tienen que comprobar en un móvil (abajo).
