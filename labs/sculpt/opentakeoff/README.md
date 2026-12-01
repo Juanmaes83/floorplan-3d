@@ -2,9 +2,9 @@
 
 **Actualización.** Los tres fallos de la [segunda tanda](PRUEBAS-COMPLEJAS.md) quedan corregidos en el laboratorio. El [expediente de cierre](CIERRE-CORRECCIONES.md) contiene las comprobaciones y la evidencia del flujo corregido.
 
-La [auditoría comparativa con OpenTakeoff](AUDITORIA-OPEN-TAKEOFF.md) recoge las piedras nuevas, su ubicación propuesta en RUBIK y los contratos de integración pendientes. El [expediente multipágina](EXPEDIENTE-PDF.md) demuestra la revisión por hoja, el ajuste vectorial y la medición de un escaneado girado.
+La [auditoría comparativa con OpenTakeoff](AUDITORIA-OPEN-TAKEOFF.md) recoge las piedras y su destino en RUBIK. El [expediente multipágina](EXPEDIENTE-PDF.md) demuestra la revisión por hoja, el ajuste vectorial y la medición de un escaneado girado. La [continuidad del laboratorio](HOJA-DE-RUTA-LAB.md) contiene los cortes posteriores y sus pruebas.
 
-**Dictamen del ensayo.** GO para preparar un corte de fase 2 sobre medición manual de PDF. La integración de producto queda pendiente de un ensayo con planos variados y de la revisión del modelo de procedencia. El laboratorio corre en local y se limita a dos hojas sintéticas de una página.
+**Dictamen del ensayo.** La medición manual y su procedencia dieron lugar a la candidata [#332](https://github.com/Juanmaes83/floorplan-3d/pull/332). El laboratorio corre en local con dos hojas de referencia, un expediente sintético multipágina y un PDF escaneado girado.
 
 ## Origen y destino
 

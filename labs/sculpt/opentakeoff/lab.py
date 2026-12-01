@@ -13,6 +13,7 @@ from reportlab.pdfgen.canvas import Canvas
 from shapely.geometry import LineString, MultiPoint, Polygon
 
 from sheet_sources import SHEETS, catalogue, display_box
+from revision_compare import compare
 
 ROOT = Path(__file__).resolve().parent
 KINDS = {"area": "m2", "line": "m", "count": "unit"}
@@ -213,6 +214,7 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(200, json.dumps(catalogue()).encode(), "application/json")
             return
         routes = {"/": ROOT / "index.html", "/app.js": ROOT / "app.js",
+                  "/revision-compare-ui.js": ROOT / "revision-compare-ui.js",
                   "/budget-core.js": ROOT.parents[2] / "js" / "budget-core.js"}
         routes.update({f"/fixtures/{s.filename}": s.pdf for s in SHEETS.values()})
         routes.update({f"/fixtures/{key}.png": ROOT / "fixtures" / f"{key}.png" for key in SHEETS})
@@ -224,7 +226,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         expected = f"http://127.0.0.1:{self.server.server_port}"
-        if self.headers.get("Origin") != expected or self.path not in {"/api/evaluate", "/api/export"}:
+        if self.headers.get("Origin") != expected or self.path not in {"/api/evaluate", "/api/export", "/api/compare"}:
             self.respond(403, b"Forbidden", "text/plain")
             return
         try:
@@ -232,6 +234,10 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 100_000:
                 raise ValueError("Solicitud fuera de los límites del laboratorio.")
             payload = json.loads(self.rfile.read(size))
+            if self.path == "/api/compare":
+                result = compare(payload, evaluate, trace_geometry)
+                self.respond(200, json.dumps(result).encode(), "application/json")
+                return
             report = evaluate(payload)
             if self.path == "/api/export":
                 if payload.get("approved") is not True or not report["traces"]:

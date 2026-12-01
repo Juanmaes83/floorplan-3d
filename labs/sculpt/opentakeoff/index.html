@@ -27,7 +27,14 @@ table{width:100%;border-collapse:collapse;font-size:.88rem} th,td{padding:5px;te
 a{color:#245b62}.total{font-weight:700;margin:8px 0}
 .trace-link{border:0;padding:2px;color:#245b62;text-decoration:underline;text-underline-offset:2px}.trace-link[aria-pressed=true]{font-weight:700}
 .conflict{padding:10px;border:1px solid #bc796c;background:#fff2ee;border-radius:6px;color:#762d22;margin:8px 0}
+dialog{max-width:min(1160px,calc(100vw - 18px));max-height:calc(100dvh - 18px);width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;color:inherit}
+dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dialog-head h2{margin:0}.compare-panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compare-panes figure{margin:0}.compare-panes svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fff}
+.compare-panes figcaption{font-weight:600;margin:6px 0}.compare-options input{width:auto}.compare-review{color:#8f2f24;font-weight:650}
+.compare-key{font-weight:600}.ink-before{color:#982a54}.ink-after{color:#05765e}
 @media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:16px}}
+@media(max-width:600px){.compare-panes{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -43,6 +50,7 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
   <div class="row" id="sheetNavigation" hidden>
     <label for="sheetSelect">Hoja</label><select id="sheetSelect"></select>
     <label for="revisionSelect">Revisión</label><select id="revisionSelect"></select>
+    <button id="compareOpen" type="button" hidden>Comparar revisiones</button>
   </div>
   <p class="micro" id="sheetInfo"></p>
   <svg id="sheet" viewBox="0 0 720 480" role="img" aria-label="Plano de reforma con cotas y trazados">
@@ -81,6 +89,23 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
 </section>
 </div>
 </main>
-<script src="/budget-core.js"></script><script src="/app.js"></script>
+<dialog id="compareDialog" aria-labelledby="compareTitle">
+  <div class="dialog-head"><h2 id="compareTitle">Comparar revisiones</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <div class="row compare-options">
+    <label for="compareBefore">Anterior</label><select id="compareBefore"></select>
+    <label for="compareAfter">Nueva</label><select id="compareAfter"></select>
+  </div>
+  <label class="compare-options"><input type="checkbox" id="compareAligned"> Las dos hojas corresponden y su dibujo está alineado.</label>
+  <div class="compare-panes">
+    <figure><figcaption id="compareBeforeLabel"></figcaption><svg id="compareOldSheet" role="img"></svg></figure>
+    <figure><figcaption id="compareAfterLabel"></figcaption><svg id="compareNewSheet" role="img"></svg></figure>
+  </div>
+  <p class="micro compare-key"><span class="ink-before">Rosa: tinta retirada</span> · <span class="ink-after">Verde: tinta añadida</span> · Azul: medición aplicada</p>
+  <div class="row"><button id="compareRun" class="primary" type="button" disabled>Buscar cambios</button><button id="compareExport" type="button" disabled>Informe de comparación</button></div>
+  <p id="compareStatus" role="status" aria-live="polite"></p>
+  <table id="compareTable" hidden><thead><tr><th>Medición aplicada</th><th>Cantidad de origen</th><th>Resultado</th></tr></thead><tbody id="compareRows"></tbody></table>
+  <button id="compareOrigin" type="button" hidden>Abrir la hoja de origen</button>
+</dialog>
+<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/app.js"></script>
 </body>
 </html>

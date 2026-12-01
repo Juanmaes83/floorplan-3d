@@ -25,8 +25,21 @@ let sharedSegments = [];
 let catalogue = [];
 let activeSheet;
 
-const savedKey = () => 'sculpt-opentakeoff-v1-' + activeSheet.key;
+const savedKey = (sheet = activeSheet) => 'sculpt-opentakeoff-v1-' + sheet.key;
 const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null});
+const compareControl = setupRevisionCompare({
+  getSheets:() => catalogue, currentSheet:() => activeSheet, busy:() => busy,
+  savedReport:sheet => {
+    const saved = JSON.parse(localStorage.getItem(savedKey(sheet)) || 'null');
+    return saved?.appliedReport || (saved?.applied ? saved.report : null);
+  },
+  openSheet:sheet => {
+    $('revisionSelect').value = sheet.revision;
+    $('sheetSelect').value = sheet.id;
+    chooseSheet(true);
+  },
+  reportDownload:(data,name) => download(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}),name),
+});
 
 function status(message, error = false) {
   $('status').textContent = message;
@@ -74,6 +87,7 @@ function paint(kind, points, closed = false, pending = false, emphasis = false) 
 }
 
 function render() {
+  compareControl();
   const canMeasure = activeSheet.measurable && !conflict;
   const kind = $('tool').value;
   $('metreRow').hidden = !['primary', 'check'].includes(kind);
