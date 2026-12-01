@@ -10,6 +10,7 @@
   "tests/presupuestar-analizar-corte2.browser.test.cjs",
   "tests/presupuestar-analizar-estados.browser.test.cjs",
   "tests/presupuestar-analizar-estandar.browser.test.cjs",
+  "tests/tour-recorder.browser.test.cjs",
   "tests/bc3-revision-humana.browser.test.cjs",
   "tests/cabecera-proyectos.browser.test.cjs",
   "tests/dossier-cliente.browser.test.cjs",
