@@ -26,7 +26,7 @@ let catalogue = [];
 let activeSheet;
 
 const savedKey = (sheet = activeSheet) => 'sculpt-opentakeoff-v1-' + sheet.key;
-const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null});
+const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null, marks:[]});
 const compareControl = setupRevisionCompare({
   getSheets:() => catalogue, currentSheet:() => activeSheet, busy:() => busy,
   savedReport:sheet => {
@@ -40,6 +40,8 @@ const compareControl = setupRevisionCompare({
   },
   reportDownload:(data,name) => download(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}),name),
 });
+const reviewMarks = setupReviewMarks({getState:() => state, sheet:() => activeSheet, commit, act:action,
+  redraw:render, message:status, drawing:$('drawing')});
 
 function status(message, error = false) {
   $('status').textContent = message;
@@ -100,6 +102,7 @@ function render() {
     for (const hole of t.holes || []) paint('hole', hole, true, false, focusedKind === 'area');
   }
   paint(kind, draft, false, true);
+  reviewMarks.render(busy,canMeasure);
   for (const segment of sharedSegments) {
     const mark = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
     mark.setAttribute('points', segment.map(point => point.join(',')).join(' '));
@@ -151,8 +154,8 @@ function render() {
   $('finish').disabled = busy || !canMeasure || draft.length === 0;
   $('undo').disabled = $('discard').disabled = busy || draft.length === 0;
   $('remove').disabled = busy || !canMeasure || !state.traces.length;
-  $('approve').disabled = busy || !canMeasure || draft.length > 0 || !state.report?.traces.length || state.approved;
-  $('apply').disabled = busy || !canMeasure || draft.length > 0 || !state.approved;
+  $('approve').disabled = busy || !canMeasure || draft.length > 0 || !state.report?.traces.length || state.approved || reviewMarks.pending();
+  $('apply').disabled = busy || !canMeasure || draft.length > 0 || !state.approved || reviewMarks.pending();
   $('pdf').disabled = $('report').disabled = busy || !canMeasure || !state.appliedReport;
 }
 
@@ -197,6 +200,8 @@ function load(sheet) {
   $('snapOn').checked = sheet.document === 'expediente' && sheet.snap.length > 0;
   $('snapDot').style.display = 'none';
   loadSaved();
+  reviewMarks.end();
+  $('markAnnex').checked=false;
   draft = [];
   $('tool').value = state.report ? 'area' : state.primary ? 'check' : 'primary';
   if (!sheet.measurable) status('Hoja de detalle. Excluida del presupuesto.');
@@ -301,6 +306,7 @@ $('sheet').onclick = event => {
   if (!activeSheet?.measurable || busy) return;
   const hit = sheetPoint(event);
   if (!hit) return;
+  if(reviewMarks.pick(hit.point))return;
   sharedSegments = [];
   draft.push(hit.point);
   render();
@@ -371,7 +377,8 @@ $('report').onclick = () => {
 $('pdf').onclick = () => action(async () => {
   const report = state.appliedReport;
   const response = await request('/api/export', {plan: report.plan, ...report.references, traces: report.traces,
-    sourceSha256: report.sourceSha256, approved: true});
+    sourceSha256: report.sourceSha256, approved: true,
+    ...( $('markAnnex').checked ? {annotations:reviewMarks.shared()} : {})});
   download(await response.blob(), report.sheet + '-' + (report.revision || 'R1') + '-marcado.pdf');
   status('PDF marcado descargado.');
 });

@@ -33,6 +33,10 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
 .compare-panes figure{margin:0}.compare-panes svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fff}
 .compare-panes figcaption{font-weight:600;margin:6px 0}.compare-options input{width:auto}.compare-review{color:#8f2f24;font-weight:650}
 .compare-key{font-weight:600}.ink-before{color:#982a54}.ink-after{color:#05765e}
+#markText{width:100%;min-height:54px;padding:8px;font:inherit;border:1px solid #aebfba;border-radius:6px}
+#markList{margin:8px 0;padding-left:18px}#markList li{margin:8px 0}#markList span{display:block;color:#594942}
+#markList button:not(.trace-link){font-size:.82rem;margin:4px 4px 0 0;padding:4px 6px}
+#markAnnex{width:auto}
 @media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:16px}}
 @media(max-width:600px){.compare-panes{grid-template-columns:1fr}}
 </style>
@@ -76,14 +80,27 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
     <p id="instruction" class="micro"></p>
     <div class="row"><button id="finish" class="primary" disabled>Guardar trazado</button><button id="undo" disabled>Quitar último punto</button><button id="discard" disabled>Descartar borrador</button></div>
   </div>
+  <details class="card" id="marksCard">
+    <summary>Notas y aclaraciones de esta hoja</summary>
+    <div class="row"><label for="markType">Marca</label><select id="markType">
+      <option value="note">Nota</option><option value="dimension">Cota de comprobación</option><option value="clarification">Aclaración</option>
+    </select></div>
+    <label for="markTarget">Medición relacionada</label><select id="markTarget"></select>
+    <label for="markText">Texto de la marca</label><textarea id="markText" maxlength="240"></textarea>
+    <div class="row"><button id="markStart" type="button">Marcar en el plano</button>
+      <button id="markAdd" type="button" class="primary" disabled>Guardar marca</button><button id="markCancel" type="button" hidden>Cancelar marca</button></div>
+    <p id="markStatus" role="status" class="micro"></p><ul id="markList"></ul>
+  </details>
   <div class="card">
     <h2>Revisión y presupuesto</h2>
     <p class="micro" id="calibrationState"></p>
     <table><thead><tr><th>Concepto</th><th>En revisión</th><th>Aplicada</th><th>Importe</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="total" id="total"></p>
     <p id="budgetState" class="micro" role="status"></p>
+    <p id="markBlock" class="conflict" hidden>Resuelve las aclaraciones vinculadas a estas mediciones antes de aprobar nuevas cantidades. El presupuesto aplicado se conserva.</p>
     <div class="row"><button id="remove" disabled>Quitar última medición</button><button id="approve" class="primary" disabled>Aprobar mediciones</button><button id="apply" disabled>Aplicar al presupuesto</button></div>
     <div class="row"><button id="pdf" disabled>PDF marcado</button><button id="report" disabled>Informe y presupuesto JSON</button></div>
+    <label class="micro"><input type="checkbox" id="markAnnex" disabled> Adjuntar las marcas seleccionadas al PDF marcado</label>
     <p class="micro">Precios sintéticos sin IVA. La aprobación se refiere a las cantidades.</p>
   </div>
 </section>
@@ -106,6 +123,6 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
   <table id="compareTable" hidden><thead><tr><th>Medición aplicada</th><th>Cantidad de origen</th><th>Resultado</th></tr></thead><tbody id="compareRows"></tbody></table>
   <button id="compareOrigin" type="button" hidden>Abrir la hoja de origen</button>
 </dialog>
-<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/app.js"></script>
+<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/review-marks-ui.js"></script><script src="/app.js"></script>
 </body>
 </html>

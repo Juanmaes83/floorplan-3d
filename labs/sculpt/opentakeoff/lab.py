@@ -14,6 +14,7 @@ from shapely.geometry import LineString, MultiPoint, Polygon
 
 from sheet_sources import SHEETS, catalogue, display_box
 from revision_compare import compare
+from review_marks import annex, draw_marks, export_marks
 
 ROOT = Path(__file__).resolve().parent
 KINDS = {"area": "m2", "line": "m", "count": "unit"}
@@ -139,7 +140,7 @@ def evaluate(data):
     }
 
 
-def marked_pdf(report):
+def marked_pdf(report, annotations=None):
     sheet = SHEETS[report["plan"]]
     if sheet.hash() != report["sourceSha256"]:
         raise ValueError("El PDF fuente cambió durante la exportación.")
@@ -148,6 +149,7 @@ def marked_pdf(report):
     if page.rotation:
         page.transfer_rotation_to_content()
     width, height = display_box(page)
+    marks = export_marks(annotations or [], report, (width, height), points)
     overlay = io.BytesIO()
     c = Canvas(overlay, pagesize=(width, height))
     colors = {"area": "#147d73", "line": "#923d26", "count": "#3e4b96"}
@@ -189,10 +191,16 @@ def marked_pdf(report):
         quantity = f"{shown} {units[KINDS[kind]]}" if values else "Sin medir"
         c.drawString(53 + index * (width - 100) / 3, 84, f"{labels[kind]}  {quantity}")
     c.drawString(53, 68, f'Hoja {report["page"]}  |  Huella del PDF fuente: {report["sourceSha256"][:16]}  |  Medición manual calibrada')
+    draw_marks(c, marks, height)
     c.showPage()
     c.save()
     overlay.seek(0)
     page.merge_page(PdfReader(overlay).pages[0])
+    if marks:
+        extra = io.BytesIO()
+        annex(extra, report, marks)
+        extra.seek(0)
+        writer.append(extra)
     target = io.BytesIO()
     writer.write(target)
     return target.getvalue()
@@ -215,6 +223,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         routes = {"/": ROOT / "index.html", "/app.js": ROOT / "app.js",
                   "/revision-compare-ui.js": ROOT / "revision-compare-ui.js",
+                  "/review-marks-ui.js": ROOT / "review-marks-ui.js",
                   "/budget-core.js": ROOT.parents[2] / "js" / "budget-core.js"}
         routes.update({f"/fixtures/{s.filename}": s.pdf for s in SHEETS.values()})
         routes.update({f"/fixtures/{key}.png": ROOT / "fixtures" / f"{key}.png" for key in SHEETS})
@@ -242,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/export":
                 if payload.get("approved") is not True or not report["traces"]:
                     raise ValueError("Aprueba las mediciones antes de descargar el PDF.")
-                self.respond(200, marked_pdf(report), "application/pdf", f'{report["sheet"]}-marcado.pdf')
+                self.respond(200, marked_pdf(report, payload.get("annotations")), "application/pdf", f'{report["sheet"]}-marcado.pdf')
                 return
             self.respond(200, json.dumps(report).encode(), "application/json")
         except LinearOverlap as error:

@@ -60,7 +60,7 @@ def compare(payload, evaluate, trace_geometry):
     if saved is not None:
         if saved.get("plan") != before_key or saved.get("sourceSha256") != before.hash():
             raise ValueError("La medición aplicada debe proceder de la revisión anterior.")
-        evaluated = evaluate({"plan": before_key, "sourceSha256": before.hash(), **saved["references"],
+        evaluated = evaluate({**saved["references"], "plan": before_key, "sourceSha256": before.hash(),
                               "traces": saved["traces"]})
     rows = []
     for trace in evaluated["traces"] if evaluated else []:
