@@ -1,6 +1,6 @@
 # SCULPT · Medición trazable desde PDF
 
-**Actualización.** La [segunda tanda](PRUEBAS-COMPLEJAS.md) confirma el flujo complejo en una sesión y registra tres fallos. Integración en HOLD hasta cerrar la pérdida de datos entre pestañas y el doble cómputo lineal.
+**Actualización.** Los tres fallos de la [segunda tanda](PRUEBAS-COMPLEJAS.md) quedan corregidos en el laboratorio. El [expediente de cierre](CIERRE-CORRECCIONES.md) contiene las comprobaciones y la evidencia del flujo corregido.
 
 **Dictamen del ensayo.** GO para preparar un corte de fase 2 sobre medición manual de PDF. La integración de producto queda pendiente de un ensayo con planos variados y de la revisión del modelo de procedencia. El laboratorio corre en local y se limita a dos hojas sintéticas de una página.
 
@@ -25,7 +25,7 @@
 | V‑01 vectorial | 11 m² | 4 m | 3 | 352,00 € |
 | R‑01 rasterizada | 14 m² | 5 m | 2 | 420,00 € |
 
-Precios sintéticos de 25 €/m², 8 €/m y 15 €/ud. El motor conserva el precio como **sin revisar**. La aprobación del ensayo recae en las mediciones. La aplicación repetida está cubierta en la misma sesión de cada hoja. La concurrencia entre pestañas y el traslado de cantidades a un proyecto productivo quedan por acreditar.
+Precios sintéticos de 25 €/m², 8 €/m y 15 €/ud. El motor conserva el precio como **sin revisar**. La aprobación del ensayo recae en las mediciones. La aplicación repetida está cubierta en la misma sesión de cada hoja. La escritura concurrente se probó en Chromium local. El traslado de cantidades a un proyecto productivo queda por acreditar.
 
 ## Revisión
 

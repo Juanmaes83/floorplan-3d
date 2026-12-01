@@ -34,7 +34,7 @@ async function post(page, payload, endpoint = '/api/evaluate') {
   }, {payload, endpoint});
 }
 
-async function submitTrace(page, tool, points, metres) {
+async function drawTrace(page, tool, points, metres) {
   await page.locator('#tool').selectOption(tool);
   if (metres !== undefined) await page.locator('#metres').fill(String(metres));
   for (const point of points) {
@@ -44,6 +44,10 @@ async function submitTrace(page, tool, points, metres) {
     }, point);
     await page.mouse.click(...mapped);
   }
+}
+
+async function submitTrace(page, tool, points, metres) {
+  await drawTrace(page, tool, points, metres);
   await page.locator('#finish').click();
   await page.waitForFunction(() => !document.getElementById('tool').disabled);
   assert.notEqual(await page.locator('#status').getAttribute('data-error'), 'true');
@@ -66,6 +70,12 @@ async function browserRun(page) {
   for (const hole of lShape.holes) await submitTrace(page, 'hole', hole);
   await submitTrace(page, 'area', adjacent.points);
   await submitTrace(page, 'line', bent.points);
+  await drawTrace(page, 'line', [[170, 142], [410, 142]]);
+  await page.locator('#finish').click();
+  await page.locator('#drawing polyline[data-shared]').waitFor({state: 'attached'});
+  assert.match(await page.locator('#status').innerText(), /3 m de longitud compartida/);
+  await page.screenshot({path: path.join(output, 'solape-lineal.png')});
+  await page.locator('#discard').click();
   await submitTrace(page, 'line', diagonal.points);
   await submitTrace(page, 'count', symbols.points);
   const approve = page.locator('#approve');
@@ -82,28 +92,90 @@ async function browserRun(page) {
   assert.equal(doc.calculated.totals.net.amount, 428.5);
   await page.reload();
   assert.match(await page.locator('#total').innerText(), /428,50/);
+  // The earlier laboratory saved applied flags and the report without a revision or a separate snapshot.
+  await page.evaluate(() => {
+    const key = 'sculpt-opentakeoff-v1-vector';
+    const saved = JSON.parse(localStorage.getItem(key));
+    delete saved.revision;
+    delete saved.appliedReport;
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.reload();
+  assert.match(await page.locator('#total').innerText(), /428,50/);
+  assert.ok(await page.locator('#pdf').isEnabled());
   return {quantities: [7.5, 4, 7, 5, 3], net: 428.5};
 }
 
-async function concurrentRun(context) {
+async function concurrentRun(context, reverse = false) {
   const a = await context.newPage();
   const b = await context.newPage();
-  await a.goto(URL);
-  await calibrate(a);
-  await b.goto(URL);
-  await submitTrace(a, 'area', lShape.points);
-  await a.locator('#approve').click();
-  await a.locator('#apply').click();
-  await a.waitForFunction(() => document.getElementById('total').textContent.includes('200,00'));
-  const before = await a.locator('#total').innerText();
-  await a.screenshot({path: path.join(output, 'concurrencia-antes.png')});
-  await submitTrace(b, 'line', bent.points);
-  await a.reload();
-  const after = await a.locator('#total').innerText();
-  const rows = await a.locator('#rows').innerText();
-  await a.screenshot({path: path.join(output, 'concurrencia-despues.png')});
-  await context.close();
-  return {before, after, rows, lost: !after.includes('200,00')};
+  const [writer, stale] = reverse ? [b, a] : [a, b];
+  try {
+    await writer.goto(URL);
+    await calibrate(writer);
+    await stale.goto(URL);
+    await drawTrace(stale, 'line', bent.points);
+    await submitTrace(writer, 'area', lShape.points);
+    await writer.locator('#approve').click();
+    await writer.locator('#apply').click();
+    await writer.waitForFunction(() => document.getElementById('total').textContent.includes('200,00'));
+    await stale.locator('#conflict').waitFor();
+    assert.ok(await stale.locator('#finish').isDisabled());
+    const draftSelector = '#drawing polyline[stroke="#96522c"]';
+    const before = await stale.locator(draftSelector).getAttribute('points');
+    if (!reverse) await stale.screenshot({path: path.join(output, 'pestana-en-conflicto.png')});
+    await stale.locator('#loadSaved').click();
+    await stale.locator('#conflict').waitFor({state: 'hidden'});
+    assert.equal(await stale.locator(draftSelector).getAttribute('points'), before);
+    assert.match(await stale.locator('#total').innerText(), /200,00/);
+    await stale.locator('#finish').click();
+    await stale.waitForFunction(() => !document.getElementById('tool').disabled);
+    assert.match(await stale.locator('#budgetState').innerText(), /Se conserva el presupuesto/);
+    assert.match(await stale.locator('#total').innerText(), /200,00/);
+    assert.match(await stale.locator('#rows').innerText(), /7 m/);
+    if (!reverse) {
+      await stale.screenshot({path: path.join(output, 'borrador-y-presupuesto-conservado.png')});
+      await save(stale, '#report', 'presupuesto-conservado.json');
+      const saved = JSON.parse(await fs.readFile(path.join(output, 'presupuesto-conservado.json'), 'utf8'));
+      assert.deepEqual(saved.measurements.traces.map(t => [t.kind, t.value]), [['area', 8]]);
+      assert.equal(saved.calculated.totals.net.amount, 200);
+      await save(stale, '#pdf', 'presupuesto-conservado.pdf');
+    }
+    await stale.locator('#approve').click();
+    await stale.locator('#apply').click();
+    await stale.waitForFunction(() => document.getElementById('total').textContent.includes('256,00'));
+    await writer.reload();
+    assert.match(await writer.locator('#total').innerText(), /256,00/);
+    return {preserved: 200, reapplied: 256, draftPreserved: true};
+  } finally { await context.close(); }
+}
+
+async function simultaneousRun(context) {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  try {
+    await a.goto(URL);
+    await calibrate(a);
+    await b.goto(URL);
+    await drawTrace(a, 'area', adjacent.points);
+    await drawTrace(b, 'line', bent.points);
+    // Both saves queue against the same snapshot before either can write it.
+    const key = 'sculpt-opentakeoff-v1-vector';
+    await a.evaluate(name => new Promise(ready => {
+      navigator.locks.request(name, () => new Promise(release => { window.releaseTestLock = release; ready(); }));
+    }), key);
+    await Promise.all([a.locator('#finish').click(), b.locator('#finish').click()]);
+    await a.waitForFunction(async name => (await navigator.locks.query()).pending.filter(lock => lock.name === name).length === 2, key);
+    await a.evaluate(() => window.releaseTestLock());
+    await Promise.all([a, b].map(page => page.waitForFunction(() => !document.getElementById('tool').disabled)));
+    const staleTabs = await Promise.all([a, b].map(page => page.locator('#conflict').isVisible()));
+    assert.equal(staleTabs.filter(Boolean).length, 1);
+    const loser = staleTabs[0] ? a : b;
+    assert.match(await loser.locator('#status').innerText(), /guardado se ha detenido/);
+    assert.equal(await loser.locator('#drawing polyline[stroke="#96522c"]').count(), 1);
+    const saved = await a.evaluate(name => JSON.parse(localStorage.getItem(name)), key);
+    return {winnerCount: saved.traces.length, losingDraftPreserved: true};
+  } finally { await context.close(); }
 }
 
 (async () => {
@@ -147,11 +219,18 @@ async function concurrentRun(context) {
       return {
         status: responseStatus,
         acceptedMetres: body.traces?.reduce((sum, trace) => sum + trace.value, 0) ?? null,
+        shared: body.sharedSegments?.flat().map(([x, y]) => [x, y]).sort((a, b) => a[0] - b[0]),
       };
-    }, {status: 422, acceptedMetres: null});
+    }, {status: 422, acceptedMetres: null, shared: [[170, 142], [350, 142]]});
+    await check('Tramos lineales consecutivos con extremo común', () => status([line([[110, 142], [230, 142]]), line([[230, 142], [350, 142]])]), 200);
+    await check('Cruce de dos tramos lineales en un punto', () => status([line([[110, 142], [350, 142]]), line([[220, 100], [220, 250]])]), 200);
+    await check('Retroceso parcial dentro de la misma polilínea', () => status([line([[110, 142], [350, 142], [170, 142]])]), 422);
+    await check('Autocruce de una polilínea en un punto', () => status([line([[110, 142], [350, 322], [350, 142], [110, 322]])]), 200);
     await check('Escala dentro del umbral, desviación 1,67 %', () => status([], {check: {points: [[80, 142], [80, 319]], metres: 3}}), 200);
     await check('Escala fuera del umbral, desviación 2,22 %', () => status([], {check: {points: [[80, 142], [80, 318]], metres: 3}}), 422);
     await check('Escala exactamente en el 2 %', () => status([], {check: {points: [[80, 142], [80, 295]], metres: 2.5}}), 200);
+    await check('Escala inmediatamente por debajo del 2 %', () => status([], {check: {points: [[80, 142], [80, 294.999999]], metres: 2.5}}), 200);
+    await check('Escala inmediatamente por encima del 2 %', () => status([], {check: {points: [[80, 142], [80, 295.000001]], metres: 2.5}}), 422);
     await check('Verificar con cotas paralelas', () => status([], {check: {points: [[100, 150], [280, 150]], metres: 3}}), 422);
     await check('Coordenadas fuera de página', () => status([count([[-1, 150]])]), 422);
     const strips = Array.from({length: 24}, (_, index) => area(rect(110 + index * 6, 142, 6, 60)));
@@ -162,9 +241,12 @@ async function concurrentRun(context) {
     await check('Se conserva el límite declarado de 24 trazados', () => status([...strips, area(rect(254, 142, 6, 60))]), 422);
     await check('Exportación de trazados pendientes de revisión', async () => (await post(page, {...normal, traces: [adjacent]}, '/api/export')).status, 422);
     await check('UI real: mediciones complejas, presupuesto, PDF, JSON y reapertura', () => browserRun(page), {quantities: [7.5, 4, 7, 5, 3], net: 428.5});
-    const otherContext = await browser.newContext(desktop);
-    const concurrency = await concurrentRun(otherContext);
-    results.push({name: 'Guardar desde dos pestañas con estados distintos', status: concurrency.lost ? 'FAIL' : 'PASS', actual: concurrency});
+    await check('Guardar en A y después en B con borrador anterior',
+      async () => concurrentRun(await browser.newContext(desktop)), {preserved: 200, reapplied: 256, draftPreserved: true});
+    await check('Guardar en B y después en A con borrador anterior',
+      async () => concurrentRun(await browser.newContext(desktop), true), {preserved: 200, reapplied: 256, draftPreserved: true});
+    await check('Dos guardados simultáneos contra la misma revisión',
+      async () => simultaneousRun(await browser.newContext(desktop)), {winnerCount: 1, losingDraftPreserved: true});
     await check('Errores de JavaScript en la sesión principal', async () => errors, []);
     const report = {browser: browser.version(), results};
     await fs.writeFile(path.join(output, 'resultado-complejo.json'), JSON.stringify(report, null, 2) + '\n');

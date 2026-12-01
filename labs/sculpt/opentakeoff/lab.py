@@ -5,6 +5,7 @@ import json
 import math
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from itertools import combinations, pairwise
 from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter
@@ -16,6 +17,19 @@ ROOT = Path(__file__).resolve().parent
 PLANS = {"vector": "V-01", "scan": "R-01"}
 W, H = 720, 480
 KINDS = {"area": "m2", "line": "m", "count": "unit"}
+
+
+class LinearOverlap(ValueError):
+    def __init__(self, shared, scale):
+        length = f"{shared.length * scale:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+        super().__init__(f"Hay {length} m de longitud compartida. Corrige el tramo resaltado antes de guardar.")
+        self.segments = linear_parts(shared)
+
+
+def linear_parts(geometry):
+    if geometry.geom_type == "LineString":
+        return [list(geometry.coords)]
+    return [segment for part in getattr(geometry, "geoms", ()) for segment in linear_parts(part)]
 
 
 def points(raw, minimum, maximum=80):
@@ -51,7 +65,7 @@ def calibration(data):
         raise ValueError("Usa una segunda cota en otra dirección para verificar la escala.")
     scale = metres / length
     error = abs(check_length * scale / check_metres - 1)
-    if error > 0.02:
+    if error > 0.02 and not math.isclose(error, 0.02, rel_tol=0, abs_tol=1e-12):
         raise ValueError("Escala incompatible. La segunda cota difiere más del 2 %.")
     return scale, error
 
@@ -93,6 +107,19 @@ def evaluate(data):
             raise ValueError("Medición duplicada en la misma hoja.")
         if kind == "area" and any(k == kind and geom.intersection(p).area > 1e-6 for k, p in seen):
             raise ValueError("Hay superficies solapadas. Corrige el trazado antes de llevarlo a presupuesto.")
+        if kind == "line":
+            if not geom.is_simple:
+                # Crossings are valid. Only retracing a segment adds its length twice.
+                segments = [LineString(pair) for pair in pairwise(geom.coords)]
+                for first, second in combinations(segments, 2):
+                    shared = first.intersection(second)
+                    if shared.length > 1e-8:
+                        raise LinearOverlap(shared, scale)
+            for other_kind, other in seen:
+                if other_kind == "line":
+                    shared = geom.intersection(other)
+                    if shared.length > 1e-8:
+                        raise LinearOverlap(shared, scale)
         if kind == "count" and any(k == kind and geom.intersects(p) for k, p in seen):
             raise ValueError("Hay elementos contados más de una vez.")
         seen.append((kind, geom))
@@ -197,6 +224,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(200, marked_pdf(report), "application/pdf", f'{report["sheet"]}-marcado.pdf')
                 return
             self.respond(200, json.dumps(report).encode(), "application/json")
+        except LinearOverlap as error:
+            data = {"error": str(error), "sharedSegments": error.segments}
+            self.respond(422, json.dumps(data).encode(), "application/json")
         except (ValueError, KeyError, TypeError, AttributeError) as error:
             self.respond(422, json.dumps({"error": str(error)}).encode(), "application/json")
 

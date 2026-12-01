@@ -1,0 +1,38 @@
+{
+  "browser": "157.0.8103.80",
+  "results": [
+    {
+      "sheet": "V-01",
+      "sourceSha256": "a07e50bfa154d74e5559894ccd0b4c5b0b787f5e521052fbf71999cb83853d77",
+      "total": 352,
+      "checks": [
+        "sin calibrar bloqueado",
+        "segunda cota incompatible rechazada",
+        "superficie con deducción",
+        "longitud y recuento",
+        "solape rechazado",
+        "aprobación explícita",
+        "aplicación repetida idempotente",
+        "estado recuperado tras recarga",
+        "PDF e informe descargados"
+      ]
+    },
+    {
+      "sheet": "R-01",
+      "sourceSha256": "7bef8bcebddd621517b8a33332d8c6af5c930654f8e86e3ff2bdba2d3e159ae7",
+      "total": 420,
+      "checks": [
+        "sin calibrar bloqueado",
+        "segunda cota incompatible rechazada",
+        "superficie con deducción",
+        "longitud y recuento",
+        "solape rechazado",
+        "aprobación explícita",
+        "aplicación repetida idempotente",
+        "estado recuperado tras recarga",
+        "PDF e informe descargados"
+      ]
+    }
+  ],
+  "errors": []
+}

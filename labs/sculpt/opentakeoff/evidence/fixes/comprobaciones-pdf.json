@@ -1,0 +1,20 @@
+{
+  "V-01": {
+    "pages": 1,
+    "verifiedText": [
+      "11,00 m²",
+      "4,00 m",
+      "3 ud"
+    ],
+    "sourceFingerprintMatches": true
+  },
+  "R-01": {
+    "pages": 1,
+    "verifiedText": [
+      "14,00 m²",
+      "5,00 m",
+      "2 ud"
+    ],
+    "sourceFingerprintMatches": true
+  }
+}

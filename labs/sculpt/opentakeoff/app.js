@@ -19,12 +19,12 @@ let state;
 let draft = [];
 let busy = false;
 let focusedKind = null;
+let storedSnapshot;
+let conflict = false;
+let sharedSegments = [];
 
-const snapshot = () => ({
-  plan: $('plan').value, primary: state.primary, check: state.check, traces: state.traces, approved: state.approved,
-});
 const savedKey = () => 'sculpt-opentakeoff-v1-' + $('plan').value;
-const blank = () => ({primary: null, check: null, traces: [], report: null, approved: false, applied: false});
+const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null});
 
 function status(message, error = false) {
   $('status').textContent = message;
@@ -34,13 +34,13 @@ function status(message, error = false) {
 function budget() {
   const projectId = 'reforma-sintetica-' + $('plan').value;
   const model = budgetCore.createBudget({id: 'sculpt-' + projectId, subject: {type: 'project', id: projectId}});
-  const traces = state.applied ? state.report.traces : [];
+  const traces = state.appliedReport?.traces || [];
   model.items = Object.entries(labels).map(([kind, description]) => {
     const sources = traces.filter(t => t.kind === kind);
     const unit = {area: 'm2', line: 'm', count: 'unit'}[kind];
     const quantity = sources.length
       ? budgetCore.manualQuantity({value: sources.reduce((sum, t) => sum + t.value, 0), unit, status: 'measured',
-          label: 'PDF ' + state.report.sheet + ' · ' + sources.map(t => t.id).join(', ')})
+          label: 'PDF ' + state.appliedReport.sheet + ' · ' + sources.map(t => t.id).join(', ')})
       : budgetCore.quantityFrom7A({value: null, unit, status: 'unavailable', complete: false, ref: {kind}});
     return budgetCore.createItem({id: kind, description, quantity, ...budgetCore.manualPrice({unitPrice: prices[kind]})});
   });
@@ -82,6 +82,16 @@ function render() {
     for (const hole of t.holes || []) paint('hole', hole, true, false, focusedKind === 'area');
   }
   paint(kind, draft, false, true);
+  for (const segment of sharedSegments) {
+    const mark = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    mark.setAttribute('points', segment.map(point => point.join(',')).join(' '));
+    mark.setAttribute('stroke', '#b91d2b');
+    mark.setAttribute('stroke-width', '5');
+    mark.setAttribute('stroke-dasharray', '7 4');
+    mark.setAttribute('fill', 'none');
+    mark.setAttribute('data-shared', '');
+    $('drawing').append(mark);
+  }
   $('calibrationState').textContent = state.report
     ? 'Escala verificada · diferencia ' + number.format(state.report.verificationError * 100) + ' %'
     : state.primary ? 'Pendiente de verificar la segunda cota' : 'Hoja sin calibrar';
@@ -108,35 +118,52 @@ function render() {
       concept.append(link);
     } else concept.textContent = line.description;
     row.insertCell().textContent = data.length ? number.format(value) + ' ' + units[line.id] : '—';
+    row.insertCell().textContent = line.quantity.value === null ? '—' : number.format(line.quantity.value) + ' ' + units[line.id];
     row.insertCell().textContent = line.subtotalNet === null ? '—' : euros.format(line.subtotalNet);
   }
-  $('total').textContent = state.applied
+  $('total').textContent = conflict ? 'Carga la revisión guardada para ver el importe actual.' : state.appliedReport
     ? (computed.totals.net.complete ? 'Total sin IVA: ' : 'Subtotal de partidas medidas sin IVA: ') + euros.format(computed.totals.net.amount)
     : state.approved ? 'Aprobado · pendiente de aplicar' : 'Sin cantidades aplicadas';
+  $('budgetState').textContent = state.appliedReport && !state.applied
+    ? 'Se conserva el presupuesto aplicado hasta que apruebes y apliques las mediciones nuevas.' : '';
+  $('conflict').hidden = !conflict;
+  $('loadSaved').disabled = busy;
   $('plan').disabled = $('tool').disabled = busy;
-  $('finish').disabled = busy || draft.length === 0;
+  $('finish').disabled = busy || conflict || draft.length === 0;
   $('undo').disabled = $('discard').disabled = busy || draft.length === 0;
-  $('remove').disabled = busy || !state.traces.length;
-  $('approve').disabled = busy || draft.length > 0 || !state.report?.traces.length || state.approved;
-  $('apply').disabled = busy || draft.length > 0 || !state.approved;
-  $('pdf').disabled = $('report').disabled = busy || !state.applied;
+  $('remove').disabled = busy || conflict || !state.traces.length;
+  $('approve').disabled = busy || conflict || draft.length > 0 || !state.report?.traces.length || state.approved;
+  $('apply').disabled = busy || conflict || draft.length > 0 || !state.approved;
+  $('pdf').disabled = $('report').disabled = busy || conflict || !state.appliedReport;
+}
+
+function loadSaved() {
+  storedSnapshot = localStorage.getItem(savedKey());
+  const saved = JSON.parse(storedSnapshot || 'null');
+  state = saved ? {...blank(), ...saved, appliedReport: saved.appliedReport ?? (saved.applied ? saved.report : null)} : blank();
+  conflict = false;
+  sharedSegments = [];
+  focusedKind = null;
 }
 
 function load() {
   const plan = $('plan').value;
   $('preview').setAttribute('href', '/fixtures/' + plan + '.png');
   $('source').href = '/fixtures/' + plan + '.pdf';
-  state = JSON.parse(localStorage.getItem(savedKey()) || 'null') || blank();
+  loadSaved();
   draft = [];
-  focusedKind = null;
   $('tool').value = state.report ? 'area' : state.primary ? 'check' : 'primary';
-  status(state.applied ? 'Partidas y mediciones recuperadas de esta hoja.' : 'Selecciona los puntos sobre el plano.');
+  status(state.appliedReport ? 'Partidas y mediciones recuperadas de esta hoja.' : 'Selecciona los puntos sobre el plano.');
   render();
 }
 
 async function request(path, data) {
   const response = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)});
-  if (!response.ok) throw new Error((await response.json()).error);
+  if (!response.ok) {
+    const result = await response.json();
+    sharedSegments = result.sharedSegments || [];
+    throw new Error(result.error);
+  }
   return response;
 }
 
@@ -144,14 +171,26 @@ async function validate(next) {
   return (await request('/api/evaluate', {...next, plan: $('plan').value})).json();
 }
 
-function commit(next) {
-  localStorage.setItem(savedKey(), JSON.stringify(next));
-  state = next;
+async function commit(next) {
+  if (!navigator.locks) throw new Error('Este navegador no permite un guardado seguro entre pestañas.');
+  const key = savedKey();
+  await navigator.locks.request(key, () => {
+    if (localStorage.getItem(key) !== storedSnapshot) {
+      conflict = true;
+      throw new Error('El guardado se ha detenido. Tu borrador sigue en esta pestaña.');
+    }
+    const updated = {...next, revision: state.revision + 1};
+    const serialized = JSON.stringify(updated);
+    localStorage.setItem(key, serialized);
+    storedSnapshot = serialized;
+    state = updated;
+  });
 }
 
 async function action(callback) {
   if (busy) return;
   busy = true;
+  sharedSegments = [];
   render();
   try { await callback(); }
   catch (error) { status(error.message, true); }
@@ -168,17 +207,30 @@ function download(blob, filename) {
 }
 
 $('plan').onchange = load;
-$('tool').onchange = () => { draft = []; render(); };
+$('tool').onchange = () => { draft = []; sharedSegments = []; render(); };
+$('loadSaved').onclick = () => {
+  loadSaved();
+  status(draft.length ? 'Revisión cargada. Tu trazado sigue en el plano. Compruébalo antes de guardarlo.' : 'Revisión guardada cargada.');
+  render();
+};
+window.addEventListener('storage', event => {
+  if (event.storageArea !== localStorage || (event.key !== savedKey() && event.key !== null)) return;
+  if (localStorage.getItem(savedKey()) !== storedSnapshot) {
+    conflict = true;
+    render();
+  }
+});
 $('sheet').onclick = event => {
   if (busy) return;
   const sheet = $('sheet');
   const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(sheet.getScreenCTM().inverse());
   if (pt.x < 0 || pt.x > 720 || pt.y < 0 || pt.y > 480) return;
+  sharedSegments = [];
   draft.push([Math.round(pt.x), Math.round(pt.y)]);
   render();
 };
-$('undo').onclick = () => { draft.pop(); render(); };
-$('discard').onclick = () => { draft = []; status('Borrador descartado.'); render(); };
+$('undo').onclick = () => { draft.pop(); sharedSegments = []; render(); };
+$('discard').onclick = () => { draft = []; sharedSegments = []; status('Borrador descartado.'); render(); };
 $('finish').onclick = () => action(async () => {
   const tool = $('tool').value;
   const next = structuredClone(state);
@@ -190,14 +242,11 @@ $('finish').onclick = () => action(async () => {
       if (state.traces.length) throw new Error('Retira las mediciones de esta hoja antes de cambiar la escala.');
       next.primary = {points: draft, metres};
       next.check = next.report = null;
-      $('tool').value = 'check';
     } else {
       if (state.traces.length) throw new Error('Retira las mediciones de esta hoja antes de verificar otra escala.');
       next.check = {points: draft, metres};
       next.report = await validate(next);
-      $('tool').value = 'area';
     }
-    $('metres').value = '';
   } else {
     if (!state.report) throw new Error('Verifica las dos cotas antes de medir.');
     if (tool === 'hole') {
@@ -210,7 +259,11 @@ $('finish').onclick = () => action(async () => {
     next.report = await validate(next);
   }
   next.approved = next.applied = false;
-  commit(next);
+  await commit(next);
+  if (tool === 'primary' || tool === 'check') {
+    $('tool').value = tool === 'primary' ? 'check' : 'area';
+    $('metres').value = '';
+  }
   draft = [];
   status(tool === 'primary' ? 'Primera cota guardada. Comprueba la segunda.' : 'Trazado guardado.');
 });
@@ -219,28 +272,30 @@ $('remove').onclick = () => action(async () => {
   next.traces.pop();
   next.report = await validate(next);
   next.approved = next.applied = false;
-  commit(next);
+  await commit(next);
   status('Medición retirada. Revisa y aprueba de nuevo las cantidades restantes.');
 });
 $('approve').onclick = () => action(async () => {
   const next = {...state, report: await validate(state), approved: true, applied: false};
-  commit(next);
+  await commit(next);
   status('Mediciones aprobadas. Ya puedes llevarlas al presupuesto.');
 });
 $('apply').onclick = () => action(async () => {
   if (state.applied) { status('Las mediciones ya están aplicadas. El importe se conserva.'); return; }
-  const next = {...state, report: await validate(state), applied: true};
-  commit(next);
+  const report = await validate(state);
+  const next = {...state, report, applied: true, appliedReport: report};
+  await commit(next);
   status('Cantidades aplicadas a las partidas. Los precios se conservan.');
 });
 $('report').onclick = () => {
   const {model, computed} = budget();
-  const data = {measurementReview: 'approved', measurements: state.report, budget: model, calculated: computed};
-  download(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}), state.report.sheet + '-mediciones.json');
+  const data = {measurementReview: 'approved', measurements: state.appliedReport, budget: model, calculated: computed};
+  download(new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'}), state.appliedReport.sheet + '-mediciones.json');
 };
 $('pdf').onclick = () => action(async () => {
-  const response = await request('/api/export', snapshot());
-  download(await response.blob(), state.report.sheet + '-marcado.pdf');
+  const report = state.appliedReport;
+  const response = await request('/api/export', {plan: report.plan, ...report.references, traces: report.traces, approved: true});
+  download(await response.blob(), report.sheet + '-marcado.pdf');
   status('PDF marcado descargado.');
 });
 load();

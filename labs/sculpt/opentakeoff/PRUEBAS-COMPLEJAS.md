@@ -1,5 +1,7 @@
 # SCULPT · Segunda tanda de medición PDF
 
+Esta página conserva los resultados anteriores a la corrección. Consulta el [cierre de los tres fallos](CIERRE-CORRECCIONES.md) para ver el estado vigente. Para reproducir los resultados históricos, usa el script y la aplicación del commit `544c9846`.
+
 **Dictamen.** El flujo de medición compleja funciona en una sola sesión. **HOLD para integrar en producto** por pérdida de un presupuesto aprobado al guardar desde otra pestaña y por doble cómputo de tramos lineales. También se confirmó un error en el límite de calibración.
 
 Código del laboratorio probado en `897b2dfd31d05ab336c17d6416051399c5e5a5d6`. Se repitió la tanda en Chromium 157.0.8103.80 con dos contextos de navegador limpios por ejecución. El flujo complejo y la prueba de concurrencia se hicieron mediante la interfaz. Los casos geométricos y de calibración usaron el mismo endpoint local que llama la interfaz. El corte de auditoría añade pruebas y evidencias.

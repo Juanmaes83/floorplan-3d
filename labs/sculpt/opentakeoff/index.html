@@ -23,6 +23,7 @@ button{cursor:pointer} button.primary{background:#20595d;color:#fff;border-color
 table{width:100%;border-collapse:collapse;font-size:.88rem} th,td{padding:5px;text-align:left;border-bottom:1px solid #dfe7e4}
 a{color:#245b62}.total{font-weight:700;margin:8px 0}
 .trace-link{border:0;padding:2px;color:#245b62;text-decoration:underline;text-underline-offset:2px}.trace-link[aria-pressed=true]{font-weight:700}
+.conflict{padding:10px;border:1px solid #bc796c;background:#fff2ee;border-radius:6px;color:#762d22;margin:8px 0}
 @media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:16px}}
 </style>
 </head>
@@ -39,6 +40,10 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
   <svg id="sheet" viewBox="0 0 720 480" role="img" aria-label="Plano de reforma con cotas y trazados">
     <image id="preview" width="720" height="480"></image><g id="drawing" pointer-events="none"></g>
   </svg>
+  <div id="conflict" class="conflict" hidden>
+    <p role="alert">Otra pestaña guardó una revisión de esta hoja. El presupuesto guardado se conserva. Carga esa revisión y comprueba tu borrador antes de guardar.</p>
+    <button id="loadSaved" type="button">Cargar revisión guardada</button>
+  </div>
   <p id="status" role="status" aria-live="polite"></p>
 </section>
 <section aria-label="Herramientas de medición">
@@ -56,8 +61,9 @@ a{color:#245b62}.total{font-weight:700;margin:8px 0}
   <div class="card">
     <h2>Revisión y presupuesto</h2>
     <p class="micro" id="calibrationState"></p>
-    <table><thead><tr><th>Concepto</th><th>Cantidad</th><th>Importe</th></tr></thead><tbody id="rows"></tbody></table>
+    <table><thead><tr><th>Concepto</th><th>En revisión</th><th>Aplicada</th><th>Importe</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="total" id="total"></p>
+    <p id="budgetState" class="micro" role="status"></p>
     <div class="row"><button id="remove">Quitar última medición</button><button id="approve" class="primary">Aprobar mediciones</button><button id="apply">Aplicar al presupuesto</button></div>
     <div class="row"><button id="pdf">PDF marcado</button><button id="report">Informe y presupuesto JSON</button></div>
     <p class="micro">Precios sintéticos sin IVA. La aprobación se refiere a las cantidades.</p>
