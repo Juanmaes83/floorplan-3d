@@ -2,7 +2,7 @@
   'use strict';
   const F=window.FloorPlanFinishTakeoff, app=window.FloorPlanApp;
   if (!F || !app || window.RUBIK_DELIVERY) return;
-  const KEY='rubik-finish-recipes-v1';
+  const KEY='rubik-finish-recipes-v1', R=window.FloorPlanRollPlan;
   const tx=(es,en,zh)=>({es,en,zh})[typeof LANG==='string'?LANG:'es']||es;
   const name=value=>String(value??'').replace(typeof LANG==='string'&&LANG==='zh'?/[\u0000-\u001f]/g:/[\u0000-\u001f\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{323af}]/gu,' ').trim();
   const modelName=record=>name(window.FloorPlanDisplayName?.(record?.name,'room')||record?.name)||tx('Estancia','Room','房间');
@@ -39,6 +39,7 @@
   const status=el('p',dialog,{id:'finishStatus'});
   status.setAttribute('role','status');
 
+  let rollDraft;
   let mode, busy=false, closeBack, focusFrom, session=0, selectedRecipe='', selectedMaterial='';
   const scope=()=>app.entryId+'\0'+app.project.id;
   const strings={
@@ -108,7 +109,7 @@
       if (key!==scope() || session!==token || !dialog.open) throw Error('project changed');
       const result=app.applyExtension(project=>{
         const next=F.settings(project);
-        change(next);
+        change(next,project);
         project.extensions={...project.extensions,[F.KEY]:next};
         return {ok:true,project};
       },{requireSave:true,requireCurrentLibrary:true});
@@ -237,16 +238,83 @@
       }
     }
     button(body,strings.recipes(),()=>{mode='recipes';render();},'finishManageRecipes');
+    button(body,tx('Plan de cortes de rollo','Roll cutting plan','卷材裁切方案'),()=>{
+      rollDraft=structuredClone(app.project.extensions?.[R.KEY]?.input || {width:0,limit:0,step:0,repeat:0,trim:0,pieces:[{width:0,length:0}]});
+      mode='roll';render();
+    },'finishOpenRoll');
+  }
+
+  function renderRoll(){
+    text('p',body,tx('Confirma el ancho, el stock y el escalón de compra del proveedor. Usa mm y mantén la dirección en todas las piezas rectangulares.',
+      'Confirm roll width, stock and order increment with the supplier. Use mm and keep the direction of all rectangular pieces.','请向供应商确认卷宽、库存和采购步长。用毫米输入所有矩形块并保持卷材方向。'));
+    const form=el('div',body,{className:'finish-form'});
+    const field=(parent,key,labelText,object,id,min=1)=>{
+      const input=el('input',null,{id,type:'number',step:'1',min:String(min),max:'1000000',value:String(object[key]||'')});
+      label(parent,labelText,input);
+      input.oninput=()=>{object[key]=input.valueAsNumber;reset();};
+      return input;
+    };
+    field(form,'width',tx('Ancho de rollo','Roll width','卷材宽度'),rollDraft,'rollWidth');
+    field(form,'limit',tx('Longitud disponible del rollo','Available roll length','卷材可用长度'),rollDraft,'rollLimit');
+    field(form,'step',tx('Escalón de compra','Purchase increment','采购步长'),rollDraft,'rollStep');
+    field(form,'repeat',tx('Repetición longitudinal (0 si lisa)','Longitudinal repeat (0 if plain)','纵向重复（无图案填 0）'),rollDraft,'rollRepeat',0).value=String(rollDraft.repeat||0);
+    field(form,'trim',tx('Margen por lado','Trim per edge','每边余量'),rollDraft,'rollTrim',0).value=String(rollDraft.trim||0);
+    rollDraft.pieces.forEach((piece,i)=>{
+      const row=el('div',body,{className:'finish-form'});
+      field(row,'width',tx('Ancho de pieza ','Piece width ','块宽 ')+(i+1),piece,'rollPartWidth'+i);
+      field(row,'length',tx('Largo de pieza ','Piece length ','块长 ')+(i+1),piece,'rollPartLength'+i);
+      const remove=button(row,tx('Quitar pieza ','Remove piece ','移除块 ')+(i+1),()=>{rollDraft.pieces.splice(i,1);render();});
+      remove.disabled=rollDraft.pieces.length===1;
+    });
+    const add=button(body,tx('Añadir pieza','Add piece','添加块'),()=>{rollDraft.pieces.push({width:0,length:0});render();},'rollAdd');
+    add.disabled=rollDraft.pieces.length>=48;
+    const result=el('section',body,{id:'rollResult'});
+    let plan;
+    button(body,tx('Calcular cortes','Calculate cuts','计算裁切'),compute,'rollCalculate');
+    const save=button(body,tx('Guardar plan en proyecto','Save plan to project','保存方案'),event=>run(()=>saveProject(event,(_next,project)=>{
+      if(!plan)throw Error('plan');
+      project.extensions={...project.extensions,[R.KEY]:{input:structuredClone(rollDraft)}};
+    }),tx('Plan guardado en el proyecto.','Plan saved in the project.','方案已保存。')),'rollSave');
+    const download=button(body,tx('Descargar plan JSON','Download plan JSON','下载方案 JSON'),()=>{
+      if(!plan)return;
+      const data={projectId:app.project.id,input:rollDraft,result:plan};
+      const href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      const link=el('a',document.body,{href,download:'rubik-plan-rollo.json'});link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),4000);
+    },'rollDownload');
+    button(body,strings.finishes(),()=>{mode='finishes';render();});
+    function reset(){plan=null;save.disabled=download.disabled=true;result.replaceChildren();}
+    function compute() {
+      reset();
+      try{
+        plan=R.layout(rollDraft);
+        const info=el('dl',result,{className:'finish-facts'});
+        fact(info,tx('Longitud de compra','Purchase length','采购长度'),qty(plan.purchase/1000),'rollPurchase');
+        fact(info,tx('Área neta','Net area','净面积'),qty(plan.netArea,'m2'),'rollNetArea');
+        fact(info,tx('Área comprada','Purchased area','采购面积'),qty(plan.purchaseArea,'m2'),'rollPurchasedArea');
+        table(result,[tx('Pieza','Piece','块'),tx('Inicio transversal','Across roll','横向起点'),tx('Inicio longitudinal','Along roll','纵向起点'),tx('Corte','Cut','裁切')],
+          plan.bands.flatMap(b=>b.parts.map(p=>[String(p.id),qty(p.x/1000),qty(b.start/1000),qty(p.cutWidth/1000)+' × '+qty(p.cutLength/1000)])));
+        save.disabled=download.disabled=false;
+      }catch(error){
+        const errors={
+          dimensions:tx('Revisa las medidas en mm.','Check the dimensions in mm.','请检查毫米尺寸。'),
+          wide:tx('Una pieza supera el ancho con margen. Requiere un despiece revisado.','A piece exceeds roll width with trim. Revise the cut list.','一块含余量后超出卷宽，请修改裁切单。'),
+          stock:tx('El plan supera la longitud disponible. Se requiere otro lote de cortes.','The plan exceeds available length. Use a separate cut batch.','方案超出可用长度，请另建裁切批次。'),
+        };
+        text('p',result,errors[error.message] || errors.dimensions);
+      }
+    }
+    reset();
+    if(app.project.extensions?.[R.KEY] && JSON.stringify(app.project.extensions[R.KEY].input)===JSON.stringify(rollDraft))compute();
   }
 
   function render() {
-    heading.textContent=mode==='recipes'?strings.recipes():strings.finishes();
+    heading.textContent=mode==='recipes'?strings.recipes():mode==='roll'?tx('Plan de cortes de rollo','Roll cutting plan','卷材裁切方案'):strings.finishes();
     close.textContent=tx('Cerrar','Close','关闭');
     body.replaceChildren();
     if(mode==='recipes') {
       renderRecipes();
       button(body,strings.finishes(),()=>{mode='finishes';render();},'finishBackToTakeoff');
-    } else renderFinishes();
+    } else if(mode==='roll')renderRoll();else renderFinishes();
   }
 
   function open(next,back) {

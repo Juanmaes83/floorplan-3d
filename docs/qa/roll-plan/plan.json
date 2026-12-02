@@ -1,0 +1,92 @@
+{
+  "projectId": "prj_reference-home",
+  "input": {
+    "width": 2000,
+    "limit": 20000,
+    "step": 100,
+    "repeat": 200,
+    "trim": 25,
+    "pieces": [
+      {
+        "width": 1050,
+        "length": 3100
+      },
+      {
+        "width": 650,
+        "length": 2500
+      },
+      {
+        "width": 950,
+        "length": 2300
+      },
+      {
+        "width": 700,
+        "length": 1700
+      }
+    ]
+  },
+  "result": {
+    "width": 2000,
+    "limit": 20000,
+    "step": 100,
+    "repeat": 200,
+    "trim": 25,
+    "bands": [
+      {
+        "used": 1800,
+        "length": 3150,
+        "parts": [
+          {
+            "id": 1,
+            "width": 1050,
+            "length": 3100,
+            "cutWidth": 1100,
+            "cutLength": 3150,
+            "x": 0
+          },
+          {
+            "id": 2,
+            "width": 650,
+            "length": 2500,
+            "cutWidth": 700,
+            "cutLength": 2550,
+            "x": 1100
+          }
+        ],
+        "start": 0,
+        "alignment": 0
+      },
+      {
+        "used": 1750,
+        "length": 2350,
+        "parts": [
+          {
+            "id": 3,
+            "width": 950,
+            "length": 2300,
+            "cutWidth": 1000,
+            "cutLength": 2350,
+            "x": 0
+          },
+          {
+            "id": 4,
+            "width": 700,
+            "length": 1700,
+            "cutWidth": 750,
+            "cutLength": 1750,
+            "x": 1000
+          }
+        ],
+        "start": 3200,
+        "alignment": 50
+      }
+    ],
+    "cut": 5550,
+    "purchase": 5600,
+    "netArea": 8.255,
+    "purchaseArea": 11.2,
+    "difference": 2.945,
+    "direction": "locked",
+    "method": "first-fit-length"
+  }
+}
