@@ -1,6 +1,6 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.14
+**Versión:** 1.0.15
 
 **Fecha de corte:** 2 de diciembre de 2026
 
@@ -382,6 +382,8 @@ La carta de materiales y los demás desarrollos de §6 conservan su lugar en el 
 
 ## 10. Criterios de validación transversal antes de un piloto profesional
 
+**Comprobación previa sobre el master integrado.** Codex verificó en Chromium Windows 17/17 casos de Visita C‑05, entrega B1 e identidad y reapertura. Esta evidencia adelanta la preparación del piloto. El examen final sigue sobre una sola candidata consolidada. [Resultados](qa/mvp-piloto/README.md).
+
 **Conjunto mínimo de aceptación sobre una sola candidata consolidada:**
 
 | Trayectoria | Evidencia exigida |
@@ -419,7 +421,7 @@ La carta de materiales y los demás desarrollos de §6 conservan su lugar en el 
 | Integración de PDF externo | Ejecutada sobre el SHA autorizado | #332 integrada. El PDF se vincula a la partida y a D4. |
 | Integración de revisión e inspección PDF | Ejecutada por SHA | #333 en master `f8f799d4`. |
 | Integración de acabados y rollos | Ejecutada por SHA | #334 en master `935189ce`, árbol idéntico al auditado. Production preservada. |
-| Autorizar A0/F0 y muros | Pendiente por corte | G7 dirigido de A0 en verde. CI y autorización sobre el SHA de #335 pendientes. F0 y muros conservan sus propios gates. |
+| Autorizar A0/F0 y muros | Pendiente por corte | CI verde en 08cac7af. G7 en HOLD por ResizeObserver en WebKit Windows. F0 y muros conservan sus propios gates. |
 | Aprobar NAV-3D e inmersión | Pendiente | Móvil real, rutas/cámara/retorno, auditoría independiente |
 | Aprobar Blueprint/Despiece premium | Pendiente | Comparativa visual con referencias, salida y rendimiento reales |
 | Aprobar renders largos de películas | Pendiente | Previa y ZIP válidos; 3 MP4 finales e informes |
@@ -467,6 +469,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 02/12/2026 | 1.0.15 | Codex acredita un control previo de 17/17 casos de visita, entrega e identidad sobre el master integrado. | **Preparación del piloto en paralelo a A0. Examen final pendiente.** |
 | 02/12/2026 | 1.0.14 | Codex verifica 08cac7af. P13 corregido y CI en verde. ResizeObserver vuelve en el G7 de WebKit Windows. | **A0 sigue en HOLD.** |
 | 02/12/2026 | 1.0.13 | Codex registra la validación de campo de OpenTakeoff y el resultado de la CI de A0. | **OpenTakeoff integrado con validación ampliada. A0 en HOLD por P13.** |
 | 02/12/2026 | 1.0.12 | Codex registra G7 de A0 sobre cfa8ff24, abre #335 y consolida la validación de campo de OpenTakeoff y los aportes de SimuLab Arqui y BIMCraft. | **A0 en CI. Integración y activación pendientes de sus autorizaciones.** |
