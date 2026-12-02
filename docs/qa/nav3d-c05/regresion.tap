@@ -1,0 +1,460 @@
+TAP version 13
+# Subtest: C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 1 - C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+  ---
+  duration_ms: 13394.4897
+  type: 'test'
+  ...
+# Subtest: C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 2 - C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+  ---
+  duration_ms: 12344.7004
+  type: 'test'
+  ...
+# Subtest: C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+ok 3 - C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+  ---
+  duration_ms: 6619.9832
+  type: 'test'
+  ...
+# Subtest: C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+ok 4 - C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+  ---
+  duration_ms: 6476.9738
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+ok 5 - C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+  ---
+  duration_ms: 5806.2634
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+ok 6 - C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+  ---
+  duration_ms: 5998.5178
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+ok 7 - C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+  ---
+  duration_ms: 4973.7575
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+ok 8 - C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+  ---
+  duration_ms: 9992.2619
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+ok 9 - C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+  ---
+  duration_ms: 4870.8358
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+ok 10 - C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+  ---
+  duration_ms: 4226.0757
+  type: 'test'
+  ...
+# Subtest: I1B desktop: strict snapshot, no upload or editor, real walk, one minimap, room switch, one exit
+ok 11 - I1B desktop: strict snapshot, no upload or editor, real walk, one minimap, room switch, one exit
+  ---
+  duration_ms: 5535.1082
+  type: 'test'
+  ...
+# Subtest: I1B mobile portrait: touch controls and responsive minimap; no horizontal overflow
+ok 12 - I1B mobile portrait: touch controls and responsive minimap; no horizontal overflow
+  ---
+  duration_ms: 4531.373
+  type: 'test'
+  ...
+# Subtest: I1B direct preview link without an approved opener cannot load a project
+ok 13 - I1B direct preview link without an approved opener cannot load a project
+  ---
+  duration_ms: 462.6408
+  type: 'test'
+  ...
+# Subtest: estancias: nombres del proyecto, orden por uso (salón, cocina, dormitorios, baños, otras), polígonos inválidos fuera
+ok 14 - estancias: nombres del proyecto, orden por uso (salón, cocina, dormitorios, baños, otras), polígonos inválidos fuera
+  ---
+  duration_ms: 15.2625
+  type: 'test'
+  ...
+# Subtest: estancias sin uso declarado (proyectos antiguos): el uso se deduce del nombre SOLO para ordenar
+ok 15 - estancias sin uso declarado (proyectos antiguos): el uso se deduce del nombre SOLO para ordenar
+  ---
+  duration_ms: 0.6681
+  type: 'test'
+  ...
+# Subtest: multiplanta: grupos por orden de planta y claves planta+estancia; el mismo id en dos plantas no se mezcla
+ok 16 - multiplanta: grupos por orden de planta y claves planta+estancia; el mismo id en dos plantas no se mezcla
+  ---
+  duration_ms: 0.1946
+  type: 'test'
+  ...
+# Subtest: nombres repetidos en una planta se distinguen; los de plantas distintas no
+ok 17 - nombres repetidos en una planta se distinguen; los de plantas distintas no
+  ---
+  duration_ms: 0.1297
+  type: 'test'
+  ...
+# Subtest: minimapa: posición y orientación dentro de una estancia, entre estancias, fuera del plano y sin datos fiables
+ok 18 - minimapa: posición y orientación dentro de una estancia, entre estancias, fuera del plano y sin datos fiables
+  ---
+  duration_ms: 0.2488
+  type: 'test'
+  ...
+# Subtest: puertas: resumen y acción global coherentes con el estado real de cada hoja
+ok 19 - puertas: resumen y acción global coherentes con el estado real de cada hoja
+  ---
+  duration_ms: 0.088
+  type: 'test'
+  ...
+# Subtest: controles: modo activo único, exterior solo con cubierta, explicaciones de lo no disponible
+ok 20 - controles: modo activo único, exterior solo con cubierta, explicaciones de lo no disponible
+  ---
+  duration_ms: 0.4031
+  type: 'test'
+  ...
+# Subtest: controles: cámara en movimiento, presentación y 3D no disponible bloquean con motivo
+ok 21 - controles: cámara en movimiento, presentación y 3D no disponible bloquean con motivo
+  ---
+  duration_ms: 0.1355
+  type: 'test'
+  ...
+# Subtest: escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, cancelar, imposible, directo, entrada, puertas
+ok 22 - escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, cancelar, imposible, directo, entrada, puertas
+  ---
+  duration_ms: 15872.3909
+  type: 'test'
+  ...
+# desvío cubierto: Dormitorio principal
+# ruta imposible cubierta: Balcón de estar (obstructed)
+# Subtest: multiplanta: destino en otra planta sin escaleras inventadas; cambio de planta invalida el destino
+ok 23 - multiplanta: destino en otra planta sin escaleras inventadas; cambio de planta invalida el destino
+  ---
+  duration_ms: 5052.648
+  type: 'test'
+  ...
+# Subtest: teléfono 390x844: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
+ok 24 - teléfono 390x844: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
+  ---
+  duration_ms: 6101.9825
+  type: 'test'
+  ...
+# Subtest: teléfono 360x800: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
+ok 25 - teléfono 360x800: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
+  ---
+  duration_ms: 6184.2221
+  type: 'test'
+  ...
+# Subtest: teléfono 844x390: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
+ok 26 - teléfono 844x390: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
+  ---
+  duration_ms: 5961.181
+  type: 'test'
+  ...
+# Subtest: P0 «Ir directamente»: estancia inválida, cámara ocupada y posición no confirmada no se anuncian como éxito
+ok 27 - P0 «Ir directamente»: estancia inválida, cámara ocupada y posición no confirmada no se anuncian como éxito
+  ---
+  duration_ms: 5543.2007
+  type: 'test'
+  ...
+# Subtest: P0 «Ir directamente» a otra planta que no termina de cargar: se dice, no se anuncia
+ok 28 - P0 «Ir directamente» a otra planta que no termina de cargar: se dice, no se anuncia
+  ---
+  duration_ms: 8808.7819
+  type: 'test'
+  ...
+# Subtest: P1 recorrido continuo con teclado y ratón: llegada, desvío y recálculo, caminar hasta la entrada y salida
+ok 29 - P1 recorrido continuo con teclado y ratón: llegada, desvío y recálculo, caminar hasta la entrada y salida
+  ---
+  duration_ms: 14065.0657
+  type: 'test'
+  ...
+# desvío: 1 recálculo(s)
+# llegada al estudio: 8 pasos de control
+# vuelta a la entrada: 8 pasos de control
+# Subtest: Auditoría 2 · sincronía 2D/3D con la misma longitud, entrada que cambia o desaparece y marcador accesible
+ok 30 - Auditoría 2 · sincronía 2D/3D con la misma longitud, entrada que cambia o desaparece y marcador accesible
+  ---
+  duration_ms: 8355.2129
+  type: 'test'
+  ...
+# puerta de entrada: cambio de -300 mm (desplazamiento o anchura)
+# Subtest: NAV-01 estados: solo transiciones válidas; nada pasa de «sin destino» a «navegando»
+ok 31 - NAV-01 estados: solo transiciones válidas; nada pasa de «sin destino» a «navegando»
+  ---
+  duration_ms: 0.9687
+  type: 'test'
+  ...
+# Subtest: NAV-02/03 ruta desde la posición ACTUAL (no desde la entrada), interior y con margen
+ok 32 - NAV-02/03 ruta desde la posición ACTUAL (no desde la entrada), interior y con margen
+  ---
+  duration_ms: 37.1783
+  type: 'test'
+  ...
+# Subtest: NAV-08 ruta imposible: estado inaccesible con motivo y alternativas, nunca un salto silencioso
+ok 33 - NAV-08 ruta imposible: estado inaccesible con motivo y alternativas, nunca un salto silencioso
+  ---
+  duration_ms: 5.3157
+  type: 'test'
+  ...
+# Subtest: NAV-09 multiplanta: destino en otra planta → sin escaleras inventadas; alternativas explícitas
+ok 34 - NAV-09 multiplanta: destino en otra planta → sin escaleras inventadas; alternativas explícitas
+  ---
+  duration_ms: 0.1774
+  type: 'test'
+  ...
+# Subtest: NAV-05/06 progreso: restante, giro relativo a la mirada, desvío y llegada
+ok 35 - NAV-05/06 progreso: restante, giro relativo a la mirada, desvío y llegada
+  ---
+  duration_ms: 0.2868
+  type: 'test'
+  ...
+# Subtest: PERF-01 recálculo por desvío con límite de frecuencia (no por fotograma)
+ok 36 - PERF-01 recálculo por desvío con límite de frecuencia (no por fotograma)
+  ---
+  duration_ms: 2.64
+  type: 'test'
+  ...
+# Subtest: NAV-10 invalidación: cambian proyecto, planta, geometría o puertas → otra firma
+ok 37 - NAV-10 invalidación: cambian proyecto, planta, geometría o puertas → otra firma
+  ---
+  duration_ms: 2.9641
+  type: 'test'
+  ...
+# Subtest: NAV-11 guía en ES/EN sin chino y alternativas con nombre
+ok 38 - NAV-11 guía en ES/EN sin chino y alternativas con nombre
+  ---
+  duration_ms: 10.969
+  type: 'test'
+  ...
+# Subtest: NAV-10b invalidación completa: rotación de muro, vértice de estancia, puertas, ventanas y mobiliario
+ok 39 - NAV-10b invalidación completa: rotación de muro, vértice de estancia, puertas, ventanas y mobiliario
+  ---
+  duration_ms: 9.3215
+  type: 'test'
+  ...
+# Subtest: NAV-13b caminar hasta la entrada: ruta desde la posición actual, llegada por proximidad, sin entrada no hay destino
+ok 40 - NAV-13b caminar hasta la entrada: ruta desde la posición actual, llegada por proximidad, sin entrada no hay destino
+  ---
+  duration_ms: 48.4062
+  type: 'test'
+  ...
+# Subtest: NAV-22 routeKey: misma longitud y mismos puntos, trazado distinto → otra clave
+ok 41 - NAV-22 routeKey: misma longitud y mismos puntos, trazado distinto → otra clave
+  ---
+  duration_ms: 0.2723
+  type: 'test'
+  ...
+# Subtest: NAV-23 roomAnchor: dentro de la estancia y lejos de sus bordes, incluidos polígonos cóncavos
+ok 42 - NAV-23 roomAnchor: dentro de la estancia y lejos de sus bordes, incluidos polígonos cóncavos
+  ---
+  duration_ms: 1.585
+  type: 'test'
+  ...
+# Subtest: recorrido completo en escritorio: estancia, maqueta blanca, mobiliario, puertas, paseo con minimapa y vuelta al editor intacto
+ok 43 - recorrido completo en escritorio: estancia, maqueta blanca, mobiliario, puertas, paseo con minimapa y vuelta al editor intacto
+  ---
+  duration_ms: 18224.5925
+  type: 'test'
+  ...
+# Subtest: estancia inaccesible en el paseo: se explica y la cámara no se mueve; en observación sí se encuadra
+ok 44 - estancia inaccesible en el paseo: se explica y la cámara no se mueve; en observación sí se encuadra
+  ---
+  duration_ms: 7020.9105
+  type: 'test'
+  ...
+# Subtest: multiplanta: plantas en el panel, estancia de otra planta (encuadre y paseo) sin mezclar ids, edificio intacto
+ok 45 - multiplanta: plantas en el panel, estancia de otra planta (encuadre y paseo) sin mezclar ids, edificio intacto
+  ---
+  duration_ms: 6676.5041
+  type: 'test'
+  ...
+# Subtest: teléfono 390x844: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
+ok 46 - teléfono 390x844: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
+  ---
+  duration_ms: 11793.9859
+  type: 'test'
+  ...
+# Subtest: teléfono 844x390: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
+ok 47 - teléfono 844x390: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
+  ---
+  duration_ms: 11318.0201
+  type: 'test'
+  ...
+# Subtest: Presentación y WebGL: el panel cede a la Presentación, el minimapa sirve a su paseo y una pérdida de contexto no deja estado colgado
+ok 48 - Presentación y WebGL: el panel cede a la Presentación, el minimapa sirve a su paseo y una pérdida de contexto no deja estado colgado
+  ---
+  duration_ms: 10491.4111
+  type: 'test'
+  ...
+# Subtest: M18 interior route and return 1440x900
+ok 49 - M18 interior route and return 1440x900
+  ---
+  duration_ms: 39594.9756
+  type: 'test'
+  ...
+# Subtest: M18 interior route and return 390x844
+ok 50 - M18 interior route and return 390x844
+  ---
+  duration_ms: 39202.133
+  type: 'test'
+  ...
+# Subtest: M18 interior route and return 844x390
+ok 51 - M18 interior route and return 844x390
+  ---
+  duration_ms: 40392.3415
+  type: 'test'
+  ...
+# Subtest: M18 interior route and return 360x800
+ok 52 - M18 interior route and return 360x800
+  ---
+  duration_ms: 18750.3267
+  type: 'test'
+  ...
+# Subtest: M18 declares aerial when furniture blocks the entrance and restores camera
+ok 53 - M18 declares aerial when furniture blocks the entrance and restores camera
+  ---
+  duration_ms: 21108.7317
+  type: 'test'
+  ...
+# Subtest: M18 reduced motion, missing entrance and context loss stay recoverable
+ok 54 - M18 reduced motion, missing entrance and context loss stay recoverable
+  ---
+  duration_ms: 23223.4905
+  type: 'test'
+  ...
+# Subtest: M18 Escape and browser Back cancel active walking without a late camera move
+ok 55 - M18 Escape and browser Back cancel active walking without a late camera move
+  ---
+  duration_ms: 24551.302
+  type: 'test'
+  ...
+# Subtest: M18 returns to the preexisting 3D camera and door state
+ok 56 - M18 returns to the preexisting 3D camera and door state
+  ---
+  duration_ms: 27316.7899
+  type: 'test'
+  ...
+# Subtest: M18 reference home finds an interior path to the main bedroom and declares unreachable rooms aerial
+ok 57 - M18 reference home finds an interior path to the main bedroom and declares unreachable rooms aerial
+  ---
+  duration_ms: 24.7692
+  type: 'test'
+  ...
+# Subtest: M18 interpolated path rounds a diagonal wall with clearance
+ok 58 - M18 interpolated path rounds a diagonal wall with clearance
+  ---
+  duration_ms: 2.3208
+  type: 'test'
+  ...
+# Subtest: M18 uses a door opening and reports the door visual to open
+ok 59 - M18 uses a door opening and reports the door visual to open
+  ---
+  duration_ms: 1.0587
+  type: 'test'
+  ...
+# Subtest: M18 concave room follows the floor polygon instead of its bounding box
+ok 60 - M18 concave room follows the floor polygon instead of its bounding box
+  ---
+  duration_ms: 1.1898
+  type: 'test'
+  ...
+# Subtest: M18 furniture barrier, missing entrance and search budget produce explicit alternatives
+ok 61 - M18 furniture barrier, missing entrance and search budget produce explicit alternatives
+  ---
+  duration_ms: 0.6892
+  type: 'test'
+  ...
+# Subtest: §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+ok 62 - §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+  ---
+  duration_ms: 7196.4725
+  type: 'test'
+  ...
+# Subtest: §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
+ok 63 - §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
+  ---
+  duration_ms: 4808.7538
+  type: 'test'
+  ...
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
+ok 64 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
+  ---
+  duration_ms: 8829.7919
+  type: 'test'
+  ...
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+ok 65 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+  ---
+  duration_ms: 7338.2684
+  type: 'test'
+  ...
+# Subtest: §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
+ok 66 - §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
+  ---
+  duration_ms: 5198.04
+  type: 'test'
+  ...
+# Subtest: desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900
+ok 67 - desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 150.5245
+  type: 'test'
+  ...
+# Subtest: desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900
+ok 68 - desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.1399
+  type: 'test'
+  ...
+# Subtest: phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844
+ok 69 - phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.0496
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 1440x900
+ok 70 - entry panel and pointer refusal 1440x900 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.0951
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 390x844
+ok 71 - entry panel and pointer refusal 390x844 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.0917
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 844x390
+ok 72 - entry panel and pointer refusal 844x390 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.0624
+  type: 'test'
+  ...
+# Subtest: 844x390 with mouse: only instructions that work with that input
+ok 73 - 844x390 with mouse: only instructions that work with that input # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.0405
+  type: 'test'
+  ...
+# Subtest: 844x390 with touch: only instructions that work with that input
+ok 74 - 844x390 with touch: only instructions that work with that input # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.0711
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 66
+# fail 0
+# cancelled 0
+# skipped 8
+# todo 0
+# duration_ms 497647.9232

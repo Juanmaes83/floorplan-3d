@@ -23,7 +23,7 @@ async function visit(opts){
 const pose=p=>p.evaluate(()=>{const q=View3D.walkPose();return JSON.stringify(q);});
 const locked=p=>p.evaluate(()=>!!document.pointerLockElement);
 // Ningún control visible queda tapado: el elemento en su centro es él mismo (o un hijo suyo).
-const covered=p=>p.evaluate(()=>[...document.querySelectorAll('#deliveryBar button, #deliveryMap button, #stage button, #assistantFab')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').filter(b=>{const r=b.getBoundingClientRect();if(r.width<2)return false;const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !(e===b||b.contains(e));}).map(b=>b.id||b.textContent.trim().slice(0,20)));
+const covered=p=>p.evaluate(()=>[...document.querySelectorAll('#deliveryBar button, #nav3dMap button, #stage button, #assistantFab')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').filter(b=>{const r=b.getBoundingClientRect();if(r.width<2)return false;const e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !(e===b||b.contains(e));}).map(b=>b.id||b.textContent.trim().slice(0,20)));
 
 test('§5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar',{timeout:240000},async()=>{
  const {ctx,pop,w}=await visit({viewport:{width:1440,height:900}});
@@ -48,7 +48,7 @@ test('§5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa s
   assert.equal(await pop.locator('#walkTitle').innerText(),'Recorrido en pausa');assert.equal(await pop.locator('#walkStart').innerText(),'Reanudar recorrido');
   assert.equal(await pose(pop),p1,'pausar conserva posición y orientación');
   await pop.mouse.click(1000,600);await pop.waitForTimeout(400);assert.equal(await locked(pop),false,'pulsar la escena no recaptura el ratón');
-  const tg=pop.locator('#deliveryMapToggle');const t0=await tg.innerText();await tg.click();await pop.waitForTimeout(200);
+  const tg=pop.locator('#nav3dMapToggle');const t0=await tg.innerText();await tg.click();await pop.waitForTimeout(200);
   assert.notEqual(await tg.innerText(),t0,'Ocultar plano responde al primer clic');assert.equal(await locked(pop),false,'pulsar la interfaz no recaptura');
   await tg.click();assert.deepEqual(await covered(pop),[]);
   if(shots)await pop.screenshot({path:shots+'/3-pausa-controles-libres.png'});
@@ -70,7 +70,7 @@ test('§5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin
   assert.deepEqual(await covered(pop),[],'sin solapes en móvil');
   assert.ok(await pop.evaluate(()=>document.documentElement.scrollWidth-innerWidth<=1),'sin desplazamiento horizontal');
   if(shots)await pop.screenshot({path:shots+'/4-movil.png'});
-  const tg=pop.locator('#deliveryMapToggle');const t0=await tg.innerText();await tg.tap();await pop.waitForTimeout(200);assert.notEqual(await tg.innerText(),t0);
+  const tg=pop.locator('#nav3dMapToggle');const t0=await tg.innerText();await tg.tap();await pop.waitForTimeout(200);assert.notEqual(await tg.innerText(),t0);
   assert.doesNotMatch(await pop.evaluate(()=>document.body.innerText),CJK);assert.deepEqual(w.errors,[]);
  }finally{await ctx.close();}
 });
@@ -82,9 +82,9 @@ const BAR='#stage .perla-canvas-top';
 const barState=p=>p.evaluate(sel=>{const top=document.querySelector(sel);return [...top.querySelectorAll('button,select,input')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').map(b=>{
  const r=b.getBoundingClientRect(),cx=Math.min(Math.max(r.x+r.width/2,top.getBoundingClientRect().left+2),top.getBoundingClientRect().right-2),h=document.elementFromPoint(cx,r.y+r.height/2);
  const reach=getComputedStyle(b).pointerEvents!=='none'&&getComputedStyle(b.closest('.perla-canvas-top>*')||b).pointerEvents!=='none';
- return {label:(b.textContent.trim()||b.id).replace(/\s+/g,' ').slice(0,40),reach,hit:!!h&&(h===b||b.contains(h)||top.contains(h)),inside:r.top>=0&&r.bottom<=innerHeight,note:b.dataset.modeNote||null,modes:!!b.closest('#modes3d'),dim:+getComputedStyle(b.closest('.perla-canvas-top>*')||b).opacity<.5};});},BAR);
+ return {over:h?.id||h?.textContent?.trim().slice(0,30),label:(b.textContent.trim()||b.id).replace(/\s+/g,' ').slice(0,40),reach,hit:!!h&&(h===b||b.contains(h)||top.contains(h)),inside:r.top>=0&&r.bottom<=innerHeight,note:b.dataset.modeNote||null,modes:!!b.closest('#modes3d'),dim:+getComputedStyle(b.closest('.perla-canvas-top>*')||b).opacity<.5};});},BAR);
 const hintsOverlap=p=>p.evaluate(()=>{const vis=[...document.querySelectorAll('#hint3d,#walkLockHint')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&!e.hidden&&getComputedStyle(e).opacity!=='0');
- const boxes=vis.map(e=>e.getBoundingClientRect()),map=document.querySelector('#deliveryMap')?.getBoundingClientRect(),hit=(a,b)=>a&&b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+ const boxes=vis.map(e=>e.getBoundingClientRect()),map=document.querySelector('#nav3dMap')?.getBoundingClientRect(),hit=(a,b)=>a&&b&&a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
  return {visible:vis.map(e=>e.id),overlap:boxes.length>1&&hit(boxes[0],boxes[1]),underMap:boxes.some(b=>hit(b,map))};});
 for(const viewport of [{width:1440,height:900},{width:1024,height:560}])
 test(`§5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (${viewport.width}x${viewport.height})`,{timeout:300000},async()=>{
@@ -109,7 +109,7 @@ test(`§5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista 
    await pop.keyboard.press('Escape');await pop.waitForFunction(()=>!document.pointerLockElement&&document.getElementById('walkOverlay').classList.contains('paused'));
    assert.equal(await pose(pop),p,'pausa '+(i+1)+' conserva la cámara');
    assert.equal(await pop.evaluate(()=>getComputedStyle(document.getElementById('walkOverlay')).backgroundColor),'rgba(0, 0, 0, 0)','la pausa no oscurece la escena');
-   bar=await barState(pop);for(const b of bar)assert.ok(b.reach&&b.hit&&b.inside,'en pausa se puede usar: '+b.label);
+   bar=await barState(pop);for(const b of bar)assert.ok(b.reach&&b.hit&&b.inside,'en pausa se puede usar: '+JSON.stringify(b));
    h=await hintsOverlap(pop);assert.equal(h.overlap,false);assert.equal(h.underMap,false,'el aviso no queda bajo el miniplano');
    if(i===0){
     // Controles del recorrido, directos en pausa y sin recapturar: Noche, Muebles, luz, entorno, plano, Asistente.

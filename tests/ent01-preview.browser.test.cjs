@@ -26,7 +26,7 @@ async function clientTab(ctx,pro){
  await client.waitForFunction(()=>window.FloorPlanDeliveryClient?.state==='ready',null,{timeout:120000});
  return client;
 }
-test('I1B desktop: strict snapshot, no upload or editor, real walk, minimap room switch, exit',{timeout:450000},async t=>{
+test('I1B desktop: strict snapshot, no upload or editor, real walk, one minimap, room switch, one exit',{timeout:450000},async t=>{
  const ctx=await browser.newContext({viewport:{width:1440,height:900}});t.after(()=>ctx.close());const requests=track(ctx);
  const pro=await professional(ctx),beforeProject=await pro.evaluate(()=>JSON.stringify(FloorPlanApp.project));
  const client=await clientTab(ctx,pro);
@@ -37,12 +37,21 @@ test('I1B desktop: strict snapshot, no upload or editor, real walk, minimap room
  assert.equal(await client.evaluate(()=>window.localStorage.getItem('rubik-render-token')),null,'professional render credential does not reach the client');
  assert.equal(await client.locator('#professionalWorkspace:visible').count(),0,'editor not presented');
  await client.locator('#deliveryWalk').click();
- await client.waitForFunction(()=>window.View3D?.walking()&&!!document.querySelector('#deliveryMap'),null,{timeout:90000});
- const count=await client.locator('#deliveryMap polygon[data-room-id][role=button]').count();assert.ok(count>=2,'real rooms in minimap');
- const first=await client.locator('#deliveryMap polygon[data-room-id]').first().getAttribute('data-room-id');
- await client.locator('#deliveryMap polygon[data-room-id]').first().click({force:true});
+ await client.waitForFunction(()=>window.View3D?.walking()&&!document.querySelector('#nav3dMap')?.hidden,null,{timeout:90000});
+ // NAV-3D: ONE map during the visit (the 3D view's own) and ONE exit (the bar). No editor controls.
+ const vis=sel=>client.evaluate(s=>[...document.querySelectorAll(s)].filter(e=>e.offsetWidth||e.offsetHeight).map(e=>e.id),sel);
+ assert.deepEqual(await vis('#nav3dMap,#deliveryMap,#presentationMinimap,.presentation-minimap'),['nav3dMap'],'one map');
+ assert.deepEqual(await vis('#deliveryExit,#walkExit'),['deliveryExit'],'one exit');
+ assert.deepEqual(await vis('#mobileDock,#nav3d'),[],'no editor controls in the client visit');
+ const count=await client.locator('#nav3dMap polygon[data-room-id]').count();assert.ok(count>=2,'real rooms in minimap');
+ // Rooms are reached from «Elegir destino»; «Ir directamente» is the declared camera jump (the map drawing lets gestures
+ // through to the scene, UX-22).
+ const first=await client.locator('#nav3dMap polygon[data-room-id]').first().getAttribute('data-room-id');
+ await client.locator('#nav3dWayPick').click();
+ await client.locator(`#nav3dDest li[data-room-id="${first}"] [data-act=direct]`).click();
  await client.waitForFunction(id=>FloorPlanDeliveryClient.map?.room===id,first,{timeout:30000});
- await client.locator('#deliveryMapToggle').click();assert.equal(await client.locator('#deliveryMapPanel').isVisible(),false);
+ await client.locator('#nav3dMapToggle').click();assert.equal(await client.locator('#nav3dMapPanel').isVisible(),false);
+ assert.equal(await client.locator('#nav3dMapToggle').innerText(),'Mostrar plano');
  await client.locator('#deliveryExit').click();
  await client.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate'&&!View3D.walking(),null,{timeout:30000});
  assert.deepEqual(requests,[],'preview never contacts publication or Blob endpoints');
@@ -53,15 +62,16 @@ test('I1B mobile portrait: touch controls and responsive minimap; no horizontal 
  const pro=await professional(ctx),client=await clientTab(ctx,pro);
  assert.equal(await client.locator('#deliveryWalk').isVisible(),true);
  await client.locator('#deliveryWalk').click();
- await client.waitForFunction(()=>window.View3D?.walking()&&!!document.querySelector('#deliveryMap'),null,{timeout:90000});
+ await client.waitForFunction(()=>window.View3D?.walking()&&!document.querySelector('#nav3dMap')?.hidden,null,{timeout:90000});
  assert.equal(await client.evaluate(()=>matchMedia('(pointer: coarse)').matches),true,'mobile test must emulate a coarse pointer');
  assert.equal(await client.locator('#walkStart').isVisible(),true,'real 3D walk shows the explicit Start step');
  await client.locator('#walkStart').click();
  await client.locator('#joy').waitFor({state:'visible',timeout:15000});
  assert.equal(await client.locator('#walkOverlay').isVisible(),false,'start action hides the walk entry card');
  assert.equal(await client.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+2),false,'no horizontal overflow');
- const toggle=client.locator('#deliveryMapToggle');assert.equal(await toggle.isVisible(),true);
- await toggle.click();assert.equal(await client.locator('#deliveryMapPanel').isVisible(),false);
+ const toggle=client.locator('#nav3dMapToggle');assert.equal(await toggle.isVisible(),true);
+ assert.equal(await client.locator('#walkExit').isVisible(),false,'the bar is the only exit');assert.equal(await client.locator('#mobileDock').isVisible(),false,'no editing dock');
+ await toggle.click();assert.equal(await client.locator('#nav3dMapPanel').isVisible(),false);
  await client.locator('#deliveryExit').click();
  await client.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate',null,{timeout:30000});
  assert.deepEqual(requests,[]);
