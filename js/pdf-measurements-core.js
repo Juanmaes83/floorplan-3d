@@ -128,12 +128,19 @@
     return stored;
   }
 
-  function addRevision(doc, {hash, pages, name}) {
+  function addRevision(doc, {hash, pages, name, registration}) {
     if (!HASH.test(hash) || !Number.isSafeInteger(pages) || pages < 1 || pages > 60 || typeof name !== 'string') invalid('pdf');
     const existing = doc.revisions.find(revision => revision.hash === hash);
     if (existing) return existing;
     if (doc.revisions.length >= 12) invalid('revision-limit');
     const revision = {hash, assetKey: assetKey(hash), pages, name: name.slice(0, 160), number: doc.revisions.length + 1};
+    if (registration) {
+      const {hashes,matrix,residualPx} = registration;
+      if (pages !== 1 || hashes?.length !== 2 || !hashes.every(value => HASH.test(value))
+        || matrix?.length !== 6 || !matrix.every(Number.isFinite)
+        || !Number.isFinite(residualPx) || residualPx < 0 || residualPx > 3) invalid('pdf');
+      revision.registration = {hashes:hashes.slice(),matrix:matrix.slice(),residualPx};
+    }
     doc.revisions.push(revision);
     return revision;
   }
@@ -175,6 +182,7 @@
     if (!m || m.unit !== unit || typeof itemId !== 'string' || itemId.length > 200) invalid('binding');
     if (doc.bindings.some(row => row.measurementId === measurementId && row.itemId !== itemId)) invalid('already-bound');
     const old = doc.bindings.findIndex(row => row.itemId === itemId);
+    if (pendingClarification(doc, measurementId, itemId)) invalid('review-pending');
     const row = {itemId, measurementId, standalone: standalone || doc.bindings[old]?.standalone === true,
       ...(title ? {title: title.slice(0, 100)} : {})};
     if (old < 0) doc.bindings.push(row);
@@ -189,9 +197,142 @@
       const m = doc.measurements.find(row => row.id === binding.measurementId);
       const measurement = {...prepare(doc, m), id: m.id};
       const revision = doc.revisions.find(row => row.hash === m.hash);
-      return {binding, measurement, revision};
+      return {binding, measurement, revision, room:measurementRoom(project,m)};
     } catch { return null; }
   }
 
-  return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin};
+  function comparisonMeasurements(doc, sheet) {
+    const bound = new Set(doc.bindings.map(row => row.measurementId));
+    return doc.measurements.filter(m => bound.has(m.id) && m.hash === sheet.hash && m.page === sheet.page)
+      .map(m => ({...prepare(doc, m), id:m.id}));
+  }
+
+  function saveComparison(doc, {before, after, affected, method}) {
+    const revision = sheet => doc.revisions.find(r => r.hash === sheet?.hash &&
+      Number.isSafeInteger(sheet.page) && sheet.page > 0 && sheet.page <= r.pages);
+    const first = revision(before), second = revision(after);
+    if (!first || !second || second.number <= first.number || method !== 'visible-ink-v1' || !Array.isArray(affected)) invalid('comparison');
+    const measurements = comparisonMeasurements(doc, before);
+    const ids = new Set(measurements.map(m => m.id));
+    if (affected.some(id => !ids.has(id))) invalid('comparison');
+    const reports = doc.comparisons ?? [];
+    if (!Array.isArray(reports)) invalid('storage');
+    const sameSheet = (a,b) => a.hash === b.hash && a.page === b.page;
+    const index = reports.findIndex(r => sameSheet(r.before,before) && sameSheet(r.after,after));
+    if (index < 0 && reports.length >= 100) invalid('comparison-limit');
+    const source = ({hash,page}) => ({hash,page});
+    const report = {before:source(before), after:source(after), method, affected:[...new Set(affected)]};
+    if (index >= 0) reports.splice(index,1);
+    reports.push(report);
+    doc.comparisons = reports;
+    return report;
+  }
+
+  function comparisonNotice(project, source) {
+    if (!source || source.projectId !== project.id) return null;
+    const doc = read(project), reports = doc.comparisons;
+    if (!Array.isArray(reports)) return null;
+    const report = reports.findLast(r => r?.before?.hash === source.hash && r.before.page === source.page
+      && Array.isArray(r.affected) && r.affected.includes(source.measurementId));
+    const revision = doc.revisions.find(r => r.hash === report?.after?.hash);
+    return revision ? {revision:revision.number, page:report.after.page} : null;
+  }
+
+  function reviewMarks(doc, hash, page) {
+    return (doc.marks ?? []).filter(mark => mark.hash === hash && mark.page === page);
+  }
+
+  function reviewText(value, required = true) {
+    const text = typeof value === 'string' ? value.trim().replace(/\s+/gu,' ') : '';
+    if (text.length > 240 || (required && !text)) invalid('review-text');
+    return text;
+  }
+
+  function addReviewMark(doc, raw, id) {
+    const {hash, page, rotation, size, kind, measurementId} = raw;
+    const source = doc.revisions.find(revision => revision.hash === hash);
+    if (!source || !HASH.test(hash) || !Number.isSafeInteger(page) || page < 1 || page > source.pages ||
+      ![0,90,180,270].includes(rotation) || !Array.isArray(size) || size.length !== 2 ||
+      size.some(v => !Number.isFinite(v) || v < 20 || v > 20000) ||
+      !['note','dimension','clarification'].includes(kind) || !/^pdf-[a-zA-Z0-9-]+$/.test(id)) invalid('review-mark');
+    if (kind === 'clarification' &&
+      !doc.measurements.some(m => m.id === measurementId && m.hash === hash && m.page === page)) invalid('review-target');
+    const dimension = kind === 'dimension', count = dimension ? 2 : 1;
+    const mark = {id, hash, page, rotation, size:[...size], kind, points:points(raw.points,size,count,count),
+      text:reviewText(raw.text,!dimension)};
+    if (dimension) {
+      const refs = calibration(raw.primary,raw.check,size);
+      mark.metres = length(...mark.points) * refs.scale;
+    }
+    if (kind === 'clarification') mark.measurementId = measurementId;
+    doc.marks ??= [];
+    if (doc.marks.length >= 320 || reviewMarks(doc,hash,page).length >= 32) invalid('review-limit');
+    if (doc.marks.some(existing => existing.id === id)) invalid('review-mark');
+    doc.marks.push(mark);
+    return mark;
+  }
+
+  function resolveReviewMark(doc, source, id, answer) {
+    const mark = reviewMarks(doc,source.hash,source.page).find(row => row.id === id);
+    if (mark?.kind !== 'clarification' || mark.answer) invalid('review-mark');
+    mark.answer = reviewText(answer);
+    return mark;
+  }
+
+  function pendingClarification(doc, measurementId, itemId) {
+    const bound = doc.bindings.find(binding => binding.itemId === itemId)?.measurementId;
+    return (doc.marks ?? []).some(mark => mark.kind === 'clarification' && !mark.answer &&
+      (mark.measurementId === measurementId || mark.measurementId === bound));
+  }
+
+  function annexMarks(doc, measurement) {
+    return reviewMarks(doc,measurement.hash,measurement.page).filter(mark =>
+      mark.rotation === measurement.rotation && mark.size.every((v,i) => Math.abs(v-measurement.size[i]) < 1e-6) &&
+      (mark.kind !== 'clarification' || (mark.answer && mark.measurementId === measurement.id)));
+  }
+
+  function measurementRoom(project, measurement) {
+    return (project.rooms ?? []).find(room => room.id === measurement.roomId) ?? null;
+  }
+
+  function assignRoom(project, doc, measurementId, roomId) {
+    const m = doc.measurements.find(row => row.id === measurementId);
+    if (!m || (roomId && !(project.rooms ?? []).some(room => room.id === roomId))) invalid('room-assignment');
+    if (roomId) m.roomId = roomId;
+    else delete m.roomId;
+  }
+
+  function breakdown(project, items) {
+    const groups = new Map(), totals = new Map();
+    const add = (sums,unit,value,budgetValue) => {
+      const current = sums.get(unit) ?? {value:0,budgetValue:0};
+      sums.set(unit,{value:current.value+value,budgetValue:current.budgetValue+budgetValue});
+    };
+    for (const item of items) {
+      const q = item.quantity, source = q?.source?.pdf;
+      if (source?.projectId !== project.id || !Number.isFinite(q.value) || !Number.isFinite(item.budgetQuantity)) continue;
+      const record = origin(project,item.id);
+      if (!record) continue;
+      const {revision,measurement:m,room} = record;
+      if (source.measurementId !== m.id || source.hash !== m.hash || source.page !== m.page ||
+        source.revision !== revision.number || q.unit !== m.unit || q.value !== m.value) continue;
+      const key = JSON.stringify([m.hash,m.page,room?.id ?? null]);
+      if (!groups.has(key)) groups.set(key,{revision,page:m.page,room,items:[],totals:new Map()});
+      const group = groups.get(key);
+      const budgetValue = item.budgetQuantity;
+      group.items.push({id:item.id,description:item.description,measurementId:m.id,unit:q.unit,value:q.value,budgetValue});
+      add(group.totals,q.unit,q.value,budgetValue);
+      add(totals,q.unit,q.value,budgetValue);
+    }
+    const subtotals = sums => [...sums].map(([unit,{value,budgetValue}]) =>
+      ({unit,value:Number(value.toFixed(3)),budgetValue:Number(budgetValue.toFixed(3))}));
+    return {
+      groups:[...groups.values()].sort((a,b) => a.revision.number-b.revision.number || a.page-b.page)
+        .map(group => ({...group,totals:subtotals(group.totals)})),
+      totals:subtotals(totals),
+    };
+  }
+
+  return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin,
+    comparisonMeasurements, saveComparison, comparisonNotice, reviewMarks, addReviewMark, resolveReviewMark, pendingClarification, annexMarks, measurementRoom, assignRoom, breakdown};
 });

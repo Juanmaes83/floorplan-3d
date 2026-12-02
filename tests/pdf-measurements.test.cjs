@@ -98,3 +98,105 @@ test('PDF replaces model quantity without duplicating it or changing BC3 price, 
   const missing={...source('pdf-first'),key:'absent'};
   assert.equal(D.draft(project,{labels,pdfQuantities:[missing]}).budget.items.length,before.items.length);
 });
+
+test('ink comparison distinguishes added and removed marks, and ignores isolated pixels', () => {
+  const C = require('../js/pdf-revision-compare.js');
+  const before = new Uint8ClampedArray(12 * 4 * 4).fill(255);
+  const after = before.slice();
+  const paint = (image,x,y) => image.fill(0,(y*12+x)*4,(y*12+x)*4+3);
+  for (const x of [0,1,2]) paint(after,x,0);
+  for (const x of [4,5,6]) paint(before,x,0);
+  paint(after,9,3);
+  const result = C.differences(before,after,12,4);
+  assert.deepEqual([...result.added],[1,0,0]);
+  assert.deepEqual([...result.removed],[0,1,0]);
+  assert.deepEqual(result.changed,[0,1]);
+  assert.deepEqual(C.differences(before,before,12,4).changed,[]);
+  const frame = {view:[0,0,612,792],rotate:0,userUnit:1};
+  assert.ok(C.sameFrame(frame,{...frame,view:[0,0,612,792]}));
+  assert.equal(C.sameFrame(frame,{...frame,view:[1,0,613,792]}),false);
+  assert.equal(C.sameFrame(frame,{...frame,rotate:90}),false);
+  assert.equal(C.sameFrame(frame,{...frame,userUnit:2}),false);
+});
+
+test('comparison stays attached to the original applied measurement and does not change the binding', () => {
+  const ledger = makeLedger();
+  const source = M.record(ledger,raw,'pdf-first');
+  const replacement = M.record(ledger,{...raw,hash:another,page:2},'pdf-second');
+  M.record(ledger,{...raw,page:2},'pdf-other-sheet');
+  M.bind(ledger,'floor:mat_wood',source.id,'m2','Roble');
+  const p = {...project,extensions:{[M.KEY]:ledger}};
+  const before = {hash,page:1};
+  const after = {hash:another,page:2};
+  const request = {before,after,method:'visible-ink-v1'};
+  const pdf = {projectId:p.id,measurementId:source.id,...before};
+  assert.throws(()=>M.saveComparison(ledger,{...request,after:before,affected:[]}),code('comparison'));
+  assert.throws(()=>M.saveComparison(ledger,{...request,affected:['pdf-other-sheet']}),code('comparison'));
+  assert.equal(M.comparisonNotice(p,pdf),null);
+  const applied = structuredClone(ledger.bindings);
+  M.saveComparison(ledger,{...request,affected:[source.id]});
+  assert.deepEqual(M.comparisonNotice(JSON.parse(JSON.stringify(p)),pdf),{revision:2,page:2});
+  assert.equal(M.comparisonNotice(p,{...pdf,page:2}),null);
+  assert.deepEqual(ledger.bindings,applied);
+  M.saveComparison(ledger,{...request,affected:[source.id,source.id]});
+  assert.equal(ledger.comparisons.length,1);
+  assert.deepEqual(ledger.comparisons[0].affected,[source.id]);
+  M.bind(ledger,'floor:mat_wood',replacement.id,'m2','Roble');
+  assert.equal(M.comparisonNotice(p,{projectId:p.id,measurementId:replacement.id,...after}),null);
+});
+
+test('annotations are scoped to a sheet and check dimensions use verified scale', () => {
+  const d=makeLedger(), current=M.record(d,raw,'pdf-current');
+  const scope={hash,page:1,rotation:0,size:raw.size};
+  const annotation=M.addReviewMark(d,{...scope,...references,kind:'dimension',points:[[10,10],[110,10]],text:''},'pdf-mark-1');
+  assert.equal(annotation.metres,4);
+  assert.throws(()=>M.addReviewMark(d,{...scope,kind:'dimension',points:[[10,10],[110,10]]},'pdf-bad'),code('calibration'));
+  assert.throws(()=>M.addReviewMark(d,{...scope,page:2,kind:'clarification',text:'¿Confirma?',points:[[20,20]],
+    measurementId:current.id},'pdf-bad'),code('review-target'));
+  assert.deepEqual(M.reviewMarks(d,hash,2),[]);
+  assert.deepEqual(M.reviewMarks(d,another,1),[]);
+});
+
+test('open clarification guards an applied line and the proposed measurement until resolved', () => {
+  const d=makeLedger(), old=M.record(d,raw,'pdf-current'), next=M.record(d,{...raw,hash:another},'pdf-new');
+  const scope={hash,page:1,rotation:0,size:raw.size};
+  const binding=M.bind(d,'existing',old.id,'m2','Pavimento');
+  M.addReviewMark(d,{...scope,kind:'clarification',text:'¿Está confirmado?',points:[[20,20]],
+    measurementId:old.id},'pdf-pending');
+  assert.throws(()=>M.bind(d,'existing',next.id,'m2','Pavimento'),code('review-pending'));
+  assert.throws(()=>M.bind(d,'existing',old.id,'m2','Pavimento'),code('review-pending'));
+  assert.deepEqual(d.bindings,[binding]);
+  assert.deepEqual(M.annexMarks(d,old),[]);
+  assert.throws(()=>M.resolveReviewMark(d,{...scope,page:2},'pdf-pending','Confirmado'),code('review-mark'));
+  assert.throws(()=>M.resolveReviewMark(d,scope,'pdf-pending','  '),code('review-text'));
+  M.resolveReviewMark(d,scope,'pdf-pending','Confirmado');
+  assert.equal(M.annexMarks(d,old)[0].answer,'Confirmado');
+  assert.deepEqual(M.annexMarks(d,next),[]);
+  assert.equal(M.bind(d,'existing',next.id,'m2','Pavimento').measurementId,next.id);
+  M.addReviewMark(d,{...scope,kind:'clarification',text:'¿Cambió el hueco?',points:[[55,50]],
+    measurementId:old.id},'pdf-pending-2');
+  assert.throws(()=>M.bind(d,'new-budget-item',old.id,'m2','Otra partida',true),code('review-pending'));
+});
+
+test('PDF breakdown uses only currently linked lines, grouping revisions, rooms and units', () => {
+  const d=makeLedger();
+  const first=M.record(d,raw,'pdf-pavimento-r1');
+  const second=M.record(d,{...raw,hash:another,page:1},'pdf-pavimento-r2');
+  const finish=M.record(d,{...raw,page:2,kind:'line',points:[[10,10],[110,10]],holes:[]},'pdf-remate');
+  const p={...project,extensions:{[M.KEY]:d}}, room=p.rooms[0];
+  const line=(id,m,revision,budgetQuantity=m.value) => ({id,description:id,budgetQuantity,quantity:{value:m.value,unit:m.unit,
+    source:{pdf:{projectId:p.id,measurementId:m.id,hash:m.hash,page:m.page,revision}}}});
+  M.bind(d,'pavimento',first.id,'m2','Pavimento');
+  M.bind(d,'remate',finish.id,'m','Remate');
+  assert.throws(()=>M.assignRoom(p,d,first.id,'room-from-another-plan'),code('room-assignment'));
+  M.assignRoom(p,d,second.id,room.id);
+  M.bind(d,'pavimento',second.id,'m2','Pavimento');
+  const input=[line('pavimento',second,2),line('remate',finish,1,4.4),line('pavimento',first,1),
+    {id:'wall',quantity:{unit:'m2',value:100,source:{scope:'model'}}}];
+  const result=M.breakdown(p,input);
+  assert.deepEqual(result.groups.map(g=>[g.revision.number,g.page,g.room?.id ?? null]),[[1,2,null],[2,1,room.id]]);
+  assert.deepEqual(result.totals,[{unit:'m2',value:11,budgetValue:11},{unit:'m',value:4,budgetValue:4.4}]);
+  assert.equal(M.breakdown({...p,rooms:[]},input).groups[1].room,null);
+  M.assignRoom(p,d,second.id,'');
+  assert.equal(M.breakdown(p,input).groups[1].room,null);
+});

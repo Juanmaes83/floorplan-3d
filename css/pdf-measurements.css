@@ -6,6 +6,8 @@
   padding: clamp(12px, 2vw, 24px);
 }
 .pdfm-dialog [hidden] { display: none; }
+.pdfm-dialog > rubik-assistant-access { position: static; margin: 12px 0 0 auto; }
+.pdfm-dialog .btn:disabled { opacity: .58; }
 .pdfm-dialog select, .pdfm-dialog input:not([type="checkbox"]) {
   width: 100%;
   min-width: 0;
@@ -31,4 +33,51 @@
 .pdfm-binding { padding-top: 8px; border-top: 1px solid #b5c3c4; }
 @media (max-width: 680px) {
   .pdfm-columns { grid-template-columns: minmax(0, 1fr); }
+}
+.pdfm-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pdfm-comparison figure { margin: 0; min-width: 0; }
+.pdfm-comparison-frame { overflow: auto; border: 1px solid #819294; }
+.pdfm-comparison canvas { width: 100%; height: auto; display: block; }
+.pdfm-comparison[data-zoom="true"] .pdfm-comparison-frame { max-height: 48dvh; }
+.pdfm-comparison[data-zoom="true"] canvas { width: 200%; max-width: none; }
+.pdfm-comparison figcaption { margin-top: 4px; }
+@media (max-width: 540px) {
+  .pdfm-comparison { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pdfm-review-list { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.pdfm-review-list li { border-inline-start: 2px solid #374f9c; padding-inline-start: 8px; overflow-wrap: anywhere; }
+.pdfm-review-list p { margin: 4px 0; }
+.pdfm-dialog textarea { box-sizing: border-box; width: 100%; }
+.ai-render-dialog.pdfm-annex { width: min(620px, calc(100vw - 24px)); }
+.pdfm-breakdown { margin-block: 12px; }
+.pdfm-breakdown summary { cursor: pointer; font-weight: 650; }
+.pdfm-breakdown-table { overflow-x: auto; }
+.pdfm-breakdown table { width: 100%; border-collapse: collapse; }
+.pdfm-breakdown :is(th,td) { text-align: start; padding: 6px 8px; border-block-end: 1px solid var(--line,#b5c3c4); }
+.pdfm-breakdown tbody th[scope="row"] { font-weight: 400; }
+.pdfm-breakdown th[scope="rowgroup"], .pdfm-breakdown tfoot { background: var(--surface-sunken,#f0f3f4); }
+.pdfm-breakdown td.pdfm-breakdown-num { text-align: end; font-variant-numeric: tabular-nums; }
+.pdfm-annex-options { display: grid; gap: 8px; }
+.pdfm-annex-options label { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; overflow-wrap: anywhere; }
+
+.ai-render-dialog.pdfm-inspection { inline-size: min(94vw, 840px); max-block-size: 94dvh; overflow: auto; }
+.pdfm-inspection > rubik-assistant-access { position: static; margin: 12px 0 0 auto; }
+.pdfm-inspection-body { display: grid; gap: 12px; }
+.pdfm-inspection-body p { margin: 0; }
+.pdfm-inspection-body label { display: grid; gap: 5px; }
+.pdfm-inspection-body label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.pdfm-inspection-body input[type="checkbox"] { width: 21px; height: 21px; }
+.pdfm-inspection-body :is(input[type="file"], input[type="search"]) { max-width: 100%; }
+.pdfm-inspection-body input[type="search"] { padding: 8px; font: inherit; }
+.pdfm-inspection-body li { margin-block: 4px; }
+.pdfm-inspection-sheet { width: 100%; position: relative; background: #fff; }
+.pdfm-inspection-sheet :is(canvas, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pdfm-inspection-sheet svg { cursor: crosshair; touch-action: manipulation; }
+.pdfm-inspection[data-mode="layers"] svg { pointer-events: none; }
+.pdfm-stitch-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pdfm-stitch-panels > section { min-width: 0; }
+#pdfStitchPreview canvas { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) {
+  .pdfm-stitch-panels { grid-template-columns: minmax(0, 1fr); }
 }

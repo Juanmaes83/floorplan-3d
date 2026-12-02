@@ -98,7 +98,15 @@
     if(base&&X&&Bridge){const rb=btn(openRef===it.id?tx('Cerrar búsqueda','Close search','关闭'):tx('Buscar referencia','Find reference','查找参考'),th,'btn budget-small');rb.dataset.field='ref';rb.onclick=()=>{openRef=openRef===it.id?null:it.id;draw(`${it.id}|${openRef?'refq':'ref'}`);};}
     const quantity=el('td',`${num(it.quantity.value)} ${u[it.quantity.unit]} · ${st[it.quantity.status]}${it.quantity.complete?'':' ⚠'}`,tr,'is-num');quantity.dataset.label=tx('Cantidad','Quantity','数量');
     if(it.quantity.source?.pdf){const source=btn(tx('Ver medición de origen','View source measurement','查看测量来源'),quantity);
-     source.dataset.pdfBudgetOrigin=it.id;source.onclick=()=>{dialog.close();window.FloorPlanPdfMeasurementUI?.open(it.id,open);};}
+     source.dataset.pdfBudgetOrigin=it.id;source.onclick=()=>{dialog.close();window.FloorPlanPdfMeasurementUI?.open(it.id,open);};
+     const pdf=window.FloorPlanPdfMeasurements;
+     if(pdf && pdf.pendingClarification(pdf.read(app.project),it.quantity.source.pdf.measurementId,it.id)){
+      const hold=el('small',tx('Aclaración pendiente','Clarification pending','待澄清'),quantity,'budget-source');
+      hold.dataset.pdfReviewPending='';}
+     const notice=pdf?.comparisonNotice(app.project,it.quantity.source.pdf);
+     if(notice){const origin='R'+notice.revision+' · '+tx('Hoja ','Sheet ','页 ')+notice.page;
+      const flag=el('small',tx('Revisar medición · ','Review measurement · ','请复查测量 · ')+origin,quantity,'budget-source');
+      flag.dataset.pdfComparisonNotice='';}}
     const wt=el('td',undefined,tr);wt.dataset.label=tx('Merma %','Waste %','损耗 %');const w=el('input',undefined,wt);w.type='number';w.min='0';w.max='100';w.step='1';w.value=String(it.wastePercent);w.className='budget-input';w.setAttribute('aria-label',tx(`Merma de ${it.description}`,`Waste of ${it.description}`,'损耗'));w.dataset.field='waste';
     w.onchange=()=>{const v=Number(w.value);if(!(v>=0&&v<=100)){w.value=String(it.wastePercent);return;}setItem(it.id,x=>({...x,wastePercent:v}));draw(`${it.id}|waste`);};
     const pt=el('td',undefined,tr);pt.dataset.label=tx(`Precio €/${u[it.quantity.unit]}`,`Price €/${u[it.quantity.unit]}`,`单价 €/${u[it.quantity.unit]}`);pt.dataset.unit=it.quantity.unit;const p=el('input',undefined,pt);p.type='number';p.min='0';p.step='0.01';p.inputMode='decimal';p.value=it.unitPrice===null?'':String(it.unitPrice);p.placeholder=tx('sin precio','no price','无价格');p.className='budget-input';p.setAttribute('aria-label',tx(`Precio de ${it.description} en € por ${u[it.quantity.unit]}`,`Price of ${it.description} in € per ${u[it.quantity.unit]}`,`单价（€/${u[it.quantity.unit]}）`));p.dataset.field='price';const pu=el('span',`€/${u[it.quantity.unit]}`,pt,'budget-unit');pu.dataset.field='priceUnit';
@@ -135,6 +143,7 @@
   if(geoMissing.length){const li=el('li',tx(`${geoMissing.length} ${geoMissing.length===1?'cantidad del plano no disponible':'cantidades del plano no disponibles'}: sin importe hasta medirlas.`,`${geoMissing.length} plan quantit${geoMissing.length===1?'y':'ies'} not available: no amount until measured.`,`${geoMissing.length} 个图纸数量不可用。`),warn);li.dataset.kind='geometric-missing';}
   if(comPending.length){const li=el('li',tx(`${comPending.length} ${comPending.length===1?'partida comercial':'partidas comerciales'} de «Mis catálogos» con la cantidad pendiente de medición: sin importe hasta indicar la cantidad en su unidad.`,`${comPending.length} commercial item${comPending.length===1?'':'s'} from «My catalogues» with the quantity pending measurement: no amount until the quantity is set in its unit.`,`${comPending.length} 个“我的目录”商业条目数量待测量。`),warn);li.dataset.kind='commercial-pending';}
   if(!warn.children.length)el('li',tx('Todas las partidas tienen precio revisado.','Every item has a reviewed price.','所有条目均已审核。'),warn,'is-ok');
+  window.FloorPlanPdfMeasurementUI?.renderBreakdown?.(dialog,c.lines,{collapsed:true});
   try{window.RubikCat04?.budgetSections?.(dialog,state);}catch(e){console.warn('[Presupuesto] CAT-04:',e?.message||e);}
   const row=el('div',undefined,dialog,'tour-video-actions');
   const keep=btn(tx('Guardar mis precios en la tarifa del estudio','Save my prices to the studio tariff','保存到工作室价目'),row);keep.id='budgetTariff';
