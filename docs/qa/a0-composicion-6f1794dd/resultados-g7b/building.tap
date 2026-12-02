@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: asymmetric fixture validates and emits exactly the expected orientative warnings
+ok 1 - asymmetric fixture validates and emits exactly the expected orientative warnings
+  ---
+  duration_ms: 37.333406
+  type: 'test'
+  ...
+# Subtest: derived geometry: slab opening equals stair footprint, areas per level sum to the total, rise from elevations
+ok 2 - derived geometry: slab opening equals stair footprint, areas per level sum to the total, rise from elevations
+  ---
+  duration_ms: 17.22604
+  type: 'test'
+  ...
+# Subtest: a 1.x reader and every consumer sharing the validator reject a building explicitly
+ok 3 - a 1.x reader and every consumer sharing the validator reject a building explicitly
+  ---
+  duration_ms: 58.339068
+  type: 'test'
+  ...
+# Subtest: strict level profile rejects hidden multi-level meaning a 1.x reader would ignore
+ok 4 - strict level profile rejects hidden multi-level meaning a 1.x reader would ignore
+  ---
+  duration_ms: 98.712926
+  type: 'test'
+  ...
+# Subtest: invalid building documents are rejected with a path and never mutated
+ok 5 - invalid building documents are rejected with a path and never mutated
+  ---
+  duration_ms: 249.541821
+  type: 'test'
+  ...
+# Subtest: JSON round trip keeps IDs, references and canonical content
+ok 6 - JSON round trip keeps IDs, references and canonical content
+  ---
+  duration_ms: 10.811778
+  type: 'test'
+  ...
+# Subtest: ZIP round trip resolves images per level exactly, with matching SHA-256 and IDs
+ok 7 - ZIP round trip resolves images per level exactly, with matching SHA-256 and IDs
+  ---
+  duration_ms: 25.986771
+  type: 'test'
+  ...
+# Subtest: tampered, incomplete or foreign building ZIPs are rejected before anything is applied
+ok 8 - tampered, incomplete or foreign building ZIPs are rejected before anything is applied
+  ---
+  duration_ms: 23.4965
+  type: 'test'
+  ...
+# Subtest: editing one level never changes the canonical hash of the other
+ok 9 - editing one level never changes the canonical hash of the other
+  ---
+  duration_ms: 13.806973
+  type: 'test'
+  ...
+# Subtest: reversible migration: wrapping, single-level export and level export keep the 1.x project lossless
+ok 10 - reversible migration: wrapping, single-level export and level export keep the 1.x project lossless
+  ---
+  duration_ms: 35.665313
+  type: 'test'
+  ...
+# Subtest: library stores, saves, duplicates, varies, reopens and removes a building as one unit
+ok 11 - library stores, saves, duplicates, varies, reopens and removes a building as one unit
+  ---
+  duration_ms: 35.573453
+  type: 'test'
+  ...
+# Subtest: fixture furniture never sits on a stair footprint or slab void of its level
+ok 12 - fixture furniture never sits on a stair footprint or slab void of its level
+  ---
+  duration_ms: 9.042867
+  type: 'test'
+  ...
+# Subtest: room labels keep clear of stair zones without changing labelAt; a real conflict is reported, not hidden
+ok 13 - room labels keep clear of stair zones without changing labelAt; a real conflict is reported, not hidden
+  ---
+  duration_ms: 18.464418
+  type: 'test'
+  ...
+# Subtest: stair label sits inside the stair footprint on both levels, upright and fitted
+ok 14 - stair label sits inside the stair footprint on both levels, upright and fitted
+  ---
+  duration_ms: 8.76431
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 714.791905

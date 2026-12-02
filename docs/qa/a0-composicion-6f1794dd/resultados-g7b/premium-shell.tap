@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: premium shell 1440x900
+ok 1 - premium shell 1440x900
+  ---
+  duration_ms: 24550.190848
+  type: 'test'
+  ...
+# Subtest: premium shell 390x844
+ok 2 - premium shell 390x844
+  ---
+  duration_ms: 66961.606515
+  type: 'test'
+  ...
+# Subtest: premium shell 844x390
+ok 3 - premium shell 844x390
+  ---
+  duration_ms: 66139.2988
+  type: 'test'
+  ...
+# Subtest: premium shell 844x390 mouse
+ok 4 - premium shell 844x390 mouse
+  ---
+  duration_ms: 65873.623943
+  type: 'test'
+  ...
+# Subtest: mobile dock stays tappable in 3D with reduced motion
+ok 5 - mobile dock stays tappable in 3D with reduced motion
+  ---
+  duration_ms: 11082.598506
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 235113.086787

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: import: the same project file imported repeatedly gives independent projects; no local budget is inherited; a free id is kept
+ok 1 - import: the same project file imported repeatedly gives independent projects; no local budget is inherited; a free id is kept
+  ---
+  duration_ms: 64.370415
+  type: 'test'
+  ...
+# Subtest: duplicate and variant: new identity with an independent copy of prices, own VAT, units, reviews and references; 11 € → 99 € in the copy leaves the original
+ok 2 - duplicate and variant: new identity with an independent copy of prices, own VAT, units, reviews and references; 11 € → 99 € in the copy leaves the original
+  ---
+  duration_ms: 55.464921
+  type: 'test'
+  ...
+# Subtest: a copy without a saved budget, or with a budget already stored under the new id, copies nothing and overwrites nothing
+ok 3 - a copy without a saved budget, or with a budget already stored under the new id, copies nothing and overwrites nothing
+  ---
+  duration_ms: 5.073248
+  type: 'test'
+  ...
+# Subtest: buildings: duplicating forks the budget of every level; a single project turned into a building keeps its own budget and the building level gets a copy
+ok 4 - buildings: duplicating forks the budget of every level; a single project turned into a building keeps its own budget and the building level gets a copy
+  ---
+  duration_ms: 29.746488
+  type: 'test'
+  ...
+# Subtest: migration: entries that shared an id are re-identified once, keep the budget they were already showing, and a second load changes nothing
+ok 5 - migration: entries that shared an id are re-identified once, keep the budget they were already showing, and a second load changes nothing
+  ---
+  duration_ms: 40.281518
+  type: 'test'
+  ...
+# Subtest: write failures: no half state — a failed collection write restores the budgets; a failed budget write leaves the collection; a failed migration leaves everything as it was
+ok 6 - write failures: no half state — a failed collection write restores the budgets; a failed budget write leaves the collection; a failed migration leaves everything as it was
+  ---
+  duration_ms: 31.116439
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295.112754

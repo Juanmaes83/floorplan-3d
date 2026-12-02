@@ -1,6 +1,6 @@
 # A0 · composición sobre master (preparación, no integración)
 
-> **Estado vigente (03/12/2026):** composición sobre master `f8f799d4` con la corrección del aviso de WebKit. Ver [Corte WebKit sobre master `f8f799d4`](#corte-webkit-sobre-master-f8f799d4-03122026). Dictamen: **HOLD** hasta el contraste de Codex en WebKit 26.6 sobre Windows. Las secciones siguientes, sobre `6f1794dd`, se conservan como historia.
+> **Estado vigente (03/12/2026):** composición sobre master `935189ce` (#334) con la corrección del aviso de WebKit y, tras el 2.º G7 de Codex sobre `a3a6af47`, el arranque bloqueado en el idioma elegido y la traza ligera de R1-T05. Ver [2.º G7 de Codex sobre `a3a6af47`](#2º-g7-de-codex-sobre-a3a6af47-r1-t05-en-webkit-windows-y-arranque-bloqueado-03122026) y [Corte WebKit sobre master `f8f799d4`](#corte-webkit-sobre-master-f8f799d4-03122026). Dictamen: **HOLD** hasta el nuevo G7 de Codex en WebKit 26.6 sobre Windows. Las secciones sobre `6f1794dd` se conservan como historia.
 
 **Qué es:** la puerta de escritores de A0 (#310) recompuesta sobre el master vigente `6f1794dd59d454bc89887b2e14e34d4fc8f232ef`, con sus pruebas ejecutadas en Chromium, Firefox y WebKit. **No** es una PR productiva ni una integración. #310 (`claude/a0-writer-fence-4cd3884` @ `2c7e7739`) se conserva como referencia y no se ha tocado. A0, F0 y su activación conservan sus autorizaciones propias.
 
@@ -181,6 +181,97 @@ PW_BROWSER=webkit WEBKIT_PERSISTENT_CONTEXTS=1 node --require docs/qa/a0-composi
   3. la autorización expresa del propietario sobre el SHA exacto.
 
   F0.2c y C-06 conservan sus gates: los siete días de observación de F0.2c cuentan desde la activación de A0.
+
+## 2.º G7 de Codex sobre `a3a6af47`: R1-T05 en WebKit Windows y arranque bloqueado (03/12/2026)
+
+**Partida:** [dictamen de Codex](https://github.com/Juanmaes83/floorplan-3d/blob/5e43075fc49297524879610ec27abcc169bc3c1d/docs/qa/a0-composicion-6f1794dd/g7-windows/README.md) sobre WebKit 26.6 en Windows:
+- el caso original pasa 5/5;
+- la batería de escritorio queda en 15/16: R1-T05 con F0.2b falla por el aviso de ResizeObserver en la pestaña original;
+- en el arranque bloqueado, el editor sin traducir (22 nodos con caracteres chinos) aparece detrás del modal al vencer el temporizador de 3 s, y con EN guardado el diálogo sale en español.
+
+**Master efectivo:** al preparar este corte, master había avanzado de `f8f799d4` a `935189ce39be063b3108b9433678b83bd735c3d5` (#334, rodapié neto, juntas, recetas y cortes de rollo, de Codex).
+- Se compone con un *merge* de master en esta rama, sin reescribir historia y sin conflictos. Coinciden tres archivos (`index.html`, `js/professional-workspace-ui.js` y `tests/regression-partitions.json`), en zonas distintas.
+- Todo lo de este corte se ha vuelto a ejecutar sobre esa composición.
+
+Este corte se limita a A0 y al arranque bloqueado de R1-T05. #334 es de Codex; F0, C-06 y cualquier activación conservan sus gates.
+
+### 1 · Aviso de ResizeObserver en R1-T05 (F0.2b, 1440×900): sin reproducir en Linux; traza lista para Windows
+
+- **En Linux no se reproduce:** R1-T05 con F0.2b pasa en WebKit 26.5, Chromium y Firefox, sin aviso, también en las baterías completas de este corte.
+- **Traza ligera** ([`herramientas/ro-traza-ligera-preload.cjs`](herramientas/ro-traza-ligera-preload.cjs)), por página:
+  - cada aviso con su momento, el foco, el estado de `#a0Banner`, la geometría de cabecera, plano, `.app`, `body`, `#a0Banner` y `#persistenceDialog`, y las clases de `body`;
+  - cada entrega de cada observador del producto;
+  - cada cambio de tamaño de esos elementos, medido con un observador pasivo;
+  - los cambios de estado del aviso.
+
+  Con `RO_TRAZA_MUTACIONES=1` añade, a cada entrega, las mutaciones hechas **dentro de la devolución y en las microtareas encadenadas** tras ella, incluidos los `MutationObserver` del producto. Ese caso no lo veía la sonda anterior; por ejemplo, la cadena `fabTop`/`dockFit` de `app-shell.js`, que reescribe estilos de `<html>`.
+- **Con esa traza, R1-T05 con F0.2b en Linux** (WebKit y Chromium): 15–16 entregas en la pestaña original, **0 con escrituras** (ni en microtareas) y 0 avisos.
+- **Qué queda por confirmar:** el origen del aviso en WebKit 26.6 Windows. Ningún observador del producto escribe dentro de su entrega en los recorridos cubiertos, así que puede deberse a un cambio de maquetación entre entregas que solo ocurre en ese motor y ese equipo. La primera ejecución natural con la traza lo dirá. No se ha cambiado código por una hipótesis no acreditada.
+
+**Para Codex, en Windows** (WebKit 26.6, perfil persistente por contexto):
+```powershell
+$env:PW_BROWSER='webkit'; $env:WEBKIT_PERSISTENT_CONTEXTS='1'; $env:A0_VIEWPORT='1440x900'
+$sel=(Resolve-Path 'docs/qa/a0-composicion-6f1794dd/herramientas/browser-select-preload.cjs').Path
+$traza=(Resolve-Path 'docs/qa/a0-composicion-6f1794dd/herramientas/ro-traza-ligera-preload.cjs').Path
+# Batería natural con la traza ligera (sin mutaciones), una salida por pasada: repetir hasta capturar el aviso.
+$env:RO_TRAZA_OUTPUT='r1t05-traza-1.jsonl'; node --require $sel --require $traza --test --test-concurrency=1 tests/a0-writer-fence.browser.test.cjs
+# Si se captura, la misma con mutaciones (más pesada) para nombrar la escritura:
+$env:RO_TRAZA_MUTACIONES='1'; $env:RO_TRAZA_OUTPUT='r1t05-mutaciones-1.jsonl'; node --require $sel --require $traza --test --test-concurrency=1 --test-name-pattern="R1-T05" tests/a0-writer-fence.browser.test.cjs
+```
+
+**Lectura de la traza:**
+- buscar en `errors` el momento del aviso;
+- mirar las `deliveries` y la `geometry` de los milisegundos previos: qué elemento cambió de tamaño y qué observador lo recibió;
+- con mutaciones, `writes` nombra quién escribió dentro de la entrega.
+
+### 2 · Arranque bloqueado: pantalla en el idioma elegido, sin el editor a la vista (corregido)
+
+- **Causa:** cuando F0.2b no puede abrir la autoridad (época mayor o ilegible, u otro fallo), el editor no arranca. Su interfaz sigue en el documento sin traducir, y el temporizador de `index.html` (`lang-ready`) muestra la página a los 3 s. El diálogo de `js/persistence-editor.js` y los textos de A0 de `js/schema-epoch.js` estaban solo en español.
+- **Corrección:**
+  - En `js/persistence-editor.js`, `blockedScreen()`:
+    - al fallar el arranque, retira de la vista el editor y todo lo demás del documento, excepto el diálogo;
+    - después marca la página como lista y con el idioma elegido, así que el temporizador ya no destapa nada;
+    - el diálogo se muestra en ese idioma, con lo ocurrido, el estado de los datos y qué hacer;
+    - sin sesión, no ofrece «Exportar copia de emergencia»: no hay nada de esa pestaña que exportar y lo guardado sigue intacto.
+  - En `js/schema-epoch.js`, mensajes y aviso de A0 en ES, EN y ZH, con el mismo criterio de idioma que el editor (`LANG`; si no, el idioma guardado; si no, ES). El aviso se repinta si se cambia de idioma con él a la vista. El texto en español no cambia.
+- **Prueba nueva** (`tests/a0-writer-fence.browser.test.cjs`, «Arranque bloqueado · F0.2b · ES/EN»). Con ES y con EN guardado, tras el cambio de época, la pestaña que se abre:
+  - en **ningún fotograma de los primeros 6 s** (más allá de los 3 s del temporizador) muestra el editor ni texto chino; lo mide un muestreador en cada fotograma;
+  - tiene el documento y el diálogo en ese idioma;
+  - no tiene sesión de escritura;
+  - IndexedDB conserva identidad, revisión y datos válidos.
+
+  Retirado el marcador, el **arranque normal** vuelve a abrir el mismo proyecto en ese idioma.
+  - Con el producto de `a3a6af47`: **0/2**. Desde el temporizador se ven el editor y el texto chino (`appVisible: true`, `cjk: 4`), y el idioma EN no se respeta.
+  - Con la corrección: 2/2.
+
+### Resultados de este corte (Linux · Playwright 1.62.1)
+
+Sobre la composición con master `935189ce`. WebKit, con los dos controles de entorno declarados.
+
+| Suite | WebKit 26.5 | Chromium 151 | Firefox 153 |
+|---|---|---|---|
+| `a0-writer-fence` 1440×900 (18: R1-T01…T05, caso original, bytes y recogida, exportar y recargar, Evolución, arranque bloqueado ES y EN) | **18/18** | 18/18 | 18/18 |
+| `a0-writer-fence` 390×844 | **18/18** | 18/18 | 18/18 |
+| `a0-browser-residuals` | **19/19** | 19/19 | 19/19 (3D NOT_RUN en 4 casos: sin WebGL) |
+
+Regresión en Chromium, todo en verde ([`resultados-g7b/regresion-chromium.txt`](resultados-g7b/regresion-chromium.txt)):
+- `persistence` 21/21, `project-identity` 6/6, `building` 14/14;
+- idioma: `first-paint-language` 1/1, `language-home-navigation` 7/7, `language-build-furnish-properties` 41/41, `no-chinese-display` 7/7;
+- `browser` 39/39, `guide` 15/15, `cabecera-proyectos` 2/2, `premium-shell` 5/5;
+- #334, por los archivos comunes: `finish-takeoff` y `roll-plan`, de navegador 1/1 y 1/1 y unitarias 5/5 y 3/3.
+
+Las trazas de R1-T05 (`traza-r1t05-f02b-*-linux.jsonl`) y el contraste de la prueba nueva sobre `a3a6af47` (`arranque-bloqueado-a3a6af47.tap`, 0/2) se tomaron antes de componer #334. #334 solo añade los scripts de acabados y una tarjeta del área profesional; no toca los observadores ni el arranque bloqueado. La batería completa se ha repetido después de componerlo.
+
+TAP del gate en [`resultados-g7b/`](resultados-g7b/). La evidencia del corte anterior (`resultados-f8f799d4/`) sigue valiendo para lo que no cambia: la corrección de los observadores y el encuadre.
+
+### Dictamen: **HOLD** para el nuevo G7 de Codex
+
+En WebKit 26.6 sobre Windows falta comprobar:
+1. R1-T05 y la batería de escritorio con la traza ligera: o pasa sin el aviso, o la traza nombra su origen;
+2. el arranque bloqueado en ES y EN (la prueba nueva, o `g7-windows/arranque-idioma.cjs`): sin texto chino y con el diálogo en el idioma guardado;
+3. la batería de 390×844 y los residuales.
+
+La fusión requiere la autorización de Juanma sobre el SHA final. F0, C-06 y cualquier activación conservan sus gates.
 
 ## Límites y siguiente acción
 

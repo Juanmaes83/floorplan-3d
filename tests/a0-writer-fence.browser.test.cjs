@@ -281,3 +281,63 @@ for(const [label,host] of ORIGINS){
     }finally{await page.evaluate(()=>localStorage.removeItem('rubik-sota-schema-epoch-v1')).catch(()=>{});await context.close();}
   });
 }
+
+// Arranque bloqueado con F0.2b (G7 de Codex, 02/12): con ES o EN guardado, la pestaña que se abre con una época mayor
+// explica en ESE idioma qué ha pasado, con el editor fuera de la vista desde el primer fotograma y también después del
+// temporizador de index.html que muestra la página a los 3 s; sin texto chino a la vista; sin sesión de escritura; la
+// autoridad (IndexedDB) conserva identidad, revisión y datos válidos. Retirado el marcador, el arranque normal vuelve a
+// abrir el mismo proyecto en ese idioma.
+function bootSampler(){window.__bootSamples=[];const re=/[㐀-鿿]/;
+ const sample=()=>{const b=document.body;
+  if(b&&getComputedStyle(b).visibility==='visible'){const app=document.querySelector('.app');
+   const appVisible=!!app&&app.getClientRects().length>0&&getComputedStyle(app).visibility!=='hidden';let cjk=0;
+   const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
+   for(let n;(n=w.nextNode());){if(!re.test(n.nodeValue))continue;const p=n.parentElement;if(!p||p.closest('script,style,template')||getComputedStyle(p).visibility!=='visible')continue;
+    const r=document.createRange();r.selectNodeContents(n);if([...r.getClientRects()].some(q=>q.width>0&&q.height>0&&q.right>0&&q.bottom>0&&q.left<innerWidth&&q.top<innerHeight)){cjk++;if(cjk>3)break;}}
+   if(appVisible||cjk)window.__bootSamples.push({t:Math.round(performance.now()),appVisible,cjk});}
+  if(performance.now()<6000)requestAnimationFrame(sample);};
+ requestAnimationFrame(sample);}
+const BLOCKED={es:{title:'Guardado local',summary:/No se ha abierto el editor\./,message:/versión anterior de RUBIK/,advice:/Lo ya guardado está intacto/},
+ en:{title:'Local saving',summary:/The editor did not open\./,message:/older version of RUBIK/,advice:/What is already saved is intact/}};
+for(const lang of ['es','en']){
+  test(`Arranque bloqueado · F0.2b · ${lang.toUpperCase()}: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos`,{timeout:120000},async()=>{
+    const host=at('f0-2b.localhost'),{context,page,watch}=await K.editor(host);
+    try{
+      await page.evaluate(l=>localStorage.setItem('rubik-sota-floorplan-lang',l),lang);
+      await rename(page,'A0 válido');const f0=await flush(page);assert.equal(f0.status,'saved');
+      const id0=await page.evaluate(()=>({entry:FloorPlanApp.entryId,project:FloorPlanApp.project.id}));
+      const saved=await stored(page);assert.ok(saved.revision!==null&&(saved.project||saved.lib||'').includes('A0 válido'));
+      const other=await context.newPage();await other.goto(host.base+'tests/fixtures/manual-plan.png');
+      await other.addScriptTag({path:require('node:path').join(K.ROOT,'js/schema-epoch.js')});
+      await other.evaluate(()=>FloorPlanSchemaEpoch.announce(2));
+      await page.waitForFunction(()=>document.getElementById('a0Banner')?.dataset.state==='outdated');
+      await rename(page,'A0 bloqueado');const f1=await flush(page);assert.equal(f1.code,'schema-outdated');
+      // Pestaña que se abre con la época mayor: el sampler mira cada fotograma de los primeros 6 s.
+      const blocked=await context.newPage(),be=[];blocked.on('pageerror',e=>be.push(e.message));
+      await blocked.addInitScript(bootSampler);await blocked.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+      await blocked.goto(host.base);
+      await blocked.waitForFunction(()=>document.getElementById('persistenceDialog')?.open,null,{timeout:30000});
+      await blocked.waitForFunction(()=>performance.now()>4500);   // más allá del temporizador de 3 s de index.html
+      const v=await blocked.evaluate(()=>{const d=document.getElementById('persistenceDialog');
+        return {lang:document.documentElement.lang,title:d.querySelector('h2').textContent,text:d.innerText,samples:window.__bootSamples,
+         writer:!!window.FloorPlanPersistenceEditor?.session,app:!!window.FloorPlanApp,bodyVisible:getComputedStyle(document.body).visibility};});
+      const X=BLOCKED[lang];
+      assert.equal(v.bodyVisible,'visible','la página se muestra (con solo el diálogo)');
+      assert.deepEqual(v.samples.slice(0,5),[],'en ningún fotograma se ve el editor ni texto chino');
+      assert.equal(v.lang,lang,'el documento está en el idioma elegido');
+      assert.equal(v.title,X.title);assert.match(v.text,X.summary);assert.match(v.text,X.message);assert.match(v.text,X.advice);
+      assert.doesNotMatch(v.text,/[㐀-鿿]/,'el diálogo no tiene texto chino');
+      assert.equal(v.writer,false,'sin sesión de escritura');assert.equal(v.app,false,'el editor no ha arrancado');
+      const after=await stored(page);assert.deepEqual(after,saved,'la autoridad conserva la revisión y los datos válidos');
+      assert.ok((after.lib||'').includes(id0.entry),'y la identidad del proyecto');
+      // Arranque normal: sin el marcador de una época mayor, el editor vuelve a abrir el mismo proyecto en ese idioma.
+      await page.evaluate(()=>localStorage.removeItem('rubik-sota-schema-epoch-v1'));
+      const normal=await context.newPage(),ne=[];normal.on('pageerror',e=>ne.push(e.message));
+      await normal.route('https://cdn.jsdelivr.net/**',r=>r.abort());await normal.goto(host.base);await require('./editor-fixture.cjs')(normal);
+      const n=await normal.evaluate(()=>({lang:document.documentElement.lang,entry:FloorPlanApp.entryId,project:FloorPlanApp.project.id,name:FloorPlanApp.project.name,
+        dialog:!!document.getElementById('persistenceDialog')?.open,writer:!!window.FloorPlanPersistenceEditor?.session,appVisible:document.querySelector('.app').getClientRects().length>0}));
+      assert.deepEqual(n,{lang,...id0,name:'A0 válido',dialog:false,writer:true,appVisible:true},'el arranque normal abre el proyecto');
+      assert.deepEqual(watch.errors,[]);assert.deepEqual(be,[]);assert.deepEqual(ne,[]);
+    }finally{await page.evaluate(()=>localStorage.removeItem('rubik-sota-schema-epoch-v1')).catch(()=>{});await context.close();}
+  });
+}

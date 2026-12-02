@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: net skirting uses floor openings by room and counts a threshold once
+ok 1 - net skirting uses floor openings by room and counts a threshold once
+  ---
+  duration_ms: 8.27357
+  type: 'test'
+  ...
+# Subtest: open seam requires a shared edge with opposite interiors and no standing wall
+ok 2 - open seam requires a shared edge with opposite interiors and no standing wall
+  ---
+  duration_ms: 6.580758
+  type: 'test'
+  ...
+# Subtest: partial and invalid geometry are identified before a budget replacement
+ok 3 - partial and invalid geometry are identified before a budget replacement
+  ---
+  duration_ms: 3.433551
+  type: 'test'
+  ...
+# Subtest: recipes round by pack with dimensions and do not round an exact pack up
+ok 4 - recipes round by pack with dimensions and do not round an exact pack up
+  ---
+  duration_ms: 0.968556
+  type: 'test'
+  ...
+# Subtest: opt-in keeps skirting prices and anchors purchase prices to the pack
+ok 5 - opt-in keeps skirting prices and anchors purchase prices to the pack
+  ---
+  duration_ms: 14.371867
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 96.988027

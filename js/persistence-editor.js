@@ -6,6 +6,20 @@
  const isolated=window.RUBIK_DELIVERY||new URLSearchParams(location.search).get('demo')==='dibujo-vivo';
  const enabled=P.isTestOrigin()&&!isolated;
  let persistenceDialog;
+ // Idioma de la interfaz con el mismo criterio que el editor (LANG si ya arrancó; si no, el guardado; si no, español):
+ // el arranque bloqueado se explica ANTES de que arranque el editor y de que este traduzca la página.
+ const uiLang=()=>{try{if(typeof LANG==='string'&&['es','en','zh'].includes(LANG))return LANG;}catch{}
+  try{const v=localStorage.getItem('rubik-sota-floorplan-lang');if(['es','en','zh'].includes(v))return v;}catch{}return 'es';};
+ const T3=(es,en,zh)=>({es,en,zh})[uiLang()]||es;
+ // Arranque bloqueado (A0/F0.2b: época mayor o ilegible, u otro fallo al abrir la autoridad): el editor no ha arrancado y
+ // su interfaz sigue sin traducir en el documento. Se retira de la vista ANTES de mostrar la página (y el temporizador de
+ // index.html, que la muestra a los 3 s, ya no la destapa): solo queda el diálogo, en el idioma de la persona.
+ function blockedScreen(){
+  const root=document.documentElement;root.lang=uiLang();if(editor){editor.hidden=true;editor.setAttribute('aria-hidden','true');}
+  if(!document.getElementById('persistenceBlockedStyle')){const st=document.createElement('style');st.id='persistenceBlockedStyle';
+   st.textContent='html.persistence-blocked body>*:not(#persistenceDialog){display:none!important}';document.head.append(st);}
+  root.classList.add('persistence-blocked');root.classList.add('lang-ready');
+ }
  const runtime=window.FloorPlanPersistenceEditor={storage:null,session:null,requireSaved,openComparison};
 
  function loadProject(projectKey){
@@ -68,17 +82,18 @@
  async function showStatus(startError){
   if(!persistenceDialog){
    const dialog=add(document.body,'dialog','');dialog.id='persistenceDialog';dialog.setAttribute('aria-labelledby','persistenceTitle');
-   const title=add(dialog,'h2','Guardado local');title.id='persistenceTitle';
+   const title=add(dialog,'h2',T3('Guardado local','Local saving','本地保存'));title.id='persistenceTitle';
    const summary=add(dialog,'p',''),message=add(dialog,'p',''),quota=add(dialog,'p',''),actions=add(dialog,'div',''),records=add(dialog,'ul','');
    summary.setAttribute('role','status');message.setAttribute('role','alert');
    persistenceDialog={dialog,summary,message,quota,actions,records};
-   if(!startError)button(actions,'Cerrar',()=>dialog.close());
-   button(actions,'Recargar RUBIK',async()=>{
+   if(!startError)button(actions,T3('Cerrar','Close','关闭'),()=>dialog.close());
+   button(actions,T3('Recargar RUBIK','Reload RUBIK','重新加载 RUBIK'),async()=>{
     const session=runtime.session, state=session&&await session.flush();
     if(state&&(state.pending||state.status==='saving'||state.status==='error'))throw state.error||Error('Exporta una copia de emergencia antes de recargar.');
     location.reload();
    });
-   button(actions,'Exportar copia de emergencia',async()=>{
+   // Sin sesión (arranque bloqueado) no hay nada de esta pestaña que exportar: lo guardado sigue intacto en el navegador.
+   if(!startError)button(actions,T3('Exportar copia de emergencia','Export emergency copy','导出应急副本'),async()=>{
     const session=runtime.session;
     if(!session)throw Error('El almacenamiento sigue sin abrirse. Recarga RUBIK en este navegador para recuperar los datos.');
     download(await session.emergencyExport(),'rubik-copia-emergencia.json');
@@ -90,7 +105,13 @@
    });
   }
   const {dialog,summary,message}=persistenceDialog;
-  if(startError){summary.textContent='No se ha abierto el editor.';message.textContent=startError.message;
+  if(startError){blockedScreen();
+   const E=window.FloorPlanSchemaEpoch,schema=/^schema-(outdated|indeterminate)$/.exec(startError.code||'');
+   summary.textContent=T3('No se ha abierto el editor.','The editor did not open.','编辑器未打开。');
+   message.textContent=schema&&E?.message?E.message(schema[1]):startError.message;
+   if(schema)persistenceDialog.quota.textContent=T3('Lo ya guardado está intacto: esta pestaña no ha escrito nada. Sigue en la pestaña que tiene la versión nueva de RUBIK o recarga RUBIK para abrirla aquí.',
+    'What is already saved is intact: this tab has written nothing. Continue in the tab that has the new version of RUBIK, or reload RUBIK to open it here.',
+    '已保存的内容完好无损：此标签页没有写入任何内容。请在打开新版本 RUBIK 的标签页中继续，或重新加载 RUBIK 在此打开。');
    dialog.addEventListener('cancel',e=>e.preventDefault());
   }
   if(!dialog.open)dialog.showModal();

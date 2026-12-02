@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: fixed direction, allowance, pattern repeat and purchasing increment
+ok 1 - fixed direction, allowance, pattern repeat and purchasing increment
+  ---
+  duration_ms: 4.854179
+  type: 'test'
+  ...
+# Subtest: plain material, a 33 m nominal roll and full roll constraint
+ok 2 - plain material, a 33 m nominal roll and full roll constraint
+  ---
+  duration_ms: 0.757057
+  type: 'test'
+  ...
+# Subtest: stock check uses rounded purchase length, including at the boundary
+ok 3 - stock check uses rounded purchase length, including at the boundary
+  ---
+  duration_ms: 0.56322
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.004526

@@ -1,0 +1,100 @@
+TAP version 13
+# Subtest: import verbs with a file format select upload before the PNG export shortcut
+ok 1 - import verbs with a file format select upload before the PNG export shortcut
+  ---
+  duration_ms: 1.405282
+  type: 'test'
+  ...
+# Subtest: optional furniture, 3D, saving and PNG do not block a create goal
+ok 2 - optional furniture, 3D, saving and PNG do not block a create goal
+  ---
+  duration_ms: 12.639647
+  type: 'test'
+  ...
+# Subtest: blank dimensions do not require image calibration or pretend to verify measurements
+ok 3 - blank dimensions do not require image calibration or pretend to verify measurements
+  ---
+  duration_ms: 6.479373
+  type: 'test'
+  ...
+# Subtest: furnishing requires a matching item placed inside the target room
+ok 4 - furnishing requires a matching item placed inside the target room
+  ---
+  duration_ms: 4.496624
+  type: 'test'
+  ...
+# Subtest: example exploration is distinct from owning a project
+ok 5 - example exploration is distinct from owning a project
+  ---
+  duration_ms: 2.053836
+  type: 'test'
+  ...
+# Subtest: image metadata is not a successfully loaded image; unavailable blobs invalidate import
+ok 6 - image metadata is not a successfully loaded image; unavailable blobs invalidate import
+  ---
+  duration_ms: 3.865878
+  type: 'test'
+  ...
+# Subtest: estimated calibration and second dimension alone cannot complete reliable scale
+ok 7 - estimated calibration and second dimension alone cannot complete reliable scale
+  ---
+  duration_ms: 2.758094
+  type: 'test'
+  ...
+# Subtest: removing reference image retains the unmet import requirement for image-origin projects
+ok 8 - removing reference image retains the unmet import requirement for image-origin projects
+  ---
+  duration_ms: 3.133182
+  type: 'test'
+  ...
+# Subtest: 3D has to load the current revision and becomes needs-review after geometry changes
+ok 9 - 3D has to load the current revision and becomes needs-review after geometry changes
+  ---
+  duration_ms: 2.62739
+  type: 'test'
+  ...
+# Subtest: saving needs confirmed storage, not a button click
+ok 10 - saving needs confirmed storage, not a button click
+  ---
+  duration_ms: 3.254102
+  type: 'test'
+  ...
+# Subtest: PNG success is scoped to the current document revision
+ok 11 - PNG success is scoped to the current document revision
+  ---
+  duration_ms: 2.725755
+  type: 'test'
+  ...
+# Subtest: changing goals recomputes the denominator and optional skips never complete a required task
+ok 12 - changing goals recomputes the denominator and optional skips never complete a required task
+  ---
+  duration_ms: 2.98113
+  type: 'test'
+  ...
+# Subtest: tasks are derived without mutating the schema document or guide
+ok 13 - tasks are derived without mutating the schema document or guide
+  ---
+  duration_ms: 2.981834
+  type: 'test'
+  ...
+# Subtest: intent normalization, synonyms and supported actions
+ok 14 - intent normalization, synonyms and supported actions
+  ---
+  duration_ms: 1.669977
+  type: 'test'
+  ...
+# Subtest: partial queries provide suggestions and unsafe ambiguous input never executes an intent
+ok 15 - partial queries provide suggestions and unsafe ambiguous input never executes an intent
+  ---
+  duration_ms: 0.465714
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 121.821036
