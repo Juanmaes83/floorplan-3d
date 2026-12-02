@@ -54,6 +54,32 @@ for(const vp of [{width:390,height:844},{width:844,height:390}])
 test(`C-05 · móvil ${vp.width}×${vp.height}: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)`,{timeout:300000},async()=>{
  const {ctx,pop,w}=await visit(vp);const tag=`${vp.width}x${vp.height}`;
  try{
+  const start=await pose(pop);
+  const target=await pop.evaluate(()=>{
+   const geometry=View3D.renderedGeometry,pose=View3D.walkPose();
+   return RubikNav3D.groups.flatMap(g=>g.rooms).find(({roomId,levelId})=>
+    RubikNav3DWaypoint.planFrom({project:FloorPlanApp.project,geometry,pose,target:{roomId,levelId},
+     activeLevelId:levelId,planner:FloorPlanPresentationRoute}).state==='ready')?.key;
+  });
+  assert.ok(target,'hay una estancia alcanzable a pie en la vivienda');
+  await pop.locator('#nav3dWayPick').tap();
+  const chooser=pop.locator('#nav3dDest');
+  assert.doesNotMatch(await chooser.innerText(),CJK,'el selector no muestra texto en chino');
+  assert.ok(await chooser.evaluate(d=>[...d.querySelectorAll('.nav3d-dest-entry button')].every(b=>{
+   const card=d.getBoundingClientRect(),r=b.getBoundingClientRect();
+   return r.height>=44&&r.left>=card.left&&r.right<=card.right&&b.scrollWidth<=b.clientWidth+1;
+  })),'las dos acciones de entrada caben y se pueden pulsar');
+  assert.ok(await chooser.locator('#nav3dDestClose').evaluate(b=>{
+   const r=b.getBoundingClientRect();
+   return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),'la barra de la visita no tapa Cerrar');
+  if(shots)await pop.screenshot({path:path.join(shots,`nav3d-${tag}-destinos.png`)});
+  await chooser.locator(`[data-key="${target}"] [data-act="mark"]`).tap();
+  await pop.waitForFunction(()=>RubikNav3D.waypoint.state==='ready'&&View3D.waypointMarker?.visible);
+  assert.deepEqual(await pose(pop),start,'marcar un destino conserva el encuadre');
+  assert.ok((await pop.locator('#nav3dWayStatus').innerText()).includes(' m '),'la guía muestra distancia');
+  if(await pop.locator('#nav3dMapPanel').isHidden())await pop.locator('#nav3dMapToggle').tap();
+  assert.ok((await pop.locator('#nav3dRoute').getAttribute('points')).trim().split(' ').length>=2,'la ruta se dibuja en el único plano');
   const s=await surface(pop);
   assert.deepEqual({exits:s.exits,walkExit:s.walkExit,assistant:s.assistant,editor:s.editor,maps:s.maps},{exits:1,walkExit:0,assistant:0,editor:0,maps:1},'una salida, un plano, nada del editor ni el Asistente');
   assert.equal(s.mapOverJoy,false,'el plano no tapa el joystick');assert.equal(s.mapOverExit,false,'ni la salida');assert.ok(s.exitOnScreen,'la salida se ve entera');
@@ -78,6 +104,11 @@ test(`C-05 · móvil ${vp.width}×${vp.height}: superficie inmersiva, joystick p
   const held=await stick(pop,0,-1,400,null);await pop.evaluate(()=>dispatchEvent(new Event('blur')));a=await pose(pop);await pop.waitForTimeout(700);b=await pose(pop);
   await endTouch(held);assert.deepEqual(b,a,'pausar detiene el movimiento aunque el dedo siga en el joystick');
   if(shots)await pop.screenshot({path:path.join(shots,`c05-${tag}-2-tras-moverse.png`)});
+  await pop.locator('#deliveryExit').tap();
+  await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate'&&RubikNav3D.waypoint.state==='none');
+  assert.equal(await pop.evaluate(()=>View3D.waypointMarker),null,'salir limpia el marcador');
+  await enter(pop);
+  assert.equal(await pop.evaluate(()=>RubikNav3D.waypoint.state),'none','no reaparece el destino al volver');
   assert.deepEqual(w.errors.filter(e=>!/module script.*MIME type/.test(e)),[]);
  }finally{await ctx.close();}
 });
@@ -113,6 +144,13 @@ test('C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuel
   await pop.evaluate(()=>{const d=document.createElement('dialog');d.id='c05Layer';d.textContent='capa';document.body.append(d);d.showModal();});
   await pop.keyboard.press('Escape');await pop.waitForFunction(()=>!document.getElementById('c05Layer').open);
   assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.mode),'walk','sigue en la visita');assert.deepEqual(await pose(pop),here,'sin moverse');
+  // El selector de destino también consume el primer Atrás, conserva la cámara y devuelve el foco.
+  await pop.locator('#nav3dWayPick').tap();
+  await pop.locator('#nav3dDest').waitFor({state:'visible'});
+  await pop.goBack();
+  await pop.waitForFunction(()=>document.querySelector('#nav3dDest').hidden&&FloorPlanDeliveryClient.mode==='walk');
+  assert.equal(await pop.evaluate(()=>document.activeElement.id),'nav3dWayPick');
+  assert.deepEqual(await pose(pop),here,'cerrar los destinos no mueve la cámara');
   // Sin capas, Atrás vuelve a la portada; la revisión no cambia.
   await pop.goBack();await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate'&&!document.getElementById('deliveryGate').hidden);
   assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.snapshot.source.revision),rev0,'misma revisión');
