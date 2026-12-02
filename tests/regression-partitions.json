@@ -85,6 +85,12 @@
   "presentation-d": [
    "tests/presentation.browser.test.cjs"
   ],
+  "roll-plan": [
+   "tests/roll-plan.browser.test.cjs"
+  ],
+  "finish-takeoff": [
+   "tests/finish-takeoff.browser.test.cjs"
+  ],
   "pdf-inspection": [
    "tests/pdf-inspection.browser.test.cjs"
   ],
@@ -121,6 +127,8 @@
   ]
  },
  "classification": {
+  "tests/roll-plan.browser.test.cjs": "Plan de rollo: cálculo, límites de stock y anchura, guardado y exportación. Verificar el shard en esta candidata.",
+  "tests/finish-takeoff.browser.test.cjs": "Acabados: guardado, geometría, recetas y presupuesto. Shard propio; verificar este resultado antes de aceptar la candidata.",
   "tests/pdf-inspection.browser.test.cjs": "Mesa PDF: citas, capas, símbolos y registro de recortes. Verificar el shard en esta candidata.",
   "tests/pdf-measurements.browser.test.cjs": "PDF externo: recorrido nuevo documentado de Analizar a D4. Shard propio para respetar el tiempo de contract; comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/h02-cabecera-economica.browser.test.cjs": "H02 (#253): nueva y verde en local (2026-11-18). Bloqueante desde su alta.",

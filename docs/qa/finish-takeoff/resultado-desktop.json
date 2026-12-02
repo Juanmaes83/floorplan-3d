@@ -1,0 +1,18 @@
+{
+  "engine": "chromium",
+  "version": "153.0.8010.12",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "referenceBlocked": true,
+  "net": 23.1,
+  "joints": 1.2,
+  "packQuantity": 3,
+  "productQuantity": "75 kg",
+  "retainedSkirtingPrice": 10,
+  "pricePerPack": 16,
+  "packNet": 48,
+  "guardedProjectSave": true,
+  "exportMatch": true
+}
