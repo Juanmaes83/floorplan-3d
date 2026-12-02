@@ -237,3 +237,48 @@ test('C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de 
   await popB.close();
  }finally{await ctx.close();}
 });
+
+// G7 (2.ª revisión de Codex): en Chromium sobre Windows el toque inmediato tras Atrás llegaba a #deliveryWalk como
+// touchstart + touchend pero sin click, y la portada se quedaba. Aquí se fija esa condición de forma determinista: la prueba
+// cancela el touchend (lo que impide al navegador sintetizar el click del toque) y el toque sigue siendo uno solo, real e
+// inmediato. La visita tiene que abrirse igual, una sola vez, y retomar el mismo encuadre.
+test('C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre',{timeout:300000},async()=>{
+ const {ctx,pop}=await visit({width:390,height:844},{enterNow:false});
+ try{
+  const walkBtn=await center(pop,'#deliveryWalk');
+  await pop.evaluate(()=>{window.__clicks=0;window.__touchends=0;
+   addEventListener('touchend',e=>{if(e.target.closest?.('#deliveryWalk')){__touchends++;e.preventDefault();}},{capture:true,passive:false});
+   addEventListener('click',e=>{if(e.target.closest?.('#deliveryWalk'))__clicks++;},true);});
+  const e0=await pop.evaluate(()=>FloorPlanDeliveryClient.entries);
+  await tapAt(pop,walkBtn);
+  await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
+  assert.equal(await pop.evaluate(()=>__clicks),0,'el navegador no sintetizó click: la condición observada en Windows');
+  assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.entries)-e0,1,'un toque, una entrada');
+  await inWalk(pop,'el primer toque abre la visita');
+  await pop.locator('#walkStart').tap();await pop.waitForFunction(()=>document.getElementById('joy')?.style.display==='block');
+  // Mirar hacia abajo, Atrás y un único toque inmediato en cuanto vuelve la portada (sin pausas ni segundos toques).
+  await swipeLook(pop,-110);await pop.waitForTimeout(200);const before=await camera(pop);
+  assert.ok(Math.abs(before.pitch)>.3,`mira hacia abajo: ${before.pitch}`);
+  const e1=await pop.evaluate(()=>FloorPlanDeliveryClient.entries),t1=await pop.evaluate(()=>__touchends);
+  await pop.goBack();await tapAt(pop,walkBtn);
+  await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
+  assert.equal(await pop.evaluate(()=>__touchends)-t1,1,'el toque llegó al botón');
+  assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.entries)-e1,1,'un toque, una entrada');
+  await inWalk(pop,'la reentrada inmediata abre la visita al primer toque, con una salida y un plano');
+  await pop.locator('#walkStart').tap();await pop.waitForFunction(()=>document.getElementById('joy')?.style.display==='block');
+  const after=await camera(pop);
+  assert.ok(Math.hypot(...after.position.map((v,i)=>v-before.position[i]))<.005,'misma posición');
+  assert.ok(Math.abs(after.quaternion.reduce((s,v,i)=>s+v*before.quaternion[i],0))>.99999,'mismo rumbo e inclinación');
+ }finally{await ctx.close();}
+});
+
+test('C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez',{timeout:300000},async()=>{
+ const {ctx,pop}=await visit({width:390,height:844},{enterNow:false});
+ try{
+  const e0=await pop.evaluate(()=>FloorPlanDeliveryClient.entries);
+  await pop.locator('#deliveryWalk').focus();await pop.keyboard.press('Enter');
+  await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
+  assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.entries)-e0,1,'Enter, una entrada');
+  await inWalk(pop,'Enter abre la visita');
+ }finally{await ctx.close();}
+});

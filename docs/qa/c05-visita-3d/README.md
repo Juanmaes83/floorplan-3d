@@ -2,7 +2,7 @@
 
 **Rama:** `claude/c05-visita-3d`. **Base:** master `6f1794dd59d454bc89887b2e14e34d4fc8f232ef` (C-03 y C-04 integrados).
 
-> **Estado efectivo (02/12/2026):** borrador en #331, **no integrado**. El G7 de Codex sobre `f6a2a4d9` quedó en HOLD por cuatro hallazgos del recorrido del cliente; están corregidos en esta rama (ver [G7 de Codex](#g7-de-codex-sobre-f6a2a4d9-cuatro-hallazgos-y-su-corrección)). El SHA corregido necesita un nuevo G7 de Codex y una nueva autorización expresa del propietario; la anterior cubre solo `f6a2a4d9`. Checkpoint de la sesión: [`CHECKPOINT-REANUDACION.md`](CHECKPOINT-REANUDACION.md).
+> **Estado efectivo (02/12/2026):** borrador en #331, **no integrado**. El G7 de Codex sobre `f6a2a4d9` quedó en HOLD por cuatro hallazgos del recorrido del cliente, corregidos en `befac45b`. La 2.ª revisión de Codex (reentrada táctil sin `click` en Chromium sobre Windows) se corrige en el SHA siguiente; ver [G7 de Codex](#g7-de-codex-sobre-f6a2a4d9-cuatro-hallazgos-y-su-corrección) y [2.ª revisión](#2ª-revisión-de-codex-sobre-befac45b-reentrada-táctil-sin-click). El SHA final necesita un nuevo G7 de Codex y una nueva autorización expresa del propietario; la anterior cubre solo `f6a2a4d9`. Checkpoint: [`CHECKPOINT-REANUDACION.md`](CHECKPOINT-REANUDACION.md).
 
 **Objetivo:** Entregar → «Revisar como cliente» → «Explorar la vivienda». El cliente entra, se orienta, cruza una puerta y sale, y recupera el contexto anterior. La visita tiene un solo sistema de recorrido y cámara, un plano y una salida visible. El recorrido del editor conserva su entrada, sus controles y su retorno.
 
@@ -182,6 +182,30 @@ La prueba existente de Atrás leía `snapshot.revision`. Ahora lee `snapshot.sou
 - Móvil físico: **NOT_RUN**. Atrás del sistema, pantalla completa real y ergonomía siguen en la lista de comprobación de abajo.
 
 **Observación fuera de los cuatro hallazgos (ya presente en `f6a2a4d9`, no cambia en este corte).** Con la tarjeta de entrada abierta, antes de «Empezar», se ve abajo el selector del editor `#modes3d` («Explorar: Vista aérea · Recorrer · Exterior»). Desaparece al pulsar «Empezar». Captura: [`g7/observacion-modes3d-tarjeta-f6a2a4d9.png`](g7/observacion-modes3d-tarjeta-f6a2a4d9.png). Afecta a una superficie con aprobación visual, así que no se toca sin decisión. La propuesta es ocultar `#modes3d` en la visita del cliente también con la tarjeta abierta, como cambio aparte con su prueba de superficie.
+
+### 2.ª revisión de Codex sobre `befac45b`: reentrada táctil sin click
+
+En Chromium 1234 sobre Windows (Playwright 1.62.1, `RENDER_TIME_SCALE=3`), el caso «reentrada inmediata con el dedo» dio 7/8. El toque inmediato tras Atrás llegaba a `#deliveryWalk` como `touchstart` + `touchend`, **sin `click`**. La portada se quedaba abierta y `#walkStart` oculto. Ocurría también con `touchscreen.tap` y sin pantalla completa.
+
+- **En Linux no se reproduce de forma natural:** 6 de 6 toques generan `click`, incluso a 0 ms del deslizamiento.
+- **Descartado en la página:** el fling (la escena tiene `touch-action: none` y el deslizamiento no produce `pointercancel`) y cualquier `preventDefault` táctil (no hay oyentes que lo hagan). La falta del `click` está en cómo el navegador sintetiza el toque.
+- **Corrección** (`js/delivery-client.js`): la portada no depende del `click` sintetizado.
+  - Con el dedo, «Explorar la vivienda» y «Ver la presentación» se activan al levantarlo, si el toque empezó y terminó en el botón.
+  - Un gesto que el navegador convierte en desplazamiento llega como `pointercancel` y no activa nada.
+  - El `click` que llegue después de ese toque se ignora, de modo que un toque es una sola entrada; `visit()` además solo actúa con la portada a la vista.
+  - Teclado (Enter y Espacio) y ratón siguen por `click`.
+  - **Sin clic fantasma.** Al activar en `pointerup`, la portada desaparece antes de que el navegador sintetice el `click` de ese toque. Ese `click` caía sobre la tarjeta de entrada y empezaba el recorrido sin «Empezar». Lo detectaron los casos existentes «Atrás cierra primero la capa…» y «reentrada inmediata con el dedo». Por eso, si el botón ya se activó, su `touchend` cancela el gesto y el navegador no sintetiza ese `click`.
+
+| Caso nuevo (`tests/c05-visita-movil.browser.test.cjs`) | `befac45b` | Corrección |
+|---|---|---|
+| Un toque **sin click sintetizado** (la prueba cancela el `touchend`, condición observada en Windows): abre la visita una vez; tras mirar hacia abajo, Atrás y un único toque inmediato, retoma posición, rumbo e inclinación con una salida y un plano | **falla**: la portada se queda, como en Windows | pasa |
+| «Explorar la vivienda» con el teclado (Enter), una sola vez | — (no hay contador de entradas; el teclado ya funcionaba) | pasa |
+
+El caso «reentrada inmediata con el dedo» se conserva tal cual: primer toque inmediato, sin pausas, segundos toques ni clics forzados. **Pendiente:** el contraste en Windows. El verde de Linux por sí solo no cierra el hallazgo.
+
+`project-first` en `befac45b` se debía a `tests/share-link.browser.test.cjs:65`, que exigía día y mes de dos cifras (la interfaz muestra «1/1/27»). Se corrige en un commit aparte de la misma subida. Ahora comprueba además que la fecha mostrada es la caducidad real de la publicación.
+
+El fallo de `asesor-rubik-live` en el primer intento de `contract` sobre `befac45b` queda registrado como **intermitente observado, causa sin confirmar**: 12/12 en local, y verde en el intento 2.
 
 ## Límites
 

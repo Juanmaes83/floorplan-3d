@@ -23,6 +23,24 @@
  const tx=(es,en,zh)=>({es,en,zh})[lang]||es;
  const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent?.append(n);return n;};
  const btn=(text,parent,cls='btn')=>{const b=el('button',text,parent,cls);b.type='button';return b;};
+ // C-05 · G7 · un toque abre la visita aunque el navegador no sintetice el «click» del toque (Chromium en Windows puede
+ // entregar touchstart y touchend al botón sin click al volver de la visita). Con el dedo, la acción se dispara al
+ // levantarlo si empezó y terminó dentro del botón; un gesto que el navegador convierte en desplazamiento llega como
+ // pointercancel y no hace nada. El click que llegue después de ese toque se ignora: un toque, una sola activación.
+ // Teclado (Enter y Espacio) y ratón siguen yendo por click.
+ let entries=0;
+ function onActivate(b,fn){
+  let down=null,tapped=0;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)down=e.pointerId;});
+  b.addEventListener('pointercancel',e=>{if(e.pointerId===down)down=null;});
+  b.addEventListener('pointerup',e=>{if(e.pointerId!==down)return;down=null;const r=b.getBoundingClientRect(),m=8;
+   if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return;
+   tapped=performance.now();fn();});
+  // El toque ya abrió la visita: su touchend cancela el gesto para que el navegador no sintetice un click que caería sobre
+  // lo que queda debajo (la tarjeta de entrada, que empezaría el recorrido sin «Empezar»).
+  b.addEventListener('touchend',e=>{if(tapped&&performance.now()-tapped<1500&&e.cancelable)e.preventDefault();},{passive:false});
+  b.addEventListener('click',()=>{if(tapped&&performance.now()-tapped<1500){tapped=0;return;}fn();});
+ }
  const touch=matchMedia('(pointer: coarse)').matches;
  const webgl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch{return false;}})();
  // Read in <head> before the app's router rewrites the hash; going back skips the entries the app pushed since.
@@ -64,8 +82,8 @@
   if(state==='no-3d'){
    el('p',tx('Este dispositivo no puede mostrar la visita 3D. Puedes abrirla desde otro ordenador o móvil reciente.','This device cannot show the 3D visit. Open it on another recent computer or phone.','此设备无法显示三维参观。请在其他较新的电脑或手机上打开。'),card,'delivery-note is-warn').id='deliveryNo3d';back(row);return;
   }
-  if(caps.walk){const w=btn(tx('Explorar la vivienda','Explore the home','探索住宅'),row,'btn primary');w.id='deliveryWalk';w.onclick=()=>visit('walk');}
-  if(caps.guided){const g=btn(tx('Ver la presentación','Watch the presentation','观看展示'),row,caps.walk?'btn':'btn primary');g.id='deliveryGuided';g.onclick=()=>visit('guided');}
+  if(caps.walk){const w=btn(tx('Explorar la vivienda','Explore the home','探索住宅'),row,'btn primary');w.id='deliveryWalk';onActivate(w,()=>visit('walk'));}
+  if(caps.guided){const g=btn(tx('Ver la presentación','Watch the presentation','观看展示'),row,caps.walk?'btn':'btn primary');g.id='deliveryGuided';onActivate(g,()=>visit('guided'));}
   back(row);
   const facts=el('ul',undefined,card,'delivery-facts');facts.id='deliveryFacts';
   const rooms=roomNames();if(caps.guided)el('li',tx(`Presentación: ${rooms.length} ${rooms.length===1?'estancia':'estancias'}${snap.presentation.levels.length>1?` en ${snap.presentation.levels.length} plantas`:''} · ${rooms.slice(0,4).join(', ')}${rooms.length>4?'…':''}`,`Presentation: ${rooms.length} room${rooms.length===1?'':'s'}${snap.presentation.levels.length>1?` on ${snap.presentation.levels.length} levels`:''}`,`展示：${rooms.length} 个房间`),facts);
@@ -128,7 +146,8 @@
   visitEntry=false;leave({fromBack:true});
  },true);
  async function visit(kind){
-  const my=++turn;
+  if(mode!=='gate'||gate.hidden)return;   // la portada a la vista es la única puerta de entrada; nunca dos entradas por un gesto
+  entries++;const my=++turn;
   gate.hidden=true;document.documentElement.classList.add('delivery-in-visit');mode=kind;
   enterImmersive();if(!visitEntry){history.pushState({rubikVisit:kind},'');visitEntry=true;}
   try{
@@ -249,6 +268,6 @@
  }
  let interrupted=false;
  addEventListener('webglcontextlost',()=>{if(mode!=='gate'){interrupted=true;leave();}},true);
- window.FloorPlanDeliveryClient={get state(){return gate.dataset.state;},get mode(){return mode;},get snapshot(){return snap&&structuredClone(snap);},get identity(){return identity();},get resume(){return lastPose&&{identity:lastPose.identity,pose:{...lastPose.pose}};},visit,leave,get map(){return map?{open:mapOpen,room:map.dataset.room||null,x:+map.dataset.x,y:+map.dataset.y,angle:+map.dataset.angle}:null;}};
+ window.FloorPlanDeliveryClient={get state(){return gate.dataset.state;},get mode(){return mode;},get snapshot(){return snap&&structuredClone(snap);},get identity(){return identity();},get resume(){return lastPose&&{identity:lastPose.identity,pose:{...lastPose.pose}};},get entries(){return entries;},visit,leave,get map(){return map?{open:mapOpen,room:map.dataset.room||null,x:+map.dataset.x,y:+map.dataset.y,angle:+map.dataset.angle}:null;}};
  if(document.readyState==='complete')load();else addEventListener('load',load,{once:true});
 })();
