@@ -1,0 +1,197 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.FloorPlanPdfMeasurements = api;
+})(globalThis, function () {
+  'use strict';
+
+  const KEY = 'x-pdf-measurements';
+  const CHAPTER = 'pdf-measurements';
+  const UNITS = Object.freeze({area: 'm2', line: 'm', count: 'unit'});
+  const LIMIT = 0.02;
+  const HASH = /^[a-f0-9]{64}$/;
+  const assetKey = hash => 'pdf-measurements/' + hash;
+  const empty = project => ({version: 1, projectId: project.id, revisions: [], measurements: [], bindings: []});
+  const invalid = code => { throw Object.assign(new Error(code), {code}); };
+  const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  const bounds = (a, b, p) => [0, 1].every(i => p[i] >= Math.min(a[i], b[i]) && p[i] <= Math.max(a[i], b[i]));
+
+  function intersects(a, b, c, d) {
+    const abC = cross(a, b, c), abD = cross(a, b, d), cdA = cross(c, d, a), cdB = cross(c, d, b);
+    return (abC * abD < 0 && cdA * cdB < 0)
+      || (abC === 0 && bounds(a, b, c)) || (abD === 0 && bounds(a, b, d))
+      || (cdA === 0 && bounds(c, d, a)) || (cdB === 0 && bounds(c, d, b));
+  }
+
+  function sharedLength(a, b, c, d) {
+    if (Math.abs(cross(a, b, c)) > 1e-8 || Math.abs(cross(a, b, d)) > 1e-8) return false;
+    const axis = Math.abs(b[0] - a[0]) >= Math.abs(b[1] - a[1]) ? 0 : 1;
+    const end = Math.min(Math.max(a[axis], b[axis]), Math.max(c[axis], d[axis]));
+    const start = Math.max(Math.min(a[axis], b[axis]), Math.min(c[axis], d[axis]));
+    return end - start > 1e-6;
+  }
+
+  function points(list, size, min, max = 80) {
+    if (!Array.isArray(list) || list.length < min || list.length > max) invalid('points');
+    const keys = new Set();
+    return list.map(point => {
+      if (!Array.isArray(point) || point.length !== 2 ||
+        !point.every((v, i) => Number.isFinite(v) && v >= 0 && v <= size[i])) invalid('points');
+      const snapped = point.map(v => Math.round(v * 1000) / 1000);
+      if (keys.has(snapped.join(','))) invalid('duplicate-points');
+      keys.add(snapped.join(','));
+      return snapped;
+    });
+  }
+
+  function calibration(primary, check, size) {
+    const refs = [primary, check].map(ref => {
+      if (!Number.isFinite(ref?.metres) || ref.metres <= 0 || ref.metres > 10000) invalid('calibration');
+      const ends = points(ref.points, size, 2, 2);
+      const distance = length(...ends);
+      if (distance < 10) invalid('calibration');
+      return {ends, distance, metres: ref.metres};
+    });
+    const [a, b] = refs;
+    const v = ref => ref.ends[0].map((x, i) => ref.ends[1][i] - x);
+    const [u, w] = refs.map(v);
+    if (Math.abs(u[0] * w[0] + u[1] * w[1]) / (a.distance * b.distance) > 0.9) invalid('orthogonal');
+    const scale = a.metres / a.distance;
+    const error = Math.abs(b.distance * scale / b.metres - 1);
+    if (error - LIMIT > 1e-12) invalid('incompatible-scale');
+    return {primary: {points: a.ends, metres: a.metres}, check: {points: b.ends, metres: b.metres}, scale, error};
+  }
+
+  function edges(path, close) {
+    return (close ? path : path.slice(0, -1)).map((a, i) => [a, path[(i + 1) % path.length]]);
+  }
+
+  function ringArea(path) {
+    const segments = edges(path, true);
+    for (let i = 0; i < segments.length; i++) {
+      for (let j = i + 1; j < segments.length; j++) {
+        const neighbours = j === i + 1 || (i === 0 && j === segments.length - 1);
+        const [a, b] = segments[i], [c, d] = segments[j];
+        if (neighbours ? sharedLength(a, b, c, d) : intersects(a, b, c, d)) invalid('polygon');
+      }
+    }
+    const area = Math.abs(segments.reduce((sum, [[x, y], [u, v]]) => sum + x*v - u*y, 0) / 2);
+    if (area <= 0) invalid('polygon');
+    return area;
+  }
+
+  function contains(ring, point) {
+    const [x, y] = point;
+    let inside = false;
+    for (const [a, b] of edges(ring, true)) {
+      if (cross(a, b, point) === 0 && bounds(a, b, point)) return false;
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  }
+
+  function touch(a, b) {
+    return edges(a, true).some(e => edges(b, true).some(f => intersects(...e, ...f)));
+  }
+
+  function measure(raw, scale, size) {
+    if (!Object.hasOwn(UNITS, raw?.kind)) invalid('measure');
+    const kind = raw.kind, path = points(raw.points, size, {area: 3, line: 2, count: 1}[kind]);
+    if (!Array.isArray(raw.holes) || raw.holes.length > 12 || (kind !== 'area' && raw.holes.length)) invalid('deduction');
+    const holes = raw.holes.map(hole => points(hole, size, 3));
+    let value = path.length;
+    if (kind === 'area') {
+      value = ringArea(path);
+      holes.forEach((hole, index) => {
+        const area = ringArea(hole);
+        if (!hole.every(point => contains(path, point)) || touch(path, hole)
+          || holes.slice(0, index).some(other => touch(other, hole) || contains(other, hole[0]) || contains(hole, other[0]))) invalid('deduction');
+        value -= area;
+      });
+      value *= scale ** 2;
+    }
+    if (kind === 'line') {
+      const segments = edges(path, false);
+      if (segments.some((e, i) => segments.slice(0, i).some(f => sharedLength(...e, ...f)))) invalid('line-overlap');
+      value = segments.reduce((sum, e) => sum + length(...e), 0) * scale;
+    }
+    value = Math.round(value * 1000) / 1000;
+    if (!Number.isFinite(value) || value <= 0) invalid('measure');
+    return {kind, unit: UNITS[kind], points: path, holes, value};
+  }
+
+  function read(project) {
+    const stored = project.extensions?.[KEY];
+    if (!stored || stored.projectId !== project.id) return empty(project);
+    if (stored.version !== 1 || !['revisions', 'measurements', 'bindings'].every(k => Array.isArray(stored[k]))) invalid('storage');
+    return stored;
+  }
+
+  function addRevision(doc, {hash, pages, name}) {
+    if (!HASH.test(hash) || !Number.isSafeInteger(pages) || pages < 1 || pages > 60 || typeof name !== 'string') invalid('pdf');
+    const existing = doc.revisions.find(revision => revision.hash === hash);
+    if (existing) return existing;
+    if (doc.revisions.length >= 12) invalid('revision-limit');
+    const revision = {hash, assetKey: assetKey(hash), pages, name: name.slice(0, 160), number: doc.revisions.length + 1};
+    doc.revisions.push(revision);
+    return revision;
+  }
+
+  function prepare(doc, raw) {
+    const revision = doc.revisions.find(r => r.hash === raw.hash && HASH.test(r.hash) && Number.isSafeInteger(r.number));
+    if (!revision || !Number.isSafeInteger(raw.page) || raw.page < 1 || raw.page > revision.pages
+      || !Array.isArray(raw.size) || raw.size.length !== 2 || !raw.size.every(v => Number.isFinite(v) && v >= 20 && v <= 20000)
+      || ![0, 90, 180, 270].includes(raw.rotation)) invalid('origin');
+    const refs = calibration(raw.primary, raw.check, raw.size);
+    const measured = measure(raw, refs.scale, raw.size);
+    return {hash: revision.hash, page: raw.page, size: raw.size.slice(), rotation: raw.rotation,
+      primary: refs.primary, check: refs.check, error: refs.error, ...measured};
+  }
+
+  function record(doc, raw, id) {
+    const value = prepare(doc, raw);
+    const key = (arr, kind) => {
+      const vertices = arr.map(p => p.join(','));
+      if (kind === 'count') return vertices.sort().join(';');
+      const canonical = path => {
+        const first = kind === 'area' ? path.indexOf(path.slice().sort()[0]) : 0;
+        return path.slice(first).concat(path.slice(0, first)).join(';');
+      };
+      return [canonical(vertices), canonical(vertices.reverse())].sort()[0];
+    };
+    const stableGeometry = m => JSON.stringify([key(m.points,m.kind), m.holes.map(h => key(h,'area')).sort(), m.value]);
+    const match = doc.measurements.find(m => m.hash === value.hash && m.page === value.page && m.kind === value.kind
+      && stableGeometry(m) === stableGeometry(value));
+    if (match) return match;
+    if (doc.measurements.length >= 160 || !/^pdf-[a-zA-Z0-9-]+$/.test(id)) invalid('measurement-limit');
+    const saved = {...value, id};
+    doc.measurements.push(saved);
+    return saved;
+  }
+
+  function bind(doc, itemId, measurementId, unit, title, standalone = false) {
+    const m = doc.measurements.find(row => row.id === measurementId);
+    if (!m || m.unit !== unit || typeof itemId !== 'string' || itemId.length > 200) invalid('binding');
+    if (doc.bindings.some(row => row.measurementId === measurementId && row.itemId !== itemId)) invalid('already-bound');
+    const old = doc.bindings.findIndex(row => row.itemId === itemId);
+    const row = {itemId, measurementId, standalone: standalone || doc.bindings[old]?.standalone === true,
+      ...(title ? {title: title.slice(0, 100)} : {})};
+    if (old < 0) doc.bindings.push(row);
+    else doc.bindings[old] = row;
+    return row;
+  }
+
+  function origin(project, itemId) {
+    try {
+      const doc = read(project), binding = doc.bindings.find(row => row.itemId === itemId);
+      if (!binding) return null;
+      const m = doc.measurements.find(row => row.id === binding.measurementId);
+      const measurement = {...prepare(doc, m), id: m.id};
+      const revision = doc.revisions.find(row => row.hash === m.hash);
+      return {binding, measurement, revision};
+    } catch { return null; }
+  }
+
+  return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin};
+});
