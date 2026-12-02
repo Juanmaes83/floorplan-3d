@@ -1,0 +1,12 @@
+{
+  "engine": "chromium",
+  "version": "153.0.8010.12",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "widthLimit": true,
+  "stockLimit": true,
+  "reopened": true,
+  "exportMatch": true
+}
