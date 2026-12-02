@@ -1,6 +1,6 @@
 # A0 · composición sobre master (preparación, no integración)
 
-> **Estado vigente (03/12/2026):** composición sobre master `935189ce` (#334) con la corrección del aviso de WebKit y, tras el 2.º G7 de Codex sobre `a3a6af47`, el arranque bloqueado en el idioma elegido y la traza ligera de R1-T05. Ver [2.º G7 de Codex sobre `a3a6af47`](#2º-g7-de-codex-sobre-a3a6af47-r1-t05-en-webkit-windows-y-arranque-bloqueado-03122026) y [Corte WebKit sobre master `f8f799d4`](#corte-webkit-sobre-master-f8f799d4-03122026). Dictamen: **HOLD** hasta el nuevo G7 de Codex en WebKit 26.6 sobre Windows. Las secciones sobre `6f1794dd` se conservan como historia.
+> **Estado vigente (03/12/2026):** composición sobre master `935189ce` (#334) con A0, el arranque bloqueado en el idioma elegido y, tras la CI de #335, la corrección de P13 (captura PNG tras girar) y la prueba de UX-08 sincronizada. Ver [CI de #335](#ci-de-335-sobre-cfa8ff24-p13-y-ux-08-03122026), [2.º G7 de Codex](#2º-g7-de-codex-sobre-a3a6af47-r1-t05-en-webkit-windows-y-arranque-bloqueado-03122026) y [Corte WebKit](#corte-webkit-sobre-master-f8f799d4-03122026). Dictamen: **HOLD** hasta la CI de este SHA y el G7 dirigido de Codex en WebKit Windows. Las secciones sobre `6f1794dd` se conservan como historia.
 
 **Qué es:** la puerta de escritores de A0 (#310) recompuesta sobre el master vigente `6f1794dd59d454bc89887b2e14e34d4fc8f232ef`, con sus pruebas ejecutadas en Chromium, Firefox y WebKit. **No** es una PR productiva ni una integración. #310 (`claude/a0-writer-fence-4cd3884` @ `2c7e7739`) se conserva como referencia y no se ha tocado. A0, F0 y su activación conservan sus autorizaciones propias.
 
@@ -272,6 +272,138 @@ En WebKit 26.6 sobre Windows falta comprobar:
 3. la batería de 390×844 y los residuales.
 
 La fusión requiere la autorización de Juanma sobre el SHA final. F0, C-06 y cualquier activación conservan sus gates.
+
+## CI de #335 sobre `cfa8ff24`: P13 y UX-08 (03/12/2026)
+
+**Partida:** [seguimiento de Codex](https://github.com/Juanmaes83/floorplan-3d/blob/8812874ae0846484377f722bdfed51719fbe650d/docs/qa/a0-composicion-6f1794dd/g7-windows-cfa8ff24/SEGUIMIENTO-CI.md). La CI de #335 cerró con 105 comprobaciones correctas, 3 fallidas y 1 omitida; `contract` pasó 73/73 puras y 264/264 de navegador. Los tres rojos son dos problemas:
+- R2 P13 en dos jobs: `presentation-regressions` y `historical (presentation-d)`;
+- UX-08 a 820 × 1180 táctil.
+
+HEAD y base comprobados antes de editar: `cfa8ff24` sobre master `935189ce` (sin cambios).
+
+**Entorno:** el de la CI. Linux, Node 22.13.0, Playwright 1.62.1, Chromium 1234 y `RENDER_TIME_SCALE=3` en Presentación.
+
+### 1 · P13: «Guardar PNG» deshabilitado tras girar de 360 × 800 a 844 × 390 (regresión de A0, corregida)
+
+- **Reproducción:** el caso exacto falla en la candidata en la línea 85, con 90 s de espera y el botón deshabilitado ([`p13-antes-cfa8ff24.tap`](resultados-ci335/p13-antes-cfa8ff24.tap)).
+- **Diagnóstico.** A los 15 s del giro, todas las condiciones de la captura se cumplen:
+  - escenario, lienzo y cámara a 844 × 390;
+  - sin movimiento, WebGL disponible;
+  - sin luz, recorrido ni texturas pendientes.
+
+  Lo que falla es que nadie vuelve a calcular el botón.
+- **Causa.** Desde A0, el escenario 3D aplica su tamaño en el fotograma siguiente a la entrega del `ResizeObserver`, nunca dentro de ella. Presentación, al recibir el `resize` de la ventana:
+  - reencuadraba la vista;
+  - recalculaba la captura en el fotograma siguiente.
+
+  Los dos pasos ocurrían antes de que el lienzo y la cámara tuvieran el tamaño nuevo, y después no había ningún aviso: el botón se quedaba deshabilitado, y la vista podía quedar encuadrada con el aspecto anterior.
+- **Corrección:**
+  - `index.html`: el ajuste del escenario, tras aplicar el tamaño al lienzo, a la capa de etiquetas y a la proyección de la cámara, emite `floorplan-3d-stage-fit`. Lo hace en el mismo fotograma diferido, fuera del callback del `ResizeObserver`.
+  - `js/presentation-ui.js`:
+    - al cambiar el tamaño, la presentación queda «en movimiento», con la captura deshabilitada;
+    - el reencuadre y el recálculo esperan a que el lienzo y la cámara tengan el tamaño efectivo (`stageSettled()`, la misma comprobación que ya usaba la captura) o al aviso `floorplan-3d-stage-fit`;
+    - un giro posterior sustituye al anterior (`movement`), así que prevalece el último tamaño;
+    - cualquier ajuste del escenario con la presentación abierta vuelve a calcular la captura.
+  - Sin esperas fijas ni plazos ampliados.
+- **Prueba nueva:** «R2 P13 capture follows the effective size after turning 360x800 → 844x390 → 360x800».
+  - Recorrido:
+    1. gira a 844 × 390;
+    2. en cuanto el lienzo aplica ese tamaño, sin esperar a la captura, vuelve a 360 × 800.
+  - Un muestreo por fotograma, por `resize` y por ajuste del escenario exige:
+    - captura deshabilitada mientras el lienzo o la cámara no coinciden con el escenario, y mientras se reencuadra;
+    - al quedar estable, 360 × 800, captura habilitada y PNG válido del tamaño que anuncia el botón;
+    - al salir, el proyecto intacto.
+
+| Caso | `cfa8ff24` | Con la corrección |
+|---|---|---|
+| P13 360 × 800 → 844 × 390 (caso exacto, línea 85) | **falla** (90 s, botón deshabilitado) | 2/2, unos 29 s |
+| Giro de ida y vuelta 360 × 800 → 844 × 390 → 360 × 800 | **falla** (botón deshabilitado tras la vuelta) | 3/3 |
+
+### 2 · UX-08 a 820 × 1180 táctil: la lectura se adelantaba al evento (prueba sincronizada; sin defecto funcional)
+
+- **Traza** ([`herramientas/ux08-traza-arrastre.cjs`](herramientas/ux08-traza-arrastre.cjs)). Repite los cuatro pasos de la prueba y registra, con el mismo reloj:
+  - cuándo Node envía cada `touchMove` y cuándo responde CDP;
+  - cuándo llegan `touchmove` y `pointermove` a la página;
+  - la posición del mueble tras procesarlos;
+  - cada cambio de las cifras dibujadas;
+  - cada lectura.
+
+  Con `UX08_CPU_THROTTLE=8` (el renderizador ocho veces más lento, como un runner cargado), el paso 2 se ve así:
+  - CDP confirma el envío a los 11 ms;
+  - el `pointermove` llega a la página a los 230 ms;
+  - la prueba lee a los 84 ms, todavía con la posición del paso 1.
+
+  Salen exactamente las parejas de la CI: `{"top":0,"right":950,"bottom":1370,"left":920}` dos veces y `{"top":150,"right":720,"bottom":1220,"left":1150}` dos veces ([`ux08-traza-th8.json`](resultados-ci335/ux08-traza-th8.json)). Sin ralentizar, las cuatro lecturas son distintas ([`ux08-traza-th1.json`](resultados-ci335/ux08-traza-th1.json)).
+- **No hay cotas congeladas para la persona:**
+  - el editor mueve el mueble y dibuja las cotas en el mismo `pointermove` (`index.html`, manejador del plano);
+  - en todas las lecturas, también en las repetidas, la cifra dibujada es la del núcleo;
+  - en cuanto llega el evento, la cota cambia.
+
+  Por eso no hay corte funcional aparte.
+- **Corrección de la prueba** (`tests/ux08-live-dimensions.browser.test.cjs`, commit propio). Cada paso espera a que la página reciba el `pointermove` del punto enviado; la espera de 60 ms se conserva. Se mantienen la exigencia de al menos tres lecturas distintas y la igualdad de cada cota visible con el núcleo.
+- **Sigue detectando cotas congeladas:** con [`herramientas/ux08-congelar-preload.cjs`](herramientas/ux08-congelar-preload.cjs), que repite el primer dibujo durante el arrastre, la prueba corregida falla en las tres variantes («la cifra es la del núcleo»: 950 frente a 1030).
+
+| Caso (Chromium 1234) | Prueba original | Prueba sincronizada |
+|---|---|---|
+| 820 × 1180 táctil, renderizador 8× más lento ([`ux08/`](resultados-ci335/ux08/)) ([`herramientas/cpu-throttle-preload.cjs`](herramientas/cpu-throttle-preload.cjs)) | **1 de 3 falla**, con las cifras exactas de la CI | 5/5 |
+| 820 × 1180 táctil, sin ralentizar, con 1, 2 y 4 CPU ([`ux08/original-sin-carga-*`](resultados-ci335/ux08/)) | 12/12 (no se reproduce) | — |
+| Las tres variantes, coexistencia y núcleo puro | — | 12/12 |
+| Control negativo: cotas congeladas | — | **0/3**, falla como debe |
+
+### Validación de este corte (Linux · Node 22.13.0 · Playwright 1.62.1 · Chromium 1234)
+
+**Presentación**, con `RENDER_TIME_SCALE=3` ([`resultados-ci335/presentacion/`](resultados-ci335/presentacion/)). Son las suites del job `presentation-regressions` y las que cambian el tamaño durante la presentación, en dos tandas paralelas:
+
+| Suite | Resultado |
+|---|---|
+| `presentation` (partición `presentation-d`; P13 en los cuatro tamaños y la prueba nueva) | 58/60, con P13 y la prueba nueva en verde. Ver abajo los otros dos casos |
+| `presentation-framing` 11/11 · `-batch` 9/9 · `-minimap` 5/5 · `-story` 8/8 · `-overview` 4/4 · `-visit` 6/6 | verde |
+| `presentation-ux-stability` 8/8 · `-reveal` 8/8 · `-route` 8/8 · `-section` 7/7 · `-axon` 9/9 · `-elevation` 10/10 | verde |
+| `presentation-light` 6/6 · `-contact` 5/5 · `material-detail` 5/5 · `building-presentation` 7/7 · `brand` 3/3 · `delivery-image` 4/4 | verde |
+
+Los dos casos rojos de `presentation` no se deben a este cambio:
+- **«3D camera, focus and editor state return after Escape and browser Back»:** falló con las dos tandas en paralelo; aislado pasa 2/2 con la corrección y 2/2 sin ella. Fue la carga.
+- **«R2 P16 long HTML-like room name… 1440x900»:** falla aquí también **sin la corrección**, 2/2: el botón de la parada mide 70,5 px y sobresale 12 px de la tarjeta. En la CI de `cfa8ff24` pasó, así que es propio del entorno local, probablemente las fuentes. La CI de este SHA lo decide.
+
+**A0**, gate en tres navegadores con este cambio ([`resultados-ci335/a0-gate/`](resultados-ci335/a0-gate/); WebKit con los dos controles de entorno declarados):
+
+| Suite | WebKit 26.5 | Chromium 151 | Firefox 153 |
+|---|---|---|---|
+| `a0-writer-fence` 1440 × 900: escritor obsoleto, reapertura R1-T05, arranque bloqueado ES y EN… | 18/18 | 18/18 | 18/18 |
+| `a0-writer-fence` 390 × 844 | 18/18 | 18/18 | 18/18 |
+| `a0-browser-residuals`: aviso de ResizeObserver, escrituras dentro de la entrega, encuadre | 19/19 | 19/19 | 19/19 (3D sin probar en 4 casos: sin WebGL) |
+
+Ningún TAP del gate contiene el aviso «ResizeObserver loop…».
+
+### Para Codex
+
+**Comandos de comprobación en Windows** (PowerShell):
+```powershell
+$env:RENDER_TIME_SCALE='3'; node --test --test-concurrency=1 --test-name-pattern="R2 P13 .*360x800" tests/presentation.browser.test.cjs
+node --test --test-concurrency=1 tests/ux08-live-dimensions.browser.test.cjs tests/ux08-coexistence.browser.test.cjs
+# UX-08 bajo carga (renderizador 8× más lento) y control negativo (debe fallar):
+$env:CPU_THROTTLE='8'; node --require ./docs/qa/a0-composicion-6f1794dd/herramientas/cpu-throttle-preload.cjs --test --test-concurrency=1 --test-name-pattern="820x1180" tests/ux08-live-dimensions.browser.test.cjs; Remove-Item Env:CPU_THROTTLE
+node --require ./docs/qa/a0-composicion-6f1794dd/herramientas/ux08-congelar-preload.cjs --test --test-concurrency=1 tests/ux08-live-dimensions.browser.test.cjs
+```
+
+**Traza de UX-08:**
+```powershell
+$env:UX08_CPU_THROTTLE='8'; node docs/qa/a0-composicion-6f1794dd/herramientas/ux08-traza-arrastre.cjs 820x1180 ux08-traza.json
+```
+
+El G7 dirigido de A0 en WebKit Windows sigue los comandos de la sección del 2.º G7.
+
+### Dictamen: **HOLD** para el G7 de Codex y la CI de este SHA
+
+- **P13:** corregido en el producto, con prueba de ida y vuelta.
+- **UX-08:** la prueba ya espera a la posición efectiva; no hay defecto funcional.
+- **A0:** sin cambios en la puerta de escritores.
+- **Falta:**
+  1. la CI de #335 sobre este SHA;
+  2. el G7 dirigido de Codex en WebKit Windows;
+  3. la autorización de Juanma sobre el SHA final.
+
+F0, C-06 y cualquier activación conservan sus gates.
 
 ## Límites y siguiente acción
 

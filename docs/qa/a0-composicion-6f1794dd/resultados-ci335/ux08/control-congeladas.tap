@@ -1,0 +1,75 @@
+[congelar] cotas congeladas durante el arrastre
+TAP version 13
+# [congelar] cotas congeladas durante el arrastre
+# Subtest: UX-08 cotas en vivo 1440x900 (ratón)
+not ok 1 - UX-08 cotas en vivo 1440x900 (ratón)
+  ---
+  duration_ms: 6796.775174
+  location: '<scratchpad>/wt-pub/tests/ux08-live-dimensions.browser.test.cjs:23:29'
+  failureType: 'testCodeFailure'
+  error: |-
+    paso 1, lado right: la cifra es la del núcleo
+
+    1030 !== 950
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 950
+  actual: 1030
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/ux08-live-dimensions.browser.test.cjs:63:58)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: UX-08 cotas en vivo 390x844 (táctil)
+not ok 2 - UX-08 cotas en vivo 390x844 (táctil)
+  ---
+  duration_ms: 3571.554372
+  location: '<scratchpad>/wt-pub/tests/ux08-live-dimensions.browser.test.cjs:23:29'
+  failureType: 'testCodeFailure'
+  error: |-
+    paso 2, lado top: la cifra es la del núcleo
+
+    0 !== 100
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 100
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/ux08-live-dimensions.browser.test.cjs:63:58)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: UX-08 cotas en vivo 820x1180 (táctil)
+not ok 3 - UX-08 cotas en vivo 820x1180 (táctil)
+  ---
+  duration_ms: 3512.767872
+  location: '<scratchpad>/wt-pub/tests/ux08-live-dimensions.browser.test.cjs:23:29'
+  failureType: 'testCodeFailure'
+  error: |-
+    paso 2, lado top: la cifra es la del núcleo
+
+    0 !== 100
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 100
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/ux08-live-dimensions.browser.test.cjs:63:58)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14390.695358

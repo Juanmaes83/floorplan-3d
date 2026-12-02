@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: overview: the whole duplex level is inside the free region 1440x900
+ok 1 - overview: the whole duplex level is inside the free region 1440x900
+  ---
+  duration_ms: 20800.477501
+  ...
+# Subtest: overview: the whole duplex level is inside the free region 390x844
+ok 2 - overview: the whole duplex level is inside the free region 390x844
+  ---
+  duration_ms: 17957.454157
+  ...
+# Subtest: overview: the whole duplex level is inside the free region 844x390
+ok 3 - overview: the whole duplex level is inside the free region 844x390
+  ---
+  duration_ms: 23185.424433
+  ...
+# Subtest: overview: the example home is inside the free region 1440x900
+ok 4 - overview: the example home is inside the free region 1440x900
+  ---
+  duration_ms: 28083.416747
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90533.038707

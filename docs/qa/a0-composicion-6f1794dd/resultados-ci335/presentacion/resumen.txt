@@ -1,0 +1,21 @@
+presentation # pass 58 # fail 2
+   not ok 28 - R2 P16 long HTML-like room name stays text and controls fit 1440x900
+   not ok 33 - 3D camera, focus and editor state return after Escape and browser Back
+presentation-framing # pass 11 # fail 0
+presentation-batch # pass 9 # fail 0
+presentation-minimap # pass 5 # fail 0
+presentation-story # pass 8 # fail 0
+presentation-overview # pass 4 # fail 0
+presentation-visit # pass 6 # fail 0
+presentation-ux-stability # pass 8 # fail 0
+presentation-reveal # pass 8 # fail 0
+presentation-route # pass 8 # fail 0
+presentation-section # pass 7 # fail 0
+presentation-axon # pass 9 # fail 0
+presentation-elevation # pass 10 # fail 0
+presentation-light # pass 6 # fail 0
+presentation-contact # pass 5 # fail 0
+material-detail # pass 5 # fail 0
+building-presentation # pass 7 # fail 0
+brand # pass 3 # fail 0
+delivery-image # pass 4 # fail 0

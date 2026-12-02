@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: R3 M11 batch ZIP contains ordered real views and restores 1440x900
+ok 1 - R3 M11 batch ZIP contains ordered real views and restores 1440x900
+  ---
+  duration_ms: 73050.483331
+  ...
+# Subtest: R3 M11 batch ZIP contains ordered real views and restores 390x844
+ok 2 - R3 M11 batch ZIP contains ordered real views and restores 390x844
+  ---
+  duration_ms: 43418.536829
+  ...
+# Subtest: R3 M11 batch ZIP contains ordered real views and restores 844x390
+ok 3 - R3 M11 batch ZIP contains ordered real views and restores 844x390
+  ---
+  duration_ms: 50287.745607
+  ...
+# Subtest: R3 M11 batch ZIP contains ordered real views and restores 360x800
+ok 4 - R3 M11 batch ZIP contains ordered real views and restores 360x800
+  ---
+  duration_ms: 41112.531418
+  ...
+# Subtest: R8 M20 portable ZIP binds source image, exact revision and clean editable reimport
+ok 5 - R8 M20 portable ZIP binds source image, exact revision and clean editable reimport
+  ---
+  duration_ms: 73047.859477
+  ...
+# Subtest: R3 M11 cancellation produces no partial ZIP and restores the active camera
+ok 6 - R3 M11 cancellation produces no partial ZIP and restores the active camera
+  ---
+  duration_ms: 25695.466029
+  ...
+# Subtest: R3 M11 resize cancels the ZIP and leaves a correctly sized 3D scene
+ok 7 - R3 M11 resize cancels the ZIP and leaves a correctly sized 3D scene
+  ---
+  duration_ms: 25481.822882
+  ...
+# Subtest: R3 M11 keeps hostile room labels in the manifest and safe ZIP paths
+ok 8 - R3 M11 keeps hostile room labels in the manifest and safe ZIP paths
+  ---
+  duration_ms: 49143.267347
+  ...
+# Subtest: R3 M11 Escape during batch restores 2D without a partial download
+ok 9 - R3 M11 Escape during batch restores 2D without a partial download
+  ---
+  duration_ms: 25066.588041
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 406917.824446

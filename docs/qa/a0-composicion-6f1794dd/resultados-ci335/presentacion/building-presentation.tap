@@ -1,0 +1,45 @@
+TAP version 13
+# Subtest: two-level building: one presentation and one batch with both levels 1440x900
+ok 1 - two-level building: one presentation and one batch with both levels 1440x900
+  ---
+  duration_ms: 62448.395323
+  ...
+# Subtest: two-level building: one presentation and one batch with both levels 390x844
+ok 2 - two-level building: one presentation and one batch with both levels 390x844
+  ---
+  duration_ms: 36433.788665
+  ...
+# Subtest: two-level building: one presentation and one batch with both levels 844x390
+ok 3 - two-level building: one presentation and one batch with both levels 844x390
+  ---
+  duration_ms: 35470.384079
+  ...
+# Subtest: equal room IDs and names on both levels: distinct stops, buttons, views and files
+ok 4 - equal room IDs and names on both levels: distinct stops, buttons, views and files
+  ---
+  duration_ms: 42221.721009
+  ...
+# Subtest: professional brand reaches both levels of the building presentation batch
+ok 5 - professional brand reaches both levels of the building presentation batch
+  ---
+  duration_ms: 41018.738677
+  ...
+# Subtest: pending distribution: no presentation, and no batch or PNG through any path
+ok 6 - pending distribution: no presentation, and no batch or PNG through any path
+  ---
+  duration_ms: 19085.594718
+  ...
+# Subtest: single-level project: same plan and batch format as before
+ok 7 - single-level project: same plan and batch format as before
+  ---
+  duration_ms: 66348.918964
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 303770.598493

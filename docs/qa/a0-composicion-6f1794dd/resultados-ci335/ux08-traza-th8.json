@@ -1,0 +1,270 @@
+{
+ "viewport": "820x1180",
+ "throttle": 8,
+ "sync": false,
+ "distinctReadings": 3,
+ "steps": [
+  {
+   "step": 1,
+   "sentAt": 0,
+   "ackedAfter": 128,
+   "pointermoveAfter": 11,
+   "readAfter": 226,
+   "readBeforeEvent": false,
+   "got": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   },
+   "matchesCore": true
+  },
+  {
+   "step": 2,
+   "sentAt": 0,
+   "ackedAfter": 11,
+   "pointermoveAfter": 230,
+   "readAfter": 84,
+   "readBeforeEvent": true,
+   "got": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   },
+   "matchesCore": true
+  },
+  {
+   "step": 3,
+   "sentAt": 0,
+   "ackedAfter": 346,
+   "pointermoveAfter": 361,
+   "readAfter": 480,
+   "readBeforeEvent": false,
+   "got": {
+    "top": 150,
+    "right": 720,
+    "bottom": 1220,
+    "left": 1150
+   },
+   "matchesCore": true
+  },
+  {
+   "step": 4,
+   "sentAt": 0,
+   "ackedAfter": 37,
+   "pointermoveAfter": 39,
+   "readAfter": 228,
+   "readBeforeEvent": false,
+   "got": {
+    "top": 200,
+    "right": 600,
+    "bottom": 1170,
+    "left": 1270
+   },
+   "matchesCore": true
+  }
+ ],
+ "sent": [
+  {
+   "step": 1,
+   "t": 1796229071160,
+   "acked": 1796229071288,
+   "x": 424,
+   "y": 608
+  },
+  {
+   "step": 2,
+   "t": 1796229071396,
+   "acked": 1796229071407,
+   "x": 438,
+   "y": 614
+  },
+  {
+   "step": 3,
+   "t": 1796229071493,
+   "acked": 1796229071839,
+   "x": 452,
+   "y": 620
+  },
+  {
+   "step": 4,
+   "t": 1796229071981,
+   "acked": 1796229072018,
+   "x": 466,
+   "y": 626
+  }
+ ],
+ "read": [
+  {
+   "step": 1,
+   "t": 1796229071386.0999,
+   "got": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   },
+   "want": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   },
+   "cx": 8420,
+   "cy": 1000
+  },
+  {
+   "step": 2,
+   "t": 1796229071479.5999,
+   "got": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   },
+   "want": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   },
+   "cx": 8420,
+   "cy": 1000
+  },
+  {
+   "step": 3,
+   "t": 1796229071972.5,
+   "got": {
+    "top": 150,
+    "right": 720,
+    "bottom": 1220,
+    "left": 1150
+   },
+   "want": {
+    "top": 150,
+    "right": 720,
+    "bottom": 1220,
+    "left": 1150
+   },
+   "cx": 8650,
+   "cy": 1150
+  },
+  {
+   "step": 4,
+   "t": 1796229072209.0999,
+   "got": {
+    "top": 200,
+    "right": 600,
+    "bottom": 1170,
+    "left": 1270
+   },
+   "want": {
+    "top": 200,
+    "right": 600,
+    "bottom": 1170,
+    "left": 1270
+   },
+   "cx": 8770,
+   "cy": 1200
+  }
+ ],
+ "received": [
+  {
+   "t": 1796229071170.7998,
+   "type": "pointermove",
+   "x": 424,
+   "y": 608
+  },
+  {
+   "t": 1796229071626.0999,
+   "type": "pointermove",
+   "x": 438,
+   "y": 614
+  },
+  {
+   "t": 1796229071854,
+   "type": "pointermove",
+   "x": 452,
+   "y": 620
+  },
+  {
+   "t": 1796229072020.2,
+   "type": "pointermove",
+   "x": 466,
+   "y": 626
+  }
+ ],
+ "applied": [
+  {
+   "t": 1796229071286.0999,
+   "x": 424,
+   "y": 608,
+   "cx": 8420,
+   "cy": 1000
+  },
+  {
+   "t": 1796229071753.5,
+   "x": 438,
+   "y": 614,
+   "cx": 8530,
+   "cy": 1100
+  },
+  {
+   "t": 1796229071932.9,
+   "x": 452,
+   "y": 620,
+   "cx": 8650,
+   "cy": 1150
+  },
+  {
+   "t": 1796229072161.5999,
+   "x": 466,
+   "y": 626,
+   "cx": 8770,
+   "cy": 1200
+  }
+ ],
+ "drawn": [
+  {
+   "t": 1796229071283.9,
+   "dims": {
+    "top": 0,
+    "right": 950,
+    "bottom": 1370,
+    "left": 920
+   }
+  },
+  {
+   "t": 1796229071753.5,
+   "dims": {
+    "top": 100,
+    "right": 840,
+    "bottom": 1270,
+    "left": 1030
+   }
+  },
+  {
+   "t": 1796229071925.7,
+   "dims": {
+    "top": 150,
+    "right": 720,
+    "bottom": 1220,
+    "left": 1150
+   }
+  },
+  {
+   "t": 1796229072161.5999,
+   "dims": {
+    "top": 200,
+    "right": 600,
+    "bottom": 1170,
+    "left": 1270
+   }
+  },
+  {
+   "t": 1796229073302.5999,
+   "dims": {}
+  }
+ ]
+}

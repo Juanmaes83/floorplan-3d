@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: UX-08 + R03 + R02-A, escritorio con ratón: cotas en la estancia con techo, sin tocar techo ni interior; nada llega a exportaciones; reabrir
+ok 1 - UX-08 + R03 + R02-A, escritorio con ratón: cotas en la estancia con techo, sin tocar techo ni interior; nada llega a exportaciones; reabrir
+  ---
+  duration_ms: 17833.66887
+  ...
+# Subtest: UX-08 + R02-A en móvil 390×844 con táctil real: cotas al arrastrar en la estancia con techo, techo intacto
+ok 2 - UX-08 + R02-A en móvil 390×844 con táctil real: cotas al arrastrar en la estancia con techo, techo intacto
+  ---
+  duration_ms: 8367.907477
+  ...
+# Subtest: UX-08 cotas en vivo 1440x900 (ratón)
+ok 3 - UX-08 cotas en vivo 1440x900 (ratón)
+  ---
+  duration_ms: 14632.39284
+  ...
+# Subtest: UX-08 cotas en vivo 390x844 (táctil)
+ok 4 - UX-08 cotas en vivo 390x844 (táctil)
+  ---
+  duration_ms: 5760.707281
+  ...
+# Subtest: UX-08 cotas en vivo 820x1180 (táctil)
+ok 5 - UX-08 cotas en vivo 820x1180 (táctil)
+  ---
+  duration_ms: 5887.751842
+  ...
+# Subtest: UX-08 estancia rectangular, mueble alineado: espacio libre delante de cada lado, en mm
+ok 6 - UX-08 estancia rectangular, mueble alineado: espacio libre delante de cada lado, en mm
+  ---
+  duration_ms: 1.961296
+  ...
+# Subtest: UX-08 mueble girado: las cotas siguen los lados de la huella orientada (la misma que layout-review y R03)
+ok 7 - UX-08 mueble girado: las cotas siguen los lados de la huella orientada (la misma que layout-review y R03)
+  ---
+  duration_ms: 5.875193
+  ...
+# Subtest: UX-08 estancia irregular (en L): el hueco es el real delante de todo el lado, no el de la caja de la estancia
+ok 8 - UX-08 estancia irregular (en L): el hueco es el real delante de todo el lado, no el de la caja de la estancia
+  ---
+  duration_ms: 0.803468
+  ...
+# Subtest: UX-08 junto a un muro: 0 mm, y sin confundir el muro contiguo con el que está delante
+ok 9 - UX-08 junto a un muro: 0 mm, y sin confundir el muro contiguo con el que está delante
+  ---
+  duration_ms: 0.222227
+  ...
+# Subtest: UX-08 sin referencia fiable no hay cifra: fuera, cruzando, en dos estancias, invadiendo un muro o con datos inválidos
+ok 10 - UX-08 sin referencia fiable no hay cifra: fuera, cruzando, en dos estancias, invadiendo un muro o con datos inválidos
+  ---
+  duration_ms: 0.689132
+  ...
+# Subtest: UX-08 milímetros reales: las cifras no dependen del zoom; el zoom solo cambia el tamaño del dibujo
+ok 11 - UX-08 milímetros reales: las cifras no dependen del zoom; el zoom solo cambia el tamaño del dibujo
+  ---
+  duration_ms: 1.309345
+  ...
+# Subtest: UX-08 solo lectura: no muta la geometría ni el mueble, y con el proyecto de ejemplo mide sus estancias reales
+ok 12 - UX-08 solo lectura: no muta la geometría ni el mueble, y con el proyecto de ejemplo mide sus estancias reales
+  ---
+  duration_ms: 53.181884
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 53669.892226

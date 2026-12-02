@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: M10 reveals only active room and restores 1440x900
+ok 1 - M10 reveals only active room and restores 1440x900
+  ---
+  duration_ms: 35061.219896
+  ...
+# Subtest: M10 reveals only active room and restores 390x844
+ok 2 - M10 reveals only active room and restores 390x844
+  ---
+  duration_ms: 25026.486744
+  ...
+# Subtest: M10 reveals only active room and restores 844x390
+ok 3 - M10 reveals only active room and restores 844x390
+  ---
+  duration_ms: 25300.196872
+  ...
+# Subtest: M10 reveals only active room and restores 360x800
+ok 4 - M10 reveals only active room and restores 360x800
+  ---
+  duration_ms: 27063.114825
+  ...
+# Subtest: M10 separates shared wall faces and preserves a concave floor
+ok 5 - M10 separates shared wall faces and preserves a concave floor
+  ---
+  duration_ms: 73418.987293
+  ...
+# Subtest: M10 reduced motion skips overlay and close cancels active reveal
+ok 6 - M10 reduced motion skips overlay and close cancels active reveal
+  ---
+  duration_ms: 21913.120989
+  ...
+# Subtest: M10 keeps an authorized GLB and returns to the existing 3D camera
+ok 7 - M10 keeps an authorized GLB and returns to the existing 3D camera
+  ---
+  duration_ms: 23280.388258
+  ...
+# Subtest: M10 context loss during reveal releases overlays and keeps the document
+ok 8 - M10 context loss during reveal releases overlays and keeps the document
+  ---
+  duration_ms: 17156.041331
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 248811.291974

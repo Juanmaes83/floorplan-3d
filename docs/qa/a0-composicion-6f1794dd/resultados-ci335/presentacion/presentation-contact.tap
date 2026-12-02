@@ -1,0 +1,35 @@
+TAP version 13
+# Subtest: M15 contact shade is bounded and reversible 1440x900
+ok 1 - M15 contact shade is bounded and reversible 1440x900
+  ---
+  duration_ms: 54615.886661
+  ...
+# Subtest: M15 contact shade is bounded and reversible 390x844
+ok 2 - M15 contact shade is bounded and reversible 390x844
+  ---
+  duration_ms: 28219.620245
+  ...
+# Subtest: M15 contact shade is bounded and reversible 844x390
+ok 3 - M15 contact shade is bounded and reversible 844x390
+  ---
+  duration_ms: 27112.248425
+  ...
+# Subtest: M15 contact shade is bounded and reversible 360x800
+ok 4 - M15 contact shade is bounded and reversible 360x800
+  ---
+  duration_ms: 30147.515864
+  ...
+# Subtest: M15 empty scene uses base renderer and overlapping furniture stays in one room
+ok 5 - M15 empty scene uses base renderer and overlapping furniture stays in one room
+  ---
+  duration_ms: 29031.178855
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169720.143966

@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: M18 interior route and return 1440x900
+ok 1 - M18 interior route and return 1440x900
+  ---
+  duration_ms: 79980.324412
+  ...
+# Subtest: M18 interior route and return 390x844
+ok 2 - M18 interior route and return 390x844
+  ---
+  duration_ms: 61115.014164
+  ...
+# Subtest: M18 interior route and return 844x390
+ok 3 - M18 interior route and return 844x390
+  ---
+  duration_ms: 67424.545982
+  ...
+# Subtest: M18 interior route and return 360x800
+ok 4 - M18 interior route and return 360x800
+  ---
+  duration_ms: 51832.914553
+  ...
+# Subtest: M18 declares aerial when furniture blocks the entrance and restores camera
+ok 5 - M18 declares aerial when furniture blocks the entrance and restores camera
+  ---
+  duration_ms: 58443.632621
+  ...
+# Subtest: M18 reduced motion, missing entrance and context loss stay recoverable
+ok 6 - M18 reduced motion, missing entrance and context loss stay recoverable
+  ---
+  duration_ms: 61504.567375
+  ...
+# Subtest: M18 Escape and browser Back cancel active walking without a late camera move
+ok 7 - M18 Escape and browser Back cancel active walking without a late camera move
+  ---
+  duration_ms: 57964.773232
+  ...
+# Subtest: M18 returns to the preexisting 3D camera and door state
+ok 8 - M18 returns to the preexisting 3D camera and door state
+  ---
+  duration_ms: 58449.033111
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 497228.826705

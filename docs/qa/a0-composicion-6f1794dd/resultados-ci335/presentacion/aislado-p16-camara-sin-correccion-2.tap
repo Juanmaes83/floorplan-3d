@@ -1,0 +1,32 @@
+TAP version 13
+# Subtest: R2 P16 long HTML-like room name stays text and controls fit 1440x900
+not ok 1 - R2 P16 long HTML-like room name stays text and controls fit 1440x900
+  ---
+  duration_ms: 22361.342388
+  location: '<scratchpad>/wt-pub/tests/presentation.browser.test.cjs:300:118'
+  failureType: 'testCodeFailure'
+  error: 'selected stop remains visible within card {"viewport":{"width":1440,"height":900},"card":{"x":1108,"y":62,"width":320,"height":820,"top":62,"right":1428,"bottom":882,"left":1108},"close":{"x":1125,"y":107,"width":108.65625,"height":44,"top":107,"right":1233.65625,"bottom":151,"left":1125},"stop":{"x":1125,"y":824,"width":286,"height":70.5,"top":824,"right":1411,"bottom":894.5,"left":1125},"stopContentFits":true,"overflow":false}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/presentation.browser.test.cjs:321:9)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: 3D camera, focus and editor state return after Escape and browser Back
+ok 2 - 3D camera, focus and editor state return after Escape and browser Back
+  ---
+  duration_ms: 39789.779626
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62562.86868
