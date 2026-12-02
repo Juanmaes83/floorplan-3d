@@ -4,7 +4,7 @@ const fs=require('node:fs/promises');
 const path=require('node:path');
 const os=require('node:os');
 const crypto=require('node:crypto');
-const {chromium}=require('playwright');
+const {launch}=require('./verify_browser.cjs');
 const out=process.env.RUBIK_SCULPT_EVIDENCE||path.join(os.tmpdir(),'rubik-sculpt-search-'+process.pid);
 const url=process.env.RUBIK_SCULPT_URL||'http://127.0.0.1:8765';
 
@@ -15,7 +15,7 @@ async function search(page,query,status) {
 }
 (async()=>{
   await fs.mkdir(out,{recursive:true});
-  const browser=await chromium.launch({channel:'chrome'});
+  const browser=await launch();
   const page=await browser.newPage({viewport:{width:1440,height:950}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   try{

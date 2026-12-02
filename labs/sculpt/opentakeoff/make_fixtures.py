@@ -4,9 +4,11 @@ from subprocess import run
 from tempfile import TemporaryDirectory
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import ArrayObject, BooleanObject, DictionaryObject, NameObject, TextStringObject
 
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen.canvas import Canvas
+from PIL import Image
 
 ROOT = Path(__file__).parent / "fixtures"
 W, H = 720, 480
@@ -126,6 +128,50 @@ def make_symbols():
     c.save()
 
 
+def make_layers():
+    from io import BytesIO
+    data=BytesIO()
+    c=Canvas(data,pagesize=(W,H),invariant=1)
+    c.setFont("Helvetica-Bold",22)
+    c.drawString(46,428,"L-01 · Plano con capas PDF")
+    c.setFont("Helvetica",11)
+    c.drawString(46,402,"La capa de muros y la de mobiliario se pueden inspeccionar por separado.")
+    c._code.append("/OC /Walls BDC")
+    c.setFillColor(HexColor("#304f58"))
+    c.rect(103,150,20,190,fill=1,stroke=0)
+    c.rect(103,320,380,20,fill=1,stroke=0)
+    c.rect(463,150,20,190,fill=1,stroke=0)
+    c.rect(103,150,380,20,fill=1,stroke=0)
+    c._code.append("EMC")
+    c._code.append("/OC /Furniture BDC")
+    c.setFillColor(HexColor("#af6436"))
+    c.rect(145,265,90,35,fill=1,stroke=0)
+    c.circle(330,226,28,fill=1,stroke=0)
+    c._code.append("EMC")
+    c.save()
+    data.seek(0)
+    writer=PdfWriter()
+    page=writer.add_page(PdfReader(data).pages[0])
+    groups=DictionaryObject()
+    for key,label in (("/Walls","Muros"),("/Furniture","Mobiliario")):
+        group=DictionaryObject({NameObject("/Type"):NameObject("/OCG"),NameObject("/Name"):TextStringObject(label)})
+        groups[NameObject(key)]=writer._add_object(group)
+    refs=ArrayObject(list(groups.values()))
+    page["/Resources"][NameObject("/Properties")]=groups
+    writer.root_object[NameObject("/OCProperties")]=DictionaryObject({
+        NameObject("/OCGs"):refs,NameObject("/D"):DictionaryObject({
+            NameObject("/Order"):refs,NameObject("/ON"):refs,NameObject("/BaseState"):NameObject("/ON"),
+        }),
+    })
+    writer.write(ROOT/"capas.pdf")
+
+
+def make_recortes():
+    with Image.open(ROOT/"exp-planta-r1.png") as original:
+        original.crop((0,0,660,640)).save(ROOT/"recorte-a.png")
+        original.crop((200,0,960,640)).resize((608,512),Image.Resampling.LANCZOS).transpose(Image.Transpose.ROTATE_90).save(ROOT/"recorte-b.png")
+
+
 def make_catalogue():
     from sheet_sources import SHEETS
     with TemporaryDirectory() as temp:
@@ -143,11 +189,13 @@ def make_catalogue():
         writer.write(ROOT / "scan-rotado.pdf")
     make_finish_schedule()
     make_symbols()
+    make_layers()
     for key, sheet in SHEETS.items():
         if key in {"vector", "scan"}:
             continue
         run(["pdftoppm", "-r", "96", "-f", str(sheet.page), "-l", str(sheet.page),
              "-singlefile", "-png", str(sheet.pdf), str(ROOT / key)], check=True)
+    make_recortes()
 
 
 def make_original_plans():
@@ -170,14 +218,20 @@ if __name__ == "__main__":
     parser.add_argument("--catalogue-only", action="store_true", help="Conserva los dos PDF de los ensayos anteriores.")
     parser.add_argument("--schedule-only", action="store_true", help="Genera únicamente el cuadro de acabados.")
     parser.add_argument("--symbols-only", action="store_true", help="Genera únicamente la hoja de símbolos.")
+    parser.add_argument("--layers-only", action="store_true", help="Genera únicamente la hoja de capas.")
+    parser.add_argument("--stitch-only", action="store_true", help="Genera únicamente los recortes de registro.")
     args = parser.parse_args()
-    if args.schedule_only or args.symbols_only:
+    if args.stitch_only:
+        make_recortes()
+    elif args.schedule_only or args.symbols_only or args.layers_only:
         if args.schedule_only:
             make_finish_schedule()
         if args.symbols_only:
             make_symbols()
+        if args.layers_only:
+            make_layers()
         from sheet_sources import SHEETS
-        selected = (["acabados-planta","acabados-alta"] if args.schedule_only else []) + (["symbols"] if args.symbols_only else [])
+        selected = (["acabados-planta","acabados-alta"] if args.schedule_only else []) + (["symbols"] if args.symbols_only else []) + (["layers"] if args.layers_only else [])
         for key in selected:
             sheet=SHEETS[key]
             run(["pdftoppm","-r","96","-f",str(sheet.page),"-l",str(sheet.page),"-singlefile","-png",str(sheet.pdf),str(ROOT/key)],check=True)

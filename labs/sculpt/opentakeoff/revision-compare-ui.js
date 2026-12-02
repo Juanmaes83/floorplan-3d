@@ -1,6 +1,6 @@
 'use strict';
 
-function setupRevisionCompare({getSheets, currentSheet, savedReport, openSheet, busy, reportDownload}) {
+function setupRevisionCompare({getSheets, currentSheet, savedReport, openSheet, busy, reportDownload, redraw}) {
   const el = id => document.getElementById(id);
   const dialog = el('compareDialog'), before = el('compareBefore'), after = el('compareAfter');
   const aligned = el('compareAligned'), run = el('compareRun'), save = el('compareExport'), origin = el('compareOrigin');
@@ -8,7 +8,7 @@ function setupRevisionCompare({getSheets, currentSheet, savedReport, openSheet, 
   const units = {m2: 'm²', m: 'm', unit: 'ud'};
   const kinds = {area: 'Superficie', line: 'Longitud', count: 'Recuento'};
   const number = new Intl.NumberFormat('es-ES', {maximumFractionDigits: 3});
-  let candidates = [], result, sequence = 0;
+  let candidates = [], result, latest, sequence = 0;
 
   function draw(parent, sheet, rects, color) {
     const append = (tag, attrs) => {
@@ -83,13 +83,16 @@ function setupRevisionCompare({getSheets, currentSheet, savedReport, openSheet, 
     run.disabled = true;
     el('compareStatus').textContent = 'Analizando las diferencias de tinta…';
     try {
+      const applied=savedReport(old);
       const response = await fetch('/api/compare', {method:'POST', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({before:old.key,after:next.key,confirmAlignment:aligned.checked,applied:savedReport(old)})});
+        body:JSON.stringify({before:old.key,after:next.key,confirmAlignment:aligned.checked,applied})});
       const data = await response.json();
       if (ticket !== sequence || !dialog.open) return;
       if (!response.ok) throw new Error(data.error);
       result = data;
       const affected = result.measurements.filter(trace => trace.status === 'review').length;
+      latest = {old,next,applied:JSON.stringify(applied),affected};
+      redraw();
       el('compareStatus').textContent = (affected ? affected + (affected === 1 ? ' medición requiere revisión.' : ' mediciones requieren revisión.')
         : result.measurements.length ? 'Sin cambios detectados sobre las mediciones aplicadas.'
           : 'La revisión anterior no tiene mediciones aplicadas para contrastar.') + ' El presupuesto aplicado se conserva.';
@@ -105,5 +108,11 @@ function setupRevisionCompare({getSheets, currentSheet, savedReport, openSheet, 
     control.hidden = !active.measurable || getSheets().filter(sheet => sheet.measurable &&
       sheet.document === active.document && sheet.id === active.id).length < 2;
     control.disabled = busy();
+    const alert=el('comparisonBudget');
+    const relevant=latest&&[latest.old.key,latest.next.key].includes(active.key)
+      && latest.applied===JSON.stringify(savedReport(latest.old));
+    alert.hidden=!relevant||!latest.affected;
+    if(!alert.hidden)alert.textContent=latest.affected+(latest.affected===1?' medición de ':' mediciones de ')+latest.old.revision+
+      ' por revisar frente a '+latest.next.revision+'. Se conserva el presupuesto aplicado.';
   };
 }

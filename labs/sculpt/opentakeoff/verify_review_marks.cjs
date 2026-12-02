@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const {chromium} = require('playwright');
+const {launch}=require('./verify_browser.cjs');
 
 const output = process.env.RUBIK_SCULPT_EVIDENCE || path.join(os.tmpdir(), 'rubik-sculpt-marks-' + process.pid);
 const url = process.env.RUBIK_SCULPT_URL || 'http://127.0.0.1:8765';
@@ -40,7 +40,7 @@ async function download(page, selector, name) {
 
 (async () => {
   await fs.mkdir(output,{recursive:true});
-  const browser=await chromium.launch({channel:'chrome'});
+  const browser=await launch();
   const ctx=await browser.newContext({viewport:{width:1440,height:1000},
     ...(process.env.RUBIK_SCULPT_RECORD==='1'?{recordVideo:{dir:output,size:{width:1280,height:888}}}:{})});
   const page=await ctx.newPage(), errors=[];

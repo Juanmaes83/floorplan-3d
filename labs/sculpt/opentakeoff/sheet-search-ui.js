@@ -4,15 +4,10 @@ function setupSheetSearch({sheets, current, onCitation, download}) {
   const el=id=>document.getElementById(id);
   const dialog=el('sheetSearch'), query=el('sheetSearchQuery'), results=el('sheetSearchResults'), note=el('sheetSearchStatus');
   const copy=el('sheetSearchSave');
-  let token=0, matched=null, worker;
+  let token=0, matched=null;
   const normalized=value=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
   const words=value=>normalized(value).match(/[\p{L}\p{N}]+/gu)||[];
-  const lib=()=>worker ||= import('/pdfjs/pdf.min.mjs').then(pdf=>{
-    pdf.GlobalWorkerOptions.workerSrc='/pdfjs/pdf.worker.min.mjs';return pdf;
-  });
   const cache=new Map();
-  const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
-    byte=>byte.toString(16).padStart(2,'0')).join('');
 
   function bounds(item, styles, viewport) {
     const [a,b,c,d,x,y]=item.transform, width=Math.hypot(a,b), height=Math.hypot(c,d);
@@ -27,12 +22,7 @@ function setupSheetSearch({sheets, current, onCitation, download}) {
     return result[2]>result[0]&&result[3]>result[1]?result:null;
   }
   async function index(sheet) {
-    const pdfjs=await lib();
-    const response=await fetch(sheet.pdf);
-    if(!response.ok)throw Error('No se pudo leer el PDF fuente.');
-    const bytes=await response.arrayBuffer();
-    if(await digest(bytes)!==sheet.sourceSha256)throw Error('La huella del PDF cambió. Vuelve a abrir la hoja.');
-    const task=pdfjs.getDocument({data:new Uint8Array(bytes),isEvalSupported:false});
+    const task=await openVerifiedSheet(sheet);
     try {
       const page=await (await task.promise).getPage(sheet.page), viewport=page.getViewport({scale:1});
       const text=await page.getTextContent();

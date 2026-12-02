@@ -1,0 +1,67 @@
+{
+  "widthMm": 2000,
+  "stepMm": 100,
+  "repeatMm": 200,
+  "trimMm": 25,
+  "bandLayout": [
+    {
+      "usedWidthMm": 1800,
+      "maxLengthMm": 3150,
+      "pieces": [
+        {
+          "id": "P1",
+          "name": "Estar, banda principal",
+          "widthMm": 1050,
+          "lengthMm": 3100,
+          "cutWidthMm": 1100,
+          "cutLengthMm": 3150,
+          "xMm": 0
+        },
+        {
+          "id": "P2",
+          "name": "Estar, banda lateral",
+          "widthMm": 650,
+          "lengthMm": 2500,
+          "cutWidthMm": 700,
+          "cutLengthMm": 2550,
+          "xMm": 1100
+        }
+      ],
+      "alignmentOffcutMm": 0,
+      "yMm": 0
+    },
+    {
+      "usedWidthMm": 1750,
+      "maxLengthMm": 2350,
+      "pieces": [
+        {
+          "id": "P3",
+          "name": "Distribuidor",
+          "widthMm": 950,
+          "lengthMm": 2300,
+          "cutWidthMm": 1000,
+          "cutLengthMm": 2350,
+          "xMm": 0
+        },
+        {
+          "id": "P4",
+          "name": "Vestíbulo",
+          "widthMm": 700,
+          "lengthMm": 1700,
+          "cutWidthMm": 750,
+          "cutLengthMm": 1750,
+          "xMm": 1000
+        }
+      ],
+      "alignmentOffcutMm": 50,
+      "yMm": 3200
+    }
+  ],
+  "cutLengthMm": 5550,
+  "purchaseLengthMm": 5600,
+  "netAreaM2": 8.255,
+  "purchaseAreaM2": 11.2,
+  "differenceAreaM2": 2.945,
+  "direction": "locked",
+  "method": "first-fit-length"
+}

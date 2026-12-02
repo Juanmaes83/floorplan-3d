@@ -3,12 +3,12 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const {chromium} = require('playwright');
+const {launch}=require('./verify_browser.cjs');
 const out = process.env.RUBIK_SCULPT_EVIDENCE || path.join(os.tmpdir(), 'rubik-sculpt-finishes-'+process.pid);
 const url = process.env.RUBIK_SCULPT_URL || 'http://127.0.0.1:8765';
 (async () => {
   await fs.mkdir(out,{recursive:true});
-  const browser=await chromium.launch({channel:'chrome'});
+  const browser=await launch();
   try {
     const page=await browser.newPage({viewport:{width:1440,height:1000}});
     const errors=[];

@@ -43,6 +43,7 @@ SHEETS = {
     "acabados-planta": Sheet("F-01", "acabados", "acabados-index.pdf", 1, "R1", "Cuadro de acabados · planta baja", measurable=False),
     "acabados-alta": Sheet("F-02", "acabados", "acabados-index.pdf", 2, "R1", "Cuadro de acabados · planta alta", measurable=False),
     "symbols": Sheet("S-01", "simbolos", "simbolos.pdf", 1, "R1", "Planta con símbolos de ensayo"),
+    "layers": Sheet("L-01", "capas", "capas.pdf", 1, "R1", "Plano con capas PDF", measurable=False),
 }
 
 

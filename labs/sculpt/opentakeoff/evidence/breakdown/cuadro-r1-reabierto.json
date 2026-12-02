@@ -1,0 +1,72 @@
+{
+  "document": "expediente",
+  "revision": "R1",
+  "sheets": [
+    {
+      "sheet": "A-01",
+      "page": 1,
+      "status": "applied",
+      "sha256": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0"
+    },
+    {
+      "sheet": "A-02",
+      "page": 2,
+      "status": "applied",
+      "sha256": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0"
+    },
+    {
+      "sheet": "D-01",
+      "page": 3,
+      "status": "excluded",
+      "sha256": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0"
+    }
+  ],
+  "traces": [
+    {
+      "id": "A-01-01",
+      "kind": "area",
+      "unit": "m2",
+      "value": 11,
+      "scope": "Cocina",
+      "sheet": "A-01",
+      "page": 1,
+      "sha256": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0"
+    },
+    {
+      "id": "A-02-01",
+      "kind": "area",
+      "unit": "m2",
+      "value": 14,
+      "scope": null,
+      "sheet": "A-02",
+      "page": 2,
+      "sha256": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0"
+    }
+  ],
+  "groups": [
+    {
+      "sheet": "A-01",
+      "scope": "Cocina",
+      "unit": "m2",
+      "value": 11,
+      "traces": [
+        "A-01-01"
+      ]
+    },
+    {
+      "sheet": "A-02",
+      "scope": null,
+      "unit": "m2",
+      "value": 14,
+      "traces": [
+        "A-02-01"
+      ]
+    }
+  ],
+  "totals": [
+    {
+      "unit": "m2",
+      "value": 25
+    }
+  ]
+}

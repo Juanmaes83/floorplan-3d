@@ -1,0 +1,27 @@
+{
+  "document": "expediente",
+  "revision": "R2",
+  "sheets": [
+    {
+      "sheet": "A-01",
+      "page": 1,
+      "status": "unmeasured",
+      "sha256": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8"
+    },
+    {
+      "sheet": "A-02",
+      "page": 2,
+      "status": "unmeasured",
+      "sha256": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8"
+    },
+    {
+      "sheet": "D-01",
+      "page": 3,
+      "status": "excluded",
+      "sha256": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8"
+    }
+  ],
+  "traces": [],
+  "groups": [],
+  "totals": []
+}

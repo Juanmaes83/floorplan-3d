@@ -1,0 +1,13 @@
+{
+  "layers": [
+    "Muros",
+    "Mobiliario"
+  ],
+  "nativePdfGroups": true,
+  "independentPixels": true,
+  "noLayerFallback": true,
+  "rollPurchaseMetres": 5.6,
+  "rollNetAreaM2": 8.255,
+  "patternAligned": true,
+  "errors": []
+}

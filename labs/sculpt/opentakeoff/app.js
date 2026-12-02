@@ -28,34 +28,47 @@ let citation;
 
 const savedKey = (sheet = activeSheet) => 'sculpt-opentakeoff-v1-' + sheet.key;
 const blank = () => ({revision: 0, primary: null, check: null, traces: [], report: null, approved: false, applied: false, appliedReport: null, marks:[]});
+const savedReport = sheet => {
+  const saved = JSON.parse(localStorage.getItem(savedKey(sheet)) || 'null');
+  return saved?.appliedReport || (saved?.applied ? saved.report : null);
+};
+const jsonDownload=(data,name)=>download(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}),name);
 const compareControl = setupRevisionCompare({
   getSheets:() => catalogue, currentSheet:() => activeSheet, busy:() => busy,
-  savedReport:sheet => {
-    const saved = JSON.parse(localStorage.getItem(savedKey(sheet)) || 'null');
-    return saved?.appliedReport || (saved?.applied ? saved.report : null);
-  },
+  savedReport,
   openSheet:sheet => {
     $('revisionSelect').value = sheet.revision;
     $('sheetSelect').value = sheet.id;
     chooseSheet(true);
   },
-  reportDownload:(data,name) => download(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}),name),
+  reportDownload:jsonDownload,redraw:render,
 });
 const reviewMarks = setupReviewMarks({getState:() => state, sheet:() => activeSheet, commit, act:action,
   redraw:render, message:status, drawing:$('drawing'),onStart:()=>symbolProbe.reset()});
+setupPdfLayers(()=>activeSheet);
 const symbolProbe=setupSymbolProbe({
   sheet:()=>activeSheet, redraw:render, message:status, drawing:$('drawing'),
   canStart:()=>activeSheet?.key==='symbols'&&!busy&&!conflict&&!draft.length&&!!state.report,
   useDraft:points=>{$('tool').value='count';draft=points;render();},onStart:()=>reviewMarks.end(),
 });
-setupSheetSearch({sheets:()=>catalogue,current:()=>activeSheet,download:(data,name)=>download(
-  new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name),onCitation:hit=>{
+setupSheetSearch({sheets:()=>catalogue,current:()=>activeSheet,download:jsonDownload,onCitation:hit=>{
     const source=catalogue.find(sheet=>sheet.key===hit.key&&sheet.sourceSha256===hit.sha256);
     if(!source)return;
     $('sheetSelect').value=source.id;$('revisionSelect').value=source.revision;chooseSheet(true);
     citation=hit;status('Cita · '+hit.sheet+' · '+hit.revision+' · '+hit.text);
     $('sheet').scrollIntoView({block:'nearest'});render();
   }});
+const breakdown=setupQuantityBreakdown({
+  sheet:()=>activeSheet,sheetList:()=>catalogue,savedReport,measures:()=>state.report?.traces||[],jsonDownload,
+  assign:(index,value)=>action(async()=>{
+    if(conflict)throw Error('Carga primero la revisión guardada.');
+    const next=structuredClone(state), trace=next.traces[index];
+    if(value)trace.scope=value;else delete trace.scope;
+    next.report=await validate(next);next.approved=next.applied=false;
+    await commit(next);
+    status('Estancia guardada. Aprueba y aplica para actualizar el desglose.');
+  }),
+});
 
 function status(message, error = false) {
   $('status').textContent = message;
@@ -104,6 +117,7 @@ function paint(kind, points, closed = false, pending = false, emphasis = false) 
 
 function render() {
   compareControl();
+  breakdown(busy||conflict);
   const canMeasure = activeSheet.measurable && !conflict;
   const kind = $('tool').value;
   $('metreRow').hidden = !['primary', 'check'].includes(kind);
@@ -171,7 +185,8 @@ function render() {
     ? 'Se conserva el presupuesto aplicado hasta que apruebes y apliques las mediciones nuevas.' : '';
   $('conflict').hidden = !conflict;
   $('loadSaved').disabled = busy;
-  $('plan').disabled = $('sheetSearchOpen').disabled = $('sheetSelect').disabled = $('revisionSelect').disabled = busy;
+  $('plan').disabled = $('sheetSearchOpen').disabled = $('layersOpen').disabled = $('sheetSelect').disabled = $('revisionSelect').disabled = busy;
+  $('breakdownOpen').disabled = busy;
   $('tool').disabled = busy || !activeSheet.measurable;
   $('finish').disabled = busy || !canMeasure || draft.length === 0;
   $('undo').disabled = $('discard').disabled = busy || draft.length === 0;

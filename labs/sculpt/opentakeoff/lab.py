@@ -17,6 +17,8 @@ from revision_compare import compare
 from review_marks import annex, draw_marks, export_marks
 from finish_takeoff import MODEL, takeoff
 from symbol_probe import sweep
+from roll_plan import MODEL_ROLL, plan
+from hashlib import sha256
 
 ROOT = Path(__file__).resolve().parent
 KINDS = {"area": "m2", "line": "m", "count": "unit"}
@@ -111,6 +113,9 @@ def evaluate(data):
     result = []
     for trace in traces:
         kind = trace["kind"]
+        scope=trace.get("scope")
+        if scope is not None and (not isinstance(scope,str) or len(scope)>80 or not scope.strip()):
+            raise ValueError("La estancia asignada debe tener entre 1 y 80 caracteres.")
         geom = trace_geometry(trace, size)
         if any(kind == prev_kind and geom.equals(prev) for prev_kind, prev in seen):
             raise ValueError("Medición duplicada en la misma hoja.")
@@ -223,6 +228,18 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/api/finishes":
             self.respond(200, json.dumps(takeoff(MODEL)).encode(), "application/json")
             return
+        if self.path == "/api/roll":
+            self.respond(200, json.dumps(plan(MODEL_ROLL)).encode(), "application/json")
+            return
+        if self.path == "/api/stitch-sources":
+            base=SHEETS["exp-planta-r1"]
+            parts={}
+            for key, name, size in (("left","recorte-a.png",(660,640)),("right","recorte-b.png",(512,608))):
+                parts[key]={"url":"/fixtures/"+name,"width":size[0],"height":size[1],
+                            "sha256":sha256((ROOT/"fixtures"/name).read_bytes()).hexdigest()}
+            parts["source"]={"sheet":base.sheet,"page":base.page,"revision":base.revision,"sha256":base.hash()}
+            self.respond(200,json.dumps(parts).encode(),"application/json")
+            return
         if self.path == "/api/sheets":
             self.respond(200, json.dumps(catalogue()).encode(), "application/json")
             return
@@ -232,11 +249,18 @@ class Handler(BaseHTTPRequestHandler):
                   "/finish-takeoff-ui.js": ROOT / "finish-takeoff-ui.js",
                   "/sheet-search-ui.js": ROOT / "sheet-search-ui.js",
                   "/symbol-probe-ui.js": ROOT / "symbol-probe-ui.js",
+                  "/quantity-breakdown-ui.js": ROOT / "quantity-breakdown-ui.js",
+                  "/roll-plan-ui.js": ROOT / "roll-plan-ui.js",
+                  "/pdf-source.js": ROOT / "pdf-source.js",
+                  "/pdf-layers-ui.js": ROOT / "pdf-layers-ui.js",
+                  "/stitch-core.js": ROOT / "stitch-core.js",
+                  "/stitch-ui.js": ROOT / "stitch-ui.js",
                   "/pdfjs/pdf.min.mjs": ROOT.parents[2] / "vendor" / "pdfjs" / "pdf.min.mjs",
                   "/pdfjs/pdf.worker.min.mjs": ROOT.parents[2] / "vendor" / "pdfjs" / "pdf.worker.min.mjs",
                   "/budget-core.js": ROOT.parents[2] / "js" / "budget-core.js"}
         routes.update({f"/fixtures/{s.filename}": s.pdf for s in SHEETS.values()})
         routes.update({f"/fixtures/{key}.png": ROOT / "fixtures" / f"{key}.png" for key in SHEETS})
+        routes.update({f"/fixtures/{name}":ROOT/"fixtures"/name for name in ("recorte-a.png","recorte-b.png")})
         path = routes.get(self.path)
         if not path:
             self.respond(404, b"Not found", "text/plain")

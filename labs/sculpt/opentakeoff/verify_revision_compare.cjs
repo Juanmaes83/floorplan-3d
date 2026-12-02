@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const {chromium} = require('playwright');
+const {launch}=require('./verify_browser.cjs');
 
 const output = process.env.RUBIK_SCULPT_EVIDENCE || path.join(os.tmpdir(), 'rubik-sculpt-compare-' + process.pid);
 const url = process.env.RUBIK_SCULPT_URL || 'http://127.0.0.1:8765';
@@ -32,7 +32,7 @@ async function download(page, selector, name) {
 
 (async () => {
   await fs.mkdir(output,{recursive:true});
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = await launch();
   const ctx = await browser.newContext({viewport:{width:1440,height:1000},
     ...(process.env.RUBIK_SCULPT_RECORD==='1'?{recordVideo:{dir:output,size:{width:1280,height:888}}}:{})});
   const page = await ctx.newPage(), errors=[];
@@ -86,6 +86,7 @@ async function download(page, selector, name) {
     await page.setViewportSize({width:1440,height:1000});
     await page.locator('#compareOrigin').click();
     assert.equal(await page.locator('#revisionSelect').inputValue(),'R1');
+    assert.match(await page.locator('#comparisonBudget').innerText(),/1 medición de R1 por revisar frente a R2/);
     assert.deepEqual(await download(page,'#report','presupuesto-r1-conservado.json'),saved);
     assert.equal((await download(page,'#pdf','origen-r1-reabierto.pdf')).subarray(0,5).toString(),savedPdf.subarray(0,5).toString());
     assert.deepEqual(errors,[]);

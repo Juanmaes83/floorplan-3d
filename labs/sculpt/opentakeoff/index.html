@@ -37,8 +37,13 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
 #markList{margin:8px 0;padding-left:18px}#markList li{margin:8px 0}#markList span{display:block;color:#594942}
 #markList button:not(.trace-link){font-size:.82rem;margin:4px 4px 0 0;padding:4px 6px}
 #markAnnex{width:auto}
-#finishMap{display:block;width:100%;max-height:340px}
+#finishMap,#rollMap{display:block;width:100%;max-height:340px}
+#layersCanvas{display:block;width:min(100%,960px);height:auto;margin:auto;border:1px solid var(--line)}
+#layersList input{width:auto}
+#stitchResult{display:block;width:min(760px,100%);height:auto;margin:auto}
+.stitch-panes svg{max-height:370px;cursor:crosshair}.stitch-panes svg[data-active=true]{outline:2px solid #22867c;outline-offset:2px}
 .table-scroll{overflow:auto}
+#breakdownAssignments input{width:min(235px,100%);margin:4px}
 @media(max-width:850px){.columns{grid-template-columns:1fr}main{padding:16px}}
 @media(max-width:600px){.compare-panes{grid-template-columns:1fr}}
 </style>
@@ -48,12 +53,14 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
 <main>
 <h1>Medición sobre plano PDF</h1>
 <p class="subtitle">Calibra la hoja, revisa tus trazados y lleva las cantidades aprobadas al presupuesto de ensayo.</p>
-<div class="row"><button id="finishOpen" type="button">Rodapiés, juntas y consumos</button></div>
+<div class="row"><button id="finishOpen" type="button">Rodapiés, juntas y consumos</button>
+  <button id="rollOpen" type="button">Plan de cortes del rollo</button><button id="stitchOpen" type="button">Unir recortes</button></div>
 <div class="columns">
 <section class="card" aria-label="Plano y trazados">
   <div class="row"><label for="plan">Plano de ensayo</label>
-  <select id="plan" disabled><option value="vector">V‑01 · Vectorial</option><option value="scan">R‑01 · Rasterizado</option><option value="expediente">Expediente de reforma</option><option value="rotado">R‑90 · Escaneado girado</option><option value="acabados">Cuadro de acabados</option><option value="simbolos">S-01 · Símbolos de planta</option></select>
+  <select id="plan" disabled><option value="vector">V‑01 · Vectorial</option><option value="scan">R‑01 · Rasterizado</option><option value="expediente">Expediente de reforma</option><option value="rotado">R‑90 · Escaneado girado</option><option value="acabados">Cuadro de acabados</option><option value="simbolos">S-01 · Símbolos de planta</option><option value="capas">L-01 · Capas PDF</option></select>
   <button id="sheetSearchOpen" type="button" disabled>Buscar en el plano</button>
+  <button id="layersOpen" type="button" disabled>Capas del PDF</button>
   <a id="source" href="/fixtures/vector.pdf" target="_blank" rel="noopener">Ver PDF fuente</a></div>
   <div class="row" id="sheetNavigation" hidden>
     <label for="sheetSelect">Hoja</label><select id="sheetSelect"></select>
@@ -108,11 +115,14 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
     <table><thead><tr><th>Concepto</th><th>En revisión</th><th>Aplicada</th><th>Importe</th></tr></thead><tbody id="rows"></tbody></table>
     <p class="total" id="total"></p>
     <p id="budgetState" class="micro" role="status"></p>
+    <p id="comparisonBudget" class="conflict" hidden></p>
     <p id="markBlock" class="conflict" hidden>Resuelve las aclaraciones vinculadas a estas mediciones antes de aprobar nuevas cantidades. El presupuesto aplicado se conserva.</p>
     <div class="row"><button id="remove" disabled>Quitar última medición</button><button id="approve" class="primary" disabled>Aprobar mediciones</button><button id="apply" disabled>Aplicar al presupuesto</button></div>
     <div class="row"><button id="pdf" disabled>PDF marcado</button><button id="report" disabled>Informe y presupuesto JSON</button></div>
     <label class="micro"><input type="checkbox" id="markAnnex" disabled> Adjuntar las marcas seleccionadas al PDF marcado</label>
     <p class="micro">Precios sintéticos sin IVA. La aprobación se refiere a las cantidades.</p>
+    <button id="breakdownOpen" type="button" disabled>Ver desglose por hoja</button>
+    <details><summary>Asignar estancias a mediciones</summary><p class="micro">La asignación se incorpora al aplicar esta revisión.</p><ul id="breakdownAssignments"></ul></details>
   </div>
 </section>
 </div>
@@ -154,6 +164,39 @@ dialog::backdrop{background:#142c34a0}.dialog-head{display:flex;align-items:cent
   <p id="sheetSearchStatus" role="status"></p><ul id="sheetSearchResults"></ul>
   <button id="sheetSearchSave" type="button" disabled>Descargar citas</button>
 </dialog>
-<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/review-marks-ui.js"></script><script src="/sheet-search-ui.js"></script><script src="/symbol-probe-ui.js"></script><script src="/app.js"></script><script src="/finish-takeoff-ui.js"></script>
+<dialog id="quantityBreakdown" aria-labelledby="breakdownTitle">
+  <div class="dialog-head"><h2 id="breakdownTitle">Desglose por hoja y estancia</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <p id="breakdownStatus" class="total"></p>
+  <div class="table-scroll"><table><caption>Estado por hoja</caption><thead><tr><th>Referencia</th><th>Página</th><th>Estado</th></tr></thead><tbody id="breakdownSheets"></tbody></table>
+  <table><caption>Subtotal por estancia y unidad</caption><thead><tr><th>Hoja</th><th>Estancia</th><th>Cantidad</th></tr></thead><tbody id="breakdownGroups"></tbody></table>
+  <table><caption>Mediciones aplicadas</caption><thead><tr><th>Hoja</th><th>Estancia</th><th>Medición</th><th>Trazado</th><th>Cantidad</th></tr></thead><tbody id="breakdownRows"></tbody></table></div>
+  <button id="breakdownExport" type="button">Descargar desglose</button>
+</dialog>
+<dialog id="rollDialog" aria-labelledby="rollTitle">
+  <div class="dialog-head"><h2 id="rollTitle">Plan de cortes del rollo</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <p class="micro">Piezas rectangulares de ensayo con dirección fija. La longitud del rollo se lee de izquierda a derecha.</p>
+  <p id="rollTotal" class="total" role="status">Calculando…</p>
+  <svg id="rollMap" role="img" aria-label="Piezas repartidas sobre el rollo"></svg>
+  <p id="rollLoss" class="micro"></p>
+  <div class="table-scroll"><table><caption>Orden y dimensiones de corte</caption><thead><tr><th>Pieza</th><th>Ancho × largo</th><th>Inicio sobre el rollo</th></tr></thead><tbody id="rollRows"></tbody></table></div>
+  <button id="rollDownload" type="button" disabled>Descargar plan de cortes</button>
+</dialog>
+<dialog id="layersDialog" aria-labelledby="layersTitle">
+  <div class="dialog-head"><h2 id="layersTitle">Capas del PDF</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <p id="layersStatus" class="micro" role="status"></p><div id="layersList" class="row"></div>
+  <canvas id="layersCanvas" aria-label="Vista de las capas seleccionadas" role="img" hidden></canvas>
+</dialog>
+<dialog id="stitchDialog" aria-labelledby="stitchTitle">
+  <div class="dialog-head"><h2 id="stitchTitle">Unir recortes</h2><form method="dialog"><button>Cerrar</button></form></div>
+  <p class="micro">Usa dos puntos comunes para encajar y un tercer punto separado para comprobar. Al exportar, el recorte A prevalece en la zona común.</p>
+  <div class="compare-panes stitch-panes">
+    <figure><figcaption>Recorte A · Referencia</figcaption><svg id="stitchLeft" role="img"></svg></figure>
+    <figure><figcaption>Recorte B · Ajustable</figcaption><svg id="stitchRight" role="img"></svg></figure>
+  </div>
+  <p id="stitchStatus" role="status"></p>
+  <div class="row"><button id="stitchReset" type="button">Reiniciar puntos</button><button id="stitchAccept" type="button" class="primary" disabled>Confirmar registro</button><button id="stitchSave" type="button" disabled>Descargar registro</button><button id="stitchImage" type="button" disabled>Descargar vista unida</button></div>
+  <div id="stitchPreview" hidden><label>Opacidad de B <input id="stitchBlend" type="range" min="0" max="100" value="60"></label><svg id="stitchResult" role="img" aria-label="Recortes superpuestos"></svg></div>
+</dialog>
+<script src="/budget-core.js"></script><script src="/revision-compare-ui.js"></script><script src="/review-marks-ui.js"></script><script src="/pdf-source.js"></script><script src="/sheet-search-ui.js"></script><script src="/symbol-probe-ui.js"></script><script src="/quantity-breakdown-ui.js"></script><script src="/pdf-layers-ui.js"></script><script src="/app.js"></script><script src="/finish-takeoff-ui.js"></script><script src="/roll-plan-ui.js"></script><script src="/stitch-core.js"></script><script src="/stitch-ui.js"></script>
 </body>
 </html>
