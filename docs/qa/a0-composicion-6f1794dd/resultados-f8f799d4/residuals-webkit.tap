@@ -1,0 +1,130 @@
+[browser-select] webkit
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# Subtest: fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+ok 1 - fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+  ---
+  duration_ms: 7947.740115
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 2 - ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5829.72254
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 3 - ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5931.027298
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 4 - ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5977.011816
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 5 - ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 6053.740558
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 6 - ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 6006.11674
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 7 - ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 6157.149741
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 8 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5387.091862
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 9 - ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5551.466026
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 10 - ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5787.171449
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 11 - ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5956.57116
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 12 - ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5741.152381
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 13 - ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5957.893029
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 14 - ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 12561.930462
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 15 - ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 12932.362679
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 16 - ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 13016.076084
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 17 - ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 13134.309459
+  type: 'test'
+  ...
+# Subtest: Plano · 1440x900: encuadre al arrancar y al cambiar el tamaño de la ventana
+ok 18 - Plano · 1440x900: encuadre al arrancar y al cambiar el tamaño de la ventana
+  ---
+  duration_ms: 6515.325131
+  type: 'test'
+  ...
+# Subtest: Plano · 390x844: encuadre al arrancar y al cambiar el tamaño de la ventana
+ok 19 - Plano · 390x844: encuadre al arrancar y al cambiar el tamaño de la ventana
+  ---
+  duration_ms: 7545.479684
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 144351.448494

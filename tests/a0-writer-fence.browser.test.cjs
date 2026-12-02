@@ -236,3 +236,48 @@ test('A0 · ruta satélite Evolución: una pestaña desactualizada no registra l
     assert.deepEqual(errors.filter(e=>!/import|module|three|Failed to fetch|WebGL/i.test(e)),[]);
   }finally{await ctx.close();}
 });
+
+// R1-T05 · reapertura (encargo A0 en WebKit, 03/12): tras el cambio de época, la pestaña desactualizada retiene su cambio
+// sin guardarlo; al reabrir el editor (otra pestaña del mismo navegador) se carga el MISMO proyecto (identidad: entrada de
+// la biblioteca e id del proyecto) con los últimos datos válidos, no el cambio bloqueado, y la pestaña reabierta tampoco
+// puede escribir mientras la época vigente sea mayor que la suya.
+for(const [label,host] of ORIGINS){
+  test(`R1-T05 · ${label}: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos`,{timeout:120000},async()=>{
+    const {context,page,watch}=await K.editor(at(host));
+    let reopened=null;
+    try{
+      await rename(page,'A0 válido');const f0=await flush(page);if(f0)assert.equal(f0.status,'saved');
+      const id0=await page.evaluate(()=>({entry:FloorPlanApp.entryId,project:FloorPlanApp.project.id}));
+      const saved=await stored(page);assert.match(saved.project||saved.lib||'',/A0 válido/);
+      const other=await context.newPage();await other.goto(at(host).base+'tests/fixtures/manual-plan.png');
+      await other.addScriptTag({path:require('node:path').join(K.ROOT,'js/schema-epoch.js')});
+      await other.evaluate(()=>FloorPlanSchemaEpoch.announce(2));
+      await page.waitForFunction(()=>document.getElementById('a0Banner')?.dataset.state==='outdated');
+      await rename(page,'A0 bloqueado');const f1=await flush(page);if(f1)assert.equal(f1.code,'schema-outdated');
+      assert.deepEqual(await stored(page),saved,'el cambio bloqueado no llega a lo guardado');
+      // Reabrir: otra pestaña del mismo navegador.
+      reopened=await context.newPage();const rw=[];reopened.on('pageerror',e=>rw.push(e.message));
+      await reopened.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+      await reopened.goto(at(host).base);
+      if(!(await authorityOn(page))){
+        // Origen normal (autoridad localStorage): el editor abre el MISMO proyecto con los últimos datos válidos, avisa y no escribe.
+        await require('./editor-fixture.cjs')(reopened);
+        const id1=await reopened.evaluate(()=>({entry:FloorPlanApp.entryId,project:FloorPlanApp.project.id,name:FloorPlanApp.project.name}));
+        assert.deepEqual({entry:id1.entry,project:id1.project},id0,'misma identidad: entrada de la biblioteca e id del proyecto');
+        assert.equal(id1.name,'A0 válido','los últimos datos válidos, no el cambio bloqueado');
+        await reopened.waitForFunction(()=>document.getElementById('a0Banner')?.dataset.state==='outdated');
+        await rename(reopened,'A0 reabierto');const f2=await flush(reopened);if(f2)assert.equal(f2.code,'schema-outdated');
+      }else{
+        // F0.2b (autoridad IndexedDB): con una época mayor la sesión no se abre (falla cerrada, R1-D10): el editor no arranca y
+        // lo explica; lo guardado conserva la identidad y los últimos datos válidos.
+        await reopened.waitForFunction(()=>document.getElementById('persistenceDialog')?.open&&document.getElementById('a0Banner')?.dataset.state==='outdated',null,{timeout:30000});
+        assert.match(await reopened.locator('#persistenceDialog').innerText(),/No se ha abierto el editor[\s\S]*versión anterior de RUBIK/);
+        assert.equal(await reopened.evaluate(()=>!!window.FloorPlanPersistenceEditor?.session),false,'sin sesión de escritura');
+      }
+      // Lo guardado se lee de la autoridad (con F0.2b, IndexedDB; la pestaña reabierta no tiene sesión y su localStorage es el legado).
+      const after=await stored(page);assert.deepEqual(after,saved,'reabrir no escribe: lo guardado sigue siendo lo último válido');
+      assert.ok((after.lib||'').includes(id0.entry)&&(after.project||after.lib||'').includes('A0 válido'),'identidad y últimos datos válidos guardados');
+      assert.deepEqual(watch.errors,[]);assert.deepEqual(rw,[]);
+    }finally{await page.evaluate(()=>localStorage.removeItem('rubik-sota-schema-epoch-v1')).catch(()=>{});await context.close();}
+  });
+}

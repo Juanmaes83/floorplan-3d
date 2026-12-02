@@ -1,0 +1,49 @@
+[1] caso exacto en WebKit 26.5, candidata, 5 pasadas
+  pasada 1: # pass 1 # fail 0
+  pasada 2: # pass 1 # fail 0
+  pasada 3: # pass 1 # fail 0
+  pasada 4: # pass 1 # fail 0
+  pasada 5: # pass 1 # fail 0
+[2] sonda de cronología (WebKit, caso exacto): composición sin corregir y candidata
+[eval]:1
+const l=require('fs').readFileSync('<scratchpad>/a0/final/cronologia-sin-corregir.jsonl','utf8').trim().split('\n').filter(Boolean).map(JSON.parse);let d=0,w=0,e=0;const who=new Set();for(const p of l){d+=p.deliveries.length;e+=p.errors.length;for(const x of p.deliveries)if(x.mode==='entrega'&&x.writes.length){w++;who.add(x.entries.map(q=>q.target).join('+')+' → '+x.writes.slice(0,4).join(','));}}console.log('  sin-corregir: entregas',d,'· entregas con escrituras',w,'· avisos',e);for(const x of who)console.log('     ',x);
+                                                                                                                                                                                                                                                                                                   ^
+
+TypeError: Cannot read properties of undefined (reading 'length')
+    at [eval]:1:292
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3
+
+Node.js v22.23.5
+[eval]:1
+const l=require('fs').readFileSync('<scratchpad>/a0/final/cronologia-candidata.jsonl','utf8').trim().split('\n').filter(Boolean).map(JSON.parse);let d=0,w=0,e=0;const who=new Set();for(const p of l){d+=p.deliveries.length;e+=p.errors.length;for(const x of p.deliveries)if(x.mode==='entrega'&&x.writes.length){w++;who.add(x.entries.map(q=>q.target).join('+')+' → '+x.writes.slice(0,4).join(','));}}console.log('  candidata: entregas',d,'· entregas con escrituras',w,'· avisos',e);for(const x of who)console.log('     ',x);
+                                                                                                                                                                                                                                                                                                ^
+
+TypeError: Cannot read properties of undefined (reading 'length')
+    at [eval]:1:289
+    at runScriptInThisContext (node:internal/vm:209:10)
+    at node:internal/process/execution:446:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:444:60)
+    at evalFunction (node:internal/process/execution:279:30)
+    at evalTypeScript (node:internal/process/execution:291:3)
+    at node:internal/main/eval_string:74:3
+
+Node.js v22.23.5
+[3] regresión en Chromium de las suites del plano y el 3D
+  browser # pass 39 # fail 0
+  cabecera-proyectos # pass 2 # fail 0
+  guide # pass 15 # fail 0
+  walk-controls # pass 8 # fail 0
+  c05-visita-movil # pass 10 # fail 0
+  visita-3d-controles # pass 5 # fail 0
+  persistence # pass 21 # fail 0
+  project-identity # pass 6 # fail 0
+  building # pass 14 # fail 0
+  nav3d # pass 6 # fail 0
+done

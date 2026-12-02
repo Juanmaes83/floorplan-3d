@@ -1,0 +1,110 @@
+[browser-select] viewport 1440x900
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+TAP version 13
+# [browser-select] viewport 1440x900
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# Subtest: R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+ok 1 - R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 6509.282585
+  type: 'test'
+  ...
+# Subtest: R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+ok 2 - R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 4522.695352
+  type: 'test'
+  ...
+# Subtest: R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+ok 3 - R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 4053.7238
+  type: 'test'
+  ...
+# Subtest: R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+ok 4 - R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 4461.541944
+  type: 'test'
+  ...
+# Subtest: R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+ok 5 - R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 3782.998467
+  type: 'test'
+  ...
+# Subtest: R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+ok 6 - R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 4240.676549
+  type: 'test'
+  ...
+# Subtest: R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+ok 7 - R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 4055.001699
+  type: 'test'
+  ...
+# Subtest: R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+ok 8 - R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 3843.513074
+  type: 'test'
+  ...
+# Subtest: R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+ok 9 - R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+  ---
+  duration_ms: 4095.080422
+  type: 'test'
+  ...
+# Subtest: A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+ok 10 - A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 3549.246096
+  type: 'test'
+  ...
+# Subtest: A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+ok 11 - A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 3746.442482
+  type: 'test'
+  ...
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+ok 12 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 3651.731843
+  type: 'test'
+  ...
+# Subtest: A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+ok 13 - A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+  ---
+  duration_ms: 6152.880868
+  type: 'test'
+  ...
+# Subtest: A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+ok 14 - A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+  ---
+  duration_ms: 1480.710664
+  type: 'test'
+  ...
+# Subtest: R1-T05 · normal: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+ok 15 - R1-T05 · normal: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+  ---
+  duration_ms: 5791.992529
+  type: 'test'
+  ...
+# Subtest: R1-T05 · F0.2b activo: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+ok 16 - R1-T05 · F0.2b activo: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+  ---
+  duration_ms: 4517.511404
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68988.344875

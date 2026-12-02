@@ -81,3 +81,67 @@ test(`ResizeObserver · ${route} · ${label} · ${viewport.width}x${viewport.hei
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
+
+// Causa del aviso de WebKit (#310; WebKit 26.6 Windows en el caso «confirmación tras esperar el lock», 1440×900, F0.2b):
+// un callback de ResizeObserver que ESCRIBE en el DOM dentro de su entrega puede cambiar, tras el reflujo, el tamaño de un
+// elemento observado (el plano escribe viewBox, la escala del pie #ratio, #sbText y la barra de escala; la vista 3D
+// redimensiona su lienzo), y WebKit lo notifica como «ResizeObserver loop completed with undelivered notifications». Medir
+// el tamaño justo después del callback no lo ve, porque el reflujo llega después. Esta comprobación es determinista y no
+// depende del motor: registra TODA mutación del DOM hecha dentro de cada entrega de los observadores del producto, en 2D y
+// en 3D, al cargar y al cambiar el tamaño de la ventana (recuperada del parche histórico 7d0810aa).
+function writesProbe(){window.__roWrites=[];const RO=window.ResizeObserver;
+ window.ResizeObserver=class extends RO{constructor(cb){const label=cb.toString().replace(/\s+/g,' ').slice(0,90);
+  super((entries,o)=>{const mo=new MutationObserver(()=>{});mo.observe(document,{subtree:true,attributes:true,childList:true,characterData:true});
+   try{return cb(entries,o);}finally{const recs=mo.takeRecords();mo.disconnect();
+    if(recs.length)window.__roWrites.push({label,writes:[...new Set(recs.map(r=>r.type+':'+(r.target.id||r.target.nodeName)+(r.attributeName?'@'+r.attributeName:'')))].slice(0,8)});}});}};}
+for(const [label,host] of [['normal','127.0.0.1'],['F0.2b activo','f0-2b.localhost']])
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test(`ResizeObserver · ${label} · ${viewport.width}x${viewport.height}: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)`,{timeout:180000},async t=>{
+ const e=at(host),context=await e.browser.newContext({viewport}),page=await context.newPage(),errors=[];
+ page.on('pageerror',x=>errors.push(x.message));
+ try{
+  await context.addInitScript(writesProbe);await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  await page.goto(e.base);await require('./editor-fixture.cjs')(page);await frames(page,6);
+  await page.setViewportSize({width:viewport.width-41,height:viewport.height-27});await settle(page);await frames(page,6);
+  // La vista 3D necesita WebGL: sin él (p. ej. Firefox sin interfaz en Linux) el producto no la abre y esa parte queda
+  // registrada como NOT_RUN; la parte 2D se comprueba igual.
+  const webgl=await page.evaluate(()=>{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));});
+  if(webgl){
+   await page.evaluate(()=>setView('3d'));await page.waitForFunction(()=>viewMode==='3d');await settle(page);await frames(page,6);
+   await page.setViewportSize(viewport);await settle(page);await frames(page,6);
+   await page.evaluate(()=>setView('2d'));await page.waitForFunction(()=>viewMode==='2d');await settle(page);await frames(page,6);
+  }else{t.diagnostic('3D NOT_RUN: este navegador no ofrece WebGL; solo se comprueba la vista 2D');
+   await page.setViewportSize(viewport);await settle(page);await frames(page,6);}
+  const writes=await page.evaluate(()=>window.__roWrites);
+  assert.deepEqual(writes,[],'escrituras dentro de la entrega: '+JSON.stringify(writes).slice(0,900));
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});
+
+// El ajuste del plano en el fotograma siguiente conserva el encuadre: al arrancar, el plano queda encajado (el mismo
+// viewBox que da fitView); si la ventana encoge y la persona no ha movido el plano, PERLA vuelve a encajarlo
+// (js/perla-editor-ui.js); si crece, se conservan el centro del encuadre y la escala (observador del plano, index.html).
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test(`Plano · ${viewport.width}x${viewport.height}: encuadre al arrancar y al cambiar el tamaño de la ventana`,{timeout:120000},async()=>{
+ const e=at('127.0.0.1'),context=await e.browser.newContext({viewport}),page=await context.newPage(),errors=[];
+ page.on('pageerror',x=>errors.push(x.message));
+ const box=()=>page.evaluate(()=>{const [x,y,w,h]=document.getElementById('plan').getAttribute('viewBox').split(/\s+/).map(Number);return {x,y,w,h,cx:x+w/2,cy:y+h/2,s:view.s};});
+ try{
+  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  await page.goto(e.base);await require('./editor-fixture.cjs')(page);await settle(page);await frames(page,6);
+  const start=await box(),fitted=await page.evaluate(()=>{fitView();const [x,y,w,h]=document.getElementById('plan').getAttribute('viewBox').split(/\s+/).map(Number);return {x,y,w,h};});
+  for(const k of ['x','y','w','h'])assert.ok(Math.abs(start[k]-fitted[k])<1e-6,`arranque: el plano queda encajado (${k}: ${start[k]} → ${fitted[k]})`);
+  const fit=()=>page.evaluate(()=>{const keep=[view.x0,view.y0,view.s];fitView();const v=document.getElementById('plan').getAttribute('viewBox');[view.x0,view.y0,view.s]=keep;applyView();return v.split(/\s+/).map(Number);});
+  // Encoge: vuelve a quedar encajado.
+  await page.setViewportSize({width:viewport.width-41,height:viewport.height-27});await settle(page);await page.waitForTimeout(300);await frames(page,6);
+  const shrunk=await box(),refit=await fit();
+  assert.ok([shrunk.x,shrunk.y,shrunk.w,shrunk.h].every((v,i)=>Math.abs(v-refit[i])<1e-6),`al encoger queda encajado: ${JSON.stringify(shrunk)} · ${JSON.stringify(refit)}`);
+  // Crece: el centro del encuadre y la escala se conservan; el viewBox sigue al nuevo tamaño.
+  await page.setViewportSize(viewport);await settle(page);await page.waitForTimeout(300);await frames(page,6);
+  const grown=await box();
+  assert.ok(Math.abs(grown.cx-shrunk.cx)<1e-6&&Math.abs(grown.cy-shrunk.cy)<1e-6,`al crecer se conserva el centro: ${JSON.stringify([shrunk.cx,shrunk.cy])} → ${JSON.stringify([grown.cx,grown.cy])}`);
+  assert.equal(grown.s,shrunk.s,'y la escala');
+  assert.ok(grown.w>shrunk.w+1e-6&&grown.h>shrunk.h+1e-6,'el viewBox sigue al nuevo tamaño del plano');
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});
