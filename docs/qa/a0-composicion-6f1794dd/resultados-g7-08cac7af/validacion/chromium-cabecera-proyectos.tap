@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: §9 · escritorio 1440×900: un control de proyecto, fila 2 de tarea, cada acción del menú y una sola vuelta
+ok 1 - §9 · escritorio 1440×900: un control de proyecto, fila 2 de tarea, cada acción del menú y una sola vuelta
+  ---
+  duration_ms: 5732.542139
+  ...
+# Subtest: §9 · móvil 390×844: el menú de proyecto se alcanza y cabe; sin desplazamiento horizontal
+ok 2 - §9 · móvil 390×844: el menú de proyecto se alcanza y cabe; sin desplazamiento horizontal
+  ---
+  duration_ms: 2322.125378
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8509.600937

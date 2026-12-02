@@ -1,0 +1,43 @@
+TAP version 13
+# Subtest: assisted relocation 1440x900
+ok 1 - assisted relocation 1440x900
+  ---
+  duration_ms: 34882.405171
+  ...
+# Subtest: assisted relocation 390x844
+not ok 2 - assisted relocation 390x844
+  ---
+  duration_ms: 2341.549454
+  location: '[REPO]/tests/stair-relocation.browser.test.cjs:38:1'
+  failureType: 'testCodeFailure'
+  error: 'conflict chip not covered'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    panelReachable ([REPO]/tests/stair-relocation.browser.test.cjs:33:45)
+    async TestContext.<anonymous> ([REPO]/tests/stair-relocation.browser.test.cjs:67:2)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: assisted relocation 844x390
+ok 3 - assisted relocation 844x390
+  ---
+  duration_ms: 32978.593424
+  ...
+# Subtest: long proposal list on a short landscape screen stays readable and reachable 844x390
+ok 4 - long proposal list on a short landscape screen stays readable and reachable 844x390
+  ---
+  duration_ms: 5987.571329
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 76693.135271

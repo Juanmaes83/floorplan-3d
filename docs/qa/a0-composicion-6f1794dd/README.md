@@ -1,6 +1,6 @@
 # A0 · composición sobre master (preparación, no integración)
 
-> **Estado vigente (03/12/2026):** composición sobre master `935189ce` (#334) con A0, el arranque bloqueado en el idioma elegido y, tras la CI de #335, la corrección de P13 (captura PNG tras girar) y la prueba de UX-08 sincronizada. Ver [CI de #335](#ci-de-335-sobre-cfa8ff24-p13-y-ux-08-03122026), [2.º G7 de Codex](#2º-g7-de-codex-sobre-a3a6af47-r1-t05-en-webkit-windows-y-arranque-bloqueado-03122026) y [Corte WebKit](#corte-webkit-sobre-master-f8f799d4-03122026). Dictamen: **HOLD** hasta la CI de este SHA y el G7 dirigido de Codex en WebKit Windows. Las secciones sobre `6f1794dd` se conservan como historia.
+> **Estado vigente (03/12/2026):** composición sobre master `935189ce` (#334) con A0, el arranque bloqueado en el idioma elegido y, tras la CI de #335, la corrección de P13 (captura PNG tras girar) y la prueba de UX-08 sincronizada; tras el G7 de Codex sobre `08cac7af`, el observador del plano de PERLA ya no lee la maquetación dentro de su entrega (aviso de ResizeObserver en WebKit Windows). Ver [G7 sobre 08cac7af](#g7-de-codex-sobre-08cac7af-aviso-de-resizeobserver-en-webkit-windows-03122026), [CI de #335](#ci-de-335-sobre-cfa8ff24-p13-y-ux-08-03122026), [2.º G7 de Codex](#2º-g7-de-codex-sobre-a3a6af47-r1-t05-en-webkit-windows-y-arranque-bloqueado-03122026) y [Corte WebKit](#corte-webkit-sobre-master-f8f799d4-03122026). Dictamen: **HOLD** hasta la CI de este SHA, el contraste de Codex en WebKit 26.6 Windows y la autorización de Juanma. Las secciones sobre `6f1794dd` se conservan como historia.
 
 **Qué es:** la puerta de escritores de A0 (#310) recompuesta sobre el master vigente `6f1794dd59d454bc89887b2e14e34d4fc8f232ef`, con sus pruebas ejecutadas en Chromium, Firefox y WebKit. **No** es una PR productiva ni una integración. #310 (`claude/a0-writer-fence-4cd3884` @ `2c7e7739`) se conserva como referencia y no se ha tocado. A0, F0 y su activación conservan sus autorizaciones propias.
 
@@ -404,6 +404,153 @@ El G7 dirigido de A0 en WebKit Windows sigue los comandos de la sección del 2.�
   3. la autorización de Juanma sobre el SHA final.
 
 F0, C-06 y cualquier activación conservan sus gates.
+
+## G7 de Codex sobre `08cac7af`: aviso de ResizeObserver en WebKit Windows (03/12/2026)
+
+**Partida:** [expediente de Codex](https://github.com/Juanmaes83/floorplan-3d/blob/01283f61f9ab84b6334b6c13d2ecafb01f349782/docs/qa/a0-composicion-6f1794dd/g7-windows-08cac7af/README.md). Con P13 corregido y la CI de `08cac7af` en verde, queda un bloqueo: el aviso intermitente «ResizeObserver loop completed with undelivered notifications.» en WebKit 26.6, Windows, escritorio y F0.2b activo. Aparece en:
+- los dos casos de escritura de `a0-writer-fence` (escritura de bytes y recogida; confirmación, espejo y conflictos). Sus aserciones de escritura pasan; falla la de consola;
+- el residual R1-T04 de `a0-browser-residuals` a 1440 × 900.
+
+HEAD y base comprobados antes de editar: `08cac7af` sobre master `935189ce`, sin cambios en el remoto.
+
+### 1 · Batería natural frente a traza (datos de Codex)
+
+| Ejecución en Windows (perfiles temporales cortos) | Resultado |
+|---|---|
+| `a0-writer-fence` completa, natural | 16/18: fallan los dos casos de escritura de F0.2b (pruebas 11 y 12), con 4 avisos |
+| `a0-browser-residuals` completa, natural | 18/19: falla R1-T04 F0.2b 1440 × 900 (prueba 8) |
+| Los tres casos aislados, con la traza ligera | 3/3 |
+| Los tres casos aislados, sin traza | 3/3 |
+| R1-T04 aislado, con traza | 1/1 |
+
+En la batería natural, el aviso solo aparece en la primera página de un origen que todavía no se ha cargado en ese momento de la batería:
+- prueba 11, tras diez pruebas, al pasar del origen normal a `f0-2b.localhost`;
+- prueba 8, la primera de F0.2b en los residuales.
+
+Aislados, con traza o sin ella, los casos pasan. Por tanto, la traza no oculta el aviso: lo que cambia es el estado de la carga.
+
+La geometría de la traza en Windows coincide con la de Linux:
+- misma secuencia de la cabecera durante el arranque (1412 × 139 → 1412 × 181 → … → 1440 × 160);
+- mismo plano final (884 × 709);
+- las comprobaciones de escrituras dentro de la entrega (pruebas 14–17 de los residuales) pasan también en Windows.
+
+### 2 · Hipótesis descartada: barras de desplazamiento clásicas
+
+Las barras de Windows ocupan espacio; las de Linux se superponen. Con [`herramientas/scrollbar-clasico-preload.cjs`](herramientas/scrollbar-clasico-preload.cjs), cada página de Linux tiene barras de 15 px que ocupan espacio. Una sonda confirma el efecto: `aside.right` y `aside.lib` reservan 15 px.
+
+| WebKit 26.5 Linux, barras de 15 px que ocupan espacio | Resultado |
+|---|---|
+| Los dos casos de escritura | 2/2, sin aviso (también sin barras) |
+| `a0-writer-fence` completa y R1-T04, tres tandas paralelas (CPU cargada) | sin aviso |
+
+### 3 · Causa: una lectura de la maquetación dentro de la entrega mientras una hoja del `<body>` sigue pendiente
+
+`index.html` carga 20 hojas de estilo en el `<body>`. Algunos módulos insertan además las suyas al arrancar. Mientras alguna sigue pendiente, WebKit maqueta de dos maneras distintas:
+- en el fotograma, sin la hoja pendiente;
+- cuando un script lee un tamaño (`clientWidth`, `getBoundingClientRect()`), con otra resolución de estilos.
+
+Si esa lectura ocurre dentro de una entrega de `ResizeObserver`, los elementos observados cambian de tamaño durante la entrega. WebKit deja entonces observaciones sin entregar y emite el aviso, aunque ningún callback escriba en el DOM.
+
+En una carga en frío, la primera de cada origen en una batería larga, las hojas del `<body>` llegan cuando el editor ya está dibujado. Por eso el aviso es intermitente y solo aparece en la batería completa.
+
+**Dos lecturas dentro de la entrega:**
+1. **Producto** (`js/perla-editor-ui.js`): el observador del plano de PERLA, el que vuelve a «Ajustar» si el lienzo encoge, leía `plan.clientWidth` y `plan.clientHeight` dentro de su entrega. Es el único observador del producto que lee la maquetación dentro de la entrega; los demás la aplazan al fotograma siguiente.
+2. **Prueba** (`tests/a0-browser-residuals.browser.test.cjs`): el registro de R1-T02/T02b/T04 medía con `getBoundingClientRect()` todos los elementos observados antes y después de cada callback. Esa medida provocaba el aviso por sí sola. Tampoco veía el reflujo posterior, como ya advertía el comentario de la comprobación de escrituras del mismo archivo.
+
+La herramienta antigua [`herramientas/ro-instrument-preload.cjs`](herramientas/ro-instrument-preload.cjs) mide de la misma forma y puede provocar el aviso. La traza ligera solo mide cuando llega el aviso.
+
+**Reproducción determinista en Linux** ([`herramientas/css-tarde-preload.cjs`](herramientas/css-tarde-preload.cjs)): retrasa 1,5 s cada hoja del `<body>`. Sin ese retraso, el aviso no aparece en Linux.
+
+Prácticamente cualquier hoja del `<body>` retrasada sirve: 12 de las 14 probadas una a una provocan el aviso. Retrasar solo las hojas que insertan los módulos (`economic-dossier`, `project-dossier`, `site-report`, `construction`) no lo provoca.
+
+### 4 · Corrección (un corte)
+
+- **`js/perla-editor-ui.js`:** el observador del plano toma el tamaño de la propia entrega (`contentRect`), sin leer la maquetación. Para `svg#plan`, `contentRect` y `clientWidth`/`clientHeight` coinciden: sin relleno ni borde, 884 × 709 a 1440 × 900 y 390 × 570 a 390 × 844. La lógica de «encoge → vuelve a Ajustar» no cambia.
+- **`tests/a0-browser-residuals.browser.test.cjs`:**
+  - **Registro de R1-T02/T02b/T04:** sin leer la maquetación dentro de la entrega. Registra toda escritura en el DOM hecha dentro de cada entrega (registros síncronos de un `MutationObserver`), igual que la comprobación de escrituras del mismo archivo. Es más estricto que antes: cualquier escritura cuenta, no solo la que cambia un tamaño. Las aserciones de consola (`__roErrors` y `pageerror`/`console.error`) no cambian.
+  - **Prueba nueva «ResizeObserver · hojas del `<body>` en frío»**, en origen normal y F0.2b a 1440 × 900:
+    - sirve con 1,5 s de retraso cada hoja del `<body>` de `index.html` (leídas del propio archivo) y comprueba que llegaron tarde;
+    - recorre el arranque, la confirmación de R1-T04 y el cambio de ventana;
+    - exige que no haya aviso, ni escrituras dentro de la entrega, ni errores.
+
+    En WebKit falla si un callback del producto vuelve a leer la maquetación en su entrega.
+
+### 5 · Resultados (Linux · Node 22.13.0 · Playwright 1.62.1; WebKit 26.5 con los dos controles de entorno declarados)
+
+**Matriz de causa** (hojas del `<body>` con 1,5 s de retraso; TAP en [`resultados-g7-08cac7af/`](resultados-g7-08cac7af/)):
+
+| Caso (WebKit, F0.2b, 1440 × 900) | `08cac7af` | Producto corregido |
+|---|---|---|
+| Dos casos de escritura de `a0-writer-fence` | **fallan** 2/2 en dos tandas, 4 avisos por tanda | 2/2 en dos tandas, sin aviso |
+| R1-T04 con el registro antiguo | **falla** en dos tandas, 2 avisos | **falla** en dos tandas, 2 avisos (falla por la medida del registro) |
+| R1-T04 con el registro nuevo | **falla** en dos tandas, 2 avisos (lectura de PERLA) | 1/1 en dos tandas, sin aviso |
+| Prueba nueva «hojas del `<body>` en frío», normal y F0.2b | **fallan** 2/2, 4 avisos | 2/2, sin aviso (y 2/2 en Chromium 151 y Firefox 153) |
+
+**Puerta A0 y suites del producto afectado**, sin retraso de hojas, con este corte ([`resultados-g7-08cac7af/validacion/`](resultados-g7-08cac7af/validacion/)):
+
+| Suite | WebKit 26.5 | Chromium 151 | Firefox 153 |
+|---|---|---|---|
+| `a0-writer-fence` 1440 × 900: escritura, reapertura R1-T05, arranque bloqueado ES y EN… | 18/18 | 18/18 | 18/18 |
+| `a0-writer-fence` 390 × 844 | 18/18 | 18/18 | 18/18 |
+| `a0-browser-residuals`, con la prueba nueva (normal y F0.2b) | 21/21 | 21/21 | 21/21 |
+
+Suites de Chromium que pasan por el reencuadre de PERLA o por el plano:
+
+| Suite | Resultado |
+|---|---|
+| `perla-dialog-assistant` 2/2 · `perla-done` 2/2 · `perla-return` 2/2 · `perla-semaforo` 2/2 · `home-ux312` 8/8 | verde |
+| `layout-review` 2/2 · `building` 3/3 · `cabecera-proyectos` 2/2 · `opening-contextual` 9/9 · `room-layout` 5/5 | verde |
+| `stair-conflicts` 4/4 · `stair-overlap` 3/3 | verde |
+| `stair-relocation` | 3/4: «assisted relocation 390x844» («conflict chip not covered») falla aquí también **con el producto de `08cac7af`**, 3/3. Es propio del entorno local, como P16; en la CI de `08cac7af` pasó |
+
+Ningún TAP de la validación contiene el aviso «ResizeObserver loop…».
+
+### 6 · Contraste en Windows para Codex
+
+Tres comprobaciones, en este orden, en WebKit 26.6 Windows con perfiles temporales cortos:
+1. la batería natural, que confirma la corrección;
+2. el caso provocado, que confirma la causa en Windows;
+3. el control, que confirma que la prueba nueva detecta la regresión.
+
+```powershell
+# 1 · Batería natural con este SHA: las dos suites completas, varias veces (antes fallaban las pruebas 11-12 y 8)
+$env:PW_BROWSER='webkit'; $env:A0_VIEWPORT='1440x900'
+$h='docs/qa/a0-composicion-6f1794dd/herramientas'
+1..3 | % { node --require ./$h/browser-select-preload.cjs --test --test-concurrency=1 tests/a0-writer-fence.browser.test.cjs }
+Remove-Item Env:A0_VIEWPORT
+1..3 | % { node --require ./$h/browser-select-preload.cjs --test --test-concurrency=1 tests/a0-browser-residuals.browser.test.cjs }
+# 2 · Causa provocada: hojas del <body> con 1,5 s de retraso (con este SHA, 0 avisos)
+$env:CSS_TARDE_MS='1500'; $env:CSS_TARDE_FILTRO='professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet'
+node --require ./$h/browser-select-preload.cjs --require ./$h/css-tarde-preload.cjs --test --test-concurrency=1 --test-name-pattern="F0.2b activo: (una escritura de bytes|confirmación tras esperar)" tests/a0-writer-fence.browser.test.cjs
+Remove-Item Env:CSS_TARDE_MS,Env:CSS_TARDE_FILTRO
+# 3 · Control: con el observador de PERLA de 08cac7af, la prueba nueva debe fallar en WebKit Windows
+git show 08cac7af4605ea711f8642142f37e5ed774fe275:js/perla-editor-ui.js > js/perla-editor-ui.js
+node --require ./$h/browser-select-preload.cjs --test --test-concurrency=1 --test-name-pattern="hojas del <body>" tests/a0-browser-residuals.browser.test.cjs
+git checkout -- js/perla-editor-ui.js
+```
+
+**Lectura del resultado:**
+- si 1 y 2 quedan sin aviso y 3 falla con el aviso, la causa queda acreditada también en Windows;
+- si 1 todavía muestra el aviso, hay que guardar el TAP y la traza ligera de esa página. Cualquier otra lectura de la maquetación dentro de una entrega aparecería en esa traza.
+
+### Dictamen: **HOLD** para el G7 de Codex sobre este SHA y la autorización de Juanma
+
+- **Causa:** acreditada en WebKit 26.5 Linux y reproducida de forma determinista, sin el aviso en las ejecuciones naturales de Linux.
+- **Corrección:**
+  - una línea del producto;
+  - el registro de los residuales;
+  - una prueba nueva que fija el caso.
+- **Se conservan:**
+  - P13;
+  - el arranque bloqueado en ES y EN;
+  - la reapertura R1-T05;
+  - las aserciones de consola.
+- **Falta:**
+  1. la CI de #335 sobre este SHA;
+  2. el contraste de Codex en WebKit 26.6 Windows;
+  3. la autorización de Juanma.
+
+#335 sigue en borrador. F0, C-06 y cualquier activación conservan sus gates.
 
 ## Límites y siguiente acción
 

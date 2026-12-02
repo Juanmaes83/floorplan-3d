@@ -1,0 +1,123 @@
+[browser-select] firefox
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+TAP version 13
+# [browser-select] firefox
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# Subtest: fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+ok 1 - fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+  ---
+  duration_ms: 8033.997223
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 2 - ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4393.752031
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 3 - ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4254.093133
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 4 - ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4954.757871
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 5 - ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3480.159561
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 6 - ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3595.586493
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 7 - ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4010.17663
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 8 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3219.174848
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 9 - ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4225.567555
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 10 - ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5390.926188
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 11 - ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3783.354139
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 12 - ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3952.035845
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 13 - ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4070.923088
+  ...
+# Subtest: ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+ok 14 - ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+  ---
+  duration_ms: 4011.459799
+  ...
+# Subtest: ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+ok 15 - ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+  ---
+  duration_ms: 4248.130689
+  ...
+# Subtest: ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 16 - ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 3895.799092
+  ...
+# 3D NOT_RUN: este navegador no ofrece WebGL; solo se comprueba la vista 2D
+# Subtest: ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 17 - ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 3990.817377
+  ...
+# 3D NOT_RUN: este navegador no ofrece WebGL; solo se comprueba la vista 2D
+# Subtest: ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 18 - ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 4336.9653
+  ...
+# 3D NOT_RUN: este navegador no ofrece WebGL; solo se comprueba la vista 2D
+# Subtest: ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+ok 19 - ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 3986.28768
+  ...
+# 3D NOT_RUN: este navegador no ofrece WebGL; solo se comprueba la vista 2D
+# Subtest: Plano · 1440x900: encuadre al arrancar y al cambiar el tamaño de la ventana
+ok 20 - Plano · 1440x900: encuadre al arrancar y al cambiar el tamaño de la ventana
+  ---
+  duration_ms: 4902.769707
+  ...
+# Subtest: Plano · 390x844: encuadre al arrancar y al cambiar el tamaño de la ventana
+ok 21 - Plano · 390x844: encuadre al arrancar y al cambiar el tamaño de la ventana
+  ---
+  duration_ms: 3673.474579
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91508.526315

@@ -1,0 +1,44 @@
+[browser-select] webkit
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+[css-tarde] 1500 ms · /professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet/
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# [css-tarde] 1500 ms · /professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet/
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 1 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5259.486311
+  location: '[REPO]/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ningún error de ResizeObserver llega a la ventana
+    + actual - expected
+
+    + [
+    +   'ResizeObserver loop completed with undelivered notifications.'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'ResizeObserver loop completed with undelivered notifications.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> ([REPO]/tests/a0-browser-residuals.browser.test.cjs:77:10)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5679.052004

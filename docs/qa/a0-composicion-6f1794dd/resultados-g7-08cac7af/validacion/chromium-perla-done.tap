@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: U11 botón hecho 1440x900
+ok 1 - U11 botón hecho 1440x900
+  ---
+  duration_ms: 3804.277291
+  ...
+# Subtest: U11 botón hecho 390x844
+ok 2 - U11 botón hecho 390x844
+  ---
+  duration_ms: 3871.333884
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8182.206902

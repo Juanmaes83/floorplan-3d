@@ -12,13 +12,17 @@ const K=require('./photo-project/kit.cjs'),settle=require('./layout-fixture.cjs'
 let env;test.before(async()=>{env=await K.start();});test.after(async()=>{await env?.stop();});
 const at=host=>({...env,base:env.base.replace('127.0.0.1',host)});
 
-// Registro sin filtros: todo error de ResizeObserver y todo callback que cambie el tamaño de algo observado.
-function instrument(){window.__roErrors=[];window.__roSync=[];const targets=new Set(),RO=window.ResizeObserver;
+// Registro sin filtros: todo error de ResizeObserver y toda escritura en el DOM hecha dentro de una entrega.
+// Sin leer la maquetación dentro de la entrega: con una hoja de estilo aún pendiente (las del <body> en una carga en frío),
+// WebKit maqueta de nuevo al leer un tamaño y es esa lectura la que deja observaciones sin entregar y provoca el aviso
+// (G7 de #335, WebKit 26.6 Windows). Medir antes y después del callback, como hacía este registro, provocaba el aviso y
+// además no veía el reflujo posterior; se registran las mutaciones del DOM, igual que la comprobación de escrituras de abajo.
+function instrument(){window.__roErrors=[];window.__roSync=[];const RO=window.ResizeObserver;
  addEventListener('error',e=>{if(/ResizeObserver/i.test(e.message||''))window.__roErrors.push(e.message);});
- const sizes=()=>[...targets].map(t=>{const r=t.getBoundingClientRect();return `${t.id||t.tagName}:${r.width}x${r.height}`;}).join('|');
  window.ResizeObserver=class extends RO{constructor(cb){const label=cb.toString().replace(/\s+/g,' ').slice(0,80);
-  super((entries,o)=>{const a=sizes(),r=cb(entries,o),b=sizes();if(a!==b)window.__roSync.push({label,before:a,after:b});return r;});}
-  observe(t,...x){targets.add(t);return super.observe(t,...x);}};}
+  super((entries,o)=>{const mo=new MutationObserver(()=>{});mo.observe(document,{subtree:true,attributes:true,childList:true,characterData:true});
+   try{return cb(entries,o);}finally{const recs=mo.takeRecords();mo.disconnect();
+    if(recs.length)window.__roSync.push({label,writes:[...new Set(recs.map(r=>r.type+':'+(r.target.id||r.target.nodeName)+(r.attributeName?'@'+r.attributeName:'')))].slice(0,8)});}});}};}
 const rename=(page,n)=>page.evaluate(n=>FloorPlanApp.applyExtension(p=>({ok:true,project:{...p,name:n}})),n);
 const flush=page=>page.evaluate(async()=>{const s=window.FloorPlanPersistenceEditor?.session;if(s)await s.flush();});
 const frames=(page,n=3)=>page.evaluate(n=>new Promise(r=>{const f=k=>k?requestAnimationFrame(()=>f(k-1)):r();f(n);}),n);
@@ -75,12 +79,40 @@ test(`ResizeObserver · ${route} · ${label} · ${viewport.width}x${viewport.hei
   await page.setViewportSize({width:viewport.width-41,height:viewport.height-27});await settle(page);await frames(page);
   const state=await read(page);
   assert.deepEqual(state.errors,[],'ningún error de ResizeObserver llega a la ventana');
-  assert.deepEqual(state.sync,[],'ningún callback cambia el tamaño de un elemento observado dentro de la entrega');
+  assert.deepEqual(state.sync,[],'ningún callback escribe en el DOM dentro de la entrega');
   assert.equal(state.header,state.headerReal,'--shell-header-bottom converge');
   if(state.nav!==null)assert.equal(state.nav,state.navReal,'--professional-nav-bottom converge');
   assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
+
+// G7 de #335 (WebKit 26.6 Windows, F0.2b, 1440×900): en una carga en frío las hojas de estilo del <body> llegan cuando el
+// editor ya está dibujado. Mientras alguna sigue pendiente, WebKit maqueta de una forma en el fotograma y de otra cuando un
+// script lee un tamaño; si esa lectura ocurre DENTRO de una entrega de ResizeObserver, los elementos observados cambian de
+// tamaño durante la entrega y WebKit avisa «ResizeObserver loop completed with undelivered notifications». Se provoca aquí
+// de forma determinista: cada hoja del <body> de index.html se sirve con 1,5 s de retraso. En Chromium y Firefox no hay
+// aviso con o sin lectura; en WebKit esta prueba falla si un callback del producto lee la maquetación en su entrega.
+const BODY_SHEETS=(()=>{const html=require('node:fs').readFileSync(path.join(K.ROOT,'index.html'),'utf8'),body=html.indexOf('<body');
+ return new Set([...html.slice(body).matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>'/'+m[1]));})();
+for(const [label,host] of [['normal','127.0.0.1'],['F0.2b activo','f0-2b.localhost']])
+test(`ResizeObserver · hojas del <body> en frío · ${label} · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso`,{timeout:120000},async()=>{
+ assert.ok(BODY_SHEETS.size>=10,'index.html carga hojas de estilo en el <body>');
+ const e=at(host),viewport={width:1440,height:900},context=await e.browser.newContext({viewport}),page=await context.newPage(),errors=[];
+ page.on('pageerror',x=>errors.push(x.message));page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errors.push(m.text());});
+ try{
+  await context.addInitScript(instrument);await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  let delayed=0;await page.route(u=>BODY_SHEETS.has(u.pathname),async r=>{delayed++;await new Promise(z=>setTimeout(z,1500));await r.continue().catch(()=>{});});
+  await page.goto(e.base);await require('./editor-fixture.cjs')(page);
+  assert.ok(delayed>=BODY_SHEETS.size,`las hojas del <body> llegaron tarde (${delayed}/${BODY_SHEETS.size})`);
+  await ROUTES['R1-T04'](page,context,e);await frames(page);
+  await page.setViewportSize({width:viewport.width-41,height:viewport.height-27});await settle(page);await frames(page);
+  const state=await read(page);
+  assert.deepEqual(state.errors,[],'ningún error de ResizeObserver llega a la ventana');
+  assert.deepEqual(state.sync,[],'ningún callback escribe en el DOM dentro de la entrega');
+  assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});
+
 
 // Causa del aviso de WebKit (#310; WebKit 26.6 Windows en el caso «confirmación tras esperar el lock», 1440×900, F0.2b):
 // un callback de ResizeObserver que ESCRIBE en el DOM dentro de su entrega puede cambiar, tras el reflujo, el tamaño de un

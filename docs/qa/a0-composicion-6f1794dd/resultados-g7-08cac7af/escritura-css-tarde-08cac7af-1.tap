@@ -1,0 +1,70 @@
+[browser-select] webkit
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+[css-tarde] 1500 ms · /professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet/
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# [css-tarde] 1500 ms · /professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet/
+# Subtest: A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+not ok 1 - A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 5028.661772
+  location: '[REPO]/tests/a0-writer-fence.browser.test.cjs:130:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   'ResizeObserver loop completed with undelivered notifications.'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'ResizeObserver loop completed with undelivered notifications.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> ([REPO]/tests/a0-writer-fence.browser.test.cjs:148:14)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+not ok 2 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 8020.137277
+  location: '[REPO]/tests/a0-writer-fence.browser.test.cjs:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   'ResizeObserver loop completed with undelivered notifications.'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'ResizeObserver loop completed with undelivered notifications.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> ([REPO]/tests/a0-writer-fence.browser.test.cjs:183:12)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13447.328227
