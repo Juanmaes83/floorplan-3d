@@ -48,7 +48,9 @@ test('fixture: espera la animación que se dibuja e ignora la de un <details> ce
 
 const read=p=>p.evaluate(()=>{const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),nav=document.getElementById('professionalNav');
  return {errors:window.__roErrors,sync:window.__roSync,header:css('--shell-header-bottom'),headerReal:Math.round(document.querySelector('header').getBoundingClientRect().bottom)+'px',
-  nav:nav?css('--professional-nav-bottom'):null,navReal:nav?nav.getBoundingClientRect().bottom+'px':null};});
+  // Ancla real del área (UX-312 PERLA, js/professional-workspace-ui.js): la barra de áreas si se dibuja; si va integrada en
+  // la cabecera y no tiene caja propia, la cabecera.
+  nav:nav?css('--professional-nav-bottom'):null,navReal:nav?(nav.getClientRects().length?nav:document.querySelector('header')).getBoundingClientRect().bottom+'px':null};});
 // Cada recorrido en un contexto nuevo, como R1-T02/T02b/T04: mismo editor, misma confirmación, mismo aviso A0.
 const ROUTES={
  'R1-T04':async(page)=>{await rename(page,'RO igual');await flush(page);},
