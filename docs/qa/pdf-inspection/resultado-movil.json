@@ -1,0 +1,54 @@
+{
+  "engine": "chromium",
+  "version": "153.0.8010.12",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "citation": {
+    "hash": "1f83c28b8a59720b734cfbe13f409caecb2901f0d0427c614095ace8445bb093",
+    "revision": 1,
+    "page": 2,
+    "bbox": [
+      217.20599999999996,
+      97.94799999999998,
+      157.93400000000003,
+      12.950000000000045
+    ]
+  },
+  "textless": true,
+  "symbols": {
+    "candidates": 4,
+    "legendExcluded": 1,
+    "confirmed": 3,
+    "draftBeforeBinding": true,
+    "secondSheet": {
+      "candidates": 5,
+      "legendExcluded": 2,
+      "negativeControlCandidates": 0
+    }
+  },
+  "layers": {
+    "changedPixels": true,
+    "ledgerIdentical": true,
+    "nestedAndInitiallyHidden": true
+  },
+  "registration": {
+    "hashes": [
+      "8dc750f8ed3042f8e363e316eb50d754655b65c721e7d32eff7fab563210f32a",
+      "540d89257f972d2b959bdaa45609f49cb0e2d9e35ba62a0288070089bea1fd60"
+    ],
+    "matrix": [
+      0,
+      1.256291678154841,
+      -1.256291678154841,
+      0,
+      962.7716087126314,
+      -1.9928105046998041
+    ],
+    "residualPx": 2.066595528884355
+  },
+  "rejectedWrongThirdPoint": true,
+  "recalibratedLength": 4,
+  "reopened": true
+}

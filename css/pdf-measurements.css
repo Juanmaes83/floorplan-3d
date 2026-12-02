@@ -60,3 +60,24 @@
 .pdfm-breakdown td.pdfm-breakdown-num { text-align: end; font-variant-numeric: tabular-nums; }
 .pdfm-annex-options { display: grid; gap: 8px; }
 .pdfm-annex-options label { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; overflow-wrap: anywhere; }
+
+.ai-render-dialog.pdfm-inspection { inline-size: min(94vw, 840px); max-block-size: 94dvh; overflow: auto; }
+.pdfm-inspection > rubik-assistant-access { position: static; margin: 12px 0 0 auto; }
+.pdfm-inspection-body { display: grid; gap: 12px; }
+.pdfm-inspection-body p { margin: 0; }
+.pdfm-inspection-body label { display: grid; gap: 5px; }
+.pdfm-inspection-body label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.pdfm-inspection-body input[type="checkbox"] { width: 21px; height: 21px; }
+.pdfm-inspection-body :is(input[type="file"], input[type="search"]) { max-width: 100%; }
+.pdfm-inspection-body input[type="search"] { padding: 8px; font: inherit; }
+.pdfm-inspection-body li { margin-block: 4px; }
+.pdfm-inspection-sheet { width: 100%; position: relative; background: #fff; }
+.pdfm-inspection-sheet :is(canvas, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.pdfm-inspection-sheet svg { cursor: crosshair; touch-action: manipulation; }
+.pdfm-inspection[data-mode="layers"] svg { pointer-events: none; }
+.pdfm-stitch-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pdfm-stitch-panels > section { min-width: 0; }
+#pdfStitchPreview canvas { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) {
+  .pdfm-stitch-panels { grid-template-columns: minmax(0, 1fr); }
+}

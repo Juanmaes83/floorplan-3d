@@ -128,12 +128,19 @@
     return stored;
   }
 
-  function addRevision(doc, {hash, pages, name}) {
+  function addRevision(doc, {hash, pages, name, registration}) {
     if (!HASH.test(hash) || !Number.isSafeInteger(pages) || pages < 1 || pages > 60 || typeof name !== 'string') invalid('pdf');
     const existing = doc.revisions.find(revision => revision.hash === hash);
     if (existing) return existing;
     if (doc.revisions.length >= 12) invalid('revision-limit');
     const revision = {hash, assetKey: assetKey(hash), pages, name: name.slice(0, 160), number: doc.revisions.length + 1};
+    if (registration) {
+      const {hashes,matrix,residualPx} = registration;
+      if (pages !== 1 || hashes?.length !== 2 || !hashes.every(value => HASH.test(value))
+        || matrix?.length !== 6 || !matrix.every(Number.isFinite)
+        || !Number.isFinite(residualPx) || residualPx < 0 || residualPx > 3) invalid('pdf');
+      revision.registration = {hashes:hashes.slice(),matrix:matrix.slice(),residualPx};
+    }
     doc.revisions.push(revision);
     return revision;
   }

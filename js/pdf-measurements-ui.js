@@ -187,6 +187,28 @@
   let owner, returnTo, focusFrom, session = 0, rendering = 0, busy = false, rendered = false, task, pdf, viewport, snap = [];
   let activeHash, pageNo = 1, primary, check, config, draft = [], outer = null, holes = [], selected;
 
+  const inspection = window.FloorPlanPdfInspectionUI?.create({
+    el, button, t, sourceRow,
+    state: () => ({open:dialog.open, owner:scope(), hash:activeHash, page:pageNo,
+      revision:byHash(activeHash)?.number, busy, rendered}),
+    openPdf: async hash => documentTask(await sourceBytes(byHash(hash))),
+    reveal: hit => run(async () => {
+      if (activeHash !== hit.hash || pageNo !== hit.page) await showPage(hit.hash, hit.page, null);
+      drawOverlay();
+      svg.querySelector('[data-pdf-citation]')?.scrollIntoView({block:'center', inline:'center'});
+    }),
+    count: (points, source) => {
+      if (!rendered || busy || !config || draft.length || outer || source.owner !== scope()
+        || source.hash !== activeHash || source.page !== pageNo) return false;
+      tool.value = 'count';
+      draft = points;
+      drawOverlay(); update();
+      setStatus(t('Recuento en borrador. Guarda la medición para poder vincularla.', 'Draft count. Save the measurement before linking it.', '计数草稿。保存测量后可关联。'));
+      return true;
+    },
+    attach: (file,event,registration) => run(() => attach(file,event,registration)),
+  });
+
   function setStatus(message, bad = false) {
     statusLine.textContent = message;
     statusLine.dataset.error = bad ? 'true' : 'false';
@@ -244,6 +266,7 @@
     revLabel.hidden = pageLabel.hidden = !revision;
     compareOpen.hidden = !C || doc().revisions.length < 2;
     compareOpen.disabled = busy;
+    inspection?.update();
     zoomLabel.hidden = !rendered;
     viewer.hidden = !rendered;
     side.hidden = !revision;
@@ -422,7 +445,7 @@
     if (!(data instanceof ArrayBuffer) || await digest(data) !== revision.hash) throw err('missing');
     return new Uint8Array(data);
   }
-  async function attach(file, event) {
+  async function attach(file, event, registration) {
     const previous = signature(app.project), from = session;
     if (!file || file.size < 8 || file.size > 24 * 1024 * 1024) throw err('pdf');
     const bytes = await file.arrayBuffer();
@@ -441,7 +464,7 @@
       if (session !== from || scope() !== owner || !dialog.open) throw err('stale');
       await window.FloorPlanImages.put([[key, bytes]]);
       if (session !== from || scope() !== owner || !dialog.open) throw err('stale');
-      if (!byHash(hash)) await write(previous, event, d => M.addRevision(d, {hash, pages: pageCount, name: file.name}));
+      if (!byHash(hash)) await write(previous, event, d => M.addRevision(d, {hash, pages: pageCount, name: file.name, registration}));
     });
     if (session !== from || scope() !== owner || !dialog.open) throw err('stale');
     const same = activeHash === hash;
@@ -704,6 +727,7 @@
       svg.lastElementChild.textContent = String(i+1);
     });
     drawShape(tool.value, draft, false, '#a15820');
+    inspection?.overlay(activeHash,pageNo,svg);
   }
   svg.onclick = event => {
     const max = reviewMode() ? (tool.value === 'dimension' ? 2 : 1) : 80;
@@ -790,6 +814,7 @@
     if (dialog.open) return;
     session++;
     if (compareDialog.open) compareDialog.close();
+    inspection?.reset();
     rendering++;
     task?.destroy().catch(() => {});
     task = pdf = null;
