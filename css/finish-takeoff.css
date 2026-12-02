@@ -1,0 +1,19 @@
+.finish-dialog { box-sizing:border-box; width:min(940px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; }
+.finish-dialog > rubik-assistant-access { position:static; margin:12px 0 0 auto; }
+.finish-dialog [data-error="true"] { color:#982e24; }
+.finish-dialog details { margin:12px 0; }
+.finish-dialog summary { cursor:pointer; font-weight:650; }
+.finish-table { overflow-x:auto; }
+.finish-table table { width:100%; border-collapse:collapse; }
+.finish-table :is(th,td) { text-align:start; padding:6px; border-block-end:1px solid var(--line,#b5c3c4); }
+.finish-facts, .finish-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; align-items:end; margin:12px 0; }
+.finish-facts div { min-width:0; padding:8px; border:1px solid var(--line,#b5c3c4); }
+.finish-facts dt { font-size:.875rem; }
+.finish-facts dd { margin:4px 0 0; font-weight:650; }
+.finish-dialog label { display:grid; gap:4px; min-width:0; }
+.finish-dialog :is(input,select) { width:100%; box-sizing:border-box; }
+.finish-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.finish-purchases li { margin-block:8px; }
+.finish-purchases .btn { margin-inline-start:8px; }
+.finish-dialog .btn:disabled { opacity:.58; }
+@media (max-width:480px) { .finish-form { grid-template-columns:minmax(0,1fr); } }
