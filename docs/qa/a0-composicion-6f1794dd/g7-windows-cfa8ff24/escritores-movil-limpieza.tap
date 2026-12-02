@@ -1,0 +1,154 @@
+TAP version 13
+# [browser-select] webkit
+# [browser-select] viewport 390x844
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# Subtest: R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+ok 1 - R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 2823.9667
+  type: 'test'
+  ...
+# Subtest: R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+ok 2 - R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 3068.3824
+  type: 'test'
+  ...
+# Subtest: R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+ok 3 - R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 2558.522
+  type: 'test'
+  ...
+# Subtest: R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+ok 4 - R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 2875.8844
+  type: 'test'
+  ...
+# Subtest: R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+ok 5 - R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 4866.8687
+  type: 'test'
+  ...
+# Subtest: R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+not ok 6 - R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 5160.1198
+  type: 'test'
+  location: '[TEMP]\\rubik-a0-g7-cfa8ff24\\tests\\a0-writer-fence.browser.test.cjs:41:3'
+  failureType: 'testCodeFailure'
+  error: "EPERM, Permission denied: \\\\?\\[TEMP]\\a0-wk-IuWf9z '\\\\?\\[TEMP]\\a0-wk-IuWf9z'"
+  code: 'EPERM'
+  stack: |-
+    Object.rmSync (node:fs:1221:18)
+    fs.rmSync ([TEMP]\rubik-a0-g7-cfa8ff24-evidencia\windows-profile-cleanup.cjs:13:21)
+    ctx.close ([TEMP]\rubik-a0-g7-cfa8ff24\docs\qa\a0-composicion-6f1794dd\herramientas\browser-select-preload.cjs:40:123)
+    async TestContext.<anonymous> ([TEMP]\rubik-a0-g7-cfa8ff24\tests\a0-writer-fence.browser.test.cjs:67:14)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+ok 7 - R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 4276.5497
+  type: 'test'
+  ...
+# Subtest: R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+ok 8 - R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 5116.492
+  type: 'test'
+  ...
+# Subtest: R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+ok 9 - R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+  ---
+  duration_ms: 5660.3211
+  type: 'test'
+  ...
+# Subtest: A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+not ok 10 - A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 3442.5152
+  type: 'test'
+  location: '[TEMP]\\rubik-a0-g7-cfa8ff24\\tests\\a0-writer-fence.browser.test.cjs:130:3'
+  failureType: 'testCodeFailure'
+  error: "EPERM, Permission denied: \\\\?\\[TEMP]\\a0-wk-PT0no0 '\\\\?\\[TEMP]\\a0-wk-PT0no0'"
+  code: 'EPERM'
+  stack: |-
+    Object.rmSync (node:fs:1221:18)
+    fs.rmSync ([TEMP]\rubik-a0-g7-cfa8ff24-evidencia\windows-profile-cleanup.cjs:13:21)
+    ctx.close ([TEMP]\rubik-a0-g7-cfa8ff24\docs\qa\a0-composicion-6f1794dd\herramientas\browser-select-preload.cjs:40:123)
+    async TestContext.<anonymous> ([TEMP]\rubik-a0-g7-cfa8ff24\tests\a0-writer-fence.browser.test.cjs:149:14)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+not ok 11 - A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 5154.6903
+  type: 'test'
+  location: '[TEMP]\\rubik-a0-g7-cfa8ff24\\tests\\a0-writer-fence.browser.test.cjs:130:3'
+  failureType: 'testCodeFailure'
+  error: "EPERM, Permission denied: \\\\?\\[TEMP]\\a0-wk-uvTUuY '\\\\?\\[TEMP]\\a0-wk-uvTUuY'"
+  code: 'EPERM'
+  stack: |-
+    Object.rmSync (node:fs:1221:18)
+    fs.rmSync ([TEMP]\rubik-a0-g7-cfa8ff24-evidencia\windows-profile-cleanup.cjs:13:21)
+    ctx.close ([TEMP]\rubik-a0-g7-cfa8ff24\docs\qa\a0-composicion-6f1794dd\herramientas\browser-select-preload.cjs:40:123)
+    async TestContext.<anonymous> ([TEMP]\rubik-a0-g7-cfa8ff24\tests\a0-writer-fence.browser.test.cjs:149:14)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+ok 12 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 5808.0124
+  type: 'test'
+  ...
+# Subtest: A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+ok 13 - A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+  ---
+  duration_ms: 6454.6969
+  type: 'test'
+  ...
+# Subtest: A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+ok 14 - A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+  ---
+  duration_ms: 921.5358
+  type: 'test'
+  ...
+# Subtest: R1-T05 · normal: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+ok 15 - R1-T05 · normal: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+  ---
+  duration_ms: 4860.8024
+  type: 'test'
+  ...
+# Subtest: R1-T05 · F0.2b activo: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+ok 16 - R1-T05 · F0.2b activo: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+  ---
+  duration_ms: 4366.9102
+  type: 'test'
+  ...
+# Subtest: Arranque bloqueado · F0.2b · ES: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos
+ok 17 - Arranque bloqueado · F0.2b · ES: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos
+  ---
+  duration_ms: 10438.9383
+  type: 'test'
+  ...
+# Subtest: Arranque bloqueado · F0.2b · EN: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos
+ok 18 - Arranque bloqueado · F0.2b · EN: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos
+  ---
+  duration_ms: 10766.3008
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 15
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88850.9493

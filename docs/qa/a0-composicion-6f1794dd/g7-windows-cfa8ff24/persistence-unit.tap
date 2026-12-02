@@ -1,0 +1,23 @@
+✔ pide una vez tras la primera acción, lo recuerda en esta página y en las siguientes cargas (0.7525ms)
+✔ acepta una negativa sin volver a preguntar (0.128ms)
+✔ no pregunta si ya es persistente (0.543ms)
+✔ una petición rechazada cuenta como preguntada y nunca rechaza (0.1679ms)
+✔ espera a una acción de la persona: un guardado durante la carga no pregunta (0.073ms)
+✔ varias acciones a la vez: pregunta una sola vez (0.077ms)
+✔ dos pestañas revalidan la marca después de consultar el estado, incluso sin Web Locks (0.0998ms)
+✔ sin API de persistencia: null, sin preguntar (0.0492ms)
+✔ si localStorage no puede recordar, pregunta como mucho una vez por página (0.1283ms)
+✔ aviso de copia: se muestra si no es persistente o no se sabe, con proyectos a la vista y sin descartar (0.1892ms)
+✔ comprueba sin preguntar: concedido, sin garantía, sin API, error (0.2958ms)
+✔ una concesión hecha durante una comprobación anterior no se deshace (0.1187ms)
+✔ el descarte del aviso se recuerda en el navegador y funciona en memoria si el almacenamiento está bloqueado (0.0959ms)
+✔ estimate(): uso y cuota del navegador, o null si no los da (0.4003ms)
+✔ los oyentes reciben cada cambio de estado (0.1496ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.2934

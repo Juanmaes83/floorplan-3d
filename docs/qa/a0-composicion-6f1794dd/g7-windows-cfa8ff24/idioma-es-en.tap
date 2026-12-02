@@ -1,0 +1,13 @@
+[browser-select] webkit
+[browser-select] viewport 1440x900
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+✔ Arranque bloqueado · F0.2b · ES: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos (10487.4355ms)
+✔ Arranque bloqueado · F0.2b · EN: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos (10382.358ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21096.4541

@@ -1,0 +1,46 @@
+[browser-select] webkit
+[browser-select] viewport 1440x900
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+[ro-traza] salida [TEMP]\rubik-a0-g7-cfa8ff24-evidencia\escritores-escritorio-traza.jsonl · mutaciones no
+✔ R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa (2795.3302ms)
+✔ R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan (3128.3189ms)
+✔ R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado (2699.7569ms)
+✔ R1-T04 · normal: con la misma época nada cambia y se registra el escritor (2525.4168ms)
+✔ R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa (3519.3637ms)
+✖ R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan (4242.2363ms)
+✔ R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado (3844.4918ms)
+✔ R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor (3710.6056ms)
+✔ R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas (4105.6701ms)
+✔ A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera (2509.9009ms)
+✔ A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera (3809.5075ms)
+✔ A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura (4266.9522ms)
+✔ A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa (4585.6301ms)
+✔ A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor (1110.4793ms)
+✔ R1-T05 · normal: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos (4291.6459ms)
+✔ R1-T05 · F0.2b activo: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos (4574.3061ms)
+✔ Arranque bloqueado · F0.2b · ES: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos (10527.6289ms)
+✔ Arranque bloqueado · F0.2b · EN: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos (10425.4134ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 17
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 76890.1923
+
+✖ failing tests:
+
+test at tests\a0-writer-fence.browser.test.cjs:41:3
+✖ R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan (4242.2363ms)
+  Error: EPERM, Permission denied: \\?\[TEMP]\a0-wk-DkNpL0 '\\?\[TEMP]\a0-wk-DkNpL0'
+      at Object.rmSync (node:fs:1221:18)
+      at ctx.close ([TEMP]\rubik-a0-g7-cfa8ff24\docs\qa\a0-composicion-6f1794dd\herramientas\browser-select-preload.cjs:40:123)
+      at async TestContext.<anonymous> ([TEMP]\rubik-a0-g7-cfa8ff24\tests\a0-writer-fence.browser.test.cjs:67:14)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    errno: 1,
+    code: 'EPERM',
+    path: '\\\\?\\[TEMP]\\a0-wk-DkNpL0',
+    syscall: 'rm'
+  }

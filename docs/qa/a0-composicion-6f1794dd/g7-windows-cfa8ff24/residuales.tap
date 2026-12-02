@@ -1,0 +1,29 @@
+[browser-select] webkit
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+✔ fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox) (4625.7383ms)
+✔ ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen (2706.8793ms)
+✔ ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen (2714.5993ms)
+✔ ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen (3351.1569ms)
+✔ ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen (2780.3533ms)
+✔ ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen (2945.0902ms)
+✔ ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen (3005.5217ms)
+✔ ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen (3958.6971ms)
+✔ ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen (4000.2622ms)
+✔ ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen (4219.4794ms)
+✔ ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen (4261.819ms)
+✔ ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen (4058.1647ms)
+✔ ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen (4335.5442ms)
+✔ ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D) (9469.4482ms)
+✔ ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D) (9444.3227ms)
+✔ ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D) (10611.917ms)
+✔ ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D) (10522.8811ms)
+✔ Plano · 1440x900: encuadre al arrancar y al cambiar el tamaño de la ventana (3538.7814ms)
+✔ Plano · 390x844: encuadre al arrancar y al cambiar el tamaño de la ventana (3849.58ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94607.4681
