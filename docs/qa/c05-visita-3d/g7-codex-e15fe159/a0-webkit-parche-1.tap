@@ -1,0 +1,18 @@
+TAP version 13
+# [browser-select] webkit
+# [browser-select] viewport 1440x900
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+ok 1 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 4446.4102
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4705.232

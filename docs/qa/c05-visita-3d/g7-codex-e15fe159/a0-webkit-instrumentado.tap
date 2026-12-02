@@ -1,0 +1,39 @@
+TAP version 13
+# [browser-select] webkit
+# [browser-select] viewport 1440x900
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+not ok 1 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 4412.31
+  type: 'test'
+  location: 'tests\\a0-writer-fence.browser.test.cjs:153:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   'ResizeObserver loop completed with undelivered notifications.'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'ResizeObserver loop completed with undelivered notifications.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (tests\a0-writer-fence.browser.test.cjs:183:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4673.7206
