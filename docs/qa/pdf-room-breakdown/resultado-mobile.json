@@ -1,0 +1,53 @@
+{
+  "engine": "chromium",
+  "browser": "153.0.8010.12",
+  "authority": true,
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "project": "prj_reference-home",
+  "entry": "prj_4f402a1180a9126b2f68935f22997bdb",
+  "item": "pdf-9c74c548-66e0-4861-b804-65c9e4b43cd5",
+  "originalHashes": {
+    "first": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0",
+    "second": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8"
+  },
+  "quantities": [
+    11,
+    14
+  ],
+  "price": 25,
+  "net": 350,
+  "review": "unreviewed",
+  "revision": {
+    "projectId": "prj_reference-home",
+    "measurementId": "pdf-611c37c5-b4e5-46c1-8dfe-524f4440d69c",
+    "hash": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8",
+    "page": 1,
+    "revision": 2
+  },
+  "markedPdfHash": "9f4d83ff65ccd8ffd13465d289bf6d50b3b559b60010bdb240022aac4738696c",
+  "rotatedRaster": true,
+  "staleTabBlocked": true,
+  "comparisonNoticeAfterReload": true,
+  "comparisonRejectsDifferentFrame": true,
+  "titleOnlyChangeLeavesMeasurementUnflagged": true,
+  "identicalReattachmentRestoresSource": true,
+  "pageErrors": [],
+  "roomAssignmentAfterReload": true,
+  "identicalBudgetAndDossierBreakdown": true,
+  "breakdownNetUnchanged": 350,
+  "breakdownWasteCheck": {
+    "id": "pdf-4afc7f9a-48c0-414b-b31b-b75fea0dabd8",
+    "applied": "3,981 m",
+    "withWaste": "4,379 m",
+    "waste": 10
+  },
+  "reviewAnnexHash": "69e4c039937b8feb819bbeb91d7b43abe07be0d65d77bfd9ddd8cf5612683336",
+  "pendingBlocksAcrossRevisions": true,
+  "staleTabCannotAddMark": true,
+  "defaultAnnexSelectionEmpty": true,
+  "standardPdfPages": 1,
+  "explicitAnnexPages": 2
+}

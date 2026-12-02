@@ -62,7 +62,14 @@ test('Phase B4: publish the client file as a link, with and without the tour vid
  uploads.length=0;await dialog.locator('#shareLinkAgree').check();await dialog.locator('#shareLinkGo').click();await dialog.locator('#shareLinkUrl').waitFor({timeout:120000});
  assert.deepEqual(uploads.map(u=>[u.kind,u.token]),[['html',SHARE]],'only the finished client file travels');assert.ok(uploads.every(u=>u.renderHeader===undefined),'the render header is never sent');assert.equal(uploads[0].head,'<!doctype html>');
  const link=await dialog.locator('#shareLinkUrl').inputValue();assert.match(link,new RegExp('^'+url.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'api/view\\?f=https%3A%2F%2F'+HOST.replace(/\./g,'\\.')+'%2Frubik-share%2F'));
- assert.match(await dialog.locator('#shareLinkMeta').innerText(),/^Versión \S+ · caduca el \d{2}\/\d{2}\/\d{2}, \d{1,2}:\d{2}\. Si cambias el proyecto, publica un enlace nuevo/); // GOV-08 S3: the date is shown
+ // GOV-08 S3: the expiry date is shown. es-ES short dates do not pad the day or the month («1/1/27»), so both take one
+ // or two digits; the date shown must be the publication's real expiry, ttlDays ahead of now.
+ const meta=await dialog.locator('#shareLinkMeta').innerText();
+ assert.match(meta,/^Versión \S+ · caduca el \d{1,2}\/\d{1,2}\/\d{2}, \d{1,2}:\d{2}\. Si cambias el proyecto, publica un enlace nuevo/);
+ const expiry=await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem('rubik-share-publications-v1')||'[]')[0];
+  return p&&{at:p.expiresAt,days:p.ttlDays,ahead:Date.parse(p.expiresAt)-Date.now(),shown:new Date(p.expiresAt).toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'})};});
+ assert.ok(expiry&&Number.isFinite(expiry.days)&&Math.abs(expiry.ahead-expiry.days*864e5)<10*60e3,`the link expires ttlDays from now: ${JSON.stringify(expiry)}`);
+ assert.ok(meta.includes(`caduca el ${expiry.shown}.`),`the date shown is the publication's expiry: ${expiry.shown}`);
  await shot(page,'b4-1440-published');
  // The link opens the read-only document as a page, with its observations form and no network.
  const client=await context.newPage(),clientErrors=[];client.on('pageerror',e=>clientErrors.push(e.message));const resp=await client.goto(link);

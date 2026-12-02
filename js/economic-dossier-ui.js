@@ -90,6 +90,23 @@
    el('li',tx(`Precios: ${t.ownPrices} propios, ${t.referencePrices} de referencia, ${t.contrastReferences} referencia(s) de contraste.`,`Prices: ${t.ownPrices} own, ${t.referencePrices} reference, ${t.contrastReferences} contrast reference(s).`,`价格：自有 ${t.ownPrices}，参考 ${t.referencePrices}，对照 ${t.contrastReferences}。`),ul);
    for(const src of t.sources)el('li',[src.label,src.edition,src.region,src.asOf,src.attribution].filter(Boolean).join(' · ')+' — '+tx('licencia: ','licence: ','许可：')+(src.licenseName||src.licenseStatus||tx('sin declarar','not declared','未声明'))+(src.licenseUrl?' ('+src.licenseUrl+')':'')+' · '+tx(`${src.items} partida(s)`,`${src.items} item(s)`,`${src.items} 项`),ul);
    el('li',tx('Identificador del presupuesto: ','Budget id: ','预算编号：')+v.budgetId,ul,'econ-id');}
+  const pdf=window.FloorPlanPdfMeasurementUI,linked=pdf?budget.items.map(item=>({item,label:pdf.labelFor(item)})).filter(row=>row.label):[];
+  if(linked.length){const s=el('section',undefined,paper,'econ-trace');el('h2',tx('Mediciones sobre plano PDF','PDF plan measurements','PDF 图纸测量'),s);const list=el('ul',undefined,s);
+   for(const {item,label} of linked){const li=el('li',local(item.description)+' · '+label,list);
+    if(paper===window.document.getElementById('economicDossierPaper')){
+     const controls=el('div',undefined,li,'econ-actions econ-print-hide');
+     const view=btn(tx('Ver medición de origen','View source measurement','查看来源测量'),controls);
+     view.onclick=()=>{dialog.close();pdf.open(item.id,()=>open(variant));};
+     const save=btn(tx('Descargar plano marcado','Download marked plan','下载标注图纸'),controls);
+     if(pdf.hasReviewAnnex?.(item)){
+      const annex=btn(tx('Plano con anexo de revisión','Plan with review annex','带审阅附录的图纸'),controls);
+      annex.onclick=()=>pdf.openReviewAnnex(item,annex);
+     }
+     save.onclick=async()=>{save.disabled=true;const error=await pdf.download(item);status.textContent=error||tx('Plano marcado descargado.','Marked plan downloaded.','已下载标注图纸。');save.disabled=false;};
+    }
+   }
+  }
+  pdf?.renderBreakdown?.(paper,report.lines);
   el('p',NOTE(),paper,'econ-foot');return v;}
  // Compact economic page for the A4 dossier and the B1 client file (same C4 layer, same report).
  function section(page,variant='client'){const cur=current();
@@ -129,7 +146,8 @@
   win.document.open();win.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body class="econ-print"></body></html>');win.document.close();
   const style=win.document.createElement('style');style.textContent=css;win.document.head.append(style);
   win.document.title=heading.textContent+' · '+local(app.project.name);const b=win.document.createElement('button');b.textContent=printB.textContent;b.className='econ-print-button';b.onclick=()=>win.print();
-  win.document.body.append(b,paper.cloneNode(true));win.focus();win.print();return win;}
+  const snapshot=paper.cloneNode(true);snapshot.querySelectorAll('.econ-print-hide').forEach(node=>node.remove());
+  win.document.body.append(b,snapshot);win.focus();win.print();return win;}
  printB.onclick=print;
  // Keep Point 9's Deliver summary honest without duplicating economic calculations there: C4 owns the state text.
  function cardState(){const c=current();return c?E.cardState(c.report):{state:'none'};}

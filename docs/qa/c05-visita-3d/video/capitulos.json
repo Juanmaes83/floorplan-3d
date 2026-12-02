@@ -1,0 +1,118 @@
+{
+ "movil-390x844.mp4": [
+  {
+   "s": 1.4,
+   "paso": "Editor: proyecto de ejemplo"
+  },
+  {
+   "s": 2.4,
+   "paso": "Entregar"
+  },
+  {
+   "s": 4.6,
+   "paso": "Revisar como cliente"
+  },
+  {
+   "s": 7.2,
+   "paso": "Portada de la visita"
+  },
+  {
+   "s": 17.7,
+   "paso": "Explorar la vivienda: tarjeta de entrada"
+  },
+  {
+   "s": 19.3,
+   "paso": "Joystick: avance corto (40 %)"
+  },
+  {
+   "s": 22.9,
+   "paso": "Joystick: giro a la derecha (sin desplazarse)"
+  },
+  {
+   "s": 28.7,
+   "paso": "Joystick: giro a la izquierda"
+  },
+  {
+   "s": 32.4,
+   "paso": "Joystick: avanzar y soltar (para)"
+  },
+  {
+   "s": 36.1,
+   "paso": "Joystick: avanzar y cancelar el gesto (para)"
+  },
+  {
+   "s": 39.4,
+   "paso": "Colocación programática a 0,6 m de una puerta abatible"
+  },
+  {
+   "s": 40.9,
+   "paso": "Cruzar la puerta con el joystick"
+  },
+  {
+   "s": 45.8,
+   "paso": "Ver plano / Ocultar plano"
+  },
+  {
+   "s": 48.2,
+   "paso": "Capa abierta → Atrás del sistema (Escape) la cierra sin salir"
+  },
+  {
+   "s": 50.7,
+   "paso": "Atrás: vuelve a la portada (misma revisión)"
+  },
+  {
+   "s": 52.7,
+   "paso": "Explorar la vivienda: retoma en el mismo punto"
+  },
+  {
+   "s": 55.9,
+   "paso": "Salir de la visita"
+  }
+ ],
+ "escritorio-1440x900.mp4": [
+  {
+   "s": 1.7,
+   "paso": "Editor: proyecto de ejemplo"
+  },
+  {
+   "s": 2.7,
+   "paso": "Entregar"
+  },
+  {
+   "s": 4.8,
+   "paso": "Revisar como cliente"
+  },
+  {
+   "s": 7.6,
+   "paso": "Portada de la visita"
+  },
+  {
+   "s": 22.1,
+   "paso": "Cursor libre: «Activar mirada con el ratón»"
+  },
+  {
+   "s": 24.3,
+   "paso": "Mirada con el ratón y caminar (W)"
+  },
+  {
+   "s": 35.3,
+   "paso": "Esc: pausa y controles"
+  },
+  {
+   "s": 36.8,
+   "paso": "Clic fuera de Reanudar: sigue en pausa"
+  },
+  {
+   "s": 38,
+   "paso": "Ocultar plano / Ver plano al primer clic"
+  },
+  {
+   "s": 40.1,
+   "paso": "Reanudar recorrido: mismo encuadre"
+  },
+  {
+   "s": 42.2,
+   "paso": "Salir de la visita"
+  }
+ ]
+}

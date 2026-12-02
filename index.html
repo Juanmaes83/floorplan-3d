@@ -274,6 +274,11 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,253,249,.92);
   box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none}
 #walkExit{position:absolute;right:16px;bottom:28px;z-index:3;display:none}
+/* §5.1 · El aviso del recorrido no bloquea la interfaz: solo su tarjeta recibe clics; en pausa, compacta y arriba. */
+#walkOverlay.paused{pointer-events:none}#walkOverlay.paused .walk-card{pointer-events:auto}
+#walkOverlay.paused{align-items:flex-start;padding-top:64px}#walkOverlay.paused .walk-card p{display:none}
+#walkLockHint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;margin:0;padding:6px 12px;border-radius:999px;background:rgba(20,24,28,.78);color:#fff;font:600 13px/1.3 system-ui,sans-serif;pointer-events:none}
+#walkLockHint[hidden]{display:none}
 /* ---------- 触屏：加大点击区域 ---------- */
 @media (pointer:coarse){
   body{font-size:14px}
@@ -695,7 +700,7 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
         <p id="wo3" class="walk-keys"></p>
         <button class="btn primary" id="walkStart" type="button" data-en="Start the walk">开始漫游</button>
         <p id="wo4" class="walk-note"></p></div></div>
-      <div id="cross"></div>
+      <div id="cross"></div><p id="walkLockHint" role="status" hidden></p>
       <div id="joy"><i></i></div>
       <button class="btn primary" id="walkExit" data-en="Exit walk">退出漫游</button>
       <div id="hint3d"></div>
@@ -935,10 +940,13 @@ const ES_TEXT = {
   "1 finger orbits · 2 fingers zoom / pan · select furniture to drag it · tap doors to open": "Un dedo gira la vista · dos dedos amplían o desplazan · selecciona un mueble y arrástralo · pulsa las puertas para abrirlas",
   "Left-drag orbits · right-drag pans · scroll zooms · select furniture to drag it · click doors to open": "Arrastra con el botón izquierdo para girar y con el derecho para desplazar · la rueda amplía · selecciona y arrastra muebles · pulsa las puertas para abrirlas",
   "Joystick moves · drag to look · tap a door to open or close it": "El joystick permite moverse · arrastra para mirar alrededor · toca una puerta para abrirla o cerrarla",
+  "Joystick: up and down to walk, sideways to turn · drag to look · tap a door to open or close it": "Joystick: arriba y abajo para avanzar, a los lados para girar · arrastra para mirar · toca una puerta para abrirla o cerrarla",
   "WASD moves · mouse looks · Shift runs · E opens or closes a door · Esc pauses": "WASD para moverse · ratón para mirar · Mayús para correr · E abre o cierra una puerta · Esc para pausar",
   "Tap to start at the front door": "Pulsa para empezar desde la puerta principal",
   "Joystick moves · drag on screen to look": "Usa el joystick para moverte y arrastra la pantalla para mirar",
+  "Joystick: up and down to walk, sideways to turn · drag on screen to look": "Joystick: arriba y abajo para avanzar, a los lados para girar · arrastra la pantalla para mirar",
   "Tap a door to open or close it · \"Exit walk\" returns to orbit": "Toca una puerta para abrirla o cerrarla · «Salir del recorrido» vuelve a la vista aérea",
+  "Tap a door to open or close it · \"Leave the visit\" returns to the start": "Toca una puerta para abrirla o cerrarla · «Salir de la visita» vuelve a la portada",
   "Click to start at the front door": "Pulsa para empezar desde la puerta principal",
   "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> runs": "<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> moverse · ratón mirar · <kbd>Mayús</kbd> correr",
   "<kbd>E</kbd> opens or closes the door ahead · <kbd>Esc</kbd> pauses": "<kbd>E</kbd> abre o cierra la puerta de delante · <kbd>Esc</kbd> pausa",
@@ -2978,7 +2986,7 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
   // UX-12: la propuesta de amueblamiento se aplica igual, en un solo paso del commit (validación, deshacer y guardado).
   applyFurnishing(fn){const before=snap();let r;try{r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}if(!r?.ok)return r||{ok:false};project=r.project;if(!commit(before))return {ok:false,explanation:['No se ha podido guardar el cambio.']};validateSel();renderAll();return {ok:true};},
   // CAT-04: a project extension written by a CAT-IA tool (visual references), in one step of the commit (validation, undo, save).
-  applyExtension(fn){const before=snap();let r;try{r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}if(!r?.ok)return r||{ok:false};project=r.project;if(!commit(before))return {ok:false,explanation:['No se ha podido guardar el cambio.']};validateSel();renderAll();return {ok:true};},
+  applyExtension(fn,{requireSave=false,requireCurrentLibrary=false}={}){const before=snap();let r;try{if(requireCurrentLibrary&&!library?.matchesStorage())return {ok:false,explanation:['stale']};r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}if(!r?.ok)return r||{ok:false};project=r.project;if(!commit(before,{requireSave}))return {ok:false,explanation:['No se ha podido guardar el cambio.']};validateSel();renderAll();return {ok:true};},
   applyAssistant(fn){
     const before=snap(),entry=library.activeId(),level=library.activeLevelId();let r;
     try{r=fn(JSON.parse(before));}catch(e){r={ok:false,explanation:[e.message]};}
@@ -3127,10 +3135,12 @@ function init(){
   // Three.js publishes "lock" before its isLocked flag. Check held input on the queued frame.
   walkCtl.addEventListener('lock', () => {
     if (!walkLockRequested || !active || opt.mode !== 'walk'){ walkCtl.unlock(); return; }
-    $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'block';
+    $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'block'; $('#walkLockHint').hidden = false; document.body.dataset.walkLock = 'on';
     walkClock.start(performance.now()); requestFrame();
   });
-  walkCtl.addEventListener('unlock', () => { walkLockRequested = false; resetWalkInput(); if (opt.mode === 'walk'){ $('#walkOverlay').style.display = 'flex'; $('#cross').style.display = 'none'; } });
+  walkCtl.addEventListener('unlock', () => { walkLockRequested = false; resetWalkInput(); $('#walkLockHint').hidden = true; delete document.body.dataset.walkLock;
+    // §5.1: en pausa, los controles quedan libres al instante; la cámara conserva posición y orientación.
+    if (opt.mode === 'walk'){ walkPaused = true; syncWalkTexts(); $('#walkOverlay').classList.add('paused'); $('#walkOverlay').style.display = 'flex'; $('#cross').style.display = 'none'; } });
 
   hemi = new THREE.HemisphereLight(0xfff8ee, 0xb9a88f, 1.1);
   sun = new THREE.DirectionalLight(0xfff1dd, 2.6);
@@ -4621,7 +4631,7 @@ async function exit(){
   presentationAmbienceEnd();presentationLivingDrawingEnd();
   if(architecturalQualityProject){resetArchitecturalQuality();opt.surfaceQuality='base';}
   heldEntry=null;
-  if (opt.mode === 'walk'){ walkCtl.unlock(); stopTouchWalk(); $('#hint3d').textContent = HINT_ORBIT; $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'none';
+  if (opt.mode === 'walk'){ walkPaused = false; $('#walkOverlay').classList.remove('paused'); walkCtl.unlock(); stopTouchWalk(); $('#hint3d').textContent = HINT_ORBIT; $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'none';
     const dir = new THREE.Vector3(); camera.getWorldDirection(dir); orbit.target.copy(camera.position).addScaledVector(dir, 3).setY(0); opt.mode = 'orbit'; syncModeBtns(); }
   if(fly?.res)fly.res(false);fly = null; orbit.enabled = false; showLabels(false); stage.classList.add('animating');
   const A = curPose(), B = planPose();
@@ -4688,10 +4698,10 @@ function updateSel(){
 // 触屏漫游：左下虚拟摇杆移动，在画面上拖动转向（iPad 不支持鼠标指针锁定）
 const HINT_ORBIT = () => COARSE ? tr('单指旋转 · 双指缩放 / 平移 · 点选家具后可拖动摆放 · 点门开关', '1 finger orbits · 2 fingers zoom / pan · select furniture to drag it · tap doors to open')
   : tr('左键旋转 · 右键平移 · 滚轮缩放 · 选中家具后拖动可摆放 · 点击门开关', 'Left-drag orbits · right-drag pans · scroll zooms · select furniture to drag it · click doors to open');
-const HINT_TOUCHWALK = () => tr('左下摇杆移动 · 拖动画面转向 · 点门开关', 'Joystick moves · drag to look · tap a door to open or close it');
+const HINT_TOUCHWALK = () => tr('摇杆：上下前进后退，左右转向 · 拖动画面看四周 · 点门开关', 'Joystick: up and down to walk, sideways to turn · drag to look · tap a door to open or close it');
 const HINT_WALK = () => tr('WASD 移动 · 鼠标转向 · Shift 快走 · E 开关门 · Esc 暂停', 'WASD moves · mouse looks · Shift runs · E opens or closes a door · Esc pauses');
 function syncHint3d(){ if (viewMode === '3d') $('#tip').textContent = TIPS()['3d']; $('#hint3d').textContent = opt.mode === 'orbit' ? HINT_ORBIT() : touchWalk || COARSE ? HINT_TOUCHWALK() : HINT_WALK(); }
-let touchWalk = false, walkLockRequested = false;
+let touchWalk = false, walkLockRequested = false, walkPaused = false;
 const joy = {x:0, y:0, id:null}, eul = new THREE.Euler(0, 0, 0, 'YXZ');
 function lookBy(dx, dy){
   eul.setFromQuaternion(camera.quaternion);
@@ -4764,11 +4774,22 @@ function walkStart(){
   return {at:[geometry.center.x,geometry.center.y],look:[geometry.center.x+1000,geometry.center.y]};
 }
 // ENT-01 I1B: exposed to the read-only visit's map. Positions remain in the canonical plan's millimetres.
+// dx/dy: rumbo horizontal (lo que dibujan los minimapas); pitch: inclinación de la mirada en radianes (+ arriba, − abajo).
 function walkPose(){
  if(!active||contextLost||opt.mode!=='walk'||!camera)return null;
  const dir=new THREE.Vector3();camera.getWorldDirection(dir);
- const length=Math.hypot(dir.x,dir.z)||1;
- return {x:camera.position.x*1000+OX,y:camera.position.z*1000+OY,dx:dir.x/length,dy:dir.z/length};
+ const length=Math.hypot(dir.x,dir.z)||1,pitch=new THREE.Euler(0,0,0,'YXZ').setFromQuaternion(camera.quaternion).x;
+ return {x:camera.position.x*1000+OX,y:camera.position.z*1000+OY,dx:dir.x/length,dy:dir.z/length,pitch};
+}
+// C-05 · volver a la visita donde se dejó: restaura una pose de walkPose() (mm del plano, rumbo y, si la trae, la
+// inclinación, con el mismo límite que la mirada táctil) solo si el punto está libre; nunca cambia la geometría.
+// Sin pitch (una pose de rumbo solo, p. ej. delante de una puerta) mira al horizonte. Devuelve si la aplicó.
+function setWalkPose(pose){
+ if(!active||contextLost||opt.mode!=='walk'||anim||!pose||![pose.x,pose.y,pose.dx,pose.dy].every(Number.isFinite))return false;
+ const x=wx(pose.x),z=wz(pose.y);if(blocked(x,z,.3))return false;
+ camera.position.set(x,1.6,z);camera.lookAt(x+pose.dx,1.6,z+pose.dy);
+ if(Number.isFinite(pose.pitch)){const e=new THREE.Euler(0,0,0,'YXZ').setFromQuaternion(camera.quaternion);e.x=THREE.MathUtils.clamp(pose.pitch,-1.35,1.35);e.z=0;camera.quaternion.setFromEuler(e);}
+ requestFrame();return true;
 }
 // Jump only to a collision-free point inside an existing room; never change model geometry.
 function walkToRoom(id){
@@ -4797,11 +4818,17 @@ function blocked(x, z, r = .22){
   }
   return false;
 }
+// C-05 · joystick táctil: arriba/abajo AVANZA o RETROCEDE y a los lados GIRA (antes desplazaba de lado y el giro
+// exigía un segundo dedo). Zona muerta por eje (un desvío del pulgar no mueve ni gira) y curva cuadrática: poco
+// recorrido = paso lento y giro fino, para acercarse y alinear una puerta. El teclado de escritorio no cambia.
+const JOY_DEAD = .18, JOY_TURN = Math.PI * .45;   // rad/s con el joystick al tope (~80°/s)
+const joyAxis = v => { const a = Math.abs(v); if (a <= JOY_DEAD) return 0; const t = (a - JOY_DEAD) / (1 - JOY_DEAD); return Math.sign(v) * t * t; };
 function walkIntent(){
   if (opt.mode !== 'walk' || (!(walkLockRequested && walkCtl.isLocked) && !touchWalk)) return null;
-  const x = Number(!!(keys.KeyD || keys.ArrowRight)) - Number(!!(keys.KeyA || keys.ArrowLeft)) + (touchWalk ? joy.x : 0);
-  const y = Number(!!(keys.KeyW || keys.ArrowUp)) - Number(!!(keys.KeyS || keys.ArrowDown)) - (touchWalk ? joy.y : 0);
-  return Math.hypot(x, y) >= .05 ? {x, y} : null;
+  const x = Number(!!(keys.KeyD || keys.ArrowRight)) - Number(!!(keys.KeyA || keys.ArrowLeft));
+  const y = Number(!!(keys.KeyW || keys.ArrowUp)) - Number(!!(keys.KeyS || keys.ArrowDown)) - (touchWalk ? joyAxis(joy.y) : 0);
+  const turn = touchWalk ? joyAxis(joy.x) : 0;
+  return Math.hypot(x, y) >= .05 || Math.abs(turn) >= .005 ? {x, y, turn} : null;
 }
 const walkClock = createWalkClock();
 const walkKeys = new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowLeft','ArrowDown','ArrowRight','ShiftLeft','ShiftRight']);
@@ -4830,7 +4857,8 @@ function updateWalkInput(change){
   if (movement) walkClock.start(now); else walkClock.stop();
   if (moved || movement) requestFrame();
 }
-function stepWalk(dt, {x, y}){
+function stepWalk(dt, {x, y, turn = 0}){
+  if (turn){ eul.setFromQuaternion(camera.quaternion); eul.y -= turn * JOY_TURN * dt; camera.quaternion.setFromEuler(eul); }
   const sp = (keys.ShiftLeft || keys.ShiftRight ? 2.6 : 1.4) * dt, fwd = new THREE.Vector3();
   camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
   const right = new THREE.Vector3(-fwd.z, 0, fwd.x), mv = fwd.clone().multiplyScalar(y).addScaledVector(right, x);
@@ -4876,7 +4904,10 @@ addEventListener('blur', resetWalkInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetWalkInput(); });
 
 /* ======================= 工具栏 ======================= */
-function syncModeBtns(){ document.querySelectorAll('#modes3d .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === opt.mode)); }
+function syncModeBtns(){ document.querySelectorAll('#modes3d .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === opt.mode)); syncAerialOnly(); }
+const AERIAL_ONLY = '[data-cut], #roofToggle, #architecturalQuality, #facadeV2Menu, [data-t="labels"]';
+function syncAerialOnly(){ document.body.dataset.mode3d = opt.mode; const note = L3('Vista aérea', 'Aerial view', '鸟瞰'), tip = L3('Solo en Vista aérea: al pulsarlo pasa a Vista aérea', 'Aerial view only: pressing it switches to Aerial view', '仅限鸟瞰：点击后切换到鸟瞰');
+  document.querySelectorAll(AERIAL_ONLY).forEach(b => { if (opt.mode === 'walk'){ b.dataset.modeNote = note; b.setAttribute('aria-description', tip); b.title = tip; } else if (b.dataset.modeNote){ delete b.dataset.modeNote; b.removeAttribute('aria-description'); b.removeAttribute('title'); } }); }
 function syncCutBtns(){ document.querySelectorAll('[data-cut]').forEach(b => b.classList.toggle('on', +b.dataset.cut === opt.cut)); }
 // The entry card must fit the scene it covers (a short laptop window leaves little room under the toolbars).
 function fitWalkCard(){ const o = $('#walkOverlay'), card = o.querySelector('.walk-card'); if (!o.offsetHeight) return; o.classList.remove('tight'); if (card.offsetHeight > o.clientHeight - 8) o.classList.add('tight'); }
@@ -4886,13 +4917,19 @@ function syncWalkTexts(){
   // What the walk is, how to move with this device, how to leave; one primary action. The guided tour with stops
   // is the presentation: named, not duplicated here.
   const t = COARSE
-    ? [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'), tr('左下摇杆移动 · 在画面上拖动转向', 'Joystick moves · drag on screen to look'),
-       tr('点门开关 · 点「退出漫游」回到鸟瞰', 'Tap a door to open or close it · "Exit walk" returns to orbit')]
+    ? [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'), tr('摇杆：上下前进后退，左右转向 · 在画面上拖动看四周', 'Joystick: up and down to walk, sideways to turn · drag on screen to look'),
+       // C-05: en la visita del cliente la única salida es «Salir de la visita» (vuelve a la portada).
+       document.documentElement.classList.contains('delivery-client') ? tr('点门开关 · 点「退出参观」回到封面', 'Tap a door to open or close it · "Leave the visit" returns to the start')
+         : tr('点门开关 · 点「退出漫游」回到鸟瞰', 'Tap a door to open or close it · "Exit walk" returns to orbit')]
     : [tr('自由漫游，视线高度，从入户门开始。不会改变项目。', 'A free visit at eye level, from the entrance. Nothing in the project changes.'),
        tr('<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 移动 · 鼠标转向 · <kbd>Shift</kbd> 快走', '<kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move · mouse looks · <kbd>Shift</kbd> runs'),
        tr('<kbd>E</kbd> 开关正前方的门 · <kbd>Esc</kbd> 暂停', '<kbd>E</kbd> opens or closes the door ahead · <kbd>Esc</kbd> pauses')];
   t.push(tr('向客户分站展示，请用「展示我的住宅」。', 'To show it to a client with stops, use «Present my home».'));
   t.forEach((h, i) => SafeDOM.markup($('#wo' + (i + 1)), h));
+  // §5.1: el cursor empieza libre; la mirada con el ratón se activa con un botón explícito y se reanuda igual tras Esc.
+  if (!COARSE){ $('#walkStart').textContent = walkPaused ? L3('Reanudar recorrido','Resume the walk','继续漫游') : L3('Activar mirada con el ratón','Turn on mouse look','启用鼠标视角');
+    $('#walkTitle').textContent = walkPaused ? L3('Recorrido en pausa','Walk paused','漫游已暂停') : L3('Recorre la vivienda','Walk through the home','漫游住宅'); }
+  $('#walkLockHint').textContent = L3('Esc · Pausar y mostrar controles','Esc · Pause and show controls','Esc · 暂停并显示控件');
   syncHint3d();
 }
 function bindUI(){
@@ -4900,8 +4937,12 @@ function bindUI(){
   $('#roofToggle').onclick=()=>{if(!opt.roof&&roofResult?.status!=='available'){toast(L3('Cubierta no disponible: ','Roof not available: ','屋顶不可用：')+(roofResult?.reason||L3('geometría insuficiente','insufficient geometry','几何信息不足')));return;}opt.roof=!opt.roof;syncRoofVisibility();
     const chosen=opt.roof;const frame=()=>{if(!active||opt.roof!==chosen||opt.mode!=='orbit')return;if(anim){requestAnimationFrame(frame);return;}flyTo(chosen?roofWhole():isoWhole());};frame();};
   // 触屏设备用摇杆漫游；桌面端锁定鼠标，锁定失败时也退回到摇杆
-  $('#walkOverlay').onclick = startWalkInput;
+  // §5.1: solo el botón explícito captura el ratón; pulsar la escena o la interfaz nunca lo recaptura.
   $('#walkStart').onclick = e => { e.stopPropagation(); startWalkInput(); };
+  // §5.1 · Opciones que solo actúan en Vista aérea: en Recorrer lo dicen y, al pulsarlas, pasan a Vista aérea y se aplican.
+  document.addEventListener('click', e => { const b = e.target.closest?.(AERIAL_ONLY); if (!b || opt.mode !== 'walk' || !active) return; setMode('orbit'); }, true);
+  // Antes de empezar, toda la capa arranca el recorrido (contrato P08); en pausa solo la tarjeta recibe el clic y el cursor queda libre.
+  $('#walkOverlay').onclick = () => { if (!walkPaused) startWalkInput(); };
   document.addEventListener('pointerlockerror', () => {
     if (walkLockRequested && active && opt.mode === 'walk'){ walkLockRequested = false; startTouchWalk(); }
   });
@@ -4910,7 +4951,7 @@ function bindUI(){
   syncWalkTexts();
   $('#vIso').onclick = () => { if (opt.mode === 'walk') setMode('orbit'); else flyTo(isoWhole()); };
   $('#vTop').onclick = () => { if (opt.mode === 'walk') setMode('orbit'); flyTo(topWhole()); };
-  document.querySelectorAll('[data-cut]').forEach(b => b.onclick = () => { if (opt.mode === 'walk') return; opt.cut = +b.dataset.cut; syncCutBtns(); sync(); });
+  document.querySelectorAll('[data-cut]').forEach(b => b.onclick = () => { opt.cut = +b.dataset.cut; syncCutBtns(); sync(); });
   document.querySelectorAll('#toggles3d .btn').forEach(b => b.onclick = () => {
     const k = b.dataset.t; opt[k] = !opt[k]; b.classList.toggle('on', opt[k]);
     if (k === 'furn'){ furnG.visible = opt.furn; levelsG?.traverse(o=>{if(o.userData.levelFurniture)o.visible=opt.furn;}); if (!opt.furn && ui.sel?.kind === 'furn') window.select(null); }
@@ -5155,7 +5196,7 @@ function renderDelivery(cam, w, h, corners){
   return {width:w, height:h, dataUrl:url, fill,attribution:territoryCapture?.attribution||[]};
 }
 
-function relang(){ syncWalkTexts(); if (inited) { buildLabels(); requestFrame(); } }
+function relang(){ syncWalkTexts(); syncAerialOnly(); if (inited) { buildLabels(); requestFrame(); } }
 
 // Product API for a reversible presentation. Diagnostic getters below remain read-only.
 function presentationCapture(){
@@ -6000,7 +6041,7 @@ window.View3D = {
     if(renderSuspended) resetWalkInput();
     if(renderSuspended&&!anim&&!fly)renderScheduler.cancel();else requestFrame();
   },get suspended(){return renderSuspended;},
-  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,walkToRoom,
+  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
   // Doors the walk can open (read-only): open state, current and target angles, hinge (plan mm) and leaf length.
   // What the cross points at in the walk (read-only): the first hit, its kind and distance; the door the next E toggles.
   get walkAim(){if(!active)return null;ptr.set(0,0);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true).find(h=>h.object.material!==glassMat&&!h.object.isLine&&!h.object.isPoints);if(!h)return null;const o=h.object;return {door:o.userData.door?.id||null,wall:o.userData.wallId||null,name:o.name||o.type,dist:+h.distance.toFixed(2),mesh:o.geometry?.type};},
@@ -6227,6 +6268,8 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/quantity-schedule-core.js"></script>
 <script src="js/quantity-schedule-ui.js"></script>
 <script src="js/budget-core.js"></script>
+<script src="js/pdf-measurements-core.js"></script>
+<script src="js/pdf-revision-compare.js"></script>
 <script src="js/budget-presentation.js"></script>
 <script src="js/budget-draft-core.js"></script>
 <script src="js/revision-budget-core.js"></script>
@@ -6237,6 +6280,10 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/budget-ui.js"></script>
 <script src="js/economic-dossier-core.js"></script>
 <script src="js/economic-dossier-ui.js"></script>
+<script src="js/pdf-measurements-export.js"></script>
+<script src="js/pdf-inspection-core.js"></script>
+<script src="js/pdf-inspection-ui.js"></script>
+<script src="js/pdf-measurements-ui.js"></script>
 <script src="js/client-delivery-core.js"></script>
 <script src="js/delivery-map-core.js"></script>
 <script src="js/delivery-preview-ui.js"></script>

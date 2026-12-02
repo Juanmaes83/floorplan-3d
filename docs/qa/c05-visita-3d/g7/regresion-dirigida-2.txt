@@ -1,0 +1,16 @@
+base 1306a6f4c294ed73affb4428d09fdafac09eed6d + cambios:  5 files changed, 166 insertions(+), 67 deletions(-)
+client-delivery-core.test # pass 10 # fail 0
+ent01-preview-unit.test # pass 3 # fail 0
+ent01-delivery-api.test # pass 7 # fail 0
+c05-visita-movil # pass 10 # fail 0
+visita-3d-controles # pass 5 # fail 0
+walk-controls # pass 8 # fail 0
+walk # pass 2 # fail 0
+nav3d # pass 6 # fail 0
+integration-v1 # pass 3 # fail 0
+delivery-3d-link # pass 1 # fail 0
+ent01-preview # pass 3 # fail 0
+client-share # pass 2 # fail 0
+no-chinese-display # pass 7 # fail 0
+share-link # pass 1 # fail 0
+done

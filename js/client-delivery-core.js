@@ -157,5 +157,15 @@
    for(const k of keys)if((p?.[list]||[]).some(x=>x&&x[k]!==undefined))out.push(`${list}[].${k}`);
   return out;
  }
- return Object.freeze({SCHEMA,VERSION,MAX_BYTES,MAX_HERO,MAX_LOGO,PROJECT_KEEP,PROJECT_DROPPED,IMAGE_REF_KEYS,minimizeProject,minimizeBuilding,buildSnapshot,validate,excluded});
+ // C-05 · identidad de una instantánea entregada: lo que el visor usa para no mezclar el estado de dos entregas (p. ej.
+ // dónde se dejó la visita). deliveryId identifica la instantánea; source dice de qué documento y de qué revisión sale.
+ // source.revision guarda como mucho 80 caracteres de la revisión; versionCode es el código de la revisión completa,
+ // así que dos revisiones con el mismo comienzo tampoco se confunden. Dos instantáneas distintas nunca comparten
+ // identidad, aunque vengan del mismo proyecto y de la misma revisión.
+ function identity(s){
+  const src=s?.source;
+  if(!s||typeof s.deliveryId!=='string'||!src||typeof src.id!=='string'||typeof src.revision!=='string'||typeof src.versionCode!=='string')return null;
+  return `${s.deliveryId}|${src.kind}:${src.id}@${src.revision}#${src.versionCode}`;
+ }
+ return Object.freeze({SCHEMA,VERSION,MAX_BYTES,MAX_HERO,MAX_LOGO,PROJECT_KEEP,PROJECT_DROPPED,IMAGE_REF_KEYS,minimizeProject,minimizeBuilding,buildSnapshot,validate,excluded,identity});
 });

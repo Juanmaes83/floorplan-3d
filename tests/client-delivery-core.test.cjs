@@ -139,3 +139,18 @@ test('ENT-01 contract: URL detection inside texts — what is detected and what 
  // Documented limitation: a bare domain without scheme or www is not detected (texts are shown as text, never fetched).
  {const s=clone(ok);name(s,'ejemplo.com/x');assert.doesNotThrow(()=>D.validate(s));}
 });
+
+test('C-05 contract: delivery identity — deliveryId + source (kind, id, revision); two snapshots never share it',()=>{
+ const a=build({rand:()=>0.11}),b=build({rand:()=>0.77}),c=build({rand:()=>0.11,revision:'rev-xyz'}),d=build({rand:()=>0.11,versionCode:'v4'});
+ // The revision lives in source.revision (there is no top-level snapshot.revision).
+ assert.equal(a.revision,undefined);assert.equal(a.source.revision,'rev-abc');
+ const ia=D.identity(a);assert.equal(ia,`${a.deliveryId}|project:${a.source.id}@rev-abc#v3`);
+ assert.equal(D.identity(D.validate(JSON.parse(JSON.stringify(a)))),ia,'stable across transport and validation');
+ // Same project and revision, another delivery: another identity (a pose kept for one is never applied to the other).
+ assert.notEqual(a.deliveryId,b.deliveryId);assert.notEqual(D.identity(b),ia);
+ // Same deliveryId but another revision (a tampered or rebuilt snapshot): another identity too.
+ assert.equal(c.deliveryId,a.deliveryId);assert.notEqual(D.identity(c),ia);
+ // source.revision keeps 80 characters at most: two revisions sharing that start differ by versionCode (code of the full revision).
+ assert.equal(d.source.revision,a.source.revision);assert.notEqual(D.identity(d),ia);
+ for(const bad of [null,{},{deliveryId:a.deliveryId},{deliveryId:a.deliveryId,source:{id:'x'}}])assert.equal(D.identity(bad),null);
+});
