@@ -1,6 +1,6 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.15
+**Versión:** 1.0.16
 
 **Fecha de corte:** 2 de diciembre de 2026
 
@@ -356,6 +356,13 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 4. **Dejar las tandas largas de Blender para el final del desarrollo.** Antes, validar la muestra desde un ZIP real, los rótulos de **Pieza a pieza**, la cámara de **Maqueta abierta** y la continuidad terreno, camino y puerta de **Desde el paisaje**. Luego renderizar uno a uno los tres efectos finales, cada uno de más de 20 segundos con su informe y revisión.
 5. **Hacer del examen de cinco proyectos la última acción de aceptación.** Ejecutarlo sobre una única candidata consolidada, con una planta regular, una irregular, una reforma parcial, un proyecto de varias plantas y uno con datos incompletos. El recorrido **Diseñar → Analizar → Presupuestar → Entregar** debe conservar datos y revisión, y el cliente debe poder abrir o reproducir los entregables anunciados (§10). El despliegue en Production necesita su propia decisión.
 
+### Trabajo que puede avanzar mientras se cierra A0
+
+- **NAV‑3D es el siguiente candidato avanzado para preparar.** El SHA histórico a1a50b77 pasó 12/12 unitarias de Waypoint en el contraste de Codex. La composición completa sobre 935189ce presenta conflictos en `index.html`, `css/delivery-client.css` y `js/delivery-client.js`. El solape de archivos con A0 es `index.html`. Preparar el núcleo de destinos, marcadores y rutas sobre el motor existente, conservar la visita aprobada de C‑05 y reconciliar el archivo común sobre la base efectiva antes del G7. Aceptación dirigida en móvil físico.
+- **Rodaje y Blueprint/Despiece conservan su entrega en cola.** El próximo resultado de rodaje es la muestra profesional desde un ZIP real con revisión, MP4 e informe. Para Blueprint/Despiece premium, cerrar en una misma previa móvil el encuadre, los paneles y el retorno y comprobar PNG, MP4 y A3. Ambas validaciones pueden avanzar en ramas propias mientras se resuelve A0.
+- **F0 y C‑06 conservan su dependencia estructural.** Preparar la recuperación de sus ramas y casos de prueba mientras se cierra A0. La integración usa la base resultante. La convivencia de F0.2c cuenta desde la activación autorizada.
+- **Preparación del piloto en paralelo.** Reutilizar la evidencia del flujo integrado. Cualquier candidato avanzado que supere su gate se puede incorporar antes de consolidar la versión del piloto, con autorización sobre su SHA. Los renders largos van al final del desarrollo y el examen de los cinco proyectos es la última acción de aceptación.
+
 ### Cola de entrega y comprobación
 
 | Orden y bloque | Qué falta y por qué | Entrega de Claude Code | Gate de Codex antes de fusionar |
@@ -469,6 +476,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 02/12/2026 | 1.0.16 | Codex comprueba NAV‑3D 12/12 unitarias y registra los conflictos de composición con C‑05 y los frentes que pueden avanzar mientras se cierra A0. | **Preparar NAV‑3D y validar muestras y entregables en paralelo.** |
 | 02/12/2026 | 1.0.15 | Codex acredita un control previo de 17/17 casos de visita, entrega e identidad sobre el master integrado. | **Preparación del piloto en paralelo a A0. Examen final pendiente.** |
 | 02/12/2026 | 1.0.14 | Codex verifica 08cac7af. P13 corregido y CI en verde. ResizeObserver vuelve en el G7 de WebKit Windows. | **A0 sigue en HOLD.** |
 | 02/12/2026 | 1.0.13 | Codex registra la validación de campo de OpenTakeoff y el resultado de la CI de A0. | **OpenTakeoff integrado con validación ampliada. A0 en HOLD por P13.** |
