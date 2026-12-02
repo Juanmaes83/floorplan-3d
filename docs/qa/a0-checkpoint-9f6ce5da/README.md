@@ -26,7 +26,29 @@ El árbol coincide con la composición local que verificó Codex (`cc03e260` + �
 
 ## 3. CI sobre `9f6ce5da` [CI]
 
-RESULTADO_CI
+Intento 1: **34/35 workflows en success**. El restante, «Consolidation regression» (run [46991214584](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46991214584)), quedó **cancelled**: su job `contract` alcanzó `timeout-minutes: 45`. Los demás jobs de ese workflow (guard y los 15 `historical`) quedaron en success.
+
+### contract · causa del corte
+
+| Ejecución | Pruebas | Duración del job | Resultado |
+|---|---|---|---|
+| A0 `cc03e260` ([job](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46966087935/job/143767291334)) | 266/266 navegador | 42 min 54 s | success |
+| A0 `9f6ce5da`, intento 1 ([job](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46991214584/job/143858404848)) | 255 `ok`, **0 `not ok`**, 9 sin ejecutar | 45 min 16 s | **cancelled por timeout** |
+| Referencias del mismo día | #337 33:33 · #334 36:50 · #336 37:00 · #333 41:23 | — | success |
+
+- **No es un fallo de prueba.** El job seguía avanzando: la prueba 255 terminó a las 23:49:51 y el corte llegó a las 23:49:58.
+- **Runner más lento.** Las mismas pruebas tardaron un **18 % más** que en `cc03e260` (37,2 → 43,9 min de suma de duraciones). Al cortar quedaban ~1,4 min de pruebas, ~1,7 min a ese ritmo.
+- **Master no cambia la partición.** La partición `blocking` es la misma en `cc03e260` y `9f6ce5da` (57 archivos), y master `ba25f6bd` no modifica ninguno de esos archivos.
+- **A0 sí la amplía, y eso es estructural.** A0 añade dos archivos a la partición (`tests/a0-browser-residuals.browser.test.cjs` y `tests/a0-writer-fence.browser.test.cjs`, vía `tests/regression-partitions.json`): 39 pruebas, de 3,5 a 4,4 min. Con ellos `contract` ronda los 43 min en un runner normal, con **~2 min de margen** sobre su límite de 45. Un runner lento lo supera.
+
+**Actuación.** Se relanzó solo el job cancelado (`rerun-failed-jobs`, intento 2) sobre el mismo commit y árbol. Es un relanzamiento sin nueva publicación, para obtener el veredicto de `contract` sobre `271a1cb5`.
+
+**Corrección estructural pendiente de decisión.** Requiere una segunda publicación y tocar CI compartida, así que no se aplica en este encargo, que pide publicar una sola vez y coordinar la CI con Codex. Hay dos opciones:
+
+1. Subir `timeout-minutes` de `contract` de 45 a 60 en `.github/workflows/consolidation-regression.yml`. No rebaja ninguna aserción.
+2. Mover las dos suites A0 a una partición o job propio de `tests/regression-partitions.json`, sin sacarlas del gate.
+
+CONTRACT_INTENTO_2
 
 ### exam-novice · N.12
 
