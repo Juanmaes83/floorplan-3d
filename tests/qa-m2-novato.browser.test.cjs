@@ -113,9 +113,32 @@ test('V5 · un usuario novato completa el proceso de obra de principio a fin, gu
  S.note('Botones visibles en Entregar: '+visibleBtns.join(' | '));
  const go=f.locator('#deliverGo');S.check('N.11','Entregar tiene una acción principal clara: «Generar vídeo y presentación»',await go.isVisible()&&/Generar v[ií]deo y presentaci[oó]n/.test(await go.textContent()),{observed:visibleBtns});
  await rotulo(page,'Pulso la acción principal: genera el vídeo y la presentación para el cliente.',2200);
- const t0=Date.now();await go.click();await f.waitForFunction(()=>{const d=document.getElementById('docDownload'),v=document.getElementById('videoDownload');return d&&!d.disabled&&d.offsetParent!==null||/Generar de nuevo/.test(document.getElementById('deliverGo')?.textContent||'');},null,{timeout:240000}).catch(()=>{});
- S.metric('novato-generar-entrega',Date.now()-t0,'ms');await f.evaluate(()=>{for(const id of ['step5','resultMore'])document.getElementById(id)?.setAttribute('open','');});await page.waitForTimeout(500);
- const dlBtn=f.locator('#docDownload'),ok=await dlBtn.isVisible().catch(()=>false);S.check('N.12','La presentación queda lista para descargar',ok);
+ // The offline H.264 encode (1280×720 at 25 fps, product contract) is CPU-bound: CI metric «novato-generar-entrega» over 43
+ // runs measured 113–240.5 s (clusters ~120–140, ~175 and ~213–235 s by runner); 1 CPU locally ~242 s. A fixed 240 s cap
+ // failed a healthy run at 100 %. So the wait still ends only on the real ready signal, but tells a slow generation (its
+ // progress keeps moving: frames, then video, then document) from a stalled one (no movement for GEN_STALL_MS) or a failed
+ // one (the app reports an error), under a ceiling of ~2× the slowest observed run.
+ const GEN_LIMIT_MS=480000,GEN_STALL_MS=60000;
+ const genState=()=>f.evaluate(()=>{const d=document.getElementById('docDownload'),st=window.__ft3dDelivery?.state||{};
+  const ready=!!(d&&!d.disabled&&d.offsetParent!==null)||/Generar de nuevo/.test(document.getElementById('deliverGo')?.textContent||'');
+  const phase=st.recording?'grabando':st.doc?'presentacion':st.video?'video':'preparando';
+  return {ready,phase,progress:st.recording?Math.round((st.recording.progress||0)*1000)/10:null,error:st.lastError||null,
+   status:document.getElementById('videoStatus')?.textContent||''};});
+ const errBefore=(await genState()).error;
+ const t0=Date.now();await go.click();
+ let gen,mark='',moved=Date.now(),maxStall=0,outcome;
+ for(;;){gen=await genState();const now=Date.now(),key=gen.phase+'|'+gen.progress;
+  if(key!==mark){maxStall=Math.max(maxStall,now-moved);mark=key;moved=now;}
+  if(gen.ready){outcome='lista';break;}
+  if(gen.error&&gen.error!==errBefore){outcome='error';break;}
+  if(now-moved>GEN_STALL_MS){outcome='atascada';break;}
+  if(now-t0>GEN_LIMIT_MS){outcome='limite';break;}
+  await page.waitForTimeout(500);}
+ maxStall=Math.max(maxStall,Date.now()-moved);
+ S.metric('novato-generar-entrega',Date.now()-t0,'ms',{resultado:outcome,fase:gen.phase,progreso:gen.progress,maxSinAvanceMs:maxStall,limiteMs:GEN_LIMIT_MS,atascoMs:GEN_STALL_MS});
+ S.note(`Generación: ${outcome} en ${Math.round((Date.now()-t0)/1000)} s (fase ${gen.phase}${gen.progress!=null?' '+gen.progress+' %':''}; máximo sin avance ${Math.round(maxStall/1000)} s).`);
+ await f.evaluate(()=>{for(const id of ['step5','resultMore'])document.getElementById(id)?.setAttribute('open','');});await page.waitForTimeout(500);
+ const dlBtn=f.locator('#docDownload'),ok=await dlBtn.isVisible().catch(()=>false);S.check('N.12','La presentación queda lista para descargar',ok,{observed:{resultado:outcome,ms:Date.now()-t0,fase:gen.phase,progreso:gen.progress,estado:gen.status,error:gen.error}});
  if(ok){const p=page.waitForEvent('download');await dlBtn.click();const d=await p;const dst=path.join(H.EVID,'v5-entrega-'+d.suggestedFilename().replace(/[^\w.-]/g,'_'));await d.saveAs(dst);await H.registerEvidence(dst,{tipo:'entrega-html',escenario:'V5'});}
  await shot(page,'v5-09-entregado',{escenario:'Entregado'});
  await page.locator('#evolutionBack').click();await page.waitForTimeout(800);await area(page,'budget');await page.waitForSelector('#obraJourney');
