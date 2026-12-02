@@ -12,6 +12,15 @@
     area: t('Superficie', 'Area', '面积'), line: t('Longitud', 'Length', '长度'), count: t('Recuento', 'Count', '计数'),
   })[kind];
   const provenance = (revision, page) => 'R' + revision.number + ' · ' + t('Hoja ', 'Sheet ', '页 ') + page;
+  const reviewName = kind => ({
+    note:t('Nota','Note','备注'), dimension:t('Cota de comprobación','Check dimension','校核尺寸'),
+    clarification:t('Aclaración','Clarification','澄清'),
+  })[kind];
+  const reviewKinds = ['note','dimension','clarification'];
+  const reviewMode = () => reviewKinds.includes(tool.value);
+  const reviewLine = m => reviewName(m.kind) + (m.kind === 'dimension' ? ' · ' + amount(m.metres,'m') : '');
+  const reviewText = value => String(value || '').replace(typeof LANG === 'string' && LANG === 'zh'
+    ? /[\u0000-\u001f]/g : /[\u0000-\u001f\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{323af}]/gu,' ').trim();
   const legend = (r, m) => safeName(r.name) + ' · ' + provenance(r, m.page) + ' · ' + amount(m.value, m.unit);
   const err = code => Object.assign(new Error(code), {code});
   const errors = {
@@ -34,6 +43,11 @@
     comparison: () => t('Elige dos revisiones en orden y confirma que las hojas corresponden.', 'Choose two revisions in order and confirm that the sheets correspond.', '按顺序选择两个修订并确认图纸对应。'),
     'comparison-frame': () => t('Las hojas tienen distinto encuadre, escala de página o rotación. Requieren registro previo.', 'The sheets have different page bounds, scale or rotation. Register them before comparing.', '图纸的范围、比例或旋转不同，请先配准。'),
     'comparison-limit': () => t('Este proyecto ha alcanzado el límite de comparaciones guardadas.', 'This project has reached its saved comparison limit.', '此项目已达到保存比较的上限。'),
+    'review-text': () => t('Escribe un texto de hasta 240 caracteres.', 'Enter up to 240 characters.', '请输入不超过 240 个字符的文本。'),
+    'review-target': () => t('Vincula la aclaración a una medición de esta hoja.', 'Link the clarification to a measurement on this sheet.', '请将澄清关联到本页测量。'),
+    'review-limit': () => t('Se ha alcanzado el límite de marcas de esta hoja o proyecto.', 'This sheet or project has reached its mark limit.', '已达到此页或项目的标记上限。'),
+    'review-mark': () => t('La marca ya no está disponible en esta hoja.', 'This mark is no longer available on this sheet.', '该标记已不在此页。'),
+    'review-pending': () => t('Hay una aclaración pendiente en la medición propuesta o en la que justifica la partida. Resuélvela en su hoja de origen.', 'The proposed or applied measurement has a pending clarification. Resolve it on its source sheet.', '建议或已应用的测量有待澄清项。请回到源图纸处理。'),
     storage: () => t('No se pudieron guardar o verificar los datos de medición.', 'Measurement data could not be saved or verified.', '无法保存或验证测量数据。'),
   };
   const errorText = error => errors[error?.code]?.() || errors.storage();
@@ -90,6 +104,10 @@
   const toolLabel = el('label', side);
   const metres = el('input', null, {type: 'number', min: '0.001', step: 'any', id: 'pdfMeasurementMetres'});
   const metresLabel = el('label', side);
+  const noteText = el('textarea',null,{maxLength:240,rows:2,id:'pdfReviewText'});
+  const noteLabel = el('label',side);
+  const noteTarget = el('select',null,{id:'pdfReviewTarget'});
+  const targetLabel = el('label',side);
   const hint = el('p', side);
   const drawingActions = el('div', side, {className: 'pdfm-row'});
   const finish = button(drawingActions, '', event => run(() => finishTrace(event)), 'pdfMeasurementFinish');
@@ -99,6 +117,8 @@
   const snapLabel = el('label', side);
   const savedHeading = el('h3', side);
   const rows = el('ul', side, {className: 'pdfm-traces'});
+  const marksHeading = el('h3',side);
+  const marksList = el('ul',side,{className:'pdfm-review-list',id:'pdfReviewMarks'});
   const form = el('div', side, {className: 'pdfm-binding'});
   const item = el('select', null, {id: 'pdfMeasurementItem'});
   const itemLabel = el('label', form);
@@ -177,6 +197,9 @@
     optionList(zoom, [['1', '100 %'], ['2', '200 %'], ['3', '300 %']], '1');
     labelText(toolLabel, tool, t('Acción en el plano', 'Plan action', '图纸操作'));
     labelText(metresLabel, metres, t('Cota en metros', 'Known distance in metres', '已知距离（米）'));
+    labelText(noteLabel,noteText,t('Texto de la marca','Mark text','标记文字'));
+    labelText(targetLabel,noteTarget,t('Medición que requiere aclaración','Measurement requiring clarification','待澄清的测量'));
+    marksHeading.textContent = t('Marcas de revisión','Review marks','审阅标记');
     labelText(snapLabel, snapToggle, t('Ajustar a extremos vectoriales', 'Snap to vector endpoints', '吸附到矢量端点'));
     labelText(itemLabel, item, t('Partida para esta medición', 'Item for this measurement', '此测量的预算项'));
     labelText(nameLabel, newName, t('Nombre de la partida', 'Item name', '预算项名称'));
@@ -188,6 +211,7 @@
     optionList(tool, [
       ['primary', t('Primera cota', 'First reference', '第一参考尺寸')], ['check', t('Segunda cota', 'Second reference', '第二参考尺寸')],
       ...Object.keys(M.UNITS).map(k => [k, kindLabel(k)]), ['hole', t('Deducción de superficie', 'Area deduction', '面积扣除')],
+      ...reviewKinds.map(k => [k, reviewName(k)]),
     ], tool.value);
   }
   function labelText(node, control, title) {
@@ -209,6 +233,13 @@
     side.hidden = !revision;
     snapLabel.hidden = !snap.length;
     metresLabel.hidden = !['primary', 'check'].includes(tool.value);
+    noteLabel.hidden = !reviewMode();
+    targetLabel.hidden = tool.value !== 'clarification';
+    noteText.disabled = noteTarget.disabled = busy || !rendered;
+    if (!targetLabel.hidden) {
+      optionList(noteTarget,[['',t('Elige una medición','Choose a measurement','选择测量')],...currentRecords().map((m,i) =>
+        [m.id, (i+1)+'. '+kindLabel(m.kind)+' · '+amount(m.value,m.unit)])],noteTarget.value);
+    }
     revisions.disabled = pages.disabled = zoom.disabled = input.disabled = upload.disabled = busy;
     tool.disabled = busy || !rendered;
     const recordingArea = tool.value === 'area' && !outer;
@@ -216,6 +247,10 @@
       : recordingArea ? t('Cerrar contorno', 'Close outline', '闭合轮廓')
         : tool.value === 'hole' ? t('Añadir deducción', 'Add deduction', '添加扣除') : t('Guardar medición', 'Save measurement', '保存测量');
     finish.disabled = busy || !rendered || (draft.length === 0 && !(tool.value === 'area' && outer));
+    if (reviewMode()) {
+      finish.textContent = t('Guardar marca','Save mark','保存标记');
+      updateReviewInput();
+    }
     undo.disabled = clear.disabled = busy || !draft.length;
     const descriptions = {
       primary: t('Marca los dos extremos de una cota e indica su distancia.', 'Mark both endpoints and enter the distance.', '标记尺寸的两个端点并输入距离。'),
@@ -225,9 +260,44 @@
       line: t('Marca los extremos y cambios de dirección.', 'Mark endpoints and bends.', '标记端点和转角。'),
       count: t('Marca una vez el centro de cada elemento.', 'Mark each element once.', '每个元素仅标记一次。'),
       hole: t('Dibuja el hueco dentro del contorno.', 'Draw the hole inside the outline.', '在轮廓内绘制孔洞。'),
+      note:t('Marca un punto. La nota queda en el proyecto.','Mark one point. The note stays in the project.','标记一点，备注保存在项目中。'),
+      dimension:t('Con la escala comprobada, marca dos extremos. La cota es informativa.','With the scale verified, mark two endpoints. This dimension is informational.','核实比例后标记两端。此尺寸仅供参考。'),
+      clarification:t('Marca un punto y elige qué medición queda pendiente.','Mark a point and choose which measurement needs review.','标记一点并选择待澄清的测量。'),
     };
     hint.textContent = (config ? t('Escala verificada', 'Scale verified', '比例已核实') + ' · ' + number(config.error*100) + ' %. ' : '') + descriptions[tool.value];
     renderSaved();
+    renderReviewMarks();
+  }
+  function renderReviewMarks() {
+    const marks = M.reviewMarks(doc(),activeHash,pageNo);
+    marksHeading.hidden = marksList.hidden = marks.length === 0;
+    marksList.replaceChildren(...marks.map((m,i) => {
+      const row = el('li',null);
+      row.dataset.reviewMark = m.id;
+      text('strong',row,(i+1)+'. '+reviewLine(m));
+      if (m.text) text('p',row,reviewText(m.text));
+      if (m.kind === 'clarification') {
+        text('p',row,m.answer ? t('Resuelta','Resolved','已解决') : t('Pendiente de aclaración','Clarification pending','待澄清'));
+        if (m.answer) text('p',row,reviewText(m.answer));
+        else {
+          const details = el('details',row);
+          text('summary',details,t('Resolver aclaración','Resolve clarification','解决澄清'));
+          const answer = el('textarea',null,{maxLength:240,rows:2});
+          label(details,t('Respuesta','Resolution','答复'),answer);
+          const save = button(details,t('Guardar resolución','Save resolution','保存答复'),event => {
+            const response = answer.value;
+            run(async () => {
+              await write(signature(app.project),event,d => M.resolveReviewMark(d,m,m.id,response));
+              setStatus(t('Aclaración resuelta.','Clarification resolved.','澄清已解决。'));
+            });
+          });
+          save.disabled = true;
+          answer.disabled = busy;
+          answer.oninput = () => {save.disabled = busy || !answer.value.trim();};
+        }
+      }
+      return row;
+    }));
   }
   function renderSaved() {
     rows.replaceChildren();
@@ -259,12 +329,19 @@
   }
   function updateBinding() {
     nameLabel.hidden = item.value !== 'new';
-    apply.disabled = busy || !rendered || !item.value || (item.value === 'new' && !newName.value.trim());
-    bindingInfo.textContent = item.value && item.value !== 'new'
+    const pending = M.pendingClarification(doc(),selected,item.value);
+    apply.disabled = busy || !rendered || pending || !item.value || (item.value === 'new' && !newName.value.trim());
+    bindingInfo.textContent = pending ? errors['review-pending']() : item.value && item.value !== 'new'
       ? t('Sustituye la cantidad de esta partida. Se conservan el precio y su fuente.',
         'Replace the quantity of this item. Its price and price source are kept.', '替换该预算项的数量，保留其价格和价格来源。')
       : t('La cantidad entra revisada. El precio se prepara en Presupuestar.', 'The quantity is reviewed. Set the price in Budget.', '数量已审核。请在预算中设置价格。');
   }
+  const updateReviewInput = () => {
+    const dimension = tool.value === 'dimension';
+    finish.disabled = busy || !rendered || draft.length !== (dimension ? 2 : 1)
+      || (dimension ? !config : !noteText.value.trim()) || (tool.value === 'clarification' && !noteTarget.value);
+  };
+  noteText.oninput = noteTarget.onchange = updateReviewInput;
   item.onchange = updateBinding;
   newName.oninput = updateBinding;
 
@@ -359,6 +436,7 @@
     const version = ++rendering, revision = byHash(hash);
     activeHash = hash; pageNo = number; selected = measurement;
     rendered = false; draft = []; outer = null; holes = []; primary = check = config = null; snap = [];
+    noteText.value = noteTarget.value = '';
     update();
     try {
       if (!pdf || pdf.hash !== hash) {
@@ -405,7 +483,7 @@
   revisions.onchange = () => { const hash = revisions.value; run(() => showPage(hash, 1, null)); };
   pages.onchange = () => { const page = Number(pages.value); run(() => showPage(activeHash, page, null)); };
   zoom.onchange = () => { sheet.style.width = +zoom.value * 100 + '%'; };
-  tool.onchange = () => { draft = []; drawOverlay(); update(); };
+  tool.onchange = () => { draft = []; noteText.value = noteTarget.value = ''; drawOverlay(); update(); };
 
   function comparisonStatus(message, bad = false) {
     compareStatus.textContent = message;
@@ -596,10 +674,18 @@
       drawShape('area', outer, true, '#a15820');
       for (const h of holes) drawShape('hole', h, true, '#a15820');
     }
+    M.reviewMarks(doc(),activeHash,pageNo).forEach((m,i) => {
+      drawShape(m.kind,m.points,false,'#374f9c');
+      const [x,y] = m.points[0];
+      mark('circle',{cx:x,cy:y,r:6,fill:'#374f9c'});
+      mark('text',{x,y:y+2.2,fill:'#fff','font-size':6,'text-anchor':'middle','pointer-events':'none'});
+      svg.lastElementChild.textContent = String(i+1);
+    });
     drawShape(tool.value, draft, false, '#a15820');
   }
   svg.onclick = event => {
-    if (!rendered || busy || draft.length >= 80) return;
+    const max = reviewMode() ? (tool.value === 'dimension' ? 2 : 1) : 80;
+    if (!rendered || busy || draft.length >= max) return;
     const matrix = svg.getScreenCTM();
     const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     if (p.x < 0 || p.y < 0 || p.x > viewport.size[0] || p.y > viewport.size[1]) return;
@@ -615,7 +701,13 @@
 
   async function finishTrace(event) {
     const mode = tool.value;
-    if (mode === 'primary' || mode === 'check') {
+    if (reviewMode()) {
+      const raw = {hash:activeHash,page:pageNo,...viewport,kind:mode,text:noteText.value,
+        measurementId:noteTarget.value,points:draft,primary,check};
+      await write(signature(app.project),event,d => M.addReviewMark(d,raw,id()));
+      noteText.value = noteTarget.value = '';
+      setStatus(t('Marca guardada en esta hoja.','Mark saved on this sheet.','标记已保存到此页。'));
+    } else if (mode === 'primary' || mode === 'check') {
       const metresValue = metres.valueAsNumber, distance = draft.length === 2 ? Math.hypot(draft[0][0]-draft[1][0], draft[0][1]-draft[1][1]) : 0;
       if (distance < 10 || !(metresValue > 0) || metresValue > 10000) throw err('calibration');
       const ref = {points:draft, metres:metresValue};
@@ -703,10 +795,150 @@
     const source = item.quantity.source.pdf;
     return !!record && source?.measurementId === record.measurement.id && source.hash === record.measurement.hash;
   }
-  async function marked(item) {
+  function reviewAnnexOptions(item) {
+    const record = M.origin(app.project,item.id);
+    return isCurrentSource(record,item) ? M.annexMarks(doc(),record.measurement) : [];
+  }
+
+  function openReviewAnnex(item, trigger) {
+    const projectScope = scope();
+    const available = reviewAnnexOptions(item);
+    if (!available.length) return;
+    const annex = el('dialog',document.body,{id:'pdfReviewAnnexDialog',className:'ai-render-dialog pdfm-dialog pdfm-annex'});
+    const head = el('div',annex,{className:'ai-render-head'});
+    const title = text('h2',head,t('Anexo de revisión del plano','Plan review annex','图纸审阅附录'));
+    title.id = 'pdfReviewAnnexTitle';
+    annex.setAttribute('aria-labelledby',title.id);
+    button(head,t('Cancelar','Cancel','取消'),() => annex.close());
+    text('p',annex,t('Selecciona qué marcas incluir en el PDF para entregar. El plano marcado habitual se descarga por separado.',
+      'Choose the marks to include in the delivery PDF. The standard marked plan is a separate download.',
+      '选择要包含在交付 PDF 中的标记。普通标注图纸需单独下载。'));
+    const options = el('div',annex,{className:'pdfm-annex-options'});
+    const list = available.map(m => {
+      const row = el('label',options);
+      const input = el('input',row,{type:'checkbox',value:m.id});
+      const hint = [reviewLine(m),reviewText(m.text),reviewText(m.answer)].filter(Boolean).join(' · ');
+      text('span',row,hint);
+      return input;
+    });
+    const status = text('p',annex,'');
+    status.setAttribute('role','status');
+    let waiting = false;
+    const save = button(annex,t('Descargar selección en PDF','Download selected marks as PDF','下载所选标记 PDF'),async () => {
+      const selected = list.filter(input => input.checked).map(input => input.value);
+      if (waiting || !selected.length) return;
+      waiting = save.disabled = true;
+      list.forEach(input => {input.disabled = true;});
+      status.textContent = t('Preparando PDF…','Preparing PDF…','正在准备 PDF…');
+      try {
+        await marked(item,selected,() => annex.open && scope() === projectScope);
+        if (annex.open) annex.close();
+      } catch (error) {
+        if (annex.open) status.textContent = errorText(error);
+      } finally {
+        waiting = save.disabled = false;
+        list.forEach(input => {input.disabled = false;});
+      }
+    },'pdfReviewAnnexDownload');
+    save.classList.add('primary');
+    save.disabled = true;
+    options.onchange = () => {save.disabled = !list.some(input => input.checked);};
+    const switchProject = () => annex.close();
+    window.addEventListener('floorplan-project-switched',switchProject);
+    annex.addEventListener('close',() => {
+      window.removeEventListener('floorplan-project-switched',switchProject);
+      annex.remove();
+      if (trigger?.isConnected) trigger.focus({preventScroll:true});
+    },{once:true});
+    annex.showModal();
+  }
+
+  // Draw only the selected numbers on the original sheet, in the same point coordinate system as the trace.
+  function drawSharedMarks(ctx, marks, bounds) {
+    ctx.strokeStyle = ctx.fillStyle = '#374f9c';
+    marks.forEach((m,i) => {
+      const [[x,y],end] = m.points;
+      if (end) {
+        ctx.setLineDash([4,3]);
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(...end); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const bx = Math.min(bounds[0]-9,Math.max(9,x)), by = Math.min(bounds[1]-9,Math.max(9,y));
+      if (bx !== x || by !== y) {
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(bx,by); ctx.stroke();
+      }
+      ctx.fillStyle = '#374f9c';
+      ctx.beginPath(); ctx.arc(bx,by,8,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = 'bold 9px system-ui';
+      ctx.fillText(String(i+1),bx,by);
+    });
+  }
+
+  function reviewAnnexPages(r,m,marks) {
+    const pages = [];
+    let ctx, y;
+    function page() {
+      const canvas = makeCanvas(1190,1684);
+      pages.push(canvas);
+      ctx = canvas.getContext('2d');
+      ctx.scale(2,2);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0,0,595,842);
+      ctx.fillStyle = '#153f44';
+      ctx.font = 'bold 18px system-ui';
+      ctx.fillText(t('Marcas de revisión seleccionadas','Selected review marks','所选审阅标记'),36,53);
+      ctx.font = '11px system-ui';
+      ctx.fillText(provenance(r,m.page),36,74);
+      ctx.font = '9px monospace';
+      ctx.fillText('SHA-256 '+r.hash,36,90);
+      y = 124;
+    }
+    function lines(input) {
+      const result = [];
+      let line = '';
+      for (const word of input.split(/\s+/u)) {
+        const joined = line ? line+' '+word : word;
+        if (ctx.measureText(joined).width <= 520) {line = joined; continue;}
+        if (line) result.push(line);
+        line = '';
+        for (const letter of word) {
+          if (ctx.measureText(line+letter).width > 520) {result.push(line); line = '';}
+          line += letter;
+        }
+      }
+      if (line) result.push(line);
+      return result;
+    }
+    page();
+    marks.forEach((mark,i) => {
+      ctx.font = '11px system-ui';
+      const body = [reviewText(mark.text),mark.answer ? t('Resolución: ','Resolution: ','答复：')+reviewText(mark.answer) : '']
+        .filter(Boolean).flatMap(lines);
+      if (y + 22 + body.length*17 > 800) page();
+      ctx.fillStyle = '#374f9c';
+      ctx.font = 'bold 12px system-ui';
+      ctx.fillText((i+1)+'. '+reviewLine(mark),36,y);
+      ctx.fillStyle = '#18292d'; ctx.font = '11px system-ui';
+      for (const line of body) {y += 17; ctx.fillText(line,40,y);}
+      y += 30;
+    });
+    return pages;
+  }
+
+  async function jpegPage(image,size) {
+    const jpeg = await new Promise(resolve => image.toBlob(resolve,'image/jpeg',0.94));
+    if (!jpeg) throw err('pdf');
+    return {jpeg:new Uint8Array(await jpeg.arrayBuffer()),pixels:[image.width,image.height],size};
+  }
+
+  async function marked(item, selectedMarks = [], permitted = () => true) {
     const ownership = scope(), record = M.origin(app.project, item.id);
     if (!isCurrentSource(record, item)) throw err('stale');
     const {revision:r, measurement:m} = record;
+    const selectMarks = () => reviewAnnexOptions(item).filter(mark => selectedMarks.includes(mark.id));
+    const marks = selectedMarks.length ? selectMarks() : [];
+    if (marks.length !== selectedMarks.length) throw err('stale');
+    const marksSignature = JSON.stringify(marks);
     const {loaded} = await documentTask(await sourceBytes(r));
     try {
       const pdf = await loaded.promise, page = await pdf.getPage(m.page);
@@ -743,6 +975,7 @@
       ctx.setLineDash([]);
       ctx.strokeStyle = '#095f88';
       for (const ref of [m.primary,m.check]) polygon(ref.points,false);
+      if (marks.length) drawSharedMarks(ctx,marks,m.size);
       ctx.restore();
       const y = image.height-pad;
       ctx.fillStyle = '#153f44'; ctx.fillRect(0,y,image.width,pad);
@@ -759,16 +992,19 @@
       ];
       lines.forEach(([font,line], i) => {ctx.font=font;ctx.fillText(line,14,20+i*17,Math.max(1,base.width-28));});
       ctx.restore();
-      const jpeg = await new Promise(resolve => image.toBlob(resolve, 'image/jpeg', 0.94));
-      if (!jpeg) throw err('pdf');
-      const output = X.fromJpeg(new Uint8Array(await jpeg.arrayBuffer()), [image.width,image.height], [base.width,base.height+pad/scale]);
-      if (ownership !== scope() || !isCurrentSource(M.origin(app.project,item.id), item)) throw err('stale');
-      const link = el('a', document.body, {href:URL.createObjectURL(output), download:'rubik-medicion-R'+r.number+'-hoja-'+m.page+'.pdf'});
+      const pages = [await jpegPage(image,[base.width,base.height+pad/scale])];
+      if (marks.length) for (const annex of reviewAnnexPages(r,m,marks)) pages.push(await jpegPage(annex,[595,842]));
+      const output = X.fromJpegs(pages);
+      if (!permitted() || ownership !== scope() || !isCurrentSource(M.origin(app.project,item.id), item)
+        || (marks.length && JSON.stringify(selectMarks()) !== marksSignature)) throw err('stale');
+      const link = el('a', document.body, {href:URL.createObjectURL(output),
+        download:'rubik-medicion-R'+r.number+'-hoja-'+m.page+(marks.length ? '-anexo.pdf' : '.pdf')});
       link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(link.href),4000);
     } finally { await loaded.destroy(); }
   }
 
-  window.FloorPlanPdfMeasurementUI = {open, budgetQuantities, labelFor(item) {
+  window.FloorPlanPdfMeasurementUI = {open, budgetQuantities, openReviewAnnex,
+    hasReviewAnnex:item => reviewAnnexOptions(item).length > 0, labelFor(item) {
     const record = M.origin(app.project, item.id);
     return isCurrentSource(record,item) ? legend(record.revision,record.measurement) : null;
   }, async download(item) {

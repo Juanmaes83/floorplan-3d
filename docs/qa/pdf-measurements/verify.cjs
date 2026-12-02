@@ -165,8 +165,89 @@ async function main() {
     assert.deepEqual((await snapshot(page,id)).ledger.comparisons,oldAfterReload.ledger.comparisons);
     await selectRevision(page,hashes.first,1);
     assert.equal(await page.locator('#pdfMeasurementTool').inputValue(),'area');
+    const privateText = 'BORRADOR PRIVADO – comprobación interna';
+    const questionText = 'Confirmar el límite de pavimento.';
+    const answerText = 'Límite confirmado en visita de obra.';
+    async function addMark(kind, content, coords) {
+      await page.locator('#pdfMeasurementTool').selectOption(kind);
+      await page.locator('#pdfReviewText').fill(content);
+      if (kind === 'clarification')
+        await page.locator('#pdfReviewTarget').selectOption(r1Priced.item.quantity.source.pdf.measurementId);
+      await trace(page,coords);
+      await status(page,'Marca guardada');
+    }
+    await addMark('note',privateText,[[220,360]]);
+    await addMark('dimension','Ancho comprobado del pavimento.',[[110,142],[350,142]]);
+    await addMark('clarification',questionText,[[350,250]]);
+    const reviewList = page.locator('#pdfReviewMarks');
+    assert.match(await reviewList.innerText(),/Cota de comprobación · 4 m/);
     await selectRevision(page,hashes.second,2);
+    assert.equal(await reviewList.locator('li').count(),0);
     await area(page,5);
+    await page.locator('#pdfMeasurementItem').selectOption(id);
+    assert.equal(await page.locator('#pdfMeasurementApply').isDisabled(),true);
+    assert.match(await page.locator('.pdfm-binding').innerText(),/aclaración pendiente/);
+    const pendingApply = page.locator('#pdfMeasurementApply');
+    await pendingApply.scrollIntoViewIfNeeded();
+    assert.equal(await pendingApply.evaluate(button => {
+      const r = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.right - 12, r.top + r.height / 2));
+    }),true,'assistant does not cover the apply button');
+    await page.screenshot({path:path.join(output,'05-cantidad-bloqueada.png')});
+    assert.deepEqual((await snapshot(page,id)).item,r1Priced.item);
+    await page.reload(); await projectReady(page);
+    if(await page.locator('#welcomeDialog[open]').count())await page.keyboard.press('Escape');
+    await openMeasurements(page);
+    await status(page,'R2 · Hoja 1');
+    await page.locator('.pdfm-traces button').click();
+    await page.locator('#pdfMeasurementItem').selectOption(id);
+    assert.equal(await page.locator('#pdfMeasurementApply').isDisabled(),true);
+    await page.locator('#pdfMeasurementBudget').click();
+    assert.match(await row.locator('[data-pdf-review-pending]').innerText(),/Aclaración pendiente/);
+    await page.locator('#budgetClose').click();
+    await page.locator('#workArea-deliver').click();
+    await page.locator('.economic-card [data-route="economic-dossier"]').click();
+    const d4 = page.locator('#economicDossierDialog[open]');
+    await d4.locator('#econVariantClient').click();
+    assert.doesNotMatch(await d4.locator('#economicDossierPaper').innerText(),/BORRADOR PRIVADO|Confirmar el límite/);
+    const oldItem = d4.locator('.econ-trace li').filter({hasText:'Pavimento medido sobre plano'});
+    const openAnnex = oldItem.getByRole('button',{name:'Plano con anexo de revisión'});
+    await openAnnex.click();
+    const reviewAnnex = page.locator('#pdfReviewAnnexDialog[open]');
+    assert.equal(await reviewAnnex.getByRole('checkbox').count(),2,'unresolved issue is not selectable');
+    assert.equal(await reviewAnnex.locator(':checked').count(),0);
+    assert.equal(await reviewAnnex.locator('#pdfReviewAnnexDownload').isDisabled(),true);
+    await reviewAnnex.getByRole('button',{name:'Cancelar'}).click();
+    await oldItem.getByRole('button',{name:'Ver medición de origen'}).click();
+    await status(page,'R1 · Hoja 1');
+    assert.match(await reviewList.innerText(),/Pendiente de aclaración/);
+    await reviewList.getByText('Resolver aclaración',{exact:true}).click();
+    await reviewList.getByLabel('Respuesta').fill(answerText);
+    await reviewList.getByRole('button',{name:'Guardar resolución'}).click();
+    await status(page,'Aclaración resuelta');
+    assert.deepEqual((await snapshot(page,id)).item,r1Priced.item);
+    await page.locator('#pdfMeasurementClose').click();
+    await openAnnex.click();
+    assert.equal(await reviewAnnex.locator(':checked').count(),0);
+    await reviewAnnex.getByRole('checkbox',{name:/Cota de comprobación/}).check();
+    await reviewAnnex.getByRole('checkbox',{name:/Aclaración/}).check();
+    assert.equal(await reviewAnnex.getByRole('checkbox',{name:/BORRADOR PRIVADO/}).isChecked(),false);
+    await page.screenshot({path:path.join(output,'06-seleccion-anexo.png')});
+    const [reviewDownload] = await Promise.all([page.waitForEvent('download'),reviewAnnex.locator('#pdfReviewAnnexDownload').click()]);
+    assert.equal(reviewDownload.suggestedFilename(),'rubik-medicion-R1-hoja-1-anexo.pdf');
+    const reviewPath = path.join(output,reviewDownload.suggestedFilename());
+    await reviewDownload.saveAs(reviewPath);
+    const reviewBytes = await fs.readFile(reviewPath);
+    assert.match(reviewBytes.toString('latin1'),/\/Type \/Pages \/Kids \[3 0 R 6 0 R\] \/Count 2/);
+    const [standardOld] = await Promise.all([page.waitForEvent('download'),oldItem.getByRole('button',{name:'Descargar plano marcado'}).click()]);
+    await standardOld.saveAs(path.join(output,'r1-sin-anexo.pdf'));
+    assert.match((await fs.readFile(await standardOld.path())).toString('latin1'),/\/Type \/Pages \/Kids \[3 0 R\] \/Count 1/);
+    const [beforeJson] = await Promise.all([page.waitForEvent('download'),d4.locator('#econJson').click()]);
+    assert.doesNotMatch(await fs.readFile(await beforeJson.path(),'utf8'),/BORRADOR PRIVADO|Confirmar el límite|Límite confirmado/);
+    await oldItem.getByRole('button',{name:'Ver medición de origen'}).click();
+    await status(page,'R1 · Hoja 1');
+    await selectRevision(page,hashes.second,2);
+    await page.locator('.pdfm-traces button').click();
     await confirm(page,id);
     await selectRevision(page,hashes.first,1);
     await page.locator('#pdfMeasurementPage').selectOption('2');
@@ -249,6 +330,11 @@ async function main() {
     await other.locator('#pdfMeasurementApply').click();
     await status(other,'Recarga RUBIK antes de continuar');
     assert.deepEqual(await snapshot(page,id),afterScan);
+    await other.locator('#pdfMeasurementTool').selectOption('note');
+    await other.locator('#pdfReviewText').fill('Marca desde una pestaña obsoleta');
+    await trace(other,[[230,360]]);
+    await status(other,'Recarga RUBIK antes de continuar');
+    assert.deepEqual(await snapshot(page,id),afterScan);
     await other.close();
     await page.bringToFront();
     await page.evaluate(hash => FloorPlanImages.remove([FloorPlanPdfMeasurements.assetKey(hash)]),hashes.second);
@@ -264,7 +350,7 @@ async function main() {
       engine,browser:browser.version(),authority,viewport,project:r2.project, entry:r2.entry,item:id,originalHashes:hashes,
       quantities:[r1.item.quantity.value,priced.quantity.value],price:priced.unitPrice,net:r2.net,review:priced.review.status,
       revision:priced.quantity.source.pdf,markedPdfHash:digest(await fs.readFile(pdf)),
-      rotatedRaster:true,staleTabBlocked:true,comparisonNoticeAfterReload:true,comparisonRejectsDifferentFrame:true,titleOnlyChangeLeavesMeasurementUnflagged:true,identicalReattachmentRestoresSource:true,pageErrors:errors,
+      rotatedRaster:true,staleTabBlocked:true,comparisonNoticeAfterReload:true,comparisonRejectsDifferentFrame:true,titleOnlyChangeLeavesMeasurementUnflagged:true,identicalReattachmentRestoresSource:true,pageErrors:errors,reviewAnnexHash:digest(reviewBytes),pendingBlocksAcrossRevisions:true,staleTabCannotAddMark:true,defaultAnnexSelectionEmpty:true,standardPdfPages:1,explicitAnnexPages:2,
     },null,2));
     console.log('PASS Analizar → Presupuestar → recarga → Dossier y PDF marcado', r2.net);
   } catch(error) {

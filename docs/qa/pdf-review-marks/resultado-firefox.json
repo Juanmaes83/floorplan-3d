@@ -1,0 +1,44 @@
+{
+  "engine": "firefox",
+  "browser": "155.0",
+  "authority": true,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "project": "prj_reference-home",
+  "entry": "prj_4f402a1180a9126b2f68935f22997bdb",
+  "item": "pdf-06d7c5f6-2594-42f0-ac33-0089de8749e6",
+  "originalHashes": {
+    "first": "8eb8cf380e57debed65f71046818bf5af47d5605f840a051cf448a2050f4b0b0",
+    "second": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8"
+  },
+  "quantities": [
+    11,
+    14
+  ],
+  "price": 25,
+  "net": 350,
+  "review": "unreviewed",
+  "revision": {
+    "projectId": "prj_reference-home",
+    "measurementId": "pdf-bf96d6ed-1e56-468f-b292-61f840b2378e",
+    "hash": "ee252cb5a032893521e37fa7422eb00d1ae942fe7ac75a102cb901d855f0d4a8",
+    "page": 1,
+    "revision": 2
+  },
+  "markedPdfHash": "a4173622f0b6b11d95a3ff5ec6d2030b0460eca091dcb8ae8fdb6aa680c481e8",
+  "rotatedRaster": true,
+  "staleTabBlocked": true,
+  "comparisonNoticeAfterReload": true,
+  "comparisonRejectsDifferentFrame": true,
+  "titleOnlyChangeLeavesMeasurementUnflagged": true,
+  "identicalReattachmentRestoresSource": true,
+  "pageErrors": [],
+  "reviewAnnexHash": "92bba2248c209f0b4af496ec6393bcb479d90a71c4f47d6d259088357f8273b6",
+  "pendingBlocksAcrossRevisions": true,
+  "staleTabCannotAddMark": true,
+  "defaultAnnexSelectionEmpty": true,
+  "standardPdfPages": 1,
+  "explicitAnnexPages": 2
+}

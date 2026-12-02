@@ -6,6 +6,8 @@
   padding: clamp(12px, 2vw, 24px);
 }
 .pdfm-dialog [hidden] { display: none; }
+.pdfm-dialog > rubik-assistant-access { position: static; margin: 12px 0 0 auto; }
+.pdfm-dialog .btn:disabled { opacity: .58; }
 .pdfm-dialog select, .pdfm-dialog input:not([type="checkbox"]) {
   width: 100%;
   min-width: 0;
@@ -42,3 +44,11 @@
 @media (max-width: 540px) {
   .pdfm-comparison { grid-template-columns: minmax(0, 1fr); }
 }
+
+.pdfm-review-list { margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.pdfm-review-list li { border-inline-start: 2px solid #374f9c; padding-inline-start: 8px; overflow-wrap: anywhere; }
+.pdfm-review-list p { margin: 4px 0; }
+.pdfm-dialog textarea { box-sizing: border-box; width: 100%; }
+.ai-render-dialog.pdfm-annex { width: min(620px, calc(100vw - 24px)); }
+.pdfm-annex-options { display: grid; gap: 8px; }
+.pdfm-annex-options label { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; overflow-wrap: anywhere; }

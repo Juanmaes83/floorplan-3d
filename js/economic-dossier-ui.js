@@ -98,6 +98,10 @@
      const view=btn(tx('Ver medición de origen','View source measurement','查看来源测量'),controls);
      view.onclick=()=>{dialog.close();pdf.open(item.id,()=>open(variant));};
      const save=btn(tx('Descargar plano marcado','Download marked plan','下载标注图纸'),controls);
+     if(pdf.hasReviewAnnex?.(item)){
+      const annex=btn(tx('Plano con anexo de revisión','Plan with review annex','带审阅附录的图纸'),controls);
+      annex.onclick=()=>pdf.openReviewAnnex(item,annex);
+     }
      save.onclick=async()=>{save.disabled=true;const error=await pdf.download(item);status.textContent=error||tx('Plano marcado descargado.','Marked plan downloaded.','已下载标注图纸。');save.disabled=false;};
     }
    }

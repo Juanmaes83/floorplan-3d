@@ -175,6 +175,7 @@
     if (!m || m.unit !== unit || typeof itemId !== 'string' || itemId.length > 200) invalid('binding');
     if (doc.bindings.some(row => row.measurementId === measurementId && row.itemId !== itemId)) invalid('already-bound');
     const old = doc.bindings.findIndex(row => row.itemId === itemId);
+    if (pendingClarification(doc, measurementId, itemId)) invalid('review-pending');
     const row = {itemId, measurementId, standalone: standalone || doc.bindings[old]?.standalone === true,
       ...(title ? {title: title.slice(0, 100)} : {})};
     if (old < 0) doc.bindings.push(row);
@@ -230,6 +231,59 @@
     return revision ? {revision:revision.number, page:report.after.page} : null;
   }
 
+  function reviewMarks(doc, hash, page) {
+    return (doc.marks ?? []).filter(mark => mark.hash === hash && mark.page === page);
+  }
+
+  function reviewText(value, required = true) {
+    const text = typeof value === 'string' ? value.trim().replace(/\s+/gu,' ') : '';
+    if (text.length > 240 || (required && !text)) invalid('review-text');
+    return text;
+  }
+
+  function addReviewMark(doc, raw, id) {
+    const {hash, page, rotation, size, kind, measurementId} = raw;
+    const source = doc.revisions.find(revision => revision.hash === hash);
+    if (!source || !HASH.test(hash) || !Number.isSafeInteger(page) || page < 1 || page > source.pages ||
+      ![0,90,180,270].includes(rotation) || !Array.isArray(size) || size.length !== 2 ||
+      size.some(v => !Number.isFinite(v) || v < 20 || v > 20000) ||
+      !['note','dimension','clarification'].includes(kind) || !/^pdf-[a-zA-Z0-9-]+$/.test(id)) invalid('review-mark');
+    if (kind === 'clarification' &&
+      !doc.measurements.some(m => m.id === measurementId && m.hash === hash && m.page === page)) invalid('review-target');
+    const dimension = kind === 'dimension', count = dimension ? 2 : 1;
+    const mark = {id, hash, page, rotation, size:[...size], kind, points:points(raw.points,size,count,count),
+      text:reviewText(raw.text,!dimension)};
+    if (dimension) {
+      const refs = calibration(raw.primary,raw.check,size);
+      mark.metres = length(...mark.points) * refs.scale;
+    }
+    if (kind === 'clarification') mark.measurementId = measurementId;
+    doc.marks ??= [];
+    if (doc.marks.length >= 320 || reviewMarks(doc,hash,page).length >= 32) invalid('review-limit');
+    if (doc.marks.some(existing => existing.id === id)) invalid('review-mark');
+    doc.marks.push(mark);
+    return mark;
+  }
+
+  function resolveReviewMark(doc, source, id, answer) {
+    const mark = reviewMarks(doc,source.hash,source.page).find(row => row.id === id);
+    if (mark?.kind !== 'clarification' || mark.answer) invalid('review-mark');
+    mark.answer = reviewText(answer);
+    return mark;
+  }
+
+  function pendingClarification(doc, measurementId, itemId) {
+    const bound = doc.bindings.find(binding => binding.itemId === itemId)?.measurementId;
+    return (doc.marks ?? []).some(mark => mark.kind === 'clarification' && !mark.answer &&
+      (mark.measurementId === measurementId || mark.measurementId === bound));
+  }
+
+  function annexMarks(doc, measurement) {
+    return reviewMarks(doc,measurement.hash,measurement.page).filter(mark =>
+      mark.rotation === measurement.rotation && mark.size.every((v,i) => Math.abs(v-measurement.size[i]) < 1e-6) &&
+      (mark.kind !== 'clarification' || (mark.answer && mark.measurementId === measurement.id)));
+  }
+
   return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin,
-    comparisonMeasurements, saveComparison, comparisonNotice};
+    comparisonMeasurements, saveComparison, comparisonNotice, reviewMarks, addReviewMark, resolveReviewMark, pendingClarification, annexMarks};
 });

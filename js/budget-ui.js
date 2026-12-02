@@ -99,7 +99,11 @@
     const quantity=el('td',`${num(it.quantity.value)} ${u[it.quantity.unit]} · ${st[it.quantity.status]}${it.quantity.complete?'':' ⚠'}`,tr,'is-num');quantity.dataset.label=tx('Cantidad','Quantity','数量');
     if(it.quantity.source?.pdf){const source=btn(tx('Ver medición de origen','View source measurement','查看测量来源'),quantity);
      source.dataset.pdfBudgetOrigin=it.id;source.onclick=()=>{dialog.close();window.FloorPlanPdfMeasurementUI?.open(it.id,open);};
-     const notice=window.FloorPlanPdfMeasurements?.comparisonNotice(app.project,it.quantity.source.pdf);
+     const pdf=window.FloorPlanPdfMeasurements;
+     if(pdf && pdf.pendingClarification(pdf.read(app.project),it.quantity.source.pdf.measurementId,it.id)){
+      const hold=el('small',tx('Aclaración pendiente','Clarification pending','待澄清'),quantity,'budget-source');
+      hold.dataset.pdfReviewPending='';}
+     const notice=pdf?.comparisonNotice(app.project,it.quantity.source.pdf);
      if(notice){const origin='R'+notice.revision+' · '+tx('Hoja ','Sheet ','页 ')+notice.page;
       const flag=el('small',tx('Revisar medición · ','Review measurement · ','请复查测量 · ')+origin,quantity,'budget-source');
       flag.dataset.pdfComparisonNotice='';}}

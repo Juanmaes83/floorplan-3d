@@ -144,3 +144,36 @@ test('comparison stays attached to the original applied measurement and does not
   M.bind(ledger,'floor:mat_wood',replacement.id,'m2','Roble');
   assert.equal(M.comparisonNotice(p,{projectId:p.id,measurementId:replacement.id,...after}),null);
 });
+
+test('annotations are scoped to a sheet and check dimensions use verified scale', () => {
+  const d=makeLedger(), current=M.record(d,raw,'pdf-current');
+  const scope={hash,page:1,rotation:0,size:raw.size};
+  const annotation=M.addReviewMark(d,{...scope,...references,kind:'dimension',points:[[10,10],[110,10]],text:''},'pdf-mark-1');
+  assert.equal(annotation.metres,4);
+  assert.throws(()=>M.addReviewMark(d,{...scope,kind:'dimension',points:[[10,10],[110,10]]},'pdf-bad'),code('calibration'));
+  assert.throws(()=>M.addReviewMark(d,{...scope,page:2,kind:'clarification',text:'¿Confirma?',points:[[20,20]],
+    measurementId:current.id},'pdf-bad'),code('review-target'));
+  assert.deepEqual(M.reviewMarks(d,hash,2),[]);
+  assert.deepEqual(M.reviewMarks(d,another,1),[]);
+});
+
+test('open clarification guards an applied line and the proposed measurement until resolved', () => {
+  const d=makeLedger(), old=M.record(d,raw,'pdf-current'), next=M.record(d,{...raw,hash:another},'pdf-new');
+  const scope={hash,page:1,rotation:0,size:raw.size};
+  const binding=M.bind(d,'existing',old.id,'m2','Pavimento');
+  M.addReviewMark(d,{...scope,kind:'clarification',text:'¿Está confirmado?',points:[[20,20]],
+    measurementId:old.id},'pdf-pending');
+  assert.throws(()=>M.bind(d,'existing',next.id,'m2','Pavimento'),code('review-pending'));
+  assert.throws(()=>M.bind(d,'existing',old.id,'m2','Pavimento'),code('review-pending'));
+  assert.deepEqual(d.bindings,[binding]);
+  assert.deepEqual(M.annexMarks(d,old),[]);
+  assert.throws(()=>M.resolveReviewMark(d,{...scope,page:2},'pdf-pending','Confirmado'),code('review-mark'));
+  assert.throws(()=>M.resolveReviewMark(d,scope,'pdf-pending','  '),code('review-text'));
+  M.resolveReviewMark(d,scope,'pdf-pending','Confirmado');
+  assert.equal(M.annexMarks(d,old)[0].answer,'Confirmado');
+  assert.deepEqual(M.annexMarks(d,next),[]);
+  assert.equal(M.bind(d,'existing',next.id,'m2','Pavimento').measurementId,next.id);
+  M.addReviewMark(d,{...scope,kind:'clarification',text:'¿Cambió el hueco?',points:[[55,50]],
+    measurementId:old.id},'pdf-pending-2');
+  assert.throws(()=>M.bind(d,'new-budget-item',old.id,'m2','Otra partida',true),code('review-pending'));
+});
