@@ -1,6 +1,6 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.9
+**Versión:** 1.0.10
 
 **Fecha de corte:** 2 de diciembre de 2026
 
@@ -22,7 +22,7 @@
 6. Si una afirmación no está demostrada, usar **NO ACREDITADO**, **NOT_RUN** o **PENDIENTE**, nunca inventar un PASS.
 7. Si surge conflicto entre un párrafo histórico de los handoffs y un estado remoto actual, prevalece la evidencia del **SHA actual** y queda registrada la discrepancia.
 
-**Alcance de esta versión.** Registra el cierre de la cola de OpenTakeoff en `master`, la conservación de Production y el G7 de A0 pendiente de resolver en WebKit Windows.
+**Alcance de esta versión.** Registra el reparto permanente de trabajo y la secuencia de cierre del MVP. La cola preparada de OpenTakeoff está integrada. A0 es el siguiente corte de producto y conserva su HOLD.
 
 ## 1. Objetivo de producto y criterio de cierre
 
@@ -46,7 +46,7 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 | PR [#331](https://github.com/Juanmaes83/floorplan-3d/pull/331) | **Fusionada** el 02/12 desde e15fe159d24da85631b113ec92d0623cde5cbefa como b9c3b0af9b89e907c156b4cecf7bcae49bb5f2fc. | Visita 3D aprobada en móvil físico. G7 técnico PASS. |
 | PR [#332](https://github.com/Juanmaes83/floorplan-3d/pull/332) | **Fusionada** el 02/12 desde b5a04a3b61b318e7f935afbabcd56452f4fca239 como b8dfc935. | PDF externo, medición trazable, Presupuestar y D4. |
 | PR [#333](https://github.com/Juanmaes83/floorplan-3d/pull/333) | **Fusionada** el 02/12 desde `024084352fd4d45622df77ed938be157d21b7d7a` como `f8f799d4c56fa3d695e540940dd942191396fcbf`. | Revisión e inspección de PDF integradas con trazabilidad hasta D4. |
-| PR [#334](https://github.com/Juanmaes83/floorplan-3d/pull/334) | **Fusionada** el 02/12 desde `ea176e4d54e73df865f9e4a5488a91f34c61fe02` como `935189ce39be063b3108b9433678b83bd735c3d5`, con autorización del propietario. | CI de la candidata con 101 comprobaciones correctas, una omitida y cero fallos. `contract` pasó 227/227 pruebas de navegador. [CI](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46868384766). |
+| PR [#334](https://github.com/Juanmaes83/floorplan-3d/pull/334) | **Fusionada** el 02/12 desde `ea176e4d54e73df865f9e4a5488a91f34c61fe02` como `935189ce39be063b3108b9433678b83bd735c3d5`, con autorización del propietario. | CI de la candidata con 101 comprobaciones correctas, una omitida y cero fallos. `contract` pasó 227/227 pruebas de navegador. Tras la fusión, las pruebas dirigidas de acabados y rollos pasaron 8/8 en el nuevo `master`. [CI de la candidata](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46868384766). |
 | PR [#328](https://github.com/Juanmaes83/floorplan-3d/pull/328) | **Fusionada** sobre `0d07e0ecf4f732e538d2afb538d6b00db6b47230`. | C-02b integrado en master. |
 | PR [#329](https://github.com/Juanmaes83/floorplan-3d/pull/329) | **Fusionada** sobre `754be98f14ffa0ff00e635d92116b3b0bb671018`. | C-03 en master `f0e065f5`. |
 | PR [#330](https://github.com/Juanmaes83/floorplan-3d/pull/330) | **Fusionada** sobre `f23dfe36bbe44c041488265b6959398df8f7de0a`. | C-04 en master `6f1794dd`. |
@@ -88,7 +88,7 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 | G5 — UX real | Recorridos de la misma versión en escritorio y móvil; revisiones humanas necesarias y foco por intención | HOLD si interfaz impide usar la función |
 | G6 — Entrega real | Se descarga, abre, decodifica o imprime la salida prometida; misma revisión y contenido mostrado | HOLD cuando solo hay demo o mock |
 | G7 — QA independiente | Codex examina el SHA, evidencia y diferencias frente a base. No modifica los archivos del desarrollador | HOLD si no hay dictamen |
-| G8 — Aprobación y postmerge | El propietario autoriza **ese SHA**; se fusiona de forma controlada y se repiten checks sobre master. Production requiere decisión aparte | No fusionar o promover automáticamente |
+| G8 — Aprobación y postmerge | Juanma autoriza **ese SHA**. Codex fusiona, verifica el árbol de `master`, comprueba las rutas críticas y registra el resultado. Production requiere decisión aparte. | HOLD hasta la autorización o la verificación aplicable. |
 
 **Bloqueos P0 no negociables:** pérdida o corrupción de proyectos, rutas que atraviesan obstáculos sin avisar, errores de identidad/permisos, costes sin consentimiento, salida anunciada falsa, recursos sin derechos verificables, navegación sin salida, conflictos entre escritores, y regresiones que afectan a contratos ya aprobados.
 
@@ -270,7 +270,7 @@ El recuento probado cubre círculos con cruz en PDF vectorial y requiere confirm
 | P-01 | Carta de materiales PBR: cerámica, maderas, telas/hilos, cuero, plásticos, electrodomésticos, muebles, cuadros y diez casos de validación | **NO INICIADA** como carta completa; existen materiales/tokens parciales y propuesta de contrato Blender. Requiere kit y licencia. | Después de estabilizar rodaje y entrega |
 | P-02 | Catálogo BCCA gestionado por RUBIK | **BLOQUEADO POR DERECHOS**; BC3 aportado por el usuario sí es otro modo de uso. Se necesita ficha de derechos por edición antes de alojar, copiar o redistribuir. | No activar hasta documentación jurídica |
 | P-03 | Servicios técnicos: ficha de inmueble/parcela/orientación, comparativa de envolvente, revisión previa de habitabilidad | Contratos y referencias documentados; pilotos técnicos no acreditados. Validar fuentes, reglas, región y profesional. | Después de prueba de valor con cliente/piloto |
-| P-04 | Presupuestar P1–P4: unificación, catálogos importados y sistemas constructivos | Roadmap conceptual de ampliación. Las recetas y compras del corte de acabados ya tienen candidata en §4.3. | Por valor profesional medido y delta frente al motor existente. |
+| P-04 | Presupuestar P1–P4: unificación, catálogos importados y sistemas constructivos | Roadmap conceptual de ampliación. Las recetas y compras del corte de acabados ya están integradas en #334 (§4.3). | Por valor profesional medido y delta frente al motor existente. |
 | P-05 | Bibliotecas OP-09/OP-11, Human-3D, exterior/vegetación y activos | Inventarios y transferencias SCULPT parciales; no son todos activos listos en F3. Licencias, escala, duplicados, rendimiento y procedencia por archivo. | Selección por demanda, sin importación masiva |
 | P-06 | CAD/BIM y controles técnicos restantes; OP-xx/MDT/terreno ampliados | Backlog amplio con resultados parciales dispersos; **NO ACREDITADO** un inventario único completo. | Después de estabilizar núcleo |
 | P-07 | Cinemática territorial y localizaciones ampliadas | Existe piloto parcial de «Desde el paisaje»; extensiones futuras sujetas a ubicación real, datos permitidos y exportación. | Posterior al efecto validado |
@@ -304,8 +304,9 @@ No rescatar una partida histórica que ya exista de forma equivalente en master.
 | Presupuestar/BC3/Analizar | Propietario único designado para la composición | Conflictos CSS con #324; preservar datos y precios guardados. |
 | A0, F0 y geometría/muros | Propietario estructural designado; **no** UX ni Blender en paralelo | Gates de múltiples escritores, persistencia, migraciones y WebKit/Firefox; no desbloquear F0 sin A0. |
 | Rodaje/Blender/efectos | Propietario del laboratorio de vídeo | No modificar Entregar/guías de cabecera simultáneamente; usar contrato y adaptador con propietaria UX. |
-| QA, contratos, revisión de deltas | Codex **independiente** | Solo lectura, worktrees y evidencias propias; no corregir archivos de producción de otros agentes. |
-| Aprobación de SHA, merge y Production | Juanma | Ningún agente puede inferir aprobación por historial, mensaje ambiguo o checks verdes. |
+| Desarrollo de los cortes pendientes | **Claude Code** | Implementa y corrige el delta en su rama, ejecuta las pruebas dirigidas y entrega un SHA con evidencia revisable. Mantiene un responsable por archivo compartido. |
+| Revisión independiente, composición e integración | **Codex** | Audita el SHA y su composición con `master` en un worktree propio. Emite GO/HOLD, devuelve hallazgos a Claude y fusiona exclusivamente el SHA autorizado por Juanma. Verifica `master` y actualiza este documento. |
+| Aprobación funcional, autorización de fusión y Production | **Juanma** | Autoriza el SHA exacto tras el dictamen. La aprobación funcional, la fusión y el despliegue o activación se deciden por separado. |
 
 Antes de comenzar un corte, registrar la **matriz real de archivos** con responsable, rama y HEAD. Si dos cortes necesitan index.html, CSS común o el mismo núcleo, no trabajar simultáneamente sobre ese archivo. Emplear interfaces/adaptadores documentados y una única ventana de composición.
 
@@ -313,7 +314,9 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 
 ### Ciclo repetible por cada candidato
 
-1. **Elegir el siguiente candidato de fase 1** que pueda revisarse sobre la base vigente. La cola operativa figura en el apartado siguiente.
+**Reparto permanente.** Claude Code desarrolla y corrige. Codex revisa, integra y fusiona tras la autorización de Juanma sobre el SHA exacto. Los hallazgos vuelven a Claude con el caso, el entorno y la evidencia. La revisión de Codex permanece independiente del desarrollo de la corrección.
+
+1. **Elegir el siguiente corte de la cola** y confirmar `master`, el contrato y el responsable en GitHub. Revisar primero las candidatas cerradas y trabajar después el delta pendiente de cada bloque.
 2. Recuperar su **último HEAD y contrato**, no reconstruir el desarrollo ni crear otra rama de implementación sin necesidad.
 3. Revisar únicamente **delta contra master actual**, propietarios de archivos y PR simultáneas. No hacer otra auditoría global.
 4. Crear un **worktree temporal de composición**, sin tocar master ni otras ramas.
@@ -322,17 +325,30 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 7. Comparar proyecto antes/después: geometría, selección, materiales, cronograma, presupuesto, persistencia y descargas. Utilizar fixtures sintéticos y datos poblados.
 8. Solicitar QA Codex independiente sobre **el mismo SHA**. Registrar limitaciones NOT_RUN y defectos heredados con evidencia de master.
 9. Mostrar a Juanma una ficha de máximo una página: objetivo, mejoras reales, SHA, tests, vídeo/Preview, riesgos abiertos, GO/HOLD y efectos sobre el resto.
-10. **Solo con autorización explícita del SHA** realizar merge aislado. Repetir CI posmerge y validación de las rutas críticas. Production es un gate independiente.
+10. **Codex fusiona el SHA autorizado expresamente por Juanma** y verifica el árbol resultante, la CI posfusión y las rutas críticas. Production es un gate independiente.
 11. Actualizar **una sola fila** aquí: estado, SHA final, PR, fecha, PASS/FAIL/SKIP, responsable, evidencia y siguiente.
 12. Pasar al siguiente candidato sin reabrir el anterior salvo regresión comprobada.
 
 ### Orden de integración y cierre del MVP
 
 1. **Consolidación de los cortes preparados.** C‑01 a C‑05, incluido C‑02b, y OpenTakeoff #332 → #333 → #334 están en `master`.
-2. **Resolver el bloqueo estructural de A0.** El siguiente corte es la corrección de R1‑T05 y del arranque bloqueado en ES y EN, seguida del G7 de Codex. Cuando A0 supere su gate, preparar **F0** y **C‑06** con sus dependencias, contratos y autorizaciones. C‑06 debe demostrar edición 2D/3D, cotas, curvas, Deshacer, guardado y reapertura.
-3. **Terminar lo avanzado que aporte al piloto.** Priorizar fidelidad de importación y persistencia del proyecto, navegación y entrega al cliente. Validar Waypoint, Blueprint/Despiece premium, películas y los demás bloques de §5 con una evidencia por capacidad. Gesture Labs V2 empieza por activación voluntaria y apagado de cámara en dispositivos físicos. GLB privados y proveedores reales de IA conservan sus gates de aislamiento, derechos y gasto consentido. Las ideas de §6 siguen en backlog hasta que el propietario fije su alcance.
+2. **Cerrar primero el bloqueo estructural de A0.** Claude Code trabaja en su rama. Codex comprueba `master` después de #334 y toma el nuevo SHA de A0 cuando esté publicado. Si aparece un bloqueo, se registra el caso y la evidencia. Puede avanzar un frente independiente siempre que tenga alcance delimitado y archivos propios.
+3. **Cerrar los bloques avanzados por dependencia y valor para el piloto.** La tabla siguiente define el trabajo de Claude y la comprobación de Codex. Antes de consolidar la candidata de aceptación, Juanma fija qué capacidades avanzadas entran en el piloto. Los demás cortes siguen en la cola del producto.
 4. **Dejar las tandas largas de Blender para el final del desarrollo.** Antes, validar la muestra desde un ZIP real, los rótulos de **Pieza a pieza**, la cámara de **Maqueta abierta** y la continuidad terreno, camino y puerta de **Desde el paisaje**. Luego renderizar uno a uno los tres efectos finales, cada uno de más de 20 segundos con su informe y revisión.
 5. **Hacer del examen de cinco proyectos la última acción de aceptación.** Ejecutarlo sobre una única candidata consolidada, con una planta regular, una irregular, una reforma parcial, un proyecto de varias plantas y uno con datos incompletos. El recorrido **Diseñar → Analizar → Presupuestar → Entregar** debe conservar datos y revisión, y el cliente debe poder abrir o reproducir los entregables anunciados (§10). El despliegue en Production necesita su propia decisión.
+
+### Cola de entrega y comprobación
+
+| Orden y bloque | Qué falta y por qué | Entrega de Claude Code | Gate de Codex antes de fusionar |
+|---|---|---|---|
+| **1. A0 · ahora** | La candidata auditada pasó 15/16 en escritorio WebKit Windows. En R1‑T05 el aviso de `ResizeObserver` llega a la pestaña original. El arranque bloqueado con F0.2b expone el editor sin traducir. | Trazar R1‑T05, corregir la causa acreditada y localizar la pantalla de bloqueo en ES y EN. Publicar un SHA sobre la base efectiva con prueba del escritor obsoleto y de la revisión válida. | Repetir R1‑T05, ES/EN y la batería de escritorio en WebKit Windows. Verificar los contratos de concurrencia y reapertura y emitir dictamen sobre ese SHA. |
+| **2. F0 y C‑06 · después de A0** | F0 tiene su pila de PR. Muros y geometría tienen piezas aprobadas que dependen de la base estructural. | Reconciliar cada corte con `master`. F0 acredita autoridad de escritura, copia/restauración y migración recuperable con un fallo a mitad de operación. C‑06 recupera los controles, cotas y curvas aprobados y cubre Deshacer, guardado y reapertura. | Revisar F0 y C‑06 como candidatos separados, con las pruebas aplicables de persistencia y geometría en 2D/3D. Los siete días para F0.2c cuentan desde la activación autorizada de A0. |
+| **3. NAV‑3D y UX móvil · fase 2** | C‑05 está en `master`. Waypoint, destinos y marcadores siguen en su rama. | Recuperar el delta sobre C‑05 y cerrar destinos límite, rutas desde la posición actual y retorno con una sola cámara y un solo minimapa. | Probar el recorrido y la recuperación de cámara en una Preview exacta. Incorporar la aceptación en móvil físico. |
+| **4. Entrega premium y películas · fase 2** | Blueprint/Despiece premium y los tres efectos tienen trabajo avanzado en sus ramas o laboratorios. | Cerrar paneles, encuadre móvil, retorno, rendimiento y entregables premium. Para películas, demostrar la muestra desde un ZIP real y resolver los rótulos, la cámara y el emplazamiento de los tres efectos. | Abrir los entregables de la revisión correcta y verificar PNG, MP4 y A3 cuando correspondan. Validar las muestras de Blender antes de autorizar los renders largos. |
+| **5. Gesture Labs V2 · fase 2, privacidad primero** | V1 tiene un NO‑GO por cámara activa al salir. V2 tiene encargo aprobado y código pendiente. | Entregar primero activación voluntaria, apagado y limpieza al salir, volver, ocultar la pestaña o interrumpir una solicitud. Después completar escenas, gestos y controles alternativos según el encargo. | Acreditar el ciclo de cámara con webcam de escritorio y cámara frontal del móvil. El primer gate es la privacidad. El cierre de V2 incluye el recorrido completo. |
+| **Importación, GLB privados e IA · candidatos separados de fase 2** | Tienen piezas parciales y gates distintos en §5. | Preparar un SHA por capacidad. Medir fidelidad geométrica frente al plano fuente, demostrar aislamiento y recuperación de GLB, y acreditar identidad, permisos y coste consentido para IA. | Auditar cada contrato sobre datos representativos. Pedir a Juanma las autorizaciones de activación que correspondan. |
+
+La carta de materiales y los demás desarrollos de §6 conservan su lugar en el backlog. El orden de los trabajos de fase 2 se puede ajustar según alcance del piloto, dependencias y trabajo listo para revisión. Los renders largos cierran el desarrollo. El examen de los cinco proyectos cierra la aceptación.
 
 ### Qué NO hacer hoy
 
@@ -432,6 +448,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 02/12/2026 | 1.0.10 | Codex registra el reparto permanente entre Claude Code, Codex y Juanma y la cola con entregables y gates por bloque. Base verificada `935189ce`. | **A0 primero. OpenTakeoff integrado. Los demás cortes conservan su estado y su siguiente gate.** |
 | 02/12/2026 | 1.0.9 | Codex registra #333 y #334 fusionadas por SHA, árbol de master verificado, CI de #334 y build de Production omitido. Actualiza el G7 de A0 en Windows. | **Cola de OpenTakeoff integrada. A0 en HOLD y queda como siguiente prioridad.** |
 | 02/12/2026 | 1.0.8 | Codex registra #331 y #332 fusionadas, aprobación física de C‑05, Production verificada, #333 en CI y acabados en prevalidación. Se incorpora el contraste WebKit de A0 y se actualiza la secuencia del MVP. | **Inspección PDF → acabados y rollos. A0 en HOLD. Examen de cinco proyectos al final.** |
 | 01/12/2026 | 1.0.7 | Codex registra #329 y #330 fusionadas, verificación de árboles, CI y Production preservada. | **C-03 y C-04 integrados. C-05 es el siguiente corte, condicionado a la composición con NAV-3D.** |
