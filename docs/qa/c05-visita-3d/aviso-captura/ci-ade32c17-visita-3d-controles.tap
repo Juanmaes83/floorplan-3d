@@ -1,0 +1,51 @@
+TAP version 13
+# Subtest: §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+not ok 1 - §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+  ---
+  duration_ms: 9571.781422
+  location: '/home/runner/work/floorplan-3d/floorplan-3d/tests/visita-3d-controles.browser.test.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/floorplan-3d/floorplan-3d/tests/visita-3d-controles.browser.test.cjs:38:106)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
+ok 2 - §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
+  ---
+  duration_ms: 8245.270594
+  ...
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
+ok 3 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
+  ---
+  duration_ms: 26152.217155
+  ...
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+ok 4 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+  ---
+  duration_ms: 19305.944076
+  ...
+# Subtest: §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
+ok 5 - §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
+  ---
+  duration_ms: 12150.799308
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 75696.050096

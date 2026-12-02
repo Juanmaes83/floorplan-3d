@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+not ok 1 - C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+  ---
+  duration_ms: 64696.358197
+  type: 'test'
+  location: '<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:245:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.waitFor: Timeout 60000ms exceeded.
+    Call log:
+      - waiting for locator('#walkStart') to be visible
+        122 × locator resolved to hidden <button type="button" id="walkStart" data-zh="â¦" class="btn primary" data-en="Start the walk">Empezar el recorrido</button>
+
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:254:35)
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+not ok 2 - C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+  ---
+  duration_ms: 11959.053388
+  type: 'test'
+  location: '<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:275:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Enter, una entrada
+
+    NaN !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: NaN
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:281:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77219.661137

@@ -9,6 +9,8 @@
    Nothing here edits, saves or uploads: the editor is hidden, storage is memory, and the project never leaves the page. */
 (function(){
  'use strict';
+ // Regla del idioma visible: el título que se MUESTRA pasa por el embudo nm() (un nombre guardado en chino nunca se ve en ES/EN).
+ const shownTitle=()=>{const t=snap?.title||'';try{return (typeof nm==='function'?nm(t):t)||t;}catch{return t;}};
  const D=window.RUBIK_DELIVERY,app=window.FloorPlanApp,Delivery=window.FloorPlanClientDelivery;
  if(!D||!app||!Delivery)return;
  let snap=null,lang='es',mode='gate';
@@ -21,6 +23,24 @@
  const tx=(es,en,zh)=>({es,en,zh})[lang]||es;
  const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent?.append(n);return n;};
  const btn=(text,parent,cls='btn')=>{const b=el('button',text,parent,cls);b.type='button';return b;};
+ // C-05 · G7 · un toque abre la visita aunque el navegador no sintetice el «click» del toque (Chromium en Windows puede
+ // entregar touchstart y touchend al botón sin click al volver de la visita). Con el dedo, la acción se dispara al
+ // levantarlo si empezó y terminó dentro del botón; un gesto que el navegador convierte en desplazamiento llega como
+ // pointercancel y no hace nada. El click que llegue después de ese toque se ignora: un toque, una sola activación.
+ // Teclado (Enter y Espacio) y ratón siguen yendo por click.
+ let entries=0;
+ function onActivate(b,fn){
+  let down=null,tapped=0;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isPrimary)down=e.pointerId;});
+  b.addEventListener('pointercancel',e=>{if(e.pointerId===down)down=null;});
+  b.addEventListener('pointerup',e=>{if(e.pointerId!==down)return;down=null;const r=b.getBoundingClientRect(),m=8;
+   if(e.clientX<r.left-m||e.clientX>r.right+m||e.clientY<r.top-m||e.clientY>r.bottom+m)return;
+   tapped=performance.now();fn();});
+  // El toque ya abrió la visita: su touchend cancela el gesto para que el navegador no sintetice un click que caería sobre
+  // lo que queda debajo (la tarjeta de entrada, que empezaría el recorrido sin «Empezar»).
+  b.addEventListener('touchend',e=>{if(tapped&&performance.now()-tapped<1500&&e.cancelable)e.preventDefault();},{passive:false});
+  b.addEventListener('click',()=>{if(tapped&&performance.now()-tapped<1500){tapped=0;return;}fn();});
+ }
  const touch=matchMedia('(pointer: coarse)').matches;
  const webgl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch{return false;}})();
  // Read in <head> before the app's router rewrites the hash; going back skips the entries the app pushed since.
@@ -54,7 +74,7 @@
   else if(!window.FloorPlanProjectPreview?.axonometric(fig,{label:tx('Esquema de la vivienda entregada','Scheme of the delivered home','交付住宅示意图')})){fig.classList.add('is-empty');el('span',snap.title,fig);}
   else fig.classList.add('is-scheme');
   el('p',tx('Descubre tu vivienda en 3D','Discover your home in 3D','以三维方式探索您的住宅'),card,'delivery-eyebrow');
-  el('h1',snap.title,card,'delivery-title').id='deliveryTitle';
+  el('h1',shownTitle(),card,'delivery-title').id='deliveryTitle';
   const caps=snap.capabilities;
   el('p',caps.guided?tx('Explora los espacios a tu ritmo o sigue la presentación que tu profesional ha preparado para ti.','Explore the spaces at your own pace or follow the presentation your professional prepared for you.','按自己的节奏探索空间，或观看专业人员为您准备的展示。')
    :tx('Explora los espacios a tu ritmo, como si caminaras por ellos.','Explore the spaces at your own pace, as if walking through them.','按自己的节奏探索空间，如同身临其境。'),card,'delivery-lead');
@@ -62,8 +82,8 @@
   if(state==='no-3d'){
    el('p',tx('Este dispositivo no puede mostrar la visita 3D. Puedes abrirla desde otro ordenador o móvil reciente.','This device cannot show the 3D visit. Open it on another recent computer or phone.','此设备无法显示三维参观。请在其他较新的电脑或手机上打开。'),card,'delivery-note is-warn').id='deliveryNo3d';back(row);return;
   }
-  if(caps.walk){const w=btn(tx('Explorar la vivienda','Explore the home','探索住宅'),row,'btn primary');w.id='deliveryWalk';w.onclick=()=>visit('walk');}
-  if(caps.guided){const g=btn(tx('Ver la presentación','Watch the presentation','观看展示'),row,caps.walk?'btn':'btn primary');g.id='deliveryGuided';g.onclick=()=>visit('guided');}
+  if(caps.walk){const w=btn(tx('Explorar la vivienda','Explore the home','探索住宅'),row,'btn primary');w.id='deliveryWalk';onActivate(w,()=>visit('walk'));}
+  if(caps.guided){const g=btn(tx('Ver la presentación','Watch the presentation','观看展示'),row,caps.walk?'btn':'btn primary');g.id='deliveryGuided';onActivate(g,()=>visit('guided'));}
   back(row);
   const facts=el('ul',undefined,card,'delivery-facts');facts.id='deliveryFacts';
   const rooms=roomNames();if(caps.guided)el('li',tx(`Presentación: ${rooms.length} ${rooms.length===1?'estancia':'estancias'}${snap.presentation.levels.length>1?` en ${snap.presentation.levels.length} plantas`:''} · ${rooms.slice(0,4).join(', ')}${rooms.length>4?'…':''}`,`Presentation: ${rooms.length} room${rooms.length===1?'':'s'}${snap.presentation.levels.length>1?` on ${snap.presentation.levels.length} levels`:''}`,`展示：${rooms.length} 个房间`),facts);
@@ -82,16 +102,63 @@
  }
  // ── Visit: Rubik's own 3D view, walk mode and presentation ───────────────────────────────────────────────────────
  function showBar(label){
-  bar.replaceChildren();bar.hidden=false;el('strong',snap.title,bar,'delivery-bar-title');el('span',label,bar,'delivery-bar-mode');
+  bar.replaceChildren();bar.hidden=false;el('strong',shownTitle(),bar,'delivery-bar-title');el('span',label,bar,'delivery-bar-mode');
   const x=btn(tx('Salir de la visita','Leave the visit','退出参观'),bar,'btn delivery-bar-exit');x.id='deliveryExit';x.onclick=leave;
  }
  let watch=0;
+ // ── C-05 · inmersión, Atrás por niveles y vuelta al mismo punto ──────────────────────────────────────────────────
+ // En el teléfono la visita pide pantalla completa (dentro del gesto que la abre; si el navegador no puede, la vista
+ // ocupa ya toda la pantalla y solo queda la barra con la salida). Atrás cierra primero la capa abierta (un diálogo) y,
+ // sin capas, vuelve a la portada: la revisión no cambia y «Explorar la vivienda» retoma la visita donde se dejó.
+ const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+ function enterImmersive(){if(!touch||fsEl())return;const de=document.documentElement,req=de.requestFullscreen||de.webkitRequestFullscreen;
+  if(req)try{Promise.resolve(req.call(de,{navigationUI:'hide'})).catch(()=>{});}catch{}}
+ function exitImmersive(){if(!fsEl())return;const x=document.exitFullscreen||document.webkitExitFullscreen;try{Promise.resolve(x?.call(document)).catch(()=>{});}catch{}}
+ let lastPose=null,visitEntry=false,skipPop=false;
+ // C-05 · la última decisión del usuario manda. Cada entrada, salida o Atrás abre un turno nuevo: una apertura que se
+ // resuelve tarde (la vista 3D tarda en prepararse) solo continúa si su turno sigue vigente; si no, no toca nada, porque el
+ // turno más reciente ya dejó la vista como el usuario pidió. Una entrada nueva espera a la preparación 3D en curso en vez
+ // de chocar con ella. La pose para retomar queda ligada a la identidad de la entrega (FloorPlanClientDelivery.identity).
+ let turn=0,entering=null;
+ const identity=()=>Delivery.identity?.(snap)||null;
+ const enter3D=()=>entering||(entering=Promise.resolve(app.enterPresentation3D()).finally(()=>{entering=null;}));
+ // El modo paseo arranca con el botón de modo de la escena; si una animación de la escena (p. ej. la vuelta a la vista
+ // aérea de la salida anterior) aún lo impide, se espera a que termine y se vuelve a pedir, dentro del mismo turno.
+ async function startWalk(my){
+  for(let i=0;i<60&&my===turn;i++){
+   if(!window.View3D?.walking?.())document.querySelector('[data-mode="walk"]')?.click();
+   if(window.View3D?.walking?.())return true;
+   await new Promise(r=>setTimeout(r,50));
+  }
+  return !!window.View3D?.walking?.();
+ }
+ // Atrás por niveles. Una capa abierta (diálogo modal) se cierra con la «petición de cierre» del navegador: en Android el
+ // gesto Atrás la cierra sin navegar, igual que Escape. Si un navegador sin ese mecanismo llega aquí con una capa abierta,
+ // se cierra y la visita conserva su entrada. Sin capas, Atrás vuelve a la portada. Solo se añaden entradas de historial
+ // dentro del gesto que abre la visita: Chrome salta con Atrás las añadidas sin gesto.
+ // En captura y sin propagar: el Atrás de la visita es de la visita (el enrutador del editor no debe actuar por él).
+ addEventListener('popstate',e=>{
+  if(skipPop){skipPop=false;e.stopImmediatePropagation();return;}
+  if(!visitEntry||mode==='gate')return;
+  e.stopImmediatePropagation();
+  const layer=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.closest('#deliveryGate')).pop();
+  if(layer){layer.close();history.pushState({rubikVisit:mode},'');return;}
+  visitEntry=false;leave({fromBack:true});
+ },true);
  async function visit(kind){
+  if(mode!=='gate'||gate.hidden)return;   // la portada a la vista es la única puerta de entrada; nunca dos entradas por un gesto
+  entries++;const my=++turn;
   gate.hidden=true;document.documentElement.classList.add('delivery-in-visit');mode=kind;
+  enterImmersive();if(!visitEntry){history.pushState({rubikVisit:kind},'');visitEntry=true;}
   try{
    if(kind==='walk'){
-    if(!await app.enterPresentation3D())throw Error('3d');
-    showBar(tx('Exploración libre','Free exploration','自由探索'));document.querySelector('[data-mode="walk"]')?.click();openMap();
+    const ready=await enter3D();if(my!==turn)return;
+    if(!ready)throw Error('3d');
+    if(!await startWalk(my)){if(my!==turn)return;throw Error('walk');}
+    if(my!==turn)return;
+    showBar(tx('Exploración libre','Free exploration','自由探索'));
+    if(lastPose&&lastPose.identity===identity())window.View3D?.setWalkPose?.(lastPose.pose);
+    openMap();
    }else{
     showBar(tx('Presentación preparada','Prepared presentation','预设展示'));seedPresentation();
     window.FloorPlanPresentation.open();
@@ -102,9 +169,13 @@
     watch=setInterval(()=>{if(mode!=='guided')return clearInterval(watch);const on=!!window.FloorPlanPresentation.active;if(on)seen=true;
      if((seen&&!on&&!document.querySelector('#presentationConfig[open]'))||(!seen&&Date.now()-since>90000))leave();},700);
    }
-  }catch{render('ready');}
+  }catch{if(my!==turn)return;exitImmersive();if(visitEntry){visitEntry=false;skipPop=true;history.back();}render('ready');}
  }
- function leave(){
+ function leave({fromBack=false}={}){
+  ++turn;
+  if(mode==='walk'){const pose=window.View3D?.walkPose?.();if(pose)lastPose={pose,identity:identity()};}
+  exitImmersive();
+  if(visitEntry&&!fromBack){visitEntry=false;skipPop=true;history.back();}
   clearInterval(watch);closeMap();
   if(window.FloorPlanPresentation?.active)document.querySelector('#presentationClose')?.click();
   document.querySelector('#walkExit')?.offsetParent&&document.querySelector('#walkExit').click();
@@ -188,7 +259,7 @@
   try{
    const raw=await receive();snap=Delivery.validate(raw);lang=snap.lang;
    if(typeof setLang==='function'&&typeof LANG==='string'&&LANG!==lang){try{setLang(lang);}catch{}}
-   document.title=`${snap.title} · ${tx('Visita 3D','3D visit','三维参观')}`;
+   document.title=`${shownTitle()} · ${tx('Visita 3D','3D visit','三维参观')}`;
    const content=snap.content.building||snap.content.project;
    const file=new File([JSON.stringify(content)],'entrega.json',{type:'application/json'});
    if(!await app.importProjectFile(file))throw Error('import');
@@ -197,6 +268,6 @@
  }
  let interrupted=false;
  addEventListener('webglcontextlost',()=>{if(mode!=='gate'){interrupted=true;leave();}},true);
- window.FloorPlanDeliveryClient={get state(){return gate.dataset.state;},get mode(){return mode;},get snapshot(){return snap&&structuredClone(snap);},visit,leave,get map(){return map?{open:mapOpen,room:map.dataset.room||null,x:+map.dataset.x,y:+map.dataset.y,angle:+map.dataset.angle}:null;}};
+ window.FloorPlanDeliveryClient={get state(){return gate.dataset.state;},get mode(){return mode;},get snapshot(){return snap&&structuredClone(snap);},get identity(){return identity();},get resume(){return lastPose&&{identity:lastPose.identity,pose:{...lastPose.pose}};},get entries(){return entries;},visit,leave,get map(){return map?{open:mapOpen,room:map.dataset.room||null,x:+map.dataset.x,y:+map.dataset.y,angle:+map.dataset.angle}:null;}};
  if(document.readyState==='complete')load();else addEventListener('load',load,{once:true});
 })();

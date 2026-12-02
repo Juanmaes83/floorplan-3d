@@ -26,8 +26,14 @@ test('§9 · escritorio 1440×900: un control de proyecto, fila 2 de tarea, cada
   assert.equal(await page.locator('.perla-r2 #editHistory').count(),1,'deshacer/rehacer con la tarea actual');
   assert.equal(await page.locator('.perla-r2 #uploadPlanBtn:visible, .perla-r2 #exportJsonQuick:visible').count(),0,'importar y descargar pasan al menú de proyecto');
   // Menú con teclado: abre, enfoca la primera acción, flechas, Escape devuelve el foco.
+  // El foco lo pone el evento `toggle` del <details> (js/perla-editor-ui.js). Medido con Chromium 1234: tras Enter, Chromium entrega
+  // `toggle` después del primer fotograma posterior a la entrada, mientras que las llamadas de Playwright (CDP) no esperan a ese
+  // fotograma; con fotogramas lentos (3D por CPU en el runner) la lectura inmediata veía aún el <summary> ('' !== 'pmOpenOther').
+  // Se espera a que el foco llegue; si no llega o se pierde, la aserción sigue fallando y dice qué elemento lo tiene.
   await page.locator('#perlaProjectMenu > summary').focus();await page.keyboard.press('Enter');await page.waitForSelector('#pmOpenOther:visible');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'pmOpenOther');await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.id),'pmUpload');
+  await page.waitForFunction(()=>document.activeElement?.id==='pmOpenOther',null,{timeout:10000}).catch(()=>{});
+  const foco=()=>page.evaluate(()=>{const a=document.activeElement;return a?.id||(a?.matches('#perlaProjectMenu > summary')?'<summary> del menú':a?.tagName);});
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'pmOpenOther','Enter abre el menú y enfoca la primera acción; foco en: '+await foco());await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.id),'pmUpload');
   const labels=await page.locator('#perlaProjectMenu .perla-pm-item b').allInnerTexts();
   assert.deepEqual(labels.slice(0,5),['Abrir otro proyecto…','Subir plano o proyecto…','Crear copia','Crear variante','Descargar proyecto JSON']);
   assert.match(await page.locator('#pmSaveNote').innerText(),/«Guardado local» = se guarda solo en este navegador\. Para llevarlo a otro equipo, descarga el JSON\./);

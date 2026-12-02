@@ -1,0 +1,530 @@
+[
+ {
+  "run": 1,
+  "cpu": 1,
+  "atLock": {
+   "t": 12736.4,
+   "hidden": true,
+   "visible": false,
+   "locked": false
+  },
+  "text": "Esc · Pausar y mostrar controles",
+  "readIsVisible": true,
+  "visibleWhileLocked": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pause": {
+   "title": "Recorrido en pausa",
+   "button": "Reanudar recorrido",
+   "hintHidden": true,
+   "poseKept": true,
+   "moved": true,
+   "controlResponds": true,
+   "notRelocked": true
+  },
+  "tRead": 12736.4,
+  "timeline": {
+   "lockElement": 12742.9,
+   "hintUnhidden": 12744.3,
+   "hintVisible": 12759.3,
+   "testRead": 12736.4
+  },
+  "hintHiddenDuringLock": 1,
+  "log": [
+   {
+    "t": 408.2,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 408.2,
+    "k": "hint.visible",
+    "v": false
+   },
+   {
+    "t": 12742.9,
+    "k": "lockElement",
+    "v": true
+   },
+   {
+    "t": 12744.3,
+    "k": "hint.hidden",
+    "v": false
+   },
+   {
+    "t": 12759.3,
+    "k": "hint.visible",
+    "v": true
+   },
+   {
+    "t": 23610.3,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 23626.3,
+    "k": "hint.hidden",
+    "v": true
+   },
+   {
+    "t": 23642.8,
+    "k": "hint.visible",
+    "v": false
+   }
+  ]
+ },
+ {
+  "run": 2,
+  "cpu": 1,
+  "atLock": {
+   "t": 12476,
+   "hidden": true,
+   "visible": false,
+   "locked": false
+  },
+  "text": "Esc · Pausar y mostrar controles",
+  "readIsVisible": true,
+  "visibleWhileLocked": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pause": {
+   "title": "Recorrido en pausa",
+   "button": "Reanudar recorrido",
+   "hintHidden": true,
+   "poseKept": true,
+   "moved": true,
+   "controlResponds": true,
+   "notRelocked": true
+  },
+  "tRead": 12476,
+  "timeline": {
+   "lockElement": 12482.8,
+   "hintUnhidden": 12484.1,
+   "hintVisible": 12499.5,
+   "testRead": 12476
+  },
+  "hintHiddenDuringLock": 1,
+  "log": [
+   {
+    "t": 390.2,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 390.3,
+    "k": "hint.visible",
+    "v": false
+   },
+   {
+    "t": 12482.8,
+    "k": "lockElement",
+    "v": true
+   },
+   {
+    "t": 12484.1,
+    "k": "hint.hidden",
+    "v": false
+   },
+   {
+    "t": 12499.5,
+    "k": "hint.visible",
+    "v": true
+   },
+   {
+    "t": 22866.2,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 22870.4,
+    "k": "hint.hidden",
+    "v": true
+   },
+   {
+    "t": 22883.1,
+    "k": "hint.visible",
+    "v": false
+   }
+  ]
+ },
+ {
+  "run": 3,
+  "cpu": 1,
+  "atLock": {
+   "t": 12473.9,
+   "hidden": false,
+   "visible": true,
+   "locked": true
+  },
+  "text": "Esc · Pausar y mostrar controles",
+  "readIsVisible": true,
+  "visibleWhileLocked": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pause": {
+   "title": "Recorrido en pausa",
+   "button": "Reanudar recorrido",
+   "hintHidden": true,
+   "poseKept": true,
+   "moved": true,
+   "controlResponds": true,
+   "notRelocked": true
+  },
+  "tRead": 12473.9,
+  "timeline": {
+   "lockElement": 12466.5,
+   "hintUnhidden": 12468.5,
+   "hintVisible": 12484.7,
+   "testRead": 12473.9
+  },
+  "hintHiddenDuringLock": 1,
+  "log": [
+   {
+    "t": 386.3,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 386.3,
+    "k": "hint.visible",
+    "v": false
+   },
+   {
+    "t": 12466.5,
+    "k": "lockElement",
+    "v": true
+   },
+   {
+    "t": 12468.5,
+    "k": "hint.hidden",
+    "v": false
+   },
+   {
+    "t": 12484.7,
+    "k": "hint.visible",
+    "v": true
+   },
+   {
+    "t": 23282.8,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 23300.2,
+    "k": "hint.hidden",
+    "v": true
+   },
+   {
+    "t": 23316.7,
+    "k": "hint.visible",
+    "v": false
+   }
+  ]
+ },
+ {
+  "run": 4,
+  "cpu": 1,
+  "atLock": {
+   "t": 12577.7,
+   "hidden": true,
+   "visible": false,
+   "locked": false
+  },
+  "text": "Esc · Pausar y mostrar controles",
+  "readIsVisible": true,
+  "visibleWhileLocked": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pause": {
+   "title": "Recorrido en pausa",
+   "button": "Reanudar recorrido",
+   "hintHidden": true,
+   "poseKept": true,
+   "moved": true,
+   "controlResponds": true,
+   "notRelocked": true
+  },
+  "tRead": 12577.7,
+  "timeline": {
+   "lockElement": 12580.4,
+   "hintUnhidden": 12581.6,
+   "hintVisible": 12598.2,
+   "testRead": 12577.7
+  },
+  "hintHiddenDuringLock": 1,
+  "log": [
+   {
+    "t": 406.8,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 406.8,
+    "k": "hint.visible",
+    "v": false
+   },
+   {
+    "t": 12580.4,
+    "k": "lockElement",
+    "v": true
+   },
+   {
+    "t": 12581.6,
+    "k": "hint.hidden",
+    "v": false
+   },
+   {
+    "t": 12598.2,
+    "k": "hint.visible",
+    "v": true
+   },
+   {
+    "t": 23130,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 23134.1,
+    "k": "hint.hidden",
+    "v": true
+   },
+   {
+    "t": 23147.1,
+    "k": "hint.visible",
+    "v": false
+   }
+  ]
+ },
+ {
+  "run": 5,
+  "cpu": 1,
+  "atLock": {
+   "t": 12043.5,
+   "hidden": true,
+   "visible": false,
+   "locked": false
+  },
+  "text": "Esc · Pausar y mostrar controles",
+  "readIsVisible": true,
+  "visibleWhileLocked": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pause": {
+   "title": "Recorrido en pausa",
+   "button": "Reanudar recorrido",
+   "hintHidden": true,
+   "poseKept": true,
+   "moved": true,
+   "controlResponds": true,
+   "notRelocked": true
+  },
+  "tRead": 12043.5,
+  "timeline": {
+   "lockElement": 12049.5,
+   "hintUnhidden": 12050.8,
+   "hintVisible": 12066.4,
+   "testRead": 12043.5
+  },
+  "hintHiddenDuringLock": 1,
+  "log": [
+   {
+    "t": 342.2,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 342.2,
+    "k": "hint.visible",
+    "v": false
+   },
+   {
+    "t": 12049.5,
+    "k": "lockElement",
+    "v": true
+   },
+   {
+    "t": 12050.8,
+    "k": "hint.hidden",
+    "v": false
+   },
+   {
+    "t": 12066.4,
+    "k": "hint.visible",
+    "v": true
+   },
+   {
+    "t": 22683.5,
+    "k": "hint.hidden",
+    "v": true
+   },
+   {
+    "t": 22688.4,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 22688.4,
+    "k": "hint.visible",
+    "v": false
+   }
+  ]
+ },
+ {
+  "run": 6,
+  "cpu": 1,
+  "atLock": {
+   "t": 12777.1,
+   "hidden": true,
+   "visible": false,
+   "locked": false
+  },
+  "text": "Esc · Pausar y mostrar controles",
+  "readIsVisible": true,
+  "visibleWhileLocked": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "pause": {
+   "title": "Recorrido en pausa",
+   "button": "Reanudar recorrido",
+   "hintHidden": true,
+   "poseKept": true,
+   "moved": true,
+   "controlResponds": true,
+   "notRelocked": true
+  },
+  "tRead": 12777.1,
+  "timeline": {
+   "lockElement": 12783.3,
+   "hintUnhidden": 12784.6,
+   "hintVisible": 12800,
+   "testRead": 12777.1
+  },
+  "hintHiddenDuringLock": 1,
+  "log": [
+   {
+    "t": 390.2,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 390.2,
+    "k": "hint.visible",
+    "v": false
+   },
+   {
+    "t": 12783.3,
+    "k": "lockElement",
+    "v": true
+   },
+   {
+    "t": 12784.6,
+    "k": "hint.hidden",
+    "v": false
+   },
+   {
+    "t": 12800,
+    "k": "hint.visible",
+    "v": true
+   },
+   {
+    "t": 23516.3,
+    "k": "lockElement",
+    "v": false
+   },
+   {
+    "t": 23519.6,
+    "k": "hint.hidden",
+    "v": true
+   },
+   {
+    "t": 23533.3,
+    "k": "hint.visible",
+    "v": false
+   }
+  ]
+ }
+]

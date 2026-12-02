@@ -136,3 +136,28 @@ html.delivery-client .delivery-map svg{height:210px;cursor:default;touch-action:
 .delivery-map.is-collapsed{width:auto;max-width:calc(100% - 24px)}
 @media (max-width:520px){html.delivery-client .delivery-map{width:min(200px,calc(100% - 24px))}html.delivery-client .delivery-map svg{height:132px}}
 @media (max-height:520px) and (orientation:landscape){html.delivery-client .delivery-map{width:210px}html.delivery-client .delivery-map svg{height:118px}}
+/* §5.1 · Visita 3D del cliente: un solo miniplano (el de la visita), sin los conmutadores de paneles del editor, y el
+   Asistente en su propio espacio, encima de la barra de exploración y lejos de los controles. */
+html.delivery-in-visit #nav3d,html.delivery-in-visit #nav3dMap,html.delivery-in-visit #tgLib,html.delivery-in-visit #tgPanel,html.delivery-in-visit #mobileDock,html.delivery-in-visit body.perla #stage>#mobileDock{display:none!important}
+html.delivery-in-visit #stage #walkExit{bottom:calc(84px + env(safe-area-inset-bottom))}
+/* C-05 · inmersión del cliente: una sola salida visible («Salir de la visita», en la barra). En pantalla táctil, nada
+   ajeno al recorrido sobre la escena (el Asistente y su acceso); en escritorio el Asistente sigue con su espacio propio
+   (§5.1, aprobado). El recorrido del editor no cambia. */
+html.delivery-client.delivery-in-visit #walkExit,html.delivery-client.delivery-in-visit body #stage #walkExit{display:none!important}
+@media (pointer:coarse){
+  html.delivery-client.delivery-in-visit :is(#assistantFab,#assistantOpen,#fab,rubik-assistant-access),
+  html.delivery-client.delivery-in-visit body #stage :is(#assistantFab,#assistantOpen,#fab,rubik-assistant-access){display:none!important}
+}
+/* C-05 · teléfono en vertical: la ayuda del joystick quedaba debajo del plano (ilegible). Va abajo a la derecha, junto al
+   joystick y sin tocarlo; en horizontal sigue a la derecha del plano (regla de §5.1 de abajo). */
+@media (max-width:760px){
+  html.delivery-client.delivery-in-visit #stage #hint3d{top:auto;left:auto;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));margin:0;width:auto;max-width:calc(100% - 190px)}
+}
+/* §5.1 · Los avisos de teclas usan el espacio libre a la derecha del miniplano: nunca quedan debajo de él. */
+@media (min-width:761px){
+  html.delivery-in-visit #stage:has(#deliveryMap:not([hidden])) :is(#hint3d,#walkLockHint){left:336px;right:12px;transform:none;margin:0 auto;width:fit-content;max-width:calc(100% - 348px)}
+}
+/* §5.1 · En la visita el panel de navegación del editor no se muestra: la barra no se desplaza por él y deja sitio al Asistente. */
+@media (min-width:761px){
+  html.delivery-in-visit body.perla.m3d #stage .perla-canvas-top{left:12px!important;max-width:calc(100% - 330px)!important}
+}
