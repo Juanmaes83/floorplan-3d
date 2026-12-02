@@ -1,0 +1,79 @@
+{
+  "blender": "5.2.1 LTS",
+  "geometrySha256": "b8970000cb65b8b7865d0909685a5abe67695fe4ead03eb41f17f14053a44481",
+  "resolution": [
+    1280,
+    720
+  ],
+  "samples": 32,
+  "assets": [
+    {
+      "asset": "oak_veneer_01",
+      "channel": "Diffuse",
+      "sha256": "0718c2e1a209afe6138ccb41d70e1a18cd825d1e73db33ad7cf80806fa9ce5a4",
+      "bytes": 2831117
+    },
+    {
+      "asset": "oak_veneer_01",
+      "channel": "Rough",
+      "sha256": "5c81718ee172299c44e0754fadbe652758b6feed05a8fd88be6efff5aa70ca1e",
+      "bytes": 3968436
+    },
+    {
+      "asset": "oak_veneer_01",
+      "channel": "nor_gl",
+      "sha256": "e74a9d3ddcd86473a21815a28464f4dac4ceb8f86e7f170226dede8ed70d8eb9",
+      "bytes": 2429019
+    },
+    {
+      "asset": "white_plaster_02",
+      "channel": "Diffuse",
+      "sha256": "0ca5245ba70777d3e41ff4566c9f8d363855461891802c55cb7dc0f6f85f084e",
+      "bytes": 2568315
+    },
+    {
+      "asset": "white_plaster_02",
+      "channel": "Rough",
+      "sha256": "a3dc1911f6e25d88fdb0031fe0cfb602eec5496084c508774c60691bed087417",
+      "bytes": 1604444
+    },
+    {
+      "asset": "white_plaster_02",
+      "channel": "nor_gl",
+      "sha256": "083579b03a8f31ec1886512e5972f3b893610bf26a2098f97910e0f46745cdc9",
+      "bytes": 3379814
+    }
+  ],
+  "variants": {
+    "A-color-plano": {
+      "seconds": 2.94,
+      "sha256": "45f2f4febfd2efefc058840aa8c6f26d212cd2addebb38c9f84e81536383108e"
+    },
+    "B-materiales-escaneados": {
+      "seconds": 2.6,
+      "sha256": "41d77374d819bd30eb01c79d3c8dc79b4c17d4b7c4488c51271b94d22e59ed02"
+    },
+    "C-materiales-y-luz-calida": {
+      "seconds": 2.66,
+      "sha256": "2c7ed3d4ea99000b918d9a54457fcb19773c837c03968ddbf75dab29e52a267a"
+    }
+  },
+  "materialAssignments": {
+    "room": {
+      "meshes": 1,
+      "asset": "oak_veneer_01",
+      "demoRepeatMetres": [
+        1.8,
+        1.8
+      ]
+    },
+    "wall": {
+      "meshes": 9,
+      "asset": "white_plaster_02",
+      "demoRepeatMetres": [
+        1.5,
+        1.5
+      ]
+    }
+  }
+}
