@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+not ok 1 - C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+  ---
+  duration_ms: 15004.002329
+  type: 'test'
+  location: '<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:161:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la apertura cancelada no superpone visor, barra, salida ni plano a la portada
+    + actual - expected
+
+      {
+    +   bar: 1,
+    +   exit: 1,
+    -   bar: 0,
+    -   exit: 0,
+        gate: 1,
+        joy: 0,
+    +   maps: 2,
+    -   maps: 0,
+        mode: 'gate',
+    +   start: 1,
+    +   walking: true
+    -   start: 0,
+    -   walking: false
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    mode: 'gate'
+    gate: 1
+    bar: 0
+    exit: 0
+    maps: 0
+    start: 0
+    joy: 0
+    walking: false
+  actual:
+    mode: 'gate'
+    gate: 1
+    bar: 1
+    exit: 1
+    maps: 2
+    start: 1
+    joy: 0
+    walking: true
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:168:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+not ok 2 - C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+  ---
+  duration_ms: 15255.54247
+  type: 'test'
+  location: '<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:172:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la última decisión (entrar) gobierna: una cámara en paseo, una barra, una salida y un plano; sin portada
+    + actual - expected
+
+      {
+        bar: 1,
+        exit: 1,
+    +   gate: 1,
+    +   maps: 2,
+    +   mode: 'gate',
+    -   gate: 0,
+    -   maps: 1,
+    -   mode: 'walk',
+        walking: true
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    mode: 'walk'
+    gate: 0
+    bar: 1
+    exit: 1
+    maps: 1
+    walking: true
+  actual:
+    mode: 'gate'
+    gate: 1
+    bar: 1
+    exit: 1
+    maps: 2
+    walking: true
+  operator: 'deepStrictEqual'
+  stack: |-
+    inWalk (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:151:9)
+    async TestContext.<anonymous> (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:180:11)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+not ok 3 - C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+  ---
+  duration_ms: 13776.087018
+  type: 'test'
+  location: '<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:187:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    el primer toque tras Atrás abre la visita
+    + actual - expected
+
+      {
+        bar: 1,
+        exit: 1,
+    +   gate: 1,
+    +   maps: 2,
+    +   mode: 'gate',
+    -   gate: 0,
+    -   maps: 1,
+    -   mode: 'walk',
+        walking: true
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    mode: 'walk'
+    gate: 0
+    bar: 1
+    exit: 1
+    maps: 1
+    walking: true
+  actual:
+    mode: 'gate'
+    gate: 1
+    bar: 1
+    exit: 1
+    maps: 2
+    walking: true
+  operator: 'deepStrictEqual'
+  stack: |-
+    inWalk (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:151:9)
+    async TestContext.<anonymous> (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:195:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+not ok 4 - C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+  ---
+  duration_ms: 13330.047743
+  type: 'test'
+  location: '<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:213:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - 'dlv_sigb9i68bp47icb7|project:prj_reference-home@[[{"id":"wal_ref-w0","start":{"x":1580,"y":-120},"end":{"x":2120,"y":-120},"thic#e33407d8'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'dlv_sigb9i68bp47icb7|project:prj_reference-home@[[{"id":"wal_ref-w0","start":{"x":1580,"y":-120},"end":{"x":2120,"y":-120},"thic#e33407d8'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-old/tests/c05-visita-movil.browser.test.cjs:222:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 57811.449884

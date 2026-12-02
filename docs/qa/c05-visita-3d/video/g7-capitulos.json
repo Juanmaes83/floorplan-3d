@@ -1,0 +1,68 @@
+{
+ "video": "g7-movil-390x844.mp4",
+ "navegador": "Chromium (Playwright), táctil emulado 390×844",
+ "pasos": [
+  {
+   "s": 1.2,
+   "paso": "Portada de la visita"
+  },
+  {
+   "s": 11.5,
+   "paso": "Tarjeta de entrada"
+  },
+  {
+   "s": 12.5,
+   "paso": "Dentro: avanzar con el joystick"
+  },
+  {
+   "s": 16.5,
+   "paso": "Mirar hacia abajo deslizando"
+  },
+  {
+   "s": 22.7,
+   "paso": "Atrás → portada"
+  },
+  {
+   "s": 25.5,
+   "paso": "Toque inmediato en «Explorar la vivienda»"
+  },
+  {
+   "s": 26,
+   "paso": "«Empezar» al primer toque"
+  },
+  {
+   "s": 28,
+   "paso": "Retoma: mismo punto y mismo encuadre"
+  }
+ ],
+ "camara": {
+  "antes": {
+   "position": [
+    2.5791,
+    1.6,
+    3.475
+   ],
+   "quaternion": [
+    -0.19201,
+    -0.68054,
+    -0.19201,
+    0.68054
+   ],
+   "pitchDeg": -31.51
+  },
+  "despues": {
+   "position": [
+    2.5791,
+    1.6,
+    3.475
+   ],
+   "quaternion": [
+    -0.19201,
+    -0.68054,
+    -0.19201,
+    0.68054
+   ],
+   "pitchDeg": -31.51
+  }
+ }
+}

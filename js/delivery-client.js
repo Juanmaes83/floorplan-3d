@@ -97,6 +97,23 @@
   if(req)try{Promise.resolve(req.call(de,{navigationUI:'hide'})).catch(()=>{});}catch{}}
  function exitImmersive(){if(!fsEl())return;const x=document.exitFullscreen||document.webkitExitFullscreen;try{Promise.resolve(x?.call(document)).catch(()=>{});}catch{}}
  let lastPose=null,visitEntry=false,skipPop=false;
+ // C-05 · la última decisión del usuario manda. Cada entrada, salida o Atrás abre un turno nuevo: una apertura que se
+ // resuelve tarde (la vista 3D tarda en prepararse) solo continúa si su turno sigue vigente; si no, no toca nada, porque el
+ // turno más reciente ya dejó la vista como el usuario pidió. Una entrada nueva espera a la preparación 3D en curso en vez
+ // de chocar con ella. La pose para retomar queda ligada a la identidad de la entrega (FloorPlanClientDelivery.identity).
+ let turn=0,entering=null;
+ const identity=()=>Delivery.identity?.(snap)||null;
+ const enter3D=()=>entering||(entering=Promise.resolve(app.enterPresentation3D()).finally(()=>{entering=null;}));
+ // El modo paseo arranca con el botón de modo de la escena; si una animación de la escena (p. ej. la vuelta a la vista
+ // aérea de la salida anterior) aún lo impide, se espera a que termine y se vuelve a pedir, dentro del mismo turno.
+ async function startWalk(my){
+  for(let i=0;i<60&&my===turn;i++){
+   if(!window.View3D?.walking?.())document.querySelector('[data-mode="walk"]')?.click();
+   if(window.View3D?.walking?.())return true;
+   await new Promise(r=>setTimeout(r,50));
+  }
+  return !!window.View3D?.walking?.();
+ }
  // Atrás por niveles. Una capa abierta (diálogo modal) se cierra con la «petición de cierre» del navegador: en Android el
  // gesto Atrás la cierra sin navegar, igual que Escape. Si un navegador sin ese mecanismo llega aquí con una capa abierta,
  // se cierra y la visita conserva su entrada. Sin capas, Atrás vuelve a la portada. Solo se añaden entradas de historial
@@ -111,13 +128,17 @@
   visitEntry=false;leave({fromBack:true});
  },true);
  async function visit(kind){
+  const my=++turn;
   gate.hidden=true;document.documentElement.classList.add('delivery-in-visit');mode=kind;
   enterImmersive();if(!visitEntry){history.pushState({rubikVisit:kind},'');visitEntry=true;}
   try{
    if(kind==='walk'){
-    if(!await app.enterPresentation3D())throw Error('3d');
-    showBar(tx('Exploración libre','Free exploration','自由探索'));document.querySelector('[data-mode="walk"]')?.click();
-    if(lastPose&&lastPose.revision===snap?.revision)window.View3D?.setWalkPose?.(lastPose.pose);
+    const ready=await enter3D();if(my!==turn)return;
+    if(!ready)throw Error('3d');
+    if(!await startWalk(my)){if(my!==turn)return;throw Error('walk');}
+    if(my!==turn)return;
+    showBar(tx('Exploración libre','Free exploration','自由探索'));
+    if(lastPose&&lastPose.identity===identity())window.View3D?.setWalkPose?.(lastPose.pose);
     openMap();
    }else{
     showBar(tx('Presentación preparada','Prepared presentation','预设展示'));seedPresentation();
@@ -129,10 +150,11 @@
     watch=setInterval(()=>{if(mode!=='guided')return clearInterval(watch);const on=!!window.FloorPlanPresentation.active;if(on)seen=true;
      if((seen&&!on&&!document.querySelector('#presentationConfig[open]'))||(!seen&&Date.now()-since>90000))leave();},700);
    }
-  }catch{exitImmersive();if(visitEntry){visitEntry=false;skipPop=true;history.back();}render('ready');}
+  }catch{if(my!==turn)return;exitImmersive();if(visitEntry){visitEntry=false;skipPop=true;history.back();}render('ready');}
  }
  function leave({fromBack=false}={}){
-  if(mode==='walk'){const pose=window.View3D?.walkPose?.();if(pose)lastPose={pose,revision:snap?.revision};}
+  ++turn;
+  if(mode==='walk'){const pose=window.View3D?.walkPose?.();if(pose)lastPose={pose,identity:identity()};}
   exitImmersive();
   if(visitEntry&&!fromBack){visitEntry=false;skipPop=true;history.back();}
   clearInterval(watch);closeMap();
@@ -227,6 +249,6 @@
  }
  let interrupted=false;
  addEventListener('webglcontextlost',()=>{if(mode!=='gate'){interrupted=true;leave();}},true);
- window.FloorPlanDeliveryClient={get state(){return gate.dataset.state;},get mode(){return mode;},get snapshot(){return snap&&structuredClone(snap);},visit,leave,get map(){return map?{open:mapOpen,room:map.dataset.room||null,x:+map.dataset.x,y:+map.dataset.y,angle:+map.dataset.angle}:null;}};
+ window.FloorPlanDeliveryClient={get state(){return gate.dataset.state;},get mode(){return mode;},get snapshot(){return snap&&structuredClone(snap);},get identity(){return identity();},get resume(){return lastPose&&{identity:lastPose.identity,pose:{...lastPose.pose}};},visit,leave,get map(){return map?{open:mapOpen,room:map.dataset.room||null,x:+map.dataset.x,y:+map.dataset.y,angle:+map.dataset.angle}:null;}};
  if(document.readyState==='complete')load();else addEventListener('load',load,{once:true});
 })();

@@ -4773,18 +4773,22 @@ function walkStart(){
   return {at:[geometry.center.x,geometry.center.y],look:[geometry.center.x+1000,geometry.center.y]};
 }
 // ENT-01 I1B: exposed to the read-only visit's map. Positions remain in the canonical plan's millimetres.
+// dx/dy: rumbo horizontal (lo que dibujan los minimapas); pitch: inclinación de la mirada en radianes (+ arriba, − abajo).
 function walkPose(){
  if(!active||contextLost||opt.mode!=='walk'||!camera)return null;
  const dir=new THREE.Vector3();camera.getWorldDirection(dir);
- const length=Math.hypot(dir.x,dir.z)||1;
- return {x:camera.position.x*1000+OX,y:camera.position.z*1000+OY,dx:dir.x/length,dy:dir.z/length};
+ const length=Math.hypot(dir.x,dir.z)||1,pitch=new THREE.Euler(0,0,0,'YXZ').setFromQuaternion(camera.quaternion).x;
+ return {x:camera.position.x*1000+OX,y:camera.position.z*1000+OY,dx:dir.x/length,dy:dir.z/length,pitch};
 }
-// C-05 · volver a la visita donde se dejó: restaura una pose de walkPose() (mm del plano y dirección) solo si el punto
-// está libre; nunca cambia la geometría. Devuelve si la aplicó.
+// C-05 · volver a la visita donde se dejó: restaura una pose de walkPose() (mm del plano, rumbo y, si la trae, la
+// inclinación, con el mismo límite que la mirada táctil) solo si el punto está libre; nunca cambia la geometría.
+// Sin pitch (una pose de rumbo solo, p. ej. delante de una puerta) mira al horizonte. Devuelve si la aplicó.
 function setWalkPose(pose){
  if(!active||contextLost||opt.mode!=='walk'||anim||!pose||![pose.x,pose.y,pose.dx,pose.dy].every(Number.isFinite))return false;
  const x=wx(pose.x),z=wz(pose.y);if(blocked(x,z,.3))return false;
- camera.position.set(x,1.6,z);camera.lookAt(x+pose.dx,1.6,z+pose.dy);requestFrame();return true;
+ camera.position.set(x,1.6,z);camera.lookAt(x+pose.dx,1.6,z+pose.dy);
+ if(Number.isFinite(pose.pitch)){const e=new THREE.Euler(0,0,0,'YXZ').setFromQuaternion(camera.quaternion);e.x=THREE.MathUtils.clamp(pose.pitch,-1.35,1.35);e.z=0;camera.quaternion.setFromEuler(e);}
+ requestFrame();return true;
 }
 // Jump only to a collision-free point inside an existing room; never change model geometry.
 function walkToRoom(id){

@@ -14,15 +14,15 @@ const K=require('./ux07/kit.cjs'),{accion}=require('./helpers-perla-entregar.cjs
 const shots=process.env.C05_SHOTS||null;if(shots)fs.mkdirSync(shots,{recursive:true});
 const CJK=/[㐀-鿿]/;
 let env;test.before(async()=>{env=await K.start({authority:true});});test.after(async()=>{await env?.stop();});
-async function visit(viewport){
+async function visit(viewport,{enterNow=true}={}){
  const ctx=await env.browser.newContext({viewport,isMobile:true,hasTouch:true});const page=await ctx.newPage();
  await page.goto(env.base);await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');
  if(await page.locator('#welcomeDialog').evaluate(d=>d.open).catch(()=>false))await page.keyboard.press('Escape');
  await page.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));
  const b=await accion(page,'#delivery3dPreview');const [pop]=await Promise.all([ctx.waitForEvent('page'),b.click()]);const w=K.watch(pop,env.base);
  await pop.waitForSelector('#deliveryWalk',{timeout:60000});
- await enter(pop);
- return {ctx,pop,w};}
+ if(enterNow)await enter(pop);
+ return {ctx,page,pop,w};}
 // «Explorar la vivienda» → tarjeta de entrada → «Empezar» (toque) → joystick.
 async function enter(pop){
  await pop.locator('#deliveryWalk').tap();await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
@@ -105,7 +105,8 @@ test('C-05 · móvil 390×844: cruzar una puerta solo con el joystick',{timeout:
 test('C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto',{timeout:300000},async()=>{
  const {ctx,pop}=await visit({width:390,height:844});
  try{
-  const rev0=await pop.evaluate(()=>FloorPlanDeliveryClient.snapshot.revision);
+  // La revisión de la entrega está en snapshot.source.revision (no hay snapshot.revision): un valor real, no vacío.
+  const rev0=await pop.evaluate(()=>FloorPlanDeliveryClient.snapshot.source.revision);assert.ok(typeof rev0==='string'&&rev0.length>0,`revisión real: ${rev0}`);
   await stick(pop,0,-1,700);await stick(pop,.8,0,500);const here=await pose(pop);
   // Una capa abierta (diálogo modal) se cierra con la petición de cierre del navegador (Atrás en Android ≡ Escape) sin
   // salir de la visita ni perder la posición.
@@ -114,7 +115,7 @@ test('C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuel
   assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.mode),'walk','sigue en la visita');assert.deepEqual(await pose(pop),here,'sin moverse');
   // Sin capas, Atrás vuelve a la portada; la revisión no cambia.
   await pop.goBack();await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate'&&!document.getElementById('deliveryGate').hidden);
-  assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.snapshot.revision),rev0,'misma revisión');
+  assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.snapshot.source.revision),rev0,'misma revisión');
   assert.equal(await pop.evaluate(()=>!!(document.fullscreenElement||document.webkitFullscreenElement)),false,'fuera de pantalla completa en la portada');
   if(shots)await pop.screenshot({path:path.join(shots,'c05-390x844-5-atras-portada.png')});
   // «Explorar la vivienda» retoma la visita en el mismo punto y con la misma orientación.
@@ -123,5 +124,116 @@ test('C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuel
   // «Salir de la visita» también vuelve a la portada.
   await pop.locator('#deliveryExit').tap();await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate');
   assert.doesNotMatch(await pop.evaluate(()=>document.body.innerText),CJK);
+ }finally{await ctx.close();}
+});
+
+// ── G7 de C-05: transiciones, encuadre completo e identidad de la entrega ─────────────────────────────────────────────
+// Dedo real (CDP) en un punto: sin esperar a que el botón esté «quieto», como un usuario que toca en cuanto lo ve.
+async function tapAt(p,{x,y}){const cdp=await p.context().newCDPSession(p);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:5}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+const center=async(p,sel)=>{const b=await p.locator(sel).boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2};};
+// Mirar hacia arriba o abajo deslizando el dedo sobre la escena (un punto libre del lienzo, fuera del plano y el joystick).
+async function swipeLook(p,dy){
+ const at=await p.evaluate(()=>{for(const fy of [.3,.4,.5,.25])for(const fx of [.5,.35,.65]){const x=innerWidth*fx,y=innerHeight*fy,e=document.elementFromPoint(x,y);if(e?.tagName==='CANVAS'&&e.closest('#stage'))return {x,y};}return null;});
+ assert.ok(at,'hay un punto libre del lienzo para mirar');
+ const cdp=await p.context().newCDPSession(p);await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:at.x,y:at.y,id:6}]});
+ for(let i=1;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:at.x,y:at.y+dy*i/6,id:6}]});
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await cdp.detach();}
+// Encuadre real de la cámara: posición, cuaternión e inclinación de la mirada (del cuaternión, no de lo que diga walkPose).
+const camera=p=>p.evaluate(()=>{const c=View3D.cameraState,[x,y,z,w]=c.quaternion,fy=-2*(y*z-w*x);return {position:c.position,quaternion:c.quaternion,pitch:Math.asin(Math.max(-1,Math.min(1,fy))),posePitch:View3D.walkPose()?.pitch};});
+// Una sola vista activa según el estado: en la portada nada de la visita; dentro, una cámara en paseo, una barra, una salida
+// y un plano, sin la portada.
+async function view(p){return p.evaluate(()=>{const vis=s=>[...document.querySelectorAll(s)].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden').length;
+ return {mode:FloorPlanDeliveryClient.mode,gate:vis('#deliveryGate'),bar:vis('#deliveryBar'),exit:vis('#deliveryExit'),maps:vis('#deliveryMap, #nav3dMap'),
+  start:vis('#walkStart'),joy:vis('#joy'),walking:View3D.walking()};});}
+const GATE={mode:'gate',gate:1,bar:0,exit:0,maps:0,start:0,joy:0,walking:false};
+async function inWalk(p,msg){const v=await view(p);
+ assert.deepEqual({mode:v.mode,gate:v.gate,bar:v.bar,exit:v.exit,maps:v.maps,walking:v.walking},{mode:'walk',gate:0,bar:1,exit:1,maps:1,walking:true},msg);return v;}
+
+// Carga lenta controlada: la vista 3D empieza a prepararse (el editor queda «cambiando de vista») pero no termina hasta que
+// la prueba la suelta. Es la ventana real en la que el cliente puede pulsar Atrás o volver a entrar.
+async function holdEnter(pop){
+ await pop.evaluate(()=>{const V=window.View3D,orig=V.enter;window.__held=[];
+  V.enter=function(...a){return new Promise((res,rej)=>{__held.push(()=>orig.apply(V,a).then(res,rej));});};});
+ return {release:()=>pop.evaluate(()=>{while(__held.length)__held.shift()();}),
+  settle:async()=>{await pop.waitForFunction(()=>__held.length===0&&!View3D.lifecycleMetrics.animating&&!document.body.classList.contains('busy'),null,{timeout:60000});await pop.waitForTimeout(1500);}};}
+
+test('C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después',{timeout:300000},async()=>{
+ const {ctx,pop}=await visit({width:390,height:844},{enterNow:false});
+ try{
+  const {release,settle}=await holdEnter(pop);
+  await pop.locator('#deliveryWalk').tap();await pop.waitForFunction(()=>__held.length===1);
+  await pop.goBack();await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate');
+  await release();await settle();
+  assert.deepEqual(await view(pop),GATE,'la apertura cancelada no superpone visor, barra, salida ni plano a la portada');
+ }finally{await ctx.close();}
+});
+
+test('C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión',{timeout:300000},async()=>{
+ const {ctx,pop}=await visit({width:390,height:844},{enterNow:false});
+ try{
+  const {release,settle}=await holdEnter(pop);
+  await pop.locator('#deliveryWalk').tap();await pop.waitForFunction(()=>__held.length===1);
+  await pop.goBack();await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate');
+  await pop.locator('#deliveryWalk').tap();
+  await release();await settle();
+  const v=await inWalk(pop,'la última decisión (entrar) gobierna: una cámara en paseo, una barra, una salida y un plano; sin portada');
+  assert.equal(v.start,1,'«Empezar» a la vista');
+  await pop.locator('#walkStart').tap();await pop.waitForFunction(()=>document.getElementById('joy')?.style.display==='block');
+  await inWalk(pop,'tras «Empezar» sigue siendo una sola vista');
+ }finally{await ctx.close();}
+});
+
+test('C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo',{timeout:300000},async()=>{
+ const {ctx,pop}=await visit({width:390,height:844},{enterNow:false});
+ try{
+  const walkBtn=await center(pop,'#deliveryWalk');
+  // Primera entrada (la vista 3D tarda en prepararse): toque → Atrás → toque inmediato. Sin pausas: el segundo toque
+  // llega mientras la primera apertura aún se resuelve.
+  await tapAt(pop,walkBtn);await pop.goBack();await tapAt(pop,walkBtn);
+  await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
+  await inWalk(pop,'el primer toque tras Atrás abre la visita');
+  await pop.locator('#walkStart').tap();await pop.waitForFunction(()=>document.getElementById('joy')?.style.display==='block');
+  // Ya dentro: mirar hacia abajo, Atrás y tocar en cuanto vuelve la portada (la salida anterior aún está terminando).
+  await swipeLook(pop,-110);await pop.waitForTimeout(200);
+  const before=await camera(pop);assert.ok(Math.abs(before.pitch)>.3,`mira deliberadamente fuera del horizonte: ${before.pitch}`);
+  await pop.goBack();await tapAt(pop,walkBtn);
+  await pop.locator('#walkStart').waitFor({state:'visible',timeout:60000});
+  await inWalk(pop,'la reentrada inmediata abre la visita al primer toque');
+  await pop.locator('#walkStart').tap();await pop.waitForFunction(()=>document.getElementById('joy')?.style.display==='block');
+  const after=await camera(pop);
+  assert.ok(Math.hypot(...after.position.map((v,i)=>v-before.position[i]))<.005,'misma posición');
+  const dot=Math.abs(after.quaternion.reduce((s,v,i)=>s+v*before.quaternion[i],0));
+  assert.ok(dot>.99999,`misma orientación completa (rumbo e inclinación): |q·q0|=${dot}`);
+  assert.ok(Math.abs(after.pitch-before.pitch)<1e-3,`misma inclinación: ${before.pitch} → ${after.pitch}`);
+  assert.ok(Math.abs(after.posePitch-after.pitch)<1e-6,'walkPose informa la inclinación real');
+ }finally{await ctx.close();}
+});
+
+test('C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega',{timeout:300000},async()=>{
+ const {ctx,page,pop}=await visit({width:390,height:844});
+ try{
+  const snapA=await pop.evaluate(()=>({identity:FloorPlanDeliveryClient.identity,deliveryId:FloorPlanDeliveryClient.snapshot.deliveryId,source:FloorPlanDeliveryClient.snapshot.source}));
+  // La revisión entregada es la del proyecto del profesional: source.revision guarda su comienzo (80 caracteres como
+  // mucho) y source.versionCode el código de la revisión completa.
+  const editor=await page.evaluate(()=>{const r=FloorPlanGuide.revision(FloorPlanApp.project);return {rev:r,code:FloorPlanReviewNotes.versionCode(r)};});
+  assert.ok(editor.rev&&snapA.source.revision.length>0&&editor.rev.startsWith(snapA.source.revision),'revisión real, la del proyecto del profesional');
+  assert.equal(snapA.source.versionCode,editor.code,'código de la revisión completa');
+  assert.equal(snapA.identity,`${snapA.deliveryId}|${snapA.source.kind}:${snapA.source.id}@${snapA.source.revision}#${editor.code}`);
+  await stick(pop,0,-1,700);await swipeLook(pop,90);
+  await pop.goBack();await pop.waitForFunction(()=>FloorPlanDeliveryClient.mode==='gate');
+  const kept=await pop.evaluate(()=>FloorPlanDeliveryClient.resume);
+  assert.equal(kept.identity,snapA.identity,'la pose queda ligada a esta entrega');assert.ok(Math.abs(kept.pose.pitch)>.2,'con su inclinación');
+  // Otra entrega del mismo proyecto (otra instantánea, otro deliveryId): su visita empieza en la entrada de la vivienda,
+  // no en la pose de la entrega anterior.
+  const b=await accion(page,'#delivery3dPreview');const [popB]=await Promise.all([ctx.waitForEvent('page'),b.click()]);
+  await popB.waitForSelector('#deliveryWalk',{timeout:60000});
+  const idB=await popB.evaluate(()=>FloorPlanDeliveryClient.identity);assert.ok(idB&&idB!==snapA.identity,`otra identidad: ${idB}`);
+  assert.equal(await popB.evaluate(()=>FloorPlanDeliveryClient.resume),null,'ninguna pose heredada');
+  await enter(popB);
+  const startB=await pose(popB);
+  assert.ok(Math.hypot(startB.x-kept.pose.x,startB.y-kept.pose.y)>50,'no retoma la posición de otra entrega');
+  assert.ok(Math.abs(startB.pitch)<1e-6,'empieza mirando al horizonte, como toda visita nueva');
+  await popB.close();
  }finally{await ctx.close();}
 });

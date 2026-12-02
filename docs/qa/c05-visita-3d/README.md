@@ -2,6 +2,8 @@
 
 **Rama:** `claude/c05-visita-3d`. **Base:** master `6f1794dd59d454bc89887b2e14e34d4fc8f232ef` (C-03 y C-04 integrados).
 
+> **Estado efectivo (02/12/2026):** borrador en #331, **no integrado**. El G7 de Codex sobre `f6a2a4d9` quedó en HOLD por cuatro hallazgos del recorrido del cliente; están corregidos en esta rama (ver [G7 de Codex](#g7-de-codex-sobre-f6a2a4d9-cuatro-hallazgos-y-su-corrección)). El SHA corregido necesita un nuevo G7 de Codex y una nueva autorización expresa del propietario; la anterior cubre solo `f6a2a4d9`. Checkpoint de la sesión: [`CHECKPOINT-REANUDACION.md`](CHECKPOINT-REANUDACION.md).
+
 **Objetivo:** Entregar → «Revisar como cliente» → «Explorar la vivienda». El cliente entra, se orienta, cruza una puerta y sale, y recupera el contexto anterior. La visita tiene un solo sistema de recorrido y cámara, un plano y una salida visible. El recorrido del editor conserva su entrada, sus controles y su retorno.
 
 ## Inventario por capacidad y decisión
@@ -47,7 +49,8 @@ El encargo los declara opcionales. Si se recuperan en fase 2, el contrato está 
   - Entrar en la visita añade una entrada al historial.
   - Una capa abierta se cierra primero, con la petición de cierre del navegador: Atrás en Android y Escape. En Safari, Atrás con una capa abierta la cierra y repone la entrada.
   - Sin capas, Atrás vuelve a la portada de la visita con la misma revisión y sale de pantalla completa.
-  - «Explorar la vivienda» retoma la visita en el mismo punto y con la misma orientación, si la revisión no ha cambiado (`View3D.setWalkPose`, que nunca cambia la geometría).
+  - «Explorar la vivienda» retoma la visita en el mismo punto y con el mismo encuadre (rumbo e inclinación), solo dentro de la misma entrega (`FloorPlanClientDelivery.identity`) y con `View3D.setWalkPose`, que nunca cambia la geometría.
+  - La última decisión del usuario manda: Atrás durante la apertura deja la portada limpia, y una entrada nueva espera a la preparación 3D en curso (G7, abajo).
 - **Pruebas en CI:** `tests/c05-visita-movil.browser.test.cjs` (nueva) y `tests/visita-3d-controles.browser.test.cjs` (de §5.1) van en su propio shard, `visita-3d`, de la partición `historical` de `tests/regression-partitions.json`. Corren en cada PR, en paralelo y sin bloquear, con su clasificación.
   - **Por qué no son bloqueantes:** la partición bloqueante (`contract`, límite de 45 min) ya rondaba 42-43 min antes de C-05, según las ejecuciones de C-03, C-04 y del documento maestro. Al añadirlas se canceló por tiempo en `0e1cb994`.
   - **No se tocan los workflows:** un trabajo propio no vale, porque el guarda `scripts/ci/prove-workflows.py` rechaza cambios en sus trabajos.
@@ -136,6 +139,50 @@ Local, Chromium headless, sobre esta rama (`CHROME` del entorno, `THREE_LOCAL_DI
 
 Detalle: [`aviso-captura/correccion-validacion.txt`](aviso-captura/correccion-validacion.txt). El producto no cambia, así que el resto de la evidencia de C-05 (regresión, vídeos, capturas y Preview) sigue siendo válida tal cual.
 
+## G7 de Codex sobre `f6a2a4d9`: cuatro hallazgos y su corrección
+
+**Estado:** corregido en esta rama, pendiente de un nuevo G7 de Codex y de una nueva autorización expresa del propietario. La autorización anterior cubre solo `f6a2a4d9`. La aprobación visual previa del recorrido en el móvil se refería a `f6a2a4d9`; este corte cambia las transiciones de entrada y salida y la cámara al retomar, así que el recorrido debe revisarse de nuevo.
+
+Recorrido para reproducirlos: Entregar → «Revisar como cliente» → «Explorar la vivienda» → «Empezar».
+
+| Hallazgo | Causa (medida) | Corrección |
+|---|---|---|
+| **1 · Reentrada inmediata.** Tras Atrás, tocar enseguida «Explorar la vivienda» deja al cliente en la portada sin «Empezar» | Una entrada que llega mientras la vista 3D aún se prepara (`setView` con `switching=true`) recibe `enterPresentation3D() === false` sin esperar; `visit()` lo trata como un error, pinta la portada y deshace la entrada del historial. Además, la apertura anterior sigue después (hallazgo 2) | Una entrada nueva **espera** a la preparación 3D en curso (`enter3D`, compartida) en vez de chocar con ella. Si el modo paseo no arranca porque una animación de la escena aún lo impide, se vuelve a pedir dentro del mismo turno |
+| **2 · Atrás durante la apertura.** La apertura pendiente termina después y superpone visor, barra, salida y plano a la portada | `visit()` continuaba tras `await enterPresentation3D()` sin comprobar si el usuario había salido entretanto | **La última decisión manda.** Cada entrada, salida o Atrás abre un turno; una apertura que se resuelve tarde solo continúa si su turno sigue vigente. Si no, no toca nada |
+| **3 · Inclinación.** Al retomar se conservaban la posición y el rumbo, pero la mirada volvía al horizonte | `walkPose()` daba solo el rumbo horizontal y `setWalkPose()` miraba al horizonte | `walkPose()` añade `pitch` (radianes, + arriba). `setWalkPose()` lo restaura con el mismo límite que la mirada táctil (±1,35 rad), tras la misma comprobación de colisiones. Los minimapas siguen usando `x`, `y`, `dx`, `dy`, sin cambios |
+| **4 · Identidad de la entrega.** El producto y la prueba leían `snapshot.revision`, que no existe (`undefined === undefined` siempre era cierto) | El contrato guarda la revisión en `snapshot.source.revision` | `FloorPlanClientDelivery.identity(snapshot)` = `deliveryId` + `source.kind:id@revision#versionCode`. La pose se guarda y se recupera con esa identidad. `source.revision` guarda como mucho 80 caracteres de la revisión; `versionCode`, el código de la revisión completa, distingue dos revisiones con el mismo comienzo |
+
+**Cómo se aisló cada causa** (Chromium 1234 de CI, Playwright 1.62.1, táctil emulado 390×844):
+- **Hallazgos 1 y 2:** sonda con la preparación 3D retenida de forma controlada (`View3D.enter` no termina hasta que la prueba la suelta), que es la ventana real en la que el cliente puede pulsar Atrás o volver a entrar. Sobre `f6a2a4d9`:
+  - Atrás y apertura terminada después: `mode:'gate'` con la portada visible y, encima, barra, salida, dos planos, «Empezar» y el visor en paseo.
+  - Atrás y nueva entrada: el cliente queda en la portada (`mode:'gate'`) con restos de la visita encima.
+- **Reentrada tras una visita ya abierta:** con el visor ya preparado y tras mirar hacia abajo, un barrido de 16 toques entre 0 y 1500 ms después de volver a la portada dio 16/16 reentradas correctas en este entorno. Aquí el vuelo de vuelta a la vista aérea se dibuja en la CPU y bloquea el hilo ~1,6 s; los toques se entregan al terminar. El fallo de la reentrada aparece cuando el toque coincide con la preparación 3D en curso, y el caso de aceptación lo reproduce con un toque real.
+
+**Pruebas dirigidas** (`tests/c05-visita-movil.browser.test.cjs`, casos «G7», y `tests/client-delivery-core.test.cjs`). Cada una se ejecutó con el producto de `f6a2a4d9` y con la corrección:
+
+| Caso | `f6a2a4d9` | Corrección |
+|---|---|---|
+| Atrás durante la apertura deja la portada limpia aunque la apertura termine después (carga lenta controlada) | **falla**: visor, barra, salida, plano y «Empezar» sobre la portada | pasa |
+| Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión (carga lenta controlada) | **falla**: el cliente queda en la portada | pasa |
+| Reentrada inmediata con el dedo (toque real por CDP, sin pausas ni esperas de estabilidad), tras Atrás en plena apertura y tras mirar hacia abajo; misma posición y misma orientación completa | **falla**: queda en la portada; al retomar, \|q·q0\| = 0,962 (inclinación perdida) | pasa: \|q·q0\| > 0,99999 e inclinación igual (< 0,001 rad) |
+| La pose se guarda con la identidad real de la entrega (revisión real del proyecto del profesional) y no pasa a otra entrega | **falla**: no hay identidad | pasa |
+| Contrato: identidad de la entrega (dos instantáneas nunca la comparten; otra revisión o el mismo comienzo con otro código, tampoco) | **falla**: `D.identity is not a function` | pasa |
+
+Cada transición deja una sola vista activa según el estado. En la portada no queda nada de la visita. Dentro hay una cámara en paseo, una barra, una salida y un plano, sin portada.
+
+La prueba existente de Atrás leía `snapshot.revision`. Ahora lee `snapshot.source.revision` y exige además un valor real, no vacío. No se ha quitado ninguna aserción.
+
+**Vídeo:** [`video/g7-movil-390x844.mp4`](video/g7-movil-390x844.mp4), con pasos y cámara medida en [`video/g7-capitulos.json`](video/g7-capitulos.json). Muestra entrar, avanzar, mirar hacia abajo, Atrás, toque inmediato, «Empezar» al primer toque y el mismo encuadre recuperado. Lo genera [`herramientas/grabar-g7.cjs`](herramientas/grabar-g7.cjs); los rótulos son una capa de la grabación, no del producto.
+
+**Evidencia:** [`g7/`](g7/) contiene los TAP de los casos G7 con `f6a2a4d9` y con la corrección, y la regresión dirigida.
+
+**Alcance real:**
+- Chromium (1234, headless, SwiftShader), con táctil emulado a 390×844 y 844×390 y escritorio a 1440×900: ejecutado.
+- Firefox y WebKit: **NOT_RUN** para la visita del cliente. Sus pruebas usan el kit de Chromium.
+- Móvil físico: **NOT_RUN**. Atrás del sistema, pantalla completa real y ergonomía siguen en la lista de comprobación de abajo.
+
+**Observación fuera de los cuatro hallazgos (ya presente en `f6a2a4d9`, no cambia en este corte).** Con la tarjeta de entrada abierta, antes de «Empezar», se ve abajo el selector del editor `#modes3d` («Explorar: Vista aérea · Recorrer · Exterior»). Desaparece al pulsar «Empezar». Captura: [`g7/observacion-modes3d-tarjeta-f6a2a4d9.png`](g7/observacion-modes3d-tarjeta-f6a2a4d9.png). Afecta a una superficie con aprobación visual, así que no se toca sin decisión. La propuesta es ocultar `#modes3d` en la visita del cliente también con la tarjeta abierta, como cambio aparte con su prueba de superficie.
+
 ## Límites
 
 - **Dispositivo físico: NOT_RUN.** No hay teléfono en este entorno. El tacto se simula con eventos táctiles del navegador (CDP) en Chromium. La ergonomía real del pulgar, la pantalla completa y el Atrás del sistema se tienen que comprobar en un móvil (abajo).
@@ -162,7 +209,9 @@ Abrir la Preview del enlace compartido en el teléfono. En el editor: **Entregar
 8. **Horizontal.** Girar el teléfono y repetir los pasos 3 a 7.
 9. **Atrás.**
    - Con la visita abierta, pulsar Atrás del sistema (en Android, el gesto o el botón). ¿Vuelve a la portada de la visita, sale de pantalla completa y muestra la misma «Versión entregada»?
-   - Pulsar «Explorar la vivienda». ¿Retoma en el mismo sitio y mirando al mismo lado?
+   - Pulsar «Explorar la vivienda». ¿Retoma en el mismo sitio, mirando al mismo lado y con la misma inclinación (mirar antes hacia arriba o hacia abajo)?
+   - Pulsar Atrás y tocar «Explorar la vivienda» en cuanto aparezca la portada. ¿Aparece «Empezar» al primer toque?
+   - Tocar «Explorar la vivienda» y pulsar Atrás enseguida, antes de que se abra la vista. ¿Queda la portada limpia, sin barra, plano ni joystick encima?
    - Desde la portada, pulsar Atrás otra vez. ¿Se comporta como antes de C-05, sin errores y sin afectar a la pestaña del editor?
 10. **Salir.** «Salir de la visita» vuelve a la portada.
 
