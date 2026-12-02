@@ -1,6 +1,14 @@
 # Rubik Sota Floor Plan Designer — roadmap canónico
 
-> **Plan operativo vigente desde el 18/11/2026 (propuesta v1.12):** el orden de ejecución, los ocho programas P1–P8, los hitos A–D y los cortes están en el [plan maestro v1.12](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md). El estado por ID está en la [matriz de trazabilidad v1.12](product/MATRIZ-TRAZABILIDAD-v1.12.md). Este roadmap conserva su historia sin cambios y ya no es la fuente del orden de trabajo.
+## Cierre del MVP · corte del 02/12/2026
+
+El [Documento Maestro v1.0.8](ESTADO-MAESTRO-RUBIK-SOTA.md) registra el estado verificable de los cortes y el [orden de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp). El plan de fases y la historia de este roadmap se conservan.
+
+**Avance.** Visita 3D del cliente y medición trazable desde PDF externo integradas en master. La [cola OpenTakeoff](ESTADO-MAESTRO-RUBIK-SOTA.md#43-opentakeoff--base-integrada-y-dos-cortes-de-continuaci%C3%B3n) continúa con inspección PDF en #333, seguida de acabados y rollos.
+
+**Cierre.** Resolver A0 y sus dependencias y terminar las capacidades avanzadas que entren en el piloto. Las tandas largas de Blender quedan al final del desarrollo. El examen de cinco proyectos es la última acción de aceptación sobre una sola candidata.
+
+> **Marco de fases del 18/11/2026 (propuesta v1.12).** Los ocho programas P1–P8, los hitos A–D y sus cortes se describen en el [plan maestro v1.12](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md), con la [matriz de trazabilidad v1.12](product/MATRIZ-TRAZABILIDAD-v1.12.md) como referencia por ID. El orden de cierre del MVP se consulta en el Documento Maestro enlazado arriba.
 
 > **SCULPT · referencia metodológica subordinada (10/11/2026, propuesta documental):** véanse el [catálogo maestro único de mejoras](product/rubik-catalogo-maestro-mejoras-2026-11-09.md#8-sculpt--registro-subordinado-de-piedras-y-oportunidades-propuesta-documental-de-10112026) y el [anexo de metodología, piedras R01–R03 y mapeo G0–G12](product/sculpt-metodologia-y-cartera-2026-11-10.md). SCULPT no crea fases ni olas, no altera esta historia, ni autoriza implementar, fusionar o publicar.
 
