@@ -3230,6 +3230,9 @@ function init(){
     renderer.setSize(SW(), SH()); labelRenderer.setSize(SW(), SH());
     camera.aspect = SW()/SH(); camera.updateProjectionMatrix();
     requestFrame();
+    // El lienzo y la proyección ya tienen el tamaño efectivo: quien dependa de él (la captura de Presentación) lo sabe
+    // aquí, no antes. Se avisa en este fotograma, fuera de la entrega del observador.
+    dispatchEvent(new Event('floorplan-3d-stage-fit'));
   }); }).observe(stage);
   bindUI();
 }

@@ -59,7 +59,7 @@
  const routeStatus=el('p',undefined,body,'presentation-status');routeStatus.id='presentationRouteStatus';routeStatus.setAttribute('role','status');routeStatus.setAttribute('aria-live','polite');routeStatus.hidden=true;
  const captureOptions={size:'1280',aspect:'view'};
  const stops=el('div',undefined,body,'presentation-stops');
- let plan=null,entry=null,sceneState=null,index=0,epoch=0,movement=0,active=false,pendingStart=null,returnFocus=null,stopping=false,visited=new Set();
+ let plan=null,entry=null,sceneState=null,index=0,epoch=0,movement=0,resizeSettle=null,active=false,pendingStart=null,returnFocus=null,stopping=false,visited=new Set();
  // Focus goes back to the control that opened the presentation; if the guide has since moved the entry (one
  // presentation entry at a time), to the presentation entry that is visible now, never to an unrelated control.
  const shown=el=>!!el?.isConnected&&!el.closest('[hidden]')&&el.getClientRects().length>0;
@@ -244,7 +244,12 @@
   if(story)return false;
   if(View3D.presentationLight.status==='loading')return false;
   if(View3D.surfaceMetrics.some(m=>m.detailState==='loading'||m.detailState==='waiting'))return false;
-  const stage=document.querySelector('#stage'),canvas=View3D.canvasState,camera=View3D.cameraState;
+  return stageSettled();
+ }
+ // The canvas and the camera projection have the stage's effective size (index.html applies it one frame after the
+ // stage changes, outside the ResizeObserver delivery, and then fires «floorplan-3d-stage-fit»).
+ function stageSettled(){
+  const stage=document.querySelector('#stage'),canvas=window.View3D?.canvasState,camera=window.View3D?.cameraState;
   if(!stage||!canvas||!camera||!stage.clientWidth||!stage.clientHeight)return false;
   const ratio=canvas.pixelRatio||1;
   return Math.abs(canvas.width-stage.clientWidth*ratio)<=2&&Math.abs(canvas.height-stage.clientHeight*ratio)<=2&&
@@ -1329,12 +1334,18 @@
   if(!active||!sourceCurrent())return;
   if(batchActive){batchResized=true;cancelBatch();}
   if(story){restartStory();return;}
+  // The view is reframed, and the capture offered again, only once the canvas and the camera have the new size: until
+  // then the presentation stays «moving» (capture disabled). A later resize supersedes this one (movement).
   const token=epoch,move=++movement;overlay.dataset.moving='true';updateCapture();
-  requestAnimationFrame(()=>{
-   if(!active||token!==epoch)return;
+  const reframe=()=>{
+   if(!active||token!==epoch||move!==movement)return;
+   if(!stageSettled()){resizeSettle=reframe;return;}
+   resizeSettle=null;
    View3D.presentationGo(plan.stops[index],true,{region:viewRegion()}).catch(()=>{}).finally(()=>{if(move===movement){overlay.dataset.moving='false';draw();updateCapture();renderMinimap();requestAnimationFrame(updateCapture);}});
-  });
+  };
+  requestAnimationFrame(reframe);
  });
+ addEventListener('floorplan-3d-stage-fit',()=>{const next=resizeSettle;resizeSettle=null;if(next)next();else if(active)updateCapture();});
  addEventListener('floorplan-asset-status',()=>{updateAssetWarning();updateCapture();});
  config.addEventListener('close',()=>{if(!active&&!pendingStart)refocus(returnFocus);});
  draw();
