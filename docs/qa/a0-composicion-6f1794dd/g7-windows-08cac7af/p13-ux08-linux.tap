@@ -1,0 +1,102 @@
+TAP version 13
+# Subtest: R2 P13 presentation PNG is real and restores the view 360x800
+ok 1 - R2 P13 presentation PNG is real and restores the view 360x800
+  ---
+  duration_ms: 44988.158762
+  ...
+# Subtest: R2 P13 capture follows the effective size after turning 360x800 → 844x390 → 360x800
+ok 2 - R2 P13 capture follows the effective size after turning 360x800 → 844x390 → 360x800
+  ---
+  duration_ms: 31912.609286
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 77260.399877
+TAP version 13
+# Subtest: UX-08 + R03 + R02-A, escritorio con ratón: cotas en la estancia con techo, sin tocar techo ni interior; nada llega a exportaciones; reabrir
+ok 1 - UX-08 + R03 + R02-A, escritorio con ratón: cotas en la estancia con techo, sin tocar techo ni interior; nada llega a exportaciones; reabrir
+  ---
+  duration_ms: 30353.627659
+  ...
+# Subtest: UX-08 + R02-A en móvil 390×844 con táctil real: cotas al arrastrar en la estancia con techo, techo intacto
+not ok 2 - UX-08 + R02-A en móvil 390×844 con táctil real: cotas al arrastrar en la estancia con techo, techo intacto
+  ---
+  duration_ms: 15107.950756
+  location: '/repo/tests/ux08-coexistence.browser.test.cjs:124:1'
+  failureType: 'testCodeFailure'
+  error: 'paso 1: hay cotas'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/repo/tests/ux08-coexistence.browser.test.cjs:135:14)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: UX-08 cotas en vivo 1440x900 (ratón)
+ok 3 - UX-08 cotas en vivo 1440x900 (ratón)
+  ---
+  duration_ms: 23859.446238
+  ...
+# Subtest: UX-08 cotas en vivo 390x844 (táctil)
+ok 4 - UX-08 cotas en vivo 390x844 (táctil)
+  ---
+  duration_ms: 11557.578062
+  ...
+# Subtest: UX-08 cotas en vivo 820x1180 (táctil)
+ok 5 - UX-08 cotas en vivo 820x1180 (táctil)
+  ---
+  duration_ms: 13310.743944
+  ...
+# Subtest: UX-08 estancia rectangular, mueble alineado: espacio libre delante de cada lado, en mm
+ok 6 - UX-08 estancia rectangular, mueble alineado: espacio libre delante de cada lado, en mm
+  ---
+  duration_ms: 3.708932
+  ...
+# Subtest: UX-08 mueble girado: las cotas siguen los lados de la huella orientada (la misma que layout-review y R03)
+ok 7 - UX-08 mueble girado: las cotas siguen los lados de la huella orientada (la misma que layout-review y R03)
+  ---
+  duration_ms: 6.881777
+  ...
+# Subtest: UX-08 estancia irregular (en L): el hueco es el real delante de todo el lado, no el de la caja de la estancia
+ok 8 - UX-08 estancia irregular (en L): el hueco es el real delante de todo el lado, no el de la caja de la estancia
+  ---
+  duration_ms: 0.518496
+  ...
+# Subtest: UX-08 junto a un muro: 0 mm, y sin confundir el muro contiguo con el que está delante
+ok 9 - UX-08 junto a un muro: 0 mm, y sin confundir el muro contiguo con el que está delante
+  ---
+  duration_ms: 0.126714
+  ...
+# Subtest: UX-08 sin referencia fiable no hay cifra: fuera, cruzando, en dos estancias, invadiendo un muro o con datos inválidos
+ok 10 - UX-08 sin referencia fiable no hay cifra: fuera, cruzando, en dos estancias, invadiendo un muro o con datos inválidos
+  ---
+  duration_ms: 0.766602
+  ...
+# Subtest: UX-08 milímetros reales: las cifras no dependen del zoom; el zoom solo cambia el tamaño del dibujo
+ok 11 - UX-08 milímetros reales: las cifras no dependen del zoom; el zoom solo cambia el tamaño del dibujo
+  ---
+  duration_ms: 0.620936
+  ...
+# Subtest: UX-08 solo lectura: no muta la geometría ni el mueble, y con el proyecto de ejemplo mide sus estancias reales
+ok 12 - UX-08 solo lectura: no muta la geometría ni el mueble, y con el proyecto de ejemplo mide sus estancias reales
+  ---
+  duration_ms: 33.50521
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 11
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95252.617611

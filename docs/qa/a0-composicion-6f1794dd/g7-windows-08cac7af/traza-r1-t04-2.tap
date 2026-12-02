@@ -1,0 +1,22 @@
+[browser-select] webkit
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+[ro-traza] salida [TEMP]\rubik-g7-08-results-90fa621249cc48968dc311e37d30ce9c\traza-r1-t04-2.jsonl · mutaciones no
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# [ro-traza] salida [TEMP]\\rubik-g7-08-results-90fa621249cc48968dc311e37d30ce9c\\traza-r1-t04-2.jsonl · mutaciones no
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 1 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3873.4225
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4087.9663
