@@ -122,18 +122,82 @@ async function main() {
     await status(page,'R1 · Hoja 1');
     await attach(page,names.second);
     assert.equal((await snapshot(page,id)).item.quantity.source.pdf.hash,hashes.first);
+    await page.locator('#pdfComparisonOpen').click();
+    const compare = page.locator('#pdfComparisonDialog[open]');
+    const confirmAlignment = compare.locator('#pdfComparisonAligned');
+    const runCompare = compare.locator('#pdfComparisonRun');
+    assert.equal(await runCompare.isDisabled(),true);
+    await confirmAlignment.check();
+    await runCompare.click();
+    assert.match(await compare.locator('#pdfComparisonResults').innerText(),/11 m².*Revisar medición/);
+    const beforeSave=await snapshot(page,id);
+    assert.deepEqual(beforeSave.item,r1Priced.item);
+    assert.equal(beforeSave.ledger.comparisons,undefined,'confirmation alone does not persist');
+    assert.equal(await compare.evaluate(d => d.scrollWidth <= d.clientWidth + 1),true);
+    const zoomSheets = compare.locator('#pdfComparisonZoom');
+    await zoomSheets.click();
+    assert.equal(await compare.locator('.pdfm-comparison-frame').first().evaluate(f => f.scrollWidth > f.clientWidth),true);
+    await zoomSheets.click();
+    await compare.locator('#pdfComparisonTitle').scrollIntoViewIfNeeded();
+    await page.screenshot({path:path.join(output,'03-comparacion-r1-r2.png')});
+    await compare.locator('#pdfComparisonSave').click();
+    await status(page,'Comparación guardada');
+    assert.equal((await snapshot(page,id)).net,275);
+    await page.reload(); await projectReady(page);
+    if(await page.locator('#welcomeDialog[open]').count())await page.keyboard.press('Escape');
+    await openMeasurements(page);
+    await status(page,'R2 · Hoja 1');
+    await page.locator('#pdfMeasurementBudget').click();
+    assert.match(await row.locator('[data-pdf-comparison-notice]').innerText(),/Revisar medición · R2 · Hoja 1/);
+    await page.screenshot({path:path.join(output,'04-aviso-en-presupuesto.png')});
+    const oldAfterReload=await snapshot(page,id);
+    assert.deepEqual(oldAfterReload.item,r1Priced.item,'the notice preserves the active quantity, price, price review and source');
+    assert.equal(oldAfterReload.ledger.comparisons.length,1);
+    assert.deepEqual(oldAfterReload.ledger.comparisons[0],{before:{hash:hashes.first,page:1},after:{hash:hashes.second,page:1},
+      method:'visible-ink-v1',affected:[r1Priced.item.quantity.source.pdf.measurementId]});
+    await row.getByRole('button',{name:'Ver medición de origen'}).click();
+    await status(page,'R1 · Hoja 1');
+    await page.locator('#pdfComparisonOpen').click();
+    await compare.locator('#pdfComparisonBeforeRevision').selectOption(hashes.second);
+    assert.equal(await runCompare.isDisabled(),true);
+    assert.match(await compare.locator('#pdfComparisonStatus').innerText(),/Elige dos revisiones en orden/);
+    await page.keyboard.press('Escape');
+    assert.deepEqual((await snapshot(page,id)).ledger.comparisons,oldAfterReload.ledger.comparisons);
     await selectRevision(page,hashes.first,1);
     assert.equal(await page.locator('#pdfMeasurementTool').inputValue(),'area');
     await selectRevision(page,hashes.second,2);
     await area(page,5);
     await confirm(page,id);
+    await selectRevision(page,hashes.first,1);
+    await page.locator('#pdfMeasurementPage').selectOption('2');
+    await status(page,'R1 · Hoja 2');
+    await trace(page,[[110,112],[410,112]],5);
+    await trace(page,[[80,142],[80,322]],3);
+    await page.locator('#pdfMeasurementTool').selectOption('line');
+    await trace(page,[[110,180],[350,180]]);
+    await status(page,'Medición guardada');
+    await page.locator('#pdfMeasurementItem').selectOption('new');
+    await page.locator('#pdfMeasurementItemName').fill('Remate de la planta alta');
+    await page.locator('#pdfMeasurementApply').click();
+    await status(page,'Cantidad vinculada');
+    await page.locator('#pdfComparisonOpen').click();
+    await confirmAlignment.check();
+    await runCompare.click();
+    assert.match(await compare.locator('#pdfComparisonResults').innerText(),/Remate de la planta alta.*Sin cambio detectado en el trazado/);
+    await compare.locator('#pdfComparisonSave').click();
+    await status(page,'Comparación guardada');
     const r2 = await snapshot(page,id);
+    assert.deepEqual(r2.ledger.comparisons[1].affected,[]);
     assert.equal(r2.item.quantity.value,14);
     assert.equal(r2.item.quantity.source.pdf.hash,hashes.second);
     assert.equal(r2.item.unitPrice,25);
     assert.equal(r2.item.review.status,'unreviewed');
     assert.deepEqual(r2.item.priceSource,r1Priced.item.priceSource);
     assert.equal(r2.net,350);
+    await page.locator('#pdfMeasurementBudget').click();
+    assert.equal(await row.locator('[data-pdf-comparison-notice]').count(),0);
+    await row.getByRole('button',{name:'Ver medición de origen'}).click();
+    await status(page,'R2 · Hoja 1');
     await page.reload(); await projectReady(page);
     if(await page.locator('#welcomeDialog[open]').count())await page.keyboard.press('Escape');
     assert.deepEqual(await snapshot(page,id),r2);
@@ -143,9 +207,10 @@ async function main() {
     await dossier.locator('#econVariantClient').click();
     const annex = dossier.getByRole('heading',{name:'Mediciones sobre plano PDF'});
     await annex.scrollIntoViewIfNeeded();
-    assert.match(await dossier.locator('.econ-trace').last().innerText(),/R2 · Hoja 1 · 14 m²/);
+    const dossierItem = dossier.locator('.econ-trace li').filter({hasText:'Pavimento medido sobre plano'});
+    assert.match(await dossierItem.innerText(),/R2 · Hoja 1 · 14 m²/);
     await page.screenshot({path:path.join(output,'02-dossier-cliente.png')});
-    const [download] = await Promise.all([page.waitForEvent('download'),dossier.getByRole('button',{name:'Descargar plano marcado'}).click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'),dossierItem.getByRole('button',{name:'Descargar plano marcado'}).click()]);
     assert.equal(download.suggestedFilename(),'rubik-medicion-R2-hoja-1.pdf');
     const pdf = path.join(output,download.suggestedFilename());
     await download.saveAs(pdf);
@@ -155,7 +220,7 @@ async function main() {
     assert.deepEqual(report.lines.find(line=>line.id===id).quantity.source.pdf,r2.item.quantity.source.pdf);
     const [csv] = await Promise.all([page.waitForEvent('download'),dossier.locator('#econCsv').click()]);
     assert.match(await fs.readFile(await csv.path(),'utf8'),new RegExp(hashes.second+';'+r2.item.quantity.source.pdf.measurementId));
-    await dossier.getByRole('button',{name:'Ver medición de origen'}).click();
+    await dossierItem.getByRole('button',{name:'Ver medición de origen'}).click();
     await status(page,'R2 · Hoja 1');
     await page.locator('#pdfMeasurementClose').click();
     await dossier.waitFor();
@@ -174,6 +239,10 @@ async function main() {
     assert.equal(afterScan.ledger.revisions[2].pages,1);
     assert.equal(await page.locator('#pdfMeasurementSheet').getAttribute('viewBox'),'0 0 480 720');
     assert.equal(await page.locator('#pdfMeasurementSnap').isVisible(),false);
+    await page.locator('#pdfComparisonOpen').click();
+    await compare.locator('#pdfComparisonStatus').filter({hasText:'distinto encuadre'}).waitFor();
+    assert.equal(await compare.locator('#pdfComparisonAligned').isDisabled(),true);
+    await page.keyboard.press('Escape');
     await other.bringToFront();
     await other.locator('#pdfMeasurementItem').selectOption('new');
     await other.locator('#pdfMeasurementItemName').fill('Intento desde pestaña obsoleta');
@@ -195,7 +264,7 @@ async function main() {
       engine,browser:browser.version(),authority,viewport,project:r2.project, entry:r2.entry,item:id,originalHashes:hashes,
       quantities:[r1.item.quantity.value,priced.quantity.value],price:priced.unitPrice,net:r2.net,review:priced.review.status,
       revision:priced.quantity.source.pdf,markedPdfHash:digest(await fs.readFile(pdf)),
-      rotatedRaster:true,staleTabBlocked:true,identicalReattachmentRestoresSource:true,pageErrors:errors,
+      rotatedRaster:true,staleTabBlocked:true,comparisonNoticeAfterReload:true,comparisonRejectsDifferentFrame:true,titleOnlyChangeLeavesMeasurementUnflagged:true,identicalReattachmentRestoresSource:true,pageErrors:errors,
     },null,2));
     console.log('PASS Analizar → Presupuestar → recarga → Dossier y PDF marcado', r2.net);
   } catch(error) {

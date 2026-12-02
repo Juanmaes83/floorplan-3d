@@ -98,7 +98,11 @@
     if(base&&X&&Bridge){const rb=btn(openRef===it.id?tx('Cerrar búsqueda','Close search','关闭'):tx('Buscar referencia','Find reference','查找参考'),th,'btn budget-small');rb.dataset.field='ref';rb.onclick=()=>{openRef=openRef===it.id?null:it.id;draw(`${it.id}|${openRef?'refq':'ref'}`);};}
     const quantity=el('td',`${num(it.quantity.value)} ${u[it.quantity.unit]} · ${st[it.quantity.status]}${it.quantity.complete?'':' ⚠'}`,tr,'is-num');quantity.dataset.label=tx('Cantidad','Quantity','数量');
     if(it.quantity.source?.pdf){const source=btn(tx('Ver medición de origen','View source measurement','查看测量来源'),quantity);
-     source.dataset.pdfBudgetOrigin=it.id;source.onclick=()=>{dialog.close();window.FloorPlanPdfMeasurementUI?.open(it.id,open);};}
+     source.dataset.pdfBudgetOrigin=it.id;source.onclick=()=>{dialog.close();window.FloorPlanPdfMeasurementUI?.open(it.id,open);};
+     const notice=window.FloorPlanPdfMeasurements?.comparisonNotice(app.project,it.quantity.source.pdf);
+     if(notice){const origin='R'+notice.revision+' · '+tx('Hoja ','Sheet ','页 ')+notice.page;
+      const flag=el('small',tx('Revisar medición · ','Review measurement · ','请复查测量 · ')+origin,quantity,'budget-source');
+      flag.dataset.pdfComparisonNotice='';}}
     const wt=el('td',undefined,tr);wt.dataset.label=tx('Merma %','Waste %','损耗 %');const w=el('input',undefined,wt);w.type='number';w.min='0';w.max='100';w.step='1';w.value=String(it.wastePercent);w.className='budget-input';w.setAttribute('aria-label',tx(`Merma de ${it.description}`,`Waste of ${it.description}`,'损耗'));w.dataset.field='waste';
     w.onchange=()=>{const v=Number(w.value);if(!(v>=0&&v<=100)){w.value=String(it.wastePercent);return;}setItem(it.id,x=>({...x,wastePercent:v}));draw(`${it.id}|waste`);};
     const pt=el('td',undefined,tr);pt.dataset.label=tx(`Precio €/${u[it.quantity.unit]}`,`Price €/${u[it.quantity.unit]}`,`单价 €/${u[it.quantity.unit]}`);pt.dataset.unit=it.quantity.unit;const p=el('input',undefined,pt);p.type='number';p.min='0';p.step='0.01';p.inputMode='decimal';p.value=it.unitPrice===null?'':String(it.unitPrice);p.placeholder=tx('sin precio','no price','无价格');p.className='budget-input';p.setAttribute('aria-label',tx(`Precio de ${it.description} en € por ${u[it.quantity.unit]}`,`Price of ${it.description} in € per ${u[it.quantity.unit]}`,`单价（€/${u[it.quantity.unit]}）`));p.dataset.field='price';const pu=el('span',`€/${u[it.quantity.unit]}`,pt,'budget-unit');pu.dataset.field='priceUnit';

@@ -193,5 +193,43 @@
     } catch { return null; }
   }
 
-  return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin};
+  function comparisonMeasurements(doc, sheet) {
+    const bound = new Set(doc.bindings.map(row => row.measurementId));
+    return doc.measurements.filter(m => bound.has(m.id) && m.hash === sheet.hash && m.page === sheet.page)
+      .map(m => ({...prepare(doc, m), id:m.id}));
+  }
+
+  function saveComparison(doc, {before, after, affected, method}) {
+    const revision = sheet => doc.revisions.find(r => r.hash === sheet?.hash &&
+      Number.isSafeInteger(sheet.page) && sheet.page > 0 && sheet.page <= r.pages);
+    const first = revision(before), second = revision(after);
+    if (!first || !second || second.number <= first.number || method !== 'visible-ink-v1' || !Array.isArray(affected)) invalid('comparison');
+    const measurements = comparisonMeasurements(doc, before);
+    const ids = new Set(measurements.map(m => m.id));
+    if (affected.some(id => !ids.has(id))) invalid('comparison');
+    const reports = doc.comparisons ?? [];
+    if (!Array.isArray(reports)) invalid('storage');
+    const sameSheet = (a,b) => a.hash === b.hash && a.page === b.page;
+    const index = reports.findIndex(r => sameSheet(r.before,before) && sameSheet(r.after,after));
+    if (index < 0 && reports.length >= 100) invalid('comparison-limit');
+    const source = ({hash,page}) => ({hash,page});
+    const report = {before:source(before), after:source(after), method, affected:[...new Set(affected)]};
+    if (index >= 0) reports.splice(index,1);
+    reports.push(report);
+    doc.comparisons = reports;
+    return report;
+  }
+
+  function comparisonNotice(project, source) {
+    if (!source || source.projectId !== project.id) return null;
+    const doc = read(project), reports = doc.comparisons;
+    if (!Array.isArray(reports)) return null;
+    const report = reports.findLast(r => r?.before?.hash === source.hash && r.before.page === source.page
+      && Array.isArray(r.affected) && r.affected.includes(source.measurementId));
+    const revision = doc.revisions.find(r => r.hash === report?.after?.hash);
+    return revision ? {revision:revision.number, page:report.after.page} : null;
+  }
+
+  return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin,
+    comparisonMeasurements, saveComparison, comparisonNotice};
 });

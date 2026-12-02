@@ -32,3 +32,13 @@
 @media (max-width: 680px) {
   .pdfm-columns { grid-template-columns: minmax(0, 1fr); }
 }
+.pdfm-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pdfm-comparison figure { margin: 0; min-width: 0; }
+.pdfm-comparison-frame { overflow: auto; border: 1px solid #819294; }
+.pdfm-comparison canvas { width: 100%; height: auto; display: block; }
+.pdfm-comparison[data-zoom="true"] .pdfm-comparison-frame { max-height: 48dvh; }
+.pdfm-comparison[data-zoom="true"] canvas { width: 200%; max-width: none; }
+.pdfm-comparison figcaption { margin-top: 4px; }
+@media (max-width: 540px) {
+  .pdfm-comparison { grid-template-columns: minmax(0, 1fr); }
+}

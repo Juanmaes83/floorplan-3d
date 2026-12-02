@@ -2,7 +2,7 @@
   'use strict';
   const M = window.FloorPlanPdfMeasurements, app = window.FloorPlanApp, B = window.FloorPlanBudget;
   if (!M || !app || !B || window.RUBIK_DELIVERY) return;
-  const X = window.FloorPlanPdfMeasurementExport;
+  const X = window.FloorPlanPdfMeasurementExport, C = window.FloorPlanPdfRevisionCompare;
   const t = (es, en, zh) => typeof LANG === 'string' && LANG === 'en' ? en : typeof LANG === 'string' && LANG === 'zh' ? zh : es;
   const safeName = name => window.FloorPlanDisplayName?.(name) || String(name).replace(/[\u3400-\u9fff]/g, '');
   const unit = id => ({m2: 'm²', m: 'm', unit: t('ud', 'pcs', '件')})[id];
@@ -31,6 +31,9 @@
     'incompatible-scale': () => t('La segunda cota difiere más del 2 %. Revisa la escala antes de medir.', 'The second reference differs by more than 2%. Check the scale before measuring.', '第二参考值误差超过 2%。请先检查比例。'),
     'already-bound': () => t('Esta medición ya justifica otra partida.', 'This measurement already belongs to another item.', '此测量已用于另一预算项。'),
     binding: () => t('Elige una partida con la misma unidad o crea una nueva con nombre.', 'Choose an item with the same unit or name a new item.', '请选择相同单位的预算项或为新预算项命名。'),
+    comparison: () => t('Elige dos revisiones en orden y confirma que las hojas corresponden.', 'Choose two revisions in order and confirm that the sheets correspond.', '按顺序选择两个修订并确认图纸对应。'),
+    'comparison-frame': () => t('Las hojas tienen distinto encuadre, escala de página o rotación. Requieren registro previo.', 'The sheets have different page bounds, scale or rotation. Register them before comparing.', '图纸的范围、比例或旋转不同，请先配准。'),
+    'comparison-limit': () => t('Este proyecto ha alcanzado el límite de comparaciones guardadas.', 'This project has reached its saved comparison limit.', '此项目已达到保存比较的上限。'),
     storage: () => t('No se pudieron guardar o verificar los datos de medición.', 'Measurement data could not be saved or verified.', '无法保存或验证测量数据。'),
   };
   const errorText = error => errors[error?.code]?.() || errors.storage();
@@ -71,6 +74,7 @@
   const pageLabel = el('label', sourceRow);
   const zoom = el('select', null, {id: 'pdfMeasurementZoom'});
   const zoomLabel = el('label', sourceRow);
+  const compareOpen = button(sourceRow, '', openComparison, 'pdfComparisonOpen');
   const statusLine = el('p', dialog, {className: 'pdfm-status', id: 'pdfMeasurementStatus'});
   statusLine.setAttribute('role', 'status');
   const columns = el('div', dialog, {className: 'pdfm-columns'});
@@ -110,6 +114,42 @@
     window.FloorPlanBudgetUI?.open();
   }, 'pdfMeasurementBudget');
 
+  const compareDialog = el('dialog', document.body, {className:'ai-render-dialog pdfm-dialog', id:'pdfComparisonDialog'});
+  const compareHead = el('div', compareDialog, {className:'ai-render-head'});
+  const compareTitle = el('h2', compareHead, {id:'pdfComparisonTitle'});
+  compareDialog.setAttribute('aria-labelledby', compareTitle.id);
+  const compareClose = button(compareHead, '', () => compareDialog.close());
+  const compareControls = el('div', compareDialog, {className:'pdfm-row'});
+  const handles = ['Before','After'].map(part => ({
+    revLabel: el('label',compareControls), rev: el('select',null,{id:'pdfComparison'+part+'Revision'}),
+    pageLabel: el('label',compareControls), page: el('select',null,{id:'pdfComparison'+part+'Page'}),
+  }));
+  const compareStatus = el('p', compareDialog, {className:'pdfm-status', id:'pdfComparisonStatus'});
+  compareStatus.setAttribute('role','status');
+  const viewControls = el('div', compareDialog, {className:'pdfm-row'});
+  const compareZoomButton = button(viewControls, '', () => setComparisonZoom(previews.dataset.zoom !== 'true'), 'pdfComparisonZoom');
+  const previews = el('div', compareDialog, {className:'pdfm-comparison'});
+  const previewSheets = handles.map(() => {
+    const figure = el('figure',previews);
+    const frame = el('div',figure,{className:'pdfm-comparison-frame'});
+    return {frame,image:el('canvas',frame),caption:el('figcaption',figure)};
+  });
+  const compareActions = el('div', compareDialog, {className:'pdfm-row'});
+  const aligned = el('input',null,{type:'checkbox', id:'pdfComparisonAligned'});
+  const alignLabel = el('label',compareActions);
+  const compareRun = button(compareActions, '', () => {
+    try { compareInk(); }
+    catch (error) {
+      comparisonResult = null;
+      compareSave.disabled = true;
+      comparisonStatus(errorText(error),true);
+    }
+  }, 'pdfComparisonRun');
+  const compareRows = el('ul', compareDialog, {id:'pdfComparisonResults'});
+  const compareSave = button(compareDialog, '', saveComparison, 'pdfComparisonSave');
+  compareSave.classList.add('primary');
+  let comparisonTicket = 0, comparisonInput, comparisonResult, comparisonBusy = false;
+
   let owner, returnTo, focusFrom, session = 0, rendering = 0, busy = false, rendered = false, task, pdf, viewport, snap = [];
   let activeHash, pageNo = 1, primary, check, config, draft = [], outer = null, holes = [], selected;
 
@@ -130,6 +170,7 @@
     svg.setAttribute('aria-label', t('Plano PDF y trazados', 'PDF page and traces', 'PDF 图纸和轨迹'));
     upload.textContent = t('Adjuntar PDF o nueva revisión', 'Attach PDF or new revision', '附加 PDF 或新修订');
     close.textContent = t('Cerrar', 'Close', '关闭');
+    compareOpen.textContent = t('Comparar revisiones', 'Compare revisions', '比较修订');
     labelText(revLabel, revisions, t('Revisión del PDF', 'PDF revision', 'PDF 修订'));
     labelText(pageLabel, pages, t('Hoja', 'Sheet', '页'));
     labelText(zoomLabel, zoom, t('Zoom del plano', 'Plan zoom', '图纸缩放'));
@@ -161,6 +202,8 @@
     optionList(revisions, doc().revisions.slice().reverse().map(r => [r.hash, 'R' + r.number + ' · ' + safeName(r.name)]), activeHash);
     optionList(pages, Array.from({length: revision?.pages || 0}, (_, i) => [String(i+1), (i+1) + ' / ' + revision.pages]), String(pageNo));
     revLabel.hidden = pageLabel.hidden = !revision;
+    compareOpen.hidden = !C || doc().revisions.length < 2;
+    compareOpen.disabled = busy;
     zoomLabel.hidden = !rendered;
     viewer.hidden = !rendered;
     side.hidden = !revision;
@@ -364,6 +407,170 @@
   zoom.onchange = () => { sheet.style.width = +zoom.value * 100 + '%'; };
   tool.onchange = () => { draft = []; drawOverlay(); update(); };
 
+  function comparisonStatus(message, bad = false) {
+    compareStatus.textContent = message;
+    compareStatus.dataset.error = String(bad);
+  }
+
+  function compareReferences() {
+    return handles.map(({rev,page}) => ({hash:rev.value,page:Number(page.value)}));
+  }
+
+  function updateComparePages(handle, page) {
+    const revision = byHash(handle.rev.value);
+    const count = revision?.pages || 0;
+    optionList(handle.page, Array.from({length:count}, (_,i) => [String(i+1),String(i+1)]),
+      String(Math.max(1,Math.min(count,page))));
+  }
+
+  function setComparisonZoom(zoomed) {
+    previews.dataset.zoom = String(zoomed);
+    compareZoomButton.setAttribute('aria-pressed',String(zoomed));
+    compareZoomButton.textContent = t('Ampliar hojas','Zoom sheets','放大图纸');
+    previewSheets.forEach(({frame}) => frame.scrollTo(0,0));
+  }
+
+  function openComparison() {
+    if (busy || compareDialog.open) return;
+    const revisions = doc().revisions, active = byHash(activeHash);
+    const base = active && active !== revisions.at(-1) ? active : revisions.at(-2);
+    const next = revisions.at(-1);
+    if (!base || !next) return;
+    compareTitle.textContent = compareOpen.textContent;
+    compareClose.textContent = close.textContent;
+    compareRun.textContent = t('Detectar cambios', 'Detect changes', '检测变化');
+    compareSave.textContent = t('Guardar comparación', 'Save comparison', '保存比较');
+    labelText(alignLabel,aligned,t('Estas hojas muestran la misma planta y están alineadas.',
+      'These sheets show the same plan and are aligned.', '这些图纸显示同一平面并已对齐。'));
+    handles.forEach((handle,i) => {
+      labelText(handle.revLabel,handle.rev,i ? t('Revisión nueva','New revision','新修订') : t('Revisión anterior','Earlier revision','旧修订'));
+      labelText(handle.pageLabel,handle.page,i ? t('Hoja nueva','New sheet','新图纸') : t('Hoja anterior','Earlier sheet','旧图纸'));
+      optionList(handle.rev,revisions.map(r => [r.hash,'R'+r.number+' · '+safeName(r.name)]),(i ? next : base).hash);
+      updateComparePages(handle,pageNo);
+      handle.rev.onchange = () => {updateComparePages(handle,Number(handle.page.value)); prepareComparison();};
+      handle.page.onchange = prepareComparison;
+    });
+    compareDialog.showModal();
+    prepareComparison();
+  }
+
+  function makeCanvas(width,height) {
+    return el('canvas',null,{width,height});
+  }
+
+  async function renderComparisonSheet(ref) {
+    const {loaded} = await documentTask(await sourceBytes(byHash(ref.hash)));
+    try {
+      const pdf = await loaded.promise, page = await pdf.getPage(ref.page);
+      const vp = page.getViewport({scale:1});
+      if (![vp.width,vp.height].every(v => v >= 20 && v <= 20000)) throw err('pdf');
+      const display = page.getViewport({scale:Math.min(3,C.MAX_SIDE / Math.max(vp.width,vp.height))});
+      const image = makeCanvas(Math.ceil(display.width),Math.ceil(display.height));
+      await page.render({canvasContext:image.getContext('2d',{willReadFrequently:true}),viewport:display,background:'#fff'}).promise;
+      return {image, frame:{view:page.view,rotate:page.rotate,userUnit:page.userUnit}, size:[vp.width,vp.height]};
+    } finally { await loaded.destroy(); }
+  }
+
+  function showCompareSheet(index, image, ref, rects, cols) {
+    const {image:target,caption} = previewSheets[index], ctx = target.getContext('2d');
+    target.width = image.width; target.height = image.height;
+    ctx.drawImage(image,0,0);
+    ctx.fillStyle = index ? '#00836373' : '#bb275173';
+    rects?.forEach((value,i) => {
+      if (value) ctx.fillRect(i % cols * C.TILE,Math.floor(i / cols) * C.TILE,C.TILE,C.TILE);
+    });
+    caption.textContent = provenance(byHash(ref.hash),ref.page) + ' · ' + (index
+      ? t('Añadido en verde','Added in green','绿色为新增') : t('Retirado en rosa','Removed in pink','粉色为移除'));
+    target.setAttribute('aria-label',caption.textContent);
+  }
+
+  async function prepareComparison() {
+    const ticket = ++comparisonTicket, refs = compareReferences(), version = signature(app.project);
+    const current = () => ticket === comparisonTicket && compareDialog.open && owner === scope();
+    const [before,after] = refs;
+    comparisonInput = comparisonResult = null;
+    previews.hidden = viewControls.hidden = true;
+    setComparisonZoom(false);
+    compareRows.replaceChildren();
+    aligned.checked = false;
+    aligned.disabled = compareRun.disabled = compareSave.disabled = true;
+    if (byHash(before.hash)?.number >= byHash(after.hash)?.number) return comparisonStatus(errors.comparison(),true);
+    comparisonStatus(t('Preparando las dos hojas…','Preparing both sheets…','正在准备两张图纸…'));
+    try {
+      const first = await renderComparisonSheet(before);
+      if (!current()) return;
+      const second = await renderComparisonSheet(after);
+      if (!current()) return;
+      showCompareSheet(0,first.image,before);
+      showCompareSheet(1,second.image,after);
+      previews.hidden = viewControls.hidden = false;
+      if (!C.sameFrame(first.frame,second.frame)) throw err('comparison-frame');
+      comparisonInput = {first,second,before,after,version};
+      aligned.disabled = false;
+      comparisonStatus(t('Comprueba ambas hojas antes de detectar cambios.','Check both sheets before detecting changes.','检测变化前请检查两张图纸。'));
+    } catch (error) {
+      if (current()) comparisonStatus(errorText(error),true);
+    }
+  }
+
+  aligned.onchange = () => {
+    compareRun.disabled = !aligned.checked || !comparisonInput;
+    compareSave.disabled = !aligned.checked || !comparisonResult;
+  };
+
+  function compareInk() {
+    if (!comparisonInput || !aligned.checked || comparisonBusy) return;
+    const {first,second,before,after,version} = comparisonInput;
+    if (owner !== scope() || signature(app.project) !== version) return comparisonStatus(errors.stale(),true);
+    const {width,height} = first.image;
+    const pixels = image => image.getContext('2d').getImageData(0,0,width,height).data;
+    const result = C.differences(pixels(first.image),pixels(second.image),width,height);
+    const measurements = M.comparisonMeasurements(doc(),before);
+    const affected = C.affected(result,first.size,width,height,measurements,makeCanvas);
+    showCompareSheet(0,first.image,before,result.removed,result.cols);
+    showCompareSheet(1,second.image,after,result.added,result.cols);
+    compareRows.replaceChildren(...measurements.map(m => {
+      const binding = doc().bindings.find(row => row.measurementId === m.id);
+      const message = affected.includes(m.id) ? t('Revisar medición','Review measurement','请复查测量')
+        : t('Sin cambio detectado en el trazado','No visible change detected on trace','轨迹未检测到可见变化');
+      return text('li',null,(binding?.title ? safeName(binding.title) : kindLabel(m.kind)) + ' · ' + amount(m.value,m.unit) + ' · ' + message);
+    }));
+    comparisonResult = {before,after,method:C.METHOD,affected};
+    compareSave.disabled = false;
+    const summary = measurements.length
+      ? affected.length + ' / ' + measurements.length + ' ' + t('mediciones para revisar.','measurements to review.','个测量待复查。')
+      : t('La hoja anterior no tiene mediciones aplicadas.','The earlier sheet has no applied measurements.','旧图纸没有已应用的测量。');
+    comparisonStatus(summary + ' ' + t('Se conservan las cantidades y precios aplicados.','Applied quantities and prices are preserved.','已应用的数量与价格保持不变。'));
+  }
+
+  async function saveComparison(event) {
+    if (!comparisonResult || !aligned.checked || comparisonBusy) return;
+    const ticket = comparisonTicket;
+    comparisonBusy = true;
+    const controls = [compareClose,aligned,compareRun,compareSave,...handles.flatMap(h => [h.rev,h.page])];
+    controls.forEach(control => {control.disabled = true;});
+    try {
+      await write(comparisonInput.version,event,d => M.saveComparison(d,comparisonResult));
+      if (compareDialog.open && ticket === comparisonTicket) {
+        compareDialog.close();
+        setStatus(t('Comparación guardada. Consulta los avisos en Presupuestar.','Comparison saved. Check notices in Budget.','比较已保存，请在预算中查看提示。'));
+      }
+    } catch (error) {
+      if (compareDialog.open && ticket === comparisonTicket) comparisonStatus(errorText(error),true);
+    } finally {
+      comparisonBusy = false;
+      controls.forEach(control => {control.disabled = false;});
+    }
+  }
+
+  compareDialog.addEventListener('cancel',event => { if (comparisonBusy) event.preventDefault(); });
+  compareDialog.addEventListener('close',() => {
+    if (compareDialog.open) return;
+    comparisonTicket++;
+    comparisonInput = comparisonResult = null;
+    if (dialog.open) compareOpen.focus({preventScroll:true});
+  });
+
   function mark(name, attrs) {
     const n = document.createElementNS('http://www.w3.org/2000/svg', name);
     for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, v);
@@ -468,6 +675,7 @@
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     session++;
+    if (compareDialog.open) compareDialog.close();
     rendering++;
     task?.destroy().catch(() => {});
     task = pdf = null;

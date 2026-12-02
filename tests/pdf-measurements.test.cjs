@@ -98,3 +98,49 @@ test('PDF replaces model quantity without duplicating it or changing BC3 price, 
   const missing={...source('pdf-first'),key:'absent'};
   assert.equal(D.draft(project,{labels,pdfQuantities:[missing]}).budget.items.length,before.items.length);
 });
+
+test('ink comparison distinguishes added and removed marks, and ignores isolated pixels', () => {
+  const C = require('../js/pdf-revision-compare.js');
+  const before = new Uint8ClampedArray(12 * 4 * 4).fill(255);
+  const after = before.slice();
+  const paint = (image,x,y) => image.fill(0,(y*12+x)*4,(y*12+x)*4+3);
+  for (const x of [0,1,2]) paint(after,x,0);
+  for (const x of [4,5,6]) paint(before,x,0);
+  paint(after,9,3);
+  const result = C.differences(before,after,12,4);
+  assert.deepEqual([...result.added],[1,0,0]);
+  assert.deepEqual([...result.removed],[0,1,0]);
+  assert.deepEqual(result.changed,[0,1]);
+  assert.deepEqual(C.differences(before,before,12,4).changed,[]);
+  const frame = {view:[0,0,612,792],rotate:0,userUnit:1};
+  assert.ok(C.sameFrame(frame,{...frame,view:[0,0,612,792]}));
+  assert.equal(C.sameFrame(frame,{...frame,view:[1,0,613,792]}),false);
+  assert.equal(C.sameFrame(frame,{...frame,rotate:90}),false);
+  assert.equal(C.sameFrame(frame,{...frame,userUnit:2}),false);
+});
+
+test('comparison stays attached to the original applied measurement and does not change the binding', () => {
+  const ledger = makeLedger();
+  const source = M.record(ledger,raw,'pdf-first');
+  const replacement = M.record(ledger,{...raw,hash:another,page:2},'pdf-second');
+  M.record(ledger,{...raw,page:2},'pdf-other-sheet');
+  M.bind(ledger,'floor:mat_wood',source.id,'m2','Roble');
+  const p = {...project,extensions:{[M.KEY]:ledger}};
+  const before = {hash,page:1};
+  const after = {hash:another,page:2};
+  const request = {before,after,method:'visible-ink-v1'};
+  const pdf = {projectId:p.id,measurementId:source.id,...before};
+  assert.throws(()=>M.saveComparison(ledger,{...request,after:before,affected:[]}),code('comparison'));
+  assert.throws(()=>M.saveComparison(ledger,{...request,affected:['pdf-other-sheet']}),code('comparison'));
+  assert.equal(M.comparisonNotice(p,pdf),null);
+  const applied = structuredClone(ledger.bindings);
+  M.saveComparison(ledger,{...request,affected:[source.id]});
+  assert.deepEqual(M.comparisonNotice(JSON.parse(JSON.stringify(p)),pdf),{revision:2,page:2});
+  assert.equal(M.comparisonNotice(p,{...pdf,page:2}),null);
+  assert.deepEqual(ledger.bindings,applied);
+  M.saveComparison(ledger,{...request,affected:[source.id,source.id]});
+  assert.equal(ledger.comparisons.length,1);
+  assert.deepEqual(ledger.comparisons[0].affected,[source.id]);
+  M.bind(ledger,'floor:mat_wood',replacement.id,'m2','Roble');
+  assert.equal(M.comparisonNotice(p,{projectId:p.id,measurementId:replacement.id,...after}),null);
+});
