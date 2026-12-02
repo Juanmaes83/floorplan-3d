@@ -6,6 +6,7 @@
 (function(root,factory){const api=factory(typeof module==='object'?require('./quantity-core.js'):root.FloorPlanQuantities,typeof module==='object'?require('./budget-core.js'):root.FloorPlanBudget);if(typeof module==='object'&&module.exports)module.exports=api;else root.FloorPlanBudgetDraft=api;})(typeof self!=='undefined'?self:this,function(Q,B){
  'use strict';
  if(!Q||!B)throw Error('FloorPlanBudgetDraft requires FloorPlanQuantities and FloorPlanBudget.');
+ const Finish=typeof module==='object'?require('./finish-takeoff-core.js'):globalThis.FloorPlanFinishTakeoff;
  const worst=list=>list.includes('unavailable')?'unavailable':list.includes('estimated')?'estimated':'measured';
  const sum=(parts,field)=>{const ok=parts.filter(p=>p[field].value!==null);if(!ok.length)return null;return {value:ok.reduce((n,p)=>n+p[field].value,0),status:worst(parts.map(p=>p[field].status)),complete:parts.every(p=>p[field].complete)};};
  const quantity=(v,unit,ref)=>v&&v.value!==null&&v.value>0?B.quantityFrom7A({value:v.value,unit,status:v.status==='unavailable'?'estimated':v.status,complete:!!v.complete,ref}):null;
@@ -13,7 +14,26 @@
  function lines(project,{name=v=>v,labels}){
   const q=Q.home(project).quantities,out=[],materials=new Map((project.materials||[]).map(m=>[m.id,m]));
   for(const f of q.floorMaterials||[]){const m=materials.get(f.materialId);const qq=quantity({value:f.areaM2,status:f.status,complete:f.complete},'m2',{scope:'floorMaterial',materialId:f.materialId});if(qq)out.push({key:`floor:${f.materialId}`,tariffKey:`floor:${m?.appearance?.preset||f.materialId}`,chapter:'floors',description:`${labels.floor} ${m?name(m.name):f.materialId}`,quantity:qq,waste:5});}
-  const per=quantity({value:q.roomPerimeter.lengthM,status:q.roomPerimeter.status,complete:q.roomPerimeter.complete},'m',{scope:'roomPerimeter'});if(per)out.push({key:'skirting',tariffKey:'skirting',chapter:'floors',description:labels.skirting,quantity:per,waste:5});
+  const prefs=Finish?.settings(project);
+  const finishes=prefs&&(prefs.net||prefs.joints||prefs.purchases?.length)?Finish.calculate(project,q):null;
+  const measured=(value,unit,status,ref)=>B.quantityFrom7A({value,unit,status:value===null?'unavailable':status,complete:value!==null,ref});
+  const per=prefs?.net
+   ?measured(finishes.skirting.complete?finishes.skirting.netM:null,'m',finishes.skirting.status,{scope:'netSkirting',rooms:finishes.rooms})
+   :quantity({value:q.roomPerimeter.lengthM,status:q.roomPerimeter.status,complete:q.roomPerimeter.complete},'m',{scope:'roomPerimeter'});
+  if(per)out.push({key:'skirting',tariffKey:'skirting',chapter:'floors',description:prefs?.net?(labels.netSkirting||'Rodapié neto'):labels.skirting,quantity:per,waste:5});
+  if(prefs?.joints)out.push({key:'finish:joints',chapter:'floors',description:labels.joints||'Juntas entre acabados',
+   quantity:measured(finishes.joints.complete?finishes.joints.totalM:null,'m',finishes.joints.status,{scope:'finishJoints',transitions:finishes.joints.rows}),waste:0});
+  for(const entry of prefs?.purchases||[]){
+   let recipe;try{recipe=Finish.recipe(entry.recipe);}catch{continue;}
+   const source=finishes.floorMaterials.find(f=>f.materialId===entry.materialId),material=materials.get(entry.materialId);
+   let purchase=null;
+   if(material&&source?.complete){try{purchase=Finish.purchase(recipe,source.areaM2);}catch{/* Outside the supported purchase range. */}}
+   const pack=recipe.pack+' '+(recipe.unit==='m2'?'m²':recipe.unit==='unit'?(labels.purchaseUnit||'ud'):recipe.unit);
+   const desc=(labels.packDescription||((s,m,p)=>s+' · '+m+' · '+p))(name(recipe.name),name(material?.name||entry.materialId),pack);
+   out.push({key:Finish.itemKey(entry.materialId,recipe),chapter:'floors',description:desc,
+    quantity:measured(purchase?.packages??null,'unit',source?.status,{scope:'finishRecipe',materialId:entry.materialId,
+     recipe,baseAreaM2:source?.areaM2??null,purchase}),waste:0});
+  }
   const standing=['existing','new'].map(s=>q.wallsByStatus[s]).filter(w=>w&&w.count>0);
   const paint=standing.length?sum(standing,'wallSurfaceNetArea'):null;const pq=paint&&quantity(paint,'m2',{scope:'walls',statuses:['existing','new'],field:'wallSurfaceNetArea'});if(pq)out.push({key:'paint',tariffKey:'paint',chapter:'walls',description:labels.paint,quantity:pq,waste:0});
   const nw=q.wallsByStatus.new;if(nw?.count){const v=quantity(nw.faceNetArea,'m2',{scope:'walls',statuses:['new'],field:'faceNetArea'});if(v)out.push({key:'partition-new',tariffKey:'partition-new',chapter:'partitions',description:labels.newWalls,quantity:v,waste:3});}
