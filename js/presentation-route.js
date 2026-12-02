@@ -5,11 +5,13 @@
  const furnitureBlocks=(o,x,y,pad)=>{if(o.type==='rug')return false;const dx=x-o.position.x,dy=y-o.position.y,a=(o.rotationDeg||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return Math.abs(dx*c+dy*s)<o.size.widthMm/2+pad&&Math.abs(-dx*s+dy*c)<o.size.depthMm/2+pad;};
  const center=room=>{if(room.at&&inside(room.poly,...room.at))return room.at;const xs=room.poly.map(p=>p[0]),ys=room.poly.map(p=>p[1]),box=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];return inside(room.poly,...box)?box:room.poly[0];};
  function plan(project,geometry,roomId,options={}){
-  const room=geometry?.rooms?.find(r=>r.id===roomId&&r.poly.length>=3),door=geometry?.doors?.find(d=>d.entry);
+  // options.origin ([x,y] mm): NAV-3D Waypoint plans from the visitor's current position instead of the entrance.
+  const from=Array.isArray(options.origin)&&options.origin.length===2&&options.origin.every(Number.isFinite)?options.origin:null;
+  const room=geometry?.rooms?.find(r=>r.id===roomId&&r.poly.length>=3),door=from?null:geometry?.doors?.find(d=>d.entry);
   if(!room)return{kind:'unavailable',code:'no_room',reason:'Estancia sin polígono válido.'};
-  if(!door)return{kind:'unavailable',code:'no_entry',reason:'No hay puerta de entrada identificada.'};
-  if(door.height!==undefined&&door.height<1.85)return{kind:'unavailable',code:'low_entry',reason:'La entrada es demasiado baja para el recorrido.'};
-  const target=center(room),origin=door.rect.center,cell=options.cellMm||200,clearance=options.clearanceMm||220;
+  if(!from&&!door)return{kind:'unavailable',code:'no_entry',reason:'No hay puerta de entrada identificada.'};
+  if(door&&door.height!==undefined&&door.height<1.85)return{kind:'unavailable',code:'low_entry',reason:'La entrada es demasiado baja para el recorrido.'};
+  const target=center(room),origin=from||door.rect.center,cell=options.cellMm||200,clearance=options.clearanceMm||220;
   // The search grid follows the dominant wall direction (length-weighted, modulo 90°), so rotated plans keep
   // door openings aligned with cells. An axis-aligned plan gets angle 0 and the original grid.
   const bins=new Float64Array(90);for(const w of geometry.walls){if(w.status==='demolished'||!w.spanMm)continue;const deg=((Math.round((w.angle||0)*180/Math.PI)%90)+90)%90;bins[deg]+=w.spanMm;}

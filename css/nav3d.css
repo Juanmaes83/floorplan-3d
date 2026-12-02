@@ -61,3 +61,56 @@
   .nav3d.open{max-height:min(calc(100% - 16px),var(--nav3d-visible-height,100dvh))}
   .nav3d.open .nav3d-toggle{flex:none}
 }
+
+/* NAV-3D Waypoint (js/nav3d-ui.js): el destino vive en el ÚNICO minimapa. La guía y sus acciones quedan fuera del panel
+   plegable, así «Ocultar plano» no esconde a dónde vas. El dibujo sigue dejando pasar el dedo a la escena (UX-22):
+   solo los botones reciben toques. */
+.nav3d-map-room.dest{fill:#f4d9a8;stroke:#8a5a12;stroke-width:80}
+.nav3d-map-route{fill:none;stroke:#1f4d9d;stroke-width:90;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:240 160}
+.nav3d-map-dest{fill:#8a5a12;stroke:#fff;stroke-width:45}
+.nav3d-map-dest[data-state=unreachable]{fill:#9b2c2c}
+.nav3d-map-dest[data-state=arrived]{fill:#1d6b3f}
+.nav3d-way{display:grid;gap:4px;margin-top:6px;pointer-events:auto}
+.nav3d-way-status{margin:0;font-size:12px;line-height:1.35;font-weight:600;color:#1f3f7a;overflow-wrap:anywhere}
+.nav3d-way-status:empty{display:none}
+.nav3d-way[data-state=unreachable] .nav3d-way-status,.nav3d-way[data-state=invalidated] .nav3d-way-status{color:#8a2525}
+.nav3d-way[data-state=arrived] .nav3d-way-status{color:#1d6b3f}
+.nav3d-way-actions{display:flex;flex-wrap:wrap;gap:4px}
+.nav3d-way[hidden],.nav3d-way-actions[hidden],.nav3d-dest[hidden]{display:none}
+.nav3d-way-actions .btn{flex:1 1 auto;min-height:36px;padding:4px 8px;font-size:12px;border:1px solid var(--line,#d8d2c8)}
+.nav3d-way-actions .btn:disabled{opacity:.5;cursor:not-allowed}
+.nav3d-way .btn:focus-visible,.nav3d-dest .btn:focus-visible{outline:2px solid #103f9d;outline-offset:2px}
+.nav3d-dest{position:absolute;top:60px;right:236px;z-index:65;width:min(340px,calc(100% - 260px));max-height:calc(100% - 80px);display:flex;flex-direction:column;gap:6px;padding:10px;
+  background:rgba(255,253,249,.98);border:1px solid var(--line,#d8d2c8);border-radius:12px;box-shadow:0 10px 34px #2b282440;font-size:13px;color:var(--ink,#1f1d1a)}
+.nav3d-dest-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav3d-dest-head h2{margin:0;font-size:15px}
+.nav3d-dest-head .btn{min-height:36px;border:1px solid var(--line,#d8d2c8)}
+.nav3d-dest-entry{display:flex;padding-bottom:6px;border-bottom:1px solid #ece7df}.nav3d-dest-entry .btn{flex:1;min-width:0;min-height:36px;white-space:normal;border:1px solid var(--line,#d8d2c8)}
+.nav3d-dest-list{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:8px}
+.nav3d-dest-level h3{margin:4px 0;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted,#6b6257)}
+.nav3d-dest-level ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.nav3d-dest-level li{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid #ece7df}
+.nav3d-dest-name{font-weight:600;overflow-wrap:anywhere}
+.nav3d-dest-level .btn{min-height:36px;padding:2px 8px;font-size:12px;border:1px solid var(--line,#d8d2c8)}
+.nav3d-dest-level .btn.primary{background:#1f4d4f;color:#fff;border-color:#1f4d4f}
+@media (max-width:699px),(max-height:500px){
+  .nav3d-map:has(.nav3d-way[data-state]:not([data-state=none])){width:min(200px,calc(100% - 16px))}
+  .nav3d-way-actions .btn{min-height:44px;flex:1 1 0;min-width:0;padding:2px 6px}
+  .nav3d-way-actions{flex-wrap:nowrap}
+  .nav3d-dest-entry .btn{min-height:44px}
+  .nav3d-dest{position:fixed;top:auto;left:8px;right:8px;bottom:8px;width:auto;max-height:min(62dvh,calc(100dvh - 16px));z-index:65}
+  .nav3d-dest-level li{grid-template-columns:1fr;gap:6px}
+  .nav3d-dest-level li .btn{min-height:44px}
+}
+@media (max-height:500px){.nav3d-dest{left:auto;width:min(420px,60%);top:8px;max-height:calc(100dvh - 16px)}.nav3d-dest-level li{grid-template-columns:1fr auto auto}}
+/* Teléfono en horizontal: el plano no baja hasta «Salir del recorrido» ni el joystick (abajo). nav3d-ui.js mide el hueco
+   libre y fija max-height; aquí el dibujo es lo que encoge cuando la guía del destino ocupa más. */
+@media (max-height:500px){
+  .nav3d-map:not(.collapsed):not([hidden]){display:flex;flex-direction:column}
+  .nav3d-map:not(.collapsed) .nav3d-map-panel{display:flex;flex-direction:column;min-height:0;flex:1 1 auto;overflow:hidden}
+  .nav3d-map:not(.collapsed) .nav3d-map-toggle,.nav3d-map:not(.collapsed) .nav3d-way{flex:none}
+  .nav3d-map:not(.collapsed) .nav3d-map-panel[hidden]{display:none}
+  .nav3d-map:not(.collapsed) svg{height:auto;flex:1 1 80px;min-height:36px}
+  .nav3d-map-toggle{min-height:36px}
+  .nav3d-way-status{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
