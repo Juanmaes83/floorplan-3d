@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 1 - C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+  ---
+  duration_ms: 21514.687478
+  ...
+# Subtest: C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 2 - C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+  ---
+  duration_ms: 18347.528592
+  ...
+# Subtest: C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+ok 3 - C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+  ---
+  duration_ms: 10385.501572
+  ...
+# Subtest: C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+ok 4 - C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+  ---
+  duration_ms: 15815.307046
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 66327.520898

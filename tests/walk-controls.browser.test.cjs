@@ -98,12 +98,13 @@ test('desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return
  const overlay=await page.locator('#walkOverlay').isVisible();
  assert.ok(record(vp,'Esc','pausa: libera el ratón, vuelve el panel y no se mueve',JSON.stringify({locked:p1.locked,overlay,moved:Math.round(dist(p0.p,p1.p))}),!p1.locked&&overlay&&dist(p0.p,p1.p)<5,await shot('esc')));
  // Focus in a text field: typing does not walk.
- await page.locator('#walkOverlay').click();await page.keyboard.press('Escape');await page.waitForTimeout(200);
+ // §5.1 (aprobado): en pausa solo la tarjeta recibe el clic; se reanuda con «Reanudar recorrido» (#walkStart).
+ await page.locator('#walkStart').click();await page.keyboard.press('Escape');await page.waitForTimeout(200);
  // The header search («¿Qué quieres hacer?») opens a dialog with a text field: typing W there must not walk.
  await tap('#actionSearchBtn');const field=page.locator('#editorActionInput');await field.waitFor();const f0=await where();await hold(['KeyW'],600);const f1=await where();
  const typed=await field.inputValue();assert.ok(record(vp,'Foco en un campo de texto','escribe en el campo y no camina',JSON.stringify({moved:Math.round(dist(f0.p,f1.p)),typed}),dist(f0.p,f1.p)<5&&/w/i.test(typed),await shot('focus')));await field.fill('');await page.keyboard.press('Escape');await page.waitForTimeout(300);
- // Resume: a click on the panel captures the pointer again and W moves.
- await page.locator('#walkOverlay').click();await page.waitForTimeout(300);const r0=await where();await hold(['KeyW'],700);const r1=await where();
+ // Resume: «Reanudar recorrido» captures the pointer again and W moves (§5.1: a click elsewhere keeps the pause).
+ await page.locator('#walkStart').click();await page.waitForTimeout(300);const r0=await where();await hold(['KeyW'],700);const r1=await where();
  assert.ok(record(vp,'Reanudar (clic)','vuelve a capturar el ratón y W mueve',JSON.stringify({locked:r1.locked,moved:Math.round(dist(r0.p,r1.p))}),r1.locked&&dist(r0.p,r1.p)>80,await shot('resume')));
  // Leave with «Vista aérea» and come back with «Recorrer»: back at the start, nothing of the project changed.
  const before=await page.evaluate(()=>JSON.stringify(FloorPlanApp.project));await page.keyboard.press('Escape');await tap('[data-mode="orbit"]');await page.waitForTimeout(800);
@@ -178,7 +179,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
   return {title:o.querySelector('h3').textContent,what:o.querySelector('#wo1').textContent,keys:o.querySelector('#wo2').textContent+' | '+o.querySelector('#wo3').textContent,note:o.querySelector('#wo4').textContent,
    hint:document.querySelector('#hint3d').textContent,primary:[...o.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent),inView:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
    contrast:{title:ratio(getComputedStyle(o.querySelector('h3')).color,bg),body:ratio(getComputedStyle(o.querySelector('#wo2')).color,bg),note:ratio(getComputedStyle(o.querySelector('#wo4')).color,bg)}};});
- const ok=panel.title==='Recorre la vivienda'&&/Visita libre/.test(panel.what)&&/Presentar mi vivienda/.test(panel.note)&&panel.primary.length===1&&panel.primary[0]==='Empezar el recorrido'&&panel.inView&&Math.min(...Object.values(panel.contrast))>=4.5&&(mobile?!/WASD/.test(panel.hint):/WASD/.test(panel.hint));
+ const ok=panel.title==='Recorre la vivienda'&&/Visita libre/.test(panel.what)&&/Presentar mi vivienda/.test(panel.note)&&panel.primary.length===1&&panel.primary[0]===(mobile?'Empezar el recorrido':'Activar mirada con el ratón')&&panel.inView&&Math.min(...Object.values(panel.contrast))>=4.5&&(mobile?!/WASD/.test(panel.hint):/WASD/.test(panel.hint));
  assert.ok(record(vp,'Panel de entrada','dice qué es, cómo moverse aquí y cómo enseñarla con paradas; un botón; contraste ≥ 4,5:1; cabe en pantalla; la ayuda superior coincide con el dispositivo',JSON.stringify(panel),ok,await shot('entry-panel')),JSON.stringify(panel));
  if(!mobile){
   await page.locator('#walkStart').click();await page.waitForTimeout(300);

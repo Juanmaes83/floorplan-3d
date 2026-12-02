@@ -1,0 +1,15 @@
+aislado 1 # pass 1 # fail 0 
+aislado 2 # pass 1 # fail 0 
+aislado 3 # pass 1 # fail 0 
+aislado 4 # pass 1 # fail 0 
+aislado 5 # pass 1 # fail 0 
+aislado 6 # pass 1 # fail 0 
+aislado 7 # pass 1 # fail 0 
+aislado 8 # pass 1 # fail 0 
+aislado 9 # pass 1 # fail 0 
+aislado 10 # pass 1 # fail 0 
+visita-3d-controles 1 # pass 5 # fail 0 
+visita-3d-controles 2 # pass 5 # fail 0 
+visita-3d-controles 3 # pass 5 # fail 0 
+c05-visita-movil # pass 4 # fail 0 
+DONE
