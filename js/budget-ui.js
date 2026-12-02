@@ -143,6 +143,7 @@
   if(geoMissing.length){const li=el('li',tx(`${geoMissing.length} ${geoMissing.length===1?'cantidad del plano no disponible':'cantidades del plano no disponibles'}: sin importe hasta medirlas.`,`${geoMissing.length} plan quantit${geoMissing.length===1?'y':'ies'} not available: no amount until measured.`,`${geoMissing.length} 个图纸数量不可用。`),warn);li.dataset.kind='geometric-missing';}
   if(comPending.length){const li=el('li',tx(`${comPending.length} ${comPending.length===1?'partida comercial':'partidas comerciales'} de «Mis catálogos» con la cantidad pendiente de medición: sin importe hasta indicar la cantidad en su unidad.`,`${comPending.length} commercial item${comPending.length===1?'':'s'} from «My catalogues» with the quantity pending measurement: no amount until the quantity is set in its unit.`,`${comPending.length} 个“我的目录”商业条目数量待测量。`),warn);li.dataset.kind='commercial-pending';}
   if(!warn.children.length)el('li',tx('Todas las partidas tienen precio revisado.','Every item has a reviewed price.','所有条目均已审核。'),warn,'is-ok');
+  window.FloorPlanPdfMeasurementUI?.renderBreakdown?.(dialog,c.lines,{collapsed:true});
   try{window.RubikCat04?.budgetSections?.(dialog,state);}catch(e){console.warn('[Presupuesto] CAT-04:',e?.message||e);}
   const row=el('div',undefined,dialog,'tour-video-actions');
   const keep=btn(tx('Guardar mis precios en la tarifa del estudio','Save my prices to the studio tariff','保存到工作室价目'),row);keep.id='budgetTariff';

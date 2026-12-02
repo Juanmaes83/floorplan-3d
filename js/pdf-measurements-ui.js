@@ -21,6 +21,9 @@
   const reviewLine = m => reviewName(m.kind) + (m.kind === 'dimension' ? ' · ' + amount(m.metres,'m') : '');
   const reviewText = value => String(value || '').replace(typeof LANG === 'string' && LANG === 'zh'
     ? /[\u0000-\u001f]/g : /[\u0000-\u001f\u3400-\u9fff\uf900-\ufaff\u{20000}-\u{323af}]/gu,' ').trim();
+  const noRoom = () => t('Sin estancia asignada','No room assigned','未分配房间');
+  const roomName = room => room ? (window.FloorPlanDisplayName?.(room.name,'room') || safeName(room.name)
+    || t('Estancia','Room','房间')) : noRoom();
   const legend = (r, m) => safeName(r.name) + ' · ' + provenance(r, m.page) + ' · ' + amount(m.value, m.unit);
   const err = code => Object.assign(new Error(code), {code});
   const errors = {
@@ -48,6 +51,7 @@
     'review-limit': () => t('Se ha alcanzado el límite de marcas de esta hoja o proyecto.', 'This sheet or project has reached its mark limit.', '已达到此页或项目的标记上限。'),
     'review-mark': () => t('La marca ya no está disponible en esta hoja.', 'This mark is no longer available on this sheet.', '该标记已不在此页。'),
     'review-pending': () => t('Hay una aclaración pendiente en la medición propuesta o en la que justifica la partida. Resuélvela en su hoja de origen.', 'The proposed or applied measurement has a pending clarification. Resolve it on its source sheet.', '建议或已应用的测量有待澄清项。请回到源图纸处理。'),
+    'room-assignment': () => t('Selecciona una estancia del plano activo.', 'Choose a room from the active plan.', '请选择当前平面的房间。'),
     storage: () => t('No se pudieron guardar o verificar los datos de medición.', 'Measurement data could not be saved or verified.', '无法保存或验证测量数据。'),
   };
   const errorText = error => errors[error?.code]?.() || errors.storage();
@@ -120,6 +124,16 @@
   const marksHeading = el('h3',side);
   const marksList = el('ul',side,{className:'pdfm-review-list',id:'pdfReviewMarks'});
   const form = el('div', side, {className: 'pdfm-binding'});
+  const roomControls = el('div',form,{className:'pdfm-row'});
+  const roomSelect = el('select',null,{id:'pdfMeasurementRoom'});
+  const roomLabel = el('label',roomControls);
+  const roomSave = button(roomControls,'',event => {
+    const measurementId = selected, roomId = roomSelect.value;
+    run(async () => {
+      await write(signature(app.project),event,(d,project) => M.assignRoom(project,d,measurementId,roomId));
+      setStatus(t('Estancia de la medición actualizada.','Measurement room updated.','测量房间已更新。'));
+    });
+  },'pdfMeasurementRoomSave');
   const item = el('select', null, {id: 'pdfMeasurementItem'});
   const itemLabel = el('label', form);
   const newName = el('input', null, {id: 'pdfMeasurementItemName', maxLength: 100});
@@ -201,6 +215,8 @@
     labelText(targetLabel,noteTarget,t('Medición que requiere aclaración','Measurement requiring clarification','待澄清的测量'));
     marksHeading.textContent = t('Marcas de revisión','Review marks','审阅标记');
     labelText(snapLabel, snapToggle, t('Ajustar a extremos vectoriales', 'Snap to vector endpoints', '吸附到矢量端点'));
+    labelText(roomLabel,roomSelect,t('Estancia de la medición','Measurement room','测量所属房间'));
+    roomSave.textContent = t('Guardar estancia','Save room','保存房间');
     labelText(itemLabel, item, t('Partida para esta medición', 'Item for this measurement', '此测量的预算项'));
     labelText(nameLabel, newName, t('Nombre de la partida', 'Item name', '预算项名称'));
     savedHeading.textContent = t('Mediciones de esta hoja', 'Measurements on this sheet', '本页测量');
@@ -316,6 +332,12 @@
     form.hidden = !m;
     goBudget.disabled = busy;
     if (!m) return;
+    const rooms = app.project.rooms ?? [];
+    const assigned = M.measurementRoom(app.project,m)?.id || '';
+    optionList(roomSelect,[['',noRoom()],...rooms.map(room => [room.id,roomName(room)])],assigned);
+    roomSelect.disabled = busy || !rendered;
+    roomSave.disabled = true;
+    roomSelect.onchange = () => {roomSave.disabled = busy || roomSelect.value === assigned;};
     const candidates = window.FloorPlanBudgetUI?.current()?.budget.items.filter(line => line.quantity.unit === m.unit) || [];
     const existing = doc().bindings.find(row => row.measurementId === selected);
     const prior = item.value || existing?.itemId;
@@ -359,7 +381,7 @@
       validateOwner();
       const commit = app.applyExtension(project => {
         const next = structuredClone(M.read(project));
-        result = change(next);
+        result = change(next,project);
         project.extensions = {...project.extensions, [M.KEY]: next};
         return {ok: true, project};
       }, {requireSave: true, requireCurrentLibrary: true});
@@ -1003,7 +1025,46 @@
     } finally { await loaded.destroy(); }
   }
 
-  window.FloorPlanPdfMeasurementUI = {open, budgetQuantities, openReviewAnnex,
+  function renderBreakdown(parent,lines,{collapsed = false} = {}) {
+    const data = M.breakdown(app.project,lines);
+    if (!data.groups.length) return;
+    const title = t('Mediciones PDF por hoja y estancia','PDF measurements by sheet and room','按图纸和房间的 PDF 测量');
+    const panel = el(collapsed ? 'details' : 'section',parent,{className:'pdfm-breakdown'});
+    text(collapsed ? 'summary' : 'h2',panel,title);
+    const scroll = el('div',panel,{className:'pdfm-breakdown-table'});
+    const table = el('table',scroll);
+    table.setAttribute('aria-label',title);
+    const headers = el('tr',el('thead',table));
+    const labels = [t('Hoja y estancia','Sheet and room','图纸和房间'),t('Partida','Budget item','预算项'),
+      t('Medición aplicada','Applied measurement','已应用测量'),t('Con merma','With waste','含损耗')];
+    for (const label of labels) text('th',headers,label).scope = 'col';
+    const subtotal = (row, entries) => {
+      for (const key of ['value','budgetValue'])
+        text('td',row,entries.map(item => amount(item[key],item.unit)).join(' · ')).className = 'pdfm-breakdown-num';
+    };
+    for (const {revision,page,room,items,totals} of data.groups) {
+      const rows = el('tbody',table);
+      const group = el('tr',rows);
+      const heading = text('th',group,provenance(revision,page)+' · '+roomName(room));
+      heading.colSpan = 2;
+      heading.scope = 'rowgroup';
+      subtotal(group,totals);
+      for (const line of items) {
+        const row = el('tr',rows);
+        row.dataset.pdfBreakdownItem = line.id;
+        text('td',row,'');
+        text('th',row,safeName(line.description)).scope = 'row';
+        subtotal(row,[line]);
+      }
+    }
+    const totals = el('tr',el('tfoot',table));
+    const label = text('th',totals,t('Total por unidad','Total by unit','按单位合计'));
+    label.scope = 'row';
+    label.colSpan = 2;
+    subtotal(totals,data.totals);
+  }
+
+  window.FloorPlanPdfMeasurementUI = {open, budgetQuantities, openReviewAnnex, renderBreakdown,
     hasReviewAnnex:item => reviewAnnexOptions(item).length > 0, labelFor(item) {
     const record = M.origin(app.project, item.id);
     return isCurrentSource(record,item) ? legend(record.revision,record.measurement) : null;

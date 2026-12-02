@@ -106,6 +106,7 @@
     }
    }
   }
+  pdf?.renderBreakdown?.(paper,report.lines);
   el('p',NOTE(),paper,'econ-foot');return v;}
  // Compact economic page for the A4 dossier and the B1 client file (same C4 layer, same report).
  function section(page,variant='client'){const cur=current();

@@ -267,7 +267,7 @@ async function main() {
     assert.match(await compare.locator('#pdfComparisonResults').innerText(),/Remate de la planta alta.*Sin cambio detectado en el trazado/);
     await compare.locator('#pdfComparisonSave').click();
     await status(page,'Comparación guardada');
-    const r2 = await snapshot(page,id);
+    let r2 = await snapshot(page,id);
     assert.deepEqual(r2.ledger.comparisons[1].affected,[]);
     assert.equal(r2.item.quantity.value,14);
     assert.equal(r2.item.quantity.source.pdf.hash,hashes.second);
@@ -277,8 +277,46 @@ async function main() {
     assert.equal(r2.net,350);
     await page.locator('#pdfMeasurementBudget').click();
     assert.equal(await row.locator('[data-pdf-comparison-notice]').count(),0);
+    const budgetBreakdown = budget.locator('.pdfm-breakdown');
+    await budgetBreakdown.locator('summary').click();
+    assert.match(await budgetBreakdown.innerText(),/R2 · Hoja 1 · Sin estancia asignada/);
     await row.getByRole('button',{name:'Ver medición de origen'}).click();
     await status(page,'R2 · Hoja 1');
+    const room = page.locator('#pdfMeasurementRoom');
+    const roomId = await room.locator('option').nth(1).getAttribute('value');
+    const assignedName = await room.locator('option').nth(1).textContent();
+    assert.doesNotMatch(assignedName,/[\u3400-\u9fff]/u);
+    await room.selectOption(roomId);
+    await page.locator('#pdfMeasurementRoomSave').click();
+    await status(page,'Estancia de la medición actualizada');
+    const assigned = await snapshot(page,id);
+    assert.deepEqual(assigned.item,r2.item);
+    assert.equal(assigned.net,r2.net);
+    assert.equal(assigned.ledger.measurements.find(m=>m.id===r2.item.quantity.source.pdf.measurementId).roomId,roomId);
+    r2 = assigned;
+    await page.locator('#pdfMeasurementBudget').click();
+    const remateRow = budget.locator('tr[data-item]').filter({hasText:'Remate de la planta alta'});
+    await remateRow.locator('[data-field="waste"]').fill('10');
+    await remateRow.locator('[data-field="waste"]').press('Tab');
+    await page.evaluate(() => FloorPlanApp.persistence.requireSaved());
+    await budgetBreakdown.locator('summary').click();
+    const budgetTable = await budgetBreakdown.locator('table').innerText();
+    assert.ok(budgetTable.includes('R2 · Hoja 1 · '+assignedName));
+    assert.match(budgetTable,/R1 · Hoja 2 · Sin estancia asignada/);
+    const total = await budgetBreakdown.locator('tfoot').innerText();
+    assert.match(total,/14 m²/);
+    const remateQuantities = await page.evaluate(() => {
+      const {budget} = FloorPlanBudgetUI.current();
+      const item = FloorPlanBudget.calculateBudget(budget).lines.find(line => line.description === 'Remate de la planta alta');
+      const fmt = n => new Intl.NumberFormat('es-ES',{maximumFractionDigits:3}).format(n) + ' m';
+      return {id:item.id,applied:fmt(item.quantity.value),withWaste:fmt(item.budgetQuantity),waste:item.wastePercent};
+    });
+    assert.equal(remateQuantities.waste,10);
+    const entries = budgetBreakdown.locator('[data-pdf-breakdown-item="'+remateQuantities.id+'"] .pdfm-breakdown-num');
+    assert.deepEqual(await entries.allTextContents(),[remateQuantities.applied,remateQuantities.withWaste]);
+    assert.ok(total.includes(remateQuantities.applied) && total.includes(remateQuantities.withWaste));
+    await budgetBreakdown.scrollIntoViewIfNeeded();
+    await page.screenshot({path:path.join(output,'07-desglose-presupuesto.png')});
     await page.reload(); await projectReady(page);
     if(await page.locator('#welcomeDialog[open]').count())await page.keyboard.press('Escape');
     assert.deepEqual(await snapshot(page,id),r2);
@@ -290,6 +328,21 @@ async function main() {
     await annex.scrollIntoViewIfNeeded();
     const dossierItem = dossier.locator('.econ-trace li').filter({hasText:'Pavimento medido sobre plano'});
     assert.match(await dossierItem.innerText(),/R2 · Hoja 1 · 14 m²/);
+    const dossierBreakdown = dossier.locator('.pdfm-breakdown');
+    assert.equal(await dossierBreakdown.locator('table').innerText(),budgetTable);
+    await dossierBreakdown.scrollIntoViewIfNeeded();
+    await page.screenshot({path:path.join(output,'08-desglose-d4.png')});
+    if(engine==='chromium' && !mobile) {
+      const printed = page.waitForEvent('popup');
+      await dossier.locator('#econPrint').click();
+      const win = await printed;
+      const printedTable = win.locator('.pdfm-breakdown table');
+      await printedTable.waitFor();
+      assert.equal(await printedTable.innerText(),budgetTable);
+      assert.equal(await win.locator('.pdfm-breakdown [data-pdf-breakdown-item]').count(),2);
+      await win.pdf({path:path.join(output,'d4-desglose-impreso.pdf'),preferCSSPageSize:true,printBackground:true});
+      await win.close();
+    }
     await page.screenshot({path:path.join(output,'02-dossier-cliente.png')});
     const [download] = await Promise.all([page.waitForEvent('download'),dossierItem.getByRole('button',{name:'Descargar plano marcado'}).click()]);
     assert.equal(download.suggestedFilename(),'rubik-medicion-R2-hoja-1.pdf');
@@ -350,7 +403,7 @@ async function main() {
       engine,browser:browser.version(),authority,viewport,project:r2.project, entry:r2.entry,item:id,originalHashes:hashes,
       quantities:[r1.item.quantity.value,priced.quantity.value],price:priced.unitPrice,net:r2.net,review:priced.review.status,
       revision:priced.quantity.source.pdf,markedPdfHash:digest(await fs.readFile(pdf)),
-      rotatedRaster:true,staleTabBlocked:true,comparisonNoticeAfterReload:true,comparisonRejectsDifferentFrame:true,titleOnlyChangeLeavesMeasurementUnflagged:true,identicalReattachmentRestoresSource:true,pageErrors:errors,reviewAnnexHash:digest(reviewBytes),pendingBlocksAcrossRevisions:true,staleTabCannotAddMark:true,defaultAnnexSelectionEmpty:true,standardPdfPages:1,explicitAnnexPages:2,
+      rotatedRaster:true,staleTabBlocked:true,comparisonNoticeAfterReload:true,comparisonRejectsDifferentFrame:true,titleOnlyChangeLeavesMeasurementUnflagged:true,identicalReattachmentRestoresSource:true,pageErrors:errors,roomAssignmentAfterReload:true,identicalBudgetAndDossierBreakdown:true,breakdownNetUnchanged:r2.net,breakdownWasteCheck:remateQuantities,reviewAnnexHash:digest(reviewBytes),pendingBlocksAcrossRevisions:true,staleTabCannotAddMark:true,defaultAnnexSelectionEmpty:true,standardPdfPages:1,explicitAnnexPages:2,
     },null,2));
     console.log('PASS Analizar → Presupuestar → recarga → Dossier y PDF marcado', r2.net);
   } catch(error) {

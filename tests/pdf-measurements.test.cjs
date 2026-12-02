@@ -177,3 +177,26 @@ test('open clarification guards an applied line and the proposed measurement unt
     measurementId:old.id},'pdf-pending-2');
   assert.throws(()=>M.bind(d,'new-budget-item',old.id,'m2','Otra partida',true),code('review-pending'));
 });
+
+test('PDF breakdown uses only currently linked lines, grouping revisions, rooms and units', () => {
+  const d=makeLedger();
+  const first=M.record(d,raw,'pdf-pavimento-r1');
+  const second=M.record(d,{...raw,hash:another,page:1},'pdf-pavimento-r2');
+  const finish=M.record(d,{...raw,page:2,kind:'line',points:[[10,10],[110,10]],holes:[]},'pdf-remate');
+  const p={...project,extensions:{[M.KEY]:d}}, room=p.rooms[0];
+  const line=(id,m,revision,budgetQuantity=m.value) => ({id,description:id,budgetQuantity,quantity:{value:m.value,unit:m.unit,
+    source:{pdf:{projectId:p.id,measurementId:m.id,hash:m.hash,page:m.page,revision}}}});
+  M.bind(d,'pavimento',first.id,'m2','Pavimento');
+  M.bind(d,'remate',finish.id,'m','Remate');
+  assert.throws(()=>M.assignRoom(p,d,first.id,'room-from-another-plan'),code('room-assignment'));
+  M.assignRoom(p,d,second.id,room.id);
+  M.bind(d,'pavimento',second.id,'m2','Pavimento');
+  const input=[line('pavimento',second,2),line('remate',finish,1,4.4),line('pavimento',first,1),
+    {id:'wall',quantity:{unit:'m2',value:100,source:{scope:'model'}}}];
+  const result=M.breakdown(p,input);
+  assert.deepEqual(result.groups.map(g=>[g.revision.number,g.page,g.room?.id ?? null]),[[1,2,null],[2,1,room.id]]);
+  assert.deepEqual(result.totals,[{unit:'m2',value:11,budgetValue:11},{unit:'m',value:4,budgetValue:4.4}]);
+  assert.equal(M.breakdown({...p,rooms:[]},input).groups[1].room,null);
+  M.assignRoom(p,d,second.id,'');
+  assert.equal(M.breakdown(p,input).groups[1].room,null);
+});

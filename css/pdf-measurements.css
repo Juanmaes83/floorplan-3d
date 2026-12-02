@@ -50,5 +50,13 @@
 .pdfm-review-list p { margin: 4px 0; }
 .pdfm-dialog textarea { box-sizing: border-box; width: 100%; }
 .ai-render-dialog.pdfm-annex { width: min(620px, calc(100vw - 24px)); }
+.pdfm-breakdown { margin-block: 12px; }
+.pdfm-breakdown summary { cursor: pointer; font-weight: 650; }
+.pdfm-breakdown-table { overflow-x: auto; }
+.pdfm-breakdown table { width: 100%; border-collapse: collapse; }
+.pdfm-breakdown :is(th,td) { text-align: start; padding: 6px 8px; border-block-end: 1px solid var(--line,#b5c3c4); }
+.pdfm-breakdown tbody th[scope="row"] { font-weight: 400; }
+.pdfm-breakdown th[scope="rowgroup"], .pdfm-breakdown tfoot { background: var(--surface-sunken,#f0f3f4); }
+.pdfm-breakdown td.pdfm-breakdown-num { text-align: end; font-variant-numeric: tabular-nums; }
 .pdfm-annex-options { display: grid; gap: 8px; }
 .pdfm-annex-options label { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-start; overflow-wrap: anywhere; }

@@ -190,7 +190,7 @@
       const m = doc.measurements.find(row => row.id === binding.measurementId);
       const measurement = {...prepare(doc, m), id: m.id};
       const revision = doc.revisions.find(row => row.hash === m.hash);
-      return {binding, measurement, revision};
+      return {binding, measurement, revision, room:measurementRoom(project,m)};
     } catch { return null; }
   }
 
@@ -284,6 +284,48 @@
       (mark.kind !== 'clarification' || (mark.answer && mark.measurementId === measurement.id)));
   }
 
+  function measurementRoom(project, measurement) {
+    return (project.rooms ?? []).find(room => room.id === measurement.roomId) ?? null;
+  }
+
+  function assignRoom(project, doc, measurementId, roomId) {
+    const m = doc.measurements.find(row => row.id === measurementId);
+    if (!m || (roomId && !(project.rooms ?? []).some(room => room.id === roomId))) invalid('room-assignment');
+    if (roomId) m.roomId = roomId;
+    else delete m.roomId;
+  }
+
+  function breakdown(project, items) {
+    const groups = new Map(), totals = new Map();
+    const add = (sums,unit,value,budgetValue) => {
+      const current = sums.get(unit) ?? {value:0,budgetValue:0};
+      sums.set(unit,{value:current.value+value,budgetValue:current.budgetValue+budgetValue});
+    };
+    for (const item of items) {
+      const q = item.quantity, source = q?.source?.pdf;
+      if (source?.projectId !== project.id || !Number.isFinite(q.value) || !Number.isFinite(item.budgetQuantity)) continue;
+      const record = origin(project,item.id);
+      if (!record) continue;
+      const {revision,measurement:m,room} = record;
+      if (source.measurementId !== m.id || source.hash !== m.hash || source.page !== m.page ||
+        source.revision !== revision.number || q.unit !== m.unit || q.value !== m.value) continue;
+      const key = JSON.stringify([m.hash,m.page,room?.id ?? null]);
+      if (!groups.has(key)) groups.set(key,{revision,page:m.page,room,items:[],totals:new Map()});
+      const group = groups.get(key);
+      const budgetValue = item.budgetQuantity;
+      group.items.push({id:item.id,description:item.description,measurementId:m.id,unit:q.unit,value:q.value,budgetValue});
+      add(group.totals,q.unit,q.value,budgetValue);
+      add(totals,q.unit,q.value,budgetValue);
+    }
+    const subtotals = sums => [...sums].map(([unit,{value,budgetValue}]) =>
+      ({unit,value:Number(value.toFixed(3)),budgetValue:Number(budgetValue.toFixed(3))}));
+    return {
+      groups:[...groups.values()].sort((a,b) => a.revision.number-b.revision.number || a.page-b.page)
+        .map(group => ({...group,totals:subtotals(group.totals)})),
+      totals:subtotals(totals),
+    };
+  }
+
   return {KEY, CHAPTER, UNITS, assetKey, read, addRevision, calibration, measure, record, bind, origin,
-    comparisonMeasurements, saveComparison, comparisonNotice, reviewMarks, addReviewMark, resolveReviewMark, pendingClarification, annexMarks};
+    comparisonMeasurements, saveComparison, comparisonNotice, reviewMarks, addReviewMark, resolveReviewMark, pendingClarification, annexMarks, measurementRoom, assignRoom, breakdown};
 });
