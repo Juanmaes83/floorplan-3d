@@ -1,0 +1,68 @@
+[browser-select] webkit
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# Subtest: ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+not ok 1 - ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+  ---
+  duration_ms: 3408.8311
+  type: 'test'
+  location: 'C:\\Users\\temp123\\AppData\\Local\\Temp\\rubik-a0-g7-cc03e260\\tests\\a0-browser-residuals.browser.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ningún error de ResizeObserver llega a la ventana
+    + actual - expected
+
+    + [
+    +   'ResizeObserver loop completed with undelivered notifications.'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'ResizeObserver loop completed with undelivered notifications.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\temp123\AppData\Local\Temp\rubik-a0-g7-cc03e260\tests\a0-browser-residuals.browser.test.cjs:110:10)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+not ok 2 - ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+  ---
+  duration_ms: 3747.6035
+  type: 'test'
+  location: 'C:\\Users\\temp123\\AppData\\Local\\Temp\\rubik-a0-g7-cc03e260\\tests\\a0-browser-residuals.browser.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ningún error de ResizeObserver llega a la ventana
+    + actual - expected
+
+    + [
+    +   'ResizeObserver loop completed with undelivered notifications.'
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'ResizeObserver loop completed with undelivered notifications.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\temp123\AppData\Local\Temp\rubik-a0-g7-cc03e260\tests\a0-browser-residuals.browser.test.cjs:110:10)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7374.8668
