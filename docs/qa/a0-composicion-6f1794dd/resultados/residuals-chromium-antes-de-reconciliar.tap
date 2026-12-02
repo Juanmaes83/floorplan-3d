@@ -1,0 +1,280 @@
+TAP version 13
+# Subtest: fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+ok 1 - fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+  ---
+  duration_ms: 8798.851429
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+not ok 2 - ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3930.511238
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '161px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '161px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+not ok 3 - ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4342.03999
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '161px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '161px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+not ok 4 - ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3791.519881
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '161px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '161px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+not ok 5 - ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3342.329352
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '248px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '248px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+not ok 6 - ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3201.538574
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '248px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '248px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+not ok 7 - ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4399.955529
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '248px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '248px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 8 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3885.148427
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '161px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '161px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 9 - ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3899.2289
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '161px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '161px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 10 - ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 8027.038602
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '161px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '161px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+not ok 11 - ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 2943.850804
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '248px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '248px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+not ok 12 - ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3017.501509
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '248px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '248px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+not ok 13 - ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 9743.405497
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:65:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    --professional-nav-bottom converge
+
+    '248px' !== '0px'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '0px'
+  actual: '248px'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:78:30)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 1
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63808.512467

@@ -1,0 +1,230 @@
+[browser-select] webkit
+[browser-select] viewport 390x844
+TAP version 13
+# [browser-select] webkit
+# [browser-select] viewport 390x844
+# Subtest: R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+not ok 1 - R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 1741.772615
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:24:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:25:32)
+  ...
+# Subtest: R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+not ok 2 - R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 1542.104707
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:41:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:42:32)
+  ...
+# Subtest: R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+not ok 3 - R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 1638.267023
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:70:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:71:32)
+  ...
+# Subtest: R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+not ok 4 - R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 1606.679515
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:83:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:84:32)
+  ...
+# Subtest: R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+not ok 5 - R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 1700.513466
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:24:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:25:32)
+  ...
+# Subtest: R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+not ok 6 - R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 1987.971179
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:41:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:42:32)
+  ...
+# Subtest: R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+not ok 7 - R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 1677.51686
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:70:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:71:32)
+  ...
+# Subtest: R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+not ok 8 - R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 1752.557174
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:83:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:84:32)
+  ...
+# Subtest: R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+not ok 9 - R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+  ---
+  duration_ms: 1690.302438
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:105:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:106:30)
+  ...
+# Subtest: A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+not ok 10 - A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 1627.036944
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:130:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:131:32)
+  ...
+# Subtest: A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+not ok 11 - A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 1770.558188
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:130:3'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:131:32)
+  ...
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+not ok 12 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 1806.026046
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:153:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:67)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:154:30)
+  ...
+# Subtest: A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+not ok 13 - A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+  ---
+  duration_ms: 1672.577481
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:188:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:189:30)
+  ...
+# Subtest: A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+not ok 14 - A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+  ---
+  duration_ms: 698.805786
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:212:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:42107/evolucion/index.html?source=library&entry=ent_a0_evo&subject=project:prj_a0_evo", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-writer-fence.browser.test.cjs:219:16)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 0
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23324.203851

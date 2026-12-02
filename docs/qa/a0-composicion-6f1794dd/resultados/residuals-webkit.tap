@@ -1,0 +1,203 @@
+[browser-select] webkit
+TAP version 13
+# [browser-select] webkit
+# Subtest: fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+not ok 1 - fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+  ---
+  duration_ms: 1798.435949
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.editor (<scratchpad>/wt-a0/tests/r02a/editor-kit.cjs:20:14)
+    async TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:27:29)
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+not ok 2 - ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1650.875563
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:14)
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+not ok 3 - ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1626.995971
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:14)
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+not ok 4 - ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1572.054029
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:14)
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+not ok 5 - ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1650.137647
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:14)
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+not ok 6 - ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1998.392061
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:14)
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+not ok 7 - ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1698.001302
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: Page crashed
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:46555/", waiting until "load"[22m
+
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:14)
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 8 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 2061.312945
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:64)
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 9 - ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1685.316423
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:64)
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+not ok 10 - ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1693.973281
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:64)
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+not ok 11 - ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1822.713334
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:64)
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+not ok 12 - ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 1783.378831
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:64)
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+not ok 13 - ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 2001.234864
+  type: 'test'
+  location: '<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:67:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Target page, context or browser has been closed'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    enterFullEditor (<scratchpad>/wt-a0/tests/editor-fixture.cjs:3:13)
+    TestContext.<anonymous> (<scratchpad>/wt-a0/tests/a0-browser-residuals.browser.test.cjs:72:64)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 0
+# fail 13
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23412.37469
