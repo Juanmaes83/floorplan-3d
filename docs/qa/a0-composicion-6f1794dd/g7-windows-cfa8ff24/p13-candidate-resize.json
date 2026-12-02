@@ -1,0 +1,266 @@
+[
+  {
+    "reason": "before resize",
+    "t": 27517,
+    "stage": [
+      360,
+      800
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": false,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "frame",
+    "t": 27520,
+    "stage": [
+      360,
+      800
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": false,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "ResizeObserver",
+    "t": 27520,
+    "stage": [
+      360,
+      800
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": false,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "data-moving,disabled",
+    "t": 27537,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "true",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "window resize",
+    "t": 27542,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "true",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "frame",
+    "t": 27543,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "true",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "data-moving,disabled,disabled",
+    "t": 27612,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "ResizeObserver",
+    "t": 27617,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "frame",
+    "t": 27619,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "disabled",
+    "t": 27684,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      360,
+      800,
+      1
+    ],
+    "aspect": 0.45,
+    "moving": "false",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "frame",
+    "t": 28410,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      844,
+      390,
+      1
+    ],
+    "aspect": 2.164102564102564,
+    "moving": "false",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  },
+  {
+    "reason": "before close",
+    "t": 118442,
+    "stage": [
+      844,
+      390
+    ],
+    "canvas": [
+      844,
+      390,
+      1
+    ],
+    "aspect": 2.164102564102564,
+    "moving": "false",
+    "disabled": true,
+    "context": true,
+    "light": "fallback",
+    "detail": [],
+    "reveal": "off",
+    "route": "off",
+    "story": false
+  }
+]
