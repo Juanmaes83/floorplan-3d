@@ -26,11 +26,7 @@ test('§9 · escritorio 1440×900: un control de proyecto, fila 2 de tarea, cada
   assert.equal(await page.locator('.perla-r2 #editHistory').count(),1,'deshacer/rehacer con la tarea actual');
   assert.equal(await page.locator('.perla-r2 #uploadPlanBtn:visible, .perla-r2 #exportJsonQuick:visible').count(),0,'importar y descargar pasan al menú de proyecto');
   // Menú con teclado: abre, enfoca la primera acción, flechas, Escape devuelve el foco.
-  // El foco lo pone el evento `toggle` del <details> (js/perla-editor-ui.js), que el navegador entrega en otra tarea, después
-  // de que el menú ya sea visible: se espera a que llegue a la primera acción antes de comprobarlo (en un runner lento la
-  // lectura inmediata veía aún el <summary>: '' !== 'pmOpenOther').
   await page.locator('#perlaProjectMenu > summary').focus();await page.keyboard.press('Enter');await page.waitForSelector('#pmOpenOther:visible');
-  await page.waitForFunction(()=>document.activeElement?.id==='pmOpenOther',null,{timeout:10000});
   assert.equal(await page.evaluate(()=>document.activeElement.id),'pmOpenOther');await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.id),'pmUpload');
   const labels=await page.locator('#perlaProjectMenu .perla-pm-item b').allInnerTexts();
   assert.deepEqual(labels.slice(0,5),['Abrir otro proyecto…','Subir plano o proyecto…','Crear copia','Crear variante','Descargar proyecto JSON']);
