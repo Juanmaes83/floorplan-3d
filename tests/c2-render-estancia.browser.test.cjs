@@ -281,3 +281,48 @@ test('C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al con
  assert.equal(await page.evaluate(()=>FloorPlanApp.entryId),entry1,'sigue en el proyecto nuevo');
  assert.ok(!CJK.test(await visibleText(page)),'sin chino visible');assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
+
+test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara',{timeout:900000},async t=>{
+ const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);
+ let downloads=0;page.on('download',()=>downloads++);
+ await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D&&window.FloorPlanAIRender&&FloorPlanApp.project);
+ const entry0=await page.evaluate(()=>FloorPlanApp.entryId);
+ await page.evaluate(()=>setView('3d'));await page.locator('#renderFlowOpen3d').click();await page.locator('#renderFlowCamera').waitFor();await idle(page);
+ const ai=page.locator('#aiRenderDialog'),status=()=>ai.locator('#aiRenderStatus').innerText(),STALE=/esta imagen no se descarga ni se usa/;
+ // El cambio y su reverso: la revisión se deriva del contenido, así que revertir devuelve la MISMA revisión (y la captura vuelve a ser vigente).
+ const edit=d=>page.evaluate(d=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=d;return {ok:true,project:q};}),d);
+ const nothing=async n=>{await page.waitForTimeout(1500);assert.equal(downloads,n,'no sale ningún archivo');};
+ await page.locator('#renderFlowCard-'+await cardIndex(page,/^Dormitorio principal$/)).click();await page.locator('#renderFlowCapture').click();await idle(page);
+ await page.locator('#renderFlow-output-ai').click();await page.locator('#renderFlowAIOpen').click();await ai.waitFor();
+ await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');
+ // Dos resultados de la misma vista (dos estilos): hay alternativas, descargas 2K/4K y «Descargar render IA».
+ await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>FloorPlanAIRender.results.length===1);
+ await ai.locator('#aiRenderStyle').selectOption('scandinavian');await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>FloorPlanAIRender.results.length===2);
+ assert.equal(g.ai.length,2);await ai.locator('#aiRenderDownload-2k').waitFor();assert.equal(await ai.locator('#aiRenderAlternatives button').count(),2);
+ // Con la vista vigente, la descarga funciona (control).
+ const ok=page.waitForEvent('download');await ai.locator('#aiRenderDownload').click();assert.match((await ok).suggestedFilename(),/^rubik-sota-render-ia-dormitorio-principal\.png$/);downloads=0;
+ // 1 · Otra revisión con el resultado a la vista: «Descargar render IA» no descarga y el resultado se retira.
+ await edit(10);await ai.locator('#aiRenderDownload').click();await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));
+ await nothing(0);assert.equal(await ai.locator('figure.is-ai').count(),0);assert.equal(await ai.locator('#aiRenderDownload').count(),0);await shot(page,'c2-g-1-revision-descarga');
+ // 2 · 2K: vuelve la revisión (resultado en caché, sin petición nueva) → otra revisión → 2K rechazado.
+ await edit(-10);await ai.locator('#aiRenderGo').click();await ai.locator('#aiRenderDownload-2k').waitFor();assert.equal(g.ai.length,2,'el resultado vigente sale de la caché, sin petición');
+ await edit(10);await ai.locator('#aiRenderDownload-2k').click();await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));await nothing(0);
+ // 3 · Alternativa: volver a una imagen anterior con otra revisión tampoco la muestra.
+ await edit(-10);await ai.locator('#aiRenderGo').click();await ai.locator('#aiRenderAlternatives button').first().waitFor();
+ await edit(10);await ai.locator('#aiRenderAlternatives button').first().click();assert.match(await status(),STALE);assert.equal(await ai.locator('figure.is-ai').count(),0);assert.equal(g.ai.length,2);
+ // 4 · Render: la captura es de otra revisión; su «Después» no se compara.
+ await ai.locator('#aiRenderClose').click();await page.locator('#renderFlowDialog[open]').waitFor();
+ // (FloorPlanAIRender.results sólo expone los resultados de la entrada, proyecto y revisión abiertos.)
+ assert.match(await page.locator('#renderFlowOutput .render-flow-stale').innerText(),/La captura es de otra revisión/);assert.equal(await page.locator('#renderFlowCompare figure.is-ai').count(),0);
+ assert.equal(await page.locator('#renderFlowAIOpen').isDisabled(),true);assert.deepEqual(await page.evaluate(()=>FloorPlanAIRender.results.length),0);
+ await shot(page,'c2-g-2-render-sin-despues');
+ // 5 · Otro proyecto (copia, la MISMA revisión) con el resultado a la vista: no se descarga con el título del proyecto nuevo.
+ await edit(-10);await page.keyboard.press('Escape');await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
+ await page.locator('#renderFlowOpen3d').click();await idle(page);await page.locator('#renderFlowCard-'+await cardIndex(page,/^Dormitorio principal$/)).click();
+ await page.locator('#renderFlowCapture').click();await idle(page);await page.locator('#renderFlow-output-ai').click();await page.locator('#renderFlowAIOpen').click();await ai.waitFor();
+ await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>FloorPlanAIRender.results.length===3);await ai.locator('#aiRenderDownload').waitFor();
+ await page.evaluate(()=>FloorPlanApp.duplicateActive());await page.waitForFunction(e=>FloorPlanApp.entryId!==e,entry0);
+ await ai.locator('#aiRenderDownload').click();await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));await nothing(0);
+ assert.equal(await ai.locator('figure.is-ai').count(),0);await shot(page,'c2-g-3-proyecto-descarga');
+ assert.equal(g.ai.length,3,'ningún cambio de vigencia provoca una petición');assert.ok(!CJK.test(await visibleText(page)));assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
+});
