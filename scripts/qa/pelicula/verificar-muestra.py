@@ -28,7 +28,8 @@ def _main(ctx):
         json.dump({'comprobaciones': chk, 'todas': False}, open(salida, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         print('NO MP4: existe resultados/muestra/muestra.mp4'); print(f'0/1 · diagnóstico: {salida}'); return 1
     smp = guion.get('sample') or {}; f0, f1 = smp.get('frames', [None, None]); n = (f1 - f0 + 1) if f0 is not None else 0
-    ok('guion: la muestra es una transición del propio guion', smp.get('shots') == ['walls', 'openings'] and n > 0, smp)
+    TRAMO = {'pieza-a-pieza': ['walls', 'openings'], 'maqueta-abierta': ['furniture', 'enter'], 'desde-el-paisaje': ['access', 'door']}
+    ok('guion: la muestra es la transición del propio guion para su efecto', smp.get('shots') == TRAMO.get(guion.get('effect')) and n > 0, {'efecto': guion.get('effect'), **smp})
     ok('informe: manifiesto, guion y kit = los del ZIP', rep['package']['manifestSha256'] == sha(f'{zipdir}/manifest.json') and (rep.get('guion') or {}).get('sha256') == sha(f'{zipdir}/rubik-pelicula-guion.json') and rep['script']['sha256'] == sha(f'{zipdir}/rubik_blender_rodaje.py'),
        {'manifiesto': rep['package']['manifestSha256'][:12], 'guion': (rep.get('guion') or {}).get('sha256', '')[:12], 'kit': rep['script']['sha256'][:12]})
     ok('informe: perfil revisión 1280×720', rep.get('profile') == 'revision' and rep.get('resolution') == [1280, 720], [rep.get('profile'), rep.get('resolution'), rep.get('samples')])

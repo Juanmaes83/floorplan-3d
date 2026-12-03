@@ -13,7 +13,8 @@ import argparse, collections, hashlib, json, struct, sys
 
 def _main(ctx):
     ap = argparse.ArgumentParser(); ap.add_argument('zipdir'); ap.add_argument('app'); ap.add_argument('salida')
-    ap.add_argument('--kit-esperado'); ap.add_argument('--rodaje'); a = ap.parse_args()
+    ap.add_argument('--kit-esperado'); ap.add_argument('--rodaje'); ap.add_argument('--efecto', default='pieza-a-pieza'); a = ap.parse_args()
+    EF = a.efecto
     try:
         app = json.load(open(a.app, encoding='utf-8'))
         P = lambda n: open(f"{a.zipdir}/{n}", 'rb').read()
@@ -25,8 +26,8 @@ def _main(ctx):
     src = man.get('source', {}); film = man.get('film') or {}; rv = guion.get('revision') or {}
     ok('manifiesto: proyecto = el abierto al exportar', src.get('projectId') == app['projectId'], [src.get('projectId'), app['projectId']])
     ok('manifiesto: huella canónica del proyecto = la de la app', src.get('observedProjectSha256') == app['canonicalSha256'], [src.get('observedProjectSha256'), app['canonicalSha256']])
-    ok('manifiesto: película declarada = Pieza a pieza · revision', film.get('effect') == 'pieza-a-pieza' and film.get('profile') == 'revision', film)
-    ok('guion: efecto y perfil', guion.get('effect') == 'pieza-a-pieza' and guion.get('profile') == 'revision', [guion.get('effect'), guion.get('profile')])
+    ok(f'manifiesto: película declarada = {EF} · revision', film.get('effect') == EF and film.get('profile') == 'revision', film)
+    ok('guion: efecto y perfil', guion.get('effect') == EF and guion.get('profile') == 'revision', [guion.get('effect'), guion.get('profile')])
     ok('guion: revisión (proyecto, entrada, fecha) = la abierta al exportar', rv.get('projectId') == app['projectId'] and rv.get('entryId') == app['entryId'] and rv.get('updatedAt') == app['updatedAt'],
        {'guion': {k: rv.get(k) for k in ('projectId', 'entryId', 'updatedAt')}, 'app': {k: app.get(k) for k in ('projectId', 'entryId', 'updatedAt')}})
     gsha = hashlib.sha256(P('rubik-pelicula-guion.json')).hexdigest()
@@ -54,18 +55,20 @@ def _main(ctx):
         ok('rodaje: manifiesto = el del ZIP', r['package']['manifestSha256'] == res['manifestSha256'], r['package']['manifestSha256'])
         ok('rodaje: guion = el del ZIP', (r.get('guion') or {}).get('sha256') == gsha, (r.get('guion') or {}).get('sha256'))
         ok('rodaje: kit = el del ZIP', r['script']['sha256'] == kit, r['script']['sha256'])
-        ok('rodaje: efecto y perfil', (r.get('guion') or {}).get('efecto') == 'pieza-a-pieza' and r.get('profile') == 'revision', [(r.get('guion') or {}).get('efecto'), r.get('profile')])
-        PA = r.get('piezasAnimadas') or {}
-        for role, s in ref.items(): ok(f'rodaje: piezas animadas «{role}» = modelo', set(PA.get(role, [])) == s, {'animadas': len(PA.get(role, [])), 'modelo': len(s)})
-        E = r.get('encaje') or {}
-        ok('rodaje: cada pieza encaja en su posición y escala del modelo (≤ 0,5 mm, ≤ 1e-4)', E.get('piezas', 0) > 0 and E.get('posicionMaxErrorMm', 9e9) <= .5 and E.get('escalaMaxErrorRelativo', 9) <= 1e-4, E)
-        ok('rodaje: cada volumen de destino está centrado en su pieza encajada (≤ 1 mm)', E.get('volumenesDestino', 0) > 0 and E.get('destinoMaxDesvioMm', 9e9) <= 1, E)
-        G = {g['grupo']: g for g in (E.get('grupos') or [])}
-        ok('rodaje: en cada grupo con llegadas (muros, huecos, mobiliario) «… encajados» aparece después del último encaje y de la retirada de su última guía (medido en Blender)',
-           set(G) >= {'walls', 'openings', 'furniture'} and all(G[k].get('confirmacionDespuesDelEncaje') for k in ('walls', 'openings', 'furniture')),
-           {k: {c: G.get(k, {}).get(c) for c in ('ultimoEncaje', 'retiroUltimaGuia', 'primerFotogramaConfirmacion')} for k in ('walls', 'openings', 'furniture')})
-        RL = r.get('rotulosGrupo') or []; huecos = [y['on'] - x['off'] for x, y in zip(RL, RL[1:])]
-        ok('rodaje: relevo de rótulos sin solapes (cada uno termina antes de que aparezca el siguiente)', RL and all(h >= 1 for h in huecos), {'huecos': huecos})
+        ok('rodaje: efecto y perfil', (r.get('guion') or {}).get('efecto') == EF and r.get('profile') == 'revision', [(r.get('guion') or {}).get('efecto'), r.get('profile')])
+        if EF == 'pieza-a-pieza':   # piezas animadas, encaje y relevo de rótulos: propios de «Pieza a pieza»
+            PA = r.get('piezasAnimadas') or {}
+            for role, s in ref.items(): ok(f'rodaje: piezas animadas «{role}» = modelo', set(PA.get(role, [])) == s, {'animadas': len(PA.get(role, [])), 'modelo': len(s)})
+            E = r.get('encaje') or {}
+            ok('rodaje: cada pieza encaja en su posición y escala del modelo (≤ 0,5 mm, ≤ 1e-4)', E.get('piezas', 0) > 0 and E.get('posicionMaxErrorMm', 9e9) <= .5 and E.get('escalaMaxErrorRelativo', 9) <= 1e-4, E)
+            ok('rodaje: cada volumen de destino está centrado en su pieza encajada (≤ 1 mm)', E.get('volumenesDestino', 0) > 0 and E.get('destinoMaxDesvioMm', 9e9) <= 1, E)
+            G = {g['grupo']: g for g in (E.get('grupos') or [])}
+            ok('rodaje: en cada grupo con llegadas (muros, huecos, mobiliario) «… encajados» aparece después del último encaje y de la retirada de su última guía (medido en Blender)',
+               set(G) >= {'walls', 'openings', 'furniture'} and all(G[k].get('confirmacionDespuesDelEncaje') for k in ('walls', 'openings', 'furniture')),
+               {k: {c: G.get(k, {}).get(c) for c in ('ultimoEncaje', 'retiroUltimaGuia', 'primerFotogramaConfirmacion')} for k in ('walls', 'openings', 'furniture')})
+            RL = r.get('rotulosGrupo') or []; huecos = [y['on'] - x['off'] for x, y in zip(RL, RL[1:])]
+            ok('rodaje: relevo de rótulos sin solapes (cada uno termina antes de que aparezca el siguiente)', RL and all(h >= 1 for h in huecos), {'huecos': huecos})
+        RL = r.get('rotulosGrupo') or []; E = r.get('encaje') or {}
         res['rodaje'] = {'fotogramas': sorted(int(k) for k in r.get('frames', {})), 'encaje': E, 'rotulos': RL}
         res['rodaje']['fotogramas'] = [res['rodaje']['fotogramas'][0], res['rodaje']['fotogramas'][-1], len(res['rodaje']['fotogramas'])] if res['rodaje']['fotogramas'] else []
     res['comprobaciones'] = chk; res['todas'] = all(c['ok'] for c in chk)

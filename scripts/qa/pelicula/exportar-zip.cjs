@@ -1,6 +1,6 @@
 // Exporta desde RUBIK (interfaz real) el ZIP de «Pieza a pieza» y guarda lo que la app tenía abierto en ese momento.
 const path=require('path'),fs=require('fs/promises'),{createServer}=require('http'),{chromium}=require('playwright');
-const [root,out]=process.argv.slice(2);
+const [root,out]=process.argv.slice(2);const EFECTO=process.env.EFECTO||'pieza-a-pieza';   // pieza-a-pieza · maqueta-abierta · desde-el-paisaje
 (async()=>{await fs.mkdir(out,{recursive:true});const T={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.glb':'model/gltf-binary','.wasm':'application/wasm','.py':'text/plain','.sh':'text/plain','.bat':'text/plain','.txt':'text/plain'};
 const s=createServer(async(q,r)=>{try{const p=decodeURIComponent(new URL(q.url,'http://l').pathname),f=path.resolve(root,'.'+(p.endsWith('/')?p+'index.html':p));r.setHeader('Content-Type',T[path.extname(f)]||'application/octet-stream');r.end(await fs.readFile(f));}catch{r.writeHead(404);r.end();}});
 await new Promise(r=>s.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${s.address().port}/`;
@@ -8,8 +8,8 @@ const b=await chromium.launch({executablePath:process.env.CHROME,args:['--no-san
 const ctx=await b.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const page=await ctx.newPage();page.setDefaultTimeout(60000);const errs=[];page.on('pageerror',e=>errs.push(e.message));
 await page.route('**/*',r=>{const u=r.request().url();return u.startsWith(base)||u.startsWith('blob:')||u.startsWith('data:')?r.continue():r.abort();});
 await page.goto(base);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true'&&window.RubikPeliculaEfectos);
-await page.evaluate(()=>window.RubikPeliculaEfectos.openDeliver('pieza-a-pieza'));await page.waitForSelector('#peliculaEfectosDialog[open]');
-await page.locator('#peliculaDlgTab-pieza-a-pieza').click();await page.locator('#peliculaProfile').selectOption('revision');await page.locator('#peliculaConfirm').click();
+await page.evaluate(e=>window.RubikPeliculaEfectos.openDeliver(e),EFECTO);await page.waitForSelector('#peliculaEfectosDialog[open]');
+await page.locator('#peliculaDlgTab-'+EFECTO).click();await page.locator('#peliculaProfile').selectOption('revision');await page.locator('#peliculaConfirm').click();
 await page.screenshot({path:out+'/01-confirmar.png'});
 await page.locator('#peliculaGo').click();await page.waitForFunction(()=>document.querySelector('#sceneExportDialog[open]'));
 if(await page.locator('#sceneExportDialog').getAttribute('data-state')==='no3d'){await page.locator('#sePrimary').click();await page.waitForFunction(()=>document.querySelector('#sceneExportDialog').dataset.state==='idle',null,{timeout:120000});}
