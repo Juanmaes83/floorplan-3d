@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<scratchpad>/pieza/verificar-zip-0fbc5d37.py", line 72, in <module>
+    if __name__ == '__main__': sys.exit(main())
+                                        ~~~~^^
+  File "<scratchpad>/pieza/verificar-zip-0fbc5d37.py", line 68, in main
+    for c in chk: print(('OK ' if c['ok'] else 'NO ') + c['comprobacion'] + ('' if c['ok'] else '  ' + json.dumps(c['detalle'], ensure_ascii=False)[:300]))
+                  ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/encodings/cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2264' in position 65: character maps to <undefined>

@@ -1,0 +1,10 @@
+{
+ "comprobaciones": [
+  {
+   "comprobacion": "MP4: existe resultados/muestra/muestra.mp4",
+   "ok": false,
+   "detalle": "<scratchpad>/tmp.DWSqfniY6I/m1/muestra.mp4"
+  }
+ ],
+ "todas": false
+}

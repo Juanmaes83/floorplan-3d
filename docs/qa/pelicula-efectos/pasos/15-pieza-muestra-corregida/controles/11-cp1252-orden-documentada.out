@@ -1,0 +1,26 @@
+OK manifiesto: proyecto = el abierto al exportar
+OK manifiesto: huella canónica del proyecto = la de la app
+OK manifiesto: película declarada = Pieza a pieza · revision
+OK guion: efecto y perfil
+OK guion: revisión (proyecto, entrada, fecha) = la abierta al exportar
+OK manifiesto: huella del guion = el guion del ZIP
+OK cada fichero del ZIP = su huella en el manifiesto
+OK glTF: piezas «wall» = modelo
+OK glTF: piezas «room» = modelo
+OK glTF: piezas «object» = modelo
+OK glTF: piezas «opening» = modelo
+OK glTF: los huecos libres (sin carpintería) no tienen pieza propia
+OK glTF: cada hoja pertenece a un hueco con carpintería del modelo
+OK rodaje: manifiesto = el del ZIP
+OK rodaje: guion = el del ZIP
+OK rodaje: kit = el del ZIP
+OK rodaje: efecto y perfil
+OK rodaje: piezas animadas «wall» = modelo
+OK rodaje: piezas animadas «room» = modelo
+OK rodaje: piezas animadas «object» = modelo
+OK rodaje: piezas animadas «opening» = modelo
+OK rodaje: cada pieza encaja en su posición y escala del modelo (≤ 0,5 mm, ≤ 1e-4)
+OK rodaje: cada volumen de destino está centrado en su pieza encajada (≤ 1 mm)
+OK rodaje: en cada grupo con llegadas (muros, huecos, mobiliario) «… encajados» aparece después del último encaje y de la retirada de su última guía (medido en Blender)
+OK rodaje: relevo de rótulos sin solapes (cada uno termina antes de que aparezca el siguiente)
+25/25 · diagnóstico: docs/qa/pelicula-efectos/pasos/15-pieza-muestra-corregida/controles/11-cp1252-orden-documentada.json

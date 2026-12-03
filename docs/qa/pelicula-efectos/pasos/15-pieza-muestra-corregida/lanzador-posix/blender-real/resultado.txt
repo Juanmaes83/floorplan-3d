@@ -1,0 +1,17 @@
+PNG preparados: 216 (se esperan 216)
+== 1. rodar.sh muestra
+OK código 0
+OK muestra.mp4 216 fotogramas
+OK ningún fotograma renderizado de nuevo
+== 2. rodar.sh pelicula con Blender inexistente
+OK se detiene con código 1
+OK sin fotogramas de película
+== 3. FFmpeg falla (la salida es una carpeta)
+OK código 235
+OK mensaje de montaje fallido
+OK PNG conservados: 216
+== 4. Reanudar con los mismos PNG
+OK código 0
+OK muestra.mp4 montada de nuevo
+
+RESULTADO: PASS

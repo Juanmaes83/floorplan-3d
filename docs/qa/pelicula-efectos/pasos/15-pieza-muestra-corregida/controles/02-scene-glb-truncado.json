@@ -1,0 +1,73 @@
+{
+ "error": "entrada ausente o dañada",
+ "motivo": "JSONDecodeError: Unterminated string starting at: line 1 column 3971 (char 3970)",
+ "comprobaciones": [
+  {
+   "comprobacion": "manifiesto: proyecto = el abierto al exportar",
+   "ok": true,
+   "detalle": [
+    "prj_reference-home",
+    "prj_reference-home"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
+   "ok": true,
+   "detalle": [
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448",
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: película declarada = Pieza a pieza · revision",
+   "ok": true,
+   "detalle": {
+    "file": "rubik-pelicula-guion.json",
+    "effect": "pieza-a-pieza",
+    "seconds": 24,
+    "frames": 576,
+    "profile": "revision"
+   }
+  },
+  {
+   "comprobacion": "guion: efecto y perfil",
+   "ok": true,
+   "detalle": [
+    "pieza-a-pieza",
+    "revision"
+   ]
+  },
+  {
+   "comprobacion": "guion: revisión (proyecto, entrada, fecha) = la abierta al exportar",
+   "ok": true,
+   "detalle": {
+    "guion": {
+     "projectId": "prj_reference-home",
+     "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada",
+     "updatedAt": "2026-09-30T00:00:00Z"
+    },
+    "app": {
+     "projectId": "prj_reference-home",
+     "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada",
+     "updatedAt": "2026-09-30T00:00:00Z"
+    }
+   }
+  },
+  {
+   "comprobacion": "manifiesto: huella del guion = el guion del ZIP",
+   "ok": true,
+   "detalle": "e15864ec9e9795f402895ef807944374dfa0bd1c73273f8d982b6d45de52fb59"
+  },
+  {
+   "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
+   "ok": false,
+   "detalle": {
+    "ficheros": 18,
+    "distintos": [
+     "scene.glb"
+    ]
+   }
+  }
+ ],
+ "todas": false
+}

@@ -1,0 +1,14 @@
+OK manifiesto: proyecto = el abierto al exportar
+OK manifiesto: huella canónica del proyecto = la de la app
+OK manifiesto: película declarada = Pieza a pieza · revision
+OK guion: efecto y perfil
+NO guion: revisión (proyecto, entrada, fecha) = la abierta al exportar  {"guion": {"projectId": "prj_reference-home", "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada", "updatedAt": "2026-09-30T00:00:00Z"}, "app": {"projectId": "prj_reference-home", "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada", "updatedAt": "2026-10-01T00:00:00Z"}}
+OK manifiesto: huella del guion = el guion del ZIP
+OK cada fichero del ZIP = su huella en el manifiesto
+OK glTF: piezas «wall» = modelo
+OK glTF: piezas «room» = modelo
+OK glTF: piezas «object» = modelo
+OK glTF: piezas «opening» = modelo
+OK glTF: los huecos libres (sin carpintería) no tienen pieza propia
+OK glTF: cada hoja pertenece a un hueco con carpintería del modelo
+12/13 · diagnóstico: docs/qa/pelicula-efectos/pasos/15-pieza-muestra-corregida/controles/05-app-otra-revision.json

@@ -1,0 +1,11 @@
+# SHA-256 · paso 15 (ZIP oficial exportado el 03/12/2026 21:3x UTC desde la interfaz, árbol de 20f79cff = e154bcee para todo lo que entra en el ZIP)
+c6443e752bb3e1f1dcb44bbfecf1ccb3749c60c307c0c52479015730e22a7ccd  rubik-escena-blender-prj_reference-home.zip (14130412 bytes; no se publica)
+d05eb04d2643e0e7eef6102df32e4ccd8bebf62508127dad5e237427a55db373  manifest.json
+e15864ec9e9795f402895ef807944374dfa0bd1c73273f8d982b6d45de52fb59  rubik-pelicula-guion.json
+6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8  rubik_blender_rodaje.py
+f8b1e27802597fc505529e93348b7e112732411c60e1e29eca72872d4040bf51  rubik_blender_prepare.py
+eac404ecfc611f32d68e22d18ed47442a582eba7d8d85e4378d21d9d7efb633b  rodar.sh
+40a80c497193d8e55cfe4f3fd2989df989d0394bfbb2aff50f396e567a88f950  RODAR-windows.bat
+eac54d2230007bd73ea7d69db56cf668a13289c834a58f52cd9ab9e3e8f17ac0  scene.glb
+812ab9c38854f3a0c1523db861e2f3331904340837733dbb652ddc29bdc521ea  muestra.mp4
+4d8130adc2856330968479da67d1d0be3b07d2ddf03c52364010b111f806bbe2  rodaje-report.json

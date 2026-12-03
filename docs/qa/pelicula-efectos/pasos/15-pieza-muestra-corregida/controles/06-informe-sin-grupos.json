@@ -1,0 +1,336 @@
+{
+ "zip": "rubik-escena-blender-prj_reference-home.zip",
+ "manifestSha256": "d05eb04d2643e0e7eef6102df32e4ccd8bebf62508127dad5e237427a55db373",
+ "guionSha256": "e15864ec9e9795f402895ef807944374dfa0bd1c73273f8d982b6d45de52fb59",
+ "kitSha256": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+ "muestra": {
+  "shots": [
+   "walls",
+   "openings"
+  ],
+  "seconds": [
+   7,
+   16
+  ],
+  "frames": [
+   168,
+   383
+  ]
+ },
+ "rolesGlTF": {
+  "room": 13,
+  "opening": 20,
+  "ceiling": 13,
+  "wall": 70,
+  "opening-leaf": 6,
+  "object": 46,
+  "fixture": 11
+ },
+ "rodaje": {
+  "fotogramas": [
+   168,
+   383,
+   216
+  ],
+  "encaje": {
+   "piezas": 142,
+   "posicionMaxErrorMm": 0.0,
+   "escalaMaxErrorRelativo": 0.0,
+   "peorPieza": null,
+   "volumenesDestino": 72,
+   "destinoMaxDesvioMm": 0.0
+  },
+  "rotulos": [
+   {
+    "grupo": "floors",
+    "texto": "Suelos de las 13 estancias, sobre la planta",
+    "on": 84,
+    "off": 167,
+    "tipo": "unico"
+   },
+   {
+    "grupo": "walls",
+    "texto": "Llegan los muros · 70 piezas",
+    "on": 168,
+    "off": 263,
+    "tipo": "llegan"
+   },
+   {
+    "grupo": "walls",
+    "texto": "Muros encajados",
+    "on": 265,
+    "off": 299,
+    "tipo": "encajados",
+    "colocadoEn": 263
+   },
+   {
+    "grupo": "openings",
+    "texto": "Llegan huecos y carpinterías · 26 piezas",
+    "on": 300,
+    "off": 349,
+    "tipo": "llegan"
+   },
+   {
+    "grupo": "openings",
+    "texto": "Huecos y carpinterías encajados",
+    "on": 351,
+    "off": 383,
+    "tipo": "encajados",
+    "colocadoEn": 349
+   },
+   {
+    "grupo": "furniture",
+    "texto": "Llega el mobiliario · 46 piezas",
+    "on": 384,
+    "off": 446,
+    "tipo": "llegan"
+   },
+   {
+    "grupo": "furniture",
+    "texto": "Mobiliario encajado",
+    "on": 448,
+    "off": 479,
+    "tipo": "encajados",
+    "colocadoEn": 446
+   }
+  ]
+ },
+ "comprobaciones": [
+  {
+   "comprobacion": "manifiesto: proyecto = el abierto al exportar",
+   "ok": true,
+   "detalle": [
+    "prj_reference-home",
+    "prj_reference-home"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
+   "ok": true,
+   "detalle": [
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448",
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: película declarada = Pieza a pieza · revision",
+   "ok": true,
+   "detalle": {
+    "file": "rubik-pelicula-guion.json",
+    "effect": "pieza-a-pieza",
+    "seconds": 24,
+    "frames": 576,
+    "profile": "revision"
+   }
+  },
+  {
+   "comprobacion": "guion: efecto y perfil",
+   "ok": true,
+   "detalle": [
+    "pieza-a-pieza",
+    "revision"
+   ]
+  },
+  {
+   "comprobacion": "guion: revisión (proyecto, entrada, fecha) = la abierta al exportar",
+   "ok": true,
+   "detalle": {
+    "guion": {
+     "projectId": "prj_reference-home",
+     "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada",
+     "updatedAt": "2026-09-30T00:00:00Z"
+    },
+    "app": {
+     "projectId": "prj_reference-home",
+     "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada",
+     "updatedAt": "2026-09-30T00:00:00Z"
+    }
+   }
+  },
+  {
+   "comprobacion": "manifiesto: huella del guion = el guion del ZIP",
+   "ok": true,
+   "detalle": "e15864ec9e9795f402895ef807944374dfa0bd1c73273f8d982b6d45de52fb59"
+  },
+  {
+   "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
+   "ok": true,
+   "detalle": {
+    "ficheros": 18,
+    "distintos": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «wall» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 70,
+    "modelo": 70,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «room» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 13,
+    "modelo": 13,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «object» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 46,
+    "modelo": 46,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «opening» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 20,
+    "modelo": 20,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: los huecos libres (sin carpintería) no tienen pieza propia",
+   "ok": true,
+   "detalle": {
+    "huecos_libres": [
+     "opn_bay-0",
+     "opn_bay-1"
+    ]
+   }
+  },
+  {
+   "comprobacion": "glTF: cada hoja pertenece a un hueco con carpintería del modelo",
+   "ok": true,
+   "detalle": {
+    "hojas": 6
+   }
+  },
+  {
+   "comprobacion": "rodaje: manifiesto = el del ZIP",
+   "ok": true,
+   "detalle": "d05eb04d2643e0e7eef6102df32e4ccd8bebf62508127dad5e237427a55db373"
+  },
+  {
+   "comprobacion": "rodaje: guion = el del ZIP",
+   "ok": true,
+   "detalle": "e15864ec9e9795f402895ef807944374dfa0bd1c73273f8d982b6d45de52fb59"
+  },
+  {
+   "comprobacion": "rodaje: kit = el del ZIP",
+   "ok": true,
+   "detalle": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8"
+  },
+  {
+   "comprobacion": "rodaje: efecto y perfil",
+   "ok": true,
+   "detalle": [
+    "pieza-a-pieza",
+    "revision"
+   ]
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «wall» = modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 70,
+    "modelo": 70
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «room» = modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 13,
+    "modelo": 13
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «object» = modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 46,
+    "modelo": 46
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «opening» = modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 20,
+    "modelo": 20
+   }
+  },
+  {
+   "comprobacion": "rodaje: cada pieza encaja en su posición y escala del modelo (≤ 0,5 mm, ≤ 1e-4)",
+   "ok": true,
+   "detalle": {
+    "piezas": 142,
+    "posicionMaxErrorMm": 0.0,
+    "escalaMaxErrorRelativo": 0.0,
+    "peorPieza": null,
+    "volumenesDestino": 72,
+    "destinoMaxDesvioMm": 0.0
+   }
+  },
+  {
+   "comprobacion": "rodaje: cada volumen de destino está centrado en su pieza encajada (≤ 1 mm)",
+   "ok": true,
+   "detalle": {
+    "piezas": 142,
+    "posicionMaxErrorMm": 0.0,
+    "escalaMaxErrorRelativo": 0.0,
+    "peorPieza": null,
+    "volumenesDestino": 72,
+    "destinoMaxDesvioMm": 0.0
+   }
+  },
+  {
+   "comprobacion": "rodaje: en cada grupo con llegadas (muros, huecos, mobiliario) «… encajados» aparece después del último encaje y de la retirada de su última guía (medido en Blender)",
+   "ok": false,
+   "detalle": {
+    "walls": {
+     "ultimoEncaje": null,
+     "retiroUltimaGuia": null,
+     "primerFotogramaConfirmacion": null
+    },
+    "openings": {
+     "ultimoEncaje": null,
+     "retiroUltimaGuia": null,
+     "primerFotogramaConfirmacion": null
+    },
+    "furniture": {
+     "ultimoEncaje": null,
+     "retiroUltimaGuia": null,
+     "primerFotogramaConfirmacion": null
+    }
+   }
+  },
+  {
+   "comprobacion": "rodaje: relevo de rótulos sin solapes (cada uno termina antes de que aparezca el siguiente)",
+   "ok": true,
+   "detalle": {
+    "huecos": [
+     1,
+     2,
+     1,
+     2,
+     1,
+     2
+    ]
+   }
+  }
+ ],
+ "todas": false
+}

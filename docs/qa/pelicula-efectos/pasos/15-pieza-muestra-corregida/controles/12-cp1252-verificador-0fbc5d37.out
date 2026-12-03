@@ -1,0 +1,21 @@
+OK manifiesto: proyecto = el abierto al exportar
+OK manifiesto: huella canónica del proyecto = la de la app
+OK manifiesto: película declarada = Pieza a pieza · revision
+OK guion: efecto y perfil
+OK guion: revisión (proyecto, entrada, fecha) = la abierta al exportar
+OK manifiesto: huella del guion = el guion del ZIP
+OK cada fichero del ZIP = su huella en el manifiesto
+OK glTF: piezas «wall» = modelo
+OK glTF: piezas «room» = modelo
+OK glTF: piezas «object» = modelo
+OK glTF: piezas «opening» = modelo
+OK glTF: los huecos libres (sin carpintería) no tienen pieza propia
+OK glTF: cada hoja pertenece a un hueco con carpintería del modelo
+OK rodaje: manifiesto = el del ZIP
+OK rodaje: guion = el del ZIP
+OK rodaje: kit = el del ZIP
+OK rodaje: efecto y perfil
+OK rodaje: piezas animadas «wall» = modelo
+OK rodaje: piezas animadas «room» = modelo
+OK rodaje: piezas animadas «object» = modelo
+OK rodaje: piezas animadas «opening» = modelo

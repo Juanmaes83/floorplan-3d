@@ -1,0 +1,1 @@
+ERROR entrada ausente o dañada · JSONDecodeError: Unterminated string starting at: line 1 column 3971 (char 3970) · diagnóstico: docs/qa/pelicula-efectos/pasos/15-pieza-muestra-corregida/controles/02-scene-glb-truncado.json

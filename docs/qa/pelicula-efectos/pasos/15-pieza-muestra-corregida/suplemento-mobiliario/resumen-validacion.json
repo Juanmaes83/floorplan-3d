@@ -1,0 +1,123 @@
+{
+ "nota": "Validación del tramo de mobiliario (fuera de los 9 s de la muestra): mismo kit que el ZIP oficial, otra exportación del mismo proyecto (misma vivienda y guion; cambia la entrada de revisión). 480×270, 2 muestras.",
+ "resolution": [
+  480,
+  270
+ ],
+ "samples": 2,
+ "kitSha256": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+ "manifestSha256": "6b49cdcfb28bc5798f035777de1f4e94fea89b4bd607754915202efe4250e2ca",
+ "guion": {
+  "efecto": "pieza-a-pieza",
+  "perfil": "revision",
+  "segundos": 24,
+  "fotogramas": 576,
+  "revision": {
+   "projectId": "prj_reference-home",
+   "name": "Proyecto de ejemplo",
+   "updatedAt": "2026-09-30T00:00:00Z",
+   "levels": 1,
+   "activeLevel": null,
+   "entryId": "prj_522ac2da8f1d4dcaa44414012277e96c"
+  },
+  "sha256": "13cea25937a21590ae99566a21ca2c794b6e15d2a1005e28cdcc702fbe39873b"
+ },
+ "grupoMobiliario": {
+  "grupo": "furniture",
+  "piezas": 46,
+  "ultimoEncaje": 443,
+  "retiroUltimaGuia": 446,
+  "primerFotogramaConfirmacion": 448,
+  "colocadoEn": 446,
+  "confirmacionDespuesDelEncaje": true
+ },
+ "rotulosMobiliario": [
+  {
+   "grupo": "furniture",
+   "texto": "Llega el mobiliario · 46 piezas",
+   "on": 384,
+   "off": 446,
+   "tipo": "llegan"
+  },
+  {
+   "grupo": "furniture",
+   "texto": "Mobiliario encajado",
+   "on": 448,
+   "off": 479,
+   "tipo": "encajados",
+   "colocadoEn": 446
+  }
+ ],
+ "encajeGlobal": {
+  "piezas": 142,
+  "posicionMaxErrorMm": 0.0,
+  "escalaMaxErrorRelativo": 0.0,
+  "destinoMaxDesvioMm": 0.0
+ },
+ "fotogramas": {
+  "437": {
+   "seconds": 2.6,
+   "sha256": "20bcbd3cebe990aa63b5240f060b23da96d0f3d387fa6500865cd3da7d3fbb6c"
+  },
+  "438": {
+   "seconds": 1.0,
+   "sha256": "b1e6bada063b40124712ec4b687f8509c6c91377d2f4a80e0beba86fb790f63e"
+  },
+  "439": {
+   "seconds": 1.0,
+   "sha256": "d40fe96682f6464e1f38ad1f7e14bbc4e4e12336f915fadce5bfc309378f6dc0"
+  },
+  "440": {
+   "seconds": 1.0,
+   "sha256": "663a91867b464572681390a14c4fa4f61e58d89a00f2393054c3f7112b2c206c"
+  },
+  "441": {
+   "seconds": 1.0,
+   "sha256": "32cc8d7b35c0c89ac07e4e351b6a16d1b4115d2ea693cd240f189ad8b510fb5c"
+  },
+  "442": {
+   "seconds": 1.0,
+   "sha256": "7e1a21b7a02f88b3c8b9775eea498e69da12cf04441a031a245907654cd12d5c"
+  },
+  "443": {
+   "seconds": 1.1,
+   "sha256": "52cea94cad257528a29b9c4f94231d60b9ed2313b24cc7261b2271c52f5034b1"
+  },
+  "444": {
+   "seconds": 1.0,
+   "sha256": "e8897de194b4b703f81dd1d065adeb28e324f47c05e0499d1c590aedc3b01a01"
+  },
+  "445": {
+   "seconds": 1.0,
+   "sha256": "3d316e6f65e2224520a97b0e2bffb128ee1b080f94e7fa7b4c132345e57b4be6"
+  },
+  "446": {
+   "seconds": 1.0,
+   "sha256": "50454672bf48dc15c9b5b3e5ffd0da0ffcbfb124eca0fa4d575746debecdf03b"
+  },
+  "447": {
+   "seconds": 1.0,
+   "sha256": "00134cad148ebebb8acb908e05a6abb0b34efa4fbbf5893d3714bfff64da8b51"
+  },
+  "448": {
+   "seconds": 1.1,
+   "sha256": "2d9e5c040d3489da1a73f581bd3f2392017aff9762bcfa85f40986a089b79c8c"
+  },
+  "449": {
+   "seconds": 1.0,
+   "sha256": "cf738bc6140fca6c062b9dfa523d0afc8ba075de249dee41f2e1a130516b8fcb"
+  },
+  "450": {
+   "seconds": 1.0,
+   "sha256": "726a6ff671dd67cf4c2a1c621c8123b2ab51650a74f6d6adf78b14ea9fa7a25a"
+  },
+  "451": {
+   "seconds": 1.0,
+   "sha256": "6b07749072d66b8dcaf423d78d5028d61f35492e2bc330502552776f06e10763"
+  },
+  "452": {
+   "seconds": 1.0,
+   "sha256": "f0db43664116cb26023d5606e0e0baa47ce8b3eb19c1c9ea9a37e21b51a62221"
+  }
+ }
+}
