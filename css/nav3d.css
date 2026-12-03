@@ -114,10 +114,11 @@
   .nav3d-map-toggle{min-height:36px}
   .nav3d-way-status{font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
-/* NAV-3D · «Empezar aquí» (js/nav3d-start.js): pastilla Perla abajo al centro, por encima de la barra «Explorar»; en la
-   selección pasa a ser un aviso con el motivo y las acciones (Entrar aquí / Cancelar). Nunca tapa la salida de la visita. */
-.nav3d-start{position:absolute;left:50%;transform:translateX(-50%);bottom:112px;z-index:17;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;
-  max-width:calc(100% - 24px);padding:8px 10px;background:rgba(255,253,249,.98);border:1px solid var(--line,#d8d2c8);border-radius:14px;box-shadow:0 8px 30px #2b282433;font-size:13px;color:var(--ink,#1f1d1a)}
+/* NAV-3D · «Empezar aquí» (js/nav3d-start.js): pastilla Perla arriba a la derecha del escenario, bajo la ayuda del 3D
+   (#hint3d; js fija --nav3d-start-top con su borde inferior real). Abajo están las barras de controles, que crecen en
+   pantallas bajas: nunca las tapa. En la selección muestra el motivo y las acciones (Entrar aquí / Cancelar). */
+.nav3d-start{position:absolute;right:8px;top:var(--nav3d-start-top,56px);z-index:17;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;
+  max-width:min(420px,calc(100% - 16px));padding:8px 10px;background:rgba(255,253,249,.98);border:1px solid var(--line,#d8d2c8);border-radius:14px;box-shadow:0 8px 30px #2b282433;font-size:13px;color:var(--ink,#1f1d1a)}
 .nav3d-start[hidden]{display:none}
 .nav3d-start .btn{min-height:40px;border:1px solid var(--line,#d8d2c8);padding:6px 14px}
 .nav3d-start .btn.primary{background:#1f4d4f;color:#fff;border-color:#1f4d4f}
@@ -126,6 +127,6 @@
 .nav3d-start-msg{margin:0;flex:1 1 220px;font-weight:600;color:#184e52;line-height:1.35}
 .nav3d-start-msg.is-warn{color:#8a2f1c}
 .nav3d-start-acts{display:flex;gap:6px;flex-wrap:wrap}
-@media (max-width:600px){.nav3d-start{bottom:72px;width:calc(100% - 24px)}.nav3d-start-hint{display:none}}
+@media (max-width:600px){.nav3d-start{left:8px;right:8px;max-width:none;justify-content:center}.nav3d-start-hint{display:none}}
 /* Poca altura (teléfono en horizontal): arriba a la derecha y compacto, para no tapar la planta ni el marcador. */
-@media (max-height:520px){.nav3d-start{left:auto;right:8px;transform:none;top:44px;bottom:auto;width:auto;max-width:min(300px,calc(100% - 16px));padding:6px 8px;gap:6px}.nav3d-start-msg{flex-basis:100%;font-size:12px}.nav3d-start .btn{min-height:36px;padding:4px 10px}}
+@media (max-height:520px){.nav3d-start{max-width:min(300px,calc(100% - 16px));padding:6px 8px;gap:6px}.nav3d-start-msg{flex-basis:100%;font-size:12px}.nav3d-start .btn{min-height:36px;padding:4px 10px}}

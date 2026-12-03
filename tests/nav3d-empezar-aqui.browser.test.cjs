@@ -46,6 +46,10 @@ async function toAerial(p,t){
 async function pickAt(p,[x,y],t){if(t)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);await p.waitForFunction(()=>RubikNav3DStart.state!=='picking',null,{timeout:5000}).catch(()=>{});return st(p);}
 async function cdpTouch(p,frames,{hold=0}={}){const c=await p.context().newCDPSession(p);
  for(const f of frames){if(f==='hold'){await p.waitForTimeout(hold);continue;}const [type,pts]=f;await c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id],i)=>({x,y,id:id??i+1}))});}await c.detach();}
+// Ningún control visible queda tapado por el aviso de «Empezar aquí» (ni la salida ni las barras del visor).
+const coversNothing=p=>p.evaluate(()=>{const box=document.getElementById('nav3dStart').getBoundingClientRect();
+ return [...document.querySelectorAll('button, select, input')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('#nav3dStart')).filter(b=>{const r=b.getBoundingClientRect();
+  return r.left<box.right&&box.left<r.right&&r.top<box.bottom&&box.top<r.bottom;}).map(b=>b.id||b.textContent.trim().slice(0,30));});
 async function onScreen(p,sel){return p.locator(sel).evaluate(n=>{const r=n.getBoundingClientRect(),c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
  return r.width>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&(c===n||n.contains(c));});}
 
@@ -53,7 +57,7 @@ test('Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancela
  const opts={viewport:{width:1440,height:900}};const {ctx,pop,w}=await visit(opts);
  try{
   await toAerial(pop,false);await shot(pop,'escritorio-01-vista-aerea');
-  assert.equal(await pop.locator('#nav3dStartHere').innerText(),'Empezar aquí');assert.ok(await onScreen(pop,'#nav3dStartHere'),'«Empezar aquí» visible y sin tapar');
+  assert.equal(await pop.locator('#nav3dStartHere').innerText(),'Empezar aquí');assert.ok(await onScreen(pop,'#nav3dStartHere'),'«Empezar aquí» visible y sin tapar');assert.deepEqual(await coversNothing(pop),[],'no tapa ningún control');
   assert.equal(await pop.locator('[data-mode="walk"]').filter({visible:true}).count()>0,true,'«Recorrer» sigue a mano');
   const g=await grid(pop);const living=g['ok:rom_living'];assert.ok(living?.length>=4,'hay suelo del salón visible: '+JSON.stringify(Object.keys(g)));
   const [A,B]=far(living);
@@ -117,7 +121,7 @@ for(const vp of [{width:390,height:844},{width:844,height:390}])
 test(`Empezar aquí · móvil ${vp.width}×${vp.height}: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick`,{timeout:360000},async()=>{
  const opts={viewport:vp,isMobile:true,hasTouch:true};const {ctx,pop,w}=await visit(opts);const tag=`movil-${vp.width}x${vp.height}`;
  try{
-  await toAerial(pop,true);assert.ok(await onScreen(pop,'#nav3dStartHere'),'«Empezar aquí» entero en pantalla y sin tapar');await shot(pop,tag+'-01-vista-aerea');
+  await toAerial(pop,true);assert.ok(await onScreen(pop,'#nav3dStartHere'),'«Empezar aquí» entero en pantalla y sin tapar');assert.deepEqual(await coversNothing(pop),[],'no tapa ningún control');await shot(pop,tag+'-01-vista-aerea');
   const g=await grid(pop,20);const living=g['ok:rom_living'];assert.ok(living?.length>=2,'suelo del salón visible '+Object.keys(g));
   const c0=await cam(pop);await pop.locator('#nav3dStartHere').tap();assert.equal((await st(pop)).state,'picking');
   // Un dedo que arrastra: gira la vista, no elige.
@@ -129,7 +133,7 @@ test(`Empezar aquí · móvil ${vp.width}×${vp.height}: toque elige, arrastre y
   s=await st(pop);assert.equal(s.state,'picking','un gesto de dos dedos no elige');
   // Toque deliberado sobre suelo válido.
   const pts=(await grid(pop,20))['ok:rom_living'];s=await pickAt(pop,pts[Math.floor(pts.length/2)],true);assert.equal(s.state,'candidate');assert.equal(s.marker.visible,true);
-  assert.ok(await onScreen(pop,'#nav3dStartConfirm'),'«Entrar aquí» dentro de la pantalla');assert.ok(await onScreen(pop,'#nav3dStartCancel'));await shot(pop,tag+'-02-candidato');
+  assert.ok(await onScreen(pop,'#nav3dStartConfirm'),'«Entrar aquí» dentro de la pantalla');assert.deepEqual(await coversNothing(pop),[],'el aviso no tapa ningún control');assert.ok(await onScreen(pop,'#nav3dStartCancel'));await shot(pop,tag+'-02-candidato');
   assert.equal(await pop.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'sin desplazamiento horizontal');
   // Giro de pantalla con la selección abierta: el punto y sus acciones siguen ahí.
   const spot=s.spot;await pop.setViewportSize({width:vp.height,height:vp.width});await pop.waitForTimeout(600);

@@ -53,7 +53,7 @@
  function focus(id){requestAnimationFrame(()=>document.getElementById(id)?.focus({preventScroll:true}));}
  function begin(){
   if(!inAerialVisit())return;
-  state='picking';spot=null;key=viewKey();V().clearStartMarker?.();V().setFloorPicker?.(onPick);render();focus('nav3dStartCancel');
+  state='picking';spot=null;key=viewKey();V().clearStartMarker?.();V().setFloorPicker?.(onPick);render();place();focus('nav3dStartCancel');
   clearInterval(timer);timer=setInterval(watch,250);
  }
  function onPick(x,y){
@@ -80,8 +80,12 @@
   release();state='idle';spot=null;render();if(byUser)focus('nav3dStartHere');sync();return true;
  }
  function watch(){if(state!=='idle'&&(!inAerialVisit()||viewKey()!==key))cancel(false);}
+ // Arriba, bajo la ayuda del 3D (su borde inferior real): las barras de controles de abajo crecen en pantallas bajas.
+ function place(){if(!box||box.hidden)return;const st=box.offsetParent?.getBoundingClientRect(),h=document.getElementById('hint3d'),hr=h&&h.getClientRects().length?h.getBoundingClientRect():null;
+  if(!st)return;box.style.setProperty('--nav3d-start-top',Math.max(8,Math.round((hr&&hr.bottom>st.top?hr.bottom-st.top:0)+8))+'px');}
+ addEventListener('resize',()=>requestAnimationFrame(place));
  function sync(){if(!box)mount();if(box.dataset.lang!==lang())render();   // el idioma cambia: los textos visibles también
-  const show=inAerialVisit();if(!show&&state!=='idle')cancel(false);box.hidden=!show;}
+  const show=inAerialVisit();if(!show&&state!=='idle')cancel(false);box.hidden=!show;place();}
  addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='idle'){e.preventDefault();e.stopPropagation();cancel(true);}},true);
  // El visor cambia de modo con sus botones: la visibilidad se sigue con el atributo que ya publica (body[data-mode3d]).
  new MutationObserver(()=>sync()).observe(document.body,{attributes:true,attributeFilter:['data-mode3d']});
