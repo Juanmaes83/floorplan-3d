@@ -21,6 +21,7 @@
   "tests/story-proposal.browser.test.cjs",
  "tests/asistente-memoria.browser.test.cjs",
   "tests/render-ia-resolucion.browser.test.cjs",
+  "tests/c1-home-video-capitulos.browser.test.cjs",
   "tests/asesor-home.browser.test.cjs",
   "tests/asesor-rubik-lab.browser.test.cjs",
   "tests/asesor-rubik-live.browser.test.cjs",

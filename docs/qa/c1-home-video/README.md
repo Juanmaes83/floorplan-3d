@@ -60,6 +60,9 @@ Se generan con `scripts/qa/c1-ficha-ejemplo.cjs`, por el flujo del producto: Pro
 | `tour-video` (B3, Simulator B, SCULPT) | 6/6 |
 | `client-share` (B1) | 2/2 |
 | `share-link` (B4) | 1/1 |
+| `professional-entry` + `welcome-capabilities` (Home existentes) | 18/18 tras la corrección de CI |
+
+**Corrección tras la primera CI (`4bfb1eb4`):** la ficha añadía párrafos dentro de `#welcomeAudiencePurpose` y las pruebas de Home existentes leen `#welcomeAudiencePurpose p` como un único párrafo (jobs `home` y `real-3d`). La ficha usa ahora bloques `div` con las mismas clases e IDs. La prueba nueva se añade a `tests/regression-partitions.json` (`blocking`), como exige `scripts/qa/check-browser-test-coverage.cjs` (jobs `guard` y `contract`).
 
 Capturas en `capturas/`. **Recorrido grabado** (pantalla, 1280 × 800, 40,8 s): [`recorrido-c1.mp4`](recorrido-c1.mp4). Se genera con `scripts/qa/c1-recorrido-grabado.cjs`.
 

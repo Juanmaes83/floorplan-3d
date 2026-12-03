@@ -51,19 +51,19 @@
  function mount(parent,audience){
   const box=el('section','home-ficha',parent);box.id='homeFicha';box.setAttribute('aria-labelledby','homeFichaTitle');box.dataset.audience=audience||'';
   const types=el('div','home-ficha-types',box);types.setAttribute('role','radiogroup');types.id='homeFichaTypes';
-  const tl=el('p','home-ficha-types-title',types,tx('Tipo de proyecto','Project type','项目类型'));tl.id='homeFichaTypesTitle';types.setAttribute('aria-labelledby',tl.id);
+  const tl=el('div','home-ficha-types-title',types,tx('Tipo de proyecto','Project type','项目类型'));tl.id='homeFichaTypesTitle';types.setAttribute('aria-labelledby',tl.id);
   for(const t of TYPES){const b=el('button','home-ficha-type',types,label(t[1]));b.type='button';b.id='homeFichaType-'+t[0];b.setAttribute('role','radio');b.setAttribute('aria-checked',String(type===t[0]));
    b.onclick=()=>{type=t[0];try{localStorage.setItem(KEY,type);}catch{}const p=box.parentElement;box.remove();mount(p,audience);document.getElementById('homeFichaType-'+t[0])?.focus({preventScroll:true});};}
   const card=el('article','home-ficha-card',box);const h=el('h3',null,card,tx('Ejemplo: reforma de un piso','Example: renovating a flat','示例：公寓翻新'));h.id='homeFichaTitle';
-  const ident=el('p','home-ficha-id',card,tx('Cargando el ejemplo…','Loading the example…','正在加载示例…'));ident.id='homeFichaId';
-  if(type!=='piso')el('p','home-ficha-missing',card,tx(`Aún no hay un ejemplo verificado de ${label(TYPES.find(t=>t[0]===type)[1]).toLowerCase()}. Te enseñamos el del piso: el flujo es el mismo con tu plano.`,`There is no verified ${label(TYPES.find(t=>t[0]===type)[1]).toLowerCase()} example yet. Here is the flat: the workflow is the same with your plan.`,'该类型尚无经过验证的示例，以下展示公寓示例。')).id='homeFichaMissing';
-  el('p','home-ficha-story',card,tx('Abre un plano, reconoce el espacio en la visita y revisa una entrega con su medición.','Open a plan, recognise the space in the visit and review a delivery with its measurements.','打开平面图，在参观中认识空间，并查看带测量的交付。'));
+  const ident=el('div','home-ficha-id',card,tx('Cargando el ejemplo…','Loading the example…','正在加载示例…'));ident.id='homeFichaId';
+  if(type!=='piso')el('div','home-ficha-missing',card,tx(`Aún no hay un ejemplo verificado de ${label(TYPES.find(t=>t[0]===type)[1]).toLowerCase()}. Te enseñamos el del piso: el flujo es el mismo con tu plano.`,`There is no verified ${label(TYPES.find(t=>t[0]===type)[1]).toLowerCase()} example yet. Here is the flat: the workflow is the same with your plan.`,'该类型尚无经过验证的示例，以下展示公寓示例。')).id='homeFichaMissing';
+  el('div','home-ficha-story',card,tx('Abre un plano, reconoce el espacio en la visita y revisa una entrega con su medición.','Open a plan, recognise the space in the visit and review a delivery with its measurements.','打开平面图，在参观中认识空间，并查看带测量的交付。'));
   const acts=el('ul','home-ficha-actions',card);
   const item=(id,title,what,fn,primary)=>{const li=el('li',null,acts);const b=button(id,title,li,fn,primary);const d=el('small','home-ficha-what',li,what);d.id=id+'What';b.setAttribute('aria-describedby',d.id);b.disabled=true;return b;};
   const video=item('homeFichaVideo',tx('Ver el vídeo','Watch the video','观看视频'),tx('Película del recorrido con capítulos por estancia.','Tour film with chapters per room.','按房间分章节的漫游影片。'),function(){origin=this;player();},true);
   const visit=item('homeFichaVisit',tx('Explorar la vivienda','Explore the home','探索住宅'),tx('Abre la vivienda de ejemplo en 3D, a la altura de los ojos.','Opens the example home in 3D, at eye level.','以视线高度在三维中打开示例住宅。'),()=>window.RubikHomeEnAccion?window.RubikHomeEnAccion.open('recorrido'):location.assign(location.pathname+'?demo=recorrido'));
   const deliver=item('homeFichaDelivery',tx('Ver la entrega','See the delivery','查看交付'),tx('La página para el cliente con el mismo vídeo, sus capítulos, las superficies y el formulario de observaciones.','The client page with the same video, its chapters, the areas and the observations form.','面向客户的页面：同一视频、章节、面积与意见表。'),delivery);
-  const more=el('p','home-ficha-more',card);
+  const more=el('div','home-ficha-more',card);
   const ex=el('button','guide-link',more,tx('Probar el ejemplo en el editor','Try the example in the editor','在编辑器中试用示例'));ex.type='button';ex.id='homeFichaExample';ex.onclick=()=>document.getElementById('welcomeExample')?.click();
   el('span',null,more,' · ');
   const up=el('button','guide-link',more,tx('Abrir mi plano','Open my plan','打开我的平面图'));up.type='button';up.id='homeFichaUpload';up.onclick=()=>document.getElementById('welcomeUpload')?.click();
