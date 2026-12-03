@@ -10,7 +10,7 @@
    - una nota interna nunca sale; los medios obsoletos o ausentes reciben su estado; archivo final = vista previa.
    Evidencia opcional: SL_SHOTS=<dir>, SL_EXPORT=<dir> (muestra descargable). Chromium con SwiftShader (3D sin GPU). */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{execFileSync}=require('node:child_process'),crypto=require('node:crypto');
-const K=require('./ux07/kit.cjs'),F=require('../labs/ux07-ent04/fixtures.js'),L=require('../js/project-library.js'),{accion}=require('./helpers-perla-entregar.cjs'),{chromium}=require('playwright');
+const K=require('./ux07/kit.cjs'),TV=require('./helpers/tour-video-record.cjs'),F=require('../labs/ux07-ent04/fixtures.js'),L=require('../js/project-library.js'),{accion}=require('./helpers-perla-entregar.cjs'),{chromium}=require('playwright');
 const shots=process.env.SL_SHOTS||null,exp=process.env.SL_EXPORT||null;for(const d of [shots,exp])if(d)fs.mkdirSync(d,{recursive:true});
 const CJK=/[㐀-鿿]/,sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 let env,browser;test.before(async()=>{env=await K.start({authority:true});browser=await chromium.launch({...(process.env.CHROME?{executablePath:process.env.CHROME}:{}),args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});});
@@ -32,7 +32,8 @@ async function recordVideo(page){
  await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});
  await page.locator('#presentationVideo').click({timeout:60000});const dialog=page.locator('#tourVideoDialog');await dialog.waitFor();
- await dialog.locator('#tourVideoGo').click();await dialog.locator('#tourVideoPreview').waitFor({timeout:300000});
+ /* «Por paradas» explícito: el contrato de esta historia es un vídeo vigente de la variante, no el MP4 cinematográfico que el diálogo propone desde el corte 1 (CI de 8f1bf1a2: 300 s sin archivo) */
+ await TV.record(page,{mode:'paradas',budgetMs:300000,log:m=>console.log('# '+m)});
  await dialog.locator('#tourVideoClose').click();await page.keyboard.press('Escape');await page.waitForFunction(()=>!FloorPlanPresentation.active,null,{timeout:60000});
  return page.evaluate(()=>({size:FloorPlanTourVideo.result.blob.size,type:FloorPlanTourVideo.result.blob.type,entryId:FloorPlanTourVideo.result.entryId}));}
 
