@@ -1,0 +1,169 @@
+{
+ "zip": "rubik-escena-blender-prj_reference-home.zip",
+ "manifestSha256": "47276d939aaf87d25675cd05311253a8843d19dcebe2b81113d50305026407d6",
+ "guionSha256": "45bdec2e7402dc93953e75a52a78244a5257e37baac830dbbf64563278be1608",
+ "rolesGlTF": {
+  "room": 13,
+  "opening": 20,
+  "ceiling": 13,
+  "wall": 70,
+  "opening-leaf": 6,
+  "object": 46,
+  "fixture": 11
+ },
+ "comprobaciones": [
+  {
+   "comprobacion": "manifiesto: proyecto = el abierto al exportar",
+   "ok": true,
+   "detalle": [
+    "prj_reference-home",
+    "prj_reference-home"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
+   "ok": true,
+   "detalle": [
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448",
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: película declarada = Pieza a pieza · revision",
+   "ok": true,
+   "detalle": {
+    "file": "rubik-pelicula-guion.json",
+    "effect": "pieza-a-pieza",
+    "seconds": 24,
+    "frames": 576,
+    "profile": "revision"
+   }
+  },
+  {
+   "comprobacion": "guion: efecto y perfil",
+   "ok": true,
+   "detalle": [
+    "pieza-a-pieza",
+    "revision"
+   ]
+  },
+  {
+   "comprobacion": "guion: revisión (proyecto, entrada, fecha)",
+   "ok": true,
+   "detalle": {
+    "projectId": "prj_reference-home",
+    "name": "Proyecto de ejemplo",
+    "updatedAt": "2026-09-30T00:00:00Z",
+    "levels": 1,
+    "activeLevel": null,
+    "entryId": "prj_6280dfb97cb24d639955ebe1fb4ba443"
+   }
+  },
+  {
+   "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
+   "ok": true,
+   "detalle": {
+    "ficheros": 18,
+    "distintos": []
+   }
+  },
+  {
+   "comprobacion": "piezas «wall» del glTF = walls del modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 70,
+    "modelo": 70,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "piezas «room» del glTF = rooms del modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 13,
+    "modelo": 13,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "piezas «object» del glTF = objects del modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 46,
+    "modelo": 46,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "huecos con carpintería del modelo (puertas, ventanas, correderas) = piezas «opening» del glTF",
+   "ok": true,
+   "detalle": {
+    "glTF": 20,
+    "modelo": 20,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "huecos libres (kind «opening», sin carpintería): vacío en su muro, sin pieza propia; su muro sí está en el glTF",
+   "ok": true,
+   "detalle": {
+    "huecos_libres": [
+     "opn_bay-0",
+     "opn_bay-1"
+    ]
+   }
+  },
+  {
+   "comprobacion": "hojas de carpintería: cada una pertenece a un hueco del modelo",
+   "ok": true,
+   "detalle": {
+    "hojas": 6,
+    "ejemplos": [
+     "opn_door-0",
+     "opn_door-1",
+     "opn_door-2",
+     "opn_door-3"
+    ]
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «wall» = walls del modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 70,
+    "modelo": 70
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «object» = objects del modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 46,
+    "modelo": 46
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «room» = rooms del modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 13,
+    "modelo": 13
+   }
+  },
+  {
+   "comprobacion": "rodaje: piezas animadas «opening» = openings con carpintería del modelo",
+   "ok": true,
+   "detalle": {
+    "animadas": 20,
+    "modelo": 20
+   }
+  }
+ ],
+ "todas": true,
+ "rodajeReportManifestSha256": "47276d939aaf87d25675cd05311253a8843d19dcebe2b81113d50305026407d6",
+ "manifestCoincide": true
+}
