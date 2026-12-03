@@ -47,29 +47,40 @@ Se generan con `scripts/qa/c1-ficha-ejemplo.cjs`, por el flujo del producto: Pro
   - Revisión en la ficha, el vídeo, la visita y la entrega.
   - Capítulos adelante y atrás, con ratón, toque y teclado.
   - Sin chino visible y cero peticiones externas.
-  - Presentación: Cinematográfico propuesto, Por paradas que se conserva, cancelar y volver, grabación real con capítulos y rótulos, y cambio de revisión.
-- **Existentes:** `tour-video` 6/6 con Cinematográfico por defecto, `client-share` (B1) 2/2, `share-link` (B4) 1/1 tras el ajuste de tasa.
+  - Presentación: Cinematográfico propuesto, Por paradas que se conserva, cancelar y volver.
+- **Nueva:** `tests/c1-video-cinematografico.browser.test.cjs` (C1-C). Graba el MP4 cinematográfico real con capítulos y rótulos, navega por los capítulos, comprueba que la descarga es el mismo archivo revisado, que B4 lo ofrece mientras es de esta entrada y revisión y cabe en 4 MB, y que un cambio de revisión lo retira de B4. Corre en su propio shard histórico `video-cine` (un proceso, `RENDER_TIME_SCALE`).
+- **Nuevo ayudante:** `tests/helpers/tour-video-record.cjs`. Cada prueba elige el modo de su contrato y, si no hay archivo, el fallo dice el modo, la fase alcanzada y el error real del grabador.
+- **Existentes:** `tour-video` (B3) y `share-link` (B4) graban «Por paradas» de forma explícita; `gov08-s3-expiry` (S3) y `share-withdraw` (S2) simulan el vídeo con el contrato vigente (`current` con entrada y revisión).
 
-## Resultados (este SHA, Chromium 1243 headless con SwiftShader, Linux, 4 vCPU)
+## Corrección tras la auditoría del 03/12/2026 (CI de `9e38d016`)
+
+| Fallo de CI | Causa | Corrección |
+|---|---|---|
+| `contract`: C1-B/C agotó 900 s | El MP4 cinematográfico real (≈ 830 fotogramas con SwiftShader) corría dentro de `contract` | C1-B queda en `contract` sin grabar; la grabación real pasa a C1-C, shard `video-cine` |
+| `project-first`: B4 sin `#tourVideoDownload` a 300 s; B3 1440 sin vista previa | Desde el corte 1 se propone Cinematográfico: B3 y B4 grababan el MP4 cinematográfico sin elegirlo | B3 y B4 eligen «Por paradas», su contrato, con traza de fase |
+| `contract`: S3 no podía marcar «Incluir vídeo»; `project-first`: S2 30 s | Los simulacros daban `.result`; el enlace consume `.current` | Simulacros con `result` y `current` (entrada y revisión); S3 comprueba además que un vídeo de otra revisión queda deshabilitado con su aviso |
+
+## Resultados (Chromium 1243 headless con SwiftShader, Linux, 4 vCPU, sin `RENDER_TIME_SCALE`)
 
 | Prueba | Resultado |
 |---|---|
-| `c1-home-video-capitulos` · C1-A escritorio 1440 ES | **ok** |
-| `c1-home-video-capitulos` · C1-A móvil 390 EN táctil | **ok** |
-| `c1-home-video-capitulos` · C1-B/C Presentación (grabación real) | **ok**: MP4 1280×720 · 30 fps · 27,567 s · 827 fotogramas · 3,36 MB · 5 capítulos · rótulos |
-| `tour-video` (B3, Simulator B, SCULPT) | 6/6 |
-| `client-share` (B1) | 2/2 |
-| `share-link` (B4) | 1/1 |
-| `professional-entry` + `welcome-capabilities` (Home existentes) | 18/18 tras la corrección de CI |
+| `c1-home-video-capitulos` · C1-A escritorio 1440 ES / móvil 390 EN táctil · C1-B | **3/3** (44,6 s) |
+| `c1-video-cinematografico` · C1-C (grabación real) | **1/1** (634 s; archivo en 604 s): MP4 1280×720 · 30 fps · 27,567 s · 827 fotogramas · 3,37 MB · 5 capítulos · 5 rótulos · descarga = vista previa · B4 vigente · retirada al cambiar la revisión |
+| `tour-video` (B3, Simulator B, SCULPT) | 6/6 (Por paradas: archivo en 7,7–10,3 s) |
+| `share-link` (B4) | 1/1 (Por paradas: archivo en 9,7 s) |
+| `share-withdraw` (S2) | 2/2 |
+| `gov08-s3-expiry` (S3) | 4/4 |
+| `client-share` (B1), `professional-entry` + `welcome-capabilities` | 2/2 y 18/18 en `9e38d016` (sin cambios en este delta) |
 
-**Corrección tras la primera CI (`4bfb1eb4`):** la ficha añadía párrafos dentro de `#welcomeAudiencePurpose` y las pruebas de Home existentes leen `#welcomeAudiencePurpose p` como un único párrafo (jobs `home` y `real-3d`). La ficha usa ahora bloques `div` con las mismas clases e IDs. La prueba nueva se añade a `tests/regression-partitions.json` (`blocking`), como exige `scripts/qa/check-browser-test-coverage.cjs` (jobs `guard` y `contract`).
+**Corrección tras la primera CI (`4bfb1eb4`):** la ficha añadía párrafos dentro de `#welcomeAudiencePurpose` y las pruebas de Home existentes leen `#welcomeAudiencePurpose p` como un único párrafo (jobs `home` y `real-3d`). La ficha usa ahora bloques `div` con las mismas clases e IDs.
 
-Capturas en `capturas/`. **Recorrido grabado** (pantalla, 1280 × 800, 40,8 s): [`recorrido-c1.mp4`](recorrido-c1.mp4). Se genera con `scripts/qa/c1-recorrido-grabado.cjs`.
+Capturas en `capturas/` (C1-C: `c1-cine-capitulos.png`, `c1-cine-b4-vigente.png`, `c1-cine-b4-otra-revision.png`). **Recorrido grabado** (pantalla, 1280 × 800, 40,8 s): [`recorrido-c1.mp4`](recorrido-c1.mp4). Se genera con `scripts/qa/c1-recorrido-grabado.cjs`.
 
 ## Cómo reproducir
 
 ```bash
 CHROME=/opt/pw-browsers/chromium node --test tests/c1-home-video-capitulos.browser.test.cjs
+CHROME=/opt/pw-browsers/chromium node --test tests/c1-video-cinematografico.browser.test.cjs   # MP4 real: unos 10 min sin GPU
 CHROME=/opt/pw-browsers/chromium node scripts/qa/c1-ficha-ejemplo.cjs      # regenera vídeo, manifiesto y entrega del ejemplo
 CHROME=/opt/pw-browsers/chromium node scripts/qa/c1-recorrido-grabado.cjs  # recorrido grabado
 ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration,size assets/welcome/en-accion/pelicula-ejemplo.mp4

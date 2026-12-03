@@ -5,6 +5,7 @@
 // UX-312 PERLA · Entregar (maqueta c96888ac): cada ficha muestra una acción; las demás están en su panel de detalle.
 // Esta prueba abre antes el panel de la ficha (tests/helpers-perla-entregar.cjs). La acción y su efecto no cambian.
 const {abrirFicha,accion}=require('./helpers-perla-entregar.cjs');
+const V=require('./helpers/tour-video-record.cjs');
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{Readable}=require('node:stream'),{chromium}=require('playwright');
 const Share=require('../api/share.js'),View=require('../api/view.js');
 const root=path.resolve(__dirname,'..'),SHOTS=process.env.QA_SHOTS||'';let server,browser,url;
@@ -84,7 +85,10 @@ test('Phase B4: publish the client file as a link, with and without the tour vid
  const rows=page.locator('#presentationConfig .presentation-room-row input');const count=await rows.count();for(let i=2;i<count;i++)await rows.nth(i).uncheck();
  await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});
- await page.locator('#presentationVideo').click({timeout:60000});await page.locator('#tourVideoGo').click();await page.locator('#tourVideoDownload').waitFor({timeout:300000});
+ await page.locator('#presentationVideo').click({timeout:60000});await page.locator('#tourVideoDialog').waitFor();
+ // B4 prueba la publicación con un modo explícito («Por paradas»); el MP4 cinematográfico y su límite van en
+ // tests/c1-video-cinematografico.browser.test.cjs.
+ await V.record(page,{mode:'paradas',budgetMs:300000,log:m=>t.diagnostic(m)});await page.locator('#tourVideoDownload').waitFor();
  const ext=await page.evaluate(()=>FloorPlanTourVideo.result.extension);await page.keyboard.press('Escape');
  await page.locator('#presentationClose').click({timeout:30000});await page.waitForFunction(()=>!FloorPlanPresentation.active);
  if(!(await workspace.isVisible()))await page.locator('#workArea-deliver').click();
