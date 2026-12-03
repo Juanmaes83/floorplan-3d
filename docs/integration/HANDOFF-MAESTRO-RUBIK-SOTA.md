@@ -1,5 +1,7 @@
 # RUBIK SOTA — HANDOFF MAESTRO DE EJECUCIÓN, RECUPERACIÓN Y CIERRE
 
+> **Estado operativo actual.** Consulta el [Documento Maestro](../ESTADO-MAESTRO-RUBIK-SOTA.md) para el estado y la cola de integración. Este expediente conserva la evidencia de sus cortes fechados.
+
 > **PUNTO DE PARTIDA PARA NUEVAS SESIONES · 22/11/2026.** Leer primero [Auditoría independiente de estado real y continuidad (corte 22/11/2026)](AUDITORIA-ESTADO-REAL-CONTINUIDAD-2026-11-22.md), verificado sobre master `3d3992c27e980bec5c22fea677e53f333429e6f0`; reconfirmar GitHub, CI, PR y Production antes de decidir. #305/#311/#306/#303/#304/#299/#300/#301/#271 están fusionadas. A0 #310 y Simulator B #313 siguen con gates propios; no ejecutar migración, activar servicios ni fusionar por esta nota. Los apartados históricos inferiores conservan la fotografía de su fecha, no mandan la cola actual.
 
 
