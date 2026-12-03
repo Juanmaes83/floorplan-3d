@@ -60,9 +60,11 @@ jobs:
           node "$PW" install-deps ${{ matrix.engine }}
           echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
           echo "A0_TRACE_OUT=$RUNNER_TEMP/a0-out" >> "$GITHUB_ENV"
+      # En móvil el arnés fuerza 390×844 en todos los contextos: el caso «Plano · 1440x900» (encuadre de escritorio) no
+      # tiene sentido ahí y falla igual en master d4228d98; su pareja «Plano · 390x844» sí corre.
       - name: A0 · barrera de escritores y residuales (${{ matrix.engine }}, ${{ matrix.size }})
         env:
-          A0_PATTERN: '.'
+          A0_PATTERN: ${{ matrix.size == 'mobile' && '^(?!Plano · 1440x900)' || '.' }}
           A0_SIZE: ${{ matrix.size }}
         shell: bash
         run: |
