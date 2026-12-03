@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: layout review states and exact 2D highlight stay read-only 1440x900
+ok 1 - layout review states and exact 2D highlight stay read-only 1440x900
+  ---
+  duration_ms: 4654.433578
+  ...
+# Subtest: layout review states and exact 2D highlight stay read-only 390x844
+ok 2 - layout review states and exact 2D highlight stay read-only 390x844
+  ---
+  duration_ms: 8742.585133
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13903.454253

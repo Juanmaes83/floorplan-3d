@@ -1,0 +1,35 @@
+TAP version 13
+# Subtest: R3 M13 minimap room identity, direction and return 1440x900
+ok 1 - R3 M13 minimap room identity, direction and return 1440x900
+  ---
+  duration_ms: 50126.684749
+  ...
+# Subtest: R3 M13 minimap room identity, direction and return 390x844
+ok 2 - R3 M13 minimap room identity, direction and return 390x844
+  ---
+  duration_ms: 29843.464754
+  ...
+# Subtest: R3 M13 minimap room identity, direction and return 844x390
+ok 3 - R3 M13 minimap room identity, direction and return 844x390
+  ---
+  duration_ms: 32542.238909
+  ...
+# Subtest: R3 M13 minimap room identity, direction and return 360x800
+ok 4 - R3 M13 minimap room identity, direction and return 360x800
+  ---
+  duration_ms: 28677.254148
+  ...
+# Subtest: R3 M13 resize keeps map coordinates and camera heading aligned with the current stage
+ok 5 - R3 M13 resize keeps map coordinates and camera heading aligned with the current stage
+  ---
+  duration_ms: 27497.492683
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 169084.990772

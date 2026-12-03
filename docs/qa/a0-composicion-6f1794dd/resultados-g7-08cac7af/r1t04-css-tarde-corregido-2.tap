@@ -1,0 +1,23 @@
+[browser-select] webkit
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+[css-tarde] 1500 ms · /professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet/
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# [css-tarde] 1500 ms · /professional-workspace|perla-entregar|story-layers|perla-semaforo|perla-presupuestar|project-first|delivery-client|nav3d|photo-project|catalog|visual-studio|assistant|scene-export|r03-cabinet/
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 1 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5285.483069
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5718.577864

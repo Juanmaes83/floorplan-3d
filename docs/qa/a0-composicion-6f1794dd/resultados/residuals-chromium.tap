@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+ok 1 - fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+  ---
+  duration_ms: 8933.470355
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 2 - ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4139.574147
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 3 - ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 5131.569584
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+ok 4 - ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 6101.988441
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 5 - ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3122.802207
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 6 - ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 2926.746811
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+ok 7 - ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3154.588761
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 8 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3676.694259
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 9 - ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 4281.871941
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+ok 10 - ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 6958.77305
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 11 - ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 2660.789931
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 12 - ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 3189.917943
+  type: 'test'
+  ...
+# Subtest: ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+ok 13 - ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+  ---
+  duration_ms: 9212.807089
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 63968.896307

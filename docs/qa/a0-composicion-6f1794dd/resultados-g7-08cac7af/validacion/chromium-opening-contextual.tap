@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: contextual door and window editing 1440x900
+ok 1 - contextual door and window editing 1440x900
+  ---
+  duration_ms: 24510.568887
+  ...
+# Subtest: contextual door and window editing 390x844
+ok 2 - contextual door and window editing 390x844
+  ---
+  duration_ms: 31142.459292
+  ...
+# Subtest: contextual door and window editing 844x390
+ok 3 - contextual door and window editing 844x390
+  ---
+  duration_ms: 29319.283955
+  ...
+# Subtest: two-level building: editing a door changes only the active level 1440x900
+ok 4 - two-level building: editing a door changes only the active level 1440x900
+  ---
+  duration_ms: 5284.333957
+  ...
+# Subtest: two-level building: editing a door changes only the active level 390x844
+ok 5 - two-level building: editing a door changes only the active level 390x844
+  ---
+  duration_ms: 6025.163342
+  ...
+# Subtest: two-level building: editing a door changes only the active level 844x390
+ok 6 - two-level building: editing a door changes only the active level 844x390
+  ---
+  duration_ms: 5327.167597
+  ...
+# Subtest: tap priority and keyboard on the example 1440x900
+ok 7 - tap priority and keyboard on the example 1440x900
+  ---
+  duration_ms: 7908.951048
+  ...
+# Subtest: tap priority and keyboard on the example 390x844
+ok 8 - tap priority and keyboard on the example 390x844
+  ---
+  duration_ms: 7515.084275
+  ...
+# Subtest: tap priority and keyboard on the example 844x390
+ok 9 - tap priority and keyboard on the example 844x390
+  ---
+  duration_ms: 7006.73981
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 124578.721143

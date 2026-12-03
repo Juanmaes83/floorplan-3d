@@ -1,0 +1,718 @@
+TAP version 13
+# Subtest: ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+not ok 1 - ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 37106.665795
+  type: 'test'
+  location: '<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    escrituras dentro de la entrega: [{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(S
+    + actual - expected
+
+    + [
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   }
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    1:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    2:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    3:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    4:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+    5:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    6:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+    7:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    8:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:110:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+not ok 2 - ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 16925.583498
+  type: 'test'
+  location: '<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    escrituras dentro de la entrega: [{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitV
+    + actual - expected
+
+    + [
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   }
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    1:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    2:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    3:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    4:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    5:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+    6:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    7:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+    8:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    9:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:110:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+not ok 3 - ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 18648.660205
+  type: 'test'
+  location: '<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    escrituras dentro de la entrega: [{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitV
+    + actual - expected
+
+    + [
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   }
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    1:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    2:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    3:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    4:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    5:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+    6:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    7:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+    8:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    9:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:110:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+not ok 4 - ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+  ---
+  duration_ms: 15195.786608
+  type: 'test'
+  location: '<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:99:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    escrituras dentro de la entrega: [{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi","writes":["attributes:plan@viewBox","childList:ratio","childList:sbText","attributes:g@opacity"]},{"label":"() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitV
+    + actual - expected
+
+    + [
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi',
+    +     writes: [
+    +       'attributes:plan@viewBox',
+    +       'childList:ratio',
+    +       'childList:sbText',
+    +       'attributes:g@opacity'
+    +     ]
+    +   },
+    +   {
+    +     label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW',
+    +     writes: [
+    +       'attributes:CANVAS@width',
+    +       'attributes:CANVAS@height',
+    +       'attributes:CANVAS@style',
+    +       'attributes:DIV@style'
+    +     ]
+    +   }
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    1:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    2:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    3:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    4:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    5:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+    6:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    7:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+    8:
+      label: '() => { const w = svg.clientWidth, h = svg.clientHeight; if (!w) return; if (!lastW) fitVi'
+      writes:
+        0: 'attributes:plan@viewBox'
+        1: 'childList:ratio'
+        2: 'childList:sbText'
+        3: 'attributes:g@opacity'
+    9:
+      label: '() => { if (!SW() || !SH()) return; renderer.setSize(SW(), SH()); labelRenderer.setSize(SW'
+      writes:
+        0: 'attributes:CANVAS@width'
+        1: 'attributes:CANVAS@height'
+        2: 'attributes:CANVAS@style'
+        3: 'attributes:DIV@style'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<scratchpad>/wt-pub/tests/a0-browser-residuals.browser.test.cjs:110:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 88404.36676

@@ -1,0 +1,26 @@
+[browser-select] webkit
+[browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+[browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+TAP version 13
+# [browser-select] webkit
+# [browser-select] control de entorno: VideoEncoder.isConfigSupported → no soportado (WebKit)
+# [browser-select] control de entorno: WebKit con un perfil persistente temporal por contexto
+# Subtest: ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+ok 1 - ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+  ---
+  duration_ms: 5656.75136
+  ...
+# Subtest: ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+ok 2 - ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+  ---
+  duration_ms: 5493.526082
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11505.799545

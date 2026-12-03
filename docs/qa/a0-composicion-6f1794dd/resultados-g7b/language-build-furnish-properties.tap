@@ -1,0 +1,256 @@
+TAP version 13
+# Subtest: Construir y Amueblar: la paleta cambia con el idioma abierta, ES→EN→ZH→ES, y equivale a cargar en ese idioma (1440x900)
+ok 1 - Construir y Amueblar: la paleta cambia con el idioma abierta, ES→EN→ZH→ES, y equivale a cargar en ese idioma (1440x900)
+  ---
+  duration_ms: 17926.644543
+  type: 'test'
+  ...
+# Subtest: Construir: herramientas, atajos y nombres de estancia siguen su función en los tres idiomas (1440x900)
+ok 2 - Construir: herramientas, atajos y nombres de estancia siguen su función en los tres idiomas (1440x900)
+  ---
+  duration_ms: 11493.592121
+  type: 'test'
+  ...
+# Subtest: Propiedades · overview: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 3 - Propiedades · overview: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 9630.321897
+  type: 'test'
+  ...
+# Subtest: Propiedades · room: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 4 - Propiedades · room: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 9948.975246
+  type: 'test'
+  ...
+# Subtest: Propiedades · furniture: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 5 - Propiedades · furniture: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 9514.420743
+  type: 'test'
+  ...
+# Subtest: Propiedades · wall: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 6 - Propiedades · wall: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 10677.519821
+  type: 'test'
+  ...
+# Subtest: Propiedades · opening: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 7 - Propiedades · opening: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 10187.061196
+  type: 'test'
+  ...
+# Subtest: Propiedades · openingEdit: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 8 - Propiedades · openingEdit: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 11016.197462
+  type: 'test'
+  ...
+# Subtest: Propiedades · openingError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 9 - Propiedades · openingError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 11043.573106
+  type: 'test'
+  ...
+# Subtest: Propiedades · smart: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 10 - Propiedades · smart: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 10656.722538
+  type: 'test'
+  ...
+# Subtest: Propiedades · smartError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+ok 11 - Propiedades · smartError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+  ---
+  duration_ms: 9986.165596
+  type: 'test'
+  ...
+# Subtest: Construir y Amueblar: la paleta cambia con el idioma abierta, ES→EN→ZH→ES, y equivale a cargar en ese idioma (390x844)
+ok 12 - Construir y Amueblar: la paleta cambia con el idioma abierta, ES→EN→ZH→ES, y equivale a cargar en ese idioma (390x844)
+  ---
+  duration_ms: 17771.558242
+  type: 'test'
+  ...
+# Subtest: Construir: herramientas, atajos y nombres de estancia siguen su función en los tres idiomas (390x844)
+ok 13 - Construir: herramientas, atajos y nombres de estancia siguen su función en los tres idiomas (390x844)
+  ---
+  duration_ms: 13547.08182
+  type: 'test'
+  ...
+# Subtest: Propiedades · overview: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 14 - Propiedades · overview: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 9789.301825
+  type: 'test'
+  ...
+# Subtest: Propiedades · room: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 15 - Propiedades · room: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 10216.178919
+  type: 'test'
+  ...
+# Subtest: Propiedades · furniture: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 16 - Propiedades · furniture: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 10355.489185
+  type: 'test'
+  ...
+# Subtest: Propiedades · wall: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 17 - Propiedades · wall: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 10773.002651
+  type: 'test'
+  ...
+# Subtest: Propiedades · opening: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 18 - Propiedades · opening: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 10283.476425
+  type: 'test'
+  ...
+# Subtest: Propiedades · openingEdit: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 19 - Propiedades · openingEdit: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 12171.864031
+  type: 'test'
+  ...
+# Subtest: Propiedades · openingError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 20 - Propiedades · openingError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 11854.086764
+  type: 'test'
+  ...
+# Subtest: Propiedades · smart: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 21 - Propiedades · smart: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 11587.057767
+  type: 'test'
+  ...
+# Subtest: Propiedades · smartError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+ok 22 - Propiedades · smartError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+  ---
+  duration_ms: 11002.504147
+  type: 'test'
+  ...
+# Subtest: Diálogo «room»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 23 - Diálogo «room»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 7368.883971
+  type: 'test'
+  ...
+# Subtest: Diálogo «roomPreview»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 24 - Diálogo «roomPreview»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 7917.233724
+  type: 'test'
+  ...
+# Subtest: Diálogo «dimensionsRefusal»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 25 - Diálogo «dimensionsRefusal»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 7829.805676
+  type: 'test'
+  ...
+# Subtest: Diálogo «dimensions»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 26 - Diálogo «dimensions»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 8631.177234
+  type: 'test'
+  ...
+# Subtest: Diálogo «project»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 27 - Diálogo «project»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 8617.148804
+  type: 'test'
+  ...
+# Subtest: Diálogo «floor»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 28 - Diálogo «floor»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 8145.035849
+  type: 'test'
+  ...
+# Subtest: Diálogo «wall»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 29 - Diálogo «wall»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 8157.797616
+  type: 'test'
+  ...
+# Subtest: Diálogo «ownFurniture»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+ok 30 - Diálogo «ownFurniture»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+  ---
+  duration_ms: 8058.773085
+  type: 'test'
+  ...
+# Subtest: Diálogo «room»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 31 - Diálogo «room»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 9003.337081
+  type: 'test'
+  ...
+# Subtest: Diálogo «roomPreview»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 32 - Diálogo «roomPreview»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 9647.935611
+  type: 'test'
+  ...
+# Subtest: Diálogo «dimensionsRefusal»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 33 - Diálogo «dimensionsRefusal»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 9353.202791
+  type: 'test'
+  ...
+# Subtest: Diálogo «dimensions»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 34 - Diálogo «dimensions»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 11248.89905
+  type: 'test'
+  ...
+# Subtest: Diálogo «project»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 35 - Diálogo «project»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 8434.030148
+  type: 'test'
+  ...
+# Subtest: Diálogo «floor»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 36 - Diálogo «floor»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 8479.736164
+  type: 'test'
+  ...
+# Subtest: Diálogo «wall»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 37 - Diálogo «wall»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 8530.632118
+  type: 'test'
+  ...
+# Subtest: Diálogo «ownFurniture»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+ok 38 - Diálogo «ownFurniture»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+  ---
+  duration_ms: 9746.227913
+  type: 'test'
+  ...
+# Subtest: Estados con datos de RUBIK: propuesta de amueblamiento y edición de huecos en EN y ZH sin español
+ok 39 - Estados con datos de RUBIK: propuesta de amueblamiento y edición de huecos en EN y ZH sin español
+  ---
+  duration_ms: 32104.04826
+  type: 'test'
+  ...
+# Subtest: Amueblar: la búsqueda se rehace al cambiar de idioma y conserva la consulta; los nombres de modelos y acabados siguen los datos originales
+ok 40 - Amueblar: la búsqueda se rehace al cambiar de idioma y conserva la consulta; los nombres de modelos y acabados siguen los datos originales
+  ---
+  duration_ms: 4096.372835
+  type: 'test'
+  ...
+# Subtest: El panel de propiedades cambia de idioma sin perder la selección ni la posición del foco lógico
+ok 41 - El panel de propiedades cambia de idioma sin perder la selección ni la posición del foco lógico
+  ---
+  duration_ms: 3835.525055
+  type: 'test'
+  ...
+1..41
+# tests 41
+# suites 0
+# pass 41
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 431131.849544

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: M09 HDR neutral/warm reversible 1440x900
+ok 1 - M09 HDR neutral/warm reversible 1440x900
+  ---
+  duration_ms: 93199.64897
+  ...
+# Subtest: M09 HDR neutral/warm reversible 390x844
+ok 2 - M09 HDR neutral/warm reversible 390x844
+  ---
+  duration_ms: 36607.246289
+  ...
+# Subtest: M09 HDR neutral/warm reversible 844x390
+ok 3 - M09 HDR neutral/warm reversible 844x390
+  ---
+  duration_ms: 39463.055432
+  ...
+# Subtest: M09 HDR neutral/warm reversible 360x800
+ok 4 - M09 HDR neutral/warm reversible 360x800
+  ---
+  duration_ms: 38410.378286
+  ...
+# Subtest: M09 restores preexisting 3D camera, day/night and editor lights
+ok 5 - M09 restores preexisting 3D camera, day/night and editor lights
+  ---
+  duration_ms: 38319.771304
+  ...
+# Subtest: M09 HDR HTTP fallback and subsequent recovery, context loss disposes resource
+ok 6 - M09 HDR HTTP fallback and subsequent recovery, context loss disposes resource
+  ---
+  duration_ms: 88996.625994
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 335603.992935

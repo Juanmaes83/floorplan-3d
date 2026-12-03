@@ -1,0 +1,55 @@
+TAP version 13
+# Subtest: two levels, active lower: breakdown ownership, p0/p1 before End, holds, reverse, five cycles, no rebuild per apply (1440x900)
+ok 1 - two levels, active lower: breakdown ownership, p0/p1 before End, holds, reverse, five cycles, no rebuild per apply (1440x900)
+  ---
+  duration_ms: 38028.308568
+  ...
+# Subtest: one level: default OFF, OFF parity, script order, ES/EN/ZH, dialog reopen, compact only, reduced hold, p0/p1, capture, Escape (1440x900)
+ok 2 - one level: default OFF, OFF parity, script order, ES/EN/ZH, dialog reopen, compact only, reduced hold, p0/p1, capture, Escape (1440x900)
+  ---
+  duration_ms: 55299.071113
+  ...
+# Subtest: active upper level, offsets X/Z, different footprints, unusual heights: the active level moves as one, no overlap (1440x900)
+ok 3 - active upper level, offsets X/Z, different footprints, unusual heights: the active level moves as one, no overlap (1440x900)
+  ---
+  duration_ms: 25893.510806
+  ...
+# Subtest: whole story: section + façade + breakdown once, in order; cancel at 25/40/60/80 %; Close (1440x900)
+ok 4 - whole story: section + façade + breakdown once, in order; cancel at 25/40/60/80 %; Close (1440x900)
+  ---
+  duration_ms: 21754.538921
+  ...
+# Subtest: Begin failure after active → all rolls back; all → all; furniture OFF and contact ON preserved; resize keeps p (1440x900)
+ok 5 - Begin failure after active → all rolls back; all → all; furniture OFF and contact ON preserved; resize keeps p (1440x900)
+  ---
+  duration_ms: 28740.889122
+  ...
+# Subtest: partial building: the reading names the level it leaves out (1440x900)
+ok 6 - partial building: the reading names the level it leaves out (1440x900)
+  ---
+  duration_ms: 3045.360919
+  ...
+# Subtest: phone 390x844: breakdown with operable controls and no overflow
+ok 7 - phone 390x844: breakdown with operable controls and no overflow
+  ---
+  duration_ms: 14312.964321
+  ...
+# Subtest: phone 844x390: breakdown with operable controls and no overflow
+ok 8 - phone 844x390: breakdown with operable controls and no overflow
+  ---
+  duration_ms: 15103.731482
+  ...
+# Subtest: reduced motion breakdown: compact hold, then exploded hold, then the presentation continues (1440x900)
+ok 9 - reduced motion breakdown: compact hold, then exploded hold, then the presentation continues (1440x900)
+  ---
+  duration_ms: 18828.165916
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 221570.010898

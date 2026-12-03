@@ -1,0 +1,98 @@
+[browser-select] firefox
+[browser-select] viewport 390x844
+TAP version 13
+# [browser-select] firefox
+# [browser-select] viewport 390x844
+# Subtest: R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+ok 1 - R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 3669.912731
+  type: 'test'
+  ...
+# Subtest: R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+ok 2 - R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 2767.200011
+  type: 'test'
+  ...
+# Subtest: R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+ok 3 - R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 2630.649451
+  type: 'test'
+  ...
+# Subtest: R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+ok 4 - R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 2701.647445
+  type: 'test'
+  ...
+# Subtest: R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+ok 5 - R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+  ---
+  duration_ms: 2339.330177
+  type: 'test'
+  ...
+# Subtest: R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+ok 6 - R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+  ---
+  duration_ms: 2685.19977
+  type: 'test'
+  ...
+# Subtest: R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+ok 7 - R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+  ---
+  duration_ms: 2440.079586
+  type: 'test'
+  ...
+# Subtest: R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+ok 8 - R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+  ---
+  duration_ms: 2301.911808
+  type: 'test'
+  ...
+# Subtest: R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+ok 9 - R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+  ---
+  duration_ms: 2495.903303
+  type: 'test'
+  ...
+# Subtest: A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+ok 10 - A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 2849.429009
+  type: 'test'
+  ...
+# Subtest: A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+ok 11 - A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+  ---
+  duration_ms: 2380.564092
+  type: 'test'
+  ...
+# Subtest: A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+ok 12 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+  ---
+  duration_ms: 2404.609318
+  type: 'test'
+  ...
+# Subtest: A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+ok 13 - A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+  ---
+  duration_ms: 4412.710001
+  type: 'test'
+  ...
+# Subtest: A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+ok 14 - A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+  ---
+  duration_ms: 781.32695
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37638.714481

@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: OFF parity; ON: selector, default, checkpoints, perpendicular 4° front in the free region, oblique perspective, reverse, scrub, cancel (1440x900)
+ok 1 - OFF parity; ON: selector, default, checkpoints, perpendicular 4° front in the free region, oblique perspective, reverse, scrub, cancel (1440x900)
+  ---
+  duration_ms: 122269.365768
+  ...
+# Subtest: alternative façade, north cardinal, Escape restores focus and state (1440x900)
+ok 2 - alternative façade, north cardinal, Escape restores focus and state (1440x900)
+  ---
+  duration_ms: 37330.696372
+  ...
+# Subtest: whole story: plan → section → façade → room and plan → façade → room, no camera jump; reduced steps (1440x900)
+ok 3 - whole story: plan → section → façade → room and plan → façade → room, no camera jump; reduced steps (1440x900)
+  ---
+  duration_ms: 67706.199315
+  ...
+# Subtest: autoplay pauses and resumes; the browser Back restores (1440x900, motion allowed)
+ok 4 - autoplay pauses and resumes; the browser Back restores (1440x900, motion allowed)
+  ---
+  duration_ms: 43650.751075
+  ...
+# Subtest: solar: off by default, fixed snapshot when chosen and restored; unavailable never blocks (1440x900)
+ok 5 - solar: off by default, fixed snapshot when chosen and restored; unavailable never blocks (1440x900)
+  ---
+  duration_ms: 94826.662833
+  ...
+# Subtest: exterior context: hidden in the frontal phase, shown in the perspective, restored (1440x900)
+ok 6 - exterior context: hidden in the frontal phase, shown in the perspective, restored (1440x900)
+  ---
+  duration_ms: 18164.200943
+  ...
+# Subtest: two-level building: both levels in place, one façade per story, levelView restored (1440x900)
+ok 7 - two-level building: both levels in place, one façade per story, levelView restored (1440x900)
+  ---
+  duration_ms: 20248.423258
+  ...
+# Subtest: phone 390x844: framed, readable, operable, no overflow; resize keeps the scene
+ok 8 - phone 390x844: framed, readable, operable, no overflow; resize keeps the scene
+  ---
+  duration_ms: 30264.100522
+  ...
+# Subtest: phone 844x390: framed, readable, operable, no overflow; resize keeps the scene
+ok 9 - phone 844x390: framed, readable, operable, no overflow; resize keeps the scene
+  ---
+  duration_ms: 39752.728574
+  ...
+# Subtest: unsupported model: option disabled with a concrete reason; presentation unaffected
+ok 10 - unsupported model: option disabled with a concrete reason; presentation unaffected
+  ---
+  duration_ms: 32020.927876
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506945.653803

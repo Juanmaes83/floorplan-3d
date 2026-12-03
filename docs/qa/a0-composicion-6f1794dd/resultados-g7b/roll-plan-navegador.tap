@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: calculate, reject impossible plans, save and export the same roll plan after reload
+ok 1 - calculate, reject impossible plans, save and export the same roll plan after reload
+  ---
+  duration_ms: 4733.190278
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5094.403759

@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: finish geometry, reusable recipes and budget survive reopen
+ok 1 - finish geometry, reusable recipes and budget survive reopen
+  ---
+  duration_ms: 7069.859038
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7388.950281

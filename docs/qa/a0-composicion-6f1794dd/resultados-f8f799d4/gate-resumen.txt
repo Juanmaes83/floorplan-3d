@@ -1,0 +1,15 @@
+candidata: HEAD f48790182f0fc7db95178d9209633c8ac858121d + cambios sin commit ( 4 files changed, 146 insertions(+), 5 deletions(-)) · base master f8f799d4c56fa3d695e540940dd942191396fcbf
+motor chromium 151.0.7922.34
+motor firefox 153.0
+motor webkit 26.5
+entorno: Linux 6.18.44-fc-v1098 · Playwright 1.62.1 · node v22.23.5
+writer-fence webkit 1440x900 # pass 16 # fail 0
+writer-fence webkit 390x844 # pass 16 # fail 0
+residuals webkit # pass 19 # fail 0
+writer-fence chromium 1440x900 # pass 16 # fail 0
+writer-fence chromium 390x844 # pass 16 # fail 0
+residuals chromium # pass 19 # fail 0
+writer-fence firefox 1440x900 # pass 16 # fail 0
+writer-fence firefox 390x844 # pass 16 # fail 0
+residuals firefox # pass 19 # fail 0
+done

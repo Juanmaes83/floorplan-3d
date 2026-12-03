@@ -1,0 +1,146 @@
+TAP version 13
+# Subtest: migration copies byte for byte, never touches localStorage, and is idempotent
+ok 1 - migration copies byte for byte, never touches localStorage, and is idempotent
+  ---
+  duration_ms: 592.472343
+  type: 'test'
+  ...
+# Subtest: a migration interrupted between its phases is repeated and completes, with localStorage intact
+ok 2 - a migration interrupted between its phases is repeated and completes, with localStorage intact
+  ---
+  duration_ms: 413.398719
+  type: 'test'
+  ...
+# Subtest: «saved» only after the transaction completes; unconfirmed changes are shown as pending; reopening gives the last confirmed state
+ok 3 - «saved» only after the transaction completes; unconfirmed changes are shown as pending; reopening gives the last confirmed state
+  ---
+  duration_ms: 605.992703
+  type: 'test'
+  ...
+# Subtest: storage permission follows a trusted confirmed save; status, autosave, empty save and a conflict never ask
+ok 4 - storage permission follows a trusted confirmed save; status, autosave, empty save and a conflict never ask
+  ---
+  duration_ms: 760.747138
+  type: 'test'
+  ...
+# Subtest: a real exhausted quota fails visibly, keeps the change in memory and in the emergency export, and loses nothing confirmed
+ok 5 - a real exhausted quota fails visibly, keeps the change in memory and in the emergency export, and loses nothing confirmed
+  ---
+  duration_ms: 1362.624898
+  type: 'test'
+  ...
+# Subtest: two tabs: the second commit does not overwrite the first; its work is kept as a recoverable conflict
+ok 6 - two tabs: the second commit does not overwrite the first; its work is kept as a recoverable conflict
+  ---
+  duration_ms: 670.246323
+  type: 'test'
+  ...
+# Subtest: downgrade: an older RUBIK reads the latest confirmed state; if the mirror fails it refuses visibly; its later writes become a conflict
+ok 7 - downgrade: an older RUBIK reads the latest confirmed state; if the mirror fails it refuses visibly; its later writes become a conflict
+  ---
+  duration_ms: 592.092916
+  type: 'test'
+  ...
+# Subtest: image collection never deletes an image of a restore in progress or just committed in another tab
+ok 8 - image collection never deletes an image of a restore in progress or just committed in another tab
+  ---
+  duration_ms: 1322.743054
+  type: 'test'
+  ...
+# Subtest: recover() with a tab’s stale copy of the library does not undo a restore another tab committed
+ok 9 - recover() with a tab’s stale copy of the library does not undo a restore another tab committed
+  ---
+  duration_ms: 552.68104
+  type: 'test'
+  ...
+# Subtest: a snapshot and its revision always belong to the same confirmed state, even while another tab commits
+ok 10 - a snapshot and its revision always belong to the same confirmed state, even while another tab commits
+  ---
+  duration_ms: 803.83615
+  type: 'test'
+  ...
+# Subtest: a conflict keeps the COMPLETE work, including changes made during the transaction and after it, and can be rebuilt
+ok 11 - a conflict keeps the COMPLETE work, including changes made during the transaction and after it, and can be rebuilt
+  ---
+  duration_ms: 1136.08248
+  type: 'test'
+  ...
+# Subtest: images of conflicts and of other open tabs are never collected; the grace period is not the only guarantee
+ok 12 - images of conflicts and of other open tabs are never collected; the grace period is not the only guarantee
+  ---
+  duration_ms: 472.105987
+  type: 'test'
+  ...
+# Subtest: compatibility copy: an interruption between keys leaves the library blocked, never a mixture, and the next start repairs it
+ok 13 - compatibility copy: an interruption between keys leaves the library blocked, never a mixture, and the next start repairs it
+  ---
+  duration_ms: 402.350107
+  type: 'test'
+  ...
+# Subtest: compatibility copy: a partial failure stays blocked and is repaired; a failed barrier writes nothing; an older tab writing meanwhile is kept as a conflict
+ok 14 - compatibility copy: a partial failure stays blocked and is repaired; a failed barrier writes nothing; an older tab writing meanwhile is kept as a conflict
+  ---
+  duration_ms: 332.653294
+  type: 'test'
+  ...
+# Subtest: editor F0.2b: five migrated keys, pending vs confirmed, JSON copy, inter-tab conflict and recovery
+ok 15 - editor F0.2b: five migrated keys, pending vs confirmed, JSON copy, inter-tab conflict and recovery
+  ---
+  duration_ms: 14568.609352
+  type: 'test'
+  ...
+# 28 ms · migrate five seeded keys and open both editors
+# 9490 ms · acquire the Web Lock and stage revision A
+# 9569 ms · download project JSON with the transaction blocked
+# 13170 ms · release the Web Lock and confirm revision 2
+# 13275 ms · detect the newer revision and record the conflict
+# 13455 ms · download the emergency copy
+# 13630 ms · accept recovery and wait for the reloaded editor
+# 14460 ms · verify the recovered and superseded revisions in IndexedDB
+# 14481 ms · close browser context
+# 14568 ms · browser context closed
+# Subtest: editor F0.2b: a confirmed read/write handoff to Evolución survives stale localStorage
+ok 16 - editor F0.2b: a confirmed read/write handoff to Evolución survives stale localStorage
+  ---
+  duration_ms: 12143.513331
+  type: 'test'
+  ...
+# Subtest: F0.2b an explicit save can request persistence after this tab autosaved a confirmed revision
+ok 17 - F0.2b an explicit save can request persistence after this tab autosaved a confirmed revision
+  ---
+  duration_ms: 442.771191
+  type: 'test'
+  ...
+# Subtest: F0.2b concurrent migration without Web Locks cannot reset a committed revision
+ok 18 - F0.2b concurrent migration without Web Locks cannot reset a committed revision
+  ---
+  duration_ms: 486.79847
+  type: 'test'
+  ...
+# Subtest: F0.2b confirmed reader is read-only before migration and the editor fails closed if IndexedDB is unavailable
+ok 19 - F0.2b confirmed reader is read-only before migration and the editor fails closed if IndexedDB is unavailable
+  ---
+  duration_ms: 523.646947
+  type: 'test'
+  ...
+# Subtest: F0.2b default, client preview and synthetic demos leave the professional database closed
+ok 20 - F0.2b default, client preview and synthetic demos leave the professional database closed
+  ---
+  duration_ms: 4589.60173
+  type: 'test'
+  ...
+# Subtest: F0.2b portable building includes exact per-level images, budget and review; interruption after staging retains the journal
+ok 21 - F0.2b portable building includes exact per-level images, budget and review; interruption after staging retains the journal
+  ---
+  duration_ms: 779.054481
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44108.410174

@@ -1,0 +1,260 @@
+TAP version 13
+# Subtest: 2D reference drawing and actual edit/duplicate/history/persistence remain functional
+ok 1 - 2D reference drawing and actual edit/duplicate/history/persistence remain functional
+  ---
+  duration_ms: 5367.969079
+  type: 'test'
+  ...
+# Subtest: actual file import and export preserve full F0 contract including optional data
+ok 2 - actual file import and export preserve full F0 contract including optional data
+  ---
+  duration_ms: 3103.843045
+  type: 'test'
+  ...
+# Subtest: room finishes, measurements/history and wall demolition update the canonical project
+ok 3 - room finishes, measurements/history and wall demolition update the canonical project
+  ---
+  duration_ms: 4641.542246
+  type: 'test'
+  ...
+# Subtest: opening and exporting a project does not add absent optional fields
+ok 4 - opening and exporting a project does not add absent optional fields
+  ---
+  duration_ms: 2741.03954
+  type: 'test'
+  ...
+# Subtest: file handler rejects invalid inputs atomically with visible element-specific errors
+ok 5 - file handler rejects invalid inputs atomically with visible element-specific errors
+  ---
+  duration_ms: 3441.174559
+  type: 'test'
+  ...
+# Subtest: hostile names and material names stay text; ID/color payloads cannot create events
+ok 6 - hostile names and material names stay text; ID/color payloads cannot create events
+  ---
+  duration_ms: 2610.063776
+  type: 'test'
+  ...
+# Subtest: browser legacy migration is repeatable and keeps the original key
+ok 7 - browser legacy migration is repeatable and keeps the original key
+  ---
+  duration_ms: 3116.725531
+  type: 'test'
+  ...
+# Subtest: mobile touch placement and responsive 2D are usable in emulation
+ok 8 - mobile touch placement and responsive 2D are usable in emulation
+  ---
+  duration_ms: 3228.938424
+  type: 'test'
+  ...
+# Subtest: 3D renders the same project, follows imported geometry and returns to 2D
+ok 9 - 3D renders the same project, follows imported geometry and returns to 2D
+  ---
+  duration_ms: 17950.310517
+  type: 'test'
+  ...
+# Subtest: F1 completion: local project UI, reload, isolation, confirmation and full import/export
+ok 10 - F1 completion: local project UI, reload, isolation, confirmation and full import/export
+  ---
+  duration_ms: 6874.39611
+  type: 'test'
+  ...
+# Subtest: F1 completion: touch 2D/3D 390x844
+ok 11 - F1 completion: touch 2D/3D 390x844
+  ---
+  duration_ms: 32920.262333
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# {"ratio":0.6729857819905213,"width":390,"overflow":false,"colors":180,"same":true}
+# Subtest: F1 completion: touch 2D/3D 844x390
+ok 12 - F1 completion: touch 2D/3D 844x390
+  ---
+  duration_ms: 29195.330887
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# {"ratio":0.6820512820512821,"width":844,"overflow":false,"colors":116,"same":true}
+# Subtest: F1 completion: no WebGL gives readable message and keeps 2D editable
+ok 13 - F1 completion: no WebGL gives readable message and keeps 2D editable
+  ---
+  duration_ms: 2727.447459
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# Subtest: F1 completion: collection adopts F1a migration and preserves both historical keys
+ok 14 - F1 completion: collection adopts F1a migration and preserves both historical keys
+  ---
+  duration_ms: 3387.099905
+  type: 'test'
+  ...
+# Subtest: F1b full workflow 390x844
+ok 15 - F1b full workflow 390x844
+  ---
+  duration_ms: 29679.377991
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# Subtest: F1b full workflow 844x390
+ok 16 - F1b full workflow 844x390
+  ---
+  duration_ms: 26916.491354
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# Subtest: F1b full workflow 1440x900
+ok 17 - F1b full workflow 1440x900
+  ---
+  duration_ms: 25137.476876
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# Subtest: F1b storage/image editing and shared-reference deletion stay local and recoverable
+ok 18 - F1b storage/image editing and shared-reference deletion stay local and recoverable
+  ---
+  duration_ms: 4597.296317
+  type: 'test'
+  ...
+# Subtest: F1b rejects signature-valid but corrupt image payload without changing projects
+ok 19 - F1b rejects signature-valid but corrupt image payload without changing projects
+  ---
+  duration_ms: 2455.484502
+  type: 'test'
+  ...
+# Subtest: F1b geometry editor rejects invalid polygons atomically and preserves IDs through edits/history
+ok 20 - F1b geometry editor rejects invalid polygons atomically and preserves IDs through edits/history
+  ---
+  duration_ms: 3140.298316
+  type: 'test'
+  ...
+# Subtest: image import clarity and complete WebP workflow 360x800
+ok 21 - image import clarity and complete WebP workflow 360x800
+  ---
+  duration_ms: 11355.649849
+  type: 'test'
+  ...
+# Subtest: image import clarity and complete WebP workflow 390x844
+ok 22 - image import clarity and complete WebP workflow 390x844
+  ---
+  duration_ms: 11169.621834
+  type: 'test'
+  ...
+# Subtest: image import clarity and complete WebP workflow 844x390
+ok 23 - image import clarity and complete WebP workflow 844x390
+  ---
+  duration_ms: 9735.369046
+  type: 'test'
+  ...
+# Subtest: image import clarity and complete WebP workflow 1440x900
+ok 24 - image import clarity and complete WebP workflow 1440x900
+  ---
+  duration_ms: 9006.807645
+  type: 'test'
+  ...
+# Subtest: image import accepts PNG, JPEG and lossy/alpha WebP with real decoding and ZIP restoration
+ok 25 - image import accepts PNG, JPEG and lossy/alpha WebP with real decoding and ZIP restoration
+  ---
+  duration_ms: 25270.792857
+  type: 'test'
+  ...
+# Subtest: image import failures preserve current project, collection and image keys atomically
+ok 26 - image import failures preserve current project, collection and image keys atomically
+  ---
+  duration_ms: 5228.415315
+  type: 'test'
+  ...
+# Subtest: upload control label and accessible help follow Spanish, English and Chinese
+ok 27 - upload control label and accessible help follow Spanish, English and Chinese
+  ---
+  duration_ms: 3038.560115
+  type: 'test'
+  ...
+# Subtest: F2 local wall assistance privacy/review 360x800
+ok 28 - F2 local wall assistance privacy/review 360x800
+  ---
+  duration_ms: 13905.518516
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# {"viewport":{"width":360,"height":800},"requests":580,"unexpected":0,"wallIds":["wal_4419a5aa193e4882a37df134d828128c","wal_c6bbed85a2c443f2a414027c3c194f6e"],"candidateCount":4}
+# Subtest: F2 local wall assistance privacy/review 390x844
+ok 29 - F2 local wall assistance privacy/review 390x844
+  ---
+  duration_ms: 14344.561668
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# {"viewport":{"width":390,"height":844},"requests":581,"unexpected":0,"wallIds":["wal_cd5af3d442a74964a538470cecc6f416","wal_baf115092d0f4df481cf2f1c4ffa7319"],"candidateCount":4}
+# Subtest: F2 local wall assistance privacy/review 844x390
+ok 30 - F2 local wall assistance privacy/review 844x390
+  ---
+  duration_ms: 12751.337404
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# {"viewport":{"width":844,"height":390},"requests":580,"unexpected":0,"wallIds":["wal_bba7f2979ea04552b308dcee71f248cd","wal_70b1f06138c244c281c54e005746bb94"],"candidateCount":4}
+# Subtest: F2 local wall assistance privacy/review 1440x900
+ok 31 - F2 local wall assistance privacy/review 1440x900
+  ---
+  duration_ms: 12274.320647
+  type: 'test'
+  ...
+# 3D rendered by Chromium SwiftShader; official Three.js modules supplied via TLS-verified system curl. No physical mobile performance claim.
+# {"viewport":{"width":1440,"height":900},"requests":582,"unexpected":0,"wallIds":["wal_b56294a31526407f963639628756fb00","wal_fac3b3b1ea194ab7843da13e750696eb"],"candidateCount":4}
+# Subtest: F2 temporary proposals cancel safely, invalidate on reference change and preserve suggested origin during edits
+ok 32 - F2 temporary proposals cancel safely, invalidate on reference change and preserve suggested origin during edits
+  ---
+  duration_ms: 4461.746367
+  type: 'test'
+  ...
+# Subtest: F2 raw export private snapshot 360x800
+ok 33 - F2 raw export private snapshot 360x800
+  ---
+  duration_ms: 6934.066357
+  type: 'test'
+  ...
+# Subtest: F2 raw export private snapshot 390x844
+ok 34 - F2 raw export private snapshot 390x844
+  ---
+  duration_ms: 6861.089992
+  type: 'test'
+  ...
+# Subtest: F2 raw export private snapshot 844x390
+ok 35 - F2 raw export private snapshot 844x390
+  ---
+  duration_ms: 6060.090167
+  type: 'test'
+  ...
+# Subtest: F2 raw export private snapshot 1440x900
+ok 36 - F2 raw export private snapshot 1440x900
+  ---
+  duration_ms: 5112.008573
+  type: 'test'
+  ...
+# Subtest: F2 raw export invalidates pending download on reference, scale, image, project and review changes
+ok 37 - F2 raw export invalidates pending download on reference, scale, image, project and review changes
+  ---
+  duration_ms: 4559.666539
+  type: 'test'
+  ...
+# Subtest: room labels and guide selection preserve legacy names and prefer explicit family
+ok 38 - room labels and guide selection preserve legacy names and prefer explicit family
+  ---
+  duration_ms: 2602.679382
+  type: 'test'
+  ...
+# Subtest: room properties show localized legacy name without saving and distinguish unspecified type
+ok 39 - room properties show localized legacy name without saving and distinguish unspecified type
+  ---
+  duration_ms: 3230.903044
+  type: 'test'
+  ...
+1..39
+# tests 39
+# suites 0
+# pass 39
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 381654.29108

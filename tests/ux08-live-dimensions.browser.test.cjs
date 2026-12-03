@@ -41,7 +41,13 @@ for (const vp of VIEWPORTS) test(`UX-08 cotas en vivo ${vp.width}x${vp.height} (
     want: Object.fromEntries(FloorPlanLiveDimensions.measure(geometry, getF(fid), { prefer: { top: .25 } }).sides.map(s => [s.side, s.mm])) }), fid);
   const state = () => page.evaluate(() => ({ undo: undoStack.length, json: JSON.stringify(project), stored: localStorage.getItem(STORE) || '' }));
   const down = async p => { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1 }] }); else { await page.mouse.move(p.x, p.y); await page.mouse.down(); } };
-  const move = async p => { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x, y: p.y, id: 1 }] }); else await page.mouse.move(p.x, p.y, { steps: 3 }); await page.waitForTimeout(60); };
+  // CDP confirma el touchMove antes de que el navegador entregue a la página el pointermove correspondiente (los eventos
+  // táctiles van alineados con los fotogramas): con el renderizador cargado llega cientos de ms después y una lectura
+  // por tiempo fijo ve aún la posición del paso anterior. Cada paso espera a que la página reciba ESE movimiento; el
+  // editor mueve el mueble y dibuja las cotas en el mismo evento, así que la lectura ve la posición efectiva.
+  await page.evaluate(() => { window.__ux08Moves = []; addEventListener('pointermove', e => window.__ux08Moves.push([e.clientX, e.clientY]), true); });
+  const move = async p => { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x, y: p.y, id: 1 }] }); else await page.mouse.move(p.x, p.y, { steps: 3 });
+    await page.waitForFunction(([x, y]) => window.__ux08Moves.some(([mx, my]) => Math.abs(mx - x) <= 1 && Math.abs(my - y) <= 1), [p.x, p.y]); await page.waitForTimeout(60); };
   const up = async () => { if (cdp) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await page.mouse.up(); await page.waitForTimeout(200); };
 
   await center(id, 0.12); await page.evaluate(fid => select({ kind: 'furn', id: fid }), id); await page.waitForTimeout(200);

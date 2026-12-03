@@ -1,0 +1,25 @@
+TAP version 13
+# Subtest: multi-level first cut end to end 1440x900
+ok 1 - multi-level first cut end to end 1440x900
+  ---
+  duration_ms: 38647.432649
+  ...
+# Subtest: multi-level first cut end to end 390x844
+ok 2 - multi-level first cut end to end 390x844
+  ---
+  duration_ms: 69646.921023
+  ...
+# Subtest: multi-level first cut end to end 844x390
+ok 3 - multi-level first cut end to end 844x390
+  ---
+  duration_ms: 37835.408561
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146633.128215

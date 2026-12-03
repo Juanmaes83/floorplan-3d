@@ -90,6 +90,37 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden);
  assert.deepEqual(await state(page),before);assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors,[]);
 });
+// P13 · giro de ida y vuelta (A0 aplica el tamaño del escenario un fotograma después, fuera de ResizeObserver): mientras el
+// lienzo y la cámara no tienen el tamaño efectivo la captura está deshabilitada; al quedar estable vuelve, con el ÚLTIMO
+// tamaño (el giro de vuelta llega antes de que se asiente el de ida), y el PNG tiene el tamaño que anuncia.
+test('R2 P13 capture follows the effective size after turning 360x800 → 844x390 → 360x800',{timeout:budget(150000)},async t=>{
+ const {page,errors}=await setup(t,{width:360,height:800}),before=await state(page),consoleErrors=[];
+ page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
+ await (await presentEntry(page)).click();await page.getByRole('button',{name:'Iniciar presentación'}).click();
+ await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false'&&!document.querySelector('#presentationCapture').disabled,null,{timeout:budget(30000)});
+ // Una muestra por fotograma y otra en cada evento de ventana: tamaño del escenario, del lienzo, aspecto de la cámara y botón.
+ await page.evaluate(()=>{const s=window.__turn={samples:[],stop:false},stage=document.querySelector('#stage'),c=document.querySelector('#presentationCapture');
+  const take=why=>{const cv=View3D.canvasState,cam=View3D.cameraState,w=stage.clientWidth,h=stage.clientHeight,r=cv.pixelRatio||1;
+   s.samples.push({why,stage:w+'x'+h,canvas:cv.width+'x'+cv.height,settled:!!w&&!!h&&Math.abs(cv.width-w*r)<=2&&Math.abs(cv.height-h*r)<=2&&Math.abs(cam.aspect-w/h)<.001,disabled:c.disabled,moving:document.querySelector('#presentationOverlay').dataset.moving});};
+  const frame=()=>{take('frame');if(!s.stop)requestAnimationFrame(frame);};requestAnimationFrame(frame);
+  addEventListener('resize',()=>take('resize'));addEventListener('floorplan-3d-stage-fit',()=>take('fit'));});
+ // Ida: el lienzo llega a 844×390. Vuelta en cuanto lo aplica, sin esperar a que la captura vuelva: debe prevalecer 360×800.
+ await page.setViewportSize({width:844,height:390});
+ await page.waitForFunction(()=>View3D.canvasState.width===844&&View3D.canvasState.height===390,null,{timeout:budget(30000)});
+ await page.setViewportSize({width:360,height:800});
+ await page.waitForFunction(()=>{const cv=View3D.canvasState,o=document.querySelector('#presentationOverlay');return cv.width===360&&cv.height>0&&Math.abs(View3D.cameraState.aspect-cv.width/cv.height)<.001&&o.dataset.moving==='false'&&!document.querySelector('#presentationCapture').disabled;},null,{timeout:budget(30000)});
+ const turn=await page.evaluate(()=>{window.__turn.stop=true;return window.__turn.samples;});
+ assert.ok(turn.some(s=>s.canvas==='844x390'),'the canvas applied the outbound size');assert.ok(turn.some(s=>!s.settled),'the turn was sampled while the canvas lagged the stage');
+ assert.deepEqual(turn.filter(s=>!s.settled&&!s.disabled),[],'capture disabled while canvas or camera lag the stage');
+ assert.deepEqual(turn.filter(s=>s.moving==='true'&&!s.disabled),[],'capture disabled while the view is reframed');
+ const last=turn.at(-1);assert.equal(last.stage,'360x800');assert.equal(last.canvas,'360x800');assert.equal(last.settled,true);
+ const expected=await page.evaluate(()=>View3D.shotSize({size:'1280',aspect:'view'}));
+ assert.ok(Math.abs(expected.width/expected.height-360/800)<.01,`PNG aspect follows the last size: ${expected.width}x${expected.height}`);
+ assert.equal(await page.locator('#presentationCapture').textContent(),`Guardar PNG ${expected.width}×${expected.height}`);
+ const png=await presentationPng(page);const dir=process.env.PRESENTATION_ARTIFACTS||'qa-results/serra-r1';await fs.mkdir(dir,{recursive:true});await fs.writeFile(path.join(dir,'360-844-360-p13-download.png'),png);
+ await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden);
+ assert.deepEqual(await state(page),before);assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors,[]);
+});
 for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390},{width:360,height:800}])test(`presentation starts from a real room and restores 2D ${viewport.width}x${viewport.height}`,{timeout:budget(120000)},async t=>{
  const {page,errors}=await setup(t,viewport),size=`${viewport.width}x${viewport.height}`,beforeState=await state(page);
  const matches=await page.evaluate(()=>FloorPlanGuide.resolve('presentación en 3D').map(a=>a.id));assert.equal(matches[0],'presentation');

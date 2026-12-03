@@ -1,0 +1,16 @@
+[regresión Chromium]
+  premium-shell # pass 5 # fail 0
+  persistence # pass 21 # fail 0
+  first-paint-language # pass 1 # fail 0
+  language-home-navigation # pass 7 # fail 0
+  language-build-furnish-properties # pass 41 # fail 0
+  no-chinese-display # pass 7 # fail 0
+  browser # pass 39 # fail 0
+  project-identity # pass 6 # fail 0
+  building # pass 14 # fail 0
+  cabecera-proyectos # pass 2 # fail 0
+  guide # pass 15 # fail 0
+  finish-takeoff (navegador) # pass 1 # fail 0
+  roll-plan (navegador) # pass 1 # fail 0
+  finish-takeoff (unitaria) # pass 5 # fail 0
+  roll-plan (unitaria) # pass 3 # fail 0

@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: Home: ES→EN→ZH→ES with the Home open, by keyboard, equals a fresh load in each language (1440x900)
+ok 1 - Home: ES→EN→ZH→ES with the Home open, by keyboard, equals a fresh load in each language (1440x900)
+  ---
+  duration_ms: 9080.654285
+  type: 'test'
+  ...
+# Subtest: Home: ES→EN→ZH→ES with the Home open, by keyboard, equals a fresh load in each language (390x844)
+ok 2 - Home: ES→EN→ZH→ES with the Home open, by keyboard, equals a fresh load in each language (390x844)
+  ---
+  duration_ms: 8837.129001
+  type: 'test'
+  ...
+# Subtest: Editor: every work area stays open and equals a fresh load after ES→EN→ZH→ES (1440x900)
+ok 3 - Editor: every work area stays open and equals a fresh load after ES→EN→ZH→ES (1440x900)
+  ---
+  duration_ms: 48665.381913
+  type: 'test'
+  ...
+# Subtest: Editor: every work area stays open and equals a fresh load after ES→EN→ZH→ES (390x844)
+ok 4 - Editor: every work area stays open and equals a fresh load after ES→EN→ZH→ES (390x844)
+  ---
+  duration_ms: 51683.738138
+  type: 'test'
+  ...
+# Subtest: Home → editor → Home keeps working in every language: Escape returns focus and the language survives a reload
+ok 5 - Home → editor → Home keeps working in every language: Escape returns focus and the language survives a reload
+  ---
+  duration_ms: 5015.853803
+  type: 'test'
+  ...
+# Subtest: Names policy: the project and its names are shown as stored and never rewritten when the language changes
+ok 6 - Names policy: the project and its names are shown as stored and never rewritten when the language changes
+  ---
+  duration_ms: 2602.165545
+  type: 'test'
+  ...
+# Subtest: General notices and dialogs of the core have no Spanish-only literal (static guard)
+ok 7 - General notices and dialogs of the core have no Spanish-only literal (static guard)
+  ---
+  duration_ms: 4.344867
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 126417.236988

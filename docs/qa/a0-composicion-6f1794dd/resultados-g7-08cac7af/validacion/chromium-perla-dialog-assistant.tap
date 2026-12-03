@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: U9 el Asistente no tapa controles de los diálogos 390x844
+ok 1 - U9 el Asistente no tapa controles de los diálogos 390x844
+  ---
+  duration_ms: 10081.197116
+  ...
+# Subtest: U9 el Asistente no tapa controles de los diálogos 844x390
+ok 2 - U9 el Asistente no tapa controles de los diálogos 844x390
+  ---
+  duration_ms: 9478.94942
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20043.516939

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: OFF: the base story is unchanged (no room-visit, no visit controls)
+ok 1 - OFF: the base story is unchanged (no room-visit, no visit controls)
+  ---
+  duration_ms: 23784.75799
+  ...
+# Subtest: ON: section → validated visit → eye level; reversible; hand-over to Recorrer and back; clean exit
+ok 2 - ON: section → validated visit → eye level; reversible; hand-over to Recorrer and back; clean exit
+  ---
+  duration_ms: 121665.069404
+  ...
+# Subtest: fallback: a chosen room without an interior route keeps the base descent and says why
+ok 3 - fallback: a chosen room without an interior route keeps the base descent and says why
+  ---
+  duration_ms: 21109.895399
+  ...
+# Subtest: Escape while walking returns to the presentation; five cycles keep resources stable
+ok 4 - Escape while walking returns to the presentation; five cycles keep resources stable
+  ---
+  duration_ms: 59541.200689
+  ...
+# Subtest: phone portrait: arrival, hand-over bar fits, no horizontal overflow
+ok 5 - phone portrait: arrival, hand-over bar fits, no horizontal overflow
+  ---
+  duration_ms: 22558.407814
+  ...
+# Subtest: phone landscape: arrival, hand-over bar fits, no horizontal overflow
+ok 6 - phone landscape: arrival, hand-over bar fits, no horizontal overflow
+  ---
+  duration_ms: 25466.167249
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 274639.864391
