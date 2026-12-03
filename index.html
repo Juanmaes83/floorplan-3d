@@ -3168,11 +3168,15 @@ function init(){
   territoryRenderer=FloorPlanTerritoryRenderer.create(THREE,requestFrame);scene.add(territoryRenderer.group);FloorPlanTerritorySession.subscribe(()=>{if(active)syncTerritory();else territoryRenderer.dispose();});
   addEventListener('surface-status', requestFrame);
 
-  const cv = renderer.domElement; let downAt = null, look = null, downT = 0, multiTouch = false; const downPtrs = new Set();
+  const cv = renderer.domElement; let downAt = null, look = null, downT = 0, multiTouch = false, downBtn = 0, downMax = 0, pickCam = null; const downPtrs = new Set();
   cv.addEventListener('pointerdown', e => {
-    // NAV-3D · Empezar aquí: un gesto con más de un dedo (pellizco, giro) nunca cuenta como toque de selección.
-    if (!downPtrs.size) multiTouch = false; downPtrs.add(e.pointerId); if (downPtrs.size > 1) multiTouch = true; downT = performance.now();
-    downAt = [e.clientX, e.clientY]; window.closeDrawers();
+    // NAV-3D · Empezar aquí: un gesto con más de un dedo (pellizco, giro) nunca cuenta como toque de selección; solo el
+    // botón principal elige; el recorrido máximo del gesto se guarda (un arrastre que vuelve al origen sigue siendo arrastre),
+    // y la cámara del momento del toque queda fijada: con la inercia de la vista aérea (enableDamping) la cámara aún se
+    // desliza tras un pellizco o un arrastre, y el punto elegido debe ser el que había bajo el dedo al tocar.
+    if (!downPtrs.size){ multiTouch = false; downMax = 0; } downPtrs.add(e.pointerId); if (downPtrs.size > 1) multiTouch = true; downT = performance.now();
+    downBtn = e.button; downAt = [e.clientX, e.clientY]; window.closeDrawers();
+    if (floorPicker && opt.mode === 'orbit' && downPtrs.size === 1){ pickCam = camera.clone(); startPickLog('down', e, {camera:pickCam}); }
     if (touchWalk && !look){ look = {id:e.pointerId, x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); }
   });
   cv.addEventListener('pointermove', e => {
@@ -3209,6 +3213,7 @@ function init(){
   cv.addEventListener('pointerup', endF); cv.addEventListener('pointercancel', endF);
 
   cv.addEventListener('pointercancel', e => { downPtrs.delete(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (downAt && downPtrs.has(e.pointerId)) downMax = Math.max(downMax, Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1])); });
   cv.addEventListener('pointerup', e => {
     const tap = downAt && Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) <= TAP;
     const wasMulti = multiTouch; downPtrs.delete(e.pointerId);
@@ -3216,7 +3221,11 @@ function init(){
     // arrastre, breve) lo elige y nada más: ni abre puertas ni selecciona. El arrastre y los gestos múltiples siguen
     // moviendo la vista aérea (OrbitControls no se toca).
     if (floorPicker && opt.mode === 'orbit' && !look){
-      if (tap && !wasMulti && e.isPrimary && performance.now() - downT < 700 && !anim) floorPicker(e.clientX, e.clientY);
+      downMax = Math.max(downMax, downAt ? Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) : Infinity);
+      const why = !e.isPrimary || wasMulti ? 'multi' : e.button !== 0 || downBtn !== 0 ? 'button' : !tap || downMax > TAP ? 'drag' : performance.now() - downT >= 700 ? 'long' : anim ? 'busy' : !pickCam ? 'no-down' : null;
+      startPickLog('up', e, {camera, decision: why || 'pick', moved: Math.round(downMax)});
+      if (!why) floorPicker(e.clientX, e.clientY, {camera: pickCam});
+      pickCam = null;
       return;
     }
     if (look?.id === e.pointerId){
@@ -4844,11 +4853,30 @@ function startSpotCheck(x,y,roomId){
  if(blocked(wx(x),wz(y),.3))return {ok:false,reason:'no-space',x,y,roomId};
  return {ok:true,x,y,roomId,levelId:geometry.levelId??window.FloorPlanApp?.levelContext?.activeLevelId??null};
 }
-function startSpotAt(cx,cy){
+// Primer impacto del rayo de un punto de pantalla con una cámara dada (la del toque o la actual): {hit, kind, x, y} o null.
+function startFirstHit(cx,cy,cam){
+ const r=renderer.domElement.getBoundingClientRect();ptr.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
+ for(const h of ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true)){
+  let o=h.object;if(o.material===glassMat||o.isLine||o.isPoints)continue;
+  let v=o;while(v&&v!==scene){if(!v.visible)break;v=v.parent;}if(v&&v!==scene)continue;
+  let f=o;while(f&&!f.userData.fid&&f!==scene)f=f.parent;
+  return {h,kind:o.userData.door?'door':o.userData.room?'room':f?.userData.fid?'furniture':'wall',roomId:o.userData.room||null,x:Math.round(h.point.x*1000+OX),y:Math.round(h.point.z*1000+OY)};
+ }
+ return null;
+}
+// Registro de diagnóstico (G7): cámara y primer impacto al tocar y al levantar, y la decisión tomada. Solo lectura.
+const startPickRecords=[];
+function startPickLog(phase,e,{camera:cam=camera,decision=null,moved=null}={}){
+ const hit=startFirstHit(e.clientX,e.clientY,cam);
+ startPickRecords.push({phase,t:Math.round(performance.now()),x:Math.round(e.clientX),y:Math.round(e.clientY),pointerType:e.pointerType,button:e.button,decision,moved,
+  camera:{position:cam.position.toArray().map(v=>+v.toFixed(4)),quaternion:cam.quaternion.toArray().map(v=>+v.toFixed(5))},hit:hit&&{kind:hit.kind,roomId:hit.roomId,x:hit.x,y:hit.y}});
+ if(startPickRecords.length>40)startPickRecords.shift();
+}
+function startSpotAt(cx,cy,{camera:cam=camera}={}){
  if(!active||contextLost||!camera||anim)return {ok:false,reason:'unavailable'};
  if(opt.mode!=='orbit')return {ok:false,reason:'mode'};
  const r=renderer.domElement.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return {ok:false,reason:'outside'};
- ptr.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+ ptr.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
  for(const h of ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true)){
   let o=h.object;if(o.material===glassMat||o.isLine||o.isPoints)continue;
   let v=o;while(v&&v!==scene){if(!v.visible)break;v=v.parent;}if(v&&v!==scene)continue;   // oculto (p. ej. solo del paseo)
@@ -6306,6 +6334,7 @@ window.View3D.walkToEntrance=walkToEntrance;window.View3D.entranceSpot=entranceS
 window.View3D.setWaypointMarker=setWaypointMarker;
 // NAV-3D · Empezar aquí (ver startSpotAt/walkFrom).
 Object.assign(window.View3D,{startSpotAt,walkFrom,setStartMarker,clearStartMarker,setFloorPicker:fn=>{floorPicker=typeof fn==='function'?fn:null;}});
+Object.defineProperty(window.View3D,'startPickLog',{get:()=>startPickRecords.map(r=>JSON.parse(JSON.stringify(r)))});
 Object.defineProperty(window.View3D,'startMarker',{get:()=>startG?{...startInfo,visible:startG.visible&&!!startG.parent,pickable:false}:null});
 Object.defineProperty(window.View3D,'waypointMarker',{get:()=>waypointG?{...waypointInfo,visible:waypointG.visible&&!!waypointG.parent,children:waypointG.children.length,pickable:false}:null});
 Object.defineProperty(window.View3D,'hasEntrance',{get:()=>!!geometry?.doors?.some(d=>d.entry)});

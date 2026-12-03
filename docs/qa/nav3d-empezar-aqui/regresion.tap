@@ -2,91 +2,91 @@ TAP version 13
 # Subtest: C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
 ok 1 - C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
   ---
-  duration_ms: 23176.499365
+  duration_ms: 22554.57746
   type: 'test'
   ...
 # Subtest: C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
 ok 2 - C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
   ---
-  duration_ms: 22347.887682
+  duration_ms: 22118.118085
   type: 'test'
   ...
 # Subtest: C-05 · móvil 390×844: cruzar una puerta solo con el joystick
 ok 3 - C-05 · móvil 390×844: cruzar una puerta solo con el joystick
   ---
-  duration_ms: 10844.42662
+  duration_ms: 10814.858025
   type: 'test'
   ...
 # Subtest: C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
 ok 4 - C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
   ---
-  duration_ms: 15524.80381
+  duration_ms: 16256.94828
   type: 'test'
   ...
 # Subtest: C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
 ok 5 - C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
   ---
-  duration_ms: 10313.135797
+  duration_ms: 9408.489522
   type: 'test'
   ...
 # Subtest: C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
 ok 6 - C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
   ---
-  duration_ms: 10672.76031
+  duration_ms: 10426.078546
   type: 'test'
   ...
 # Subtest: C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
 ok 7 - C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
   ---
-  duration_ms: 12064.94521
+  duration_ms: 11864.775041
   type: 'test'
   ...
 # Subtest: C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
 ok 8 - C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
   ---
-  duration_ms: 22141.399123
+  duration_ms: 19987.096943
   type: 'test'
   ...
 # Subtest: C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
 ok 9 - C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
   ---
-  duration_ms: 12476.751181
+  duration_ms: 12023.0867
   type: 'test'
   ...
 # Subtest: C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
 ok 10 - C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
   ---
-  duration_ms: 8343.401219
+  duration_ms: 8763.825246
   type: 'test'
   ...
 # Subtest: Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancelar, motivos, arrastre, Atrás y retorno C-05, ES/EN
 ok 11 - Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancelar, motivos, arrastre, Atrás y retorno C-05, ES/EN
   ---
-  duration_ms: 41310.841741
+  duration_ms: 57973.499802
   type: 'test'
   ...
 # Subtest: Empezar aquí · móvil 390×844: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
 ok 12 - Empezar aquí · móvil 390×844: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
   ---
-  duration_ms: 27886.785014
+  duration_ms: 36083.159915
   type: 'test'
   ...
 # Subtest: Empezar aquí · móvil 844×390: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
 ok 13 - Empezar aquí · móvil 844×390: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
   ---
-  duration_ms: 25145.877192
+  duration_ms: 33964.730623
   type: 'test'
   ...
 # Subtest: Empezar aquí · dos plantas (visor compartido, editor): el punto es de la planta visible y cambiar de planta lo invalida; paseo del editor intacto
 ok 14 - Empezar aquí · dos plantas (visor compartido, editor): el punto es de la planta visible y cambiar de planta lo invalida; paseo del editor intacto
   ---
-  duration_ms: 11475.087548
+  duration_ms: 11372.021697
   type: 'test'
   ...
 # Subtest: escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, cancelar, imposible, directo, entrada, puertas
 ok 15 - escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, cancelar, imposible, directo, entrada, puertas
   ---
-  duration_ms: 21961.907576
+  duration_ms: 21104.024421
   type: 'test'
   ...
 # desvío cubierto: Dormitorio principal
@@ -94,162 +94,162 @@ ok 15 - escritorio 1440×900: un minimapa, destino, caminar, desvío, llegada, c
 # Subtest: multiplanta: destino en otra planta sin escaleras inventadas; cambio de planta invalida el destino
 ok 16 - multiplanta: destino en otra planta sin escaleras inventadas; cambio de planta invalida el destino
   ---
-  duration_ms: 6873.595059
+  duration_ms: 6246.26288
   type: 'test'
   ...
 # Subtest: teléfono 390x844: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
 ok 17 - teléfono 390x844: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
   ---
-  duration_ms: 9531.451
+  duration_ms: 9045.427501
   type: 'test'
   ...
 # Subtest: teléfono 360x800: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
 ok 18 - teléfono 360x800: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
   ---
-  duration_ms: 9382.966075
+  duration_ms: 9044.507913
   type: 'test'
   ...
 # Subtest: teléfono 844x390: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
 ok 19 - teléfono 844x390: lista como hoja inferior, toques de 44 px, sin desbordes; guía visible con el plano oculto
   ---
-  duration_ms: 9047.286252
+  duration_ms: 8735.000552
   type: 'test'
   ...
 # Subtest: P0 «Ir directamente»: estancia inválida, cámara ocupada y posición no confirmada no se anuncian como éxito
 ok 20 - P0 «Ir directamente»: estancia inválida, cámara ocupada y posición no confirmada no se anuncian como éxito
   ---
-  duration_ms: 9432.141765
+  duration_ms: 9399.167948
   type: 'test'
   ...
 # Subtest: P0 «Ir directamente» a otra planta que no termina de cargar: se dice, no se anuncia
 ok 21 - P0 «Ir directamente» a otra planta que no termina de cargar: se dice, no se anuncia
   ---
-  duration_ms: 9235.225342
+  duration_ms: 9292.932961
   type: 'test'
   ...
 # Subtest: P1 recorrido continuo con teclado y ratón: llegada, desvío y recálculo, caminar hasta la entrada y salida
 ok 22 - P1 recorrido continuo con teclado y ratón: llegada, desvío y recálculo, caminar hasta la entrada y salida
   ---
-  duration_ms: 18339.375128
+  duration_ms: 17950.823925
   type: 'test'
   ...
 # desvío: 1 recálculo(s)
 # llegada al estudio: 7 pasos de control
-# vuelta a la entrada: 7 pasos de control
+# vuelta a la entrada: 8 pasos de control
 # Subtest: Auditoría 2 · sincronía 2D/3D con la misma longitud, entrada que cambia o desaparece y marcador accesible
 ok 23 - Auditoría 2 · sincronía 2D/3D con la misma longitud, entrada que cambia o desaparece y marcador accesible
   ---
-  duration_ms: 13104.672032
+  duration_ms: 14457.966268
   type: 'test'
   ...
 # puerta de entrada: cambio de -300 mm (desplazamiento o anchura)
 # Subtest: recorrido completo en escritorio: estancia, maqueta blanca, mobiliario, puertas, paseo con minimapa y vuelta al editor intacto
 ok 24 - recorrido completo en escritorio: estancia, maqueta blanca, mobiliario, puertas, paseo con minimapa y vuelta al editor intacto
   ---
-  duration_ms: 23041.225328
+  duration_ms: 24114.320871
   type: 'test'
   ...
 # Subtest: estancia inaccesible en el paseo: se explica y la cámara no se mueve; en observación sí se encuadra
 ok 25 - estancia inaccesible en el paseo: se explica y la cámara no se mueve; en observación sí se encuadra
   ---
-  duration_ms: 7692.281253
+  duration_ms: 7637.398379
   type: 'test'
   ...
 # Subtest: multiplanta: plantas en el panel, estancia de otra planta (encuadre y paseo) sin mezclar ids, edificio intacto
 ok 26 - multiplanta: plantas en el panel, estancia de otra planta (encuadre y paseo) sin mezclar ids, edificio intacto
   ---
-  duration_ms: 8878.865095
+  duration_ms: 8462.700784
   type: 'test'
   ...
 # Subtest: teléfono 390x844: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
 ok 27 - teléfono 390x844: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
   ---
-  duration_ms: 15813.200705
+  duration_ms: 15174.411899
   type: 'test'
   ...
 # Subtest: teléfono 844x390: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
 ok 28 - teléfono 844x390: panel plegable, estancia, visualización, puertas y paseo táctil con minimapa sin tapar los controles
   ---
-  duration_ms: 14843.193044
+  duration_ms: 14950.466214
   type: 'test'
   ...
 # Subtest: Presentación y WebGL: el panel cede a la Presentación, el minimapa sirve a su paseo y una pérdida de contexto no deja estado colgado
 ok 29 - Presentación y WebGL: el panel cede a la Presentación, el minimapa sirve a su paseo y una pérdida de contexto no deja estado colgado
   ---
-  duration_ms: 14170.170375
+  duration_ms: 14953.505286
   type: 'test'
   ...
 # Subtest: sin chino visible en ES: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
 ok 30 - sin chino visible en ES: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
   ---
-  duration_ms: 12094.225418
+  duration_ms: 11933.723837
   type: 'test'
   ...
 # Subtest: sin chino visible en EN: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
 ok 31 - sin chino visible en EN: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
   ---
-  duration_ms: 11492.09384
+  duration_ms: 11629.220504
   type: 'test'
   ...
 # Subtest: E3: ten previews decode and navigation stays clear of the Assistant on small screens
     # Subtest: 393×659
     ok 1 - 393×659
       ---
-      duration_ms: 3795.748186
+      duration_ms: 3728.725832
       type: 'test'
       ...
     # Subtest: 844×390
     ok 2 - 844×390
       ---
-      duration_ms: 3634.608227
+      duration_ms: 3310.609648
       type: 'test'
       ...
     1..2
 ok 32 - E3: ten previews decode and navigation stays clear of the Assistant on small screens
   ---
-  duration_ms: 7431.134155
+  duration_ms: 7040.219636
   type: 'test'
   ...
 # Subtest: selector de idioma: ES / EN / ZH, el chino sigue disponible y en ES/EN no hay ningún carácter chino en el control
 ok 33 - selector de idioma: ES / EN / ZH, el chino sigue disponible y en ES/EN no hay ningún carácter chino en el control
   ---
-  duration_ms: 3164.259103
+  duration_ms: 3113.189904
   type: 'test'
   ...
 # Subtest: FloorPlanDisplayName: traducción, red de seguridad por tipo y genérico; en chino se respeta el original
 ok 34 - FloorPlanDisplayName: traducción, red de seguridad por tipo y genérico; en chino se respeta el original
   ---
-  duration_ms: 2365.826076
+  duration_ms: 2111.72838
   type: 'test'
   ...
 # Subtest: §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
 ok 35 - §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
   ---
-  duration_ms: 16122.02449
+  duration_ms: 16420.216365
   type: 'test'
   ...
 # Subtest: §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
 ok 36 - §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
   ---
-  duration_ms: 8658.97774
+  duration_ms: 9056.300133
   type: 'test'
   ...
 # Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
 ok 37 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
   ---
-  duration_ms: 23664.827686
+  duration_ms: 22561.423605
   type: 'test'
   ...
 # Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
 ok 38 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
   ---
-  duration_ms: 21773.535093
+  duration_ms: 18808.202946
   type: 'test'
   ...
 # Subtest: §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
 ok 39 - §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
   ---
-  duration_ms: 12551.072736
+  duration_ms: 12214.873673
   type: 'test'
   ...
 1..39
@@ -260,4 +260,4 @@ ok 39 - §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la p
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 566179.610468
+# duration_ms 591036.21156

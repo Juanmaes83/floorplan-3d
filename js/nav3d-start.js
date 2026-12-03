@@ -56,9 +56,10 @@
   state='picking';spot=null;key=viewKey();V().clearStartMarker?.();V().setFloorPicker?.(onPick);render();place();focus('nav3dStartCancel');
   clearInterval(timer);timer=setInterval(watch,250);
  }
- function onPick(x,y){
+ // opts.camera: la cámara del momento del toque (el visor la fija al tocar; la inercia de la vista aérea la mueve después).
+ function onPick(x,y,opts){
   if(state==='idle')return;if(viewKey()!==key){cancel(false);return;}
-  const r=V()?.startSpotAt?.(x,y)||{ok:false,reason:'unavailable'};spot=r;
+  const r=V()?.startSpotAt?.(x,y,opts)||{ok:false,reason:'unavailable'};spot=r;
   if(Number.isFinite(r.x)&&Number.isFinite(r.y))V().setStartMarker?.({x:r.x,y:r.y,ok:r.ok});else V().clearStartMarker?.();
   state=r.ok?'candidate':'invalid';render();focus(r.ok?'nav3dStartConfirm':'nav3dStartCancel');
  }

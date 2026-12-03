@@ -1,6 +1,6 @@
 # NAV-3D · «Empezar aquí» en la Vista aérea de la Visita 3D del cliente
 
-Rama `claude/nav3d-empezar-aqui`, base `master@d4228d9823db6d5d3bd2665d9ac9d57a21caccf7`. Código probado: `797c1fac3a2ea1c2c3da764790792e418b30de01`.
+Rama `claude/nav3d-empezar-aqui`, base `master@d4228d9823db6d5d3bd2665d9ac9d57a21caccf7`. SHA para G7: el commit que contiene este README (código, prueba y evidencia juntos; la batería se ejecutó sobre ese mismo árbol). Primera entrega: `797c1fac`.
 Encargo: [ENCARGO-CLAUDE-CODE-3-NAV3D-EMPEZAR-AQUI](https://github.com/Juanmaes83/floorplan-3d/blob/88e08da1a4b5041164021386bd1448414b615c77/docs/auditorias/ENCARGO-CLAUDE-CODE-3-NAV3D-EMPEZAR-AQUI.md).
 
 ## Recorrido de partida (reproducido antes de editar, en `d4228d98`)
@@ -41,12 +41,25 @@ El caso de dos plantas se acredita en el **mismo visor**, en el 3D del editor co
 
 Capturas: [planta baja](edificio-01-planta-lvl_fixture-ground.jpg) · [planta primera](edificio-02-planta-lvl_fixture-upper.jpg).
 
+## G7 · gestos involuntarios (corrección)
+- **Botón no principal**: solo el botón principal elige; los clics derecho y central se descartan.
+  - Contraste con los mismos gestos: en `d1eb525a`, clic derecho y central sobre el Salón quedaban como candidatos; ahora la selección sigue abierta y el registro dice `button`.
+- **Arrastre que vuelve al origen**: el gesto guarda su recorrido máximo. Si supera el umbral en cualquier momento, es arrastre aunque termine donde empezó.
+  - El registro anota `drag` y el recorrido; la prueba lo exige con ratón (40 px de ida y vuelta) y con dedo (30 px).
+  - En local no se reprodujo en `d1eb525a` con gestos sintéticos, ni lentos ni rápidos. Se corrige por construcción y queda para la revisión en móvil físico.
+- **Toque horizontal tras el pellizco**: se registran la cámara y el primer impacto del rayo al tocar y al levantar (`View3D.startPickLog`, solo lectura).
+  - Con un dedo real simulado (toque a ~30 ms del pellizco, apoyado 150 ms), la cámara se mueve 1–3 mm entre tocar y levantar por la inercia (`enableDamping`), y el primer impacto es el mismo.
+  - **El problema no está en el momento del toque**: el resultado sigue al primer impacto. Tras el pellizco, el dedo caía sobre un mueble o un muro, que se rechazan con su motivo.
+  - Aun así, la selección usa ya la **cámara fijada al tocar**: el punto elegido es lo que había bajo el dedo, no lo que hay al levantar.
+  - Registro: [g7-toque-tras-pellizco.json](g7-toque-tras-pellizco.json).
+- La validación del suelo no cambia: primer impacto = suelo de la estancia, dentro del polígono, con sitio para la cámara, y revalidación al entrar.
+
 ## Pruebas (local: Chromium 153.0.8010.12, Playwright 1.63.0, Node 22.23.5, Linux)
 ```bash
 node --test --test-concurrency=1 tests/nav3d-empezar-aqui.browser.test.cjs tests/c05-visita-movil.browser.test.cjs tests/visita-3d-controles.browser.test.cjs tests/nav3d-waypoint.browser.test.cjs tests/nav3d.browser.test.cjs tests/no-chinese-display.browser.test.cjs
 node scripts/qa/check-browser-test-coverage.cjs
 ```
-Con `THREE_LOCAL_DIR=<repo>/vendor/three`. Resultado sobre `797c1fac`: **41/41**, código de salida 0 ([TAP](regresion.tap)).
+Con `THREE_LOCAL_DIR=<repo>/vendor/three`. Resultado sobre el árbol de este commit (con la corrección del G7): **41/41**, código de salida 0 ([TAP](regresion.tap)). Primera entrega (`797c1fac`): 41/41.
 - La prueba nueva `nav3d-empezar-aqui` pasa 4/4.
 - Tiene su propio shard `nav3d-empezar-aqui` en `tests/regression-partitions.json`, con el mismo criterio que `nav3d-waypoint`. La guarda de cobertura da 0 archivos sin cubrir.
 - Comprueba:

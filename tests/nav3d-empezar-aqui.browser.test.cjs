@@ -30,6 +30,10 @@ const touch=opts=>!!opts.hasTouch;
 const act=(loc,t)=>t?loc.tap():loc.click();
 const aerial=p=>p.waitForFunction(()=>document.body.dataset.mode3d==='orbit'&&!View3D.navState.busy&&!View3D.lifecycleMetrics.animating,null,{timeout:30000});
 const cam=p=>p.evaluate(()=>JSON.stringify(View3D.cameraState));
+const lastUp=p=>p.evaluate(()=>View3D.startPickLog.filter(r=>r.phase==='up').at(-1));
+const lastDown=p=>p.evaluate(()=>View3D.startPickLog.filter(r=>r.phase==='down').at(-1));
+// Diagnóstico G7 (toque tras pellizco): cámara y primer impacto al tocar y al levantar; se guarda con NAV3D_START_SHOTS.
+const diag=[];test.after(()=>{if(shots)fs.writeFileSync(path.join(shots,'g7-toque-tras-pellizco.json'),JSON.stringify(diag,null,1)+'\n');});
 const st=p=>p.evaluate(()=>({state:RubikNav3DStart.state,spot:RubikNav3DStart.spot,marker:View3D.startMarker,msg:document.querySelector('#nav3dStartMsg')?.innerText||null,
  confirm:!!document.querySelector('#nav3dStartConfirm'),focus:document.activeElement?.id||null}));
 // Puntos de pantalla clasificados por el propio visor (startSpotAt solo consulta: no mueve nada).
@@ -44,8 +48,8 @@ async function toAerial(p,t){
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.pointerLockElement);}
  await act(p.getByRole('button',{name:'Vista aérea',exact:true}).first(),t);await aerial(p);await p.locator('#nav3dStartHere').waitFor({state:'visible'});}
 async function pickAt(p,[x,y],t){if(t)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);await p.waitForFunction(()=>RubikNav3DStart.state!=='picking',null,{timeout:5000}).catch(()=>{});return st(p);}
-async function cdpTouch(p,frames,{hold=0}={}){const c=await p.context().newCDPSession(p);
- for(const f of frames){if(f==='hold'){await p.waitForTimeout(hold);continue;}const [type,pts]=f;await c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id],i)=>({x,y,id:id??i+1}))});}await c.detach();}
+async function cdpTouch(p,frames,{hold=0,gap=0}={}){const c=await p.context().newCDPSession(p);
+ for(const f of frames){if(f==='hold'){await p.waitForTimeout(hold);continue;}if(f==='gap'){await p.waitForTimeout(gap);continue;}const [type,pts]=f;await c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id],i)=>({x,y,id:id??i+1}))});}await c.detach();}
 // Ningún control visible queda tapado por el aviso de «Empezar aquí» (ni la salida ni las barras del visor).
 const coversNothing=p=>p.evaluate(()=>{const box=document.getElementById('nav3dStart').getBoundingClientRect();
  return [...document.querySelectorAll('button, select, input')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('#nav3dStart')).filter(b=>{const r=b.getBoundingClientRect();
@@ -79,6 +83,19 @@ test('Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancela
   await pop.click('#nav3dStartCancel');await pop.click('#nav3dStartHere');
   await pop.mouse.move(A[0],A[1]);await pop.mouse.down();await pop.mouse.move(A[0]+60,A[1]+10,{steps:6});await pop.mouse.up();await pop.waitForTimeout(300);
   s=await st(pop);assert.equal(s.state,'picking','arrastrar no elige');assert.equal(s.marker,null);assert.notEqual(await cam(pop),c0,'el arrastre sí gira la vista aérea');
+  // G7 · botón no principal: clic derecho y central sobre suelo válido no eligen (el derecho desplaza la vista aérea).
+  const L=(await grid(pop))['ok:rom_living'],Lc=L[Math.floor(L.length/2)];
+  for(const button of ['right','middle']){await pop.mouse.click(Lc[0],Lc[1],{button});await pop.waitForTimeout(250);
+   s=await st(pop);assert.equal(s.state,'picking',button+' no elige');assert.equal(s.marker,null);
+   assert.equal((await lastUp(pop)).decision,'button','registro: '+button+' descartado por botón');}
+  // G7 · arrastre que vuelve al origen: supera el umbral y regresa; sigue siendo arrastre.
+  await pop.mouse.move(Lc[0],Lc[1]);await pop.mouse.down();await pop.mouse.move(Lc[0]+40,Lc[1],{steps:5});await pop.mouse.move(Lc[0],Lc[1],{steps:5});await pop.mouse.up();await pop.waitForTimeout(250);
+  s=await st(pop);assert.equal(s.state,'picking','un arrastre que vuelve al origen no elige');assert.equal(s.marker,null);
+  let up=await lastUp(pop);assert.equal(up.decision,'drag');assert.ok(up.moved>=35,'registra el recorrido máximo '+up.moved);
+  // Clic principal quieto: sí elige, y el punto es el primer impacto con la cámara del toque.
+  s=await pickAt(pop,Lc,false);assert.equal(s.state,'candidate');up=await lastUp(pop);assert.equal(up.decision,'pick');
+  const down=await lastDown(pop);assert.equal(down.hit.kind,'room');assert.ok(Math.abs(down.hit.x-s.spot.x)<=1&&Math.abs(down.hit.y-s.spot.y)<=1,'punto = primer impacto al tocar '+JSON.stringify([down.hit,s.spot]));
+  await pop.click('#nav3dStartCancel');await pop.click('#nav3dStartHere');
   // Atrás con la selección abierta: la cierra y la visita sigue en Vista aérea.
   await pickAt(pop,(await grid(pop))['ok:rom_living'][0],false);await pop.evaluate(()=>history.back());await pop.waitForFunction(()=>RubikNav3DStart.state==='idle');
   assert.equal(await pop.evaluate(()=>FloorPlanDeliveryClient.mode),'walk');assert.equal(await pop.evaluate(()=>document.body.dataset.mode3d),'orbit');assert.equal((await st(pop)).marker,null);
@@ -131,6 +148,22 @@ test(`Empezar aquí · móvil ${vp.width}×${vp.height}: toque elige, arrastre y
   // Dos dedos (pellizco) sin moverse apenas: tampoco elige.
   await cdpTouch(pop,[['touchStart',[[A[0],A[1],1]]],['touchStart',[[A[0],A[1],1],[B[0],B[1],2]]],['touchMove',[[A[0]-2,A[1],1],[B[0]+2,B[1],2]]],['touchEnd',[[B[0]+2,B[1],2]]],['touchEnd',[]]]);await pop.waitForTimeout(300);
   s=await st(pop);assert.equal(s.state,'picking','un gesto de dos dedos no elige');
+  // G7 · un dedo que supera el umbral y vuelve al origen: arrastre, no toque.
+  await cdpTouch(pop,[['touchStart',[A]],['touchMove',[[A[0]+30,A[1]]]],['touchMove',[[A[0]+30,A[1]+4]]],['touchMove',[A]],['touchEnd',[]]]);await pop.waitForTimeout(250);
+  s=await st(pop);assert.equal(s.state,'picking','un arrastre del dedo que vuelve no elige');assert.equal((await lastUp(pop)).decision,'drag');
+  // G7 · toque horizontal justo tras un pellizco, como un dedo real: el pellizco abre la vista; a los ~30 ms otro dedo toca y
+  // se queda 150 ms. La inercia de la vista aérea (enableDamping) sigue moviendo la cámara entre tocar y levantar. El punto
+  // elegido tiene que ser el primer impacto con la cámara DEL TOQUE (lo que había bajo el dedo), no el del levantar.
+  const P=(await grid(pop,20))['ok:rom_living'],T=P[Math.floor(P.length/2)];
+  await cdpTouch(pop,[['touchStart',[[A[0],A[1],1]]],['touchStart',[[A[0],A[1],1],[B[0],B[1],2]]],['touchMove',[[A[0]-30,A[1]-8,1],[B[0]+30,B[1]+8,2]]],['touchMove',[[A[0]-70,A[1]-18,1],[B[0]+70,B[1]+18,2]]],
+   ['touchEnd',[[B[0]+70,B[1]+18,2]]],['touchEnd',[]],'gap',['touchStart',[[T[0],T[1],3]]],'hold',['touchEnd',[]]],{gap:30,hold:150});
+  await pop.waitForFunction(()=>RubikNav3DStart.state!=='picking',null,{timeout:5000}).catch(()=>{});
+  s=await st(pop);const dn=await lastDown(pop),upT=await lastUp(pop),moved=Math.hypot(...dn.camera.position.map((v,i)=>v-upT.camera.position[i]));
+  diag.push({vp:tag,cameraMovedMm:Math.round(moved*1000),down:dn,up:upT,spot:s.spot});
+  assert.equal(upT.decision,'pick','el toque tras el pellizco cuenta como toque (sin arrastre, un dedo)');
+  if(dn.hit?.kind==='room'){assert.equal(s.state,'candidate');assert.ok(Math.abs(dn.hit.x-s.spot.x)<=1&&Math.abs(dn.hit.y-s.spot.y)<=1,'punto = primer impacto con la cámara del toque '+JSON.stringify([dn.hit,upT.hit,s.spot]));}
+  else assert.notEqual(s.state,'candidate','si al tocar no había suelo, no se ofrece entrar');
+  await pop.locator('#nav3dStartCancel').tap();await pop.locator('#nav3dStartHere').tap();
   // Toque deliberado sobre suelo válido.
   const pts=(await grid(pop,20))['ok:rom_living'];s=await pickAt(pop,pts[Math.floor(pts.length/2)],true);assert.equal(s.state,'candidate');assert.equal(s.marker.visible,true);
   assert.ok(await onScreen(pop,'#nav3dStartConfirm'),'«Entrar aquí» dentro de la pantalla');assert.deepEqual(await coversNothing(pop),[],'el aviso no tapa ningún control');assert.ok(await onScreen(pop,'#nav3dStartCancel'));await shot(pop,tag+'-02-candidato');
