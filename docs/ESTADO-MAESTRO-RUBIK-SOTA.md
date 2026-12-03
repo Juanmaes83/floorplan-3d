@@ -1,6 +1,6 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.19
+**Versión:** 1.0.20
 
 **Fecha de corte:** 3 de diciembre de 2026
 
@@ -8,7 +8,7 @@
 **Repositorio de laboratorio:** [Juanmaes83/rubik-sculpt-simulator-lab](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab)  
 **Propietario y autoridad de aceptación:** Juanma  
 **Naturaleza:** fuente única de coordinación, continuidad, estado, priorización y decisiones de integración.  
-**Estado de este documento:** consolidación para #339 sobre `master@e1e7a438`. La versión anterior conserva el checkpoint previo a #341 y #338. La [v1.0.7 de #326](https://github.com/Juanmaes83/floorplan-3d/blob/3c993069dad0eea3ee985929411973e012df04d4/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el antecedente. Los contratos aprobados de cada módulo siguen vigentes.
+**Estado de este documento:** consolidación para #339 sobre `master@0cb5c683`. La [v1.0.19](https://github.com/Juanmaes83/floorplan-3d/blob/ae8709d1a2cb49d6064b76a70d834ee409c2fe7d/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el checkpoint previo a #340. La [v1.0.7 de #326](https://github.com/Juanmaes83/floorplan-3d/blob/3c993069dad0eea3ee985929411973e012df04d4/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el antecedente. Los contratos aprobados de cada módulo siguen vigentes.
 
 > **REGLA CENTRAL DEL PROYECTO.** PRIMERO recuperar, validar conjuntamente e integrar lo que YA está desarrollado y CERRADO. SEGUNDO terminar, validar e integrar lo que YA está avanzado pero aún tiene defectos o gates abiertos. TERCERO desarrollar lo pendiente que todavía no existe. No comenzar desde cero, no duplicar motores, no introducir errores heredados, no sacrificar las funciones operativas y no ampliar el alcance sin autorización. **Una Preview, una rama o un test aislado NO equivalen a integración.**
 
@@ -36,13 +36,13 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 - **FASE 2 — TERMINAR LO AVANZADO:** corregir y validar módulos ya implementados o en laboratorios; integrarlos uno por uno una vez cerrados. No reescribirlos desde cero.
 - **FASE 3 — DESARROLLAR LO NO INICIADO:** abrir nuevos cortes solo cuando la base consolidada sea estable, con alcance, propietario, contrato y pruebas. Priorizar valor para el piloto.
 
-**Estado global al 03/12.** C‑01 a C‑06, C‑02b, los tres cortes de OpenTakeoff, A0, NAV‑3D con entrada desde un punto y N.12 están integrados. C‑06 se incorporó con curvas pendientes de activación. Home y vídeo tienen candidata en CI y Render por estancia continúa en su propia rama. A0 y F0.2c conservan sus autorizaciones. La cola vigente está en §9.
+**Estado global al 03/12.** C‑01 a C‑06, C‑02b, los tres cortes de OpenTakeoff, A0, NAV‑3D con entrada desde un punto, N.12 y Home con vídeo y capítulos están integrados. C‑06 se incorporó con curvas pendientes de activación. Render por estancia continúa en su propia rama y pasa a ser la siguiente candidata. A0 y F0.2c conservan sus autorizaciones. La cola vigente está en §9.
 
 ## 2. Fotografía verificable del repositorio a 03/12/2026
 
 | Referencia | Estado observado | Consecuencia |
 |---|---|---|
-| master | [`e1e7a4383306436e0319db6d001f97237fd49f72`](https://github.com/Juanmaes83/floorplan-3d/commit/e1e7a4383306436e0319db6d001f97237fd49f72), árbol `08c002f83373aba2cbd9a98baff679feb07c040e`. | Integra C‑06 sobre `f994a1f7` con «Empezar aquí». La CI posfusión de C‑06 se inició. |
+| master | [`0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`](https://github.com/Juanmaes83/floorplan-3d/commit/0cb5c683bf2e3f8ca587f22ab688a5159b9d1756), árbol `b5422d5b5f5604ce5d5e650bbf54ae67331d0e25`. | Integra Home, vídeo y capítulos sobre `e1e7a438` (C‑06). Árbol idéntico al de la candidata validada. |
 | PR [#331](https://github.com/Juanmaes83/floorplan-3d/pull/331) | **Fusionada** el 02/12 desde e15fe159d24da85631b113ec92d0623cde5cbefa como b9c3b0af9b89e907c156b4cecf7bcae49bb5f2fc. | Visita 3D aprobada en móvil físico. G7 técnico PASS. |
 | PR [#332](https://github.com/Juanmaes83/floorplan-3d/pull/332) | **Fusionada** el 02/12 desde b5a04a3b61b318e7f935afbabcd56452f4fca239 como b8dfc935. | PDF externo, medición trazable, Presupuestar y D4. |
 | PR [#333](https://github.com/Juanmaes83/floorplan-3d/pull/333) | **Fusionada** el 02/12 desde `024084352fd4d45622df77ed938be157d21b7d7a` como `f8f799d4c56fa3d695e540940dd942191396fcbf`. | Revisión e inspección de PDF integradas con trazabilidad hasta D4. |
@@ -51,15 +51,15 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 | PR [#329](https://github.com/Juanmaes83/floorplan-3d/pull/329) | **Fusionada** sobre `754be98f14ffa0ff00e635d92116b3b0bb671018`. | C-03 en master `f0e065f5`. |
 | PR [#330](https://github.com/Juanmaes83/floorplan-3d/pull/330) | **Fusionada** sobre `f23dfe36bbe44c041488265b6959398df8f7de0a`. | C-04 en master `6f1794dd`. |
 | PR [#327](https://github.com/Juanmaes83/floorplan-3d/pull/327) | **Fusionada** el 01/12 sobre `8c710373cd12ddadf9dd434c3cf94ab439eff15d`. | C-02 integrado en master. |
-| Vercel · Production | Sigue sirviendo [`dacb5d395abf32449102d73ffd03200e6c09c019`](https://github.com/Juanmaes83/floorplan-3d/commit/dacb5d395abf32449102d73ffd03200e6c09c019) tras la fusión de #338. | Vercel mantiene la pausa de builds de Production y `master`. Publicar la base nueva requiere decisión separada. |
+| Vercel · Production | Sigue sirviendo [`dacb5d395abf32449102d73ffd03200e6c09c019`](https://github.com/Juanmaes83/floorplan-3d/commit/dacb5d395abf32449102d73ffd03200e6c09c019) tras la fusión de #340. | Vercel mantiene la pausa de builds de Production y `master`. Publicar la base nueva requiere decisión separada. |
 | PR [#324](https://github.com/Juanmaes83/floorplan-3d/pull/324) | **Fusionada** el 30/11 sobre el SHA auditado 7f586f01945a1c7bd89491d061e9f9b04a94bc05 (merge e63ad7f9) | C-01 cerrado (§4.2). Production desplegada automáticamente desde master. |
 | [#336](https://github.com/Juanmaes83/floorplan-3d/pull/336) · NAV‑3D | **INTEGRADO** desde `ee9bf1383fd30ef189a515a8e94277cc9cd037ef` como `0c676936`, con aprobación en móvil físico. | Destinos, marcadores y rutas en producto. |
 | [#341](https://github.com/Juanmaes83/floorplan-3d/pull/341) · Empezar aquí | **INTEGRADO** desde `9af961ee91fea9e2d0ec5e19610d9f73eeaaa3da` como `f994a1f72d5f7891404faa7d68d2732bb84f9a5a`. | Móvil físico aprobado. G7 y los cinco workflows de master en verde. |
 | [#335](https://github.com/Juanmaes83/floorplan-3d/pull/335) · A0 | **INTEGRADO** desde `9f6ce5da7ed55e3e121f02488ff7e646a1c3a8e9` como `d4228d98`, mismo árbol. G7 dirigido en WebKit Windows, CI de la PR en verde y verificación posfusión. | Barrera de escritores y recuperación del arranque acreditadas. Activación pendiente. #273 y #310 son referencias históricas. |
 | [#337](https://github.com/Juanmaes83/floorplan-3d/pull/337) · N.12 | **INTEGRADO** como `ba25f6bd`. | La prueba espera la entrega mientras progresa, con detección de atasco y límite total. |
 | [#338](https://github.com/Juanmaes83/floorplan-3d/pull/338) · C‑06 | **INTEGRADO** desde `b294b3144e60cce2c78fc7c8a4d1883d9ed90c6a` como `e1e7a4383306436e0319db6d001f97237fd49f72`. | CI de la PR en verde. Composición verificada con 79/79 unitarias y 11/11 de navegador. OP‑07 en modo integrado. |
-| [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340) · Home, vídeo y capítulos | **EN VALIDACIÓN**, `8f1bf1a2`. | La candidata corrige los simulacros S2/S3 y fija los modos de B3/B4. Pendientes CI y G7. |
-| Render por estancia | **AVANZADO / HOLD**, [`7a79b4a7`](https://github.com/Juanmaes83/floorplan-3d/commit/7a79b4a7b7b86c75b2bceba8eecb07e336134112). | Retomar A–E, cámara, retorno, identidad de captura y vigencia del envío a IA. [Auditoría del corte](https://github.com/Juanmaes83/floorplan-3d/blob/be6e882082db001f37b4a73a63ba7924c4f74668/docs/auditorias/AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md). |
+| [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340) · Home, vídeo y capítulos | **INTEGRADO** desde `0464ab122e6f6bbe1cc8dffcead27cb15eb17646` como `0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`, con autorización de Juanma y G7 de Codex. | Ficha Reformas → Piso, MP4 con rótulos, capítulos y entrega B4 de la misma revisión. CI de la candidata y grabación real en Windows y Linux verificadas. [G7](https://github.com/Juanmaes83/floorplan-3d/blob/f264b9ad7ddf33b83edd0e1f31062f3239cf705a/docs/auditorias/AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md#dictamen-g7--go-para-solicitar-autorización-de-fusión). |
+| Render por estancia | **CANDIDATA EN VALIDACIÓN**, [`50b995de`](https://github.com/Juanmaes83/floorplan-3d/commit/50b995ded93161bbdde6ff6f75ea3cd67259bde7). | Claude Code 2 prepara el delta de Render sobre el master que ya incorpora #340. Quedan su PR, CI, G7 de Codex y la comprobación en móvil físico. [Relevo](https://github.com/Juanmaes83/floorplan-3d/blob/50b995ded93161bbdde6ff6f75ea3cd67259bde7/docs/qa/c2-render/HANDOFF.md). |
 | PR [#296](https://github.com/Juanmaes83/floorplan-3d/pull/296) | Abierta sobre una base histórica. El código de invalidación de caché y su prueba coinciden con master `a6c9e0e1`. | Recuperación cubierta. Mantener la validación de NAV-3D en su propio corte. |
 | PR [#267](https://github.com/Juanmaes83/floorplan-3d/pull/267) | Abierta/draft de muros curvos/inclinados; laboratorio | No implica integración OP-07 ni aprobación de geometría estructural. |
 | PR [#321](https://github.com/Juanmaes83/floorplan-3d/pull/321), [#322](https://github.com/Juanmaes83/floorplan-3d/pull/322) | **Fusionadas** el 25/11 | PERLA/UX-312 base integrada; no programar una segunda implementación. |
@@ -292,7 +292,7 @@ Evidencia sobre `d4228d98`: [auditoría de 3Dream](auditorias/AUDITORIA-3DREAM-R
 
 | Orden dentro de la fase 2 | Cambio concreto | Responsable y aceptación |
 |---|---|---|
-| 1 · Home y vídeo de Presentación | Ficha **Reformas → Piso** con vídeo, visita y entrega de la misma revisión. En Presentación, Cinematográfico cuando sea compatible, Por paradas como alternativa, rótulos en el MP4 y capítulos en la previa y en el enlace con vídeo B4. | **Claude Code 2** tiene una candidata con archivos de ejemplo. **Codex** comprueba reproducción, saltos, revisión y móvil. El archivo autónomo B1 y Evolución conservan sus propios contratos. [Alcance y pruebas](auditorias/ENCARGO-CLAUDE-CODE-2-UX-PRESENTACION-RENDER.md#corte-1--home-vídeo-cinematográfico-y-entrega) |
+| 1 · Home y vídeo de Presentación | Ficha **Reformas → Piso** con vídeo, visita y entrega de la misma revisión. En Presentación, Cinematográfico cuando sea compatible, Por paradas como alternativa, rótulos en el MP4 y capítulos en la previa y en el enlace con vídeo B4. | **Integrado mediante #340**. Claude Code 2 desarrolló el corte y Codex cerró el tamaño del MP4, revisó el G7 y verificó el árbol fusionado. El archivo autónomo B1 y Evolución conservan sus propios contratos. [Alcance y pruebas](auditorias/ENCARGO-CLAUDE-CODE-2-UX-PRESENTACION-RENDER.md#corte-1--home-vídeo-cinematográfico-y-entrega) |
 | 2 · Visita 3D desde un punto | **INTEGRADO** por [#341](https://github.com/Juanmaes83/floorplan-3d/pull/341). La vista aérea muestra el marcador antes de entrar. La visita conserva cámara, minimapa y rutas. | Claude Code 3 entregó el corte. Codex verificó selección, arrastre y retorno. Juanma aprobó móvil físico. |
 | 3 · Render, estilos y salida visual | Un acceso a Render desde el 3D y Entregar. Seleccionar una vista, ajustar iluminación o estilo, comparar y descargar. Separar acabado del proyecto, ambiente de la escena y estilo de la imagen IA. Reutilizar vistas, seis estilos, captura local y ZIP de Blender. Ensayar captura limpia y prompt para proveedor externo como salida local. | **Claude Code 2**, tras entregar Home y vídeo, o responsable de rodaje si es un cambio del kit. **Codex** abre la salida real, compara cámara y resolución, y verifica procedencia y permiso de los materiales. La portabilidad de mapas, las referencias de muebles y la activación de proveedores conservan pruebas y autorizaciones propias. |
 
@@ -367,9 +367,9 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 
 ### Orden de integración y cierre del MVP
 
-1. **Base consolidada.** C‑01 a C‑06, C‑02b, OpenTakeoff, Waypoint/NAV‑3D, «Empezar aquí», A0 y N.12 ya están en `master`. La activación de A0 y la convivencia previa a F0.2c conservan sus propios gates.
-2. **Próxima candidata de producto.** Claude Code 2 cierra Home, vídeo y capítulos (#340). Codex comprueba CI, G7 y composición sobre el master vigente antes de solicitar autorización sobre el SHA exacto.
-3. **Trabajo independiente.** Claude Code 2 prepara Render por estancia en su propia rama. Claude Code 3 tiene como siguiente encargo corregir los rótulos de «Pieza a pieza» y validar una muestra desde un ZIP real con el kit de Blender.
+1. **Base consolidada.** C‑01 a C‑06, C‑02b, OpenTakeoff, Waypoint/NAV‑3D, «Empezar aquí», A0, N.12 y Home con vídeo y capítulos (#340) ya están en `master`. La activación de A0 y la convivencia previa a F0.2c conservan sus propios gates.
+2. **Próxima candidata de producto.** Claude Code 2 compone el delta de Render por estancia sobre el master con #340 y abre su PR en borrador. Codex comprueba los entregables, la CI y el G7 del SHA resultante.
+3. **Trabajo en paralelo.** Claude Code 3 valida la muestra de «Pieza a pieza» desde un ZIP real con el kit de Blender. Codex revisa el MP4 oficial y la correspondencia con el informe y el modelo.
 4. **Cerrar las candidatas maduras que entren en el MVP.** Blueprint/Despiece y la muestra de Blender pueden avanzar con su evidencia ya escrita y validaciones dirigidas. Preparar F0 con datos sintéticos en un corte propio. La activación y el plazo de convivencia marcan la fecha posible de la migración real. Los pendientes ampliados se conservan en §§5–6.
 5. **Renders largos al final del desarrollo, uno a uno.** Primero validar el ZIP real, las muestras y el encuadre. Cuando corresponda, generar cada efecto final de más de 20 segundos con su informe y revisión.
 6. **Examen de cinco proyectos como última acción de aceptación.** Ejecutarlo después del cierre de los cortes elegidos, sobre un único SHA, según §10. La versión que se vaya a usar con profesionales y su acceso se comprueban en el entorno acordado.
@@ -379,16 +379,17 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 | Responsable | Entregado o en curso | Siguiente tarea |
 |---|---|---|
 | **Claude Code 1** | Entregó C‑06, ya integrado. | Atender regresiones confirmadas de Muros si aparecen. |
-| **Claude Code 2** | #340 en validación. Render por estancia en rama propia. | Cerrar vídeo y enlace de cliente. Después entregar PNG, Blender e IA de la misma vista y revisión. |
+| **Claude Code 2** | #340 integrada. Render por estancia en rama propia. | Abrir la PR de Render con el PNG, el ZIP de Blender y la comparación IA de la misma vista y revisión. |
 | **Claude Code 3** | Entregó «Empezar aquí», integrado por #341. | Validar «Pieza a pieza» desde ZIP real y corregir el relevo de rótulos en el kit. |
-| **Codex** | Fusionó #341 y #338 sobre sus SHA autorizados y comprobó los árboles. | Revisar CI posfusión y candidatas siguientes, mantener el Documento Maestro y coordinar el examen en una sola base. |
+| **Codex** | Fusionó #341, #338 y #340 sobre sus SHA autorizados y comprobó los árboles. | Revisar la CI posfusión de #340, el G7 de Render y la muestra de Blender. Mantener el Documento Maestro y coordinar el examen en una sola base. |
 
 ### Cola de entrega y comprobación
 
 | Bloque | Estado y siguiente corte | Aceptación dirigida |
 |---|---|---|
 | **C‑06 Muros** | [#338](https://github.com/Juanmaes83/floorplan-3d/pull/338) integrada con OP‑07 en modo integrado. | Seguimiento posfusión. Activación de curvas con su aceptación aislada. |
-| **Home + vídeo · siguiente candidata** | [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340) en nueva CI tras corregir S2/S3 y definir modos explícitos. | MP4 real, descarga, capítulos, B4 y rechazo de vídeo obsoleto. |
+| **Home + vídeo · integrado** | [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340) en `0cb5c683`. | G7 con MP4 real, descarga, capítulos, B4 y rechazo de vídeo obsoleto. |
+| **Render por estancia · siguiente candidata** | Delta separado sobre el master con #340. | PNG y ZIP de la misma vista, revisión y cámara, retorno al capítulo, vigencia de la fuente de IA y móvil físico. |
 | **NAV‑3D · Empezar aquí** | [#341](https://github.com/Juanmaes83/floorplan-3d/pull/341) integrada. Project-First posfusión pasó 244/244 unitarias y 47/47 de navegador. | Revalidar si otro corte cambia cámara, suelo o controles de la visita. |
 | **Render, rodaje y Blueprint/Despiece · fase 2** | Reutilizar las candidatas y muestras. Acreditar la muestra desde un ZIP real y el cierre de móvil, paneles, retorno y salidas de Blueprint/Despiece. Aplicar [calidad visual](#calidad-visual-de-las-salidas) al visor, Blender y vídeo. | Abrir los entregables de la revisión elegida, con PNG, MP4 y A3 cuando correspondan. Revisar la muestra previa antes del render largo. |
 | **F0.2c/F0.3 · preparación aislada** | Reconciliar #274 → #276 → #277 → #278 → #279 por alcance; ensayar transacción, copia/restauración, migración recuperable y estados. | Prueba de pérdida de conexión o interrupción, copia verificable y navegador. La activación autorizada de A0 inicia la convivencia mínima contractual de siete días. |
@@ -498,6 +499,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 03/12/2026 | 1.0.20 | Codex registra #340 fusionada desde `0464ab12` y verifica `master@0cb5c683`, árbol `b5422d5b`. | Home, vídeo y capítulos integrados. Render por estancia pasa a ser la siguiente candidata. |
 | 03/12/2026 | 1.0.19 | Codex registra #341 y #338 integradas. `master@e1e7a438`, árbol `08c002f8`. | C‑06 integrado con curvas pendientes de activación. #340 y Render continúan en sus propias validaciones. |
 | 03/12/2026 | 1.0.18 | Codex reúne documentación, referencias y evidencias y registra C‑06 y Home sobre los SHA consultados. | Fotografía previa a las fusiones de #341 y #338. |
 | 03/12/2026 | 1.0.17 | Codex reconcilia #335–#338, verifica master `d4228d98` y el preflight 15/15, y añade las mejoras de 3Dream y el reparto de las dos cuentas a la cola. | A0, NAV‑3D y N.12 integrados. C‑06 en cierre. Home y vídeo como siguiente corte paralelo. |

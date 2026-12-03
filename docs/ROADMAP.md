@@ -2,11 +2,11 @@
 
 ## Cierre del MVP · corte del 03/12/2026
 
-El [Documento Maestro v1.0.19](ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el estado y la [cola de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp).
+El [Documento Maestro v1.0.20](ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el estado y la [cola de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp).
 
-**Consolidado en master.** C‑01 a C‑06, OpenTakeoff #332–#334, A0, NAV‑3D con «Empezar aquí» y N.12. C‑06 está integrado desde #338 sobre `e1e7a438`. Las curvas y A0 conservan sus autorizaciones de activación, y F0 sus gates de persistencia.
+**Consolidado en master.** C‑01 a C‑06, OpenTakeoff #332–#334, A0, NAV‑3D con «Empezar aquí», N.12 y Home con vídeo y capítulos. #340 está integrada en `0cb5c683`. Las curvas y A0 conservan sus autorizaciones de activación, y F0 sus gates de persistencia.
 
-**En paralelo.** Claude Code 2 cierra #340 y prepara Render por estancia en una rama propia. Claude Code 3 tiene como siguiente encargo la muestra de «Pieza a pieza» desde un ZIP real. El [Documento Maestro](ESTADO-MAESTRO-RUBIK-SOTA.md#cola-de-entrega-y-comprobación) conserva la cola de Blueprint y Despiece, Gesture Labs V2 y los demás cortes. Los renders largos cierran el desarrollo. El examen de cinco proyectos es la última acción de aceptación sobre una sola candidata.
+**En paralelo.** Claude Code 2 prepara la PR de Render por estancia sobre el master con #340. Claude Code 3 valida la muestra de «Pieza a pieza» desde un ZIP real. El [Documento Maestro](ESTADO-MAESTRO-RUBIK-SOTA.md#cola-de-entrega-y-comprobación) conserva la cola de Blueprint y Despiece, Gesture Labs V2 y los demás cortes. Los renders largos cierran el desarrollo. El examen de cinco proyectos es la última acción de aceptación sobre una sola candidata.
 
 > **Marco de fases del 18/11/2026 (propuesta v1.12).** Los ocho programas P1–P8, los hitos A–D y sus cortes se describen en el [plan maestro v1.12](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md), con la [matriz de trazabilidad v1.12](product/MATRIZ-TRAZABILIDAD-v1.12.md) como referencia por ID. El orden de cierre del MVP se consulta en el Documento Maestro enlazado arriba.
 
