@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión
+ok 1 - C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión
+  ---
+  duration_ms: 82690.406545
+  type: 'test'
+  ...
+# Subtest: C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vuelta a Entregar
+ok 2 - C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vuelta a Entregar
+  ---
+  duration_ms: 18974.861227
+  type: 'test'
+  ...
+# Subtest: C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+ok 3 - C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+  ---
+  duration_ms: 601236.929284
+  type: 'test'
+  ...
+# Subtest: C2-D · Edificio de dos plantas con una estancia homónima (misma ID): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+ok 4 - C2-D · Edificio de dos plantas con una estancia homónima (misma ID): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+  ---
+  duration_ms: 21580.399653
+  type: 'test'
+  ...
+# Subtest: C2-D · Edificio de dos plantas con una estancia homónima (IDs distintas): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+ok 5 - C2-D · Edificio de dos plantas con una estancia homónima (IDs distintas): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+  ---
+  duration_ms: 21122.808975
+  type: 'test'
+  ...
+# Subtest: C2-E · Sin 3D: Render lo dice y no prepara nada
+ok 6 - C2-E · Sin 3D: Render lo dice y no prepara nada
+  ---
+  duration_ms: 2288.728447
+  type: 'test'
+  ...
+# Subtest: C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+ok 7 - C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+  ---
+  duration_ms: 52486.658755
+  type: 'test'
+  ...
+# Subtest: C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo
+ok 8 - C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo
+  ---
+  duration_ms: 53646.242738
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 854319.787923
