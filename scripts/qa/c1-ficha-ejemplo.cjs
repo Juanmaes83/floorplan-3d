@@ -6,7 +6,7 @@
 'use strict';
 const fs=require('node:fs/promises'),path=require('node:path'),{createHash}=require('node:crypto'),{createServer}=require('node:http'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'../..'),OUT=path.join(root,'assets/welcome/en-accion');
-const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.glb':'model/gltf-binary','.mp4':'video/mp4','.woff2':'font/woff2'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.glb':'model/gltf-binary','.mp4':'video/mp4','.woff2':'font/woff2'};
 (async()=>{
  const server=createServer(async(q,r)=>{try{const p=new URL(q.url,'http://l').pathname,f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))throw 0;r.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');r.end(await fs.readFile(f));}catch{r.statusCode=404;r.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;
