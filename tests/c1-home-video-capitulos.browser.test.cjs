@@ -108,8 +108,9 @@ test('C1-B/C · Presentación: Cinematográfico propuesto, Por paradas como alte
  // Cambio de revisión: el vídeo sigue visible en su diálogo pero deja de ofrecerse como salida actual.
  await page.locator('#tourVideoClose').click();assert.ok(await page.evaluate(()=>!!FloorPlanTourVideo.current));
  // La revisión sale de la geometría (FloorPlanGuide.revision): un cambio real, no el nombre.
- await page.evaluate(()=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=10;return {ok:true,project:q};}));
+ await page.locator('#presentationClose').click({timeout:30000});await page.waitForFunction(()=>!FloorPlanPresentation.active);
+ assert.ok(await page.evaluate(()=>!!FloorPlanTourVideo.current),'al salir de la presentación el vídeo sigue siendo el de esta revisión');
+ const edit=await page.evaluate(()=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=10;return {ok:true,project:q};}));assert.equal(edit.ok,true,'cambio aplicado');
  assert.equal(await page.evaluate(()=>FloorPlanTourVideo.current),null,'otra revisión: no es salida actual');
- await page.locator('#presentationVideo').click().catch(()=>{});
  assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
