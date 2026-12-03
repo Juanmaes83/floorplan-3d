@@ -22,6 +22,11 @@ def main():
     mp4 = f'{res}/muestra.mp4'; chk = []
     def ok(n, c, d=None): chk.append({'comprobacion': n, 'ok': bool(c), 'detalle': d})
     sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+    import os
+    if not os.path.isfile(mp4):   # sin MP4 no hay muestra: se dice, se guarda el diagnóstico y se sale con 1
+        ok('MP4: existe resultados/muestra/muestra.mp4', False, mp4)
+        json.dump({'comprobaciones': chk, 'todas': False}, open(salida, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('NO MP4: existe resultados/muestra/muestra.mp4'); print(f'0/1 · diagnóstico: {salida}'); return 1
     smp = guion.get('sample') or {}; f0, f1 = smp.get('frames', [None, None]); n = (f1 - f0 + 1) if f0 is not None else 0
     ok('guion: la muestra es una transición del propio guion', smp.get('shots') == ['walls', 'openings'] and n > 0, smp)
     ok('informe: manifiesto, guion y kit = los del ZIP', rep['package']['manifestSha256'] == sha(f'{zipdir}/manifest.json') and (rep.get('guion') or {}).get('sha256') == sha(f'{zipdir}/rubik-pelicula-guion.json') and rep['script']['sha256'] == sha(f'{zipdir}/rubik_blender_rodaje.py'),

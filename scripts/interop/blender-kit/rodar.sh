@@ -36,7 +36,8 @@ ejecutar rubik_blender_rodaje.py escena-preparada . "$SALIDA" --profile "$PERFIL
 if command -v ffmpeg >/dev/null 2>&1; then
   echo "4/4 · Montando el MP4…"
   INI="$(ls "$SALIDA/frames" | sed -n 's/^f\([0-9]*\)\.png$/\1/p' | sort -n | head -1)"; NOMBRE="$( [ -n "$MUESTRA" ] && echo muestra || { [ -n "$PELI" ] && echo pelicula || echo rodaje; } )"
-  ffmpeg -y -loglevel error -framerate 24 -start_number "$((10#${INI:-0}))" -i "$SALIDA/frames/f%04d.png" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "$SALIDA/$NOMBRE.mp4" && echo "✓ MP4 en $SALIDA"
+  INI="$(printf %s "${INI:-0}" | sed 's/^0*//')"; INI="${INI:-0}"   # sin ceros iniciales (POSIX sh: «10#» es de bash)
+  ffmpeg -y -loglevel error -framerate 24 -start_number "$INI" -i "$SALIDA/frames/f%04d.png" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "$SALIDA/$NOMBRE.mp4" && echo "✓ MP4 en $SALIDA"
 else
   echo "4/4 · FFmpeg no está instalado: los fotogramas están en $SALIDA/frames (móntalos con cualquier editor a 24 fps)."
 fi
