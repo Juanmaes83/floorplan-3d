@@ -106,7 +106,9 @@ test('S2: clear history (no deletion) and no orphan videos when the page upload 
  const page=await context.newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanShareLink&&window.FloorPlanTourVideo);
  // A small recorded tour video (fixture bytes), so publishing uploads video + page.
- await page.evaluate(()=>{const blob=new Blob([new Uint8Array([0x1a,0x45,0xdf,0xa3,1,2,3,4])],{type:'video/webm'});Object.defineProperty(window.FloorPlanTourVideo,'result',{get:()=>({blob,extension:'webm'}),configurable:true});});
+ // Since cut 1 the link publishes FloorPlanTourVideo.current (this entry and revision): the fixture is a current output.
+ await page.evaluate(()=>{const blob=new Blob([new Uint8Array([0x1a,0x45,0xdf,0xa3,1,2,3,4])],{type:'video/webm'});const out=()=>({blob,extension:'webm',entryId:FloorPlanApp.entryId,revision:FloorPlanGuide.revision(FloorPlanApp.project)});
+  Object.defineProperty(window.FloorPlanTourVideo,'result',{get:out,configurable:true});Object.defineProperty(window.FloorPlanTourVideo,'current',{get:out,configurable:true});});
  const dialog=page.locator('#shareLinkDialog'),pubs=dialog.locator('#sharePublications');
  await page.locator('#workArea-deliver').click();await abrirFicha(page,'P7');await page.locator('#professionalWorkspace .perla-panel-open .panel-f').getByRole('button',{name:'Publicar enlace para el cliente'}).click() /* UX-312 PERLA U9: el panel de la ficha abierta (mismo control real) */;await dialog.waitFor();
  const publish=async()=>{await dialog.locator('#shareLinkAgree').check();if(!(await dialog.locator('#shareLinkToken').inputValue()))await dialog.locator('#shareLinkToken').fill(SHARE);await dialog.locator('#shareLinkGo').click();};

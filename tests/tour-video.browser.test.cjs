@@ -10,6 +10,7 @@ before(async()=>{server=createServer(async(req,res)=>{try{const p=new URL(req.ur
 after(async()=>{await browser?.close();await new Promise(r=>server.close(r));});
 const shot=async(page,name)=>{if(!SHOTS)return;await fs.mkdir(SHOTS,{recursive:true});await page.screenshot({path:path.join(SHOTS,name+'.png')});};
 require('./helpers/tour-video-discoverability.cjs')({getBrowser:()=>browser,getOrigin:()=>url});
+const V=require('./helpers/tour-video-record.cjs');
 
 for(const viewport of [{width:1440,height:900},{width:390,height:844}])
 test(`Phase B3: tour video preview is the downloaded file ${viewport.width}x${viewport.height}`,{timeout:420000},async t=>{
@@ -33,8 +34,11 @@ test(`Phase B3: tour video preview is the downloaded file ${viewport.width}x${vi
  const format=await dialog.locator('#tourVideoFormat').innerText();
  if(type.startsWith('video/mp4'))assert.match(format,/MP4/);else{assert.match(format,/WebM\. Este navegador no puede crear MP4[\s\S]*conviértelo a MP4/);assert.ok(await dialog.locator('#tourVideoFormat.is-warning').count());}
  await shot(page,`b3-${viewport.width}-intro`);
+ // B3 prueba su contrato (vista previa = archivo descargado) con un modo explícito: «Por paradas». El MP4 cinematográfico
+ // se acredita en tests/c1-video-cinematografico.browser.test.cjs (auditoría del 03/12/2026).
+ await V.pick(page,'paradas');const t0=Date.now();
  await dialog.locator('#tourVideoGo').click();await dialog.locator('#tourVideoCancel').waitFor();assert.equal(await dialog.locator('#tourVideoClose').isDisabled(),true,'no closing mid-recording');
- await dialog.locator('#tourVideoPreview').waitFor({timeout:300000});
+ await V.finish(page,{mode:'paradas',budgetMs:300000,t0,log:m=>t.diagnostic(m)});
  const meta=await dialog.locator('#tourVideoMeta').innerText();assert.match(meta,new RegExp(`^${type.startsWith('video/mp4')?'MP4':'WEBM'} · 1280×720 · [\\d,.]+ s · ${stops} paradas · [\\d,.]+ (KB|MB)$`));
  // The preview is a real, playable video of the recorded Blob.
  const preview=await page.evaluate(async()=>{const v=document.querySelector('#tourVideoPreview');if(v.readyState<1)await new Promise((ok,ko)=>{v.onloadedmetadata=ok;v.onerror=()=>ko(Error('video error'));});return {w:v.videoWidth,h:v.videoHeight,src:v.src,size:FloorPlanTourVideo.result.blob.size};});

@@ -101,7 +101,9 @@
   }
   await quieta(signal);const P=planificar({reducedMotion}),A=aplicador(P.views);alLimpiar(()=>A.cerrar(P.initial));
   if(ocultarCapas)alLimpiar(capas());return {...P,A};}
- function marcas(plan){return plan.shots.filter(s=>s.kind==='hold'&&s.stop).map(s=>({stop:s.stop,label:s.label,atMs:Math.round(s.t0*1000)}));}
+ function marcas(plan){const first=plan.shots[0],m=plan.shots.filter(s=>s.kind==='hold'&&s.stop).map(s=>({stop:s.stop,label:s.label,atMs:Math.round(s.t0*1000)}));
+  // Corte 1 · B: la apertura (del plano a la vivienda) es el primer capítulo, en 0:00.
+  if(first&&first.kind==='scene'&&first.label&&(!m.length||m[0].atMs>0))m.unshift({stop:'apertura',label:first.label,atMs:0});return m;}
  function capas(){const Vw=window.View3D,l=Vw.territoryLayers;const volver=()=>{if(l)Vw.setTerritoryLayers(l);};if(l){try{Vw.setTerritoryLayers({parcel:false,orthophoto:false,terrain:false,north:false});}catch(e){try{volver();}catch{}throw e;}}return volver;}
  /** Vista previa en la propia presentación, en tiempo real, con el mismo guion. */
  function previsualizar({signal,onProgress,drone=false}={}){
@@ -117,33 +119,64 @@
   if(reportErrors&&!answered&&failure)throw failure;
   return null;}
  const disponible=async(options)=>!!(await configuracion(1280,720,30,options));
+ /** Corte 1 · B · RÓTULO en la imagen (no es un capítulo): nombre breve de la estancia del guion mientras la cámara se
+  *  detiene en ella o entra en ella, para orientar al ver el MP4 fuera de RUBIK. Abajo a la izquierda, por encima de la
+  *  zona de los controles de un reproductor (≥ 14 % del alto) y dentro del margen de seguridad (5 %). Entra y sale con
+  *  0,3 s de fundido (sin fundido con movimiento reducido). Devuelve el texto dibujado (o '') para el informe. */
+ function rotulo(ctx,plan,t,w,h,{reducedMotion=false}={}){
+  const a=plan.at(t),s=a.shot;if(!s||!(s.kind==='hold'||s.kind==='move'||s.kind==='scene')||!s.label)return '';
+  const text=String(s.label).slice(0,48),fade=.3,k=reducedMotion?1:Math.max(0,Math.min(1,(t-s.t0)/fade,(s.t1-t)/fade));if(k<=0)return '';
+  const px=Math.round(h*.042),x=Math.round(w*.05),y=Math.round(h*(1-.14)),pad=Math.round(px*.55);
+  ctx.save();ctx.globalAlpha=k;ctx.font=`600 ${px}px system-ui,-apple-system,'Segoe UI',sans-serif`;ctx.textBaseline='alphabetic';
+  const tw=ctx.measureText(text).width;ctx.fillStyle='rgba(20,18,19,.62)';ctx.beginPath();ctx.roundRect?ctx.roundRect(x-pad,y-px-pad*.6,tw+pad*2,px+pad*1.6,pad):ctx.rect(x-pad,y-px-pad*.6,tw+pad*2,px+pad*1.6);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillText(text,x,y);ctx.restore();return text;}
  function cubrir(ctx,source,w,h){const sw=source.width,sh=source.height;if(!sw||!sh)return;const k=Math.max(w/sw,h/sh),cw=w/k,ch=h/k;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.drawImage(source,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);}
  /** Exportación determinista: cada fotograma se renderiza en su instante exacto del guion. */
- function exportar({width=1280,height=720,fps=30,signal,onProgress,drone=false}={}){
+ function exportar({width=1280,height=720,fps=30,signal,onProgress,drone=false,rotulos=true,targetBytes=3.8e6,maxBytes=Infinity}={}){
   return sesion(tx('Ya hay una grabación en curso.','A recording is already running.','已有录制在进行。'),async alLimpiar=>{
    const cfg=await configuracion(width,height,fps);if(!cfg)throw Object.assign(Error(tx('Este navegador no puede exportar el recorrido cinematográfico (sin WebCodecs H.264).','This browser cannot export the cinematic tour (no WebCodecs H.264).','此浏览器无法导出电影式路线（无 WebCodecs H.264）。')),{code:'NO_WEBCODECS'});
    const source=document.querySelector('#view3d canvas');if(!source)throw Error(tx('Vista 3D no disponible.','3D view not available.','三维视图不可用。'));
    const {plan,views,shots,A}=await preparar(alLimpiar,{signal,drone,outputAspect:width/height});
    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
-   const times=plan.frameTimes(fps),samples=[];let avcC=null,failure=null;const t0=performance.now();
-   const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta?.decoderConfig?.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);samples.push({data:d,key:chunk.type==='key',ts:chunk.timestamp});},error:e=>{failure=e;}});
-   alLimpiar(()=>{if(enc.state!=='closed')enc.close();});
-   enc.configure(cfg);
-   for(let i=0;i<times.length;i++){
-    if(signal?.aborted)throw abortError();if(failure)throw failure;
-    // Un fotograma basta: aplicar() pide el render (requestFrame) antes de nuestro rAF, así que en ese mismo fotograma
-    // la escena ya está dibujada (preserveDrawingBuffer). SB-03 comprueba que lo exportado es lo que muestra la vista.
-    A.aplicar(plan,times[i]);await unFotograma();cubrir(ctx,source,width,height);
-    const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});try{enc.encode(vf,{keyFrame:i%fps===0});}finally{vf.close();}
-    while(enc.encodeQueueSize>6){if(failure)throw failure;await new Promise(r=>setTimeout(r,5));}
-    if(i%3===0)onProgress?.(i/times.length,plan.at(times[i]).shot.label);}
-   await enc.flush();if(failure)throw failure;
-   if(!avcC||samples.length!==times.length)throw Error(tx('El codificador no devolvió todos los fotogramas: no se ha guardado nada.','The encoder did not return every frame: nothing was kept.','编码器未返回全部帧：未保存任何内容。'));
-   samples.sort((a,b)=>a.ts-b.ts);
-   const blob=new Blob([window.FloorPlanConstructionMp4.mux({width,height,fps,samples,avcC})],{type:'video/mp4'});
+   const times=plan.frameTimes(fps),t0=performance.now();
+   async function codificar(bitrate,progress){
+    const samples=[],captions=new Map();let avcC=null,failure=null;
+    const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta?.decoderConfig?.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);samples.push({data:d,key:chunk.type==='key',ts:chunk.timestamp});},error:e=>{failure=e;}});
+    try{
+     enc.configure({...cfg,bitrate});
+     for(let i=0;i<times.length;i++){
+      if(signal?.aborted)throw abortError();if(failure)throw failure;
+      // aplicar() pide el render antes de nuestro rAF. En ese fotograma la escena ya está dibujada.
+      A.aplicar(plan,times[i]);await unFotograma();cubrir(ctx,source,width,height);
+      if(rotulos&&!drone){const r=rotulo(ctx,plan,times[i],width,height,{reducedMotion:plan.reducedMotion});if(r&&!captions.has(r))captions.set(r,Math.round(times[i]*1000));}
+      const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});try{enc.encode(vf,{keyFrame:i%fps===0});}finally{vf.close();}
+      while(enc.encodeQueueSize>6){if(signal?.aborted)throw abortError();if(failure)throw failure;await new Promise(r=>setTimeout(r,5));}
+      if(i%3===0)progress?.(i/times.length,plan.at(times[i]).shot.label);
+     }
+     await enc.flush();if(signal?.aborted)throw abortError();if(failure)throw failure;
+    }finally{if(enc.state!=='closed')enc.close();}
+    if(!avcC||samples.length!==times.length)throw Error(tx('El codificador no devolvió todos los fotogramas: no se ha guardado nada.','The encoder did not return every frame: nothing was kept.','编码器未返回全部帧：未保存任何内容。'));
+    samples.sort((a,b)=>a.ts-b.ts);
+    const blob=new Blob([window.FloorPlanConstructionMp4.mux({width,height,fps,samples,avcC})],{type:'video/mp4'});
+    return {blob,bitrate,captions:[...captions].map(([label,firstMs])=>({label,firstMs}))};
+   }
+   // Reservar margen para el contenedor y las desviaciones del codificador usando la duración real del archivo.
+   const bytes=Math.min(targetBytes,maxBytes);
+   const bitrate=Math.max(1,Math.floor(Math.min(6e6,bytes*8/Math.max(1,times.length/fps)*.9)));
+   let output=await codificar(bitrate,onProgress);
+   if(output.blob.size>maxBytes&&bitrate>1){
+    // Un solo intento adicional según el tamaño medido. Conserva el vídeo descargable si el navegador no logra ajustarlo.
+    const retryBitrate=Math.max(1,Math.floor(bitrate*bytes*.9/output.blob.size));
+    const retryLabel=tx('Ajustando el tamaño para el enlace','Adjusting the size for sharing','正在调整分享文件大小');
+    onProgress?.(0,retryLabel);
+    try{
+     const retry=await codificar(retryBitrate,k=>onProgress?.(k,retryLabel));
+     if(retry.blob.size<output.blob.size)output=retry;
+    }catch(error){if(signal?.aborted)throw abortError();console.warn('[presentation-film] ajuste de tamaño',error);}
+   }
    // Duración del ARCHIVO: fotogramas × 1/fps. Los fotogramas son los instantes 0, 1/fps, … del guion más el instante
    // final exacto, así que el archivo dura entre el guion y el guion + 2/fps (p. ej. 29,13 s → 875 fotogramas = 29,167 s).
-   return {blob,type:'video/mp4',extension:'mp4',container:'mp4-indexed',width,height,fps,frames:times.length,durationMs:Math.round(times.length*1000/fps),scriptMs:Math.round(plan.duration*1000),stops:Object.keys(views).length,
+   return {...output,type:'video/mp4',extension:'mp4',container:'mp4-indexed',width,height,fps,frames:times.length,durationMs:Math.round(times.length*1000/fps),scriptMs:Math.round(plan.duration*1000),stops:Object.keys(views).length,
     drone,marks:marcas(plan),plan:{duration:plan.duration,shots:plan.shots.map(s=>({kind:s.kind,label:s.label,t0:s.t0,t1:s.t1})),cuts:plan.cuts,reducedMotion:plan.reducedMotion},elapsedMs:Math.round(performance.now()-t0),guion:shots.map(s=>s.kind)};});}
  /** Diagnóstico de solo lectura (QA y revisión): la imagen del lienzo 3D en el instante t del guion, con el MISMO
   *  aplicador que la exportación. Restaura la vista. */
@@ -156,5 +189,5 @@
   return sesion('busy',async alLimpiar=>{const {plan,A}=await preparar(alLimpiar,{reducedMotion,ocultarCapas:false});const out=[];
    for(const t of plan.frameTimes(fps)){const a=A.aplicar(plan,t),c=window.View3D.cameraState,pose=window.View3D.presentationPose();out.push({t,kind:a.kind,index:a.index,position:c.position,quaternion:c.quaternion,fov:c.fov,target:pose.target});}
    return {frames:out,cuts:plan.cuts,shots:plan.shots.map(s=>({kind:s.kind,t0:s.t0,t1:s.t1,label:s.label})),duration:plan.duration};});}
- window.FloorPlanPresentationFilm=Object.freeze({planificar,guion,previsualizar,exportar,disponible,fotograma,trayectoria,get busy(){return busy;}});
+ window.FloorPlanPresentationFilm=Object.freeze({rotulo,planificar,guion,previsualizar,exportar,disponible,fotograma,trayectoria,get busy(){return busy;}});
 })();
