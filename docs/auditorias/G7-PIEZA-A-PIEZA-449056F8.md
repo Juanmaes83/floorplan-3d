@@ -1,0 +1,15 @@
+# G7 de laboratorio · Pieza a pieza · relevo de rótulos
+
+**03/12/2026 · GO para la muestra completa de revisión.** Candidata `449056f8b03d3169790e28fd97354d062578a230`, árbol `b21d405bd6c9fa5504c0f42f56c22e5546869b0b`, sobre `claude/pelicula-efectos@8bf9baa3791579fd8924c1114e826406a3b1011a`. El dictamen cubre el tramo de relevo del laboratorio. El perfil completo y la integración tienen sus comprobaciones pendientes. [Expediente y MP4 de origen](https://github.com/Juanmaes83/floorplan-3d/tree/449056f8b03d3169790e28fd97354d062578a230/docs/qa/pelicula-efectos/pasos/13-pieza-relevo)
+
+- Decodificación completa con FFmpeg en Windows. H.264, 960 × 540, 24 fps, 2,75 s y 66 fotogramas distintos. Revisé los fotogramas del propio MP4 y la legibilidad a opacidad completa. El relevo deja vacíos los fotogramas **273–274** y **299**. El calendario de ocho rótulos del informe da huecos `2, 1, 2, 1, 2, 1, 2`.
+- Verifiqué las huellas del manifiesto, el guion y el script frente al informe del rodaje. Las listas de piezas del rodaje publicado coinciden con los IDs del proyecto del expediente para muros, habitaciones, objetos y huecos con carpintería.
+- Reexporté desde la aplicación en Chromium 1234. El verificador local dio **12/12** sobre un ZIP nuevo. Coinciden **70 muros, 13 estancias, 46 objetos, 20 huecos con carpintería y 6 hojas**. Los dos pasos libres carecen de pieza de carpintería propia. El script extraído del ZIP coincide byte a byte con la rama, SHA-256 `b74a3d364be81e0fe674d2caa1793d376e8db52e3e423adbf841bec5b4a1e07b`. Las cuatro comprobaciones adicionales del expediente comparan el rodaje publicado con el modelo.
+- Pruebas del relevo y del núcleo **8/8** con Node 24.14.1 y Python 3.11. En este Windows el ejecutable se llama `python`. La prueba invoca `python3` de forma fija y falló con `ENOENT` hasta usar un alias local para la ejecución. Conviene parametrizar el intérprete para que el comando se pueda reproducir en Windows.
+- Control negativo local del verificador. Al cambiar únicamente la fecha de la revisión esperada, el JSON devuelve `todas: false`, pero el proceso sale con código `0`. La siguiente candidata debe devolver un código distinto de cero ante una comprobación fallida y conservar el JSON de diagnóstico.
+
+## Siguiente comprobación
+
+Claude Code 3 puede lanzar la muestra oficial desde el ZIP recién exportado, con `rodar.sh muestra` o su equivalente Windows. El guion de «Pieza a pieza» marca 168–383 inclusive, **216 fotogramas y 9 s**, con perfil revisión a **1280 × 720 y 24 fps**. Entregar MP4 decodificado completo, informe, huellas y fotogramas de los relevos. Los renders finales de más de 20 s siguen sujetos a revisión de la muestra.
+
+La rama de laboratorio completa tiene un conflicto de composición con `master@e1e7a438` en `js/professional-workspace-ui.js`, superficie que comparte con Render por estancia. Para la integración futura, preparar el delta del efecto sobre el master vigente con el propietario de ese archivo. [Candidata](https://github.com/Juanmaes83/floorplan-3d/commit/449056f8b03d3169790e28fd97354d062578a230)
