@@ -385,7 +385,7 @@
   get state(){const map=saved?revisions():null;return {open:dlg.open,restoring:restoring||(!dlg.open&&!!saved&&!adjusting),busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
    selected:sel&&{key:sel.key,stopId:sel.stopId,levelId:sel.levelId,label:sel.label,scope:sel.scope,revision:code(sel.revision),pose:sel.pose||null},
    cards:cards.map(c=>({key:c.key,stopId:c.stopId,levelId:c.levelId,levelName:c.levelName,label:c.label,scope:c.scope,state:map?cardState(c,map):null,adjusted:!!c.pose&&c.kind!=='current'})),
-   capture:(c=>c&&{cleanName:c.cleanName,deliveryName:c.deliveryName,width:c.width,height:c.height,deliveryWidth:c.deliveryWidth,deliveryHeight:c.deliveryHeight,identity:{...c.identity,revisionFull:undefined},pose:c.pose,current:map?fresh(c,map):false,aiKey:aiKey(c)})(sel&&captures.get(sel.key)),
-   scene:(s=>s&&{name:s.name,size:s.size,camera:s.camera,identity:{...s.identity,revisionFull:undefined},pose:s.pose,current:map?fresh(s,map):false})(sel&&scenes.get(sel.key))};},
+   capture:(c=>c&&{cleanName:c.cleanName,deliveryName:c.deliveryName,width:c.width,height:c.height,deliveryWidth:c.deliveryWidth,deliveryHeight:c.deliveryHeight,identity:{...c.identity,revisionFull:undefined},pose:c.pose,current:map?fresh(c,map):false,aiKey:aiKey(c)})(sel&&captures.get(sel.key))||null,
+   scene:(s=>s&&{name:s.name,size:s.size,camera:s.camera,identity:{...s.identity,revisionFull:undefined},pose:s.pose,current:map?fresh(s,map):false})(sel&&scenes.get(sel.key))||null};},
   choose:key=>{const c=cards.find(x=>x.key===key||x.stopId===key);if(c)choose(c);return !!c;}});
 })();
