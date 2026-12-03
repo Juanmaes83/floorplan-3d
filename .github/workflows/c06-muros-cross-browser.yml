@@ -37,11 +37,10 @@ jobs:
         size: [desktop, mobile]
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # El contexto «runner» no existe a nivel de trabajo: las rutas temporales se fijan en el paso de instalación.
     env:
       A0_ROOT: ${{ github.workspace }}
-      A0_TRACE_OUT: ${{ runner.temp }}/a0-out
       A0_TRACED: '0'
-      NODE_PATH: ${{ runner.temp }}/pw/node_modules
       THREE_LOCAL_DIR: ${{ github.workspace }}/vendor/three
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +58,8 @@ jobs:
           node "$PW" install ${{ matrix.engine }}
           grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
           node "$PW" install-deps ${{ matrix.engine }}
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          echo "A0_TRACE_OUT=$RUNNER_TEMP/a0-out" >> "$GITHUB_ENV"
       - name: A0 · barrera de escritores y residuales (${{ matrix.engine }}, ${{ matrix.size }})
         env:
           A0_PATTERN: '.'
