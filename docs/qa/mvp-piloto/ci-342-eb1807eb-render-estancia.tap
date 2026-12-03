@@ -1,0 +1,61 @@
+TAP version 13
+# Subtest: C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión
+ok 1 - C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión
+  ---
+  duration_ms: 173402.888237
+  ...
+# Subtest: C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vuelta a Entregar
+ok 2 - C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vuelta a Entregar
+  ---
+  duration_ms: 31412.815074
+  ...
+# Subtest: C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+not ok 3 - C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+  ---
+  duration_ms: 1574111.047224
+  location: '/home/runner/work/floorplan-3d/floorplan-3d/tests/c2-render-estancia.browser.test.cjs:160:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.waitFor: Timeout 1500000ms exceeded.
+    Call log:
+      - waiting for locator('#tourVideoDialog').locator('#tourVideoPreview') to be visible
+
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/floorplan-3d/floorplan-3d/tests/c2-render-estancia.browser.test.cjs:183:83)
+  ...
+# Subtest: C2-D · Edificio de dos plantas con una estancia homónima (misma ID): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+ok 4 - C2-D · Edificio de dos plantas con una estancia homónima (misma ID): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+  ---
+  duration_ms: 28296.611371
+  ...
+# Subtest: C2-D · Edificio de dos plantas con una estancia homónima (IDs distintas): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+ok 5 - C2-D · Edificio de dos plantas con una estancia homónima (IDs distintas): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+  ---
+  duration_ms: 27300.074731
+  ...
+# Subtest: C2-E · Sin 3D: Render lo dice y no prepara nada
+ok 6 - C2-E · Sin 3D: Render lo dice y no prepara nada
+  ---
+  duration_ms: 2134.377301
+  ...
+# Subtest: C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+ok 7 - C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+  ---
+  duration_ms: 105750.75225
+  ...
+# Subtest: C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo
+ok 8 - C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo
+  ---
+  duration_ms: 98225.471755
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 7
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2041128.756497
