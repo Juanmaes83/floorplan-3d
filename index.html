@@ -5559,6 +5559,9 @@ function presentationDrone(){
 function presentationRestorePose(state){
   if(!active||!state)return;
   if(fly?.res)fly.res(false);fly=null;
+  // A restored pose stays put: drop the orbit inertia left by the last drag (with damping, the next update() frames
+  // would otherwise keep rotating/zooming the camera away from the pose a capture or export is about to use).
+  if(orbit.enableDamping){orbit.enableDamping=false;orbit.update();orbit.enableDamping=true;}
   camera.position.fromArray(state.position);orbit.target.fromArray(state.target);
   camera.fov=state.fov;camera.aspect=SW()/Math.max(1,SH());camera.updateProjectionMatrix();
   camera.quaternion.fromArray(state.quaternion);renderer.render(scene,camera);requestFrame();

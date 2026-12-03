@@ -40,9 +40,9 @@
  const Cancelled=()=>Object.assign(Error('cancelled'),{cancelled:true});
 
  // ---------- estado ----------
- let saved=null,cards=[],sel=null,output='capture',env='studio',light='view',styleId='natural',size='hd',busy=false,op=null,epoch=0,lightApplied='view',returnFocus=null,adjusting=null,message='';
- const captures=new Map(),scenes=new Map(); // por tarjeta (clave estable: planta + parada)
- const dlg=el('dialog',undefined,document.body,'render-flow');dlg.id='renderFlowDialog';dlg.setAttribute('aria-labelledby','renderFlowTitle');
+ let restoring=false,saved=null,cards=[],sel=null,output='capture',env='studio',light='view',styleId='natural',size='hd',busy=false,op=null,epoch=0,lightApplied='view',returnFocus=null,adjusting=null,message='';
+ const captures=new Map(),scenes=new Map();let captureSeq=0; // por tarjeta (clave estable: planta + parada)
+ const dlg=el('dialog',undefined,document.body,'render-flow');dlg.id='renderFlowDialog';dlg.setAttribute('data-assistant-inline','');dlg.setAttribute('aria-labelledby','renderFlowTitle');
  {const l=document.createElement('link');l.rel='stylesheet';l.href='css/render-flow.css';document.head.append(l);}
 
  // ---------- fuente: paradas de la Presentación (o del edificio) y revisión de cada planta ----------
@@ -50,6 +50,7 @@
   const m=new Map([[activeLevel(),FloorPlanGuide.revision(app.project)]]);
   const s=B()?.presentationSources?.();if(s)for(const l of s.levels)if(l.levelId!==activeLevel())m.set(l.levelId,l.revision);
   return m;}
+ const projectOfLevel=levelId=>{if(!levelId||levelId===activeLevel())return app.project.id;return B()?.presentationSources?.()?.levels.find(l=>l.levelId===levelId)?.project.id||null;};
  const levelRev=(levelId,map=revisions())=>map.get(levelId||activeLevel())??map.get(activeLevel());
  function source(){
   if(presenting()){const plan=FloorPlanPresentation.plan,s=B()?.presentationSources?.();return {plan,levels:s?.levels||null,frozen:true};}
@@ -84,10 +85,15 @@
   B()?.presentLevel(levelId);
   if(activeLevel()!==levelId)throw Error(tx('No se pudo cambiar de planta; no se ha preparado nada.','Could not change level; nothing was prepared.','无法切换楼层；未准备任何内容。'));
   await nextFrame();await settle();alive(my);}
+ const cameraOf=c=>c.pose||c.goPose;
+ const samePose=(a,b,eps=1e-6)=>!!a&&!!b&&a.position.every((v,i)=>Math.abs(v-b.position[i])<eps)&&a.target.every((v,i)=>Math.abs(v-b.target[i])<eps)&&Math.abs(a.fov-b.fov)<eps;
  async function goTo(c,my){
   await showLevel(c.levelId,my);
-  if(c.kind==='current')View3D.presentationRestorePose(c.pose);
-  else{await View3D.presentationGo(c.stop,true);await nextFrame();if(c.pose)View3D.presentationRestorePose(c.pose);}
+  // Una cámara por tarjeta: la pose confirmada («Ajustar») o, si no se ajustó, la de su parada tal como se vio la primera
+  // vez. Miniatura, PNG, ZIP (RUBIK_camera y referencia) y fuente de la IA usan exactamente esa pose.
+  // presentationGo siempre: aplica el corte de muros y el encuadre de SU parada; después se fija la pose exacta.
+  if(c.kind!=='current'){await View3D.presentationGo(c.stop,true);await nextFrame();if(!c.pose&&!c.goPose){await settle();alive(my);c.goPose=View3D.presentationPose();}}
+  const want=cameraOf(c);for(let i=0;i<3;i++){View3D.presentationRestorePose(want);await nextFrame();if(samePose(View3D.presentationPose(),want))break;}
   await nextFrame();await settle();alive(my);}
  async function ambience(my){
   if(View3D.environment3D!==env)View3D.setEnvironment3D(env);
@@ -142,12 +148,18 @@
   const same=app.entryId===s.entryId;
   try{if(same&&s.levelId&&activeLevel()!==s.levelId){B()?.presentLevel(s.levelId);await nextFrame();await settle().catch(()=>{});}}catch{}
   try{if(same&&s.mode==='presentation'){if(s.view)View3D.presentationRestoreView(s.view);if(['neutral','warm'].includes(s.light)&&View3D.presentationLight.preset!==s.light)await View3D.setPresentationLightPreset(s.light);}
-   else if(same&&s.state){View3D.presentationRestore(s.state);if(s.pose)View3D.presentationRestorePose(s.pose);}}catch{}
+   else if(same&&s.state){View3D.presentationRestore(s.state);if(s.pose)View3D.presentationRestorePose(s.pose);}
+   else if(s.state)View3D.presentationRestore(null);/* otro proyecto: sólo se retira la luz y el corte de la preparación; cámara y vista son las del proyecto nuevo */}catch{}
   try{if(window.View3D&&View3D.environment3D!==s.env&&s.env){View3D.setEnvironment3D(s.env);const e=document.getElementById('env3d');if(e)e.value=s.env;}}catch{}
   try{if(same&&s.viewMode!=='3d'&&app.viewMode!==s.viewMode)await setView(s.viewMode);}catch{}
   try{if(s.suspended&&window.FloorPlanProfessionalUI?.area===s.area)View3D.setSuspended(true);}catch{}
   return s;}
- dlg.addEventListener('close',()=>{if(adjusting)return;restore().then(s=>{returnFocus?.focus?.({preventScroll:true});dlg.dispatchEvent(new CustomEvent('rubik:render-flow-restored'));try{s?.onReturn?.();}catch{}});});
+ // «restoring»: el visor vuelve a su planta, vista, luz y suspensión de origen; al terminar, el foco vuelve al botón de origen.
+ dlg.addEventListener('close',()=>{if(adjusting)return;restoring=true;restore().then(s=>{
+  // Si el profesional abrió otro proyecto mientras tanto, se respeta esa navegación: ni se vuelve al vídeo ni al botón del anterior.
+  const moved=!!s&&app.entryId!==s.entryId;
+  if(!moved&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
+  dlg.dispatchEvent(new CustomEvent('rubik:render-flow-restored',{detail:{moved}}));if(!moved)try{s?.onReturn?.();}catch{}}).finally(()=>{restoring=false;});});
 
  // ---------- operaciones (una a la vez sobre el visor) ----------
  const status=t=>{const s=dlg.querySelector('#renderFlowStatus');if(s)s.textContent=t||'';};
@@ -157,7 +169,7 @@
    if(my===epoch&&dlg.open){draw(msg);if(!quiet||!ok)status(msg);}return ok;})();
   return op;}
  function paintBusy(){for(const b of dlg.querySelectorAll('[data-viewer]'))b.disabled=busy||b.dataset.off==='true';}
- async function shot(c,w,h,my){await goTo(c,my);await ambience(my);const s=View3D.deliveryShot({width:w,height:h,frame:c.kind==='overview'});alive(my);return s;}
+ async function shot(c,w,h,my){await goTo(c,my);await ambience(my);const s=View3D.deliveryShot({width:w,height:h,frame:false});alive(my);return s;}
  async function thumbOf(c,my){const rev=levelRev(c.levelId);const s=await shot(c,480,270,my);if(levelRev(c.levelId)!==rev||rev!==c.revision)return;c.thumb=s.dataUrl;c.thumbRev=rev;}
  function guard(c,rev0){const rev1=levelRev(c.levelId);if(app.entryId!==saved.entryId)throw Error(tx('Se abrió otro proyecto durante la preparación: no se ha guardado ningún resultado.','Another project was opened during the preparation: no result was kept.','准备期间打开了其他项目：未保留任何结果。'));
   if(rev0!==c.revision||rev1!==rev0)throw Error(tx(`El proyecto cambió durante la preparación (revisión ${code(c.revision)} → ${code(rev1)}): no se ha etiquetado ni guardado ningún resultado. Prepara una vista actual.`,`The project changed during the preparation (revision ${code(c.revision)} → ${code(rev1)}): no result was labelled or kept. Prepare a current view.`,`准备期间项目已更改：未保留任何结果。`));}
@@ -170,12 +182,12 @@
   const D=window.FloorPlanDeliveryImage,snap=window.FloorPlanBrandUI?.snapshot()||null,p=snap?.profile,room=c.kind==='room'?app.geometry.rooms.find(r=>r.id===c.roomId):null;
   const data=D.content({title:snap?.title||projectName(),view:c.label,level:c.levelName||'',rooms:room?[room]:app.geometry.rooms,brand:p&&p.name?{name:p.name,logo:p.logo,contact:''}:null,lang:lang()});
   // La imagen del PNG de entrega se dibuja con el tamaño de su zona (sin recortes) y la MISMA cámara, sin moverla.
-  const A=D.imageArea('landscape','band'),area=View3D.deliveryShot({width:A.w,height:A.h,frame:c.kind==='overview'});
+  const A=D.imageArea('landscape','band'),area=View3D.deliveryShot({width:A.w,height:A.h,frame:false});
   const composed=await D.compose({image:area.dataUrl,format:'landscape',layout:'band',data});alive(my);guard(c,rev0);
   const clean=dataBlob(s.dataUrl),delivery=dataBlob(composed.dataUrl),cs=await pngSize(clean),ds=await pngSize(delivery);
   if(!cs||cs.width!==o.width||cs.height!==o.height)throw Error(tx('La captura no tiene el tamaño pedido.','The capture does not have the requested size.','截图尺寸不符。'));
   const id=identity(c),base=`rubik-sota-${slug(id.project)}${c.levelName?'-'+slug(c.levelName):''}-${slug(c.label)}-r${id.revision}`;
-  captures.set(c.key,{dataUrl:s.dataUrl,clean,delivery,deliveryUrl:composed.dataUrl,width:cs.width,height:cs.height,deliveryWidth:ds?.width,deliveryHeight:ds?.height,
+  captures.set(c.key,{id:`cap${++captureSeq}-${Date.now().toString(36)}`,dataUrl:s.dataUrl,clean,delivery,deliveryUrl:composed.dataUrl,width:cs.width,height:cs.height,deliveryWidth:ds?.width,deliveryHeight:ds?.height,
    cleanName:`${base}-limpia-${cs.width}x${cs.height}.png`,deliveryName:`${base}-entrega-${ds?.width}x${ds?.height}.png`,identity:id,revision:c.revision,levelId:c.levelId,env,light,size,pose,takenAt:new Date().toISOString()});
   c.thumb=s.dataUrl;c.thumbRev=c.revision;
   return tx('Captura lista: ','Capture ready: ','截图完成：')+`${cs.width} × ${cs.height} px · `+tx('PNG de entrega ','delivery PNG ','交付 PNG ')+`${ds?.width} × ${ds?.height} px.`;});}
@@ -255,7 +267,13 @@
    el('span',tx('Entorno','Setting','环境'),g,'render-flow-label');radios(g,'env',tx('Entorno','Setting','环境'),ENVS(),env,k=>{if(busy)return;env=k;draw();});
    el('span',tx('Luz','Light','灯光'),g,'render-flow-label');radios(g,'light',tx('Luz','Light','灯光'),LIGHTS(),light,k=>{if(busy)return;light=k;draw();});
    if(output==='capture'){el('span',tx('Píxeles de la vista limpia','Clean view pixels','纯净视图像素'),g,'render-flow-label');radios(g,'size',tx('Píxeles','Pixels','像素'),SIZES.map(o=>[o.key,`${o.name} · ${o.width} × ${o.height}`,tx('nativo','native','原生')]),size,k=>{size=k;draw();});}
-   el('p',tx('El ambiente sólo cambia la vista mientras preparas la salida; al volver queda como estaba. El acabado del proyecto se cambia en Superficies y queda en su historial.','The ambience only changes the view while you prepare the output; it goes back when you return. The project finish is changed in Surfaces and kept in its history.','氛围仅在准备输出时改变视图；返回后恢复。'),g,'render-flow-note');}
+   // Alcance de la luz: las mismas dos luces que la Presentación (neutra / cálida, con su entorno HDR); fuera de ella, también
+   // la del visor. En la escena para Blender la luz viaja al kit (sol y cielo del manifiesto) y el entorno sólo a la referencia.
+   el('p',(output==='blender'?tx('Luz: la elegida viaja al kit de Blender (sol y cielo). Entorno: sólo en la imagen de referencia. ','Light: the chosen one goes to the Blender kit (sun and sky). Setting: only in the reference image. ','灯光：所选灯光进入 Blender 工具包。环境：仅用于参考图。')
+    :tx('Luz y entorno se aplican a la captura PNG. ','Light and setting are applied to the PNG capture. ','灯光和环境应用于 PNG 截图。'))
+    +(saved?.mode==='presentation'?tx('Son las luces de la Presentación (neutra o cálida). ','These are the Presentation lights (neutral or warm). ','这些是演示的灯光（中性或暖色）。'):tx('«Neutra» y «Cálida» son las luces de la Presentación. ','«Neutral» and «Warm» are the Presentation lights. ','「中性」和「暖色」是演示的灯光。'))
+    +tx('El ambiente sólo cambia la vista mientras preparas la salida; al volver queda como estaba. El acabado del proyecto se cambia en Superficies y queda en su historial.','The ambience only changes the view while you prepare the output; it goes back when you return. The project finish is changed in Surfaces and kept in its history.','氛围仅在准备输出时改变视图；返回后恢复。'),g,'render-flow-note').id='renderFlowLightScope';
+   if(light!=='view'&&lightApplied===light&&window.View3D?.presentationLight?.status==='fallback')el('p',tx('Entorno HDR no disponible; se usa iluminación sintética.','HDR environment unavailable; using synthetic lighting.','HDR 环境不可用；使用合成照明。'),g,'render-flow-note');}
 
   // 3 · Revisar y entregar
   const s3=step(3,tx('Revisa y entrega','Review and deliver','检查并交付'),dlg);
@@ -312,7 +330,10 @@
   if(!ok)el('p',tx('La captura es de otra revisión: vuelve a capturar antes de pedir una imagen.','The capture is from another revision: capture again before requesting an image.','截图来自其他版本：请重新捕获。'),out,'render-flow-stale');
   const go=btn(tx('Abrir Imagen con IA · ','Open AI image · ','打开 AI 图片 · ')+(RubikRenderStyles.label(styleId,lang())||styleId),out,'renderFlowAIOpen','btn primary');go.disabled=!ok||!window.FloorPlanAIRender;
   go.onclick=()=>{if(!fresh(cap,revisions())){draw(tx('La captura ya no corresponde a la revisión actual: vuelve a capturar.','The capture no longer matches the current revision: capture again.','截图不再对应当前版本。'));return;}
-   const v={id:aiKey(cap),label:sel.label+(sel.levelName?' · '+sel.levelName:''),dataUrl:cap.dataUrl,revision:cap.identity.revision,levelId:cap.levelId,stopId:cap.identity.stopId,takenAt:cap.takenAt};
+   const key0=sel.key,frozen={entryId:cap.identity.entryId,projectId:cap.identity.projectId,levelId:cap.levelId,revision:cap.revision,captureId:cap.id};
+   // Identidad congelada: la comprueba el diálogo de IA al confirmar el envío y al recibir la respuesta.
+   const isCurrent=()=>app.entryId===frozen.entryId&&projectOfLevel(frozen.levelId)===frozen.projectId&&levelRev(frozen.levelId)===frozen.revision&&captures.get(key0)?.id===frozen.captureId;
+   const v={id:aiKey(cap),label:sel.label+(sel.levelName?' · '+sel.levelName:''),dataUrl:cap.dataUrl,revision:cap.identity.revision,levelId:cap.levelId,stopId:cap.identity.stopId,captureId:cap.id,takenAt:cap.takenAt,isCurrent};
    const ai=document.getElementById('aiRenderDialog');dlg.close();adjusting=null;
    // Un solo diálogo activo: Render se cierra sin restaurar mientras la IA está abierta y vuelve igual al cerrarla.
    holdForAI(ai,v);};
@@ -322,7 +343,8 @@
   if(!rs.length)el('p',tx('Después: aún no hay imagen con IA para esta vista.','After: no AI image for this view yet.','后：此视图尚无 AI 图片。'),cmp,'render-flow-note').id='renderFlowAIEmpty';
   for(const r of rs){const f=el('figure',undefined,cmp,'is-ai');const im=el('img',undefined,f);im.src=r.image;im.alt=tx('Imagen con IA (orientativa)','AI image (orientative)','AI 图片（参考）');
    el('figcaption',tx('Después · Imagen con IA · orientativa · ','After · AI image · orientative · ','后 · AI 图片 · 参考 · ')+(RubikRenderStyles.label(r.style,lang())||r.style)+' · '+tx('origen: captura de ','source: capture of ','来源：')+r.label+' (r. '+cap.identity.revision+') · '+tx('permiso: tu código y tu confirmación de envío','permission: your code and your sending consent','许可：你的代码和发送确认'),f).className='render-flow-ai-caption';}}
- const aiKey=cap=>`render|${cap.identity.entryId}|${cap.levelId||'-'}|${cap.identity.stopId||'current'}|${cap.identity.revision}|${cap.env}|${cap.light}`;
+ // La clave identifica la CAPTURA efectiva (cada captura, también tras reencuadrar, tiene su propio id y su antes/después).
+ const aiKey=cap=>`render|${cap.identity.entryId}|${cap.levelId||'-'}|${cap.identity.stopId||'current'}|${cap.identity.revision}|${cap.id}`;
  function holdForAI(ai,v){
   const stash={...saved};adjusting={bar:el('span'),card:sel};// marca: el cierre de Render no restaura
   FloorPlanAIRender.open(v,{style:styleId});
@@ -360,7 +382,7 @@
  window.addEventListener('floorplan-presentation-started',mountPresentation);
  document.addEventListener('rubik:languagechange',()=>{const b=document.getElementById('renderFlowOpen3d');if(b)b.textContent=tx('Render…','Render…','渲染…');mountPresentation();if(dlg.open&&!busy)draw();});
  window.RubikRenderFlow=Object.freeze({open,close:()=>{if(dlg.open)dlg.close();},
-  get state(){const map=saved?revisions():null;return {open:dlg.open,busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
+  get state(){const map=saved?revisions():null;return {open:dlg.open,restoring:restoring||(!dlg.open&&!!saved&&!adjusting),busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
    selected:sel&&{key:sel.key,stopId:sel.stopId,levelId:sel.levelId,label:sel.label,scope:sel.scope,revision:code(sel.revision),pose:sel.pose||null},
    cards:cards.map(c=>({key:c.key,stopId:c.stopId,levelId:c.levelId,levelName:c.levelName,label:c.label,scope:c.scope,state:map?cardState(c,map):null,adjusted:!!c.pose&&c.kind!=='current'})),
    capture:(c=>c&&{cleanName:c.cleanName,deliveryName:c.deliveryName,width:c.width,height:c.height,deliveryWidth:c.deliveryWidth,deliveryHeight:c.deliveryHeight,identity:{...c.identity,revisionFull:undefined},pose:c.pose,current:map?fresh(c,map):false,aiKey:aiKey(c)})(sel&&captures.get(sel.key)),

@@ -36,3 +36,10 @@ test('IMG-01: detail is optional, bounded at 140 and kept apart from the 60-char
  assert.equal(D.content({detail:'x'.repeat(200)}).detail.length,140);assert.ok(D.content({detail:'x'.repeat(200)}).detail.endsWith('…'));
  assert.equal('detail' in D.content({detail:'  \n '}),false);
 });
+test('English band (corte 2): facts and note in English when lang is en; Spanish stays unchanged',()=>{
+ const rooms=[{poly:sq(0,0,4000,3000)},{poly:sq(4000,0,3000,3000)}];
+ const en=D.content({title:'Flat',view:'Living Room',rooms,lang:'en'}),es=D.content({title:'Piso',view:'Salón',rooms});
+ assert.deepEqual(en.facts,['2 rooms','Approx. usable area 21 m²']);assert.equal(en.note,'Indicative image created with Rubik Sota · approximate measurements');
+ assert.equal(D.content({rooms:[rooms[0]],lang:'en',brand:{name:'Studio'}}).note,'Indicative image · approximate measurements');assert.deepEqual(D.content({rooms:[rooms[0]],lang:'en'}).facts,['1 room','Approx. usable area 12 m²']);
+ assert.deepEqual(es.facts,['2 estancias','Superficie útil aprox. 21 m²']);assert.equal(es.note,'Imagen orientativa creada con Rubik Sota · medidas aproximadas');
+});
