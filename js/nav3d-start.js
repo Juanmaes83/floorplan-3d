@@ -82,7 +82,8 @@
  function watch(){if(state!=='idle'&&(!inAerialVisit()||viewKey()!==key))cancel(false);}
  // Arriba, bajo la ayuda del 3D (su borde inferior real): las barras de controles de abajo crecen en pantallas bajas.
  function place(){if(!box||box.hidden)return;const st=box.offsetParent?.getBoundingClientRect(),h=document.getElementById('hint3d'),hr=h&&h.getClientRects().length?h.getBoundingClientRect():null;
-  if(!st)return;box.style.setProperty('--nav3d-start-top',Math.max(8,Math.round((hr&&hr.bottom>st.top?hr.bottom-st.top:0)+8))+'px');}
+  if(!st)return;const above=hr&&hr.bottom>st.top&&hr.top<st.top+st.height/2;   // la ayuda va arriba en escritorio y abajo en el teléfono
+  box.style.setProperty('--nav3d-start-top',Math.max(8,Math.round((above?hr.bottom-st.top:0)+8))+'px');}
  addEventListener('resize',()=>requestAnimationFrame(place));
  function sync(){if(!box)mount();if(box.dataset.lang!==lang())render();   // el idioma cambia: los textos visibles también
   const show=inAerialVisit();if(!show&&state!=='idle')cancel(false);box.hidden=!show;place();}
