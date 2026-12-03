@@ -1,12 +1,12 @@
 # Rubik Sota Floor Plan Designer — roadmap canónico
 
-## Cierre del MVP · corte del 02/12/2026
+## Cierre del MVP · corte del 03/12/2026
 
-El [Documento Maestro v1.0.8](ESTADO-MAESTRO-RUBIK-SOTA.md) registra el estado verificable de los cortes y el [orden de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp). El plan de fases y la historia de este roadmap se conservan.
+El [Documento Maestro v1.0.17](ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el estado y la [cola de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp).
 
-**Avance.** Visita 3D del cliente y medición trazable desde PDF externo integradas en master. La [cola OpenTakeoff](ESTADO-MAESTRO-RUBIK-SOTA.md#43-opentakeoff--base-integrada-y-dos-cortes-de-continuaci%C3%B3n) continúa con inspección PDF en #333, seguida de acabados y rollos.
+**Consolidado en master.** C‑01 a C‑05, OpenTakeoff #332–#334, A0, NAV‑3D y N.12. **Siguiente candidato.** C‑06 #338 está en CI sobre A0. La activación de A0 y la migración F0 mantienen sus gates.
 
-**Cierre.** Resolver A0 y sus dependencias y terminar las capacidades avanzadas que entren en el piloto. Las tandas largas de Blender quedan al final del desarrollo. El examen de cinco proyectos es la última acción de aceptación sobre una sola candidata.
+**En paralelo.** Claude Code 2 puede preparar Home y vídeo con capítulos sobre el código existente. La auditoría de 3Dream añade a la cola la entrada desde un punto de la vista aérea, Render/Estilos y Exterior. Los renders largos cierran el desarrollo. El examen de cinco proyectos es la última acción de aceptación sobre una sola candidata.
 
 > **Marco de fases del 18/11/2026 (propuesta v1.12).** Los ocho programas P1–P8, los hitos A–D y sus cortes se describen en el [plan maestro v1.12](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md), con la [matriz de trazabilidad v1.12](product/MATRIZ-TRAZABILIDAD-v1.12.md) como referencia por ID. El orden de cierre del MVP se consulta en el Documento Maestro enlazado arriba.
 
