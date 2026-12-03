@@ -52,7 +52,7 @@
   try{
    if(!EXPIRY||!EXPIRY.TTL_DAYS.includes(ttl))throw Error(ERRORS().ttl);
    const v=withVideo?video():null;
-   if(v){const url=await upload(v.extension,v.blob,code,pub).catch(e=>{if(e.stored)stored.push(e.stored);throw e;});stored.push(url);tour={url,host:new URL(url).hostname,type:v.blob.type,chapters:window.FloorPlanTourVideo?.chapters?.()||[],revision:v.revision??null};}
+   if(v){const url=await upload(v.extension,v.blob,code,pub).catch(e=>{if(e.stored)stored.push(e.stored);throw e;});stored.push(url);tour={url,host:new URL(url).hostname,type:v.blob.type,chapters:window.FloorPlanTourVideo?.chapters?.()||[],revision:v.revision!=null?FloorPlanReviewNotes.versionCode(v.revision):null};}
    if(with3d){
     const snap=window.FloorPlanDeliveryPreview?.snapshot();if(!snap)throw Error('Visita 3D no disponible');
     const body=JSON.stringify(snap);if(new Blob([body]).size>LIMIT)throw Error(ERRORS().size);

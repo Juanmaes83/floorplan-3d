@@ -101,7 +101,9 @@
   }
   await quieta(signal);const P=planificar({reducedMotion}),A=aplicador(P.views);alLimpiar(()=>A.cerrar(P.initial));
   if(ocultarCapas)alLimpiar(capas());return {...P,A};}
- function marcas(plan){return plan.shots.filter(s=>s.kind==='hold'&&s.stop).map(s=>({stop:s.stop,label:s.label,atMs:Math.round(s.t0*1000)}));}
+ function marcas(plan){const first=plan.shots[0],m=plan.shots.filter(s=>s.kind==='hold'&&s.stop).map(s=>({stop:s.stop,label:s.label,atMs:Math.round(s.t0*1000)}));
+  // Corte 1 · B: la apertura (del plano a la vivienda) es el primer capítulo, en 0:00.
+  if(first&&first.kind==='scene'&&first.label&&(!m.length||m[0].atMs>0))m.unshift({stop:'apertura',label:first.label,atMs:0});return m;}
  function capas(){const Vw=window.View3D,l=Vw.territoryLayers;const volver=()=>{if(l)Vw.setTerritoryLayers(l);};if(l){try{Vw.setTerritoryLayers({parcel:false,orthophoto:false,terrain:false,north:false});}catch(e){try{volver();}catch{}throw e;}}return volver;}
  /** Vista previa en la propia presentación, en tiempo real, con el mismo guion. */
  function previsualizar({signal,onProgress,drone=false}={}){

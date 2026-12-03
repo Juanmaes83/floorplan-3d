@@ -16,7 +16,7 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
   page.on('pageerror',e=>console.error('pageerror',e.message));
   await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D,null,{timeout:240000}).catch(async e=>{console.error('estado',await page.evaluate(()=>({tv:!!window.FloorPlanTourVideo,v3:!!window.View3D,app:!!window.FloorPlanApp,welcome:!!document.querySelector('#welcomeDialog[open]')})));throw e;});
   await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
-  const rows=page.locator('#presentationConfig .presentation-room-row input');const n=await rows.count();for(let i=3;i<n;i++)await rows.nth(i).uncheck();
+  const rows=page.locator('#presentationConfig .presentation-room-row input');const n=await rows.count();for(let i=4;i<n;i++)await rows.nth(i).uncheck();
   await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
   await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});
   await page.locator('#presentationVideo').click({timeout:120000});const dialog=page.locator('#tourVideoDialog');await dialog.waitFor();
@@ -24,17 +24,17 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
   await dialog.locator('#tourVideoGo').click();await dialog.locator('#tourVideoPreview').waitFor({timeout:3600000});
   const info=await page.evaluate(async()=>{const r=FloorPlanTourVideo.result,b=new Uint8Array(await r.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
    const p=FloorPlanApp.project,rev=FloorPlanGuide.revision(p);
-   return {b64:btoa(s),meta:{format:'rubik-sota.ficha-ejemplo',version:'1.0.0',project:{id:p.id,name:typeof nm==='function'?nm(p.name):p.name,revision:rev,versionCode:FloorPlanReviewNotes.versionCode(rev)},
+   return {b64:btoa(s),meta:{format:'rubik-sota.ficha-ejemplo',version:'1.0.0',project:{id:p.id,name:typeof nm==='function'?nm(p.name):p.name,revisionSha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rev)))).map(b=>b.toString(16).padStart(2,'0')).join(''),versionCode:FloorPlanReviewNotes.versionCode(rev)},
     video:{file:'pelicula-ejemplo.mp4',mode:'cinematografico',width:r.width,height:r.height,fps:r.fps,frames:r.frames,durationMs:r.durationMs,stops:r.stops,bytes:r.blob.size},
     chapters:FloorPlanTourVideo.chapters(),captions:r.captions||[],language:'es'}};});
   // Nombres de los capítulos en EN con el mismo embudo de nombres visibles de RUBIK (roomDisplay), sin chino.
   info.meta.chapters=await page.evaluate(chs=>{const prev=LANG;try{LANG='en';const P=FloorPlanPresentation.plan;
-   return chs.map(c=>{const st=P.stops.find(x=>x.id===c.stop),room=st?.roomId&&FloorPlanApp.project.rooms.find(r=>r.id===st.roomId);
+   return chs.map(c=>{if(c.stop==='apertura')return {...c,labelEn:'From plan to home'};const st=P.stops.find(x=>x.id===c.stop),room=st?.roomId&&FloorPlanApp.project.rooms.find(r=>r.id===st.roomId);
     return {...c,labelEn:room?roomDisplay(room):'Overview'};});}finally{LANG=prev;}},info.meta.chapters);
   const mp4=Buffer.from(info.b64,'base64');info.meta.video.sha256=createHash('sha256').update(mp4).digest('hex');
   await fs.writeFile(path.join(OUT,'pelicula-ejemplo.mp4'),mp4);
   // La entrega del cliente con ESE vídeo y sus capítulos (B4; vídeo del mismo origen para la muestra servida por la app).
-  const page2=await page.evaluate(async m=>{const out=await FloorPlanClientShare.build({video:{url:'pelicula-ejemplo.mp4',host:location.host,type:'video/mp4',sameOrigin:true,chapters:m.chapters,revision:m.project.revision}});return {html:out.html,versionCode:out.versionCode};},info.meta);
+  const page2=await page.evaluate(async m=>{const out=await FloorPlanClientShare.build({video:{url:'pelicula-ejemplo.mp4',host:location.host,type:'video/mp4',sameOrigin:true,chapters:m.chapters,revision:m.project.versionCode}});return {html:out.html,versionCode:out.versionCode};},info.meta);
   info.meta.delivery={file:'entrega-ejemplo.html',kind:'B4 enlace con vídeo (muestra del mismo origen)',versionCode:page2.versionCode,sha256:createHash('sha256').update(page2.html).digest('hex')};
   await fs.writeFile(path.join(OUT,'entrega-ejemplo.html'),page2.html);
   await fs.writeFile(path.join(OUT,'pelicula-ejemplo.json'),JSON.stringify(info.meta,null,1)+'\n');

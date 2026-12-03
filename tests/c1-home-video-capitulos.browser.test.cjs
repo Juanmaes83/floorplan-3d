@@ -58,7 +58,7 @@ test(`C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entreg
  // Ver la entrega: la página del cliente con EL MISMO vídeo y sus capítulos.
  await page.locator('#homeFichaDelivery').click();await page.waitForURL(/entrega-ejemplo\.html$/);await page.locator('#shareTourVideo').waitFor();
  const d=await page.evaluate(async()=>{const v=document.getElementById('shareTourVideo');if(v.readyState<1)await new Promise(ok=>{v.onloadedmetadata=ok;});return {src:v.currentSrc,w:v.videoWidth,chapters:[...document.querySelectorAll('.share-chapter')].map(b=>+b.dataset.atMs),rev:document.getElementById('shareTour').dataset.revision};});
- assert.match(d.src,/pelicula-ejemplo\.mp4$/);assert.equal(d.w,m.video.width);assert.deepEqual(d.chapters,m.chapters.map(c=>c.atMs));assert.equal(d.rev,m.project.revision,'la entrega es de la misma revisión');
+ assert.match(d.src,/pelicula-ejemplo\.mp4$/);assert.equal(d.w,m.video.width);assert.deepEqual(d.chapters,m.chapters.map(c=>c.atMs));assert.equal(d.rev,m.project.versionCode,'la entrega es de la misma revisión');
  await page.locator('.share-chapter').nth(n-1).click();await page.waitForFunction(ms=>Math.abs(document.getElementById('shareTourVideo').currentTime*1000-ms)<50,m.chapters[n-1].atMs);
  await page.locator('.share-chapter').nth(0).click();await page.waitForFunction(()=>document.getElementById('shareTourVideo').currentTime<0.05);
  await shot(page,`c1-entrega-${viewport.width}-${lang}`);
@@ -66,8 +66,8 @@ test(`C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entreg
  await page.goto(url);await page.locator('#welcomeDialog[open]').waitFor();await page.locator('#welcomeAudience-renovation').click();
  await page.waitForFunction(()=>!document.getElementById('homeFichaVisit')?.disabled);await page.locator('#homeFichaVisit').click();
  await page.waitForURL(/\?demo=recorrido/);await page.waitForFunction(()=>window.RubikHomeEnAccion?.demo?.ready||window.RubikHomeEnAccion?.demo?.error,null,{timeout:180000});
- const live=await page.evaluate(()=>({rev:FloorPlanGuide.revision(FloorPlanApp.project),id:FloorPlanApp.project.id,err:RubikHomeEnAccion.demo.error}));
- assert.equal(live.err,null);assert.equal(live.rev,m.project.revision,'la visita enseña la misma revisión');assert.equal(live.id,m.project.id);
+ const live=await page.evaluate(()=>({rev:FloorPlanReviewNotes.versionCode(FloorPlanGuide.revision(FloorPlanApp.project)),id:FloorPlanApp.project.id,err:RubikHomeEnAccion.demo.error}));
+ assert.equal(live.err,null);assert.equal(live.rev,m.project.versionCode,'la visita enseña la misma revisión');assert.equal(live.id,m.project.id);
  await shot(page,`c1-visita-${viewport.width}-${lang}`);
  assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });

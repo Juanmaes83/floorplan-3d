@@ -69,7 +69,7 @@
   el('small','home-ficha-copy',card,tx('El ejemplo no se modifica: para guardar cambios como tuyos, usa «Crear copia» en la cabecera del editor.','The example is never modified: to keep changes as yours, use “Create copy” in the editor header.','示例不会被修改：如需保存为自己的版本，请在编辑器顶部使用“创建副本”。'));
   load().then(m=>{if(!box.isConnected)return;if(!m){ident.textContent=tx('No se pudo cargar el ejemplo. Vuelve a intentarlo.','The example could not be loaded. Try again.','无法加载示例。');return;}
    ident.textContent=tx(`Proyecto: ${idLine(m)} · vídeo, visita y entrega de esta misma revisión`,`Project: ${idLine(m)} · video, visit and delivery of this same revision`,`项目：${idLine(m)} · 视频、参观与交付属于同一版本`);
-   box.dataset.revision=m.project.revision;box.dataset.versionCode=m.project.versionCode;for(const b of [video,visit,deliver])b.disabled=false;});
+   box.dataset.versionCode=m.project.versionCode;for(const b of [video,visit,deliver])b.disabled=false;});
   return box;}
  (()=>{const st=document.createElement('style');st.textContent=`
  .home-ficha{margin-top:14px;display:grid;gap:10px}
