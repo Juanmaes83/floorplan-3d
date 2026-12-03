@@ -45,7 +45,10 @@
   }
 
   /** Manifiesto de la entrega. `capture` = resultado de View3D.captureScene() ({doc, info}). */
-  async function manifest({ capture, glb, project, digest, app = {}, createdAt = null, prepareScript = null, kit = null, rooms = null, reference = null, captureId = null }) {
+  const SEL_KEYS = ['projectId', 'levelId', 'levelName', 'stopId', 'roomId', 'scope', 'view', 'revision', 'revisionFull'];
+  function viewSelection(v) { const out = {}; for (const k of SEL_KEYS) if (typeof v[k] === 'string' && v[k]) out[k] = v[k].slice(0, 160); else if (v[k] === null || v[k] === undefined) out[k] = null;
+    out.meaning = 'RUBIK view chosen in Render: RUBIK_camera and referencia-rubik.png are this view; the GLB holds the whole level'; return out; }
+  async function manifest({ capture, glb, project, digest, app = {}, createdAt = null, prepareScript = null, kit = null, rooms = null, reference = null, captureId = null, selection = null }) {
     if (!capture || !capture.doc || !glb || typeof digest !== 'function') throw Error('manifest: capture, glb and digest are required');
     const doc = capture.doc, info = capture.info || {};
     const projectSha = project ? await digest(enc.encode(canonical(project))) : null;
@@ -55,6 +58,8 @@
       ...(captureId ? { captureId } : {}),
       source: { projectId: info.projectId || (project && project.id) || null, projectUpdatedAt: info.projectUpdatedAt || (project && project.updatedAt) || null,
         observedProjectSha256: projectSha, meaning: 'project as observed in the viewer at capture time; not a confirmed F0 revision' },
+      // Corte 2 · Render: la vista elegida en RUBIK (parada, estancia, planta, alcance y revisión) cuya cámara es RUBIK_camera.
+      ...(selection ? { selection: viewSelection(selection) } : {}),
       app: { revision: app.revision || null, captureCore: doc.version, schema: doc.schema },
       scene: { scope: doc.scope, frame: doc.frame, view: doc.view, units: doc.units, axes: doc.axes, stats: doc.stats, excluded: doc.excluded, skipped: doc.skipped, policy: doc.policy },
       // Dos caminos que NO dan el mismo render: la importación nativa trae geometría, materiales base, IDs y cámara con la luz por

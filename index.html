@@ -5841,6 +5841,9 @@ function presentationDrone(){
 function presentationRestorePose(state){
   if(!active||!state)return;
   if(fly?.res)fly.res(false);fly=null;
+  // A restored pose stays put: drop the orbit inertia left by the last drag (with damping, the next update() frames
+  // would otherwise keep rotating/zooming the camera away from the pose a capture or export is about to use).
+  if(orbit.enableDamping){orbit.enableDamping=false;orbit.update();orbit.enableDamping=true;}
   camera.position.fromArray(state.position);orbit.target.fromArray(state.target);
   camera.fov=state.fov;camera.aspect=SW()/Math.max(1,SH());camera.updateProjectionMatrix();
   camera.quaternion.fromArray(state.quaternion);renderer.render(scene,camera);requestFrame();
@@ -6698,7 +6701,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- OP-10 · «Entregar → Escena para Blender»: captura de solo lectura de la vista 3D → GLB + manifiesto en un ZIP local.
      Sin red, sin texturas ni fotos, sin cambios en el proyecto (candidata de integración; ver docs/integration/OP10-BLENDER-HANDOFF.md). -->
 <link rel="stylesheet" href="css/scene-export.css">
-<script src="js/scene-capture-core.js"></script><script src="js/scene-delivery-core.js"></script><script src="js/scene-export-ui.js"></script><script src="js/blender-review-core.js"></script><script src="js/blender-review-ui.js"></script>
+<script src="js/scene-capture-core.js"></script><script src="js/scene-delivery-core.js"></script><script src="js/scene-export-ui.js"></script><script src="js/blender-review-core.js"></script><script src="js/blender-review-ui.js"></script><script src="js/render-flow-ui.js"></script>
 <!-- R03 · Armarios paramétricos (activación R03-I1, experimental): «Interior del armario…» en el editor. El interior se
      guarda solo en extensions['x-r03-cabinet']; medidas supuestas, no de fabricante; no es fabricación ni presupuesto.
      Lista de módulos fijada por las pruebas I1 (tests/r03-integration-core.test.cjs) y A4 (tests/r03-cabinet-audit.test.cjs). -->

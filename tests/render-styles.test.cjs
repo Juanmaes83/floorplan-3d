@@ -17,4 +17,8 @@ test('2K/4K: 16:9 → 2560×1440 y 3840×2160; otras proporciones conservan el e
  assert.deepEqual(R.options(1536,1024).map(o=>[o.width,o.height]),[[2560,1707],[3840,2560]]);
  assert.deepEqual(R.options(1024,1536).map(o=>[o.width,o.height]),[[1707,2560],[2560,3840]]);
  assert.deepEqual(R.options(3840,2160).map(o=>o.label),['2K nativo · 2560 × 1440','4K nativo · 3840 × 2160']);
- assert.equal(R.options(1536,1024)[1].label,'4K reescalado desde 1536 × 1024 · 3840 × 2560');});
+ assert.equal(R.options(1536,1024)[1].label,'4K reescalado desde 1536 × 1024 · 3840 × 2560');
+ // En la interfaz inglesa la etiqueta va en inglés; sin idioma (o uno desconocido) sigue en español.
+ assert.deepEqual(R.options(1600,900,'en').map(o=>o.label),['2K upscaled from 1600 × 900 · 2560 × 1440','4K upscaled from 1600 × 900 · 3840 × 2160']);
+ assert.equal(R.options(3840,2160,'en')[1].label,'4K native · 3840 × 2160');
+ assert.equal(R.options(3840,2160,'xx')[1].label,'4K nativo · 3840 × 2160');});

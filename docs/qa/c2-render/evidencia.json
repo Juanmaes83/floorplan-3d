@@ -1,0 +1,58 @@
+{
+ "generatedAt": "2026-12-03T17:55:08.498Z",
+ "ai": "simulada (devuelve la imagen recibida); ningún proveedor real",
+ "external": [],
+ "errors": [],
+ "mismaVista": {
+  "vista": "Dormitorio principal",
+  "parada": "room:rom_master",
+  "revisionTarjeta": "e33407d8",
+  "revisionPNG": "e33407d8",
+  "revisionZIP": "e33407d8",
+  "revisionManifiesto": "e33407d8",
+  "poseConfirmada": [
+   5.843289089992784,
+   4.433199011455487,
+   -5.651074240637058
+  ],
+  "posePNG": [
+   5.843289089992785,
+   4.433199011455487,
+   -5.651074240637058
+  ],
+  "camaraManifiesto": [
+   5.843289,
+   4.433199,
+   -5.651074
+  ],
+  "maxDiferenciaPNGvsManifiesto_m": 2.406370578356132e-7,
+  "maxDiferenciaConfirmadaVsPNG_m": 8.881784197001252e-16,
+  "archivos": {
+   "entrega": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-entrega-1600x1000.png",
+   "limpia": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-limpia-1600x900.png",
+   "zip": "rubik-escena-blender-proyecto-de-ejemplo-dormitorio-principal-re33407d8.zip",
+   "referencia": "referencia-rubik-del-zip.png"
+  }
+ },
+ "peticionesAlAbrir": 0,
+ "ia": {
+  "peticiones": 2,
+  "clavePrimeraCaptura": "render|prj_4f402a1180a9126b2f68935f22997bdb|-|room:rom_master|e33407d8|cap1-mx7u49j6",
+  "claveCapturaNueva": "render|prj_4f402a1180a9126b2f68935f22997bdb|-|room:rom_master|e33407d8|cap2-mx7u4two",
+  "resultados": [
+   "render|prj_4f402a1180a9126b2f68935f22997bdb|-|room:rom_master|e33407d8|cap1-mx7u49j6",
+   "render|prj_4f402a1180a9126b2f68935f22997bdb|-|room:rom_master|e33407d8|cap2-mx7u4two"
+  ],
+  "comparacionTrasRecapturarVacia": true,
+  "despuesMostrados": 1
+ },
+ "pngIngles": "rubik-sota-example-project-living-room-re33407d8-entrega-1600x1000.png",
+ "recorrido": {
+  "capituloElegido": "Dormitorio principal",
+  "tarjetaAlAbrir": "Dormitorio principal",
+  "segundoAntes": 11.8,
+  "segundoAlVolver": 11.8,
+  "focoAlVolver": "tourVideoPrepare",
+  "esperaRecortada_s": 519
+ }
+}

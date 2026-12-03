@@ -12,7 +12,7 @@
  // SIMULATOR B: recorrido cinematográfico (guion por tiempo, exportación determinista). «Paradas» es la grabación de siempre.
  const Film=window.FloorPlanPresentationFilm,Presentation=window.FloorPlanPresentation;
  let byStopsType=null,mode=null,cineOK=false,checking=false,recorderError=false,filmError=false;
- let result=null,url='',controller=null,previewController=null,returnFocus=null,operation=null,leaving=false;
+ let result=null,url='',controller=null,previewController=null,returnFocus=null,operation=null,leaving=false,handing=false;
  const slug=s=>String(s||'').normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'proyecto';
  const projectName=()=>typeof nm==='function'?nm(app.project.name):app.project.name;
  const filename=r=>`rubik-sota-recorrido-${slug(projectName())}.${r.extension}`;
@@ -95,7 +95,7 @@
   // Bloqueado: no abre nada, pero lo dice (el motivo destaca un momento junto al botón).
   if(unavailable()){sync();detail.classList.remove('is-flash');void detail.offsetWidth;detail.classList.add('is-flash');return;}returnFocus=open;draw();dialog.showModal();dialog.querySelector('#tourVideoDownload,#tourVideoGo')?.focus();};
  dialog.addEventListener('cancel',e=>{if(controller){e.preventDefault();controller.abort();}});
- dialog.addEventListener('close',()=>{if(!leaving)returnFocus?.focus?.({preventScroll:true});sync();});
+ dialog.addEventListener('close',()=>{if(!leaving&&!handing)returnFocus?.focus?.({preventScroll:true});handing=false;sync();});
  window.addEventListener('floorplan-presentation-started',()=>{
   leaving=false;clear();sync();if(!checking&&(recorderError||filmError))checkFormats();
  });
@@ -160,6 +160,10 @@
    chapterList(dialog,video,result,meta);
    if(!current()){const st=el('p',tx('Este vídeo es de otra revisión del proyecto: vuelve a grabarlo para entregarlo con los cambios.','This video belongs to another revision of the project: record it again to deliver it with the changes.','此视频属于项目的另一个版本：请重新录制以交付最新内容。'),dialog,'tour-video-stale');st.id='tourVideoStale';st.setAttribute('role','status');}
    const dl=btn(tx('Descargar vídeo','Download video','下载视频'),actions,'btn primary');dl.id='tourVideoDownload';dl.onclick=download;
+   // Corte 2 · una sola acción de preparación: la vista del capítulo activo, congelada al pulsar, se abre en Render.
+   if(window.RubikRenderFlow){const pr=btn('',actions,'btn');pr.id='tourVideoPrepare';const label=()=>{const c=activeChapter(video),room=c&&chapterStop(c)?.kind==='room';
+     const t=room?tx('Preparar entrega de esta estancia','Prepare delivery of this room','准备此房间的交付'):tx('Preparar entrega de esta vista','Prepare delivery of this view','准备此视图的交付');if(pr.textContent!==t)pr.textContent=t;};
+    label();video.addEventListener('timeupdate',label);video.addEventListener('seeked',label);pr.onclick=()=>prepareChapter(video);}
   }
   dialog.append(actions);
   const go=btn(state==='done'?tx('Grabar de nuevo','Record again','重新录制'):tx('Grabar recorrido','Record tour','录制路线'),actions,state==='done'?'btn':'btn primary');go.id='tourVideoGo';go.onclick=()=>begin(record);
@@ -224,6 +228,20 @@
   function mark(){const t=video.currentTime*1000;let a=0;list.forEach((c,i)=>{if(t+1>=c.atMs)a=i;});
    buttons.forEach((b,i)=>{b.setAttribute('aria-current',i===a?'true':'false');});nav.dataset.active=String(a);}
   video.addEventListener('timeupdate',mark);video.addEventListener('seeked',mark);mark();return nav;}
+ function activeChapter(video){const list=chapters(result);if(!list.length||!video)return null;const t=video.currentTime*1000;let a=list[0];for(const c of list)if(t+1>=c.atMs)a=c;return a;}
+ // Parada verificable del capítulo: la del plan de la Presentación activa y del MISMO vídeo vigente (entrada y revisión).
+ // «apertura» (Del plano a la vivienda) es la vista general.
+ function chapterStop(c){const plan=window.FloorPlanPresentation?.plan;if(!c||!plan||!current())return null;
+  if(c.stop==='apertura')return plan.stops.find(s=>s.kind==='overview')||null;return plan.stops.find(s=>s.id===c.stop)||null;}
+ function prepareChapter(video){
+  if(!result||!window.RubikRenderFlow)return;const c=activeChapter(video),stop=chapterStop(c),at=video.currentTime;video.pause();
+  const note=stop?'':tx('Este tramo del vídeo no tiene una vista asociada que se pueda comprobar (o el vídeo es de otra revisión): elige una vista.','This part of the video has no view that can be verified (or the video is from another revision): choose a view.','此视频片段没有可验证的视图：请选择视图。');
+  handing=true;dialog.close();
+  RubikRenderFlow.open({origin:'video',stopId:stop?.id||null,note,returnFocus:{focus(){}},onReturn:()=>{
+   // Vuelta al reproductor en el MISMO punto del vídeo, con el foco en la acción.
+   if(!result||!url){sync();open.focus({preventScroll:true});return;}
+   returnFocus=open;draw('done');dialog.showModal();const v=dialog.querySelector('#tourVideoPreview'),seek=()=>{v.currentTime=at;};
+   if(v){v.readyState>=1?seek():v.addEventListener('loadedmetadata',seek,{once:true});}dialog.querySelector('#tourVideoPrepare')?.focus({preventScroll:true});}});}
  function download(){if(!result)return;const a=document.createElement('a');a.href=url;a.download=filename(result);document.body.append(a);a.click();a.remove();}
  function leavePresentation(){
   leaving=true;previewController?.abort();controller?.abort();

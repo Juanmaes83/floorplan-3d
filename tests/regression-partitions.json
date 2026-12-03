@@ -150,10 +150,18 @@
   ],
   "video-cine": [
    "tests/c1-video-cinematografico.browser.test.cjs"
+  ],
+  "render-estancia": [
+   "tests/c2-render-estancia.browser.test.cjs"
+  ],
+  "render-cruzado": [
+   "tests/c2-render-cruzado.browser.test.cjs"
   ]
  },
  "classification": {
   "tests/c1-video-cinematografico.browser.test.cjs": "Corte 1 (#340): MP4 cinematográfico real (≈830 fotogramas con SwiftShader). Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
+  "tests/c2-render-estancia.browser.test.cjs": "Corte 2 · Render por estancia (C2-A…G). C2-C graba un MP4 cinematográfico real con SwiftShader. Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
+  "tests/c2-render-cruzado.browser.test.cjs": "Corte 2 · Render por estancia, recorridos cruzados (X0…X5: sin 3D, Presentación → estancia, capítulo de un vídeo real, sin H.264, móvil EN táctil, IA simulada con revisión cambiada). En CI corre con Chromium (RENDER_ENGINE por defecto); Firefox y WebKit se ejecutan con RENDER_ENGINE=firefox|webkit según docs/qa/c2-render/README.md. Shard propio: X2 graba un MP4 cinematográfico real.",
   "tests/roll-plan.browser.test.cjs": "Plan de rollo: cálculo, límites de stock y anchura, guardado y exportación. Verificar el shard en esta candidata.",
   "tests/finish-takeoff.browser.test.cjs": "Acabados: guardado, geometría, recetas y presupuesto. Shard propio; verificar este resultado antes de aceptar la candidata.",
   "tests/pdf-inspection.browser.test.cjs": "Mesa PDF: citas, capas, símbolos y registro de recortes. Verificar el shard en esta candidata.",

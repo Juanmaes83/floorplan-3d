@@ -5,8 +5,10 @@
 (function(root,factory){const c=factory();if(typeof module==='object'&&module.exports)module.exports=c;else root.RubikRenderResolution=c;})(typeof self!=='undefined'?self:globalThis,function(){'use strict';
  const TARGETS=Object.freeze([{key:'2k',name:'2K',long:2560},{key:'4k',name:'4K',long:3840}]);
  function size(w,h,long){if(!(w>0&&h>0))throw Error('size');const land=w>=h,r=land?h/w:w/h,short=Math.round(long*r);return land?{width:long,height:short}:{width:short,height:long};}
- function options(w,h){return TARGETS.map(t=>{const s=size(w,h,t.long),native=Math.max(w,h)>=t.long;
-  return {...t,...s,native,source:{width:w,height:h},label:native?`${t.name} nativo · ${s.width} × ${s.height}`:`${t.name} reescalado desde ${w} × ${h} · ${s.width} × ${s.height}`};});}
+ // La etiqueta sigue el idioma de la interfaz (por defecto ES, como siempre): en EN no se muestra «nativo» ni «reescalado desde».
+ const WORDS={es:['nativo','reescalado desde'],en:['native','upscaled from'],zh:['原生','放大自']};
+ function options(w,h,lang){const [nat,up]=WORDS[lang]||WORDS.es;return TARGETS.map(t=>{const s=size(w,h,t.long),native=Math.max(w,h)>=t.long;
+  return {...t,...s,native,source:{width:w,height:h},label:native?`${t.name} ${nat} · ${s.width} × ${s.height}`:`${t.name} ${up} ${w} × ${h} · ${s.width} × ${s.height}`};});}
  // Navegador: escala en un lienzo con suavizado de alta calidad y devuelve el PNG y sus píxeles REALES (leídos del archivo).
  async function exportPng(src,opt){const img=new Image();img.src=src;await img.decode();const c=document.createElement('canvas');c.width=opt.width;c.height=opt.height;
   const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,opt.width,opt.height);
