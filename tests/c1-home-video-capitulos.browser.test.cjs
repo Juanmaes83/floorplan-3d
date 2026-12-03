@@ -1,5 +1,6 @@
 // Corte 1 · Home → Reformas → Piso → vídeo con capítulos → visita → entrega del mismo vídeo; Presentación: Cinematográfico
-// propuesto, Por paradas como alternativa, cancelar y volver, y vídeo que deja de ofrecerse al cambiar la revisión.
+// propuesto, Por paradas como alternativa, cancelar y volver. El MP4 cinematográfico real (capítulos, descarga, B4 y
+// revisión) está en tests/c1-video-cinematografico.browser.test.cjs, en su propio shard.
 // Escritorio y móvil emulado, teclado y toque, ES y EN sin chino visible, cero peticiones externas.
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -74,7 +75,7 @@ test(`C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entreg
  assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
 
-test('C1-B/C · Presentación: Cinematográfico propuesto, Por paradas como alternativa, cancelar y volver, capítulos del archivo y revisión',{timeout:900000},async t=>{
+test('C1-B · Presentación: Cinematográfico propuesto, Por paradas como alternativa, cancelar y volver',{timeout:300000},async t=>{
  const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(60000);
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D);
  await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
@@ -95,22 +96,7 @@ test('C1-B/C · Presentación: Cinematográfico propuesto, Por paradas como alte
  await dlg.locator('#tourVideoGo').click();await page.evaluate(()=>document.querySelector('#tourVideoCancel').click());
  await page.waitForFunction(()=>/Grabación cancelada\. No se ha guardado nada/.test(document.querySelector('#tourVideoStatus').textContent),null,{timeout:120000});
  assert.equal(await page.evaluate(()=>FloorPlanTourVideo.result),null);
- // Grabación real: MP4 con rótulos y capítulos bajo la vista previa del archivo; saltar adelante y atrás.
- const t0=Date.now();await dlg.locator('#tourVideoGo').click();await dlg.locator('#tourVideoPreview').waitFor({timeout:900000});
- const r=await page.evaluate(()=>{const r=FloorPlanTourVideo.result;return {w:r.width,h:r.height,fps:r.fps,ms:r.durationMs,frames:r.frames,size:r.blob.size,type:r.type,captions:r.captions,chapters:FloorPlanTourVideo.chapters(),entry:r.entryId,rev:r.revision};});
- assert.equal(r.type,'video/mp4');assert.deepEqual([r.w,r.h,r.fps],[1280,720,30]);assert.ok(r.chapters.length>=3,'apertura + 2 estancias');assert.ok(r.captions.length>=2,'rótulos de estancia en la imagen');
- assert.ok(r.chapters.every(c=>!CJK.test(c.label)),'sin chino');
- const chs=dlg.locator('.tour-video-chapter');assert.equal(await chs.count(),r.chapters.length);
- await chs.last().click();await page.waitForFunction(ms=>Math.abs(document.getElementById('tourVideoPreview').currentTime*1000-ms)<50,r.chapters.at(-1).atMs);
- await chs.first().click();await page.waitForFunction(ms=>Math.abs(document.getElementById('tourVideoPreview').currentTime*1000-ms)<50,r.chapters[0].atMs);
- await shot(page,'c1-presentacion-capitulos');
- const meta={...r,elapsedMs:Date.now()-t0};delete meta.captions;console.log('C1 cine',JSON.stringify(meta));
- // Cambio de revisión: el vídeo sigue visible en su diálogo pero deja de ofrecerse como salida actual.
- await page.locator('#tourVideoClose').click();assert.ok(await page.evaluate(()=>!!FloorPlanTourVideo.current));
- // La revisión sale de la geometría (FloorPlanGuide.revision): un cambio real, no el nombre.
- await page.locator('#presentationClose').click({timeout:30000});await page.waitForFunction(()=>!FloorPlanPresentation.active);
- assert.ok(await page.evaluate(()=>!!FloorPlanTourVideo.current),'al salir de la presentación el vídeo sigue siendo el de esta revisión');
- const edit=await page.evaluate(()=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=10;return {ok:true,project:q};}));assert.equal(edit.ok,true,'cambio aplicado');
- assert.equal(await page.evaluate(()=>FloorPlanTourVideo.current),null,'otra revisión: no es salida actual');
+ // La grabación real del MP4 cinematográfico (capítulos, descarga, límite B4 y cambio de revisión) se acredita en
+ // tests/c1-video-cinematografico.browser.test.cjs, en su propio shard: aquí sólo la elección del modo y cancelar.
  assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
