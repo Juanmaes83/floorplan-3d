@@ -12,7 +12,12 @@ arg=json.loads(sys.argv[2])
 try: print(json.dumps({'ok':True,'fundido':ns['FUNDIDO'],'hueco':ns['RELEVO_HUECO'],'relevo':ns['relevo_rotulos'](arg['S'],arg['fps'],arg['grupos'])}))
 except SystemExit as e: print(json.dumps({'ok':False,'error':str(e)}))
 `;
-const run=(S,fps,grupos)=>JSON.parse(execFileSync('python3',['-I','-c',PY,KIT,JSON.stringify({S,fps,grupos})]).toString());
+// Intérprete: PYTHON si está definido; si no, el primero que responda de python3 (Linux/macOS), python (Windows) y
+// «py -3» (lanzador de Windows). Una sola vez por ejecución.
+const PYTHONS=[...(process.env.PYTHON?[[process.env.PYTHON]]:[]),['python3'],['python'],['py','-3']];
+const python=PYTHONS.find(([cmd,...pre])=>{try{return /^Python 3\./.test(execFileSync(cmd,[...pre,'--version'],{stdio:['ignore','pipe','pipe']}).toString());}catch{return false;}});
+if(!python)throw Error('pieza-relevo: no hay Python 3 (PYTHON, python3, python o py -3)');
+const run=(S,fps,grupos)=>JSON.parse(execFileSync(python[0],[...python.slice(1),'-I','-c',PY,KIT,JSON.stringify({S,fps,grupos})]).toString());
 const GRUPOS=[['floors','Llegan los suelos','Suelos sobre la planta'],['walls','Llegan los muros','Muros encajados'],['openings','Llegan huecos y carpinterías','Huecos y carpinterías encajados'],['furniture','Llega el mobiliario','Mobiliario encajado']];
 test('guion real de Pieza a pieza: relevo secuencial, sin solapes y con hueco',()=>{
  const s=E.script('pieza-a-pieza'),S=Object.fromEntries(s.shots.map(x=>[x.id,x.frames])),r=run(S,s.fps,GRUPOS);

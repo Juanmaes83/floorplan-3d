@@ -787,6 +787,27 @@ def relevo_rotulos(S, fps, grupos):
     return out
 
 RELEVO = []        # calendario efectivo del último rodaje (va al informe)
+ENCAJE = {}        # medición del encaje de las piezas animadas (va al informe)
+
+def medir_encaje(sc, entrada):
+    """«Las piezas encajan en el lugar indicado», medido: en su fotograma de encaje cada pieza animada vuelve a su posición y
+    escala de entrada del modelo (error en mm y relativo), y su volumen de destino (huecos y muebles) está centrado en ella."""
+    from mathutils import Vector as V
+    f_prev = sc.frame_current; pos = esc = dest = 0.0; n = nd = 0; peor = None
+    for o, f, L, Sc in entrada:
+        sc.frame_set(f); e = (o.location - L).length * 1000; s_ = max(abs(o.scale[i] - Sc[i]) / max(abs(Sc[i]), 1e-9) for i in range(3))
+        if e > pos: pos, peor = e, o.name
+        esc = max(esc, s_); n += 1
+        g = bpy.data.objects.get("RUBIK_destino_" + o.name)
+        if g:
+            ms = [c for c in o.children_recursive if c.type == "MESH"] + ([o] if o.type == "MESH" else [])
+            pts = [m.matrix_world @ V(c) for m in ms for c in m.bound_box]
+            if pts:
+                c = V(((min(p.x for p in pts) + max(p.x for p in pts)) / 2, (min(p.y for p in pts) + max(p.y for p in pts)) / 2, (min(p.z for p in pts) + max(p.z for p in pts)) / 2))
+                dest = max(dest, (g.matrix_world.translation - c).length * 1000); nd += 1
+    sc.frame_set(f_prev)
+    return {"piezas": n, "posicionMaxErrorMm": round(pos, 3), "escalaMaxErrorRelativo": round(esc, 6), "peorPieza": peor,
+            "volumenesDestino": nd, "destinoMaxDesvioMm": round(dest, 3)}
 PIEZAS = {}        # identificadores de las piezas animadas por papel (va al informe: correspondencia con el modelo)
 
 def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared):
@@ -885,8 +906,10 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     ang = lambda o: math.atan2(o.location.y - ctr.y, o.location.x - ctr.x)
     # Muros: la huella (3 %) se ve en la planta; los tramos altos (dinteles, antepechos superiores) entran al crecer.
     w0, w1 = S["walls"]; ws = sorted(by.get("wall", []), key=ang); n = max(1, len(ws)); span = w1 - w0 - int(1.2 * fps)
+    ENTRADA = []  # (pieza, fotograma de encaje, posición y escala de entrada): para medir el encaje en el informe
     for i, o in enumerate(ws):
         a = w0 + int(span * i / n); base = o.location.z < .05
+        ENTRADA.append((o, a + int(1.2 * fps), o.location.copy(), o.scale.copy()))
         grow(o, a, a + int(1.2 * fps), (1, 1, .03) if base else (1, 1, 0.0005))
     EFF = ((TL.get("guion") or {}).get("effect")) or "maqueta-abierta"
     PIEZA = EFF == "pieza-a-pieza"  # «Pieza a pieza»: las piezas reales caen y encajan sobre su huella; el plano sigue visible
@@ -894,7 +917,8 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     for role, sh, drop in (("opening", "openings", .9 if PIEZA else .0), ("opening-leaf", "openings", .9 if PIEZA else .0), ("object", "furniture", 1.2 if PIEZA else .45)):
         a0, a1 = S[sh]; xs = sorted(by.get(role, []), key=lambda o: (ang(o), o.name)); n = max(1, len(xs)); span = a1 - a0 - int(.8 * fps)
         for i, o in enumerate(xs):
-            a = a0 + int(span * i / n); grow(o, a, a + int(.8 * fps), (.0005, .0005, .0005), drop); LAND[o.name] = (sh, a + int(.8 * fps))
+            a = a0 + int(span * i / n); ENTRADA.append((o, a + int(.8 * fps), o.location.copy(), o.scale.copy()))
+            grow(o, a, a + int(.8 * fps), (.0005, .0005, .0005), drop); LAND[o.name] = (sh, a + int(.8 * fps))
     # Estancia final: la que el proyecto llama salón (por su nombre visible) o, si no, la mayor contada.
     rooms = [r for r in project["rooms"] if r.get("counted", True)]
     area = lambda r: abs(sum(p["x"] * q["y"] - q["x"] * p["y"] for p, q in zip(r["polygon"], r["polygon"][1:] + r["polygon"][:1]))) / 2
@@ -954,7 +978,9 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
         return K[-1][idx]
     for f in range(0, nframes, 6): cd.lens = at(f, 3); cd.keyframe_insert("lens", frame=f)
     cd.clip_start = .05; cd.clip_end = diag * 10
-    if PIEZA: montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
+    if PIEZA:
+        montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
+        ENCAJE.clear(); ENCAJE.update(medir_encaje(sc, ENTRADA))
     # Techos y luminarias: entran cuando la cámara ya está por debajo del techo, fuera del encuadre.
     f_in = nframes + 10 if PIEZA else next((f for f in range(S["furniture"][1], nframes) if at(f, 1).z < h - .25), S["enter"][1])
     for o in by.get("ceiling", []) + by.get("fixture", []): grow(o, f_in, f_in + 2, (.0005, .0005, .0005))
@@ -1327,7 +1353,7 @@ def main():
                               "blender": bpy.app.version_string, "cycles": bpy.app.version_string, "os": platform.platform()},
                 "package": {"manifestSha256": hashlib.sha256((pkg / "manifest.json").read_bytes()).hexdigest()},
                 **({"guion": ({"efecto": GUION["effect"], "perfil": pname, "segundos": GUION["seconds"], "fotogramas": GUION["frames"], "revision": GUION.get("revision"), "sha256": GUION["_sha256"]} if GUION else None),
-                **({"rotulosGrupo": RELEVO, "piezasAnimadas": PIEZAS} if RELEVO else {}),
+                **({"rotulosGrupo": RELEVO, "piezasAnimadas": PIEZAS, "encaje": ENCAJE} if RELEVO else {}),
                 "pelicula": {"modulo": "Película del proyecto", "formato": ({"maqueta-abierta": "Maqueta abierta", "pieza-a-pieza": "Pieza a pieza", "desde-el-paisaje": "Desde el paisaje"}.get(GUION["effect"], GUION["effect"]) if GUION else "Del plano a la vivienda"), "timelineSha256": TL["_sha256"],
                                  "planos": [{k: x.get(k) for k in ("id", "seconds", "frames", "camera")} for x in TL["shots"]], "omisiones": TL.get("omissions", []),
                                  "conciliacion": TL.get("reconcile"), "audio": None}} if TL else {}),
