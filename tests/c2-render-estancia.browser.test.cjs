@@ -72,6 +72,10 @@ test('C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio
  assert.equal(s.capture.width,1600);assert.equal(s.capture.height,900);assert.equal(s.capture.identity.stopId,s.selected.stopId);assert.equal(s.capture.identity.revision,s.selected.revision);assert.ok(near(s.capture.pose.position,moved));
  const dpng=await download(page,'#renderFlowDownloadDelivery');assert.deepEqual(pngSize(dpng.bytes),{width:1600,height:1000});assert.match(dpng.name,new RegExp(`dormitorio-principal-r${s.selected.revision}-entrega-1600x1000\\.png$`));
  const cpng=await download(page,'#renderFlowDownloadClean');assert.deepEqual(pngSize(cpng.bytes),{width:1600,height:900});
+ // Decisión del propietario (03/12/2026): encuadre centrado de entrega y la previa de Render como referencia de la salida.
+ // La previa son EXACTAMENTE los bytes de la vista limpia descargada (y, más abajo, la fuente de la IA).
+ const dataBytes=src=>Buffer.from(String(src).split(',')[1]||'','base64');
+ assert.equal(sha(dataBytes(await page.locator('.render-flow-preview img').first().getAttribute('src'))),sha(cpng.bytes),'previa de Render = vista limpia descargada');
  await shot(page,'c2-a-3-captura');
  // Escena para Blender: alcance explícito, ZIP real con la cámara de la vista y su identidad (parada, estancia, revisión).
  await page.locator('#renderFlow-output-blender').click();assert.match(await page.locator('#renderFlowSceneScope').innerText(),/Estancia · Dormitorio principal\. La cámara RUBIK_camera encuadra esta estancia; el ZIP contiene la planta completa/);
@@ -92,6 +96,7 @@ test('C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio
  assert.ok(near(await page.evaluate(()=>View3D.presentationPose().position),pose1),'el estilo no mueve la cámara');
  assert.equal(await page.locator('[id^=renderFlow-style-]').count(),6);assert.match(await page.locator('#renderFlowAIAvailability').innerText(),/sin comprobar en esta sesión/);assert.equal(g.ai.length,0);
  await page.locator('#renderFlowAIOpen').click();const ai=page.locator('#aiRenderDialog');await ai.waitFor();assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),1,'un solo diálogo activo');
+ assert.equal(sha(dataBytes(await ai.locator('figure.is-real img').getAttribute('src'))),sha(cpng.bytes),'la IA parte de la misma captura ajustada que el PNG');
  assert.equal(await ai.locator('#aiRenderStyle').inputValue(),'warm');
  await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');await ai.locator('#aiRenderGo').click();
  await page.waitForFunction(()=>FloorPlanAIRender.results.length===1);assert.equal(g.ai.length,1);assert.deepEqual(Object.keys(g.ai[0]).sort(),['image','style']);assert.equal(g.ai[0].style,'warm');

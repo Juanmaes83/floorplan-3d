@@ -13,7 +13,17 @@ Este es el recorrido que se pide aceptar:
 4. El mismo flujo se abre desde el Visor 3D (antes de grabar) y desde Entregar.
 5. Al cerrar desde el reproductor, se vuelve al mismo segundo y al mismo botón.
 
-**Recorrido grabado:** [`recorrido-c2.mp4`](recorrido-c2.mp4) (1280 × 800, 54,1 s, 1,27 MB). Va de Presentación a MP4 cinematográfico real, capítulo Dormitorio principal, Render con su tarjeta, Salón y vuelta al mismo segundo. La espera de la grabación del MP4 se recorta. Se genera con `scripts/qa/c2-evidencia.cjs video`.
+**Recorrido grabado:** [`recorrido-c2.mp4`](https://github.com/Juanmaes83/floorplan-3d/blob/5f77b8bca4514007f4cfd791077d2011f808a9ba/docs/qa/c2-render/recorrido-c2.mp4) (1280 × 800, 54,1 s, 1,27 MB). Va de Presentación a MP4 cinematográfico real, capítulo Dormitorio principal, Render con su tarjeta, Salón y vuelta al mismo segundo. La espera de la grabación del MP4 se recorta. Se genera con `scripts/qa/c2-evidencia.cjs video`.
+
+## Evidencia pesada: en la rama de evidencia, por SHA
+
+Los vídeos, ZIP, PNG y capturas no van en la PR de producto. Quedan en `claude/c2-render-estilos`, fijados en el commit `5f77b8bca4514007f4cfd791077d2011f808a9ba`:
+- [`archivos/`](https://github.com/Juanmaes83/floorplan-3d/tree/5f77b8bca4514007f4cfd791077d2011f808a9ba/docs/qa/c2-render/archivos): PNG de entrega y limpia, ZIP de Blender y referencia extraída;
+- [`capturas/`](https://github.com/Juanmaes83/floorplan-3d/tree/5f77b8bca4514007f4cfd791077d2011f808a9ba/docs/qa/c2-render/capturas): `c2-ev-1…6`;
+- [`recorrido-c2.mp4`](https://github.com/Juanmaes83/floorplan-3d/blob/5f77b8bca4514007f4cfd791077d2011f808a9ba/docs/qa/c2-render/recorrido-c2.mp4);
+- [`cruzado/`](https://github.com/Juanmaes83/floorplan-3d/tree/5f77b8bca4514007f4cfd791077d2011f808a9ba/docs/qa/c2-render/cruzado): capturas por motor, hoja de contactos, WebM por paradas y PNG.
+
+`evidencia.json` y `cruzado/evidencia-cruzada.json`, con los tamaños, `sha256` y manifiestos de cada archivo, sí van en la PR.
 
 ## Archivos reales de la misma vista y revisión (`archivos/`, `evidencia.json`)
 
@@ -52,7 +62,7 @@ Las revisiones de tarjeta, PNG, ZIP y manifiesto son `e33407d8`. La deriva que v
 | C2-C · Presentación y capítulo, 1440 ES | MP4 cinematográfico real. Desde el capítulo Dormitorio, la etiqueta «… de esta estancia» y su tarjeta elegida y visible. Después Salón y vuelta al mismo segundo y botón | ok (644 s) |
 | C2-D · Dos plantas con la misma estancia | En dos variantes: misma ID y IDs distintas. En cada planta:<ul><li>Captura, PNG de entrega y vista limpia con la planta en el nombre.</li><li>ZIP de Blender con `levelId`, `levelName`, `projectId`, `roomId`, revisión y planta activa de esa planta, y la misma cámara que el PNG.</li><li>IA simulada con título «Render IA · Cocina · Planta», `viewId` con la planta y nombre de descarga propio.</li></ul>Los hashes de PNG, GLB y referencia y los límites difieren entre plantas. Al terminar se vuelve a la planta de origen, con el edificio y el historial intactos | ok (2 variantes, 22 s + 22 s) |
 | C2-E · Sin 3D | Lo explica y no cambia el proyecto | ok (2 s) |
-| C2-G · Vigencia al USAR una imagen ya generada | Con dos resultados:<ul><li>Tras un cambio de revisión, «Descargar», 2K/4K y las alternativas se niegan con el mensaje «…esta imagen no se descarga ni se usa…». No sale ningún archivo.</li><li>Al deshacer el cambio se reutiliza la imagen guardada, sin nueva petición.</li><li>Al cerrar, Render marca la captura como de otra revisión y deshabilita la IA.</li><li>En una copia del proyecto, la imagen generada en el original no se descarga.</li></ul>Sin la corrección de `ai-render-ui.js`, la prueba falla | ok (46 s) |
+| C2-G · Vigencia al USAR una imagen ya generada | **Durante la espera:** la prueba pausa la composición y el reescalado justo después de generar el archivo y antes de entregarlo. Así reproduce la carrera de la auditoría de Codex.<ul><li>Si todo sigue vigente, el archivo sale.</li><li>Si cambia la revisión durante la composición, el 2K o el 4K de Render, no sale nada.</li><li>Si cambia el proyecto (copia) durante la composición, no sale nada.</li><li>Si se cierra y reabre el diálogo durante el 4K, no sale nada y el diálogo reabierto queda intacto. En él, la descarga vigente sí funciona.</li></ul>Sin la corrección, falla en W1 (IA) y en R (Render). **Antes de pulsar**, con dos resultados:<ul><li>Tras un cambio de revisión, «Descargar», 2K/4K y las alternativas se niegan con el mensaje «…esta imagen no se descarga ni se usa…». No sale ningún archivo.</li><li>Al deshacer el cambio se reutiliza la imagen guardada, sin nueva petición.</li><li>Al cerrar, Render marca la captura como de otra revisión y deshabilita la IA.</li><li>En una copia del proyecto, la imagen generada en el original no se descarga.</li></ul>Sin la corrección de `ai-render-ui.js`, la prueba falla | ok (46 s) |
 | C2-F · Vigencia de la IA | 0 peticiones al abrir. Cambio de revisión con el diálogo abierto: no se envía nada. Cambio de revisión mientras llega la respuesta: no se guarda ni se compara. Cambio de proyecto (copia): no se envía nada y se respeta la navegación nueva | ok (53 s) |
 
 **Regresiones en esta rama** (03/12/2026, sobre `e9376e69` y su trabajo sin publicar). Después de la corrección en EN (`a56588d2`) se repitieron las que tocan las etiquetas: `render-ia-resolucion`, `render-styles`, C2-A, C2-B y X4:
@@ -94,24 +104,23 @@ Las revisiones de tarjeta, PNG, ZIP y manifiesto son `e33407d8`. La deriva que v
 
 - En X0, la falta de 3D se fuerza en los motores que sí tienen WebGL. En Firefox headless, la falta es natural.
 - En X3, la falta de H.264 se simula retirando WebCodecs, porque los tres motores lo ofrecen en `http://127.0.0.1`.
-- Hay evidencia en [`cruzado/`](cruzado/): capturas por motor, una hoja de contactos de WebKit y Firefox, la vista limpia en EN de Firefox, el PNG de entrega de WebKit y el WebM por paradas de Firefox sin H.264.
+- Hay evidencia en [`cruzado/`](https://github.com/Juanmaes83/floorplan-3d/tree/5f77b8bca4514007f4cfd791077d2011f808a9ba/docs/qa/c2-render/cruzado): capturas por motor, una hoja de contactos de WebKit y Firefox, la vista limpia en EN de Firefox, el PNG de entrega de WebKit y el WebM por paradas de Firefox sin H.264.
 - En [`evidencia-cruzada.json`](cruzado/evidencia-cruzada.json) están las versiones, las capacidades y los resultados con su duración. También el tamaño, el `sha256` y los píxeles de cada archivo descargado, y el resumen del manifiesto de cada ZIP: mismo `stopId`, `roomId`, revisión y cámara en los tres motores.
 
 **Fallo encontrado y corregido** (`a56588d2`). En EN, el botón 4K de Render y los de 2K/4K de la IA decían «Download 4K **reescalado desde** …». El texto venía de `js/render-resolution.js`, que estaba solo en español en master. A 390 px, además, el botón se salía del panel. Ahora `options(w, h, lang)` traduce la etiqueta y, sin idioma, sigue en español, así que `render-ia-resolucion` no cambia. X4 lo comprueba en los tres motores.
 
 **Grabador y reproductor (#340).** En Firefox y WebKit no apareció ningún fallo en el código compartido con #340 (`tour-video-ui.js`, `presentation-film.js`, `tour-recorder.js`). No se ha cambiado nada de eso en este corte.
 
-### Decisión pendiente del propietario: encuadre de la parada frente a la imagen
+### Decisión del propietario (03/12/2026): encuadre centrado de entrega
 
-El visor de la Presentación encuadra cada parada en la zona libre junto a su tarjeta. Las salidas de imagen (Render y las exportaciones por lotes que ya tiene la Presentación) encuadran la misma parada para la imagen completa, sin la tarjeta. Por eso la cámara del PNG y del ZIP no es exactamente la que se veía:
-- visor `5.834, 4.667, −4.182`;
-- imagen `5.639, 4.398, −3.595`.
-
-Es una diferencia de 0,2–0,6 m, idéntica en los tres motores. La vuelta restaura la pose vista exacta.
-- **Usar la pose del visor** dejaría la estancia descentrada en el PNG.
-- **El comportamiento actual** (convención de las exportaciones existentes) la centra.
-
-X1 lo deja medido y comprobado. No se ha cambiado sin una decisión.
+Se conserva el encuadre centrado de entrega. La **previa de Render es la referencia de la salida**, y el ajuste manual llega al PNG, al ZIP y a la captura que usa la IA.
+- **C2-A lo comprueba:**
+  - la pose confirmada es la misma en el PNG y en `RUBIK_camera`;
+  - la previa de Render, la vista limpia descargada y la imagen «real» del diálogo de IA son los mismos bytes (`sha256`).
+- **X1 lo mide al venir de la Presentación:**
+  - el visor de la Presentación encuadra en la zona libre junto a su tarjeta: `5.834, 4.667, −4.182`;
+  - la entrega va centrada: `5.639, 4.398, −3.595`;
+  - es igual en los tres motores, y al volver se restaura la pose de la Presentación.
 
 ## Cómo reproducir
 
