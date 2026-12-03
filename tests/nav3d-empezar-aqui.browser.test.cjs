@@ -11,6 +11,7 @@
      visible y cambiar de planta invalida el anterior. El paseo ordinario del editor no cambia.
    ES y EN sin chino visible; sin errores ni peticiones externas. Capturas opcionales: NAV3D_START_SHOTS=<dir>. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {setTimeout:delay}=require('node:timers/promises');
 const K=require('./ux07/kit.cjs'),N=require('./nav3d/kit.cjs'),{accion}=require('./helpers-perla-entregar.cjs');
 const shots=process.env.NAV3D_START_SHOTS||null;if(shots)fs.mkdirSync(shots,{recursive:true});
 const shot=async(p,name)=>{if(shots)await p.screenshot({path:path.join(shots,name+'.png')});};
@@ -48,8 +49,26 @@ async function toAerial(p,t){
   await p.keyboard.press('Escape');await p.waitForFunction(()=>!document.pointerLockElement);}
  await act(p.getByRole('button',{name:'Vista aérea',exact:true}).first(),t);await aerial(p);await p.locator('#nav3dStartHere').waitFor({state:'visible'});}
 async function pickAt(p,[x,y],t){if(t)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);await p.waitForFunction(()=>RubikNav3DStart.state!=='picking',null,{timeout:5000}).catch(()=>{});return st(p);}
-async function cdpTouch(p,frames,{hold=0,gap=0}={}){const c=await p.context().newCDPSession(p);
- for(const f of frames){if(f==='hold'){await p.waitForTimeout(hold);continue;}if(f==='gap'){await p.waitForTimeout(gap);continue;}const [type,pts]=f;await c.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y,id],i)=>({x,y,id:id??i+1}))});}await c.detach();}
+async function cdpTouch(p,frames,{hold=0,gap=0}={}){
+ const c=await p.context().newCDPSession(p);
+ try{
+  for(const f of frames){
+   if(f==='hold'){await p.waitForTimeout(hold);continue;}
+   if(f==='gap'){await p.waitForTimeout(gap);continue;}
+   const [type,pts]=f;
+   const touchPoints=pts.map(([x,y,id],i)=>({x,y,id:id??i+1}));
+   if(type==='tap'){
+    // El reloj del dedo empieza al enviar touchStart. La confirmación de CDP puede llegar tarde con el render por CPU.
+    await Promise.all([
+     c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints}),
+     delay(hold).then(()=>c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}))
+    ]);
+    continue;
+   }
+   await c.send('Input.dispatchTouchEvent',{type,touchPoints});
+  }
+ }finally{await c.detach();}
+}
 // Ningún control visible queda tapado por el aviso de «Empezar aquí» (ni la salida ni las barras del visor).
 const coversNothing=p=>p.evaluate(()=>{const box=document.getElementById('nav3dStart').getBoundingClientRect();
  return [...document.querySelectorAll('button, select, input')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('#nav3dStart')).filter(b=>{const r=b.getBoundingClientRect();
@@ -159,7 +178,7 @@ test(`Empezar aquí · móvil ${vp.width}×${vp.height}: toque elige, arrastre y
   // elegido tiene que ser el primer impacto con la cámara DEL TOQUE (lo que había bajo el dedo), no el del levantar.
   const P=(await grid(pop,20))['ok:rom_living'],T=P[Math.floor(P.length/2)];
   await cdpTouch(pop,[['touchStart',[[A[0],A[1],1]]],['touchStart',[[A[0],A[1],1],[B[0],B[1],2]]],['touchMove',[[A[0]-30,A[1]-8,1],[B[0]+30,B[1]+8,2]]],['touchMove',[[A[0]-70,A[1]-18,1],[B[0]+70,B[1]+18,2]]],
-   ['touchEnd',[[B[0]+70,B[1]+18,2]]],['touchEnd',[]],'gap',['touchStart',[[T[0],T[1],3]]],'hold',['touchEnd',[]]],{gap:30,hold:150});
+   ['touchEnd',[[B[0]+70,B[1]+18,2]]],['touchEnd',[]],'gap',['tap',[[T[0],T[1],3]]]],{gap:30,hold:150});
   await pop.waitForFunction(()=>RubikNav3DStart.state!=='picking',null,{timeout:5000}).catch(()=>{});
   s=await st(pop);const dn=await lastDown(pop),upT=await lastUp(pop),moved=Math.hypot(...dn.camera.position.map((v,i)=>v-upT.camera.position[i]));
   diag.push({vp:tag,cameraMovedMm:Math.round(moved*1000),down:dn,up:upT,spot:s.spot});
