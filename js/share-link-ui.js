@@ -32,7 +32,8 @@
  const EXPIRY=window.FloorPlanShareExpiry;
  const fmtDate=d=>{try{return new Date(d).toLocaleString(typeof LANG==='string'&&LANG==='en'?'en-GB':'es-ES',{dateStyle:'short',timeStyle:'short'});}catch{return String(d);}};
  const name=()=>typeof nm==='function'?nm(app.project.name):app.project.name;
- const video=()=>{const r=window.FloorPlanTourVideo?.result;return r&&r.blob.size<=LIMIT?r:null;};
+ // Corte 1 · C: solo el vídeo de ESTA entrada y revisión (otro proyecto o una revisión anterior no se publican).
+ const video=()=>{const r=window.FloorPlanTourVideo?.current;return r&&r.blob.size<=LIMIT?r:null;};
  // GOV-08 S3: `pub` carries the TTL of a new publication ({ttl}) or the header of the one already started ({header}).
  async function upload(kind,body,code,pub){
   const expiry=pub.header?{'x-rubik-share-publication':pub.header}:{'x-rubik-share-ttl':String(pub.ttl)};
@@ -51,7 +52,7 @@
   try{
    if(!EXPIRY||!EXPIRY.TTL_DAYS.includes(ttl))throw Error(ERRORS().ttl);
    const v=withVideo?video():null;
-   if(v){const url=await upload(v.extension,v.blob,code,pub).catch(e=>{if(e.stored)stored.push(e.stored);throw e;});stored.push(url);tour={url,host:new URL(url).hostname,type:v.blob.type};}
+   if(v){const url=await upload(v.extension,v.blob,code,pub).catch(e=>{if(e.stored)stored.push(e.stored);throw e;});stored.push(url);tour={url,host:new URL(url).hostname,type:v.blob.type,chapters:window.FloorPlanTourVideo?.chapters?.()||[],revision:v.revision??null};}
    if(with3d){
     const snap=window.FloorPlanDeliveryPreview?.snapshot();if(!snap)throw Error('Visita 3D no disponible');
     const body=JSON.stringify(snap);if(new Blob([body]).size>LIMIT)throw Error(ERRORS().size);
@@ -112,9 +113,9 @@
   for(const d of EXPIRY?.TTL_DAYS||[]){const l=el('label',undefined,fs),r=el('input',undefined,l);r.type='radio';r.name='shareLinkTtl';r.value=String(d);r.id='shareLinkTtl'+d;r.checked=d===ttlChoice;r.addEventListener('change',()=>{ttlChoice=d;});
    el('span',d===EXPIRY.DEFAULT_TTL?tx(`${d} días (recomendado)`,`${d} days (recommended)`,`${d} 天（推荐）`):tx(`${d} días`,`${d} days`,`${d} 天`),l);}
   el('small',tx('Pasada la fecha, el enlace deja de abrirse. Puedes retirarlo antes en «Mis publicaciones».','After the date, the link no longer opens. You can withdraw it earlier in «My publications».','到期后链接将无法打开。可提前在「我的发布」中撤回。'),fs);
-  const v=window.FloorPlanTourVideo?.result,vl=el('label',undefined,form,'ai-render-consent');const vc=el('input',undefined,vl);vc.type='checkbox';vc.id='shareLinkVideo';
+  const v=window.FloorPlanTourVideo?.current,stale=!v&&!!window.FloorPlanTourVideo?.result,vl=el('label',undefined,form,'ai-render-consent');const vc=el('input',undefined,vl);vc.type='checkbox';vc.id='shareLinkVideo';
   if(v&&v.blob.size<=LIMIT){vc.checked=true;el('span',tx(`Incluir el vídeo del recorrido (${v.extension.toUpperCase()}, ${(v.blob.size/1048576).toFixed(1).replace('.',',')} MB)`,`Include the tour video (${v.extension.toUpperCase()}, ${(v.blob.size/1048576).toFixed(1)} MB)`,'包含漫游视频'),vl);}
-  else{vc.disabled=true;el('span',v?tx('El vídeo supera 4 MB: se publica sin vídeo.','The video is over 4 MB: published without video.','视频超过 4 MB，将不含视频发布。'):tx('Sin vídeo: grábalo en la presentación («Grabar vídeo») si quieres incluirlo.','No video: record it in the presentation («Record video») to include it.','无视频：可在展示中录制。'),vl);}
+  else{vc.disabled=true;el('span',stale?tx('El vídeo grabado es de otra revisión o de otro proyecto: grábalo de nuevo para incluirlo.','The recorded video belongs to another revision or project: record it again to include it.','已录制的视频属于其他版本或项目：请重新录制后再包含。'):v?tx('El vídeo supera 4 MB: se publica sin vídeo.','The video is over 4 MB: published without video.','视频超过 4 MB，将不含视频发布。'):tx('Sin vídeo: grábalo en la presentación («Grabar vídeo») si quieres incluirlo.','No video: record it in the presentation («Record video») to include it.','无视频：可在展示中录制。'),vl);}
   const dl=el('label',undefined,form,'ai-render-consent'),dc=el('input',undefined,dl);dc.type='checkbox';dc.id='shareLink3d';
   dc.disabled=!window.FloorPlanDeliveryPreview?.eligible?.();
   el('span',dc.disabled?tx('Visita 3D no disponible para este proyecto.','3D visit unavailable for this project.','此项目无法进行三维参观。'):tx('Incluir visita 3D de solo lectura (necesita conexión).','Include a read-only 3D visit (needs a connection).','包含只读三维参观（需要联网）。'),dl);

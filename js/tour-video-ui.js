@@ -19,6 +19,16 @@
  const seconds=ms=>(Math.round(ms/100)/10).toLocaleString(typeof LANG==='string'&&LANG==='en'?'en':'es')+' s';
  const sizeText=bytes=>bytes>=1048576?(bytes/1048576).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(bytes/1024))+' KB';
  function clear(){if(url)URL.revokeObjectURL(url);url='';result=null;}
+ // Corte 1 · C: el vídeo, su vista previa y sus capítulos pertenecen a UNA entrada y UNA revisión. Si el proyecto cambia
+ // (otra revisión) o se abre otro, deja de ofrecerse como salida actual hasta grabarlo de nuevo.
+ const identity=()=>({entryId:app.entryId??null,revision:window.FloorPlanGuide?.revision?.(app.project)??null});
+ const current=()=>{if(!result)return false;const i=identity();return result.entryId===i.entryId&&result.revision===i.revision;};
+ /** Capítulos navegables: las marcas del guion {stop,label,atMs}, normalizadas contra la duración REAL del archivo. */
+ function chapters(r){const d=r?.durationMs||0;if(!d||!Array.isArray(r?.marks))return [];
+  const out=[];for(const m of r.marks){const at=Math.max(0,Math.min(d-1,Math.round(+m.atMs||0)));if(!Number.isFinite(at)||!m.label)continue;
+   if(out.length&&out[out.length-1].atMs===at)continue;out.push({stop:String(m.stop||''),label:String(m.label).slice(0,80),atMs:at,ratio:at/d});}
+  return out;}
+ const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
  const overlay=document.querySelector('#presentationOverlay'),header=overlay.querySelector('.presentation-card-top');
  const walkBar=overlay.querySelector('#presentationWalkBar');
@@ -26,7 +36,9 @@
  const open=btn(tx('Grabar vídeo','Record video','录制视频'),access);open.id='presentationVideo';
  const detail=el('span','',access,'presentation-video-detail');detail.id='presentationVideoAvailability';
  detail.setAttribute('role','status');open.setAttribute('aria-describedby',detail.id);
- const selectedMode=()=>(((mode==='cine'||mode==='drone')&&cineOK)||(mode==='paradas'&&byStopsType))?mode:byStopsType?'paradas':cineOK?'cine':null;
+ // Corte 1 · B: se PROPONE Cinematográfico cuando el navegador confirma WebCodecs H.264; si la persona eligió otro modo
+ // disponible, se respeta; «Por paradas» queda como alternativa.
+ const selectedMode=()=>(((mode==='cine'||mode==='drone')&&cineOK)||(mode==='paradas'&&byStopsType))?mode:cineOK?'cine':byStopsType?'paradas':null;
  open.title=tx('Graba el recorrido de esta presentación para descargarlo','Record this presentation tour to download it','录制此展示路线以便下载');
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog tour-video-dialog');dialog.id='tourVideoDialog';dialog.setAttribute('aria-labelledby','tourVideoTitle');
  open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-controls',dialog.id);
@@ -142,6 +154,8 @@
    video.setAttribute('aria-label',tx('Vista previa del vídeo del recorrido','Tour video preview','路线视频预览'));
    const meta=el('p',`${result.extension.toUpperCase()} · ${result.width}×${result.height} · ${seconds(result.durationMs)} · ${result.drone?tx('Vuelo de dron','Drone flight','无人机航拍'):result.stops+' '+tx('paradas','stops','个停留点')} · ${sizeText(result.blob.size)}`,dialog,'tour-video-meta');meta.id='tourVideoMeta';
    if(!status.textContent)status.textContent=tx('Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.','Check the video before downloading it: it is exactly the file that is downloaded.','下载前请检查视频：它就是将要下载的文件。');
+   chapterList(dialog,video,result,meta);
+   if(!current()){const st=el('p',tx('Este vídeo es de otra revisión del proyecto: vuelve a grabarlo para entregarlo con los cambios.','This video belongs to another revision of the project: record it again to deliver it with the changes.','此视频属于项目的另一个版本：请重新录制以交付最新内容。'),dialog,'tour-video-stale');st.id='tourVideoStale';st.setAttribute('role','status');}
    const dl=btn(tx('Descargar vídeo','Download video','下载视频'),actions,'btn primary');dl.id='tourVideoDownload';dl.onclick=download;
   }
   dialog.append(actions);
@@ -185,7 +199,28 @@
   .tour-video-mode-opt{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid rgba(0,0,0,.12);border-radius:10px;cursor:pointer;min-height:44px}
   .tour-video-mode-opt input{width:20px;height:20px;margin-top:2px}.tour-video-mode-opt span{display:flex;flex-direction:column}
   .tour-video-mode-opt small{opacity:.8}.tour-video-mode .btn{justify-self:start;min-height:44px}
+  .tour-video-chapters ol{list-style:none;margin:8px 0;padding:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity}
+  .tour-video-chapters li{flex:none;scroll-snap-align:start}
+  .tour-video-chapter{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line,#c9c4c6);border-radius:999px;background:#fff;font:600 13px/1.2 inherit;cursor:pointer;white-space:nowrap}
+  .tour-video-chapter-time{font-variant-numeric:tabular-nums;font-size:12px;padding:2px 6px;border-radius:999px;background:#f1eef0;color:#5a5356}
+  .tour-video-chapter[aria-current=true]{border-color:#783B4B;box-shadow:inset 0 0 0 1px #783B4B;color:#783B4B}
+  .tour-video-chapter:focus-visible{outline:2px solid var(--focus,#1F5A66);outline-offset:2px}
+  .tour-video-stale{margin:6px 0;padding:8px 10px;border-left:4px solid #b07a1c;background:#fff4d6;color:#4a3a12;font-size:13px}
  `;document.head.append(st);})();
+ /** Lista de capítulos (botones): nombre y tiempo; el activo sigue a la reproducción; pulsar salta (también atrás).
+  *  Teclado: Tab entre capítulos, Enter/Espacio para saltar, ← → para el anterior/siguiente. Táctil: 44 px. */
+ function chapterList(parent,video,r,after){
+  const list=chapters(r);if(!list.length)return null;
+  const nav=el('nav',undefined,undefined,'tour-video-chapters');nav.id='tourVideoChapters';nav.setAttribute('aria-label',tx('Capítulos del vídeo','Video chapters','视频章节'));
+  after?after.after(nav):parent.append(nav);const ol=el('ol',undefined,nav);
+  const buttons=list.map((c,i)=>{const li=el('li',undefined,ol);const b=btn('',li,'tour-video-chapter');b.id='tourVideoChapter-'+i;b.dataset.atMs=c.atMs;
+   el('span',clock(c.atMs),b,'tour-video-chapter-time');el('span',c.label,b,'tour-video-chapter-label');
+   b.setAttribute('aria-label',c.label+' · '+clock(c.atMs));
+   b.onclick=()=>{video.currentTime=c.atMs/1000;mark();};
+   b.onkeydown=e=>{const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!k)return;e.preventDefault();buttons[Math.max(0,Math.min(buttons.length-1,i+k))].focus();};return b;});
+  function mark(){const t=video.currentTime*1000;let a=0;list.forEach((c,i)=>{if(t+1>=c.atMs)a=i;});
+   buttons.forEach((b,i)=>{b.setAttribute('aria-current',i===a?'true':'false');});nav.dataset.active=String(a);}
+  video.addEventListener('timeupdate',mark);video.addEventListener('seeked',mark);mark();return nav;}
  function download(){if(!result)return;const a=document.createElement('a');a.href=url;a.download=filename(result);document.body.append(a);a.click();a.remove();}
  function leavePresentation(){
   leaving=true;previewController?.abort();controller?.abort();
@@ -193,6 +228,6 @@
   sync();return operation;
  }
  window.addEventListener('floorplan-project-switched',()=>{leavePresentation();clear();});
- window.FloorPlanTourVideo={open:()=>open.click(),get result(){return result;},filename:()=>result?filename(result):null,
+ window.FloorPlanTourVideo={open:()=>open.click(),get result(){return result;},get current(){return current()?result:null;},chapters:()=>chapters(result),identity,filename:()=>result?filename(result):null,
   cancelPreview(){if(!previewController)return false;previewController.abort();return true;},leavePresentation};
 })();
