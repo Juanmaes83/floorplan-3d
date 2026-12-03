@@ -97,3 +97,30 @@ Desde la interfaz: Inicio → ¿En qué trabajas? → Reformas → Piso → Ver 
 - Los rótulos del MP4 quedan en el idioma de la grabación.
 - No hay ficha verificada para chalet, oficina ni comercio en planta baja.
 - La CI normal del SHA queda para la integración.
+
+## Continuidad de #340 · presupuesto del MP4 para el enlace
+
+Rama de Codex `codex/c1-video-limite-b4`. Parte de `f53b69eba36ecd4c020988fd5acb5785094eefd8` integrado con `master@e1e7a4383306436e0319db6d001f97237fd49f72`. El árbol de la composición previa al arreglo es `d9417b30820bc4cd4e5437903f110b0311b8ca4c`. Esta rama conserva la historia de #340. [G7 anterior](https://github.com/Juanmaes83/floorplan-3d/blob/63636785b1da202fe2cfc17be5f336267f2ca485/docs/auditorias/AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md#actualización-del-g7--340-sobre-f53b69eb)
+
+**Flujo.** Entregar → Preparar presentación → Grabar vídeo → Cinematográfico. El grabador usa el límite del enlace de cliente (4.194.304 bytes) y calcula la tasa a partir de la duración del archivo y un margen para el codificador y el contenedor. Mide el MP4 generado y, si excede el límite, hace un intento adicional con una tasa calculada a partir del tamaño real. Conserva formato, resolución, fotogramas por segundo, capítulos y rótulos. Si ambos archivos exceden el límite, el más ligero sigue disponible para descarga. El diálogo explica cómo preparar un recorrido más corto y el enlace mantiene desactivada la opción de incluir ese vídeo.
+
+**Windows · Node 24.14.1 · Playwright 1.62.1 · `RENDER_TIME_SCALE=3`.** Las pruebas de enlace usan almacenamiento simulado.
+
+| Caso | Motor | Resultado |
+| --- | --- | --- |
+| C1-C original, Dormitorio principal y Salón | Chromium 1234 | 27,567 s, 827 fotogramas, 3.709.532 bytes. Archivo revisado igual a descarga, B4 habilitado y vídeo retirado al cambiar la revisión. |
+| C1-C con todas las estancias de ejemplo | Chromium 1243 | 106,8 s, 3.204 fotogramas, 3.515.439 bytes. 16 capítulos y 16 rótulos. Pasan la descarga exacta y la vigencia en B4. |
+| Primer MP4 por encima del límite | Chromium 1243 | 4.194.305 → 2.992.351 bytes. Se muestra el estado de ajuste, hay un solo reintento y el segundo archivo es el revisado y descargado. |
+| Ambos MP4 por encima del límite | Chromium 1243 | 4.194.305 bytes en ambos intentos. Sigue disponible la descarga y B4 queda deshabilitado. |
+
+Los dos controles de tamaño añaden un bloque MP4 válido de relleno `free` al resultado del muxer, solo en una copia local de la prueba. El primero rellena únicamente el primer montaje. El segundo rellena ambos. El binario y las sumas del archivo descargado se comprueban con la misma lógica de C1-C. La variante larga marca todas las filas de estancias del ejemplo en lugar de las dos del caso original.
+
+```bash
+node --test --test-concurrency=1 tests/c1-home-video-capitulos.browser.test.cjs tests/c1-video-cinematografico.browser.test.cjs tests/client-share.browser.test.cjs tests/share-link.browser.test.cjs tests/share-withdraw.browser.test.cjs tests/gov08-s3-expiry.browser.test.cjs tests/tour-video.browser.test.cjs
+node --test --test-concurrency=1 tests/ux08-coexistence.browser.test.cjs tests/g02-dxf.test.cjs tests/g02-dxf.browser.test.cjs tests/story-assist.browser.test.cjs
+node scripts/qa/check-browser-test-coverage.cjs
+```
+
+La primera batería pasa **19/19**. Las pruebas adicionales pasan UX08 2/2, DXF 9/9 y P10 1/1. En Windows, P10 requiere `python3` en la ruta. El primer intento se detuvo con `ENOENT` y la repetición pasó con un alias de Python 3.11.9. La guarda registra **0 archivos sin cobertura**.
+
+**Pendiente.** Actualizar #340 por avance directo desde su SHA actual, si sigue siendo `f53b69eb`. Renovar la CI Linux del nuevo HEAD y decidir la fusión sobre ese SHA. Render por estancia conserva su propia candidata y se compone después como delta independiente.
