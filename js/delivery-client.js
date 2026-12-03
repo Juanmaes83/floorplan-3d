@@ -142,7 +142,8 @@
   if(!visitEntry||mode==='gate')return;
   e.stopImmediatePropagation();
   const layer=[...document.querySelectorAll('dialog[open]')].filter(d=>!d.closest('#deliveryGate')).pop();
-  if(layer||window.RubikNav3D?.closeDestinations()){
+  // NAV-3D · Empezar aquí: una selección de punto pendiente es una capa más: Atrás la cierra antes de salir de la visita.
+  if(layer||window.RubikNav3DStart?.cancel()||window.RubikNav3D?.closeDestinations()){
    layer?.close();history.pushState({rubikVisit:mode},'');return;
   }
   visitEntry=false;leave({fromBack:true});
@@ -178,7 +179,7 @@
   if(mode==='walk'){const pose=window.View3D?.walkPose?.();if(pose)lastPose={pose,identity:identity()};}
   exitImmersive();
   if(visitEntry&&!fromBack){visitEntry=false;skipPop=true;history.back();}
-  clearInterval(watch);window.RubikNav3D?.closeDestinations(false);
+  clearInterval(watch);window.RubikNav3DStart?.cancel();window.RubikNav3D?.closeDestinations(false);
   if(window.FloorPlanPresentation?.active)document.querySelector('#presentationClose')?.click();
   document.querySelector('#walkExit')?.offsetParent&&document.querySelector('#walkExit').click();
   document.querySelector('[data-mode="orbit"]')?.click();
