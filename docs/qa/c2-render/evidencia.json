@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-03T17:33:58.502Z",
+ "generatedAt": "2026-12-03T17:55:08.498Z",
  "ai": "simulada (devuelve la imagen recibida); ningún proveedor real",
  "external": [],
  "errors": [],
@@ -46,5 +46,13 @@
   "comparacionTrasRecapturarVacia": true,
   "despuesMostrados": 1
  },
- "pngIngles": "rubik-sota-example-project-living-room-re33407d8-entrega-1600x1000.png"
+ "pngIngles": "rubik-sota-example-project-living-room-re33407d8-entrega-1600x1000.png",
+ "recorrido": {
+  "capituloElegido": "Dormitorio principal",
+  "tarjetaAlAbrir": "Dormitorio principal",
+  "segundoAntes": 11.8,
+  "segundoAlVolver": 11.8,
+  "focoAlVolver": "tourVideoPrepare",
+  "esperaRecortada_s": 519
+ }
 }

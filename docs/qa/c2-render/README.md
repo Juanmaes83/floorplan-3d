@@ -13,7 +13,7 @@ Este es el recorrido que se pide aceptar:
 4. El mismo flujo se abre desde el Visor 3D (antes de grabar) y desde Entregar.
 5. Al cerrar desde el reproductor, se vuelve al mismo segundo y al mismo botón.
 
-**Recorrido grabado:** [`recorrido-c2.mp4`](recorrido-c2.mp4) (1280 × 800). Va de Presentación a MP4 cinematográfico real, capítulo Dormitorio principal, Render con su tarjeta, Salón y vuelta al mismo segundo. La espera de la grabación del MP4 se recorta. Se genera con `scripts/qa/c2-evidencia.cjs video`.
+**Recorrido grabado:** [`recorrido-c2.mp4`](recorrido-c2.mp4) (1280 × 800, 54,1 s, 1,27 MB). Va de Presentación a MP4 cinematográfico real, capítulo Dormitorio principal, Render con su tarjeta, Salón y vuelta al mismo segundo. La espera de la grabación del MP4 se recorta. Se genera con `scripts/qa/c2-evidencia.cjs video`.
 
 ## Archivos reales de la misma vista y revisión (`archivos/`, `evidencia.json`)
 
