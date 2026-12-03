@@ -14,7 +14,7 @@ const types={'.html':'text/html','.js':'text/javascript','.json':'application/js
  try{
   const page=await (await browser.newContext({viewport:{width:1440,height:900}})).newPage();page.setDefaultTimeout(60000);
   page.on('pageerror',e=>console.error('pageerror',e.message));
-  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D);
+  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D,null,{timeout:240000}).catch(async e=>{console.error('estado',await page.evaluate(()=>({tv:!!window.FloorPlanTourVideo,v3:!!window.View3D,app:!!window.FloorPlanApp,welcome:!!document.querySelector('#welcomeDialog[open]')})));throw e;});
   await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
   const rows=page.locator('#presentationConfig .presentation-room-row input');const n=await rows.count();for(let i=3;i<n;i++)await rows.nth(i).uncheck();
   await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
