@@ -27,8 +27,8 @@ test(`C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entreg
  await page.goto(url);await page.waitForFunction(()=>window.FloorPlanGuideUI&&window.RubikHomeFicha);
  if(lang==='en')await page.evaluate(()=>{if(typeof setLang==='function')setLang('en');else if(typeof LANG==='string')LANG='en';window.FloorPlanGuideUI?.openWelcome?.();});
  await page.locator('#welcomeDialog[open]').waitFor();
- const reformas=page.locator('#welcomeAudience-renovation');await reformas.scrollIntoViewIfNeeded();mobile?await reformas.tap():await reformas.click();
- const ficha=page.locator('#homeFicha');await ficha.waitFor();await page.waitForFunction(()=>!document.getElementById('homeFichaVideo').disabled);
+ const reformas=page.locator('#welcomeAudience-renovation');await reformas.scrollIntoViewIfNeeded();if(await reformas.getAttribute('aria-pressed')!=='true')mobile?await reformas.tap():await reformas.click();
+ const ficha=page.locator('#homeFicha');await ficha.waitFor();await page.waitForFunction(()=>{const b=document.getElementById('homeFichaVideo');return b&&!b.disabled;});
  // Dos elecciones independientes: el tipo cambia y la profesión sigue elegida.
  assert.equal(await page.locator('#homeFichaType-piso').getAttribute('aria-checked'),'true');
  await page.locator('#homeFichaType-oficina').click();assert.equal(await page.locator('#welcomeAudience-renovation').getAttribute('aria-pressed'),'true','la profesión no cambia');
@@ -63,8 +63,10 @@ test(`C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entreg
  await page.locator('.share-chapter').nth(0).click();await page.waitForFunction(()=>document.getElementById('shareTourVideo').currentTime<0.05);
  await shot(page,`c1-entrega-${viewport.width}-${lang}`);
  // Explorar la vivienda: el recorrido del MISMO proyecto y revisión.
- await page.goto(url);await page.locator('#welcomeDialog[open]').waitFor();await page.locator('#welcomeAudience-renovation').click();
- await page.waitForFunction(()=>!document.getElementById('homeFichaVisit')?.disabled);await page.locator('#homeFichaVisit').click();
+ await page.goto(url);await page.locator('#welcomeDialog[open]').waitFor();
+ // Home recuerda la profesión elegida: se pulsa solo si no lo está (pulsarla otra vez la deselecciona).
+ if(await page.locator('#welcomeAudience-renovation').getAttribute('aria-pressed')!=='true')await page.locator('#welcomeAudience-renovation').click();
+ await page.waitForFunction(()=>{const b=document.getElementById('homeFichaVisit');return b&&!b.disabled;});await page.locator('#homeFichaVisit').click();
  await page.waitForURL(/\?demo=recorrido/);await page.waitForFunction(()=>window.RubikHomeEnAccion?.demo?.ready||window.RubikHomeEnAccion?.demo?.error,null,{timeout:180000});
  const live=await page.evaluate(()=>({rev:FloorPlanReviewNotes.versionCode(FloorPlanGuide.revision(FloorPlanApp.project)),id:FloorPlanApp.project.id,err:RubikHomeEnAccion.demo.error}));
  assert.equal(live.err,null);assert.equal(live.rev,m.project.versionCode,'la visita enseña la misma revisión');assert.equal(live.id,m.project.id);
