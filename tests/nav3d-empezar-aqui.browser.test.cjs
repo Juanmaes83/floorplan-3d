@@ -93,7 +93,10 @@ test('Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancela
   s=await st(pop);assert.equal(s.state,'picking','un arrastre que vuelve al origen no elige');assert.equal(s.marker,null);
   let up=await lastUp(pop);assert.equal(up.decision,'drag');assert.ok(up.moved>=35,'registra el recorrido máximo '+up.moved);
   // Clic principal quieto: sí elige, y el punto es el primer impacto con la cámara del toque.
-  s=await pickAt(pop,Lc,false);assert.equal(s.state,'candidate');up=await lastUp(pop);assert.equal(up.decision,'pick');
+  const floorNow=(await grid(pop))['ok:rom_living'];
+  assert.ok(floorNow?.length,'el Salón tiene suelo seleccionable tras el giro');
+  const currentPoint=floorNow[Math.floor(floorNow.length/2)];
+  s=await pickAt(pop,currentPoint,false);assert.equal(s.state,'candidate');up=await lastUp(pop);assert.equal(up.decision,'pick');
   const down=await lastDown(pop);assert.equal(down.hit.kind,'room');assert.ok(Math.abs(down.hit.x-s.spot.x)<=1&&Math.abs(down.hit.y-s.spot.y)<=1,'punto = primer impacto al tocar '+JSON.stringify([down.hit,s.spot]));
   await pop.click('#nav3dStartCancel');await pop.click('#nav3dStartHere');
   // Atrás con la selección abierta: la cierra y la visita sigue en Vista aérea.
