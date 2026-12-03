@@ -59,6 +59,7 @@ Se generan con `scripts/qa/c1-ficha-ejemplo.cjs`, por el flujo del producto: Pro
 | `contract`: C1-B/C agotó 900 s | El MP4 cinematográfico real (≈ 830 fotogramas con SwiftShader) corría dentro de `contract` | C1-B queda en `contract` sin grabar; la grabación real pasa a C1-C, shard `video-cine` |
 | `project-first`: B4 sin `#tourVideoDownload` a 300 s; B3 1440 sin vista previa | Desde el corte 1 se propone Cinematográfico: B3 y B4 grababan el MP4 cinematográfico sin elegirlo | B3 y B4 eligen «Por paradas», su contrato, con traza de fase |
 | `contract`: S3 no podía marcar «Incluir vídeo»; `project-first`: S2 30 s | Los simulacros daban `.result`; el enlace consume `.current` | Simulacros con `result` y `current` (entrada y revisión); S3 comprueba además que un vídeo de otra revisión queda deshabilitado con su aviso |
+| `contract` de `8f1bf1a2`: §8.3 P10 (`story-assist`) sin vista previa a 300 s | La misma causa que B3/B4: grababa sin elegir modo | Elige «Por paradas» (vídeo vigente de la variante) con el mismo ayudante y traza |
 
 ## Resultados (Chromium 1243 headless con SwiftShader, Linux, 4 vCPU, sin `RENDER_TIME_SCALE`)
 
@@ -68,6 +69,7 @@ Se generan con `scripts/qa/c1-ficha-ejemplo.cjs`, por el flujo del producto: Pro
 | `c1-video-cinematografico` · C1-C (grabación real) | **1/1** (634 s; archivo en 604 s): MP4 1280×720 · 30 fps · 27,567 s · 827 fotogramas · 3,37 MB · 5 capítulos · 5 rótulos · descarga = vista previa · B4 vigente · retirada al cambiar la revisión |
 | `tour-video` (B3, Simulator B, SCULPT) | 6/6 (Por paradas: archivo en 7,7–10,3 s) |
 | `share-link` (B4) | 1/1 (Por paradas: archivo en 9,7 s) |
+| `story-assist` (§8.3 P10) | 1/1 (Por paradas: archivo en 9,9 s; 37,7 s) |
 | `share-withdraw` (S2) | 2/2 |
 | `gov08-s3-expiry` (S3) | 4/4 |
 | `client-share` (B1), `professional-entry` + `welcome-capabilities` | 2/2 y 18/18 en `9e38d016` (sin cambios en este delta) |
