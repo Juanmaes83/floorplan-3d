@@ -3168,8 +3168,10 @@ function init(){
   territoryRenderer=FloorPlanTerritoryRenderer.create(THREE,requestFrame);scene.add(territoryRenderer.group);FloorPlanTerritorySession.subscribe(()=>{if(active)syncTerritory();else territoryRenderer.dispose();});
   addEventListener('surface-status', requestFrame);
 
-  const cv = renderer.domElement; let downAt = null, look = null;
+  const cv = renderer.domElement; let downAt = null, look = null, downT = 0, multiTouch = false; const downPtrs = new Set();
   cv.addEventListener('pointerdown', e => {
+    // NAV-3D · Empezar aquí: un gesto con más de un dedo (pellizco, giro) nunca cuenta como toque de selección.
+    if (!downPtrs.size) multiTouch = false; downPtrs.add(e.pointerId); if (downPtrs.size > 1) multiTouch = true; downT = performance.now();
     downAt = [e.clientX, e.clientY]; window.closeDrawers();
     if (touchWalk && !look){ look = {id:e.pointerId, x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); }
   });
@@ -3206,8 +3208,17 @@ function init(){
   };
   cv.addEventListener('pointerup', endF); cv.addEventListener('pointercancel', endF);
 
+  cv.addEventListener('pointercancel', e => { downPtrs.delete(e.pointerId); });
   cv.addEventListener('pointerup', e => {
     const tap = downAt && Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) <= TAP;
+    const wasMulti = multiTouch; downPtrs.delete(e.pointerId);
+    // NAV-3D · Empezar aquí (vista aérea): mientras se elige el punto de partida, un toque o clic deliberado (un dedo, sin
+    // arrastre, breve) lo elige y nada más: ni abre puertas ni selecciona. El arrastre y los gestos múltiples siguen
+    // moviendo la vista aérea (OrbitControls no se toca).
+    if (floorPicker && opt.mode === 'orbit' && !look){
+      if (tap && !wasMulti && e.isPrimary && performance.now() - downT < 700 && !anim) floorPicker(e.clientX, e.clientY);
+      return;
+    }
     if (look?.id === e.pointerId){
       look = null;
       if (tap){ const h = pick(e); if (h?.door && h.dist < 3.5) toggleDoor(h.door); }   // 漫游时点门开关
@@ -4759,7 +4770,7 @@ function setMode(m){
     $('#walkOverlay').style.display = 'flex';
     syncHint3d();
   } else {
-    walkCtl.unlock(); stopTouchWalk(); orbit.enabled = true; clearWaypointMarker();
+    walkCtl.unlock(); stopTouchWalk(); orbit.enabled = true; clearWaypointMarker(); clearStartMarker();
     $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'none';
     syncHint3d();
     orbit.target.set(0, 0, 0); flyTo(isoWhole());
@@ -4817,6 +4828,61 @@ function walkToRoom(id){
  const far=room.poly.reduce((best,p)=>Math.hypot(p[0]-spot[0],p[1]-spot[1])>Math.hypot(best[0]-spot[0],best[1]-spot[1])?p:best,room.poly[0]);
  camera.position.set(wx(spot[0]),1.6,wz(spot[1]));camera.lookAt(wx(far[0]),1.6,wz(far[1]));
  renderer.render(scene,camera);return true;
+}
+// NAV-3D · Empezar aquí. En la vista aérea, la persona elige en la planta visible dónde empieza el paseo.
+// startSpotAt(x, y) valida un punto de pantalla: el PRIMER impacto del rayo (mismos objetos que pick(); vidrio y líneas no
+// cuentan) tiene que ser el suelo de una estancia de la planta activa; el punto, dentro de su polígono; y la cámara del
+// paseo tiene que caber (blocked con el radio de 0,3 m de walkStart/walkToRoom/setWalkPose). Nunca usa groundAt(), que
+// desplaza el punto hasta el muro. Motivos: wall · door · furniture · other-level · outside · no-space · mode · unavailable.
+// walkFrom(spot) vuelve a validar el punto, entra en el paseo y coloca la cámara en él mirando hacia donde miraba la vista
+// aérea. El marcador de partida solo se ve en la vista aérea y no entra en ningún rayo.
+let floorPicker=null,startG=null,startInfo=null;
+const insidePoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
+function startSpotCheck(x,y,roomId){
+ const room=geometry.rooms.find(r=>r.id===roomId);if(!room||room.poly.length<3)return {ok:false,reason:'other-level',x,y};
+ if(!insidePoly([x,y],room.poly))return {ok:false,reason:'outside',x,y,roomId};
+ if(blocked(wx(x),wz(y),.3))return {ok:false,reason:'no-space',x,y,roomId};
+ return {ok:true,x,y,roomId,levelId:geometry.levelId??window.FloorPlanApp?.levelContext?.activeLevelId??null};
+}
+function startSpotAt(cx,cy){
+ if(!active||contextLost||!camera||anim)return {ok:false,reason:'unavailable'};
+ if(opt.mode!=='orbit')return {ok:false,reason:'mode'};
+ const r=renderer.domElement.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return {ok:false,reason:'outside'};
+ ptr.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ptr,camera);
+ for(const h of ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true)){
+  let o=h.object;if(o.material===glassMat||o.isLine||o.isPoints)continue;
+  let v=o;while(v&&v!==scene){if(!v.visible)break;v=v.parent;}if(v&&v!==scene)continue;   // oculto (p. ej. solo del paseo)
+  if(o.userData.door)return {ok:false,reason:'door'};
+  if(o.userData.room)return startSpotCheck(Math.round(h.point.x*1000+OX),Math.round(h.point.z*1000+OY),o.userData.room);
+  while(o&&!o.userData.fid&&o!==scene)o=o.parent;
+  return {ok:false,reason:o?.userData.fid?'furniture':'wall'};
+ }
+ return {ok:false,reason:'outside'};
+}
+function clearStartMarker(){if(!startG)return;startG.traverse(o=>{o.geometry?.dispose();o.material?.dispose?.();});scene?.remove(startG);startG=null;startInfo=null;requestFrame();}
+function setStartMarker(spec){
+ clearStartMarker();if(!spec||!active||contextLost||!scene||!Number.isFinite(spec.x)||!Number.isFinite(spec.y))return false;
+ const g=new THREE.Group(),col=spec.ok===false?0xb4442f:0x1f6f6a,x=wx(spec.x),z=wz(spec.y);g.userData.nav3dStart=true;
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(.3,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));
+ const ring=new THREE.Mesh(new THREE.RingGeometry(.3,.4,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}));
+ for(const m of [disc,ring]){m.rotation.x=-Math.PI/2;m.position.set(x,.03,z);m.renderOrder=4;}
+ const pin=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1.6,12,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.55,depthWrite:false}));pin.position.set(x,.8,z);pin.renderOrder=4;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),new THREE.MeshBasicMaterial({color:col}));head.position.set(x,1.65,z);
+ g.add(disc,ring,pin,head);g.traverse(o=>{o.raycast=()=>{};});
+ scene.add(g);startG=g;startInfo={x:spec.x,y:spec.y,ok:spec.ok!==false};requestFrame();return true;
+}
+function walkFrom(spot){
+ if(!active||contextLost||anim||!spot||!Number.isFinite(spot.x)||!Number.isFinite(spot.y))return {ok:false,reason:'unavailable'};
+ const check=startSpotCheck(spot.x,spot.y,spot.roomId);if(!check.ok)return check;
+ // Mirada inicial: hacia el interior de la estancia elegida (su centro); si el punto ya está en el centro, el rumbo de la vista aérea.
+ const room=geometry.rooms.find(r=>r.id===check.roomId),c=[room.poly.reduce((a,p)=>a+p[0],0)/room.poly.length,room.poly.reduce((a,p)=>a+p[1],0)/room.poly.length];
+ let dx=c[0]-check.x,dy=c[1]-check.y,len=Math.hypot(dx,dy);
+ if(len<800){const dir=new THREE.Vector3();camera.getWorldDirection(dir);dx=dir.x;dy=dir.z;len=Math.hypot(dx,dy);}
+ if(len>1e-3){dx/=len;dy/=len;}else{dx=1;dy=0;}
+ clearStartMarker();setMode('walk');
+ if(opt.mode!=='walk')return {ok:false,reason:'mode'};
+ if(!setWalkPose({x:check.x,y:check.y,dx,dy,pitch:0}))return {ok:false,reason:'no-space'};
+ return {...check,dx,dy};
 }
 // NAV-3D: la entrada. Solo la puerta de entrada REAL del plano (door.entry); sin ella no se inventa otra. Mismo criterio
 // que walkStart: un punto libre a 0,5–1,2 m del umbral, mirando hacia dentro. entranceSpot() no mueve nada: es el punto
@@ -6238,6 +6304,9 @@ Object.assign(window.View3D,{setWhiteModel:navSetWhite,setAllDoors:navSetAllDoor
 // NAV-3D Waypoint: «Volver a la entrada» (solo la entrada real) y si el plano tiene una.
 window.View3D.walkToEntrance=walkToEntrance;window.View3D.entranceSpot=entranceSpot;
 window.View3D.setWaypointMarker=setWaypointMarker;
+// NAV-3D · Empezar aquí (ver startSpotAt/walkFrom).
+Object.assign(window.View3D,{startSpotAt,walkFrom,setStartMarker,clearStartMarker,setFloorPicker:fn=>{floorPicker=typeof fn==='function'?fn:null;}});
+Object.defineProperty(window.View3D,'startMarker',{get:()=>startG?{...startInfo,visible:startG.visible&&!!startG.parent,pickable:false}:null});
 Object.defineProperty(window.View3D,'waypointMarker',{get:()=>waypointG?{...waypointInfo,visible:waypointG.visible&&!!waypointG.parent,children:waypointG.children.length,pickable:false}:null});
 Object.defineProperty(window.View3D,'hasEntrance',{get:()=>!!geometry?.doors?.some(d=>d.entry)});
 Object.defineProperty(window.View3D,'navState',{get:()=>({active,available:active&&!contextLost,mode:opt.mode,roof:!!opt.roof,roofStatus:roofResult?.status||'unavailable',roofReason:roofResult?.reason||null,
@@ -6375,7 +6444,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- NAV3D V1 · Navegación 3D profesional (Ola 2 · corte 2a): panel de modos, plantas, estancias y visualización y
      minimapa del paseo. Solo estado temporal de la vista 3D; no escribe en el proyecto. -->
 <link rel="stylesheet" href="css/nav3d.css">
-<script src="js/label-layout-core.js"></script><script src="js/rubik-labels.js"></script><script src="js/nav3d-core.js"></script><script src="js/nav3d-waypoint.js"></script><script src="js/nav3d-ui.js"></script>
+<script src="js/label-layout-core.js"></script><script src="js/rubik-labels.js"></script><script src="js/nav3d-core.js"></script><script src="js/nav3d-waypoint.js"></script><script src="js/nav3d-ui.js"></script><script src="js/nav3d-start.js"></script>
 <!-- UX-12 + UX-13 · amueblamiento inteligente V1 (propuesta por estancia; solo se guarda al «Aplicar», en un paso del commit) -->
 <script src="js/smart-furnishing-core.js"></script><script src="js/smart-furnishing-ui.js"></script>
 <!-- MUE-01 «Traer mi mueble» y FOT-01 «Reformar desde fotografía» (Ola 3, preparación). Fotos solo en este navegador
