@@ -18,7 +18,7 @@ const shot=async(page,name)=>{if(!SHOTS)return;await require('node:fs/promises')
 before(async()=>{srv=await K.serve();browser=await K.launch();const c=await browser.newContext(),p=await c.newPage();await p.goto(srv.url+'index.html');caps=await K.capabilities(p);await c.close();
  console.log(`# ${E} ${browser.version()} · ${JSON.stringify(caps)}`);});
 after(async()=>{await browser?.close();await srv?.close();});
-const need=(t,what)=>{const miss=what.filter(k=>!caps[k]);if(miss.length){t.skip(`${E}: el navegador no ofrece ${miss.join(', ')} (cubierto por X0/X3)`);return true;}return false;};
+const need=(t,what)=>{const miss=what.filter(k=>!caps[k]);if(miss.length){t.skip(`${E}: este navegador no ofrece ${miss.join(', ')}; la salida sin 3D la comprueba X0 y la salida sin H.264, X3 en un navegador con 3D`);return true;}return false;};
 async function open(t,opts={}){const ctx=await K.context(browser,{viewport:{width:1440,height:900},...opts});t.after(()=>ctx.close());const page=await ctx.newPage(),g=await K.guard(page,srv.url);page.setDefaultTimeout(240000);
  await page.goto(srv.url);await (opts.mobile?page.locator('#welcomeExample').tap():page.locator('#welcomeExample').click());await page.waitForFunction(()=>window.RubikRenderFlow&&window.FloorPlanApp?.project);return {ctx,page,g};}
 const settled=page=>page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:300000});
