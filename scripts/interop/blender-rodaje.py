@@ -767,6 +767,28 @@ def sitio_placa(poly, w, hgt, cc):
             if m > best[0] + 1e-6 or (abs(m - best[0]) < 1e-6 and m >= 0 and (x - cc["x"]) ** 2 + (y - cc["y"]) ** 2 < (best[1] - cc["x"]) ** 2 + (best[2] - cc["y"]) ** 2): best = (m, x, y)
     return {"x": best[1], "y": best[2]} if best[0] >= 0 else cc
 
+FUNDIDO = 6       # fotogramas de fundido de entrada y de salida de cada rótulo de grupo
+RELEVO_HUECO = 2  # fotogramas sin ningún rótulo entre uno y el siguiente
+
+def relevo_rotulos(S, fps, grupos):
+    """Calendario del relevo de rótulos de «Pieza a pieza» (puro: sin Blender). Por grupo, «Llegan …» desde que empieza su
+    plano hasta el corte (1,1 s antes del final) y «… encajados» desde el corte + RELEVO_HUECO hasta el final. Cada rótulo
+    se ve (opacidad > 0) en [on, off − 1]: a off ya es 0. Uno termina antes de que aparezca el siguiente: entre el off de uno
+    y el on del siguiente hay al menos un fotograma sin rótulo. Si el guion no deja sitio, falla en vez de solapar."""
+    out = []
+    for sh, llega, hecho in grupos:
+        if sh not in S: continue
+        a, b = S[sh]; cut = b - int(1.1 * fps)
+        out += [{"grupo": sh, "texto": llega, "on": a, "off": cut}, {"grupo": sh, "texto": hecho, "on": cut + RELEVO_HUECO, "off": b}]
+    for r in out:
+        if r["off"] - r["on"] < 2 * FUNDIDO: raise SystemExit(f"rótulo «{r['texto']}» demasiado corto para sus fundidos: {r}")
+    for x, y in zip(out, out[1:]):
+        if not (x["off"] < y["on"]): raise SystemExit(f"rótulos solapados: «{x['texto']}» {x} y «{y['texto']}» {y}")
+    return out
+
+RELEVO = []        # calendario efectivo del último rodaje (va al informe)
+PIEZAS = {}        # identificadores de las piezas animadas por papel (va al informe: correspondencia con el modelo)
+
 def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared):
     """«Pieza a pieza» por grupos (28/11): el espectador ve QUÉ grupo llega (rótulo fijo en pantalla con su número real de piezas),
     DÓNDE encaja (huella de destino en color de acento sobre la planta, desde que empieza el grupo hasta que cada pieza encaja) y QUÉ
@@ -818,7 +840,7 @@ def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
               ("furniture", f"Llega el mobiliario · {n_obj} piezas", "Mobiliario encajado")]
     def fade(m, f_on, f_off, amax):  # opacidad 0 → amax en 6 fotogramas y vuelta; la escala no cambia (antes se encogía)
         a = m.node_tree.nodes.get("Principled BSDF").inputs["Alpha"]
-        for f, v in ((0, 0.0), (max(0, f_on - 1), 0.0), (f_on + 6, amax), (f_off - 6, amax), (f_off, 0.0)):
+        for f, v in ((0, 0.0), (max(0, f_on - 1), 0.0), (f_on + FUNDIDO, amax), (f_off - FUNDIDO, amax), (f_off, 0.0)):
             a.default_value = v; a.keyframe_insert("default_value", frame=f)
     def rotulo(body, f_on, f_off):
         cu = bpy.data.curves.new("RUBIK_grupo_txt", "FONT"); cu.body = body; cu.align_x = "LEFT"; cu.align_y = "CENTER"; cu.size = .028
@@ -835,10 +857,10 @@ def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
                 ob_.scale = v; ob_.keyframe_insert("scale", frame=f)
         mt = txt.copy(); mf = fondo.copy(); t.data.materials[0] = mt; pl.data.materials[0] = mf
         fade(mt, f_on, f_off, 1.0); fade(mf, f_on, f_off, .72)
-    for sh, llega, hecho in grupos:
-        if sh not in S: continue
-        a, b = S[sh]; cut = b - int(1.1 * fps)
-        rotulo(llega, a, cut + 3); rotulo(hecho, cut - 3, b)
+    # Relevo secuencial (paso 12: «Llegan …» y «… encajados» se fundían a la vez ~6 fotogramas): calendario puro y verificado.
+    RELEVO[:] = relevo_rotulos(S, fps, grupos)
+    for r in RELEVO: rotulo(r["texto"], r["on"], r["off"])
+    PIEZAS.clear(); PIEZAS.update({role: sorted({str(o.get("rubik_id")) for o in by.get(role, []) if o.get("rubik_id")}) for role in ("wall", "opening", "opening-leaf", "object", "room")})
     declared.append(f"montaje por grupos: rótulo en pantalla por grupo (suelos {n_rooms}, muros {len(ws)}, huecos/carpinterías {n_op}, muebles {n_obj}); "
                     f"{nghost} volúmenes de destino (caja real de cada pieza: relleno translúcido y contorno de aristas en acento) en su sitio final; rótulos con fundido de opacidad, visibles desde que empieza su grupo hasta que la pieza encaja")
 
@@ -1305,7 +1327,8 @@ def main():
                               "blender": bpy.app.version_string, "cycles": bpy.app.version_string, "os": platform.platform()},
                 "package": {"manifestSha256": hashlib.sha256((pkg / "manifest.json").read_bytes()).hexdigest()},
                 **({"guion": ({"efecto": GUION["effect"], "perfil": pname, "segundos": GUION["seconds"], "fotogramas": GUION["frames"], "revision": GUION.get("revision"), "sha256": GUION["_sha256"]} if GUION else None),
-                "pelicula": {"modulo": "Película del proyecto", "formato": ("Maqueta abierta" if GUION else "Del plano a la vivienda"), "timelineSha256": TL["_sha256"],
+                **({"rotulosGrupo": RELEVO, "piezasAnimadas": PIEZAS} if RELEVO else {}),
+                "pelicula": {"modulo": "Película del proyecto", "formato": ({"maqueta-abierta": "Maqueta abierta", "pieza-a-pieza": "Pieza a pieza", "desde-el-paisaje": "Desde el paisaje"}.get(GUION["effect"], GUION["effect"]) if GUION else "Del plano a la vivienda"), "timelineSha256": TL["_sha256"],
                                  "planos": [{k: x.get(k) for k in ("id", "seconds", "frames", "camera")} for x in TL["shots"]], "omisiones": TL.get("omissions", []),
                                  "conciliacion": TL.get("reconcile"), "audio": None}} if TL else {}),
                 "script": {"sha256": hashlib.sha256(HERE.read_bytes()).hexdigest()}})
