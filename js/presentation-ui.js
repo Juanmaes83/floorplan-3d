@@ -1047,6 +1047,10 @@
    // A short card scrolls its body (the header never moves): bring the stops row into it.
    // Kept in view as the body content changes, but never during a batch, whose controls must stay put.
    if(!batchActive&&matchMedia('(max-height: 500px)').matches&&body.scrollHeight>body.clientHeight){const c=body.getBoundingClientRect(),r=stops.getBoundingClientRect();if(r.bottom>c.bottom)body.scrollTop+=r.bottom-c.bottom+4;}
+  }else if(current&&!batchActive&&body.scrollHeight>body.clientHeight){
+   // Desktop card: the professional's tools stack above the stops and can make the body taller than the card.
+   // The active stop stays in view by scrolling the body only (the header and «Volver a editar» never move).
+   const c=body.getBoundingClientRect(),r=current.getBoundingClientRect();if(r.bottom>c.bottom)body.scrollTop+=r.bottom-c.bottom+4;else if(r.top<c.top)body.scrollTop-=c.top-r.top+4;
   }
   if(active&&overlay.dataset.moving!=='true')renderMinimap();
  }

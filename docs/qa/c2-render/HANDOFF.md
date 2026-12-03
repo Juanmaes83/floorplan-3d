@@ -3,7 +3,7 @@
 - **Encargo:** `ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md` (`89b521cb`) y su referencia anterior `5bda9361`.
 - **Auditoría:** `AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md` (`be6e8820`).
 - **Rama:** `claude/c2-render-estilos`. Incluye #340 (`0464ab12`) por fusión (`05d082ff`); la base de master es `e1e7a438`.
-- **Estado:** candidata completa y validada en Chromium, Firefox y WebKit, con pruebas y evidencia en [README.md](README.md). El delta para la PR propia está en [DELTA.md](DELTA.md). #340 ya está en master (`0cb5c683`, el mismo árbol que `0464ab12`) y el delta se compone sin conflictos. Sin PR: espera la orden del propietario.
+- **Estado:** PR en borrador [#342](https://github.com/Juanmaes83/floorplan-3d/pull/342) desde `claude/c2-render-por-estancia` sobre master `0cb5c683`, con el delta exclusivo de Render ([DELTA.md](DELTA.md)). Esta rama conserva la evidencia pesada y el mismo árbol más esa evidencia. Pruebas y matriz en [README.md](README.md). Ruta de móvil físico preparada en [MOVIL-FISICO.md](MOVIL-FISICO.md) (NOT_RUN). Sin fusión: la decide el propietario sobre el SHA exacto.
 
 ## Bloqueos de la auditoría y su corrección
 
@@ -42,8 +42,32 @@ Correcciones de prueba que pidió la auditoría:
 
 `js/render-flow-ui.js` aplica la misma regla a PNG, vista limpia, 4K y ZIP. C2-G la cubre durante la espera.
 
+## Relevo nocturno del 03/12/2026 (C2.1)
+
+**CI de la cabeza `7c92b5d1` de #342.** 94 checks en verde al cierre de esta nota, con `project-first`, `delivery-image`, los cuatro `cruzado` (Firefox y WebKit, escritorio y móvil) y `video` entre ellos. Un fallo reproducible:
+
+| Check | Síntoma | Causa | Corrección |
+|---|---|---|---|
+| [`presentation-regressions (presentation)`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47210109320/job/144624909054) · R2 P16 1440×900 | La parada activa queda bajo el borde de la tarjeta de la Presentación (`stop.bottom` 894,5 > `card.bottom` 882) | El acceso «Preparar entrega de esta vista» de Render añade una fila a las herramientas del profesional, que en escritorio se apilan sobre las paradas. En master pasa con unos 40 px de margen; con Contexto exterior y Material visibles fallaría igual | `js/presentation-ui.js`: en la tarjeta de escritorio, el cuerpo se desplaza lo justo para mantener la parada activa a la vista (la cabecera y «Volver a editar» no se mueven). Móvil y pantallas bajas conservan su regla. Nunca durante un lote |
+
+Reproducción local, Chromium 153: P16 1440×900 falla en `7c92b5d1` y pasa con la corrección. P16, 5/5 en los cuatro tamaños y en la variante de idioma.
+
+**Pruebas locales sobre el árbol de `7c92b5d1`** (Chromium 153, Linux, render por CPU):
+
+| Suite | Resultado |
+|---|---|
+| `c2-render-estancia` (C2-A…G) | 8/8 en 919 s |
+| `ai-render`, `render-ia-resolucion`, `scene-export` | 1/1, 2/2 y 8/8 |
+| `c2-render-cruzado` X1, X4, X5 | 3/3 |
+| `delivery-image`, `ai-render-api`, `render-styles` | 6/6, 14/14 y 3/3 |
+
+**Qué queda acreditado.** La regresión de descarga obsoleta al cambiar de proyecto, de revisión o de diálogo durante la espera (C2-G). La coherencia de encuadre entre previa, PNG, ZIP y fuente de la IA, comparada por bytes (C2-A). La IA sigue simulada.
+
+**Móvil físico: NOT_RUN.** No hay teléfono en este entorno. La ruta capítulo de vídeo → Preparar entrega → revisar encuadre y descargar → volver al mismo segundo y control está en [MOVIL-FISICO.md](MOVIL-FISICO.md), con la Preview del SHA y lo que hay que anotar.
+
 ## Siguiente paso
 
-1. Con la orden del propietario, componer **solo el delta de Render** sobre master `0cb5c683` siguiendo [DELTA.md](DELTA.md). Entregar la PR en borrador con SHA, árbol, base, diff, comandos, resultados y enlaces de CI.
-2. Codex repite G7 sobre ese SHA: CI `contract`, `project-first` y los shards `render-estancia` y `render-cruzado`.
-3. Cortes posteriores, cada uno con su alcance demostrado: clip independiente, Dibujo vivo, películas Blender, Blueprint, Despiece y Evolución.
+1. Codex repite G7 sobre la nueva cabeza de #342: CI `contract`, `project-first`, `presentation-regressions (presentation)` y los shards `render-estancia` y `render-cruzado`.
+2. Codex o Juanma ejecutan [MOVIL-FISICO.md](MOVIL-FISICO.md) en un Android y un iPhone sobre la Preview de esa cabeza.
+3. Con ambas cosas, Juanma decide la fusión del SHA exacto. Producción es otra decisión.
+4. Cortes posteriores, cada uno con su alcance demostrado: clip independiente, Dibujo vivo, películas Blender, Blueprint, Despiece y Evolución.
