@@ -3,7 +3,7 @@
 - **Encargo:** `ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md` (`89b521cb`) y su referencia anterior `5bda9361`.
 - **Auditoría:** `AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md` (`be6e8820`).
 - **Rama:** `claude/c2-render-estilos`. Incluye #340 (`0464ab12`) por fusión (`05d082ff`); la base de master es `e1e7a438`.
-- **Estado:** candidata completa y validada en Chromium, Firefox y WebKit, con pruebas y evidencia en [README.md](README.md). El delta para la PR propia está en [DELTA.md](DELTA.md). Sin PR: espera a que #340 entre en master.
+- **Estado:** candidata completa y validada en Chromium, Firefox y WebKit, con pruebas y evidencia en [README.md](README.md). El delta para la PR propia está en [DELTA.md](DELTA.md). #340 ya está en master (`0cb5c683`, el mismo árbol que `0464ab12`) y el delta se compone sin conflictos. Sin PR: espera la orden del propietario.
 
 ## Bloqueos de la auditoría y su corrección
 
@@ -37,6 +37,6 @@ Correcciones de prueba que pidió la auditoría:
 
 ## Siguiente paso
 
-1. Cuando se fusione #340, componer **solo el delta de Render** sobre master siguiendo [DELTA.md](DELTA.md). Entregar la PR en borrador con SHA, árbol, base, diff, comandos, resultados y enlaces de CI.
+1. Con la orden del propietario, componer **solo el delta de Render** sobre master `0cb5c683` siguiendo [DELTA.md](DELTA.md). Entregar la PR en borrador con SHA, árbol, base, diff, comandos, resultados y enlaces de CI.
 2. Codex repite G7 sobre ese SHA: CI `contract`, `project-first` y los shards `render-estancia` y `render-cruzado`.
 3. Cortes posteriores, cada uno con su alcance demostrado: clip independiente, Dibujo vivo, películas Blender, Blueprint, Despiece y Evolución.

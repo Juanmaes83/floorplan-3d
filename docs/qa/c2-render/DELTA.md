@@ -1,6 +1,8 @@
 # Corte 2 · Render por estancia · delta para su propia PR
 
-**Estado:** el delta está preparado, pero no hay PR. Se abrirá cuando #340 (`claude/c1-home-video-capitulos`, cabeza `0464ab122e6f6bbe1cc8dffcead27cb15eb17646`) entre en master. La espera solo afecta a la integración. La validación de esta rama ya está hecha y publicada.
+**Estado:** el delta está preparado. No hay PR abierta: espera la orden del propietario.
+
+#340 se fusionó el 03/12/2026 a las 20:43 UTC con la cabeza `0464ab122e6f6bbe1cc8dffcead27cb15eb17646` y el commit de fusión `0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`. El árbol de master (`b5422d5b`) es **idéntico** al de `0464ab12`. Por eso el delta aplicado sobre master da exactamente el árbol de la cabeza de esta rama, comprobado abajo, sin conflictos.
 
 ## Qué es el delta
 
@@ -54,7 +56,7 @@ Antes de publicar, el delta se aplicó con `git apply --index --3way` sobre `046
 - Se aplicó sin conflictos y el árbol resultante es **idéntico** al de la cabeza publicada.
 - La guarda de cobertura queda en 229 archivos, 114 en el manifiesto y 0 sin cubrir.
 - Sobre master `e1e7a438` sin #340, `git apply --check` falla en `js/tour-video-ui.js` y `tests/regression-partitions.json`. Es la dependencia esperada.
-- Tamaño del delta (comprobado en `622077fe`): 56 archivos, +1935/−24 líneas. El producto son 11 archivos (+527/−23); el resto son pruebas y evidencia.
+- Tamaño del delta (comprobado en `469553e2`): 56 archivos, +1957/−24 líneas. El `sha256` del parche binario es `510648c7…c7f5a9`. El producto son 11 archivos (+527/−23); el resto son pruebas y evidencia.
 
 Repetir esta comprobación con la cabeza final antes de abrir la PR:
 
