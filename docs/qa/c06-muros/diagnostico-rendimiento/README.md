@@ -30,7 +30,7 @@
      - Editor en reposo durante 5 s: unos 0,02 s de tarea en ambos.
      - Uso (selecciones y paso a 3D): 14,8 y 17,9 s de tarea en master; 14,8 y 14,2 s en C-06.
    - **Sin ralentizar la CPU.** `language-home-navigation` + `consolidacion-transversal`: master 156 y 159 s; C-06 151 y 160 s.
-   - **Prueba del dron, «SCULPT plan and drone…».** Es la de mayor aumento en CI (492 → 1038 s). Ver la sección siguiente.
+   - **Prueba del dron, «SCULPT plan and drone…»** (la de mayor aumento en CI, 492 → 1038 s): master 860 s y C-06 834 s. Ver la sección siguiente.
 
 ## Conclusión y límite
 
@@ -47,4 +47,4 @@ NODE_PATH=$PW/node_modules CHROME=$PW/browsers/chromium-1234/chrome-linux64/chro
   node --test --test-name-pattern='SCULPT plan and drone' tests/tour-video.browser.test.cjs
 ```
 
-Resultado: **master 860 s (1/1 en verde)**; candidata **en curso** al publicar este relevo (12:23 UTC).
+Resultado: **master 860 s y candidata 834 s**, 1/1 en verde las dos. En CI esta prueba pasó de 492 a 1038 s; en la misma máquina y con el mismo Chromium, C-06 no es más lenta que master. Confirma que el aumento de CI venía de la máquina, no del producto.
