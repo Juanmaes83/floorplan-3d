@@ -154,6 +154,9 @@
    video.setAttribute('aria-label',tx('Vista previa del vídeo del recorrido','Tour video preview','路线视频预览'));
    const meta=el('p',`${result.extension.toUpperCase()} · ${result.width}×${result.height} · ${seconds(result.durationMs)} · ${result.drone?tx('Vuelo de dron','Drone flight','无人机航拍'):result.stops+' '+tx('paradas','stops','个停留点')} · ${sizeText(result.blob.size)}`,dialog,'tour-video-meta');meta.id='tourVideoMeta';
    if(!status.textContent)status.textContent=tx('Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.','Check the video before downloading it: it is exactly the file that is downloaded.','下载前请检查视频：它就是将要下载的文件。');
+     if(result.blob.size>window.FloorPlanShareLink?.videoLimitBytes){
+      el('p',tx('Puedes descargar este vídeo. Supera los 4 MB del enlace de cliente. Para incluirlo, graba un recorrido con menos estancias.','You can download this video. It exceeds the 4 MB client link limit. To include it, record a tour with fewer rooms.','可以下载此视频。它超过客户链接的 4 MB 限制。如需包含视频，请录制房间较少的路线。'),dialog,'tour-video-meta');
+     }
    chapterList(dialog,video,result,meta);
    if(!current()){const st=el('p',tx('Este vídeo es de otra revisión del proyecto: vuelve a grabarlo para entregarlo con los cambios.','This video belongs to another revision of the project: record it again to deliver it with the changes.','此视频属于项目的另一个版本：请重新录制以交付最新内容。'),dialog,'tour-video-stale');st.id='tourVideoStale';st.setAttribute('role','status');}
    const dl=btn(tx('Descargar vídeo','Download video','下载视频'),actions,'btn primary');dl.id='tourVideoDownload';dl.onclick=download;
@@ -173,7 +176,7 @@
   draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');sync();
   dialog.querySelector('#tourVideoCancel')?.focus();
   const avance=(k,l)=>{const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`正在导出 ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
-  try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
+   try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone,maxBytes:window.FloorPlanShareLink?.videoLimitBytes}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
    if(leaving)return;
    if(!r.blob.size)throw Error(tx('El navegador no generó ningún fotograma. Vuelve a intentarlo.','The browser produced no frames. Try again.','浏览器未生成任何帧，请重试。'));
    clear();result=Object.assign(r,{entryId:app.entryId,revision:window.FloorPlanGuide?.revision?.(app.project)??null})/* §8.2: el vídeo sabe de qué entrada y revisión es */;url=URL.createObjectURL(r.blob);controller=null;draw('done');dialog.querySelector('#tourVideoDownload')?.focus();}

@@ -132,36 +132,52 @@
   ctx.fillStyle='#fff';ctx.fillText(text,x,y);ctx.restore();return text;}
  function cubrir(ctx,source,w,h){const sw=source.width,sh=source.height;if(!sw||!sh)return;const k=Math.max(w/sw,h/sh),cw=w/k,ch=h/k;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.drawImage(source,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);}
  /** Exportación determinista: cada fotograma se renderiza en su instante exacto del guion. */
- function exportar({width=1280,height=720,fps=30,signal,onProgress,drone=false,rotulos=true,targetBytes=3.8e6}={}){
+ function exportar({width=1280,height=720,fps=30,signal,onProgress,drone=false,rotulos=true,targetBytes=3.8e6,maxBytes=Infinity}={}){
   return sesion(tx('Ya hay una grabación en curso.','A recording is already running.','已有录制在进行。'),async alLimpiar=>{
    const cfg=await configuracion(width,height,fps);if(!cfg)throw Object.assign(Error(tx('Este navegador no puede exportar el recorrido cinematográfico (sin WebCodecs H.264).','This browser cannot export the cinematic tour (no WebCodecs H.264).','此浏览器无法导出电影式路线（无 WebCodecs H.264）。')),{code:'NO_WEBCODECS'});
    const source=document.querySelector('#view3d canvas');if(!source)throw Error(tx('Vista 3D no disponible.','3D view not available.','三维视图不可用。'));
    const {plan,views,shots,A}=await preparar(alLimpiar,{signal,drone,outputAspect:width/height});
-   // Corte 1 · C: el enlace con vídeo (B4) admite hasta 4 MB. La tasa se ajusta a la duración del guion para quedar por
-   // debajo de ~3,8 MB, entre 1,2 y 6 Mbit/s (los movimientos de cámara son lentos). Se informa en el resultado.
-   cfg.bitrate=Math.round(Math.max(1.2e6,Math.min(6e6,(targetBytes*8/Math.max(1,plan.duration))*.9)));
    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
-   const times=plan.frameTimes(fps),samples=[],captions=new Map();let avcC=null,failure=null;const t0=performance.now();
-   const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta?.decoderConfig?.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);samples.push({data:d,key:chunk.type==='key',ts:chunk.timestamp});},error:e=>{failure=e;}});
-   alLimpiar(()=>{if(enc.state!=='closed')enc.close();});
-   enc.configure(cfg);
-   for(let i=0;i<times.length;i++){
-    if(signal?.aborted)throw abortError();if(failure)throw failure;
-    // Un fotograma basta: aplicar() pide el render (requestFrame) antes de nuestro rAF, así que en ese mismo fotograma
-    // la escena ya está dibujada (preserveDrawingBuffer). SB-03 comprueba que lo exportado es lo que muestra la vista.
-    A.aplicar(plan,times[i]);await unFotograma();cubrir(ctx,source,width,height);
-    if(rotulos&&!drone){const r=rotulo(ctx,plan,times[i],width,height,{reducedMotion:plan.reducedMotion});if(r&&!captions.has(r))captions.set(r,Math.round(times[i]*1000));}
-    const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});try{enc.encode(vf,{keyFrame:i%fps===0});}finally{vf.close();}
-    while(enc.encodeQueueSize>6){if(failure)throw failure;await new Promise(r=>setTimeout(r,5));}
-    if(i%3===0)onProgress?.(i/times.length,plan.at(times[i]).shot.label);}
-   await enc.flush();if(failure)throw failure;
-   if(!avcC||samples.length!==times.length)throw Error(tx('El codificador no devolvió todos los fotogramas: no se ha guardado nada.','The encoder did not return every frame: nothing was kept.','编码器未返回全部帧：未保存任何内容。'));
-   samples.sort((a,b)=>a.ts-b.ts);
-   const blob=new Blob([window.FloorPlanConstructionMp4.mux({width,height,fps,samples,avcC})],{type:'video/mp4'});
+   const times=plan.frameTimes(fps),t0=performance.now();
+   async function codificar(bitrate,progress){
+    const samples=[],captions=new Map();let avcC=null,failure=null;
+    const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta?.decoderConfig?.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);samples.push({data:d,key:chunk.type==='key',ts:chunk.timestamp});},error:e=>{failure=e;}});
+    try{
+     enc.configure({...cfg,bitrate});
+     for(let i=0;i<times.length;i++){
+      if(signal?.aborted)throw abortError();if(failure)throw failure;
+      // aplicar() pide el render antes de nuestro rAF. En ese fotograma la escena ya está dibujada.
+      A.aplicar(plan,times[i]);await unFotograma();cubrir(ctx,source,width,height);
+      if(rotulos&&!drone){const r=rotulo(ctx,plan,times[i],width,height,{reducedMotion:plan.reducedMotion});if(r&&!captions.has(r))captions.set(r,Math.round(times[i]*1000));}
+      const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});try{enc.encode(vf,{keyFrame:i%fps===0});}finally{vf.close();}
+      while(enc.encodeQueueSize>6){if(signal?.aborted)throw abortError();if(failure)throw failure;await new Promise(r=>setTimeout(r,5));}
+      if(i%3===0)progress?.(i/times.length,plan.at(times[i]).shot.label);
+     }
+     await enc.flush();if(signal?.aborted)throw abortError();if(failure)throw failure;
+    }finally{if(enc.state!=='closed')enc.close();}
+    if(!avcC||samples.length!==times.length)throw Error(tx('El codificador no devolvió todos los fotogramas: no se ha guardado nada.','The encoder did not return every frame: nothing was kept.','编码器未返回全部帧：未保存任何内容。'));
+    samples.sort((a,b)=>a.ts-b.ts);
+    const blob=new Blob([window.FloorPlanConstructionMp4.mux({width,height,fps,samples,avcC})],{type:'video/mp4'});
+    return {blob,bitrate,captions:[...captions].map(([label,firstMs])=>({label,firstMs}))};
+   }
+   // Reservar margen para el contenedor y las desviaciones del codificador usando la duración real del archivo.
+   const bytes=Math.min(targetBytes,maxBytes);
+   const bitrate=Math.max(1,Math.floor(Math.min(6e6,bytes*8/Math.max(1,times.length/fps)*.9)));
+   let output=await codificar(bitrate,onProgress);
+   if(output.blob.size>maxBytes&&bitrate>1){
+    // Un solo intento adicional según el tamaño medido. Conserva el vídeo descargable si el navegador no logra ajustarlo.
+    const retryBitrate=Math.max(1,Math.floor(bitrate*bytes*.9/output.blob.size));
+    const retryLabel=tx('Ajustando el tamaño para el enlace','Adjusting the size for sharing','正在调整分享文件大小');
+    onProgress?.(0,retryLabel);
+    try{
+     const retry=await codificar(retryBitrate,k=>onProgress?.(k,retryLabel));
+     if(retry.blob.size<output.blob.size)output=retry;
+    }catch(error){if(signal?.aborted)throw abortError();console.warn('[presentation-film] ajuste de tamaño',error);}
+   }
    // Duración del ARCHIVO: fotogramas × 1/fps. Los fotogramas son los instantes 0, 1/fps, … del guion más el instante
    // final exacto, así que el archivo dura entre el guion y el guion + 2/fps (p. ej. 29,13 s → 875 fotogramas = 29,167 s).
-   return {blob,type:'video/mp4',extension:'mp4',container:'mp4-indexed',width,height,fps,frames:times.length,durationMs:Math.round(times.length*1000/fps),scriptMs:Math.round(plan.duration*1000),stops:Object.keys(views).length,
-    drone,bitrate:cfg.bitrate,marks:marcas(plan),captions:[...captions].map(([label,firstMs])=>({label,firstMs})),plan:{duration:plan.duration,shots:plan.shots.map(s=>({kind:s.kind,label:s.label,t0:s.t0,t1:s.t1})),cuts:plan.cuts,reducedMotion:plan.reducedMotion},elapsedMs:Math.round(performance.now()-t0),guion:shots.map(s=>s.kind)};});}
+   return {...output,type:'video/mp4',extension:'mp4',container:'mp4-indexed',width,height,fps,frames:times.length,durationMs:Math.round(times.length*1000/fps),scriptMs:Math.round(plan.duration*1000),stops:Object.keys(views).length,
+    drone,marks:marcas(plan),plan:{duration:plan.duration,shots:plan.shots.map(s=>({kind:s.kind,label:s.label,t0:s.t0,t1:s.t1})),cuts:plan.cuts,reducedMotion:plan.reducedMotion},elapsedMs:Math.round(performance.now()-t0),guion:shots.map(s=>s.kind)};});}
  /** Diagnóstico de solo lectura (QA y revisión): la imagen del lienzo 3D en el instante t del guion, con el MISMO
   *  aplicador que la exportación. Restaura la vista. */
  function fotograma(t,{reducedMotion=reduce()}={}){

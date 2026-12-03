@@ -226,5 +226,5 @@
     focusAfter('#shareStoreTitle');}
    catch(err){confirming=null;draw(err.message);}};
  }
- window.FloorPlanShareLink={open,publish,withdraw,get last(){return last;}};
+ window.FloorPlanShareLink={open,publish,withdraw,get videoLimitBytes(){return LIMIT;},get last(){return last;}};
 })();
