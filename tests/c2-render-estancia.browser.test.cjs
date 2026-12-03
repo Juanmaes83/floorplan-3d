@@ -217,7 +217,7 @@ test('C2-D · Edificio de dos plantas con la misma estancia: vista de otra plant
  let s=await state(page);
  // Por planta e ID, no por un orden fijo: la planta baja tiene más estancias (auditoría del 03/12/2026).
  assert.deepEqual(s.cards.filter(c=>c.scope==='level').map(c=>[c.label,c.levelName]),[['Vista general','Planta baja'],['Vista general','Planta primera']]);
- const kitchens=s.cards.filter(c=>c.scope==='room'&&c.stopId==='room:'+shared);
+ const kitchens=s.cards.filter(c=>c.scope==='room'&&c.roomId===shared);
  assert.deepEqual(kitchens.map(c=>[c.label,c.levelName]),[['Cocina','Planta baja'],['Cocina','Planta primera']]);
  assert.equal(new Set(kitchens.map(c=>c.key)).size,2,'misma estancia en dos plantas: dos tarjetas distintas');
  const other=kitchens.find(c=>c.levelId!==b0.level);assert.ok(other);
