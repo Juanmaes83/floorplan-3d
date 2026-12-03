@@ -6,6 +6,8 @@
 # derecho de la cámara proyectado en planta, que da la rotación que se VE en pantalla también en cenital.
 # uso: blender --background --factory-startup --python medir-camara.py -- <argumentos del kit> --medir-kit <rubik_blender_rodaje.py> --medir-salida <camara.json>
 #   (mismos argumentos que rodar.sh pasa al kit; la carpeta de salida del kit recibe PNG de 1×1 en lugar de fotogramas)
+#   La carpeta de salida debe estar vacía: el kit reanuda y salta los fotogramas ya hechos, y sin render no hay medida.
+#   Código 1 si no se mide ningún fotograma (nunca un JSON vacío con éxito).
 import bpy, json, math, runpy, struct, sys, zlib
 from mathutils import Vector
 
@@ -68,3 +70,5 @@ finally:
                "mayorTapado15": [{"f": f, "fraccion": t, "roles": r} for t, f, r in tap[:12]], "serie": FILAS},
               open(SALIDA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps({"medidos": len(FILAS), "salida": SALIDA}))
+if not FILAS:
+    raise SystemExit("medir-camara: ningún fotograma medido (¿carpeta de salida con fotogramas de una tanda anterior?); usa una carpeta vacía")
