@@ -50,4 +50,34 @@ Se generan con `scripts/qa/c1-ficha-ejemplo.cjs`, por el flujo del producto: Pro
   - Presentación: Cinematográfico propuesto, Por paradas que se conserva, cancelar y volver, grabación real con capítulos y rótulos, y cambio de revisión.
 - **Existentes:** `tour-video` 6/6 con Cinematográfico por defecto, `client-share` (B1) 2/2, `share-link` (B4) 1/1 tras el ajuste de tasa.
 
-Las capturas están en `capturas/`.
+## Resultados (este SHA, Chromium 1243 headless con SwiftShader, Linux, 4 vCPU)
+
+| Prueba | Resultado |
+|---|---|
+| `c1-home-video-capitulos` · C1-A escritorio 1440 ES | **ok** |
+| `c1-home-video-capitulos` · C1-A móvil 390 EN táctil | **ok** |
+| `c1-home-video-capitulos` · C1-B/C Presentación (grabación real) | **ok**: MP4 1280×720 · 30 fps · 27,567 s · 827 fotogramas · 3,36 MB · 5 capítulos · rótulos |
+| `tour-video` (B3, Simulator B, SCULPT) | 6/6 |
+| `client-share` (B1) | 2/2 |
+| `share-link` (B4) | 1/1 |
+
+Capturas en `capturas/`. **Recorrido grabado** (pantalla, 1280 × 800, 40,8 s): [`recorrido-c1.mp4`](recorrido-c1.mp4). Se genera con `scripts/qa/c1-recorrido-grabado.cjs`.
+
+## Cómo reproducir
+
+```bash
+CHROME=/opt/pw-browsers/chromium node --test tests/c1-home-video-capitulos.browser.test.cjs
+CHROME=/opt/pw-browsers/chromium node scripts/qa/c1-ficha-ejemplo.cjs      # regenera vídeo, manifiesto y entrega del ejemplo
+CHROME=/opt/pw-browsers/chromium node scripts/qa/c1-recorrido-grabado.cjs  # recorrido grabado
+ffprobe -v error -show_entries stream=width,height,r_frame_rate,nb_frames -show_entries format=duration,size assets/welcome/en-accion/pelicula-ejemplo.mp4
+```
+
+Desde la interfaz: Inicio → ¿En qué trabajas? → Reformas → Piso → Ver el vídeo / Explorar la vivienda / Ver la entrega. Con tu proyecto: Entregar → Preparar presentación → Grabar vídeo (Cinematográfico) → capítulos bajo la vista previa → Publicar enlace para el cliente con el vídeo.
+
+## Límites
+
+- Firefox, WebKit y un móvil físico: no ejecutados (en este entorno solo hay Chromium).
+- Cinematográfico necesita WebCodecs H.264; sin él se propone Por paradas, que no lleva marcas ni capítulos.
+- Los rótulos del MP4 quedan en el idioma de la grabación.
+- No hay ficha verificada para chalet, oficina ni comercio en planta baja.
+- La CI normal del SHA queda para la integración.
