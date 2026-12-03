@@ -26,14 +26,19 @@ const stored=page=>page.evaluate(async()=>{let raw;
 const frames=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const handle=async page=>{await frames(page);const b=await page.locator('#gSel circle[data-handle="curve"]').last().boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2};};
 const screen=(page,pt)=>page.evaluate(({x,y})=>{const s=document.querySelector('#plan'),m=s.getScreenCTM(),q=s.createSVGPoint();q.x=x;q.y=y;const r=q.matrixTransform(m);return {x:r.x,y:r.y};},pt);
-// Un muro del ejemplo con un hueco y tramo libre a ambos lados del punto que se toca (el más largo).
+// El muro más largo que bordea una estancia, sin huecos: ahí la persona añade una ventana y luego lo curva.
 const pickWall=page=>page.evaluate(()=>{const p=FloorPlanApp.project,len=w=>Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y);
- const c=p.walls.filter(w=>!w.curve&&w.status!=='demolished'&&p.openings.some(o=>o.wallId===w.id)).sort((a,b)=>len(b)-len(a))[0];
- const os=p.openings.filter(o=>o.wallId===c.id),L=len(c);
- // Punto libre del muro: el centro del mayor intervalo sin huecos.
- const busy=os.map(o=>[o.offsetMm,o.offsetMm+o.widthMm]).sort((a,b)=>a[0]-b[0]);let best=[0,0],x=0;for(const [a,b] of [...busy,[L,L]]){if(a-x>best[1]-best[0])best=[x,a];x=Math.max(x,b);}
- const t=(best[0]+best[1])/2/L;return {id:c.id,openings:os.map(o=>o.id),lengthMm:Math.round(L),pt:{x:c.start.x+(c.end.x-c.start.x)*t,y:c.start.y+(c.end.y-c.start.y)*t}};});
-const qty=(page,id)=>page.evaluate(id=>{const p=FloorPlanApp.project,w=p.walls.find(x=>x.id===id),q=FloorPlanQuantities.wall(p,w);return {lengthM:q.lengthM,netM2:q.faceNetAreaM2};},id);
+ const c=p.rooms.flatMap(r=>FloorPlanOpenings.roomWalls(p,r.id).map(w=>({room:r.id,w}))).filter(x=>!x.w.curve&&x.w.status!=='demolished'&&!p.openings.some(o=>o.wallId===x.w.id)).sort((a,b)=>len(b.w)-len(a.w))[0];
+ const w=c.w,P=t=>({x:w.start.x+(w.end.x-w.start.x)*t,y:w.start.y+(w.end.y-w.start.y)*t});
+ return {id:w.id,room:c.room,lengthMm:Math.round(len(w)),addAt:P(.25),selectAt:P(.75)};});
+// «Añadir ventana» de la estancia (el mismo FloorPlanOpeningUI.startAdd que su botón), un toque en el muro y «Aplicar».
+async function addWindow(page,w){
+ await page.evaluate(w=>FloorPlanOpeningUI.startAdd(w.room,'window'),w);await page.waitForFunction(()=>FloorPlanOpeningUI.picking());await page.waitForTimeout(400);
+ const s=await screen(page,w.addAt);await page.mouse.click(s.x,s.y);
+ await page.locator('#openingApply:not([disabled])').waitFor({timeout:10000});await page.locator('#openingApply').click();
+ await page.waitForFunction(id=>FloorPlanApp.project.openings.some(o=>o.wallId===id),w.id);
+ return page.evaluate(id=>FloorPlanApp.project.openings.filter(o=>o.wallId===id).map(o=>o.id),w.id);}
+const qty=(page,id)=>page.evaluate(id=>{const p=FloorPlanApp.project,w=p.walls.find(x=>x.id===id),q=FloorPlanQuantities.wall(p,w);return {lengthM:q.quantities.lengthM,netM2:q.quantities.faceNetAreaM2,openings:q.openings.total};},id);
 const dimsInteger=page=>page.evaluate(()=>[...document.querySelectorAll('#plan text[data-dim-mm]')].filter(t=>t.getClientRects().length).every(t=>/^\d+$/.test(t.textContent)));
 
 for(const viewport of [{width:1440,height:900},{width:390,height:844}])
@@ -42,11 +47,13 @@ test(`C-06 · ${viewport.width}×${viewport.height}: Diseñar → muro con hueco
  const {context,page,watch}=await K.editor(env,phone?{viewport,isMobile:true,hasTouch:true}:{viewport});
  try{
   await page.evaluate(()=>{FloorPlanProfessionalUI?.open?.('design');select(null);setView('2d');fitView();});
-  const w=await pickWall(page),original=await wallOf(page,w.id),u0=await undoLen(page),q0=await qty(page,w.id);
-  assert.ok(w.openings.length>=1,'el muro elegido tiene un hueco');
-  // Seleccionar el muro tocándolo en un tramo sin hueco.
-  if(phone){await page.evaluate(()=>drawer('panel',false));await page.waitForTimeout(300);}
-  const s=await screen(page,w.pt);await page.mouse.click(s.x,s.y);
+  const w=await pickWall(page);
+  // Un muro con hueco: la persona le añade una ventana desde su estancia.
+  w.openings=await addWindow(page,w);assert.equal(w.openings.length,1,'el muro tiene un hueco');
+  await page.evaluate(()=>{select(null);drawer('panel',false);fitView();});await page.waitForTimeout(400);
+  const original=await wallOf(page,w.id),u0=await undoLen(page),q0=await qty(page,w.id);
+  // Seleccionar el muro tocándolo en el tramo sin hueco.
+  const s=await screen(page,w.selectAt);await page.mouse.click(s.x,s.y);
   await page.waitForFunction(id=>ui.sel?.kind==='wall'&&ui.sel.id===id,w.id,{timeout:10000});
   if(phone){await page.evaluate(()=>drawer('panel',true));}
   await page.locator('#wallShape').waitFor({state:'visible'});
@@ -71,10 +78,17 @@ test(`C-06 · ${viewport.width}×${viewport.height}: Diseñar → muro con hueco
   const c2=await handle(page);
   await page.mouse.move(c2.x,c2.y);await page.mouse.down();for(let i=1;i<=12;i++)await page.mouse.move(c2.x+n.x*6*i,c2.y+n.y*6*i);await page.mouse.up();
   const curved=await wallOf(page,w.id);assert.ok(curved.curve,'curvo');assert.equal(await undoLen(page),u0+1,'un paso de historial');
+  // La barra de selección deja libre el asa y no queda debajo de la fila de herramientas del plano.
+  await frames(page);const bars=await page.evaluate(()=>{const R=e=>e?.getClientRects().length?e.getBoundingClientRect():null,f=R(document.getElementById('fab'));
+   const over=[...document.querySelectorAll('#stage > .perla-canvas-top, #stage > #solarNorth')].map(R).filter(t=>f&&t&&f.left<t.right&&t.left<f.right&&f.top<t.bottom&&t.top<f.bottom);
+   const ok=[...document.querySelectorAll('#fab button')].filter(b=>b.getClientRects().length).every(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return b.contains(e);});
+   return {overlap:over.length,buttonsReachable:ok,fabTop:f&&Math.round(f.top)};});
+  assert.deepEqual({overlap:bars.overlap,buttonsReachable:bars.buttonsReachable},{overlap:0,buttonsReachable:true},'la barra de selección no queda bajo los controles del plano: '+JSON.stringify(bars));
   assert.deepEqual(await page.evaluate(id=>FloorPlanApp.project.openings.filter(o=>o.wallId===id).map(o=>o.id),w.id),w.openings,'el hueco sigue en su muro');
   assert.equal(await page.evaluate(()=>{try{FloorPlanCore.validate(FloorPlanApp.project);return 'válido';}catch(e){return e.message;}}),'válido');
   assert.ok(await dimsInteger(page),'cotas visibles en mm enteros');
   const q1=await qty(page,w.id);assert.ok(q1.lengthM>q0.lengthM,`la longitud del muro crece al curvarlo: ${q0.lengthM} → ${q1.lengthM}`);
+  assert.ok(q1.netM2>q0.netM2,`la superficie neta crece con la longitud: ${q0.netM2} → ${q1.netM2}`);assert.equal(q1.openings,1,'cantidades: el hueco se sigue contando');
   if(shots)await page.screenshot({path:path.join(shots,`c06-${tag}-2-curvado.png`)});
   // 3D: el muro se dibuja curvo (varias facetas con el mismo id) y con su hueco.
   await page.evaluate(()=>setView('3d'));await page.waitForFunction(()=>FloorPlanApp.viewMode==='3d'&&!View3D.lifecycleMetrics.animating,null,{timeout:60000});

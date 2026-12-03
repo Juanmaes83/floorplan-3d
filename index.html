@@ -1913,13 +1913,23 @@ function fabAvoid(){
   const hs = fab.classList.contains('show') ? [...document.querySelectorAll('#gSel [data-handle]')].map(h => h.getBoundingClientRect()).filter(r => r.width || r.height) : [];
   const hits = r => hs.some(h => h.right > r.left - 12 && h.left < r.right + 12 && h.bottom > r.top - 12 && h.top < r.bottom + 12);
   const flipped = fab.classList.contains('fab-flip');
-  if (!hs.length){ if (flipped) fab.classList.remove('fab-flip'); return; }
+  if (!hs.length){ if (flipped){ fab.classList.remove('fab-flip'); fab.style.top = ''; } return; }
   // Se MIDEN las dos posiciones reales (la hoja de estilos decide dónde va cada una: PERLA sube la barra a 72 px del
   // borde inferior y en el teléfono horizontal la fija arriba); nunca se suponen desplazamientos.
-  const at = on => { fab.classList.toggle('fab-flip', on); return fab.getBoundingClientRect(); };
+  // C-06: arriba, la barra no queda debajo de los controles flotantes de la parte alta del plano (PERLA: Cotas,
+  // Estancias, Muebles…; el norte): si se cruza con alguno, baja justo bajo él.
+  const FLOATING = ':scope > .perla-canvas-top, :scope > #solarNorth';
+  const at = on => { fab.classList.toggle('fab-flip', on); fab.style.top = ''; let r = fab.getBoundingClientRect();
+    if (on){ const host = fab.parentElement, top0 = host.getBoundingClientRect().top;
+      for (let i = 0; i < 3; i++){
+        const hit = [...host.querySelectorAll(FLOATING)].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect())
+          .filter(b => b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom);
+        if (!hit.length) break;
+        fab.style.top = Math.ceil(Math.max(...hit.map(b => b.bottom)) - top0 + 8) + 'px'; r = fab.getBoundingClientRect(); } }
+    return r; };
   const bottomBox = at(false), topBox = at(true);
   const flip = hits(bottomBox) && !hits(topBox);
-  fab.classList.toggle('fab-flip', flip);
+  at(flip);
 }
 // 底部浮动工具条：触屏没有键盘，旋转 / 复制 / 删除都放在这里
 // Desde applyView (que también corre en la entrega del ResizeObserver del plano) solo se PROGRAMA para el siguiente
