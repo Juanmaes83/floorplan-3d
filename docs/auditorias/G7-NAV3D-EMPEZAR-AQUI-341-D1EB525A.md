@@ -24,3 +24,27 @@ Con Chromium 1243, escritorio, vertical y dos plantas del editor pasaron. En hor
 Claude Code 3 corrige el gesto de selección y añade los dos controles a la suite dirigida. Contrasta el toque horizontal en Windows y Linux antes de clasificarlo. Codex repite G7 sobre el nuevo SHA. Git compone el SHA actual sin conflictos con Muros `b294b314` y Home `9e38d016` por separado. La composición funcional se vuelve a comprobar sobre la base de integración efectiva.
 
 La visita del cliente cubre una planta. El caso multiplanta corresponde al visor compartido del editor. La [Preview de este SHA](https://floorplan-3d-et8qixkbw-juanma-espinosas-projects.vercel.app) respondió 200 con autenticación y redirige sin ella. La revisión de aceptación en móvil físico se hará sobre la candidata corregida.
+
+## Segundo G7 · `ac54912d` · 03/12/2026
+
+**HOLD.** La sonda independiente de clic derecho y arrastre que vuelve al origen pasa en Windows. La suite publicada aún falla al comprobar el clic principal de escritorio. Los dos tamaños de móvil emulado y la prueba de dos plantas del editor pasan en la misma tanda. La aceptación en móvil físico sigue pendiente. [PR #341](https://github.com/Juanmaes83/floorplan-3d/pull/341) · [Candidata](https://github.com/Juanmaes83/floorplan-3d/commit/ac54912de82346ddce45330c2f6dbafdd306263c)
+
+- Candidata `ac54912de82346ddce45330c2f6dbafdd306263c`, árbol `a169dae405524812e37be400fb605b811a6ac6a3`, sobre `d4228d9823db6d5d3bd2665d9ac9d57a21caccf7`.
+- El resultado publicado en escritorio es `invalid` cuando se esperaba `candidate`. Se repitió tres veces con Windows, Node 24.14.1, Playwright 1.62.1, Chromium 1234 y `RENDER_TIME_SCALE=3`. En las tres trazas, la coordenada (780, 616) se obtiene antes de los gestos que giran la cámara. Al pulsar después, el primer impacto es un mueble tanto al bajar como al levantar el puntero. El visor rechaza correctamente ese punto con `furniture`. [Prueba de escritorio](https://github.com/Juanmaes83/floorplan-3d/blob/ac54912de82346ddce45330c2f6dbafdd306263c/tests/nav3d-empezar-aqui.browser.test.cjs#L87-L97)
+- La corrección ensayada recalcula un punto de suelo del Salón con la vista actual inmediatamente antes del clic principal. El caso de escritorio completo pasa 3/3 con Chromium 1234 y la misma configuración. Permanecen las comprobaciones del botón, el arrastre, el impacto al pulsar y la tolerancia de 1 mm. Con el ajuste, la suite dirigida completa pasa 4/4 y C‑05 pasa 10/10 en la misma tanda. El cambio está ensayado en una copia local.
+
+### Delta para la prueba
+
+En el bloque de escritorio, después de comprobar el arrastre que vuelve al origen, sustituir el clic principal que reutiliza `Lc` por el siguiente. Conservar las aserciones posteriores sobre el impacto y la pose.
+
+```js
+const floorNow = (await grid(pop))['ok:rom_living'];
+assert.ok(floorNow?.length, 'el Salón tiene suelo seleccionable tras el giro');
+const currentPoint = floorNow[Math.floor(floorNow.length / 2)];
+s = await pickAt(pop, currentPoint, false);
+assert.equal(s.state, 'candidate');
+up = await lastUp(pop);
+assert.equal(up.decision, 'pick');
+```
+
+Claude Code 3 incorpora el ajuste en la rama de #341 y publica la evidencia del SHA que se vaya a integrar. Codex vuelve a acreditar la prueba dirigida en Windows y consulta la CI y la base efectiva. La aceptación física cubre toque sobre suelo, arrastre de ida y vuelta, pellizco, giro, Atrás y joystick. [Contract](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47123416159/job/144313189915) · [Suite dirigida](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47123416159/job/144313499972)
