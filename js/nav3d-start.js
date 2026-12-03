@@ -38,7 +38,7 @@
   render();
  }
  function render(){
-  if(!box)return;box.replaceChildren();box.dataset.state=state;
+  if(!box)return;box.replaceChildren();box.dataset.state=state;box.dataset.lang=lang();
   if(state==='idle'){btn('nav3dStartHere',tx('Empezar aquí','Start here','从这里开始'),box).onclick=begin;
    el('span','nav3d-start-hint',box,tx('Elige en la planta dónde empezar el paseo','Choose on the plan where the walk starts','在平面上选择漫游起点'));return;}
   const msg=el('p','nav3d-start-msg',box);msg.id='nav3dStartMsg';msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');
@@ -80,7 +80,8 @@
   release();state='idle';spot=null;render();if(byUser)focus('nav3dStartHere');sync();return true;
  }
  function watch(){if(state!=='idle'&&(!inAerialVisit()||viewKey()!==key))cancel(false);}
- function sync(){if(!box)mount();const show=inAerialVisit();if(!show&&state!=='idle')cancel(false);box.hidden=!show;}
+ function sync(){if(!box)mount();if(box.dataset.lang!==lang())render();   // el idioma cambia: los textos visibles también
+  const show=inAerialVisit();if(!show&&state!=='idle')cancel(false);box.hidden=!show;}
  addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='idle'){e.preventDefault();e.stopPropagation();cancel(true);}},true);
  // El visor cambia de modo con sus botones: la visibilidad se sigue con el atributo que ya publica (body[data-mode3d]).
  new MutationObserver(()=>sync()).observe(document.body,{attributes:true,attributeFilter:['data-mode3d']});

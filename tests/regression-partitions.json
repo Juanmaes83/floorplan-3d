@@ -87,6 +87,9 @@
   "nav3d-waypoint": [
    "tests/nav3d-waypoint.browser.test.cjs"
   ],
+  "nav3d-empezar-aqui": [
+   "tests/nav3d-empezar-aqui.browser.test.cjs"
+  ],
   "presentation-d": [
    "tests/presentation.browser.test.cjs"
   ],
@@ -144,6 +147,7 @@
   "tests/c05-visita-movil.browser.test.cjs": "C-05 (#331): nueva y verde en local (2026-12-01, 4/4). En su propio shard porque la partición bloqueante (`contract`) ya ronda 42-43 de sus 45 min y se canceló por tiempo al añadirla en 0e1cb994. Pasarla a bloqueante requiere ampliar ese límite o un trabajo propio: cambio de workflow pendiente de decisión del propietario.",
   "tests/nav3d-waypoint.browser.test.cjs": "NAV-3D Waypoint sobre C-05: shard propio por duración, sin ampliar el tiempo de contract; comprobar el resultado del shard en el gate de la candidata.",
   "tests/visita-3d-controles.browser.test.cjs": "§5.1 (aprobado sobre 8136afe0), integrada en C-05 (#331): verde en local (2026-12-01, 5/5). Mismo shard y mismo motivo que c05-visita-movil.",
-  "tests/journey-orientation.browser.test.cjs": "Six individually verified on #241 (2026-11-16, selective 6/6): T1/T9/T10 1440x900, 390x844 and 844x390 each failed because the historical background-color probe counted off-flow smart-furnishing buttons; assertion now scopes the guide, and each full case passes. T8 had the same obsolete probe and passes. T11 was a real mobile layout defect (176 px vs 170 px); compact padding reduced by 6 px and the full case passes. T13 expected the superseded stage label Distribuir; the current five-stage guide uses Diseñar and still offers Ver conflictos; updated assertion passes. Full journey suite was not rerun and remains historical."
+  "tests/journey-orientation.browser.test.cjs": "Six individually verified on #241 (2026-11-16, selective 6/6): T1/T9/T10 1440x900, 390x844 and 844x390 each failed because the historical background-color probe counted off-flow smart-furnishing buttons; assertion now scopes the guide, and each full case passes. T8 had the same obsolete probe and passes. T11 was a real mobile layout defect (176 px vs 170 px); compact padding reduced by 6 px and the full case passes. T13 expected the superseded stage label Distribuir; the current five-stage guide uses Diseñar and still offers Ver conflictos; updated assertion passes. Full journey suite was not rerun and remains historical.",
+  "tests/nav3d-empezar-aqui.browser.test.cjs": "NAV-3D · Empezar aquí (Vista aérea de la visita del cliente): nueva y verde en local (2026-12-03, 4/4). Shard propio, mismo criterio que nav3d-waypoint: no amplía el tiempo de contract."
  }
 }
