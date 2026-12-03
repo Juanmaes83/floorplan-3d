@@ -1,0 +1,88 @@
+# C-06 · Muros y geometría (OP-07 + §7.1) sobre master con A0 (#335), en Firefox y WebKit.
+# Adaptado del flujo cruzado de la composición aprobada (claude/geometria-composicion, a0-cross-browser.yml): mismo arnés
+# de master (docs/integration/op07-a0-2026-11-20/a0-run.cjs, sin cambios), perfiles persistentes nuevos, sin traza y con
+# las aserciones intactas. Cubre lo compartido con A0 (barrera de escritores y residuales de ResizeObserver) y, en
+# escritorio, el guardado y la reapertura de muros curvos (S7, S9), la pestaña obsoleta, la compatibilidad 1.x, el estado
+# integrado y el asa bajo la barra de selección (S5b).
+name: C-06 Muros cross-browser
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'css/perla-editor.css'
+      - 'js/project-core.js'
+      - 'js/wall-geometry-core.js'
+      - 'js/persistence-editor.js'
+      - 'js/persistence-store.js'
+      - 'js/schema-epoch.js'
+      - 'js/quantity-core.js'
+      - 'tests/op07*'
+      - 'tests/op07/**'
+      - 'tests/c06-*'
+      - 'tests/a0-*'
+      - 'docs/integration/op07-a0-2026-11-20/a0-run.cjs'
+      - '.github/workflows/c06-muros-cross-browser.yml'
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  cruzado:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [webkit, firefox]
+        size: [desktop, mobile]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      A0_ROOT: ${{ github.workspace }}
+      A0_TRACE_OUT: ${{ runner.temp }}/a0-out
+      A0_TRACED: '0'
+      NODE_PATH: ${{ runner.temp }}/pw/node_modules
+      THREE_LOCAL_DIR: ${{ github.workspace }}/vendor/three
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - name: Playwright 1.62.1 (${{ matrix.engine }})
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+          PW="$RUNNER_TEMP/pw/node_modules/playwright/cli.js"
+          # El navegador primero (no depende de apt). Un repositorio apt ajeno a Playwright (packages.microsoft.com, 403 en
+          # ubuntu-26.04) abortaba «install --with-deps»: se retira antes de instalar las dependencias del sistema.
+          node "$PW" install ${{ matrix.engine }}
+          grep -rl 'packages.microsoft.com' /etc/apt/sources.list.d 2>/dev/null | xargs -r sudo rm -f
+          node "$PW" install-deps ${{ matrix.engine }}
+      - name: A0 · barrera de escritores y residuales (${{ matrix.engine }}, ${{ matrix.size }})
+        env:
+          A0_PATTERN: '.'
+          A0_SIZE: ${{ matrix.size }}
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$A0_TRACE_OUT"
+          node --test-reporter=tap docs/integration/op07-a0-2026-11-20/a0-run.cjs ${{ matrix.engine }} a0-writer-fence.browser.test.cjs a0-browser-residuals.browser.test.cjs | tee "$A0_TRACE_OUT/a0.tap"
+      # Muros en escritorio: el modo móvil del arnés fuerza 390×844 en todos los contextos y las suites ya prueban 390×844
+      # por sí mismas en Chromium. Sin la vista 3D (el recorrido completo con 3D corre en Chromium).
+      - name: Muros · guardado, reapertura, pestaña obsoleta, 1.x, integrado y asa (${{ matrix.engine }}, escritorio)
+        if: always() && matrix.size == 'desktop'
+        env:
+          A0_PATTERN: 'S9|S7|S5b|pestaña obsoleta|1\.x|integrado'
+          A0_SIZE: desktop
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$A0_TRACE_OUT"
+          node --test-reporter=tap docs/integration/op07-a0-2026-11-20/a0-run.cjs ${{ matrix.engine }} op07-s9-ciclos.browser.test.cjs op07-s7-persistence.browser.test.cjs op07-s5b-edit-ui.browser.test.cjs c06-muros-recorrido.browser.test.cjs | tee "$A0_TRACE_OUT/muros.tap"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: c06-${{ matrix.engine }}-${{ matrix.size }}
+          path: ${{ runner.temp }}/a0-out
+          if-no-files-found: ignore
