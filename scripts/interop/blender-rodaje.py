@@ -770,47 +770,98 @@ def sitio_placa(poly, w, hgt, cc):
 FUNDIDO = 6       # fotogramas de fundido de entrada y de salida de cada rótulo de grupo
 RELEVO_HUECO = 2  # fotogramas sin ningún rótulo entre uno y el siguiente
 
-def relevo_rotulos(S, fps, grupos):
-    """Calendario del relevo de rótulos de «Pieza a pieza» (puro: sin Blender). Por grupo, «Llegan …» desde que empieza su
-    plano hasta el corte (1,1 s antes del final) y «… encajados» desde el corte + RELEVO_HUECO hasta el final. Cada rótulo
-    se ve (opacidad > 0) en [on, off − 1]: a off ya es 0. Uno termina antes de que aparezca el siguiente: entre el off de uno
-    y el on del siguiente hay al menos un fotograma sin rótulo. Si el guion no deja sitio, falla en vez de solapar."""
+RETIRO_GUIA = 3   # una guía de destino se retira en 3 fotogramas desde el encaje de su pieza
+CONFIRMA = 30     # fotogramas para «… encajados» tras el hueco: fundidos 6 + 6 y 18 de lectura a opacidad plena
+LECTURA = 18      # mínimo de fotogramas a opacidad plena de cada confirmación
+
+def reparto_grupo(a, b, n, dur, reserva):
+    """Inicios y encajes de n piezas que tardan dur fotogramas en llegar, repartidas en el plano [a, b] de modo que la última
+    encaje como muy tarde en b − reserva (puro: sin Blender). En «Pieza a pieza» la reserva deja sitio a la retirada de la
+    última guía, al hueco del relevo y a la confirmación legible; antes las piezas llegaban hasta el final del plano y el
+    rótulo «… encajados» aparecía con piezas aún en tránsito (G7 sobre 0fbc5d37)."""
+    span = max(0, (b - a) - dur - reserva)
+    inicios = [a + int(span * i / max(1, n)) for i in range(n)]
+    return inicios, [x + dur for x in inicios]
+
+def relevo_rotulos(S, fps, grupos, fin):
+    """Calendario del relevo de rótulos (puro: sin Blender). fin[grupo] = fotograma en que el grupo está colocado y su última
+    guía retirada (último encaje + RETIRO_GUIA; en muros, que no tienen guía, el último encaje), o None si el grupo no tiene
+    llegadas (suelos: son la planta) y lleva un solo rótulo. «Llegan …» va de [inicio del plano] a fin (opacidad 0 en fin) y
+    «… encajados» de fin + RELEVO_HUECO al final del plano: la confirmación nunca se ve antes de que todo esté colocado.
+    Cada rótulo se ve (opacidad > 0) en [on, off − 1]. Falla en vez de solapar o de dejar una confirmación ilegible."""
     out = []
     for sh, llega, hecho in grupos:
         if sh not in S: continue
-        a, b = S[sh]; cut = b - int(1.1 * fps)
-        out += [{"grupo": sh, "texto": llega, "on": a, "off": cut}, {"grupo": sh, "texto": hecho, "on": cut + RELEVO_HUECO, "off": b}]
+        a, b = S[sh]; f = fin.get(sh)
+        if f is None: out.append({"grupo": sh, "texto": hecho, "on": a, "off": b, "tipo": "unico"}); continue
+        out += [{"grupo": sh, "texto": llega, "on": a, "off": f, "tipo": "llegan"}, {"grupo": sh, "texto": hecho, "on": f + RELEVO_HUECO, "off": b, "tipo": "encajados", "colocadoEn": f}]
     for r in out:
-        if r["off"] - r["on"] < 2 * FUNDIDO: raise SystemExit(f"rótulo «{r['texto']}» demasiado corto para sus fundidos: {r}")
+        if r["off"] - r["on"] < 2 * FUNDIDO + (LECTURA if r["tipo"] != "llegan" else 0): raise SystemExit(f"rótulo «{r['texto']}» demasiado corto para fundidos y lectura: {r}")
     for x, y in zip(out, out[1:]):
         if not (x["off"] < y["on"]): raise SystemExit(f"rótulos solapados: «{x['texto']}» {x} y «{y['texto']}» {y}")
     return out
 
 RELEVO = []        # calendario efectivo del último rodaje (va al informe)
+PIEZAS = {}        # identificadores de las piezas animadas por papel (va al informe: correspondencia con el modelo)
 ENCAJE = {}        # medición del encaje de las piezas animadas (va al informe)
+CONFIRMACION = {}  # grupo → material del rótulo «… encajados» (para medir su primer fotograma visible)
 
-def medir_encaje(sc, entrada):
-    """«Las piezas encajan en el lugar indicado», medido: en su fotograma de encaje cada pieza animada vuelve a su posición y
-    escala de entrada del modelo (error en mm y relativo), y su volumen de destino (huecos y muebles) está centrado en ella."""
+def medir_encaje(sc, entrada, S):
+    """«Las piezas encajan en el lugar indicado» y «… encajados» solo cuando el grupo está colocado», MEDIDO en Blender
+    evaluando la animación real fotograma a fotograma (no el calendario):
+    - cada pieza: primer fotograma en que su posición y escala son las de entrada del modelo (y error en él);
+    - cada guía de destino: primer fotograma, desde su encaje, en que ya no se ve (escala mínima);
+    - cada confirmación: primer fotograma con opacidad > 0 del rótulo «… encajados».
+    Por grupo: último encaje, retirada de la última guía y primer fotograma visible de la confirmación; ok si la confirmación
+    aparece después del último encaje y de la retirada de la última guía."""
     from mathutils import Vector as V
     f_prev = sc.frame_current; pos = esc = dest = 0.0; n = nd = 0; peor = None
-    for o, f, L, Sc in entrada:
+    grupos = {}
+    def igual(o, L, Sc): return (o.location - L).length < 1e-6 and all(abs(o.scale[i] - Sc[i]) <= 1e-6 * max(abs(Sc[i]), 1e-9) for i in range(3))
+    for o, sh, f, L, Sc in entrada:
+        g = grupos.setdefault(sh, {"grupo": sh, "piezas": 0, "ultimoEncaje": None, "retiroUltimaGuia": None, "primerFotogramaConfirmacion": None})
+        # primer fotograma colocado (búsqueda hacia atrás desde el encaje previsto: la animación real manda)
+        sc.frame_set(f); colocado = f if igual(o, L, Sc) else None
+        if colocado is not None:
+            k = f
+            while k > S[sh][0]:
+                sc.frame_set(k - 1)
+                if not igual(o, L, Sc): break
+                k -= 1
+            colocado = k
+        else:
+            for k in range(f + 1, S[sh][1] + 1):
+                sc.frame_set(k)
+                if igual(o, L, Sc): colocado = k; break
         sc.frame_set(f); e = (o.location - L).length * 1000; s_ = max(abs(o.scale[i] - Sc[i]) / max(abs(Sc[i]), 1e-9) for i in range(3))
         if e > pos: pos, peor = e, o.name
-        esc = max(esc, s_); n += 1
-        g = bpy.data.objects.get("RUBIK_destino_" + o.name)
-        if g:
+        esc = max(esc, s_); n += 1; g["piezas"] += 1
+        g["ultimoEncaje"] = max(g["ultimoEncaje"] or 0, colocado if colocado is not None else 10 ** 9)
+        gd = bpy.data.objects.get("RUBIK_destino_" + o.name)
+        if gd:
             ms = [c for c in o.children_recursive if c.type == "MESH"] + ([o] if o.type == "MESH" else [])
             pts = [m.matrix_world @ V(c) for m in ms for c in m.bound_box]
             if pts:
                 c = V(((min(p.x for p in pts) + max(p.x for p in pts)) / 2, (min(p.y for p in pts) + max(p.y for p in pts)) / 2, (min(p.z for p in pts) + max(p.z for p in pts)) / 2))
-                dest = max(dest, (g.matrix_world.translation - c).length * 1000); nd += 1
+                dest = max(dest, (gd.matrix_world.translation - c).length * 1000); nd += 1
+            for k in range(f, S[sh][1] + 2):
+                sc.frame_set(k)
+                if gd.scale.x < .01: g["retiroUltimaGuia"] = max(g["retiroUltimaGuia"] or 0, k); break
+            else: g["retiroUltimaGuia"] = 10 ** 9
+    for sh, m in CONFIRMACION.items():
+        g = grupos.setdefault(sh, {"grupo": sh, "piezas": 0, "ultimoEncaje": None, "retiroUltimaGuia": None, "primerFotogramaConfirmacion": None})
+        a = m.node_tree.nodes.get("Principled BSDF").inputs["Alpha"]
+        for k in range(S[sh][0], S[sh][1] + 1):
+            sc.frame_set(k)
+            if a.default_value > 1e-4: g["primerFotogramaConfirmacion"] = k; break
+        colocado = max(x for x in (g["ultimoEncaje"], g["retiroUltimaGuia"]) if x is not None) if (g["ultimoEncaje"] or g["retiroUltimaGuia"]) else None
+        g["colocadoEn"] = colocado
+        g["confirmacionDespuesDelEncaje"] = bool(g["primerFotogramaConfirmacion"] and colocado is not None and g["primerFotogramaConfirmacion"] > colocado)
     sc.frame_set(f_prev)
     return {"piezas": n, "posicionMaxErrorMm": round(pos, 3), "escalaMaxErrorRelativo": round(esc, 6), "peorPieza": peor,
-            "volumenesDestino": nd, "destinoMaxDesvioMm": round(dest, 3)}
-PIEZAS = {}        # identificadores de las piezas animadas por papel (va al informe: correspondencia con el modelo)
+            "volumenesDestino": nd, "destinoMaxDesvioMm": round(dest, 3), "grupos": sorted(grupos.values(), key=lambda g: S[g["grupo"]][0])}
 
-def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared):
+def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared, FIN):
     """«Pieza a pieza» por grupos (28/11): el espectador ve QUÉ grupo llega (rótulo fijo en pantalla con su número real de piezas),
     DÓNDE encaja (huella de destino en color de acento sobre la planta, desde que empieza el grupo hasta que cada pieza encaja) y QUÉ
     cambia al quedar montado (la huella desaparece y el rótulo pasa a «… encajados»). Piezas reales del ZIP; nada inventado."""
@@ -827,7 +878,7 @@ def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
         for a in ("visible_shadow", "visible_diffuse", "visible_glossy", "visible_transmission", "visible_volume_scatter"): setattr(o, a, False)
     def pop(o, f_on, f_off, full):
         tiny = V((.0005, .0005, .0005)); seq = [(0, tiny), (max(1, f_on), tiny), (f_on + int(.35 * fps), full)]
-        if f_off is not None: seq += [(f_off, full), (f_off + 3, tiny)]
+        if f_off is not None: seq += [(f_off, full), (f_off + RETIRO_GUIA, tiny)]
         for f, sc_ in seq: o.scale = sc_; o.keyframe_insert("scale", frame=f)
     col = bpy.data.collections.new("RUBIK_montaje"); sc.collection.children.link(col)
     sc.cycles.transparent_max_bounces = max(sc.cycles.transparent_max_bounces, 48)  # rótulos y volúmenes translúcidos apilados
@@ -856,7 +907,8 @@ def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
         w = 36.0 / at(min(f, nframes - 1), 3); hold.scale = (w, w, w); hold.keyframe_insert("scale", frame=f)
     txt = mat_emit("RUBIK_rotulo_grupo_texto", (1, 1, 1, 1), 2.0, 1.0); fondo = mat_emit("RUBIK_rotulo_grupo_fondo", (.06, .06, .07, 1), .3, .72)
     n_rooms = len(by.get("room", [])); n_op = len(by.get("opening", [])) + len(by.get("opening-leaf", [])); n_obj = len(by.get("object", []))
-    grupos = [("floors", f"Llegan los suelos · {n_rooms} estancias", "Suelos sobre la planta"), ("walls", f"Llegan los muros · {len(ws)} piezas", "Muros encajados"),
+    # Los suelos no llegan en «Pieza a pieza» (son la planta): un solo rótulo que lo dice, sin «Llegan».
+    grupos = [("floors", "", f"Suelos de las {n_rooms} estancias, sobre la planta"), ("walls", f"Llegan los muros · {len(ws)} piezas", "Muros encajados"),
               ("openings", f"Llegan huecos y carpinterías · {n_op} piezas", "Huecos y carpinterías encajados"),
               ("furniture", f"Llega el mobiliario · {n_obj} piezas", "Mobiliario encajado")]
     def fade(m, f_on, f_off, amax):  # opacidad 0 → amax en 6 fotogramas y vuelta; la escala no cambia (antes se encogía)
@@ -878,9 +930,13 @@ def montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
                 ob_.scale = v; ob_.keyframe_insert("scale", frame=f)
         mt = txt.copy(); mf = fondo.copy(); t.data.materials[0] = mt; pl.data.materials[0] = mf
         fade(mt, f_on, f_off, 1.0); fade(mf, f_on, f_off, .72)
+        return mt
     # Relevo secuencial (paso 12: «Llegan …» y «… encajados» se fundían a la vez ~6 fotogramas): calendario puro y verificado.
-    RELEVO[:] = relevo_rotulos(S, fps, grupos)
-    for r in RELEVO: rotulo(r["texto"], r["on"], r["off"])
+    RELEVO[:] = relevo_rotulos(S, fps, grupos, FIN)
+    CONFIRMACION.clear()
+    for r in RELEVO:
+        mt = rotulo(r["texto"], r["on"], r["off"])
+        if r["tipo"] == "encajados": CONFIRMACION[r["grupo"]] = mt
     PIEZAS.clear(); PIEZAS.update({role: sorted({str(o.get("rubik_id")) for o in by.get(role, []) if o.get("rubik_id")}) for role in ("wall", "opening", "opening-leaf", "object", "room")})
     declared.append(f"montaje por grupos: rótulo en pantalla por grupo (suelos {n_rooms}, muros {len(ws)}, huecos/carpinterías {n_op}, muebles {n_obj}); "
                     f"{nghost} volúmenes de destino (caja real de cada pieza: relleno translúcido y contorno de aristas en acento) en su sitio final; rótulos con fundido de opacidad, visibles desde que empieza su grupo hasta que la pieza encaja")
@@ -905,20 +961,26 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
         key(o, f0, V((L.x, L.y, L.z * s0[2] + drop)), V([Sc[i] * s0[i] for i in range(3)])); key(o, f1, L, Sc)
     ang = lambda o: math.atan2(o.location.y - ctr.y, o.location.x - ctr.x)
     # Muros: la huella (3 %) se ve en la planta; los tramos altos (dinteles, antepechos superiores) entran al crecer.
-    w0, w1 = S["walls"]; ws = sorted(by.get("wall", []), key=ang); n = max(1, len(ws)); span = w1 - w0 - int(1.2 * fps)
-    ENTRADA = []  # (pieza, fotograma de encaje, posición y escala de entrada): para medir el encaje en el informe
-    for i, o in enumerate(ws):
-        a = w0 + int(span * i / n); base = o.location.z < .05
-        ENTRADA.append((o, a + int(1.2 * fps), o.location.copy(), o.scale.copy()))
-        grow(o, a, a + int(1.2 * fps), (1, 1, .03) if base else (1, 1, 0.0005))
     EFF = ((TL.get("guion") or {}).get("effect")) or "maqueta-abierta"
     PIEZA = EFF == "pieza-a-pieza"  # «Pieza a pieza»: las piezas reales caen y encajan sobre su huella; el plano sigue visible
-    LAND = {}
+    # En «Pieza a pieza» la última pieza de cada grupo encaja con tiempo para retirar su guía y leer «… encajados» antes del
+    # final del plano (reparto_grupo). Maqueta abierta conserva su reparto (reserva 0).
+    RESERVA = (RETIRO_GUIA + RELEVO_HUECO + CONFIRMA) if PIEZA else 0
+    w0, w1 = S["walls"]; ws = sorted(by.get("wall", []), key=ang); dw = int(1.2 * fps)
+    ENTRADA = []  # (pieza, grupo, fotograma de encaje, posición y escala de entrada): para medir el encaje en el informe
+    ini, enc = reparto_grupo(w0, w1, len(ws), dw, RESERVA)
+    for o, a, f in zip(ws, ini, enc):
+        base = o.location.z < .05
+        ENTRADA.append((o, "walls", f, o.location.copy(), o.scale.copy()))
+        grow(o, a, f, (1, 1, .03) if base else (1, 1, 0.0005))
+    LAND = {}; FIN = {"floors": None, "walls": max(enc) if enc else None}  # muros: sin guía, colocados al último encaje
     for role, sh, drop in (("opening", "openings", .9 if PIEZA else .0), ("opening-leaf", "openings", .9 if PIEZA else .0), ("object", "furniture", 1.2 if PIEZA else .45)):
-        a0, a1 = S[sh]; xs = sorted(by.get(role, []), key=lambda o: (ang(o), o.name)); n = max(1, len(xs)); span = a1 - a0 - int(.8 * fps)
-        for i, o in enumerate(xs):
-            a = a0 + int(span * i / n); ENTRADA.append((o, a + int(.8 * fps), o.location.copy(), o.scale.copy()))
-            grow(o, a, a + int(.8 * fps), (.0005, .0005, .0005), drop); LAND[o.name] = (sh, a + int(.8 * fps))
+        a0, a1 = S[sh]; xs = sorted(by.get(role, []), key=lambda o: (ang(o), o.name)); d = int(.8 * fps)
+        ini, enc = reparto_grupo(a0, a1, len(xs), d, RESERVA)
+        for o, a, f in zip(xs, ini, enc):
+            ENTRADA.append((o, sh, f, o.location.copy(), o.scale.copy()))
+            grow(o, a, f, (.0005, .0005, .0005), drop); LAND[o.name] = (sh, f)
+        if enc: FIN[sh] = max(FIN.get(sh) or 0, max(enc) + RETIRO_GUIA)
     # Estancia final: la que el proyecto llama salón (por su nombre visible) o, si no, la mayor contada.
     rooms = [r for r in project["rooms"] if r.get("counted", True)]
     area = lambda r: abs(sum(p["x"] * q["y"] - q["x"] * p["y"] for p, q in zip(r["polygon"], r["polygon"][1:] + r["polygon"][:1]))) / 2
@@ -979,8 +1041,8 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     for f in range(0, nframes, 6): cd.lens = at(f, 3); cd.keyframe_insert("lens", frame=f)
     cd.clip_start = .05; cd.clip_end = diag * 10
     if PIEZA:
-        montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared)
-        ENCAJE.clear(); ENCAJE.update(medir_encaje(sc, ENTRADA))
+        montaje_por_grupos(sc, cam, cd, by, ws, LAND, S, fps, nframes, at, declared, FIN)
+        ENCAJE.clear(); ENCAJE.update(medir_encaje(sc, ENTRADA, S))
     # Techos y luminarias: entran cuando la cámara ya está por debajo del techo, fuera del encuadre.
     f_in = nframes + 10 if PIEZA else next((f for f in range(S["furniture"][1], nframes) if at(f, 1).z < h - .25), S["enter"][1])
     for o in by.get("ceiling", []) + by.get("fixture", []): grow(o, f_in, f_in + 2, (.0005, .0005, .0005))

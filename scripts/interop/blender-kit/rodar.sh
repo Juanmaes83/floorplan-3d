@@ -37,8 +37,19 @@ if command -v ffmpeg >/dev/null 2>&1; then
   echo "4/4 · Montando el MP4…"
   INI="$(ls "$SALIDA/frames" | sed -n 's/^f\([0-9]*\)\.png$/\1/p' | sort -n | head -1)"; NOMBRE="$( [ -n "$MUESTRA" ] && echo muestra || { [ -n "$PELI" ] && echo pelicula || echo rodaje; } )"
   INI="$(printf %s "${INI:-0}" | sed 's/^0*//')"; INI="${INI:-0}"   # sin ceros iniciales (POSIX sh: «10#» es de bash)
-  ffmpeg -y -loglevel error -framerate 24 -start_number "$INI" -i "$SALIDA/frames/f%04d.png" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "$SALIDA/$NOMBRE.mp4" && echo "✓ MP4 en $SALIDA"
+  # El código de FFmpeg se conserva y decide la salida del lanzador: un montaje fallido nunca termina con 0. Los PNG no se
+  # tocan: basta con volver a lanzar el mismo comando (el rodaje salta los fotogramas hechos y solo vuelve a montar).
+  ffmpeg -y -loglevel error -framerate 24 -start_number "$INI" -i "$SALIDA/frames/f%04d.png" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "$SALIDA/$NOMBRE.mp4"
+  RC=$?
+  if [ "$RC" -ne 0 ]; then
+    echo "✗ El montaje del MP4 falló (FFmpeg devolvió $RC). Los fotogramas siguen en $SALIDA/frames: vuelve a lanzar «sh rodar.sh $1» para montarlo de nuevo."
+    exit "$RC"
+  fi
+  echo "✓ MP4 en $SALIDA/$NOMBRE.mp4"
 else
   echo "4/4 · FFmpeg no está instalado: los fotogramas están en $SALIDA/frames (móntalos con cualquier editor a 24 fps)."
+  # En película y muestra el MP4 es el entregable: sin él, el lanzador no termina con éxito.
+  [ -n "$PELI" ] && { echo "✗ Sin MP4: instala FFmpeg y vuelve a lanzar «sh rodar.sh $1» (los fotogramas se conservan)."; exit 3; }
 fi
 echo "Informe: $SALIDA/rodaje-report.json (equipo, tiempos, acabados y aproximaciones). Ábrelo en RUBIK › Entregar."
+exit 0

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pieza a pieza · ¿el ZIP de RUBIK (y, si se da, el rodaje hecho con él) corresponde al proyecto y la revisión abiertos al
-exportar? Sin Blender ni red. Escribe SIEMPRE el JSON de diagnóstico y sale con 0 si todas las comprobaciones pasan y 1 si
-alguna falla (2: argumentos o ficheros ilegibles).
+exportar? Sin Blender ni red. Escribe SIEMPRE el JSON de diagnóstico y sale con: 0 si todas las comprobaciones pasan,
+1 si alguna falla y 2 si una entrada falta o está dañada (el JSON dice cuál y conserva lo comprobado hasta ahí).
+Windows: python -I -X utf8 verificar-zip.py … (sin -X utf8 tampoco se cae en una consola CP1252: sustituye lo que no cabe).
 
   python verificar-zip.py <zip-descomprimido> <app-al-exportar.json> <salida.json>
          [--kit-esperado <blender-rodaje.py de la candidata>] [--rodaje <rodaje-report.json>]
@@ -10,16 +11,16 @@ app-al-exportar.json lo escribe la sonda de exportación (exportar-zip.cjs): pro
 Ejecutar con `python -I` (el ZIP es un dato externo: nunca se importa nada desde su carpeta)."""
 import argparse, collections, hashlib, json, struct, sys
 
-def main():
+def _main(ctx):
     ap = argparse.ArgumentParser(); ap.add_argument('zipdir'); ap.add_argument('app'); ap.add_argument('salida')
     ap.add_argument('--kit-esperado'); ap.add_argument('--rodaje'); a = ap.parse_args()
     try:
         app = json.load(open(a.app, encoding='utf-8'))
         P = lambda n: open(f"{a.zipdir}/{n}", 'rb').read()
         man = json.loads(P('manifest.json')); guion = json.loads(P('rubik-pelicula-guion.json'))
-    except (OSError, ValueError) as e:
-        print(f"verificar-zip: no se pudo leer la entrada: {e}", file=sys.stderr); return 2
-    chk = []
+    except (OSError, ValueError):
+        raise   # main() escribe el diagnóstico y sale con 2
+    chk = ctx['chk']
     def ok(nombre, cond, detalle=None): chk.append({'comprobacion': nombre, 'ok': bool(cond), 'detalle': detalle})
     src = man.get('source', {}); film = man.get('film') or {}; rv = guion.get('revision') or {}
     ok('manifiesto: proyecto = el abierto al exportar', src.get('projectId') == app['projectId'], [src.get('projectId'), app['projectId']])
@@ -68,5 +69,24 @@ def main():
     for c in chk: print(('OK ' if c['ok'] else 'NO ') + c['comprobacion'] + ('' if c['ok'] else '  ' + json.dumps(c['detalle'], ensure_ascii=False)[:300]))
     print(f"{sum(c['ok'] for c in chk)}/{len(chk)} · diagnóstico: {a.salida}")
     return 0 if res['todas'] else 1
+
+def main():
+    # Consola de Windows en CP1252 (o salida redirigida): lo que no se pueda representar se sustituye, nunca se cae al
+    # imprimir «≤» o «·» después de haber comprobado. Recomendado igualmente: python -I -X utf8.
+    for st in (sys.stdout, sys.stderr):
+        try: st.reconfigure(errors='replace')
+        except Exception: pass
+    ctx = {'salida': sys.argv[3] if len(sys.argv) > 3 else None, 'chk': []}
+    try:
+        return _main(ctx)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as e:
+        # Entrada ausente o dañada: diagnóstico legible en el JSON (lo comprobado hasta ahí y el motivo) y código 2.
+        motivo = f"{type(e).__name__}: {e}"
+        diag = {'error': 'entrada ausente o dañada', 'motivo': motivo, 'comprobaciones': ctx['chk'], 'todas': False}
+        if ctx['salida']:
+            try: json.dump(diag, open(ctx['salida'], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            except OSError: pass
+        print(f"ERROR entrada ausente o dañada · {motivo}" + (f" · diagnóstico: {ctx['salida']}" if ctx['salida'] else ''), file=sys.stderr)
+        return 2
 
 if __name__ == '__main__': sys.exit(main())

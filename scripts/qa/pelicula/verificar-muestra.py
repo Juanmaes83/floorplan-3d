@@ -8,18 +8,18 @@ Comprueba: tramo = guion.sample (fotogramas y segundos); 1280×720, 24 fps, dura
 decodificación completa sin errores; cada fotograma del MP4 corresponde, en orden, al PNG del informe (huella del PNG =
 la del informe; MP4 ↔ PNG con diferencia media pequeña); sin fotogramas negros ni congelados; manifiesto, guion y kit del
 informe = los del ZIP."""
-import hashlib, json, subprocess, sys
+import hashlib, json, struct, subprocess, sys
 
 def run(cmd): return subprocess.run(cmd, capture_output=True, text=True)
 
-def main():
+def _main(ctx):
     if len(sys.argv) != 4: print(__doc__, file=sys.stderr); return 2
     zipdir, res, salida = sys.argv[1:]
     try:
         guion = json.load(open(f'{zipdir}/rubik-pelicula-guion.json', encoding='utf-8')); rep = json.load(open(f'{res}/rodaje-report.json', encoding='utf-8'))
-    except (OSError, ValueError) as e:
-        print(f'verificar-muestra: {e}', file=sys.stderr); return 2
-    mp4 = f'{res}/muestra.mp4'; chk = []
+    except (OSError, ValueError):
+        raise   # main() escribe el diagnóstico y sale con 2
+    mp4 = f'{res}/muestra.mp4'; chk = ctx['chk']
     def ok(n, c, d=None): chk.append({'comprobacion': n, 'ok': bool(c), 'detalle': d})
     sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
     import os
@@ -62,5 +62,24 @@ def main():
     json.dump(out, open(salida, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     for c in chk: print(('OK ' if c['ok'] else 'NO ') + c['comprobacion'] + ('' if c['ok'] else '  ' + json.dumps(c['detalle'], ensure_ascii=False)[:300]))
     print(f"{sum(c['ok'] for c in chk)}/{len(chk)} · diagnóstico: {salida}"); return 0 if out['todas'] else 1
+
+def main():
+    # Consola de Windows en CP1252 (o salida redirigida): lo que no se pueda representar se sustituye, nunca se cae al
+    # imprimir «≤» o «·» después de haber comprobado. Recomendado igualmente: python -I -X utf8.
+    for st in (sys.stdout, sys.stderr):
+        try: st.reconfigure(errors='replace')
+        except Exception: pass
+    ctx = {'salida': sys.argv[3] if len(sys.argv) > 3 else None, 'chk': []}
+    try:
+        return _main(ctx)
+    except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as e:
+        # Entrada ausente o dañada: diagnóstico legible en el JSON (lo comprobado hasta ahí y el motivo) y código 2.
+        motivo = f"{type(e).__name__}: {e}"
+        diag = {'error': 'entrada ausente o dañada', 'motivo': motivo, 'comprobaciones': ctx['chk'], 'todas': False}
+        if ctx['salida']:
+            try: json.dump(diag, open(ctx['salida'], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+            except OSError: pass
+        print(f"ERROR entrada ausente o dañada · {motivo}" + (f" · diagnóstico: {ctx['salida']}" if ctx['salida'] else ''), file=sys.stderr)
+        return 2
 
 if __name__ == '__main__': sys.exit(main())

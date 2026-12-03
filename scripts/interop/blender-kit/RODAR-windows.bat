@@ -28,8 +28,12 @@ if /i "%PERFIL%"=="pelicula" (
   set "MP4=pelicula.mp4"
   if not "!MUESTRA!"=="" set "MP4=muestra.mp4"
   set "PERFIL=revision"
-  for /f "tokens=2 delims=:," %%P in ('findstr /c:"\"profile\"" rubik-pelicula-guion.json') do set "PERFIL=%%~P"
+  rem La linea del guion es   "profile": "revision"   : el segundo campo llega con espacio y comillas. Se quitan los dos
+  rem (antes quedaban las comillas y el lote paraba con «Perfil desconocido: "revision"» antes de abrir Blender).
+  for /f "tokens=2 delims=:," %%P in ('findstr /c:"\"profile\"" rubik-pelicula-guion.json') do set "PERFIL=%%P"
   set "PERFIL=!PERFIL: =!"
+  set PERFIL=!PERFIL:"=!
+  echo Perfil del guion / script profile: !PERFIL!
 )
 if /i not "%PERFIL%"=="revision" if /i not "%PERFIL%"=="entrega1440" if /i not "%PERFIL%"=="entrega4k" (
   echo Perfil desconocido / unknown profile: %PERFIL% ^(revision, entrega1440, entrega4k^)
@@ -69,13 +73,14 @@ if errorlevel 1 ( echo El rodaje se detuvo. Vuelve a lanzarlo: continua por el p
 where ffmpeg >nul 2>nul
 if errorlevel 1 (
   echo 4/4 - FFmpeg no esta instalado: los fotogramas estan en %SALIDA%\frames ^(montalos a 24 fps^).
+  if not "%PELI%"=="" ( echo Sin MP4: instala FFmpeg y vuelve a lanzar el mismo comando ^(los fotogramas se conservan^). & goto :fin_error )
 ) else (
   echo 4/4 - Montando el MP4 / building the MP4...
   set "INI="
   for /f "delims=" %%F in ('dir /b /on "%SALIDA%\frames\f*.png"') do if not defined INI set "INI=%%~nF"
   set /a INI=1!INI:~1! - 10000
   ffmpeg -y -loglevel error -framerate 24 -start_number !INI! -i "%SALIDA%\frames\f%%04d.png" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "%SALIDA%\%MP4%"
-  if errorlevel 1 ( echo El montaje del MP4 fallo; los fotogramas siguen en %SALIDA%\frames. & goto :fin_error )
+  if errorlevel 1 ( echo El montaje del MP4 fallo; los fotogramas siguen en %SALIDA%\frames: vuelve a lanzar el mismo comando para montarlo de nuevo. & goto :fin_error )
   echo Listo / Done: %SALIDA%\%MP4%
 )
 echo Informe / report: %SALIDA%\rodaje-report.json ^(equipo, tiempos, acabados y aproximaciones^). Abrelo en RUBIK - Entregar.
