@@ -23,6 +23,9 @@
  const finishText=r=>[r.floor&&tx('Suelo: ','Floor: ','地面：')+nameOf(FLOORS,r.floor),r.walls&&tx('Paredes: ','Walls: ','墙面：')+nameOf(WALLS,r.walls)].filter(Boolean).join(' · ');
  const ERRORS=()=>({disabled:tx('El Render IA está desactivado en este servidor. Lo activa el propietario cuando estén fijados los límites de gasto.','AI render is turned off on this server. The owner turns it on once spending limits are set.','此服务器已关闭 AI 渲染。'),origin:tx('Esta petición no viene de RUBIK y se ha rechazado.','This request does not come from RUBIK and was refused.','该请求并非来自 RUBIK，已被拒绝。'),limit:tx('Se ha alcanzado el límite de renders de este periodo. Vuelve a intentarlo más tarde.','The render limit for this period has been reached. Try again later.','已达到本时段的渲染上限，请稍后再试。'),finish:tx('Acabado no válido.','Invalid finish.','材料无效。'),'not-configured':tx('El Render IA no está configurado en este servidor. Añade OPENAI_API_KEY y RUBIK_RENDER_TOKEN en las variables de entorno de Vercel.','AI render is not configured on this server. Add OPENAI_API_KEY and RUBIK_RENDER_TOKEN to the Vercel environment variables.','此服务器未配置 AI 渲染。'),token:tx('El código de acceso no es correcto.','The access code is not correct.','访问码不正确。'),style:tx('Estilo no válido.','Invalid style.','风格无效。'),image:tx('La imagen de la vista no es válida.','The view image is not valid.','视图图片无效。'),'provider-rate-limit':tx('OpenAI ha limitado las peticiones. Espera un momento y vuelve a intentarlo.','OpenAI rate-limited the request. Wait a moment and try again.','OpenAI 限流，请稍后重试。'),'provider-rejected':tx('OpenAI ha rechazado esta imagen.','OpenAI rejected this image.','OpenAI 拒绝了此图片。'),'provider-unreachable':tx('No se pudo contactar con OpenAI.','OpenAI could not be reached.','无法连接 OpenAI。'),'provider-error':tx('OpenAI no pudo generar la imagen.','OpenAI could not generate the image.','OpenAI 无法生成图片。'),'provider-empty':tx('OpenAI no devolvió ninguna imagen.','OpenAI returned no image.','OpenAI 未返回图片。'),unavailable:tx('El Render IA no está disponible en este servidor (la función /api/render no existe aquí).','AI render is not available on this server (/api/render does not exist here).','此服务器不提供 AI 渲染。')});
  const results=new Map();let consent=false;
+ // Corte 2 · disponibilidad: lo que respondió el servicio en ESTA sesión (nunca se sondea: una llamada sin código cuenta
+ // como intento fallido en el servidor y una con código puede gastar). 'unknown' hasta el primer intento del usuario.
+ let availability={state:'unknown',code:null,at:null};const seen=(state,code)=>{availability={state,code,at:new Date().toISOString()};};
  const token=()=>{try{return localStorage.getItem(TOKEN_KEY)||'';}catch{return '';}};
  const setToken=v=>{try{v?localStorage.setItem(TOKEN_KEY,v):localStorage.removeItem(TOKEN_KEY);}catch{}};
  const key=(viewId,style,floor='',walls='')=>[app.entryId,app.project.id,FloorPlanGuide.revision(app.project),viewId,style,floor||'',walls||''].join('|');
@@ -33,10 +36,11 @@
   // Only the image, the style and (when chosen) the finish keys leave the browser.
   const body={style,image:await jpeg(view.dataUrl)};if(floor)body.floor=floor;if(walls)body.walls=walls;
   let r;try{r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-rubik-render-token':token()},body:JSON.stringify(body)});}
-  catch{throw Error(ERRORS()['provider-unreachable']);}
-  if(r.status===404)throw Error(ERRORS().unavailable);
+  catch{seen('error','provider-unreachable');throw Error(ERRORS()['provider-unreachable']);}
+  if(r.status===404){seen('error','unavailable');throw Error(ERRORS().unavailable);}
   const out=await r.json().catch(()=>null);
-  if(!r.ok||!out?.image?.startsWith('data:image/'))throw Error(ERRORS()[out?.error]||ERRORS()['provider-error']);
+  if(!r.ok||!out?.image?.startsWith('data:image/')){seen('error',out?.error||'provider-error');throw Error(ERRORS()[out?.error]||ERRORS()['provider-error']);}
+  seen('ok',null);
   const result={viewId:view.id,label:view.label,style,floor:floor||null,walls:walls||null,image:out.image,original:view.dataUrl,model:out.model||null,usage:out.usage||null,cost:out.cost||null,generatedAt:out.generatedAt||new Date().toISOString()};results.set(k,result);return result;
  }
  // Download: the AI image in the delivery format, saying in its own band that it is AI-generated and orientative.
@@ -49,7 +53,8 @@
  }
  // Dialog: what is sent and where, the access code, the style, then real view vs AI render side by side.
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog');dialog.id='aiRenderDialog';dialog.setAttribute('aria-labelledby','aiRenderTitle');let current=null,returnFocus=null;
- function open(view){current=view;returnFocus=document.activeElement;draw();dialog.showModal();dialog.querySelector('select,input,button')?.focus();}
+ // opts.style: estilo canónico con el que se abre (p. ej. el elegido en el flujo de Render); el usuario puede cambiarlo.
+ function open(view,opts={}){current=view;returnFocus=document.activeElement;draw();const st=window.RubikRenderStyles?.canonical(opts.style);if(st)dialog.querySelector('#aiRenderStyle').value=st;dialog.showModal();dialog.querySelector('select,input,button')?.focus();}
  function draw(result=null,error=''){
   dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');const h=el('h2',tx('Render IA · ','AI render · ','AI 渲染 · ')+current.label,head);h.id='aiRenderTitle';
   const close=el('button',tx('Cerrar','Close','关闭'),head,'btn');close.type='button';close.id='aiRenderClose';close.onclick=()=>dialog.close();
@@ -83,5 +88,5 @@
    catch(e){draw(null,e.message);if(/código de acceso|access code/i.test(e.message))setToken('');}};
  }
  dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
- window.FloorPlanAIRender={open,render,download,hires:(result,key)=>{const i=new Image();return new Promise(r=>{i.onload=()=>r(RubikRenderResolution.exportPng(result.image,RubikRenderResolution.options(i.naturalWidth,i.naturalHeight).find(o=>o.key===key)));i.src=result.image;});},get results(){return [...results.entries()].filter(([k,r])=>k===key(r.viewId,r.style,r.floor,r.walls)).map(([,r])=>r);},STYLES:()=>STYLES().map(s=>s[0])};
+ window.FloorPlanAIRender={open,render,download,hires:(result,key)=>{const i=new Image();return new Promise(r=>{i.onload=()=>r(RubikRenderResolution.exportPng(result.image,RubikRenderResolution.options(i.naturalWidth,i.naturalHeight).find(o=>o.key===key)));i.src=result.image;});},get availability(){return {...availability,message:availability.code?(ERRORS()[availability.code]||ERRORS()['provider-error']):null,tokenSaved:!!token()};},get results(){return [...results.entries()].filter(([k,r])=>k===key(r.viewId,r.style,r.floor,r.walls)).map(([,r])=>r);},STYLES:()=>STYLES().map(s=>s[0])};
 })();
