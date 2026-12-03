@@ -130,11 +130,14 @@
   ctx.fillStyle='#fff';ctx.fillText(text,x,y);ctx.restore();return text;}
  function cubrir(ctx,source,w,h){const sw=source.width,sh=source.height;if(!sw||!sh)return;const k=Math.max(w/sw,h/sh),cw=w/k,ch=h/k;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.drawImage(source,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,w,h);}
  /** Exportación determinista: cada fotograma se renderiza en su instante exacto del guion. */
- function exportar({width=1280,height=720,fps=30,signal,onProgress,drone=false,rotulos=true}={}){
+ function exportar({width=1280,height=720,fps=30,signal,onProgress,drone=false,rotulos=true,targetBytes=3.8e6}={}){
   return sesion(tx('Ya hay una grabación en curso.','A recording is already running.','已有录制在进行。'),async alLimpiar=>{
    const cfg=await configuracion(width,height,fps);if(!cfg)throw Object.assign(Error(tx('Este navegador no puede exportar el recorrido cinematográfico (sin WebCodecs H.264).','This browser cannot export the cinematic tour (no WebCodecs H.264).','此浏览器无法导出电影式路线（无 WebCodecs H.264）。')),{code:'NO_WEBCODECS'});
    const source=document.querySelector('#view3d canvas');if(!source)throw Error(tx('Vista 3D no disponible.','3D view not available.','三维视图不可用。'));
    const {plan,views,shots,A}=await preparar(alLimpiar,{signal,drone,outputAspect:width/height});
+   // Corte 1 · C: el enlace con vídeo (B4) admite hasta 4 MB. La tasa se ajusta a la duración del guion para quedar por
+   // debajo de ~3,8 MB, entre 1,2 y 6 Mbit/s (los movimientos de cámara son lentos). Se informa en el resultado.
+   cfg.bitrate=Math.round(Math.max(1.2e6,Math.min(6e6,(targetBytes*8/Math.max(1,plan.duration))*.9)));
    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
    const times=plan.frameTimes(fps),samples=[],captions=new Map();let avcC=null,failure=null;const t0=performance.now();
    const enc=new VideoEncoder({output:(chunk,meta)=>{if(meta?.decoderConfig?.description&&!avcC)avcC=new Uint8Array(meta.decoderConfig.description);const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);samples.push({data:d,key:chunk.type==='key',ts:chunk.timestamp});},error:e=>{failure=e;}});
@@ -156,7 +159,7 @@
    // Duración del ARCHIVO: fotogramas × 1/fps. Los fotogramas son los instantes 0, 1/fps, … del guion más el instante
    // final exacto, así que el archivo dura entre el guion y el guion + 2/fps (p. ej. 29,13 s → 875 fotogramas = 29,167 s).
    return {blob,type:'video/mp4',extension:'mp4',container:'mp4-indexed',width,height,fps,frames:times.length,durationMs:Math.round(times.length*1000/fps),scriptMs:Math.round(plan.duration*1000),stops:Object.keys(views).length,
-    drone,marks:marcas(plan),captions:[...captions].map(([label,firstMs])=>({label,firstMs})),plan:{duration:plan.duration,shots:plan.shots.map(s=>({kind:s.kind,label:s.label,t0:s.t0,t1:s.t1})),cuts:plan.cuts,reducedMotion:plan.reducedMotion},elapsedMs:Math.round(performance.now()-t0),guion:shots.map(s=>s.kind)};});}
+    drone,bitrate:cfg.bitrate,marks:marcas(plan),captions:[...captions].map(([label,firstMs])=>({label,firstMs})),plan:{duration:plan.duration,shots:plan.shots.map(s=>({kind:s.kind,label:s.label,t0:s.t0,t1:s.t1})),cuts:plan.cuts,reducedMotion:plan.reducedMotion},elapsedMs:Math.round(performance.now()-t0),guion:shots.map(s=>s.kind)};});}
  /** Diagnóstico de solo lectura (QA y revisión): la imagen del lienzo 3D en el instante t del guion, con el MISMO
   *  aplicador que la exportación. Restaura la vista. */
  function fotograma(t,{reducedMotion=reduce()}={}){
