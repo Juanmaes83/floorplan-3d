@@ -1,0 +1,5 @@
+Casa-sintetica.json → Casa-sintetica.json
+Casa-sintética.json → download
+Salón.json → download
+a-é.json → download
+planta-baja.json → planta-baja.json

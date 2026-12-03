@@ -1,0 +1,521 @@
+{
+ "generado": "scripts/qa/examen-cinco/construir.cjs",
+ "casos": {
+  "E1": {
+   "archivo": "E1-planta-regular.json",
+   "sha256": "860abc1241313d3f2599eca7982ff37a9f46af011614e3456e030cb704770fc9",
+   "tipo": "proyecto",
+   "proyecto": "prj_examen-e1-regular",
+   "rooms": [
+    {
+     "id": "rom_e1-salon",
+     "nombre": "Salón",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "5,00 × 4,00 m",
+     "superficieM2": 20,
+     "perimetroM": 18,
+     "computa": true
+    },
+    {
+     "id": "rom_e1-dormitorio",
+     "nombre": "Dormitorio",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "3,50 × 4,00 m",
+     "superficieM2": 14,
+     "perimetroM": 15,
+     "computa": true
+    },
+    {
+     "id": "rom_e1-cocina",
+     "nombre": "Cocina",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "5,00 × 2,60 m",
+     "superficieM2": 13,
+     "perimetroM": 15.2,
+     "computa": true
+    },
+    {
+     "id": "rom_e1-bano",
+     "nombre": "Baño",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "3,50 × 2,60 m",
+     "superficieM2": 9.1,
+     "perimetroM": 12.2,
+     "computa": true
+    }
+   ],
+   "superficieUtilM2": 56.1,
+   "sumaRedondeosM2": 56.1,
+   "muros": {
+    "new": {
+     "n": 12,
+     "longitudM": 48.18
+    }
+   },
+   "huecos": {
+    "door": 4,
+    "window": 3
+   },
+   "alturaMuroMm": [
+    2700
+   ],
+   "grosorMuroMm": [
+    240
+   ],
+   "escala": {
+    "confianza": "estimated",
+    "metodo": "declared-ratio",
+    "declarada": "1:50"
+   },
+   "norte": 0,
+   "ubicacion": {
+    "latitud": 40.4168,
+    "longitud": -3.7038,
+    "zona": "Europe/Madrid",
+    "origen": "user-entered"
+   },
+   "mobiliario": 0
+  },
+  "E2": {
+   "archivo": "E2-planta-irregular.json",
+   "sha256": "2c4676cc9a56cef4699479bdcf372ee0f99ca7455603ebc1961869517f3bdcbf",
+   "tipo": "proyecto",
+   "proyecto": "prj_examen-e2-irregular",
+   "rooms": [
+    {
+     "id": "rom_master",
+     "nombre": "Dormitorio principal",
+     "vertices": 6,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 4,13 × 4,75 m",
+     "superficieM2": 9.28,
+     "perimetroM": 14.08,
+     "computa": true
+    },
+    {
+     "id": "rom_mbath",
+     "nombre": "Baño principal",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 2,37 × 2,57 m",
+     "superficieM2": 3.2,
+     "perimetroM": 7.24,
+     "computa": true
+    },
+    {
+     "id": "rom_kid",
+     "nombre": "Dormitorio infantil",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 4,08 × 4,30 m",
+     "superficieM2": 9.3,
+     "perimetroM": 12.26,
+     "computa": true
+    },
+    {
+     "id": "rom_gbath",
+     "nombre": "Baño de invitados",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 2,54 × 2,24 m",
+     "superficieM2": 2.89,
+     "perimetroM": 7,
+     "computa": true
+    },
+    {
+     "id": "rom_laundry",
+     "nombre": "Galería de lavado",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 2,56 × 2,25 m",
+     "superficieM2": 2.92,
+     "perimetroM": 7.04,
+     "computa": true
+    },
+    {
+     "id": "rom_child",
+     "nombre": "Dormitorio juvenil",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 4,80 × 4,36 m",
+     "superficieM2": 10.89,
+     "perimetroM": 13.41,
+     "computa": true
+    },
+    {
+     "id": "rom_kitchen",
+     "nombre": "Cocina",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 3,27 × 3,49 m",
+     "superficieM2": 6.04,
+     "perimetroM": 9.9,
+     "computa": true
+    },
+    {
+     "id": "rom_dining",
+     "nombre": "Comedor",
+     "vertices": 8,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 3,46 × 3,60 m",
+     "superficieM2": 7.03,
+     "perimetroM": 10.82,
+     "computa": true
+    },
+    {
+     "id": "rom_hall",
+     "nombre": "Pasillo",
+     "vertices": 6,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 3,48 × 4,35 m",
+     "superficieM2": 5.71,
+     "perimetroM": 11.66,
+     "computa": true
+    },
+    {
+     "id": "rom_living",
+     "nombre": "Salón",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 6,70 × 6,15 m",
+     "superficieM2": 21.53,
+     "perimetroM": 18.8,
+     "computa": true
+    },
+    {
+     "id": "rom_balcony",
+     "nombre": "Terraza",
+     "vertices": 4,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 3,14 × 4,09 m",
+     "superficieM2": 5.29,
+     "perimetroM": 10.58,
+     "computa": true
+    },
+    {
+     "id": "rom_bay1",
+     "nombre": "Mirador del dormitorio principal",
+     "vertices": 8,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 1,58 × 1,98 m",
+     "superficieM2": 1.41,
+     "perimetroM": 5.3,
+     "computa": false
+    },
+    {
+     "id": "rom_bay2",
+     "nombre": "Mirador del dormitorio juvenil",
+     "vertices": 8,
+     "forma": "con lados oblicuos",
+     "cotas": "envolvente 1,42 × 1,70 m",
+     "superficieM2": 1.17,
+     "perimetroM": 4.67,
+     "computa": false
+    }
+   ],
+   "superficieUtilM2": 84.09,
+   "sumaRedondeosM2": 84.08,
+   "muros": {
+    "existing": {
+     "n": 70,
+     "longitudM": 86.85
+    }
+   },
+   "huecos": {
+    "window": 12,
+    "door": 6,
+    "sliding-door": 2,
+    "opening": 2
+   },
+   "alturaMuroMm": [
+    2800,
+    1000
+   ],
+   "grosorMuroMm": [
+    240,
+    190,
+    200,
+    455,
+    90,
+    337,
+    100
+   ],
+   "escala": {
+    "confianza": "estimated",
+    "metodo": "template",
+    "declarada": "1:60"
+   },
+   "norte": 120,
+   "ubicacion": null,
+   "mobiliario": 46
+  },
+  "E3": {
+   "archivo": "E3-reforma-parcial.json",
+   "sha256": "1eb65e51e5bc177b85bf40aaa51b299b68709bcf95832f6fcf458e6b02e29610",
+   "tipo": "proyecto",
+   "proyecto": "prj_examen-e3-reforma",
+   "rooms": [
+    {
+     "id": "rom_e3-salon",
+     "nombre": "Salón",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "5,00 × 4,00 m",
+     "superficieM2": 20,
+     "perimetroM": 18,
+     "computa": true
+    },
+    {
+     "id": "rom_e3-dormitorio",
+     "nombre": "Dormitorio",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "2,40 × 4,00 m",
+     "superficieM2": 9.6,
+     "perimetroM": 12.8,
+     "computa": true
+    },
+    {
+     "id": "rom_e3-cocina",
+     "nombre": "Cocina",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "5,00 × 2,60 m",
+     "superficieM2": 13,
+     "perimetroM": 15.2,
+     "computa": true
+    },
+    {
+     "id": "rom_e3-bano",
+     "nombre": "Baño",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "3,50 × 2,60 m",
+     "superficieM2": 9.1,
+     "perimetroM": 12.2,
+     "computa": true
+    },
+    {
+     "id": "rom_e3-vestidor",
+     "nombre": "Vestidor",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "1,00 × 4,00 m",
+     "superficieM2": 4,
+     "perimetroM": 10,
+     "computa": true
+    }
+   ],
+   "superficieUtilM2": 55.7,
+   "sumaRedondeosM2": 55.7,
+   "muros": {
+    "existing": {
+     "n": 11,
+     "longitudM": 42.94
+    },
+    "demolished": {
+     "n": 1,
+     "longitudM": 5.24
+    },
+    "new": {
+     "n": 1,
+     "longitudM": 4
+    }
+   },
+   "huecos": {
+    "door": 4,
+    "window": 3
+   },
+   "alturaMuroMm": [
+    2700
+   ],
+   "grosorMuroMm": [
+    240,
+    100
+   ],
+   "escala": {
+    "confianza": "estimated",
+    "metodo": "declared-ratio",
+    "declarada": "1:50"
+   },
+   "norte": 0,
+   "ubicacion": {
+    "latitud": 40.4168,
+    "longitud": -3.7038,
+    "zona": "Europe/Madrid",
+    "origen": "user-entered"
+   },
+   "mobiliario": 0
+  },
+  "E4": {
+   "archivo": "E4-varias-plantas.zip",
+   "sha256": "d86eda0f5c2305f3263803a39b70ae09d1c71ab5136b5bccf0aa93b491ef26bc",
+   "tipo": "edificio",
+   "edificio": "bld_fixture-house",
+   "plantas": [
+    {
+     "planta": "Planta baja",
+     "cota": 0,
+     "forjado": 0,
+     "desplazamiento": {
+      "x": 0,
+      "y": 0
+     },
+     "rooms": [
+      {
+       "id": "rom_e4-0-0",
+       "nombre": "Cocina",
+       "vertices": 4,
+       "forma": "rectangular",
+       "cotas": "4,00 × 2,40 m",
+       "superficieM2": 9.6,
+       "perimetroM": 12.8,
+       "computa": true
+      },
+      {
+       "id": "rom_e4-0-1",
+       "nombre": "Estar",
+       "vertices": 4,
+       "forma": "rectangular",
+       "cotas": "3,00 × 2,40 m",
+       "superficieM2": 7.2,
+       "perimetroM": 10.8,
+       "computa": true
+      }
+     ],
+     "superficieUtilM2": 16.8,
+     "sumaRedondeosM2": 16.8,
+     "muros": {
+      "new": {
+       "n": 7,
+       "longitudM": 22.88
+      }
+     },
+     "huecos": {
+      "door": 1
+     },
+     "alturaMuroMm": [
+      2800
+     ],
+     "grosorMuroMm": [
+      240
+     ],
+     "escala": {
+      "confianza": "real",
+      "metodo": "known-dimension"
+     },
+     "norte": null,
+     "ubicacion": null,
+     "mobiliario": 1
+    },
+    {
+     "planta": "Planta primera",
+     "cota": 3100,
+     "forjado": 300,
+     "desplazamiento": {
+      "x": 2600,
+      "y": 0
+     },
+     "rooms": [
+      {
+       "id": "rom_e4-1-0",
+       "nombre": "Dormitorio",
+       "vertices": 4,
+       "forma": "rectangular",
+       "cotas": "4,40 × 2,40 m",
+       "superficieM2": 10.56,
+       "perimetroM": 13.6,
+       "computa": true
+      }
+     ],
+     "superficieUtilM2": 10.56,
+     "sumaRedondeosM2": 10.56,
+     "muros": {
+      "new": {
+       "n": 4,
+       "longitudM": 14.56
+      }
+     },
+     "huecos": {
+      "window": 1
+     },
+     "alturaMuroMm": [
+      2800
+     ],
+     "grosorMuroMm": [
+      240
+     ],
+     "escala": {
+      "confianza": "estimated",
+      "metodo": "declared-ratio",
+      "declarada": "1:100"
+     },
+     "norte": null,
+     "ubicacion": null,
+     "mobiliario": 1
+    }
+   ],
+   "escalera": {
+    "contrahuellas": 14,
+    "anchoMm": 900,
+    "recorridoMm": 2400
+   },
+   "norte": null,
+   "ubicacion": null
+  },
+  "E5": {
+   "archivo": "E5-datos-incompletos.json",
+   "sha256": "1dac2c62e1af32a08db2016b0ef086f33f9ee2d3ad85a1872190ec259f682f24",
+   "tipo": "proyecto",
+   "proyecto": "prj_examen-e5-incompleto",
+   "rooms": [
+    {
+     "id": "rom_e5-principal",
+     "nombre": "Estancia principal",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "4,20 × 3,60 m",
+     "superficieM2": 15.12,
+     "perimetroM": 15.6,
+     "computa": true
+    },
+    {
+     "id": "rom_e5-habitacion",
+     "nombre": "Habitación",
+     "vertices": 4,
+     "forma": "rectangular",
+     "cotas": "3,00 × 3,60 m",
+     "superficieM2": 10.8,
+     "perimetroM": 13.2,
+     "computa": true
+    }
+   ],
+   "superficieUtilM2": 25.92,
+   "sumaRedondeosM2": 25.92,
+   "muros": {
+    "new": {
+     "n": 7,
+     "longitudM": 26.88
+    }
+   },
+   "huecos": {},
+   "alturaMuroMm": [
+    2800
+   ],
+   "grosorMuroMm": [
+    240
+   ],
+   "escala": {
+    "confianza": "pending",
+    "metodo": "none"
+   },
+   "norte": null,
+   "ubicacion": null,
+   "mobiliario": 0
+  }
+ }
+}

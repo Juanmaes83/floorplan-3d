@@ -1,0 +1,19 @@
+~V||FIEBDC-3/2016\03122026|Rubik Sota||ANSI||2||||||
+~C|RUBIK##||Examen E3 · Reforma parcial del piso regular||03122026|0|
+~D|RUBIK##|C001#\1\1\C002#\1\1\C003#\1\1\C004#\1\1\|
+~C|C001#||Pavimentos y rodapiés||03122026|0|
+~C|P001|m2|Pavimento Parqué de roble||03122026|0|
+~C|P002|m|Rodapié (perímetro de estancias, sin descontar puertas)||03122026|0|
+~D|C001#|P001\1\58.485\P002\1\71.61\|
+~C|C002#||Acabados de paredes||03122026|0|
+~C|P101|m2|Pintura plástica en paredes (caras netas)||03122026|0|
+~D|C002#|P101\1\231.156\|
+~C|C003#||Tabiquería||03122026|0|
+~C|P201|m2|Tabiquería nueva||03122026|0|
+~C|P202|m2|Demolición de tabiquería||03122026|0|
+~D|C003#|P201\1\9.61\P202\1\14.148\|
+~C|C004#||Carpintería||03122026|0|
+~C|P301|ud|Puerta de paso||03122026|0|
+~C|P302|ud|Ventana||03122026|0|
+~D|C004#|P301\1\4\P302\1\3\|
+

@@ -1,0 +1,172 @@
+[
+ {
+  "check": "entrada íntegra (SHA-256)",
+  "esperado": "1eb65e51e5bc177b85bf40aaa51b299b68709bcf95832f6fcf458e6b02e29610",
+  "real": "1eb65e51e5bc177b85bf40aaa51b299b68709bcf95832f6fcf458e6b02e29610",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Salón» en 2D",
+  "esperado": "20,00 m² ±0.01",
+  "real": "20,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Dormitorio» en 2D",
+  "esperado": "9,60 m² ±0.01",
+  "real": "9,60 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Cocina» en 2D",
+  "esperado": "13,00 m² ±0.01",
+  "real": "13,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Baño» en 2D",
+  "esperado": "9,10 m² ±0.01",
+  "real": "9,10 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Vestidor» en 2D",
+  "esperado": "4,00 m² ±0.01",
+  "real": "4,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "sin estancias inventadas en 2D",
+  "esperado": "Salón, Dormitorio, Cocina, Baño, Vestidor",
+  "real": "Salón, Dormitorio, Cocina, Baño, Vestidor",
+  "estado": "PASS"
+ },
+ {
+  "check": "2D sin texto chino visible (ES)",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · superficie útil total",
+  "esperado": "55,70 m²",
+  "real": "55,70 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · escala rotulada según su confianza",
+  "esperado": "estimated: /orientativ/i",
+  "real": "Medidas orientativas",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · norte",
+  "esperado": "Norte 0°",
+  "real": "Norte 0°",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · horas de sol",
+  "esperado": "tabla con horas de sol",
+  "real": "tabla con horas de sol",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · sin texto chino visible",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "3D abierto con el proyecto",
+  "esperado": "vista 3D",
+  "real": "vista 3D",
+  "estado": "PASS"
+ },
+ {
+  "check": "3D · estancias en «Ir a»",
+  "esperado": "Salón, Dormitorio, Cocina, Baño, Vestidor",
+  "real": "Ir a una estancia…, Salón, Cocina, Dormitorio, Baño, Vestidor",
+  "estado": "PASS",
+  "nota": "«Ir a» puede añadir accesos propios (entrada, vista general)"
+ },
+ {
+  "check": "reabrir · mismo proyecto activo",
+  "esperado": "prj_0ac4363a3b4249bcaed1fa8a5bd607a8",
+  "real": "prj_0ac4363a3b4249bcaed1fa8a5bd607a8",
+  "estado": "PASS"
+ },
+ {
+  "check": "reabrir · datos idénticos",
+  "esperado": "idéntico",
+  "real": "idéntico",
+  "estado": "PASS"
+ },
+ {
+  "check": "proyecto descargado · nombre de archivo",
+  "esperado": "*.json con el nombre del proyecto",
+  "real": "rubik-sota-floor-plan.json",
+  "estado": "PASS"
+ },
+ {
+  "check": "proyecto descargado = pantalla",
+  "esperado": "idéntico",
+  "real": "idéntico",
+  "estado": "PASS"
+ },
+ {
+  "check": "trazabilidad · geometría, escala y emplazamiento de la entrada conservados",
+  "esperado": "iguales a la entrada",
+  "real": "iguales",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · abre sin red y sin errores",
+  "esperado": "0 peticiones, 0 errores",
+  "real": "0 peticiones, 0 errores",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · nombre del proyecto",
+  "esperado": "Examen E3 · Reforma parcial del piso regular",
+  "real": "Examen E3 · Reforma parcial del piso regular",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · superficie útil",
+  "esperado": "55,70 m²",
+  "real": "55,70 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · sin proyecto editable dentro",
+  "esperado": "sin \"walls\"",
+  "real": "sin walls",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · sin texto chino visible",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "BC3 · se lee con el códec FIEBDC-3",
+  "esperado": "conceptos > 0",
+  "real": "12 conceptos",
+  "estado": "PASS"
+ },
+ {
+  "check": "BC3 · reforma: demolición presente",
+  "esperado": "partida de demolición",
+  "real": "presente",
+  "estado": "PASS",
+  "nota": "según el catálogo de partidas de RUBIK; si no la modela, se registra como límite"
+ },
+ {
+  "check": "consola sin errores y sin red externa",
+  "esperado": "0 y 0",
+  "real": "0 errores, 0 externas",
+  "estado": "PASS"
+ }
+]

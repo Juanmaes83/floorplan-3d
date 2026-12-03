@@ -1,0 +1,560 @@
+{
+ "schema": "rubik-sota.floorplan-project",
+ "schemaVersion": "1.7.0",
+ "id": "prj_examen-e1-regular",
+ "name": "Examen E1 · Piso regular",
+ "createdAt": "2026-12-03T23:00:00.000Z",
+ "updatedAt": "2026-12-03T23:00:00.000Z",
+ "units": "mm",
+ "coordinateSystem": {
+  "origin": "plan-top-left",
+  "xAxis": "right",
+  "yAxis": "down",
+  "rotation": "degrees-clockwise"
+ },
+ "scale": {
+  "confidence": "estimated",
+  "method": "declared-ratio",
+  "declaredRatio": "1:50",
+  "note": "Cotas del plano sintético del examen (sin imagen de origen)."
+ },
+ "defaults": {
+  "wallHeightMm": 2700,
+  "wallThicknessMm": 240
+ },
+ "walls": [
+  {
+   "id": "wal_e1-00",
+   "start": {
+    "x": -120,
+    "y": -120
+   },
+   "end": {
+    "x": -120,
+    "y": 4120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-01",
+   "start": {
+    "x": 5120,
+    "y": -120
+   },
+   "end": {
+    "x": 5120,
+    "y": 4120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-02",
+   "start": {
+    "x": -120,
+    "y": -120
+   },
+   "end": {
+    "x": 5120,
+    "y": -120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-03",
+   "start": {
+    "x": -120,
+    "y": 4120
+   },
+   "end": {
+    "x": 5120,
+    "y": 4120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-04",
+   "start": {
+    "x": 8860,
+    "y": -120
+   },
+   "end": {
+    "x": 8860,
+    "y": 4120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-05",
+   "start": {
+    "x": 5120,
+    "y": -120
+   },
+   "end": {
+    "x": 8860,
+    "y": -120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-06",
+   "start": {
+    "x": 5120,
+    "y": 4120
+   },
+   "end": {
+    "x": 8860,
+    "y": 4120
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-07",
+   "start": {
+    "x": -120,
+    "y": 4120
+   },
+   "end": {
+    "x": -120,
+    "y": 6960
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-08",
+   "start": {
+    "x": 5120,
+    "y": 4120
+   },
+   "end": {
+    "x": 5120,
+    "y": 6960
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-09",
+   "start": {
+    "x": -120,
+    "y": 6960
+   },
+   "end": {
+    "x": 5120,
+    "y": 6960
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-10",
+   "start": {
+    "x": 8860,
+    "y": 4120
+   },
+   "end": {
+    "x": 8860,
+    "y": 6960
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "wal_e1-11",
+   "start": {
+    "x": 5120,
+    "y": 6960
+   },
+   "end": {
+    "x": 8860,
+    "y": 6960
+   },
+   "thicknessMm": 240,
+   "heightMm": 2700,
+   "structure": "unknown",
+   "status": "new",
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  }
+ ],
+ "openings": [
+  {
+   "id": "opn_e1-entrada",
+   "kind": "door",
+   "wallId": "wal_e1-00",
+   "offsetMm": 1200,
+   "widthMm": 900,
+   "heightMm": 2100,
+   "sillHeightMm": 0,
+   "swing": {
+    "hinge": "start",
+    "side": "left"
+   }
+  },
+  {
+   "id": "opn_e1-salon-dormitorio",
+   "kind": "door",
+   "wallId": "wal_e1-01",
+   "offsetMm": 2800,
+   "widthMm": 800,
+   "heightMm": 2100,
+   "sillHeightMm": 0,
+   "swing": {
+    "hinge": "start",
+    "side": "left"
+   }
+  },
+  {
+   "id": "opn_e1-salon-cocina",
+   "kind": "door",
+   "wallId": "wal_e1-03",
+   "offsetMm": 3600,
+   "widthMm": 800,
+   "heightMm": 2100,
+   "sillHeightMm": 0,
+   "swing": {
+    "hinge": "start",
+    "side": "left"
+   }
+  },
+  {
+   "id": "opn_e1-dormitorio-bano",
+   "kind": "door",
+   "wallId": "wal_e1-06",
+   "offsetMm": 600,
+   "widthMm": 800,
+   "heightMm": 2100,
+   "sillHeightMm": 0,
+   "swing": {
+    "hinge": "start",
+    "side": "left"
+   }
+  },
+  {
+   "id": "opn_e1-ventana-salon",
+   "kind": "window",
+   "wallId": "wal_e1-02",
+   "offsetMm": 1900,
+   "widthMm": 1500,
+   "heightMm": 1200,
+   "sillHeightMm": 900
+  },
+  {
+   "id": "opn_e1-ventana-dormitorio",
+   "kind": "window",
+   "wallId": "wal_e1-05",
+   "offsetMm": 1300,
+   "widthMm": 1200,
+   "heightMm": 1200,
+   "sillHeightMm": 900
+  },
+  {
+   "id": "opn_e1-ventana-cocina",
+   "kind": "window",
+   "wallId": "wal_e1-09",
+   "offsetMm": 2000,
+   "widthMm": 1000,
+   "heightMm": 1200,
+   "sillHeightMm": 900
+  }
+ ],
+ "rooms": [
+  {
+   "id": "rom_e1-salon",
+   "name": "Salón",
+   "family": "unspecified",
+   "polygon": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 5000,
+     "y": 0
+    },
+    {
+     "x": 5000,
+     "y": 4000
+    },
+    {
+     "x": 0,
+     "y": 4000
+    }
+   ],
+   "labelAt": {
+    "x": 2500,
+    "y": 2000
+   },
+   "floorMaterialId": "mat_wood",
+   "countsTowardArea": true,
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "rom_e1-dormitorio",
+   "name": "Dormitorio",
+   "family": "unspecified",
+   "polygon": [
+    {
+     "x": 5240,
+     "y": 0
+    },
+    {
+     "x": 8740,
+     "y": 0
+    },
+    {
+     "x": 8740,
+     "y": 4000
+    },
+    {
+     "x": 5240,
+     "y": 4000
+    }
+   ],
+   "labelAt": {
+    "x": 6990,
+    "y": 2000
+   },
+   "floorMaterialId": "mat_wood",
+   "countsTowardArea": true,
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "rom_e1-cocina",
+   "name": "Cocina",
+   "family": "unspecified",
+   "polygon": [
+    {
+     "x": 0,
+     "y": 4240
+    },
+    {
+     "x": 5000,
+     "y": 4240
+    },
+    {
+     "x": 5000,
+     "y": 6840
+    },
+    {
+     "x": 0,
+     "y": 6840
+    }
+   ],
+   "labelAt": {
+    "x": 2500,
+    "y": 5540
+   },
+   "floorMaterialId": "mat_wood",
+   "countsTowardArea": true,
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  },
+  {
+   "id": "rom_e1-bano",
+   "name": "Baño",
+   "family": "unspecified",
+   "polygon": [
+    {
+     "x": 5240,
+     "y": 4240
+    },
+    {
+     "x": 8740,
+     "y": 4240
+    },
+    {
+     "x": 8740,
+     "y": 6840
+    },
+    {
+     "x": 5240,
+     "y": 6840
+    }
+   ],
+   "labelAt": {
+    "x": 6990,
+    "y": 5540
+   },
+   "floorMaterialId": "mat_wood",
+   "countsTowardArea": true,
+   "source": {
+    "method": "manual",
+    "review": "unreviewed"
+   }
+  }
+ ],
+ "materials": [
+  {
+   "id": "mat_wood",
+   "name": "橡木地板",
+   "category": "floor",
+   "appearance": {
+    "color": "#d8b88a",
+    "preset": "wood"
+   }
+  },
+  {
+   "id": "mat_walnut",
+   "name": "胡桃木地板",
+   "category": "floor",
+   "appearance": {
+    "color": "#9b7250",
+    "preset": "walnut"
+   }
+  },
+  {
+   "id": "mat_tile800",
+   "name": "800 地砖",
+   "category": "floor",
+   "appearance": {
+    "color": "#ebe6dc",
+    "preset": "tile-800"
+   }
+  },
+  {
+   "id": "mat_tile600",
+   "name": "600 地砖",
+   "category": "floor",
+   "appearance": {
+    "color": "#dfe3e1",
+    "preset": "tile-600"
+   }
+  },
+  {
+   "id": "mat_marble",
+   "name": "大理石",
+   "category": "floor",
+   "appearance": {
+    "color": "#f1eee8",
+    "preset": "marble"
+   }
+  },
+  {
+   "id": "mat_antislip",
+   "name": "300 防滑砖",
+   "category": "floor",
+   "appearance": {
+    "color": "#d3d8d4",
+    "preset": "tile-300"
+   }
+  },
+  {
+   "id": "mat_terrazzo",
+   "name": "水磨石",
+   "category": "floor",
+   "appearance": {
+    "color": "#e6dfd3",
+    "preset": "terrazzo"
+   }
+  },
+  {
+   "id": "mat_carpet",
+   "name": "满铺地毯",
+   "category": "floor",
+   "appearance": {
+    "color": "#c9c3d3",
+    "preset": "carpet"
+   }
+  }
+ ],
+ "objects": [],
+ "measurements": [],
+ "sourceImages": [],
+ "site": {
+  "northOffsetDeg": 0,
+  "location": {
+   "latitude": 40.4168,
+   "longitude": -3.7038,
+   "timeZone": "Europe/Madrid",
+   "source": {
+    "providerId": "examen-cinco",
+    "type": "user-entered",
+    "sourceName": "Coordenadas de ciudad inventadas para el examen; no es una dirección"
+   }
+  }
+ }
+}
