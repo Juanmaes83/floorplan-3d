@@ -14,6 +14,16 @@ En Render, muestra selector de vista y miniatura, alcance y revisión. Usa los e
 
 **Entrega primero #340 para revisión G7 de Codex.** Si aún está en CI, puedes preparar o probar el acceso desde Render sobre una rama propia y componer después el adaptador de capítulos contra la base efectiva. Mantén #340 centrada en Home, vídeo y B4. Claude Code 1 lleva Muros y luego NAV‑3D. Si hay un cambio en el shell compartido, coordina únicamente ese delta.
 
+### Referencia principal de interfaz · Vistas primero
+
+Abre [Referencia 1 · selector de vistas y estilos de 3Dream](referencias-3dream-claude-code-2/04-vistas-y-estilos.png). La mejora que queremos trasladar es su secuencia visible: **elegir una vista por miniatura → ajustar el resultado → revisar y entregar**. Usa Perla y las acciones existentes.
+
+1. **Elegir vista.** Abre Render mostrando tarjetas con miniatura real, nombre y planta cuando ayude a distinguir vistas. Empieza por **Vista general, Dormitorio principal y Salón**. Incluye vistas exteriores si el proyecto ya dispone de ellas. Si se llega desde el capítulo del dormitorio, selecciona su tarjeta y llévala a la zona visible. La selección se mantiene al cambiar de estilo o salida. En móvil, la fila de tarjetas puede desplazarse dentro de su área y cada tarjeta debe poder seleccionarse con teclado y tacto.
+2. **Ajustar la vista y el resultado.** Si la preparación ofrece **Ajustar encuadre**, abre el visor existente y devuelve la pose elegida a la misma tarjeta. **Capturar** usa la cámara seleccionada y actualiza la miniatura con la captura real. Si falta capturar una vista o cambió la revisión, indícalo junto a su tarjeta. Al escoger **Imagen con IA**, muestra los seis estilos de RUBIK. Conserva iluminación, resolución y antes/después en el paso de salida que corresponda. Ajustar estilo no mueve la cámara.
+3. **Revisar y entregar.** Muestra la vista elegida junto a **Captura**, **Escena para Blender** e **Imagen con IA**, según disponibilidad. Indica qué archivo se obtiene, su revisión y sus dimensiones cuando se conozcan. En IA, la confirmación de envío se hace en el flujo existente. Favoritos, borrado, galería persistente y escaneo masivo que aparecen en la referencia quedan fuera de esta primera entrega.
+
+La **referencia 2** muestra el recorrido del cliente que ya tenemos: ficha de Home, reproductor con capítulos, entrega y visita 3D. Úsala para comprobar continuidad. La galería de autoría se abre desde **Visor 3D, Entregar y Presentación editable**. Home y la página del cliente conservan sus acciones de lectura. [Evidencia de Home, vídeo y visita en #340](https://github.com/Juanmaes83/floorplan-3d/tree/4bfb1eb4ebd23174fa180b1052bb1c353f9f2b4f/docs/qa/c1-home-video)
+
 ## Dónde implementarlo
 
 | Lugar | Código y acción concreta |
@@ -39,6 +49,7 @@ En Render, muestra selector de vista y miniatura, alcance y revisión. Usa los e
 ## Aceptación para el G7 de Codex
 
 - **Escritorio y móvil:** abre Render antes de grabar y selecciona Dormitorio principal. Desde el reproductor existente, salta a Dormitorio principal y luego a Salón. Comprueba que cada acción abre la vista correcta. Al volver, el vídeo sigue en su punto y el foco vuelve al botón que abrió la preparación. Comprueba teclado, touch, ES/EN y ausencia de texto visible en chino.
+- **Galería de vistas:** al abrir desde el capítulo Dormitorio principal, su tarjeta aparece seleccionada y visible. Cambiar a Salón actualiza la previa, la captura y la preparación. Cambiar de estilo o de salida conserva la vista y sus datos. Comprueba que toda la fila es accesible en móvil.
 - **Archivos reales:** descarga y abre el PNG. Abre el ZIP y su manifiesto, y verifica que la cámara y la referencia son de la misma vista y revisión. En Render IA simulado, comprueba el original y la comparación. La apertura de la pantalla no genera solicitudes de IA. La capacidad del proveedor real se acredita por separado.
 - **Identidad:** prueba dos estancias en la misma planta y un edificio con dos plantas donde un nombre pueda repetirse. Selecciona una parada de otra planta, prepara un artefacto y vuelve a la planta de origen. Cambia de revisión y proyecto mientras se prepara una vista y demuestra que no se etiqueta con la revisión nueva. Comprueba apertura y vista general, ausencia de 3D y cancelación.
 - **Regresión:** B1 y B4 conservan su circuito. La descarga del vídeo entero sigue coincidiendo con la previa. La entrega de una vista no modifica geometría, guardado ni historial del proyecto.
