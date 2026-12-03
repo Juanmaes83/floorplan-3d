@@ -108,8 +108,12 @@ const only=process.argv.slice(2);const want=k=>!only.length||only.includes(k);
     focoAlVolver:await page.evaluate(()=>document.activeElement?.id),esperaRecortada_s:Math.round(cut1-cut0)};
    await ctx.close();
    const webm=(await fs.readdir(TMP)).find(f=>f.endsWith('.webm'));
-   execFileSync('ffmpeg',['-y','-loglevel','error','-i',path.join(TMP,webm),'-filter_complex',`[0:v]trim=0:${cut0.toFixed(2)},setpts=PTS-STARTPTS[a];[0:v]trim=start=${cut1.toFixed(2)},setpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=1[o]`,
-    '-map','[o]','-c:v','libx264','-preset','slow','-crf','28','-pix_fmt','yuv420p','-movflags','+faststart',path.join(OUT,'recorrido-c2.mp4')]);
+   // Dos tramos por búsqueda (sin cargar la espera en memoria) y concatenación: inicio de la grabación y todo lo posterior al MP4.
+   const src=path.join(TMP,webm),enc=['-an','-c:v','libx264','-preset','slow','-crf','28','-pix_fmt','yuv420p','-r','25'];
+   execFileSync('ffmpeg',['-y','-loglevel','error','-i',src,'-t',cut0.toFixed(2),...enc,path.join(TMP,'a.mp4')]);
+   execFileSync('ffmpeg',['-y','-loglevel','error','-ss',cut1.toFixed(2),'-i',src,...enc,path.join(TMP,'b.mp4')]);
+   await fs.writeFile(path.join(TMP,'lista.txt'),"file 'a.mp4'\nfile 'b.mp4'\n");
+   execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-safe','0','-i',path.join(TMP,'lista.txt'),'-c','copy','-movflags','+faststart',path.join(OUT,'recorrido-c2.mp4')]);
    await fs.rm(TMP,{recursive:true,force:true});}
  }finally{await browser.close();server.close();}
  const prev=JSON.parse(await fs.readFile(path.join(OUT,'evidencia.json'),'utf8').catch(()=>'{}'));
