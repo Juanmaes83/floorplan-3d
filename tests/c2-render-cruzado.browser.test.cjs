@@ -151,7 +151,11 @@ test(`X4 · ${E} · móvil 390 EN táctil: Entregar → Render → Living Room �
  await K.press(page,'#renderFlowCard-'+await K.cardIndex(page,/^Living Room$/),true);await K.press(page,'#renderFlowCapture',true);await K.idle(page);s=await K.state(page);
  assert.equal(s.selected.label,'Living Room');assert.equal(s.capture.identity.stopId,s.selected.stopId);
  const png=await K.download(page,'#renderFlowDownloadClean',{mobile:true,out:OUT});assert.deepEqual(K.pngSize(png.bytes),{width:1600,height:900});assert.match(png.name,/living-room/);
- await shot(page,'x4-1-movil');assert.ok(!K.CJK.test(await K.visibleText(page)),'sin chino visible en EN');
+ // La etiqueta 4K en inglés y dentro del panel (antes salía «Download 4K reescalado desde …» cortada a 390 px).
+ const k4=page.locator('#renderFlowDownload4k');assert.equal((await k4.innerText()).replace(/\s+/g,' ').trim(),'Download 4K upscaled from 1600 × 900 · 3840 × 2160');
+ const [kb,ob]=await Promise.all([k4.boundingBox(),page.locator('.render-flow-output').boundingBox()]);assert.ok(kb.x>=ob.x-1&&kb.x+kb.width<=ob.x+ob.width+1,`el botón 4K cabe en el panel: ${JSON.stringify({kb,ob})}`);
+ assert.doesNotMatch(await page.locator('#renderFlowDialog').innerText(),/reescalado|nativo|Descargar/,'sin español en la interfaz EN de Render');
+ await k4.scrollIntoViewIfNeeded();await shot(page,'x4-1-movil');assert.ok(!K.CJK.test(await K.visibleText(page)),'sin chino visible en EN');
  await K.press(page,'#renderFlowClose',true);await K.closed(page);await page.waitForTimeout(500);
  assert.deepEqual(await page.evaluate(()=>({area:FloorPlanProfessionalUI.area,route:document.activeElement?.dataset?.route||null})),{area:'deliver',route:'render-flow'});
  assert.deepEqual(await K.model(page),m0);assert.deepEqual(g.ai,[]);clean(g,'X4');

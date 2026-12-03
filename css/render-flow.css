@@ -47,6 +47,8 @@
 .render-flow-output{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid var(--line);border-radius:6px;padding:12px}
 .render-flow-files{margin:0;padding-left:18px;font-size:12px;overflow-wrap:anywhere}
 .render-flow-actions{display:flex;flex-wrap:wrap;gap:6px}
+/* Etiquetas largas (p. ej. «Download 4K upscaled from …» a 390 px): el botón parte la línea en vez de salirse del panel. */
+.render-flow-actions .btn{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:center}
 .render-flow-external{border-top:1px solid var(--line);padding-top:8px}
 .render-flow-avail{padding:6px 8px;border-radius:4px;background:var(--surface-sunken,#f5f6f6);font-size:12px;margin:0}
 .render-flow-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

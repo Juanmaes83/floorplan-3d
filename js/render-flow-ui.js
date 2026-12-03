@@ -298,7 +298,7 @@
   const acts=el('div',undefined,out,'render-flow-actions');
   const d=btn(tx('Descargar PNG de entrega','Download delivery PNG','下载交付 PNG'),acts,'renderFlowDownloadDelivery','btn primary');d.disabled=!ok;d.onclick=()=>save(cap.delivery,cap.deliveryName);
   const c=btn(tx('Descargar vista limpia','Download clean view','下载纯净视图'),acts,'renderFlowDownloadClean');c.disabled=!ok;c.onclick=()=>save(cap.clean,cap.cleanName);
-  const u=RubikRenderResolution.options(cap.width,cap.height).find(x=>x.key==='4k');
+  const u=RubikRenderResolution.options(cap.width,cap.height,lang()).find(x=>x.key==='4k');
   if(u){const b=btn(tx('Descargar ','Download ','下载 ')+u.label,acts,'renderFlowDownload4k');b.disabled=!ok;b.onclick=async()=>{b.disabled=true;try{const f=await RubikRenderResolution.exportPng(cap.dataUrl,u);save(f.blob,cap.cleanName.replace(/-\d+x\d+\.png$/,`-4k-${f.width}x${f.height}.png`));status(tx('Archivo: ','File: ','文件：')+`${f.width} × ${f.height} px · `+(f.native?tx('nativo','native','原生'):tx('reescalado desde ','upscaled from ','放大自 ')+`${cap.width} × ${cap.height}`));}catch(e){status(ERR(e));}finally{b.disabled=false;}};}
   const ext=el('div',undefined,out,'render-flow-external');el('h4',tx('Para otro proveedor (local)','For another provider (local)','用于其他服务商（本地）'),ext);
   el('p',tx('Descarga la vista limpia y copia las instrucciones: proyecto, revisión, cámara, estilo y «conservar la geometría». No se envía nada.','Download the clean view and copy the instructions: project, revision, camera, style and «keep the geometry». Nothing is sent.','下载纯净视图并复制说明。不发送任何内容。'),ext,'render-flow-note');
