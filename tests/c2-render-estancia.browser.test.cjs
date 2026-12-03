@@ -5,7 +5,7 @@
 // al mismo punto del vídeo. Edificio de dos plantas con el mismo nombre de estancia; cambio de revisión durante la
 // preparación; sin 3D. Escritorio 1440 ES y móvil 390 EN táctil, sin chino visible y sin peticiones externas.
 'use strict';
-const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{execFile}=require('node:child_process'),{chromium}=require('playwright');
+const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{execFile}=require('node:child_process'),sha=b=>require('node:crypto').createHash('sha256').update(b).digest('hex'),{chromium}=require('playwright');
 const B=require('../js/building-core.js'),P=require('../js/project-package.js'),T=require('../js/tracing-core.js'),F=require('./fixtures/building-fixture.cjs');
 const root=path.resolve(__dirname,'..'),SHOTS=process.env.QA_SHOTS||'',OUT=process.env.QA_FILES||'';let server,browser,url;
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.glb':'model/gltf-binary','.hdr':'application/octet-stream','.py':'text/plain','.woff2':'font/woff2'};
@@ -204,11 +204,16 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
 });
 const FloorPlanTourVideoOK=v=>v===true;
 
-test('C2-D · Edificio de dos plantas con la misma estancia: vista de otra planta y vuelta a la planta de origen',{timeout:1200000},async t=>{
+// Dos estancias con el MISMO nombre en plantas distintas (con la misma ID, el caso más difícil, y con IDs distintas): cada
+// tarjeta produce PNG, ZIP de Blender e imagen con IA de SU planta, y los archivos de una planta no son los de la otra.
+for(const [variant,sameId] of [['misma ID',true],['IDs distintas',false]])
+test(`C2-D · Edificio de dos plantas con una estancia homónima (${variant}): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen`,{timeout:1200000},async t=>{
  const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);
- await page.goto(url);await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D);await require('./editor-fixture.cjs')(page);
- const fx=F.build(),ground=fx.building.levels[0].project,upper=fx.building.levels[1].project,shared=ground.rooms[0].id;
- for(const o of upper.objects)if(o.roomId===upper.rooms[0].id)o.roomId=shared;upper.rooms[0].id=shared;upper.rooms[0].name=ground.rooms[0].name;B.validate(fx.building);
+ await page.goto(url);await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D&&window.FloorPlanAIRender);await require('./editor-fixture.cjs')(page);
+ const fx=F.build(),ground=fx.building.levels[0].project,upper=fx.building.levels[1].project,rid=ground.rooms[0].id;
+ if(sameId){for(const o of upper.objects)if(o.roomId===upper.rooms[0].id)o.roomId=rid;upper.rooms[0].id=rid;}
+ upper.rooms[0].name=ground.rooms[0].name;B.validate(fx.building);
+ const ids={[fx.building.levels[0].id]:{project:ground.id,room:rid,name:'Planta baja',slug:'planta-baja'},[fx.building.levels[1].id]:{project:upper.id,room:upper.rooms[0].id,name:'Planta primera',slug:'planta-primera'}};
  const {entries}=await B.packageEntries(fx.building,im=>fx.bytesFor(im.id),T.imageInfo),zip=Buffer.from(await P.zip(entries,{check:B.packagePath}).arrayBuffer());
  await page.locator('#uploadIn').setInputFiles({name:'edificio.zip',mimeType:'application/zip',buffer:zip});
  await page.waitForFunction(()=>FloorPlanBuildingUI.context?.levels===2,null,{timeout:120000});
@@ -217,18 +222,45 @@ test('C2-D · Edificio de dos plantas con la misma estancia: vista de otra plant
  let s=await state(page);
  // Por planta e ID, no por un orden fijo: la planta baja tiene más estancias (auditoría del 03/12/2026).
  assert.deepEqual(s.cards.filter(c=>c.scope==='level').map(c=>[c.label,c.levelName]),[['Vista general','Planta baja'],['Vista general','Planta primera']]);
- const kitchens=s.cards.filter(c=>c.scope==='room'&&c.roomId===shared);
- assert.deepEqual(kitchens.map(c=>[c.label,c.levelName]),[['Cocina','Planta baja'],['Cocina','Planta primera']]);
+ const kitchens=s.cards.filter(c=>c.scope==='room'&&c.label==='Cocina');
+ assert.deepEqual(kitchens.map(c=>[c.label,c.levelName,c.roomId]),[['Cocina','Planta baja',rid],['Cocina','Planta primera',ids[fx.building.levels[1].id].room]]);
  assert.equal(new Set(kitchens.map(c=>c.key)).size,2,'misma estancia en dos plantas: dos tarjetas distintas');
  const other=kitchens.find(c=>c.levelId!==b0.level);assert.ok(other);
- assert.match(await page.locator('.render-flow-card').nth(s.cards.findIndex(c=>c.key===other.key)).innerText(),/Cocina[\s\S]*Estancia · Planta primera/);await page.evaluate(k=>RubikRenderFlow.choose(k),other.key);
- await page.locator('#renderFlowCapture').click();await idle(page);s=await state(page);
- assert.equal(s.capture.identity.levelId,other.levelId);assert.equal(s.capture.identity.levelName,'Planta primera');assert.match(s.capture.cleanName,/-planta-primera-cocina-/);
- assert.equal(await page.evaluate(()=>FloorPlanBuildingUI.context.levelId),other.levelId,'la vista se dibuja en su planta');
- assert.match(await page.locator('#renderFlowIdentity').innerText(),/Planta primera · revisión/);await shot(page,'c2-d-1-edificio');
+ assert.match(await page.locator('.render-flow-card').nth(s.cards.findIndex(c=>c.key===other.key)).innerText(),/Cocina[\s\S]*Estancia · Planta primera/);
+ const out={};
+ // La planta de origen al final: así la última vista dibujada no es la de origen y la vuelta se comprueba de verdad.
+ for(const k of [...kitchens].sort((a,b)=>(a.levelId===b0.level)-(b.levelId===b0.level))){
+  const want=ids[k.levelId];await page.evaluate(x=>RubikRenderFlow.choose(x),k.key);
+  await page.locator('#renderFlow-output-capture').click();await page.locator('#renderFlowCapture').click();await idle(page);s=await state(page);
+  assert.equal(s.selected.key,k.key);assert.equal(s.capture.identity.levelId,k.levelId);assert.equal(s.capture.identity.levelName,want.name);
+  assert.equal(await page.evaluate(()=>FloorPlanBuildingUI.context.levelId),k.levelId,'la vista se dibuja en su planta');
+  assert.match(await page.locator('#renderFlowIdentity').innerText(),new RegExp(`${want.name} · revisión`));
+  const dpng=await download(page,'#renderFlowDownloadDelivery'),cpng=await download(page,'#renderFlowDownloadClean');
+  assert.match(dpng.name,new RegExp(`-${want.slug}-cocina-r${s.capture.identity.revision}-entrega-1600x1000\\.png$`));assert.match(cpng.name,new RegExp(`-${want.slug}-cocina-`));
+  await page.locator('#renderFlow-output-blender').click();assert.match(await page.locator('#renderFlowSceneScope').innerText(),new RegExp(`Estancia · Cocina`));
+  await page.locator('#renderFlowScenePrepare').click();await idle(page);s=await state(page);assert.equal(s.scene.identity.levelId,k.levelId);
+  const z=await download(page,'#renderFlowSceneDownload');assert.match(z.name,new RegExp(`-${want.slug}-cocina-r${s.capture.identity.revision}\\.zip$`));
+  const man=JSON.parse(await unzip(z.file,'manifest.json'));
+  assert.deepEqual([man.selection.levelId,man.selection.levelName,man.selection.projectId,man.selection.roomId,man.selection.scope,man.selection.revision,man.scene.frame.activeLevelId],
+   [k.levelId,want.name,want.project,want.room,'room',s.capture.identity.revision,k.levelId],'el manifiesto es de la planta de la tarjeta');
+  assert.ok(near(man.scene.view.camera.position,s.capture.pose.position,1e-4),'PNG y ZIP: la misma cámara');
+  // IA simulada desde la misma captura: el resultado lleva la planta en su etiqueta y en su clave.
+  await page.locator('#renderFlow-output-ai').click();await page.locator('#renderFlowAIOpen').click();const ai=page.locator('#aiRenderDialog');await ai.waitFor();
+  assert.equal(await ai.locator('#aiRenderTitle').innerText(),`Render IA · Cocina · ${want.name}`);
+  await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');const n=g.ai.length;await ai.locator('#aiRenderGo').click();
+  // FloorPlanAIRender.results sólo expone los resultados del proyecto (planta) abierto: se busca el de ESTA vista por su planta.
+  await page.waitForFunction(l=>FloorPlanAIRender.results.some(r=>r.viewId.includes(`|${l}|`)),k.levelId);assert.equal(g.ai.length,n+1,'una petición por planta');
+  const r=await page.evaluate(l=>FloorPlanAIRender.results.find(r=>r.viewId.includes(`|${l}|`)),k.levelId);
+  assert.ok(r.viewId.includes(`|${k.levelId}|`),'la clave de la IA lleva la planta');assert.equal(r.label,`Cocina · ${want.name}`);
+  const aiPng=await download(page,ai.locator('#aiRenderDownload'));assert.equal(aiPng.name,`rubik-sota-render-ia-cocina-${want.slug}.png`);
+  await ai.locator('#aiRenderClose').click();await page.locator('#renderFlowDialog[open]').waitFor();
+  out[k.levelId]={delivery:sha(dpng.bytes),clean:sha(cpng.bytes),glb:sha(await unzip(z.file,'scene.glb')),ref:sha(await unzip(z.file,'referencia-rubik.png')),bounds:JSON.stringify(man.scene.stats.bounds)};
+  await shot(page,`c2-d-${sameId?'misma':'distinta'}-${want.slug}`);
+ }
+ const [a,b]=Object.values(out);for(const f of ['delivery','clean','glb','ref','bounds'])assert.notEqual(a[f],b[f],`${f}: cada planta tiene su propio archivo`);
  await page.locator('#renderFlowClose').click();await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);await page.waitForTimeout(800);
  assert.deepEqual(await snap(),b0,'vuelve a la planta de origen; el edificio y el historial no cambian');
- assert.ok(!CJK.test(await visibleText(page)));assert.deepEqual(g.ai,[]);assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
+ assert.ok(!CJK.test(await visibleText(page)));assert.equal(g.ai.length,2);assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
 
 test('C2-E · Sin 3D: Render lo dice y no prepara nada',{timeout:300000},async t=>{
