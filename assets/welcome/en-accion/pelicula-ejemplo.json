@@ -1,0 +1,89 @@
+{
+ "format": "rubik-sota.ficha-ejemplo",
+ "version": "1.0.0",
+ "project": {
+  "id": "prj_reference-home",
+  "name": "Proyecto de ejemplo",
+  "revisionSha256": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+  "versionCode": "e33407d8",
+  "nameEn": "Proyecto de ejemplo"
+ },
+ "video": {
+  "file": "pelicula-ejemplo.mp4",
+  "mode": "cinematografico",
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "frames": 827,
+  "durationMs": 27567,
+  "stops": 3,
+  "bytes": 3367843,
+  "sha256": "67dfa9cb583ec303f9ed7b4a8b5824827cc8afd8cf7e2ab273466292a8ac3e0a"
+ },
+ "chapters": [
+  {
+   "stop": "apertura",
+   "label": "Del plano a la vivienda",
+   "atMs": 0,
+   "ratio": 0,
+   "labelEn": "From plan to home"
+  },
+  {
+   "stop": "overview",
+   "label": "Vista general",
+   "atMs": 6000,
+   "ratio": 0.2176515398846447,
+   "labelEn": "Overview"
+  },
+  {
+   "stop": "room:rom_master",
+   "label": "Dormitorio principal",
+   "atMs": 11800,
+   "ratio": 0.4280480284398012,
+   "labelEn": "Master Bedroom"
+  },
+  {
+   "stop": "room:rom_living",
+   "label": "Salón",
+   "atMs": 22929,
+   "ratio": 0.8317553596691697,
+   "labelEn": "Living Room"
+  },
+  {
+   "stop": "overview",
+   "label": "Vista general",
+   "atMs": 25129,
+   "ratio": 0.9115609242935394,
+   "labelEn": "Overview"
+  }
+ ],
+ "captions": [
+  {
+   "label": "Del plano a la vivienda",
+   "firstMs": 33
+  },
+  {
+   "label": "Vista general",
+   "firstMs": 6033
+  },
+  {
+   "label": "Entrar en Dormitorio principal",
+   "firstMs": 7633
+  },
+  {
+   "label": "Dormitorio principal",
+   "firstMs": 11833
+  },
+  {
+   "label": "Salón",
+   "firstMs": 14033
+  }
+ ],
+ "language": "es",
+ "delivery": {
+  "file": "entrega-ejemplo.html",
+  "kind": "B4 enlace con vídeo (muestra del mismo origen)",
+  "versionCode": "e33407d8",
+  "sha256": "33d072c92639976d13cac9a1f2d80818622d2a372033897cf56bd368d5e7f082"
+ }
+}

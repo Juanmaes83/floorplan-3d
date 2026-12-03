@@ -260,7 +260,9 @@
    const advisorUrl='asesor/?perfil='+encodeURIComponent(audience)+'&desde=home';
    const talk=btn('welcomeAudienceAdvisor',tx('Probar el Asesor · Demo','Try the Advisor · Demo','试用顾问 · 演示'),()=>location.assign(advisorUrl),row);talk.dataset.href=advisorUrl;
    talk.setAttribute('aria-label',tx('Hablar con el Asesor como ','Talk to the Advisor as ','以此职业与顾问交谈：')+label(audiences.find(a=>a[0]===audience)?.[1]||''));
-   btn('welcomeAudienceBlank',tx('¿Sin plano? Crear desde cero','No plan? Create from scratch','没有平面图？从零创建'),()=>document.getElementById('welcomeBlank').click(),row).classList.add('guide-link');}
+   btn('welcomeAudienceBlank',tx('¿Sin plano? Crear desde cero','No plan? Create from scratch','没有平面图？从零创建'),()=>document.getElementById('welcomeBlank').click(),row).classList.add('guide-link');
+   // Corte 1 · A: tipo de proyecto (independiente de la profesión) y ficha completa del ejemplo (Reformas → Piso).
+   window.RubikHomeFicha?.mount(text,audience);}
   showPurpose();
   // HOM-01: «Lo que puedes hacer hoy» — 3–4 capabilities for the chosen profession (or a neutral set), straight from the
   // verified registry (js/capability-registry.js, GOV-03). Each card says what it gives, its state, its honest limits

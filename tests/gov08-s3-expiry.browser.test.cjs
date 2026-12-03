@@ -130,8 +130,16 @@ test('S3 consistency from the UI: page, tour video and 3D visit share one public
  const r=await rig({width:1440,height:900});t.after(()=>r.context.close());const {page,store}=r;
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanShareLink&&window.FloorPlanDeliveryPreview?.eligible());
  // A synthetic tour video (a few WebM header bytes) stands in for a recorded one: only its upload path is under test.
- await page.evaluate(()=>{const blob=new Blob([new Uint8Array([0x1a,0x45,0xdf,0xa3,1,2,3,4])],{type:'video/webm'});window.FloorPlanTourVideo={...window.FloorPlanTourVideo,result:{blob,extension:'webm'}};});
- const dialog=await openDialog(page);
+ // Since cut 1 the link publishes FloorPlanTourVideo.current: the output of THIS entry and revision. The stand-in carries
+ // that identity; first it belongs to another revision and must be refused, then it is the current one.
+ await page.evaluate(()=>{const blob=new Blob([new Uint8Array([0x1a,0x45,0xdf,0xa3,1,2,3,4])],{type:'video/webm'});let revision='revision-anterior';
+  const out=()=>({blob,extension:'webm',entryId:FloorPlanApp.entryId,revision}),now=()=>FloorPlanGuide.revision(FloorPlanApp.project);
+  window.__setVideoRevision=r=>{revision=r==='current'?now():r;};
+  window.FloorPlanTourVideo={...window.FloorPlanTourVideo,get result(){return out();},get current(){const o=out();return o.entryId===FloorPlanApp.entryId&&o.revision===now()?o:null;}};});
+ let dialog=await openDialog(page);
+ assert.equal(await dialog.locator('#shareLinkVideo').isDisabled(),true,'a video of another revision is not offered');
+ assert.match(await dialog.innerText(),/El vídeo grabado es de otra revisión o de otro proyecto/);
+ await page.evaluate(()=>window.__setVideoRevision('current'));dialog=await openDialog(page);
  await dialog.locator('#shareLinkTtl90').check();await dialog.locator('#shareLinkVideo').check();await dialog.locator('#shareLink3d').check();await dialog.locator('#shareLinkAgree').check();await dialog.locator('#shareLinkToken').fill(SHARE);
  await dialog.locator('#shareLinkGo').click();await dialog.locator('#shareLinkUrl').waitFor({timeout:120000});
  const shares=r.calls.filter(c=>c.route==='api/share');assert.deepEqual(shares.map(c=>[c.headers['x-rubik-share-kind'],!!c.headers['x-rubik-share-ttl'],!!c.headers['x-rubik-share-publication']]),

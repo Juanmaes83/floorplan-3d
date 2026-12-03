@@ -21,6 +21,7 @@
   "tests/story-proposal.browser.test.cjs",
  "tests/asistente-memoria.browser.test.cjs",
   "tests/render-ia-resolucion.browser.test.cjs",
+  "tests/c1-home-video-capitulos.browser.test.cjs",
   "tests/asesor-home.browser.test.cjs",
   "tests/asesor-rubik-lab.browser.test.cjs",
   "tests/asesor-rubik-live.browser.test.cjs",
@@ -146,9 +147,13 @@
    "tests/sheet-scale.browser.test.cjs",
    "tests/surfaces.browser.test.cjs",
    "tests/ui-language.browser.test.cjs"
+  ],
+  "video-cine": [
+   "tests/c1-video-cinematografico.browser.test.cjs"
   ]
  },
  "classification": {
+  "tests/c1-video-cinematografico.browser.test.cjs": "Corte 1 (#340): MP4 cinematográfico real (≈830 fotogramas con SwiftShader). Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/roll-plan.browser.test.cjs": "Plan de rollo: cálculo, límites de stock y anchura, guardado y exportación. Verificar el shard en esta candidata.",
   "tests/finish-takeoff.browser.test.cjs": "Acabados: guardado, geometría, recetas y presupuesto. Shard propio; verificar este resultado antes de aceptar la candidata.",
   "tests/pdf-inspection.browser.test.cjs": "Mesa PDF: citas, capas, símbolos y registro de recortes. Verificar el shard en esta candidata.",
