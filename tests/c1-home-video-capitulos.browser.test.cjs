@@ -76,7 +76,9 @@ test('C1-B/C · Presentación: Cinematográfico propuesto, Por paradas como alte
  const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(60000);
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D);
  await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
- const rows=page.locator('#presentationConfig .presentation-room-row input');const n=await rows.count();for(let i=2;i<n;i++)await rows.nth(i).uncheck();
+ // Dos estancias reconocibles: Dormitorio principal (preseleccionada) y Salón; las demás, fuera.
+ const roomRows=page.locator('#presentationConfig .presentation-room-row');const rn=await roomRows.count();
+ for(let i=0;i<rn;i++){const row=roomRows.nth(i),name=await row.innerText(),box=row.locator('input');if(/Dormitorio principal|Salón/.test(name)&&!/Mirador/.test(name))await box.check();else await box.uncheck();}
  await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});
  const cineOK=await page.evaluate(()=>FloorPlanPresentationFilm.disponible());

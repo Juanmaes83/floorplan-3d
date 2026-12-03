@@ -16,7 +16,9 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
   page.on('pageerror',e=>console.error('pageerror',e.message));
   await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D,null,{timeout:240000}).catch(async e=>{console.error('estado',await page.evaluate(()=>({tv:!!window.FloorPlanTourVideo,v3:!!window.View3D,app:!!window.FloorPlanApp,welcome:!!document.querySelector('#welcomeDialog[open]')})));throw e;});
   await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
-  const rows=page.locator('#presentationConfig .presentation-room-row input');const n=await rows.count();for(let i=4;i<n;i++)await rows.nth(i).uncheck();
+  // Dos estancias reconocibles: Dormitorio principal (preseleccionada) y Salón; las demás, fuera.
+ const roomRows=page.locator('#presentationConfig .presentation-room-row');const rn=await roomRows.count();
+ for(let i=0;i<rn;i++){const row=roomRows.nth(i),name=await row.innerText(),box=row.locator('input');if(/Dormitorio principal|Salón/.test(name)&&!/Mirador/.test(name))await box.check();else await box.uncheck();}
   await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
   await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});
   await page.locator('#presentationVideo').click({timeout:120000});const dialog=page.locator('#tourVideoDialog');await dialog.waitFor();
