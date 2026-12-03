@@ -1,8 +1,6 @@
 # Corte 2 · Render por estancia · delta para su propia PR
 
-**Estado:** el delta está preparado. No hay PR abierta: espera la orden del propietario.
-
-#340 se fusionó el 03/12/2026 a las 20:43 UTC con la cabeza `0464ab122e6f6bbe1cc8dffcead27cb15eb17646` y el commit de fusión `0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`. El árbol de master (`b5422d5b`) es **idéntico** al de `0464ab12`. Por eso el delta aplicado sobre master da exactamente el árbol de la cabeza de esta rama, comprobado abajo, sin conflictos.
+**Estado:** PR en borrador abierta desde `claude/c2-render-por-estancia` sobre master `0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`, que ya incluye #340. El delta excluye la evidencia pesada: vídeos, ZIP, PNG y capturas. Esa evidencia queda en `claude/c2-render-estilos` y se enlaza por SHA desde el README y desde la PR.
 
 ## Qué es el delta
 
@@ -47,7 +45,7 @@ node scripts/qa/check-browser-test-coverage.cjs
 Después de aplicarlo:
 
 1. **Si #340 cambió antes de entrar,** con una cabeza distinta de `0464ab12`: `--3way` señala los conflictos, que solo pueden estar en `js/tour-video-ui.js` o en el manifiesto. Hay que resolverlos y repetir C2-C y X2, los dos casos que pasan por el reproductor.
-2. **Los binarios de evidencia** (`docs/qa/c2-render/archivos/*.zip`, `*.mp4`, `cruzado/**`) pesan unos 23 MB (`archivos/` 16 MB, `cruzado/` 5,8 MB, vídeo 1,3 MB). Si la PR de producto no debe llevarlos, se excluyen añadiendo `-- . ':!docs/qa/c2-render/archivos' ':!docs/qa/c2-render/cruzado' ':!docs/qa/c2-render/*.mp4'` al final del `git diff`. En ese caso, el README enlaza a esta rama por SHA.
+2. **La evidencia pesada no entra en la PR** (decisión del propietario del 03/12/2026). Pesa unos 25 MB: `archivos/` 16 MB, `capturas/` 1,9 MB, `cruzado/capturas` y `cruzado/archivos` 5,8 MB y el vídeo 1,3 MB. Se excluye al final del `git diff` con `-- . ':!docs/qa/c2-render/archivos' ':!docs/qa/c2-render/capturas' ':!docs/qa/c2-render/recorrido-c2.mp4' ':!docs/qa/c2-render/cruzado/capturas' ':!docs/qa/c2-render/cruzado/archivos'`. El README la enlaza por SHA en la rama de evidencia. `evidencia.json` y `cruzado/evidencia-cruzada.json` sí entran.
 3. **La PR se abre en borrador,** con SHA, árbol, base, diff, comandos, resultados y enlaces de CI: `contract`, `project-first` y los shards `render-estancia` y `render-cruzado`.
 
 ## Composición comprobada
