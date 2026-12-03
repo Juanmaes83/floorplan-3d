@@ -1,0 +1,134 @@
+[
+ {
+  "vp": "movil-390x844",
+  "cameraMovedMm": 1,
+  "down": {
+   "phase": "down",
+   "t": 20008,
+   "x": 232,
+   "y": 544,
+   "pointerType": "touch",
+   "button": 0,
+   "decision": null,
+   "moved": null,
+   "camera": {
+    "position": [
+     0.7135,
+     10.7937,
+     7.2525
+    ],
+    "quaternion": [
+     -0.4681,
+     0.04687,
+     0.02487,
+     0.88208
+    ]
+   },
+   "hit": {
+    "kind": "furniture",
+    "roomId": null,
+    "x": 6498,
+    "y": 6960
+   }
+  },
+  "up": {
+   "phase": "up",
+   "t": 20580,
+   "x": 232,
+   "y": 544,
+   "pointerType": "touch",
+   "button": 0,
+   "decision": "pick",
+   "moved": 0,
+   "camera": {
+    "position": [
+     0.7129,
+     10.7938,
+     7.2524
+    ],
+    "quaternion": [
+     -0.4681,
+     0.04687,
+     0.02487,
+     0.88208
+    ]
+   },
+   "hit": {
+    "kind": "furniture",
+    "roomId": null,
+    "x": 6497,
+    "y": 6960
+   }
+  },
+  "spot": {
+   "ok": false,
+   "reason": "furniture"
+  }
+ },
+ {
+  "vp": "movil-844x390",
+  "cameraMovedMm": 2,
+  "down": {
+   "phase": "down",
+   "t": 18176,
+   "x": 492,
+   "y": 244,
+   "pointerType": "touch",
+   "button": 0,
+   "decision": null,
+   "moved": null,
+   "camera": {
+    "position": [
+     -1.9145,
+     6.8553,
+     3.5737
+    ],
+    "quaternion": [
+     -0.48097,
+     -0.18429,
+     -0.10418,
+     0.85079
+    ]
+   },
+   "hit": {
+    "kind": "wall",
+    "roomId": null,
+    "x": 6223,
+    "y": 6610
+   }
+  },
+  "up": {
+   "phase": "up",
+   "t": 18651,
+   "x": 492,
+   "y": 244,
+   "pointerType": "touch",
+   "button": 0,
+   "decision": "pick",
+   "moved": 0,
+   "camera": {
+    "position": [
+     -1.9157,
+     6.8555,
+     3.5727
+    ],
+    "quaternion": [
+     -0.48097,
+     -0.18429,
+     -0.10418,
+     0.85079
+    ]
+   },
+   "hit": {
+    "kind": "wall",
+    "roomId": null,
+    "x": 6221,
+    "y": 6610
+   }
+  },
+  "spot": {
+   "ok": false,
+   "reason": "wall"
+  }
+ }
+]
