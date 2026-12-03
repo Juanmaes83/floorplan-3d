@@ -1,0 +1,161 @@
+{
+ "zip": "rubik-escena-blender-prj_reference-home.zip",
+ "manifestSha256": "d0464327bd6a0f426370cf26240d60fd2352bfdf1215c862f9d903d5bd87a757",
+ "guionSha256": "e8674785e0c75b5255ae0f2ab1806b496bdb3af1161e452ed911d67c0e643fac",
+ "kitSha256": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+ "muestra": {
+  "shots": [
+   "furniture",
+   "enter"
+  ],
+  "seconds": [
+   13,
+   24.5
+  ],
+  "frames": [
+   312,
+   587
+  ]
+ },
+ "rolesGlTF": {
+  "room": 13,
+  "opening": 20,
+  "ceiling": 13,
+  "wall": 70,
+  "opening-leaf": 6,
+  "object": 46,
+  "fixture": 11
+ },
+ "comprobaciones": [
+  {
+   "comprobacion": "manifiesto: proyecto = el abierto al exportar",
+   "ok": true,
+   "detalle": [
+    "prj_reference-home",
+    "prj_reference-home"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
+   "ok": true,
+   "detalle": [
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448",
+    "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: película declarada = maqueta-abierta · revision",
+   "ok": true,
+   "detalle": {
+    "file": "rubik-pelicula-guion.json",
+    "effect": "maqueta-abierta",
+    "seconds": 30,
+    "frames": 720,
+    "profile": "revision"
+   }
+  },
+  {
+   "comprobacion": "guion: efecto y perfil",
+   "ok": true,
+   "detalle": [
+    "maqueta-abierta",
+    "revision"
+   ]
+  },
+  {
+   "comprobacion": "guion: revisión (proyecto, entrada, fecha) = la abierta al exportar",
+   "ok": true,
+   "detalle": {
+    "guion": {
+     "projectId": "prj_reference-home",
+     "entryId": "prj_5e13bfb13b674c929b9435bae61e8236",
+     "updatedAt": "2026-09-30T00:00:00Z"
+    },
+    "app": {
+     "projectId": "prj_reference-home",
+     "entryId": "prj_5e13bfb13b674c929b9435bae61e8236",
+     "updatedAt": "2026-09-30T00:00:00Z"
+    }
+   }
+  },
+  {
+   "comprobacion": "manifiesto: huella del guion = el guion del ZIP",
+   "ok": true,
+   "detalle": "e8674785e0c75b5255ae0f2ab1806b496bdb3af1161e452ed911d67c0e643fac"
+  },
+  {
+   "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
+   "ok": true,
+   "detalle": {
+    "ficheros": 18,
+    "distintos": []
+   }
+  },
+  {
+   "comprobacion": "kit del ZIP = kit de la candidata (byte a byte)",
+   "ok": true,
+   "detalle": {
+    "zip": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+    "candidata": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8"
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «wall» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 70,
+    "modelo": 70,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «room» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 13,
+    "modelo": 13,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «object» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 46,
+    "modelo": 46,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «opening» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 20,
+    "modelo": 20,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: los huecos libres (sin carpintería) no tienen pieza propia",
+   "ok": true,
+   "detalle": {
+    "huecos_libres": [
+     "opn_bay-0",
+     "opn_bay-1"
+    ]
+   }
+  },
+  {
+   "comprobacion": "glTF: cada hoja pertenece a un hueco con carpintería del modelo",
+   "ok": true,
+   "detalle": {
+    "hojas": 6
+   }
+  }
+ ],
+ "todas": true
+}

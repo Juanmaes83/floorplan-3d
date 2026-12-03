@@ -1,0 +1,409 @@
+{
+ "guion": {
+  "efecto": "maqueta-abierta",
+  "planos": [
+   [
+    "plan",
+    0,
+    59
+   ],
+   [
+    "floors",
+    60,
+    119
+   ],
+   [
+    "walls",
+    120,
+    239
+   ],
+   [
+    "openings",
+    240,
+    311
+   ],
+   [
+    "furniture",
+    312,
+    407
+   ],
+   [
+    "enter",
+    408,
+    587
+   ],
+   [
+    "living",
+    588,
+    719
+   ]
+  ],
+  "revision": {
+   "projectId": "prj_reference-home",
+   "name": "Proyecto de ejemplo",
+   "updatedAt": "2026-09-30T00:00:00Z",
+   "levels": 1,
+   "activeLevel": null,
+   "entryId": "prj_5e13bfb13b674c929b9435bae61e8236"
+  }
+ },
+ "fotogramas": 48,
+ "rango": [
+  360,
+  407
+ ],
+ "pasoEntreFotogramas": [
+  1
+ ],
+ "porPlano": {
+  "furniture": {
+   "fotogramas": 48,
+   "luminancia": [
+    187.21,
+    199.31
+   ],
+   "difMedia": 10.81,
+   "difMax": 23.98
+  }
+ },
+ "mayoresSaltos": [
+  {
+   "f": 385,
+   "plano": "furniture",
+   "luminancia": 195.69,
+   "difAnterior": 23.98
+  },
+  {
+   "f": 384,
+   "plano": "furniture",
+   "luminancia": 197.03,
+   "difAnterior": 23.95
+  },
+  {
+   "f": 386,
+   "plano": "furniture",
+   "luminancia": 194.28,
+   "difAnterior": 23.53
+  },
+  {
+   "f": 383,
+   "plano": "furniture",
+   "luminancia": 198.53,
+   "difAnterior": 23.44
+  },
+  {
+   "f": 382,
+   "plano": "furniture",
+   "luminancia": 198.11,
+   "difAnterior": 23.05
+  },
+  {
+   "f": 387,
+   "plano": "furniture",
+   "luminancia": 193.31,
+   "difAnterior": 22.45
+  },
+  {
+   "f": 381,
+   "plano": "furniture",
+   "luminancia": 198.22,
+   "difAnterior": 21.55
+  },
+  {
+   "f": 388,
+   "plano": "furniture",
+   "luminancia": 191.96,
+   "difAnterior": 19.95
+  }
+ ],
+ "serie": [
+  {
+   "f": 360,
+   "plano": "furniture",
+   "luminancia": 193.56,
+   "difAnterior": null
+  },
+  {
+   "f": 361,
+   "plano": "furniture",
+   "luminancia": 193.8,
+   "difAnterior": 4.77
+  },
+  {
+   "f": 362,
+   "plano": "furniture",
+   "luminancia": 194.15,
+   "difAnterior": 4.54
+  },
+  {
+   "f": 363,
+   "plano": "furniture",
+   "luminancia": 194.64,
+   "difAnterior": 4.44
+  },
+  {
+   "f": 364,
+   "plano": "furniture",
+   "luminancia": 195.07,
+   "difAnterior": 4.6
+  },
+  {
+   "f": 365,
+   "plano": "furniture",
+   "luminancia": 195.36,
+   "difAnterior": 4.68
+  },
+  {
+   "f": 366,
+   "plano": "furniture",
+   "luminancia": 195.57,
+   "difAnterior": 4.87
+  },
+  {
+   "f": 367,
+   "plano": "furniture",
+   "luminancia": 195.66,
+   "difAnterior": 5.12
+  },
+  {
+   "f": 368,
+   "plano": "furniture",
+   "luminancia": 195.63,
+   "difAnterior": 5.42
+  },
+  {
+   "f": 369,
+   "plano": "furniture",
+   "luminancia": 195.75,
+   "difAnterior": 5.81
+  },
+  {
+   "f": 370,
+   "plano": "furniture",
+   "luminancia": 195.84,
+   "difAnterior": 6.38
+  },
+  {
+   "f": 371,
+   "plano": "furniture",
+   "luminancia": 196.04,
+   "difAnterior": 6.93
+  },
+  {
+   "f": 372,
+   "plano": "furniture",
+   "luminancia": 196.16,
+   "difAnterior": 7.78
+  },
+  {
+   "f": 373,
+   "plano": "furniture",
+   "luminancia": 196.41,
+   "difAnterior": 8.81
+  },
+  {
+   "f": 374,
+   "plano": "furniture",
+   "luminancia": 196.66,
+   "difAnterior": 10.12
+  },
+  {
+   "f": 375,
+   "plano": "furniture",
+   "luminancia": 197.22,
+   "difAnterior": 11.59
+  },
+  {
+   "f": 376,
+   "plano": "furniture",
+   "luminancia": 197.64,
+   "difAnterior": 13.26
+  },
+  {
+   "f": 377,
+   "plano": "furniture",
+   "luminancia": 198.1,
+   "difAnterior": 14.7
+  },
+  {
+   "f": 378,
+   "plano": "furniture",
+   "luminancia": 198.89,
+   "difAnterior": 15.96
+  },
+  {
+   "f": 379,
+   "plano": "furniture",
+   "luminancia": 199.31,
+   "difAnterior": 17.35
+  },
+  {
+   "f": 380,
+   "plano": "furniture",
+   "luminancia": 198.53,
+   "difAnterior": 19.6
+  },
+  {
+   "f": 381,
+   "plano": "furniture",
+   "luminancia": 198.22,
+   "difAnterior": 21.55
+  },
+  {
+   "f": 382,
+   "plano": "furniture",
+   "luminancia": 198.11,
+   "difAnterior": 23.05
+  },
+  {
+   "f": 383,
+   "plano": "furniture",
+   "luminancia": 198.53,
+   "difAnterior": 23.44
+  },
+  {
+   "f": 384,
+   "plano": "furniture",
+   "luminancia": 197.03,
+   "difAnterior": 23.95
+  },
+  {
+   "f": 385,
+   "plano": "furniture",
+   "luminancia": 195.69,
+   "difAnterior": 23.98
+  },
+  {
+   "f": 386,
+   "plano": "furniture",
+   "luminancia": 194.28,
+   "difAnterior": 23.53
+  },
+  {
+   "f": 387,
+   "plano": "furniture",
+   "luminancia": 193.31,
+   "difAnterior": 22.45
+  },
+  {
+   "f": 388,
+   "plano": "furniture",
+   "luminancia": 191.96,
+   "difAnterior": 19.95
+  },
+  {
+   "f": 389,
+   "plano": "furniture",
+   "luminancia": 190.67,
+   "difAnterior": 17.01
+  },
+  {
+   "f": 390,
+   "plano": "furniture",
+   "luminancia": 189.87,
+   "difAnterior": 13.36
+  },
+  {
+   "f": 391,
+   "plano": "furniture",
+   "luminancia": 189.63,
+   "difAnterior": 9.42
+  },
+  {
+   "f": 392,
+   "plano": "furniture",
+   "luminancia": 189.37,
+   "difAnterior": 7.89
+  },
+  {
+   "f": 393,
+   "plano": "furniture",
+   "luminancia": 189.08,
+   "difAnterior": 7.61
+  },
+  {
+   "f": 394,
+   "plano": "furniture",
+   "luminancia": 188.84,
+   "difAnterior": 7.46
+  },
+  {
+   "f": 395,
+   "plano": "furniture",
+   "luminancia": 188.44,
+   "difAnterior": 7.19
+  },
+  {
+   "f": 396,
+   "plano": "furniture",
+   "luminancia": 188.17,
+   "difAnterior": 7.17
+  },
+  {
+   "f": 397,
+   "plano": "furniture",
+   "luminancia": 187.8,
+   "difAnterior": 7.1
+  },
+  {
+   "f": 398,
+   "plano": "furniture",
+   "luminancia": 187.6,
+   "difAnterior": 7.02
+  },
+  {
+   "f": 399,
+   "plano": "furniture",
+   "luminancia": 187.28,
+   "difAnterior": 6.83
+  },
+  {
+   "f": 400,
+   "plano": "furniture",
+   "luminancia": 187.21,
+   "difAnterior": 6.77
+  },
+  {
+   "f": 401,
+   "plano": "furniture",
+   "luminancia": 187.28,
+   "difAnterior": 6.85
+  },
+  {
+   "f": 402,
+   "plano": "furniture",
+   "luminancia": 187.37,
+   "difAnterior": 6.76
+  },
+  {
+   "f": 403,
+   "plano": "furniture",
+   "luminancia": 187.44,
+   "difAnterior": 6.6
+  },
+  {
+   "f": 404,
+   "plano": "furniture",
+   "luminancia": 187.62,
+   "difAnterior": 6.43
+  },
+  {
+   "f": 405,
+   "plano": "furniture",
+   "luminancia": 187.72,
+   "difAnterior": 6.14
+  },
+  {
+   "f": 406,
+   "plano": "furniture",
+   "luminancia": 187.81,
+   "difAnterior": 6.01
+  },
+  {
+   "f": 407,
+   "plano": "furniture",
+   "luminancia": 187.91,
+   "difAnterior": 5.75
+  }
+ ]
+}
