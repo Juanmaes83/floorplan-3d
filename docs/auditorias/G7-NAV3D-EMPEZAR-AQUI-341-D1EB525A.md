@@ -48,3 +48,13 @@ assert.equal(up.decision, 'pick');
 ```
 
 Claude Code 3 incorpora el ajuste en la rama de #341 y publica la evidencia del SHA que se vaya a integrar. Codex vuelve a acreditar la prueba dirigida en Windows y consulta la CI y la base efectiva. La aceptación física cubre toque sobre suelo, arrastre de ida y vuelta, pellizco, giro, Atrás y joystick. [Contract](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47123416159/job/144313189915) · [Suite dirigida](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47123416159/job/144313499972)
+
+## Candidata corregida por Codex · `9af961ee` · 03/12/2026
+
+**G7 técnico en Windows completado.** Candidata `9af961ee91fea9e2d0ec5e19610d9f73eeaaa3da`, árbol `d718c1a2fa647ef159645100dc8d849eae300d73`, base efectiva comprobada `d4228d9823db6d5d3bd2665d9ac9d57a21caccf7`. La composición con esa base devuelve el mismo árbol. Queda por comprobar la CI de la candidata antes de fusionar. [PR #341](https://github.com/Juanmaes83/floorplan-3d/pull/341) · [CI de la candidata](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47127565052)
+
+1. `c0a52e60` recalcula el punto de escritorio justo antes del clic. La batería de Windows pasa **42/42**, con la sonda independiente de clic derecho y arrastre que vuelve al origen.
+2. El artefacto de CI de `ac54912d` dio **2/4** en Linux. Ambos casos móviles recibieron `long` en la aserción del toque breve. El test esperaba la respuesta de `touchStart` para empezar a contar 150 ms, de modo que el tiempo de respuesta podía alargar el gesto. Con una demora artificial de 850 ms aplicada solo a la devolución de CDP para el último `touchStart` del pellizco (ID 3), los dos tamaños reproducen `long` con el test anterior. [Suite de CI con el fallo](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47123416159/job/144313499972)
+3. `9af961ee` programa la liberación 150 ms después de enviar el toque y espera ambas respuestas. Ante la misma demora artificial, **2/2** casos móviles pasan. La prueba del criterio de selección y el umbral del visor se mantienen. Sobre el archivo exacto publicado, la suite dirigida completa y la sonda independiente dan **5/5** en Windows, Chromium 1234, Playwright 1.62.1, Node 24.14.1 y `RENDER_TIME_SCALE=3`. [Diff desde la candidata de móvil](https://github.com/Juanmaes83/floorplan-3d/compare/c0a52e6083b8be5edf9539db5e95bd144f49358b...9af961ee91fea9e2d0ec5e19610d9f73eeaaa3da)
+
+Juanma aprobó en el teléfono la Preview de `c0a52e60`. El único archivo que cambió desde esa Preview es `tests/nav3d-empezar-aqui.browser.test.cjs`. La aceptación aplica al mismo código de la visita. La configuración de Vercel comprobada ignora los builds de Production y de `master`. El depósito de esta evidencia va en la rama documental.
