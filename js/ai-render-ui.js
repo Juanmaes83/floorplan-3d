@@ -52,11 +52,13 @@
   const result={viewId:view.id,label:view.label,style,floor:floor||null,walls:walls||null,image:out.image,original:view.dataUrl,model:out.model||null,usage:out.usage||null,cost:out.cost||null,generatedAt:out.generatedAt||new Date().toISOString()};results.set(k,result);return result;
  }
  // Download: the AI image in the delivery format, saying in its own band that it is AI-generated and orientative.
- async function download(result){
+ // valid (opcional): se comprueba DESPUÉS de componer y justo antes de entregar el archivo; si falla, no sale nada.
+ async function download(result,valid){
   const snap=window.FloorPlanBrandUI?.snapshot()||null,p=snap?.profile;
   const data=FloorPlanDeliveryImage.content({title:snap?.title||(typeof nm==='function'?nm(app.project.name):app.project.name),view:tx('Render IA · ','AI render · ','AI 渲染 · ')+result.label,detail:finishText(result)||undefined,rooms:[],brand:p&&p.name?{name:p.name,logo:p.logo,contact:''}:null});
   data.note=tx('Imagen generada por IA a partir de la vista real del proyecto · orientativa, puede alterar detalles','AI-generated image from the project\'s real view · orientative, details may differ','根据项目真实视图生成的 AI 图片 · 仅供参考');
   const out=await FloorPlanDeliveryImage.compose({image:result.image,format:'landscape',layout:'band',data});
+  if(typeof valid==='function'&&!valid())throw Error(ERRORS()['stale-use']);
   const a=document.createElement('a');a.href=out.dataUrl;a.download=`rubik-sota-render-ia-${String(result.label).normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'vista'}.png`;a.click();return out;
  }
  // Dialog: what is sent and where, the access code, the style, then real view vs AI render side by side.
@@ -64,8 +66,16 @@
  // opts.style: estilo canónico con el que se abre (p. ej. el elegido en el flujo de Render); el usuario puede cambiarlo.
  // Corte 2 · vigencia al USAR un resultado (descargar, 2K/4K, volver a una alternativa): si la vista ya no es la del proyecto
  // abierto, el resultado se retira de la vista y no se descarga (la banda llevaría el título del proyecto abierto ahora).
- const usable=()=>{if(typeof current?.isCurrent==='function'&&!current.isCurrent()){draw(null,ERRORS()['stale-use']);return false;}return true;};
- function open(view,opts={}){current=view;returnFocus=document.activeElement;draw();const st=window.RubikRenderStyles?.canonical(opts.style);if(st)dialog.querySelector('#aiRenderStyle').value=st;dialog.showModal();dialog.querySelector('select,input,button')?.focus();}
+ // Además, el resultado debe seguir registrado con la clave vigente (entrada, proyecto y revisión abiertos ahora).
+ const vigente=r=>!r||results.get(key(r.viewId,r.style,r.floor,r.walls))===r;
+ const usable=r=>{if((typeof current?.isCurrent==='function'&&!current.isCurrent())||!vigente(r)){draw(null,ERRORS()['stale-use']);return false;}return true;};
+ // Carrera de la espera: componer o reescalar tarda. Cada apertura y cada cierre del diálogo abren una sesión nueva; una
+ // operación recuerda al pulsar la vista y la sesión que la iniciaron y se vuelve a validar justo antes de entregar el
+ // archivo (mismo diálogo abierto, misma vista vigente, resultado vigente). Si el diálogo ya es otro, no se toca su contenido.
+ let session=0;
+ const begin=r=>{const view=current,s=session,same=()=>s===session&&dialog.open&&current===view;
+  return {same,ok:()=>same()&&(typeof view?.isCurrent!=='function'||view.isCurrent())&&vigente(r),refuse:()=>{if(same())draw(null,ERRORS()['stale-use']);}};};
+ function open(view,opts={}){session++;current=view;returnFocus=document.activeElement;draw();const st=window.RubikRenderStyles?.canonical(opts.style);if(st)dialog.querySelector('#aiRenderStyle').value=st;dialog.showModal();dialog.querySelector('select,input,button')?.focus();}
  function draw(result=null,error=''){
   dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');const h=el('h2',tx('Render IA · ','AI render · ','AI 渲染 · ')+current.label,head);h.id='aiRenderTitle';
   const close=el('button',tx('Cerrar','Close','关闭'),head,'btn');close.type='button';close.id='aiRenderClose';close.onclick=()=>dialog.close();
@@ -81,23 +91,24 @@
   const compare=el('div',undefined,dialog,'ai-render-compare');
   const fig=(src,cap,cls)=>{const f=el('figure',undefined,compare,cls);const i=el('img',undefined,f);i.src=src;i.alt=cap;el('figcaption',cap,f);return f;};
   fig(current.dataUrl,tx('Vista real del proyecto','Real project view','项目真实视图'),'is-real');
-  if(result){fig(result.image,tx('Render IA (orientativo)','AI render (orientative)','AI 渲染（参考）')+(finishText(result)?' · '+finishText(result):''),'is-ai');const u=el('p',usageText(result),dialog,'ai-render-usage');u.id='aiRenderUsage';const dl=el('button',tx('Descargar render IA','Download AI render','下载 AI 渲染'),dialog,'btn');dl.type='button';dl.id='aiRenderDownload';dl.onclick=()=>{if(usable())download(result);};
+  if(result){fig(result.image,tx('Render IA (orientativo)','AI render (orientative)','AI 渲染（参考）')+(finishText(result)?' · '+finishText(result):''),'is-ai');const u=el('p',usageText(result),dialog,'ai-render-usage');u.id='aiRenderUsage';const dl=el('button',tx('Descargar render IA','Download AI render','下载 AI 渲染'),dialog,'btn');dl.type='button';dl.id='aiRenderDownload';dl.onclick=async()=>{if(!usable(result))return;const op=begin(result);dl.disabled=true;try{await download(result,op.ok);}catch(e){if(op.same())draw(null,e.message);}finally{dl.disabled=false;}};
    // §3 · descargas 2K y 4K del render tal cual (sin banda), con su etiqueta nativa o reescalada y los píxeles reales del archivo.
    const hi=el('div',undefined,dialog,'ai-render-hires');hi.id='aiRenderHires';const note=el('p','',hi,'ai-render-hires-note');note.hidden=true;
    const img=new Image();img.onload=()=>{for(const o of RubikRenderResolution.options(img.naturalWidth,img.naturalHeight,typeof LANG==='string'?LANG:'es')){const b=el('button',tx('Descargar ','Download ','下载 ')+o.label,hi,'btn');b.type='button';b.id='aiRenderDownload-'+o.key;b.dataset.native=String(o.native);
-    b.onclick=async()=>{if(!usable())return;b.disabled=true;try{const f=await RubikRenderResolution.exportPng(result.image,o);const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=`rubik-sota-render-ia-${result.style}-${o.key}-${f.width}x${f.height}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    b.onclick=async()=>{if(!usable(result))return;const op=begin(result);b.disabled=true;try{const f=await RubikRenderResolution.exportPng(result.image,o);if(!op.ok()){op.refuse();return;}const a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=`rubik-sota-render-ia-${result.style}-${o.key}-${f.width}x${f.height}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
      note.hidden=false;note.textContent=tx('Archivo descargado: ','Downloaded file: ','已下载文件：')+`${f.width} × ${f.height} px · `+(f.native?tx('nativo','native','原生'):tx('reescalado desde ','upscaled from ','放大自 ')+`${img.naturalWidth} × ${img.naturalHeight}`)+'. '+tx('Los pequeños detalles de tu proyecto en alta resolución 2K–4K.','The small details of your project in 2K–4K high resolution.','以 2K–4K 高分辨率呈现项目细节。');}
      catch{note.hidden=false;note.textContent=tx('No se pudo preparar el archivo en esta resolución.','The file could not be prepared at this resolution.','无法以此分辨率准备文件。');}finally{b.disabled=false;}};}};img.src=result.image;}
   // Every alternative generated for this view in this session, to compare and go back to one.
   const others=[...results.entries()].filter(([k,r])=>r.viewId===current.id&&k===key(r.viewId,r.style,r.floor,r.walls));
   if(others.length>1||(others.length===1&&!result)){const alt=el('div',undefined,dialog,'ai-render-alternatives');alt.id='aiRenderAlternatives';el('p',tx('Alternativas generadas para esta vista (no cambian el proyecto; para usar un acabado, elígelo en Superficies):','Alternatives generated for this view (they do not change the project; to use a finish, choose it in Surfaces):','此视图已生成的替代方案（不更改项目）：'),alt);
-   for(const [,r] of others){const b=el('button',undefined,alt,'ai-render-alt'+(r===result?' is-current':''));b.type='button';const i=el('img',undefined,b);i.src=r.image;i.alt='';el('span',[STYLES().find(x=>x[0]===r.style)?.[1],finishText(r)].filter(Boolean).join(' · '),b);b.setAttribute('aria-pressed',String(r===result));b.onclick=()=>{if(usable())draw(r,'');};}}
+   for(const [,r] of others){const b=el('button',undefined,alt,'ai-render-alt'+(r===result?' is-current':''));b.type='button';const i=el('img',undefined,b);i.src=r.image;i.alt='';el('span',[STYLES().find(x=>x[0]===r.style)?.[1],finishText(r)].filter(Boolean).join(' · '),b);b.setAttribute('aria-pressed',String(r===result));b.onclick=()=>{if(usable(r))draw(r,'');};}}
   go.onclick=async()=>{if(!cb.checked){status.textContent=tx('Confirma que entiendes qué se envía.','Confirm that you understand what is sent.','请确认您了解发送内容。');cb.focus();return;}
    if(!ti.value.trim()){status.textContent=tx('Introduce el código de acceso.','Enter the access code.','请输入访问码。');ti.focus();return;}
    consent=true;setToken(ti.value.trim());go.disabled=true;status.textContent=tx('Generando… puede tardar hasta un minuto.','Generating… it can take up to a minute.','正在生成…最多约一分钟。');
-   try{const r=await render(current,ss.value,{floor:fs.value,walls:ws.value});draw(r,tx('Render IA listo. Compáralo con la vista real antes de usarlo.','AI render ready. Compare it with the real view before using it.','AI 渲染完成，请先与真实视图比较。'));dialog.querySelector('#aiRenderDownload')?.focus();}
-   catch(e){draw(null,e.message);if(/código de acceso|access code/i.test(e.message))setToken('');}};
+   const op=begin(null);
+   try{const r=await render(current,ss.value,{floor:fs.value,walls:ws.value});if(!op.same())return;draw(r,tx('Render IA listo. Compáralo con la vista real antes de usarlo.','AI render ready. Compare it with the real view before using it.','AI 渲染完成，请先与真实视图比较。'));dialog.querySelector('#aiRenderDownload')?.focus();}
+   catch(e){if(!op.same())return;draw(null,e.message);if(/código de acceso|access code/i.test(e.message))setToken('');}};
  }
- dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
+ dialog.addEventListener('close',()=>{session++;returnFocus?.focus?.({preventScroll:true});});
  window.FloorPlanAIRender={open,render,download,hires:(result,key)=>{const i=new Image();return new Promise(r=>{i.onload=()=>r(RubikRenderResolution.exportPng(result.image,RubikRenderResolution.options(i.naturalWidth,i.naturalHeight).find(o=>o.key===key)));i.src=result.image;});},get availability(){return {...availability,message:availability.code?(ERRORS()[availability.code]||ERRORS()['provider-error']):null,tokenSaved:!!token()};},get results(){return [...results.entries()].filter(([k,r])=>k===key(r.viewId,r.style,r.floor,r.walls)).map(([,r])=>r);},STYLES:()=>STYLES().map(s=>s[0])};
 })();

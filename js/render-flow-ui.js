@@ -296,10 +296,10 @@
   el('li',`${cap.cleanName} · ${cap.width} × ${cap.height} px · ${kb(cap.clean.size)} · `+tx('nativo, sin reescalado','native, not upscaled','原生，未放大'),info);
   if(!ok)el('p',tx('Esta captura es de otra revisión: vuelve a capturar.','This capture is from another revision: capture again.','此截图来自其他版本：请重新捕获。'),out,'render-flow-stale');
   const acts=el('div',undefined,out,'render-flow-actions');
-  const d=btn(tx('Descargar PNG de entrega','Download delivery PNG','下载交付 PNG'),acts,'renderFlowDownloadDelivery','btn primary');d.disabled=!ok;d.onclick=()=>save(cap.delivery,cap.deliveryName);
-  const c=btn(tx('Descargar vista limpia','Download clean view','下载纯净视图'),acts,'renderFlowDownloadClean');c.disabled=!ok;c.onclick=()=>save(cap.clean,cap.cleanName);
+  const d=btn(tx('Descargar PNG de entrega','Download delivery PNG','下载交付 PNG'),acts,'renderFlowDownloadDelivery','btn primary');d.disabled=!ok;d.onclick=()=>deliver(cap,cap.delivery,cap.deliveryName);
+  const c=btn(tx('Descargar vista limpia','Download clean view','下载纯净视图'),acts,'renderFlowDownloadClean');c.disabled=!ok;c.onclick=()=>deliver(cap,cap.clean,cap.cleanName);
   const u=RubikRenderResolution.options(cap.width,cap.height,lang()).find(x=>x.key==='4k');
-  if(u){const b=btn(tx('Descargar ','Download ','下载 ')+u.label,acts,'renderFlowDownload4k');b.disabled=!ok;b.onclick=async()=>{b.disabled=true;try{const f=await RubikRenderResolution.exportPng(cap.dataUrl,u);save(f.blob,cap.cleanName.replace(/-\d+x\d+\.png$/,`-4k-${f.width}x${f.height}.png`));status(tx('Archivo: ','File: ','文件：')+`${f.width} × ${f.height} px · `+(f.native?tx('nativo','native','原生'):tx('reescalado desde ','upscaled from ','放大自 ')+`${cap.width} × ${cap.height}`));}catch(e){status(ERR(e));}finally{b.disabled=false;}};}
+  if(u){const b=btn(tx('Descargar ','Download ','下载 ')+u.label,acts,'renderFlowDownload4k');b.disabled=!ok;b.onclick=async()=>{if(!vigent(cap)){draw(STALE_DL());return;}b.disabled=true;try{const f=await RubikRenderResolution.exportPng(cap.dataUrl,u);if(!deliver(cap,f.blob,cap.cleanName.replace(/-\d+x\d+\.png$/,`-4k-${f.width}x${f.height}.png`)))return;status(tx('Archivo: ','File: ','文件：')+`${f.width} × ${f.height} px · `+(f.native?tx('nativo','native','原生'):tx('reescalado desde ','upscaled from ','放大自 ')+`${cap.width} × ${cap.height}`));}catch(e){status(ERR(e));}finally{b.disabled=false;}};}
   const ext=el('div',undefined,out,'render-flow-external');el('h4',tx('Para otro proveedor (local)','For another provider (local)','用于其他服务商（本地）'),ext);
   el('p',tx('Descarga la vista limpia y copia las instrucciones: proyecto, revisión, cámara, estilo y «conservar la geometría». No se envía nada.','Download the clean view and copy the instructions: project, revision, camera, style and «keep the geometry». Nothing is sent.','下载纯净视图并复制说明。不发送任何内容。'),ext,'render-flow-note');
   const cp=btn(tx('Copiar instrucciones','Copy instructions','复制说明'),ext,'renderFlowCopy');cp.disabled=!ok;cp.onclick=copyInstructions;
@@ -316,7 +316,7 @@
   el('li',`${sc.name} · ${kb(sc.size)}`,info);
   el('li',tx('Cámara del manifiesto: ','Manifest camera: ','清单相机：')+(sc.camera?camText({position:sc.camera.position,fov:sc.camera.fovDeg}):tx('sin cámara','no camera','无相机'))+' · '+sc.identity.view+' · '+tx('revisión ','revision ','版本 ')+sc.identity.revision,info);
   if(!ok)el('p',tx('Esta escena es de otra revisión: vuelve a prepararla.','This scene is from another revision: prepare it again.','此场景来自其他版本：请重新准备。'),out,'render-flow-stale');
-  const d=btn(tx('Descargar ZIP','Download ZIP','下载 ZIP'),out,'renderFlowSceneDownload','btn primary');d.disabled=!ok;d.onclick=()=>save(new Blob([sc.bytes],{type:'application/zip'}),sc.name);}
+  const d=btn(tx('Descargar ZIP','Download ZIP','下载 ZIP'),out,'renderFlowSceneDownload','btn primary');d.disabled=!ok;d.onclick=()=>deliver(sc,new Blob([sc.bytes],{type:'application/zip'}),sc.name);}
  function drawAI(out,cap,ok){
   el('h4',tx('Imagen con IA','AI image','AI 图片'),out);
   const av=window.FloorPlanAIRender?.availability,prod=window.FloorPlanCapabilities?.byId?.('render-ai')?.production;
@@ -360,6 +360,11 @@
  async function copyInstructions(){const cap=captures.get(sel.key),t=instructions(cap);let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch{}
   const pre=document.getElementById('renderFlowInstructions');if(pre){pre.hidden=false;pre.textContent=t;}
   status(ok?tx('Instrucciones copiadas al portapapeles.','Instructions copied to the clipboard.','说明已复制。'):tx('No se pudo usar el portapapeles: selecciona y copia el texto.','The clipboard is not available: select and copy the text.','无法使用剪贴板。'));}
+ // Corte 2 · una descarga sólo sale si lo preparado (captura o escena) sigue vigente al pulsar y justo antes de guardar
+ // (tras reescalar a 4K, p. ej.): el mismo diálogo abierto, la misma tarjeta y la revisión de su planta. Si no, nada.
+ const vigent=x=>dlg.open&&!!sel&&(captures.get(sel.key)===x||scenes.get(sel.key)===x)&&fresh(x);
+ const STALE_DL=()=>tx('Lo preparado es de otra revisión o de otro proyecto: no se descarga. Vuelve a prepararlo.','What was prepared is from another revision or project: it is not downloaded. Prepare it again.','已准备的内容属于其他版本或项目：不会下载。请重新准备。');
+ function deliver(x,blob,name){if(!vigent(x)){if(dlg.open&&!busy)draw(STALE_DL());return false;}save(blob,name);return true;}
  function save(blob,name){const u=URL.createObjectURL(blob),a=el('a',undefined,document.body);a.href=u;a.download=name;a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);status(tx('Descarga iniciada: ','Download started: ','已开始下载：')+name);}
  function refresh(){const keepKey=sel?.stopId;run(tx('Preparando la galería con la revisión actual…','Preparing the gallery with the current revision…','正在用当前版本准备图库…'),async my=>{
   const cur=cards.find(c=>c.kind==='current');captures.clear();scenes.clear();cards=buildCards();saved.entryId=app.entryId;

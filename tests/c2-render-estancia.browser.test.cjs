@@ -314,7 +314,7 @@ test('C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al con
  assert.ok(!CJK.test(await visibleText(page)),'sin chino visible');assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
 
-test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara',{timeout:900000},async t=>{
+test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo',{timeout:1200000},async t=>{
  const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);
  let downloads=0;page.on('download',()=>downloads++);
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D&&window.FloorPlanAIRender&&FloorPlanApp.project);
@@ -324,7 +324,19 @@ test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no s
  // El cambio y su reverso: la revisión se deriva del contenido, así que revertir devuelve la MISMA revisión (y la captura vuelve a ser vigente).
  const edit=d=>page.evaluate(d=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=d;return {ok:true,project:q};}),d);
  const nothing=async n=>{await page.waitForTimeout(1500);assert.equal(downloads,n,'no sale ningún archivo');};
+ // Compuerta de la espera: pausa la composición (FloorPlanDeliveryImage.compose) y el reescalado (canvas.toBlob de
+ // RubikRenderResolution.exportPng) DESPUÉS de generar el archivo y antes de devolverlo, para cambiar el proyecto o el
+ // diálogo entre el clic y la entrega (la carrera que reprodujo la auditoría de Codex).
+ await page.evaluate(()=>{const G=window.__gate={hold:false,q:[]};const wait=()=>new Promise(ok=>G.q.push(ok));
+  const c=FloorPlanDeliveryImage.compose;FloorPlanDeliveryImage.compose=async(...a)=>{const r=await c.apply(FloorPlanDeliveryImage,a);if(G.hold)await wait();return r;};
+  const tb=HTMLCanvasElement.prototype.toBlob;HTMLCanvasElement.prototype.toBlob=function(cb,...a){return tb.call(this,b=>{if(G.hold)wait().then(()=>cb(b));else cb(b);},...a);};});
+ const hold=()=>page.evaluate(()=>{__gate.hold=true;}),held=()=>page.waitForFunction(()=>__gate.q.length>0),release=()=>page.evaluate(()=>{__gate.hold=false;const q=__gate.q.splice(0);q.forEach(f=>f());});
  await page.locator('#renderFlowCard-'+await cardIndex(page,/^Dormitorio principal$/)).click();await page.locator('#renderFlowCapture').click();await idle(page);
+ // R · Render: el 4K reescalado se valida otra vez antes de guardar. Vigente → sale; otra revisión durante el reescalado → nada.
+ let d4=page.waitForEvent('download');await page.locator('#renderFlowDownload4k').click();assert.match((await d4).suggestedFilename(),/-4k-3840x2160\.png$/);downloads=0;
+ await hold();await page.locator('#renderFlowDownload4k').click();await held();await edit(10);await release();
+ await page.waitForFunction(()=>/no se descarga/.test(document.getElementById('renderFlowStatus')?.textContent||''));await nothing(0);
+ await edit(-10);
  await page.locator('#renderFlow-output-ai').click();await page.locator('#renderFlowAIOpen').click();await ai.waitFor();
  await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');
  // Dos resultados de la misma vista (dos estilos): hay alternativas, descargas 2K/4K y «Descargar render IA».
@@ -333,6 +345,26 @@ test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no s
  assert.equal(g.ai.length,2);await ai.locator('#aiRenderDownload-2k').waitFor();assert.equal(await ai.locator('#aiRenderAlternatives button').count(),2);
  // Con la vista vigente, la descarga funciona (control).
  const ok=page.waitForEvent('download');await ai.locator('#aiRenderDownload').click();assert.match((await ok).suggestedFilename(),/^rubik-sota-render-ia-dormitorio-principal\.png$/);downloads=0;
+ // W0 · Vigente durante la espera: la composición se pausa y, al seguir, el archivo sale (la validación no rompe la descarga).
+ await hold();const w0=page.waitForEvent('download');await ai.locator('#aiRenderDownload').click();await held();await release();
+ assert.match((await w0).suggestedFilename(),/^rubik-sota-render-ia-dormitorio-principal\.png$/);downloads=0;
+ // W1 · Otra revisión DURANTE la composición: el archivo ya compuesto no se entrega y el resultado se retira.
+ await hold();await ai.locator('#aiRenderDownload').click();await held();await edit(10);await release();
+ await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));await nothing(0);assert.equal(await ai.locator('figure.is-ai').count(),0);
+ await shot(page,'c2-g-0-revision-durante-la-espera');
+ // W2 · Otra revisión DURANTE el reescalado 2K: tampoco sale.
+ await edit(-10);await ai.locator('#aiRenderGo').click();await ai.locator('#aiRenderDownload-2k').waitFor();assert.equal(g.ai.length,2,'el resultado vigente sale de la caché, sin petición');
+ await hold();await ai.locator('#aiRenderDownload-2k').click();await held();await edit(10);await release();
+ await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));await nothing(0);
+ // W3 · Cerrar y reabrir el diálogo DURANTE el reescalado 4K (misma vista y revisión): la operación del diálogo anterior
+ // no entrega nada ni pinta en el nuevo; en el diálogo reabierto, la descarga vigente sí funciona.
+ await edit(-10);await ai.locator('#aiRenderGo').click();await ai.locator('#aiRenderDownload-4k').waitFor();
+ await hold();await ai.locator('#aiRenderDownload-4k').click();await held();
+ await ai.locator('#aiRenderClose').click();await page.locator('#renderFlowDialog[open]').waitFor();await page.locator('#renderFlowAIOpen').click();await ai.waitFor();
+ const before=await ai.locator('#aiRenderStatus').innerText();await release();await nothing(0);
+ assert.equal(await ai.locator('#aiRenderStatus').innerText(),before,'la operación anterior no escribe en el diálogo reabierto');assert.doesNotMatch(before,STALE);
+ await ai.locator('#aiRenderGo').click();await ai.locator('#aiRenderDownload').waitFor();assert.equal(g.ai.length,2,'reabrir no pide nada: el resultado vigente sale de la caché');
+ const w3=page.waitForEvent('download');await ai.locator('#aiRenderDownload').click();assert.match((await w3).suggestedFilename(),/^rubik-sota-render-ia-dormitorio-principal\.png$/);downloads=0;
  // 1 · Otra revisión con el resultado a la vista: «Descargar render IA» no descarga y el resultado se retira.
  await edit(10);await ai.locator('#aiRenderDownload').click();await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));
  await nothing(0);assert.equal(await ai.locator('figure.is-ai').count(),0);assert.equal(await ai.locator('#aiRenderDownload').count(),0);await shot(page,'c2-g-1-revision-descarga');
@@ -353,8 +385,10 @@ test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no s
  await page.locator('#renderFlowOpen3d').click();await idle(page);await page.locator('#renderFlowCard-'+await cardIndex(page,/^Dormitorio principal$/)).click();
  await page.locator('#renderFlowCapture').click();await idle(page);await page.locator('#renderFlow-output-ai').click();await page.locator('#renderFlowAIOpen').click();await ai.waitFor();
  await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>FloorPlanAIRender.results.length===3);await ai.locator('#aiRenderDownload').waitFor();
- await page.evaluate(()=>FloorPlanApp.duplicateActive());await page.waitForFunction(e=>FloorPlanApp.entryId!==e,entry0);
- await ai.locator('#aiRenderDownload').click();await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));await nothing(0);
+ // (DURANTE la composición: el proyecto cambia entre el clic y la entrega.)
+ await hold();await ai.locator('#aiRenderDownload').click();await held();
+ await page.evaluate(()=>FloorPlanApp.duplicateActive());await page.waitForFunction(e=>FloorPlanApp.entryId!==e,entry0);await release();
+ await page.waitForFunction(()=>/no se descarga ni se usa/.test(document.getElementById('aiRenderStatus')?.textContent||''));await nothing(0);
  assert.equal(await ai.locator('figure.is-ai').count(),0);await shot(page,'c2-g-3-proyecto-descarga');
  assert.equal(g.ai.length,3,'ningún cambio de vigencia provoca una petición');assert.ok(!CJK.test(await visibleText(page)));assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
