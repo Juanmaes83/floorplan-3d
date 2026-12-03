@@ -38,7 +38,8 @@ if "%PREPARADA%"=="0" (
   )
   echo 1/3 - Preparando la escena / preparing the scene...
   "%BL%" --background --factory-startup --python-exit-code 1 --python rubik_blender_prepare.py -- . escena-preparada
-  if errorlevel 1 ( echo La preparacion fallo: descarga de nuevo la escena desde RUBIK. & goto :fin_error )
+  set "RC=!errorlevel!"
+  if not "!RC!"=="0" ( echo La preparacion fallo ^(codigo !RC!^): descarga de nuevo la escena desde RUBIK. & goto :fin_error )
 ) else (
   echo 1/3 - Escena ya preparada / scene already prepared
 )
@@ -48,13 +49,15 @@ set "SALIDA=resultados\%PERFIL%"
 if not exist "resultados" mkdir "resultados"
 echo 2/3 - Renderizando con Cycles ^(perfil %PERFIL%^) / rendering with Cycles...
 "%BL%" --background --factory-startup --python-exit-code 1 --python rubik_blender_render.py -- escena-preparada . "%SALIDA%" --profile %PERFIL%
-if errorlevel 1 ( echo El render se detuvo. Vuelve a lanzarlo para continuar / render stopped: run again to resume. & goto :fin_error )
+set "RC=!errorlevel!"
+if not "!RC!"=="0" ( echo El render se detuvo ^(codigo !RC!^). Vuelve a lanzarlo para continuar / render stopped: run again to resume. & goto :fin_error )
 
 rem 3 - Verificacion de reapertura en un proceso nuevo.
 if not exist "escena-preparada\verificacion-reapertura.json" (
   echo 3/3 - Verificando que la escena se reabre igual / verifying the scene reopens identically...
   "%BL%" --background --factory-startup --python-exit-code 1 --python rubik_blender_verify.py -- escena-preparada escena-preparada\verificacion-reapertura.json
-  if errorlevel 1 ( echo La escena guardada no se reabre igual. & goto :fin_error )
+  set "RC=!errorlevel!"
+  if not "!RC!"=="0" ( echo La escena guardada no se reabre igual ^(codigo !RC!^). & goto :fin_error )
 )
 copy /y "escena-preparada\verificacion-reapertura.json" "%SALIDA%\verificacion-reapertura.json" >nul 2>nul
 

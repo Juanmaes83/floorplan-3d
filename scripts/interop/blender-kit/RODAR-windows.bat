@@ -57,7 +57,8 @@ echo Blender: %BL%
 if not exist "escena-preparada\scene.blend" (
   echo 1/4 - Preparando la escena / preparing the scene...
   "%BL%" --background --factory-startup --python-exit-code 1 --python rubik_blender_prepare.py -- . escena-preparada
-  if errorlevel 1 ( echo La preparacion fallo: descarga de nuevo la escena desde RUBIK. & goto :fin_error )
+  set "RC=!errorlevel!"
+  if not "!RC!"=="0" ( echo La preparacion fallo ^(codigo !RC!^): descarga de nuevo la escena desde RUBIK. & goto :fin_error )
 )
 
 set "SALIDA=resultados\rodaje-%PERFIL%-%TOMA%-%LUZ%"
@@ -68,10 +69,11 @@ set "FRARG="
 if not "%FR%"=="" set "FRARG=--frames %FR%"
 echo 2-3/4 - Recursos y rodaje ^(%PERFIL%, %TOMA%, %LUZ%^) / assets and shoot...
 "%BL%" --background --factory-startup --python-exit-code 1 --python rubik_blender_rodaje.py -- escena-preparada . "%SALIDA%" --profile %PERFIL% --shot %TOMA% --light %LUZ% --tex rodaje-texturas %PELI% %MUESTRA% --fetch %FRARG%
-if errorlevel 1 ( echo El rodaje se detuvo. Vuelve a lanzarlo: continua por el primer fotograma que falte. & goto :fin_error )
+set "RC=!errorlevel!"
+if not "!RC!"=="0" ( echo El rodaje se detuvo ^(codigo !RC!^). Vuelve a lanzarlo: continua por el primer fotograma que falte. & goto :fin_error )
 
 where ffmpeg >nul 2>nul
-if errorlevel 1 (
+if not "!errorlevel!"=="0" (
   echo 4/4 - FFmpeg no esta instalado: los fotogramas estan en %SALIDA%\frames ^(montalos a 24 fps^).
   if not "%PELI%"=="" ( echo Sin MP4: instala FFmpeg y vuelve a lanzar el mismo comando ^(los fotogramas se conservan^). & goto :fin_error )
 ) else (
@@ -79,8 +81,11 @@ if errorlevel 1 (
   set "INI="
   for /f "delims=" %%F in ('dir /b /on "%SALIDA%\frames\f*.png"') do if not defined INI set "INI=%%~nF"
   set /a INI=1!INI:~1! - 10000
+  rem El codigo se captura justo despues de FFmpeg y se compara con 0: «if errorlevel 1» no ve los codigos negativos
+  rem como el -13 de FFmpeg cuando no puede escribir la salida, p. ej. una carpeta con ese nombre, y daba el MP4 por listo.
   ffmpeg -y -loglevel error -framerate 24 -start_number !INI! -i "%SALIDA%\frames\f%%04d.png" -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart "%SALIDA%\%MP4%"
-  if errorlevel 1 ( echo El montaje del MP4 fallo; los fotogramas siguen en %SALIDA%\frames: vuelve a lanzar el mismo comando para montarlo de nuevo. & goto :fin_error )
+  set "RC=!errorlevel!"
+  if not "!RC!"=="0" ( echo El montaje del MP4 fallo ^(FFmpeg devolvio !RC!^); los fotogramas siguen en %SALIDA%\frames: vuelve a lanzar el mismo comando para montarlo de nuevo. & goto :fin_error )
   echo Listo / Done: %SALIDA%\%MP4%
 )
 echo Informe / report: %SALIDA%\rodaje-report.json ^(equipo, tiempos, acabados y aproximaciones^). Abrelo en RUBIK - Entregar.
