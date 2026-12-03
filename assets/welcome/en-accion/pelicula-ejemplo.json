@@ -5,7 +5,8 @@
   "id": "prj_reference-home",
   "name": "Proyecto de ejemplo",
   "revisionSha256": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
-  "versionCode": "e33407d8"
+  "versionCode": "e33407d8",
+  "nameEn": "Proyecto de ejemplo"
  },
  "video": {
   "file": "pelicula-ejemplo.mp4",

@@ -25,8 +25,8 @@ const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
   const cine=dialog.locator('input[name=tourVideoMode][value=cine]');if(!(await cine.isChecked()))throw Error('Cinematográfico no está propuesto/disponible en este navegador');
   await dialog.locator('#tourVideoGo').click();await dialog.locator('#tourVideoPreview').waitFor({timeout:3600000});
   const info=await page.evaluate(async()=>{const r=FloorPlanTourVideo.result,b=new Uint8Array(await r.blob.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));
-   const p=FloorPlanApp.project,rev=FloorPlanGuide.revision(p);
-   return {b64:btoa(s),meta:{format:'rubik-sota.ficha-ejemplo',version:'1.0.0',project:{id:p.id,name:typeof nm==='function'?nm(p.name):p.name,revisionSha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rev)))).map(b=>b.toString(16).padStart(2,'0')).join(''),versionCode:FloorPlanReviewNotes.versionCode(rev)},
+   const p=FloorPlanApp.project,rev=FloorPlanGuide.revision(p);const nameEn=(()=>{const prev=LANG;try{LANG='en';return typeof nm==='function'?nm(p.name):p.name;}finally{LANG=prev;}})();
+   return {b64:btoa(s),meta:{format:'rubik-sota.ficha-ejemplo',version:'1.0.0',project:{id:p.id,name:typeof nm==='function'?nm(p.name):p.name,nameEn,revisionSha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(rev)))).map(b=>b.toString(16).padStart(2,'0')).join(''),versionCode:FloorPlanReviewNotes.versionCode(rev)},
     video:{file:'pelicula-ejemplo.mp4',mode:'cinematografico',width:r.width,height:r.height,fps:r.fps,frames:r.frames,durationMs:r.durationMs,stops:r.stops,bytes:r.blob.size},
     chapters:FloorPlanTourVideo.chapters(),captions:r.captions||[],language:'es'}};});
   // Nombres de los capítulos en EN con el mismo embudo de nombres visibles de RUBIK (roomDisplay), sin chino.

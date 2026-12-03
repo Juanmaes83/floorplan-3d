@@ -20,7 +20,8 @@
  let manifest=null,loading=null;
  const load=()=>loading||(loading=fetch(A+'pelicula-ejemplo.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(m=>manifest=m).catch(()=>null));
  const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
- const idLine=m=>m?tx(`${m.project.name} · revisión ${m.project.versionCode}`,`${m.project.name} · revision ${m.project.versionCode}`,`${m.project.name} · 版本 ${m.project.versionCode}`):'';
+ const pname=m=>(L()==='en'&&m.project.nameEn)||m.project.name;
+ const idLine=m=>m?tx(`${pname(m)} · revisión ${m.project.versionCode}`,`${pname(m)} · revision ${m.project.versionCode}`,`${pname(m)} · 版本 ${m.project.versionCode}`):'';
 
  // ── Reproductor con capítulos (diálogo). El vídeo es el archivo publicado; saltar mueve el tiempo del mismo vídeo. ──
  let dlg=null,origin=null;
@@ -92,4 +93,8 @@
  :is(.home-ficha-chapter,.home-ficha-type):focus-visible{outline:2px solid var(--focus,#1F5A66);outline-offset:2px}
  .home-ficha-note{font-size:12px;color:#5a5356;margin:8px 0 0}`;document.head.append(st);})();
  window.RubikHomeFicha=Object.freeze({mount,get projectType(){return type;},manifest:()=>load()});
+ // Si Home ya pintó el propósito de una profesión recordada antes de cargar este módulo, la ficha se monta ahí ahora.
+ const late=()=>{const p=document.getElementById('welcomeAudiencePurpose'),text=p?.querySelector('.welcome-audience-purpose-text');
+  if(p&&!p.hidden&&text&&p.dataset.audience&&!document.getElementById('homeFicha'))mount(text,p.dataset.audience);};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',late,{once:true});else late();
 })();
