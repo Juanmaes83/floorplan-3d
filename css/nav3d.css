@@ -127,4 +127,5 @@
 .nav3d-start-msg.is-warn{color:#8a2f1c}
 .nav3d-start-acts{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:600px){.nav3d-start{bottom:72px;width:calc(100% - 24px)}.nav3d-start-hint{display:none}}
-@media (max-height:520px){.nav3d-start{bottom:60px}}
+/* Poca altura (teléfono en horizontal): arriba a la derecha y compacto, para no tapar la planta ni el marcador. */
+@media (max-height:520px){.nav3d-start{left:auto;right:8px;transform:none;top:44px;bottom:auto;width:auto;max-width:min(300px,calc(100% - 16px));padding:6px 8px;gap:6px}.nav3d-start-msg{flex-basis:100%;font-size:12px}.nav3d-start .btn{min-height:36px;padding:4px 10px}}
