@@ -53,6 +53,8 @@ Entrega un recorrido breve, continuo y reproducible desde Home hasta la visita y
 
 ## Corte 2 · Render, estilos y entrega visual
 
+Aplica el [mandato técnico de entrega por estancia](ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md) para conectar Render con la parada de Presentación y el capítulo activo.
+
 Cuando quede entregado el corte 1 para G7, sigue con un corte propio sobre la base efectiva. Da al usuario una secuencia coherente desde **Visor 3D y Entregar → Render**: **elegir vista → ajustar → comparar → descargar**. Reutiliza las capturas de Presentación y los módulos de escena y Render IA. Un acceso desde dos superficies conduce al mismo flujo.
 
 1. **Elegir vista.** Muestra las vistas interiores y exteriores que existan, con su nombre y miniatura. Incluye la vista 3D actual cuando su captura esté disponible. La imagen preparada identifica cámara, proyecto y revisión. Si la revisión cambia, indica cuándo hace falta volver a capturar.
