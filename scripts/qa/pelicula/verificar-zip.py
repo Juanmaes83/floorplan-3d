@@ -60,6 +60,10 @@ def _main(ctx):
         E = r.get('encaje') or {}
         ok('rodaje: cada pieza encaja en su posición y escala del modelo (≤ 0,5 mm, ≤ 1e-4)', E.get('piezas', 0) > 0 and E.get('posicionMaxErrorMm', 9e9) <= .5 and E.get('escalaMaxErrorRelativo', 9) <= 1e-4, E)
         ok('rodaje: cada volumen de destino está centrado en su pieza encajada (≤ 1 mm)', E.get('volumenesDestino', 0) > 0 and E.get('destinoMaxDesvioMm', 9e9) <= 1, E)
+        G = {g['grupo']: g for g in (E.get('grupos') or [])}
+        ok('rodaje: en cada grupo con llegadas (muros, huecos, mobiliario) «… encajados» aparece después del último encaje y de la retirada de su última guía (medido en Blender)',
+           set(G) >= {'walls', 'openings', 'furniture'} and all(G[k].get('confirmacionDespuesDelEncaje') for k in ('walls', 'openings', 'furniture')),
+           {k: {c: G.get(k, {}).get(c) for c in ('ultimoEncaje', 'retiroUltimaGuia', 'primerFotogramaConfirmacion')} for k in ('walls', 'openings', 'furniture')})
         RL = r.get('rotulosGrupo') or []; huecos = [y['on'] - x['off'] for x, y in zip(RL, RL[1:])]
         ok('rodaje: relevo de rótulos sin solapes (cada uno termina antes de que aparezca el siguiente)', RL and all(h >= 1 for h in huecos), {'huecos': huecos})
         res['rodaje'] = {'fotogramas': sorted(int(k) for k in r.get('frames', {})), 'encaje': E, 'rotulos': RL}
