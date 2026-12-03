@@ -18,3 +18,13 @@
 ## Composición con Home
 
 Al comparar C-06 con Home `e8f8620cdafc00808483bc4548f727ea3ee67faf`, el único archivo común es `index.html`. `git merge-tree --write-tree 66efc24b e8f8620c` compone ambos árboles sin conflictos en ese punto. Antes de integrar se comprobarán los SHA finales y los recorridos de ambas superficies sobre la base efectiva. [Encargo de Claude Code 2](ENCARGO-CLAUDE-CODE-2-UX-PRESENTACION-RENDER.md)
+
+## C‑06 sobre master con NAV‑3D «Empezar aquí»
+
+**G7 técnico dirigido en verde.** #338 permanece en `b294b3144e60cce2c78fc7c8a4d1883d9ed90c6a`, árbol `1f4036e9df88a447afd754e2bc1675431d504480`. Su composición con el master efectivo `f994a1f72d5f7891404faa7d68d2732bb84f9a5a` da, sin conflictos, el árbol `08c002f83373aba2cbd9a98baff679feb07c040e`. [PR #338](https://github.com/Juanmaes83/floorplan-3d/pull/338)
+
+- CI de la candidata con 116 comprobaciones correctas, una omitida y cero fallos. Pasaron `contract` y los cuatro trabajos cruzados de WebKit y Firefox. [Contract](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47098593761/job/144226069472) · [CI cruzada](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47098593089)
+- Pruebas independientes sobre el árbol compuesto, en Windows con Node 24.14.1, Playwright 1.62.1 y Chromium 1234. Unitarias `tests/op07-*.test.cjs` sin los archivos de navegador, **79/79**. Navegador con `--test-concurrency=1`, **11/11** entre `c06-muros-recorrido` (6), `op07-s7-persistence` (1) y `nav3d-empezar-aqui` (4). Acreditan cotas, cantidades, 3D, Deshacer, guardado, reapertura, protección del escritor obsoleto y el recorrido desde un punto. Las pruebas móviles son tamaños emulados.
+- La CI de master tras #341 completa sus cinco workflows con éxito. Project-First confirmó 244/244 unitarias y 47/47 de navegador. [Project-First de master](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47153207503/job/144420053734)
+
+La fusión de #338 requiere autorización del SHA indicado y la comprobación de la base y el árbol en el momento de integrar. La incorporación conserva OP-07 en modo integrado. Su activación y Production tienen su propia decisión.
