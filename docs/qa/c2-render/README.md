@@ -1,7 +1,7 @@
 # Corte 2 · Render por estancia · evidencia
 
 Encargo: `ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md` (`89b521cb`). Auditoría: `AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md` (`be6e8820`).
-Rama: `claude/c2-render-estilos`, sobre #340 (`f53b69eb`). Sin llamadas reales a la IA ni a proveedores: la IA de las pruebas y de esta evidencia es **simulada** y devuelve la imagen que recibe.
+Rama: `claude/c2-render-estilos`, sobre #340 (`0464ab12`, que contiene master `e1e7a438`). Sin llamadas reales a la IA ni a proveedores: la IA de las pruebas y de esta evidencia es **simulada** y devuelve la imagen que recibe.
 
 ## Recorrido
 
@@ -41,7 +41,7 @@ Las revisiones de tarjeta, PNG, ZIP y manifiesto son `e33407d8`. La deriva que v
   - al generar, muestra **su** antes/después (`c2-ev-5`).
 - Las claves terminan en `cap1-…` y `cap2-…`.
 
-## Pruebas (Chromium 1243 headless con SwiftShader, Linux, sin `RENDER_TIME_SCALE`)
+## Pruebas en Chromium (headless con SwiftShader, Linux, sin `RENDER_TIME_SCALE`)
 
 `tests/c2-render-estancia.browser.test.cjs` está registrada en el shard histórico `render-estancia`.
 
@@ -50,23 +50,68 @@ Las revisiones de tarjeta, PNG, ZIP y manifiesto son `e33407d8`. La deriva que v
 | C2-A · Visor 3D, 1440 ES | Abre con tarjetas con miniatura real. Al elegir Dormitorio y ajustar el encuadre, la pose se mide en el clic de confirmación. Produce el PNG y el ZIP con la misma cámara y revisión, con el alcance de la luz y sin que el Asistente tape controles. Con IA simulada: reencuadre y nueva captura, cada una con su antes/después y el anterior retirado. Ante un cambio de revisión no etiqueta nada. Escape restaura | ok (85 s) |
 | C2-B · Entregar, móvil 390 EN táctil | Salón, PNG, alcance en EN. Sin solapes del Asistente. Al volver a Entregar se restaura la suspensión del visor y el foco | ok (20 s) |
 | C2-C · Presentación y capítulo, 1440 ES | MP4 cinematográfico real. Desde el capítulo Dormitorio, la etiqueta «… de esta estancia» y su tarjeta elegida y visible. Después Salón y vuelta al mismo segundo y botón | ok (627 s) |
-| C2-D · Dos plantas con la misma estancia | Tarjetas por planta e ID. Captura de la otra planta y vuelta a la planta de origen | ok (15 s) |
+| C2-D · Dos plantas con la misma estancia | En dos variantes: misma ID y IDs distintas. En cada planta:<ul><li>Captura, PNG de entrega y vista limpia con la planta en el nombre.</li><li>ZIP de Blender con `levelId`, `levelName`, `projectId`, `roomId`, revisión y planta activa de esa planta, y la misma cámara que el PNG.</li><li>IA simulada con título «Render IA · Cocina · Planta», `viewId` con la planta y nombre de descarga propio.</li></ul>Los hashes de PNG, GLB y referencia y los límites difieren entre plantas. Al terminar se vuelve a la planta de origen, con el edificio y el historial intactos | ok (2 variantes, 47 s) |
 | C2-E · Sin 3D | Lo explica y no cambia el proyecto | ok (3 s) |
+| C2-G · Vigencia al USAR una imagen ya generada | Con dos resultados:<ul><li>Tras un cambio de revisión, «Descargar», 2K/4K y las alternativas se niegan con el mensaje «…esta imagen no se descarga ni se usa…». No sale ningún archivo.</li><li>Al deshacer el cambio se reutiliza la imagen guardada, sin nueva petición.</li><li>Al cerrar, Render marca la captura como de otra revisión y deshabilita la IA.</li><li>En una copia del proyecto, la imagen generada en el original no se descarga.</li></ul>Sin la corrección de `ai-render-ui.js`, la prueba falla | ok (48 s) |
 | C2-F · Vigencia de la IA | 0 peticiones al abrir. Cambio de revisión con el diálogo abierto: no se envía nada. Cambio de revisión mientras llega la respuesta: no se guarda ni se compara. Cambio de proyecto (copia): no se envía nada y se respeta la navegación nueva | ok (54 s) |
 
-**Regresiones en esta rama:**
-- `ai-render` 1/1, `scene-export` 8/8.
+**Regresiones en esta rama** (cabeza `a56588d2`, 03/12/2026):
+- `ai-render` 1/1, `render-ia-resolucion` 2/2, `scene-export` 8/8.
 - `client-share` (B1) 2/2, `share-link` (B4) 1/1, `tour-video` (B3) 6/6.
 - `professional-entry` 10/10, `welcome-capabilities` 8/8, `no-chinese-display` 7/7.
 - `share-withdraw` (S2) 2/2, `gov08-s3-expiry` (S3) 4/4, `c1-home-video-capitulos` 3/3.
 - Pruebas puras:
-  - `delivery-image`: 6/6, con un caso nuevo para la banda en EN;
+  - `delivery-image`: 6/6;
   - `ai-render-api`: 14/14;
   - `scene-delivery`: 5/5;
   - `scene-delivery-kit`: 6/6;
   - `blender-review-core`: 7/7;
-  - `render-styles`: 3/3.
-- Guarda de cobertura: 0 sin cubrir.
+  - `render-styles`: 3/3, con la etiqueta 2K/4K en EN.
+- Guarda de cobertura: 0 sin cubrir (229 archivos).
+
+## Recorridos cruzados: Chromium, Firefox y WebKit
+
+`tests/c2-render-cruzado.browser.test.cjs` (shard histórico `render-cruzado`) usa `tests/helpers/c2-render-kit.cjs`.
+- El motor se elige con `RENDER_ENGINE`.
+- La IA es simulada: `/api/render` está interceptado y cualquier otra petición externa se aborta y hace fallar la prueba.
+- Cada caso empieza registrando lo que el navegador ofrece de verdad: WebGL, H.264 en WebCodecs y MediaRecorder. Si falta una capacidad, el caso se omite y dice cuál falta. No se finge.
+
+| Caso | Qué demuestra |
+|---|---|
+| X0 · sin 3D | Render explica por qué no hay tarjetas. La Presentación no arranca y lo avisa («3D no disponible. Puedes seguir editando en 2D.»). El archivo para el cliente se descarga con su CSP. El proyecto no cambia |
+| X1 · Presentación → estancia | Desde la parada Dormitorio principal, «Preparar entrega de esta estancia» abre Render con esa parada elegida. Produce el PNG de entrega 1600 × 1000, la vista limpia 1600 × 900, el ZIP (`stopId`, `roomId`, revisión y la misma cámara que el PNG) y la IA simulada (0 peticiones al abrir, una al generar, comparación con la clave de esa captura). Escape vuelve a la misma parada, pose y botón |
+| X2 · vídeo real | Graba un MP4 cinematográfico real. Desde el capítulo Dormitorio principal, Render se abre con su tarjeta y produce el PNG. Al cerrar, el vídeo vuelve al mismo segundo (< 0,05 s) con el foco en «Preparar entrega…» |
+| X3 · sin H.264 | Sin WebCodecs H.264, el modo cinematográfico aparece deshabilitado con su motivo y queda la grabación «Por paradas» (MediaRecorder): se graba, se descarga y «Preparar entrega de esta vista» vuelve al mismo segundo. Si el navegador tampoco tiene MediaRecorder (WebKit), «Grabar vídeo» queda deshabilitado con el texto «Este navegador no puede grabar el recorrido. Prueba en otro navegador.». En los dos casos, Render sigue disponible desde la Presentación |
+| X4 · móvil 390 EN táctil | Entregar → Render → Living Room → vista limpia. La etiqueta 4K va en inglés y cabe en el panel, sin español ni chino visibles. Al cerrar, el foco vuelve a Entregar |
+| X5 · IA simulada | Un cambio de revisión impide enviar (0 peticiones). En otro proyecto (copia) no se descarga la imagen ya generada |
+
+| Motor | Cómo se ejecuta | Capacidades reales | X0 | X1 | X2 | X3 | X4 | X5 |
+|---|---|---|---|---|---|---|---|---|
+| WebKit 26.6 | headless | 3D, H.264, sin MediaRecorder | ok | ok | ok (MP4 real, 337 s) | ok (sin grabación, explicado) | ok | ok |
+| Firefox 155 | headless | sin 3D | ok (sin 3D natural) | omitido | omitido | omitido | omitido | omitido |
+| Firefox 155 | con ventana (`xvfb-run`, llvmpipe) | 3D, H.264, MediaRecorder | ok | ok | ok (MP4 real, 339 s) | ok (WebM por paradas, 10 s) | ok | ok |
+| Chromium 153 | headless (SwiftShader) | 3D, H.264, MediaRecorder | ok | ok | ok (MP4 real, 617 s) | ok (por paradas) | ok | ok |
+
+- En X0, la falta de 3D se fuerza en los motores que sí tienen WebGL. En Firefox headless, la falta es natural.
+- En X3, la falta de H.264 se simula retirando WebCodecs, porque los tres motores lo ofrecen en `http://127.0.0.1`.
+- Hay evidencia en [`cruzado/`](cruzado/): capturas por motor, una hoja de contactos de WebKit y Firefox, la vista limpia en EN de Firefox, el PNG de entrega de WebKit y el WebM por paradas de Firefox sin H.264.
+- En [`evidencia-cruzada.json`](cruzado/evidencia-cruzada.json) están las versiones, las capacidades y los resultados con su duración. También el tamaño, el `sha256` y los píxeles de cada archivo descargado, y el resumen del manifiesto de cada ZIP: mismo `stopId`, `roomId`, revisión y cámara en los tres motores.
+
+**Fallo encontrado y corregido** (`a56588d2`). En EN, el botón 4K de Render y los de 2K/4K de la IA decían «Download 4K **reescalado desde** …». El texto venía de `js/render-resolution.js`, que estaba solo en español en master. A 390 px, además, el botón se salía del panel. Ahora `options(w, h, lang)` traduce la etiqueta y, sin idioma, sigue en español, así que `render-ia-resolucion` no cambia. X4 lo comprueba en los tres motores.
+
+**Grabador y reproductor (#340).** En Firefox y WebKit no apareció ningún fallo en el código compartido con #340 (`tour-video-ui.js`, `presentation-film.js`, `tour-recorder.js`). No se ha cambiado nada de eso en este corte.
+
+### Decisión pendiente del propietario: encuadre de la parada frente a la imagen
+
+El visor de la Presentación encuadra cada parada en la zona libre junto a su tarjeta. Las salidas de imagen (Render y las exportaciones por lotes que ya tiene la Presentación) encuadran la misma parada para la imagen completa, sin la tarjeta. Por eso la cámara del PNG y del ZIP no es exactamente la que se veía:
+- visor `5.834, 4.667, −4.182`;
+- imagen `5.639, 4.398, −3.595`.
+
+Es una diferencia de 0,2–0,6 m, idéntica en los tres motores. La vuelta restaura la pose vista exacta.
+- **Usar la pose del visor** dejaría la estancia descentrada en el PNG.
+- **El comportamiento actual** (convención de las exportaciones existentes) la centra.
+
+X1 lo deja medido y comprobado. No se ha cambiado sin una decisión.
 
 ## Cómo reproducir
 
@@ -76,9 +121,30 @@ CHROME=/opt/pw-browsers/chromium node scripts/qa/c2-evidencia.cjs            # a
 CHROME=/opt/pw-browsers/chromium node scripts/qa/c2-evidencia.cjs archivos en # sin el vídeo (unos 3 min)
 ```
 
+Recorridos cruzados. Firefox y WebKit se instalan una vez con `npx playwright install firefox webkit` y `install-deps`:
+
+```bash
+RENDER_ENGINE=chromium CHROME=/opt/pw-browsers/chromium node --test tests/c2-render-cruzado.browser.test.cjs
+```
+
+```bash
+RENDER_ENGINE=webkit node --test tests/c2-render-cruzado.browser.test.cjs
+```
+
+```bash
+RENDER_ENGINE=firefox node --test tests/c2-render-cruzado.browser.test.cjs
+```
+
+```bash
+RENDER_ENGINE=firefox RENDER_HEADED=1 xvfb-run -a -s "-screen 0 1920x1080x24" node --test tests/c2-render-cruzado.browser.test.cjs
+```
+
+`QA_SHOTS=<dir>` guarda las capturas y `QA_FILES=<dir>`, los archivos descargados.
+
 ## Límites
 
-- Firefox, WebKit y un móvil físico no se han ejecutado; aquí solo hay Chromium.
+- Firefox 155 y WebKit 26.6 se han ejecutado en Linux con Playwright: WebKit headless y Firefox headless y con ventana. Safari de macOS/iOS y un móvil físico no se han ejecutado. El móvil se emula a 390 × 844 con toque.
+- En CI, el shard `render-cruzado` solo corre con Chromium, porque el workflow instala solo ese motor. Firefox y WebKit se ejecutan con los comandos de arriba.
 - La IA solo es simulada. El proveedor real no se ha llamado.
 - Para una estancia, `RUBIK_camera` la encuadra y el ZIP contiene la planta completa, como dice la galería.
 - El entorno (Estudio, Jardín, Ciudad) solo se aplica a la captura y a la imagen de referencia. La luz elegida viaja al kit de Blender.
