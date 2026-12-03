@@ -48,7 +48,12 @@ Intento 1: **34/35 workflows en success**. El restante, «Consolidation regressi
 1. Subir `timeout-minutes` de `contract` de 45 a 60 en `.github/workflows/consolidation-regression.yml`. No rebaja ninguna aserción.
 2. Mover las dos suites A0 a una partición o job propio de `tests/regression-partitions.json`, sin sacarlas del gate.
 
-CONTRACT_INTENTO_2
+**Intento 2** ([job](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46991214584/job/143884359208)): **success**. 266/266 pruebas, 0 fallos, 0 canceladas; job de 39 min 36 s (de 23:52:33 a 00:32:09 UTC).
+
+**CI final sobre `9f6ce5da`:**
+- **35/35 workflows en success.**
+- Check runs: 108 en success y 1 `skipped` (`full-regression`), que se omite por diseño en las PR, igual que en `cc03e260`.
+- #335 sigue en borrador, con `mergeable_state: clean`.
 
 ### exam-novice · N.12
 
@@ -71,7 +76,17 @@ El `exam-novice` rojo de `cc03e260` (run 46966087619) correspondía a la composi
 
 ## 4. Estado y siguiente acción
 
-ESTADO_FINAL
+**A0 está listo para el dictamen de Codex y la autorización de Juanma.**
+
+- **Candidata:** `9f6ce5da7ed55e3e121f02488ff7e646a1c3a8e9`, árbol `271a1cb56ad97c9e3380d15d3408955c66136daa`, sobre master `ba25f6bd40edb322e37a6b8bb334c9cc4d4c4987`.
+- **CI:** verde completa.
+- **Evidencia de Windows:** de Codex, reutilizada sobre el mismo árbol.
+- **exam-novice:** N.12 en PASS, con el HTML descargado.
+- **contract:** en PASS.
+
+**Aviso para el dictamen.** `contract` tiene un margen de unos 2 min sobre su límite de 45 cuando incluye las suites A0. Un runner lento puede volver a cortarlo sin que falle ninguna prueba. Se propone decidir, antes o después de integrar, una de las dos correcciones estructurales de §3. Esa decisión corresponde al propietario y a Codex, porque toca CI compartida.
+
+**Fuera de este encargo:** fusión, activación y Production. F0 y C‑06 conservan sus propios pasos.
 
 ## 5. Límites
 
