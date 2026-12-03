@@ -1,0 +1,23 @@
+{
+ "revision": "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448",
+ "lamina": {
+  "nombre": "lamina-blueprint-prj_reference-home-2f755be4.png",
+  "sha256": "393ed489aeb2e80eef363afb2e13e7e3262e27752db5fd767365daf4be325869",
+  "bytes": 917161,
+  "formato": "PNG · A3 apaisado 420 × 297 mm · 200 ppp"
+ },
+ "video": {
+  "nombre": "blueprint-prj_reference-home-2f755be4.mp4",
+  "sha256": "90ba46798097e8d2b9459422fb340d29433b0e63b5ffabfdea0bd692e2d9b59b",
+  "bytes": 11257427,
+  "codec_name": "h264",
+  "width": 1920,
+  "height": 1080,
+  "r_frame_rate": "30/1",
+  "nb_frames": "571",
+  "duration": 19.033333,
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "decodeOk": true
+ },
+ "firma": null
+}

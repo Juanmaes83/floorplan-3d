@@ -1,0 +1,23 @@
+{
+ "revision": "2f755be470b38048b197d07e285d057de9758a9900bbd27ef92f985e12303448",
+ "lamina": {
+  "nombre": "lamina-despiece-prj_reference-home-2f755be4.png",
+  "sha256": "a1e1336bf11bee8f5c68a23e285af181d6a204c9f4d333eceaa4e223514d1b37",
+  "bytes": 883762,
+  "formato": "PNG · A3 apaisado 420 × 297 mm · 200 ppp"
+ },
+ "video": {
+  "nombre": "despiece-prj_reference-home-2f755be4.mp4",
+  "sha256": "92bf9968b5d04c39d3f33e0a70d5070bf375f479ee6abd085dbaade36d2e9bcd",
+  "bytes": 12210496,
+  "codec_name": "h264",
+  "width": 1920,
+  "height": 1080,
+  "r_frame_rate": "30/1",
+  "nb_frames": "646",
+  "duration": 21.533333,
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "decodeOk": true
+ },
+ "firma": null
+}
