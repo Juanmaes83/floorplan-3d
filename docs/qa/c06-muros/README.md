@@ -40,7 +40,32 @@ Además, sin conflicto:
 
 ## Pruebas
 
-RESULTADOS
+Locales, sobre esta rama y una suite cada vez.
+
+| Suite | Chromium | Firefox 153 | WebKit 26.5 |
+|---|---|---|---|
+| Unitarias (las 1714 de `tests/*.test.cjs`, incluidas las 13 de OP-07) | 1714/1714 (3 omitidas) | n/a | n/a |
+| `c06-muros-recorrido` · recorrido 1440×900 y 390×844 | **2/2** | hasta el 3D (sin WebGL) | CI |
+| `c06-muros-recorrido` · pestaña obsoleta (normal y F0.2b) | **2/2** | **2/2** | CI |
+| `c06-muros-recorrido` · 1.x sin elevar versión | **1/1** | **1/1** | CI |
+| `c06-muros-recorrido` · integrado sin activación | **1/1** | **1/1** | CI |
+| S10 Forma del muro descubrible (§7.1) | 2/2 | — | — |
+| S11 Cotas del muro curvo (§7.1) | 2/2 | — | — |
+| S5b Asa y barra de selección | 8/8 | 11/11 (S5b+S7+S9) | CI |
+| S5 Edición | 1/1 | — | — |
+| S9 Ciclos de guardado (normal y F0.2b) | 2/2 | incluida arriba | CI |
+| S7 Guardado protegido en F0.2b | 1/1 | incluida arriba | CI |
+| S8 Activación | 4/4 | — | — |
+| S8b Intención de cada edición | 4/4 | — | — |
+| S4 3D, S4b uniones | 3/3, 1/1 | — | — |
+| A0 `a0-writer-fence` | 18/18 | 18/18 | CI |
+| A0 `a0-browser-residuals` | 21/21 | 21/21 | CI |
+| `no-chinese-display` | 7/7 | — | — |
+| Suites de master que usan la barra de selección (11 ficheros) | 100/100 (una repetición, ver nota) | — | — |
+
+- **Repetición tras disco lleno.** «Estados con datos de RUBIK» de `language-build-furnish-properties` se cayó con «Page crashed» mientras el disco del contenedor estaba lleno. Repetida con espacio libre: 1/1.
+- **CI.** WebKit y Firefox (escritorio y móvil para A0; escritorio para Muros) corren en `c06-muros-cross-browser.yml`. Las suites de navegador de OP-07 van en los shards `muros-edicion` y `muros-3d-guardado` de `consolidation-regression.yml`. No están en la partición bloqueante porque `contract` ronda 42 de sus 45 min.
+- **Guardas de CI en local.** El inventario da 45 workflows y ningún propietario sin resolver. `prove-workflows` confirma que los 44 workflows existentes no cambian. La guarda de cobertura no deja ninguna suite de navegador sin ejecutar.
 
 ## Recorrido de revisión
 
