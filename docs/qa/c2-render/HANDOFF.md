@@ -2,7 +2,7 @@
 
 - **Encargo:** `ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md` (`89b521cb`) y su referencia anterior `5bda9361`.
 - **Auditoría:** `AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md` (`be6e8820`).
-- **Rama:** `claude/c2-render-estilos`. Incluye #340 (`8f1bf1a2`) por fusión; la base de master es `d4228d98`.
+- **Rama:** `claude/c2-render-estilos`. Incluye #340 (`f53b69eb`) por fusión; la base de master es `d4228d98`.
 - **Estado:** candidata completa, con pruebas y evidencia en [README.md](README.md). Sin PR.
 
 ## Bloqueos de la auditoría y su corrección

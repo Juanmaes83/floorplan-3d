@@ -1,7 +1,7 @@
 # Corte 2 · Render por estancia · evidencia
 
 Encargo: `ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md` (`89b521cb`). Auditoría: `AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md` (`be6e8820`).
-Rama: `claude/c2-render-estilos`, sobre #340 (`8f1bf1a2`). Sin llamadas reales a la IA ni a proveedores: la IA de las pruebas y de esta evidencia es **simulada** y devuelve la imagen que recibe.
+Rama: `claude/c2-render-estilos`, sobre #340 (`f53b69eb`). Sin llamadas reales a la IA ni a proveedores: la IA de las pruebas y de esta evidencia es **simulada** y devuelve la imagen que recibe.
 
 ## Recorrido
 
