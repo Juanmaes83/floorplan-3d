@@ -79,6 +79,8 @@ Las revisiones de tarjeta, PNG, ZIP y manifiesto son `e33407d8`. La deriva que v
   - `render-styles`: 3/3, con la etiqueta 2K/4K en EN.
 - Guarda de cobertura: 0 sin cubrir (229 archivos).
 
+**Regresión encontrada en CI de #342 y corregida (03/12/2026).** R2 P16 1440×900 de `presentation.browser.test.cjs` fallaba en `7c92b5d1`: el acceso de Render añadía una fila a las herramientas de la tarjeta de Presentación en escritorio y la parada activa quedaba bajo el borde. `js/presentation-ui.js` mantiene ahora la parada activa a la vista desplazando solo el cuerpo de la tarjeta. P16 5/5 en local; detalle en [HANDOFF.md](HANDOFF.md#relevo-nocturno-del-03122026-c21).
+
 ## Recorridos cruzados: Chromium, Firefox y WebKit
 
 `tests/c2-render-cruzado.browser.test.cjs` (shard histórico `render-cruzado`) usa `tests/helpers/c2-render-kit.cjs`.
@@ -152,7 +154,7 @@ RENDER_ENGINE=firefox RENDER_HEADED=1 xvfb-run -a -s "-screen 0 1920x1080x24" no
 
 ## Límites
 
-- Firefox 155 y WebKit 26.6 se han ejecutado en Linux con Playwright: WebKit headless y Firefox headless y con ventana. Safari de macOS/iOS y un móvil físico no se han ejecutado. El móvil se emula a 390 × 844 con toque.
+- Firefox 155 y WebKit 26.6 se han ejecutado en Linux con Playwright: WebKit headless y Firefox headless y con ventana. Safari de macOS/iOS y un móvil físico no se han ejecutado (NOT_RUN). El móvil se emula a 390 × 844 con toque. La ruta física queda preparada en [MOVIL-FISICO.md](MOVIL-FISICO.md).
 - En CI, el shard `render-cruzado` solo corre con Chromium, porque el workflow instala solo ese motor. Firefox y WebKit se ejecutan con los comandos de arriba.
 - La IA solo es simulada. El proveedor real no se ha llamado.
 - Para una estancia, `RUBIK_camera` la encuadra y el ZIP contiene la planta completa, como dice la galería.

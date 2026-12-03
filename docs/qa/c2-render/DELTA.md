@@ -14,7 +14,7 @@ La rama ya contiene #340 por fusión (`05d082ff`). Esa cabeza, a su vez, contien
 
 | Parte | Archivos |
 |---|---|
-| Producto | `js/render-flow-ui.js` (nuevo), `css/render-flow.css` (nuevo), `index.html`, `js/ai-render-ui.js`, `js/assistant-ui.js`, `js/delivery-image.js`, `js/professional-workspace-ui.js`, `js/render-resolution.js` (etiqueta 2K/4K según el idioma), `js/scene-delivery-core.js`, `js/scene-export-ui.js`, `js/tour-video-ui.js` |
+| Producto | `js/render-flow-ui.js` (nuevo), `css/render-flow.css` (nuevo), `index.html`, `js/ai-render-ui.js`, `js/assistant-ui.js`, `js/delivery-image.js`, `js/presentation-ui.js` (la parada activa sigue a la vista en la tarjeta de escritorio), `js/professional-workspace-ui.js`, `js/render-resolution.js` (etiqueta 2K/4K según el idioma), `js/scene-delivery-core.js`, `js/scene-export-ui.js`, `js/tour-video-ui.js` |
 | Pruebas | `tests/c2-render-estancia.browser.test.cjs` (C2-A…G), `tests/c2-render-cruzado.browser.test.cjs` (X0…X5, Chromium, Firefox y WebKit), `tests/helpers/c2-render-kit.cjs`, `tests/delivery-image.test.cjs`, `tests/render-styles.test.cjs`, `tests/regression-partitions.json` (shards `render-estancia` y `render-cruzado`) |
 | Evidencia y relevo | `scripts/qa/c2-evidencia.cjs`, `docs/qa/c2-render/**` |
 
