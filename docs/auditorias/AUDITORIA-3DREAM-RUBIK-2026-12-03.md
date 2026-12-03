@@ -14,6 +14,21 @@
 | **Después · Exterior editable** | Cierre, portón, camino/patio y vegetación en una parcela dibujada o disponible. Seguir con piscina conceptual y cubierta inclinada simple como cortes propios. | El modelo de RUBIK gana elementos que el cliente puede localizar en el plano, ver en 3D y reconocer en la entrega. |
 | **Conservar en su frente actual** | A0/F0 y C‑06, BP/DP, películas y examen de cinco proyectos. Preparar nuevos cortes aislados allí donde se solapen. | C‑06 y F0 tienen requisitos de escritura y reapertura. Los renders definitivos van después de validar los cortes y el examen de cinco proyectos cierra la aceptación. |
 
+### Tipologías de RUBIK y oportunidad de presentación
+
+El propietario sitúa en el alcance propio **oficina, comercio en planta baja y vivienda**, con **piso y vivienda unifamiliar/chalet** como casos residenciales explícitos. El primer informe trataba el asistente de inicio como si la prioridad fuese añadir tipologías. La oportunidad es **hacer encontrables los casos que RUBIK ya trabaja y facilitar su apertura o copia**, con el mismo flujo profesional de análisis, presupuesto y entrega.
+
+La auditoría de `master` confirma el ejemplo residencial, las estancias de oficina y el modelo de edificio con varias plantas, además de casos de vivienda unifamiliar documentados en el repositorio. La Home revisada abre la vivienda de ejemplo. La disponibilidad de un ejemplo completo y navegable para cada tipología debe confirmarse antes de publicar su ficha. [Familias de estancia](https://github.com/Juanmaes83/floorplan-3d/blob/d4228d9823db6d5d3bd2665d9ac9d57a21caccf7/js/project-schema.js#L315) · [Edificio y plantas](https://github.com/Juanmaes83/floorplan-3d/blob/d4228d9823db6d5d3bd2665d9ac9d57a21caccf7/js/building-core.js) · [Expediente Casa Serra y Casa Larga](https://github.com/Juanmaes83/floorplan-3d/blob/d4228d9823db6d5d3bd2665d9ac9d57a21caccf7/docs/technical/casa-serra-integration.md)
+
+| Entrada en Home o Nuevo proyecto | Qué demostrar con un caso propio |
+| --- | --- |
+| **Vivienda → Piso** | Reforma de una planta, comparación de variantes, medición vinculada al presupuesto y entrega al cliente. |
+| **Vivienda → Unifamiliar / chalet** | Plantas, lectura exterior y relación con el emplazamiento, usando las capacidades acreditadas para el caso. |
+| **Oficina** | Distribución de puestos, despacho o sala de reunión, circulación y una entrega que permita comparar alternativas. |
+| **Comercio en planta baja** | Distribución del local, acceso y frente comercial, medición de acabados y una entrega de la propuesta. |
+
+Cada ficha abre un caso validado y ofrece **Ver ejemplo**, **Crear una copia** o **Abrir mi plano**. El primer corte reutiliza las entradas y proyectos existentes. Los datos iniciales se piden según el caso solo cuando haga falta. El volumen de funciones de RUBIK no basta para decidir qué mostrar primero. Una demostración concreta debe enseñar el recorrido completo que le interesa a quien llega con una oficina, un piso o un local.
+
 ## Evidencia y límites de la comparación
 
 - **Archivos recibidos.** Los once nombres `hero.es*.mp4` corresponden al mismo vídeo, confirmado por SHA‑256 completo `732fe56cda540c000046d3d22262653b868e4b75298d297dc3233b430c3c97bc`. Es una presentación de producto de **137,193 s**, 1920×1080 a 30 fps, H.264 y AAC. `sc_02-film.es.mp4` es un segundo vídeo distinto, **89,749 s**, con SHA‑256 `f6f5939159cfb2e0c86787ef65858d8fe4320f7fb53adbedd57def9332b5305b`. Ambos se decodifican completos. El GLB, el PNG y las capturas de la primera tanda sustentan el análisis de Studio. La captura BYOAI documenta el mensaje comercial.
@@ -40,7 +55,7 @@
 | --- | --- | --- |
 | **Cabecera y primer bloque de Home** | Acceso inmediato a ejemplos, galería, BYOAI, precios y ayuda. Enseña qué se puede ver sin abrir un editor vacío. | Conservar el acceso directo a la vivienda de ejemplo. Añadir una acción destacada **Ver una entrega de ejemplo** que muestre plano, visita, capítulo de vídeo y dossier de la misma revisión. |
 | **Comparador de Home** | Plano a escala y vista 3D del mismo proyecto en una interacción. Demuestra que los dos se corresponden. | Ampliar la muestra existente 2D/3D de Home con un único proyecto y cámara fija. Luego añadir vista original y resultado renderizado con el contexto de cómo se obtuvo. |
-| **Galería y modal de ejemplo** | Filtros de tipología, portada, vídeo con capítulos, vista 3D sin cuenta y opción de copiar para editar. Todo orienta al siguiente paso. | Empezar por dos ejemplos propios y autorizados, uno de **reforma con presupuesto** y otro con **dos plantas y exterior** cuando esté listo. Reutilizar Home y la visita. Hacer que la copia conserve el ejemplo original y que descargar lleve al artefacto real. |
+| **Galería y modal de ejemplo** | Filtros de tipología, portada, vídeo con capítulos, vista 3D sin cuenta y opción de copiar para editar. Todo orienta al siguiente paso. | Organizar los ejemplos propios por **Piso, Unifamiliar/chalet, Oficina y Comercio en planta baja**. Empezar por las fichas que puedan abrirse y verificarse. Reutilizar Home y la visita. Hacer que la copia conserve el original y que descargar lleve al artefacto real. |
 | **Cómo funciona y casos de uso** | Resume bien la secuencia empezar → recorrer → compartir. Aterriza el valor en reforma, vivienda e inmobiliaria. | Conservar nuestra secuencia **Diseñar → Analizar → Presupuestar → Entregar** y enseñarla con decisiones visibles. Una partida cambia al editar la medición, se revisa el precio y llega al dossier con el plano de origen. |
 | **Dentro del editor** | Barra izquierda para herramientas, panel derecho para propiedades/catálogo/materiales/IA, ajustes de escena que se abren cuando hacen falta y Render junto a 2D/3D. | Mantener Perla y las cuatro áreas. Agrupar **Exterior** en Construir/Amueblar según el tipo de elemento y ofrecer un acceso único a **Render** desde el visor y Entregar. Evitar una nueva barra de módulos para funciones que ya existen. |
 | **Precios y BYOAI** | La página consultada anuncia **30 días sin tarjeta**, **US$1,99/mes** para 1–5 proyectos y **US$5,99/mes** para proyectos ilimitados, con BYOAI sin recargo propio. El vídeo y la ayuda aún describen créditos. El proveedor externo puede cobrar. | Comunicar solo estados comprobados. Mostrar qué sale localmente, qué dato se envía, qué proveedor cobra y el coste estimado cuando RUBIK lo pueda calcular. Un modo de captura más prompt puede ofrecer valor incluso con generación integrada deshabilitada. |
@@ -51,7 +66,7 @@
 
 | Capacidad | 3Dream y posición en la interfaz | RUBIK en la base auditada | Dictamen y destino |
 | --- | --- | --- | --- |
-| **Arranque guiado** | Wizard en la barra lateral, alternativa de descripción y galería. El vídeo muestra Casa, Cafetería, Oficina, pisos y extras. | Home permite crear en blanco, abrir ejemplo e importar. Hay ayuda, nombres de estancia y amueblado inteligente. | **Añadir valor después del flujo visual.** Wizard determinista con dos o tres casos, dimensiones explícitas, previsualización y aceptación. Ubicación **Home → Nuevo proyecto**. |
+| **Arranque guiado** | Wizard en la barra lateral, alternativa de descripción y galería. El vídeo muestra Casa, Cafetería, Oficina, pisos y extras. | RUBIK trabaja con las tipologías recogidas arriba. Home permite crear en blanco, abrir la vivienda de ejemplo e importar. Hay ayuda, clasificación de estancias y amueblado inteligente. | **Hacer accesibles los casos propios** en **Home → Nuevo proyecto**. Usar proyectos y plantillas existentes, con datos explícitos, vista previa y copia editable. |
 | **Muros, huecos y habitaciones** | Herramientas visibles, cotas directas, tipos de hueco y estancia rectangular ajustable. | Construir, huecos y cotas ya son producto. C‑06 recupera la edición aprobada de muros curvos. | **Mejorar descubribilidad.** Estudiar accesos y estados de herramienta con Perla. C‑06 conserva su alcance y aceptación propios. |
 | **Catálogo e inserción** | Búsqueda, miniaturas, filtros de recientes/uso, tamaño, selección y arrastre. Ayuda describe colocar también desde 3D. | Catálogo, colocación, acabados, amueblado inteligente y foto de mueble tienen recorridos propios. | **Aprovechar lo existente.** Mostrar dimensiones antes de colocar, una categoría Exterior y una vía táctil sin arrastre obligatorio. |
 | **Parcela y entorno** | Herramienta Terreno/lote dibujado, patio y contexto visible en plano y 3D. | Contexto territorial, Catastro, PNOA, MDT05, orientación y colocación del edificio. Fondo Jardín del visor es decorativo. | **Añadir parcela de diseño** con origen declarado y edición explícita. Distinguir linde dibujado del contorno catastral y conservar la política de exportación. |
@@ -122,7 +137,7 @@ La evidencia de 3Dream muestra **vistas ajustables, estilo, detalles opcionales 
 
 ### 5 · Servicios para una fase posterior
 
-- **Wizard y galería reutilizable.** Empieza con plantillas propias y casos que ya dominamos. Mide cuánto tarda una persona nueva en abrir una casa, copiarla y entregar un documento comprensible.
+- **Inicio guiado y galería reutilizable.** Partir de las tipologías propias. Medir cuánto tarda una persona nueva en encontrar su caso, abrirlo o copiarlo y llegar a una entrega comprensible.
 - **MEP.** Si un piloto lo requiere, entregar primero anotaciones, símbolos y lámina de una disciplina. Separar visualización de una verificación del diseño de instalaciones.
 - **BYOAI conectado y coedición.** Son propuestas distintas para revisión. El primero necesita consentimiento, permisos y coste comprensible. La segunda necesita una autoridad de documentos, identidad y resolución de conflictos. El MCP local y los enlaces de revisión existentes son puntos de partida.
 
@@ -135,4 +150,4 @@ La evidencia de 3Dream muestra **vistas ajustables, estilo, detalles opcionales 
 
 ## Decisión pendiente del propietario
 
-**Propuesta para el siguiente candidato independiente.** vídeo de Presentación con capítulos y ejemplo completo en Home. **Segundo candidato.** arranque por punto en NAV‑3D, con móvil físico. **Tercer candidato.** el flujo de render y su muestra de materiales, seguido del primer corte de exterior. Las tareas vigentes de persistencia y geometría mantienen su orden de integración. El informe queda como base para decidir cada corte, con las fuentes y condiciones de aceptación anteriores.
+**Propuesta para el siguiente candidato independiente.** Vídeo de Presentación con capítulos y ejemplo completo en Home, con una organización que admita las tipologías propias. **Segundo candidato.** Arranque por punto en NAV‑3D, con móvil físico. **Tercer candidato.** Flujo de render y muestra de materiales, seguido del primer corte de exterior. Las tareas vigentes de persistencia y geometría mantienen su orden de integración. El informe queda como base para decidir cada corte, con las fuentes y condiciones de aceptación anteriores.
