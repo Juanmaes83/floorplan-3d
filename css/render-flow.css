@@ -62,3 +62,14 @@
 .render-flow-adjust-bar .btn{min-height:44px}
 @media (max-width:980px){.render-flow-review{grid-template-columns:1fr}.render-flow-choices-style{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:600px){.render-flow{padding:12px 14px;width:calc(100vw - 16px)}.render-flow-cards{grid-auto-columns:minmax(160px,64vw)}.render-flow-choices-style{grid-template-columns:repeat(2,minmax(0,1fr))}.render-flow-ambience{grid-template-columns:1fr}.render-flow-compare{grid-template-columns:1fr}}
+/* ENT-13 · Fachada y acceso para el cliente */
+.render-flow-facade{margin-top:14px;padding:12px;border:1px solid var(--line,#d9d6cf);border-radius:10px;background:#fbfbfa}
+.render-flow-facade h4{margin:0 0 6px}.render-flow-facade fieldset{border:1px solid var(--line,#d9d6cf);border-radius:8px;margin:10px 0;padding:8px 10px}
+.render-flow-facade legend{font-weight:600;padding:0 4px}
+.render-flow-facade .render-flow-check{display:flex;align-items:flex-start;gap:6px;min-height:36px;margin:2px 0;font-weight:400}
+.render-flow-facade .render-flow-check input{display:inline-block;width:20px;height:20px;flex:none;margin:2px 0 0;padding:0}
+.render-flow-facade-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:8px;margin:10px 0}.render-flow-facade-form label{display:grid;gap:4px;margin:0;font-size:13px;font-weight:600}
+.render-flow-facade-form .is-wide{grid-column:1/-1}.render-flow-facade-form input,.render-flow-facade-form select{min-height:40px;width:100%;box-sizing:border-box}
+.render-flow-facade-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.render-flow-facade-compare figure{margin:0}.render-flow-facade-compare img{display:block;width:100%;height:auto;border:1px solid var(--line,#d9d6cf)}
+.render-flow-facade-compare figcaption{font-size:12px;margin-top:2px}
+@media(max-width:700px){.render-flow-facade-form,.render-flow-facade-compare{grid-template-columns:minmax(0,1fr)}}

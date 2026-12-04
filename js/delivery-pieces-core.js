@@ -70,7 +70,7 @@
  // ---- pieces --------------------------------------------------------------------------------------------------------
  function normalizeImage(im){if(!isObj(im)||!ref(im.ref)||!ROLES.includes(im.role))return null;
   return {ref:im.ref,role:im.role,label:str(im.label,80),width:Number.isInteger(im.width)&&im.width>0?im.width:null,height:Number.isInteger(im.height)&&im.height>0?im.height:null,type:/^image\/(png|jpeg|webp)$/.test(im.type||'')?im.type:'image/png',
-   ...(im.role==='render-provider'?{model:str(im.model,80),style:str(im.style,40),generatedAt:str(im.generatedAt,40)}:{}),...(im.selected?{selected:true}:{})};}
+   ...(im.role==='render-provider'?{model:str(im.model,80),style:str(im.style,40),generatedAt:str(im.generatedAt,40),...(im.scene==='facade'?{scene:'facade'}:{})}:{}),...(im.selected?{selected:true}:{})};}
  function normalizePiece(p){if(!isObj(p)||!KINDS[p.kind]||!pieceId(p.id))return null;
   const images=(Array.isArray(p.images)?p.images:[]).map(normalizeImage).filter(Boolean).slice(0,LIMITS.images);if(!images.length)return null;
   const out={id:p.id,kind:p.kind,section:KINDS[p.kind],title:str(p.title,LIMITS.title),caption:str(p.caption,LIMITS.caption),projectId:str(p.projectId,80),levelId:str(p.levelId,80)||null,levelName:str(p.levelName,80),
