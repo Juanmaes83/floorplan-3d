@@ -1,0 +1,27 @@
+{
+  "codigo": "fa9b212773b5865d96a2616c7dd67582df1cc60e",
+  "arbol": "abb293063e116939d33dda87f03692a66b993305",
+  "entrada": "Sintetica generada por emplazamiento-sintetico.cjs sin servicios externos",
+  "entorno": "Windows, Chromium 1234, Blender 5.2.1",
+  "sha256_zip": "72335b80d07e9f61754401c7ce331d01ea6962cb11849b4fd016e2619ec52c00",
+  "errores_pagina": [],
+  "peticiones_externas": 0,
+  "verificacion_zip": "14/14",
+  "fotogramas_medidos": 600,
+  "fotogramas_sin_altura": 60,
+  "fotogramas_bajo_terreno": 60,
+  "primero_bajo_terreno": 278,
+  "ultimo_bajo_terreno": 337,
+  "altura_minima_exterior_m": -1.041,
+  "primera_entrada_medidor": {
+    "de": 493,
+    "a": 494,
+    "sentido": "entra",
+    "puerta": {
+      "corta": false,
+      "t": -4.4
+    }
+  },
+  "cruce_acreditado_por_medidor": false,
+  "limite": "Medición sin render de imagen. El medidor aproxima el hueco con una caja alineada a los ejes."
+}
