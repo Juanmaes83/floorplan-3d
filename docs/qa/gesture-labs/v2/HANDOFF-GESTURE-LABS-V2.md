@@ -40,6 +40,19 @@ se abre antes del visor, la suspensión se restaura con la regla de la app (Entr
 Decisiones de Codex que se mantienen: el ajuste de encuadre en vertical queda dentro del laboratorio y el Asistente queda fuera
 de esta pantalla completa.
 
+## 0.1 · Corte 2.1 · revisión G7 de Codex (04/12/2026)
+
+Responde al [«Relevo para Claude Code 2»](https://github.com/Juanmaes83/floorplan-3d/blob/a6cf23127538289175e2ec337a7abe3d1e021fb9/docs/qa/gesture-labs/v2/REVISION-CODEX-CORTE-2.md#relevo-para-claude-code-2) de la revisión de Codex en Windows (`a6cf2312`).
+Parte de `6e425b66` (corte 2) y solo cambia `launch()` de Entregar y las pruebas.
+
+| Hallazgo de Codex | Corrección | Prueba |
+|---|---|---|
+| **Retorno entre áreas.** La vuelta guardada para la reapertura rápida (`lastReturn`) valía 2,5 s para cualquier ruta y área. Presupuestar volvía a 620 px, la altura de Entregar, en lugar de a 0. | La vuelta guarda su contexto: ruta, área, **visita** al área, `app.entryId` y `app.project.id`. `launch()` solo la reutiliza si los cinco coinciden, dentro de 2,5 s y sin que la persona haya desplazado la página. Cambiar de área o salir del espacio de trabajo la invalida (`leaveContext()` en `open()` y `finish()`) y **detiene** la restauración en curso, que antes podía seguir empujando el desplazamiento en la nueva área. Si al cerrar una ficha el contexto ya es otro, vuelve el foco y no se restaura una altura ajena. | navegador 11 · sonda de Codex |
+| **Carrera en la prueba de cámara.** `open` desaparece antes de que se ejecute el cierre, y leer la cámara en ese hueco daba `handsClosed` 1 de 2. | La prueba espera al cierre **completo**: sin `open`, con un registro `exit` posterior a la última apertura y la restauración terminada (`closed()`). Conserva las comprobaciones de pistas `ended`, modelo cerrado (`handsClosed` 2, `hands.close()` 2, modelo `none`) y bucle detenido, y añade que no queda flujo retenido. La misma espera se aplica a «salir mientras carga el modelo» y a la prueba de idioma. | navegador 5 |
+
+Se conserva el retorno rápido de P11: la prueba 9 comprueba ahora además que, al reabrir durante la restauración, P11 sigue a
+la altura **original** y no a la intermedia.
+
 ## 1 · Qué ve el profesional
 
 **Entregar → P11 «Presentación con gestos» → «Preparar la presentación».** Se abre a pantalla completa, siempre sobre el
@@ -199,6 +212,11 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
 vídeo y capturas (523 s): núcleo 25/25 (14 de V2 y 11 de V1) y navegador 16/16 (§6.1). Todo con gestos **simulados** y un
 sustituto local de MediaPipe; nada con cámara ni MediaPipe reales.
 
+**Resultado del corte 2.1 (04/12/2026, contenedor):** 43/43 PASS en una sola ejecución de
+`node --test --test-concurrency=1 tests/gesture-core-v2.test.cjs tests/gesture-core.test.cjs tests/gesture-lab.browser.test.cjs`
+(464 s, sin grabar): núcleo 25/25 y navegador 18/18 (§6.2). Salida en `sondas-corte-2-1/bateria-corte-2-1.tap.txt`. Los
+vídeos y las capturas del corte 2 siguen siendo válidos: el corte 2.1 no cambia la presentación.
+
 **Núcleo**
 - Cuatro gestos con las dos manos.
 - Espejo.
@@ -284,6 +302,33 @@ queda tapada por «Controles» en las pruebas de toque.
 - `evidencia/gl2-*.png`: capturas de cada escena en las tres dimensiones de pantalla y del regreso a Entregar. Están revisadas
   sin chino visible.
 
+### 6.2 · Pruebas del corte 2.1
+
+11. Entregar → Presupuestar, en 1440×900 y 390×844, con los tiempos medidos dentro de la página (no dependen de la máquina):
+    - Entregar «Ver ficha» a 620 px; al cerrar vuelve a 620 px con el foco en la ruta;
+    - antes de 2,3 s, Presupuestar «Consultar superficies del proyecto» desde 0 px: vuelve a **0 px** con el foco en esa ruta;
+    - vuelta rápida a Entregar y la misma ficha abierta desde arriba: vuelve a 0 px, sin heredar la visita anterior;
+    - en la misma visita, reabrir la misma ficha durante la restauración conserva su posición.
+    Con el `launch()` de `6e425b66`, falla en las dos dimensiones de pantalla.
+
+Cambios en pruebas existentes:
+- **5 · Modelo de manos:** espera al cierre completo (`closed()`) y comprueba pistas, modelo y bucle.
+- **6 · Salir mientras carga el modelo:** espera también al cierre completo.
+- **7 · Idioma:** espera también al cierre completo.
+- **9 · Reapertura rápida:** comprueba la altura **original** de P11 al reabrir.
+- **1 · Gestos:** la orden durante la transición se envía en una sola tarea, sin ceder el hilo. Antes dependía de los fps: en
+  una ejecución del contenedor, con SwiftShader cargado, la transición (≈2 s de reloj real) terminó antes del gesto contrario,
+  y la prueba de escritorio falló («transition» esperado, orden aceptada). Ahora exige derecha aceptada e izquierda
+  rechazada por `transition`.
+
+**Regresión fuera del laboratorio, corte 2.1** (con el mismo entorno que en el corte 2):
+- `tests/professional-workspace.browser.test.cjs`: 17/17;
+- `tests/no-chinese-display.browser.test.cjs`: 7/7;
+- `tests/bpdp-routes.browser.test.cjs`: 2/2.
+
+**Sonda de Codex** `retorno-entre-areas.cjs` (`a6cf2312`), en `sondas-corte-2-1/`: con `6e425b66`, Presupuestar 0 → 620;
+con el corte 2.1, 0 → 0.
+
 ## 7 · Límites
 
 - **NOT_RUN aquí:**
@@ -301,7 +346,9 @@ queda tapada por «Controles» en las pruebas de toque.
   número de revisión (modo heredado); la línea superior dice «Revisión guardada» sin número. La confirmación es la que da
   `requireSaved`; la presentación no inventa otra.
 - **Reapertura rápida:** la apertura espera a que termine la salida anterior (hasta ~2 s); ahora Entregar sí recupera foco y
-  desplazamiento (acreditado en escritorio y móvil vertical).
+  desplazamiento (acreditado en escritorio y móvil vertical). Desde el corte 2.1, la posición recuperada solo vale para la misma
+  ruta, la misma visita al área y el mismo proyecto. Si la persona desplaza la página con la barra de desplazamiento (sin rueda,
+  arrastre ni teclas) y reabre en menos de 2,5 s, vuelve a la posición anterior; el caso queda para la revisión física.
 - La base va por detrás de `master`; la integración (conflictos en `index.html`, `js/professional-workspace-ui.js`,
   `js/perla-entregar-ui.js` y `css/perla-entregar.css`, y la entrada de CI de `gesture-lab.browser.test.cjs`) es de Codex.
 
@@ -363,6 +410,10 @@ queda tapada por «Controles» en las pruebas de toque.
       disponible en este equipo», «Siguiente» desactivado, ← enrolla y «Volver» regresa a Entregar con el editor en 2D.
     - **Reapertura rápida:** «← Volver a Entregar» e, inmediatamente, «Preparar la presentación». Esperado: se abre tras un
       momento y sigue abierta; al volver, misma altura y foco en «Preparar la presentación».
+    - **Corte 2.1 · cambio rápido de área:** en Entregar, baja hasta «Ver ficha», ábrela y ciérrala. Pasa enseguida a
+      Presupuestar (en menos de 2 s), abre «Consultar superficies del proyecto» desde arriba y ciérrala. Esperado:
+      Presupuestar sigue arriba, no a la altura de Entregar, y el foco está en «Consultar superficies del proyecto». Vuelve a
+      Entregar: empieza arriba, como cualquier entrada al área.
 15. **Anota por caso:**
     - dispositivo, navegador y versión, orientación, luz y mano;
     - aciertos y fallos (disparos involuntarios u órdenes perdidas);

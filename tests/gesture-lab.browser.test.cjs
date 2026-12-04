@@ -95,6 +95,8 @@ async function focusExperience(page) {
   assert.equal(r.back, '← Volver a Entregar'); assert.equal(r.cam, 'Activar cámara'); assert.equal(r.dots, 4); assert.ok(r.assistant === false || r.assistant === 'none', 'sin el acceso del Asistente encima');
   assert.equal(await page.locator('#glCtl').isVisible(), false, 'los controles alternativos solo a demanda');
 }
+// Cierre COMPLETO de la presentación: sin atributo open, registro «exit» posterior a la última apertura y restauración terminada.
+const closed = page => page.waitForFunction(() => { const l = RubikGestureLab.log, o = l.findLast(e => e.type === 'open'); return !document.querySelector('#gestureLab[open]') && !!o && l.some(e => e.type === 'exit' && e.n > o.n) && !RubikGestureLab.restoring; }, null, { timeout: 30000 });
 async function backToEntregar(page, before, { scroll = true } = {}) {
   await page.waitForFunction(() => { const l = RubikGestureLab.log, o = l.findLast(e => e.type === 'open'); return !document.querySelector('#gestureLab[open]') && l.some(e => e.type === 'exit' && e.n > o.n) && !RubikGestureLab.restoring; }, null, { timeout: 30000 });
   await page.waitForTimeout(400);
@@ -129,8 +131,15 @@ for (const vp of [{ width: 1440, height: 900, tag: 'escritorio', rec: true }, { 
     await neutral(page); t = await mark(page); await hold(page, 'point', 700, { dir: 'right', x: 0.15, dx: 0.06 });
     assert.equal(await lab(page, 'scene'), 'plan', 'el movimiento rápido no da órdenes'); assert.ok((await lab(page, 'log')).some(e => e.type === 'fast' && e.n > t));
     // 02 → 03 · índice a la derecha con la mano IZQUIERDA; durante la transición no se acepta ni se acumula nada.
-    await neutral(page); await hold(page, 'point', 600, { dir: 'right', hand: 'left' }); assert.equal(await lab(page, 'busy'), true);
-    await neutral(page); await hold(page, 'point', 600, { dir: 'left' }); assert.equal((await commands(page)).at(-1).reason, 'transition');
+    // La secuencia va en UNA tarea, sin ceder el hilo: la transición (≈2 s de reloj real) no puede terminar entre la orden y el
+    // gesto contrario, sea cual sea la velocidad de la máquina (con SwiftShader cargado, ceder el hilo la dejaba acabar antes).
+    await neutral(page); t = await mark(page);
+    const during = await page.evaluate(() => { const seq = [['point', 600, { dir: 'right', hand: 'left' }], ['point', 400, { dir: 'up' }], ['point', 600, { dir: 'left' }]]; let busy = null;
+      for (const [k, ms, o] of seq) { const t0 = Math.max(performance.now(), (window.__glT || 0) + 33), n = Math.max(1, Math.round(ms / 33));
+        for (let i = 0; i < n; i++) RubikGestureLab.feed(RubikGestureLab.synthetic(k, o), window.__glT = t0 + i * 33); if (busy === null) busy = RubikGestureLab.busy; }
+      return busy; });
+    assert.equal(during, true, 'la orden derecha inicia la transición');
+    const sent = await commands(page, t); assert.deepEqual(sent.map(c => c.reason || 'ok'), ['ok', 'transition'], 'derecha aceptada; la izquierda, rechazada en transición: ' + JSON.stringify(sent));
     await settle(page); assert.equal(await lab(page, 'scene'), 'axo', 'la orden recibida en transición no quedó guardada');
     assert.equal(await page.evaluate(() => FloorPlanApp.viewMode), '3d');
     const { iso, k } = await lab(page, 'framing'), p0 = await pose(page);
@@ -280,8 +289,12 @@ test('cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» c
   assert.equal((await commands(page)).length, n, 'resultado tardío ignorado'); assert.equal(await lab(page, 'scene'), 'plan');
   // Reactivar crea un modelo nuevo y el cierre al salir lo libera.
   await page.click('#glCam'); await page.waitForFunction(() => RubikGestureLab.camera.state === 'on' || RubikGestureLab.camera.state === 'lost');
-  await page.click('#glBack'); await page.waitForFunction(() => !document.querySelector('#gestureLab[open]'));
-  const c2 = await lab(page, 'camera'); assert.equal(c2.handsCreated, 2); assert.equal(c2.handsClosed, 2); assert.equal(await page.evaluate(() => window.__fakeClosed), 2);
+  // Se espera al cierre COMPLETO (evento close → registro «exit» posterior a la última apertura y restauración terminada): el
+  // atributo open desaparece antes de que se ejecute el cierre, y leer la cámara en ese hueco daba handsClosed 1 de 2 (G7 de Codex).
+  await page.click('#glBack'); await closed(page);
+  const c2 = await lab(page, 'camera'); assert.equal(c2.handsCreated, 2); assert.equal(c2.handsClosed, 2, 'el segundo modelo se cierra al salir'); assert.equal(await page.evaluate(() => window.__fakeClosed), 2, 'hands.close() del segundo modelo');
+  assert.equal(c2.running, false, 'bucle de detección detenido'); assert.equal(c2.model, 'none'); assert.deepEqual(c2.tracks, [], 'sin flujo retenido');
+  assert.ok((await tracks(page)).every(s => s === 'ended'), 'todas las pistas terminadas: ' + (await tracks(page)).join(','));
   assert.deepEqual(errors, []); await ctx.close();
 });
 
@@ -290,7 +303,7 @@ test('cámara · salir mientras carga el modelo: nada se reactiva; permiso deneg
     const { ctx, page, errors } = await boot({ width: 1280, height: 800 }, { model: 'fake', modelDelay: 2000 });
     await page.evaluate(() => RubikGestureLab.open({ origin: 'P11' }));
     await page.click('#glCam'); await page.waitForFunction(() => window.__glTracks.length === 1); assert.equal(await lab(page, 'camera').then(c => c.state), 'starting');
-    await page.click('#glBack'); await page.waitForTimeout(3000);
+    await page.click('#glBack'); await closed(page); await page.waitForTimeout(3000);
     const cam = await lab(page, 'camera'); assert.equal(cam.state, 'off'); assert.equal(cam.handsCreated, 0, 'el modelo cargado tarde no se instancia'); assert.equal(cam.running, false);
     assert.deepEqual(await tracks(page), ['ended']); assert.ok((await lab(page, 'log')).some(e => e.type === 'camera-abort' && e.at === 'model'));
     assert.deepEqual(errors, []); await ctx.close();
@@ -312,7 +325,7 @@ test('sin texto chino visible en la presentación, en ES y en EN', { timeout: 18
     await page.evaluate(() => RubikGestureLab.open({ origin: 'P11' })); await page.waitForFunction(() => RubikGestureLab.prepared, null, { timeout: 60000 });
     await noCJK(page, l + ' · enrollado'); await page.keyboard.press('ArrowRight'); await settle(page); await noCJK(page, l + ' · planta');
     await page.keyboard.press('ArrowRight'); await settle(page); await page.keyboard.press('ArrowRight'); await settle(page); await page.keyboard.press('a'); await noCJK(page, l + ' · maqueta');
-    await page.keyboard.press('Escape'); await page.waitForFunction(() => !document.querySelector('#gestureLab[open]') && !RubikGestureLab.restoring);
+    await page.keyboard.press('Escape'); await closed(page);
   }
   await page.evaluate(() => setLang('es')); assert.deepEqual(errors, []); await ctx.close();
 });
@@ -454,9 +467,57 @@ for (const vp of [{ width: 1280, height: 800, tag: 'escritorio' }, { width: 390,
     assert.ok((await lab(page, 'log')).some(e => e.type === 'open-deferred'), 'la apertura espera a que termine la salida');
     await page.waitForSelector('#gestureLab[open]'); await page.waitForFunction(() => RubikGestureLab.prepared && !RubikGestureLab.restoring, null, { timeout: 60000 });
     await page.waitForTimeout(1500); assert.equal(await page.locator('#gestureLab').evaluate(d => d.open), true, 'la salida anterior no cierra la reapertura');
-    before.y = await page.evaluate(() => document.getElementById('professionalWorkspace').scrollTop);
+    // La reapertura conserva la altura ORIGINAL de P11 (no la intermedia de la restauración) y la vuelta la recupera.
+    const y2 = await page.evaluate(() => document.getElementById('professionalWorkspace').scrollTop);
+    assert.ok(Math.abs(y2 - before.y) <= 4, `altura de P11 al reabrir ${before.y} → ${y2}`);
     await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => RubikGestureLab.scene === 'plan'); await settle(page);
     await hit(page.locator('#glBack')); await backToEntregar(page, before);
+    assert.deepEqual(errors, []); await ctx.close();
+  });
+}
+
+// ── 8b · Relevo Codex (a6cf2312, G7): la posición recuperada pertenece a SU ruta, área y proyecto ──
+// Entregar «Ver ficha» a 620 px → cierre → cambio rápido a Presupuestar → «Consultar superficies del proyecto» a 0 px → cierre.
+// Antes (6e425b66) Presupuestar heredaba los 620 px de Entregar. También: volver a Entregar en el mismo intervalo y abrir la
+// ficha desde arriba no reutiliza la posición de la visita anterior; y la reapertura rápida de la MISMA ficha sí la conserva.
+for (const vp of [{ width: 1440, height: 900, tag: 'escritorio' }, { width: 390, height: 844, tag: 'movil', touch: true }]) {
+  test('Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · ' + vp.tag, { timeout: 240000 }, async () => {
+    const { ctx, page, errors } = await boot(vp);
+    const r = await page.evaluate(async () => {
+      const area = document.getElementById('professionalWorkspace'), dialog = document.getElementById('surfaceSheetDialog');
+      const sleep = ms => new Promise(r => setTimeout(r, ms));
+      const waitFor = async c => { const end = performance.now() + 8000; while (!c()) { if (performance.now() > end) throw Error('waitFor agotado'); await sleep(12); } };
+      const nav = name => document.getElementById('workArea-' + name).click();
+      const enter = async (route, y) => { const b = area.querySelector('[data-route="' + route + '"]'); if (!b) throw Error('Ruta ausente ' + route);
+        area.scrollTo({ top: y, behavior: 'instant' }); b.focus({ preventScroll: true }); const at = area.scrollTop; b.click(); await waitFor(() => dialog.open); return at; };
+      const leave = async (route, ms) => { document.getElementById('surfaceSheetClose').click(); await waitFor(() => !dialog.open && document.activeElement?.dataset.route === route); await sleep(ms); return { y: area.scrollTop, focus: document.activeElement?.dataset.route }; };
+      const out = {};
+      // 1 · Entregar a 620 px; Presupuestar a 0 px dentro de la ventana de 2,5 s de la vuelta anterior.
+      nav('deliver'); await waitFor(() => area.querySelector('[data-route="surface-sheet"]'));
+      out.d1 = { before: await enter('surface-sheet', 620) }; Object.assign(out.d1, await leave('surface-sheet', 110));
+      const t0 = performance.now(); nav('budget'); await waitFor(() => area.querySelector('[data-route="budget-surfaces"]'));
+      out.b = { before: await enter('budget-surfaces', 0) }; out.elapsed = Math.round(performance.now() - t0);
+      Object.assign(out.b, await leave('budget-surfaces', 900)); out.b.max = area.scrollHeight - area.clientHeight;
+      // 2 · Vuelta rápida a Entregar: la misma ficha abierta desde arriba vuelve arriba (otra visita al área).
+      const t1 = performance.now(); nav('deliver'); await waitFor(() => area.querySelector('[data-route="surface-sheet"]'));
+      out.d2 = { before: await enter('surface-sheet', 0) }; out.elapsed2 = Math.round(performance.now() - t1); Object.assign(out.d2, await leave('surface-sheet', 900));
+      // 3 · Misma ruta, misma visita: la persona desplaza (rueda) hasta 620 px y abre; reabrir mientras se restaura conserva
+      // esa posición (retorno rápido).
+      area.dispatchEvent(new WheelEvent('wheel', { deltaY: 620, bubbles: true }));
+      out.d3 = { before: await enter('surface-sheet', 620) }; document.getElementById('surfaceSheetClose').click();
+      await waitFor(() => !dialog.open && document.activeElement?.dataset.route === 'surface-sheet'); await sleep(0);
+      out.d3.mid = area.scrollTop; area.querySelector('[data-route="surface-sheet"]').click(); await waitFor(() => dialog.open); await sleep(300);
+      Object.assign(out.d3, await leave('surface-sheet', 900));
+      return out;
+    });
+    assert.ok(r.d1.before > 300, 'Entregar admite 620 px: ' + JSON.stringify(r.d1));
+    assert.equal(r.d1.y, r.d1.before, 'Entregar vuelve a su posición'); assert.equal(r.d1.focus, 'surface-sheet', 'foco en «Ver ficha»');
+    assert.ok(r.elapsed < 2300, 'el cambio de área ocurre dentro de la ventana de 2,5 s: ' + r.elapsed + ' ms');
+    assert.equal(r.b.before, 0); assert.equal(r.b.y, 0, `Presupuestar vuelve a SU posición (0), no a la de Entregar: ${JSON.stringify(r.b)}`);
+    assert.equal(r.b.focus, 'budget-surfaces', 'foco en «Consultar superficies del proyecto»');
+    assert.ok(r.elapsed2 < 2300); assert.equal(r.d2.y, 0, 'nueva visita a Entregar: no hereda la posición de la anterior ' + JSON.stringify(r.d2)); assert.equal(r.d2.focus, 'surface-sheet');
+    assert.ok(Math.abs(r.d3.y - r.d3.before) <= 2, 'reapertura rápida de la misma ficha: conserva la posición ' + JSON.stringify(r.d3)); assert.equal(r.d3.focus, 'surface-sheet');
+    console.log('# ' + vp.tag + ' ' + JSON.stringify(r));
     assert.deepEqual(errors, []); await ctx.close();
   });
 }

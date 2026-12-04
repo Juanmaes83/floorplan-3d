@@ -1,0 +1,47 @@
+ok 1 - cuatro gestos con las dos manos, en la dirección que ve la persona
+ok 2 - espejo: la misma imagen de cámara se lee al revés si la vista no es un espejo
+ok 3 - gesto sostenido: una sola orden aunque dure 3 s
+ok 4 - un gesto breve (< 220 ms) no da orden
+ok 5 - rearme: repetir exige pasar por la mano neutra o por otro gesto
+ok 6 - cambio de mano sin perderla: la orden no se duplica
+ok 7 - pérdida de mano: pausa inmediata, «perdida» y, al volver, la última orden no se repite
+ok 8 - un fotograma sin mano cancela el candidato en curso
+ok 9 - movimientos rápidos: no confirman nada hasta que la mano se asienta
+ok 10 - histéresis de dirección: a 45° se mantiene si ya señalaba; desde cero es zona neutra
+ok 11 - baja confianza del detector: no confirma
+ok 12 - escenas: plano enrollado → desplegado → axonometría → maqueta; mano abierta solo en la primera y la última
+ok 13 - escena en transición: no se aceptan ni se acumulan cambios de escena
+ok 14 - goTo: vuelve a una escena sin transición (3D no disponible), en navegación y sin giro
+ok 15 - la mano sintética se clasifica como abierta y cerrada
+ok 16 - mano abierta sostenida: un solo «next» y se rearma al cerrar
+ok 17 - mano abierta breve (< 600 ms) no dispara
+ok 18 - deslizar con la mano cerrada: derecha e izquierda (en espejo), con espera entre disparos
+ok 19 - movimiento lento o vertical no es un deslizamiento
+ok 20 - perder la mano 700 ms: evento «lost», sin acción, y la apertura en curso se anula
+ok 21 - presentación: enrollado → plano → 3D con una revisión; «antes y después» solo al pedirlo
+ok 22 - palma abierta que se desplaza despacio: eventos «orbit» continuos y ningún «next»
+ok 23 - barrido rápido con la palma abierta: no gira
+ok 24 - la mano abierta QUIETA sigue disparando «next» una vez (sin giro)
+ok 25 - temblor pequeño (< zona muerta) no gira y no impide «next»
+ok 26 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+ok 27 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+ok 28 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+ok 29 - teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+ok 30 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+ok 31 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+ok 32 - cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+ok 33 - cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+ok 34 - cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+ok 35 - sin texto chino visible en la presentación, en ES y en EN
+ok 36 - cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+ok 37 - 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+ok 38 - revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+ok 39 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+ok 40 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+ok 41 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+ok 42 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+ok 43 - movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+# tests 43
+# pass 43
+# fail 0
+# duration_ms 463985.235653
