@@ -1,0 +1,28 @@
+{
+ "escena": "ZIP de «Pieza a pieza» del paso 15 (oficial3, escena preparada)",
+ "guion": {
+  "efecto": "pieza-a-pieza",
+  "perfil": "revision",
+  "segundos": 24,
+  "fotogramas": 576,
+  "revision": {
+   "projectId": "prj_reference-home",
+   "name": "Proyecto de ejemplo",
+   "updatedAt": "2026-09-30T00:00:00Z",
+   "levels": 1,
+   "activeLevel": null,
+   "entryId": "prj_5f8ccb4b615e4390bd9fe611c7ed6ada"
+  },
+  "sha256": "e15864ec9e9795f402895ef807944374dfa0bd1c73273f8d982b6d45de52fb59"
+ },
+ "kitAntes": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+ "kitDespues": "ce1efe886c4a508eaa43ca2d22ce0771c16d9ce1c982f9913f2fc204a2b84c70",
+ "fotogramas": [
+  576,
+  576
+ ],
+ "serieCamaraIdentica": true,
+ "declaradoIdentico": true,
+ "encajeIdentico": true,
+ "medidor": "medir-camara.py (mismos argumentos, perfil revision, 640x360, 1 muestra)"
+}
