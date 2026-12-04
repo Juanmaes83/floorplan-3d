@@ -71,7 +71,7 @@ Ejecución local sobre `490df0d4` ([`pruebas-490df0d4/`](pruebas-490df0d4/)):
   - `master@8203d09b`: 232 s y 221 s.
   - `490df0d4`: 223 s y 219 s.
   - **No hay retraso atribuible a la composición.** La variación es del runner.
-- No se ha cambiado el límite ni ninguna prueba. La decisión (subir `contract` a 60 minutos como `historical`, o partir la partición bloqueante) queda para el propietario o Codex. Más detalles en el [relevo](../../RELEVO-CLAUDE-3-2026-12-04.md).
+- **Decisión del propietario: `contract` sube a 60 minutos, como `historical`** (aplicada en el mismo commit que esta nota; no cambia ninguna prueba). Más detalles en el [relevo](../../RELEVO-CLAUDE-3-2026-12-04.md).
 
 ## 3 · Python en el arnés del ZIP
 

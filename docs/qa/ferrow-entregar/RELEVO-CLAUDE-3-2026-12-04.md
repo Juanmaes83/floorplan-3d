@@ -93,7 +93,7 @@ Revisión visual: hojas escritorio | móvil (transición, vista general, entrada
 | Run | SHA | Resultado |
 |---|---|---|
 | [47408052782](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782) | `490df0d4` | `guard` y 22/22 shards `historical` verdes. `contract` cancelado dos veces por el límite de 45 min, sin ningún fallo |
-| [47434534106](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47434534106) | `c831fcc3` (encuadre) | En curso al publicar este relevo. El resultado se comunica en el informe de entrega |
+| [47434534106](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47434534106) | `c831fcc3` (encuadre) | Cancelada a mano para relanzarla con `contract` a 60 minutos. Las CI nuevas se comunican en el informe de entrega |
 
 **Análisis de `contract`.** Datos en el [expediente de la composición, CI](claude/composicion/README.md#ci).
 - En el run 47408052782 se cortó a 2717 s (258 «ok») y a 2718 s (260 «ok»). En #342 tardó 2364 s con 269 pruebas.
@@ -101,15 +101,14 @@ Revisión visual: hojas escritorio | móvil (transición, vista general, entrada
 - Un A/B local alternando `master@8203d09b` y `490df0d4` sobre tres archivos bloqueantes no tocados da 232/221 s frente a 223/219 s. No hay retraso atribuible a la composición.
 - Ese día, dos runs de Codex también se cancelaron por límite.
 
-**Decisión para el propietario o Codex** (Claude no la toma): subir `contract` a 60 minutos, como `historical`, o partir la partición bloqueante en dos trabajos. Sin uno de los dos, `contract` queda al borde del límite con cualquier runner lento, con o sin esta composición.
+**Decisión del propietario (04/12/2026): `contract` sube a 60 minutos, como `historical`.** Aplicada en `.github/workflows/consolidation-regression.yml` en el mismo commit que esta nota y llevada igual a la rama del encuadre. Es el único cambio del workflow; no cambia ninguna prueba ni partición.
 
 ## Pendiente
 
 - Safari/iOS, Firefox y Android físicos (Ferrow A·B·C y encuadre).
 - Python del arnés del ZIP en Windows.
 - Aceptación móvil del encuadre por Codex, con los cuatro MP4 y las hojas.
-- Decisión sobre el límite de `contract`.
-- Resultado de la CI 47434534106.
+- Resultado de la CI con `contract` a 60 minutos, en la composición y en el encuadre. La 47434534106 (encuadre a 45 minutos) se canceló para relanzarla con el límite nuevo.
 
 ## Siguiente acción
 
