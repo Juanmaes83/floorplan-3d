@@ -35,6 +35,7 @@
       costPendingItems: n => `${n} partida(s) pendientes de valorar.`, costProvisional: 'Hay precios sin revisar: los importes son provisionales.',
       costBreakdown: 'Partidas que cambian el importe (sin IVA)', costItem: 'Partida sin nombre visible',
       costMore: (n, d) => `Otras partidas con cambios (${n}) · ${d}`,
+      costOptions: (k, x, n, g) => `Opciones: puedes activar o quitar ${k} extra(s) en «opciones.html». El importe anterior suma todas las partidas valoradas; tal como se presenta la propuesta${x ? `, sin los ${x} extra(s) no incluidos al abrir,` : ''} son ${n} sin IVA · ${g} con IVA.`,
       costOneSided: 'No hay presupuesto del estado actual con el que comparar.', credit: n => `Preparado por ${n} con RUBIK SOTA`, creditNone: 'Preparado con RUBIK SOTA',
       page: (i, n) => `Página ${i} de ${n}` },
     en: { current: 'Current state', proposal: 'Proposal', changes: 'What changes', kept: 'What is kept', where: 'What is proposed and where', why: 'Why and what it aims to improve',
@@ -54,6 +55,7 @@
       costPendingItems: n => `${n} item(s) still to be priced.`, costProvisional: 'Some prices are unreviewed: the amounts are provisional.',
       costBreakdown: 'Line items that change the amount (excl. VAT)', costItem: 'Unnamed line item',
       costMore: (n, d) => `Other changed line items (${n}) · ${d}`,
+      costOptions: (k, x, n, g) => `Options: you can add or remove ${k} extra(s) in «opciones.html». The amount above adds up every priced item; the proposal as presented${x ? `, without the ${x} extra(s) not included at opening,` : ''} comes to ${n} excl. VAT · ${g} incl. VAT.`,
       costOneSided: 'There is no budget of the current state to compare with.', credit: n => `Prepared by ${n} with RUBIK SOTA`, creditNone: 'Prepared with RUBIK SOTA',
       page: (i, n) => `Page ${i} of ${n}` } };
   const tr = lang => T[lang] || T.es;
@@ -71,7 +73,18 @@
     }).filter(n => n.text);
     const fields = Array.isArray(p.contact && p.contact.fields) ? CONTACT.filter(f => p.contact.fields.includes(f)) : [];
     return { version: VERSION, title: clean(p.title, LIMITS.title), summary: clean(p.summary, LIMITS.summary), why: clean(p.why, LIMITS.why), how: clean(p.how, LIMITS.how),
-      decision: clean(p.decision, LIMITS.decision), contact: { fields, logo: !(p.contact && p.contact.logo === false) }, notes, client: normClient(p.client), media: normMedia(p.media) };
+      decision: clean(p.decision, LIMITS.decision), contact: { fields, logo: !(p.contact && p.contact.logo === false) }, notes, client: normClient(p.client), media: normMedia(p.media), options: normOptions(p.options) };
+  }
+  /* Ferrow · Opciones de la propuesta: qué partidas del presupuesto guardado son opcionales, su estado al abrir, la vista que
+     las acredita y la partida que requieren. Solo identificadores; los importes los da Presupuestar (proposal-options-core). */
+  function normOptions(o) {
+    o = o && typeof o === 'object' ? o : {}; const ID = /^[\w:.\-]{1,96}$/, V = /^[\w:.\-]{1,80}$/, seen = new Set(), items = [];
+    for (const it of Array.isArray(o.items) ? o.items : []) {
+      if (!it || !ID.test(it.itemId || '') || seen.has(it.itemId) || items.length >= 6) continue; seen.add(it.itemId);
+      items.push({ itemId: it.itemId, initial: it.initial === 'included' ? 'included' : 'excluded', viewId: V.test(it.viewId || '') ? it.viewId : null,
+        requires: [...new Set((Array.isArray(it.requires) ? it.requires : []).filter(x => ID.test(x || '') && x !== it.itemId))].slice(0, 6) });
+    }
+    return { items, baseViewId: V.test(o.baseViewId || '') ? o.baseViewId : null };
   }
   /* §8.2 · Cliente: datos que el profesional introduce o carga (opcional). Cada campo dice si se USA para personalizar (lo que
      recibe la ayuda de redacción) y si APARECE en la entrega. Por defecto, nada se usa ni se muestra hasta que se marca. */
@@ -186,6 +199,7 @@
     return { schema: 'rubik-sota.story-client', version: '1.0.0', title: doc.title, preparedBy: doc.identity.present ? doc.identity.name : null, preparedFor: doc.client ? doc.client.addressee : null, requests: doc.client ? doc.client.requests : [], date: date || null,
       summary: doc.summary, changes: doc.facts.changes, kept: doc.facts.kept, sections: doc.sections.map(s => ({ title: s.title, text: s.text ?? null, lines: s.lines || null, pending: s.pending === true || (Array.isArray(s.pending) ? s.pending : false),
         ...(s.detail?.length ? { detailTitle: s.detailTitle, detail: s.detail } : {}) })),
+      ...(doc.options ? { options: doc.options } : {}),
       notes: [...doc.generalNotes, ...doc.chapters.flatMap(c => c.notes)], pages: pages.filter(p => !p.attachment).map(p => ({ file: p.file, sha256: p.sha256, bytes: p.bytes, content: p.content })),
       attachments: pages.filter(p => p.attachment).map(p => ({ file: p.file, sha256: p.sha256, bytes: p.bytes, content: p.content })) };
   }
@@ -237,5 +251,7 @@
     });
     return pages;
   }
-  return Object.freeze({ VERSION, LIMITS, CONTACT, normalize, clientNotes, facts, cost, identity, document, clientManifest, clientFromFile, clientForAssist, mediaState, CLIENT, wrap, flow, eur, num });
+  /** Línea de la portada cuando la entrega lleva opciones (importes al abrir, de Presupuestar). */
+  const optionsLine = (k, x, net, gross, lang = 'es') => tr(lang).costOptions(k, x, eur(net, lang), eur(gross, lang));
+  return Object.freeze({ VERSION, LIMITS, CONTACT, normalize, optionsLine, clientNotes, facts, cost, identity, document, clientManifest, clientFromFile, clientForAssist, mediaState, CLIENT, wrap, flow, eur, num });
 });

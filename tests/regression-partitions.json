@@ -19,6 +19,7 @@
   "tests/story-flow.browser.test.cjs",
   "tests/story-layers.browser.test.cjs",
   "tests/story-proposal.browser.test.cjs",
+  "tests/proposal-options.browser.test.cjs",
  "tests/asistente-memoria.browser.test.cjs",
   "tests/render-ia-resolucion.browser.test.cjs",
   "tests/c1-home-video-capitulos.browser.test.cjs",

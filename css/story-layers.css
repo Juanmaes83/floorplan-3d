@@ -79,3 +79,8 @@
 .story-layers-dialog .sl-actions-inline .btn,.story-layers-dialog [data-sl="assist"]{min-height:44px}
 .story-layers-dialog [data-sl="preview"] video{display:block;max-width:100%;margin:8px 0;border-radius:8px}
 .story-layers-dialog{overflow-anchor:none}
+/* Ferrow · Opciones de la propuesta */
+.story-layers-dialog .sl-options{border:1px solid #d9d4cb;border-radius:8px;padding:10px 12px;margin:12px 0;min-width:0}
+.story-layers-dialog .sl-options-summary{font-weight:600;margin:6px 0}.story-layers-dialog .sl-options-summary[data-status="unavailable"]{color:#8a5a00}
+.story-layers-dialog .sl-options-table select{max-width:100%}.story-layers-dialog .sl-options-table td{vertical-align:top}
+.story-layers-dialog .sl-options-frame{width:100%;height:min(80vh,760px);border:1px solid #d9d4cb;border-radius:8px;background:#eceeee}

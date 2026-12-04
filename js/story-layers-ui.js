@@ -9,6 +9,8 @@
 (function () {
   'use strict';
   const S = window.FloorPlanStoryLayers, P = window.FloorPlanStoryProposal, Compare = window.FloorPlanRevisionCompare, A = window.FloorPlanStoryAssist;
+  // Núcleo de opciones (Ferrow): se lee al usarlo; puede cargarse después que este módulo.
+  const po = () => window.FloorPlanProposalOptions || null;
   if (!S || !P || !Compare) return;
   const KEY = 'rubik-story-layers-v1', PKEY = 'rubik-story-proposal-v1';
   const L = (es, en, zh) => ({ es, en, zh })[typeof LANG === 'string' ? LANG : 'es'] || es;
@@ -145,15 +147,51 @@
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(BUDGET_KEY)) || {}; } catch { }
     const RB = window.FloorPlanRevisionBudget, B = window.FloorPlanBudgetCore || window.FloorPlanBudget, parse = x => { try { return x && B?.parseBudget ? B.parseBudget(JSON.stringify(x)) : null; } catch { return null; } };
     const b = parse(saved[ctx.pair.before.project.id]), a = parse(saved[ctx.pair.after.project.id]);
+    ctx.afterBudget = a;
     if (!RB || (!b && !a)) return null;
     try { return RB.compareBudgets({ comparison: ctx.comparison, beforeProject: ctx.pair.before.project, afterProject: ctx.pair.after.project, beforeBudget: b, afterBudget: a }); } catch { return { totals: { status: 'incoherent' } }; }
   }
   function baseDoc() {
-    const id = P.identity(snapshot(), ctx.proposal.contact, docLang());
-    return P.document({ story: ctx.story, proposal: ctx.proposal, identity: id, facts: P.facts(ctx.story, docLang()), cost: P.cost(budgetCompare(), docLang()),
+    const id = P.identity(snapshot(), ctx.proposal.contact, docLang()), cost = P.cost(budgetCompare(), docLang()), om = optionsModel();
+    // Con opciones, la portada estática dice el importe AL ABRIR (de Presupuestar) y dónde se simulan los extras.
+    if (om?.status === 'ready') { const k = om.options.filter(o => o.available).length, c0 = om.combos[om.initialKey]; const x = om.options.filter(o => o.available && o.initial === 'excluded').length; if (k) cost.lines = [...cost.lines, P.optionsLine(k, x, c0.net, c0.gross, docLang())]; }
+    return P.document({ story: ctx.story, proposal: ctx.proposal, identity: id, facts: P.facts(ctx.story, docLang()), cost,
       lang: docLang(), projectName: projName(ctx.pair.before.name), chapterText: ch => S.textOf(ctx.story, ch) });
   }
-  function clientDoc() { const d = baseDoc(); d.views = chosenViews(); return d; }
+  function clientDoc() { const d = baseDoc(), om = optionsModel(); d.views = chosenViews();
+    if (om?.status === 'ready' && om.options.some(o => o.available)) { const c0 = om.combos[om.initialKey];
+      d.options = { file: OPT_FILE, initial: { net: c0.net, tax: c0.tax, gross: c0.gross, currency: 'EUR' },
+        items: om.options.map(o => ({ label: o.label, initial: o.initial, available: o.available, reason: o.reason, net: o.available ? o.net : null, view: !!o.view })) }; }
+    return d; }
+
+  /* ---------- Ferrow · Opciones de la propuesta (extras con imagen, partidas y total) ---------- */
+  const OPT_FILE = 'propuesta/opciones.html';
+  let optMemo = null;
+  // Modelo de opciones: presupuesto GUARDADO de la propuesta + configuración del profesional + vistas vigentes. Importes de Presupuestar.
+  function optionsModel() {
+    if (!po() || !ctx?.pair) return null;
+    const cmp = budgetCompare(), a = ctx.afterBudget || null, m = mediaInfo(), views = m.views.state === 'current' ? m.views.items : [];
+    const revisionOk = !!(cmp && cmp.after && cmp.after.matchesRevision === true && cmp.after.budgetId === a?.id);
+    const key = JSON.stringify([a, ctx.proposal.options, views.map(v => v.id + ':' + v.dataUrl.length), revisionOk, docLang()]);
+    if (optMemo?.key === key) return optMemo.model;
+    const model = po().evaluate({ budget: a, options: ctx.proposal.options, revisionOk, views, lang: docLang() });
+    optMemo = { key, model }; return model;
+  }
+  const optionsKey = () => { const m = optionsModel(); return m ? JSON.stringify([m.status, m.code, m.combos, m.options.map(o => [o.itemId, o.available, o.initial, o.view ? o.view.id + ':' + o.view.src.length : null]), m.baseView ? m.baseView.id : null]) : null; };
+  // Imagen base cuando el profesional no elige una vista: la planta de la propuesta del capítulo principal (la misma figura de la portada).
+  async function planImage(doc) {
+    const hero = doc.chapters.find(c => c.id === doc.hero); if (!hero) return null;
+    const cv = document.createElement('canvas'); cv.width = 1400; cv.height = 620; const g = cv.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, cv.width, cv.height);
+    await drawFigure(g, hero.id, 20, 10, cv.width - 40, cv.height - 20);
+    return { id: 'plan', label: docLang() === 'en' ? 'Plan of the proposal' : 'Planta de la propuesta', src: cv.toDataURL('image/png') };
+  }
+  async function optionsAttachment(doc) {
+    const m = optionsModel(); if (!m || m.status !== 'ready' || !m.options.some(o => o.available)) return null;
+    const cost = doc.sections.find(s => s.key === 'cost'), id = P.identity(snapshot(), ctx.proposal.contact, docLang());
+    const data = po().clientData(m, { title: doc.title, fallback: m.baseView ? null : await planImage(doc), revisionDetail: cost?.detail || [], session: 'rubik-opciones:' + ctx.story.revisions.after.fingerprint.slice(0, 16) });
+    const html = po().clientHtml(data, { brand: id.present ? id.name : '', credit: id.credit }), bytes = new TextEncoder().encode(html);
+    return { file: OPT_FILE, bytes, html, sha256: await digest(bytes), type: 'text/html', attachment: true, content: [L('Opciones de la propuesta (simulación de extras)', 'Proposal options (extras simulation)', '提案选项（附加项模拟）')] };
+  }
 
   /* ---------- §8.2 · Medios del proyecto: vistas preparadas y vídeo del recorrido, con su estado ---------- */
   const MEDIA_TXT = () => ({ current: L('Vigente: de la revisión de la propuesta', 'Current: from the proposal revision', '有效：来自提案版本'), stale: L('Obsoleto: el proyecto cambió desde que se preparó', 'Out of date: the project changed since it was prepared', '已过期：准备后项目已更改'),
@@ -255,7 +293,7 @@
   // Cuántas imágenes tendrá el archivo (el mismo reparto en páginas que el dibujo, sin dibujar).
   function expectedPages() { try { return P.flow(items(clientDoc(), document.createElement('canvas').getContext('2d')), BODY).length; } catch { return 0; } }
   // Qué se previsualizó: si cambia la historia, la propuesta o la identidad, la vista previa deja de valer.
-  const previewKey = () => JSON.stringify([ctx.story, ctx.proposal, mediaKey(), P.identity(snapshot(), ctx.proposal.contact, docLang()), P.cost(budgetCompare(), docLang())]);
+  const previewKey = () => JSON.stringify([ctx.story, ctx.proposal, mediaKey(), P.identity(snapshot(), ctx.proposal.contact, docLang()), P.cost(budgetCompare(), docLang()), optionsKey()]);
 
   /* ---------- Estado y textos de progreso ---------- */
   function status() {
@@ -294,6 +332,7 @@
     if (event.storageArea !== localStorage || (event.key !== BUDGET_KEY && event.key !== null) || !dlg?.open || !ctx?.pair) return;
     const box = dlg.querySelector('[data-sl="cost"]');
     if (box) showCost(box, P.cost(budgetCompare(), docLang()));
+    const ob = dlg.querySelector('[data-sl="options"]'); if (ob) ob.replaceWith(optionsBox(null));
     refresh();
   });
 
@@ -382,6 +421,7 @@
     const cost = doc0.sections.find(s => s.key === 'cost');
     showCost(el('div', { class: 'sl-cost', 'data-sl': 'cost' }, pv), cost);
     mediaBox(pv);
+    pv.append(optionsBox(null));
     // Notas: generales o de un capítulo, con visibilidad elegida. Las internas no salen nunca hacia el cliente.
     const nb = el('fieldset', { class: 'sl-notes', 'data-sl': 'notes' }, pv); el('legend', {}, nb, L('Notas', 'Notes', '备注'));
     ctx.proposal.notes.forEach((n, i, arr) => {
@@ -407,19 +447,69 @@
     el('h3', { class: 'sl-step' }, d, L('Descargar para el cliente · previsualiza primero', 'Download for the client · preview first', '下载给客户 · 先预览'));
     const prev = el('section', { class: 'sl-preview', 'data-sl': 'preview', 'aria-label': L('Vista previa del cliente', 'Client preview', '客户预览') }, d);
     if (st.fresh) { ctx.pages.forEach((p, i) => { const u = URL.createObjectURL(new Blob([p.bytes], { type: 'image/png' })); ctx.urls.push(u); el('img', { src: u, alt: L('Página', 'Page', '页') + ' ' + (i + 1), 'data-page': String(i + 1) }, prev); });
-      for (const a of ctx.attach || []) { const u = URL.createObjectURL(new Blob([a.bytes], { type: a.type })); ctx.urls.push(u); el('video', { src: u, controls: '', preload: 'metadata', 'data-attachment': a.file, 'aria-label': a.content[0] }, prev); }
+      for (const a of ctx.attach || []) {
+        // Opciones: el MISMO HTML del ZIP, aislado (sin acceso a RUBIK ni a la red; solo su script fijo).
+        if (a.type === 'text/html') { el('h4', { class: 'sl-options-title' }, prev, a.content[0]); const f = el('iframe', { sandbox: 'allow-scripts', 'data-sl': 'options-preview', 'data-attachment': a.file, title: a.content[0], class: 'sl-options-frame' }, prev); f.srcdoc = a.html; continue; }
+        const u = URL.createObjectURL(new Blob([a.bytes], { type: a.type })); ctx.urls.push(u); el('video', { src: u, controls: '', preload: 'metadata', 'data-attachment': a.file, 'aria-label': a.content[0] }, prev); }
       const back = el('button', { type: 'button', class: 'btn', 'data-sl': 'edit' }, prev, L('Volver a editar', 'Back to editing', '返回编辑')); back.onclick = () => dlg.querySelector('[data-sl="p-title"]')?.focus(); }
     el('p', { class: 'sl-why', 'data-sl': 'why', hidden: st.why ? null : '' }, d, st.why);
-    el('p', { class: 'sl-includes' }, d, L('El archivo incluye las páginas de la propuesta (PNG) y un índice legible. No incluye notas internas ni datos técnicos.', 'The file includes the proposal pages (PNG) and a readable index. It does not include internal notes or technical data.', '文件包含提案页面（PNG）和可读目录，不含内部备注或技术数据。'));
+    el('p', { class: 'sl-includes' }, d, L('El archivo incluye las páginas de la propuesta (PNG) y un índice legible. No incluye notas internas ni datos técnicos.', 'The file includes the proposal pages (PNG) and a readable index. It does not include internal notes or technical data.', '文件包含提案页面（PNG）和可读目录，不含内部备注或技术数据。')
+      + (optionsModel()?.status === 'ready' ? ' ' + L('Con opciones: también «opciones.html», que el cliente abre sin conexión para simular los extras.', 'With options: also «opciones.html», which the client opens offline to simulate the extras.', '含选项：另附「opciones.html」，客户可离线打开模拟附加项。') : ''));
     const act = el('div', { class: 'sl-actions' }, d);
     const save = el('button', { type: 'button', class: 'btn', 'data-sl': 'save' }, act, L('Guardar revisión', 'Save review', '保存审阅')); save.disabled = st.r.obsolete;
     save.onclick = () => { ctx.saved = JSON.parse(JSON.stringify(ctx.story)); ctx.proposalSaved = JSON.parse(JSON.stringify(ctx.proposal)); store.set(keyOf(ctx.pair), ctx.saved); pstore.set(keyOf(ctx.pair), ctx.proposalSaved); render(); d.querySelector('[data-sl="save"]')?.focus(); };
     const gen = el('button', { type: 'button', class: 'btn', 'data-sl': 'images' }, act, L('Previsualizar como cliente', 'Preview as client', '以客户视角预览')); gen.disabled = st.r.obsolete;
-    gen.onclick = async () => { gen.disabled = true; const key = previewKey(); try { ctx.pages = await renderPages(clientDoc()); ctx.pagesKey = key; ctx.attach = await attachments(); for (const ch of ctx.story.chapters) ctx.media[ch.id] = { state: 'READY', revision: ctx.story.revisions.after.fingerprint }; }
+    gen.onclick = async () => { gen.disabled = true; const key = previewKey(); try { ctx.pages = await renderPages(clientDoc()); ctx.pagesKey = key; ctx.attach = await attachments(); const oa = await optionsAttachment(clientDoc()); if (oa) ctx.attach.push(oa); for (const ch of ctx.story.chapters) ctx.media[ch.id] = { state: 'READY', revision: ctx.story.revisions.after.fingerprint }; }
       catch (e) { ctx.pages = []; console.warn('StoryLayers preview', e); } render(); d.querySelector('[data-sl="preview"] img')?.scrollIntoView({ block: 'nearest' }); d.querySelector('[data-sl="images"]')?.focus(); };
     const tr = el('button', { type: 'button', class: 'btn', 'data-sl': 'trace' }, act, L('Trazabilidad técnica (interna)', 'Technical traceability (internal)', '技术追溯（内部）')); tr.onclick = () => downloadTrace();
     const dl = el('button', { type: 'button', class: 'btn primary', 'data-sl': 'download' }, act, L('Descargar para el cliente', 'Download for the client', '下载给客户')); dl.disabled = !st.ok;
     dl.onclick = () => download();
+  }
+  /* Ferrow · El profesional elige qué partidas del presupuesto GUARDADO de la propuesta son opcionales, si están incluidas al
+     abrir, qué vista vigente acredita cada opción y qué partida requiere. Los importes son los de Presupuestar. */
+  function optionsSummary(m) {
+    if (m.status === 'ready') { const c0 = m.combos[m.initialKey], k = m.options.filter(o => o.available).length;
+      return L(`Al abrir: ${po().eur(c0.net, 'es')} sin IVA · ${po().eur(c0.gross, 'es')} con IVA (Presupuestar) · ${k} de ${m.options.length} opción(es) disponibles para el cliente.`, `At opening: ${po().eur(c0.net, 'en')} excl. VAT · ${po().eur(c0.gross, 'en')} incl. VAT (Budget) · ${k} of ${m.options.length} option(s) available to the client.`, `打开时：不含税 ${po().eur(c0.net, 'en')} · 含税 ${po().eur(c0.gross, 'en')} · ${k}/${m.options.length} 个选项可用。`); }
+    if (m.status === 'none') return L('Ninguna partida marcada como opcional: la entrega no lleva opciones.', 'No line item marked as optional: the delivery has no options.', '没有标记为可选的项目：交付不含选项。');
+    return m.reason;
+  }
+  function optionsBox() {
+    const box = el('fieldset', { class: 'sl-options', 'data-sl': 'options' }); el('legend', {}, box, L('Opciones de la propuesta (extras para el cliente)', 'Proposal options (extras for the client)', '提案选项（客户附加项）'));
+    el('p', { class: 'sl-hint' }, box, L(`Marca hasta ${po() ? po().MAX : 6} partidas del presupuesto guardado de la propuesta como opcionales. El cliente las activa o las quita en la entrega y ve el importe recalculado con Presupuestar; la selección es una simulación y no cambia nada.`, `Mark up to ${po() ? po().MAX : 6} line items of the proposal’s saved budget as optional. The client adds or removes them in the delivery and sees the amount recalculated with Budget; the selection is a simulation and changes nothing.`, `最多可将提案已保存预算中的 ${po() ? po().MAX : 6} 个项目标记为可选。`));
+    const m = optionsModel(); if (!m) return box;
+    const cfg = ctx.proposal.options, byId = new Map(cfg.items.map(i => [i.itemId, i]));
+    el('p', { class: 'sl-options-summary', 'data-sl': 'opt-summary', 'data-status': m.status, role: 'status' }, box, optionsSummary(m));
+    if (!m.lines.length) return box;
+    const mi = mediaInfo(), views = mi.views.state === 'current' ? mi.views.items : [];
+    const set = (next, sel) => stay(sel, () => { ctx.proposal = P.normalize({ ...ctx.proposal, options: next }, { chapterIds: ctx.story.order }); });
+    const bl = el('label', { class: 'sl-field' }, box, L('Imagen base que ve el cliente', 'Base image the client sees', '客户看到的基础图像')), bs = el('select', { 'data-sl': 'opt-base-view' }, bl);
+    for (const [v, t] of [['', L('Planta de la propuesta', 'Plan of the proposal', '提案平面')], ...views.map(v => [v.id, L('Vista preparada', 'Prepared view', '已准备视图') + ' · ' + v.label])]) { const o = el('option', { value: v }, bs, t); o.selected = (cfg.baseViewId || '') === v; }
+    bs.onchange = () => set({ ...cfg, baseViewId: bs.value || null }, '[data-sl="opt-base-view"]');
+    if (!views.length) el('p', { class: 'sl-hint' }, box, L('Para asociar una imagen a una opción, prepara antes las vistas de la propuesta (arriba).', 'To link an image to an option, first prepare the views of the proposal (above).', '如需为选项关联图像，请先准备提案视图。'));
+    const tb = el('table', { class: 'sl-data sl-options-table' }, box), hr = el('tr', {}, el('thead', {}, tb)), bd = el('tbody', {}, tb);
+    const heads = [L('Partida', 'Line item', '项目'), L('Importe sin IVA', 'Amount excl. VAT', '不含税金额'), L('Opcional', 'Optional', '可选'), L('Al abrir', 'At opening', '打开时'), L('Vista', 'View', '视图'), L('Requiere', 'Requires', '需要'), L('Estado', 'State', '状态')];
+    for (const h of heads) el('th', { scope: 'col' }, hr, h);
+    const sel = id => `[data-sl="opt-row"][data-item="${CSS.escape(id)}"]`;
+    for (const line of m.lines) {
+      const it = byId.get(line.itemId), o = m.options.find(x => x.itemId === line.itemId), tr = el('tr', { 'data-sl': 'opt-row', 'data-item': line.itemId, 'data-optional': String(!!it) }, bd);
+      const td = (i, t) => el('td', { 'data-label': heads[i] }, tr, t);
+      td(0, line.label); td(1, line.net !== null ? po().eur(line.net, docLang()) : L('Sin precio', 'No price', '无价格'));
+      const c = el('input', { type: 'checkbox', 'data-sl': 'opt-on', 'aria-label': L('Opcional', 'Optional', '可选') + ' · ' + line.label }, td(2)); c.checked = !!it; c.disabled = !it && cfg.items.length >= (po() ? po().MAX : 6);
+      c.onchange = () => set({ ...cfg, items: c.checked ? [...cfg.items, { itemId: line.itemId, initial: 'excluded', viewId: null, requires: [] }] : cfg.items.filter(x => x.itemId !== line.itemId).map(x => ({ ...x, requires: x.requires.filter(r => r !== line.itemId) })) }, sel(line.itemId) + ' [data-sl="opt-on"]');
+      const upd = ch => cfg.items.map(x => x.itemId === line.itemId ? { ...x, ...ch } : x);
+      const si = el('select', { 'data-sl': 'opt-initial', 'aria-label': L('Al abrir', 'At opening', '打开时') + ' · ' + line.label }, td(3)); si.disabled = !it;
+      for (const [v, t] of [['excluded', L('No incluida', 'Not included', '不包含')], ['included', L('Incluida', 'Included', '包含')]]) { const op = el('option', { value: v }, si, t); op.selected = (it?.initial || 'excluded') === v; }
+      si.onchange = () => set({ ...cfg, items: upd({ initial: si.value, viewId: si.value === 'included' ? null : it.viewId }) }, sel(line.itemId) + ' [data-sl="opt-initial"]');
+      const sv = el('select', { 'data-sl': 'opt-view', 'aria-label': L('Vista', 'View', '视图') + ' · ' + line.label }, td(4)); sv.disabled = !it || it.initial === 'included' || !views.length;
+      if (it?.initial === 'included') sv.title = L('Incluida al abrir: la representa la imagen base.', 'Included at opening: the base image represents it.', '打开时已包含：由基础图像表示。');
+      for (const [v, t] of [['', L('Sin vista propia', 'No view of its own', '无专属视图')], ...views.map(v => [v.id, v.label])]) { const op = el('option', { value: v }, sv, t); op.selected = (it?.viewId || '') === v; }
+      sv.onchange = () => set({ ...cfg, items: upd({ viewId: sv.value || null }) }, sel(line.itemId) + ' [data-sl="opt-view"]');
+      const sr = el('select', { 'data-sl': 'opt-requires', 'aria-label': L('Requiere', 'Requires', '需要') + ' · ' + line.label }, td(5)); sr.disabled = !it;
+      for (const [v, t] of [['', L('Nada', 'Nothing', '无')], ...m.lines.filter(x => x.itemId !== line.itemId).map(x => [x.itemId, x.label])]) { const op = el('option', { value: v }, sr, t); op.selected = (it?.requires[0] || '') === v; }
+      sr.onchange = () => set({ ...cfg, items: upd({ requires: sr.value ? [sr.value] : [] }) }, sel(line.itemId) + ' [data-sl="opt-requires"]');
+      td(6, !o ? '—' : !o.available ? o.reason : (o.initial === 'included' ? L('Incluida al abrir', 'Included at opening', '打开时包含') : L('Disponible', 'Available', '可用')) + (o.view ? ' · ' + L('con vista', 'with view', '有视图') : '')).dataset.sl = 'opt-state';
+    }
+    return box;
   }
   /* §8.2 · Cliente (opcional): introducir o cargar una ficha; qué se USA para redactar y qué APARECE en la entrega. */
   function clientBox(pv) {
@@ -501,7 +591,7 @@
     const st = status(); if (!st.ok) return null; const att = ctx.attach || [];
     const doc = clientDoc(), man = P.clientManifest(doc, [...ctx.pages, ...att].map(p => ({ file: p.file, sha256: p.sha256, bytes: p.bytes.length, content: p.content, attachment: !!p.attachment })), { date: new Date().toISOString().slice(0, 10) });
     const entries = new Map([['propuesta/manifiesto.json', new TextEncoder().encode(JSON.stringify(man, null, 1) + '\n')], ...ctx.pages.map(p => [p.file, p.bytes]), ...att.map(p => [p.file, p.bytes])]);
-    const bytes = window.FloorPlanPackage.zip(entries, { check: n => { if (!/^propuesta\/([0-9]{2}-(portada|pagina)\.png|manifiesto\.json|video-recorrido\.(webm|mp4))$/.test(n)) throw Error('Ruta no permitida: ' + n); return n; } });
+    const bytes = window.FloorPlanPackage.zip(entries, { check: n => { if (!/^propuesta\/([0-9]{2}-(portada|pagina)\.png|manifiesto\.json|opciones\.html|video-recorrido\.(webm|mp4))$/.test(n)) throw Error('Ruta no permitida: ' + n); return n; } });
     save('rubik-propuesta-cliente.zip', bytes, 'application/zip'); ctx.lastManifest = man; return man;
   }
   // Archivo INTERNO: historia con identificadores, rutas y huellas, la propuesta completa (notas internas incluidas) y la huella
