@@ -832,6 +832,14 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <!-- UX-07 · el editor solo necesita el adaptador para construir la dirección del comparador (comparar/); el resto vive allí -->
 <script src="js/revision-compare-core.js"></script>
 <script src="js/variants-compare-adapter.js"></script><script src="js/story-layers-core.js"></script><script src="js/story-proposal-core.js"></script><script src="js/story-assist-core.js"></script><script src="js/story-layers-ui.js" defer></script>
+<script>
+if(new URLSearchParams(location.search).get('gesture-lab')==='1')addEventListener('DOMContentLoaded',()=>{
+  const css=document.createElement('link');css.rel='stylesheet';css.href='gesture-lab/gesture.css';document.head.append(css);
+  const core=document.createElement('script');core.src='gesture-lab/gesture-core.js';
+  core.onload=()=>{const ui=document.createElement('script');ui.src='gesture-lab/gesture-ui.js';document.body.append(ui);};
+  document.body.append(core);
+});
+</script>
 <!-- R02-A · techos y elementos altos (EXPERIMENTAL, integración pendiente de GO): núcleo #193/#203, contrato candidato x-r02a-ceiling, puente #217 y su panel -->
 <script src="js/r02a-donor-extracts.js"></script>
 <script src="js/r02a-ceiling-core.js"></script>
@@ -6521,7 +6529,15 @@ function navFocusRoom(id){
   const roofHidden=!!opt.roof;if(roofHidden){opt.roof=false;syncRoofVisibility();}
   flyToRoom(id);return {ok:true,how:'frame',roofHidden};
 }
-Object.assign(window.View3D,{setWhiteModel:navSetWhite,setAllDoors:navSetAllDoors,setNavMode:navSetMode,focusRoom:navFocusRoom,refreshWhiteModel:navWhiteApply});
+// Gesture Labs · ensayo «palma que se desplaza despacio»: gira la cámara alrededor de su objetivo (la estancia enfocada se
+// mantiene en el centro). Solo en vista orbital; en recorrido o durante una animación no hace nada.
+function navOrbitBy(rad){
+  if(!active||contextLost||!orbit)return {ok:false,reason:'3d-unavailable'};if(anim)return {ok:false,reason:'busy'};if(opt.mode==='walk')return {ok:false,reason:'walk'};
+  const a=Number(rad);if(!Number.isFinite(a)||!a)return {ok:false,reason:'no-angle'};
+  const off=camera.position.clone().sub(orbit.target);off.applyAxisAngle(new THREE.Vector3(0,1,0),Math.max(-0.35,Math.min(0.35,a)));
+  camera.position.copy(orbit.target).add(off);camera.lookAt(orbit.target);orbit.update();window.View3D.invalidate?.();return {ok:true};
+}
+Object.assign(window.View3D,{setWhiteModel:navSetWhite,setAllDoors:navSetAllDoors,setNavMode:navSetMode,focusRoom:navFocusRoom,refreshWhiteModel:navWhiteApply,orbitBy:navOrbitBy});
 // NAV-3D Waypoint: «Volver a la entrada» (solo la entrada real) y si el plano tiene una.
 window.View3D.walkToEntrance=walkToEntrance;window.View3D.entranceSpot=entranceSpot;
 window.View3D.setWaypointMarker=setWaypointMarker;

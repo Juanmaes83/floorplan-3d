@@ -151,6 +151,9 @@
   "video-cine": [
    "tests/c1-video-cinematografico.browser.test.cjs"
   ],
+  "gesture-labs-v2": [
+   "tests/gesture-lab.browser.test.cjs"
+  ],
   "render-estancia": [
    "tests/c2-render-estancia.browser.test.cjs"
   ],
