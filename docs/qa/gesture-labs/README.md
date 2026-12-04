@@ -1,5 +1,8 @@
 # Gesture Labs §6 · ensayo aislado «Presentar con gestos»
 
+> **V2 (04/12/2026):** la presentación desde Entregar → P11 (plano enrollado → planta → axonometría → maqueta que gira) está en
+> la rama `claude/gesture-labs-v2`: ver [v2/HANDOFF-GESTURE-LABS-V2.md](v2/HANDOFF-GESTURE-LABS-V2.md). Lo que sigue describe V1.
+
 > **Estado (27/11, noche):** pendiente. Queda fuera de la tanda de integración de §9 y Entregar. Falta la prueba del
 > propietario con la cámara frontal del móvil, y la evolución se define con Codex. Avances y evidencias se conservan en esta
 > rama para retomarlos con la guía de auditoría y laboratorios.
