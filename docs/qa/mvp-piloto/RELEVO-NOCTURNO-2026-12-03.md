@@ -10,6 +10,12 @@
 - [Claude Code 3](#claude-code-3) · «Pieza a pieza», «Maqueta abierta» y «Desde el paisaje».
 - [Protocolo de trabajo nocturno](#protocolo-de-trabajo-nocturno) · cómo pasar de corte y qué publicar.
 
+## Revisión de Juanma del viernes 4
+
+- **Render por estancia · móvil físico aprobado por Juanma.** Resultado comunicado el 4 de diciembre tras el enlace de prueba de `8b46572c78a4937a3c9423086cb06943cc520462`. Se registra contra la Preview de ese SHA indicada en el intercambio. El modelo del teléfono, el navegador y las aserciones individuales no se registraron. En GitHub ya pasaron `contract`, `render-cruzado`, `video-cine` y NAV‑3D. El resultado de `render-estancia` y el dictamen G7 de Codex quedan pendientes. [Preview de referencia](https://floorplan-3d-pwa4ipli6-juanma-espinosas-projects.vercel.app) · [CI de #342](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47313628263).
+- **Pieza a pieza y Maqueta abierta · muestras revisadas por Juanma.** Referencias `0604df91` y `9ded0228`, respectivamente. Su mensaje dice «revisada y abierta». La confirmación explícita de aceptación visual de ambas se recogerá junto al dictamen, antes de integrar la composición con Entregar. [Pieza a pieza](https://github.com/Juanmaes83/floorplan-3d/blob/0604df9112a0be7d76781cd01aa8103088ab2bd4/docs/qa/pelicula-efectos/pasos/16-lanzador-windows-codigo/README.md) · [Maqueta abierta](https://github.com/Juanmaes83/floorplan-3d/tree/9ded022862c25c8505179f464ff5b8641a9cdb80/docs/qa/pelicula-efectos/maqueta-abierta/02-ajuste-camara).
+- **Desde el paisaje · avance visual aprobado por Juanma.** La revisión cubre lo visto hasta ahora en `d000b7e0`. La aceptación del acabado queda para las muestras finales de 720p del kit definitivo. Claude Code 3 cierra los ZIP y el expediente, y Codex verifica el SHA y la composición. [Candidata intermedia](https://github.com/Juanmaes83/floorplan-3d/commit/d000b7e074707abceb7dce931b6e55822cea0ec9).
+
 ## Checkpoint del viernes 4
 
 Este checkpoint actualiza los puntos de partida de la noche. Conserva los encargos y las referencias de cada sección.
