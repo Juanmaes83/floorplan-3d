@@ -42,6 +42,31 @@ const model=page=>page.evaluate(()=>({project:JSON.stringify(FloorPlanApp.projec
 const noOverlap=page=>page.evaluate(()=>{const a=document.getElementById('assistantAccess');if(!a||!document.getElementById('renderFlowDialog').contains(a))return true;
  const r=a.getBoundingClientRect();return a.hasAttribute('data-inline')&&[...document.querySelectorAll('#renderFlowDialog button')].filter(b=>b.offsetParent&&!a.contains(b)).every(b=>{const q=b.getBoundingClientRect();return q.right<=r.left||q.left>=r.right||q.bottom<=r.top||q.top>=r.bottom;});});
 const cardIndex=async(page,re)=>(await state(page)).cards.findIndex(c=>re.test(c.label));
+// Diagnóstico de CI (C2-C y C2-F fallaron por tiempo en los intentos 1 y 2 de #342 sobre eb1807eb). No cambia el producto
+// ni ninguna espera. Cada paso de la prueba, una muestra periódica del grabador, de Render y de la IA simulada, y los avisos y
+// errores de la página quedan en el TAP (stderr y diagnósticos) y en qa-results/historical/c2-diagnostico-<prueba>.json,
+// que CI sube como artefacto. Al fallar o agotar el plazo, t.after deja el último paso y el estado final.
+const DIAG_MS=+process.env.C2_DIAG_MS||30000,DIAG_DIR=process.env.C2_DIAG_DIR||path.join(root,'qa-results','historical');
+const foto=page=>Promise.race([page.evaluate(()=>{const q=s=>document.querySelector(s),v=q('#tourVideoDialog'),r=window.RubikRenderFlow?.state,a=q('#aiRenderDialog'),res=window.FloorPlanTourVideo?.result;
+  return {visible:document.visibilityState,
+   video:{abierto:!!v?.open,estado:q('#tourVideoStatus')?.textContent||'',grabando:!!v?.querySelector('#tourVideoCancel'),inicio:!!v?.querySelector('#tourVideoGo'),reproductor:!!v?.querySelector('#tourVideoPreview'),
+    filmOcupado:!!window.FloorPlanPresentationFilm?.busy,resultado:res?{frames:res.frames,fps:res.fps,durationMs:res.durationMs,bytes:res.blob?.size,elapsedMs:res.elapsedMs}:null},
+   render:r?{open:r.open,busy:r.busy,restoring:r.restoring,mode:r.mode,origin:r.origin,selected:r.selected?.label??null,stale:!!document.getElementById('renderFlowStale')?.offsetParent}:null,
+   ia:{abierto:!!a?.open,estado:q('#aiRenderStatus')?.textContent||'',resultados:window.FloorPlanAIRender?.results?.length??null},
+   dialogos:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)};}),
+  new Promise(r=>setTimeout(()=>r({sinRespuesta:'la página no respondió en 5 s'}),5000))]).catch(e=>({error:e.message}));
+function traza(t,page,id,g){const t0=Date.now(),s=()=>Math.round((Date.now()-t0)/1000),log={prueba:id,muestraCadaMs:DIAG_MS,pasos:[],muestras:[],consola:[],errores:g.errors};let paso='inicio';
+ const linea=(k,v)=>process.stderr.write(`[diag ${id} +${s()}s] ${k}: ${typeof v==='string'?v:JSON.stringify(v)}\n`);
+ page.on('console',m=>{if(!['error','warning'].includes(m.type()))return;const e={s:s(),paso,tipo:m.type(),texto:m.text().slice(0,500)};if(log.consola.length<200)log.consola.push(e);
+  if(m.type()==='error'||/presentation-film|VideoEncoder|tour-video|encoder/i.test(e.texto))linea('consola',e);});
+ page.on('pageerror',e=>linea('error de página',{paso,mensaje:e.message}));page.on('crash',()=>linea('página','se cerró de forma inesperada (crash)'));
+ let ocupado=false;const iv=setInterval(async()=>{if(ocupado)return;ocupado=true;const m={s:s(),paso,...await foto(page)};log.muestras.push(m);linea('muestra',m);ocupado=false;},DIAG_MS);
+ t.after(async()=>{clearInterval(iv);const fin={s:s(),paso,...await foto(page)};log.final=fin;log.duracionS=s();
+  const errs=log.consola.filter(c=>c.tipo==='error');
+  t.diagnostic(`diag ${id} · último paso: ${paso} · ${s()} s`);t.diagnostic(`diag ${id} · estado final: ${JSON.stringify(fin)}`);
+  t.diagnostic(`diag ${id} · errores de página ${g.errors.length} · errores de consola ${errs.length}${g.errors.length?' · '+g.errors.slice(-3).join(' | '):''}${errs.length?' · '+errs.slice(-3).map(e=>e.texto).join(' | '):''}`);
+  try{await fs.mkdir(DIAG_DIR,{recursive:true});await fs.writeFile(path.join(DIAG_DIR,`c2-diagnostico-${id}.json`),JSON.stringify(log,null,1));}catch(e){t.diagnostic('diag: no se pudo escribir el JSON · '+e.message);}});
+ return {paso(n){paso=n;log.pasos.push({s:s(),paso:n});linea('paso',n);}};}
 
 test('C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión',{timeout:1500000},async t=>{
  const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(120000);
@@ -158,54 +183,56 @@ test('C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vu
 });
 
 test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo',{timeout:2400000},async t=>{
- const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);
+ const ctx=await context({width:1440,height:900},'es');const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);const d=traza(t,page,'C2-C',g);t.after(()=>ctx.close());
+ d.paso('abrir el proyecto de ejemplo');
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D&&window.RubikRenderFlow);const m0=await model(page);
- await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
+ d.paso('Entregar → Preparar presentación');await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
  const rows=page.locator('#presentationConfig .presentation-room-row');const rn=await rows.count();
  for(let i=0;i<rn;i++){const row=rows.nth(i),name=await row.innerText(),box=row.locator('input');if(/Dormitorio principal|Salón/.test(name)&&!/Mirador/.test(name))await box.check();else await box.uncheck();}
- await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
+ d.paso('iniciar la presentación');await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
  const settled=()=>page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});await settled();
  // Presentación editable: una acción junto a las existentes, con la parada actual ya elegida.
  const prep=page.locator('#presentationTools #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta vista');
  const pose0=await page.evaluate(()=>View3D.presentationPose().position);
- await prep.click();await page.locator('#renderFlowCamera').waitFor();let s=await state(page);
+ d.paso('Render desde la presentación');await prep.click();await page.locator('#renderFlowCamera').waitFor();let s=await state(page);
  assert.equal(s.mode,'presentation');assert.equal(s.selected.label,'Vista general');assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Dormitorio principal','Salón','Vista 3D actual'],'las paradas de la Presentación');
  await idle(page);await shot(page,'c2-c-1-desde-presentacion');
- await page.keyboard.press('Escape');await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);await page.waitForTimeout(500);
+ d.paso('cerrar Render y volver a la pose');await page.keyboard.press('Escape');await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);await page.waitForTimeout(500);
  assert.deepEqual(await page.evaluate(()=>({active:FloorPlanPresentation.active,cur:FloorPlanPresentation.current?.id,focus:document.activeElement?.id})),{active:true,cur:'overview',focus:'presentationPrepareDelivery'});
  assert.ok(near(await page.evaluate(()=>View3D.presentationPose().position),pose0),'vuelve a la misma pose de la Presentación');
  // En una estancia, la acción lo dice.
- await page.locator('.presentation-stops button').nth(1).click();await settled();assert.equal(await prep.innerText(),'Preparar entrega de esta estancia');
+ d.paso('paradas de la presentación');await page.locator('.presentation-stops button').nth(1).click();await settled();assert.equal(await prep.innerText(),'Preparar entrega de esta estancia');
  await page.locator('.presentation-stops button').nth(0).click();await settled();
  // Vídeo cinematográfico real; el capítulo activo abre Render con su tarjeta elegida y visible.
  if(!await page.evaluate(()=>FloorPlanPresentationFilm.disponible())){t.diagnostic('sin H.264: no hay capítulos que probar');return;}
- await page.locator('#presentationVideo').click();const dlg=page.locator('#tourVideoDialog');await dlg.waitFor();await dlg.locator('input[name=tourVideoMode][value=cine]').check();
- await dlg.locator('#tourVideoGo').click();await dlg.locator('#tourVideoPreview').waitFor({timeout:1500000});
+ d.paso('abrir el diálogo de vídeo');await page.locator('#presentationVideo').click();const dlg=page.locator('#tourVideoDialog');await dlg.waitFor();await dlg.locator('input[name=tourVideoMode][value=cine]').check();
+ d.paso('grabar el vídeo cinematográfico (espera del reproductor)');await dlg.locator('#tourVideoGo').click();await dlg.locator('#tourVideoPreview').waitFor({timeout:1500000});
+ d.paso('reproductor visible');
  const ch=await page.evaluate(()=>FloorPlanTourVideo.chapters());const di=ch.findIndex(c=>c.label==='Dormitorio principal');assert.ok(di>0);
  assert.equal(await dlg.locator('#tourVideoPrepare').innerText(),'Preparar entrega de esta vista','apertura = vista general');
- await dlg.locator('#tourVideoChapter-'+di).click();await page.waitForFunction(ms=>Math.abs(document.getElementById('tourVideoPreview').currentTime*1000-ms)<50,ch[di].atMs);
+ d.paso('capítulo Dormitorio principal');await dlg.locator('#tourVideoChapter-'+di).click();await page.waitForFunction(ms=>Math.abs(document.getElementById('tourVideoPreview').currentTime*1000-ms)<50,ch[di].atMs);
  // La etiqueta sigue al capítulo activo cuando el reproductor llega a él (auditoría: se espera su actualización, no se lee en el mismo instante).
  await page.waitForFunction(()=>document.getElementById('tourVideoPrepare')?.textContent==='Preparar entrega de esta estancia');
  await page.evaluate(ms=>{document.getElementById('tourVideoPreview').currentTime=ms/1000+0.4;},ch[di].atMs);await page.waitForTimeout(200);
  const at=await page.evaluate(()=>document.getElementById('tourVideoPreview').currentTime);await shot(page,'c2-c-2-reproductor');
- await dlg.locator('#tourVideoPrepare').click();await page.locator('#renderFlowCamera').waitFor();s=await state(page);
+ d.paso('Render desde el capítulo');await dlg.locator('#tourVideoPrepare').click();await page.locator('#renderFlowCamera').waitFor();s=await state(page);
  assert.equal(s.origin,'video');assert.equal(s.selected.label,'Dormitorio principal');assert.equal(s.selected.stopId,ch[di].stop);
  assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),1,'un solo diálogo activo');
  assert.ok(await page.evaluate(()=>{const c=document.querySelector('.render-flow-card[aria-checked="true"]'),r=c.getBoundingClientRect(),p=c.parentElement.getBoundingClientRect();return r.left>=p.left-1&&r.right<=p.right+1;}),'la tarjeta elegida está a la vista');
  await idle(page);await shot(page,'c2-c-3-render-dormitorio');
  // Cambiar a Salón: la previa y las salidas siguen la selección.
- await page.locator('#renderFlowCard-'+await cardIndex(page,/^Salón$/)).click();s=await state(page);assert.equal(s.selected.label,'Salón');
+ d.paso('Salón: previa, captura y Blender');await page.locator('#renderFlowCard-'+await cardIndex(page,/^Salón$/)).click();s=await state(page);assert.equal(s.selected.label,'Salón');
  assert.match(await page.locator('#renderFlowPreviewInfo').innerText(),/Salón · revisión/);
  await page.locator('#renderFlowCapture').click();await idle(page);s=await state(page);assert.equal(s.capture.identity.view,'Salón');assert.match(s.capture.cleanName,/-salon-/);
  await page.locator('#renderFlow-output-blender').click();assert.match(await page.locator('#renderFlowSceneScope').innerText(),/Estancia · Salón/);await shot(page,'c2-c-4-render-salon');
  // Volver: el reproductor en el mismo punto del vídeo y con el foco en la acción; la Presentación sigue donde estaba.
- await page.locator('#renderFlowClose').click();await dlg.locator('#tourVideoPreview').waitFor();
+ d.paso('volver al reproductor');await page.locator('#renderFlowClose').click();await dlg.locator('#tourVideoPreview').waitFor();
  await page.waitForFunction(t=>Math.abs(document.getElementById('tourVideoPreview').currentTime-t)<0.05,at);
  assert.equal(await page.evaluate(()=>document.activeElement?.id),'tourVideoPrepare');
  assert.deepEqual(await page.evaluate(()=>({active:FloorPlanPresentation.active,cur:FloorPlanPresentation.current?.id})),{active:true,cur:'overview'});
  assert.ok(FloorPlanTourVideoOK(await page.evaluate(()=>!!FloorPlanTourVideo.current)),'el vídeo sigue siendo la salida actual');
  assert.ok(!CJK.test(await visibleText(page)));await shot(page,'c2-c-5-vuelta-reproductor');
- assert.deepEqual(await model(page),m0);assert.deepEqual(g.ai,[]);assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
+ d.paso('comprobaciones finales');assert.deepEqual(await model(page),m0);assert.deepEqual(g.ai,[]);assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
 const FloorPlanTourVideoOK=v=>v===true;
 
@@ -280,43 +307,43 @@ test('C2-E · Sin 3D: Render lo dice y no prepara nada',{timeout:300000},async t
 });
 
 test('C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)',{timeout:900000},async t=>{
- const ctx=await context({width:1440,height:900},'es');t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);
+ const ctx=await context({width:1440,height:900},'es');const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);const d=traza(t,page,'C2-F',g);t.after(()=>ctx.close());
  // IA simulada con respuesta retenida: la prueba decide cuándo llega (la última ruta registrada es la que responde).
  let hold=false,release=null;
  await page.route('**/api/render',async r=>{g.ai.push(JSON.parse(r.request().postData()||'{}'));if(hold)await new Promise(res=>{release=res;});
   return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({image:PNG1,model:'simulado',style:'warm',generatedAt:'2026-12-03T12:00:00Z'})});});
- await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D&&window.FloorPlanAIRender&&FloorPlanApp.project);
+ d.paso('abrir el proyecto de ejemplo');await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D&&window.FloorPlanAIRender&&FloorPlanApp.project);
  const entry0=await page.evaluate(()=>FloorPlanApp.entryId);
- await page.evaluate(()=>setView('3d'));await page.locator('#renderFlowOpen3d').click();await page.locator('#renderFlowCamera').waitFor();await idle(page);
+ d.paso('vista 3D y Render');await page.evaluate(()=>setView('3d'));await page.locator('#renderFlowOpen3d').click();await page.locator('#renderFlowCamera').waitFor();await idle(page);
  const ai=page.locator('#aiRenderDialog'),status=ai.locator('#aiRenderStatus'),edit=()=>page.evaluate(()=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=10;return {ok:true,project:q};}));
- const prepare=async()=>{await page.locator('#renderFlowCard-'+await cardIndex(page,/^Dormitorio principal$/)).click();await page.locator('#renderFlow-output-capture').click();
-  await page.locator('#renderFlowCapture').click();await idle(page);await page.locator('#renderFlow-output-ai').click();const n=g.ai.length;
-  await page.locator('#renderFlowAIOpen').click();await ai.waitFor();assert.equal(g.ai.length,n,'abrir el diálogo de IA no pide nada');};
+ const prepare=async n=>{d.paso(n+' · Dormitorio principal y captura');await page.locator('#renderFlowCard-'+await cardIndex(page,/^Dormitorio principal$/)).click();await page.locator('#renderFlow-output-capture').click();
+  await page.locator('#renderFlowCapture').click();await idle(page);d.paso(n+' · abrir Imagen con IA');await page.locator('#renderFlow-output-ai').click();const k=g.ai.length;
+  await page.locator('#renderFlowAIOpen').click();await ai.waitFor();assert.equal(g.ai.length,k,'abrir el diálogo de IA no pide nada');};
  const back=async()=>{await ai.locator('#aiRenderClose').click();await page.locator('#renderFlowDialog[open]').waitFor();};
- const refresh=async()=>{await page.locator('#renderFlowStale').waitFor();await page.locator('#renderFlowRefresh').click();await idle(page);};
+ const refresh=async()=>{d.paso('actualizar la vista a la revisión vigente');await page.locator('#renderFlowStale').waitFor();await page.locator('#renderFlowRefresh').click();await idle(page);};
  // 1 · Cambio de revisión con el diálogo abierto: al confirmar el envío no sale nada.
- await prepare();assert.equal(g.ai.length,0);
- await edit();await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');await ai.locator('#aiRenderGo').click();
+ await prepare('1');assert.equal(g.ai.length,0);
+ d.paso('1 · cambiar la revisión y confirmar el envío');await edit();await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');await ai.locator('#aiRenderGo').click();
  await page.waitForFunction(()=>/La vista ya no corresponde al proyecto abierto/.test(document.getElementById('aiRenderStatus')?.textContent||''));
  assert.equal(g.ai.length,0,'otra revisión: ninguna petición');assert.equal(await page.evaluate(()=>FloorPlanAIRender.results.length),0);await shot(page,'c2-f-1-revision-al-enviar');
  await back();assert.equal((await state(page)).capture.current,false);await refresh();
  // 2 · Cambio de revisión mientras llega la respuesta: la respuesta no se guarda ni se compara.
- await prepare();hold=true;await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>/Generando/.test(document.getElementById('aiRenderStatus')?.textContent||''));
+ await prepare('2');d.paso('2 · envío con respuesta retenida');hold=true;await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>/Generando/.test(document.getElementById('aiRenderStatus')?.textContent||''));
  for(let i=0;i<200&&!release;i++)await page.waitForTimeout(50);assert.ok(release,'la petición salió con la vista vigente');assert.equal(g.ai.length,1);
- await edit();hold=false;release();
+ d.paso('2 · cambiar la revisión y soltar la respuesta');await edit();hold=false;release();
  await page.waitForFunction(()=>/El proyecto cambió mientras se generaba la imagen/.test(document.getElementById('aiRenderStatus')?.textContent||''));
  assert.equal(await page.evaluate(()=>FloorPlanAIRender.results.length),0,'la respuesta obsoleta no se guarda');assert.equal(await ai.locator('figure.is-ai').count(),0);await shot(page,'c2-f-2-revision-en-respuesta');
  await back();assert.equal(await page.locator('#renderFlowCompare figure.is-ai').count(),0);await refresh();
  // 3 · Cambio de proyecto con el diálogo abierto (copia: otra entrada, misma revisión): no sale nada.
- await prepare();await page.evaluate(()=>FloorPlanApp.duplicateActive());await page.waitForFunction(e=>FloorPlanApp.entryId!==e,entry0);
+ await prepare('3');d.paso('3 · copiar el proyecto y confirmar el envío');await page.evaluate(()=>FloorPlanApp.duplicateActive());await page.waitForFunction(e=>FloorPlanApp.entryId!==e,entry0);
  await ai.locator('#aiRenderGo').click();await page.waitForFunction(()=>/La vista ya no corresponde al proyecto abierto/.test(document.getElementById('aiRenderStatus')?.textContent||''));
  assert.equal(g.ai.length,1,'otro proyecto: ninguna petición nueva');assert.equal(await page.evaluate(()=>FloorPlanAIRender.results.length),0);await shot(page,'c2-f-3-proyecto-al-enviar');
  // Volver: se respeta la navegación nueva (no se devuelve el foco ni la vista del proyecto anterior).
- const entry1=await page.evaluate(()=>FloorPlanApp.entryId);await back();
+ d.paso('3 · volver y cerrar Render');const entry1=await page.evaluate(()=>FloorPlanApp.entryId);await back();
  const restored=page.evaluate(()=>new Promise(r=>document.getElementById('renderFlowDialog').addEventListener('rubik:render-flow-restored',e=>r(e.detail),{once:true})));
  await page.keyboard.press('Escape');assert.deepEqual(await restored,{moved:true});await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
  assert.equal(await page.evaluate(()=>FloorPlanApp.entryId),entry1,'sigue en el proyecto nuevo');
- assert.ok(!CJK.test(await visibleText(page)),'sin chino visible');assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
+ d.paso('comprobaciones finales');assert.ok(!CJK.test(await visibleText(page)),'sin chino visible');assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
 
 test('C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo',{timeout:1200000},async t=>{
