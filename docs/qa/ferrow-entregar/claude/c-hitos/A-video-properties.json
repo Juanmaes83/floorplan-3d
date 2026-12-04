@@ -1,0 +1,38 @@
+{
+ "file": "rubik-sota-evolucion-fixture-a-vivienda-una-planta-fe1fd841.mp4",
+ "type": "video/mp4",
+ "bytes": 3288810,
+ "sha256": "3130f7f5ff82b99a5297a9da52cae082be1f6cee9df1fee8c62e8b4fb2b23b1c",
+ "container": [
+  "ftyp",
+  "mdat",
+  "moov"
+ ],
+ "codec": "avc1",
+ "width": 1280,
+ "height": 720,
+ "declaredMs": 40120,
+ "fileDurationSec": 40.12,
+ "playerDurationSec": 40.12,
+ "playedToEndSec": 40.12,
+ "fps": 25,
+ "samples": 1003,
+ "keyframes": 41,
+ "seekPoints": [
+  0.28,
+  4.89,
+  7.45,
+  9.31,
+  13.03,
+  39.37
+ ],
+ "phasesAtSeekPoints": [
+  "opening",
+  "Cimentacion (sin geometria en RUBIK)",
+  "Muros de fachada",
+  "Cubierta (envolvente superior derivada)",
+  "Pintura y revestimientos",
+  "closing"
+ ],
+ "manifest": "dlv_9998d3e5bc826c6f"
+}

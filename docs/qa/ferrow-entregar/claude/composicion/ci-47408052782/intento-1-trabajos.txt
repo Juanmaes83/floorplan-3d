@@ -1,0 +1,24 @@
+contract	cancelled	2717	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145303807312
+guard	success	30	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145303806605
+historical (details)	success	345	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138281
+historical (editor)	success	733	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138223
+historical (ferrow-apertura)	success	710	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138333
+historical (ferrow-render-capitulos)	success	2658	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138275
+historical (finish-takeoff)	success	58	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138300
+historical (muros-3d-guardado)	success	219	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138090
+historical (muros-edicion)	success	164	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138390
+historical (nav3d-empezar-aqui)	success	252	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138122
+historical (nav3d-waypoint)	success	216	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138074
+historical (pdf-inspection)	success	65	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138199
+historical (pdf-measurements)	success	78	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138132
+historical (presentation-a)	success	580	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138073
+historical (presentation-b)	success	1020	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138065
+historical (presentation-c)	success	402	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138061
+historical (presentation-d)	success	1337	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138201
+historical (presentation-e)	success	414	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138354
+historical (render-cruzado)	success	1583	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138401
+historical (render-estancia)	success	2392	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138279
+historical (roll-plan)	success	49	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138161
+historical (shell-and-details)	success	531	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138185
+historical (video-cine)	success	1136	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138192
+historical (visita-3d)	success	292	https://github.com/Juanmaes83/floorplan-3d/actions/runs/47408052782/job/145304138193
