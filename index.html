@@ -4950,7 +4950,11 @@ function startTouchWalk(){
 function startWalkInput(){
   if (COARSE){ startTouchWalk(); return; }
   walkLockRequested = true;
-  walkCtl.lock();
+  // requestPointerLock devuelve una promesa en Chromium: sin gesto del usuario (p. ej. la demo de Home, que pulsa «Empezar»
+  // por script) se rechaza. El rechazo ya lo atiende «pointerlockerror» (recorrido con joystick); se recoge aquí para que no
+  // quede como error de página sin tratar. Es lo mismo que walkCtl.lock(), que no devuelve la promesa.
+  const lock = walkCtl.domElement.requestPointerLock();
+  if (lock && typeof lock.catch === 'function') lock.catch(() => {});
 }
 function stopTouchWalk(){
   touchWalk = false; walkLockRequested = false; resetWalkInput();
