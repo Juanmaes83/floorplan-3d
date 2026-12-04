@@ -1243,6 +1243,32 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
                     r = V((d.x, d.y, d.z + RASANTE * V((d.x, d.y, 0)).length)).normalized()
                     if any(q.z < 0 and TB.ray_cast(loc, q)[0] is None for q in (d, r)): n += 1
         return n
+    def vacio(loc, look, lens):
+        """Silueta EXACTA del terreno frente al borde superior del encuadre (C3.3b, 04/12). La rejilla de rayos_fuera (≈1°) puede
+        pasar entre filas cuando la cresta lejana queda a unas décimas de grado bajo la horizontal (medido: f244–246 del llano y
+        f247–250 del montículo, 2–5 px de vacío). Por acimut (65 en el ancho del encuadre con un 5 % de margen) se busca por
+        bisección la elevación a la que el rayo deja de tocar la malla; hay vacío visible si la cresta más baja está bajo la
+        horizontal y la parte más alta del borde superior la supera. Es monótono con la inclinación de la mirada."""
+        if TB is None: return False
+        zc = (loc - look).normalized(); xc = V((0, 0, 1)).cross(zc); xc = xc.normalized() if xc.length > 1e-6 else V((1, 0, 0)); yc = zc.cross(xc)
+        hx, hy = 18.0 / lens * 1.03, 10.125 / lens * 1.03
+        borde = [(xc * (-hx + 2 * hx * i / 32) + yc * hy - zc).normalized() for i in range(33)]
+        arriba = max(math.asin(max(-1, min(1, w.z))) for w in borde)
+        if arriba < math.radians(-89): return False
+        a0, a1 = math.atan2(borde[0].y, borde[0].x), math.atan2(borde[-1].y, borde[-1].x); da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        cresta = None
+        for i in range(65):
+            a = a0 + da * (-.05 + 1.1 * i / 64); ray = lambda e: V((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
+            lo, hi = math.radians(-89), math.radians(20)
+            if TB.ray_cast(loc, ray(lo))[0] is None: return True                 # ni mirando casi a plomo toca la malla
+            if TB.ray_cast(loc, ray(hi))[0] is not None: continue
+            for _ in range(28):
+                m = (lo + hi) / 2
+                if TB.ray_cast(loc, ray(m))[0] is None: hi = m
+                else: lo = m
+            cresta = hi if cresta is None else min(cresta, hi)
+        return cresta is not None and cresta < 0 and arriba > cresta - math.radians(.02)
+    fuera_de_malla = lambda loc, look, lens: rayos_fuera(loc, look, lens) > 0 or vacio(loc, look, lens)
     def clave_aerea(k):
         f, p0, tg, lens = K[k]; hd = V((p0.x - tg.x, p0.y - tg.y, 0)); D0 = hd.length; hd = hd / D0
         cab0 = math.degrees(math.atan2(p0.z - tg.z, D0)); mejor = None
@@ -1251,7 +1277,7 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
             t = math.tan(math.radians(cab)); D = D0
             while D > 8:
                 loc = tg + hd * D + V((0, 0, D * t))
-                if rayos_fuera(loc, tg, lens) == 0:
+                if not fuera_de_malla(loc, tg, lens):
                     if mejor is None or D > mejor[0] + 1e-6 or (abs(D - mejor[0]) < 1e-6 and abs(cab - cab0) < abs(mejor[1] - cab0)): mejor = (D, cab, loc)
                     break
                 D *= .97
@@ -1265,9 +1291,9 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     for f in range(f_aire + 1):
         loc, look = TAB[1][f], TAB[2][f]
         lens = next((K[k][3] + (K[k + 1][3] - K[k][3]) * (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]) for k in range(len(K) - 1) if K[k][0] <= f <= K[k + 1][0]), K[-1][3])
-        if rayos_fuera(loc, look, lens) == 0: continue
+        if not fuera_de_malla(loc, look, lens): continue
         cab_act = math.degrees(math.atan2(-(look - loc).z, V(((look - loc).x, (look - loc).y, 0)).length)); d = 0.0
-        while d < CAB_MAX - cab_act and rayos_fuera(loc, girar(loc, look, d), lens) > 0: d += .5
+        while d < CAB_MAX - cab_act and fuera_de_malla(loc, girar(loc, look, d), lens): d += .25
         incl[f] = d
     mx = [max(incl[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
     incl_s = [sum(mx[max(0, f - VENT):f + VENT + 1]) / len(mx[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
@@ -1279,7 +1305,7 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     for f in range(nframes):
         if incl_s[f] > 1e-4: TAB[2][f] = girar(TAB[1][f], TAB[2][f], incl_s[f])
     lente = lambda f: next((K[k][3] + (K[k + 1][3] - K[k][3]) * (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]) for k in range(len(K) - 1) if K[k][0] <= f <= K[k + 1][0]), K[-1][3])
-    resto = [f for f in range(f_aire + 1) if rayos_fuera(TAB[1][f], TAB[2][f], lente(f)) > 0]  # comprobación sobre las poses finales
+    resto = [f for f in range(f_aire + 1) if fuera_de_malla(TAB[1][f], TAB[2][f], lente(f))]  # comprobación sobre las poses finales
     ENC_ACC = [f for f in range(f_aire + 1, nframes) if incl_s[f] > 1e-4]
     ENCUADRE = {"necesarios": [nec[0], nec[-1]] if nec else None, "claves": [(round(a[2], 1), round(a[1], 1), None if a[3] is None else round(a[3][0], 1), None if a[3] is None else a[3][1]) for a in (a0, a1)],
                 "inclinados": sum(1 for v in incl_s if v > 1e-4), "inclMax": max(incl_s), "resto": resto}
@@ -1307,7 +1333,7 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     declared.append(f"encuadre aéreo sobre la malla de terreno: {clave(ENCUADRE['claves'][0], 'clave inicial')}, "
                     f"{clave(ENCUADRE['claves'][1], 'clave de fin de «site»')}; mirada inclinada hacia abajo en {ENCUADRE['inclinados']} fotogramas "
                     f"(hasta {ENCUADRE['inclMax']:.1f}°; necesaria en {ENCUADRE['necesarios']}); fotogramas del vuelo que aún ven fuera de la malla: {len(ENCUADRE['resto'])}"
-                    + (f" ({ENCUADRE['resto'][0]}–{ENCUADRE['resto'][-1]}, prueba conservadora con rayos rasantes)" if ENCUADRE["resto"] else "")
+                    + (f" ({ENCUADRE['resto'][0]}–{ENCUADRE['resto'][-1]}; rejilla con rayos rasantes y silueta exacta del terreno)" if ENCUADRE["resto"] else " (rejilla con rayos rasantes y silueta exacta del terreno)")
                     + (f"; la inclinación termina en «access» (f{ENC_ACC[0]}–{ENC_ACC[-1]}, hasta {max(incl_s[f] for f in ENC_ACC):.1f}°), sin cambiar su recorrido" if ENC_ACC else ""))
     declared.append("la parcela catastral no está en el ZIP (licencia restringida) y no aparece en el vídeo")
     return lambda f: (at(f, 1), at(f, 2))

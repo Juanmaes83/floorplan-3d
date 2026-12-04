@@ -98,6 +98,25 @@ def medir():
                 if B["terreno"].ray_cast(o, w)[0] is None:   # rayo que no toca la malla: cielo o, si mira hacia abajo, borde
                     e = math.degrees(math.asin(max(-1, min(1, w.z)))); cielo = e if cielo is None else min(cielo, e)
                     if w.z < 0: fuera += 1; peor = -e if peor is None else max(peor, -e)
+    # Silueta exacta del terreno en el ancho del encuadre: la rejilla anterior tiene ≈1° de paso y una cresta a menos de 1° bajo la
+    # horizontal podría quedar entre dos filas. Por acimut (65 en el ancho del encuadre, con un 5 % de margen) se busca por bisección
+    # la elevación a la que el rayo deja de tocar la malla (0,0005°). «crestaMinDeg» < 0 significa que en algún acimut queda una
+    # franja de vacío bajo el horizonte; se cuenta como visible si la parte alta del encuadre llega a esa elevación.
+    cresta = None; arriba = None
+    if B["terreno"]:
+        ws = [(R @ c).normalized() for c in (tl, tr)]; az = [math.atan2(w.y, w.x) for w in ws]
+        da = (az[1] - az[0] + math.pi) % (2 * math.pi) - math.pi
+        arriba = max(math.degrees(math.asin(max(-1, min(1, (R @ tl.lerp(tr, k / 8)).normalized().z)))) for k in range(9))  # borde superior, conservador
+        for i in range(65):
+            a = az[0] + da * (-.05 + 1.1 * i / 64); ray = lambda e: Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
+            lo, hi = math.radians(-20), math.radians(20)
+            if B["terreno"].ray_cast(o, ray(lo))[0] is None: cresta = -20.0 if cresta is None else min(cresta, -20.0); continue
+            if B["terreno"].ray_cast(o, ray(hi))[0] is not None: continue
+            for _ in range(32):
+                m = (lo + hi) / 2
+                if B["terreno"].ray_cast(o, ray(m))[0] is None: hi = m
+                else: lo = m
+            cresta = math.degrees(hi) if cresta is None else min(cresta, math.degrees(hi))
     for y in range(NY):
         for x in range(NX):
             u, v = (x + .5) / NX, (y + .5) / NY; w = (R @ (tl.lerp(tr, u)).lerp(bl.lerp(br, u), v)).normalized()
@@ -109,6 +128,8 @@ def medir():
                   "alturaTerrenoM": alt, "distEdificioM": dist, "elementoCercano": cerca, "dentro": dentro,
                   "fueraDeTerreno": round(fuera / (BX * BY), 4), "fueraDeTerrenoPeorDeg": None if peor is None else round(peor, 2),
                   "sinMallaMinElevDeg": None if cielo is None else round(cielo, 3),
+                  "crestaMinDeg": None if cresta is None else round(cresta, 4), "encuadreArribaDeg": None if arriba is None else round(arriba, 3),
+                  "vacioBajoHorizonteVisible": bool(cresta is not None and cresta < 0 and arriba is not None and arriba > cresta),
                   "tapado15": round(sum(roles.values()) / n, 3), "tapado15PorRol": {k: round(c / n, 3) for k, c in roles.items()}})
 
 class _Render:
@@ -184,7 +205,9 @@ finally:
                    [round(math.degrees(Vector(a["mirada"]).angle(Vector(b["mirada"]))), 3) for a, b in zip(FILAS, FILAS[1:])]),
                "bordeDeMalla": {"fotogramasConRayosFuera": [x["f"] for x in FILAS if x["fueraDeTerreno"] > 0],
                                 "fraccionMax": max((x["fueraDeTerreno"] for x in FILAS), default=None),
-                                "peorInclinacionDeg": max((x["fueraDeTerrenoPeorDeg"] for x in FILAS if x["fueraDeTerrenoPeorDeg"] is not None), default=None)}},
+                                "peorInclinacionDeg": max((x["fueraDeTerrenoPeorDeg"] for x in FILAS if x["fueraDeTerrenoPeorDeg"] is not None), default=None),
+                                "vacioBajoHorizonteVisible": [x["f"] for x in FILAS if x["vacioBajoHorizonteVisible"]],
+                                "crestaMinDeg": min((x["crestaMinDeg"] for x in FILAS if x["crestaMinDeg"] is not None), default=None)}},
            "serie": FILAS}
     json.dump(res, open(SALIDA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps({"medidos": len(FILAS), "salida": SALIDA, "crucesPlano": len(cruces), "atraviesa": len(paso)}))
