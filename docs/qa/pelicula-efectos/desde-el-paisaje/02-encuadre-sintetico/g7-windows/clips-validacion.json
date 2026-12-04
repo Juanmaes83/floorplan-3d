@@ -1,0 +1,46 @@
+[
+  {
+    "archivo": "muestra-acceso-llano-264-311.mp4",
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "24/1",
+    "nb_frames": "48",
+    "decodificados": 48,
+    "negros": [],
+    "variacionMedianaLumaSobre255": 0.723
+  },
+  {
+    "archivo": "muestra-fin-vuelo-llano-232-260.mp4",
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "24/1",
+    "nb_frames": "29",
+    "decodificados": 29,
+    "negros": [],
+    "variacionMedianaLumaSobre255": 2.736
+  },
+  {
+    "archivo": "muestra-fin-vuelo-monticulo-236-262.mp4",
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "24/1",
+    "nb_frames": "27",
+    "decodificados": 27,
+    "negros": [],
+    "variacionMedianaLumaSobre255": 2.214
+  },
+  {
+    "archivo": "muestra-inicio-llano-0-47.mp4",
+    "codec_name": "h264",
+    "width": 1280,
+    "height": 720,
+    "avg_frame_rate": "24/1",
+    "nb_frames": "48",
+    "decodificados": 48,
+    "negros": [],
+    "variacionMedianaLumaSobre255": 0.22
+  }
+]
