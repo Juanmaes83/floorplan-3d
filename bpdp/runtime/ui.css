@@ -109,3 +109,11 @@ a.btn{text-decoration:none;color:inherit}
 .vigencia .vig{display:inline-block;font:600 12px/1.4 var(--mono);padding:4px 8px;border-radius:8px}.vig.ok{background:rgb(31 122 77 / .12);color:#1f6b45}.vig.obs{background:rgb(160 40 40 / .12);color:#8a2626}
 /* V09 (#324): ningún botón de la barra de intenciones es más estrecho que su etiqueta. */
 .seg .btn{flex:0 0 auto;min-width:max-content;overflow:visible}
+/* BD-01 (móvil horizontal y tableta): la barra superior pasa a otra fila cuando no cabe, también por encima de 720 px, sin
+   desplazamiento ni alto fijo. Dentro de RUBIK, la regla táctil de la cabecera del editor (index.html, hasta 1100 px:
+   header{flex-wrap:nowrap;overflow-x:auto;height:58px}) alcanzaba a esta <header> y dejaba «Volver», «Vídeo» y «Lámina» fuera
+   de la ventana. El cajón y los títulos se colocan con --top-h, medido, así que siguen debajo de la barra. */
+.top{flex-wrap:wrap;overflow:visible;height:auto;max-width:none}
+/* BD-02 (pantallas bajas, p. ej. 844 × 390): con el cajón abierto, el dock deja solo las intenciones. El cajón cabe entre la
+   barra y el dock con su cabecera (✕) y las capas; «Volver» sigue en la barra, fuera del cajón. Al cerrarlo vuelve todo. */
+@media (max-height:500px){.app:has(.drawer:not([hidden])) .dock .ctx{display:none}}
