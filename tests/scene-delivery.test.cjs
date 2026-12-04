@@ -90,6 +90,8 @@ test('sin emplazamiento el manifiesto y el ZIP son idénticos a los de siempre; 
   const site = { status: 'ready', doc, files: new Map([['rubik-entorno.json', new TextEncoder().encode('{}\n')], ['rubik-ortofoto.jpg', new Uint8Array([0xff, 0xd8])]]) };
   const m = await D.manifest({ capture, glb, project, digest, site });
   assert.equal(m.site.status, 'ready'); assert.deepEqual(m.site.attributions, ['Sistema Cartográfico Nacional']); assert.match(m.site.parcel, /not exported/);
+  assert.match(m.privacy, /orthophoto that may identify the location/);
+  assert.equal(m.files['rubik-entorno.json'].sha256, await digest(site.files.get('rubik-entorno.json')));
   assert.equal(m.files['rubik-ortofoto.jpg'].sha256, await digest(new Uint8Array([0xff, 0xd8])));
   const z = D.packageFiles({ manifest: m, glb, lang: 'es', zip: Package.zip, site });
   assert.deepEqual([...z.entries.keys()].sort(), ['LEEME.txt', 'manifest.json', 'rubik-entorno.json', 'rubik-ortofoto.jpg', 'scene.glb']);

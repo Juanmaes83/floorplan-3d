@@ -41,6 +41,31 @@ test('la parcela catastral no sale; atribuciones y archivos declarados',()=>{
  assert.equal(r.doc.parcel.exported,false);assert.equal(r.doc.parcel.reference,null);assert.equal(json.includes('1907401VK4810H'),false);assert.equal(json.includes('4500020]]'),false,'sin anillos de la geometría catastral');
  assert.deepEqual(r.doc.attributions,['Sistema Cartográfico Nacional']);assert.deepEqual([...r.files.keys()],[S.FILE,S.ORTHO]);assert.equal(r.files.get(S.ORTHO),session.orthophoto.bytes);});
 
+test('el entorno serializado conserva la ortofoto local y omite coordenadas e identificadores absolutos',()=>{
+ const origin=site(37);
+ const license={...ok.license,url:'https://creativecommons.org/licenses/by/4.0/'};
+ const provenance={...ok,license,sourceId:'ID-INSTANCIA-PRIVADA',sourceUrl:'https://example.test/tiles?bbox=500000,4500000',derivedFrom:'ID-CATASTRAL-PRIVADO'};
+ origin.orthophoto.source=provenance;
+ origin.terrain.source=provenance;
+ origin.terrain.coverageId=provenance.sourceId;
+ origin.buildingPlacement={...placement,vertical:{...placement.vertical,source:{type:'derived',derivedFrom:'site.terrain',sourceId:provenance.sourceId,retrievedAt:'2026-01-01T00:00:00Z'}}};
+ const result=S.build({site:origin,session});
+ assert.equal(result.status,'ready');
+ const json=new TextDecoder().decode(result.files.get(S.FILE));
+ const doc=JSON.parse(json);
+ for(const privateValue of ['500000','4500000','500015','4500010','621.35','sourceExtent','parcelFrame','sourceCrs',
+  'example.test','ID-INSTANCIA-PRIVADA','ID-CATASTRAL-PRIVADO'])assert.equal(json.includes(privateValue),false,privateValue);
+ assert.deepEqual(doc.orthophoto.source.license,license);
+ assert.deepEqual(doc.attributions,[ok.attribution]);
+ assert.deepEqual(doc.placement.horizontal,placement.horizontal);
+ assert.equal(doc.placement.vertical.source.type,'derived');
+ assert.equal(doc.terrain.uv.length,9);
+ assert.equal(doc.terrain.triangles.length,8);
+ assert.equal(Object.keys(doc.orthophoto.cornersPlanMm).length,4);
+ assert.equal(result.files.get(S.ORTHO),session.orthophoto.bytes);
+ assert.equal(origin.orthophoto.source.sourceId,provenance.sourceId);
+});
+
 test('UV de la ortofoto por vértice con la fórmula del visor (esquina noroeste = 0,0)',()=>{
  const r=S.build({site:site(),session});const uv=r.doc.terrain.uv;assert.equal(uv.length,9);
  // Primer vértice: muestra (500010, 4500015) en la extensión 500000–500030 × 4500000–4500020.

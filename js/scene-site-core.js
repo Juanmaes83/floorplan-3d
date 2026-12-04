@@ -23,6 +23,11 @@
   const Policy = () => req('FloorPlanTerritoryExportPolicy', './territory-export-policy.js');
   const r3 = v => Math.round(v * 1000) / 1000;
 
+  // Keep the published dataset credit, not an identifier or request URL for this site.
+  function layerCredit({ providerId, type, sourceName, retrievedAt, version, edition, attribution, license } = {}) {
+    return { providerId, type, sourceName, retrievedAt, version, edition, attribution, license };
+  }
+
   /** Qué falta para exportar el entorno (lista vacía = completo). */
   function missing(site, session) {
     const out = [];
@@ -61,16 +66,16 @@
     // las esquinas de la extensión pasan también al plano del modelo (evidencia de alineación).
     const e = site.orthophoto.extent, uvs = surf.vertices.map(v => { const q = T.uv(e, v.sourceX, v.sourceY); return [r3(q.u), r3(q.v)]; }), corner = (x, y) => { const l = T.sourceToLocal(frame, x, y), m = T.parcelToModel(site, l); return [r3(m.x), r3(m.y)]; };
     const attributions = P.attributions([layers.terrain.policy, layers.orthophoto.policy]);
+    const { horizontal, vertical } = site.buildingPlacement;
     const doc = {
       format: FORMAT, version: VERSION, units: { plan: 'mm (RUBIK plan, same frame as rubik-estancias.json)', elevation: 'm above the model zero (ground floor finished level)' },
-      placement: { northOffsetDeg: site.northOffsetDeg, horizontal: site.buildingPlacement.horizontal, vertical: site.buildingPlacement.vertical,
-        sourceCrs: site.parcel.sourceCrs, parcelFrame: { originX: frame.originX, originY: frame.originY },
-        meaning: 'site position, scale and orientation entered in RUBIK (Analyze › Territorial context); the cadastral parcel itself is not exported' },
-      terrain: { source: site.terrain.source, product: site.terrain.productName || null, coverageId: site.terrain.coverageId || null, resolutionM: site.terrain.resolutionM || null,
-        verticalReference: 'orthometric', cols: session.terrain.grid.cols, rows: session.terrain.grid.rows, vertices, uv: uvs, uvConvention: 'u east, v south (0,0 = north-west corner of the orthophoto)', triangles: surf.triangles,
-        modelZeroElevationM: site.buildingPlacement.vertical.modelZeroElevationM },
-      orthophoto: { file: ORTHO, source: site.orthophoto.source, mediaType: 'image/jpeg', widthPx: site.orthophoto.widthPx, heightPx: site.orthophoto.heightPx,
-        sourceExtent: e, cornersPlanMm: { nw: corner(e.minX, e.maxY), ne: corner(e.maxX, e.maxY), se: corner(e.maxX, e.minY), sw: corner(e.minX, e.minY) } },
+      placement: { northOffsetDeg: site.northOffsetDeg, horizontal,
+        vertical: { verticalReference: vertical.verticalReference, source: { type: vertical.source.type } },
+        meaning: 'site geometry is relative to the project plan and model zero; the cadastral parcel and absolute coordinates are not exported' },
+      terrain: { source: layerCredit(site.terrain.source), product: site.terrain.productName || null, resolutionM: site.terrain.resolutionM || null,
+        verticalReference: 'orthometric', cols: session.terrain.grid.cols, rows: session.terrain.grid.rows, vertices, uv: uvs, uvConvention: 'u east, v south (0,0 = north-west corner of the orthophoto)', triangles: surf.triangles },
+      orthophoto: { file: ORTHO, source: layerCredit(site.orthophoto.source), mediaType: 'image/jpeg', widthPx: site.orthophoto.widthPx, heightPx: site.orthophoto.heightPx,
+        cornersPlanMm: { nw: corner(e.minX, e.maxY), ne: corner(e.maxX, e.maxY), se: corner(e.maxX, e.minY), sw: corner(e.minX, e.minY) } },
       parcel: { exported: false, reference: null, reason: 'Catastro INSPIRE CP licence is restricted: the geometry is used inside RUBIK to check the site and is not distributed' },
       attributions, layers: { parcel: layers.parcel.policy, terrain: layers.terrain.policy, orthophoto: layers.orthophoto.policy },
     };

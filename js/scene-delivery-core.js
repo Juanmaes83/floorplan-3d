@@ -109,8 +109,10 @@
       // Entorno (terreno MDT05 + ortofoto PNOA) SOLO si el proyecto tiene emplazamiento: sin él, el manifiesto es el de siempre.
       ...(site && site.status === 'ready' ? { site: { status: 'ready', files: [SITE, ORTHO], attributions: site.doc.attributions, parcel: 'not exported (restricted licence; used in RUBIK to check the site)',
         layers: site.doc.layers } } : site && site.status === 'incomplete' ? { site: { status: 'incomplete', missing: site.missing } } : {}),
-      privacy: kit ? 'no photos, textures, URLs or free text from the project are included; geometry, colours, IDs, the displayed room names and one reference image of the 3D view (referencia-rubik.png)'
-        : 'no images, photos, textures, URLs or free text from the project are included; geometry, colours and IDs only',
+        privacy: site && site.status === 'ready'
+          ? 'includes a terrain mesh in project coordinates and an orthophoto that may identify the location; the cadastral reference, parcel boundaries and absolute coordinates are excluded'
+          : kit ? 'no photos, textures, URLs or free text from the project are included; geometry, colours, IDs, the displayed room names and one reference image of the 3D view (referencia-rubik.png)'
+            : 'no images, photos, textures, URLs or free text from the project are included; geometry, colours and IDs only',
       limitations: ['Visual observation of the 3D view: procedural furniture is the viewer representation, not manufacturer geometry.',
         'Textured surfaces travel as their flat colour (hasMap declared).', 'Not a measured survey: accuracy against a real building is not claimed.'],
     };
