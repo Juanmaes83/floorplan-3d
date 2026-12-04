@@ -135,19 +135,20 @@
    opc('paradas',tx('Por paradas','By stops','按停留点'),tx('Graba en tiempo real cada parada con una pausa (la grabación de siempre).','Records each stop in real time with a pause (the usual recording).','实时录制每个停留点（原有录制）。'),!!type,
      recorderError?tx('No se pudo comprobar la grabación en tiempo real. Usa Cinematográfico.','Could not check real-time recording. Use Cinematic.','无法检查实时录制。请选择电影式。'):
      tx('Este navegador no ofrece grabación en tiempo real. Usa Cinematográfico.','This browser cannot record in real time. Use Cinematic.','此浏览器不支持实时录制。请选择电影式。'));
-   if(cineOK&&selectedMode()==='cine'){
-    const supported=Film.maquetaDisponible();
+   // Ferrow A · la apertura opcional. Siempre visible bajo Cinematográfico; si no se puede grabar, dice por qué.
+   if(selectedMode()==='cine'||!cineOK){
+    const motivo=cineOK?Film.maquetaMotivo():tx('La apertura se exporta en Cinematográfico, que en este navegador necesita WebCodecs H.264.','The opening is exported in Cinematic mode, which needs H.264 WebCodecs in this browser.','片头以电影式导出，此浏览器需要 H.264 WebCodecs。');
     const l=el('label',undefined,modo,'tour-video-mode-opt');
-    const option=el('input',undefined,l);option.id='tourVideoMaqueta';option.type='checkbox';option.disabled=!supported;option.checked=supported&&maqueta;
+    const option=el('input',undefined,l);option.id='tourVideoMaqueta';option.type='checkbox';option.disabled=!!motivo;option.checked=!motivo&&maqueta;
     option.onchange=()=>{maqueta=option.checked;};
     const label=el('span',undefined,l);
     el('b',tx('Apertura: de los dibujos a la maqueta','Opening: from drawings to model','片头：从图纸到模型'),label);
-    el('small',supported?tx('Planta, alzado visual y sección del proyecto aparecen antes del recorrido.','See the project plan, visual elevation and section before the tour.','漫游前显示项目平面、立面和剖面。')
-     :tx('Disponible para proyectos de una planta con alzado y sección.','Available for single-level projects with an elevation and section.','仅适用于具有立面和剖面的单层项目。'),label);
+    const note=el('small',motivo||tx('Planta, alzado visual y sección del proyecto aparecen antes del recorrido.','See the project plan, visual elevation and section before the tour.','漫游前显示项目平面、立面和剖面。'),label);note.id='tourVideoMaquetaNota';
+    if(motivo)option.setAttribute('aria-describedby',note.id);
    }
    if(['cine','drone'].includes(selectedMode())&&state!=='done'){const ver=btn(tx('Ver el recorrido en la presentación','Watch the tour in the presentation','在展示中观看路线'),modo,'btn');ver.id='tourVideoWatch';
     ver.onclick=()=>begin(async()=>{if(unavailable())return;dialog.close();previewController=new AbortController();sync();let problem='';
-     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&Film.maquetaDisponible()});}
+     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&!Film.maquetaMotivo()});}
      catch(e){if(e?.name!=='AbortError')problem=e.message;}
      finally{previewController=null;sync();}
      if(leaving||!Presentation.active)return;
@@ -178,7 +179,7 @@
   const reason=unavailable();if(reason){draw(result?'done':'intro',reason);return;}
   const drone=selectedMode()==='drone';
   const cine=(drone||selectedMode()==='cine')&&cineOK;
-  const opening=cine&&!drone&&maqueta&&Film.maquetaDisponible();
+  const opening=cine&&!drone&&maqueta&&!Film.maquetaMotivo();
   controller=new AbortController();
   draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');sync();
   dialog.querySelector('#tourVideoCancel')?.focus();
