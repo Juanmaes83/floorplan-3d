@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancelar, motivos, arrastre, Atrás y retorno C-05, ES/EN
+ok 1 - Empezar aquí · escritorio: dos puntos de una estancia, marcador, cancelar, motivos, arrastre, Atrás y retorno C-05, ES/EN
+  ---
+  duration_ms: 140963.663236
+  ...
+# Subtest: Empezar aquí · móvil 390×844: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
+ok 2 - Empezar aquí · móvil 390×844: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
+  ---
+  duration_ms: 57772.948273
+  ...
+# Subtest: Empezar aquí · móvil 844×390: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
+not ok 3 - Empezar aquí · móvil 844×390: toque elige, arrastre y pellizco no, giro de pantalla, entrar y joystick
+  ---
+  duration_ms: 48234.709224
+  location: '/home/runner/work/floorplan-3d/floorplan-3d/tests/nav3d-empezar-aqui.browser.test.cjs:160:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    el toque tras el pellizco cuenta como toque (sin arrastre, un dedo)
+
+    'long' !== 'pick'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pick'
+  actual: 'long'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/floorplan-3d/floorplan-3d/tests/nav3d-empezar-aqui.browser.test.cjs:185:10)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: Empezar aquí · dos plantas (visor compartido, editor): el punto es de la planta visible y cambiar de planta lo invalida; paseo del editor intacto
+ok 4 - Empezar aquí · dos plantas (visor compartido, editor): el punto es de la planta visible y cambiar de planta lo invalida; paseo del editor intacto
+  ---
+  duration_ms: 14523.936156
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 261959.824838
