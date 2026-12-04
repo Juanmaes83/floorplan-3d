@@ -265,9 +265,9 @@ async function record(){
   const hash=await sha256(blob),durationMs=declaredMs??check.durationMs;
   const meta={type:blob.type,ext,bytes:blob.size,width:check.width,height:check.height,durationMs,playerDurationMs:check.durationMs,sha256:hash,frames,container,
     seekable:container==='mp4-indexed',keyframes:file?file.keyframes.length:null,fps:container==='mp4-indexed'?FPS_OFFLINE:null};
+  const filename=D.videoFilename({project:{name:model.subject.name,fingerprint:model.fingerprints.project}},ext);
   const manifest=await D.createManifest({model,schedule,budget:ctx.input.budget,brand,costPolicy:pol,title,intro:brand.present?brand.intro:state.intro,binding:ctx.input.binding,dossier:ctx.dossier||null,
-    video:{filename:'',type:blob.type,bytes:blob.size,width:check.width,height:check.height,durationMs,sha256:hash}});
-  const filename=D.videoFilename(manifest,ext);
+    video:{filename,type:blob.type,bytes:blob.size,width:check.width,height:check.height,durationMs,sha256:hash,clock:meta.seekable?sb:null,fps:meta.fps}});
   state.video={...meta,blob,url,filename};state.manifest=manifest;state.doc=null;
   remember('vídeo',manifest,{filename,sha256:hash,bytes:blob.size});
   renderVideo(meta.seekable?'Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.':'Revisa el vídeo antes de descargarlo. Este navegador no dispone de codificación H.264 por fotogramas: el archivo (MediaRecorder) puede no permitir saltar a un punto en algunos reproductores.');renderShare();

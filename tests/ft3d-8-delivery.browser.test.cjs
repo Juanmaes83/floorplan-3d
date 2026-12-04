@@ -146,6 +146,18 @@ test('desktop · brand, real video, download, playback of the downloaded file, c
   const docManifest=JSON.parse(/<script type="application\/json" id="ft3d8-manifest">([\s\S]*?)<\/script>/.exec(html)[1]);
   assert.equal(docManifest.video.sha256,v.sha256);assert.equal(docManifest.brand.name,'FIXTURE Estudio Demo');assert.equal(docManifest.id,v.manifestId);
   assert.equal(docManifest.costs.mode,'tasks');
+  const client=page.frameLocator('#clientPreview'),marks=client.locator('#hitos button');
+  assert.ok(await marks.count()>=3&&await marks.count()<=4);
+  await marks.last().click({timeout:15000});
+  const lastTime=Number(await marks.last().getAttribute('data-at-ms'))/1000;
+  const actualTime=await client.locator('#video video').evaluate(v=>v.currentTime);
+  assert.ok(Math.abs(lastTime-actualTime)<.05,`expected ${lastTime}, got ${actualTime}`);
+  assert.equal(await marks.last().getAttribute('aria-current'),'step');
+  await marks.first().focus();
+  await marks.first().press('Enter');
+  assert.equal(await marks.first().getAttribute('aria-current'),'step');
+  assert.equal(await client.locator('#hitos a').getAttribute('href'),'#fases-plan');
+  await elShot(client.locator('#hitos'),'04b-hitos-del-plan.png');
   await page.waitForTimeout(800);await elShot(page.locator('#clientPreview'),'04-documento-cliente.png');
   await page.locator('#publishBox summary').click();await elShot(page.locator('#step5'),'05-descargar-compartir.png');
   // Nothing was published automatically.

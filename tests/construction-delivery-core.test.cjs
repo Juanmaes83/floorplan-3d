@@ -127,6 +127,31 @@ test('publish errors map the real api/share responses; endpoints are absolute',(
   assert.equal(D.SHARE_LIMIT_BYTES,Share.LIMIT);
 });
 
+test('client milestones point at the indexed storyboard, are static without a video, and run under a fixed CSP hash',async()=>{
+  const {c,m}=await ctxA(),clock=D.storyboard(c.schedule,{closingMs:6500}),fps=24;
+  const man=await D.createManifest({model:m,schedule:c.schedule,video:{type:'video/mp4',filename:'indexed.mp4',clock,fps,durationMs:clock.totalMs}});
+  const marks=man.plan.milestones;
+  assert.ok(marks.length>=3&&marks.length<=4);
+  for(const mark of marks.slice(0,-1))assert.equal(clock.at(mark.atMs).date,mark.date);
+  assert.equal(clock.at(marks.at(-1).atMs).segment,'closing');
+  assert.equal(marks[0].date,man.plan.startDate);
+  assert.equal(marks.at(-1).date,man.plan.endDate);
+  for(const [index,mark] of marks.entries()){
+    assert.ok(mark.atMs>(marks[index-1]?.atMs??-1)&&mark.atMs<clock.totalMs);
+    if(index===marks.length-1)assert.equal(clock.at(mark.atMs).segment,'closing');
+    else assert.equal(clock.at(mark.atMs).date,mark.date);
+  }
+  const html=D.clientDocument(man,{video:{src:'data:video/mp4;base64,AAAA',type:'video/mp4'}});
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const hash=require('node:crypto').createHash('sha256').update(script).digest('base64');
+  assert.ok(html.includes(`script-src 'sha256-${hash}'`));
+  assert.equal((html.match(/data-at-ms="/g)||[]).length,marks.length);
+  const plain=D.clientDocument(man);
+  assert.match(plain,/href="#fases-plan"/);
+  assert.match(plain,/indexed\.mp4/);
+  assert.doesNotMatch(plain,/<script>|data-at-ms="/);
+});
+
 test('MP4 muxer writes an indexed file whose declared duration equals its sample table',()=>{
   const M=require('../js/construction-mp4-muxer.js'),avcC=Uint8Array.from([1,66,0,31,255,225,0,4,103,66,0,31,1,0,4,104,206,60,128]);
   const samples=Array.from({length:491},(_,i)=>({data:Uint8Array.from([0,0,0,2,i%25?1:5,i&255]),key:i%25===0}));

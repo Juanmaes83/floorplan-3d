@@ -139,9 +139,10 @@
 
   /* ---------- Propuesta (identidad de Mi estudio + texto del profesional + notas) ---------- */
   const snapshot = () => window.FloorPlanBrandUI?.snapshot?.() || null;
+  const BUDGET_KEY = 'rubik-budget-v1';
   function budgetCompare() {
     // Importes SOLO de presupuestos guardados de estas dos revisiones (Presupuestar › guardar), por el comparador trazable.
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem('rubik-budget-v1')) || {}; } catch { }
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem(BUDGET_KEY)) || {}; } catch { }
     const RB = window.FloorPlanRevisionBudget, B = window.FloorPlanBudgetCore || window.FloorPlanBudget, parse = x => { try { return x && B?.parseBudget ? B.parseBudget(JSON.stringify(x)) : null; } catch { return null; } };
     const b = parse(saved[ctx.pair.before.project.id]), a = parse(saved[ctx.pair.after.project.id]);
     if (!RB || (!b && !a)) return null;
@@ -184,8 +185,20 @@
       out.push({ kind, lines, lh, pad, indent, bullet, h: lines.length * lh + pad, content: s, keep: kind === 'h1' || kind === 'h2' || kind === 'h3' }); };
     const fig = ch => out.push({ kind: 'figure', chapterId: ch.id, h: 470, content: ch.title });
     const L2 = doc.labels, hero = doc.chapters.find(c => c.id === doc.hero);
+    const section = s => {
+      text('h2', s.title, { pad: 6 });
+      if (s.key !== 'cost') { text(s.pending ? 'pend' : 'p', s.text, { pad: 18 }); return; }
+      for (const l of s.lines) text('li', l, { bullet: '•' });
+      for (const l of s.pending) text('pend', l, { bullet: '•' });
+      if (s.detail?.length) {
+        text('h3', s.detailTitle, { pad: 4 });
+        for (const l of s.detail) text('li', l, { bullet: '•' });
+      }
+    };
     text('h1', doc.title, { pad: 14 }); if (doc.client && doc.client.addressee) text('h3', L('Para', 'For', '致') + ': ' + doc.client.addressee, { pad: 8 }); text('p', doc.summary, { pad: 22 });
     if (hero) { text('h2', L2.where, { pad: 8 }); fig(hero); }
+    const price = doc.sections.find(s => s.key === 'cost' && s.detail?.length);
+    if (price) section(price);
     text('h3', L2.changes, { pad: 4 }); for (const s of doc.facts.changes) text('li', s, { bullet: '•' });
     text('h3', L2.kept, { pad: 4 }); for (const s of doc.facts.kept) text('li', s, { bullet: '•' });
     if (doc.client && doc.client.requests.length) { text('h3', L('Lo que nos indicó', 'What you told us', '您的要求'), { pad: 4 }); for (const r of doc.client.requests) text('li', r, { bullet: '•' }); }
@@ -197,11 +210,7 @@
       for (const d of ch.data) text('li', `${d.n}. ${d.text}`, { bullet: '' });
       for (const n of ch.notes) text('note', `${L2.note}: ${n}`, { pad: 12 });
     });
-    for (const s of doc.sections) {
-      text('h2', s.title, { pad: 6 });
-      if (s.key === 'cost') { for (const l of s.lines) text('li', l, { bullet: '•' }); for (const l of s.pending) text('pend', l, { bullet: '•' }); }
-      else text(s.pending ? 'pend' : 'p', s.text, { pad: 18 });
-    }
+    for (const s of doc.sections) if (s !== price) section(s);
     if (doc.generalNotes.length) { text('h2', L2.notes, { pad: 6 }); for (const n of doc.generalNotes) text('note', n, { bullet: '•' }); }
     return out;
   }
@@ -246,7 +255,7 @@
   // Cuántas imágenes tendrá el archivo (el mismo reparto en páginas que el dibujo, sin dibujar).
   function expectedPages() { try { return P.flow(items(clientDoc(), document.createElement('canvas').getContext('2d')), BODY).length; } catch { return 0; } }
   // Qué se previsualizó: si cambia la historia, la propuesta o la identidad, la vista previa deja de valer.
-  const previewKey = () => JSON.stringify([ctx.story, ctx.proposal, mediaKey(), P.identity(snapshot(), ctx.proposal.contact, docLang()), budgetCompare()?.totals?.status || 'none']);
+  const previewKey = () => JSON.stringify([ctx.story, ctx.proposal, mediaKey(), P.identity(snapshot(), ctx.proposal.contact, docLang()), P.cost(budgetCompare(), docLang())]);
 
   /* ---------- Estado y textos de progreso ---------- */
   function status() {
@@ -269,6 +278,24 @@
     const dl = dlg.querySelector('[data-sl="download"]'); if (dl) dl.disabled = !st.ok;
     const pv = dlg.querySelector('[data-sl="images"]'); if (pv) pv.disabled = st.r.obsolete;
   }
+  function showCost(box,cost) {
+    box.dataset.status=cost.status;
+    box.replaceChildren();
+    el('strong', {}, box, L('Coste (del presupuesto guardado)', 'Cost (from the saved budget)', '成本（来自已保存预算）'));
+    for (const l of cost.lines) el('div', {}, box, l);
+    for (const l of cost.pending) el('div', {}, box, l);
+    if (cost.detail?.length) {
+      el('h4', {}, box, cost.detailTitle);
+      const list = el('ul', {}, box);
+      for (const item of cost.detail) el('li', {}, list, item);
+    }
+  }
+  window.addEventListener('storage', event => {
+    if (event.storageArea !== localStorage || (event.key !== BUDGET_KEY && event.key !== null) || !dlg?.open || !ctx?.pair) return;
+    const box = dlg.querySelector('[data-sl="cost"]');
+    if (box) showCost(box, P.cost(budgetCompare(), docLang()));
+    refresh();
+  });
 
   /* ---------- Diálogo ---------- */
   function render() {
@@ -353,8 +380,7 @@
     field('how', L('Cómo se haría y qué implica', 'How it would be done and what it involves', '实施方式及影响'), 3, L('Alcance, método, remates, dependencias, decisiones pendientes…', 'Scope, method, finishing, dependencies, pending decisions…', '范围、方法、收口、依赖、待定事项…'));
     field('decision', L('Qué debe decidir el cliente ahora', 'What the client should decide now', '客户现在需要决定的事项'), 2, L('Por ejemplo: aprobar la propuesta para pedir muestras.', 'For example: approve the proposal to order samples.', '例如：批准提案以订购样品。'));
     const cost = doc0.sections.find(s => s.key === 'cost');
-    const cb = el('div', { class: 'sl-cost', 'data-sl': 'cost', 'data-status': cost.status }, pv); el('strong', {}, cb, L('Coste (del presupuesto guardado): ', 'Cost (from the saved budget): ', '成本（来自已保存预算）：'));
-    for (const l of [...cost.lines, ...cost.pending]) el('div', {}, cb, l);
+    showCost(el('div', { class: 'sl-cost', 'data-sl': 'cost' }, pv), cost);
     mediaBox(pv);
     // Notas: generales o de un capítulo, con visibilidad elegida. Las internas no salen nunca hacia el cliente.
     const nb = el('fieldset', { class: 'sl-notes', 'data-sl': 'notes' }, pv); el('legend', {}, nb, L('Notas', 'Notes', '备注'));

@@ -5,7 +5,7 @@
      (final state, contact, revisions, disclaimer). Between two day frames the motion is illustrative.
    - Brand: FloorPlanBrand.snapshot output, filtered to the contact fields the professional explicitly included.
    - Manifest (D7): frozen identifiers + SHA-256 of project, plan, budget, brand and video. A new revision = a new delivery.
-   - Client document: self-contained read-only HTML, compatible with api/view's CSP (no scripts, images as data:).
+   - Client document: self-contained read-only HTML, with hash-authorized controls for indexed video, images as data:.
    No DOM, no network, no storage. */
 (function(root,factory){
   const req=typeof module==='object'&&module.exports;
@@ -82,6 +82,36 @@
   }
   // ONE wording of «what is happening on day `date`», shared by the on-screen card and the video frame (parity, Gate D).
   const clean=t=>String(t||'').replace(/^FIXTURE /,'');
+  // Summarize actual phase starts across the plan, plus planned completion.
+  function planMilestones(phases,endDate,{clock=null,fps=null,durationMs=null}={}){
+    const starts=new Map();
+    for(const phase of phases){
+      const onDate=starts.get(phase.startDate)||[];
+      onDate.push(phase);
+      starts.set(phase.startDate,onDate);
+    }
+    const dates=[...starts.keys()].sort();
+    if(!dates.length)return [];
+    const count=Math.min(3,dates.length);
+    const marks=Array.from({length:count},(_,index)=>{
+      const date=dates[count===1?0:Math.round(index*(dates.length-1)/(count-1))];
+      const phases=starts.get(date);
+      const title=clean(phases[0].title);
+      return {date,title:phases.length>1?'Inicio de '+phases.length+' fases del plan':(!title||/\p{Script=Han}/u.test(title)?'Inicio de fase del plan':title)};
+    });
+    marks.push({date:endDate,title:'Fin previsto de los trabajos'});
+    if(!clock||!Number.isFinite(fps)||fps<=0||!Number.isFinite(durationMs))return marks;
+    return marks.map((mark,index)=>{
+      const day=(ms(mark.date)-ms(clock.preStartDate))/DAY;
+      const last=index===marks.length-1;
+      const time=clock.openingMs+clock.timelineMs*(last?1:day/(clock.positions-1));
+      const frame=Math.ceil(time*fps/1000-1e-8);
+      const atMs=Math.ceil(frame*1000/fps);
+      if(!Number.isFinite(atMs)||atMs<0||atMs>=durationMs)return mark;
+      const state=clock.at(frame*1000/fps);
+      return (last?state.segment==='closing':state.date===mark.date)?{...mark,atMs}:mark;
+    });
+  }
   function moment(schedule,date,st=Schedule.stateAt(schedule,date)){
     const active=st.tasks.filter(t=>t.plannedPhase==='in-progress');
     const done=st.tasks.length>0&&st.tasks.every(t=>t.plannedPhase==='completed'),started=st.tasks.some(t=>t.plannedPhase!=='not-started');
@@ -133,15 +163,16 @@
     const s=Schedule.validate(schedule);
     if(s.projectRef.id!==model.subject.id)err('plan and project do not match');
     const b=brand||brandFor(null),fp=Project.fingerprint;
+    const {startDate,endDate}=Schedule.bounds(s),phases=s.tasks.map(t=>({id:t.id,wbs:t.wbs,title:t.title,startDate:t.startDate,endDate:t.endDate}));
+    const playback=video?.type==='video/mp4'&&video?.clock?{clock:video.clock,fps:video.fps,durationMs:video.durationMs}:{};
     const body={schema:MANIFEST_SCHEMA,schemaVersion:MANIFEST_VERSION,generatedAt,
       title:String(title||b.title||model.subject.name).slice(0,120),intro:String(intro??b.intro??'').slice(0,400),
       project:{type:model.subject.type,id:model.subject.id,name:model.subject.name,updatedAt:model.subject.updatedAt,fingerprint:model.fingerprints.project},
-      plan:{id:s.id,fingerprint:model.fingerprints.schedule,evidence:model.planning.evidence,startDate:Schedule.bounds(s).startDate,endDate:Schedule.bounds(s).endDate,
-        phases:s.tasks.map(t=>({id:t.id,wbs:t.wbs,title:t.title,startDate:t.startDate,endDate:t.endDate}))},
+      plan:{id:s.id,fingerprint:model.fingerprints.schedule,evidence:model.planning.evidence,startDate,endDate,phases,milestones:planMilestones(phases,endDate,playback)},
       budget:budget&&model.costs.report?{id:budget.id,fingerprint:model.fingerprints.budget,revisionCheck:model.costs.report.projectRevision.check}:null,
       binding:binding?{id:binding.id,review:binding.review.status,declaredBy:binding.review.by||null}:null,
       delivery:{level:model.delivery.level,label:model.delivery.label,approval:model.delivery.assurances.approval,scopeNotice:model.delivery.scopeNotice},
-      costs:policy?{mode:policy.mode,allowed:policy.allowed,summary:policy.summary,rows:policy.rows,warnings:policy.warnings,reasons:policy.reasons}:{mode:'none',allowed:false,rows:[],warnings:[]},
+      costs:policy?{mode:policy.mode,allowed:policy.allowed,summary:policy.summary,rows:policy.rows,warnings:policy.warnings,reasons:policy.reasons}:{mode:'none',allowed:false,rows:[],warnings:[],reasons:[]},
       brand:{present:b.present,name:b.name,tagline:b.tagline||'',logo:b.logo||null,contact:b.contact,fields:[...b.fields],credit:b.credit,takenAt:b.takenAt||null},
       warnings:[SIMULATION,model.delivery.scopeNotice,'Aprobacion: '+model.delivery.assurances.approval,
         ...model.issues.filter(i=>i.severity!=='info').map(i=>i.code+': '+i.message)],
@@ -159,12 +190,41 @@
   const documentFilename=manifest=>`rubik-sota-evolucion-${slug(manifest.project.name)}-${manifest.project.fingerprint.slice(0,8)}.html`;
 
   /* ---------- client document ---------- */
+  // Keep the CSP hash in sync with this fixed script (asserted by construction-delivery-core.test.cjs).
+  const MILESTONE_SCRIPT=`(()=>{
+  const video=document.querySelector('#video video');
+  const buttons=[...document.querySelectorAll('#hitos button[data-at-ms]')];
+  const times=buttons.map(button=>Number(button.dataset.atMs)/1000);
+  const update=()=>{
+    const active=times.findLastIndex(time=>time<=video.currentTime);
+    buttons.forEach((button,index)=>{
+      button.disabled=!Number.isFinite(video.duration)||times[index]>=video.duration||!!video.error;
+      if(index===active&&!button.disabled)button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
+  };
+  buttons.forEach((button,index)=>button.addEventListener('click',()=>{
+    video.currentTime=times[index];
+    update();
+  }));
+  for(const name of ['loadedmetadata','durationchange','emptied','error','timeupdate','seeked'])video.addEventListener(name,update);
+  update();
+})();`;
+  const MILESTONE_HASH='F+U3rb3HPv6Y9f+m7JnL53fZV5FLOkfSPwGoIxe2qOg=';
   // video: {src:'https://…'|'data:…', type} or null. Published pages get media from the Blob host (api/view CSP).
   function clientDocument(manifest,{video=null}={}){
     if(!manifest||manifest.schema!==MANIFEST_SCHEMA)err('a delivery manifest is required');
     const m=manifest,b=m.brand,media=video?(video.src.startsWith('data:')?'data:':new URL(video.src).origin):"'none'";
     if(video&&!/^(https:|data:video\/)/.test(video.src))err('video must be an https URL or a data:video URL');
-    const csp=`default-src 'none'; img-src data:; media-src ${media}; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'`;
+    const milestones=m.plan.milestones||planMilestones(m.plan.phases,m.plan.endDate);
+    const interactive=!!video&&m.video?.type==='video/mp4'&&video.type===m.video.type
+      &&milestones.length>0&&milestones.every((mark,index)=>Number.isInteger(mark.atMs)&&mark.atMs>=0&&mark.atMs<m.video.durationMs
+        &&(index===0||mark.atMs>milestones[index-1].atMs));
+    const csp=`default-src 'none'; img-src data:; media-src ${media}; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'${interactive?"; script-src 'sha256-"+MILESTONE_HASH+"'":''}`;
+    const marks=milestones.map(mark=>{
+      const caption=`<strong>${esc(mark.title)}</strong><time datetime="${esc(mark.date)}">${esc(Presenter.dateLabel(mark.date))}</time>`;
+      return `<li>${interactive?`<button type="button" disabled data-at-ms="${mark.atMs}">${caption}</button>`:caption}</li>`;
+    }).join('');
     const phases=m.plan.phases.map(p=>`<tr><td>${esc(p.wbs)}</td><td>${esc(p.title.replace(/^FIXTURE /,''))}</td><td>${esc(Presenter.dateLabel(p.startDate))}</td><td>${esc(Presenter.dateLabel(p.endDate))}</td></tr>`).join('');
     const costs=!m.costs.allowed||m.costs.mode==='none'
       ?`<p class="muted">${m.costs.allowed?'El profesional no ha incluido importes en esta presentación.':'Importes no incluidos: '+esc(m.costs.reasons.join('; ')||'no disponibles')}</p>`
@@ -181,6 +241,12 @@
 main{max-width:980px;margin:0 auto;padding:24px 16px 40px}header.brand{display:flex;gap:14px;align-items:center;margin-bottom:12px}header.brand img{max-height:56px;max-width:180px}
 h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:8px 0}.muted{color:var(--muted)}.card{background:var(--panel);border-radius:10px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 video{width:100%;border-radius:8px;background:#000}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e6e7}
+.milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;overflow-wrap:anywhere}
+@media(max-width:720px){.milestones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.milestones li{padding:10px 12px;border:1px solid #d5dddd;border-radius:8px}.milestones li:has(button){padding:0;border:0}
+.milestones button{display:block;width:100%;height:100%;text-align:left;padding:10px 12px;font:inherit;color:var(--ink);border:1px solid #d5dddd;border-radius:8px;background:#fff;cursor:pointer}
+.milestones button:disabled{cursor:default}.milestones button[aria-current]{background:#e8f4f3;border-color:var(--action)}
+.milestones time{display:block;font-size:.85em;color:var(--muted)}
 .notice{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:12px 14px}.notice ul{margin:6px 0 0;padding-left:18px}
 footer{font-size:13px;color:var(--muted);margin-top:24px}code{font-size:12px}.tag{display:inline-block;background:var(--select);color:#fff;border-radius:4px;padding:2px 8px;font-size:12px}</style></head>
 <body><main>
@@ -189,12 +255,13 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}code{font-size:12px}.ta
 <h1>${esc(m.title)}</h1>${m.intro?`<p>${esc(m.intro)}</p>`:''}
 <p class="muted">Proyecto ${esc(m.project.name)} · revisión <code>${esc(m.project.fingerprint.slice(0,12))}</code> · plan <code>${esc(m.plan.id)}</code> (${esc(m.plan.evidence)}) · ${esc(Presenter.dateLabel(m.plan.startDate))} → ${esc(Presenter.dateLabel(m.plan.endDate))}</p>
 <section class="card" id="video">${video?`<video controls playsinline preload="metadata" src="${esc(video.src)}" aria-label="Vídeo de la evolución de obra"></video>`:`<p class="muted">Vídeo de la evolución de obra: ${m.video?`se entrega como archivo aparte (<code>${esc(m.video.filename)}</code>)`:'no incluido'}.</p>`}</section>
-<section class="card"><h2>Fases del plan</h2><table><thead><tr><th>WBS</th><th>Fase</th><th>Inicio</th><th>Fin</th></tr></thead><tbody>${phases}</tbody></table></section>
+${marks?`<section class="card" id="hitos"><h2>Hitos del plan</h2>${interactive?'<p class="muted">Selecciona un hito para ir a ese momento del vídeo.</p>':''}<ol class="milestones">${marks}</ol><a href="#fases-plan">Ver fases del plan completo</a></section>`:''}
+<section class="card" id="fases-plan"><h2>Fases del plan</h2><table><thead><tr><th>WBS</th><th>Fase</th><th>Inicio</th><th>Fin</th></tr></thead><tbody>${phases}</tbody></table></section>
 <section class="card"><h2>Presupuesto</h2>${costs}</section>
 <section class="notice" role="note"><strong>Importante</strong><ul>${warn}</ul></section>
 <section class="card"><h2>Estado de la información</h2><p>${esc(m.delivery.label)}</p><p class="muted">${esc(m.delivery.scopeNotice)}</p>${m.dossier?`<p class="muted">Expediente <code>${esc(m.dossier.id)}</code> · ${m.dossier.integrity==='verified'?'paquete verificado':'documentos cargados localmente'}</p>`:''}${m.territory?`<p class="muted">Parcela catastral ${esc(m.territory.reference)}${m.territory.attribution?` · Fuente: ${esc(m.territory.attribution)}`:''}${m.territory.note?` · ${esc(m.territory.note)}`:''}</p>`:''}</section>
 <footer>${esc(b.credit)}${b.present&&b.contact?` · ${esc(b.contact)}`:''}<br>Generado el ${esc(m.generatedAt)} · entrega <code>${esc(m.id)}</code> · huella <code>${esc(m.fingerprint.slice(0,16))}</code>. Documento de solo lectura: no contiene el proyecto editable. Si el proyecto cambia, el profesional genera una entrega nueva.</footer>
-</main><script type="application/json" id="ft3d8-manifest">${json}</script></body></html>`;
+</main><script type="application/json" id="ft3d8-manifest">${json}</script>${interactive?`<script>${MILESTONE_SCRIPT}</script>`:''}</body></html>`;
   }
   // Publication messages for the existing api/share responses (no new service).
   const PUBLISH_ERRORS=Object.freeze({
