@@ -96,11 +96,13 @@
  // Superficies NO modales a pantalla completa (la presentación): el flotante, fijo abajo a la derecha, taparía sus controles
  // (las paradas). La superficie se declara con [data-assistant-host]; mientras se ve, el acceso va EN FLUJO al final de ella
  // (sin sticky: no se superpone a nada) y el flotante se oculta. Un modal abierto tiene prioridad.
+ // Un modal con controles en toda su altura (Render por estancia: tarjetas, acciones de salida) declara [data-assistant-inline]:
+ // el acceso va en flujo al final, sin sticky, para no tapar sus botones.
  const hostSurface=()=>[...document.querySelectorAll('[data-assistant-host]')].find(x=>x.getClientRects().length>0)||null;
  let ownCloses=0,lastHost=null;/* «close» de <dialog> llega en una tarea posterior: se cuentan los cierres propios */const watcher=new MutationObserver(()=>{if(lastHost&&lastHost.lastElementChild!==access)rehost();});
  const closeHost=()=>{if(hostDlg.open){ownCloses++;hostDlg.close();}};
  const own=n=>n===fab||n===access||n===hostDlg||panel.contains(n);
- function rehost(){const modal=hostDialog(),d=modal||hostSurface();access.toggleAttribute('data-inline',!modal&&!!d);
+ function rehost(){const modal=hostDialog(),d=modal||hostSurface();access.toggleAttribute('data-inline',(!modal&&!!d)||!!modal?.hasAttribute('data-assistant-inline'));
   if(d!==lastHost){watcher.disconnect();if(d)watcher.observe(d,{childList:true,subtree:true});if(hostDlg.open&&d)closeHost();lastHost=d;}
   const t=d?(d.querySelector('h1,h2,h3,[id$="Title"]')?.textContent||'').trim():'';
   where.hidden=!t;where.textContent=t?tx(`Estás en: ${t}`,`You are in: ${t}`,`当前位置：${t}`):'';
