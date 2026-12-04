@@ -1,0 +1,366 @@
+{
+ "generado": "2026-12-03",
+ "prueba": "tests/c2-render-cruzado.browser.test.cjs",
+ "ia": "simulada (/api/render interceptado; 0 llamadas a proveedores; toda otra petición externa se aborta)",
+ "encuadre": {
+  "webkit": {
+   "visor": "5.834,4.667,-4.182",
+   "imagenCompleta": "5.639,4.398,-3.595"
+  },
+  "firefox-con-ventana": {
+   "visor": "5.834,4.667,-4.182",
+   "imagenCompleta": "5.639,4.398,-3.595"
+  },
+  "chromium": {
+   "visor": "5.834,4.667,-4.182",
+   "imagenCompleta": "5.639,4.398,-3.595"
+  }
+ },
+ "motores": [
+  {
+   "motor": "webkit",
+   "version": "26.6",
+   "ventana": "headless",
+   "capacidades": {
+    "gl": true,
+    "h264": true,
+    "mediaRecorder": false,
+    "captureStream": true
+   },
+   "casos": [
+    {
+     "caso": "X0",
+     "resultado": "ok",
+     "segundos": 13
+    },
+    {
+     "caso": "X1",
+     "resultado": "ok",
+     "segundos": 28
+    },
+    {
+     "caso": "X2",
+     "resultado": "ok",
+     "segundos": 337
+    },
+    {
+     "caso": "X3",
+     "resultado": "ok",
+     "segundos": 24
+    },
+    {
+     "caso": "X4",
+     "resultado": "ok",
+     "segundos": 19
+    },
+    {
+     "caso": "X5",
+     "resultado": "ok",
+     "segundos": 21
+    }
+   ],
+   "archivos": [
+    {
+     "archivo": "rubik-escena-blender-proyecto-de-ejemplo-dormitorio-principal-re33407d8.zip",
+     "bytes": 13512418,
+     "sha256": "a4d6acc408147024afe2c77072914887614e88cb15b7219e1f82b18fb3947979",
+     "manifiesto": {
+      "projectId": "prj_reference-home",
+      "levelId": null,
+      "stopId": "room:rom_master",
+      "roomId": "rom_master",
+      "scope": "room",
+      "revision": "e33407d8",
+      "camara": [
+       5.638768,
+       4.397859,
+       -3.595
+      ]
+     }
+    },
+    {
+     "archivo": "rubik-sota-example-project-living-room-re33407d8-limpia-1600x900.png",
+     "bytes": 362719,
+     "sha256": "f65620f037a69cef5cfb0b757320548e7e74545f8e8fa8556195c99d50d42c8e",
+     "pixeles": "1600×900"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-entrega-1600x1000.png",
+     "bytes": 314965,
+     "sha256": "5a7ed9d9841bb8a3d3f601346068feda4302f4bbfedb7e92a2b60d5ed5d5bf1d",
+     "pixeles": "1600×1000"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-limpia-1600x900.png",
+     "bytes": 293274,
+     "sha256": "1266f9261c65fa68fad45181e1f36fe86fa301a4fc3f2ed7bd3db3c33af98c94",
+     "pixeles": "1600×900"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-para-el-cliente.html",
+     "bytes": 192118,
+     "sha256": "2e26e46e8a753d1bf660d581ccfdc3bc49f9afd3885b96b7d4aefe9857fde49a"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-vista-general-re33407d8-entrega-1600x1000.png",
+     "bytes": 227584,
+     "sha256": "7bc5943d7497c6b5f6e016f742ae643aa9124b4d74394debc91572179778ceb6",
+     "pixeles": "1600×1000"
+    }
+   ]
+  },
+  {
+   "motor": "firefox-sin-ventana",
+   "version": "155.0",
+   "ventana": "headless",
+   "capacidades": {
+    "gl": false,
+    "h264": true,
+    "mediaRecorder": true,
+    "captureStream": true
+   },
+   "casos": [
+    {
+     "caso": "X0",
+     "resultado": "ok",
+     "segundos": 8
+    },
+    {
+     "caso": "X1",
+     "resultado": "omitido",
+     "motivo": "firefox: el navegador no ofrece gl (cubierto por X0/X3)"
+    },
+    {
+     "caso": "X2",
+     "resultado": "omitido",
+     "motivo": "firefox: el navegador no ofrece gl (cubierto por X0/X3)"
+    },
+    {
+     "caso": "X3",
+     "resultado": "omitido",
+     "motivo": "firefox: el navegador no ofrece gl (cubierto por X0/X3)"
+    },
+    {
+     "caso": "X4",
+     "resultado": "omitido",
+     "motivo": "firefox: el navegador no ofrece gl (cubierto por X0/X3)"
+    },
+    {
+     "caso": "X5",
+     "resultado": "omitido",
+     "motivo": "firefox: el navegador no ofrece gl (cubierto por X0/X3)"
+    }
+   ],
+   "archivos": [
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-para-el-cliente.html",
+     "bytes": 192132,
+     "sha256": "9ab67f6269f70be96be9f95bb056433d76f58d3f8b083ff646aac847c620411e"
+    }
+   ]
+  },
+  {
+   "motor": "firefox-con-ventana",
+   "version": "155.0",
+   "ventana": "xvfb-run (llvmpipe)",
+   "capacidades": {
+    "gl": true,
+    "h264": true,
+    "mediaRecorder": true,
+    "captureStream": true
+   },
+   "casos": [
+    {
+     "caso": "X0",
+     "resultado": "ok",
+     "segundos": 9
+    },
+    {
+     "caso": "X1",
+     "resultado": "ok",
+     "segundos": 24
+    },
+    {
+     "caso": "X2",
+     "resultado": "ok",
+     "segundos": 339
+    },
+    {
+     "caso": "X3",
+     "resultado": "ok",
+     "segundos": 37
+    },
+    {
+     "caso": "X4",
+     "resultado": "ok",
+     "segundos": 17
+    },
+    {
+     "caso": "X5",
+     "resultado": "ok",
+     "segundos": 19
+    }
+   ],
+   "archivos": [
+    {
+     "archivo": "rubik-escena-blender-proyecto-de-ejemplo-dormitorio-principal-re33407d8.zip",
+     "bytes": 13586438,
+     "sha256": "a73da7a1cca4e598d75283c49ed438937a0f371fccdeb7db86a5640981ad799b",
+     "manifiesto": {
+      "projectId": "prj_reference-home",
+      "levelId": null,
+      "stopId": "room:rom_master",
+      "roomId": "rom_master",
+      "scope": "room",
+      "revision": "e33407d8",
+      "camara": [
+       5.638768,
+       4.397859,
+       -3.595
+      ]
+     }
+    },
+    {
+     "archivo": "rubik-sota-example-project-living-room-re33407d8-limpia-1600x900.png",
+     "bytes": 480575,
+     "sha256": "68e16dc2091688705330a239852859c9bf818337a51fddd66dad36312506cd40",
+     "pixeles": "1600×900"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-entrega-1600x1000.png",
+     "bytes": 394254,
+     "sha256": "4c696841b96f9302645c1e3406700fbcdbecb203e1e63380f2312b0a36a74e55",
+     "pixeles": "1600×1000"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-limpia-1600x900.png",
+     "bytes": 386628,
+     "sha256": "f6a547647650994f11fbb47907ab42aeb09bc568612ba7a1e15da90b34cf821e",
+     "pixeles": "1600×900"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-para-el-cliente.html",
+     "bytes": 192132,
+     "sha256": "9ab67f6269f70be96be9f95bb056433d76f58d3f8b083ff646aac847c620411e"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-vista-general-re33407d8-entrega-1600x1000.png",
+     "bytes": 215047,
+     "sha256": "36610b4f460194225895f86dff949df5247f718175c79aa4d14a663bf6fd26ef",
+     "pixeles": "1600×1000"
+    },
+    {
+     "archivo": "rubik-sota-recorrido-proyecto-de-ejemplo.webm",
+     "bytes": 639757,
+     "sha256": "72bbc2505e957ebe056121d683e6c9d7cb8073fbad9fec5251563bf2cc34d065"
+    }
+   ]
+  },
+  {
+   "motor": "chromium",
+   "version": "153.0.8010.12",
+   "ventana": "headless",
+   "capacidades": {
+    "gl": true,
+    "h264": true,
+    "mediaRecorder": true,
+    "captureStream": true
+   },
+   "casos": [
+    {
+     "caso": "X0",
+     "resultado": "ok",
+     "segundos": 8
+    },
+    {
+     "caso": "X1",
+     "resultado": "ok",
+     "segundos": 42
+    },
+    {
+     "caso": "X2",
+     "resultado": "ok",
+     "segundos": 617
+    },
+    {
+     "caso": "X3",
+     "resultado": "ok",
+     "segundos": 56
+    },
+    {
+     "caso": "X4",
+     "resultado": "ok",
+     "segundos": 20
+    },
+    {
+     "caso": "X5",
+     "resultado": "ok",
+     "segundos": 27
+    }
+   ],
+   "archivos": [
+    {
+     "archivo": "rubik-escena-blender-proyecto-de-ejemplo-dormitorio-principal-re33407d8.zip",
+     "bytes": 13600513,
+     "sha256": "7ffa7d66183532360da6953bffa28c1326184e17086f4a43b770c77313aa542b",
+     "manifiesto": {
+      "projectId": "prj_reference-home",
+      "levelId": null,
+      "stopId": "room:rom_master",
+      "roomId": "rom_master",
+      "scope": "room",
+      "revision": "e33407d8",
+      "camara": [
+       5.638768,
+       4.397859,
+       -3.595
+      ]
+     }
+    },
+    {
+     "archivo": "rubik-sota-example-project-living-room-re33407d8-limpia-1600x900.png",
+     "bytes": 462393,
+     "sha256": "98cbbacbc868d71cc800549ab02b7f8658b79f92b9aaf7cba8f2859e9070fb5a",
+     "pixeles": "1600×900"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-entrega-1600x1000.png",
+     "bytes": 434911,
+     "sha256": "23041262f1e6c93c24de3e853a9118e6e33ee3777c55950efcc8846920d24af8",
+     "pixeles": "1600×1000"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-dormitorio-principal-re33407d8-limpia-1600x900.png",
+     "bytes": 410553,
+     "sha256": "35f38baf532a76c720ae27ae8695b640bf6566c86922ce51406cf9cc6a34856d",
+     "pixeles": "1600×900"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-para-el-cliente.html",
+     "bytes": 192118,
+     "sha256": "2e26e46e8a753d1bf660d581ccfdc3bc49f9afd3885b96b7d4aefe9857fde49a"
+    },
+    {
+     "archivo": "rubik-sota-proyecto-de-ejemplo-vista-general-re33407d8-entrega-1600x1000.png",
+     "bytes": 281114,
+     "sha256": "7732fb5b334cfbced315eb9fbccd98d694c53754d12c3f4b6dd2fa7b6b1d9129",
+     "pixeles": "1600×1000"
+    },
+    {
+     "archivo": "rubik-sota-recorrido-proyecto-de-ejemplo.mp4",
+     "bytes": 280394,
+     "sha256": "ce9b025d16dddb3307611e947294533132ab08db71796cfe78ef2f3860325897"
+    }
+   ]
+  }
+ ],
+ "correccionEN": {
+  "commit": "a56588d2",
+  "que": "Etiqueta 2K/4K en el idioma de la interfaz y botón dentro del panel a 390 px. X4 se repitió con las aserciones nuevas en los tres motores con 3D.",
+  "x4": {
+   "webkit": "ok",
+   "firefoxConVentana": "ok",
+   "chromium": "ok"
+  }
+ }
+}

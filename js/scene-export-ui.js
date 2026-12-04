@@ -93,7 +93,7 @@
  function referenceShot(){try{const a=window.View3D.cameraState?.aspect||16/10,w=1280,s=window.View3D.deliveryShot({width:w,height:Math.round(w/a),frame:false});
   const bin=atob(String(s.dataUrl||s).split(',')[1]);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}catch{return null;}}
  let scriptBytes;async function script(){if(scriptBytes!==undefined)return scriptBytes;try{const r=await fetch('scripts/interop/blender-scene-import.py',{cache:'no-store'});scriptBytes=r.ok?new Uint8Array(await r.arrayBuffer()):null;}catch{scriptBytes=null;}if(scriptBytes&&!new TextDecoder().decode(scriptBytes.subarray(0,64)).startsWith(SPDX))scriptBytes=null;/* nunca una página de error servida en su lugar */return scriptBytes;}
- async function prepare(){
+ async function prepare(opts={}){
   if(state==='working')return;if(!is3d()){set('no3d');return;}
   abort=new AbortController();result=null;error=null;set('working');status.textContent=stage.settling;
   try{
@@ -106,7 +106,7 @@
    status.textContent=tx('Empaquetando la escena…','Packaging the scene…','正在打包场景…');await new Promise(r=>setTimeout(r));if(abort.signal.aborted)throw Object.assign(Error('cancelled'),{code:'CANCELLED'});
    const prepareScript=await script(),kitBytes=await kit();ensureCurrent();
    const rooms=D.roomsDoc?D.roomsDoc({project,label:roomLabel}):null,glb=C.toGLB(capture.doc);
-   const manifest=await D.manifest({capture,glb,project,digest,prepareScript,kit:kitBytes,rooms,reference,captureId:kitBytes&&prepareScript&&rooms?crypto.randomUUID():null,app:{revision:document.documentElement.dataset.appRevision||null}});
+   const manifest=await D.manifest({capture,glb,project,digest,prepareScript,kit:kitBytes,rooms,reference,captureId:kitBytes&&prepareScript&&rooms?crypto.randomUUID():null,selection:opts.selection||null,app:{revision:document.documentElement.dataset.appRevision||null}});
    const pkg=D.packageFiles({manifest,glb,prepareScript,kit:kitBytes,rooms,reference,lang:typeof LANG==='string'?LANG:'es',zip:window.FloorPlanPackage.zip});
    const record=await D.record({manifest,digest,confirmed:null});ensureCurrent();
    result={manifest,bytes:pkg.bytes,name:pkg.name,record,stillCurrent};

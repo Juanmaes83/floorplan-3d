@@ -23,13 +23,14 @@
   const counted=rooms.filter(r=>r&&r.counted!==false&&Array.isArray(r.poly)&&r.poly.length>=3);
   const area=counted.reduce((a,r)=>a+shoelace(r.poly),0)/1e6;
   const facts=[];
-  if(counted.length)facts.push(counted.length===1?'1 estancia':`${counted.length} estancias`);
-  if(area>=1)facts.push(`Superficie útil aprox. ${fmtArea(area)} m²`);
+  const en=lang==='en'; // corte 2: la banda en inglés cuando se pide; sin `lang` (o 'es') queda exactamente como antes
+  if(counted.length)facts.push(counted.length===1?(en?'1 room':'1 estancia'):en?`${counted.length} rooms`:`${counted.length} estancias`);
+  if(area>=1)facts.push(en?`Approx. usable area ${area.toLocaleString('en-GB',{minimumFractionDigits:0,maximumFractionDigits:area<100?1:0})} m²`:`Superficie útil aprox. ${fmtArea(area)} m²`);
   const t=cap(title,90),v=cap(view,60),l=cap(level,40);
   const b=brand&&clean(brand.name)?{name:cap(brand.name,60),logo:brand.logo||null,contact:cap(brand.contact,80)||null}:null;
   const d=cap(detail,140);
   return {title:t||null,view:[l,v].filter(Boolean).join(' · ')||null,...(d?{detail:d}:{}),facts,brand:b,
-   note:b?'Imagen orientativa · medidas aproximadas':'Imagen orientativa creada con Rubik Sota · medidas aproximadas'};
+   note:en?(b?'Indicative image · approximate measurements':'Indicative image created with Rubik Sota · approximate measurements'):b?'Imagen orientativa · medidas aproximadas':'Imagen orientativa creada con Rubik Sota · medidas aproximadas'};
  }
  // Canvas drawing (browser only). layout 'band' (B: image, then a band) or 'header' (C: header, image, footer).
  async function compose({image,format='landscape',layout='band',data}){
