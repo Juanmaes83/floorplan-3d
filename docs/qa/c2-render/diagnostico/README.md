@@ -194,4 +194,47 @@ Presupuesto del trabajo: con la exportación proyectada, de unos 1800 s, la suit
 Commit [`8b46572c78a4937a3c9423086cb06943cc520462`](https://github.com/Juanmaes83/floorplan-3d/commit/8b46572c78a4937a3c9423086cb06943cc520462) (árbol `c4e6d1e0af427b0eea17c492440339db6470af64`), en la rama de #342 sobre `e5cac6d4`.
 - **Suite local:** **8/8 PASS** en 985 s; C2-C en 698 s ([TAP](8b46572c/suite-local.tap)).
 - **Guarda de cobertura:** 0 sin cubrir.
-- **CI:** pendiente del run de `8b46572c`.
+- **CI:** **8/8 PASS**; ver la sección siguiente.
+
+## Resultado en CI de `8b46572c` (04/12/2026)
+
+Run [47313628263](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47313628263), job `historical (render-estancia)` ([144975303971](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47313628263/job/144975303971)), Linux, `RENDER_TIME_SCALE=3`. Artefacto `historical-render-estancia-8b46572c…` copiado en [`8b46572c/ci/`](8b46572c/ci/): [TAP](8b46572c/ci/c2-render-estancia.browser.test.cjs.tap), [diagnóstico C2-C](8b46572c/ci/c2-diagnostico-C2-C.json), [diagnóstico C2-F](8b46572c/ci/c2-diagnostico-C2-F.json) y [resumen](8b46572c/ci/summary-render-estancia.txt).
+
+**render-estancia: PASS, 8/8** en 2881 s. En el mismo run también pasan `contract`, `guard`, `nav3d-empezar-aqui` y el resto de fragmentos históricos.
+
+| Prueba | Resultado | Duración |
+|---|---|---|
+| C2-A | ok | 204 s |
+| C2-B | ok | 39 s |
+| **C2-C** | **ok** | **2319 s** |
+| C2-D (×2) | ok | 33 s y 33 s |
+| C2-E | ok | 3 s |
+| **C2-F** | **ok** | **130 s** |
+| C2-G | ok | 119 s |
+
+**C2-C grabó el MP4.** El estado final del grabador registra 827 fotogramas, 30 fps, 27 567 ms y 2 846 205 bytes, con `grabando=false`, `filmOcupado=false` y el reproductor visible. La exportación tardó 2164 s. El diagnóstico muestra el avance de «Exportando 0 %» a «Revisa el vídeo antes de descargarlo» sin errores ni mensajes de consola.
+
+**C2-C completó el recorrido desde el capítulo.** Los pasos registrados, con su segundo, son:
+- 2253 s: reproductor visible;
+- capítulo Dormitorio principal;
+- Render desde el capítulo;
+- 2295 s: Salón (previa, captura y Blender);
+- 2313 s: volver al reproductor;
+- 2319 s: comprobaciones finales, en verde.
+
+Al final, Render está cerrado con Salón seleccionado y sin obsolescencia, y el diálogo de vídeo sigue abierto.
+
+**C2-F pasó** en 130 s. Su diagnóstico no registra errores y termina en «comprobaciones finales».
+
+### Riesgo que queda: los márgenes son estrechos
+
+La exportación real (2164 s) superó la proyección (~1800 s).
+
+| Límite | Usado | Margen |
+|---|---|---|
+| Espera del reproductor, 2520 s | 2253 s | 267 s (11 %) |
+| Plazo de C2-C, 3000 s | 2319 s | 681 s |
+| Límite por archivo, 3300 s | 2881 s | 419 s |
+| Trabajo de 60 min | 48,7 min | 11 min |
+
+Si el runner es un 12 % más lento, la espera del reproductor se agota. No es un rojo y no se cambia nada sin decisión. Si vuelve a ocurrir, la opción de menor alcance es separar C2-C en su propio fragmento de `regression-partitions.json`. Se decide con Codex, que lleva la integración.
