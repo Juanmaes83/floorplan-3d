@@ -1,0 +1,43 @@
+TAP version 13
+# chromium 153.0.8010.12
+# Subtest: Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real
+not ok 1 - Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real
+  ---
+  duration_ms: 336.627653
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/f18da444-ec78-5298-b836-06fe16cf01e3/scratchpad/bd-wt/tests/bpdp-routes.browser.test.cjs:19:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:43987/#inicio
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:43987/#inicio", waiting until "load"[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/f18da444-ec78-5298-b836-06fe16cf01e3/scratchpad/bd-wt/tests/bpdp-routes.browser.test.cjs:31:16)
+  ...
+# Subtest: Entregar · edificio de dos plantas con escalera y cierre reversible
+not ok 2 - Entregar · edificio de dos plantas con escalera y cierre reversible
+  ---
+  duration_ms: 385.100364
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/f18da444-ec78-5298-b836-06fe16cf01e3/scratchpad/bd-wt/tests/bpdp-routes.browser.test.cjs:148:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:43987/#inicio
+    Call log:
+    [2m  - navigating to "http://127.0.0.1:43987/#inicio", waiting until "load"[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/f18da444-ec78-5298-b836-06fe16cf01e3/scratchpad/bd-wt/tests/bpdp-routes.browser.test.cjs:163:14)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 933.162761
