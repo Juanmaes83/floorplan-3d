@@ -24,6 +24,14 @@ dialog.gl2[data-view="3d"] .gl-scene{opacity:0;pointer-events:none}
 .gl-plan{width:100%}.gl-plan svg{width:100%;height:auto;max-height:calc(100dvh - 200px);display:block}
 .gl-roll-edge{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.35) 35%,rgba(0,0,0,.18) 70%,rgba(0,0,0,.35));pointer-events:none;border-radius:inherit;transition:opacity 1.4s}
 .gl-roll[data-state=open] .gl-roll-edge{opacity:0}
+.gl-roll[hidden]{display:none}
+/* Revisión no confirmada por la persistencia: la presentación no empieza; se explica y se puede reintentar o volver. */
+.gl-block{max-width:min(520px,100%);padding:18px 20px;border-radius:12px;background:#fff;border:1px solid rgba(138,43,31,.35);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.gl-block[hidden]{display:none}
+.gl-block h3{margin:0 0 8px;font-size:1.05rem;color:#8a2b1f}
+.gl-block p{margin:0 0 8px}.gl-block-help{color:#4b4a45;font-size:.9rem}
+.gl-block-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.gl-block-row .btn{min-height:44px}
+.gl-cambtn:disabled,.gl-chip:disabled{opacity:.5;cursor:not-allowed}
 
 /* Arriba: volver (izquierda) · proyecto y revisión (centro) · cámara (derecha). */
 .gl-top{position:absolute;top:max(10px,env(safe-area-inset-top));left:var(--gl-pad);right:max(12px,env(safe-area-inset-right));display:flex;align-items:flex-start;gap:10px;pointer-events:none}
@@ -36,7 +44,7 @@ button.gl-chip{cursor:pointer}
 dialog.gl2[data-view="3d"] .gl-title{background:rgba(255,255,255,.82);border-radius:10px;padding:2px 8px;justify-self:center;flex:0 1 auto;margin:0 auto}
 .gl-cam{padding-right:6px}
 .gl-dot{width:10px;height:10px;border-radius:50%;background:#999;flex:none}
-.gl-dot[data-cam=on]{background:#1e9e5a}.gl-dot[data-cam=lost]{background:#d89b00}.gl-dot[data-cam=denied]{background:#c0392b}.gl-dot[data-cam=starting]{background:#2f6fb0}
+.gl-dot[data-cam=on]{background:#1e9e5a}.gl-dot[data-cam=lost]{background:#d89b00}.gl-dot[data-cam=denied],.gl-dot[data-cam=error]{background:#c0392b}.gl-dot[data-cam=starting]{background:#2f6fb0}
 #glCamText{font-weight:500;font-size:.82rem;max-width:30ch}
 .gl-cambtn{min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--gl-ink);background:var(--gl-ink);color:#fff;font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
 .gl-dot[data-cam=on]~.gl-cambtn,.gl-dot[data-cam=lost]~.gl-cambtn,.gl-dot[data-cam=starting]~.gl-cambtn{background:#fff;color:#8a2b1f;border-color:#8a2b1f}
@@ -51,6 +59,7 @@ dialog.gl2[data-view="3d"] .gl-title{background:rgba(255,255,255,.82);border-rad
 .gl-instr{margin:0;padding:6px 14px;border-radius:10px;background:rgba(24,78,82,.92);color:#fff;font-weight:600;text-align:center;max-width:min(640px,100%)}
 .gl-ack{margin:0;padding:5px 12px;border-radius:8px;background:#1e9e5a;color:#fff;font-weight:600;font-size:.88rem;text-align:center;max-width:min(640px,100%)}
 .gl-ack[hidden]{display:none}
+.gl-ack[data-kind=hint]{background:#3c3b37}
 dialog.gl2[data-mode=rotate] .gl-instr{background:rgba(138,90,0,.94)}
 
 /* Controles sin cámara, a demanda (toque, ratón y teclado). */
@@ -73,11 +82,14 @@ dialog.gl2 button:focus-visible{outline:3px solid #2f6fb0;outline-offset:2px}
   .gl-ctlbtn{left:50%;right:auto;transform:translateX(-50%)}
   .gl-ctl{left:50%;right:auto;transform:translateX(-50%);bottom:calc(max(14px,env(safe-area-inset-bottom)) + 48px)}
   .gl-camnote{top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 150px);left:12px;right:12px;max-width:none}
+  dialog.gl2[data-ctl-open] .gl-bottom{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px + var(--gl-ctl-h,0px));padding-bottom:0}
+  dialog.gl2[data-ctl-open] .gl-camnote{display:none}
 }
 @media (max-height:500px){
   dialog.gl2 .gl-scene{inset:52px 8px 92px}
   .gl-title{display:none}
   .gl-bottom{padding:0 140px 0 12px;justify-items:start}
+  dialog.gl2[data-ctl-open] .gl-bottom{bottom:max(14px,env(safe-area-inset-bottom));padding-right:calc(min(360px,100vw - 24px) + 24px)}
   .gl-ctlbtn{left:auto;right:max(12px,env(safe-area-inset-right));transform:none}
   .gl-ctl{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;bottom:60px;max-height:calc(100dvh - 120px);overflow:auto}
   .gl-camnote{bottom:auto;top:56px;left:auto;max-width:360px}

@@ -1,0 +1,45 @@
+{
+  "guardedLoading": true,
+  "details": {
+    "hasLegacyCopy": false,
+    "visibleInCard": false
+  },
+  "savedGuard": {
+    "calls": 1,
+    "visibleLabel": "Revisión guardada n.º 1 · 30/9/26, 0:00 · la misma en las cuatro escenas",
+    "revState": {
+      "state": "ok",
+      "error": ""
+    }
+  },
+  "afterError": {
+    "errors": 1,
+    "camera": {
+      "state": "error",
+      "tracks": [],
+      "handsCreated": 1,
+      "handsClosed": 1,
+      "model": "none",
+      "running": false
+    },
+    "label": "El reconocimiento de manos ha fallado · cámara apagada. Sigue con «Controles» o el teclado.",
+    "closed": true
+  },
+  "afterManualStop": {
+    "camera": {
+      "state": "starting",
+      "tracks": [
+        "live"
+      ],
+      "handsCreated": 1,
+      "handsClosed": 1,
+      "model": "none",
+      "running": false
+    },
+    "tracks": [
+      "ended",
+      "live"
+    ],
+    "closed": true
+  }
+}

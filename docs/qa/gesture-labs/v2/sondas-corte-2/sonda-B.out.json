@@ -1,0 +1,16 @@
+{
+  "details": {
+    "hasLegacyCopy": false,
+    "visibleInCard": false
+  },
+  "savedGuard": {
+    "calls": 1,
+    "visibleLabel": "",
+    "block": "conflicto de revisión simulado",
+    "camDisabled": true,
+    "revState": {
+      "state": "blocked",
+      "error": "conflicto de revisión simulado"
+    }
+  }
+}

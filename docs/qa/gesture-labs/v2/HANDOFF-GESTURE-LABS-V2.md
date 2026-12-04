@@ -10,6 +10,36 @@
   - Ninguna otra rama contiene `gesture-lab/`.
   - La base va 233 commits por detrás de `master` (`8203d09b`). No se ha fusionado: la integración es de Codex.
 
+## 0 · Corte 2 · relevo de Codex (04/12/2026)
+
+Responde al [«Relevo para Claude Code 2»](https://github.com/Juanmaes83/floorplan-3d/blob/aacb15e31a9be816e1b34293def1bbc6caf07618/docs/qa/gesture-labs/v2/REVISION-CODEX-WINDOWS.md#relevo-para-claude-code-2) de la auditoría de Codex en Windows (`aacb15e3`).
+Parte de `50924f38` (corte 1) y conserva las cuatro escenas y el inicio voluntario de la cámara.
+
+| Hallazgo de Codex | Corrección | Prueba |
+|---|---|---|
+| Con el detector fallando, la cámara seguía `on`, con pista `live` y modelo abierto (catch vacío del bucle). | Al primer fallo de `hands.send` la cámara se **apaga**: pistas, `srcObject`, modelo (`hands.close`) y bucle; estado `error` con aviso ES/EN; siguen teclado y «Controles». Igual si la pista de vídeo termina (cámara desconectada). Un fallo **tardío** de una activación anterior (testigo distinto) no toca la cámara reactivada. | navegador 6 · sonda A |
+| Abrir antes de que cargue el visor 3D dejaba el editor en 2D y la preparación fallaba («cámara de presentación todavía no está lista»). | La preparación **espera** a que exista `window.View3D` y distingue `waiting` → `ready` · `failed` (sin WebGL, visor que no llega en 45 s, vista 3D que no abre, contexto perdido). Al pasar a la escena 03 mientras carga: «Preparando la vista 3D…». Sin 3D: la planta sigue, «Siguiente» se desactiva, se explica y se vuelve a Entregar. | navegador 7 |
+| La revisión se rotulaba «guardada» sin consultar la persistencia (`load()` clonaba `app.project`). | Al abrir se pide `FloorPlanApp.persistence.requireSaved()`. Hasta que confirma: sin plano, sin órdenes, sin cámara ni 3D. Si no confirma (conflicto, cambios sin confirmar, otra pestaña): aviso con el motivo, «Reintentar» y «Volver a Entregar». La línea superior muestra el número de revisión confirmado («Revisión guardada n.º N»). | navegador 1, 8 · sonda B |
+| Reapertura rápida: Entregar no recolocaba foco ni desplazamiento. | `open()` devuelve una promesa que se cumple cuando el diálogo está abierto (también si esperó a que terminase la salida anterior): `launch()` de Entregar la espera y registra su retorno. Además, al reabrir mientras Entregar aún se recoloca, `launch()` tomaba la posición **intermedia** (medido: 2187 → 1641 en escritorio, 3463 → 2370 en móvil); ahora, durante ~2,5 s tras una vuelta, usa el destino de esa vuelta, salvo que la persona haya desplazado la página (rueda, arrastre o teclas de desplazamiento). Afecta a toda ruta de Entregar, solo en ese caso. | navegador 9 (escritorio y móvil) · regresión de Entregar |
+| La ficha P11 prometía «Antes y después». | Texto ES/EN unificado con el recorrido: revisión guardada, cuatro escenas, controles siempre disponibles, cámara opcional, qué pasa sin revisión o sin 3D. | navegador 8 · sonda B |
+| La aserción de giro exigía acabar a > 0,05 rad del inicio, dependiente de cuánto se compensan los dos giros. | Se valida cada sentido por separado; el giro a la izquierda es más corto, de modo que el **neto** es inequívoco (> 0,3 rad, del lado derecho) y la pose final debe coincidir con la suma de los giros aplicados (`spinAngle`, ±0,03 rad). Un reinicio al encuadre inicial daría ~0 y falla. | navegador 1 |
+
+Además, a partir del prompt de cierre del propietario:
+- **Cerrar durante la carga del 3D:** la preparación se abandona y, cuando el visor llega, el editor sigue en 2D (navegador 7).
+- **Fallo de cámara durante el giro:** el giro se detiene al instante y la orientación se conserva (navegador 6).
+- **Movimiento reducido:** transiciones CSS a 0 s, encuadres sin animación y giro a la mitad de velocidad (navegador 10).
+- **Vuelta con el editor en 3D:** misma vista y misma pose del visor (navegador 10).
+- **Panel «Controles» en móvil:** antes tapaba la instrucción y los avisos (también en el corte 1); ahora suben por encima del
+  panel y la nota de cámara se oculta mientras está abierto. Los avisos que no son confirmaciones se muestran en gris, no en
+  verde.
+
+También: el teclado se escucha en el documento mientras la presentación está abierta (si el control pulsado se desactiva, el foco
+ya no deja de recibir teclas) y un control con foco que se desactiva cede el foco al otro control del panel. Si la presentación
+se abre antes del visor, la suspensión se restaura con la regla de la app (Entregar visible = visor suspendido).
+
+Decisiones de Codex que se mantienen: el ajuste de encuadre en vertical queda dentro del laboratorio y el Asistente queda fuera
+de esta pantalla completa.
+
 ## 1 · Qué ve el profesional
 
 **Entregar → P11 «Presentación con gestos» → «Preparar la presentación».** Se abre a pantalla completa, siempre sobre el
@@ -116,10 +146,13 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
   - «Atrás» del navegador;
   - `pagehide` (abandono de la página);
   - pestaña oculta, también **mientras se pide permiso o se carga el modelo**;
-  - error.
+  - error al activarla;
+  - **fallo del detector** (`hands.send` rechaza): estado `error` y aviso; el recorrido sigue con teclado y «Controles»;
+  - **pista terminada** (cámara desconectada): igual.
 - **Una promesa tardía no la reactiva.** Cada activación tiene su testigo (token):
   - el permiso y el modelo de manos que llegan tarde se descartan y se registran como `camera-abort`;
-  - los resultados tardíos de `hands.onResults` se ignoran.
+  - los resultados tardíos de `hands.onResults` se ignoran;
+  - el fallo tardío del detector de una activación anterior se registra (`detector-error`, `stale: true`) y no apaga la actual.
 - **Al apagar se liberan:**
   - las pistas, con `stop()`;
   - `srcObject`, a `null`;
@@ -134,14 +167,19 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
 
 | Archivo | Cambio |
 |---|---|
+| Corte 2 · `gesture-lab/gesture-core.js` | `experience.goTo(escena)`: vuelve a una escena sin transición (planta, cuando no hay 3D). |
+| Corte 2 · `gesture-lab/gesture-ui.js` | Revisión confirmada con `requireSaved` y aviso de bloqueo; espera y estados del 3D; cámara apagada ante fallo del detector o pista terminada; `open()` como promesa; teclado en el documento; textos nuevos ES/EN. |
+| Corte 2 · `gesture-lab/gesture.css` | Aviso de revisión no confirmada; estado `error` de la cámara; controles desactivados. |
+| Corte 2 · `js/professional-workspace-ui.js` | Texto ES/EN de la ficha P11 (sin «Antes y después»); `launch()`/`restoreScroll()`: posición de retorno correcta en la reapertura inmediata. |
+| Corte 2 · pruebas | Núcleo +1 (`goTo`); navegador +5 (detector y sesión antigua; 3D tardío y sin 3D; revisión no confirmada; reapertura rápida ×2) y la aserción de giro neto. |
 | `gesture-lab/gesture-core.js` | Mantiene V1 y añade `V2`: `classify` con espejo y dos manos, `detector`, `experience` (las cuatro escenas y el modo giro), `syntheticHand` (mano sintética descrita como la ve la persona) y `PARAMS`. |
 | `gesture-lab/gesture-ui.js` | Reescrito para V2:<br>• Focus Experience y escenas;<br>• encuadres de RUBIK (ajustados en pantallas estrechas) y paso continuo con la interpolación de `camTween`;<br>• giro con `orbitBy`;<br>• cámara P0;<br>• teclado y «Controles»;<br>• restauración del contexto e historial;<br>• espera a que termine la salida si se reabre enseguida;<br>• espera a la preparación 3D antes de restaurar.<br>Se conservan el acceso P1, la ficha de Home y el lanzador. |
 | `gesture-lab/gesture.css` | Estilos V2: pantalla completa, controles mínimos, móvil vertical y horizontal, áreas seguras y «movimiento reducido». |
 | `tests/gesture-core-v2.test.cjs` | Nuevo: 13 pruebas del núcleo V2. |
 | `tests/gesture-lab.browser.test.cjs` | Sustituye la prueba V1: 10 pruebas de navegador. Se conservan, como regresión, las comprobaciones de cámara de V1. |
 
-`index.html` y `js/professional-workspace-ui.js` no cambian: la ruta P11 existente ya llama a
-`RubikGestureLab.open({origin:'P11'})`.
+`index.html` no cambia. En el corte 1 `js/professional-workspace-ui.js` tampoco cambiaba (la ruta P11 ya llamaba a
+`RubikGestureLab.open({origin:'P11'})`); en el corte 2 cambian el texto de la ficha P11 y la posición de retorno de `launch()` en la reapertura inmediata.
 
 **Fuera de este corte:**
 - El «antes y después» de V1 sale del recorrido; el encargo pide una sola revisión.
@@ -155,7 +193,11 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
 
 **Entorno:** Chromium 153 (Playwright) sin interfaz, SwiftShader, Node 22, en el contenedor, sin cámara física.
 
-**Resultado (04/12/2026):** núcleo 24/24 PASS (13 de V2 y 11 de V1) · navegador 10/10 PASS (345 s, grabando vídeo y capturas).
+**Resultado del corte 1 (`50924f38`):** núcleo 24/24 · navegador 10/10 en el contenedor; en Windows (Codex) 7/10 de navegador.
+
+**Resultado del corte 2 (04/12/2026, contenedor):** 41/41 PASS en una sola ejecución del comando de la batería, grabando
+vídeo y capturas (523 s): núcleo 25/25 (14 de V2 y 11 de V1) y navegador 16/16 (§6.1). Todo con gestos **simulados** y un
+sustituto local de MediaPipe; nada con cámara ni MediaPipe reales.
 
 **Núcleo**
 - Cuatro gestos con las dos manos.
@@ -209,10 +251,36 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
 6. Salir mientras carga el modelo: el modelo no se instancia. Con permiso denegado, el recorrido sigue sin cámara.
 7. Sin texto chino visible en la presentación, en ES y en EN.
 
+### 6.1 · Pruebas añadidas en el corte 2
+
+6. Detector y sesión antigua: fallo de `hands.send` → cámara `error`, pista `ended`, modelo cerrado, bucle parado y un solo
+   envío; siguen teclado y «Controles»; activación colgada + reactivación + fallo tardío → la reactivada sigue; pista
+   terminada → apagada; fallo durante el giro → giro detenido y orientación conservada.
+7. 3D: apertura con el visor retenido (estado `waiting`/`viewer`, «Preparando la vista 3D…», llega a la axonometría sin
+   `3d-error` y vuelve); salida mientras el visor carga (el editor sigue en 2D, nada de la sesión cerrada después); equipo sin
+   WebGL en 390×844 (`failed`/`webgl`, «Siguiente» desactivado, orden `no-3d`, instrucción visible sobre «Controles», vuelta).
+8. Revisión: ficha P11 sin «Antes y después»; `requireSaved` rechaza → aviso con el motivo, sin plano, sin órdenes, sin cámara
+   ni 3D; «Reintentar» con la autoridad real → empieza; «Volver a Entregar» desde el aviso.
+9. Reapertura rápida en 1280×800 y 390×844: se reabre durante la restauración (`open-deferred`), la salida anterior no cierra
+   la nueva y la vuelta recupera foco y desplazamiento.
+10. Movimiento reducido y vuelta con el editor en 3D (vista y pose).
+
+Cambios en pruebas existentes: la revisión confirmada (llamada a `requireSaved` y «Revisión guardada n.º N») se comprueba en
+cada apertura desde P11; el giro espera por ángulo aplicado y no por tiempo; neto inequívoco tras el puño; la instrucción no
+queda tapada por «Controles» en las pruebas de toque.
+
+**Regresión fuera del laboratorio** (Chromium 153, `CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`):
+`tests/professional-workspace.browser.test.cjs` 17/17 · `tests/no-chinese-display.browser.test.cjs` 7/7 ·
+`tests/bpdp-routes.browser.test.cjs` 2/2 (con `python3 -m http.server 43987`, como su workflow).
+
+**Sondas:** `sondas-corte-2/` (A: cámara con el detector fallando; B: conflicto de guardado), con sus salidas.
+
 **Evidencias** (en esta carpeta):
-- `video/gl2-recorrido-gestos-escritorio.mp4`: recorrido continuo desde P11 hasta la vuelta a Entregar, en 1440×900, con
+- `video/gl2-recorrido-gestos-escritorio.mp4` (61 s, regrabado en el corte 2): recorrido continuo desde P11 hasta la vuelta a Entregar, en 1440×900, con
   gestos simulados.
-- `video/gl2-recorrido-gestos-movil.mp4`: el mismo recorrido en 390×844.
+- `video/gl2-recorrido-gestos-movil.mp4` (42 s, regrabado en el corte 2): el mismo recorrido en 390×844.
+- Corte 2: `evidencia/gl2-revision-no-confirmada.png`, `gl2-3d-preparando.png`, `gl2-sin-3d-planta-390.png`,
+  `gl2-camara-detector-error.png`; los vídeos y las demás capturas se regeneran sobre el código del corte 2.
 - `evidencia/gl2-*.png`: capturas de cada escena en las tres dimensiones de pantalla y del regreso a Entregar. Están revisadas
   sin chino visible.
 
@@ -225,10 +293,17 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
   - dispositivos físicos.
 - Los gestos son **sintéticos**, con un reloj virtual de 33 ms: validan la lógica, no la clasificación con manos reales.
 - Los umbrales son iniciales; habrá que ajustarlos con la revisión física.
-- Los textos de la presentación están en español (como en V1). En EN no aparece chino, pero el texto no está traducido.
-- Si se reabre la presentación mientras termina la salida anterior (menos de unos 2 s), la apertura espera. En ese caso
-  concreto, Entregar no recibe su aviso de cierre para recolocar el foco.
-- La base va por detrás de `master`.
+- Los textos heredados de la presentación están en español (como en V1); los nuevos del corte 2 (revisión, 3D, fallo de
+  cámara) y la ficha P11 están en ES/EN. En EN no aparece chino, pero la presentación no está traducida del todo.
+- **Fallo del detector:** la cámara se apaga al **primer** rechazo de `hands.send` (criterio conservador de privacidad). Si
+  en la revisión física aparecen fallos transitorios del modelo real, Codex puede decidir tolerar N fallos seguidos.
+- **Revisión fuera del origen de prueba:** fuera de `f0-2b.localhost` la autoridad de guardado de RUBIK responde «guardado» sin
+  número de revisión (modo heredado); la línea superior dice «Revisión guardada» sin número. La confirmación es la que da
+  `requireSaved`; la presentación no inventa otra.
+- **Reapertura rápida:** la apertura espera a que termine la salida anterior (hasta ~2 s); ahora Entregar sí recupera foco y
+  desplazamiento (acreditado en escritorio y móvil vertical).
+- La base va por detrás de `master`; la integración (conflictos en `index.html`, `js/professional-workspace-ui.js`,
+  `js/perla-entregar-ui.js` y `css/perla-entregar.css`, y la entrada de CI de `gesture-lab.browser.test.cjs`) es de Codex.
 
 ## 8 · Revisión física · pasos para Juanma y Codex
 
@@ -238,7 +313,10 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
 - Escritorio con webcam, y móvil (cámara frontal) en vertical y en horizontal.
 
 **Pasos**
+0. **Ficha P11:** el texto habla de una revisión guardada, de las cuatro escenas y de controles siempre disponibles; **no**
+   menciona «Antes y después» (también al desplegar su detalle, en ES y en EN).
 1. **Entregar → P11 → «Preparar la presentación».** Anota la tarjeta P11 y su altura en pantalla.
+   - La línea superior dice «Revisión guardada» (con «n.º N» en el origen de prueba) y la fecha.
    - Comprueba que la cámara **no** se enciende: no hay indicador del navegador.
    - Comprueba que solo se ven la vivienda y lo mínimo encima.
 2. Pulsa «Activar cámara» y concede el permiso. El punto se pone verde.
@@ -269,7 +347,23 @@ Están en `RubikGestureCore.V2.PARAMS` (`gesture-lab/gesture-core.js`).
     - con la cámara activa, cambia de pestaña o bloquea el móvil: el indicador se apaga;
     - repite justo después de pulsar «Activar cámara», con el permiso aún pendiente.
 13. Sin cámara, haz el recorrido con «Controles» (toque) y con el teclado (→ ← A P Esc).
-14. **Anota por caso:**
+    - Con «Controles», pulsa «Siguiente» hasta la maqueta: al desactivarse, el teclado sigue funcionando.
+14. **Corte 2 · casos nuevos** (todos PENDIENTES de revisión física):
+    - **Cámara desconectada:** con la cámara activa, desconecta la webcam USB (o revoca el permiso desde el candado del
+      navegador). Esperado: «La cámara se ha desconectado», el indicador del navegador se apaga y siguen «Controles» y teclado.
+      Vuelve a activar la cámara: funciona.
+    - **Fallo del detector:** no se puede forzar con la cámara real; queda acreditado con el sustituto y la sonda A. Si durante
+      la revisión el modelo real falla, anota el mensaje: debe ser «El reconocimiento de manos ha fallado · cámara apagada».
+    - **Revisión en conflicto:** abre RUBIK en dos pestañas del origen de prueba, cambia y guarda en la segunda; en la primera,
+      Entregar → P11. Esperado: «No se puede presentar todavía» con el motivo, sin plano ni cámara; «Volver a Entregar»
+      devuelve a la ficha. Recarga y «Reintentar»: empieza el recorrido.
+    - **3D que carga tarde:** en DevTools, red «Slow 4G» y caché desactivada; recarga y abre P11 **enseguida**. Despliega el plano
+      y pulsa →: «Preparando la vista 3D…» y, al cargar, el paso continuo a la axonometría. Ningún aviso de error.
+    - **Equipo sin 3D** (opcional, escritorio): Chrome con `--disable-webgl`. Esperado: en la planta, «La vista 3D no está
+      disponible en este equipo», «Siguiente» desactivado, ← enrolla y «Volver» regresa a Entregar con el editor en 2D.
+    - **Reapertura rápida:** «← Volver a Entregar» e, inmediatamente, «Preparar la presentación». Esperado: se abre tras un
+      momento y sigue abierta; al volver, misma altura y foco en «Preparar la presentación».
+15. **Anota por caso:**
     - dispositivo, navegador y versión, orientación, luz y mano;
     - aciertos y fallos (disparos involuntarios u órdenes perdidas);
     - si el giro se siente suave;

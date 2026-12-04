@@ -198,6 +198,8 @@
     }
     return { command, done() { busy = false; }, lost() { if (!spin) return null; spin = 0; return { type: 'spin', dir: 0 }; },
       reset() { i = 0; mode = 'nav'; spin = 0; busy = false; },
+      // Vuelve a una escena sin transición (p. ej., la planta cuando el 3D no está disponible): navegación, sin giro.
+      goTo(name) { const k = SCENES.indexOf(name); if (k < 0) return false; i = k; mode = 'nav'; spin = 0; busy = false; return true; },
       get scene() { return scene(); }, get index() { return i; }, get mode() { return mode; }, get spin() { return spin; }, get busy() { return busy; } };
   }
   const V2 = Object.freeze({ PARAMS: P2, GESTURES, SCENES, detector, experience, syntheticHand: syntheticHand2, classify: (lm, o) => classify2(lm, { ...P2, ...o }, null) });

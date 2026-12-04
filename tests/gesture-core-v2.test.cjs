@@ -103,3 +103,12 @@ test('escena en transición: no se aceptan ni se acumulan cambios de escena', ()
   assert.deepEqual(x.command('LEFT'), { ok: false, reason: 'transition' });
   x.done(); assert.equal(x.scene, 'plan', 'ninguna orden quedó guardada');
 });
+
+test('goTo: vuelve a una escena sin transición (3D no disponible), en navegación y sin giro', () => {
+  const x = V2.experience();
+  x.command('RIGHT'); x.done(); assert.ok(x.command('RIGHT').ok); assert.equal(x.scene, 'axo'); assert.equal(x.busy, true);
+  assert.equal(x.goTo('plan'), true); assert.equal(x.scene, 'plan'); assert.equal(x.busy, false); assert.equal(x.mode, 'nav');
+  x.command('RIGHT'); x.done(); x.command('RIGHT'); x.done(); x.command('OPEN'); x.command('RIGHT'); assert.equal(x.spin, 1);
+  assert.equal(x.goTo('plan'), true); assert.equal(x.mode, 'nav'); assert.equal(x.spin, 0);
+  assert.equal(x.goTo('nada'), false); assert.equal(x.scene, 'plan');
+});
