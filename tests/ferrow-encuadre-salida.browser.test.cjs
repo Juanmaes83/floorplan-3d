@@ -31,6 +31,8 @@ async function abrir(dev){
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(90000)});
  return {ctx,page,errors};
 }
+// La luz de la Presentación (preset, entorno, intensidades, exposición y fondo) no cambia al exportar.
+const LUZ=()=>{const l=View3D.presentationLight;return {preset:l.preset,status:l.status,environment:l.environment,hemiColor:l.hemiColor,hemiGround:l.hemiGround,hemiIntensity:l.hemiIntensity,sunColor:l.sunColor,sunIntensity:l.sunIntensity,background:l.background,exposure:l.exposure};};
 const igualPose=(a,b,m)=>{assert.equal(a.aspect,b.aspect,m+' · aspecto');assert.equal(a.fov,b.fov,m+' · fov');
  for(const k of ['position','quaternion','target'])a[k].forEach((v,i)=>assert.ok(Math.abs(v-b[k][i])<1e-8,`${m} · ${k}`));};
 
@@ -39,6 +41,7 @@ for(const dev of DEVICES)
 test(`Encuadre de salida · ${dev.id}: guion 16:9, fotograma entero y exportación corta habitual y con apertura; la vista vuelve`,{timeout:budget(600000)},async t=>{
  const {ctx,page,errors}=await abrir(dev);t.after(()=>ctx.close());
  const film=await page.evaluate(()=>FloorPlanPresentationFilm.disponible());if(!film)sinH264(t,'exportación corta');
+ const luz0=await page.evaluate(LUZ);
  const r=await page.evaluate(async film=>{
   const F=FloorPlanPresentationFilm,Vw=View3D,before=Vw.presentationViewState().pose,canvas0=Vw.canvasState;
   // El guion se calcula con el aspecto del archivo: dentro de la salida, la cámara tiene 16:9 aunque la pantalla sea vertical.
@@ -57,6 +60,7 @@ test(`Encuadre de salida · ${dev.id}: guion 16:9, fotograma entero y exportaci�
    exportes[maqueta?'apertura':'habitual']={marks:enc.marks,frames:enc.frames,scriptMs:enc.scriptMs,width:enc.width,height:enc.height,duration:file.movieDurationSec};}
   return {before,after:Vw.presentationViewState().pose,canvas0,canvas1:Vw.canvasState,durante,cerrada,planes,
    fotograma:{w:f.width,h:f.height,shot:f.shot,dataUrl:f.dataUrl},exportes,salidaFinal:Vw.presentationOutputSize,busy:F.busy};},film);
+ assert.deepEqual(await page.evaluate(LUZ),luz0,'la luz de la Presentación vuelve');
  assert.ok(Math.abs(r.durante.aspect-16/9)<1e-12,'la cámara toma el aspecto del vídeo');
  assert.deepEqual(r.durante.buffer,[1280,720],'el lienzo se dibuja al tamaño del vídeo');
  assert.deepEqual(r.durante.salida,{w:1280,h:720});assert.equal(r.cerrada,null);assert.equal(r.salidaFinal,null);assert.equal(r.busy,false);
@@ -89,7 +93,7 @@ if(FULL)for(const dev of DEVICES)for(const modo of ['habitual','apertura'])
 test(`Encuadre de salida · MP4 completo ${modo} · ${dev.id}: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión`,{timeout:budget(1200000)},async t=>{
  const {ctx,page,errors}=await abrir(dev);t.after(()=>ctx.close());
  if(!await page.evaluate(()=>FloorPlanPresentationFilm.disponible())){t.skip('OMITIDO: sin H.264 en WebCodecs no hay MP4 cinematográfico');return;}
- const before=await page.evaluate(()=>View3D.presentationViewState().pose),canvas0=await page.evaluate(()=>View3D.canvasState);
+ const before=await page.evaluate(()=>View3D.presentationViewState().pose),canvas0=await page.evaluate(()=>View3D.canvasState),luz0=await page.evaluate(LUZ);
  await page.locator('#presentationVideo').click();await page.locator('#tourVideoDialog[open]').waitFor();
  await page.locator('input[name=tourVideoMode][value=cine]').check();
  const option=page.locator('#tourVideoMaqueta');if(modo==='apertura')await option.check();else await option.uncheck();
@@ -107,7 +111,11 @@ test(`Encuadre de salida · MP4 completo ${modo} · ${dev.id}: 1280 × 720, cap�
  assert.equal(bytes.length,r.bytes,'se descarga el mismo archivo que se revisó');
  t.diagnostic(`MP4 ${modo} ${dev.id}: ${r.frames} fotogramas · ${r.durationMs} ms (guion ${r.scriptMs} ms) · ${r.bytes} B · sha256 ${sha(bytes)}`);
  if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await fs.writeFile(path.join(SHOTS,`encuadre-${modo}-${dev.id}.mp4`),bytes);}
- await page.locator('#tourVideoClose').click();
+ await page.locator('#tourVideoClose').click();await page.waitForFunction(()=>!document.querySelector('#tourVideoDialog')?.open);
+ // Foco: vuelve a la acción que abrió el vídeo, fuera del diálogo (no se pierde en <body>).
+ const foco=await page.evaluate(()=>{const a=document.activeElement;return {id:a?.id||'',tag:a?.tagName,enDialogo:!!a?.closest?.('#tourVideoDialog'),texto:(a?.innerText||'').trim().slice(0,60)};});
+ t.diagnostic('foco tras cerrar: '+JSON.stringify(foco));assert.notEqual(foco.tag,'BODY','el foco vuelve a un control');assert.equal(foco.enDialogo,false);
+ assert.deepEqual(await page.evaluate(LUZ),luz0,'la luz de la Presentación vuelve');
  igualPose(await page.evaluate(()=>View3D.presentationViewState().pose),before,'pose tras grabar');
  assert.deepEqual(await page.evaluate(()=>View3D.canvasState),canvas0,'lienzo tras grabar');
  assert.deepEqual(errors,[]);
