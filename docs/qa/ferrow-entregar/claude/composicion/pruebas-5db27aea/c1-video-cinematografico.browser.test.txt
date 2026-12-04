@@ -1,0 +1,75 @@
+TAP version 13
+# Subtest: Apertura Maqueta · se ofrece en Cinematográfico y reutiliza las lecturas de la presentación · escritorio
+ok 1 - Apertura Maqueta · se ofrece en Cinematográfico y reutiliza las lecturas de la presentación · escritorio
+  ---
+  duration_ms: 127928.376409
+  type: 'test'
+  ...
+# Subtest: Apertura Maqueta · registro A/B en la maqueta real, cuatro etapas, cancelar y movimiento reducido
+ok 2 - Apertura Maqueta · registro A/B en la maqueta real, cuatro etapas, cancelar y movimiento reducido
+  ---
+  duration_ms: 48540.656922
+  type: 'test'
+  ...
+# Subtest: Apertura Maqueta · sin H.264 y en un edificio, la opción dice por qué no está
+ok 3 - Apertura Maqueta · sin H.264 y en un edificio, la opción dice por qué no está
+  ---
+  duration_ms: 23010.134787
+  type: 'test'
+  ...
+# vídeo «cine»: 31 s · Exportando 7 % · Del plano a la vivienda
+# vídeo «cine»: 61 s · Exportando 14 % · Del plano a la vivienda
+# vídeo «cine»: 92 s · Exportando 21 % · Del plano a la vivienda
+# vídeo «cine»: 122 s · Exportando 33 % · Entrar en Dormitorio principal
+# vídeo «cine»: 152 s · Exportando 40 % · Entrar en Dormitorio principal
+# vídeo «cine»: 184 s · Exportando 52 % · Salón
+# vídeo «cine»: 215 s · Exportando 54 % · Salón
+# vídeo «cine»: 245 s · Exportando 57 % · Salón
+# vídeo «cine»: 276 s · Exportando 59 % · Salón
+# vídeo «cine»: 306 s · Exportando 62 % · Salón
+# vídeo «cine»: 336 s · Exportando 64 % · Salón
+# vídeo «cine»: 367 s · Exportando 66 % · Salón
+# vídeo «cine»: 398 s · Exportando 68 % · Salón
+# vídeo «cine»: 428 s · Exportando 71 % · Salón
+# vídeo «cine»: 459 s · Exportando 73 % · Salón
+# vídeo «cine»: 489 s · Exportando 75 % · Salón
+# vídeo «cine»: 520 s · Exportando 78 % · Salón
+# vídeo «cine»: 550 s · Exportando 80 % · Salón
+# vídeo «cine»: 581 s · Exportando 83 % · Salón
+# vídeo «cine»: archivo en 588.2 s
+# C1 cine {"w":1280,"h":720,"fps":30,"ms":27567,"frames":827,"size":2891536,"type":"video/mp4","captions":5,"chapters":[{"stop":"apertura","label":"Del plano a la vivienda","atMs":0,"ratio":0},{"stop":"overview","label":"Vista general","atMs":6000,"ratio":0.2176515398846447},{"stop":"room:rom_master","label":"Dormitorio principal","atMs":11800,"ratio":0.4280480284398012},{"stop":"room:rom_living","label":"Salón","atMs":22929,"ratio":0.8317553596691697},{"stop":"overview","label":"Vista general","atMs":25129,"ratio":0.9115609242935394}],"entry":"prj_4f402a1180a9126b2f68935f22997bdb","elapsedMs":588182,"phases":82}
+# Subtest: C1-C · MP4 cinematográfico real: capítulos, descarga del archivo revisado, B4 vigente y retirada al cambiar la revisión
+ok 4 - C1-C · MP4 cinematográfico real: capítulos, descarga del archivo revisado, B4 vigente y retirada al cambiar la revisión
+  ---
+  duration_ms: 615853.043082
+  type: 'test'
+  ...
+# vídeo «cine»: 31 s · Exportando 7 % · Del plano a la vivienda
+# vídeo «cine»: 61 s · Exportando 14 % · Del plano a la vivienda
+# vídeo «cine»: 92 s · Exportando 21 % · Del plano a la vivienda
+# vídeo «cine»: 122 s · Exportando 33 % · Entrar en Dormitorio principal
+# vídeo «cine»: 152 s · Exportando 40 % · Entrar en Dormitorio principal
+# vídeo «cine»: 184 s · Exportando 52 % · Salón
+# vídeo «cine»: 215 s · Exportando 54 % · Salón
+# vídeo «cine»: 245 s · Exportando 57 % · Salón
+# vídeo «cine»: 276 s · Exportando 59 % · Salón
+# vídeo «cine»: 306 s · Exportando 62 % · Salón
+# vídeo «cine»: 336 s · Exportando 64 % · Salón
+# vídeo «cine»: 367 s · Exportando 66 % · Salón
+# vídeo «cine»: 398 s · Exportando 68 % · Salón
+# vídeo «cine»: 428 s · Exportando 71 % · Salón
+# vídeo «cine»: 459 s · Exportando 73 % · Salón
+# vídeo «cine»: 489 s · Exportando 75 % · Salón
+# vídeo «cine»: 520 s · Exportando 78 % · Salón
+# vídeo «cine»: 550 s · Exportando 80 % · Salón
+# vídeo «cine»: 581 s · Exportando 83 % · Salón
+# vídeo «cine»: archivo en 588.2 s
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 815713.035013

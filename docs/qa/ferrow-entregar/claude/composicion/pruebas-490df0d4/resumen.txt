@@ -1,0 +1,8 @@
+HEAD 490df0d4b34552a4a97a1108350f5f85fa85fa10 · árbol 13fdf35647b1a21227d93dbba33f7eefcded7768 · inicio 2026-12-04T19:40:22Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/ferrow-apertura.browser.test.cjs rc=0 206s # pass 3 # fail 0 # skipped 0 
+tests/ferrow-render-capitulos.browser.test.cjs rc=0 737s # pass 1 # fail 0 # skipped 0 
+FIN 2026-12-04T19:56:05Z
+--- FERROW_SIN_H264=1
+HEAD 490df0d4b34552a4a97a1108350f5f85fa85fa10 · árbol 13fdf35647b1a21227d93dbba33f7eefcded7768 · inicio 2026-12-04T19:56:05Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/ferrow-render-capitulos.browser.test.cjs rc=0 2s # pass 0 # fail 0 # skipped 1 
+FIN 2026-12-04T19:56:07Z

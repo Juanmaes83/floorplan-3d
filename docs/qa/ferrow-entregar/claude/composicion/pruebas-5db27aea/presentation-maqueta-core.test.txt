@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: proyectar = PerspectiveCamera.project de Three.js (misma cámara, mismos píxeles)
+ok 1 - proyectar = PerspectiveCamera.project de Three.js (misma cámara, mismos píxeles)
+  ---
+  duration_ms: 35.808059
+  type: 'test'
+  ...
+# Subtest: cubrir: el mismo recorte que el vídeo (escala para llenar, centrado)
+ok 2 - cubrir: el mismo recorte que el vídeo (escala para llenar, centrado)
+  ---
+  duration_ms: 0.62304
+  type: 'test'
+  ...
+# Subtest: lámina: abatida en el suelo hacia fuera, en su plano al plegarse; las marcas viajan con ella
+ok 3 - lámina: abatida en el suelo hacia fuera, en su plano al plegarse; las marcas viajan con ella
+  ---
+  duration_ms: 0.332707
+  type: 'test'
+  ...
+# Subtest: tiempo: dibujos → contorno → acabado → recorrido, determinista y monótono
+ok 4 - tiempo: dibujos → contorno → acabado → recorrido, determinista y monótono
+  ---
+  duration_ms: 1.789285
+  type: 'test'
+  ...
+# Subtest: tinta: bordes del render en tinta sobre papel; zonas planas, papel
+ok 5 - tinta: bordes del render en tinta sobre papel; zonas planas, papel
+  ---
+  duration_ms: 0.312783
+  type: 'test'
+  ...
+# Subtest: encaje: cabe con margen y nunca amplía
+ok 6 - encaje: cabe con margen y nunca amplía
+  ---
+  duration_ms: 0.128586
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82.78942
