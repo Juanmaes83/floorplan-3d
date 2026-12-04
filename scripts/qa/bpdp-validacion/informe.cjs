@@ -10,7 +10,9 @@ const ENT = ['movil-vertical-390x844', 'movil-horizontal-844x390', 'tableta-820x
 const sym = e => e === 'PASS' ? 'PASS' : e === 'FAIL' ? '**FAIL**' : 'NOT_RUN';
 let md = `# Matriz Blueprint 3D / Despiece 3D · ensayo sobre \`${r.sha.slice(0, 8)}\`\n\n`;
 md += `> ${r.etiqueta}. Generado con \`scripts/qa/bpdp-validacion/informe.cjs\` a partir de [\`matriz.json\`](matriz.json).\n\n`;
-md += `- **SHA:** \`${r.sha}\`\n- **Navegador:** ${r.navegador} · ${r.gpu}\n- **Fecha:** ${r.fecha}\n- **Totales:** ${Object.entries(r.totales).map(([k, v]) => `${k} ${v}`).join(' · ')}\n- **NOT_RUN en este entorno:** ${r.noEjecutado.join(', ')}\n\n`;
+md += `- **SHA:** \`${r.sha}\`\n- **Navegador:** ${r.navegador} · ${r.gpu}\n- **Fecha:** ${r.fecha}\n- **Totales:** ${Object.entries(r.totales).map(([k, v]) => `${k} ${v}`).join(' · ')}\n- **NOT_RUN en este entorno:** ${r.noEjecutado.join(', ')}\n`;
+if (r.ejecucion) md += `- **Esta ejecución** (decide el código de salida)${r.ejecucion.solo ? ` · BPDP_VAL_SOLO=${r.ejecucion.solo}` : ''}: ${r.ejecucion.filas} filas · ${Object.entries(r.ejecucion.totales).map(([k, v]) => `${k} ${v}`).join(' · ')}${r.ejecucion.fail.length ? ` · FAIL: ${r.ejecucion.fail.map(esc).join(' ; ')}` : ''}\n`;
+md += '\n';
 // Resumen: dimensión × (módulo · pantalla).
 const cols = []; for (const e of [...ENT, 'escritorio-1440x900']) for (const m of ['blueprint', 'despiece']) if (!cols.some(c => c.e === e && c.m === m)) cols.push({ e, m });
 const cell = (d, c) => { const f = r.matriz.filter(x => x.dimension === d && x.entorno === c.e && x.modulo === c.m && x.estado !== 'NOT_RUN'); if (!f.length) return '—'; const k = f.filter(x => x.estado === 'FAIL').length; return k ? `**${k} FAIL** / ${f.length}` : `${f.length}/${f.length}`; };

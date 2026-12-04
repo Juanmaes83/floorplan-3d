@@ -39,11 +39,14 @@ before(async () => {
 });
 after(async () => {
   // Una ejecución parcial (BPDP_VAL_SOLO) sustituye solo las filas de sus pruebas y conserva las demás del mismo SHA.
+  // «ejecucion» describe SOLO las filas de esta ejecución (la que decide el código de salida); «totales», la matriz combinada.
+  const cuenta = filas => filas.reduce((n, f) => (n[f.estado] = (n[f.estado] || 0) + 1, n), {});
+  const ejecucion = { solo: SOLO || null, pruebas: [...PRUEBA.hechas], filas: MATRIZ.length, totales: cuenta(MATRIZ), fail: MATRIZ.filter(f => f.estado === 'FAIL').map(f => `${f.modulo} · ${f.entorno} · ${f.comprobacion}: ${f.real}`) };
   let prev = null; try { prev = JSON.parse(fs.readFileSync(path.join(OUT, 'matriz.json'), 'utf8')); } catch { }
   if (prev && prev.sha === SHA) MATRIZ.unshift(...prev.matriz.filter(f => f.prueba && !PRUEBA.hechas.has(f.prueba)));
   const resumen = { sha: SHA, fecha: new Date().toISOString(), etiqueta: 'ENSAYO sobre este SHA · no es la aceptación visual', navegador: `Chromium ${browser?.version?.() || ''}`, gpu: 'SwiftShader (CPU)',
     noEjecutado: ['GPU física', 'Firefox', 'WebKit / Safari', 'teléfonos y tabletas físicos', 'impresión A3 física'],
-    totales: MATRIZ.reduce((n, f) => (n[f.estado] = (n[f.estado] || 0) + 1, n), {}), matriz: MATRIZ };
+    ejecucion, totales: cuenta(MATRIZ), matriz: MATRIZ };
   fs.writeFileSync(path.join(OUT, 'matriz.json'), JSON.stringify(resumen, null, 1) + '\n');
   await browser?.close(); await new Promise(r => server?.close(r));
 });
@@ -124,6 +127,19 @@ const VIEWPORTS = [
   { tag: 'escritorio-1440x900', width: 1440, height: 900 },
 ];
 const pulsa = (page, vp, sel) => vp.hasTouch ? page.locator(sel).first().tap() : page.locator(sel).first().click();
+// Toque (o clic) en el centro del elemento, por coordenadas de pantalla, sin el desplazamiento previo de locator.tap().
+const tocaEn = async (page, vp, loc) => { const b = await loc.boundingBox(); const x = b.x + b.width / 2, y = b.y + b.height / 2; vp.hasTouch ? await page.touchscreen.tap(x, y) : await page.mouse.click(x, y); };
+// Un ciclo abrir → volver desde la acción de origen. modo: 'toque' (Volver por coordenadas) o 'escape'. repintar: la tarjeta se
+// repinta justo después de pulsar abrir (la carrera que dejaba el origen desconectado y subía el botón al borde superior).
+async function cicloRetorno(page, vp, mod, { modo = 'toque', repintar = false } = {}) {
+  const open = await deliveryAction(page, `bpdpOpen-${mod}`); await open.scrollIntoViewIfNeeded(); await open.focus(); await page.waitForTimeout(150); const o0 = await origin(page);
+  if (repintar) await page.evaluate(id => { const f = e => { if (e.target.id !== id) return; document.removeEventListener('click', f, true); queueMicrotask(() => window.dispatchEvent(new Event('floorplan-view-ready'))); }; document.addEventListener('click', f, true); }, `bpdpOpen-${mod}`);
+  await tocaEn(page, vp, open); await page.waitForFunction(() => !!window.BPDP?.studio, null, { timeout: 120000 }); await page.waitForTimeout(400);
+  for (let i = 0; i < 6 && await page.evaluate(() => !!window.BPDP); i++) { if (modo === 'escape') await page.keyboard.press('Escape'); else await tocaEn(page, vp, page.locator('dialog.bpdp-host .top [data-a="back"]').first()); await page.waitForTimeout(300); }
+  await page.waitForFunction(() => window.BPDP === null, null, { timeout: 20000 }); await page.waitForTimeout(500);
+  const o1 = await origin(page); return { o0, o1, ok: o1.area === o0.area && o1.focus === o0.focus && Math.abs(o1.top - o0.top) <= 1 && JSON.stringify(o1.scroll) === JSON.stringify(o0.scroll) };
+}
+const trazaRetorno = c => `${c.o0.focus}@${c.o0.top}px/${c.o0.scroll[1]} → ${c.o1.focus}@${c.o1.top}px/${c.o1.scroll[1]}`;
 
 for (const vp of VIEWPORTS) for (const mod of ['blueprint', 'despiece']) {
   const nombre = `encuadre, paneles, capas, real y retorno · ${mod} · ${vp.tag}`;
@@ -246,6 +262,14 @@ for (const vp of VIEWPORTS) for (const mod of ['blueprint', 'despiece']) {
     F('retorno', 'misma posición en pantalla de la acción de origen', `${o0.top} px ±1`, `${o1.top} px`, Math.abs(o1.top - o0.top) <= 1);
     F('retorno', 'mismo desplazamiento de Entregar', JSON.stringify(o0.scroll), JSON.stringify(o1.scroll), JSON.stringify(o1.scroll) === JSON.stringify(o0.scroll));
     F('retorno', 'proyecto intacto', h0.slice(0, 12), (await projectHash(page)).slice(0, 12), (await projectHash(page)) === h0);
+    // 8 · Retorno repetido: foco, posición (±1 px) y desplazamiento iguales en cada vuelta (origen@top/desplazamiento de Entregar).
+    const toques = []; for (let i = 0; i < 3; i++) toques.push(await cicloRetorno(page, vp, mod));
+    F('retorno', `«Volver» ${vp.hasTouch ? 'tocado' : 'pulsado'} en sus coordenadas, 3 veces seguidas: mismo foco, posición y desplazamiento`, '3/3', `${toques.filter(c => c.ok).length}/3 · ${toques.map(trazaRetorno).join(' ; ')}`, toques.every(c => c.ok));
+    const rep = await cicloRetorno(page, vp, mod, { repintar: true });
+    F('retorno', 'con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento', 'igual', trazaRetorno(rep), rep.ok);
+    const esc = await cicloRetorno(page, vp, mod, { modo: 'escape' });
+    F('retorno', 'con Escape: mismo foco, posición y desplazamiento', 'igual', trazaRetorno(esc), esc.ok);
+    F('retorno', 'proyecto intacto tras los ciclos de retorno', h0.slice(0, 12), (await projectHash(page)).slice(0, 12), (await projectHash(page)) === h0);
     F('errores', 'sin errores de página', '0', errors.length ? errors.join(' | ') : '0', errors.length === 0);
   });
 }
@@ -309,4 +333,6 @@ for (const mod of ['despiece', 'blueprint']) {
 }
 
 // Una fila FAIL no detiene el recorrido: la matriz se completa y esta última prueba falla si alguna fila quedó en FAIL.
-test('matriz sin filas en FAIL', { skip: !!SOLO }, () => { const f = MATRIZ.filter(x => x.estado === 'FAIL'); assert.deepEqual(f.map(x => `${x.modulo} · ${x.entorno} · ${x.comprobacion}: ${x.real}`), []); });
+// También con BPDP_VAL_SOLO: se juzgan las filas de ESTA ejecución (la combinación con filas previas ocurre después, en after)
+// y el proceso sale con código distinto de cero. matriz.json se escribe en ambos casos.
+test('matriz sin filas en FAIL', () => { const f = MATRIZ.filter(x => x.estado === 'FAIL'); assert.deepEqual(f.map(x => `${x.modulo} · ${x.entorno} · ${x.comprobacion}: ${x.real}`), []); });
