@@ -87,3 +87,17 @@
 .dossier-cover-scope{margin-top:6px;font-size:.85em;color:#41504e}
 .dossier-client .dc-save-state{margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff4e5;color:#6b3d00;border:1px solid #f0c27b}
 .dossier-client .dc-save-state p{margin:0 0 6px}
+/* ENT-09/13 · piezas elegidas para el cliente: paleta (Materiales y acabados) y fachada (galería). */
+.dossier-piece{margin:0 0 18px;break-inside:avoid}.dossier-piece h3{margin:0 0 8px;font-size:17px}
+.dossier-paper .dossier-piece-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.dossier-paper .dossier-piece-gallery figure:first-child{grid-column:auto}
+.dossier-paper .dossier-palette .dossier-piece-gallery figure[data-role=board]{grid-column:1/-1}
+.dossier-piece-gallery figcaption strong{color:var(--d-accent,#2b3034)}
+.dossier-swatches{list-style:none;margin:10px 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:13px}
+.dossier-swatches li{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:start;gap:8px;min-width:0}.dossier-swatches li>span:last-child{min-width:0}.dossier-swatch-chip{flex:none;width:22px;height:22px;border-radius:4px;border:1px solid rgba(0,0,0,.18)}
+@media(max-width:700px){.dossier-paper .dossier-piece-gallery,.dossier-swatches{grid-template-columns:minmax(0,1fr)}}
+.dossier-client .dc-pieces{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line,#d9d6cf);border-radius:10px;background:#fff}
+.dossier-client .dc-pieces h3{margin:0 0 6px;font-size:15px}.dossier-client .dc-piece-list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+.dossier-client .dc-piece{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:8px;background:#f6f6f4}
+.dossier-client .dc-piece img{width:96px;height:66px;object-fit:cover;border-radius:4px;flex:none}
+.dossier-client .dc-piece>div{display:grid;gap:3px;min-width:0}.dossier-client .dc-piece.is-stale{background:#fff4e5}.dossier-client .dc-piece-state{font-size:.88em}
+.dossier-client .dc-piece .dc-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
