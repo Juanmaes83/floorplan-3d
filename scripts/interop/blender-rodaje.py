@@ -1104,7 +1104,7 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared):
     declared.append("rótulo fijo en pantalla: «Proyecto de demostración sobre entorno real · vivienda ficticia de RUBIK» y la atribución del terreno y la ortofoto")
 
 def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
-    """«Desde el paisaje»: la vivienda en su terreno real (MDT05 + ortofoto PNOA del ZIP), acercamiento a escala comprensible,
+    """«Desde el paisaje»: la vivienda en su terreno (malla de terreno y ortofoto del ZIP, p. ej. MDT05 + PNOA), acercamiento a escala comprensible,
     el acceso y el paso por la PUERTA REAL del modelo (rubik-estancias.json › entrance) hasta el interior. Sin crecimientos:
     la vivienda está completa. La cámara va a la altura de los ojos sobre el terreno real (rayo vertical), nunca bajo él."""
     from mathutils import Vector as V
@@ -1133,33 +1133,90 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     fps = TL["output"]["fps"]; S = {x["id"]: x["frames"] for x in TL["shots"]}
     door = R.to_blender(ent["centerMm"]["x"], ent["centerMm"]["y"], origin, 0); out = V((ent["outward"]["x"], -ent["outward"]["y"], 0)).normalized()
     terr = bpy.data.objects.get(info["object"]); dg = bpy.context.evaluated_depsgraph_get()
+    # Altura sobre el TERRENO (C3.3, 04/12): el rayo vertical se lanza solo contra la malla de terreno, no contra toda la escena
+    # (cubierta, árboles o rótulos daban cotas falsas). Fuera de la malla no hay cota (None).
+    from mathutils.bvhtree import BVHTree
+    TB = None
+    if terr:
+        ev = terr.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world
+        TB = BVHTree.FromPolygons([mw @ v.co for v in me.vertices], [list(q.vertices) for q in me.polygons]); ev.to_mesh_clear()
     def ground(p):
-        hit, loc, *_ = sc.ray_cast(dg, V((p.x, p.y, 2000.0)), V((0, 0, -1)))
-        return loc.z if hit else 0.0
-    def eye(p, above=1.6): q = V((p.x, p.y, 0)); return V((q.x, q.y, max(ground(q), 0.0 if (q - door).length < 1.2 else ground(q)) + above))
+        if TB is None:
+            hit, loc, *_ = sc.ray_cast(dg, V((p.x, p.y, 2000.0)), V((0, 0, -1))); return loc.z if hit else None
+        hit = TB.ray_cast(V((p.x, p.y, 2000.0)), V((0, 0, -1))); return hit[0].z if hit[0] is not None else None
+    def eye(p, above=1.6): g = ground(p); return V((p.x, p.y, (g if g is not None else 0.0) + above))
     pts = [o.matrix_world @ V(c) for o in bpy.data.objects if o.type == "MESH" and o.get("rubik_role") in ("room", "wall") for c in o.bound_box]
     lo = V([min(p[i] for p in pts) for i in range(3)]); hi = V([max(p[i] for p in pts) for i in range(3)]); ctr = V(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, h / 2)); diag = (hi - lo).length
     side = out.cross(V((0, 0, 1))).normalized()
-    far0 = ctr + out * diag * 6 + side * diag * 2 + V((0, 0, diag * 5)); far1 = ctr + out * diag * 3.2 + side * diag * .8 + V((0, 0, diag * 2.2))
-    acc = eye(door + out * 9 + side * 1.5, 1.7); near = eye(door + out * 2.4, 1.6); thr = V((door.x, door.y, 1.55)) + out * 0.2; inside = V((door.x, door.y, 1.5)) - out * 3.2
+    # Holgura al EDIFICIO (C3.3, 04/12): con el emplazamiento sintético la clave de acceso, desplazada 1,5 m hacia un lado, hacía
+    # que la curva rozara (0,13 m) la esquina de un muro saliente junto a una entrada en rincón. Se construye la trayectoria con
+    # el desplazamiento lateral a un lado, al otro y centrado, y se elige la que más se aleja de muros, huecos, techos y suelos
+    # antes del tramo de la puerta (se conserva el lado original si ya guarda 1 m).
+    def _rol(o):
+        while o is not None:
+            if o.get("rubik_role"): return o.get("rubik_role")
+            o = o.parent
+    EV = []; EF = []
+    for o in bpy.data.objects:
+        if o.type == "MESH" and not o.hide_render and _rol(o) in ("wall", "room", "ceiling", "roof", "opening", "opening-leaf", "fixture"):
+            ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world; n0 = len(EV)
+            EV.extend(mw @ v.co for v in me.vertices); EF.extend([n0 + j for j in q.vertices] for q in me.polygons); ev.to_mesh_clear()
+    EB = BVHTree.FromPolygons(EV, EF) if EF else None
+    def pchip(ts, ys):
+        n = len(ts); hh = [ts[i + 1] - ts[i] for i in range(n - 1)]; d = [(ys[i + 1] - ys[i]) / hh[i] for i in range(n - 1)]; m = [0.0] * n
+        for i in range(1, n - 1):
+            if d[i - 1] * d[i] > 0:
+                w1, w2 = 2 * hh[i] + hh[i - 1], hh[i] + 2 * hh[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+        def f(x):
+            k = max(0, min(n - 2, next((i for i in range(n - 1) if x <= ts[i + 1]), n - 2))); t = (x - ts[k]) / hh[k]; t2, t3 = t * t, t * t * t
+            return (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * hh[k] * m[k] + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * hh[k] * m[k + 1]
+        return f
+    MIN_TERRENO, VENT = 1.5, 12
+    fuera_huella = lambda p: not (lo.x - .3 <= p.x <= hi.x + .3 and lo.y - .3 <= p.y <= hi.y + .3)
+    thr = V((door.x, door.y, 1.55)) + out * 0.2; inside = V((door.x, door.y, 1.5)) - out * 3.2
     tdoor = V((door.x, door.y, 1.15)); tin = V((door.x, door.y, 1.3)) - out * 9
-    K = [(0, far0, ctr, 30), (S["site"][1], far1, ctr, 32), (S["approach"][1], acc, tdoor + V((0, 0, .6)), 26), (S["access"][1], near, tdoor, 24),
-         (S["door"][1], thr, tin, 20), (nframes - 1, inside, tin + side * 2.5, 18)]
-    def cr(p0, p1, p2, p3, t): return .5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3)
+    def trayectoria(sg):
+        far0 = ctr + out * diag * 6 + side * (sg * diag * 2) + V((0, 0, diag * 5)); far1 = ctr + out * diag * 3.2 + side * (sg * diag * .8) + V((0, 0, diag * 2.2))
+        acc = eye(door + out * 9 + side * (sg * 1.5), 1.7); near = eye(door + out * 2.4, 1.6)
+        K = [(0, far0, ctr, 30), (S["site"][1], far1, ctr, 32), (S["approach"][1], acc, tdoor + V((0, 0, .6)), 26), (S["access"][1], near, tdoor, 24),
+             (S["door"][1], thr, tin, 20), (nframes - 1, inside, tin + side * 2.5, 18)]
+        ts = [k[0] for k in K]; curva = {idx: [pchip(ts, [k[idx][j] for k in K]) for j in range(3)] for idx in (1, 2)}
+        TAB = {idx: [V([c(f) for c in curva[idx]]) for f in range(nframes)] for idx in (1, 2)}
+        falta = []
+        for f in range(nframes):
+            p = TAB[1][f]; g = ground(p) if fuera_huella(p) else None
+            falta.append(max(0.0, g + MIN_TERRENO - p.z) if g is not None else 0.0)
+        mx = [max(falta[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
+        eleva = [sum(mx[max(0, f - VENT):f + VENT + 1]) / len(mx[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
+        for f in range(nframes): TAB[1][f] = TAB[1][f] + V((0, 0, eleva[f]))
+        dmin = min((d for d in (EB.find_nearest(TAB[1][f])[3] for f in range(S["door"][0])) if d is not None), default=99.0) if EB else 99.0
+        return K, TAB, eleva, dmin
+    # Trayectoria (C3.3, 04/12; reproducción de Codex sobre fa9b2127: 60 fotogramas bajo el terreno, 278–337, mínimo −1,041 m):
+    # Catmull-Rom tomaba en «acc» la tangente hacia «far1» (34 m más alto) y se hundía entre «acc» y «near», que están a la altura
+    # de los ojos. Ahora cada eje se interpola con un cúbico monótono (Fritsch–Carlson, sin rebasar las claves vecinas; tangente
+    # nula en los extremos = arranque y llegada suaves) y, fuera de la huella del edificio, se garantiza por fotograma una
+    # altura mínima sobre la malla de terreno. La elevación necesaria se suaviza (máximo móvil y media móvil de ±12 fotogramas),
+    # de modo que nunca queda por debajo del mínimo y no introduce quiebros.
+    cands = {sg: trayectoria(sg) for sg in (1, -1, 0)}
+    sg = 1 if cands[1][3] >= 1.0 else max(cands, key=lambda k: cands[k][3])
+    K, TAB, eleva, dmin_edif = cands[sg]
     def at(f, idx):
+        if idx < 3: return TAB[idx][max(0, min(nframes - 1, int(round(f))))].copy()
         for k in range(len(K) - 1):
             if K[k][0] <= f <= K[k + 1][0]:
-                t = (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]); t = t * t * (3 - 2 * t) if k in (0, len(K) - 2) else t
-                g = lambda j: K[min(max(j, 0), len(K) - 1)][idx]
-                return cr(g(k - 1), g(k), g(k + 1), g(k + 2), t) if idx < 3 else g(k) + (g(k + 1) - g(k)) * t
-        return K[-1][idx]
+                t = (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]); return K[k][3] + (K[k + 1][3] - K[k][3]) * t
+        return K[-1][3]
     for f in range(0, nframes, 6): cd.lens = at(f, 3); cd.keyframe_insert("lens", frame=f)
     cd.clip_start = .05; cd.clip_end = diag * 60
     rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared)
-    bajo = [f for f in range(nframes) if (lambda p: (p - door).length > 1.5 and p.z < ground(p) + 0.4)(at(f, 1))]
+    alt = [(f, TAB[1][f].z - g) for f in range(nframes) for g in [ground(TAB[1][f])] if g is not None and fuera_huella(TAB[1][f])]
+    bajo = [f for f, a in alt if a < 0.4]; elevados = [f for f in range(nframes) if eleva[f] > 1e-4]
     sc.render.use_persistent_data = True
-    declared.append(f"Desde el paisaje: terreno MDT05 y ortofoto PNOA del ZIP ({info['vertices']} vértices, cotas {info['zMin']:.1f}–{info['zMax']:.1f} m sobre la cota cero del modelo); atribución: {' · '.join(info['attributions'])}")
-    declared.append(f"puerta real del modelo «{ent['openingId']}» ({ent['widthMm']} × {ent['heightMm']} mm), cruzada en el tramo «door»; la cámara va a 1,6–1,7 m sobre el terreno real; fotogramas con la cámara a menos de 0,4 m del suelo: {len(bajo)}")
+    fuente = lambda k: (json.loads(terr.get(k) or "null") or {}).get("sourceName") if terr else None
+    declared.append(f"Desde el paisaje: terreno «{fuente('rubik_source_terrain') or 'del ZIP'}» y ortofoto «{fuente('rubik_source_orthophoto') or 'del ZIP'}» del ZIP ({info['vertices']} vértices, cotas {info['zMin']:.1f}–{info['zMax']:.1f} m sobre la cota cero del modelo); atribución: {' · '.join(info['attributions'])}")
+    declared.append(f"puerta real del modelo «{ent['openingId']}» ({ent['widthMm']} × {ent['heightMm']} mm), cruzada entre los tramos «door» e «inside»; altura sobre la malla de terreno fuera de la huella: mínima {min((a for _, a in alt), default=float('nan')):.2f} m (garantía {MIN_TERRENO} m), {len(elevados)} fotogramas elevados hasta {max(eleva):.2f} m; fotogramas a menos de 0,4 m del terreno: {len(bajo)}; sin terreno debajo: {nframes - len([1 for f in range(nframes) if not fuera_huella(TAB[1][f]) or ground(TAB[1][f]) is not None])}")
+    nom = {1: "a la izquierda de la puerta mirando desde fuera", -1: "a la derecha de la puerta mirando desde fuera", 0: "en el eje de la puerta"}
+    declared.append(f"acceso {nom[sg]}: distancia mínima de la cámara al edificio antes del tramo «door» {dmin_edif:.2f} m (alternativas: " + ", ".join(f"{nom[k]} {cands[k][3]:.2f} m" for k in cands if k != sg) + ")")
     declared.append("la parcela catastral no está en el ZIP (licencia restringida) y no aparece en el vídeo")
     return lambda f: (at(f, 1), at(f, 2))
 

@@ -3,8 +3,13 @@
 #     = cámara bajo el terreno.
 #  2. EDIFICIO: distancia mínima del ojo a la geometría construida (muros, suelos, techos, cubierta, huecos y hojas) y si el ojo
 #     está DENTRO de la huella (sobre un suelo de estancia y por debajo de la altura de muro).
-#  3. PASO POR LA PUERTA: en cada cambio fuera → dentro, el segmento entre fotogramas debe cortar el plano del hueco real de
-#     la entrada (rubik-estancias.json › entrance) dentro de su anchura y altura.
+#  3. PASO POR LA PUERTA: sobre TODA la serie se sigue la distancia con signo del ojo al plano medio del hueco real de la
+#     entrada (rubik-estancias.json › entrance: normal «outward», anchura widthMm y altura heightMm; centro lateral y cota de
+#     suelo tomados de las mallas del hueco con su rubik_id). Cada cambio de signo es un cruce del plano; el punto de corte se
+#     compara con el rectángulo del hueco (márgenes lateral y superior en metros). Además, cada tramo entre fotogramas se
+#     lanza como rayo contra la geometría construida: si la corta, la cámara atraviesa un muro, una hoja u otro elemento.
+#     Corrección del 04/12 (Codex, reproducción de fa9b2127): el cambio de huella llega fotogramas después de cruzar el plano,
+#     así que el cruce ya no se busca solo en ese cambio.
 # Además: fracción del encuadre tapada a menos de 1,5 m, por rol (16×9 rayos), como medir-camara.py.
 # uso: blender --background --factory-startup --python medir-paisaje.py -- <argumentos del kit> --medir-kit <kit> --medir-salida <json>
 #   La carpeta de salida del kit debe estar vacía (el kit reanuda). Código 1 si no se mide ningún fotograma.
@@ -36,18 +41,20 @@ def rol(o):
         o = o.parent
     return None
 
-def bvh(objs, dg):
+def bvh(objs, dg, etiquetas=None):
     V, F = [], []
     for o in objs:
         ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world; n0 = len(V)
-        V.extend(mw @ v.co for v in me.vertices); F.extend([n0 + j for j in p.vertices] for p in me.polygons); ev.to_mesh_clear()
+        V.extend(mw @ v.co for v in me.vertices); F.extend([n0 + j for j in p.vertices] for p in me.polygons)
+        if etiquetas is not None: etiquetas.extend([f"{rol(o)}:{o.get('rubik_id') or o.name}"] * len(me.polygons))
+        ev.to_mesh_clear()
     return BVHTree.FromPolygons(V, F) if F else None
 
 def preparar(dg):
     global H_MURO
     mallas = [o for o in bpy.data.objects if o.type == "MESH" and not o.hide_render]
     B["terreno"] = bvh([o for o in mallas if rol(o) == "site-terrain"], dg)
-    B["edificio"] = bvh([o for o in mallas if rol(o) in EDIFICIO], dg)
+    B["edificioCaras"] = []; B["edificio"] = bvh([o for o in mallas if rol(o) in EDIFICIO], dg, B["edificioCaras"])
     B["suelos"] = bvh([o for o in mallas if rol(o) == "room"], dg)
     muros = [o.matrix_world @ Vector(c) for o in mallas if rol(o) == "wall" for c in o.bound_box]
     H_MURO = max(p.z for p in muros) if muros else 3.0
@@ -67,9 +74,10 @@ def medir():
     if B["terreno"]:
         hit = B["terreno"].ray_cast(Vector((o.x, o.y, o.z + 1000.0)), Vector((0, 0, -1)))
         if hit[0] is not None: alt = round(o.z - hit[0].z, 3)
-    dist = None
+    dist = cerca = None
     if B["edificio"]:
-        nn = B["edificio"].find_nearest(o); dist = round(nn[3], 3) if nn[0] is not None else None
+        nn = B["edificio"].find_nearest(o)
+        if nn[0] is not None: dist = round(nn[3], 3); cerca = B["edificioCaras"][nn[2]]
     dentro = False
     if B["suelos"]:
         hit = B["suelos"].ray_cast(Vector((o.x, o.y, o.z + 0.01)), Vector((0, 0, -1)))
@@ -81,7 +89,7 @@ def medir():
             ok, loc, _n, _i, ob, _m = sc.ray_cast(dg, o, w)
             if ok and (loc - o).length < CERCA: k = rol(ob) or "otro"; roles[k] = roles.get(k, 0) + 1
     FILAS.append({"f": sc.frame_current, "ojo": [round(c, 3) for c in o], "cabeceoDeg": round(math.degrees(math.asin(max(-1, min(1, d.z)))), 2),
-                  "alturaTerrenoM": alt, "distEdificioM": dist, "dentro": dentro,
+                  "alturaTerrenoM": alt, "distEdificioM": dist, "elementoCercano": cerca, "dentro": dentro,
                   "tapado15": round(sum(roles.values()) / n, 3), "tapado15PorRol": {k: round(c / n, 3) for k, c in roles.items()}})
 
 class _Render:
@@ -89,43 +97,72 @@ class _Render:
         medir(); open(bpy.context.scene.render.filepath, "wb").write(PNG); return {"FINISHED"}
 bpy.ops.render = _Render()
 
-def cruce(p, q):
-    """Punto donde el segmento p→q corta el plano vertical medio del hueco de la puerta, y si cae dentro del hueco."""
-    if "puerta" not in B: return None
-    lo, hi = B["puerta"]; c = Vector([(lo[k] + hi[k]) / 2 for k in range(3)]); dx, dy = hi[0] - lo[0], hi[1] - lo[1]
-    nrm = Vector((1, 0, 0)) if dx < dy else Vector((0, 1, 0))  # el hueco es delgado en la dirección del grosor del muro
-    P, Q = Vector(p), Vector(q); den = (Q - P).dot(nrm)
-    if abs(den) < 1e-9: return {"corta": False}
-    t = (c - P).dot(nrm) / den
-    if not 0 <= t <= 1: return {"corta": False, "t": round(t, 3)}
-    X = P.lerp(Q, t); tol = .02
-    dentro = all(lo[k] - tol <= X[k] <= hi[k] + tol for k in range(3) if abs(nrm[k]) < .5)
-    return {"corta": True, "punto": [round(v, 3) for v in X], "dentroDelHueco": dentro}
+def plano_puerta():
+    """Plano medio del hueco real: centro lateral y cota de suelo de sus mallas; normal hacia fuera; anchura y altura declaradas."""
+    if "puerta" not in B or not ENT: return None
+    lo, hi = B["puerta"]; c = Vector(((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]))
+    n = Vector((ENT["outward"]["x"], -ENT["outward"]["y"], 0)).normalized(); s = n.cross(Vector((0, 0, 1))).normalized()
+    return c, n, s, ENT["widthMm"] / 1000, ENT["heightMm"] / 1000
+
+def cruces_plano(filas):
+    """Todos los cruces del plano del hueco en la serie (cambio de signo de la distancia con signo), con el punto de corte
+    respecto al rectángulo del hueco."""
+    pp = plano_puerta()
+    if not pp: return []
+    c, n, s, w, H = pp; res = []
+    for a, b in zip(filas, filas[1:]):
+        P, Q = Vector(a["ojo"]), Vector(b["ojo"]); d0, d1 = (P - c).dot(n), (Q - c).dot(n)
+        if (d0 > 0) == (d1 > 0): continue
+        t = d0 / (d0 - d1); X = P.lerp(Q, t); lat = (X - c).dot(s); alt = X.z - c.z
+        mlat, msup, minf = w / 2 - abs(lat), H - alt, alt
+        res.append({"de": a["f"], "a": b["f"], "sentido": "entra" if d1 <= 0 else "sale", "punto": [round(v, 3) for v in X],
+                    "lateralM": round(lat, 3), "alturaSobreUmbralM": round(alt, 3), "margenLateralM": round(mlat, 3),
+                    "margenSuperiorM": round(msup, 3), "dentroDelHueco": mlat > 0 and msup > 0 and minf > 0})
+    return res
+
+def atraviesa(filas):
+    """Tramos entre fotogramas que cortan geometría construida (rayo del ojo de un fotograma al del siguiente)."""
+    T = B.get("edificio"); res = []
+    if not T: return res
+    for a, b in zip(filas, filas[1:]):
+        P, Q = Vector(a["ojo"]), Vector(b["ojo"]); L = (Q - P).length
+        if L < 1e-6: continue
+        hit = T.ray_cast(P, (Q - P) / L, L)
+        if hit[0] is not None: res.append({"de": a["f"], "a": b["f"], "elemento": B["edificioCaras"][hit[2]], "punto": [round(v, 3) for v in hit[0]]})
+    return res
 
 try:
     runpy.run_path(KIT, run_name="__main__")
 finally:
-    cruces = []
-    for p, q in zip(FILAS, FILAS[1:]):
-        if p["dentro"] != q["dentro"]:
-            cruces.append({"de": p["f"], "a": q["f"], "sentido": "entra" if q["dentro"] else "sale", "puerta": cruce(p["ojo"], q["ojo"])})
+    huella = [{"de": p["f"], "a": q["f"], "sentido": "entra" if q["dentro"] else "sale"} for p, q in zip(FILAS, FILAS[1:]) if p["dentro"] != q["dentro"]]
+    cruces = cruces_plano(FILAS); paso = atraviesa(FILAS)
+    entradas = [c for c in cruces if c["sentido"] == "entra"]; primera = entradas[0] if entradas else None
     alt = [x["alturaTerrenoM"] for x in FILAS if x["alturaTerrenoM"] is not None and not x["dentro"]]
-    primera_entrada = next((c for c in cruces if c["sentido"] == "entra"), None)
+    fuera = [x for x in FILAS if primera and x["f"] <= primera["de"]]
+    sin_alt = [x["f"] for x in FILAS if x["alturaTerrenoM"] is None and not x["dentro"]]
     res = {"kit": KIT, "argumentos": extra, "rejilla": [NX, NY], "cercaM": CERCA, "contactoM": CONTACTO, "alturaMuroM": H_MURO,
            "entrada": ENT, "puertaBBox": B.get("puerta"), "puertaPiezas": B.get("puertaPiezas"), "fotogramas": len(FILAS),
+           "plano": (lambda pp: pp and {"centro": [round(v, 3) for v in pp[0]], "normalFuera": [round(v, 3) for v in pp[1]], "anchoM": pp[3], "altoM": pp[4]})(plano_puerta()),
            "resumen": {
                "alturaTerrenoMinM_fuera": min(alt) if alt else None,
+               "fotogramasSinTerrenoDebajo_fuera": sin_alt,
                "fotogramasBajoTerreno": [x["f"] for x in FILAS if x["alturaTerrenoM"] is not None and x["alturaTerrenoM"] < 0],
                "fotogramasAMenosDe04mDelTerreno_fuera": [x["f"] for x in FILAS if x["alturaTerrenoM"] is not None and x["alturaTerrenoM"] < .4 and not x["dentro"]],
-               "distEdificioMinM_fuera": min((x["distEdificioM"] for x in FILAS if not x["dentro"] and x["distEdificioM"] is not None), default=None),
+               "distEdificioMinM_antesDelCruce": min((x["distEdificioM"] for x in fuera if x["distEdificioM"] is not None), default=None),
                "fotogramasContactoEdificio": [x["f"] for x in FILAS if x["distEdificioM"] is not None and x["distEdificioM"] < CONTACTO],
-               "cruces": cruces,
-               "primeraEntrada": primera_entrada,
-               "entraSoloPorLaPuerta": bool(cruces) and all(c["sentido"] == "entra" and (c["puerta"] or {}).get("dentroDelHueco") for c in cruces),
-               "dentroAntesDeLaPuerta": [x["f"] for x in FILAS if x["dentro"] and primera_entrada and x["f"] <= primera_entrada["de"]],
+               "contactoPorElemento": (lambda L: {e: [min(L[e]), max(L[e]), len(L[e])] for e in L})(
+                   {e: [x["f"] for x in FILAS if x["elementoCercano"] == e and x["distEdificioM"] is not None and x["distEdificioM"] < CONTACTO] for e in {x["elementoCercano"] for x in FILAS if x["distEdificioM"] is not None and x["distEdificioM"] < CONTACTO}}),
+               "crucesPlanoPuerta": cruces,
+               "primeraEntrada": primera,
+               "tramosQueAtraviesanGeometria": paso,
+               "cambiosHuella": huella,
+               "dentroDeLaHuellaAntesDelCruce": [x["f"] for x in fuera if x["dentro"]],
+               "entradasHuellaAntesDelCruce": [h for h in huella if h["sentido"] == "entra" and (not primera or h["a"] <= primera["de"])],
+               "entraSoloPorLaPuerta": bool(cruces) and len(cruces) == 1 and cruces[0]["sentido"] == "entra" and cruces[0]["dentroDelHueco"]
+                                       and not paso and not [x for x in fuera if x["dentro"]],
                "tapado15Max": max((x["tapado15"] for x in FILAS), default=None)},
            "serie": FILAS}
     json.dump(res, open(SALIDA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(json.dumps({"medidos": len(FILAS), "salida": SALIDA, "cruces": len(cruces)}))
+    print(json.dumps({"medidos": len(FILAS), "salida": SALIDA, "crucesPlano": len(cruces), "atraviesa": len(paso)}))
 if not FILAS:
     raise SystemExit("medir-paisaje: ningún fotograma medido (¿carpeta de salida con fotogramas de una tanda anterior?); usa una carpeta vacía")
