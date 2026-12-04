@@ -1,8 +1,8 @@
 {
  "zip": "rubik-escena-blender-prj_demo-entorno-sintetico.zip",
- "manifestSha256": "a5b58d9566929d810c88828b213218c5d8394afc03d4f7f9e74ae2d2b46390e1",
- "guionSha256": "c1c824b1d8d0e3e9300d3496957401b86d7095452e2a50767b3b148238fb643a",
- "kitSha256": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+ "manifestSha256": "8a160b3d29ae93381d9ed7972f6ce8e6afb755723b6cd9662e0848806e88fa39",
+ "guionSha256": "ca2b3a9c6e5b472c30c733c715c431537d2d36ef66f2afa52ce4f52c58dc806f",
+ "kitSha256": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
  "muestra": {
   "shots": [
    "access",
@@ -39,8 +39,8 @@
    "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
    "ok": true,
    "detalle": [
-    "da9849b670c842c28bc170fed44f381bd33a6122d641a8605e71093aef9eb618",
-    "da9849b670c842c28bc170fed44f381bd33a6122d641a8605e71093aef9eb618"
+    "76de6bb97b4031fa72c82526890ec87ddf5b306c15157cdd5033d8c078a2769e",
+    "76de6bb97b4031fa72c82526890ec87ddf5b306c15157cdd5033d8c078a2769e"
    ]
   },
   {
@@ -68,20 +68,20 @@
    "detalle": {
     "guion": {
      "projectId": "prj_demo-entorno-sintetico",
-     "entryId": "prj_6b16a20d19d548b1a44e7c1393b8157c",
-     "updatedAt": "2026-12-04T10:24:15.971Z"
+     "entryId": "prj_6a6dd71dc57c4b33aae7b0c61d57154a",
+     "updatedAt": "2026-12-04T12:26:49.570Z"
     },
     "app": {
      "projectId": "prj_demo-entorno-sintetico",
-     "entryId": "prj_6b16a20d19d548b1a44e7c1393b8157c",
-     "updatedAt": "2026-12-04T10:24:15.971Z"
+     "entryId": "prj_6a6dd71dc57c4b33aae7b0c61d57154a",
+     "updatedAt": "2026-12-04T12:26:49.570Z"
     }
    }
   },
   {
    "comprobacion": "manifiesto: huella del guion = el guion del ZIP",
    "ok": true,
-   "detalle": "c1c824b1d8d0e3e9300d3496957401b86d7095452e2a50767b3b148238fb643a"
+   "detalle": "ca2b3a9c6e5b472c30c733c715c431537d2d36ef66f2afa52ce4f52c58dc806f"
   },
   {
    "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
@@ -95,8 +95,8 @@
    "comprobacion": "kit del ZIP = kit de la candidata (byte a byte)",
    "ok": true,
    "detalle": {
-    "zip": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
-    "candidata": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74"
+    "zip": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
+    "candidata": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647"
    }
   },
   {

@@ -9,7 +9,14 @@
     233
    ],
    "fraccionMax": 0.2865,
-   "peorInclinacionDeg": 50.02
+   "peorInclinacionDeg": 50.02,
+   "vacioBajoHorizonteVisible": {
+    "fotogramas": 239,
+    "tramo": [
+     0,
+     238
+    ]
+   }
   },
   "giroMiradaMaxDegPorFotograma": {
    "max": 0.384,
@@ -58,6 +65,8 @@
     "giroMiradaMaxDegPorFotograma": 0.267,
     "alturaTerrenoMinM": 34.417,
     "sinTerrenoDebajo": 50,
+    "fotogramasConVacioBajoHorizonte": 96,
+    "crestaMinDeg_siVisibleArriba": -20.0,
     "tapado15Max": 0.0
    },
    "approach": {
@@ -66,6 +75,8 @@
     "giroMiradaMaxDegPorFotograma": 0.441,
     "alturaTerrenoMinM": 1.7,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 143,
+    "crestaMinDeg_siVisibleArriba": -17.9983,
     "tapado15Max": 0.0
    },
    "access": {
@@ -74,6 +85,8 @@
     "giroMiradaMaxDegPorFotograma": 0.285,
     "alturaTerrenoMinM": 1.6,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.8482,
     "tapado15Max": 0.236
    },
    "door": {
@@ -82,6 +95,8 @@
     "giroMiradaMaxDegPorFotograma": 0.341,
     "alturaTerrenoMinM": 1.55,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 1.1047,
     "tapado15Max": 0.625
    },
    "inside": {
@@ -90,32 +105,38 @@
     "giroMiradaMaxDegPorFotograma": 0.343,
     "alturaTerrenoMinM": 1.5,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 1.0793,
     "tapado15Max": 0.312
    }
   }
  },
  "llano-despues": {
-  "kit": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+  "kit": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
   "fotogramas": 600,
   "bordeDeMalla": {
    "fotogramas": 0,
    "tramo": null,
    "fraccionMax": 0.0,
-   "peorInclinacionDeg": null
+   "peorInclinacionDeg": null,
+   "vacioBajoHorizonteVisible": {
+    "fotogramas": 0,
+    "tramo": null
+   }
   },
   "giroMiradaMaxDegPorFotograma": {
-   "max": 1.176,
-   "f": 244,
+   "max": 1.189,
+   "f": 245,
    "fotogramasPorEncimaDe15": []
   },
   "fotograma0": {
    "ojo": [
     -38.0,
     -12.67,
-    38.75
+    40.08
    ],
-   "cabeceoDeg": -43.0,
-   "alturaSobreTerrenoM": 35.68,
+   "cabeceoDeg": -44.0,
+   "alturaSobreTerrenoM": 37.01,
    "sinTerrenoDebajo": false
   },
   "bajoTerreno": 0,
@@ -147,25 +168,31 @@
    "site": {
     "fotogramasConBordeDeMalla": 0,
     "fraccionBordeMax": 0.0,
-    "giroMiradaMaxDegPorFotograma": 0.222,
-    "alturaTerrenoMinM": 35.684,
+    "giroMiradaMaxDegPorFotograma": 0.265,
+    "alturaTerrenoMinM": 36.642,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": null,
     "tapado15Max": 0.0
    },
    "approach": {
     "fotogramasConBordeDeMalla": 0,
     "fraccionBordeMax": 0.0,
-    "giroMiradaMaxDegPorFotograma": 1.181,
+    "giroMiradaMaxDegPorFotograma": 1.19,
     "alturaTerrenoMinM": 1.7,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.0166,
     "tapado15Max": 0.0
    },
    "access": {
     "fotogramasConBordeDeMalla": 0,
     "fraccionBordeMax": 0.0,
-    "giroMiradaMaxDegPorFotograma": 0.566,
+    "giroMiradaMaxDegPorFotograma": 0.655,
     "alturaTerrenoMinM": 1.6,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.847,
     "tapado15Max": 0.236
    },
    "door": {
@@ -174,6 +201,8 @@
     "giroMiradaMaxDegPorFotograma": 0.341,
     "alturaTerrenoMinM": 1.55,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 1.1047,
     "tapado15Max": 0.625
    },
    "inside": {
@@ -182,6 +211,8 @@
     "giroMiradaMaxDegPorFotograma": 0.343,
     "alturaTerrenoMinM": 1.5,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 1.0793,
     "tapado15Max": 0.312
    }
   }
@@ -196,7 +227,14 @@
     239
    ],
    "fraccionMax": 0.2865,
-   "peorInclinacionDeg": 50.02
+   "peorInclinacionDeg": 50.02,
+   "vacioBajoHorizonteVisible": {
+    "fotogramas": 245,
+    "tramo": [
+     0,
+     244
+    ]
+   }
   },
   "giroMiradaMaxDegPorFotograma": {
    "max": 0.466,
@@ -245,6 +283,8 @@
     "giroMiradaMaxDegPorFotograma": 0.3,
     "alturaTerrenoMinM": 34.419,
     "sinTerrenoDebajo": 50,
+    "fotogramasConVacioBajoHorizonte": 96,
+    "crestaMinDeg_siVisibleArriba": -20.0,
     "tapado15Max": 0.0
    },
    "approach": {
@@ -253,6 +293,8 @@
     "giroMiradaMaxDegPorFotograma": 0.424,
     "alturaTerrenoMinM": 1.701,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 149,
+    "crestaMinDeg_siVisibleArriba": -18.0004,
     "tapado15Max": 0.0
    },
    "access": {
@@ -261,6 +303,8 @@
     "giroMiradaMaxDegPorFotograma": 0.296,
     "alturaTerrenoMinM": 1.5,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.5071,
     "tapado15Max": 0.236
    },
    "door": {
@@ -269,6 +313,8 @@
     "giroMiradaMaxDegPorFotograma": 0.511,
     "alturaTerrenoMinM": 1.41,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.8516,
     "tapado15Max": 0.667
    },
    "inside": {
@@ -277,32 +323,38 @@
     "giroMiradaMaxDegPorFotograma": 0.351,
     "alturaTerrenoMinM": 1.415,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 1.0819,
     "tapado15Max": 0.312
    }
   }
  },
  "monticulo-despues": {
-  "kit": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+  "kit": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
   "fotogramas": 600,
   "bordeDeMalla": {
    "fotogramas": 0,
    "tramo": null,
    "fraccionMax": 0.0,
-   "peorInclinacionDeg": null
+   "peorInclinacionDeg": null,
+   "vacioBajoHorizonteVisible": {
+    "fotogramas": 0,
+    "tramo": null
+   }
   },
   "giroMiradaMaxDegPorFotograma": {
-   "max": 1.103,
-   "f": 245,
+   "max": 1.088,
+   "f": 249,
    "fotogramasPorEncimaDe15": []
   },
   "fotograma0": {
    "ojo": [
     -38.0,
     -12.67,
-    38.75
+    40.08
    ],
-   "cabeceoDeg": -43.0,
-   "alturaSobreTerrenoM": 35.69,
+   "cabeceoDeg": -44.0,
+   "alturaSobreTerrenoM": 37.02,
    "sinTerrenoDebajo": false
   },
   "bajoTerreno": 0,
@@ -334,25 +386,31 @@
    "site": {
     "fotogramasConBordeDeMalla": 0,
     "fraccionBordeMax": 0.0,
-    "giroMiradaMaxDegPorFotograma": 0.222,
-    "alturaTerrenoMinM": 35.686,
+    "giroMiradaMaxDegPorFotograma": 0.265,
+    "alturaTerrenoMinM": 36.644,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": null,
     "tapado15Max": 0.0
    },
    "approach": {
     "fotogramasConBordeDeMalla": 0,
     "fraccionBordeMax": 0.0,
-    "giroMiradaMaxDegPorFotograma": 1.11,
+    "giroMiradaMaxDegPorFotograma": 1.101,
     "alturaTerrenoMinM": 1.701,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.0258,
     "tapado15Max": 0.0
    },
    "access": {
     "fotogramasConBordeDeMalla": 0,
     "fraccionBordeMax": 0.0,
-    "giroMiradaMaxDegPorFotograma": 0.553,
+    "giroMiradaMaxDegPorFotograma": 0.636,
     "alturaTerrenoMinM": 1.5,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.5071,
     "tapado15Max": 0.236
    },
    "door": {
@@ -361,6 +419,8 @@
     "giroMiradaMaxDegPorFotograma": 0.511,
     "alturaTerrenoMinM": 1.41,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 0.8516,
     "tapado15Max": 0.667
    },
    "inside": {
@@ -369,6 +429,8 @@
     "giroMiradaMaxDegPorFotograma": 0.351,
     "alturaTerrenoMinM": 1.415,
     "sinTerrenoDebajo": 0,
+    "fotogramasConVacioBajoHorizonte": 0,
+    "crestaMinDeg_siVisibleArriba": 1.0819,
     "tapado15Max": 0.312
    }
   }
@@ -376,31 +438,31 @@
  "identidad-llano": {
   "acceso_puerta_interior_264_599": {
    "posicionMaxM": 0.0,
-   "cabeceoMaxDeg": 1.9,
+   "cabeceoMaxDeg": 3.72,
    "fotogramasConCabeceoDistinto": [
     264,
-    270
+    269
    ]
   },
   "desde_275": {
    "posicionMaxM": 0.0,
    "cabeceoMaxDeg": 0.0
   },
-  "vuelo_0_263_posicionMaxM": 80.86
+  "vuelo_0_263_posicionMaxM": 80.11
  },
  "identidad-monticulo": {
   "acceso_puerta_interior_264_599": {
    "posicionMaxM": 0.0,
-   "cabeceoMaxDeg": 3.4,
+   "cabeceoMaxDeg": 6.2,
    "fotogramasConCabeceoDistinto": [
     264,
-    274
+    273
    ]
   },
   "desde_275": {
    "posicionMaxM": 0.0,
    "cabeceoMaxDeg": 0.0
   },
-  "vuelo_0_263_posicionMaxM": 80.86
+  "vuelo_0_263_posicionMaxM": 80.11
  }
 }

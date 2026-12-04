@@ -1,9 +1,10 @@
 # Desde el paisaje · C3.3b · encuadre aéreo sin borde de malla y atribución legible a 720p (sintético)
 
-- **Estado**: candidata, en espera de aceptación visual. Desde el paisaje sigue en HOLD. El render largo se hará después de esa aceptación.
-- **Rama**: `claude/paisaje-encuadre`. Base: `875d568306ac00d3272da72b5ea9152579bf9a73` (C3.3, verificada en Windows según el relevo `39f489f5`, apartado «Cámaras publicadas y verificadas en Windows»).
-- **Alcance**: `paisaje()` y `rotulos_paisaje()` en `scripts/interop/blender-rodaje.py`, más el medidor `scripts/qa/pelicula/medir-paisaje.py` (añade el borde de malla y el giro de la mirada). Pieza a pieza y Maqueta abierta no cambian; el SHA de Pieza a pieza (`0604df91`) no se mueve.
-- **Kit**: `94141bb6…` (875d5683) → `KIT_FINAL`.
+- **Estado**: EN CURSO (las muestras a 1280 × 720 del kit definitivo se están renderizando; las de kits anteriores se han retirado). Candidata única para la verificación de Codex y la aceptación visual de Juanma (plano inicial, acceso y atribución). Desde el paisaje, el render largo y la integración siguen en HOLD.
+- **Rama**: `claude/paisaje-encuadre`. Base: `875d568306ac00d3272da72b5ea9152579bf9a73` (C3.3, verificada en Windows; relevo `39f489f5`, «Cámaras publicadas y verificadas en Windows»). Sustituye a la candidata intermedia `d000b7e0` (relevo `a0885ec1`, «C3.3b · Encuadre de Paisaje en verificación»).
+- **Alcance**: en `scripts/interop/blender-rodaje.py`, solo `paisaje()` y `rotulos_paisaje()`. Además, el medidor `scripts/qa/pelicula/medir-paisaje.py`, que mide ahora el borde de malla, el giro de la mirada y la silueta exacta del terreno. Pieza a pieza y Maqueta abierta no cambian, y el SHA de Pieza a pieza (`0604df91`) no se mueve.
+- **Kit**: `94141bb6…` (875d5683) → **`d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647`**.
+- **Medidor**: `c53bbe8de6d87ffa243b5bab956195aeca6ceaca602a2e2dacfb3b738b3da119`.
 - **Datos**: todo es sintético, generado con `emplazamiento-sintetico.cjs`:
   - parcela ficticia en mar abierto;
   - terreno analítico y ortofoto dibujada, con licencia CC0;
@@ -11,77 +12,111 @@
 
   La parcela no entra en el ZIP. Aquí no se publica ningún dato de emplazamiento real.
 
-## Qué pedía el relevo y qué se ha hecho
+## Qué se pedía y qué se ha hecho
 | Pedido | Causa medida | Corrección |
 |---|---|---|
-| Reencuadrar el plano aéreo inicial para que no se vea el borde de la malla | Las dos claves aéreas estaban a 106 m y 55 m del centro, con la cámara a 85 m de altura, fuera de la malla de terreno (parcela de 140 m). En los fotogramas 0–49 la cámara no tenía terreno debajo, y hasta el 28,7 % del encuadre miraba hacia abajo sin tocar la malla. El borde se veía durante 231 fotogramas en el llano y 237 en el montículo. | (1) Cada clave aérea conserva su acimut. Se elige el cabeceo (30–46°) y la mayor distancia con la que **todo** el encuadre cae sobre la malla, con un 3 % de margen y rayos rasantes 0,25° más tendidos. (2) Durante el vuelo, si algún rayo del encuadre mira hacia abajo sin tocar la malla, la mirada se inclina hacia abajo lo justo. Esa inclinación se suaviza con un máximo y una media móviles de ±12 fotogramas. |
-| Hacer legible la atribución a 720p | Cuerpo de 0,0135 del ancho (unos 17 px a 1280). El fondo se calculaba por número de caracteres y el texto repetía «Terreno y ortofoto: Terreno y ortofoto…». | Cuerpo de 0,019 (**24 px a 1280**), lema de 0,024 (31 px). Las líneas se ajustan al 92 % del ancho con la caja de texto de Blender y el fondo se mide sobre el texto ya compuesto (opacidad 0,88). Las líneas se apilan desde el borde inferior y no se repite «Terreno y ortofoto» si la fuente ya lo dice. Con cuatro atribuciones reales largas (prueba en bpy) el texto ocupa dos líneas y 0,87 del ancho. |
-| Conservar el recorrido de acceso y el cruce por la puerta | — | Las claves de acceso, puerta e interior no cambian. En la clave de acceso, la pendiente de la interpolación (PCHIP) se fija a la original, así que las **posiciones** de f264–599 son idénticas (diferencia máxima de 0,0000 m). El cruce sigue en 474→475 dentro del hueco real. |
+| Reencuadrar el plano aéreo inicial para que no se vea el borde de la malla | Las claves aéreas estaban a 106 m y 55 m del centro, con la cámara a 85 m de altura, fuera de la malla de terreno (parcela de 140 m). En f0–49 no había terreno bajo la cámara, y hasta el 28,7 % del encuadre miraba hacia abajo sin tocar la malla. | (1) Cada clave aérea conserva su acimut. Se elige el cabeceo (30–46°) y la mayor distancia con la que todo el encuadre, con un 3 % de margen, cae sobre la malla. (2) Durante el vuelo, la mirada se inclina hacia abajo lo justo cuando se vería fuera de la malla, con máximo y media móviles de ±12 fotogramas. |
+| Revisar f243–246 del llano y f246–249 del montículo, donde la prueba conservadora señalaba un posible borde | La rejilla de rayos de ≈1° (la del kit y la del medidor) pasaba entre filas. Con la **silueta exacta** (bisección por acimut, 0,0005°), en la candidata intermedia la cresta lejana quedaba hasta 0,32° bajo la horizontal en f244–246 del llano y en f247–250 del montículo. Era una franja de vacío de 2–5 px en lo alto del encuadre: la «franja gris» que vio Codex en f248. | El kit y el medidor comprueban la silueta exacta además de la rejilla. Este criterio es monótono con la inclinación y no depende de dónde caigan las filas. **Resultado: 0 fotogramas con vacío visible**, también en el autocontrol del kit. |
+| Hacer legible la atribución a 720p | Cuerpo de 0,0135 del ancho (unos 17 px a 1280). El fondo se estimaba por número de caracteres y el texto repetía «Terreno y ortofoto: Terreno y ortofoto…». | Cuerpo de 0,019 (**24 px a 1280**) y lema de 0,024 (31 px). Las líneas se ajustan al 92 % del ancho con la caja de texto de Blender y el fondo se mide sobre el texto compuesto (opacidad 0,88). Las líneas se apilan desde el borde inferior. Con cuatro atribuciones reales largas (prueba en bpy) salen dos líneas que ocupan 0,87 del ancho. |
+| Conservar el recorrido de acceso y el cruce por la puerta | — | Las claves de acceso, puerta e interior no cambian. La pendiente de la interpolación se fija en la clave de acceso, así que las **posiciones de f264–599 son idénticas** (0,0000 m). El cruce sigue en **474→475, dentro del hueco real**. |
 
-## Antes / después (mismo ZIP de cada emplazamiento, mismo medidor, 600 fotogramas, sin render)
-Kit antes: `94141bb6` (875d5683). Kit después: el de esta rama. Medidor: `scripts/qa/pelicula/medir-paisaje.py` de esta rama, el mismo para las dos columnas.
+## Antes / después
+Condiciones: los ZIP definitivos de abajo, 600 fotogramas, sin render, y el mismo medidor para las dos columnas.
 
 | Medida | Llano antes → después | Montículo antes → después |
 |---|---|---|
-| **Fotogramas con borde de malla** (rayo del encuadre hacia abajo sin terreno; rejilla 65 × 37, ≈1°) | **231 → 0** (f0–233) | **237 → 0** (f0–239) |
+| **Fotogramas con rayos del encuadre hacia abajo sin malla** (rejilla 65 × 37) | **231 → 0** | **237 → 0** |
+| **Fotogramas con vacío bajo el horizonte visible** (silueta exacta) | **239 → 0** | **245 → 0** |
 | Fracción máxima del encuadre fuera de la malla | 28,7 % → 0 % | 28,7 % → 0 % |
 | Fotogramas sin terreno bajo la cámara | 50 → 0 | 50 → 0 |
-| Fotograma 0: distancia al centro, cabeceo y altura sobre el terreno | 106,2 m, 38,3°, sin terreno debajo → 40,1 m, 43,0°, 35,7 m | igual que el llano |
-| **Giro máximo de la mirada** (°/fotograma; guía 1,5) | 0,38 → **1,18** (f244) | 0,47 → **1,10** (f245) |
+| Fotograma 0: distancia al centro, cabeceo y altura sobre el terreno | 106,2 m, 38,3° y sin terreno debajo → **40,1 m, 44,0° y 37,0 m** | igual que el llano |
+| **Giro máximo de la mirada** (°/fotograma; guía 1,5) | 0,38 → **1,19** (f245) | 0,47 → **1,09** (f249) |
 | Fotogramas por encima de 1,5°/fotograma | 0 → 0 | 0 → 0 |
-| Bajo el terreno | 0 → 0 | 0 → 0 |
+| Fotogramas bajo el terreno, contactos con el edificio, tramos que atraviesan geometría | 0, 0, 0 → 0, 0, 0 | 0, 0, 0 → 0, 0, 0 |
 | Altura mínima sobre la malla fuera de la huella | 1,545 → 1,545 m | 1,41 → 1,41 m |
 | Distancia mínima al edificio antes del cruce | 0,444 → 0,444 m | 0,444 → 0,444 m |
-| Contactos con el edificio, tramos que atraviesan geometría | 0, 0 → 0, 0 | 0, 0 → 0, 0 |
-| **Cruce del plano de la puerta** | 474→475 dentro del hueco (margen lateral 0,445 m, superior 0,553 m), sin cambios | 474→475 dentro del hueco (0,445 m, 0,555 m), sin cambios |
+| **Cruce del plano de la puerta** | 474→475 dentro del hueco (margen lateral 0,445 m, superior 0,553 m), sin cambios | 474→475 dentro del hueco (0,445 m y 0,555 m), sin cambios |
 | Entra solo por la puerta | sí → sí | sí → sí |
 | **Posición de la cámara en f264–599** (acceso, puerta, interior) | **idéntica** (0,0000 m) | **idéntica** (0,0000 m) |
-| Cabeceo en f264–599 | igual desde f271; en f264–270 la mirada va hasta 1,9° más baja | igual desde f275; en f264–274 hasta 3,4° más baja |
+| Cabeceo en f264–599 | igual desde f270; en f264–269, hasta 3,7° más bajo | igual desde f274; en f264–273, hasta 6,2° más bajo |
 
 ### Por tramo (después)
-| Tramo | Borde de malla | Giro máx. (°/fot.) llano / montículo | Altura mín. sobre la malla |
+| Tramo | Borde / vacío visible | Giro máx. (°/fot.), llano / montículo | Altura mín. sobre la malla, llano / montículo |
 |---|---|---|---|
-| `site` (0–95) | 0 / 0 | 0,22 / 0,22 | 35,7 m |
-| `approach` (96–263) | 0 / 0 | 1,18 / 1,11 | 1,70 m |
-| `access` (264–383) | 0 / 0 | 0,57 / 0,55 | 1,60 / 1,50 m |
-| `door` (384–467) | 0 / 0 | 0,34 / 0,51 | 1,55 / 1,41 m |
-| `inside` (468–599) | 0 / 0 | 0,34 / 0,35 | 1,50 / 1,415 m |
+| `site` (0–95) | 0 / 0 | 0,27 / 0,27 | 36,6 m / 36,6 m |
+| `approach` (96–263) | 0 / 0 | 1,19 / 1,10 | 1,70 m / 1,70 m |
+| `access` (264–383) | 0 / 0 | 0,66 / 0,64 | 1,60 m / 1,50 m |
+| `door` (384–467) | 0 / 0 | 0,34 / 0,51 | 1,55 m / 1,41 m |
+| `inside` (468–599) | 0 / 0 | 0,34 / 0,35 | 1,50 m / 1,415 m |
 
-Datos: [resumen](resumen-antes-despues.json) · mediciones por fotograma: [llano antes](medicion-llano-antes.json), [llano después](medicion-llano-despues.json), [montículo antes](medicion-monticulo-antes.json), [montículo después](medicion-monticulo-despues.json).
+**Datos**
+- [Resumen](resumen-antes-despues.json).
+- Mediciones por fotograma: [llano antes](medicion-llano-antes.json), [llano después](medicion-llano-despues.json), [montículo antes](medicion-monticulo-antes.json), [montículo después](medicion-monticulo-despues.json).
+- Campos por fotograma: `fueraDeTerreno`, `crestaMinDeg`, `encuadreArribaDeg`, `vacioBajoHorizonteVisible` y `sinMallaMinElevDeg`.
+- En los fotogramas marcados por Codex, la cresta queda ahora, como mínimo, a +0,017° sobre la horizontal (f246 del llano) y a +0,026° (f250 del montículo). Por encima de la silueta del terreno solo hay cielo.
 
-### Decisión declarada: la inclinación acaba en los primeros fotogramas de `access`
-- La inclinación de la mirada es necesaria hasta f246 en el llano y hasta f250 en el montículo. Al aterrizar a la altura de los ojos (f263), el cabeceo natural también cambia deprisa.
-- En la primera versión la inclinación se recogía antes de f263 y los dos giros se sumaban: 1,62°/fotograma en el llano y 1,69 en el montículo, por encima de la guía de 1,5.
-- Ahora la inclinación termina con su propio suavizado, unos 24 fotogramas después del último que la necesita. El giro máximo baja a 1,18 y 1,10.
-- **Coste**: en los primeros 7 fotogramas de `access` en el llano (f264–270) y en los primeros 11 en el montículo (f264–274), la mirada va hasta 1,9° y 3,4° más baja. Las posiciones no cambian.
-- El kit lo declara en su informe («la inclinación termina en «access»…»).
+### Decisiones declaradas
+- **La inclinación de la mirada termina en los primeros fotogramas de `access`.**
+  - Es necesaria hasta f245 en el llano y hasta f249 en el montículo.
+  - Si se recoge antes de f263, su giro se suma al del aterrizaje y supera 1,5°/fotograma (se midió 1,62–1,69). Por eso termina con su propio suavizado.
+  - En f264–269 del llano la mirada va hasta 3,7° más baja, y en f264–273 del montículo hasta 6,2°.
+  - Las posiciones del acceso no cambian. El kit lo declara («la inclinación termina en «access»…»).
+- **El plano inicial es más cerrado: 40 m del centro en lugar de 106 m.** Con una parcela de 140 m no cabe un plano más abierto sin ver el borde. Uno más amplio pediría exportar un terreno mayor que la parcela, y esa decisión de producto y de datos corresponde a Juanma.
+- **El vuelo de `site` es lento.** En f0–95 las dos claves aéreas están a 40 m y 43 m, así que la cámara gira y se acerca poco ([comparación del vuelo](comparacion-vuelo-llano.jpg)). Es un punto de la aceptación visual.
 
-### Autocontrol del kit
-El kit declara en `declared` las dos claves nuevas, los fotogramas inclinados y una comprobación conservadora sobre las poses finales que añade rayos rasantes 0,25° más tendidos:
+### Autocontrol del kit (`declared` del informe, montículo)
+> encuadre aéreo sobre la malla de terreno: clave inicial a 40.1 m del centro con cabeceo 44.0° (antes 106.2 m y 38.3°), clave de fin de «site» a 43.4 m del centro con cabeceo 42.0° (antes 55.4 m y 33.7°); mirada inclinada hacia abajo en 216 fotogramas (hasta 15.5°; necesaria en [47, 249]); fotogramas del vuelo que aún ven fuera de la malla: 0 (rejilla con rayos rasantes y silueta exacta del terreno); la inclinación termina en «access» (f264–273, hasta 6.2°), sin cambiar su recorrido
 
-> encuadre aéreo sobre la malla de terreno: clave inicial a 40.1 m del centro con cabeceo 43.0° (antes 106.2 m y 38.3°), clave de fin de «site» a 44.7 m con 45.0° (antes 55.4 m y 33.7°); mirada inclinada hacia abajo en 192 fotogramas (hasta 13.5°; necesaria en [59, 250]); fotogramas del vuelo que aún ven fuera de la malla: 4 (246–249, prueba conservadora con rayos rasantes); la inclinación termina en «access» (f264–274, hasta 3.4°), sin cambiar su recorrido
+Informes completos: [llano](rodaje-report-medicion-llano-despues.json) · [montículo](rodaje-report-medicion-monticulo-despues.json).
 
-Los 4 fotogramas «conservadores» (243–246 en el llano y 246–249 en el montículo) solo aparecen con esos rayos rasantes, que miran a la cresta del terreno en el horizonte. El medidor externo, que usa los rayos reales del encuadre, da 0. [Informe del llano](rodaje-report-medicion-llano-despues.json) · [informe del montículo](rodaje-report-medicion-monticulo-despues.json).
+## Muestras sintéticas a 1280 × 720
+Perfil `revision` (16 muestras), bpy 5.2.1, kit `d486b056`, escenas preparadas desde los ZIP definitivos.
 
-MUESTRAS
+| Qué | Enlaces |
+|---|---|
+| **Inicio**, f0–47 continuo (2 s) | [MP4](muestra-inicio-llano-0-47.mp4) · [hoja cada 4](hoja-inicio-llano-0-47.jpg) · [f0 a 1280 × 720](inicio-llano-despues-f0000-1280x720.jpg) · [f0 antes](inicio-llano-antes-f0000-1280x720.jpg) |
+| **Acceso**, f264–311 continuo (2 s), con el final de la inclinación | [MP4](muestra-acceso-llano-264-311.mp4) · [hoja cada 4](hoja-acceso-llano-264-311.jpg) · [f300 a 1280 × 720](acceso-llano-despues-f0300-1280x720.jpg) |
+| **Fin del vuelo, fotogramas de la revisión de Codex**: llano f232–260, con f243–246 a 1:1 | [MP4](muestra-fin-vuelo-llano-232-260.mp4) · [hoja](hoja-fin-vuelo-llano-232-260.jpg) |
+| Lo mismo en el montículo: f236–262, con f246–249 a 1:1 | [MP4](muestra-fin-vuelo-monticulo-236-262.mp4) · [hoja](hoja-fin-vuelo-monticulo-236-262.jpg) |
+| Vuelo f0–250, antes/después (llano) | [comparación](comparacion-vuelo-llano.jpg) |
+| Montículo, después, f0–480 cada 48 | [hoja](monticulo-despues-0-480.jpg) |
+| **Atribución** a 1280 × 720 sin escalar, antes/después | [recorte](rotulo-720p-antes-despues.png) |
 
-## ZIP de la interfaz con el kit nuevo
-Los dos emplazamientos se han exportado por la interfaz real con `emplazamiento-sintetico.cjs` (ejemplo → proyecto propio → contexto → Entregar › Vídeo › Desde el paisaje › Revisión › Escena para Blender), desde esta rama.
+RENDERS
 
-| Emplazamiento | ZIP (SHA-256) | `verificar-zip.py --efecto desde-el-paisaje --kit-esperado scripts/interop/blender-rodaje.py` | Desnivel en la huella |
+## ZIP de la interfaz con el kit definitivo
+Los dos ZIP se exportaron desde esta rama por la interfaz real, con `emplazamiento-sintetico.cjs`: ejemplo → proyecto propio → contexto → Entregar › Vídeo › Desde el paisaje › Revisión › Escena para Blender. Los dos llevan dentro el kit `d486b056`.
+
+| Emplazamiento | ZIP (SHA-256, bytes) | `verificar-zip.py --efecto desde-el-paisaje --kit-esperado scripts/interop/blender-rodaje.py` | Desnivel en la huella |
 |---|---|---|---|
-| Llano (`CAMINO=0`) | `ZIP_LLANO` | **14/14** ([verificación](verificacion-zip-llano.json), [revisión](app-al-exportar-llano.json), [emplazamiento](emplazamiento-llano.json)) | 0 |
-| Montículo (`CAMINO=2.5`) | `ZIP_MONTI` | **14/14** ([verificación](verificacion-zip-monticulo.json), [revisión](app-al-exportar-monticulo.json), [emplazamiento](emplazamiento-monticulo.json)) | 0,5 m |
+| Llano (`CAMINO=0`) | `da6c49309bfb026c8e69af47330e359136c6255c47fc7b02fcc083e928ebbcdb`, 14 407 715 | **14/14**, código 0, `kitSha256` = kit de la rama ([verificación](verificacion-zip-llano.json), [revisión](app-al-exportar-llano.json), [emplazamiento](emplazamiento-llano.json)) | 0 |
+| Montículo (`CAMINO=2.5`) | `adf8458d0ea2b81d80cb7fc71e9980ab9ab8cedfcaf903d1ffdabdf504028ffa`, 14 407 816 | **14/14**, código 0, `kitSha256` = kit de la rama ([verificación](verificacion-zip-monticulo.json), [revisión](app-al-exportar-monticulo.json), [emplazamiento](emplazamiento-monticulo.json)) | 0,5 m |
 
-PRUEBAS
+- **Huella**: `scene.glb`, `rubik-estancias.json`, `rubik-materiales.json`, la ortofoto y los scripts auxiliares son idénticos byte a byte en las tres exportaciones de cada emplazamiento (kits `245b1faf`, `1f3c86f1` y `d486b056`).
+- **Diferencias entre exportaciones**: solo el kit, `retrievedAt`, `updatedAt` y `revision.entryId`.
+- **Series de cámara**: con el kit `1f3c86f1`, la medida sobre su ZIP coincide con la de `245b1faf`. Con el kit `d486b056`, la medida sobre su ZIP coincide con la medida previa sobre la escena anterior. Diferencia 0 en ambos casos.
+
+## Pruebas
+| Prueba | Resultado |
+|---|---|
+| `node --test` (`pelicula-efectos-core`, `pieza-relevo`, `scene-kit-heads`, `scene-delivery-kit`, `scene-delivery`, `scene-site-core`) | **PASS 32/32** (código 0) |
+| `pelicula-efectos-zip.browser` + `pelicula-efectos.browser` (Chromium) | **PASS 5/5** (código 0) |
+| `verificar-zip.py`, los dos ZIP | **14/14**, código 0 |
+| Mediciones, 4 × 600 fotogramas | Código 0 |
+| Idioma visible y rutas | Ni las imágenes ni los JSON de esta carpeta contienen caracteres CJK ni rutas locales (comprobación automática y revisión de las imágenes) |
+
+Comando de medición. Antes hay que preparar la escena con `rubik_blender_prepare.py -- . escena-preparada` y copiar las `rodaje-texturas`:
+```
+blender --background --factory-startup --python medir-paisaje.py -- escena-preparada . <salida vacía> --profile revision --shot pelicula --light dia --tex rodaje-texturas --con-guion --res 640x360 --samples 1 --medir-kit <kit> --medir-salida <json>
+```
 
 ## Límites
-- Solo hay emplazamientos sintéticos. Con un emplazamiento real el algoritmo se adapta a la malla que traiga el ZIP: si la malla es más amplia, las claves se acercan menos. Esto no se ha medido aquí porque los datos reales no se publican. La verificación en Windows con el ZIP de Codex sigue pendiente.
-- El plano inicial está ahora a 40 m del centro, y no a 106 m: la parcela de 140 m no da para un plano más abierto sin ver su borde. Para un plano más amplio haría falta un terreno exportado mayor que la parcela, una decisión de producto y de datos que no se toma aquí.
-- La entrada en rincón (el encuadre estrecho de la puerta) no se ha tocado: el relevo lo deja para la aceptación visual.
-- No hay render largo. Las muestras son cortas, a 1280 × 720 y 16 muestras (perfil `revision`).
+- Solo se han usado emplazamientos sintéticos. Con un emplazamiento real, el kit se adapta a la malla del ZIP: si es más amplia, las claves se acercan menos. Aquí no se mide porque los datos reales no se publican; queda para la verificación de Codex en Windows.
+- El encuadre estrecho de la puerta (entrada en rincón) no se ha tocado, como indica el relevo.
+- Las muestras son cortas, a 1280 × 720 y 16 muestras. No hay render largo.
+- La comparación «antes» del vuelo reutiliza fotogramas renderizados con el kit `94141bb6` sobre el ZIP anterior, cuya escena es idéntica byte a byte (`scene.glb`, entorno y materiales).
 
 ## Siguiente paso
-1. Aceptación visual del inicio, del acceso y del rótulo.
-2. Verificación independiente del SHA por Codex en Windows: medición con `medir-paisaje.py` y ZIP 14/14.
-3. Después de la aceptación, render largo. La composición con master/Entregar la coordina Codex.
+1. Codex verifica esta candidata en Windows: los dos ZIP 14/14 con el kit `d486b056` y las mediciones con `medir-paisaje.py`.
+2. Juanma acepta visualmente el plano inicial (más cerrado), el acceso y la atribución.
+3. Después vienen el render largo y la integración. La composición con master/Entregar la coordina Codex.
