@@ -107,7 +107,7 @@ test('Ferrow · opciones: profesional elige, cliente simula con imagen, partidas
     assert.ok(await page.locator(D + '[data-sl="download"]').isEnabled());
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator(D + '[data-sl="download"]').click()]);
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'opc-')), zip = path.join(dir, 'p.zip'); await dl.saveAs(zip);
-    execFileSync('python3', ['-c', 'import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', zip, dir]);
+    execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), ['-c', 'import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])', zip, dir]);
     const man = JSON.parse(fs.readFileSync(path.join(dir, 'propuesta/manifiesto.json'), 'utf8')), html = fs.readFileSync(path.join(dir, 'propuesta/opciones.html'));
     const att = man.attachments.find(a => a.file === 'propuesta/opciones.html'); assert.ok(att, 'el índice lista opciones.html'); assert.equal(att.sha256, sha(html));
     const srcdoc = await page.locator(D + '[data-sl="options-preview"]').evaluate(x => x.srcdoc); assert.equal(sha(Buffer.from(srcdoc, 'utf8')), sha(html), 'vista previa = archivo (mismos bytes)');

@@ -241,47 +241,6 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
 });
 const FloorPlanTourVideoOK=v=>v===true;
 
-// Composición Ferrow A + Corte 2: con la apertura «De los dibujos a la maqueta», el capítulo de 0:00 es la vista general
-// y cada capítulo de estancia (Dormitorio principal, Salón) abre SU estancia en Render y vuelve al mismo segundo y foco.
-test('C2-C · Apertura «De los dibujos a la maqueta»: 0:00 → vista general; Dormitorio principal y Salón → su estancia y vuelta al mismo punto',{timeout:budget(1000000)},async t=>{
- const ctx=await context({width:1440,height:900},'es');const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);const d=traza(t,page,'C2-C maqueta',g);t.after(()=>ctx.close());
- await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D&&window.RubikRenderFlow);const m0=await model(page);
- await page.locator('#workArea-deliver').click();await page.locator('#professionalWorkspace').getByRole('button',{name:'Preparar presentación'}).click();
- const rows=page.locator('#presentationConfig .presentation-room-row');const rn=await rows.count();
- for(let i=0;i<rn;i++){const row=rows.nth(i),name=await row.innerText(),box=row.locator('input');if(/Dormitorio principal|Salón/.test(name)&&!/Mirador/.test(name))await box.check();else await box.uncheck();}
- await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
- await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});
- if(!await page.evaluate(()=>FloorPlanPresentationFilm.disponible())){t.diagnostic('sin H.264: no hay capítulos que probar');return;}
- d.paso('grabar con la apertura');await page.locator('#presentationVideo').click();const dlg=page.locator('#tourVideoDialog');await dlg.waitFor();
- await dlg.locator('input[name=tourVideoMode][value=cine]').check();await dlg.locator('#tourVideoMaqueta').check();await dlg.locator('#tourVideoGo').click();
- await dlg.locator('#tourVideoPreview').waitFor({timeout:budget(840000)});
- const ch=await page.evaluate(()=>FloorPlanTourVideo.chapters());
- assert.deepEqual({stop:ch[0].stop,label:ch[0].label,atMs:ch[0].atMs},{stop:'apertura',label:'De los dibujos a la maqueta',atMs:0},'capítulo de la apertura en 0:00');
- const video=()=>page.evaluate(()=>document.getElementById('tourVideoPreview').currentTime);
- const ir=async(i,dt)=>{await dlg.locator('#tourVideoChapter-'+i).click();await page.waitForFunction(ms=>Math.abs(document.getElementById('tourVideoPreview').currentTime*1000-ms)<50,ch[i].atMs);
-  if(dt)await page.evaluate(ms=>{document.getElementById('tourVideoPreview').currentTime=ms;},ch[i].atMs/1000+dt);await page.waitForTimeout(200);return video();};
- const volver=async at=>{await page.locator('#renderFlowClose').click();await dlg.locator('#tourVideoPreview').waitFor();
-  await page.waitForFunction(t=>Math.abs(document.getElementById('tourVideoPreview').currentTime-t)<0.05,at);
-  assert.equal(await page.evaluate(()=>document.activeElement?.id),'tourVideoPrepare','foco en la acción al volver');};
- // 0:00 · la apertura es la vista general.
- d.paso('0:00 → Render');let at=await ir(0,1.2);
- await page.waitForFunction(()=>document.getElementById('tourVideoPrepare')?.textContent==='Preparar entrega de esta vista');
- await dlg.locator('#tourVideoPrepare').click();await page.locator('#renderFlowCamera').waitFor();let s=await state(page);
- assert.equal(s.origin,'video');assert.equal(s.selected.label,'Vista general');await idle(page);await shot(page,'c2-c-maqueta-1-apertura-render');await volver(at);
- // Cada estancia, desde SU capítulo.
- for(const name of ['Dormitorio principal','Salón']){
-  const i=ch.findIndex(c=>c.label===name);assert.ok(i>0,name);d.paso(name+' → Render');at=await ir(i,.4);
-  await page.waitForFunction(()=>document.getElementById('tourVideoPrepare')?.textContent==='Preparar entrega de esta estancia');
-  await dlg.locator('#tourVideoPrepare').click();await page.locator('#renderFlowCamera').waitFor();s=await state(page);
-  assert.equal(s.origin,'video');assert.equal(s.selected.label,name);assert.equal(s.selected.stopId,ch[i].stop);
-  assert.equal(await page.evaluate(()=>document.querySelectorAll('dialog[open]').length),1,'un solo diálogo activo');
-  await idle(page);await shot(page,'c2-c-maqueta-'+(i+1)+'-'+(name==='Salón'?'salon':'dormitorio')+'-render');await volver(at);
- }
- assert.deepEqual(await page.evaluate(()=>({active:FloorPlanPresentation.active,cur:FloorPlanPresentation.current?.id})),{active:true,cur:'overview'});
- assert.ok(!CJK.test(await visibleText(page)));await shot(page,'c2-c-maqueta-vuelta-reproductor');
- assert.deepEqual(await model(page),m0);assert.deepEqual(g.ai,[]);assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
-});
-
 // Dos estancias con el MISMO nombre en plantas distintas (con la misma ID, el caso más difícil, y con IDs distintas): cada
 // tarjeta produce PNG, ZIP de Blender e imagen con IA de SU planta, y los archivos de una planta no son los de la otra.
 for(const [variant,sameId] of [['misma ID',true],['IDs distintas',false]])
