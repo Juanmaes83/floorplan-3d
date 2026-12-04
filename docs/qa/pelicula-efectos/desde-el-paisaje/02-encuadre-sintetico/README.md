@@ -1,6 +1,6 @@
 # Desde el paisaje · C3.3b · encuadre aéreo sin borde de malla y atribución legible a 720p (sintético)
 
-- **Estado**: EN CURSO (las muestras a 1280 × 720 del kit definitivo se están renderizando; las de kits anteriores se han retirado). Candidata única para la verificación de Codex y la aceptación visual de Juanma (plano inicial, acceso y atribución). Desde el paisaje, el render largo y la integración siguen en HOLD.
+- **Estado**: candidata única para la verificación de Codex y la aceptación visual de Juanma (plano inicial, acceso y atribución). Desde el paisaje, el render largo y la integración siguen en HOLD.
 - **Rama**: `claude/paisaje-encuadre`. Base: `875d568306ac00d3272da72b5ea9152579bf9a73` (C3.3, verificada en Windows; relevo `39f489f5`, «Cámaras publicadas y verificadas en Windows»). Sustituye a la candidata intermedia `d000b7e0` (relevo `a0885ec1`, «C3.3b · Encuadre de Paisaje en verificación»).
 - **Alcance**: en `scripts/interop/blender-rodaje.py`, solo `paisaje()` y `rotulos_paisaje()`. Además, el medidor `scripts/qa/pelicula/medir-paisaje.py`, que mide ahora el borde de malla, el giro de la mirada y la silueta exacta del terreno. Pieza a pieza y Maqueta abierta no cambian, y el SHA de Pieza a pieza (`0604df91`) no se mueve.
 - **Kit**: `94141bb6…` (875d5683) → **`d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647`**.
@@ -82,7 +82,25 @@ Perfil `revision` (16 muestras), bpy 5.2.1, kit `d486b056`, escenas preparadas d
 | Montículo, después, f0–480 cada 48 | [hoja](monticulo-despues-0-480.jpg) |
 | **Atribución** a 1280 × 720 sin escalar, antes/después | [recorte](rotulo-720p-antes-despues.png) |
 
-RENDERS
+Renders (bpy 5.2.1, código 0 en todos):
+
+| Tanda | Fotogramas | Inicio–fin (UTC) | Informe |
+|---|---|---|---|
+| Inicio del llano, f0–47 | 48 | 12:40:20–12:56:26 | [JSON](rodaje-report-render-inicio-llano-0-47.json) |
+| Acceso del llano, f264–311 | 48 | 12:56:26–13:17:45 | [JSON](rodaje-report-render-acceso-llano-264-311.json) |
+| Vuelo del llano, f0–250 cada 50 | 6 | 13:17:45–13:20:51 | — |
+| Fin del vuelo del llano, f232–260 | 29 | 13:20:51–13:32:55 | — |
+| Fin del vuelo del montículo, f236–262 | 27 | 13:32:55–13:44:02 | [JSON](rodaje-report-render-fin-vuelo-monticulo-236-262.json) |
+| Montículo, f0–480 cada 48 | 11 | 13:44:02–13:50:24 | — |
+
+**Revisión visual de los fotogramas señalados.**
+- En la candidata intermedia, f248 del montículo mostraba la franja gris. Con este kit:
+  - en f243–246 del llano y f246–249 del montículo, el borde superior queda sobre el terreno;
+  - el cielo entra a partir de f246 en el llano y de f250 en el montículo.
+- En f246 del llano aparece en lo alto una línea de cielo de 1–3 px. La silueta exacta la sitúa por encima de la cresta (+0,017°), así que es cielo y no vacío. En movimiento se lee como el horizonte que entra al bajar ([MP4](muestra-fin-vuelo-llano-232-260.mp4)).
+- **Acceso**: la puerta es visible en todo f264–311 y el rótulo se lee en todos los fotogramas.
+- **Plano inicial**: casa y parcela centradas, sin borde de malla. Cuesta notar el movimiento en f0–150 (ver «Decisiones declaradas»).
+- **Idioma**: solo hay rótulos en español.
 
 ## ZIP de la interfaz con el kit definitivo
 Los dos ZIP se exportaron desde esta rama por la interfaz real, con `emplazamiento-sintetico.cjs`: ejemplo → proyecto propio → contexto → Entregar › Vídeo › Desde el paisaje › Revisión › Escena para Blender. Los dos llevan dentro el kit `d486b056`.

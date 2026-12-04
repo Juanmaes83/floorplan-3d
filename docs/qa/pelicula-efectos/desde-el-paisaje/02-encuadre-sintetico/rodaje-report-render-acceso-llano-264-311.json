@@ -1,0 +1,5588 @@
+{
+ "frames": {
+  "264": {
+   "seconds": 25.0,
+   "sha256": "958e9c6d1a4f3beec6224c35f5a5d4326ea93e3b3e675ef1f5cb77a26297b08d",
+   "peakRssBytes": 2188152832
+  },
+  "265": {
+   "seconds": 23.7,
+   "sha256": "8be0d534e5afc1b14dd61f293f8c424a34ade765aebeb1714bf8ce7ec5c650bf",
+   "peakRssBytes": 2188283904
+  },
+  "266": {
+   "seconds": 23.7,
+   "sha256": "d8c429cad418f895958f264f8baf93c455be639e0f80bafb46781ec288f8ad2e",
+   "peakRssBytes": 2236043264
+  },
+  "267": {
+   "seconds": 24.0,
+   "sha256": "c13eb4fe11a1dbafab202daaf717865bdaba2a9d5af2fa3cdb4c5facc09aaeee",
+   "peakRssBytes": 2236776448
+  },
+  "268": {
+   "seconds": 24.4,
+   "sha256": "d64194b4144327847f7848ea31e0d5478a3633f8acc57c63a7b8d4ab256b6e8b",
+   "peakRssBytes": 2238156800
+  },
+  "269": {
+   "seconds": 23.5,
+   "sha256": "7c452c4b248e6931ca86e0166074ae6e6d0d0e862cf23375aa3d253370288cb6",
+   "peakRssBytes": 2238156800
+  },
+  "270": {
+   "seconds": 21.7,
+   "sha256": "a46aa9c692560c0a5ad16fa8643f3ec6f0830e4f093949973167bcbf46f077bc",
+   "peakRssBytes": 2238156800
+  },
+  "271": {
+   "seconds": 20.8,
+   "sha256": "73bd882d5b1a6344c0d97c839d9196bae269308aecd9e2c18f2e40d7956d16ac",
+   "peakRssBytes": 2238156800
+  },
+  "272": {
+   "seconds": 21.0,
+   "sha256": "750c06025f1d56b5ae6be08c5b142179a5f75add93709e6ddfb55ba24e5fc768",
+   "peakRssBytes": 2238156800
+  },
+  "273": {
+   "seconds": 21.4,
+   "sha256": "cce57c1afe800dd90c4be7a02ba3a6e56cbe53878e73a110cb5695890f90b3f3",
+   "peakRssBytes": 2238156800
+  },
+  "274": {
+   "seconds": 22.7,
+   "sha256": "f1a325afdb377d1d6b7c0b0f9b3135c23f653a55530c60ccb3c27a2f0c223fbd",
+   "peakRssBytes": 2240987136
+  },
+  "275": {
+   "seconds": 22.7,
+   "sha256": "2fa3cc189cae9b8db7611a45d2cbfd0fcea5262f4a96e4203e7793158f3105d2",
+   "peakRssBytes": 2243047424
+  },
+  "276": {
+   "seconds": 22.3,
+   "sha256": "d20c067901ab77d49c5a8876e1254d7246e3da58ab5625c1a8e5fb5b14d12f02",
+   "peakRssBytes": 2243235840
+  },
+  "277": {
+   "seconds": 22.7,
+   "sha256": "d8664fca86e04384b405d0e11debca0449e4160c9f273abeab2a0d31a74835d4",
+   "peakRssBytes": 2243235840
+  },
+  "278": {
+   "seconds": 23.1,
+   "sha256": "19552623c8049aa53a8cbdc38126720f7a65ca7c1d4bb9001cbd9bbae4d3b503",
+   "peakRssBytes": 2243235840
+  },
+  "279": {
+   "seconds": 23.2,
+   "sha256": "58f45dbf932317d0d869f20655ee554b065737c0a7d319347031db27328c7a0b",
+   "peakRssBytes": 2243235840
+  },
+  "280": {
+   "seconds": 23.2,
+   "sha256": "a289b239335a1c1586b2ead4e6083091974518804b8deef6a0c5145e02829cc9",
+   "peakRssBytes": 2243235840
+  },
+  "281": {
+   "seconds": 23.3,
+   "sha256": "71e2c52c9e277365f7bde4fad3aa9e42ab76f12c1d84cabda4e0733c92cfefeb",
+   "peakRssBytes": 2246361088
+  },
+  "282": {
+   "seconds": 24.9,
+   "sha256": "941d10f1bb490a9023204ee7c99a392bb2f7a1b4c4e5cb1c3ff6b075ce1497a1",
+   "peakRssBytes": 2246500352
+  },
+  "283": {
+   "seconds": 24.0,
+   "sha256": "9a327ca62de8de46bbd1b73e0a14a3c7dbfe26b96c1bd66fab94e140441609ed",
+   "peakRssBytes": 2246500352
+  },
+  "284": {
+   "seconds": 25.7,
+   "sha256": "1c5c28a80226f9e4d80a9bc3a029a05a45871e7b234493b12c6783d89f510522",
+   "peakRssBytes": 2246500352
+  },
+  "285": {
+   "seconds": 26.0,
+   "sha256": "ca10e98dfa4cedb78d068eb234960909cd6f7a3ad09afd325791ca706c5889c4",
+   "peakRssBytes": 2246500352
+  },
+  "286": {
+   "seconds": 25.5,
+   "sha256": "6bfd5d127e0165b25bbf3c6c6c477a46e18794c6b43e6e0253100785686cf023",
+   "peakRssBytes": 2246500352
+  },
+  "287": {
+   "seconds": 25.9,
+   "sha256": "77ea6614614d7bb254482223671c63c4da8e1c4058b9f3e8db7bec26a1b60748",
+   "peakRssBytes": 2246574080
+  },
+  "288": {
+   "seconds": 25.0,
+   "sha256": "66dc7bca609f502f9f459df1f9c26743f9764699a5e6d1b859b41cbe3b6f543a",
+   "peakRssBytes": 2246574080
+  },
+  "289": {
+   "seconds": 25.7,
+   "sha256": "f40daf9f7b9f80b20d3799bc692837c5d749e70d385f9592fad470d1c25ae4c6",
+   "peakRssBytes": 2246574080
+  },
+  "290": {
+   "seconds": 25.8,
+   "sha256": "56897200ff16e1a8d5183ec67ad25b63ab3bac840d9e834603e08d239a3a714c",
+   "peakRssBytes": 2246574080
+  },
+  "291": {
+   "seconds": 26.3,
+   "sha256": "25b0033bf5a4b6bb065052ea240be2352ae0943489702d5c54ca87a19bbbc0d6",
+   "peakRssBytes": 2246574080
+  },
+  "292": {
+   "seconds": 26.5,
+   "sha256": "218a274591462d8b65bc8a0d813bbf98ceb72f90c65896012e38b49e8bffef67",
+   "peakRssBytes": 2246574080
+  },
+  "293": {
+   "seconds": 26.5,
+   "sha256": "2026916b81989b94484d137a5a6de6392194c70319eb7f8b70e47a234d92785b",
+   "peakRssBytes": 2246574080
+  },
+  "294": {
+   "seconds": 26.3,
+   "sha256": "286a980eecdd763ee165a94529fa356ca0c9699c38cfe7bd3b95ed0b46341b9c",
+   "peakRssBytes": 2246574080
+  },
+  "295": {
+   "seconds": 27.5,
+   "sha256": "260f5fb188d2bf82612785fb99203e620221aeaf58ea96cf4a34db3ebab0aa39",
+   "peakRssBytes": 2246574080
+  },
+  "296": {
+   "seconds": 26.0,
+   "sha256": "651931a3c0b3b9ac35612065b42be6e6e65a182282c56d31d21951c707ca4752",
+   "peakRssBytes": 2246574080
+  },
+  "297": {
+   "seconds": 28.0,
+   "sha256": "590a3d1e89765794a995e3b7578cbb79400c31e910ac9b917e49d0475f1224d1",
+   "peakRssBytes": 2246574080
+  },
+  "298": {
+   "seconds": 25.7,
+   "sha256": "b2dfe68beed8dd8ddc56ff4ed480163471f326ae8289eff3c8716a8184ae81cf",
+   "peakRssBytes": 2246574080
+  },
+  "299": {
+   "seconds": 26.3,
+   "sha256": "bdc95722f5a5a7380b26e940150f62f392a713075119d330966aa76b368ee8e4",
+   "peakRssBytes": 2246574080
+  },
+  "300": {
+   "seconds": 27.1,
+   "sha256": "be156dd41e3169b9626df67034ec10915ba021d6f731b94acdc6375098cfb462",
+   "peakRssBytes": 2246574080
+  },
+  "301": {
+   "seconds": 26.5,
+   "sha256": "563375a092039b309fcbdca31636e3589fcae85a95f32372d84d2f3feac27421",
+   "peakRssBytes": 2246574080
+  },
+  "302": {
+   "seconds": 26.8,
+   "sha256": "27909f11098715d4e28c3d0bf09791394c32efefb1371dd5e873ed394617d553",
+   "peakRssBytes": 2246574080
+  },
+  "303": {
+   "seconds": 27.8,
+   "sha256": "1b882ef8be5107210c02c4073b9744eaa39a3345d834223006c587a9c512462d",
+   "peakRssBytes": 2246574080
+  },
+  "304": {
+   "seconds": 28.4,
+   "sha256": "6ffe41481b2a5527c06dd74bfefc55aa0d70e35eaadc02975d0e4c03f4514338",
+   "peakRssBytes": 2246574080
+  },
+  "305": {
+   "seconds": 28.0,
+   "sha256": "a9471d17d3a72434ecc93e2006cb3e0779e6860dde0ea4f8a08b8511b32ed8c1",
+   "peakRssBytes": 2246574080
+  },
+  "306": {
+   "seconds": 28.4,
+   "sha256": "3b1be494cbf74ff32957b69e297ece1dae4a22221c12ac6a5fca95d6063c6457",
+   "peakRssBytes": 2246574080
+  },
+  "307": {
+   "seconds": 28.4,
+   "sha256": "02a3f2fed4117cbd0fbc9f95053ed720df49231d9f06d9997dd1c150e9d20153",
+   "peakRssBytes": 2246574080
+  },
+  "308": {
+   "seconds": 27.9,
+   "sha256": "c3fdcea12bdfe94233fbf180c4c123ff93bef8802f8ec73c090d6a761f4b819d",
+   "peakRssBytes": 2246574080
+  },
+  "309": {
+   "seconds": 29.2,
+   "sha256": "e4e098727dc796e6393d39132c5aec25bec6ed8c0a3784f66eaca02842123950",
+   "peakRssBytes": 2246574080
+  },
+  "310": {
+   "seconds": 29.4,
+   "sha256": "0f59d6872f9872deccec7c7151e6dce6cd38fda0d2efa2860eb28398e7235eb9",
+   "peakRssBytes": 2246574080
+  },
+  "311": {
+   "seconds": 28.2,
+   "sha256": "58bf2d1797bd1a043ed591dc6232a847137cd6bc749cf17a3dbc6405ba0c32ac",
+   "peakRssBytes": 2250211328
+  }
+ },
+ "format": "rubik-sota.blender-rodaje",
+ "version": "1.0.0",
+ "profile": "revision",
+ "resolution": [
+  1280,
+  720
+ ],
+ "samples": 16,
+ "shot": "pelicula",
+ "light": "dia",
+ "inventario": [
+  {
+   "id": "obj_template-021",
+   "rol": "object",
+   "tipoExportado": "stove",
+   "piezas": 23,
+   "distanciaM": 52.09,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-esmalte",
+    "rodaje-inox",
+    "rodaje-metal-oscuro",
+    "rodaje-plastico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-019",
+   "rol": "object",
+   "tipoExportado": "counter",
+   "piezas": 78,
+   "distanciaM": 52.15,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-inox",
+    "rodaje-lacado"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-020",
+   "rol": "object",
+   "tipoExportado": "counter",
+   "piezas": 54,
+   "distanciaM": 52.48,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-inox",
+    "rodaje-lacado"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-2",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 6,
+   "distanciaM": 52.52,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-022",
+   "rol": "object",
+   "tipoExportado": "ksink",
+   "piezas": 10,
+   "distanciaM": 52.54,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-018",
+   "rol": "object",
+   "tipoExportado": "vanity",
+   "piezas": 16,
+   "distanciaM": 52.56,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-017",
+   "rol": "object",
+   "tipoExportado": "washer",
+   "piezas": 10,
+   "distanciaM": 53.17,
+   "plano": "segundo plano",
+   "acabados": [
+    "color plano del visor",
+    "rodaje-esmalte",
+    "rodaje-inox",
+    "rodaje-plastico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación con piezas sin regla"
+  },
+  {
+   "id": "opn_slide-1",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 11,
+   "distanciaM": 53.26,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "rodaje-lacado",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-3",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 5,
+   "distanciaM": 53.38,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-1",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 7,
+   "distanciaM": 53.64,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-023",
+   "rol": "object",
+   "tipoExportado": "fridge",
+   "piezas": 12,
+   "distanciaM": 53.82,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-esmalte",
+    "rodaje-inox",
+    "rodaje-plastico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-029",
+   "rol": "object",
+   "tipoExportado": "cabinet",
+   "piezas": 49,
+   "distanciaM": 53.97,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-026",
+   "rol": "object",
+   "tipoExportado": "chair",
+   "piezas": 12,
+   "distanciaM": 54.06,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-014",
+   "rol": "object",
+   "tipoExportado": "shower",
+   "piezas": 19,
+   "distanciaM": 54.1,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-inox",
+    "rodaje-metal-oscuro",
+    "rodaje-sanitaria",
+    "vidrio físico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-025",
+   "rol": "object",
+   "tipoExportado": "chair",
+   "piezas": 12,
+   "distanciaM": 54.2,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-024",
+   "rol": "object",
+   "tipoExportado": "table",
+   "piezas": 30,
+   "distanciaM": 54.24,
+   "plano": "segundo plano",
+   "acabados": [
+    "color plano del visor",
+    "rodaje-ceramica",
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-papel",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación con piezas sin regla"
+  },
+  {
+   "id": "obj_template-010",
+   "rol": "object",
+   "tipoExportado": "desk",
+   "piezas": 26,
+   "distanciaM": 54.36,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel",
+    "rodaje-plastico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-035",
+   "rol": "object",
+   "tipoExportado": "shoecab",
+   "piezas": 20,
+   "distanciaM": 54.47,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-028",
+   "rol": "object",
+   "tipoExportado": "chair",
+   "piezas": 12,
+   "distanciaM": 54.97,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-011",
+   "rol": "object",
+   "tipoExportado": "chair",
+   "piezas": 12,
+   "distanciaM": 54.98,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-015",
+   "rol": "object",
+   "tipoExportado": "toilet",
+   "piezas": 8,
+   "distanciaM": 55.1,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-sanitaria"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-027",
+   "rol": "object",
+   "tipoExportado": "chair",
+   "piezas": 12,
+   "distanciaM": 55.1,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_door-5",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 1,
+   "distanciaM": 55.16,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-037",
+   "rol": "object",
+   "tipoExportado": "plant",
+   "piezas": 61,
+   "distanciaM": 55.18,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-hoja",
+    "rodaje-maceta",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-016",
+   "rol": "object",
+   "tipoExportado": "vanity",
+   "piezas": 16,
+   "distanciaM": 55.23,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-009",
+   "rol": "object",
+   "tipoExportado": "bed",
+   "piezas": 13,
+   "distanciaM": 55.27,
+   "plano": "a través del vidrio",
+   "acabados": [
+    "rodaje-madera-oscura",
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-012",
+   "rol": "object",
+   "tipoExportado": "wardrobe",
+   "piezas": 16,
+   "distanciaM": 55.77,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-013",
+   "rol": "object",
+   "tipoExportado": "bookshelf",
+   "piezas": 95,
+   "distanciaM": 55.83,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-hoja",
+    "rodaje-madera-clara",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_door-3",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 1,
+   "distanciaM": 56.04,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_door-0",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 1,
+   "distanciaM": 56.45,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-0",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 5,
+   "distanciaM": 56.5,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-032",
+   "rol": "object",
+   "tipoExportado": "sofa",
+   "piezas": 16,
+   "distanciaM": 56.67,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-oscura",
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-007",
+   "rol": "object",
+   "tipoExportado": "toilet",
+   "piezas": 8,
+   "distanciaM": 56.72,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-sanitaria"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-006",
+   "rol": "object",
+   "tipoExportado": "shower",
+   "piezas": 19,
+   "distanciaM": 56.73,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-inox",
+    "rodaje-metal-oscuro",
+    "rodaje-sanitaria",
+    "vidrio físico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-038",
+   "rol": "object",
+   "tipoExportado": "bed",
+   "piezas": 16,
+   "distanciaM": 56.89,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-oscura",
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-033",
+   "rol": "object",
+   "tipoExportado": "coffeetable",
+   "piezas": 22,
+   "distanciaM": 56.9,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-030",
+   "rol": "object",
+   "tipoExportado": "rug",
+   "piezas": 3,
+   "distanciaM": 57.1,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-alfombra-campo",
+    "rodaje-alfombra-canto",
+    "rodaje-alfombra-cenefa"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_door-4",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 1,
+   "distanciaM": 57.11,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-031",
+   "rol": "object",
+   "tipoExportado": "tvstand",
+   "piezas": 31,
+   "distanciaM": 57.26,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-pantalla",
+    "rodaje-papel",
+    "rodaje-plastico",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-008",
+   "rol": "object",
+   "tipoExportado": "vanity",
+   "piezas": 16,
+   "distanciaM": 57.4,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_door-1",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 1,
+   "distanciaM": 57.63,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-039",
+   "rol": "object",
+   "tipoExportado": "wardrobe",
+   "piezas": 20,
+   "distanciaM": 57.94,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-036",
+   "rol": "object",
+   "tipoExportado": "plant",
+   "piezas": 61,
+   "distanciaM": 57.95,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-hoja",
+    "rodaje-maceta",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_door-2",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 1,
+   "distanciaM": 57.97,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-lacado"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-034",
+   "rol": "object",
+   "tipoExportado": "armchair",
+   "piezas": 11,
+   "distanciaM": 58.28,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-oscura",
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_slide-0",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 11,
+   "distanciaM": 58.4,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "rodaje-lacado",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-004",
+   "rol": "object",
+   "tipoExportado": "wardrobe",
+   "piezas": 24,
+   "distanciaM": 58.47,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-040",
+   "rol": "object",
+   "tipoExportado": "desk",
+   "piezas": 26,
+   "distanciaM": 58.49,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel",
+    "rodaje-plastico"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-002",
+   "rol": "object",
+   "tipoExportado": "nightstand",
+   "piezas": 19,
+   "distanciaM": 58.55,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-041",
+   "rol": "object",
+   "tipoExportado": "chair",
+   "piezas": 12,
+   "distanciaM": 58.85,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-11",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 5,
+   "distanciaM": 59.0,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-4",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 6,
+   "distanciaM": 59.07,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-001",
+   "rol": "object",
+   "tipoExportado": "bed",
+   "piezas": 17,
+   "distanciaM": 59.12,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-madera-oscura",
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-046",
+   "rol": "object",
+   "tipoExportado": "plant",
+   "piezas": 61,
+   "distanciaM": 59.12,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-hoja",
+    "rodaje-maceta",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-043",
+   "rol": "object",
+   "tipoExportado": "roundtable",
+   "piezas": 17,
+   "distanciaM": 59.17,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-ceramica",
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-tallo"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-5",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 8,
+   "distanciaM": 59.25,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-10",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 6,
+   "distanciaM": 59.37,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-9",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 5,
+   "distanciaM": 59.37,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-045",
+   "rol": "object",
+   "tipoExportado": "armchair",
+   "piezas": 11,
+   "distanciaM": 59.46,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-metal-exterior",
+    "rodaje-tejido-exterior"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-044",
+   "rol": "object",
+   "tipoExportado": "armchair",
+   "piezas": 11,
+   "distanciaM": 59.69,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-metal-exterior",
+    "rodaje-tejido-exterior"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-042",
+   "rol": "object",
+   "tipoExportado": "baycushion",
+   "piezas": 6,
+   "distanciaM": 59.7,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-8",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 5,
+   "distanciaM": 59.72,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-003",
+   "rol": "object",
+   "tipoExportado": "nightstand",
+   "piezas": 19,
+   "distanciaM": 60.12,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-flor",
+    "rodaje-madera-clara",
+    "rodaje-madera-oscura",
+    "rodaje-papel"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-7",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 6,
+   "distanciaM": 60.17,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "opn_window-6",
+   "rol": "opening",
+   "tipoExportado": "opening",
+   "piezas": 5,
+   "distanciaM": 60.26,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-aluminio",
+    "vidrio físico"
+   ],
+   "fuente": "geometría del hueco",
+   "estado": "aproximación por tipo y pieza"
+  },
+  {
+   "id": "obj_template-005",
+   "rol": "object",
+   "tipoExportado": "baycushion",
+   "piezas": 6,
+   "distanciaM": 60.5,
+   "plano": "segundo plano",
+   "acabados": [
+    "rodaje-tejido"
+   ],
+   "fuente": "tipo y color (aproximación visual)",
+   "estado": "aproximación por tipo y pieza"
+  }
+ ],
+ "fps": 24,
+ "frameCount": 600,
+ "declared": [
+  "Cycles CPU, 16 muestras adaptativas (umbral 0,02), OIDN albedo+normal, semilla fija 1729, sin desenfoque de movimiento",
+  "día: sol y cielo capturados del visor (sin cambios)",
+  "ambiente: un área por estancia contada; focos: 14 puntos empotrados de 70° (derivados)",
+  "suelos: 15 estancias con PBR CC0 a escala real y color medio = color del material del proyecto; sustituciones: [{\"estancia\": \"Balcón de estar\", \"materialProyecto\": \"mat_walnut\", \"recurso\": \"wood_floor\", \"escalaM\": 1.6999996900558472, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Mirador del dormitorio principal\", \"materialProyecto\": \"mat_marble\", \"recurso\": \"marble_01\", \"escalaM\": 1.5, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Mirador del dormitorio principal\", \"materialProyecto\": \"mat_marble\", \"recurso\": \"marble_01\", \"escalaM\": 1.5, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Mirador del dormitorio juvenil\", \"materialProyecto\": \"mat_marble\", \"recurso\": \"marble_01\", \"escalaM\": 1.5, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Mirador del dormitorio juvenil\", \"materialProyecto\": \"mat_marble\", \"recurso\": \"marble_01\", \"escalaM\": 1.5, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Dormitorio juvenil\", \"materialProyecto\": \"mat_wood\", \"recurso\": \"oak_wood_planks\", \"escalaM\": 1.2000000476837158, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Comedor\", \"materialProyecto\": \"mat_tile800\", \"recurso\": \"large_floor_tiles_02\", \"escalaM\": 3.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Baño de invitados\", \"materialProyecto\": \"mat_antislip\", \"recurso\": \"floor_tiles_06\", \"escalaM\": 3.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Pasillo\", \"materialProyecto\": \"mat_tile800\", \"recurso\": \"large_floor_tiles_02\", \"escalaM\": 3.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Dormitorio infantil\", \"materialProyecto\": \"mat_wood\", \"recurso\": \"oak_wood_planks\", \"escalaM\": 1.2000000476837158, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Cocina\", \"materialProyecto\": \"mat_tile600\", \"recurso\": \"floor_tiles_02\", \"escalaM\": 4.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Balcón-lavadero\", \"materialProyecto\": \"mat_antislip\", \"recurso\": \"floor_tiles_06\", \"escalaM\": 3.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Salón\", \"materialProyecto\": \"mat_tile800\", \"recurso\": \"large_floor_tiles_02\", \"escalaM\": 3.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Dormitorio principal\", \"materialProyecto\": \"mat_wood\", \"recurso\": \"oak_wood_planks\", \"escalaM\": 1.2000000476837158, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}, {\"estancia\": \"Baño en suite\", \"materialProyecto\": \"mat_antislip\", \"recurso\": \"floor_tiles_06\", \"escalaM\": 3.0, \"como\": \"selección explícita del profesional, identidad documentada por el catálogo (token)\"}]",
+  "muros: solo relieve y rugosidad (color plano del proyecto) de «painted_plaster_wall» (CC0) en 292 piezas; el color es el del proyecto (sin cambio de tono)",
+  "vidrio físico: 1 materiales (IOR 1,45, liso); los rayos de sombra lo atraviesan para que entre el sol (recurso de visualización)",
+  "luz de ventana: 16 portales de luz en los huecos acristalados (recurso de visualización; guían el muestreo del cielo, no añaden energía)",
+  "mobiliario (APROXIMACIÓN VISUAL por tipo y pieza; el proyecto no identifica el material): {\"armchair → exterior-estructura-metal-lacado\": 8, \"armchair → exterior-tapiceria-lona\": 14, \"armchair → madera-oscura\": 4, \"armchair → tapiceria-tejido\": 7, \"baycushion → tapiceria-tejido\": 10, \"baycushion → tapiceria-tejido-simple\": 2, \"bed → madera-oscura\": 3, \"bed → tapiceria-tejido\": 43, \"bookshelf → hoja\": 14, \"bookshelf → madera-clara-barnizada\": 12, \"bookshelf → papel-carton\": 69, \"cabinet → ceramica-esmaltada\": 1, \"cabinet → flor\": 5, \"cabinet → madera-clara-barnizada\": 12, \"cabinet → madera-oscura\": 7, \"cabinet → papel-carton\": 19, \"cabinet → tallo\": 5, \"chair → tapiceria-tejido\": 12, \"chair → tapiceria-tejido-simple\": 60, \"coffeetable → ceramica-esmaltada\": 2, \"coffeetable → flor\": 5, \"coffeetable → madera-clara-barnizada\": 2, \"coffeetable → madera-oscura\": 5, \"coffeetable → papel-carton\": 3, \"coffeetable → tallo\": 5, \"counter → acero-inoxidable-cepillado\": 8, \"counter → frente-lacado-satinado\": 124, \"desk → ceramica-esmaltada\": 2, \"desk → madera-clara-barnizada\": 10, \"desk → madera-oscura\": 26, \"desk → papel-carton\": 10, \"desk → plastico-satinado\": 4, \"fridge → acero-inoxidable-cepillado\": 2, \"fridge → electrodomestico-esmaltado\": 9, \"fridge → plastico-satinado\": 1, \"ksink → frente-lacado-satinado\": 10, \"nightstand → flor\": 2, \"nightstand → madera-clara-barnizada\": 10, \"nightstand → madera-oscura\": 8, \"nightstand → papel-carton\": 18, \"opening → carpinteria-aluminio-lacado\": 73, \"opening → carpinteria-lacada\": 8, \"opening-leaf → carpinteria-lacada\": 11, \"opening-leaf → carpinteria-madera\": 1, \"plant → hoja\": 174, \"plant → maceta-ceramica\": 3, \"plant → tallo\": 6, \"roundtable → ceramica-esmaltada\": 5, \"roundtable → flor\": 5, \"roundtable → madera-clara-barnizada\": 1, \"roundtable → madera-oscura\": 1, \"roundtable → tallo\": 5, \"rug → alfombra-campo\": 1, \"rug → alfombra-canto\": 1, \"rug → alfombra-cenefa\": 1, \"shoecab → ceramica-esmaltada\": 1, \"shoecab → flor\": 5, \"shoecab → madera-clara-barnizada\": 5, \"shoecab → madera-oscura\": 2, \"shoecab → papel-carton\": 2, \"shoecab → tallo\": 5, \"shower → acero-inoxidable-cepillado\": 10, \"shower → ceramica-sanitaria\": 22, \"shower → metal-oscuro-satinado\": 2, \"sofa → madera-oscura\": 4, \"sofa → tapiceria-tejido\": 12, \"stove → acero-inoxidable-cepillado\": 2, \"stove → electrodomestico-esmaltado\": 2, \"stove → metal-oscuro-satinado\": 2, \"stove → plastico-satinado\": 17, \"table → ceramica-esmaltada\": 5, \"table → flor\": 5, \"table → madera-clara-barnizada\": 7, \"table → papel-carton\": 4, \"table → tallo\": 5, \"toilet → ceramica-sanitaria\": 16, \"tvstand → ceramica-esmaltada\": 1, \"tvstand → flor\": 5, \"tvstand → madera-clara-barnizada\": 5, \"tvstand → madera-oscura\": 11, \"tvstand → pantalla-vidrio-negro\": 1, \"tvstand → papel-carton\": 2, \"tvstand → plastico-satinado\": 1, \"tvstand → tallo\": 5, \"vanity → ceramica-esmaltada\": 3, \"vanity → madera-clara-barnizada\": 33, \"vanity → madera-oscura\": 9, \"vanity → papel-carton\": 3, \"wardrobe → madera-clara-barnizada\": 18, \"wardrobe → madera-oscura\": 6, \"wardrobe → papel-carton\": 36, \"washer → acero-inoxidable-cepillado\": 1, \"washer → electrodomestico-esmaltado\": 6, \"washer → plastico-satinado\": 2}",
+  "piezas SIN acabado identificado (se conserva el color plano del visor), por tipo: {\"washer\": 1}",
+  "cara trasera oculta como en el visor en 179 materiales generados",
+  "cielo: HDRI CC0 «kloofendal_48d_partly_cloudy_puresky» 0,6, girado al azimut del sol capturado; el sol del visor se conserva",
+  "separación de contacto: 29 piezas de doble cara apoyadas en el mismo plano que su soporte, elevadas 0,5 mm; descartes: {\"cerradas_cara_trasera_oculta\": 329, \"mismo_plano_sin_solape_en_planta\": 21, \"solape_en_planta_sin_contacto\": 9} (detalle en materiales.contacto)",
+  "cubierta: el techo se ve por las dos caras desde fuera (1 materiales); el modelo no trae cubierta propia",
+  "rótulo fijo en pantalla, a 0.1 m de la cámara: «Proyecto de demostración sobre entorno sintético · vivienda ficticia de RUBIK» y la atribución del terreno y la ortofoto (cuerpo de la atribución 24 px a 1280 de ancho; cajas medidas [(0.4487, 0.0176), (0.7642, 0.0221)])",
+  "Desde el paisaje: terreno «Terreno sintético de RUBIK (QA)» y ortofoto «Ortofoto sintética de RUBIK (QA)» del ZIP (784 vértices, cotas 0.0–4.8 m sobre la cota cero del modelo); atribución: Terreno y ortofoto sintéticos · RUBIK (QA, sin lugar real)",
+  "puerta real del modelo «opn_door-5» (890 × 2100 mm), cruzada entre los tramos «door» e «inside»; altura sobre la malla de terreno fuera de la huella: mínima 1.64 m (garantía 1.5 m), 0 fotogramas elevados hasta 0.00 m; fotogramas a menos de 0,4 m del terreno: 0; sin terreno debajo: 0",
+  "acceso a la derecha de la puerta mirando desde fuera: distancia mínima de la cámara al edificio antes del tramo «door» 0.56 m (alternativas: a la izquierda de la puerta mirando desde fuera 0.11 m, en el eje de la puerta 0.56 m)",
+  "encuadre aéreo sobre la malla de terreno: clave inicial a 40.1 m del centro con cabeceo 44.0° (antes 106.2 m y 38.3°), clave de fin de «site» a 43.4 m del centro con cabeceo 42.0° (antes 55.4 m y 33.7°); mirada inclinada hacia abajo en 216 fotogramas (hasta 15.5°; necesaria en [47, 245]); fotogramas del vuelo que aún ven fuera de la malla: 0 (rejilla con rayos rasantes y silueta exacta del terreno); la inclinación termina en «access» (f264–269, hasta 3.7°), sin cambiar su recorrido",
+  "la parcela catastral no está en el ZIP (licencia restringida) y no aparece en el vídeo",
+  "mirada · tramo «site» (0–4 s): giro máximo 1.3°/s",
+  "mirada · tramo «approach» (4–11 s): giro máximo 28.5°/s",
+  "mirada · tramo «access» (11–16 s): giro máximo 15.2°/s",
+  "mirada · tramo «door» (16–19.5 s): giro máximo 6.5°/s",
+  "mirada · tramo «inside» (19.5–25 s): giro máximo 6.7°/s"
+ ],
+ "materiales": {
+  "documento": "Material Tokens 1.0.0 (taxonomía 1.0.0): 59 asignaciones leídas",
+  "tapiceria": {
+   "piezas": [
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:430",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:431",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:432",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:433",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:434",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:435",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:436",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:437",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:438",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:439",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:440",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:441",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:442",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:443",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:444",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-001",
+     "tipo": "bed",
+     "pieza": "object:obj_template-001:445",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-005",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-005:508",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-005",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-005:509",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-005",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-005:510",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-005",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-005:511",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-005",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-005:512",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-005",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-005:513",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:558",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:559",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:560",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:561",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:562",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:563",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:564",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:565",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:566",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:567",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:568",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-009",
+     "tipo": "bed",
+     "pieza": "object:obj_template-009:569",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:596",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:597",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:598",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:599",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:600",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:601",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 30.9,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:602",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -30.8,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:603",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:604",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:605",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:606",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-011",
+     "tipo": "chair",
+     "pieza": "object:obj_template-011:607",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1000",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 30.9,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1001",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -30.8,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1002",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1003",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1004",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1005",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:1006",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:995",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:996",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:997",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:998",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-025",
+     "tipo": "chair",
+     "pieza": "object:obj_template-025:999",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1007",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1008",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1009",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1010",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1011",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1012",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 30.9,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1013",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -30.8,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1014",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1015",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1016",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1017",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-026",
+     "tipo": "chair",
+     "pieza": "object:obj_template-026:1018",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1019",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1020",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1021",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1022",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1023",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1024",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 30.9,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1025",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -30.8,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1026",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1027",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1028",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1029",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-027",
+     "tipo": "chair",
+     "pieza": "object:obj_template-027:1030",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1031",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1032",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1033",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1034",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1035",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1036",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 30.9,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1037",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -30.8,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1038",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1039",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1040",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1041",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-028",
+     "tipo": "chair",
+     "pieza": "object:obj_template-028:1042",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1126",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1127",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1128",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1129",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1130",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1131",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1132",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1133",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1134",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1135",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1136",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 14.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-032",
+     "tipo": "sofa",
+     "pieza": "object:obj_template-032:1137",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -14.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1164",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1165",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1166",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1167",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1168",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1169",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-034",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-034:1170",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1318",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1319",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1320",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1321",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1322",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1323",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1324",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1325",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1326",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1327",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1328",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1329",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1330",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1331",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-038",
+     "tipo": "bed",
+     "pieza": "object:obj_template-038:1332",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1379",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1380",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1381",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1382",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1383",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 4.7,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1384",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 30.9,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1385",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -30.8,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1386",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1387",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1388",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1389",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-041",
+     "tipo": "chair",
+     "pieza": "object:obj_template-041:1390",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-042",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-042:1391",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-042",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-042:1392",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-042",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-042:1393",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-042",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-042:1394",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-042",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-042:1395",
+     "receta": "tapiceria-tejido",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-042",
+     "tipo": "baycushion",
+     "pieza": "object:obj_template-042:1396",
+     "receta": "tapiceria-tejido-simple",
+     "version": "v3",
+     "familia": "tapicería interior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1414",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1415",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1416",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1417",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1418",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1419",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-044",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-044:1420",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1425",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1426",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1427",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1428",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1429",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": -0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1430",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    },
+    {
+     "objeto": "obj_template-045",
+     "tipo": "armchair",
+     "pieza": "object:obj_template-045:1431",
+     "receta": "exterior-tapiceria-lona",
+     "version": "v3",
+     "familia": "textil exterior",
+     "fuente": "aproximación visual por tipo, pieza y color (RUBIK no declara el material)",
+     "recurso": "rough_linen",
+     "escalaM": 0.2707,
+     "marcoGrados": 0.0,
+     "proyeccion": "triplanar en el marco de la pieza",
+     "limitaciones": [
+      "el modelo exportado no trae costuras, vivos ni pespuntes: los cantos y uniones se leen por la forma redondeada, el contacto (oclusión) y el brillo rasante, no por una costura"
+     ]
+    }
+   ],
+   "resumen": {
+    "exterior-tapiceria-lona": 14,
+    "tapiceria-tejido": 84,
+    "tapiceria-tejido-simple": 62
+   },
+   "objetos": [
+    "obj_template-001",
+    "obj_template-005",
+    "obj_template-009",
+    "obj_template-011",
+    "obj_template-025",
+    "obj_template-026",
+    "obj_template-027",
+    "obj_template-028",
+    "obj_template-032",
+    "obj_template-034",
+    "obj_template-038",
+    "obj_template-041",
+    "obj_template-042",
+    "obj_template-044",
+    "obj_template-045"
+   ]
+  },
+  "orden": [
+   "explícito",
+   "documentado del catálogo",
+   "aproximación por familia y pieza",
+   "reserva visible"
+  ],
+  "asignaciones": [
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_balcony",
+     "estancia": "Balcón de estar"
+    },
+    "solicitado": {
+     "token": "material.wood.walnut.satin",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_walnut",
+     "recurso": "wood_floor",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.6999996900558472,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_bay1",
+     "estancia": "Mirador del dormitorio principal"
+    },
+    "solicitado": {
+     "token": "material.stone.marble.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_marble",
+     "recurso": "marble_01",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.5,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_bay1",
+     "estancia": "Mirador del dormitorio principal"
+    },
+    "solicitado": {
+     "token": "material.stone.marble.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_marble",
+     "recurso": "marble_01",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.5,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_bay2",
+     "estancia": "Mirador del dormitorio juvenil"
+    },
+    "solicitado": {
+     "token": "material.stone.marble.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_marble",
+     "recurso": "marble_01",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.5,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_bay2",
+     "estancia": "Mirador del dormitorio juvenil"
+    },
+    "solicitado": {
+     "token": "material.stone.marble.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_marble",
+     "recurso": "marble_01",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.5,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_child",
+     "estancia": "Dormitorio juvenil"
+    },
+    "solicitado": {
+     "token": "material.wood.oak.natural",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_wood",
+     "recurso": "oak_wood_planks",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.2000000476837158,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_dining",
+     "estancia": "Comedor"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_tile800",
+     "recurso": "large_floor_tiles_02",
+     "licencia": "CC0-1.0",
+     "escalaM": 3.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_gbath",
+     "estancia": "Baño de invitados"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.antislip",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_antislip",
+     "recurso": "floor_tiles_06",
+     "licencia": "CC0-1.0",
+     "escalaM": 3.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_hall",
+     "estancia": "Pasillo"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_tile800",
+     "recurso": "large_floor_tiles_02",
+     "licencia": "CC0-1.0",
+     "escalaM": 3.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_kid",
+     "estancia": "Dormitorio infantil"
+    },
+    "solicitado": {
+     "token": "material.wood.oak.natural",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_wood",
+     "recurso": "oak_wood_planks",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.2000000476837158,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_kitchen",
+     "estancia": "Cocina"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.matte",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_tile600",
+     "recurso": "floor_tiles_02",
+     "licencia": "CC0-1.0",
+     "escalaM": 4.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_laundry",
+     "estancia": "Balcón-lavadero"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.antislip",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_antislip",
+     "recurso": "floor_tiles_06",
+     "licencia": "CC0-1.0",
+     "escalaM": 3.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_living",
+     "estancia": "Salón"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.polished",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_tile800",
+     "recurso": "large_floor_tiles_02",
+     "licencia": "CC0-1.0",
+     "escalaM": 3.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_master",
+     "estancia": "Dormitorio principal"
+    },
+    "solicitado": {
+     "token": "material.wood.oak.natural",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_wood",
+     "recurso": "oak_wood_planks",
+     "licencia": "CC0-1.0",
+     "escalaM": 1.2000000476837158,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "suelo",
+     "id": "rom_mbath",
+     "estancia": "Baño en suite"
+    },
+    "solicitado": {
+     "token": "material.ceramic.porcelain.antislip",
+     "source": "explicit",
+     "certainty": "documented"
+    },
+    "aplicado": {
+     "receta": "suelo-pbr:mat_antislip",
+     "recurso": "floor_tiles_06",
+     "licencia": "CC0-1.0",
+     "escalaM": 3.0,
+     "orientacion": "proyección por caja en coordenadas del objeto",
+     "como": "selección explícita del profesional, identidad documentada por el catálogo (token)"
+    },
+    "estado": "declarado aplicado",
+    "motivo": null
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-001",
+     "tipoCatalogo": "bed"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 1,
+      "tapiceria-tejido": 16
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-002",
+     "tipoCatalogo": "nightstand"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 5,
+      "papel-carton": 9,
+      "flor": 1,
+      "madera-oscura": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-003",
+     "tipoCatalogo": "nightstand"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 5,
+      "papel-carton": 9,
+      "flor": 1,
+      "madera-oscura": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-004",
+     "tipoCatalogo": "wardrobe"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 2,
+      "madera-clara-barnizada": 7,
+      "papel-carton": 15
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-005",
+     "tipoCatalogo": "baycushion"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido": 5,
+      "tapiceria-tejido-simple": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-006",
+     "tipoCatalogo": "shower"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "ceramica-sanitaria": 11,
+      "acero-inoxidable-cepillado": 5,
+      "metal-oscuro-satinado": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-007",
+     "tipoCatalogo": "toilet"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "ceramica-sanitaria": 8
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-008",
+     "tipoCatalogo": "vanity"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 11,
+      "madera-oscura": 3,
+      "ceramica-esmaltada": 1,
+      "papel-carton": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-009",
+     "tipoCatalogo": "bed"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 1,
+      "tapiceria-tejido": 12
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-010",
+     "tipoCatalogo": "desk"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 5,
+      "madera-oscura": 15,
+      "papel-carton": 3,
+      "plastico-satinado": 2,
+      "ceramica-esmaltada": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-011",
+     "tipoCatalogo": "chair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido-simple": 10,
+      "tapiceria-tejido": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-012",
+     "tipoCatalogo": "wardrobe"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 2,
+      "madera-clara-barnizada": 5,
+      "papel-carton": 9
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-013",
+     "tipoCatalogo": "bookshelf"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 12,
+      "papel-carton": 69,
+      "hoja": 14
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-014",
+     "tipoCatalogo": "shower"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "ceramica-sanitaria": 11,
+      "acero-inoxidable-cepillado": 5,
+      "metal-oscuro-satinado": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-015",
+     "tipoCatalogo": "toilet"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "ceramica-sanitaria": 8
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-016",
+     "tipoCatalogo": "vanity"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 11,
+      "madera-oscura": 3,
+      "ceramica-esmaltada": 1,
+      "papel-carton": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-017",
+     "tipoCatalogo": "washer"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "electrodomestico-esmaltado": 6,
+      "plastico-satinado": 2,
+      "acero-inoxidable-cepillado": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-018",
+     "tipoCatalogo": "vanity"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 11,
+      "madera-oscura": 3,
+      "ceramica-esmaltada": 1,
+      "papel-carton": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-019",
+     "tipoCatalogo": "counter"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "acero-inoxidable-cepillado": 4,
+      "frente-lacado-satinado": 74
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-020",
+     "tipoCatalogo": "counter"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "acero-inoxidable-cepillado": 4,
+      "frente-lacado-satinado": 50
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-021",
+     "tipoCatalogo": "stove"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "plastico-satinado": 17,
+      "electrodomestico-esmaltado": 2,
+      "acero-inoxidable-cepillado": 2,
+      "metal-oscuro-satinado": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-022",
+     "tipoCatalogo": "ksink"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "frente-lacado-satinado": 10
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-023",
+     "tipoCatalogo": "fridge"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "acero-inoxidable-cepillado": 2,
+      "electrodomestico-esmaltado": 9,
+      "plastico-satinado": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-024",
+     "tipoCatalogo": "table"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 7,
+      "ceramica-esmaltada": 5,
+      "tallo": 5,
+      "flor": 5,
+      "papel-carton": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-025",
+     "tipoCatalogo": "chair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido-simple": 10,
+      "tapiceria-tejido": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-026",
+     "tipoCatalogo": "chair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido-simple": 10,
+      "tapiceria-tejido": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-027",
+     "tipoCatalogo": "chair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido-simple": 10,
+      "tapiceria-tejido": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-028",
+     "tipoCatalogo": "chair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido-simple": 10,
+      "tapiceria-tejido": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-029",
+     "tipoCatalogo": "cabinet"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 12,
+      "madera-oscura": 7,
+      "papel-carton": 19,
+      "ceramica-esmaltada": 1,
+      "tallo": 5,
+      "flor": 5
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-030",
+     "tipoCatalogo": "rug"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "alfombra-canto": 1,
+      "alfombra-cenefa": 1,
+      "alfombra-campo": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-031",
+     "tipoCatalogo": "tvstand"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 5,
+      "madera-oscura": 11,
+      "plastico-satinado": 1,
+      "pantalla-vidrio-negro": 1,
+      "ceramica-esmaltada": 1,
+      "tallo": 5,
+      "flor": 5,
+      "papel-carton": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-032",
+     "tipoCatalogo": "sofa"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido": 12,
+      "madera-oscura": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-033",
+     "tipoCatalogo": "coffeetable"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 2,
+      "papel-carton": 3,
+      "madera-oscura": 5,
+      "ceramica-esmaltada": 2,
+      "tallo": 5,
+      "flor": 5
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-034",
+     "tipoCatalogo": "armchair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido": 7,
+      "madera-oscura": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-035",
+     "tipoCatalogo": "shoecab"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 5,
+      "madera-oscura": 2,
+      "ceramica-esmaltada": 1,
+      "tallo": 5,
+      "flor": 5,
+      "papel-carton": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-036",
+     "tipoCatalogo": "plant"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "maceta-ceramica": 1,
+      "tallo": 2,
+      "hoja": 58
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-037",
+     "tipoCatalogo": "plant"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "maceta-ceramica": 1,
+      "tallo": 2,
+      "hoja": 58
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-038",
+     "tipoCatalogo": "bed"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 1,
+      "tapiceria-tejido": 15
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-039",
+     "tipoCatalogo": "wardrobe"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 2,
+      "madera-clara-barnizada": 6,
+      "papel-carton": 12
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-040",
+     "tipoCatalogo": "desk"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-clara-barnizada": 5,
+      "madera-oscura": 11,
+      "papel-carton": 7,
+      "plastico-satinado": 2,
+      "ceramica-esmaltada": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-041",
+     "tipoCatalogo": "chair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido-simple": 10,
+      "tapiceria-tejido": 2
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-042",
+     "tipoCatalogo": "baycushion"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "tapiceria-tejido": 5,
+      "tapiceria-tejido-simple": 1
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-043",
+     "tipoCatalogo": "roundtable"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "madera-oscura": 1,
+      "madera-clara-barnizada": 1,
+      "ceramica-esmaltada": 5,
+      "tallo": 5,
+      "flor": 5
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-044",
+     "tipoCatalogo": "armchair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "exterior-tapiceria-lona": 7,
+      "exterior-estructura-metal-lacado": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-045",
+     "tipoCatalogo": "armchair"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "exterior-tapiceria-lona": 7,
+      "exterior-estructura-metal-lacado": 4
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   },
+   {
+    "objetivo": {
+     "tipo": "objeto",
+     "id": "obj_template-046",
+     "tipoCatalogo": "plant"
+    },
+    "solicitado": {
+     "token": null,
+     "source": "none",
+     "certainty": "unknown"
+    },
+    "aplicado": {
+     "piezas": {
+      "maceta-ceramica": 1,
+      "tallo": 2,
+      "hoja": 58
+     }
+    },
+    "estado": "aproximación por tipo y pieza",
+    "motivo": "el proyecto no declara el material de este objeto: tipo y color solo orientan una aproximación"
+   }
+  ],
+  "tokensSinReceta": [],
+  "integridad": {
+   "objetosComprobados": 1508,
+   "cambiados": 29,
+   "soloContactoDeclarado": true,
+   "resultado": "solo las separaciones de contacto declaradas (+0,5 mm)",
+   "finalPelicula": {
+    "fotograma": 599,
+    "cambiados": 0,
+    "resultado": "posiciones y dimensiones finales = escena de entrada"
+   }
+  },
+  "contacto": {
+   "movidas": [
+    {
+     "pieza": "object:obj_template-006:516",
+     "objeto": "obj_template-006",
+     "soporte": "object:obj_template-006:514",
+     "soporteObjeto": "obj_template-006",
+     "cotaM": 0.05,
+     "areaContactoCm2": 86.0
+    },
+    {
+     "pieza": "object:obj_template-006:517",
+     "objeto": "obj_template-006",
+     "soporte": "object:obj_template-006:514",
+     "soporteObjeto": "obj_template-006",
+     "cotaM": 0.05,
+     "areaContactoCm2": 86.0
+    },
+    {
+     "pieza": "object:obj_template-008:546",
+     "objeto": "obj_template-008",
+     "soporte": "object:obj_template-008:545",
+     "soporteObjeto": "obj_template-008",
+     "cotaM": 0.81,
+     "areaContactoCm2": 1444.0
+    },
+    {
+     "pieza": "object:obj_template-013:674",
+     "objeto": "obj_template-013",
+     "soporte": "object:obj_template-013:665",
+     "soporteObjeto": "obj_template-013",
+     "cotaM": 0.7692,
+     "areaContactoCm2": 81.0
+    },
+    {
+     "pieza": "object:obj_template-013:687",
+     "objeto": "obj_template-013",
+     "soporte": "object:obj_template-013:681",
+     "soporteObjeto": "obj_template-013",
+     "cotaM": 1.1128,
+     "areaContactoCm2": 81.0
+    },
+    {
+     "pieza": "object:obj_template-014:721",
+     "objeto": "obj_template-014",
+     "soporte": "object:obj_template-014:719",
+     "soporteObjeto": "obj_template-014",
+     "cotaM": 0.05,
+     "areaContactoCm2": 86.0
+    },
+    {
+     "pieza": "object:obj_template-014:722",
+     "objeto": "obj_template-014",
+     "soporte": "object:obj_template-014:719",
+     "soporteObjeto": "obj_template-014",
+     "cotaM": 0.05,
+     "areaContactoCm2": 130.0
+    },
+    {
+     "pieza": "object:obj_template-016:751",
+     "objeto": "obj_template-016",
+     "soporte": "object:obj_template-016:750",
+     "soporteObjeto": "obj_template-016",
+     "cotaM": 0.81,
+     "areaContactoCm2": 1444.0
+    },
+    {
+     "pieza": "object:obj_template-018:777",
+     "objeto": "obj_template-018",
+     "soporte": "object:obj_template-018:776",
+     "soporteObjeto": "obj_template-018",
+     "cotaM": 0.81,
+     "areaContactoCm2": 1444.0
+    },
+    {
+     "pieza": "object:obj_template-024:968",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:989",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 576.0
+    },
+    {
+     "pieza": "object:obj_template-024:969",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:989",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 36.0
+    },
+    {
+     "pieza": "object:obj_template-024:970",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:990",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 576.0
+    },
+    {
+     "pieza": "object:obj_template-024:971",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:990",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 36.0
+    },
+    {
+     "pieza": "object:obj_template-024:972",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:991",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 576.0
+    },
+    {
+     "pieza": "object:obj_template-024:973",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:991",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 36.0
+    },
+    {
+     "pieza": "object:obj_template-024:974",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:992",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 576.0
+    },
+    {
+     "pieza": "object:obj_template-024:975",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:992",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 36.0
+    },
+    {
+     "pieza": "object:obj_template-024:976",
+     "objeto": "obj_template-024",
+     "soporte": "object:obj_template-024:967",
+     "soporteObjeto": "obj_template-024",
+     "cotaM": 0.753,
+     "areaContactoCm2": 144.0
+    },
+    {
+     "pieza": "object:obj_template-029:1071",
+     "objeto": "obj_template-029",
+     "soporte": "object:obj_template-029:1070",
+     "soporteObjeto": "obj_template-029",
+     "cotaM": 0.85,
+     "areaContactoCm2": 196.0
+    },
+    {
+     "pieza": "object:obj_template-029:1082",
+     "objeto": "obj_template-029",
+     "soporte": "object:obj_template-029:1070",
+     "soporteObjeto": "obj_template-029",
+     "cotaM": 0.85,
+     "areaContactoCm2": 676.0
+    },
+    {
+     "pieza": "object:obj_template-031:1105",
+     "objeto": "obj_template-031",
+     "soporte": "object:obj_template-031:1095",
+     "soporteObjeto": "obj_template-031",
+     "cotaM": 0.5,
+     "areaContactoCm2": 144.0
+    },
+    {
+     "pieza": "object:obj_template-033:1148",
+     "objeto": "obj_template-033",
+     "soporte": "object:obj_template-033:1146",
+     "soporteObjeto": "obj_template-033",
+     "cotaM": 0.415,
+     "areaContactoCm2": 49.0
+    },
+    {
+     "pieza": "object:obj_template-033:1149",
+     "objeto": "obj_template-033",
+     "soporte": "object:obj_template-033:1142",
+     "soporteObjeto": "obj_template-033",
+     "cotaM": 0.4,
+     "areaContactoCm2": 121.0
+    },
+    {
+     "pieza": "object:obj_template-035:1182",
+     "objeto": "obj_template-035",
+     "soporte": "object:obj_template-035:1180",
+     "soporteObjeto": "obj_template-035",
+     "cotaM": 1.025,
+     "areaContactoCm2": 100.0
+    },
+    {
+     "pieza": "object:obj_template-043:1399",
+     "objeto": "obj_template-043",
+     "soporte": "object:obj_template-043:1398",
+     "soporteObjeto": "obj_template-043",
+     "cotaM": 0.75,
+     "areaContactoCm2": 484.0
+    },
+    {
+     "pieza": "object:obj_template-043:1400",
+     "objeto": "obj_template-043",
+     "soporte": "object:obj_template-043:1398",
+     "soporteObjeto": "obj_template-043",
+     "cotaM": 0.75,
+     "areaContactoCm2": 484.0
+    },
+    {
+     "pieza": "object:obj_template-043:1401",
+     "objeto": "obj_template-043",
+     "soporte": "object:obj_template-043:1398",
+     "soporteObjeto": "obj_template-043",
+     "cotaM": 0.75,
+     "areaContactoCm2": 484.0
+    },
+    {
+     "pieza": "object:obj_template-043:1402",
+     "objeto": "obj_template-043",
+     "soporte": "object:obj_template-043:1398",
+     "soporteObjeto": "obj_template-043",
+     "cotaM": 0.75,
+     "areaContactoCm2": 484.0
+    },
+    {
+     "pieza": "object:obj_template-043:1403",
+     "objeto": "obj_template-043",
+     "soporte": "object:obj_template-043:1398",
+     "soporteObjeto": "obj_template-043",
+     "cotaM": 0.75,
+     "areaContactoCm2": 100.0
+    }
+   ],
+   "descartes": {
+    "cerradas_cara_trasera_oculta": 329,
+    "mismo_plano_sin_solape_en_planta": 21,
+    "solape_en_planta_sin_contacto": 9
+   },
+   "ejemplosDescarte": {
+    "cerradas_cara_trasera_oculta": [
+     {
+      "pieza": "object:obj_template-001:429",
+      "objeto": "obj_template-001",
+      "otro": "room:rom_master:0"
+     },
+     {
+      "pieza": "object:obj_template-001:430",
+      "objeto": "obj_template-001",
+      "otro": "object:obj_template-001:429"
+     },
+     {
+      "pieza": "object:obj_template-001:431",
+      "objeto": "obj_template-001",
+      "otro": "room:rom_master:0"
+     },
+     {
+      "pieza": "object:obj_template-001:438",
+      "objeto": "obj_template-001",
+      "otro": "object:obj_template-001:430"
+     },
+     {
+      "pieza": "object:obj_template-002:446",
+      "objeto": "obj_template-002",
+      "otro": "object:obj_template-002:461"
+     }
+    ],
+    "mismo_plano_sin_solape_en_planta": [
+     {
+      "pieza": "object:obj_template-002:457",
+      "objeto": "obj_template-002",
+      "otro": "object:obj_template-007:533"
+     },
+     {
+      "pieza": "object:obj_template-003:476",
+      "objeto": "obj_template-003",
+      "otro": "object:obj_template-007:533"
+     },
+     {
+      "pieza": "object:obj_template-036:1201",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-029:1058"
+     },
+     {
+      "pieza": "object:obj_template-036:1203",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-013:656"
+     },
+     {
+      "pieza": "object:obj_template-036:1217",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-033:1162"
+     }
+    ],
+    "solape_en_planta_sin_contacto": [
+     {
+      "pieza": "object:obj_template-036:1207",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-036:1210"
+     },
+     {
+      "pieza": "object:obj_template-036:1209",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-036:1197"
+     },
+     {
+      "pieza": "object:obj_template-036:1241",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-036:1237"
+     },
+     {
+      "pieza": "object:obj_template-036:1255",
+      "objeto": "obj_template-036",
+      "otro": "object:obj_template-036:1249"
+     },
+     {
+      "pieza": "object:obj_template-037:1262",
+      "objeto": "obj_template-037",
+      "otro": "object:obj_template-037:1261"
+     }
+    ]
+   },
+   "elevacionMm": 0.5,
+   "toleranciaMm": 0.2
+  }
+ },
+ "equipment": {
+  "device": "CPU",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logicalCpus": 4,
+  "ramGb": 15.7,
+  "gpu": null,
+  "blender": "5.2.1 LTS",
+  "cycles": "5.2.1 LTS",
+  "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39"
+ },
+ "package": {
+  "manifestSha256": "e1bcecf7ea8a0eaae4f31087d9b48980122a7fce77ae5e37c714ae946e4e8d72"
+ },
+ "guion": {
+  "efecto": "desde-el-paisaje",
+  "perfil": "revision",
+  "segundos": 25,
+  "fotogramas": 600,
+  "revision": {
+   "projectId": "prj_demo-entorno-sintetico",
+   "name": "Proyecto de demostración sobre entorno sintético",
+   "updatedAt": "2026-12-04T12:26:30.436Z",
+   "levels": 1,
+   "activeLevel": null,
+   "entryId": "prj_ec25f5db58094286a92171083748e240"
+  },
+  "sha256": "a28afa3f883d647899e225c461390a5cf50e46217c73ffff9c5dd7e0b0deb928"
+ },
+ "pelicula": {
+  "modulo": "Película del proyecto",
+  "formato": "Desde el paisaje",
+  "timelineSha256": "a28afa3f883d647899e225c461390a5cf50e46217c73ffff9c5dd7e0b0deb928",
+  "planos": [
+   {
+    "id": "site",
+    "seconds": [
+     0,
+     4
+    ],
+    "frames": [
+     0,
+     95
+    ],
+    "camera": null
+   },
+   {
+    "id": "approach",
+    "seconds": [
+     4,
+     11
+    ],
+    "frames": [
+     96,
+     263
+    ],
+    "camera": null
+   },
+   {
+    "id": "access",
+    "seconds": [
+     11,
+     16
+    ],
+    "frames": [
+     264,
+     383
+    ],
+    "camera": null
+   },
+   {
+    "id": "door",
+    "seconds": [
+     16,
+     19.5
+    ],
+    "frames": [
+     384,
+     467
+    ],
+    "camera": null
+   },
+   {
+    "id": "inside",
+    "seconds": [
+     19.5,
+     25
+    ],
+    "frames": [
+     468,
+     599
+    ],
+    "camera": null
+   }
+  ],
+  "omisiones": [],
+  "conciliacion": null,
+  "audio": null
+ },
+ "script": {
+  "sha256": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647"
+ }
+}
