@@ -99,12 +99,17 @@ const medir = page => page.evaluate(() => {
   const cs = getComputedStyle(host), topH = parseFloat(cs.getPropertyValue('--top-h')) || 0, dockH = parseFloat(cs.getPropertyValue('--dock-h')) || 0;
   const bb = S.bbox, pts = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) pts.push(S.project([x, y, z]));
   const xs = pts.map(p => p.x + cv.l), ys = pts.map(p => p.y + cv.t), modelo = { l: Math.min(...xs), t: Math.min(...ys), r: Math.max(...xs), b: Math.max(...ys) };
-  const libre = { l: cv.l, t: Math.max(cv.t, r(top).b), r: cv.r, b: Math.min(cv.b, dock && dock.childElementCount ? r(dock).t : cv.b) };
+  const dockT = dock && dock.childElementCount ? Math.min(...[...dock.children].filter(e => e.getBoundingClientRect().height > 0).map(e => e.getBoundingClientRect().top), r(dock).b) : cv.b;
+  const libre = { l: cv.l, t: Math.max(cv.t, r(top).b), r: cv.r, b: Math.min(cv.b, dockT) };
   const ix = Math.max(0, Math.min(modelo.r, libre.r) - Math.max(modelo.l, libre.l)), iy = Math.max(0, Math.min(modelo.b, libre.b) - Math.max(modelo.t, libre.t));
   const area = (modelo.r - modelo.l) * (modelo.b - modelo.t), dentro = area > 0 ? ix * iy / area : 0, ocupa = ix * iy / ((libre.r - libre.l) * (libre.b - libre.t));
   // Además de la caja global (que en perspectiva sobrestima la silueta), el centro de cada malla: ninguna debe quedar fuera.
   const ins = (p, q) => p.x >= q.l && p.x <= q.r && p.y >= q.t && p.y <= q.b, cen = S.pkg.meshes.map(mm => { const c = mm.bounds.min.map((v, i) => (v + mm.bounds.max[i]) / 2), p = S.project(c); return { x: p.x + cv.l, y: p.y + cv.t }; });
-  const mallas = { total: cen.length, enLibre: cen.filter(p => ins(p, libre)).length, enLienzo: cen.filter(p => ins(p, { l: cv.l, t: cv.t, r: cv.r, b: cv.b })).length, enVentana: cen.filter(p => ins(p, { l: 0, t: 0, r: innerWidth, b: innerHeight })).length };
+  // BD-03/04: además, centros que no quedan debajo de NINGÚN panel visible (barra, paneles del dock, cajón, leyenda).
+  const vis = el => !!el && !el.hidden && el.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) !== false && el.getBoundingClientRect().width > 0;
+  const tapas = [top, ...(dock ? [...dock.children] : []), host.querySelector('.drawer'), host.querySelector('.legend')].filter(vis).map(r);
+  const sinTapar = cen.filter(p => ins(p, { l: cv.l, t: cv.t, r: cv.r, b: cv.b }) && !tapas.some(q => ins(p, q))).length;
+  const mallas = { total: cen.length, sinTapar, enLibre: cen.filter(p => ins(p, libre)).length, enLienzo: cen.filter(p => ins(p, { l: cv.l, t: cv.t, r: cv.r, b: cv.b })).length, enVentana: cen.filter(p => ins(p, { l: 0, t: 0, r: innerWidth, b: innerHeight })).length };
   const botones = [...host.querySelectorAll('.top button, .top a, .dock button, .dock a, .dock input, .dock select')].filter(b => b.checkVisibility?.() !== false && b.getBoundingClientRect().width > 0)
     .map(b => { const q = r(b); return { t: (b.innerText || b.getAttribute('aria-label') || b.dataset.a || '').trim().slice(0, 24), w: Math.round(q.w), h: Math.round(q.h), fuera: q.l < -1 || q.r > innerWidth + 1 || q.t < -1 || q.b > innerHeight + 1 }; });
   return { vw: innerWidth, vh: innerHeight, top: r(top), dock: dock ? r(dock) : null, stage: r(stage), canvas: cv, topH, dockH, modelo, libre, dentro: +dentro.toFixed(3), mallas, ocupa: +ocupa.toFixed(3),
@@ -145,6 +150,7 @@ for (const vp of VIEWPORTS) for (const mod of ['blueprint', 'despiece']) {
     if (vp.hasTouch) { const t44 = m.botones.filter(b => Math.min(b.w, b.h) < 44); F('encuadre', 'objetivo táctil recomendado (44 px)', '≥ 44 px', t44.length ? `${t44.length} de ${m.botones.length} por debajo` : 'todos', null, 'Informativo: 44 px es recomendación de plataforma, no requisito de A-05'); }
     F('encuadre', 'modelo completo dentro del área libre (entre barra y dock)', '≥ 98 % de la caja envolvente proyectada', `${(m.dentro * 100).toFixed(1)} %`, 'info', 'Informativo: la caja envolvente en perspectiva es mayor que la silueta: se contrasta con la captura y con los centros de malla');
     F('encuadre', 'centros de malla dentro del área libre (ni cortados por el borde ni bajo la barra o el dock)', `${m.mallas.total} de ${m.mallas.total}`, `${m.mallas.enLibre} de ${m.mallas.total} (en la ventana ${m.mallas.enVentana})`, m.mallas.enLibre === m.mallas.total);
+    F('encuadre', 'centros de malla sin tapar por barra, dock ni leyenda', `${m.mallas.total} de ${m.mallas.total}`, `${m.mallas.sinTapar} de ${m.mallas.total}`, m.mallas.sinTapar === m.mallas.total);
     F('encuadre', 'modelo legible (ocupa parte útil del área libre)', '≥ 15 %', `${(m.ocupa * 100).toFixed(1)} %`, m.ocupa >= 0.15);
     const sol0 = await overlaps(page); F('encuadre', 'sin solapes de texto', 'ninguno', sol0.join(' | ') || 'ninguno', sol0.length === 0);
     F('idioma', 'sin texto chino visible', 'ninguno', CJK.test(m.texto) ? 'hay CJK' : 'ninguno', !CJK.test(m.texto));
@@ -162,6 +168,9 @@ for (const vp of VIEWPORTS) for (const mod of ['blueprint', 'despiece']) {
       return { d: { l: d.left, t: d.top, r: d.right, b: d.bottom }, vw: innerWidth, vh: innerHeight, pressed: host.querySelector('.top [data-a="layers"]').getAttribute('aria-pressed'), capasLibre: hit(host.querySelector('.top [data-a="layers"]')), volverLibre: hit(host.querySelector('.top [data-a="back"]')), cerrar: hit(host.querySelector('.drawer [data-a="close-panel"]')), scrollable: host.querySelector('.drawer .body')?.scrollHeight > host.querySelector('.drawer .body')?.clientHeight,
         filas: (() => { const rows = [...host.querySelectorAll('.drawer .layer')], clip = host.querySelector('.drawer .body') || host.querySelector('.drawer'), c = clip.getBoundingClientRect(); return { total: rows.length, aLaVista: rows.filter(r => { const q = r.getBoundingClientRect(); return q.height > 0 && q.top >= c.top - 1 && q.bottom <= c.bottom + 1 && q.top >= 0 && q.bottom <= innerHeight; }).length, alto: Math.round(c.height) }; })() }; });
     await shot('02-capas');
+    // BD-03/04: con Capas abierto el modelo sigue a la vista (ningún centro de malla bajo un panel) y ocupa una parte útil.
+    const mc = await medir(page);
+    F('paneles', 'modelo a la vista con el cajón abierto (centros de malla sin tapar)', `${mc.mallas.total} de ${mc.mallas.total}`, `${mc.mallas.sinTapar} de ${mc.mallas.total}`, mc.mallas.sinTapar === mc.mallas.total);
     F('paneles', 'cajón de capas dentro de la ventana', 'dentro', `${Math.round(pnl.d.l)},${Math.round(pnl.d.t)} → ${Math.round(pnl.d.r)},${Math.round(pnl.d.b)}`, pnl.d.l >= -1 && pnl.d.r <= pnl.vw + 1 && pnl.d.t >= -1 && pnl.d.b <= pnl.vh + 1);
     F('paneles', 'capas a la vista en el cajón sin desplazar', `≥ ${Math.min(3, pnl.filas.total)} de ${pnl.filas.total}`, `${pnl.filas.aLaVista} de ${pnl.filas.total} (alto útil ${pnl.filas.alto} px${pnl.scrollable ? ', desplazable' : ''})`, pnl.filas.aLaVista >= Math.min(3, pnl.filas.total));
     F('paneles', 'estado del botón Capas', 'aria-pressed=true', `aria-pressed=${pnl.pressed}`, pnl.pressed === 'true');
@@ -170,23 +179,46 @@ for (const vp of VIEWPORTS) for (const mod of ['blueprint', 'despiece']) {
     // 4 · Capas: ocultar y aislar cambian lo que se ve y vuelven exactamente al estado inicial.
     // Se guarda cada imagen del lienzo y se mide la fracción de píxeles distintos (algún canal > 24/255) frente a la inicial.
     // «Cambia» si difiere más de un 0,5 %; «igual» si difiere menos de un 0,5 % (el antialiasing por CPU no es idéntico).
-    const capt = async k => { const f = path.join(dir, `${mod}-lienzo-${k}.png`); await page.locator('dialog.bpdp-host .stage canvas').first().screenshot({ path: f }); return f; };
+    // BD-A1: la imagen del lienzo se toma con los paneles ocultos (barra, dock, cajón, leyenda, rótulo): antes la captura incluía
+    // lo que había encima y un cajón desplazado entre dos capturas daba un falso «distinto». Las anotaciones del dibujo sí cuentan.
+    // La oclusión (BD-03) se mide aparte, con la pantalla tal como la ve el usuario (vista-*.png): el cambio tiene que notarse.
+    const ESC = '[data-val-escena] :is(.top,.dock,.drawer,.legend,.caption,.demo-bar){visibility:hidden!important}';
+    const capt = async k => { const f = path.join(dir, `${mod}-lienzo-${k}.png`);
+      await page.evaluate(css => { const st = document.createElement('style'); st.id = 'valEscena'; st.textContent = css; document.head.appendChild(st); document.querySelector('dialog.bpdp-host[open]').setAttribute('data-val-escena', ''); }, ESC);
+      try { await page.locator('dialog.bpdp-host .stage canvas').first().screenshot({ path: f }); }
+      finally { await page.evaluate(() => { document.getElementById('valEscena')?.remove(); document.querySelector('dialog.bpdp-host[open]')?.removeAttribute('data-val-escena'); }); }
+      return f; };
+    const vista = async k => { const f = path.join(dir, `${mod}-vista-${k}.png`); await page.screenshot({ path: f }); return f; };
     const dif = (a, b) => +execFileSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image, ImageChops\na=Image.open(sys.argv[1]).convert("RGB");b=Image.open(sys.argv[2]).convert("RGB")\nif a.size!=b.size: print(1.0)\nelse:\n d=ImageChops.difference(a,b).convert("L").point(lambda v:255 if v>24 else 0);print(sum(1 for v in d.getdata() if v)/(a.size[0]*a.size[1]))', a, b]).toString().trim();
     const pct = x => `${(x * 100).toFixed(2)} %`;
     const capa = sis.find(s => s.id === 'walls' && s.available) || sis.find(s => s.available && !s.fixed);
-    const v0 = await page.evaluate(() => JSON.stringify(BPDP.studio.state.visible)), p0 = await capt('0-inicial');
+    const v0 = await page.evaluate(() => JSON.stringify(BPDP.studio.state.visible)), p0 = await capt('0-inicial'); const w0 = await vista('0-inicial');
     await pulsa(page, vp, `dialog.bpdp-host .drawer [data-layer="${capa.id}"]`); await frames(page, 6);
     const v1 = await page.evaluate(id => BPDP.studio.state.visible[id], capa.id), d1 = dif(p0, await capt('1-oculta')); await shot('03-capa-oculta');
     F('capas', `ocultar «${capa.label}»`, 'estado oculto y la imagen cambia (> 0,5 %)', `visible=${v1} · ${pct(d1)} distinto`, v1 === false && d1 > 0.005);
+    const e1 = dif(w0, await vista('1-oculta'));
+    F('capas', `ocultar «${capa.label}» se nota en pantalla con el cajón abierto`, 'la pantalla cambia (> 0,5 %)', `${pct(e1)} distinto`, e1 > 0.005);
     await pulsa(page, vp, `dialog.bpdp-host .drawer [data-layer="${capa.id}"]`); await frames(page, 6);
     const vs2 = await page.evaluate(() => JSON.stringify(BPDP.studio.state.visible)), d2 = dif(p0, await capt('2-mostrada'));
     F('capas', `volver a mostrar «${capa.label}»`, 'mismo estado e imagen que al abrir (< 0,5 %)', `estado ${vs2 === v0 ? 'igual' : 'distinto'} · ${pct(d2)} distinto`, vs2 === v0 && d2 < 0.005);
     await pulsa(page, vp, `dialog.bpdp-host .drawer [data-solo="${capa.id}"]`); await frames(page, 6);
     const iso = await page.evaluate(() => BPDP.studio.state.isolate), d3 = dif(p0, await capt('3-aislada')); await shot('04-capa-aislada');
     F('capas', `aislar «${capa.label}»`, `aislado ${capa.id} y la imagen cambia (> 0,5 %)`, `${iso ? iso.id : 'ninguno'} · ${pct(d3)} distinto`, iso?.id === capa.id && d3 > 0.005);
+    const e3 = dif(w0, await vista('3-aislada'));
+    F('capas', `aislar «${capa.label}» se nota en pantalla con el cajón abierto`, 'la pantalla cambia (> 0,5 %)', `${pct(e3)} distinto`, e3 > 0.005);
     await pulsa(page, vp, `dialog.bpdp-host .drawer [data-solo="${capa.id}"]`); await frames(page, 6);
     const iso2 = await page.evaluate(() => BPDP.studio.state.isolate), d4 = dif(p0, await capt('4-sin-aislar'));
     F('capas', 'quitar el aislamiento', 'ninguno aislado e imagen inicial (< 0,5 %)', `${iso2 ? iso2.id : 'ninguno'} · ${pct(d4)} distinto`, !iso2 && d4 < 0.005);
+    // BD-03/04: el modelo sigue siendo manipulable con el cajón abierto: el punto del modelo más próximo al centro de la zona
+    // libre recibe el gesto (no hay un panel encima) y arrastrar desde él gira la cámara.
+    const man = await page.evaluate(() => { const host = document.querySelector('dialog.bpdp-host[open]'), S = BPDP.studio, cv = S.canvas.getBoundingClientRect(), p = S.getPadding();
+      const fx = cv.left + p.left + (cv.width - p.left - p.right) / 2, fy = cv.top + p.top + (cv.height - p.top - p.bottom) / 2;
+      const pts = S.pkg.meshes.map(mm => { const c = mm.bounds.min.map((v, i) => (v + mm.bounds.max[i]) / 2), q = S.project(c); return { x: q.x + cv.left, y: q.y + cv.top }; });
+      const pt = pts.sort((a, b) => Math.hypot(a.x - fx, a.y - fy) - Math.hypot(b.x - fx, b.y - fy))[0], e = document.elementFromPoint(pt.x, pt.y);
+      return { x: pt.x, y: pt.y, lienzo: e === S.canvas, abierto: !host.querySelector('.drawer').hidden, dir0: S.currentPose().dir.toArray() }; });
+    if (man.lienzo) { await page.mouse.move(man.x, man.y); await page.mouse.down(); for (let i = 1; i <= 8; i++) await page.mouse.move(man.x + i * 6, man.y + i * 2); await page.mouse.up(); await frames(page, 3); }
+    const dir1 = await page.evaluate(() => BPDP.studio.currentPose().dir.toArray()), giro = Math.acos(Math.min(1, man.dir0.reduce((a, v, i) => a + v * dir1[i], 0))) * 180 / Math.PI;
+    F('paneles', 'modelo manipulable con el cajón abierto (arrastrar sobre él gira la cámara)', 'el gesto llega al lienzo y gira', `${man.lienzo ? 'llega al lienzo' : 'lo tapa un panel'} · giro ${giro.toFixed(1)}° · cajón ${man.abierto ? 'abierto' : 'cerrado'}`, man.lienzo && man.abierto && giro > 1);
     await pulsa(page, vp, 'dialog.bpdp-host .drawer [data-a="close-panel"]'); await page.waitForFunction(() => document.querySelector('dialog.bpdp-host .drawer').hidden);
     F('paneles', 'cerrar el cajón con ✕', 'cajón oculto, Capas sin pulsar', await page.evaluate(() => `oculto=${document.querySelector('dialog.bpdp-host .drawer').hidden} · aria-pressed=${document.querySelector('dialog.bpdp-host .top [data-a="layers"]').getAttribute('aria-pressed')}`), await page.evaluate(() => document.querySelector('dialog.bpdp-host .drawer').hidden && document.querySelector('dialog.bpdp-host .top [data-a="layers"]').getAttribute('aria-pressed') === 'false'));
     // 5 · Panel de firma en pantalla pequeña: cabe, no se solapa y Escape lo descarta.

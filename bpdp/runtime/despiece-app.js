@@ -203,7 +203,15 @@ export function mountDespiece(shell, S, { onBack }) {
     if ((e.key === ' ' || e.key === 'Enter') && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); if (st.film) { st.film.playing = !st.film.playing; st.film.last = performance.now(); } else animateTo(st.target > .5 ? 0 : 1); } }
   function back() { if (st.panel) { closePanel(); st.selected = null; S.setSelected(null); return; } if (st.intent !== 'explore') return setIntent('explore'); if (st.sys) { st.sys = null; S.setHighlight([]); S.setIsolate(null); renderLegend(); return renderCtx(); } onBack(); }
   S.goTo(S.poseFor('hero', { margin: 1.25 }), 0); renderLegend(); renderCtx();
+  // BD-03/04: el encuadre sigue a las reservas MEDIDAS (barra, dock, cajón, leyenda). En exploración automática se recalculan
+  // las dos poses (montada y separada); si el usuario orbitó, se reencuadra su vista con la caja real de las piezas en A.
+  const boxAtA = A => { const bx = new (S.bbox.constructor)(); for (const c of M.components) { const o = AS.offset(c.key, A); bx.expandByPoint({ x: c.bounds.min[0] + o[0], y: c.bounds.min[1] + o[1], z: c.bounds.min[2] + o[2] }); bx.expandByPoint({ x: c.bounds.max[0] + o[0], y: c.bounds.max[1] + o[1], z: c.bounds.max[2] + o[2] }); } return bx; };
+  let lastRes = '';
+  const fitUI = () => { const p = shell.reserves(S.canvas), r = S.canvas.getBoundingClientRect(), key = JSON.stringify([p, Math.round(r.width), Math.round(r.height)]);
+    if (key === lastRes) return; lastRes = key; S.setPadding(p); EXP = null; if (st.film) return;
+    if (st.autoFrame) { st.frameDirty = false; frameExplore(); } else S.refit({ box: boxAtA(st.A), margin: 1.12 }); };
+  shell.watch(legend); const offLayout = shell.onLayout(fitUI); fitUI();
   return { get state() { return { intent: st.intent, A: st.A, playing: st.playing, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, rate: st.rate, dir: st.dir, selected: st.selected, sys: st.sys, freeCam: st.freeCam, style: st.style }; },
     setIntent, makeVideo, makeSheet, buildSheet, buildVideo, filmApply, animateTo, DUR, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
-    unmount() { stopFilm(); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); legend.remove(); } };
+    unmount() { offLayout(); stopFilm(); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); legend.remove(); } };
 }
