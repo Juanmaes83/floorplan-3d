@@ -7,6 +7,7 @@
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{execFile}=require('node:child_process'),sha=b=>require('node:crypto').createHash('sha256').update(b).digest('hex'),{chromium}=require('playwright');
 const B=require('../js/building-core.js'),P=require('../js/project-package.js'),T=require('../js/tracing-core.js'),F=require('./fixtures/building-fixture.cjs');
+const budget=require('./helpers/render-budget.cjs');
 const root=path.resolve(__dirname,'..'),SHOTS=process.env.QA_SHOTS||'',OUT=process.env.QA_FILES||'';let server,browser,url;
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.glb':'model/gltf-binary','.hdr':'application/octet-stream','.py':'text/plain','.woff2':'font/woff2'};
 before(async()=>{server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://l').pathname,f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))throw 0;
@@ -182,7 +183,7 @@ test('C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vu
  assert.deepEqual(await model(page),m0);assert.deepEqual(g.ai,[]);assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });
 
-test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo',{timeout:2400000},async t=>{
+test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo',{timeout:budget(1000000)},async t=>{
  const ctx=await context({width:1440,height:900},'es');const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(180000);const d=traza(t,page,'C2-C',g);t.after(()=>ctx.close());
  d.paso('abrir el proyecto de ejemplo');
  await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForFunction(()=>window.FloorPlanTourVideo&&window.View3D&&window.RubikRenderFlow);const m0=await model(page);
@@ -206,7 +207,11 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
  // Vídeo cinematográfico real; el capítulo activo abre Render con su tarjeta elegida y visible.
  if(!await page.evaluate(()=>FloorPlanPresentationFilm.disponible())){t.diagnostic('sin H.264: no hay capítulos que probar');return;}
  d.paso('abrir el diálogo de vídeo');await page.locator('#presentationVideo').click();const dlg=page.locator('#tourVideoDialog');await dlg.waitFor();await dlg.locator('input[name=tourVideoMode][value=cine]').check();
- d.paso('grabar el vídeo cinematográfico (espera del reproductor)');await dlg.locator('#tourVideoGo').click();await dlg.locator('#tourVideoPreview').waitFor({timeout:1500000});
+ d.paso('grabar el vídeo cinematográfico (espera del reproductor)');await dlg.locator('#tourVideoGo').click();
+ // Exportación fotograma a fotograma, el mismo vídeo y el mismo presupuesto que C1-C (c1-video-cinematografico): en CI
+ // (SwiftShader, RENDER_TIME_SCALE=3) tarda unos 1300-1800 s y la espera fija de 1500 s se agotaba al 76 % con la
+ // exportación avanzando, sin errores ni segunda codificación (diagnóstico de e5cac6d4). Sin escala: 840 s.
+ await dlg.locator('#tourVideoPreview').waitFor({timeout:budget(840000)});
  d.paso('reproductor visible');
  const ch=await page.evaluate(()=>FloorPlanTourVideo.chapters());const di=ch.findIndex(c=>c.label==='Dormitorio principal');assert.ok(di>0);
  assert.equal(await dlg.locator('#tourVideoPrepare').innerText(),'Preparar entrega de esta vista','apertura = vista general');
