@@ -1,5 +1,7 @@
 # RUBIK SOTA — Plan maestro de consolidación y comercialización v1.12
 
+> **Actualización al §6.3 · 04/12/2026.** El [Documento Maestro §9](../ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp) fija la secuencia operativa de cierre del MVP. Los cortes v1.12 conservan sus contratos. A0 está integrado por #335 y su activación efectiva sigue siendo la referencia para el periodo de convivencia de F0.2c.
+
 > **Actualización al §6.3 · M11 · 22/11/2026.** HERO FINAL #311 queda integrado. Simulator B conserva un corte independiente. [Trazabilidad del cierre](../integration/CONTINUIDAD-OPERATIVA-VIGENTE.md).
 
 > **Corte histórico · 22/11/2026 POST-#271.** [Estado contrastado, evidencias y gates](../integration/CORTE-OPERATIVO-POST271-2026-11-22.md): `master@4d97879b675200840eee00afeb7250667da03da9` / árbol `489dc3757d642d7199dc005960f0cfa547f1fd97`. #301 Cámara y #271 RoomPlan UX están fusionadas y verificadas en Production (CI de #271: 92 PASS + 1 SKIP; posfusión master: 7 PASS + 1 SKIP). #309 HERO continúa NO-GO en producto, aunque c7 acredita C-04 rojo 0/4 → verde 4/4 y c8 7/7 demos en laboratorio; FT3D 39/41 y C-02 en c7 4/5 siguen pendientes. #310 A0 99 PASS + 1 SKIP, pero gate WebKit/Firefox de concurrencia persistente abierto. No activar R1 ni reclamar recuperación de proyectos; fechas y contadores inferiores son históricos. Esta nota es documental, sin autorización de código, Production o migración.
@@ -297,7 +299,9 @@ flowchart LR
 
 ### 6.3 Cortes propuestos
 
-**Consolidación del 19/11/2026.** P0 H-1 (#270) y OP-02 (#266) integrados. Consultar el [estado maestro](ESTADO-MAESTRO-RUBIK-SOTA.md) y la [matriz de trazabilidad](MATRIZ-TRAZABILIDAD-v1.12.md) para el SHA y la evidencia. Orden restante: #268 → #269 → #271 → #272. A0 (#273) depende del contrato #272 y de F0.2b #269 sobre la base consolidada con P0. La etapa 1 de F0.2c (#274) se acredita después de A0. La migración real y la activación global siguen sujetas a autorización específica.
+**Continuidad del MVP.** Consulta el [estado y el reparto actuales del Documento Maestro](../ESTADO-MAESTRO-RUBIK-SOTA.md#reparto-inmediato-entre-claude-code-y-codex). La siguiente aceptación del piloto requiere una sola candidata, las prestaciones acordadas y el examen de cinco proyectos.
+
+**Consolidación histórica del 19/11/2026.** P0 H-1 (#270) y OP-02 (#266) integrados. Consultar el [estado maestro](ESTADO-MAESTRO-RUBIK-SOTA.md) y la [matriz de trazabilidad](MATRIZ-TRAZABILIDAD-v1.12.md) para el SHA y la evidencia. Orden restante: #268 → #269 → #271 → #272. A0 (#273) depende del contrato #272 y de F0.2b #269 sobre la base consolidada con P0. La etapa 1 de F0.2c (#274) se acredita después de A0. La migración real y la activación global siguen sujetas a autorización específica.
 
 Cada corte es una PR propia con SHA de partida, CI en su SHA, Preview y aceptación independiente.
 

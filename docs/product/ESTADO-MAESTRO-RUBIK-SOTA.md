@@ -1,6 +1,6 @@
 # RUBIK SOTA — Estado maestro y continuidad operativa
 
-> **Estado operativo actual.** Consulta el [Documento Maestro](../ESTADO-MAESTRO-RUBIK-SOTA.md) para el estado y la cola de integración. Este expediente conserva la evidencia de sus cortes fechados.
+> **Punto de entrada · 04/12/2026.** Consulta el [Documento Maestro](../ESTADO-MAESTRO-RUBIK-SOTA.md) y su [reparto actual](../ESTADO-MAESTRO-RUBIK-SOTA.md#reparto-inmediato-entre-claude-code-y-codex). Los cortes que siguen conservan la evidencia y decisiones de sus fechas.
 
 > **Corte vigente de M11 · 22/11/2026.** HERO FINAL #311 está integrado y disponible en Production. [Estado, alcance y pruebas](../integration/CONTINUIDAD-OPERATIVA-VIGENTE.md).
 
