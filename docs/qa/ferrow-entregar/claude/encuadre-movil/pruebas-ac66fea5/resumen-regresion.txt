@@ -1,0 +1,25 @@
+Regresión de vídeo sobre ac66fea565c6c593101145927e46ceffdcf385b2 (árbol 08012f0f0cb37d6dfb00b6020987578482c7c0d7)
+Chromium 1243 (Playwright, SwiftShader) · node v22.23.5 · sin RENDER_TIME_SCALE · un archivo cada vez, nunca en paralelo
+
+== Tanda principal (resumen original de la cola)
+HEAD ac66fea565c6c593101145927e46ceffdcf385b2 · árbol 08012f0f0cb37d6dfb00b6020987578482c7c0d7 · inicio 2026-12-04T20:32:25Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/ferrow-apertura.browser.test.cjs rc=0 129s # pass 3 # fail 0 # skipped 0 
+tests/ferrow-render-capitulos.browser.test.cjs rc=0 597s # pass 1 # fail 0 # skipped 0 
+tests/c1-video-cinematografico.browser.test.cjs rc=0 514s # pass 1 # fail 0 # skipped 0 
+tests/tour-video.browser.test.cjs rc=0 429s # pass 6 # fail 0 # skipped 0 
+tests/c1-home-video-capitulos.browser.test.cjs rc=1 40s # pass 2 # fail 1 # skipped 0 
+tests/no-chinese-display.browser.test.cjs rc=0 37s # pass 7 # fail 0 # skipped 0 
+C2 se ejecuta aparte (reg-enc-c2): la cola original caducaba antes de terminarlo
+
+== C2 completo, aparte
+HEAD ac66fea565c6c593101145927e46ceffdcf385b2 · árbol 08012f0f0cb37d6dfb00b6020987578482c7c0d7 · inicio 2026-12-04T21:01:35Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/c2-render-estancia.browser.test.cjs rc=0 774s # pass 8 # fail 0 # skipped 0 
+FIN 2026-12-04T21:14:29Z
+
+== C1-A · repeticiones (tras el fallo intermitente de Pointer Lock en 1440 es)
+ac66fea5 #1: tests/c1-home-video-capitulos.browser.test.cjs rc=0 38s # pass 3 # fail 0 # skipped 0 
+490df0d4 #1: tests/c1-home-video-capitulos.browser.test.cjs rc=0 38s # pass 3 # fail 0 # skipped 0 
+ac66fea5 #2: tests/c1-home-video-capitulos.browser.test.cjs rc=0 39s # pass 3 # fail 0 # skipped 0 
+490df0d4 #2: tests/c1-home-video-capitulos.browser.test.cjs rc=0 40s # pass 3 # fail 0 # skipped 0 
+ac66fea5 #3: tests/c1-home-video-capitulos.browser.test.cjs rc=0 40s # pass 3 # fail 0 # skipped 0 
+490df0d4 #3: tests/c1-home-video-capitulos.browser.test.cjs rc=0 42s # pass 3 # fail 0 # skipped 0 
