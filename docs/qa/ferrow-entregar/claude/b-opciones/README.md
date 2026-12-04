@@ -42,7 +42,7 @@ El HTML del cliente solo muestra esos importes congelados. Su único script es f
 - La simulación no modifica el proyecto, el presupuesto guardado ni la propuesta guardada. La prueba los compara antes y después.
 - RUBIK no registra un estado de aceptación del cliente en esta entrega. El HTML lo dice expresamente: es una simulación de consulta y la decisión se comunica al estudio.
 
-## Evidencia (`pruebas.log`, 15/15, código de salida 0)
+## Evidencia ([`pruebas.txt`](pruebas.txt), 15/15, código de salida 0)
 
 | Prueba | Cubre |
 |---|---|
