@@ -1,12 +1,12 @@
 # Rubik Sota Floor Plan Designer — roadmap canónico
 
-## Cierre del MVP · corte del 03/12/2026
+## Cierre del MVP · corte del 04/12/2026
 
-El [Documento Maestro v1.0.22](ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el estado y la [cola de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp).
+El [Documento Maestro v1.0.23](ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el estado y la [cola de integración y aceptación](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp).
 
-**Consolidado en master.** C‑01 a C‑06, OpenTakeoff #332–#334, A0, NAV‑3D con «Empezar aquí», N.12 y Home con vídeo y capítulos. #340 está integrada en `0cb5c683`. Las curvas y A0 conservan sus autorizaciones de activación, y F0 sus gates de persistencia.
+**Consolidado en master.** C‑01 a C‑06, OpenTakeoff #332–#334, A0, NAV‑3D con «Empezar aquí», N.12, Home con vídeo y capítulos (#340) y Render por estancia ([#342](https://github.com/Juanmaes83/floorplan-3d/pull/342), `8203d09b`). Las curvas y A0 conservan sus decisiones de activación, y F0 sus gates de persistencia.
 
-**En paralelo.** Render por estancia es el siguiente corte de producto. Claude Code 2 publicó la corrección de las descargas obsoletas. Siguen la PR, la CI y el G7. Claude Code 3 publicó el código correctivo de «Pieza a pieza» y debe acreditar la muestra de Blender desde un ZIP nuevo y el lanzador Windows. La [cola de entrega y comprobación](ESTADO-MAESTRO-RUBIK-SOTA.md#cola-de-entrega-y-comprobaci%C3%B3n) conserva Blueprint/Despiece, F0, Gesture Labs V2 y los demás cortes. Los renders largos siguen a la aceptación de las muestras. El examen de cinco proyectos cierra la aceptación del piloto sobre un solo SHA.
+**Siguientes cortes.** La [cola de entrega y comprobación](ESTADO-MAESTRO-RUBIK-SOTA.md#cola-de-entrega-y-comprobaci%C3%B3n) mantiene Blueprint/Despiece, el rodaje de Blender, F0 y Gesture Labs V2. Los renders largos siguen a la aceptación de las muestras. El examen de cinco proyectos cierra la aceptación del piloto sobre un solo SHA.
 
 > **Marco de fases del 18/11/2026 (propuesta v1.12).** Los ocho programas P1–P8, los hitos A–D y sus cortes se describen en el [plan maestro v1.12](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md), con la [matriz de trazabilidad v1.12](product/MATRIZ-TRAZABILIDAD-v1.12.md) como referencia por ID. El orden de cierre del MVP se consulta en el Documento Maestro enlazado arriba.
 

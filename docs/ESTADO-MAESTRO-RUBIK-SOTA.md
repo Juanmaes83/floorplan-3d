@@ -1,14 +1,14 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.22
+**Versión:** 1.0.23
 
-**Fecha de corte:** 3 de diciembre de 2026
+**Fecha de corte:** 4 de diciembre de 2026
 
 **Repositorio de producto:** [Juanmaes83/floorplan-3d](https://github.com/Juanmaes83/floorplan-3d)  
 **Repositorio de laboratorio:** [Juanmaes83/rubik-sculpt-simulator-lab](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab)  
 **Propietario y autoridad de aceptación:** Juanma  
 **Naturaleza:** fuente única de coordinación, continuidad, estado, priorización y decisiones de integración.  
-**Estado de este documento:** actualización en la PR documental [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339) sobre `master@0cb5c683`. La [v1.0.21](https://github.com/Juanmaes83/floorplan-3d/blob/68e4893d0c95d2fe15dce99bcf7a20b437a9e02e/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el primer dictamen de Render. La [v1.0.20](https://github.com/Juanmaes83/floorplan-3d/blob/b6c05023113e0d6c16c60d285687b42c1626ed16/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) registra el cierre de #340 y la [v1.0.7 de #326](https://github.com/Juanmaes83/floorplan-3d/blob/3c993069dad0eea3ee985929411973e012df04d4/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el antecedente.
+**Estado de este documento:** actualización en la PR documental [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339), con la fotografía de `master@8203d09b`. La [v1.0.22](https://github.com/Juanmaes83/floorplan-3d/blob/c3b26cf22af03cc1c774e9ea619459e5ca400fab/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva la validación previa a la integración de Render. La [v1.0.20](https://github.com/Juanmaes83/floorplan-3d/blob/b6c05023113e0d6c16c60d285687b42c1626ed16/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) registra el cierre de #340 y la [v1.0.7 de #326](https://github.com/Juanmaes83/floorplan-3d/blob/3c993069dad0eea3ee985929411973e012df04d4/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el antecedente.
 
 > **REGLA CENTRAL DEL PROYECTO.** PRIMERO recuperar, validar conjuntamente e integrar lo que YA está desarrollado y CERRADO. SEGUNDO terminar, validar e integrar lo que YA está avanzado pero aún tiene defectos o gates abiertos. TERCERO desarrollar lo pendiente que todavía no existe. No comenzar desde cero, no duplicar motores, no introducir errores heredados, no sacrificar las funciones operativas y no ampliar el alcance sin autorización. **Una Preview, una rama o un test aislado NO equivalen a integración.**
 
@@ -22,7 +22,7 @@
 6. Si una afirmación no está demostrada, usar **NO ACREDITADO**, **NOT_RUN** o **PENDIENTE**, nunca inventar un PASS.
 7. Si surge conflicto entre un párrafo histórico de los handoffs y un estado remoto actual, prevalece la evidencia del **SHA actual** y queda registrada la discrepancia.
 
-**Alcance de esta versión.** Actualiza Render por estancia y «Pieza a pieza» con los SHA remotos, los hallazgos de Codex y la evidencia que falta para cada cierre. Conserva la distinción entre lo integrado, el alcance que Juanma elija para el piloto y las decisiones de activación.
+**Alcance de esta versión.** Registra el G7 y la integración de Render por estancia. La aceptación del piloto y las decisiones de Production siguen su propio proceso.
 
 ## 1. Objetivo de producto y criterio de cierre
 
@@ -36,13 +36,13 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 - **FASE 2 — TERMINAR LO AVANZADO:** corregir y validar módulos ya implementados o en laboratorios; integrarlos uno por uno una vez cerrados. No reescribirlos desde cero.
 - **FASE 3 — DESARROLLAR LO NO INICIADO:** abrir nuevos cortes solo cuando la base consolidada sea estable, con alcance, propietario, contrato y pruebas. Priorizar valor para el piloto.
 
-**Estado global al 03/12.** C‑01 a C‑06, C‑02b, los tres cortes de OpenTakeoff, A0, NAV‑3D con entrada desde un punto, N.12 y Home con vídeo y capítulos están integrados. Render por estancia es el siguiente corte de producto. Su corrección ya está publicada y «Pieza a pieza» avanza en paralelo con la validación del kit. Sus gates siguen en [§9](#orden-de-integraci%C3%B3n-y-cierre-del-mvp). Las curvas de C‑06, A0 y F0 conservan sus propias decisiones. La aceptación del piloto todavía requiere el examen de cinco proyectos sobre un único SHA.
+**Estado global al 04/12.** C‑01 a C‑06, C‑02b, los tres cortes de OpenTakeoff, A0, NAV‑3D con entrada desde un punto, N.12, Home con vídeo y capítulos y Render por estancia están integrados. Los siguientes cortes conservan sus verificaciones en [§9](#orden-de-integraci%C3%B3n-y-cierre-del-mvp). La aceptación del piloto todavía requiere el examen de cinco proyectos sobre un único SHA.
 
-## 2. Fotografía verificable del repositorio a 03/12/2026
+## 2. Fotografía verificable del repositorio a 04/12/2026
 
 | Referencia | Estado observado | Consecuencia |
 |---|---|---|
-| master | [`0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`](https://github.com/Juanmaes83/floorplan-3d/commit/0cb5c683bf2e3f8ca587f22ab688a5159b9d1756), árbol `b5422d5b5f5604ce5d5e650bbf54ae67331d0e25`. | Integra Home, vídeo y capítulos sobre `e1e7a438` (C‑06). Árbol idéntico al de la candidata validada. |
+| master | [`8203d09b20cf757362a747f5b7ffb4bc3143533f`](https://github.com/Juanmaes83/floorplan-3d/commit/8203d09b20cf757362a747f5b7ffb4bc3143533f), árbol `c4e6d1e0af427b0eea17c492440339db6470af64`. | Integra Render por estancia sobre `0cb5c683`. El árbol coincide con la candidata validada. |
 | PR [#331](https://github.com/Juanmaes83/floorplan-3d/pull/331) | **Fusionada** el 02/12 desde e15fe159d24da85631b113ec92d0623cde5cbefa como b9c3b0af9b89e907c156b4cecf7bcae49bb5f2fc. | Visita 3D aprobada en móvil físico. G7 técnico PASS. |
 | PR [#332](https://github.com/Juanmaes83/floorplan-3d/pull/332) | **Fusionada** el 02/12 desde b5a04a3b61b318e7f935afbabcd56452f4fca239 como b8dfc935. | PDF externo, medición trazable, Presupuestar y D4. |
 | PR [#333](https://github.com/Juanmaes83/floorplan-3d/pull/333) | **Fusionada** el 02/12 desde `024084352fd4d45622df77ed938be157d21b7d7a` como `f8f799d4c56fa3d695e540940dd942191396fcbf`. | Revisión e inspección de PDF integradas con trazabilidad hasta D4. |
@@ -59,7 +59,7 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 | [#337](https://github.com/Juanmaes83/floorplan-3d/pull/337) · N.12 | **INTEGRADO** como `ba25f6bd`. | La prueba espera la entrega mientras progresa, con detección de atasco y límite total. |
 | [#338](https://github.com/Juanmaes83/floorplan-3d/pull/338) · C‑06 | **INTEGRADO** desde `b294b3144e60cce2c78fc7c8a4d1883d9ed90c6a` como `e1e7a4383306436e0319db6d001f97237fd49f72`. | CI de la PR en verde. Composición verificada con 79/79 unitarias y 11/11 de navegador. OP‑07 en modo integrado. |
 | [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340) · Home, vídeo y capítulos | **INTEGRADO** desde `0464ab122e6f6bbe1cc8dffcead27cb15eb17646` como `0cb5c683bf2e3f8ca587f22ab688a5159b9d1756`, con autorización de Juanma y G7 de Codex. | Ficha Reformas → Piso, MP4 con rótulos, capítulos y entrega B4 de la misma revisión. Posfusión, 7 checks correctos y 1 omitido por configuración. Codex ejecutó 5/5 casos dirigidos en Windows con MP4 real. [Verificación](https://github.com/Juanmaes83/floorplan-3d/blob/e6f4755981cf569e47645c9856753f3296ac264e/docs/auditorias/AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md#integraci%C3%B3n-y-verificaci%C3%B3n-de-master). |
-| Render por estancia | **CORRECCIÓN PUBLICADA**, [`62f43b26161c55183963318c3af99271eaf4bebe`](https://github.com/Juanmaes83/floorplan-3d/commit/62f43b26161c55183963318c3af99271eaf4bebe), sin PR al corte. La composición con `master` reproduce el árbol `8320c481b62be148fac849d250991daa36b74267`. | C2‑G ampliada pasó 1/1 en Windows con Chromium 1234 y proveedor simulado sobre `5f77b8bc`, la [corrección del fallo reproducido por Codex](https://github.com/Juanmaes83/floorplan-3d/blob/e6f4755981cf569e47645c9856753f3296ac264e/docs/auditorias/AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md#render-por-estancia--revisi%C3%B3n-de-85db4b04). El último commit añade documentación y cobertura de encuadre en C2‑A. El cierre exige PR, CI, G7 y móvil físico. |
+| [#342](https://github.com/Juanmaes83/floorplan-3d/pull/342) · Render por estancia | **INTEGRADO** desde `8b46572c78a4937a3c9423086cb06943cc520462` como `8203d09b20cf757362a747f5b7ffb4bc3143533f`, con G7 de Codex y autorización de Juanma. | Candidata con 112 checks satisfactorios, uno omitido por diseño y cero fallos. En Windows, 8/8 recorridos y 41/41 pruebas de núcleo antes de fusionar. Sobre el commit fusionado, 4/4 recorridos dirigidos (C2‑A, B, C y G), con MP4 real e IA simulada. Juanma aprobó Render en móvil físico. Vercel omitió la compilación automática. [CI de la candidata](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47313628263) · [CI de master](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47334240301). |
 | PR [#296](https://github.com/Juanmaes83/floorplan-3d/pull/296) | Abierta sobre una base histórica. El código de invalidación de caché y su prueba coinciden con master `a6c9e0e1`. | Recuperación cubierta. Mantener la validación de NAV-3D en su propio corte. |
 | PR [#267](https://github.com/Juanmaes83/floorplan-3d/pull/267) | Abierta/draft de muros curvos/inclinados; laboratorio | No implica integración OP-07 ni aprobación de geometría estructural. |
 | PR [#321](https://github.com/Juanmaes83/floorplan-3d/pull/321), [#322](https://github.com/Juanmaes83/floorplan-3d/pull/322) | **Fusionadas** el 25/11 | PERLA/UX-312 base integrada; no programar una segunda implementación. |
@@ -368,7 +368,7 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 ### Orden de integración y cierre del MVP
 
 1. **Base consolidada.** C‑01 a C‑06, C‑02b, OpenTakeoff, Waypoint/NAV‑3D, «Empezar aquí», A0, N.12 y Home con vídeo y capítulos (#340) ya están en `master`. La activación de A0 y la convivencia previa a F0.2c conservan sus propios gates.
-2. **Siguiente integración de producto, Render por estancia.** Claude Code 2 ya publicó la corrección de la descarga obsoleta. Sigue su PR en borrador con el delta sobre `master`. Codex verifica la regresión concurrente, los entregables, la CI, el móvil físico y el G7 del SHA resultante antes de pedir autorización.
+2. **Render por estancia integrado.** Usar `master@8203d09b` como punto de partida para componer los siguientes cortes de Entregar. El examen del piloto debe comprobar los entregables sobre la revisión del proyecto abierto.
 3. **En paralelo, «Pieza a pieza».** Claude Code 3 aporta el ZIP reexportado, la muestra corregida y la verificación de los lanzadores. Codex verifica MP4, rótulos, informe y modelo. Antes de integrar el delta debe convivir con Render en Entregar, donde se detectó una colisión al componer la rama completa de películas.
 4. **Cerrar las candidatas maduras que entren en el MVP.** Blueprint/Despiece aún requiere la comprobación móvil y A3 de A‑05. F0 puede prepararse con datos sintéticos en un corte propio. La migración real depende de los gates de F0 y de la convivencia mínima de siete días desde la activación autorizada y efectiva de A0. Mantener el resto de la cola de §§5–6 para decidir su alcance con Juanma.
 5. **Renders largos al final del desarrollo, uno a uno.** Primero validar el ZIP real, las muestras y el encuadre. Cuando corresponda, generar cada efecto final de más de 20 segundos con su informe y revisión.
@@ -379,9 +379,9 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 | Responsable | Entregado o en curso | Siguiente tarea |
 |---|---|---|
 | **Claude Code 1** | Entregó C‑06, ya integrado. | Atender regresiones confirmadas de Muros si aparecen. |
-| **Claude Code 2** | #340 integrada. Corrección de vigencia en `5f77b8bc` y cobertura de encuadre añadida en `62f43b26`. | Preparar la PR independiente y adjuntar la evidencia sobre el SHA de la candidata. |
+| **Claude Code 2** | #340 y #342 integradas. | Corregir el retorno táctil de Blueprint horizontal y hacer que el arnés parcial refleje las filas fallidas. |
 | **Claude Code 3** | «Empezar aquí» integrado por #341. Código correctivo de «Pieza a pieza» publicado en `e154bcee`. | Validar Blender con el ZIP corregido, revisar el orden entre encaje, retirada de guía y confirmación de los grupos, y adjuntar la muestra y el resultado del lanzador Windows. |
-| **Codex** | Fusionó #341, #338 y #340 sobre sus SHA autorizados. Verificó el árbol y la CI posfusión de #340. | Ejecutar el G7 de cada nuevo SHA, coordinar la composición en Entregar y mantener este documento. Tras las autorizaciones, verificar la integración y preparar el examen final en una sola base. |
+| **Codex** | Fusionó #341, #338, #340 y #342 sobre sus SHA autorizados. Verificó el árbol de #342 en `master`. | Auditar las siguientes candidatas, coordinar la composición en Entregar y preparar el examen final sobre una sola base. |
 
 ### Cola de entrega y comprobación
 
@@ -389,7 +389,7 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 |---|---|---|
 | **C‑06 Muros** | [#338](https://github.com/Juanmaes83/floorplan-3d/pull/338) integrada con OP‑07 en modo integrado. | Seguimiento posfusión. Activación de curvas con su aceptación aislada. |
 | **Home + vídeo · integrado** | [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340) en `0cb5c683`. | G7 con MP4 real, descarga, capítulos, B4 y rechazo de vídeo obsoleto. |
-| **Render por estancia · siguiente candidata** | Corrección publicada, pendiente de PR, CI y G7. [Delta anterior a la corrección](https://github.com/Juanmaes83/floorplan-3d/blob/85db4b04ab64088b5aa1177419467c4877aeab16/docs/qa/c2-render/DELTA.md). | PNG y ZIP con la misma cámara de entrega, encuadre centrado, retorno al capítulo y restauración del visor. Al cambiar de proyecto o revisión, o al reabrir el diálogo durante la preparación, se cancela la descarga antigua. Falta móvil físico. |
+| **Render por estancia · integrado** | [#342](https://github.com/Juanmaes83/floorplan-3d/pull/342) en `8203d09b`. | PNG y ZIP con la misma cámara de entrega, retorno al capítulo y bloqueo de salidas obsoletas. Aprobación móvil del propietario. |
 | **NAV‑3D · Empezar aquí** | [#341](https://github.com/Juanmaes83/floorplan-3d/pull/341) integrada. Project-First posfusión pasó 244/244 unitarias y 47/47 de navegador. | Revalidar si otro corte cambia cámara, suelo o controles de la visita. |
 | **«Pieza a pieza» y rodaje · fase 2** | HOLD a la espera de la muestra corregida del kit A‑06. | Desde un ZIP nuevo, comprobar misma revisión, MP4 de 9 s, ausencia de saltos y rótulos solapados, confirmaciones posteriores al encaje y a la retirada de guías. Acreditar el montaje y la recuperación de errores en POSIX y Windows. |
 | **Blueprint/Despiece · fase 2** | Reutilizar las candidatas y muestras de A‑05. Cerrar móvil, paneles y retorno. | Abrir PNG y MP4, acreditar impresión A3 física y revisar el resultado de la misma revisión. |
@@ -501,6 +501,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 04/12/2026 | 1.0.23 | Codex fusiona #342 desde `8b46572c` y verifica `master@8203d09b`, árbol `c4e6d1e0`. | Render por estancia integrado. |
 | 03/12/2026 | 1.0.22 | Claude Code 2 publica la corrección `5f77b8bc` y añade cobertura de encuadre en `62f43b26`. Codex verifica ambas composiciones y ejecuta C2‑G sobre `5f77b8bc`. | C2‑G 1/1 en el SHA de la corrección. Render pendiente de PR, CI, G7 y móvil físico. |
 | 03/12/2026 | 1.0.21 | Codex reconfirma `master@0cb5c683` y la pausa de Production. Registra el G7 de Render `85db4b04` y el código correctivo de «Pieza a pieza» `e154bcee`. | Render en HOLD por descarga obsoleta. «Pieza a pieza» en HOLD por la muestra corregida y Windows. Pendiente el examen de cinco proyectos. |
 | 03/12/2026 | 1.0.20 | Codex registra #340 fusionada desde `0464ab12` y verifica `master@0cb5c683`, árbol `b5422d5b`. | Home, vídeo y capítulos integrados. Render por estancia pasa a ser la siguiente candidata. |
