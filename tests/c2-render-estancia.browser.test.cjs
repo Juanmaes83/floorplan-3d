@@ -345,8 +345,10 @@ test('C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al con
  assert.equal(g.ai.length,1,'otro proyecto: ninguna petición nueva');assert.equal(await page.evaluate(()=>FloorPlanAIRender.results.length),0);await shot(page,'c2-f-3-proyecto-al-enviar');
  // Volver: se respeta la navegación nueva (no se devuelve el foco ni la vista del proyecto anterior).
  d.paso('3 · volver y cerrar Render');const entry1=await page.evaluate(()=>FloorPlanApp.entryId);await back();
- const restored=page.evaluate(()=>new Promise(r=>document.getElementById('renderFlowDialog').addEventListener('rubik:render-flow-restored',e=>r(e.detail),{once:true})));
- await page.keyboard.press('Escape');assert.deepEqual(await restored,{moved:true});await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
+ // La escucha se registra ANTES de pulsar Escape (se espera la evaluación): Chromium atiende la tecla antes que una evaluación
+ // pendiente y, en un runner lento, el evento salía sin nadie escuchando (CI #381: C2-F agotó 900 s con Render ya cerrado).
+ await page.evaluate(()=>{window.__c2fRestored=new Promise(r=>document.getElementById('renderFlowDialog').addEventListener('rubik:render-flow-restored',e=>r(e.detail),{once:true}));});
+ await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.__c2fRestored),{moved:true});await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
  assert.equal(await page.evaluate(()=>FloorPlanApp.entryId),entry1,'sigue en el proyecto nuevo');
  d.paso('comprobaciones finales');assert.ok(!CJK.test(await visibleText(page)),'sin chino visible');assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });

@@ -3307,7 +3307,9 @@ function init(){
   // Three.js publishes "lock" before its isLocked flag. Check held input on the queued frame.
   walkCtl.addEventListener('lock', () => {
     if (!walkLockRequested || !active || opt.mode !== 'walk'){ walkCtl.unlock(); return; }
-    $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'block'; $('#walkLockHint').hidden = false; document.body.dataset.walkLock = 'on';
+    // §5.1: capturado no hay pausa. La capa se oculta y deja de marcarse «paused» («unlock» la vuelve a marcar en la próxima pausa):
+    // así ninguna lectura toma una pausa vieja por la nueva mientras el «unlock» de la siguiente aún no ha llegado (CI #382, visita-3d).
+    $('#walkOverlay').style.display = 'none'; $('#walkOverlay').classList.remove('paused'); $('#cross').style.display = 'block'; $('#walkLockHint').hidden = false; document.body.dataset.walkLock = 'on';
     walkClock.start(performance.now()); requestFrame();
   });
   walkCtl.addEventListener('unlock', () => { walkLockRequested = false; resetWalkInput(); $('#walkLockHint').hidden = true; delete document.body.dataset.walkLock;
