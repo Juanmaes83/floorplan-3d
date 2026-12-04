@@ -1,0 +1,68 @@
+TAP version 13
+# [diag C2-C +0s] paso: abrir el proyecto de ejemplo
+# [diag C2-C +1s] paso: Entregar → Preparar presentación
+# [diag C2-C +2s] paso: iniciar la presentación
+# [diag C2-C +11s] muestra: {"s":10,"paso":"iniciar la presentación","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":null,"stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":[]}
+# [diag C2-C +13s] paso: Render desde la presentación
+# [diag C2-C +21s] muestra: {"s":20,"paso":"Render desde la presentación","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"presentation","origin":"presentation","selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-C +25s] paso: cerrar Render y volver a la pose
+# [diag C2-C +27s] paso: paradas de la presentación
+# [diag C2-C +30s] muestra: {"s":30,"paso":"paradas de la presentación","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":[]}
+# [diag C2-C +31s] paso: abrir el diálogo de vídeo
+# [diag C2-C +31s] paso: grabar el vídeo cinematográfico (espera del reproductor)
+# [diag C2-C +40s] muestra: {"s":40,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 1 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +50s] muestra: {"s":50,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 4 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +60s] muestra: {"s":60,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 6 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +70s] muestra: {"s":70,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 8 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +80s] muestra: {"s":80,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 10 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +90s] muestra: {"s":90,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 12 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# Subtest: C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+not ok 1 - C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+  ---
+  duration_ms: 95157.214186
+  type: 'test'
+  location: '<scratch>/pr-wt/tests/zz-diag-forzado.tmp.cjs:185:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    locator.waitFor: Timeout 60000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#tourVideoDialog').locator('#tourVideoPreview') to be visible[22m
+    
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (<scratch>/pr-wt/tests/zz-diag-forzado.tmp.cjs:209:150)
+  ...
+# diag C2-C · último paso: grabar el vídeo cinematográfico (espera del reproductor) · 94 s
+# diag C2-C · estado final: {"s":94,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 13 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# diag C2-C · errores de página 0 · errores de consola 0
+# [diag C2-F +0s] paso: abrir el proyecto de ejemplo
+# [diag C2-F +2s] paso: vista 3D y Render
+# [diag C2-F +10s] muestra: {"s":10,"paso":"vista 3D y Render","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"editor","origin":"viewer","selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-F +20s] muestra: {"s":20,"paso":"vista 3D y Render","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"editor","origin":"viewer","selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-F +21s] paso: 1 · Dormitorio principal y captura
+# [diag C2-F +25s] paso: 1 · abrir Imagen con IA
+# [diag C2-F +25s] paso: 1 · cambiar la revisión y confirmar el envío
+# [diag C2-F +26s] paso: actualizar la vista a la revisión vigente
+# Subtest: C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+not ok 2 - C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+  ---
+  duration_ms: 30744.511346
+  type: 'test'
+  location: '<scratch>/pr-wt/tests/zz-diag-forzado.tmp.cjs:309:1'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 30000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# diag C2-F · último paso: actualizar la vista a la revisión vigente · 30 s
+# diag C2-F · estado final: {"s":30,"paso":"actualizar la vista a la revisión vigente","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"editor","origin":"viewer","selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.","resultados":0},"dialogos":["renderFlowDialog"]}
+# diag C2-F · errores de página 0 · errores de consola 0
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 1
+# cancelled 1
+# skipped 0
+# todo 0
+# duration_ms 130418.416803

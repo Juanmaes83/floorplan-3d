@@ -1,0 +1,128 @@
+{
+ "prueba": "C2-F",
+ "muestraCadaMs": 10000,
+ "pasos": [
+  {
+   "s": 0,
+   "paso": "abrir el proyecto de ejemplo"
+  },
+  {
+   "s": 2,
+   "paso": "vista 3D y Render"
+  },
+  {
+   "s": 21,
+   "paso": "1 · Dormitorio principal y captura"
+  },
+  {
+   "s": 25,
+   "paso": "1 · abrir Imagen con IA"
+  },
+  {
+   "s": 25,
+   "paso": "1 · cambiar la revisión y confirmar el envío"
+  },
+  {
+   "s": 26,
+   "paso": "actualizar la vista a la revisión vigente"
+  }
+ ],
+ "muestras": [
+  {
+   "s": 10,
+   "paso": "vista 3D y Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  },
+  {
+   "s": 20,
+   "paso": "vista 3D y Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  }
+ ],
+ "consola": [],
+ "errores": [],
+ "final": {
+  "s": 30,
+  "paso": "actualizar la vista a la revisión vigente",
+  "visible": "visible",
+  "video": {
+   "abierto": false,
+   "estado": "",
+   "grabando": false,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": false,
+   "resultado": null
+  },
+  "render": {
+   "open": true,
+   "busy": true,
+   "restoring": false,
+   "mode": "editor",
+   "origin": "viewer",
+   "selected": "Dormitorio principal",
+   "stale": false
+  },
+  "ia": {
+   "abierto": false,
+   "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+   "resultados": 0
+  },
+  "dialogos": [
+   "renderFlowDialog"
+  ]
+ },
+ "duracionS": 30
+}

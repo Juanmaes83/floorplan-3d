@@ -1,0 +1,846 @@
+{
+ "prueba": "C2-C",
+ "muestraCadaMs": 30000,
+ "pasos": [
+  {
+   "s": 0,
+   "paso": "abrir el proyecto de ejemplo"
+  },
+  {
+   "s": 2,
+   "paso": "Entregar → Preparar presentación"
+  },
+  {
+   "s": 3,
+   "paso": "iniciar la presentación"
+  },
+  {
+   "s": 14,
+   "paso": "Render desde la presentación"
+  },
+  {
+   "s": 27,
+   "paso": "cerrar Render y volver a la pose"
+  },
+  {
+   "s": 29,
+   "paso": "paradas de la presentación"
+  },
+  {
+   "s": 33,
+   "paso": "abrir el diálogo de vídeo"
+  },
+  {
+   "s": 33,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)"
+  },
+  {
+   "s": 678,
+   "paso": "reproductor visible"
+  },
+  {
+   "s": 678,
+   "paso": "capítulo Dormitorio principal"
+  },
+  {
+   "s": 678,
+   "paso": "Render desde el capítulo"
+  },
+  {
+   "s": 691,
+   "paso": "Salón: previa, captura y Blender"
+  },
+  {
+   "s": 697,
+   "paso": "volver al reproductor"
+  },
+  {
+   "s": 698,
+   "paso": "comprobaciones finales"
+  }
+ ],
+ "muestras": [
+  {
+   "s": 30,
+   "paso": "paradas de la presentación",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 60,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 5 % · Del plano a la vivienda",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 90,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 12 % · Del plano a la vivienda",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 120,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 17 % · Del plano a la vivienda",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 150,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 29 % · Entrar en Dormitorio principal",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 180,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 35 % · Entrar en Dormitorio principal",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 210,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 41 % · Entrar en Dormitorio principal",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 240,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 52 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 270,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 54 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 300,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 56 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 330,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 58 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 360,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 60 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 390,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 62 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 420,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 64 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 450,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 66 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 480,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 69 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 510,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 71 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 540,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 73 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 570,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 75 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 600,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 77 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 630,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 80 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 660,
+   "paso": "grabar el vídeo cinematográfico (espera del reproductor)",
+   "visible": "visible",
+   "video": {
+    "abierto": true,
+    "estado": "Exportando 82 % · Salón",
+    "grabando": true,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": true,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "tourVideoDialog"
+   ]
+  },
+  {
+   "s": 690,
+   "paso": "Render desde el capítulo",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.",
+    "grabando": false,
+    "inicio": true,
+    "reproductor": true,
+    "filmOcupado": false,
+    "resultado": {
+     "frames": 827,
+     "fps": 30,
+     "durationMs": 27567,
+     "bytes": 2896953,
+     "elapsedMs": 642491
+    }
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "presentation",
+    "origin": "video",
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  }
+ ],
+ "consola": [
+  {
+   "s": 6,
+   "paso": "iniciar la presentación",
+   "tipo": "warning",
+   "texto": "[.WebGL-0x345401550c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  },
+  {
+   "s": 7,
+   "paso": "iniciar la presentación",
+   "tipo": "warning",
+   "texto": "[.WebGL-0x345401550c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  },
+  {
+   "s": 7,
+   "paso": "iniciar la presentación",
+   "tipo": "warning",
+   "texto": "[.WebGL-0x345401550c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  },
+  {
+   "s": 8,
+   "paso": "iniciar la presentación",
+   "tipo": "warning",
+   "texto": "[.WebGL-0x345401550c00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  }
+ ],
+ "errores": [],
+ "final": {
+  "s": 698,
+  "paso": "comprobaciones finales",
+  "visible": "visible",
+  "video": {
+   "abierto": true,
+   "estado": "Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.",
+   "grabando": false,
+   "inicio": true,
+   "reproductor": true,
+   "filmOcupado": false,
+   "resultado": {
+    "frames": 827,
+    "fps": 30,
+    "durationMs": 27567,
+    "bytes": 2896953,
+    "elapsedMs": 642491
+   }
+  },
+  "render": {
+   "open": false,
+   "busy": false,
+   "restoring": false,
+   "mode": null,
+   "origin": null,
+   "selected": "Salón",
+   "stale": false
+  },
+  "ia": {
+   "abierto": false,
+   "estado": "",
+   "resultados": 0
+  },
+  "dialogos": [
+   "tourVideoDialog"
+  ]
+ },
+ "duracionS": 698
+}
