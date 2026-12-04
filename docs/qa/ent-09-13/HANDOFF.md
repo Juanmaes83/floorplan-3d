@@ -10,9 +10,9 @@
 | 09 · Paleta | `0ba077890bf9b15fd4d28781007784d70eafbded` | P5 → paleta → pieza de entrega → D3 / PDF / HTML / P7 → observación |
 | 13 · Fachada | `20fc773a8296f7b542d367501b9f665dc6b29332` | Render → fachada → comparación → comprobaciones → «Fachada y acceso» |
 | QA conjunta y CI | `f96f74c382bc277620e0f34819f870e0a549451a` | Una entrega con las dos piezas, enlace P7 real, límite de 4 MB; pruebas en «Project-First regressions» |
-| Regresión C2 y relevo | ver el PR en borrador | La lista de tarjetas de `c2-render-estancia` incluye las fachadas; este documento y su evidencia |
+| Regresión C2 y relevo | `6912de918cc6e051fe715ada597c3cd04eee02aa` y el commit de evidencia | La lista de tarjetas de `c2-render-estancia` incluye las fachadas; este documento y su evidencia |
 
-El SHA y el árbol finales, junto con la CI de ese SHA, se publican en el PR en borrador. Esta nota no cita su propio commit.
+PR en borrador: [Juanmaes83/floorplan-3d#344](https://github.com/Juanmaes83/floorplan-3d/pull/344). El SHA y el árbol finales, junto con la CI de ese SHA, se publican en el PR. Esta nota no cita su propio commit.
 
 - **Fuera del alcance de este corte:** fusión, despliegue, activación, migración o gasto. No se ha hecho ninguna llamada real al proveedor de imagen. La revisión de aceptación y la fusión corresponden a Codex y Juanma.
 
@@ -118,22 +118,22 @@ A mano, en la aplicación:
 
 ## Pruebas locales
 
-Entorno: Chromium 1243 headless con SwiftShader, Linux, sobre el árbol de `f96f74c3` más la corrección de la expectativa C2.
+Entorno: Chromium 1243 headless con SwiftShader, Linux, sobre el árbol de `6912de91`. La evidencia se generó en ese mismo árbol.
 
 | Suite | Resultado | Qué cubre |
 |---|---|---|
 | `delivery-pieces-core` | 6/6 | Límites, nombres, prioridad única, comprobaciones de fachada, estado ok / stale / other-project, «Mantener», anclas, imagen elegida |
 | `ent13-render-scene` | 2/2 | Instrucción exterior cerrada; rechazo de `scene` desconocida y de fachada combinada con suelo o paredes |
 | `ent09-paleta-entrega.browser` (`QA_ALL=1`) | 4/4 | Escritorio ES/EN y móvil ES/EN; con y sin referencia; cierre y reapertura; PDF; HTML sin red; observación; otro proyecto |
-| `ent13-fachada-entrega.browser` | 3/3 (5/5 con `QA_ALL=1`) | Local comercial: escritorio ES con las dos imágenes, móvil EN solo con el modelo (sin llamada al proveedor). Oficinas: escritorio EN solo con el render. Reapertura; HTML sin red; «Comentar esta fachada»; importación |
+| `ent13-fachada-entrega.browser` (`QA_ALL=1`) | 5/5 | Local comercial: escritorio ES con las dos imágenes, móvil EN solo con el modelo (sin llamada al proveedor). Oficinas: escritorio EN solo con el render. Reapertura; HTML sin red; «Comentar esta fachada»; importación |
 | `ent-qa-paleta-fachada.browser` | 2/2 | Escritorio ES y móvil EN. Una entrega con las dos piezas; enlace P7 con `api/share.js` y `api/view.js` reales; límite de 4 MB; revisión y «Mantener»; quitar; copia enviada y enlace intactos; otro proyecto |
 | Regresiones de Material board, D3, P7 y observaciones | 15 suites en verde | `moodboard` (2 + 2), `dossier-cliente` 6, `project-dossier` 3, `client-share` 2, `anchored-comments` 1, `gov08-view-isolation` 8, `share-link` 1, `client-review` 4, `h01-dossier-inventario` 4, `ft3d-8-dossier` 6, `review-anchors` 3, `review-notes-core` 3, `no-chinese-display` 7 |
-| Regresiones de Render | 13 suites en verde | `ai-render-api` 14, `render-cost-core` 9, `render-global-quota` 11, `render-styles` 3, `op02-render-demand` 3 + 3, `ai-render` 1, `render-ia-resolucion` 2, `op07-s4b-render` 1, `render-budget` 1, `c2-render-cruzado` 6, `c2-render-estancia` (ver abajo) |
+| Regresiones de Render | 13 suites en verde | `ai-render-api` 14, `render-cost-core` 9, `render-global-quota` 11, `render-styles` 3, `op02-render-demand` 3 + 3, `ai-render` 1, `render-ia-resolucion` 2, `op07-s4b-render` 1, `render-budget` 1, `c2-render-cruzado` 6, `c2-render-estancia` 8/8 (ver abajo) |
 
 **`c2-render-estancia`:**
 - C2-A y C2-C comprobaban la lista exacta de tarjetas de la vivienda de ejemplo. Tras añadir las fachadas, fallaban solo por esa expectativa, con las 4 «Fachada …» de más.
 - Es un cambio intencionado del producto, así que se ha actualizado la expectativa: estancias, después las fachadas con la principal primero, y por último «Vista 3D actual». No se ha relajado ninguna otra comprobación.
-- El resultado tras la corrección figura en el PR.
+- Tras la corrección: C2-A y C2-C en verde. C2-B y C2-D a C2-G ya pasaban en la ejecución completa sin cambios. Total: 8/8.
 
 ## Límites verificados
 
@@ -178,7 +178,7 @@ En `evidencia/`, generada por las rutas de arriba. Todas las capturas se han rev
   - `entqa-d3-dos-piezas-*.png`;
   - `entqa-enlace-p7-*.png`: el enlace publicado abierto;
   - `entqa-d3-revision-*.png`: piezas pendientes tras el cambio de revisión.
-- **Entrega de ejemplo:** `entrega-ejemplo-paleta-fachada-escritorio-es.html`. Es el archivo que recibe el cliente (vivienda de ejemplo: paleta del salón y fachada principal con render **simulado**), se abre sin conexión y permite devolver observaciones.
+- **Entrega de ejemplo:** `entrega-ejemplo-paleta-fachada-escritorio-es.html` (383 KB) y `entrega-ejemplo-paleta-fachada-movil-en.html` (375 KB). Es el archivo que recibe el cliente (vivienda de ejemplo: paleta del salón y fachada principal con render **simulado**), se abre sin conexión y permite devolver observaciones.
 
 ## Siguiente acción
 
