@@ -1,0 +1,280 @@
+{
+ "navegador": "153.0.8010.12",
+ "plazoMs": 2400000,
+ "intervaloMs": 30000,
+ "errores": [],
+ "consola": [
+  {
+   "ms": 5237,
+   "tipo": "warning",
+   "texto": "[.WebGL-0xbe40352bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  },
+  {
+   "ms": 5728,
+   "tipo": "warning",
+   "texto": "[.WebGL-0xbe40352bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  },
+  {
+   "ms": 6203,
+   "tipo": "warning",
+   "texto": "[.WebGL-0xbe40352bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels"
+  },
+  {
+   "ms": 6621,
+   "tipo": "warning",
+   "texto": "[.WebGL-0xbe40352bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  }
+ ],
+ "linea": [
+  {
+   "ms": 39310,
+   "estado": "Exportando 0.0 % · Del plano a la vivienda",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 69596,
+   "estado": "Exportando 7 % · Del plano a la vivienda",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 99763,
+   "estado": "Exportando 14 % · Del plano a la vivienda",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 130053,
+   "estado": "Exportando 20 % · Del plano a la vivienda",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 160187,
+   "estado": "Exportando 32 % · Entrar en Dormitorio principal",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 190295,
+   "estado": "Exportando 39 % · Entrar en Dormitorio principal",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 221854,
+   "estado": "Exportando 50 % · Dormitorio principal",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 251915,
+   "estado": "Exportando 53 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 283425,
+   "estado": "Exportando 55 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 315056,
+   "estado": "Exportando 57 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 345225,
+   "estado": "Exportando 59 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 375469,
+   "estado": "Exportando 61 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 406855,
+   "estado": "Exportando 63 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 437357,
+   "estado": "Exportando 65 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 468191,
+   "estado": "Exportando 67 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 499135,
+   "estado": "Exportando 70 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 530589,
+   "estado": "Exportando 72 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 560616,
+   "estado": "Exportando 74 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 590766,
+   "estado": "Exportando 76 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 621105,
+   "estado": "Exportando 78 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 651376,
+   "estado": "Exportando 81 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 681719,
+   "estado": "Exportando 91 % · Salón",
+   "grabando": true,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": true,
+   "boton": "grabando"
+  },
+  {
+   "ms": 711739,
+   "estado": "Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.",
+   "grabando": false,
+   "inicio": false,
+   "reproductor": true,
+   "filmOcupado": false,
+   "boton": "hecho"
+  }
+ ],
+ "disponible": true,
+ "codificador": {
+  "avc1.42001f": true,
+  "avc1.4d001f": true,
+  "avc1.64001f": true
+ },
+ "limiteEnlaceBytes": 4194304,
+ "conRender": true,
+ "antesDeGrabar": {
+  "rafPorSegundo": 71,
+  "contextosWebGL": 2,
+  "contextosEnDocumento": 1,
+  "lienzos": [
+   {
+    "id": null,
+    "clase": null,
+    "w": 300,
+    "h": 150,
+    "enDocumento": false
+   },
+   {
+    "id": null,
+    "clase": null,
+    "w": 1440,
+    "h": 900,
+    "enDocumento": true
+   }
+  ]
+ },
+ "pulsarGrabarMs": 36110,
+ "grabacionMs": 675630,
+ "video": {
+  "frames": 827,
+  "fps": 30,
+  "durationMs": 27567,
+  "bytes": 2880445,
+  "bitrate": 992503,
+  "elapsedMs": 647722,
+  "capitulos": 5
+ },
+ "segundaCodificacion": false,
+ "fin": "reproductor visible",
+ "totalMs": 711742
+}

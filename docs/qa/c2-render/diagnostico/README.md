@@ -1,6 +1,6 @@
 # Diagnóstico de C2-C en CI · `eb1807eb`
 
-**Estado: causa del rojo de CI PENDIENTE. C2-C ha fallado en los dos intentos sobre el mismo SHA (ver «Intento 2 en CI»).** El fallo no se reproduce en local. No se cambia el producto ni se amplía la espera de la prueba sin evidencia de la causa. El SHA `eb1807eb7e73ba8ac01932cb711ad2057e6b719b` (árbol `2ae9ec35d4f1f4667c25113b67ab209cf9bcd6ea`, base `0cb5c683`) se conserva en #342 para un reintento dirigido.
+**Estado: causa de C2-C CONFIRMADA en la CI instrumentada de `e5cac6d4`: la exportación avanza sin errores, pero más despacio que la espera fija de 1500 s. Corrección solo en la prueba, con el presupuesto de C1-C (ver «Resultado de la CI instrumentada»).** El fallo no se reproduce en local. No se cambia el producto ni se amplía la espera de la prueba sin evidencia de la causa. El SHA `eb1807eb7e73ba8ac01932cb711ad2057e6b719b` (árbol `2ae9ec35d4f1f4667c25113b67ab209cf9bcd6ea`, base `0cb5c683`) se conserva en #342 para un reintento dirigido.
 
 Esta rama de evidencia tiene el mismo código de producto y las mismas pruebas que `eb1807eb`: `git diff eb1807eb HEAD -- js tests index.html css bpdp` está vacío.
 
@@ -143,3 +143,55 @@ La copia forzada no se publica: solo cambia esos dos plazos.
   - si el diálogo vuelve al inicio con un mensaje, es la hipótesis 3, con el error del codificador en la consola;
   - si las muestras dicen «la página no respondió», el hilo principal está bloqueado.
 - **C2-F:** el último paso dice qué espera se agotó: la captura (`idle`), un mensaje de estado de la IA o la actualización de la vista. Las muestras indican si Render seguía ocupado.
+
+## Resultado de la CI instrumentada (`e5cac6d4`)
+
+[Run 47300217239](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47300217239), [`historical (render-estancia)`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47300217239/job/144930049235): 7 de 8 en verde. El artefacto completo está en [`e5cac6d4/ci/`](e5cac6d4/ci/): TAP, resumen y los dos JSON.
+
+**C2-C** falló otra vez en la espera de 1500 s del reproductor, a los 1579 s. Ahora se sabe en qué estado:
+
+| Dato | CI |
+|---|---|
+| Último paso | «grabar el vídeo cinematográfico (espera del reproductor)» |
+| Estado final | «Exportando 76 % · Salón», grabador ocupado, sin reproductor ni vuelta al inicio |
+| Avance (desde «Grabar») | 20 % a 233 s · 52 % a ~500 s · 60 % a 863 s · 67 % a 1163 s · 75 % a 1463 s. Lineal, sin paradas |
+| Segunda codificación | No: nunca aparece «Ajustando el tamaño para el enlace» |
+| Errores | 0 de página y 0 de consola, tampoco del codificador |
+| Página | respondió a las 52 muestras |
+
+Con eso se descartan las hipótesis 2 (segunda codificación) y 3 (error de exportación). **Queda la hipótesis 1: la exportación es lenta en el runner y no cabe en la espera fija.**
+
+**C2-F** pasó en 109 s. El agotamiento de 900 s del intento 2, anterior a la instrumentación, no se ha repetido. La instrumentación sigue activa por si reaparece.
+
+**El mismo vídeo en el mismo run.** C1-C (`historical (video-cine)`, [TAP](e5cac6d4/ci/ci-video-cine-c1.tap)) exporta el mismo recorrido: modo cinematográfico, Dormitorio principal y Salón, 1440 × 900, 827 fotogramas. Lo hizo en **1274 s** y pasó, porque espera con `budget(840000)` = 2520 s, el presupuesto escalado por `RENDER_TIME_SCALE` que el propietario aprobó para CI el 17/11/2026 (`tests/helpers/render-budget.cjs`). C2-C usaba una espera fija sin escalar.
+
+| Avance | C1-C en CI (s) | C2-C en CI (s) | C2-C / C1-C |
+|---|---|---|---|
+| 20 % | 183 | 233 | 1,27 |
+| 52 % | 399 | ~500 | 1,25 |
+| 76 % | 1096 | 1508 | 1,38 |
+| Archivo | 1274 | — (≈ 1750-1850 por proyección) | — |
+
+**¿Ralentiza la exportación el paso previo por Render de C2-C?** Se midió en local, misma máquina y mismo código, con [`c2c-grabacion.cjs`](c2c-grabacion.cjs) y `C2C_CON_RENDER=1` ([datos](ab-render/)):
+
+| Variante | Exportación | Fotogramas | Segunda codificación | Antes de grabar |
+|---|---|---|---|---|
+| Sin Render | 641,8 s | 827 | no | 88 rAF/s, 1 contexto WebGL en el documento |
+| Con Render (abrir, Escape, dos paradas) | 647,7 s (+0,9 %) | 827 | no | 71 rAF/s, 1 contexto WebGL en el documento |
+
+No hay coste residual de Render. La diferencia entre C2-C y C1-C en CI se debe al runner: son trabajos distintos en máquinas distintas.
+
+### Corrección (solo en la prueba, en la rama de #342)
+
+C2-C pasa a usar el mismo presupuesto que C1-C para el mismo vídeo:
+- **espera del reproductor:** `budget(840000)`, 2520 s en CI y 840 s en local;
+- **plazo de la prueba:** `budget(1000000)`, 3000 s en CI y 1000 s en local.
+
+No cambia ninguna aserción, paso ni el producto.
+
+Presupuesto del trabajo: con la exportación proyectada, de unos 1800 s, la suite tarda unos 2400 s. En el peor caso, con la espera agotada, se queda por debajo del límite por archivo de 3300 s y de los 60 minutos del trabajo.
+
+Commit [`8b46572c78a4937a3c9423086cb06943cc520462`](https://github.com/Juanmaes83/floorplan-3d/commit/8b46572c78a4937a3c9423086cb06943cc520462) (árbol `c4e6d1e0af427b0eea17c492440339db6470af64`), en la rama de #342 sobre `e5cac6d4`.
+- **Suite local:** **8/8 PASS** en 985 s; C2-C en 698 s ([TAP](8b46572c/suite-local.tap)).
+- **Guarda de cobertura:** 0 sin cubrir.
+- **CI:** pendiente del run de `8b46572c`.

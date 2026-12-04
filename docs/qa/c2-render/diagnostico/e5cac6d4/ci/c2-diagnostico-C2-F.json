@@ -1,0 +1,197 @@
+{
+ "prueba": "C2-F",
+ "muestraCadaMs": 30000,
+ "pasos": [
+  {
+   "s": 0,
+   "paso": "abrir el proyecto de ejemplo"
+  },
+  {
+   "s": 1,
+   "paso": "vista 3D y Render"
+  },
+  {
+   "s": 37,
+   "paso": "1 · Dormitorio principal y captura"
+  },
+  {
+   "s": 44,
+   "paso": "1 · abrir Imagen con IA"
+  },
+  {
+   "s": 45,
+   "paso": "1 · cambiar la revisión y confirmar el envío"
+  },
+  {
+   "s": 46,
+   "paso": "actualizar la vista a la revisión vigente"
+  },
+  {
+   "s": 69,
+   "paso": "2 · Dormitorio principal y captura"
+  },
+  {
+   "s": 77,
+   "paso": "2 · abrir Imagen con IA"
+  },
+  {
+   "s": 77,
+   "paso": "2 · envío con respuesta retenida"
+  },
+  {
+   "s": 77,
+   "paso": "2 · cambiar la revisión y soltar la respuesta"
+  },
+  {
+   "s": 78,
+   "paso": "actualizar la vista a la revisión vigente"
+  },
+  {
+   "s": 100,
+   "paso": "3 · Dormitorio principal y captura"
+  },
+  {
+   "s": 107,
+   "paso": "3 · abrir Imagen con IA"
+  },
+  {
+   "s": 107,
+   "paso": "3 · copiar el proyecto y confirmar el envío"
+  },
+  {
+   "s": 108,
+   "paso": "3 · volver y cerrar Render"
+  },
+  {
+   "s": 109,
+   "paso": "comprobaciones finales"
+  }
+ ],
+ "muestras": [
+  {
+   "s": 30,
+   "paso": "vista 3D y Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  },
+  {
+   "s": 60,
+   "paso": "actualizar la vista a la revisión vigente",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  },
+  {
+   "s": 90,
+   "paso": "actualizar la vista a la revisión vigente",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "El proyecto cambió mientras se generaba la imagen: la respuesta no se guarda ni se compara. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  }
+ ],
+ "consola": [],
+ "errores": [],
+ "final": {
+  "s": 109,
+  "paso": "comprobaciones finales",
+  "visible": "visible",
+  "video": {
+   "abierto": false,
+   "estado": "",
+   "grabando": false,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": false,
+   "resultado": null
+  },
+  "render": {
+   "open": false,
+   "busy": false,
+   "restoring": false,
+   "mode": null,
+   "origin": null,
+   "selected": "Dormitorio principal",
+   "stale": false
+  },
+  "ia": {
+   "abierto": false,
+   "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+   "resultados": 0
+  },
+  "dialogos": []
+ },
+ "duracionS": 109
+}

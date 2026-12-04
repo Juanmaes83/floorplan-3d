@@ -1,0 +1,98 @@
+TAP version 13
+# vídeo «cine»: 30 s · Exportando 3 % · Del plano a la vivienda
+# vídeo «cine»: 61 s · Exportando 7 % · Del plano a la vivienda
+# vídeo «cine»: 91 s · Exportando 11 % · Del plano a la vivienda
+# vídeo «cine»: 122 s · Exportando 14 % · Del plano a la vivienda
+# vídeo «cine»: 153 s · Exportando 17 % · Del plano a la vivienda
+# vídeo «cine»: 183 s · Exportando 20 % · Del plano a la vivienda
+# vídeo «cine»: 214 s · Exportando 28 % · Entrar en Dormitorio principal
+# vídeo «cine»: 245 s · Exportando 32 % · Entrar en Dormitorio principal
+# vídeo «cine»: 275 s · Exportando 35 % · Entrar en Dormitorio principal
+# vídeo «cine»: 305 s · Exportando 38 % · Entrar en Dormitorio principal
+# vídeo «cine»: 336 s · Exportando 41 % · Entrar en Dormitorio principal
+# vídeo «cine»: 367 s · Exportando 43 % · Dormitorio principal
+# vídeo «cine»: 399 s · Exportando 52 % · Salón
+# vídeo «cine»: 431 s · Exportando 53 % · Salón
+# vídeo «cine»: 463 s · Exportando 54 % · Salón
+# vídeo «cine»: 493 s · Exportando 55 % · Salón
+# vídeo «cine»: 524 s · Exportando 56 % · Salón
+# vídeo «cine»: 555 s · Exportando 57 % · Salón
+# vídeo «cine»: 587 s · Exportando 58 % · Salón
+# vídeo «cine»: 619 s · Exportando 59 % · Salón
+# vídeo «cine»: 653 s · Exportando 61 % · Salón
+# vídeo «cine»: 683 s · Exportando 61 % · Salón
+# vídeo «cine»: 713 s · Exportando 62 % · Salón
+# vídeo «cine»: 745 s · Exportando 63 % · Salón
+# vídeo «cine»: 777 s · Exportando 65 % · Salón
+# vídeo «cine»: 807 s · Exportando 66 % · Salón
+# vídeo «cine»: 838 s · Exportando 67 % · Salón
+# vídeo «cine»: 871 s · Exportando 68 % · Salón
+# vídeo «cine»: 902 s · Exportando 69 % · Salón
+# vídeo «cine»: 934 s · Exportando 70 % · Salón
+# vídeo «cine»: 967 s · Exportando 71 % · Salón
+# vídeo «cine»: 998 s · Exportando 73 % · Salón
+# vídeo «cine»: 1030 s · Exportando 74 % · Salón
+# vídeo «cine»: 1063 s · Exportando 75 % · Salón
+# vídeo «cine»: 1096 s · Exportando 76 % · Salón
+# vídeo «cine»: 1127 s · Exportando 78 % · Salón
+# vídeo «cine»: 1159 s · Exportando 79 % · Salón
+# vídeo «cine»: 1189 s · Exportando 80 % · Salón
+# vídeo «cine»: 1219 s · Exportando 81 % · Salón
+# vídeo «cine»: 1251 s · Exportando 82 % · Salón
+# vídeo «cine»: archivo en 1273.8 s
+# C1 cine {"w":1280,"h":720,"fps":30,"ms":27567,"frames":827,"size":2848514,"type":"video/mp4","captions":5,"chapters":[{"stop":"apertura","label":"Del plano a la vivienda","atMs":0,"ratio":0},{"stop":"overview","label":"Vista general","atMs":6000,"ratio":0.2176515398846447},{"stop":"room:rom_master","label":"Dormitorio principal","atMs":11800,"ratio":0.4280480284398012},{"stop":"room:rom_living","label":"Salón","atMs":22929,"ratio":0.8317553596691697},{"stop":"overview","label":"Vista general","atMs":25129,"ratio":0.9115609242935394}],"entry":"prj_4f402a1180a9126b2f68935f22997bdb","elapsedMs":1273812,"phases":82}
+# Subtest: C1-C · MP4 cinematográfico real: capítulos, descarga del archivo revisado, B4 vigente y retirada al cambiar la revisión
+ok 1 - C1-C · MP4 cinematográfico real: capítulos, descarga del archivo revisado, B4 vigente y retirada al cambiar la revisión
+  ---
+  duration_ms: 1307026.507127
+  ...
+# vídeo «cine»: 30 s · Exportando 3 % · Del plano a la vivienda
+# vídeo «cine»: 61 s · Exportando 7 % · Del plano a la vivienda
+# vídeo «cine»: 91 s · Exportando 11 % · Del plano a la vivienda
+# vídeo «cine»: 122 s · Exportando 14 % · Del plano a la vivienda
+# vídeo «cine»: 153 s · Exportando 17 % · Del plano a la vivienda
+# vídeo «cine»: 183 s · Exportando 20 % · Del plano a la vivienda
+# vídeo «cine»: 214 s · Exportando 28 % · Entrar en Dormitorio principal
+# vídeo «cine»: 245 s · Exportando 32 % · Entrar en Dormitorio principal
+# vídeo «cine»: 275 s · Exportando 35 % · Entrar en Dormitorio principal
+# vídeo «cine»: 305 s · Exportando 38 % · Entrar en Dormitorio principal
+# vídeo «cine»: 336 s · Exportando 41 % · Entrar en Dormitorio principal
+# vídeo «cine»: 367 s · Exportando 43 % · Dormitorio principal
+# vídeo «cine»: 399 s · Exportando 52 % · Salón
+# vídeo «cine»: 431 s · Exportando 53 % · Salón
+# vídeo «cine»: 463 s · Exportando 54 % · Salón
+# vídeo «cine»: 493 s · Exportando 55 % · Salón
+# vídeo «cine»: 524 s · Exportando 56 % · Salón
+# vídeo «cine»: 555 s · Exportando 57 % · Salón
+# vídeo «cine»: 587 s · Exportando 58 % · Salón
+# vídeo «cine»: 619 s · Exportando 59 % · Salón
+# vídeo «cine»: 653 s · Exportando 61 % · Salón
+# vídeo «cine»: 683 s · Exportando 61 % · Salón
+# vídeo «cine»: 713 s · Exportando 62 % · Salón
+# vídeo «cine»: 745 s · Exportando 63 % · Salón
+# vídeo «cine»: 777 s · Exportando 65 % · Salón
+# vídeo «cine»: 807 s · Exportando 66 % · Salón
+# vídeo «cine»: 838 s · Exportando 67 % · Salón
+# vídeo «cine»: 871 s · Exportando 68 % · Salón
+# vídeo «cine»: 902 s · Exportando 69 % · Salón
+# vídeo «cine»: 934 s · Exportando 70 % · Salón
+# vídeo «cine»: 967 s · Exportando 71 % · Salón
+# vídeo «cine»: 998 s · Exportando 73 % · Salón
+# vídeo «cine»: 1030 s · Exportando 74 % · Salón
+# vídeo «cine»: 1063 s · Exportando 75 % · Salón
+# vídeo «cine»: 1096 s · Exportando 76 % · Salón
+# vídeo «cine»: 1127 s · Exportando 78 % · Salón
+# vídeo «cine»: 1159 s · Exportando 79 % · Salón
+# vídeo «cine»: 1189 s · Exportando 80 % · Salón
+# vídeo «cine»: 1219 s · Exportando 81 % · Salón
+# vídeo «cine»: 1251 s · Exportando 82 % · Salón
+# vídeo «cine»: archivo en 1273.8 s
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1307485.201264
