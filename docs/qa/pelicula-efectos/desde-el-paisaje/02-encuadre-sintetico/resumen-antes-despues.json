@@ -1,0 +1,406 @@
+{
+ "llano-antes": {
+  "kit": "94141bb6e7f47022722da150f925d8ddec3ee32c92d75bc97f01a0ea25c4f4f8",
+  "fotogramas": 600,
+  "bordeDeMalla": {
+   "fotogramas": 231,
+   "tramo": [
+    0,
+    233
+   ],
+   "fraccionMax": 0.2865,
+   "peorInclinacionDeg": 50.02
+  },
+  "giroMiradaMaxDegPorFotograma": {
+   "max": 0.384,
+   "f": 229,
+   "fotogramasPorEncimaDe15": []
+  },
+  "fotograma0": {
+   "ojo": [
+    -100.71,
+    -33.57,
+    85.33
+   ],
+   "cabeceoDeg": -38.33,
+   "alturaSobreTerrenoM": null,
+   "sinTerrenoDebajo": true
+  },
+  "bajoTerreno": 0,
+  "alturaTerrenoMinM_fuera": 1.545,
+  "sinTerrenoDebajo_fuera": 50,
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.547
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.547,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.553,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": [],
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.625,
+  "porPlano": {
+   "site": {
+    "fotogramasConBordeDeMalla": 96,
+    "fraccionBordeMax": 0.2865,
+    "giroMiradaMaxDegPorFotograma": 0.267,
+    "alturaTerrenoMinM": 34.417,
+    "sinTerrenoDebajo": 50,
+    "tapado15Max": 0.0
+   },
+   "approach": {
+    "fotogramasConBordeDeMalla": 135,
+    "fraccionBordeMax": 0.1073,
+    "giroMiradaMaxDegPorFotograma": 0.441,
+    "alturaTerrenoMinM": 1.7,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.0
+   },
+   "access": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.285,
+    "alturaTerrenoMinM": 1.6,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.236
+   },
+   "door": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.341,
+    "alturaTerrenoMinM": 1.55,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.625
+   },
+   "inside": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.343,
+    "alturaTerrenoMinM": 1.5,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.312
+   }
+  }
+ },
+ "llano-despues": {
+  "kit": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+  "fotogramas": 600,
+  "bordeDeMalla": {
+   "fotogramas": 0,
+   "tramo": null,
+   "fraccionMax": 0.0,
+   "peorInclinacionDeg": null
+  },
+  "giroMiradaMaxDegPorFotograma": {
+   "max": 1.176,
+   "f": 244,
+   "fotogramasPorEncimaDe15": []
+  },
+  "fotograma0": {
+   "ojo": [
+    -38.0,
+    -12.67,
+    38.75
+   ],
+   "cabeceoDeg": -43.0,
+   "alturaSobreTerrenoM": 35.68,
+   "sinTerrenoDebajo": false
+  },
+  "bajoTerreno": 0,
+  "alturaTerrenoMinM_fuera": 1.545,
+  "sinTerrenoDebajo_fuera": 0,
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.547
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.547,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.553,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": [],
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.625,
+  "porPlano": {
+   "site": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.222,
+    "alturaTerrenoMinM": 35.684,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.0
+   },
+   "approach": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 1.181,
+    "alturaTerrenoMinM": 1.7,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.0
+   },
+   "access": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.566,
+    "alturaTerrenoMinM": 1.6,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.236
+   },
+   "door": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.341,
+    "alturaTerrenoMinM": 1.55,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.625
+   },
+   "inside": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.343,
+    "alturaTerrenoMinM": 1.5,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.312
+   }
+  }
+ },
+ "monticulo-antes": {
+  "kit": "94141bb6e7f47022722da150f925d8ddec3ee32c92d75bc97f01a0ea25c4f4f8",
+  "fotogramas": 600,
+  "bordeDeMalla": {
+   "fotogramas": 237,
+   "tramo": [
+    0,
+    239
+   ],
+   "fraccionMax": 0.2865,
+   "peorInclinacionDeg": 50.02
+  },
+  "giroMiradaMaxDegPorFotograma": {
+   "max": 0.466,
+   "f": 400,
+   "fotogramasPorEncimaDe15": []
+  },
+  "fotograma0": {
+   "ojo": [
+    -100.71,
+    -33.57,
+    85.33
+   ],
+   "cabeceoDeg": -38.33,
+   "alturaSobreTerrenoM": null,
+   "sinTerrenoDebajo": true
+  },
+  "bajoTerreno": 0,
+  "alturaTerrenoMinM_fuera": 1.41,
+  "sinTerrenoDebajo_fuera": 50,
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.545
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.545,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.555,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": [],
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.667,
+  "porPlano": {
+   "site": {
+    "fotogramasConBordeDeMalla": 96,
+    "fraccionBordeMax": 0.2865,
+    "giroMiradaMaxDegPorFotograma": 0.3,
+    "alturaTerrenoMinM": 34.419,
+    "sinTerrenoDebajo": 50,
+    "tapado15Max": 0.0
+   },
+   "approach": {
+    "fotogramasConBordeDeMalla": 141,
+    "fraccionBordeMax": 0.1044,
+    "giroMiradaMaxDegPorFotograma": 0.424,
+    "alturaTerrenoMinM": 1.701,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.0
+   },
+   "access": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.296,
+    "alturaTerrenoMinM": 1.5,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.236
+   },
+   "door": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.511,
+    "alturaTerrenoMinM": 1.41,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.667
+   },
+   "inside": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.351,
+    "alturaTerrenoMinM": 1.415,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.312
+   }
+  }
+ },
+ "monticulo-despues": {
+  "kit": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+  "fotogramas": 600,
+  "bordeDeMalla": {
+   "fotogramas": 0,
+   "tramo": null,
+   "fraccionMax": 0.0,
+   "peorInclinacionDeg": null
+  },
+  "giroMiradaMaxDegPorFotograma": {
+   "max": 1.103,
+   "f": 245,
+   "fotogramasPorEncimaDe15": []
+  },
+  "fotograma0": {
+   "ojo": [
+    -38.0,
+    -12.67,
+    38.75
+   ],
+   "cabeceoDeg": -43.0,
+   "alturaSobreTerrenoM": 35.69,
+   "sinTerrenoDebajo": false
+  },
+  "bajoTerreno": 0,
+  "alturaTerrenoMinM_fuera": 1.41,
+  "sinTerrenoDebajo_fuera": 0,
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.545
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.545,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.555,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": [],
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.667,
+  "porPlano": {
+   "site": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.222,
+    "alturaTerrenoMinM": 35.686,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.0
+   },
+   "approach": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 1.11,
+    "alturaTerrenoMinM": 1.701,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.0
+   },
+   "access": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.553,
+    "alturaTerrenoMinM": 1.5,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.236
+   },
+   "door": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.511,
+    "alturaTerrenoMinM": 1.41,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.667
+   },
+   "inside": {
+    "fotogramasConBordeDeMalla": 0,
+    "fraccionBordeMax": 0.0,
+    "giroMiradaMaxDegPorFotograma": 0.351,
+    "alturaTerrenoMinM": 1.415,
+    "sinTerrenoDebajo": 0,
+    "tapado15Max": 0.312
+   }
+  }
+ },
+ "identidad-llano": {
+  "acceso_puerta_interior_264_599": {
+   "posicionMaxM": 0.0,
+   "cabeceoMaxDeg": 1.9,
+   "fotogramasConCabeceoDistinto": [
+    264,
+    270
+   ]
+  },
+  "desde_275": {
+   "posicionMaxM": 0.0,
+   "cabeceoMaxDeg": 0.0
+  },
+  "vuelo_0_263_posicionMaxM": 80.86
+ },
+ "identidad-monticulo": {
+  "acceso_puerta_interior_264_599": {
+   "posicionMaxM": 0.0,
+   "cabeceoMaxDeg": 3.4,
+   "fotogramasConCabeceoDistinto": [
+    264,
+    274
+   ]
+  },
+  "desde_275": {
+   "posicionMaxM": 0.0,
+   "cabeceoMaxDeg": 0.0
+  },
+  "vuelo_0_263_posicionMaxM": 80.86
+ }
+}

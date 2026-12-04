@@ -1093,19 +1093,31 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"
     hold = bpy.data.objects.new("RUBIK_rotulo_paisaje", None); col.objects.link(hold); hold.parent = cam; DIST = 0.1; hold.location = (0, 0, -DIST)
     for f in range(0, nframes + 6, 6):
         w = DIST * 36.0 / at(min(f, nframes - 1), 3); hold.scale = (w, w, w); hold.keyframe_insert("scale", frame=f)
-    txt = mat("RUBIK_rotulo_paisaje_texto", (1, 1, 1, 1), 2.0, 1.0); fondo = mat("RUBIK_rotulo_paisaje_fondo", (.06, .06, .07, 1), .3, .7)
+    txt = mat("RUBIK_rotulo_paisaje_texto", (1, 1, 1, 1), 2.0, 1.0); fondo = mat("RUBIK_rotulo_paisaje_fondo", (.015, .015, .02, 1), .15, .88)
     lema = f"Proyecto de demostración sobre entorno {entorno} · vivienda ficticia de RUBIK"
-    lineas = [(lema, .022, -.215),
-              (("Terreno y ortofoto: " + " · ".join(attributions)) if attributions else "", .0135, -.245)]
-    for body, size, y in lineas:
+    # C3.3b (04/12): a 1280 × 720 la atribución (cuerpo 0,0135 del ancho, unos 17 px) no se leía y su fondo se estimaba por número
+    # de caracteres. Ahora: cuerpo 0,019 (unos 24 px a 720p), ajuste de línea dentro del 92 % del ancho (caja de texto de Blender),
+    # fondo medido sobre el texto ya compuesto y más opaco, y las líneas apiladas desde el borde inferior para que nada se corte.
+    X0, ANCHO, PAD, HUECO, Y = -.46, .92, .008, .006, -.28125 + .024   # unidades: ancho del fotograma = 1; Y es el borde inferior
+    atr = " · ".join(attributions)                                           # sin repetir «Terreno y ortofoto» si la fuente ya lo dice
+    atr = (atr if atr.lower().startswith("terreno y ortofoto") else "Terreno y ortofoto: " + atr) if atr else ""
+    lineas = [(atr, .019), (lema, .024)]
+    medidas = []
+    for body, size in lineas:
         if not body: continue
-        cu = bpy.data.curves.new("RUBIK_paisaje_txt", "FONT"); cu.body = body; cu.align_x = "LEFT"; cu.align_y = "CENTER"; cu.size = size
-        t = bpy.data.objects.new("RUBIK_paisaje_txt", cu); col.objects.link(t); t.parent = hold; t.location = (-.47, y, 0); cu.materials.append(txt); no_rays(t)
-        wpl = size * len(body) * .47 + .02
+        cu = bpy.data.curves.new("RUBIK_paisaje_txt", "FONT"); cu.body = body; cu.align_x = "LEFT"; cu.align_y = "TOP"; cu.size = size
+        cu.text_boxes[0].width = ANCHO
+        t = bpy.data.objects.new("RUBIK_paisaje_txt", cu); col.objects.link(t); t.parent = hold; t.location = (X0, 0, 0); cu.materials.append(txt); no_rays(t)
+        bpy.context.view_layer.update(); bb = t.bound_box                # caja del texto compuesto, en unidades locales
+        x0, x1, y0, y1 = min(c[0] for c in bb), max(c[0] for c in bb), min(c[1] for c in bb), max(c[1] for c in bb)
+        wt, ht = x1 - x0, y1 - y0; t.location = (X0, Y + PAD - y0, 0)
         bpy.ops.mesh.primitive_plane_add(size=1); pl = bpy.context.active_object
         for c in list(pl.users_collection): c.objects.unlink(pl)
-        col.objects.link(pl); pl.parent = hold; pl.data.materials.append(fondo); no_rays(pl); pl.location = (-.47 - .01 + wpl / 2, y, -.001); pl.scale = (wpl, size * 1.7, 1)
-    declared.append(f"rótulo fijo en pantalla, a {DIST} m de la cámara: «{lema}» y la atribución del terreno y la ortofoto")
+        col.objects.link(pl); pl.parent = hold; pl.data.materials.append(fondo); no_rays(pl)
+        pl.location = (X0 + (x0 + x1) / 2, Y + PAD + ht / 2, -.001); pl.scale = (wt + 2 * PAD, ht + 2 * PAD, 1)
+        medidas.append((round(wt, 4), round(ht, 4))); Y += ht + 2 * PAD + HUECO   # ancho × alto en fracciones del ancho del fotograma
+    declared.append(f"rótulo fijo en pantalla, a {DIST} m de la cámara: «{lema}» y la atribución del terreno y la ortofoto"
+                    f" (cuerpo de la atribución {round(.019 * 1280)} px a 1280 de ancho; cajas medidas {medidas})")
 
 def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     """«Desde el paisaje»: la vivienda en su terreno (malla de terreno y ortofoto del ZIP, p. ej. MDT05 + PNOA), acercamiento a escala comprensible,
@@ -1166,25 +1178,31 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
             ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world; n0 = len(EV)
             EV.extend(mw @ v.co for v in me.vertices); EF.extend([n0 + j for j in q.vertices] for q in me.polygons); ev.to_mesh_clear()
     EB = BVHTree.FromPolygons(EV, EF) if EF else None
-    def pchip(ts, ys):
+    def pchip(ts, ys, fijas=None):
         n = len(ts); hh = [ts[i + 1] - ts[i] for i in range(n - 1)]; d = [(ys[i + 1] - ys[i]) / hh[i] for i in range(n - 1)]; m = [0.0] * n
         for i in range(1, n - 1):
             if d[i - 1] * d[i] > 0:
                 w1, w2 = 2 * hh[i] + hh[i - 1], hh[i] + 2 * hh[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+        for i, v in (fijas or {}).items(): m[i] = v
         def f(x):
             k = max(0, min(n - 2, next((i for i in range(n - 1) if x <= ts[i + 1]), n - 2))); t = (x - ts[k]) / hh[k]; t2, t3 = t * t, t * t * t
             return (2 * t3 - 3 * t2 + 1) * ys[k] + (t3 - 2 * t2 + t) * hh[k] * m[k] + (-2 * t3 + 3 * t2) * ys[k + 1] + (t3 - t2) * hh[k] * m[k + 1]
+        f.m = m
         return f
     MIN_TERRENO, VENT = 1.5, 12
     fuera_huella = lambda p: not (lo.x - .3 <= p.x <= hi.x + .3 and lo.y - .3 <= p.y <= hi.y + .3)
     thr = V((door.x, door.y, 1.55)) + out * 0.2; inside = V((door.x, door.y, 1.5)) - out * 3.2
     tdoor = V((door.x, door.y, 1.15)); tin = V((door.x, door.y, 1.3)) - out * 9
-    def trayectoria(sg):
+    def trayectoria(sg, far=None):
         far0 = ctr + out * diag * 6 + side * (sg * diag * 2) + V((0, 0, diag * 5)); far1 = ctr + out * diag * 3.2 + side * (sg * diag * .8) + V((0, 0, diag * 2.2))
         acc = eye(door + out * 9 + side * (sg * 1.5), 1.7); near = eye(door + out * 2.4, 1.6)
-        K = [(0, far0, ctr, 30), (S["site"][1], far1, ctr, 32), (S["approach"][1], acc, tdoor + V((0, 0, .6)), 26), (S["access"][1], near, tdoor, 24),
-             (S["door"][1], thr, tin, 20), (nframes - 1, inside, tin + side * 2.5, 18)]
-        ts = [k[0] for k in K]; curva = {idx: [pchip(ts, [k[idx][j] for k in K]) for j in range(3)] for idx in (1, 2)}
+        claves = lambda a, b: [(0, a, ctr, 30), (S["site"][1], b, ctr, 32), (S["approach"][1], acc, tdoor + V((0, 0, .6)), 26), (S["access"][1], near, tdoor, 24),
+                               (S["door"][1], thr, tin, 20), (nframes - 1, inside, tin + side * 2.5, 18)]
+        K = claves(far0, far1); ts = [k[0] for k in K]; fijas = [None] * 3
+        if far:  # nuevas claves aéreas, mismo acceso: la pendiente en la clave de acceso se fija a la de las claves originales,
+            # así los tramos access, door e inside (Hermite entre claves que no cambian) son idénticos y la curva sigue siendo C1
+            fijas = [{2: pchip(ts, [k[1][j] for k in K]).m[2]} for j in range(3)]; K = claves(*far)
+        curva = {idx: [pchip(ts, [k[idx][j] for k in K], fijas[j] if idx == 1 else None) for j in range(3)] for idx in (1, 2)}
         TAB = {idx: [V([c(f) for c in curva[idx]]) for f in range(nframes)] for idx in (1, 2)}
         falta = []
         for f in range(nframes):
@@ -1204,6 +1222,67 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     cands = {sg: trayectoria(sg) for sg in (1, -1, 0)}
     sg = 1 if cands[1][3] >= 1.0 else max(cands, key=lambda k: cands[k][3])
     K, TAB, eleva, dmin_edif = cands[sg]
+    # Encuadre aéreo sin el BORDE DE LA MALLA (C3.3, 04/12; relevo 39f489f5): las claves aéreas estaban a ~100 m del centro y
+    # 75 m de altura, fuera de la malla de terreno (parcela de 140 m en el emplazamiento sintético): en el plano inicial y en todo
+    # el descenso se veía su borde contra el fondo. (1) Las dos claves aéreas conservan su acimut; se elige el cabeceo (hasta 46°,
+    # por debajo del umbral en que la orientación empieza a girar hacia el norte) y la mayor distancia con la que TODO el encuadre,
+    # con un 3 % de margen, cae sobre la malla. (2) En el resto del vuelo, si algún rayo del encuadre mira hacia abajo sin tocar
+    # la malla, la mirada se inclina hacia abajo lo justo (máximo y media móviles de ±12 fotogramas, sin quiebros). El acceso, la
+    # puerta y el interior no cambian.
+    CAB_MAX, RASANTE = 46.0, math.tan(math.radians(.25))
+    def rayos_fuera(loc, look, lens, nx=65, ny=37):
+        """Rayos del encuadre (rejilla de ≈1°, de borde a borde y otra con un 3 % de margen) que miran hacia abajo sin tocar la malla."""
+        if TB is None: return 0
+        zc = (loc - look).normalized(); xc = V((0, 0, 1)).cross(zc); xc = xc.normalized() if xc.length > 1e-6 else V((1, 0, 0)); yc = zc.cross(xc); n = 0
+        for margen in (0.0, .03):
+            hx, hy = 18.0 / lens * (1 + margen), 10.125 / lens * (1 + margen)
+            for i in range(nx):
+                for j in range(ny):
+                    d = (xc * (-hx + 2 * hx * i / (nx - 1)) + yc * (-hy + 2 * hy * j / (ny - 1)) - zc).normalized()
+                    # conservador con los rayos rasantes (cresta del terreno en el horizonte): también 0,25° más tendido
+                    r = V((d.x, d.y, d.z + RASANTE * V((d.x, d.y, 0)).length)).normalized()
+                    if any(q.z < 0 and TB.ray_cast(loc, q)[0] is None for q in (d, r)): n += 1
+        return n
+    def clave_aerea(k):
+        f, p0, tg, lens = K[k]; hd = V((p0.x - tg.x, p0.y - tg.y, 0)); D0 = hd.length; hd = hd / D0
+        cab0 = math.degrees(math.atan2(p0.z - tg.z, D0)); mejor = None
+        if TB is None: return (p0, cab0, D0, None)                          # sin malla de terreno: la clave no cambia
+        for cab in sorted({min(CAB_MAX, round(cab0, 1))} | {float(c) for c in range(30, int(CAB_MAX) + 1)}):
+            t = math.tan(math.radians(cab)); D = D0
+            while D > 8:
+                loc = tg + hd * D + V((0, 0, D * t))
+                if rayos_fuera(loc, tg, lens) == 0:
+                    if mejor is None or D > mejor[0] + 1e-6 or (abs(D - mejor[0]) < 1e-6 and abs(cab - cab0) < abs(mejor[1] - cab0)): mejor = (D, cab, loc)
+                    break
+                D *= .97
+        return (p0, cab0, D0, None) if mejor is None else (mejor[2], cab0, D0, mejor)
+    a0, a1 = clave_aerea(0), clave_aerea(1)
+    K, TAB, eleva, dmin_edif = trayectoria(sg, (a0[0], a1[0]))
+    f_aire = S["approach"][1]; incl = [0.0] * nframes; resto = []
+    def girar(loc, look, deg):
+        v = look - loc; hz = V((v.x, v.y, 0)); L = v.length; cab = math.atan2(-v.z, hz.length) + math.radians(deg)
+        return loc + (hz.normalized() * math.cos(cab) - V((0, 0, 1)) * math.sin(cab)) * L
+    for f in range(f_aire + 1):
+        loc, look = TAB[1][f], TAB[2][f]
+        lens = next((K[k][3] + (K[k + 1][3] - K[k][3]) * (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]) for k in range(len(K) - 1) if K[k][0] <= f <= K[k + 1][0]), K[-1][3])
+        if rayos_fuera(loc, look, lens) == 0: continue
+        cab_act = math.degrees(math.atan2(-(look - loc).z, V(((look - loc).x, (look - loc).y, 0)).length)); d = 0.0
+        while d < CAB_MAX - cab_act and rayos_fuera(loc, girar(loc, look, d), lens) > 0: d += .5
+        incl[f] = d
+    mx = [max(incl[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
+    incl_s = [sum(mx[max(0, f - VENT):f + VENT + 1]) / len(mx[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
+    # La inclinación acaba con el propio suavizado (hasta 24 fotogramas después del último que la necesita). Recogerla antes del
+    # fin del vuelo sumaba su giro al del aterrizaje (1,6–1,7°/fotograma, medido); así el giro de la mirada queda por debajo de
+    # 1,5°/fotograma y, si el último fotograma que la necesita está cerca del fin del vuelo, la mirada de los primeros fotogramas
+    # de «access» va unos grados más baja. Las POSICIONES del acceso, la puerta y el interior no cambian.
+    nec = [f for f in range(nframes) if incl[f] > 0]
+    for f in range(nframes):
+        if incl_s[f] > 1e-4: TAB[2][f] = girar(TAB[1][f], TAB[2][f], incl_s[f])
+    lente = lambda f: next((K[k][3] + (K[k + 1][3] - K[k][3]) * (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]) for k in range(len(K) - 1) if K[k][0] <= f <= K[k + 1][0]), K[-1][3])
+    resto = [f for f in range(f_aire + 1) if rayos_fuera(TAB[1][f], TAB[2][f], lente(f)) > 0]  # comprobación sobre las poses finales
+    ENC_ACC = [f for f in range(f_aire + 1, nframes) if incl_s[f] > 1e-4]
+    ENCUADRE = {"necesarios": [nec[0], nec[-1]] if nec else None, "claves": [(round(a[2], 1), round(a[1], 1), None if a[3] is None else round(a[3][0], 1), None if a[3] is None else a[3][1]) for a in (a0, a1)],
+                "inclinados": sum(1 for v in incl_s if v > 1e-4), "inclMax": max(incl_s), "resto": resto}
     def at(f, idx):
         if idx < 3: return TAB[idx][max(0, min(nframes - 1, int(round(f))))].copy()
         for k in range(len(K) - 1):
@@ -1223,6 +1302,13 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     declared.append(f"puerta real del modelo «{ent['openingId']}» ({ent['widthMm']} × {ent['heightMm']} mm), cruzada entre los tramos «door» e «inside»; altura sobre la malla de terreno fuera de la huella: mínima {min((a for _, a in alt), default=float('nan')):.2f} m (garantía {MIN_TERRENO} m), {len(elevados)} fotogramas elevados hasta {max(eleva):.2f} m; fotogramas a menos de 0,4 m del terreno: {len(bajo)}; sin terreno debajo: {nframes - len([1 for f in range(nframes) if not fuera_huella(TAB[1][f]) or ground(TAB[1][f]) is not None])}")
     nom = {1: "a la izquierda de la puerta mirando desde fuera", -1: "a la derecha de la puerta mirando desde fuera", 0: "en el eje de la puerta"}
     declared.append(f"acceso {nom[sg]}: distancia mínima de la cámara al edificio antes del tramo «door» {dmin_edif:.2f} m (alternativas: " + ", ".join(f"{nom[k]} {cands[k][3]:.2f} m" for k in cands if k != sg) + ")")
+    clave = lambda c, que: (f"{que} a {c[2]} m del centro con cabeceo {c[3]}° (antes {c[0]} m y {c[1]}°)" if c[2] is not None
+                            else f"{que} sin cambios ({c[0]} m, {c[1]}°: {'sin malla de terreno' if TB is None else 'ninguna distancia deja todo el encuadre sobre la malla'})")
+    declared.append(f"encuadre aéreo sobre la malla de terreno: {clave(ENCUADRE['claves'][0], 'clave inicial')}, "
+                    f"{clave(ENCUADRE['claves'][1], 'clave de fin de «site»')}; mirada inclinada hacia abajo en {ENCUADRE['inclinados']} fotogramas "
+                    f"(hasta {ENCUADRE['inclMax']:.1f}°; necesaria en {ENCUADRE['necesarios']}); fotogramas del vuelo que aún ven fuera de la malla: {len(ENCUADRE['resto'])}"
+                    + (f" ({ENCUADRE['resto'][0]}–{ENCUADRE['resto'][-1]}, prueba conservadora con rayos rasantes)" if ENCUADRE["resto"] else "")
+                    + (f"; la inclinación termina en «access» (f{ENC_ACC[0]}–{ENC_ACC[-1]}, hasta {max(incl_s[f] for f in ENC_ACC):.1f}°), sin cambiar su recorrido" if ENC_ACC else ""))
     declared.append("la parcela catastral no está en el ZIP (licencia restringida) y no aparece en el vídeo")
     return lambda f: (at(f, 1), at(f, 2))
 

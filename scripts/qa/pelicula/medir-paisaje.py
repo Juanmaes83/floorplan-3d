@@ -11,6 +11,9 @@
 #     Corrección del 04/12 (Codex, reproducción de fa9b2127): el cambio de huella llega fotogramas después de cruzar el plano,
 #     así que el cruce ya no se busca solo en ese cambio.
 # Además: fracción del encuadre tapada a menos de 1,5 m, por rol (16×9 rayos), como medir-camara.py.
+#  4. BORDE DE LA MALLA (C3.3, encuadre): rejilla de 65×37 rayos (≈1°) que cubre el encuadre de borde a borde; un rayo que mira hacia
+#     abajo y no toca la malla de terreno ve el vacío más allá de su borde. Por fotograma: fracción de esos rayos («fueraDeTerreno»)
+#     y la peor inclinación bajo el horizonte entre ellos (grados): cerca de 0° es la línea del horizonte; más abajo, el borde.
 # uso: blender --background --factory-startup --python medir-paisaje.py -- <argumentos del kit> --medir-kit <kit> --medir-salida <json>
 #   La carpeta de salida del kit debe estar vacía (el kit reanuda). Código 1 si no se mide ningún fotograma.
 import bpy, json, math, runpy, struct, sys, zlib
@@ -85,6 +88,13 @@ def medir():
         hit = B["suelos"].ray_cast(Vector((o.x, o.y, o.z + 0.01)), Vector((0, 0, -1)))
         dentro = hit[0] is not None and o.z < H_MURO
     fr = [v for v in cam.data.view_frame(scene=sc)]; tr, br, bl, tl = fr; roles = {}; n = NX * NY
+    fuera = 0; peor = None; BX, BY = 65, 37
+    if B["terreno"]:
+        for y in range(BY):
+            for x in range(BX):
+                u, v = x / (BX - 1), y / (BY - 1); w = (R @ (tl.lerp(tr, u)).lerp(bl.lerp(br, u), v)).normalized()
+                if w.z < 0 and B["terreno"].ray_cast(o, w)[0] is None:
+                    fuera += 1; ang = math.degrees(math.asin(-w.z)); peor = ang if peor is None else max(peor, ang)
     for y in range(NY):
         for x in range(NX):
             u, v = (x + .5) / NX, (y + .5) / NY; w = (R @ (tl.lerp(tr, u)).lerp(bl.lerp(br, u), v)).normalized()
@@ -92,8 +102,9 @@ def medir():
             while ok and es_rotulo(ob):  # el rótulo fijo en pantalla no tapa la escena: el rayo sigue detrás
                 q = loc + w * 1e-4; ok, loc, _n, _i, ob, _m = sc.ray_cast(dg, q, w)
             if ok and (loc - o).length < CERCA: k = rol(ob) or "otro"; roles[k] = roles.get(k, 0) + 1
-    FILAS.append({"f": sc.frame_current, "ojo": [round(c, 3) for c in o], "cabeceoDeg": round(math.degrees(math.asin(max(-1, min(1, d.z)))), 2),
+    FILAS.append({"f": sc.frame_current, "ojo": [round(c, 3) for c in o], "cabeceoDeg": round(math.degrees(math.asin(max(-1, min(1, d.z)))), 2), "mirada": [round(c, 5) for c in d],
                   "alturaTerrenoM": alt, "distEdificioM": dist, "elementoCercano": cerca, "dentro": dentro,
+                  "fueraDeTerreno": round(fuera / (BX * BY), 4), "fueraDeTerrenoPeorDeg": None if peor is None else round(peor, 2),
                   "tapado15": round(sum(roles.values()) / n, 3), "tapado15PorRol": {k: round(c / n, 3) for k, c in roles.items()}})
 
 class _Render:
@@ -164,7 +175,12 @@ finally:
                "entradasHuellaAntesDelCruce": [h for h in huella if h["sentido"] == "entra" and (not primera or h["a"] <= primera["de"])],
                "entraSoloPorLaPuerta": bool(cruces) and len(cruces) == 1 and cruces[0]["sentido"] == "entra" and cruces[0]["dentroDelHueco"]
                                        and not paso and not [x for x in fuera if x["dentro"]],
-               "tapado15Max": max((x["tapado15"] for x in FILAS), default=None)},
+               "tapado15Max": max((x["tapado15"] for x in FILAS), default=None),
+               "giroMiradaMaxDegPorFotograma": (lambda g: {"max": max(g, default=0), "f": (g.index(max(g)) if g else None), "fotogramasPorEncimaDe15": [i for i, v in enumerate(g) if v > 1.5]})(
+                   [round(math.degrees(Vector(a["mirada"]).angle(Vector(b["mirada"]))), 3) for a, b in zip(FILAS, FILAS[1:])]),
+               "bordeDeMalla": {"fotogramasConRayosFuera": [x["f"] for x in FILAS if x["fueraDeTerreno"] > 0],
+                                "fraccionMax": max((x["fueraDeTerreno"] for x in FILAS), default=None),
+                                "peorInclinacionDeg": max((x["fueraDeTerrenoPeorDeg"] for x in FILAS if x["fueraDeTerrenoPeorDeg"] is not None), default=None)}},
            "serie": FILAS}
     json.dump(res, open(SALIDA, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps({"medidos": len(FILAS), "salida": SALIDA, "crucesPlano": len(cruces), "atraviesa": len(paso)}))

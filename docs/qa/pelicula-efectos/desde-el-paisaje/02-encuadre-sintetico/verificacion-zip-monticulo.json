@@ -1,0 +1,161 @@
+{
+ "zip": "rubik-escena-blender-prj_demo-entorno-sintetico.zip",
+ "manifestSha256": "a5b58d9566929d810c88828b213218c5d8394afc03d4f7f9e74ae2d2b46390e1",
+ "guionSha256": "c1c824b1d8d0e3e9300d3496957401b86d7095452e2a50767b3b148238fb643a",
+ "kitSha256": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+ "muestra": {
+  "shots": [
+   "access",
+   "door"
+  ],
+  "seconds": [
+   11,
+   19.5
+  ],
+  "frames": [
+   264,
+   467
+  ]
+ },
+ "rolesGlTF": {
+  "room": 13,
+  "opening": 20,
+  "ceiling": 13,
+  "wall": 70,
+  "opening-leaf": 6,
+  "object": 46,
+  "fixture": 11
+ },
+ "comprobaciones": [
+  {
+   "comprobacion": "manifiesto: proyecto = el abierto al exportar",
+   "ok": true,
+   "detalle": [
+    "prj_demo-entorno-sintetico",
+    "prj_demo-entorno-sintetico"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
+   "ok": true,
+   "detalle": [
+    "da9849b670c842c28bc170fed44f381bd33a6122d641a8605e71093aef9eb618",
+    "da9849b670c842c28bc170fed44f381bd33a6122d641a8605e71093aef9eb618"
+   ]
+  },
+  {
+   "comprobacion": "manifiesto: película declarada = desde-el-paisaje · revision",
+   "ok": true,
+   "detalle": {
+    "file": "rubik-pelicula-guion.json",
+    "effect": "desde-el-paisaje",
+    "seconds": 25,
+    "frames": 600,
+    "profile": "revision"
+   }
+  },
+  {
+   "comprobacion": "guion: efecto y perfil",
+   "ok": true,
+   "detalle": [
+    "desde-el-paisaje",
+    "revision"
+   ]
+  },
+  {
+   "comprobacion": "guion: revisión (proyecto, entrada, fecha) = la abierta al exportar",
+   "ok": true,
+   "detalle": {
+    "guion": {
+     "projectId": "prj_demo-entorno-sintetico",
+     "entryId": "prj_6b16a20d19d548b1a44e7c1393b8157c",
+     "updatedAt": "2026-12-04T10:24:15.971Z"
+    },
+    "app": {
+     "projectId": "prj_demo-entorno-sintetico",
+     "entryId": "prj_6b16a20d19d548b1a44e7c1393b8157c",
+     "updatedAt": "2026-12-04T10:24:15.971Z"
+    }
+   }
+  },
+  {
+   "comprobacion": "manifiesto: huella del guion = el guion del ZIP",
+   "ok": true,
+   "detalle": "c1c824b1d8d0e3e9300d3496957401b86d7095452e2a50767b3b148238fb643a"
+  },
+  {
+   "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
+   "ok": true,
+   "detalle": {
+    "ficheros": 20,
+    "distintos": []
+   }
+  },
+  {
+   "comprobacion": "kit del ZIP = kit de la candidata (byte a byte)",
+   "ok": true,
+   "detalle": {
+    "zip": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74",
+    "candidata": "245b1faf62185dd5b09d1b543caf1e1ea62c1a96b09fa7a0d892881ae2294d74"
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «wall» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 70,
+    "modelo": 70,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «room» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 13,
+    "modelo": 13,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «object» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 46,
+    "modelo": 46,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: piezas «opening» = modelo",
+   "ok": true,
+   "detalle": {
+    "glTF": 20,
+    "modelo": 20,
+    "solo_glTF": [],
+    "solo_modelo": []
+   }
+  },
+  {
+   "comprobacion": "glTF: los huecos libres (sin carpintería) no tienen pieza propia",
+   "ok": true,
+   "detalle": {
+    "huecos_libres": [
+     "opn_bay-0",
+     "opn_bay-1"
+    ]
+   }
+  },
+  {
+   "comprobacion": "glTF: cada hoja pertenece a un hueco con carpintería del modelo",
+   "ok": true,
+   "detalle": {
+    "hojas": 6
+   }
+  }
+ ],
+ "todas": true
+}

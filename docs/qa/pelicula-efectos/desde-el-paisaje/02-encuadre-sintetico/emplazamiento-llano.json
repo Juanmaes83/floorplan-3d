@@ -1,0 +1,36 @@
+{
+ "parcela": {
+  "referencia": "SINTETICO00001",
+  "ladoM": 140,
+  "nota": "ficticia, en mar abierto"
+ },
+ "rejilla": {
+  "cols": 28,
+  "rows": 28,
+  "celdaM": 5,
+  "min": 20,
+  "max": 24.808
+ },
+ "norteDeg": 37,
+ "cotaCeroM": 20,
+ "huella": {
+  "muestras": 140,
+  "desnivelM": 0
+ },
+ "puerta": {
+  "id": "opn_door-5",
+  "desnivelM": 0
+ },
+ "montiAcceso": null,
+ "orto": {
+  "px": [
+   560,
+   560
+  ],
+  "bytes": 49250
+ },
+ "sesion": {
+  "terreno": true,
+  "orto": true
+ }
+}
