@@ -1,6 +1,6 @@
 # Diagnóstico de C2-C en CI · `eb1807eb`
 
-**Estado: causa del rojo de CI PENDIENTE.** El fallo no se reproduce en local. No se cambia el producto ni se amplía la espera de la prueba sin evidencia de la causa. El SHA `eb1807eb7e73ba8ac01932cb711ad2057e6b719b` (árbol `2ae9ec35d4f1f4667c25113b67ab209cf9bcd6ea`, base `0cb5c683`) se conserva en #342 para un reintento dirigido.
+**Estado: causa del rojo de CI PENDIENTE. C2-C ha fallado en los dos intentos sobre el mismo SHA (ver «Intento 2 en CI»).** El fallo no se reproduce en local. No se cambia el producto ni se amplía la espera de la prueba sin evidencia de la causa. El SHA `eb1807eb7e73ba8ac01932cb711ad2057e6b719b` (árbol `2ae9ec35d4f1f4667c25113b67ab209cf9bcd6ea`, base `0cb5c683`) se conserva en #342 para un reintento dirigido.
 
 Esta rama de evidencia tiene el mismo código de producto y las mismas pruebas que `eb1807eb`: `git diff eb1807eb HEAD -- js tests index.html css bpdp` está vacío.
 
@@ -14,6 +14,35 @@ Esta rama de evidencia tiene el mismo código de producto y las mismas pruebas q
 | No registrado por CI | `#tourVideoStatus`, la fase de la exportación, los errores de página y los del codificador. El TAP solo guarda la aserción |
 
 En el mismo run, `contract` se canceló al llegar a su límite de 45 minutos sin ningún fallo: 266 pruebas en verde hasta el corte. En `master` (`0cb5c683`), el mismo trabajo tardó 35,5 minutos.
+
+## Intento 2 en CI (mismo SHA)
+
+Codex relanzó el run [47216489868](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47216489868) sobre `eb1807eb`, sin cambios.
+
+| Trabajo | Resultado |
+|---|---|
+| [`contract`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47216489868/job/144892076621) | **success**: esta vez terminó dentro de su límite |
+| [`historical (render-estancia)`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47216489868/job/144892080071) | **failure**: `RED tests/c2-render-estancia.browser.test.cjs # pass 6 # fail 1` |
+
+Datos del registro del trabajo (`ubuntu-latest`, runner «GitHub Actions 1000049684», Chromium 1234, `RENDER_TIME_SCALE=3`):
+
+- El paso de la suite duró de 07:24:41 a 08:11:58 UTC: **2837 s**, frente a unos 2040 s en el intento 1. No llegó al límite del paso (`timeout 3300`).
+- De las 8 pruebas, el resumen solo cuenta 7: 6 en verde y 1 en rojo. La octava no aparece como superada ni como fallida, probablemente cancelada. El resumen solo extrae las líneas `# pass` y `# fail` del TAP.
+- El TAP del intento 2 está en el artefacto [15821023528](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47216489868/artifacts/15821023528), de 1492 bytes. No se puede descargar desde este entorno: el proxy bloquea el almacenamiento de artefactos. Por eso **no está confirmado qué prueba falló ni con qué mensaje**.
+
+**Inferencia, no confirmada:** en el intento 1, las siete pruebas distintas de C2-C sumaron unos 466 s en CI. Si este intento tardó algo parecido, a C2-C le quedan unos 2370 s, muy cerca de su plazo de prueba de 2400 s (línea 160) y por encima de la espera de 1500 s del reproductor (línea 183).
+
+Una explicación posible:
+- el reproductor apareció antes de los 1500 s, es decir, la exportación terminó, aunque cerca del límite;
+- después, el resto de C2-C agotó el plazo de la prueba;
+- la prueba siguiente, C2-D, quedó cancelada.
+
+Si es así, el síntoma ha cambiado respecto al intento 1, pero sigue siendo de tiempo y no de función. Hace falta el TAP para afirmarlo.
+
+**Qué hace falta para cerrar la causa**, según el relevo:
+
+1. Publicar en el repositorio el TAP del artefacto 15821023528, como se hizo con el del intento 1.
+2. Ejecutar `c2c-grabacion.cjs` en Linux con Chromium 1234 (paso 2 del reintento dirigido, más abajo) para medir el ritmo real de la exportación y descartar la segunda codificación y el error de exportación.
 
 ## Ejecución local sobre el mismo código
 
