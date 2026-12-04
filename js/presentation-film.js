@@ -278,6 +278,9 @@
   const tw=ctx.measureText(text).width;ctx.fillStyle='rgba(255,254,249,.94)';ctx.fillRect(P[0]-tw/2-8,P[1]-14,tw+16,28);
   ctx.strokeStyle=BORDE;ctx.lineWidth=1;ctx.strokeRect(P[0]-tw/2-8,P[1]-14,tw+16,28);ctx.fillStyle=TINTA;ctx.textAlign='center';ctx.fillText(text,P[0],P[1]);ctx.restore();
  }
+ /** Dónde va el rótulo «Planta»: sobre la esquina superior izquierda de la huella, dentro del lienzo. */
+ function rotuloPlanta(maq,punto,w,h){const fp=maq.spec.footprint.map(punto).filter(Boolean);if(!fp.length)return null;
+  return [Math.min(w-70,Math.max(70,Math.min(...fp.map(q=>q[0]))+60)),Math.min(h-24,Math.max(24,Math.min(...fp.map(q=>q[1]))-18))];}
  function puntosMarca(maq,st,punto){
   const Maq=window.FloorPlanPresentationMaqueta,sp=maq.spec,fe=maq.sheets[0],a=st.sheets,out={A:punto(sp.A),B:null,Bs:null,Bp:null};
   if(!sp.B)return out;
@@ -285,17 +288,19 @@
   else out.B=punto(sp.B);
   return out;
  }
- /** Esquina de la leyenda [x, y] (una por tamaño de salida): la primera de abajo-dcha, abajo-izda, arriba-dcha y
-  *  arriba-izda que no tapa ninguna marca en ningún instante muestreado de la apertura. */
+ /** Esquina de la leyenda [x, y] (una por tamaño de salida): la primera de abajo-dcha, arriba-izda y arriba-dcha
+  *  arriba-izda que no tapa ninguna marca ni el rótulo «Planta» en ningún instante muestreado de la apertura. */
  function esquinaLeyenda(maq,w,h,lw,lh,C,sw,sh){
   const key=[w,h,Math.round(lw),lh].join('x');maq.legend=maq.legend||{};if(maq.legend[key])return maq.legend[key];
   const Maq=window.FloorPlanPresentationMaqueta,fit=maq.fits[w+'x'+h],mx=w*.05,pad=18;
-  const corners=[[w-lw-mx,h*.95-lh],[mx,h*.95-lh],[w-lw-mx,h*.05],[mx,h*.05]];
+  // Abajo a la izquierda va el rótulo del capítulo en la exportación: la leyenda nunca va ahí.
+  const corners=[[w-lw-mx,h*.95-lh],[mx,h*.05],[w-lw-mx,h*.05]];
   const pts=[];
   for(const {u,cam} of maq.cams||[]){const st=Maq.tiempo(u,maq.introFrac);if(st.markers<=0)continue;
    const z=st.zoom,k=1+(fit.s-1)*z,ox=fit.tx*z,oy=fit.ty*z;
    const punto=P=>{const r=Maq.proyectar(cam,sw,sh,P);if(!r)return null;const q=C.map(r);return [q[0]*k+ox,q[1]*k+oy];};
-   const m=puntosMarca(maq,st,punto);for(const v of [m.A,m.B,m.Bs,m.Bp])if(v)pts.push(v);}
+   const m=puntosMarca(maq,st,punto);for(const v of [m.A,m.B,m.Bs,m.Bp])if(v)pts.push(v);
+   if(st.sheets>0&&st.fold<1){const t=rotuloPlanta(maq,punto,w,h);if(t)for(const dx of [-50,0,50])for(const dy of [-14,14])pts.push([t[0]+dx,t[1]+dy]);}}
   const libre=([x,y])=>pts.every(([px,py])=>px<x-pad||px>x+lw+pad||py<y-pad||py>y+lh+pad);
   return maq.legend[key]=corners.find(libre)||corners[0];
  }
@@ -316,8 +321,15 @@
   // Capa de render: tinta (contorno) bajo el barrido, render con materiales por delante del barrido.
   if(!maq.work||maq.work.width!==w||maq.work.height!==h){maq.work=Object.assign(document.createElement('canvas'),{width:w,height:h});maq.inkCanvas=Object.assign(document.createElement('canvas'),{width:w,height:h});}
   const work=maq.work,wg=work.getContext('2d',{willReadFrequently:true});
-  cubrir(wg,source,w,h);
-  ctx.save();ctx.fillStyle=PAPEL;ctx.fillRect(0,0,w,h);ctx.setTransform(k,0,0,k,ox,oy);
+  // El encaje se compone con el recorte del vídeo sobre la imagen ORIGEN: al alejarse se ve lo que el recorte dejaba
+  // fuera (en un lienzo vertical, p. ej. desde el móvil, la planta entera y las láminas). Fuera de la imagen, su fondo.
+  const kk=C.k*k;wg.setTransform(1,0,0,1,0,0);wg.clearRect(0,0,w,h);wg.setTransform(kk,0,0,kk,ox-C.ox*kk,oy-C.oy*kk);wg.drawImage(source,0,0);wg.setTransform(1,0,0,1,0,0);
+  if(kk<C.k-1e-9){
+   const img=wg.getImageData(0,0,w,h),d=img.data,x0=Math.min(w-1,Math.max(0,Math.ceil(ox-C.ox*kk)+2)),y0=Math.min(h-1,Math.max(0,Math.ceil(oy-C.oy*kk)+2)),j0=(y0*w+x0)*4,bg=[d[j0],d[j0+1],d[j0+2]];
+   for(let j=0;j<d.length;j+=4){const a=d[j+3]/255;if(a<1){for(let c=0;c<3;c++)d[j+c]=d[j+c]*a+bg[c]*(1-a);d[j+3]=255;}}
+   wg.putImageData(img,0,0);
+  }
+  ctx.save();ctx.fillStyle=PAPEL;ctx.fillRect(0,0,w,h);
   if(st.sweep<1){
    const img=wg.getImageData(0,0,w,h),ink=wg.createImageData(w,h);Maq.tinta(img.data,w,h,ink.data);
    maq.inkCanvas.getContext('2d').putImageData(ink,0,0);ctx.drawImage(maq.inkCanvas,0,0);
@@ -337,7 +349,7 @@
    const c0=punto(sp.cut.base),c1=punto([sp.cut.base[0]+sp.cut.along[0]*sp.cut.width,0,sp.cut.base[2]+sp.cut.along[2]*sp.cut.width]);
    if(c0&&c1){ctx.save();ctx.globalAlpha=a*(1-st.fold);ctx.strokeStyle=ACCION;ctx.lineWidth=2;ctx.setLineDash([14,6,3,6]);ctx.beginPath();ctx.moveTo(...c0);ctx.lineTo(...c1);ctx.stroke();ctx.restore();}
    // La planta: su rótulo junto a la huella, mientras se lee como dibujo.
-   const fp=sp.footprint.map(punto).filter(Boolean);if(fp.length)rotuloLamina(ctx,[Math.min(...fp.map(q=>q[0]))+60,Math.min(...fp.map(q=>q[1]))-18],tx('Planta','Floor plan','平面图'),a*(1-st.fold));
+   const tp=rotuloPlanta(maq,punto,w,h);if(tp)rotuloLamina(ctx,tp,tx('Planta','Floor plan','平面图'),a*(1-st.fold));
   }
   // Marcas de registro: A (esquina) y B (hueco) en el modelo; B también sobre el alzado mientras gira hacia su sitio.
   if(st.markers>0){
