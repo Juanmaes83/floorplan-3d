@@ -14,6 +14,8 @@
 #  4. BORDE DE LA MALLA (C3.3, encuadre): rejilla de 65×37 rayos (≈1°) que cubre el encuadre de borde a borde; un rayo que mira hacia
 #     abajo y no toca la malla de terreno ve el vacío más allá de su borde. Por fotograma: fracción de esos rayos («fueraDeTerreno»)
 #     y la peor inclinación bajo el horizonte entre ellos (grados): cerca de 0° es la línea del horizonte; más abajo, el borde.
+#     «sinMallaMinElevDeg»: elevación mínima (grados sobre la horizontal) de los rayos del encuadre que no tocan la malla. Si es
+#     ≥ 0, lo que se ve por encima de la silueta del terreno es cielo; un valor pequeño indica una cresta casi rasante.
 # uso: blender --background --factory-startup --python medir-paisaje.py -- <argumentos del kit> --medir-kit <kit> --medir-salida <json>
 #   La carpeta de salida del kit debe estar vacía (el kit reanuda). Código 1 si no se mide ningún fotograma.
 import bpy, json, math, runpy, struct, sys, zlib
@@ -88,13 +90,14 @@ def medir():
         hit = B["suelos"].ray_cast(Vector((o.x, o.y, o.z + 0.01)), Vector((0, 0, -1)))
         dentro = hit[0] is not None and o.z < H_MURO
     fr = [v for v in cam.data.view_frame(scene=sc)]; tr, br, bl, tl = fr; roles = {}; n = NX * NY
-    fuera = 0; peor = None; BX, BY = 65, 37
+    fuera = 0; peor = None; cielo = None; BX, BY = 65, 37
     if B["terreno"]:
         for y in range(BY):
             for x in range(BX):
                 u, v = x / (BX - 1), y / (BY - 1); w = (R @ (tl.lerp(tr, u)).lerp(bl.lerp(br, u), v)).normalized()
-                if w.z < 0 and B["terreno"].ray_cast(o, w)[0] is None:
-                    fuera += 1; ang = math.degrees(math.asin(-w.z)); peor = ang if peor is None else max(peor, ang)
+                if B["terreno"].ray_cast(o, w)[0] is None:   # rayo que no toca la malla: cielo o, si mira hacia abajo, borde
+                    e = math.degrees(math.asin(max(-1, min(1, w.z)))); cielo = e if cielo is None else min(cielo, e)
+                    if w.z < 0: fuera += 1; peor = -e if peor is None else max(peor, -e)
     for y in range(NY):
         for x in range(NX):
             u, v = (x + .5) / NX, (y + .5) / NY; w = (R @ (tl.lerp(tr, u)).lerp(bl.lerp(br, u), v)).normalized()
@@ -105,6 +108,7 @@ def medir():
     FILAS.append({"f": sc.frame_current, "ojo": [round(c, 3) for c in o], "cabeceoDeg": round(math.degrees(math.asin(max(-1, min(1, d.z)))), 2), "mirada": [round(c, 5) for c in d],
                   "alturaTerrenoM": alt, "distEdificioM": dist, "elementoCercano": cerca, "dentro": dentro,
                   "fueraDeTerreno": round(fuera / (BX * BY), 4), "fueraDeTerrenoPeorDeg": None if peor is None else round(peor, 2),
+                  "sinMallaMinElevDeg": None if cielo is None else round(cielo, 3),
                   "tapado15": round(sum(roles.values()) / n, 3), "tapado15PorRol": {k: round(c / n, 3) for k, c in roles.items()}})
 
 class _Render:
