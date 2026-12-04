@@ -1,0 +1,264 @@
+{
+ "llano-antes": {
+  "kit": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+  "fotogramas": 600,
+  "bajoTerreno": 60,
+  "bajoTerrenoTramo": [
+   278,
+   337
+  ],
+  "alturaTerrenoMinM_fuera": -1.041,
+  "aMenosDe04m_fuera": 72,
+  "sinTerrenoDebajo": 60,
+  "distEdificioMinM_antesDelCruce": 0.445,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 487,
+    "a": 488,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.546
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.546,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.554,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": 0,
+  "dentroDeLaHuellaAntesDelCruce": 0,
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 1.0,
+  "porPlano": {
+   "site": {
+    "alturaTerrenoMinM": 35.074,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 1.267,
+    "cambioVelocidadMaxM": 0.3602
+   },
+   "approach": {
+    "alturaTerrenoMinM": 1.7,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 0.407,
+    "cambioVelocidadMaxM": 0.072
+   },
+   "access": {
+    "alturaTerrenoMinM": -1.041,
+    "tapado15Max": 1.0,
+    "velocidadMaxMporFotograma": 0.258,
+    "cambioVelocidadMaxM": 0.0163
+   },
+   "door": {
+    "alturaTerrenoMinM": 1.55,
+    "tapado15Max": 0.625,
+    "velocidadMaxMporFotograma": 0.051,
+    "cambioVelocidadMaxM": 0.033
+   },
+   "inside": {
+    "alturaTerrenoMinM": 1.545,
+    "tapado15Max": 0.312,
+    "velocidadMaxMporFotograma": 0.046,
+    "cambioVelocidadMaxM": 0.002
+   }
+  }
+ },
+ "llano-despues": {
+  "kit": "94141bb6e7f47022722da150f925d8ddec3ee32c92d75bc97f01a0ea25c4f4f8",
+  "fotogramas": 600,
+  "bajoTerreno": 0,
+  "bajoTerrenoTramo": null,
+  "alturaTerrenoMinM_fuera": 1.545,
+  "aMenosDe04m_fuera": 0,
+  "sinTerrenoDebajo": 50,
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.547
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.547,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.553,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": 0,
+  "dentroDeLaHuellaAntesDelCruce": 0,
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.625,
+  "porPlano": {
+   "site": {
+    "alturaTerrenoMinM": 34.417,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 0.997,
+    "cambioVelocidadMaxM": 0.0364
+   },
+   "approach": {
+    "alturaTerrenoMinM": 1.7,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 0.478,
+    "cambioVelocidadMaxM": 0.0056
+   },
+   "access": {
+    "alturaTerrenoMinM": 1.6,
+    "tapado15Max": 0.236,
+    "velocidadMaxMporFotograma": 0.089,
+    "cambioVelocidadMaxM": 0.0022
+   },
+   "door": {
+    "alturaTerrenoMinM": 1.55,
+    "tapado15Max": 0.625,
+    "velocidadMaxMporFotograma": 0.034,
+    "cambioVelocidadMaxM": 0.001
+   },
+   "inside": {
+    "alturaTerrenoMinM": 1.545,
+    "tapado15Max": 0.312,
+    "velocidadMaxMporFotograma": 0.035,
+    "cambioVelocidadMaxM": 0.002
+   }
+  }
+ },
+ "monticulo-antes": {
+  "kit": "6a3f9017dd280ccb49ca91ddc93ad2d2608152d51394a49c20e9fc7620519ab8",
+  "fotogramas": 600,
+  "bajoTerreno": 42,
+  "bajoTerrenoTramo": [
+   286,
+   327
+  ],
+  "alturaTerrenoMinM_fuera": -0.389,
+  "aMenosDe04m_fuera": 61,
+  "sinTerrenoDebajo": 60,
+  "distEdificioMinM_antesDelCruce": 0.346,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 487,
+    "a": 488,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.538
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.538,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.562,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": 0,
+  "dentroDeLaHuellaAntesDelCruce": 0,
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 1.0,
+  "porPlano": {
+   "site": {
+    "alturaTerrenoMinM": 35.076,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 1.269,
+    "cambioVelocidadMaxM": 0.3576
+   },
+   "approach": {
+    "alturaTerrenoMinM": 1.7,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 0.401,
+    "cambioVelocidadMaxM": 0.0708
+   },
+   "access": {
+    "alturaTerrenoMinM": -0.389,
+    "tapado15Max": 1.0,
+    "velocidadMaxMporFotograma": 0.258,
+    "cambioVelocidadMaxM": 0.0165
+   },
+   "door": {
+    "alturaTerrenoMinM": 1.413,
+    "tapado15Max": 0.618,
+    "velocidadMaxMporFotograma": 0.051,
+    "cambioVelocidadMaxM": 0.0331
+   },
+   "inside": {
+    "alturaTerrenoMinM": 1.413,
+    "tapado15Max": 0.312,
+    "velocidadMaxMporFotograma": 0.046,
+    "cambioVelocidadMaxM": 0.0021
+   }
+  }
+ },
+ "monticulo-despues": {
+  "kit": "94141bb6e7f47022722da150f925d8ddec3ee32c92d75bc97f01a0ea25c4f4f8",
+  "fotogramas": 600,
+  "bajoTerreno": 0,
+  "bajoTerrenoTramo": null,
+  "alturaTerrenoMinM_fuera": 1.41,
+  "aMenosDe04m_fuera": 0,
+  "sinTerrenoDebajo": 50,
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "contactoEdificio": 0,
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.545
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.545,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.555,
+    "dentroDelHueco": true
+   }
+  ],
+  "tramosQueAtraviesanGeometria": 0,
+  "dentroDeLaHuellaAntesDelCruce": 0,
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.667,
+  "porPlano": {
+   "site": {
+    "alturaTerrenoMinM": 34.419,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 0.997,
+    "cambioVelocidadMaxM": 0.0364
+   },
+   "approach": {
+    "alturaTerrenoMinM": 1.701,
+    "tapado15Max": 0.0,
+    "velocidadMaxMporFotograma": 0.477,
+    "cambioVelocidadMaxM": 0.0053
+   },
+   "access": {
+    "alturaTerrenoMinM": 1.5,
+    "tapado15Max": 0.236,
+    "velocidadMaxMporFotograma": 0.089,
+    "cambioVelocidadMaxM": 0.0022
+   },
+   "door": {
+    "alturaTerrenoMinM": 1.41,
+    "tapado15Max": 0.667,
+    "velocidadMaxMporFotograma": 0.034,
+    "cambioVelocidadMaxM": 0.0012
+   },
+   "inside": {
+    "alturaTerrenoMinM": 1.415,
+    "tapado15Max": 0.312,
+    "velocidadMaxMporFotograma": 0.035,
+    "cambioVelocidadMaxM": 0.002
+   }
+  }
+ }
+}

@@ -25,6 +25,8 @@ KIT, SALIDA = saca("--medir-kit"), saca("--medir-salida")
 pos = [x for x in extra if not x.startswith("--")][:3]; PKG = Path(pos[1]).resolve()
 sys.argv = [KIT, "--", *extra]
 NX, NY, CERCA, CONTACTO = 16, 9, 1.5, 0.2
+ROTULOS = "RUBIK_rotulos_paisaje"  # colección del rótulo fijo en pantalla (texto y fondo), que cuelga de la cámara
+es_rotulo = lambda ob: any(c.name == ROTULOS for c in ob.users_collection)
 EDIFICIO = {"wall", "room", "ceiling", "roof", "opening", "opening-leaf", "fixture"}
 ENT = json.loads((PKG / "rubik-estancias.json").read_bytes()).get("entrance")
 H_MURO = None
@@ -86,7 +88,9 @@ def medir():
     for y in range(NY):
         for x in range(NX):
             u, v = (x + .5) / NX, (y + .5) / NY; w = (R @ (tl.lerp(tr, u)).lerp(bl.lerp(br, u), v)).normalized()
-            ok, loc, _n, _i, ob, _m = sc.ray_cast(dg, o, w)
+            ok, loc, _n, _i, ob, _m = sc.ray_cast(dg, o, w); q = o
+            while ok and es_rotulo(ob):  # el rótulo fijo en pantalla no tapa la escena: el rayo sigue detrás
+                q = loc + w * 1e-4; ok, loc, _n, _i, ob, _m = sc.ray_cast(dg, q, w)
             if ok and (loc - o).length < CERCA: k = rol(ob) or "otro"; roles[k] = roles.get(k, 0) + 1
     FILAS.append({"f": sc.frame_current, "ojo": [round(c, 3) for c in o], "cabeceoDeg": round(math.degrees(math.asin(max(-1, min(1, d.z)))), 2),
                   "alturaTerrenoM": alt, "distEdificioM": dist, "elementoCercano": cerca, "dentro": dentro,

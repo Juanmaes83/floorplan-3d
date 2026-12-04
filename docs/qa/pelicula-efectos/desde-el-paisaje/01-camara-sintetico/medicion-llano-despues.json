@@ -1,0 +1,9538 @@
+{
+ "kit": "rubik_blender_rodaje.py (esta rama)",
+ "argumentos": [
+  "escena-preparada",
+  ".",
+  "<trabajo>/salida",
+  "--profile",
+  "revision",
+  "--shot",
+  "pelicula",
+  "--light",
+  "dia",
+  "--tex",
+  "rodaje-texturas",
+  "--con-guion",
+  "--res",
+  "640x360",
+  "--samples",
+  "1"
+ ],
+ "rejilla": [
+  16,
+  9
+ ],
+ "cercaM": 1.5,
+ "contactoM": 0.2,
+ "alturaMuroM": 2.8000001907348633,
+ "entrada": {
+  "openingId": "opn_door-5",
+  "wallId": "wal_ref-door-5",
+  "centerMm": {
+   "x": 4700,
+   "y": 8755
+  },
+  "outward": {
+   "x": -1,
+   "y": 0
+  },
+  "widthMm": 890,
+  "heightMm": 2100,
+  "sides": "room inside, outside free"
+ },
+ "puertaBBox": [
+  [
+   -1.3450000286102295,
+   -3.919999837875366,
+   0.0
+  ],
+  [
+   -1.1050000190734863,
+   -3.0299999713897705,
+   0.012000000104308128
+  ]
+ ],
+ "puertaPiezas": [
+  "opening:opn_door-5:16"
+ ],
+ "fotogramas": 600,
+ "plano": {
+  "centro": [
+   -1.225,
+   -3.475,
+   0.0
+  ],
+  "normalFuera": [
+   -1.0,
+   0.0,
+   0.0
+  ],
+  "anchoM": 0.89,
+  "altoM": 2.1
+ },
+ "resumen": {
+  "alturaTerrenoMinM_fuera": 1.545,
+  "fotogramasSinTerrenoDebajo_fuera": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   20,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43,
+   44,
+   45,
+   46,
+   47,
+   48,
+   49
+  ],
+  "fotogramasBajoTerreno": [],
+  "fotogramasAMenosDe04mDelTerreno_fuera": [],
+  "distEdificioMinM_antesDelCruce": 0.444,
+  "fotogramasContactoEdificio": [],
+  "contactoPorElemento": {},
+  "crucesPlanoPuerta": [
+   {
+    "de": 474,
+    "a": 475,
+    "sentido": "entra",
+    "punto": [
+     -1.225,
+     -3.475,
+     1.547
+    ],
+    "lateralM": 0.0,
+    "alturaSobreUmbralM": 1.547,
+    "margenLateralM": 0.445,
+    "margenSuperiorM": 0.553,
+    "dentroDelHueco": true
+   }
+  ],
+  "primeraEntrada": {
+   "de": 474,
+   "a": 475,
+   "sentido": "entra",
+   "punto": [
+    -1.225,
+    -3.475,
+    1.547
+   ],
+   "lateralM": 0.0,
+   "alturaSobreUmbralM": 1.547,
+   "margenLateralM": 0.445,
+   "margenSuperiorM": 0.553,
+   "dentroDelHueco": true
+  },
+  "tramosQueAtraviesanGeometria": [],
+  "cambiosHuella": [
+   {
+    "de": 478,
+    "a": 479,
+    "sentido": "entra"
+   }
+  ],
+  "dentroDeLaHuellaAntesDelCruce": [],
+  "entradasHuellaAntesDelCruce": [],
+  "entraSoloPorLaPuerta": true,
+  "tapado15Max": 0.625
+ },
+ "serie": [
+  {
+   "f": 0,
+   "ojo": [
+    -100.713,
+    -33.571,
+    85.327
+   ],
+   "cabeceoDeg": -38.33,
+   "alturaTerrenoM": null,
+   "distEdificioM": 129.188,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 1,
+   "ojo": [
+    -100.701,
+    -33.565,
+    85.315
+   ],
+   "cabeceoDeg": -38.33,
+   "alturaTerrenoM": null,
+   "distEdificioM": 129.17,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 2,
+   "ojo": [
+    -100.665,
+    -33.548,
+    85.278
+   ],
+   "cabeceoDeg": -38.33,
+   "alturaTerrenoM": null,
+   "distEdificioM": 129.117,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 3,
+   "ojo": [
+    -100.607,
+    -33.52,
+    85.218
+   ],
+   "cabeceoDeg": -38.32,
+   "alturaTerrenoM": null,
+   "distEdificioM": 129.029,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 4,
+   "ojo": [
+    -100.526,
+    -33.481,
+    85.135
+   ],
+   "cabeceoDeg": -38.32,
+   "alturaTerrenoM": null,
+   "distEdificioM": 128.907,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 5,
+   "ojo": [
+    -100.423,
+    -33.431,
+    85.029
+   ],
+   "cabeceoDeg": -38.31,
+   "alturaTerrenoM": null,
+   "distEdificioM": 128.752,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 6,
+   "ojo": [
+    -100.298,
+    -33.371,
+    84.9
+   ],
+   "cabeceoDeg": -38.31,
+   "alturaTerrenoM": null,
+   "distEdificioM": 128.564,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 7,
+   "ojo": [
+    -100.152,
+    -33.3,
+    84.749
+   ],
+   "cabeceoDeg": -38.3,
+   "alturaTerrenoM": null,
+   "distEdificioM": 128.344,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 8,
+   "ojo": [
+    -99.985,
+    -33.22,
+    84.577
+   ],
+   "cabeceoDeg": -38.29,
+   "alturaTerrenoM": null,
+   "distEdificioM": 128.093,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 9,
+   "ojo": [
+    -99.797,
+    -33.129,
+    84.384
+   ],
+   "cabeceoDeg": -38.28,
+   "alturaTerrenoM": null,
+   "distEdificioM": 127.81,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 10,
+   "ojo": [
+    -99.59,
+    -33.03,
+    84.17
+   ],
+   "cabeceoDeg": -38.27,
+   "alturaTerrenoM": null,
+   "distEdificioM": 127.498,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 11,
+   "ojo": [
+    -99.362,
+    -32.92,
+    83.936
+   ],
+   "cabeceoDeg": -38.26,
+   "alturaTerrenoM": null,
+   "distEdificioM": 127.157,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 12,
+   "ojo": [
+    -99.116,
+    -32.802,
+    83.683
+   ],
+   "cabeceoDeg": -38.24,
+   "alturaTerrenoM": null,
+   "distEdificioM": 126.786,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 13,
+   "ojo": [
+    -98.851,
+    -32.675,
+    83.41
+   ],
+   "cabeceoDeg": -38.23,
+   "alturaTerrenoM": null,
+   "distEdificioM": 126.388,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 14,
+   "ojo": [
+    -98.567,
+    -32.539,
+    83.118
+   ],
+   "cabeceoDeg": -38.21,
+   "alturaTerrenoM": null,
+   "distEdificioM": 125.962,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 15,
+   "ojo": [
+    -98.265,
+    -32.395,
+    82.808
+   ],
+   "cabeceoDeg": -38.2,
+   "alturaTerrenoM": null,
+   "distEdificioM": 125.509,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 16,
+   "ojo": [
+    -97.946,
+    -32.243,
+    82.48
+   ],
+   "cabeceoDeg": -38.18,
+   "alturaTerrenoM": null,
+   "distEdificioM": 125.03,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 17,
+   "ojo": [
+    -97.61,
+    -32.082,
+    82.135
+   ],
+   "cabeceoDeg": -38.16,
+   "alturaTerrenoM": null,
+   "distEdificioM": 124.526,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 18,
+   "ojo": [
+    -97.258,
+    -31.914,
+    81.772
+   ],
+   "cabeceoDeg": -38.14,
+   "alturaTerrenoM": null,
+   "distEdificioM": 123.997,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 19,
+   "ojo": [
+    -96.889,
+    -31.738,
+    81.394
+   ],
+   "cabeceoDeg": -38.12,
+   "alturaTerrenoM": null,
+   "distEdificioM": 123.443,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 20,
+   "ojo": [
+    -96.504,
+    -31.555,
+    80.999
+   ],
+   "cabeceoDeg": -38.1,
+   "alturaTerrenoM": null,
+   "distEdificioM": 122.866,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 21,
+   "ojo": [
+    -96.104,
+    -31.365,
+    80.588
+   ],
+   "cabeceoDeg": -38.07,
+   "alturaTerrenoM": null,
+   "distEdificioM": 122.266,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 22,
+   "ojo": [
+    -95.689,
+    -31.168,
+    80.162
+   ],
+   "cabeceoDeg": -38.05,
+   "alturaTerrenoM": null,
+   "distEdificioM": 121.644,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 23,
+   "ojo": [
+    -95.259,
+    -30.965,
+    79.721
+   ],
+   "cabeceoDeg": -38.02,
+   "alturaTerrenoM": null,
+   "distEdificioM": 121.001,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 24,
+   "ojo": [
+    -94.815,
+    -30.755,
+    79.266
+   ],
+   "cabeceoDeg": -38.0,
+   "alturaTerrenoM": null,
+   "distEdificioM": 120.336,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 25,
+   "ojo": [
+    -94.358,
+    -30.538,
+    78.798
+   ],
+   "cabeceoDeg": -37.97,
+   "alturaTerrenoM": null,
+   "distEdificioM": 119.651,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 26,
+   "ojo": [
+    -93.887,
+    -30.316,
+    78.315
+   ],
+   "cabeceoDeg": -37.94,
+   "alturaTerrenoM": null,
+   "distEdificioM": 118.947,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 27,
+   "ojo": [
+    -93.404,
+    -30.088,
+    77.82
+   ],
+   "cabeceoDeg": -37.91,
+   "alturaTerrenoM": null,
+   "distEdificioM": 118.223,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 28,
+   "ojo": [
+    -92.908,
+    -29.855,
+    77.313
+   ],
+   "cabeceoDeg": -37.88,
+   "alturaTerrenoM": null,
+   "distEdificioM": 117.482,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 29,
+   "ojo": [
+    -92.4,
+    -29.616,
+    76.793
+   ],
+   "cabeceoDeg": -37.85,
+   "alturaTerrenoM": null,
+   "distEdificioM": 116.723,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 30,
+   "ojo": [
+    -91.881,
+    -29.373,
+    76.262
+   ],
+   "cabeceoDeg": -37.81,
+   "alturaTerrenoM": null,
+   "distEdificioM": 115.946,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 31,
+   "ojo": [
+    -91.35,
+    -29.124,
+    75.719
+   ],
+   "cabeceoDeg": -37.78,
+   "alturaTerrenoM": null,
+   "distEdificioM": 115.154,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 32,
+   "ojo": [
+    -90.809,
+    -28.871,
+    75.166
+   ],
+   "cabeceoDeg": -37.74,
+   "alturaTerrenoM": null,
+   "distEdificioM": 114.345,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 33,
+   "ojo": [
+    -90.258,
+    -28.613,
+    74.602
+   ],
+   "cabeceoDeg": -37.71,
+   "alturaTerrenoM": null,
+   "distEdificioM": 113.522,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 34,
+   "ojo": [
+    -89.696,
+    -28.351,
+    74.029
+   ],
+   "cabeceoDeg": -37.67,
+   "alturaTerrenoM": null,
+   "distEdificioM": 112.685,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 35,
+   "ojo": [
+    -89.126,
+    -28.086,
+    73.446
+   ],
+   "cabeceoDeg": -37.63,
+   "alturaTerrenoM": null,
+   "distEdificioM": 111.833,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 36,
+   "ojo": [
+    -88.546,
+    -27.816,
+    72.855
+   ],
+   "cabeceoDeg": -37.59,
+   "alturaTerrenoM": null,
+   "distEdificioM": 110.969,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 37,
+   "ojo": [
+    -87.957,
+    -27.543,
+    72.255
+   ],
+   "cabeceoDeg": -37.55,
+   "alturaTerrenoM": null,
+   "distEdificioM": 110.092,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 38,
+   "ojo": [
+    -87.361,
+    -27.267,
+    71.647
+   ],
+   "cabeceoDeg": -37.51,
+   "alturaTerrenoM": null,
+   "distEdificioM": 109.204,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 39,
+   "ojo": [
+    -86.757,
+    -26.988,
+    71.031
+   ],
+   "cabeceoDeg": -37.47,
+   "alturaTerrenoM": null,
+   "distEdificioM": 108.304,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 40,
+   "ojo": [
+    -86.145,
+    -26.706,
+    70.408
+   ],
+   "cabeceoDeg": -37.42,
+   "alturaTerrenoM": null,
+   "distEdificioM": 107.394,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 41,
+   "ojo": [
+    -85.527,
+    -26.421,
+    69.779
+   ],
+   "cabeceoDeg": -37.38,
+   "alturaTerrenoM": null,
+   "distEdificioM": 106.474,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 42,
+   "ojo": [
+    -84.902,
+    -26.135,
+    69.143
+   ],
+   "cabeceoDeg": -37.33,
+   "alturaTerrenoM": null,
+   "distEdificioM": 105.545,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 43,
+   "ojo": [
+    -84.271,
+    -25.845,
+    68.502
+   ],
+   "cabeceoDeg": -37.28,
+   "alturaTerrenoM": null,
+   "distEdificioM": 104.608,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 44,
+   "ojo": [
+    -83.635,
+    -25.554,
+    67.855
+   ],
+   "cabeceoDeg": -37.23,
+   "alturaTerrenoM": null,
+   "distEdificioM": 103.663,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 45,
+   "ojo": [
+    -82.993,
+    -25.262,
+    67.203
+   ],
+   "cabeceoDeg": -37.18,
+   "alturaTerrenoM": null,
+   "distEdificioM": 102.711,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 46,
+   "ojo": [
+    -82.347,
+    -24.967,
+    66.547
+   ],
+   "cabeceoDeg": -37.13,
+   "alturaTerrenoM": null,
+   "distEdificioM": 101.752,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 47,
+   "ojo": [
+    -81.696,
+    -24.672,
+    65.887
+   ],
+   "cabeceoDeg": -37.08,
+   "alturaTerrenoM": null,
+   "distEdificioM": 100.787,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 48,
+   "ojo": [
+    -81.042,
+    -24.375,
+    65.223
+   ],
+   "cabeceoDeg": -37.02,
+   "alturaTerrenoM": null,
+   "distEdificioM": 99.817,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 49,
+   "ojo": [
+    -80.384,
+    -24.078,
+    64.557
+   ],
+   "cabeceoDeg": -36.97,
+   "alturaTerrenoM": null,
+   "distEdificioM": 98.843,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 50,
+   "ojo": [
+    -79.723,
+    -23.78,
+    63.887
+   ],
+   "cabeceoDeg": -36.91,
+   "alturaTerrenoM": 60.046,
+   "distEdificioM": 97.865,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 51,
+   "ojo": [
+    -79.059,
+    -23.482,
+    63.216
+   ],
+   "cabeceoDeg": -36.85,
+   "alturaTerrenoM": 59.404,
+   "distEdificioM": 96.883,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 52,
+   "ojo": [
+    -78.393,
+    -23.184,
+    62.543
+   ],
+   "cabeceoDeg": -36.79,
+   "alturaTerrenoM": 58.761,
+   "distEdificioM": 95.899,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 53,
+   "ojo": [
+    -77.725,
+    -22.886,
+    61.868
+   ],
+   "cabeceoDeg": -36.73,
+   "alturaTerrenoM": 58.117,
+   "distEdificioM": 94.913,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 54,
+   "ojo": [
+    -77.056,
+    -22.588,
+    61.193
+   ],
+   "cabeceoDeg": -36.67,
+   "alturaTerrenoM": 57.472,
+   "distEdificioM": 93.926,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 55,
+   "ojo": [
+    -76.386,
+    -22.291,
+    60.517
+   ],
+   "cabeceoDeg": -36.61,
+   "alturaTerrenoM": 56.826,
+   "distEdificioM": 92.938,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 56,
+   "ojo": [
+    -75.716,
+    -21.994,
+    59.842
+   ],
+   "cabeceoDeg": -36.55,
+   "alturaTerrenoM": 56.178,
+   "distEdificioM": 91.95,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 57,
+   "ojo": [
+    -75.045,
+    -21.698,
+    59.166
+   ],
+   "cabeceoDeg": -36.48,
+   "alturaTerrenoM": 55.529,
+   "distEdificioM": 90.963,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 58,
+   "ojo": [
+    -74.375,
+    -21.404,
+    58.492
+   ],
+   "cabeceoDeg": -36.42,
+   "alturaTerrenoM": 54.873,
+   "distEdificioM": 89.977,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 59,
+   "ojo": [
+    -73.706,
+    -21.111,
+    57.819
+   ],
+   "cabeceoDeg": -36.35,
+   "alturaTerrenoM": 54.218,
+   "distEdificioM": 88.993,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 60,
+   "ojo": [
+    -73.038,
+    -20.82,
+    57.149
+   ],
+   "cabeceoDeg": -36.28,
+   "alturaTerrenoM": 53.565,
+   "distEdificioM": 88.012,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 61,
+   "ojo": [
+    -72.371,
+    -20.531,
+    56.48
+   ],
+   "cabeceoDeg": -36.21,
+   "alturaTerrenoM": 52.913,
+   "distEdificioM": 87.034,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 62,
+   "ojo": [
+    -71.707,
+    -20.244,
+    55.814
+   ],
+   "cabeceoDeg": -36.14,
+   "alturaTerrenoM": 52.264,
+   "distEdificioM": 86.06,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 63,
+   "ojo": [
+    -71.045,
+    -19.959,
+    55.151
+   ],
+   "cabeceoDeg": -36.07,
+   "alturaTerrenoM": 51.619,
+   "distEdificioM": 85.09,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 64,
+   "ojo": [
+    -70.385,
+    -19.677,
+    54.492
+   ],
+   "cabeceoDeg": -36.0,
+   "alturaTerrenoM": 50.977,
+   "distEdificioM": 84.126,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 65,
+   "ojo": [
+    -69.73,
+    -19.397,
+    53.838
+   ],
+   "cabeceoDeg": -35.92,
+   "alturaTerrenoM": 50.337,
+   "distEdificioM": 83.167,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 66,
+   "ojo": [
+    -69.078,
+    -19.121,
+    53.187
+   ],
+   "cabeceoDeg": -35.85,
+   "alturaTerrenoM": 49.689,
+   "distEdificioM": 82.215,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 67,
+   "ojo": [
+    -68.43,
+    -18.847,
+    52.542
+   ],
+   "cabeceoDeg": -35.77,
+   "alturaTerrenoM": 49.045,
+   "distEdificioM": 81.27,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 68,
+   "ojo": [
+    -67.787,
+    -18.578,
+    51.902
+   ],
+   "cabeceoDeg": -35.7,
+   "alturaTerrenoM": 48.407,
+   "distEdificioM": 80.333,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 69,
+   "ojo": [
+    -67.148,
+    -18.312,
+    51.268
+   ],
+   "cabeceoDeg": -35.62,
+   "alturaTerrenoM": 47.775,
+   "distEdificioM": 79.404,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 70,
+   "ojo": [
+    -66.516,
+    -18.05,
+    50.641
+   ],
+   "cabeceoDeg": -35.54,
+   "alturaTerrenoM": 47.15,
+   "distEdificioM": 78.485,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 71,
+   "ojo": [
+    -65.889,
+    -17.792,
+    50.02
+   ],
+   "cabeceoDeg": -35.47,
+   "alturaTerrenoM": 46.531,
+   "distEdificioM": 77.574,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 72,
+   "ojo": [
+    -65.268,
+    -17.538,
+    49.406
+   ],
+   "cabeceoDeg": -35.39,
+   "alturaTerrenoM": 45.92,
+   "distEdificioM": 76.675,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 73,
+   "ojo": [
+    -64.654,
+    -17.289,
+    48.8
+   ],
+   "cabeceoDeg": -35.31,
+   "alturaTerrenoM": 45.317,
+   "distEdificioM": 75.786,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 74,
+   "ojo": [
+    -64.048,
+    -17.045,
+    48.203
+   ],
+   "cabeceoDeg": -35.23,
+   "alturaTerrenoM": 44.707,
+   "distEdificioM": 74.909,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 75,
+   "ojo": [
+    -63.449,
+    -16.806,
+    47.613
+   ],
+   "cabeceoDeg": -35.15,
+   "alturaTerrenoM": 44.099,
+   "distEdificioM": 74.044,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 76,
+   "ojo": [
+    -62.857,
+    -16.572,
+    47.033
+   ],
+   "cabeceoDeg": -35.07,
+   "alturaTerrenoM": 43.499,
+   "distEdificioM": 73.192,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 77,
+   "ojo": [
+    -62.275,
+    -16.344,
+    46.463
+   ],
+   "cabeceoDeg": -34.99,
+   "alturaTerrenoM": 42.909,
+   "distEdificioM": 72.353,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 78,
+   "ojo": [
+    -61.701,
+    -16.121,
+    45.902
+   ],
+   "cabeceoDeg": -34.91,
+   "alturaTerrenoM": 42.33,
+   "distEdificioM": 71.528,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 79,
+   "ojo": [
+    -61.137,
+    -15.904,
+    45.352
+   ],
+   "cabeceoDeg": -34.83,
+   "alturaTerrenoM": 41.762,
+   "distEdificioM": 70.719,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 80,
+   "ojo": [
+    -60.582,
+    -15.694,
+    44.813
+   ],
+   "cabeceoDeg": -34.75,
+   "alturaTerrenoM": 41.205,
+   "distEdificioM": 69.924,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 81,
+   "ojo": [
+    -60.037,
+    -15.49,
+    44.284
+   ],
+   "cabeceoDeg": -34.67,
+   "alturaTerrenoM": 40.66,
+   "distEdificioM": 69.146,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 82,
+   "ojo": [
+    -59.503,
+    -15.292,
+    43.768
+   ],
+   "cabeceoDeg": -34.59,
+   "alturaTerrenoM": 40.128,
+   "distEdificioM": 68.384,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 83,
+   "ojo": [
+    -58.98,
+    -15.101,
+    43.264
+   ],
+   "cabeceoDeg": -34.51,
+   "alturaTerrenoM": 39.608,
+   "distEdificioM": 67.64,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 84,
+   "ojo": [
+    -58.468,
+    -14.918,
+    42.772
+   ],
+   "cabeceoDeg": -34.44,
+   "alturaTerrenoM": 39.083,
+   "distEdificioM": 66.913,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 85,
+   "ojo": [
+    -57.968,
+    -14.741,
+    42.294
+   ],
+   "cabeceoDeg": -34.36,
+   "alturaTerrenoM": 38.574,
+   "distEdificioM": 66.205,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 86,
+   "ojo": [
+    -57.48,
+    -14.573,
+    41.829
+   ],
+   "cabeceoDeg": -34.29,
+   "alturaTerrenoM": 38.085,
+   "distEdificioM": 65.516,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 87,
+   "ojo": [
+    -57.005,
+    -14.411,
+    41.378
+   ],
+   "cabeceoDeg": -34.21,
+   "alturaTerrenoM": 37.612,
+   "distEdificioM": 64.847,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 88,
+   "ojo": [
+    -56.544,
+    -14.258,
+    40.942
+   ],
+   "cabeceoDeg": -34.14,
+   "alturaTerrenoM": 37.153,
+   "distEdificioM": 64.198,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 89,
+   "ojo": [
+    -56.095,
+    -14.113,
+    40.52
+   ],
+   "cabeceoDeg": -34.07,
+   "alturaTerrenoM": 36.711,
+   "distEdificioM": 63.57,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 90,
+   "ojo": [
+    -55.661,
+    -13.977,
+    40.114
+   ],
+   "cabeceoDeg": -34.0,
+   "alturaTerrenoM": 36.285,
+   "distEdificioM": 62.964,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 91,
+   "ojo": [
+    -55.241,
+    -13.849,
+    39.723
+   ],
+   "cabeceoDeg": -33.94,
+   "alturaTerrenoM": 35.876,
+   "distEdificioM": 62.38,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 92,
+   "ojo": [
+    -54.836,
+    -13.73,
+    39.349
+   ],
+   "cabeceoDeg": -33.87,
+   "alturaTerrenoM": 35.484,
+   "distEdificioM": 61.818,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 93,
+   "ojo": [
+    -54.446,
+    -13.62,
+    38.991
+   ],
+   "cabeceoDeg": -33.81,
+   "alturaTerrenoM": 35.11,
+   "distEdificioM": 61.281,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 94,
+   "ojo": [
+    -54.072,
+    -13.519,
+    38.651
+   ],
+   "cabeceoDeg": -33.76,
+   "alturaTerrenoM": 34.754,
+   "distEdificioM": 60.767,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 95,
+   "ojo": [
+    -53.713,
+    -13.428,
+    38.328
+   ],
+   "cabeceoDeg": -33.7,
+   "alturaTerrenoM": 34.417,
+   "distEdificioM": 60.279,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 96,
+   "ojo": [
+    -53.363,
+    -13.342,
+    38.014
+   ],
+   "cabeceoDeg": -33.65,
+   "alturaTerrenoM": 34.09,
+   "distEdificioM": 59.802,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 97,
+   "ojo": [
+    -53.014,
+    -13.257,
+    37.7
+   ],
+   "cabeceoDeg": -33.6,
+   "alturaTerrenoM": 33.762,
+   "distEdificioM": 59.326,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 98,
+   "ojo": [
+    -52.664,
+    -13.172,
+    37.385
+   ],
+   "cabeceoDeg": -33.54,
+   "alturaTerrenoM": 33.432,
+   "distEdificioM": 58.85,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 99,
+   "ojo": [
+    -52.315,
+    -13.087,
+    37.07
+   ],
+   "cabeceoDeg": -33.48,
+   "alturaTerrenoM": 33.102,
+   "distEdificioM": 58.375,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 100,
+   "ojo": [
+    -51.965,
+    -13.003,
+    36.755
+   ],
+   "cabeceoDeg": -33.43,
+   "alturaTerrenoM": 32.772,
+   "distEdificioM": 57.899,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 101,
+   "ojo": [
+    -51.616,
+    -12.92,
+    36.44
+   ],
+   "cabeceoDeg": -33.37,
+   "alturaTerrenoM": 32.443,
+   "distEdificioM": 57.423,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 102,
+   "ojo": [
+    -51.267,
+    -12.836,
+    36.125
+   ],
+   "cabeceoDeg": -33.31,
+   "alturaTerrenoM": 32.113,
+   "distEdificioM": 56.948,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 103,
+   "ojo": [
+    -50.919,
+    -12.754,
+    35.809
+   ],
+   "cabeceoDeg": -33.25,
+   "alturaTerrenoM": 31.783,
+   "distEdificioM": 56.473,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 104,
+   "ojo": [
+    -50.571,
+    -12.672,
+    35.494
+   ],
+   "cabeceoDeg": -33.19,
+   "alturaTerrenoM": 31.452,
+   "distEdificioM": 55.998,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 105,
+   "ojo": [
+    -50.223,
+    -12.59,
+    35.178
+   ],
+   "cabeceoDeg": -33.13,
+   "alturaTerrenoM": 31.122,
+   "distEdificioM": 55.524,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 106,
+   "ojo": [
+    -49.875,
+    -12.509,
+    34.863
+   ],
+   "cabeceoDeg": -33.06,
+   "alturaTerrenoM": 30.807,
+   "distEdificioM": 55.05,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 107,
+   "ojo": [
+    -49.528,
+    -12.428,
+    34.547
+   ],
+   "cabeceoDeg": -33.0,
+   "alturaTerrenoM": 30.493,
+   "distEdificioM": 54.576,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 108,
+   "ojo": [
+    -49.18,
+    -12.348,
+    34.231
+   ],
+   "cabeceoDeg": -32.94,
+   "alturaTerrenoM": 30.178,
+   "distEdificioM": 54.103,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 109,
+   "ojo": [
+    -48.834,
+    -12.268,
+    33.916
+   ],
+   "cabeceoDeg": -32.87,
+   "alturaTerrenoM": 29.864,
+   "distEdificioM": 53.63,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 110,
+   "ojo": [
+    -48.487,
+    -12.189,
+    33.6
+   ],
+   "cabeceoDeg": -32.8,
+   "alturaTerrenoM": 29.55,
+   "distEdificioM": 53.158,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 111,
+   "ojo": [
+    -48.142,
+    -12.11,
+    33.285
+   ],
+   "cabeceoDeg": -32.73,
+   "alturaTerrenoM": 29.236,
+   "distEdificioM": 52.686,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 112,
+   "ojo": [
+    -47.796,
+    -12.032,
+    32.97
+   ],
+   "cabeceoDeg": -32.66,
+   "alturaTerrenoM": 28.923,
+   "distEdificioM": 52.215,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 113,
+   "ojo": [
+    -47.451,
+    -11.954,
+    32.654
+   ],
+   "cabeceoDeg": -32.59,
+   "alturaTerrenoM": 28.609,
+   "distEdificioM": 51.744,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 114,
+   "ojo": [
+    -47.106,
+    -11.876,
+    32.339
+   ],
+   "cabeceoDeg": -32.52,
+   "alturaTerrenoM": 28.296,
+   "distEdificioM": 51.274,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 115,
+   "ojo": [
+    -46.762,
+    -11.799,
+    32.025
+   ],
+   "cabeceoDeg": -32.45,
+   "alturaTerrenoM": 27.982,
+   "distEdificioM": 50.804,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 116,
+   "ojo": [
+    -46.418,
+    -11.723,
+    31.71
+   ],
+   "cabeceoDeg": -32.37,
+   "alturaTerrenoM": 27.682,
+   "distEdificioM": 50.335,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 117,
+   "ojo": [
+    -46.075,
+    -11.647,
+    31.396
+   ],
+   "cabeceoDeg": -32.3,
+   "alturaTerrenoM": 27.384,
+   "distEdificioM": 49.867,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 118,
+   "ojo": [
+    -45.732,
+    -11.571,
+    31.082
+   ],
+   "cabeceoDeg": -32.22,
+   "alturaTerrenoM": 27.087,
+   "distEdificioM": 49.399,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 119,
+   "ojo": [
+    -45.39,
+    -11.496,
+    30.768
+   ],
+   "cabeceoDeg": -32.14,
+   "alturaTerrenoM": 26.79,
+   "distEdificioM": 48.932,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 120,
+   "ojo": [
+    -45.048,
+    -11.422,
+    30.455
+   ],
+   "cabeceoDeg": -32.06,
+   "alturaTerrenoM": 26.493,
+   "distEdificioM": 48.466,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 121,
+   "ojo": [
+    -44.707,
+    -11.347,
+    30.141
+   ],
+   "cabeceoDeg": -31.98,
+   "alturaTerrenoM": 26.197,
+   "distEdificioM": 48.001,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 122,
+   "ojo": [
+    -44.367,
+    -11.274,
+    29.829
+   ],
+   "cabeceoDeg": -31.9,
+   "alturaTerrenoM": 25.901,
+   "distEdificioM": 47.536,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 123,
+   "ojo": [
+    -44.027,
+    -11.2,
+    29.516
+   ],
+   "cabeceoDeg": -31.82,
+   "alturaTerrenoM": 25.605,
+   "distEdificioM": 47.073,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 124,
+   "ojo": [
+    -43.687,
+    -11.128,
+    29.205
+   ],
+   "cabeceoDeg": -31.73,
+   "alturaTerrenoM": 25.31,
+   "distEdificioM": 46.61,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 125,
+   "ojo": [
+    -43.349,
+    -11.055,
+    28.893
+   ],
+   "cabeceoDeg": -31.64,
+   "alturaTerrenoM": 25.015,
+   "distEdificioM": 46.148,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 126,
+   "ojo": [
+    -43.01,
+    -10.983,
+    28.582
+   ],
+   "cabeceoDeg": -31.56,
+   "alturaTerrenoM": 24.721,
+   "distEdificioM": 45.687,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 127,
+   "ojo": [
+    -42.673,
+    -10.912,
+    28.272
+   ],
+   "cabeceoDeg": -31.47,
+   "alturaTerrenoM": 24.428,
+   "distEdificioM": 45.227,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 128,
+   "ojo": [
+    -42.336,
+    -10.841,
+    27.962
+   ],
+   "cabeceoDeg": -31.38,
+   "alturaTerrenoM": 24.148,
+   "distEdificioM": 44.769,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 129,
+   "ojo": [
+    -42.0,
+    -10.77,
+    27.652
+   ],
+   "cabeceoDeg": -31.28,
+   "alturaTerrenoM": 23.868,
+   "distEdificioM": 44.311,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 130,
+   "ojo": [
+    -41.665,
+    -10.7,
+    27.344
+   ],
+   "cabeceoDeg": -31.19,
+   "alturaTerrenoM": 23.589,
+   "distEdificioM": 43.854,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 131,
+   "ojo": [
+    -41.33,
+    -10.631,
+    27.035
+   ],
+   "cabeceoDeg": -31.1,
+   "alturaTerrenoM": 23.31,
+   "distEdificioM": 43.398,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 132,
+   "ojo": [
+    -40.996,
+    -10.562,
+    26.728
+   ],
+   "cabeceoDeg": -31.0,
+   "alturaTerrenoM": 23.032,
+   "distEdificioM": 42.944,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 133,
+   "ojo": [
+    -40.663,
+    -10.493,
+    26.421
+   ],
+   "cabeceoDeg": -30.9,
+   "alturaTerrenoM": 22.755,
+   "distEdificioM": 42.49,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 134,
+   "ojo": [
+    -40.331,
+    -10.425,
+    26.115
+   ],
+   "cabeceoDeg": -30.8,
+   "alturaTerrenoM": 22.478,
+   "distEdificioM": 42.038,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 135,
+   "ojo": [
+    -39.999,
+    -10.357,
+    25.809
+   ],
+   "cabeceoDeg": -30.7,
+   "alturaTerrenoM": 22.215,
+   "distEdificioM": 41.587,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 136,
+   "ojo": [
+    -39.669,
+    -10.289,
+    25.504
+   ],
+   "cabeceoDeg": -30.6,
+   "alturaTerrenoM": 21.958,
+   "distEdificioM": 41.137,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 137,
+   "ojo": [
+    -39.339,
+    -10.222,
+    25.2
+   ],
+   "cabeceoDeg": -30.49,
+   "alturaTerrenoM": 21.701,
+   "distEdificioM": 40.689,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 138,
+   "ojo": [
+    -39.01,
+    -10.156,
+    24.897
+   ],
+   "cabeceoDeg": -30.38,
+   "alturaTerrenoM": 21.446,
+   "distEdificioM": 40.242,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 139,
+   "ojo": [
+    -38.681,
+    -10.09,
+    24.595
+   ],
+   "cabeceoDeg": -30.28,
+   "alturaTerrenoM": 21.191,
+   "distEdificioM": 39.796,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 140,
+   "ojo": [
+    -38.354,
+    -10.024,
+    24.293
+   ],
+   "cabeceoDeg": -30.17,
+   "alturaTerrenoM": 20.937,
+   "distEdificioM": 39.352,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 141,
+   "ojo": [
+    -38.028,
+    -9.959,
+    23.992
+   ],
+   "cabeceoDeg": -30.05,
+   "alturaTerrenoM": 20.683,
+   "distEdificioM": 38.909,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 142,
+   "ojo": [
+    -37.702,
+    -9.894,
+    23.692
+   ],
+   "cabeceoDeg": -29.94,
+   "alturaTerrenoM": 20.43,
+   "distEdificioM": 38.467,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 143,
+   "ojo": [
+    -37.378,
+    -9.83,
+    23.394
+   ],
+   "cabeceoDeg": -29.82,
+   "alturaTerrenoM": 20.178,
+   "distEdificioM": 38.027,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 144,
+   "ojo": [
+    -37.054,
+    -9.766,
+    23.095
+   ],
+   "cabeceoDeg": -29.71,
+   "alturaTerrenoM": 19.927,
+   "distEdificioM": 37.589,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 145,
+   "ojo": [
+    -36.731,
+    -9.703,
+    22.798
+   ],
+   "cabeceoDeg": -29.59,
+   "alturaTerrenoM": 19.677,
+   "distEdificioM": 37.152,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 146,
+   "ojo": [
+    -36.41,
+    -9.64,
+    22.502
+   ],
+   "cabeceoDeg": -29.47,
+   "alturaTerrenoM": 19.428,
+   "distEdificioM": 36.716,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 147,
+   "ojo": [
+    -36.089,
+    -9.577,
+    22.207
+   ],
+   "cabeceoDeg": -29.34,
+   "alturaTerrenoM": 19.179,
+   "distEdificioM": 36.282,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 148,
+   "ojo": [
+    -35.769,
+    -9.515,
+    21.913
+   ],
+   "cabeceoDeg": -29.22,
+   "alturaTerrenoM": 18.932,
+   "distEdificioM": 35.85,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 149,
+   "ojo": [
+    -35.451,
+    -9.453,
+    21.62
+   ],
+   "cabeceoDeg": -29.09,
+   "alturaTerrenoM": 18.685,
+   "distEdificioM": 35.42,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 150,
+   "ojo": [
+    -35.133,
+    -9.392,
+    21.329
+   ],
+   "cabeceoDeg": -28.96,
+   "alturaTerrenoM": 18.439,
+   "distEdificioM": 34.991,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 151,
+   "ojo": [
+    -34.817,
+    -9.331,
+    21.038
+   ],
+   "cabeceoDeg": -28.83,
+   "alturaTerrenoM": 18.193,
+   "distEdificioM": 34.564,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 152,
+   "ojo": [
+    -34.501,
+    -9.271,
+    20.748
+   ],
+   "cabeceoDeg": -28.69,
+   "alturaTerrenoM": 17.948,
+   "distEdificioM": 34.138,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 153,
+   "ojo": [
+    -34.187,
+    -9.211,
+    20.46
+   ],
+   "cabeceoDeg": -28.56,
+   "alturaTerrenoM": 17.705,
+   "distEdificioM": 33.715,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 154,
+   "ojo": [
+    -33.874,
+    -9.151,
+    20.173
+   ],
+   "cabeceoDeg": -28.42,
+   "alturaTerrenoM": 17.462,
+   "distEdificioM": 33.293,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 155,
+   "ojo": [
+    -33.562,
+    -9.092,
+    19.886
+   ],
+   "cabeceoDeg": -28.28,
+   "alturaTerrenoM": 17.222,
+   "distEdificioM": 32.873,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 156,
+   "ojo": [
+    -33.251,
+    -9.033,
+    19.602
+   ],
+   "cabeceoDeg": -28.14,
+   "alturaTerrenoM": 16.99,
+   "distEdificioM": 32.455,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 157,
+   "ojo": [
+    -32.941,
+    -8.975,
+    19.318
+   ],
+   "cabeceoDeg": -27.99,
+   "alturaTerrenoM": 16.759,
+   "distEdificioM": 32.039,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 158,
+   "ojo": [
+    -32.633,
+    -8.917,
+    19.036
+   ],
+   "cabeceoDeg": -27.84,
+   "alturaTerrenoM": 16.53,
+   "distEdificioM": 31.624,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 159,
+   "ojo": [
+    -32.325,
+    -8.86,
+    18.755
+   ],
+   "cabeceoDeg": -27.69,
+   "alturaTerrenoM": 16.301,
+   "distEdificioM": 31.212,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 160,
+   "ojo": [
+    -32.019,
+    -8.803,
+    18.476
+   ],
+   "cabeceoDeg": -27.54,
+   "alturaTerrenoM": 16.073,
+   "distEdificioM": 30.802,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 161,
+   "ojo": [
+    -31.714,
+    -8.746,
+    18.197
+   ],
+   "cabeceoDeg": -27.38,
+   "alturaTerrenoM": 15.847,
+   "distEdificioM": 30.394,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 162,
+   "ojo": [
+    -31.411,
+    -8.69,
+    17.921
+   ],
+   "cabeceoDeg": -27.23,
+   "alturaTerrenoM": 15.622,
+   "distEdificioM": 29.988,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 163,
+   "ojo": [
+    -31.108,
+    -8.634,
+    17.645
+   ],
+   "cabeceoDeg": -27.07,
+   "alturaTerrenoM": 15.398,
+   "distEdificioM": 29.584,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 164,
+   "ojo": [
+    -30.807,
+    -8.579,
+    17.371
+   ],
+   "cabeceoDeg": -26.9,
+   "alturaTerrenoM": 15.175,
+   "distEdificioM": 29.182,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 165,
+   "ojo": [
+    -30.507,
+    -8.524,
+    17.099
+   ],
+   "cabeceoDeg": -26.74,
+   "alturaTerrenoM": 14.954,
+   "distEdificioM": 28.782,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 166,
+   "ojo": [
+    -30.209,
+    -8.469,
+    16.828
+   ],
+   "cabeceoDeg": -26.57,
+   "alturaTerrenoM": 14.734,
+   "distEdificioM": 28.385,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 167,
+   "ojo": [
+    -29.912,
+    -8.415,
+    16.559
+   ],
+   "cabeceoDeg": -26.4,
+   "alturaTerrenoM": 14.515,
+   "distEdificioM": 27.99,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 168,
+   "ojo": [
+    -29.616,
+    -8.361,
+    16.291
+   ],
+   "cabeceoDeg": -26.22,
+   "alturaTerrenoM": 14.297,
+   "distEdificioM": 27.597,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 169,
+   "ojo": [
+    -29.322,
+    -8.308,
+    16.025
+   ],
+   "cabeceoDeg": -26.05,
+   "alturaTerrenoM": 14.081,
+   "distEdificioM": 27.206,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 170,
+   "ojo": [
+    -29.029,
+    -8.255,
+    15.76
+   ],
+   "cabeceoDeg": -25.87,
+   "alturaTerrenoM": 13.866,
+   "distEdificioM": 26.818,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 171,
+   "ojo": [
+    -28.737,
+    -8.203,
+    15.497
+   ],
+   "cabeceoDeg": -25.68,
+   "alturaTerrenoM": 13.653,
+   "distEdificioM": 26.432,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 172,
+   "ojo": [
+    -28.447,
+    -8.151,
+    15.235
+   ],
+   "cabeceoDeg": -25.5,
+   "alturaTerrenoM": 13.441,
+   "distEdificioM": 26.048,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 173,
+   "ojo": [
+    -28.159,
+    -8.099,
+    14.976
+   ],
+   "cabeceoDeg": -25.31,
+   "alturaTerrenoM": 13.23,
+   "distEdificioM": 25.667,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 174,
+   "ojo": [
+    -27.871,
+    -8.048,
+    14.718
+   ],
+   "cabeceoDeg": -25.12,
+   "alturaTerrenoM": 13.016,
+   "distEdificioM": 25.288,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 175,
+   "ojo": [
+    -27.586,
+    -7.997,
+    14.462
+   ],
+   "cabeceoDeg": -24.92,
+   "alturaTerrenoM": 12.798,
+   "distEdificioM": 24.912,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 176,
+   "ojo": [
+    -27.301,
+    -7.946,
+    14.207
+   ],
+   "cabeceoDeg": -24.72,
+   "alturaTerrenoM": 12.582,
+   "distEdificioM": 24.538,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 177,
+   "ojo": [
+    -27.019,
+    -7.896,
+    13.954
+   ],
+   "cabeceoDeg": -24.52,
+   "alturaTerrenoM": 12.368,
+   "distEdificioM": 24.167,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 178,
+   "ojo": [
+    -26.737,
+    -7.847,
+    13.703
+   ],
+   "cabeceoDeg": -24.32,
+   "alturaTerrenoM": 12.159,
+   "distEdificioM": 23.799,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 179,
+   "ojo": [
+    -26.458,
+    -7.797,
+    13.454
+   ],
+   "cabeceoDeg": -24.11,
+   "alturaTerrenoM": 11.954,
+   "distEdificioM": 23.433,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 180,
+   "ojo": [
+    -26.18,
+    -7.748,
+    13.207
+   ],
+   "cabeceoDeg": -23.9,
+   "alturaTerrenoM": 11.75,
+   "distEdificioM": 23.07,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 181,
+   "ojo": [
+    -25.903,
+    -7.7,
+    12.962
+   ],
+   "cabeceoDeg": -23.68,
+   "alturaTerrenoM": 11.547,
+   "distEdificioM": 22.709,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 182,
+   "ojo": [
+    -25.628,
+    -7.652,
+    12.718
+   ],
+   "cabeceoDeg": -23.46,
+   "alturaTerrenoM": 11.346,
+   "distEdificioM": 22.351,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 183,
+   "ojo": [
+    -25.355,
+    -7.604,
+    12.477
+   ],
+   "cabeceoDeg": -23.24,
+   "alturaTerrenoM": 11.147,
+   "distEdificioM": 21.996,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 184,
+   "ojo": [
+    -25.083,
+    -7.557,
+    12.237
+   ],
+   "cabeceoDeg": -23.01,
+   "alturaTerrenoM": 10.95,
+   "distEdificioM": 21.644,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 185,
+   "ojo": [
+    -24.813,
+    -7.51,
+    12.0
+   ],
+   "cabeceoDeg": -22.78,
+   "alturaTerrenoM": 10.754,
+   "distEdificioM": 21.294,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 186,
+   "ojo": [
+    -24.545,
+    -7.464,
+    11.764
+   ],
+   "cabeceoDeg": -22.55,
+   "alturaTerrenoM": 10.56,
+   "distEdificioM": 20.948,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 187,
+   "ojo": [
+    -24.278,
+    -7.417,
+    11.531
+   ],
+   "cabeceoDeg": -22.31,
+   "alturaTerrenoM": 10.368,
+   "distEdificioM": 20.604,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 188,
+   "ojo": [
+    -24.013,
+    -7.372,
+    11.299
+   ],
+   "cabeceoDeg": -22.07,
+   "alturaTerrenoM": 10.178,
+   "distEdificioM": 20.263,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 189,
+   "ojo": [
+    -23.75,
+    -7.326,
+    11.07
+   ],
+   "cabeceoDeg": -21.83,
+   "alturaTerrenoM": 9.989,
+   "distEdificioM": 19.926,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 190,
+   "ojo": [
+    -23.488,
+    -7.281,
+    10.843
+   ],
+   "cabeceoDeg": -21.58,
+   "alturaTerrenoM": 9.803,
+   "distEdificioM": 19.591,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 191,
+   "ojo": [
+    -23.228,
+    -7.237,
+    10.618
+   ],
+   "cabeceoDeg": -21.33,
+   "alturaTerrenoM": 9.618,
+   "distEdificioM": 19.259,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 192,
+   "ojo": [
+    -22.97,
+    -7.193,
+    10.395
+   ],
+   "cabeceoDeg": -21.07,
+   "alturaTerrenoM": 9.435,
+   "distEdificioM": 18.93,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 193,
+   "ojo": [
+    -22.714,
+    -7.149,
+    10.174
+   ],
+   "cabeceoDeg": -20.81,
+   "alturaTerrenoM": 9.254,
+   "distEdificioM": 18.605,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 194,
+   "ojo": [
+    -22.46,
+    -7.105,
+    9.956
+   ],
+   "cabeceoDeg": -20.55,
+   "alturaTerrenoM": 9.075,
+   "distEdificioM": 18.282,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 195,
+   "ojo": [
+    -22.207,
+    -7.062,
+    9.739
+   ],
+   "cabeceoDeg": -20.28,
+   "alturaTerrenoM": 8.898,
+   "distEdificioM": 17.963,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 196,
+   "ojo": [
+    -21.956,
+    -7.02,
+    9.525
+   ],
+   "cabeceoDeg": -20.01,
+   "alturaTerrenoM": 8.723,
+   "distEdificioM": 17.646,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 197,
+   "ojo": [
+    -21.707,
+    -6.978,
+    9.314
+   ],
+   "cabeceoDeg": -19.73,
+   "alturaTerrenoM": 8.55,
+   "distEdificioM": 17.334,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 198,
+   "ojo": [
+    -21.46,
+    -6.936,
+    9.104
+   ],
+   "cabeceoDeg": -19.45,
+   "alturaTerrenoM": 8.379,
+   "distEdificioM": 17.024,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 199,
+   "ojo": [
+    -21.215,
+    -6.894,
+    8.897
+   ],
+   "cabeceoDeg": -19.17,
+   "alturaTerrenoM": 8.21,
+   "distEdificioM": 16.717,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 200,
+   "ojo": [
+    -20.972,
+    -6.853,
+    8.693
+   ],
+   "cabeceoDeg": -18.88,
+   "alturaTerrenoM": 8.043,
+   "distEdificioM": 16.414,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 201,
+   "ojo": [
+    -20.73,
+    -6.812,
+    8.49
+   ],
+   "cabeceoDeg": -18.59,
+   "alturaTerrenoM": 7.875,
+   "distEdificioM": 16.114,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 202,
+   "ojo": [
+    -20.491,
+    -6.772,
+    8.29
+   ],
+   "cabeceoDeg": -18.29,
+   "alturaTerrenoM": 7.704,
+   "distEdificioM": 15.818,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 203,
+   "ojo": [
+    -20.253,
+    -6.732,
+    8.093
+   ],
+   "cabeceoDeg": -17.99,
+   "alturaTerrenoM": 7.535,
+   "distEdificioM": 15.525,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 204,
+   "ojo": [
+    -20.018,
+    -6.692,
+    7.898
+   ],
+   "cabeceoDeg": -17.68,
+   "alturaTerrenoM": 7.362,
+   "distEdificioM": 15.236,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 205,
+   "ojo": [
+    -19.784,
+    -6.653,
+    7.706
+   ],
+   "cabeceoDeg": -17.37,
+   "alturaTerrenoM": 7.189,
+   "distEdificioM": 14.95,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 206,
+   "ojo": [
+    -19.553,
+    -6.614,
+    7.516
+   ],
+   "cabeceoDeg": -17.06,
+   "alturaTerrenoM": 7.018,
+   "distEdificioM": 14.667,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 207,
+   "ojo": [
+    -19.323,
+    -6.576,
+    7.329
+   ],
+   "cabeceoDeg": -16.74,
+   "alturaTerrenoM": 6.85,
+   "distEdificioM": 14.388,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 208,
+   "ojo": [
+    -19.096,
+    -6.537,
+    7.144
+   ],
+   "cabeceoDeg": -16.42,
+   "alturaTerrenoM": 6.684,
+   "distEdificioM": 14.112,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 209,
+   "ojo": [
+    -18.871,
+    -6.5,
+    6.962
+   ],
+   "cabeceoDeg": -16.1,
+   "alturaTerrenoM": 6.52,
+   "distEdificioM": 13.841,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 210,
+   "ojo": [
+    -18.647,
+    -6.462,
+    6.782
+   ],
+   "cabeceoDeg": -15.77,
+   "alturaTerrenoM": 6.359,
+   "distEdificioM": 13.572,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 211,
+   "ojo": [
+    -18.426,
+    -6.425,
+    6.605
+   ],
+   "cabeceoDeg": -15.43,
+   "alturaTerrenoM": 6.201,
+   "distEdificioM": 13.308,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 212,
+   "ojo": [
+    -18.207,
+    -6.388,
+    6.431
+   ],
+   "cabeceoDeg": -15.1,
+   "alturaTerrenoM": 6.045,
+   "distEdificioM": 13.047,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 213,
+   "ojo": [
+    -17.99,
+    -6.352,
+    6.26
+   ],
+   "cabeceoDeg": -14.75,
+   "alturaTerrenoM": 5.891,
+   "distEdificioM": 12.79,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 214,
+   "ojo": [
+    -17.775,
+    -6.316,
+    6.091
+   ],
+   "cabeceoDeg": -14.41,
+   "alturaTerrenoM": 5.74,
+   "distEdificioM": 12.536,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 215,
+   "ojo": [
+    -17.562,
+    -6.281,
+    5.925
+   ],
+   "cabeceoDeg": -14.06,
+   "alturaTerrenoM": 5.592,
+   "distEdificioM": 12.286,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 216,
+   "ojo": [
+    -17.352,
+    -6.245,
+    5.762
+   ],
+   "cabeceoDeg": -13.71,
+   "alturaTerrenoM": 5.446,
+   "distEdificioM": 12.04,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 217,
+   "ojo": [
+    -17.143,
+    -6.21,
+    5.601
+   ],
+   "cabeceoDeg": -13.36,
+   "alturaTerrenoM": 5.303,
+   "distEdificioM": 11.798,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 218,
+   "ojo": [
+    -16.937,
+    -6.176,
+    5.444
+   ],
+   "cabeceoDeg": -13.0,
+   "alturaTerrenoM": 5.163,
+   "distEdificioM": 11.56,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 219,
+   "ojo": [
+    -16.733,
+    -6.142,
+    5.289
+   ],
+   "cabeceoDeg": -12.64,
+   "alturaTerrenoM": 5.025,
+   "distEdificioM": 11.325,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 220,
+   "ojo": [
+    -16.532,
+    -6.108,
+    5.137
+   ],
+   "cabeceoDeg": -12.27,
+   "alturaTerrenoM": 4.89,
+   "distEdificioM": 11.095,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 221,
+   "ojo": [
+    -16.332,
+    -6.074,
+    4.988
+   ],
+   "cabeceoDeg": -11.91,
+   "alturaTerrenoM": 4.757,
+   "distEdificioM": 10.868,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 222,
+   "ojo": [
+    -16.135,
+    -6.041,
+    4.842
+   ],
+   "cabeceoDeg": -11.54,
+   "alturaTerrenoM": 4.627,
+   "distEdificioM": 10.645,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 223,
+   "ojo": [
+    -15.94,
+    -6.009,
+    4.699
+   ],
+   "cabeceoDeg": -11.16,
+   "alturaTerrenoM": 4.501,
+   "distEdificioM": 10.426,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 224,
+   "ojo": [
+    -15.748,
+    -5.976,
+    4.559
+   ],
+   "cabeceoDeg": -10.79,
+   "alturaTerrenoM": 4.376,
+   "distEdificioM": 10.211,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 225,
+   "ojo": [
+    -15.558,
+    -5.944,
+    4.422
+   ],
+   "cabeceoDeg": -10.42,
+   "alturaTerrenoM": 4.255,
+   "distEdificioM": 10.0,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 226,
+   "ojo": [
+    -15.37,
+    -5.912,
+    4.288
+   ],
+   "cabeceoDeg": -10.04,
+   "alturaTerrenoM": 4.137,
+   "distEdificioM": 9.793,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 227,
+   "ojo": [
+    -15.184,
+    -5.881,
+    4.157
+   ],
+   "cabeceoDeg": -9.66,
+   "alturaTerrenoM": 4.021,
+   "distEdificioM": 9.59,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 228,
+   "ojo": [
+    -15.001,
+    -5.85,
+    4.029
+   ],
+   "cabeceoDeg": -9.28,
+   "alturaTerrenoM": 3.909,
+   "distEdificioM": 9.39,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 229,
+   "ojo": [
+    -14.821,
+    -5.819,
+    3.904
+   ],
+   "cabeceoDeg": -8.9,
+   "alturaTerrenoM": 3.799,
+   "distEdificioM": 9.195,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 230,
+   "ojo": [
+    -14.642,
+    -5.789,
+    3.783
+   ],
+   "cabeceoDeg": -8.52,
+   "alturaTerrenoM": 3.692,
+   "distEdificioM": 9.004,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 231,
+   "ojo": [
+    -14.467,
+    -5.759,
+    3.664
+   ],
+   "cabeceoDeg": -8.14,
+   "alturaTerrenoM": 3.588,
+   "distEdificioM": 8.816,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 232,
+   "ojo": [
+    -14.293,
+    -5.729,
+    3.549
+   ],
+   "cabeceoDeg": -7.76,
+   "alturaTerrenoM": 3.487,
+   "distEdificioM": 8.633,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 233,
+   "ojo": [
+    -14.122,
+    -5.7,
+    3.437
+   ],
+   "cabeceoDeg": -7.39,
+   "alturaTerrenoM": 3.389,
+   "distEdificioM": 8.453,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 234,
+   "ojo": [
+    -13.954,
+    -5.671,
+    3.328
+   ],
+   "cabeceoDeg": -7.01,
+   "alturaTerrenoM": 3.295,
+   "distEdificioM": 8.277,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 235,
+   "ojo": [
+    -13.788,
+    -5.643,
+    3.223
+   ],
+   "cabeceoDeg": -6.64,
+   "alturaTerrenoM": 3.203,
+   "distEdificioM": 8.105,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 236,
+   "ojo": [
+    -13.624,
+    -5.614,
+    3.121
+   ],
+   "cabeceoDeg": -6.26,
+   "alturaTerrenoM": 3.113,
+   "distEdificioM": 7.938,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 237,
+   "ojo": [
+    -13.463,
+    -5.586,
+    3.022
+   ],
+   "cabeceoDeg": -5.89,
+   "alturaTerrenoM": 3.019,
+   "distEdificioM": 7.773,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 238,
+   "ojo": [
+    -13.305,
+    -5.559,
+    2.926
+   ],
+   "cabeceoDeg": -5.53,
+   "alturaTerrenoM": 2.926,
+   "distEdificioM": 7.613,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 239,
+   "ojo": [
+    -13.149,
+    -5.531,
+    2.834
+   ],
+   "cabeceoDeg": -5.17,
+   "alturaTerrenoM": 2.834,
+   "distEdificioM": 7.457,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 240,
+   "ojo": [
+    -12.996,
+    -5.505,
+    2.745
+   ],
+   "cabeceoDeg": -4.81,
+   "alturaTerrenoM": 2.745,
+   "distEdificioM": 7.304,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 241,
+   "ojo": [
+    -12.846,
+    -5.478,
+    2.66
+   ],
+   "cabeceoDeg": -4.46,
+   "alturaTerrenoM": 2.66,
+   "distEdificioM": 7.154,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 242,
+   "ojo": [
+    -12.698,
+    -5.452,
+    2.578
+   ],
+   "cabeceoDeg": -4.11,
+   "alturaTerrenoM": 2.578,
+   "distEdificioM": 7.006,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 243,
+   "ojo": [
+    -12.552,
+    -5.426,
+    2.5
+   ],
+   "cabeceoDeg": -3.78,
+   "alturaTerrenoM": 2.5,
+   "distEdificioM": 6.861,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 244,
+   "ojo": [
+    -12.41,
+    -5.4,
+    2.425
+   ],
+   "cabeceoDeg": -3.45,
+   "alturaTerrenoM": 2.425,
+   "distEdificioM": 6.719,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 245,
+   "ojo": [
+    -12.27,
+    -5.375,
+    2.353
+   ],
+   "cabeceoDeg": -3.12,
+   "alturaTerrenoM": 2.353,
+   "distEdificioM": 6.58,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 246,
+   "ojo": [
+    -12.132,
+    -5.35,
+    2.285
+   ],
+   "cabeceoDeg": -2.81,
+   "alturaTerrenoM": 2.285,
+   "distEdificioM": 6.443,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 247,
+   "ojo": [
+    -11.998,
+    -5.325,
+    2.221
+   ],
+   "cabeceoDeg": -2.5,
+   "alturaTerrenoM": 2.221,
+   "distEdificioM": 6.309,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 248,
+   "ojo": [
+    -11.866,
+    -5.301,
+    2.161
+   ],
+   "cabeceoDeg": -2.21,
+   "alturaTerrenoM": 2.161,
+   "distEdificioM": 6.178,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 249,
+   "ojo": [
+    -11.736,
+    -5.277,
+    2.103
+   ],
+   "cabeceoDeg": -1.93,
+   "alturaTerrenoM": 2.103,
+   "distEdificioM": 6.05,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 250,
+   "ojo": [
+    -11.61,
+    -5.253,
+    2.05
+   ],
+   "cabeceoDeg": -1.66,
+   "alturaTerrenoM": 2.05,
+   "distEdificioM": 5.924,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 251,
+   "ojo": [
+    -11.486,
+    -5.23,
+    2.0
+   ],
+   "cabeceoDeg": -1.4,
+   "alturaTerrenoM": 2.0,
+   "distEdificioM": 5.801,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 252,
+   "ojo": [
+    -11.366,
+    -5.207,
+    1.954
+   ],
+   "cabeceoDeg": -1.16,
+   "alturaTerrenoM": 1.954,
+   "distEdificioM": 5.681,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 253,
+   "ojo": [
+    -11.247,
+    -5.184,
+    1.912
+   ],
+   "cabeceoDeg": -0.93,
+   "alturaTerrenoM": 1.912,
+   "distEdificioM": 5.564,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 254,
+   "ojo": [
+    -11.132,
+    -5.162,
+    1.874
+   ],
+   "cabeceoDeg": -0.72,
+   "alturaTerrenoM": 1.874,
+   "distEdificioM": 5.45,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 255,
+   "ojo": [
+    -11.02,
+    -5.14,
+    1.839
+   ],
+   "cabeceoDeg": -0.52,
+   "alturaTerrenoM": 1.839,
+   "distEdificioM": 5.338,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 256,
+   "ojo": [
+    -10.91,
+    -5.118,
+    1.808
+   ],
+   "cabeceoDeg": -0.35,
+   "alturaTerrenoM": 1.808,
+   "distEdificioM": 5.23,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 257,
+   "ojo": [
+    -10.804,
+    -5.097,
+    1.781
+   ],
+   "cabeceoDeg": -0.19,
+   "alturaTerrenoM": 1.781,
+   "distEdificioM": 5.124,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 258,
+   "ojo": [
+    -10.7,
+    -5.076,
+    1.757
+   ],
+   "cabeceoDeg": -0.05,
+   "alturaTerrenoM": 1.757,
+   "distEdificioM": 5.021,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 259,
+   "ojo": [
+    -10.599,
+    -5.055,
+    1.738
+   ],
+   "cabeceoDeg": 0.07,
+   "alturaTerrenoM": 1.738,
+   "distEdificioM": 4.921,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 260,
+   "ojo": [
+    -10.501,
+    -5.035,
+    1.723
+   ],
+   "cabeceoDeg": 0.16,
+   "alturaTerrenoM": 1.723,
+   "distEdificioM": 4.824,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 261,
+   "ojo": [
+    -10.406,
+    -5.014,
+    1.711
+   ],
+   "cabeceoDeg": 0.24,
+   "alturaTerrenoM": 1.711,
+   "distEdificioM": 4.73,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 262,
+   "ojo": [
+    -10.314,
+    -4.995,
+    1.704
+   ],
+   "cabeceoDeg": 0.29,
+   "alturaTerrenoM": 1.704,
+   "distEdificioM": 4.639,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 263,
+   "ojo": [
+    -10.225,
+    -4.975,
+    1.7
+   ],
+   "cabeceoDeg": 0.31,
+   "alturaTerrenoM": 1.7,
+   "distEdificioM": 4.55,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 264,
+   "ojo": [
+    -10.138,
+    -4.956,
+    1.698
+   ],
+   "cabeceoDeg": 0.33,
+   "alturaTerrenoM": 1.698,
+   "distEdificioM": 4.464,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 265,
+   "ojo": [
+    -10.051,
+    -4.936,
+    1.697
+   ],
+   "cabeceoDeg": 0.34,
+   "alturaTerrenoM": 1.697,
+   "distEdificioM": 4.378,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 266,
+   "ojo": [
+    -9.966,
+    -4.917,
+    1.695
+   ],
+   "cabeceoDeg": 0.35,
+   "alturaTerrenoM": 1.695,
+   "distEdificioM": 4.293,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 267,
+   "ojo": [
+    -9.881,
+    -4.898,
+    1.694
+   ],
+   "cabeceoDeg": 0.35,
+   "alturaTerrenoM": 1.694,
+   "distEdificioM": 4.209,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 268,
+   "ojo": [
+    -9.796,
+    -4.878,
+    1.692
+   ],
+   "cabeceoDeg": 0.36,
+   "alturaTerrenoM": 1.692,
+   "distEdificioM": 4.126,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 269,
+   "ojo": [
+    -9.713,
+    -4.859,
+    1.691
+   ],
+   "cabeceoDeg": 0.36,
+   "alturaTerrenoM": 1.691,
+   "distEdificioM": 4.043,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 270,
+   "ojo": [
+    -9.63,
+    -4.84,
+    1.69
+   ],
+   "cabeceoDeg": 0.37,
+   "alturaTerrenoM": 1.689,
+   "distEdificioM": 3.961,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 271,
+   "ojo": [
+    -9.548,
+    -4.821,
+    1.688
+   ],
+   "cabeceoDeg": 0.37,
+   "alturaTerrenoM": 1.688,
+   "distEdificioM": 3.88,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 272,
+   "ojo": [
+    -9.467,
+    -4.802,
+    1.687
+   ],
+   "cabeceoDeg": 0.37,
+   "alturaTerrenoM": 1.687,
+   "distEdificioM": 3.8,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 273,
+   "ojo": [
+    -9.386,
+    -4.783,
+    1.685
+   ],
+   "cabeceoDeg": 0.37,
+   "alturaTerrenoM": 1.685,
+   "distEdificioM": 3.721,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 274,
+   "ojo": [
+    -9.306,
+    -4.764,
+    1.684
+   ],
+   "cabeceoDeg": 0.36,
+   "alturaTerrenoM": 1.684,
+   "distEdificioM": 3.642,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 275,
+   "ojo": [
+    -9.227,
+    -4.745,
+    1.683
+   ],
+   "cabeceoDeg": 0.36,
+   "alturaTerrenoM": 1.683,
+   "distEdificioM": 3.564,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 276,
+   "ojo": [
+    -9.148,
+    -4.726,
+    1.681
+   ],
+   "cabeceoDeg": 0.35,
+   "alturaTerrenoM": 1.681,
+   "distEdificioM": 3.487,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 277,
+   "ojo": [
+    -9.07,
+    -4.707,
+    1.68
+   ],
+   "cabeceoDeg": 0.34,
+   "alturaTerrenoM": 1.68,
+   "distEdificioM": 3.411,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 278,
+   "ojo": [
+    -8.993,
+    -4.688,
+    1.679
+   ],
+   "cabeceoDeg": 0.33,
+   "alturaTerrenoM": 1.679,
+   "distEdificioM": 3.335,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 279,
+   "ojo": [
+    -8.916,
+    -4.669,
+    1.677
+   ],
+   "cabeceoDeg": 0.32,
+   "alturaTerrenoM": 1.677,
+   "distEdificioM": 3.26,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 280,
+   "ojo": [
+    -8.84,
+    -4.651,
+    1.676
+   ],
+   "cabeceoDeg": 0.31,
+   "alturaTerrenoM": 1.676,
+   "distEdificioM": 3.186,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 281,
+   "ojo": [
+    -8.765,
+    -4.632,
+    1.675
+   ],
+   "cabeceoDeg": 0.29,
+   "alturaTerrenoM": 1.675,
+   "distEdificioM": 3.113,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 282,
+   "ojo": [
+    -8.69,
+    -4.613,
+    1.674
+   ],
+   "cabeceoDeg": 0.27,
+   "alturaTerrenoM": 1.674,
+   "distEdificioM": 3.041,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 283,
+   "ojo": [
+    -8.616,
+    -4.595,
+    1.673
+   ],
+   "cabeceoDeg": 0.25,
+   "alturaTerrenoM": 1.673,
+   "distEdificioM": 2.969,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 284,
+   "ojo": [
+    -8.543,
+    -4.576,
+    1.671
+   ],
+   "cabeceoDeg": 0.23,
+   "alturaTerrenoM": 1.671,
+   "distEdificioM": 2.898,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 285,
+   "ojo": [
+    -8.471,
+    -4.558,
+    1.67
+   ],
+   "cabeceoDeg": 0.21,
+   "alturaTerrenoM": 1.67,
+   "distEdificioM": 2.828,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 286,
+   "ojo": [
+    -8.398,
+    -4.54,
+    1.669
+   ],
+   "cabeceoDeg": 0.18,
+   "alturaTerrenoM": 1.669,
+   "distEdificioM": 2.759,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 287,
+   "ojo": [
+    -8.327,
+    -4.521,
+    1.668
+   ],
+   "cabeceoDeg": 0.16,
+   "alturaTerrenoM": 1.668,
+   "distEdificioM": 2.691,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 288,
+   "ojo": [
+    -8.256,
+    -4.503,
+    1.667
+   ],
+   "cabeceoDeg": 0.13,
+   "alturaTerrenoM": 1.667,
+   "distEdificioM": 2.623,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 289,
+   "ojo": [
+    -8.186,
+    -4.485,
+    1.666
+   ],
+   "cabeceoDeg": 0.1,
+   "alturaTerrenoM": 1.666,
+   "distEdificioM": 2.556,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 290,
+   "ojo": [
+    -8.117,
+    -4.467,
+    1.665
+   ],
+   "cabeceoDeg": 0.06,
+   "alturaTerrenoM": 1.665,
+   "distEdificioM": 2.49,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 291,
+   "ojo": [
+    -8.048,
+    -4.449,
+    1.664
+   ],
+   "cabeceoDeg": 0.03,
+   "alturaTerrenoM": 1.664,
+   "distEdificioM": 2.425,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 292,
+   "ojo": [
+    -7.979,
+    -4.431,
+    1.663
+   ],
+   "cabeceoDeg": -0.01,
+   "alturaTerrenoM": 1.663,
+   "distEdificioM": 2.361,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 293,
+   "ojo": [
+    -7.912,
+    -4.414,
+    1.662
+   ],
+   "cabeceoDeg": -0.05,
+   "alturaTerrenoM": 1.662,
+   "distEdificioM": 2.298,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 294,
+   "ojo": [
+    -7.844,
+    -4.396,
+    1.661
+   ],
+   "cabeceoDeg": -0.09,
+   "alturaTerrenoM": 1.661,
+   "distEdificioM": 2.236,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 295,
+   "ojo": [
+    -7.778,
+    -4.378,
+    1.66
+   ],
+   "cabeceoDeg": -0.13,
+   "alturaTerrenoM": 1.66,
+   "distEdificioM": 2.175,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 296,
+   "ojo": [
+    -7.712,
+    -4.361,
+    1.659
+   ],
+   "cabeceoDeg": -0.17,
+   "alturaTerrenoM": 1.659,
+   "distEdificioM": 2.114,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 297,
+   "ojo": [
+    -7.647,
+    -4.344,
+    1.658
+   ],
+   "cabeceoDeg": -0.22,
+   "alturaTerrenoM": 1.658,
+   "distEdificioM": 2.055,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 298,
+   "ojo": [
+    -7.582,
+    -4.326,
+    1.657
+   ],
+   "cabeceoDeg": -0.27,
+   "alturaTerrenoM": 1.657,
+   "distEdificioM": 1.996,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 299,
+   "ojo": [
+    -7.518,
+    -4.309,
+    1.656
+   ],
+   "cabeceoDeg": -0.32,
+   "alturaTerrenoM": 1.656,
+   "distEdificioM": 1.939,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 300,
+   "ojo": [
+    -7.454,
+    -4.292,
+    1.655
+   ],
+   "cabeceoDeg": -0.37,
+   "alturaTerrenoM": 1.655,
+   "distEdificioM": 1.883,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 301,
+   "ojo": [
+    -7.391,
+    -4.275,
+    1.654
+   ],
+   "cabeceoDeg": -0.43,
+   "alturaTerrenoM": 1.654,
+   "distEdificioM": 1.827,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 302,
+   "ojo": [
+    -7.328,
+    -4.258,
+    1.653
+   ],
+   "cabeceoDeg": -0.48,
+   "alturaTerrenoM": 1.653,
+   "distEdificioM": 1.773,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 303,
+   "ojo": [
+    -7.266,
+    -4.242,
+    1.652
+   ],
+   "cabeceoDeg": -0.54,
+   "alturaTerrenoM": 1.652,
+   "distEdificioM": 1.72,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 304,
+   "ojo": [
+    -7.205,
+    -4.225,
+    1.651
+   ],
+   "cabeceoDeg": -0.6,
+   "alturaTerrenoM": 1.651,
+   "distEdificioM": 1.669,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 305,
+   "ojo": [
+    -7.144,
+    -4.209,
+    1.65
+   ],
+   "cabeceoDeg": -0.67,
+   "alturaTerrenoM": 1.65,
+   "distEdificioM": 1.618,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 306,
+   "ojo": [
+    -7.083,
+    -4.192,
+    1.65
+   ],
+   "cabeceoDeg": -0.73,
+   "alturaTerrenoM": 1.65,
+   "distEdificioM": 1.569,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 307,
+   "ojo": [
+    -7.023,
+    -4.176,
+    1.649
+   ],
+   "cabeceoDeg": -0.8,
+   "alturaTerrenoM": 1.649,
+   "distEdificioM": 1.521,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 308,
+   "ojo": [
+    -6.964,
+    -4.16,
+    1.648
+   ],
+   "cabeceoDeg": -0.87,
+   "alturaTerrenoM": 1.648,
+   "distEdificioM": 1.475,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 309,
+   "ojo": [
+    -6.905,
+    -4.144,
+    1.647
+   ],
+   "cabeceoDeg": -0.94,
+   "alturaTerrenoM": 1.647,
+   "distEdificioM": 1.43,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 310,
+   "ojo": [
+    -6.847,
+    -4.128,
+    1.646
+   ],
+   "cabeceoDeg": -1.01,
+   "alturaTerrenoM": 1.646,
+   "distEdificioM": 1.387,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 311,
+   "ojo": [
+    -6.789,
+    -4.112,
+    1.645
+   ],
+   "cabeceoDeg": -1.09,
+   "alturaTerrenoM": 1.646,
+   "distEdificioM": 1.346,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 312,
+   "ojo": [
+    -6.732,
+    -4.097,
+    1.645
+   ],
+   "cabeceoDeg": -1.17,
+   "alturaTerrenoM": 1.645,
+   "distEdificioM": 1.306,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 313,
+   "ojo": [
+    -6.675,
+    -4.081,
+    1.644
+   ],
+   "cabeceoDeg": -1.25,
+   "alturaTerrenoM": 1.644,
+   "distEdificioM": 1.268,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 314,
+   "ojo": [
+    -6.619,
+    -4.066,
+    1.643
+   ],
+   "cabeceoDeg": -1.33,
+   "alturaTerrenoM": 1.643,
+   "distEdificioM": 1.232,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 315,
+   "ojo": [
+    -6.563,
+    -4.051,
+    1.642
+   ],
+   "cabeceoDeg": -1.42,
+   "alturaTerrenoM": 1.642,
+   "distEdificioM": 1.198,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 316,
+   "ojo": [
+    -6.507,
+    -4.036,
+    1.642
+   ],
+   "cabeceoDeg": -1.5,
+   "alturaTerrenoM": 1.642,
+   "distEdificioM": 1.167,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 317,
+   "ojo": [
+    -6.453,
+    -4.021,
+    1.641
+   ],
+   "cabeceoDeg": -1.59,
+   "alturaTerrenoM": 1.641,
+   "distEdificioM": 1.138,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 318,
+   "ojo": [
+    -6.398,
+    -4.006,
+    1.64
+   ],
+   "cabeceoDeg": -1.68,
+   "alturaTerrenoM": 1.64,
+   "distEdificioM": 1.111,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 319,
+   "ojo": [
+    -6.344,
+    -3.991,
+    1.639
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.639,
+   "distEdificioM": 1.086,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 320,
+   "ojo": [
+    -6.291,
+    -3.977,
+    1.639
+   ],
+   "cabeceoDeg": -1.87,
+   "alturaTerrenoM": 1.639,
+   "distEdificioM": 1.064,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 321,
+   "ojo": [
+    -6.238,
+    -3.962,
+    1.638
+   ],
+   "cabeceoDeg": -1.97,
+   "alturaTerrenoM": 1.638,
+   "distEdificioM": 1.045,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 322,
+   "ojo": [
+    -6.185,
+    -3.948,
+    1.637
+   ],
+   "cabeceoDeg": -2.07,
+   "alturaTerrenoM": 1.637,
+   "distEdificioM": 1.029,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 323,
+   "ojo": [
+    -6.133,
+    -3.934,
+    1.637
+   ],
+   "cabeceoDeg": -2.17,
+   "alturaTerrenoM": 1.637,
+   "distEdificioM": 1.014,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 324,
+   "ojo": [
+    -6.081,
+    -3.921,
+    1.636
+   ],
+   "cabeceoDeg": -2.27,
+   "alturaTerrenoM": 1.636,
+   "distEdificioM": 1.001,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 325,
+   "ojo": [
+    -6.03,
+    -3.907,
+    1.635
+   ],
+   "cabeceoDeg": -2.38,
+   "alturaTerrenoM": 1.635,
+   "distEdificioM": 0.987,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 326,
+   "ojo": [
+    -5.979,
+    -3.893,
+    1.635
+   ],
+   "cabeceoDeg": -2.48,
+   "alturaTerrenoM": 1.635,
+   "distEdificioM": 0.973,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 327,
+   "ojo": [
+    -5.929,
+    -3.88,
+    1.634
+   ],
+   "cabeceoDeg": -2.59,
+   "alturaTerrenoM": 1.634,
+   "distEdificioM": 0.96,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 328,
+   "ojo": [
+    -5.879,
+    -3.867,
+    1.633
+   ],
+   "cabeceoDeg": -2.71,
+   "alturaTerrenoM": 1.633,
+   "distEdificioM": 0.947,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 329,
+   "ojo": [
+    -5.829,
+    -3.854,
+    1.633
+   ],
+   "cabeceoDeg": -2.82,
+   "alturaTerrenoM": 1.633,
+   "distEdificioM": 0.934,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.021,
+   "tapado15PorRol": {
+    "wall": 0.021
+   }
+  },
+  {
+   "f": 330,
+   "ojo": [
+    -5.78,
+    -3.841,
+    1.632
+   ],
+   "cabeceoDeg": -2.93,
+   "alturaTerrenoM": 1.632,
+   "distEdificioM": 0.921,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.035,
+   "tapado15PorRol": {
+    "wall": 0.035
+   }
+  },
+  {
+   "f": 331,
+   "ojo": [
+    -5.731,
+    -3.828,
+    1.631
+   ],
+   "cabeceoDeg": -3.05,
+   "alturaTerrenoM": 1.631,
+   "distEdificioM": 0.908,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.049,
+   "tapado15PorRol": {
+    "wall": 0.049
+   }
+  },
+  {
+   "f": 332,
+   "ojo": [
+    -5.683,
+    -3.816,
+    1.631
+   ],
+   "cabeceoDeg": -3.17,
+   "alturaTerrenoM": 1.631,
+   "distEdificioM": 0.896,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.056,
+   "tapado15PorRol": {
+    "wall": 0.056
+   }
+  },
+  {
+   "f": 333,
+   "ojo": [
+    -5.635,
+    -3.804,
+    1.63
+   ],
+   "cabeceoDeg": -3.29,
+   "alturaTerrenoM": 1.63,
+   "distEdificioM": 0.884,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.062,
+   "tapado15PorRol": {
+    "wall": 0.062
+   }
+  },
+  {
+   "f": 334,
+   "ojo": [
+    -5.587,
+    -3.792,
+    1.629
+   ],
+   "cabeceoDeg": -3.42,
+   "alturaTerrenoM": 1.629,
+   "distEdificioM": 0.872,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.062,
+   "tapado15PorRol": {
+    "wall": 0.062
+   }
+  },
+  {
+   "f": 335,
+   "ojo": [
+    -5.54,
+    -3.78,
+    1.629
+   ],
+   "cabeceoDeg": -3.54,
+   "alturaTerrenoM": 1.629,
+   "distEdificioM": 0.86,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.062,
+   "tapado15PorRol": {
+    "wall": 0.062
+   }
+  },
+  {
+   "f": 336,
+   "ojo": [
+    -5.493,
+    -3.768,
+    1.628
+   ],
+   "cabeceoDeg": -3.67,
+   "alturaTerrenoM": 1.628,
+   "distEdificioM": 0.848,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.069,
+   "tapado15PorRol": {
+    "wall": 0.069
+   }
+  },
+  {
+   "f": 337,
+   "ojo": [
+    -5.447,
+    -3.757,
+    1.628
+   ],
+   "cabeceoDeg": -3.8,
+   "alturaTerrenoM": 1.628,
+   "distEdificioM": 0.837,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.09,
+   "tapado15PorRol": {
+    "wall": 0.09
+   }
+  },
+  {
+   "f": 338,
+   "ojo": [
+    -5.401,
+    -3.745,
+    1.627
+   ],
+   "cabeceoDeg": -3.93,
+   "alturaTerrenoM": 1.627,
+   "distEdificioM": 0.825,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.097,
+   "tapado15PorRol": {
+    "wall": 0.097
+   }
+  },
+  {
+   "f": 339,
+   "ojo": [
+    -5.355,
+    -3.734,
+    1.626
+   ],
+   "cabeceoDeg": -4.06,
+   "alturaTerrenoM": 1.626,
+   "distEdificioM": 0.814,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.111,
+   "tapado15PorRol": {
+    "wall": 0.111
+   }
+  },
+  {
+   "f": 340,
+   "ojo": [
+    -5.31,
+    -3.723,
+    1.626
+   ],
+   "cabeceoDeg": -4.19,
+   "alturaTerrenoM": 1.626,
+   "distEdificioM": 0.803,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.118,
+   "tapado15PorRol": {
+    "wall": 0.118
+   }
+  },
+  {
+   "f": 341,
+   "ojo": [
+    -5.265,
+    -3.712,
+    1.625
+   ],
+   "cabeceoDeg": -4.33,
+   "alturaTerrenoM": 1.625,
+   "distEdificioM": 0.792,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "wall": 0.125
+   }
+  },
+  {
+   "f": 342,
+   "ojo": [
+    -5.22,
+    -3.702,
+    1.625
+   ],
+   "cabeceoDeg": -4.46,
+   "alturaTerrenoM": 1.625,
+   "distEdificioM": 0.782,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "wall": 0.125
+   }
+  },
+  {
+   "f": 343,
+   "ojo": [
+    -5.176,
+    -3.692,
+    1.624
+   ],
+   "cabeceoDeg": -4.6,
+   "alturaTerrenoM": 1.624,
+   "distEdificioM": 0.772,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "wall": 0.125
+   }
+  },
+  {
+   "f": 344,
+   "ojo": [
+    -5.132,
+    -3.682,
+    1.623
+   ],
+   "cabeceoDeg": -4.74,
+   "alturaTerrenoM": 1.623,
+   "distEdificioM": 0.762,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "wall": 0.125
+   }
+  },
+  {
+   "f": 345,
+   "ojo": [
+    -5.088,
+    -3.672,
+    1.623
+   ],
+   "cabeceoDeg": -4.88,
+   "alturaTerrenoM": 1.623,
+   "distEdificioM": 0.752,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "wall": 0.125
+   }
+  },
+  {
+   "f": 346,
+   "ojo": [
+    -5.045,
+    -3.662,
+    1.622
+   ],
+   "cabeceoDeg": -5.03,
+   "alturaTerrenoM": 1.622,
+   "distEdificioM": 0.742,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "wall": 0.125
+   }
+  },
+  {
+   "f": 347,
+   "ojo": [
+    -5.002,
+    -3.653,
+    1.622
+   ],
+   "cabeceoDeg": -5.17,
+   "alturaTerrenoM": 1.622,
+   "distEdificioM": 0.733,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.146,
+   "tapado15PorRol": {
+    "wall": 0.146
+   }
+  },
+  {
+   "f": 348,
+   "ojo": [
+    -4.959,
+    -3.643,
+    1.621
+   ],
+   "cabeceoDeg": -5.32,
+   "alturaTerrenoM": 1.621,
+   "distEdificioM": 0.723,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.153,
+   "tapado15PorRol": {
+    "wall": 0.153
+   }
+  },
+  {
+   "f": 349,
+   "ojo": [
+    -4.917,
+    -3.634,
+    1.621
+   ],
+   "cabeceoDeg": -5.46,
+   "alturaTerrenoM": 1.621,
+   "distEdificioM": 0.714,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.16,
+   "tapado15PorRol": {
+    "wall": 0.16
+   }
+  },
+  {
+   "f": 350,
+   "ojo": [
+    -4.875,
+    -3.625,
+    1.62
+   ],
+   "cabeceoDeg": -5.61,
+   "alturaTerrenoM": 1.62,
+   "distEdificioM": 0.705,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.174,
+   "tapado15PorRol": {
+    "wall": 0.174
+   }
+  },
+  {
+   "f": 351,
+   "ojo": [
+    -4.833,
+    -3.617,
+    1.619
+   ],
+   "cabeceoDeg": -5.76,
+   "alturaTerrenoM": 1.619,
+   "distEdificioM": 0.697,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.174,
+   "tapado15PorRol": {
+    "wall": 0.174
+   }
+  },
+  {
+   "f": 352,
+   "ojo": [
+    -4.791,
+    -3.609,
+    1.619
+   ],
+   "cabeceoDeg": -5.91,
+   "alturaTerrenoM": 1.619,
+   "distEdificioM": 0.689,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.181,
+   "tapado15PorRol": {
+    "wall": 0.181
+   }
+  },
+  {
+   "f": 353,
+   "ojo": [
+    -4.75,
+    -3.6,
+    1.618
+   ],
+   "cabeceoDeg": -6.06,
+   "alturaTerrenoM": 1.618,
+   "distEdificioM": 0.68,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 354,
+   "ojo": [
+    -4.709,
+    -3.592,
+    1.618
+   ],
+   "cabeceoDeg": -6.21,
+   "alturaTerrenoM": 1.618,
+   "distEdificioM": 0.672,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 355,
+   "ojo": [
+    -4.669,
+    -3.585,
+    1.617
+   ],
+   "cabeceoDeg": -6.37,
+   "alturaTerrenoM": 1.617,
+   "distEdificioM": 0.665,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 356,
+   "ojo": [
+    -4.628,
+    -3.577,
+    1.617
+   ],
+   "cabeceoDeg": -6.52,
+   "alturaTerrenoM": 1.616,
+   "distEdificioM": 0.657,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 357,
+   "ojo": [
+    -4.588,
+    -3.57,
+    1.616
+   ],
+   "cabeceoDeg": -6.67,
+   "alturaTerrenoM": 1.616,
+   "distEdificioM": 0.65,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 358,
+   "ojo": [
+    -4.549,
+    -3.563,
+    1.615
+   ],
+   "cabeceoDeg": -6.83,
+   "alturaTerrenoM": 1.615,
+   "distEdificioM": 0.643,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 359,
+   "ojo": [
+    -4.509,
+    -3.557,
+    1.615
+   ],
+   "cabeceoDeg": -6.98,
+   "alturaTerrenoM": 1.615,
+   "distEdificioM": 0.637,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 360,
+   "ojo": [
+    -4.47,
+    -3.55,
+    1.614
+   ],
+   "cabeceoDeg": -7.14,
+   "alturaTerrenoM": 1.614,
+   "distEdificioM": 0.63,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 361,
+   "ojo": [
+    -4.431,
+    -3.544,
+    1.614
+   ],
+   "cabeceoDeg": -7.3,
+   "alturaTerrenoM": 1.614,
+   "distEdificioM": 0.624,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 362,
+   "ojo": [
+    -4.392,
+    -3.538,
+    1.613
+   ],
+   "cabeceoDeg": -7.45,
+   "alturaTerrenoM": 1.613,
+   "distEdificioM": 0.618,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 363,
+   "ojo": [
+    -4.353,
+    -3.532,
+    1.612
+   ],
+   "cabeceoDeg": -7.61,
+   "alturaTerrenoM": 1.612,
+   "distEdificioM": 0.612,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 364,
+   "ojo": [
+    -4.315,
+    -3.527,
+    1.612
+   ],
+   "cabeceoDeg": -7.77,
+   "alturaTerrenoM": 1.612,
+   "distEdificioM": 0.607,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 365,
+   "ojo": [
+    -4.277,
+    -3.522,
+    1.611
+   ],
+   "cabeceoDeg": -7.92,
+   "alturaTerrenoM": 1.611,
+   "distEdificioM": 0.602,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 366,
+   "ojo": [
+    -4.239,
+    -3.517,
+    1.611
+   ],
+   "cabeceoDeg": -8.08,
+   "alturaTerrenoM": 1.611,
+   "distEdificioM": 0.597,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "wall": 0.188
+   }
+  },
+  {
+   "f": 367,
+   "ojo": [
+    -4.202,
+    -3.512,
+    1.61
+   ],
+   "cabeceoDeg": -8.24,
+   "alturaTerrenoM": 1.61,
+   "distEdificioM": 0.592,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.208,
+   "tapado15PorRol": {
+    "wall": 0.208
+   }
+  },
+  {
+   "f": 368,
+   "ojo": [
+    -4.164,
+    -3.508,
+    1.609
+   ],
+   "cabeceoDeg": -8.39,
+   "alturaTerrenoM": 1.61,
+   "distEdificioM": 0.588,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.208,
+   "tapado15PorRol": {
+    "wall": 0.208
+   }
+  },
+  {
+   "f": 369,
+   "ojo": [
+    -4.127,
+    -3.504,
+    1.609
+   ],
+   "cabeceoDeg": -8.55,
+   "alturaTerrenoM": 1.609,
+   "distEdificioM": 0.584,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.215,
+   "tapado15PorRol": {
+    "wall": 0.215
+   }
+  },
+  {
+   "f": 370,
+   "ojo": [
+    -4.09,
+    -3.5,
+    1.608
+   ],
+   "cabeceoDeg": -8.71,
+   "alturaTerrenoM": 1.608,
+   "distEdificioM": 0.58,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.222,
+   "tapado15PorRol": {
+    "wall": 0.222
+   }
+  },
+  {
+   "f": 371,
+   "ojo": [
+    -4.053,
+    -3.496,
+    1.608
+   ],
+   "cabeceoDeg": -8.86,
+   "alturaTerrenoM": 1.608,
+   "distEdificioM": 0.576,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.222,
+   "tapado15PorRol": {
+    "wall": 0.222
+   }
+  },
+  {
+   "f": 372,
+   "ojo": [
+    -4.016,
+    -3.493,
+    1.607
+   ],
+   "cabeceoDeg": -9.01,
+   "alturaTerrenoM": 1.607,
+   "distEdificioM": 0.573,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.222,
+   "tapado15PorRol": {
+    "wall": 0.222
+   }
+  },
+  {
+   "f": 373,
+   "ojo": [
+    -3.98,
+    -3.49,
+    1.606
+   ],
+   "cabeceoDeg": -9.17,
+   "alturaTerrenoM": 1.606,
+   "distEdificioM": 0.57,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.222,
+   "tapado15PorRol": {
+    "wall": 0.222
+   }
+  },
+  {
+   "f": 374,
+   "ojo": [
+    -3.944,
+    -3.487,
+    1.606
+   ],
+   "cabeceoDeg": -9.32,
+   "alturaTerrenoM": 1.606,
+   "distEdificioM": 0.567,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 375,
+   "ojo": [
+    -3.908,
+    -3.484,
+    1.605
+   ],
+   "cabeceoDeg": -9.47,
+   "alturaTerrenoM": 1.605,
+   "distEdificioM": 0.564,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 376,
+   "ojo": [
+    -3.872,
+    -3.482,
+    1.605
+   ],
+   "cabeceoDeg": -9.62,
+   "alturaTerrenoM": 1.605,
+   "distEdificioM": 0.562,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 377,
+   "ojo": [
+    -3.836,
+    -3.48,
+    1.604
+   ],
+   "cabeceoDeg": -9.77,
+   "alturaTerrenoM": 1.604,
+   "distEdificioM": 0.56,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 378,
+   "ojo": [
+    -3.801,
+    -3.479,
+    1.603
+   ],
+   "cabeceoDeg": -9.91,
+   "alturaTerrenoM": 1.603,
+   "distEdificioM": 0.559,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 379,
+   "ojo": [
+    -3.765,
+    -3.477,
+    1.603
+   ],
+   "cabeceoDeg": -10.06,
+   "alturaTerrenoM": 1.603,
+   "distEdificioM": 0.557,
+   "elementoCercano": "wall:wal_ref-w27",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 380,
+   "ojo": [
+    -3.73,
+    -3.476,
+    1.602
+   ],
+   "cabeceoDeg": -10.2,
+   "alturaTerrenoM": 1.602,
+   "distEdificioM": 0.556,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 381,
+   "ojo": [
+    -3.695,
+    -3.476,
+    1.601
+   ],
+   "cabeceoDeg": -10.34,
+   "alturaTerrenoM": 1.601,
+   "distEdificioM": 0.556,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 382,
+   "ojo": [
+    -3.66,
+    -3.475,
+    1.601
+   ],
+   "cabeceoDeg": -10.48,
+   "alturaTerrenoM": 1.601,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 383,
+   "ojo": [
+    -3.625,
+    -3.475,
+    1.6
+   ],
+   "cabeceoDeg": -10.62,
+   "alturaTerrenoM": 1.6,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 384,
+   "ojo": [
+    -3.59,
+    -3.475,
+    1.599
+   ],
+   "cabeceoDeg": -10.73,
+   "alturaTerrenoM": 1.599,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 385,
+   "ojo": [
+    -3.556,
+    -3.475,
+    1.599
+   ],
+   "cabeceoDeg": -10.82,
+   "alturaTerrenoM": 1.598,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 386,
+   "ojo": [
+    -3.523,
+    -3.475,
+    1.598
+   ],
+   "cabeceoDeg": -10.86,
+   "alturaTerrenoM": 1.598,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 387,
+   "ojo": [
+    -3.489,
+    -3.475,
+    1.597
+   ],
+   "cabeceoDeg": -10.87,
+   "alturaTerrenoM": 1.597,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.236,
+   "tapado15PorRol": {
+    "wall": 0.236
+   }
+  },
+  {
+   "f": 388,
+   "ojo": [
+    -3.456,
+    -3.475,
+    1.596
+   ],
+   "cabeceoDeg": -10.84,
+   "alturaTerrenoM": 1.597,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 389,
+   "ojo": [
+    -3.423,
+    -3.475,
+    1.596
+   ],
+   "cabeceoDeg": -10.78,
+   "alturaTerrenoM": 1.596,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 390,
+   "ojo": [
+    -3.391,
+    -3.475,
+    1.595
+   ],
+   "cabeceoDeg": -10.69,
+   "alturaTerrenoM": 1.595,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 391,
+   "ojo": [
+    -3.359,
+    -3.475,
+    1.594
+   ],
+   "cabeceoDeg": -10.56,
+   "alturaTerrenoM": 1.594,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 392,
+   "ojo": [
+    -3.328,
+    -3.475,
+    1.594
+   ],
+   "cabeceoDeg": -10.41,
+   "alturaTerrenoM": 1.594,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 393,
+   "ojo": [
+    -3.296,
+    -3.475,
+    1.593
+   ],
+   "cabeceoDeg": -10.23,
+   "alturaTerrenoM": 1.593,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 394,
+   "ojo": [
+    -3.265,
+    -3.475,
+    1.592
+   ],
+   "cabeceoDeg": -10.02,
+   "alturaTerrenoM": 1.592,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 395,
+   "ojo": [
+    -3.235,
+    -3.475,
+    1.592
+   ],
+   "cabeceoDeg": -9.8,
+   "alturaTerrenoM": 1.592,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 396,
+   "ojo": [
+    -3.205,
+    -3.475,
+    1.591
+   ],
+   "cabeceoDeg": -9.57,
+   "alturaTerrenoM": 1.591,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 397,
+   "ojo": [
+    -3.175,
+    -3.475,
+    1.59
+   ],
+   "cabeceoDeg": -9.32,
+   "alturaTerrenoM": 1.59,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 398,
+   "ojo": [
+    -3.145,
+    -3.475,
+    1.59
+   ],
+   "cabeceoDeg": -9.06,
+   "alturaTerrenoM": 1.59,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 399,
+   "ojo": [
+    -3.116,
+    -3.475,
+    1.589
+   ],
+   "cabeceoDeg": -8.8,
+   "alturaTerrenoM": 1.589,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 400,
+   "ojo": [
+    -3.087,
+    -3.475,
+    1.588
+   ],
+   "cabeceoDeg": -8.53,
+   "alturaTerrenoM": 1.588,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 401,
+   "ojo": [
+    -3.058,
+    -3.475,
+    1.588
+   ],
+   "cabeceoDeg": -8.25,
+   "alturaTerrenoM": 1.588,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 402,
+   "ojo": [
+    -3.029,
+    -3.475,
+    1.587
+   ],
+   "cabeceoDeg": -7.98,
+   "alturaTerrenoM": 1.587,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 403,
+   "ojo": [
+    -3.001,
+    -3.475,
+    1.586
+   ],
+   "cabeceoDeg": -7.71,
+   "alturaTerrenoM": 1.586,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 404,
+   "ojo": [
+    -2.973,
+    -3.475,
+    1.586
+   ],
+   "cabeceoDeg": -7.45,
+   "alturaTerrenoM": 1.586,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 405,
+   "ojo": [
+    -2.945,
+    -3.475,
+    1.585
+   ],
+   "cabeceoDeg": -7.19,
+   "alturaTerrenoM": 1.585,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 406,
+   "ojo": [
+    -2.918,
+    -3.475,
+    1.585
+   ],
+   "cabeceoDeg": -6.93,
+   "alturaTerrenoM": 1.585,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 407,
+   "ojo": [
+    -2.891,
+    -3.475,
+    1.584
+   ],
+   "cabeceoDeg": -6.68,
+   "alturaTerrenoM": 1.584,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 408,
+   "ojo": [
+    -2.864,
+    -3.475,
+    1.583
+   ],
+   "cabeceoDeg": -6.44,
+   "alturaTerrenoM": 1.583,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 409,
+   "ojo": [
+    -2.837,
+    -3.475,
+    1.583
+   ],
+   "cabeceoDeg": -6.2,
+   "alturaTerrenoM": 1.583,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 410,
+   "ojo": [
+    -2.81,
+    -3.475,
+    1.582
+   ],
+   "cabeceoDeg": -5.98,
+   "alturaTerrenoM": 1.582,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 411,
+   "ojo": [
+    -2.784,
+    -3.475,
+    1.581
+   ],
+   "cabeceoDeg": -5.76,
+   "alturaTerrenoM": 1.581,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "wall": 0.25
+   }
+  },
+  {
+   "f": 412,
+   "ojo": [
+    -2.758,
+    -3.475,
+    1.581
+   ],
+   "cabeceoDeg": -5.55,
+   "alturaTerrenoM": 1.581,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.264,
+   "tapado15PorRol": {
+    "wall": 0.264
+   }
+  },
+  {
+   "f": 413,
+   "ojo": [
+    -2.732,
+    -3.475,
+    1.58
+   ],
+   "cabeceoDeg": -5.34,
+   "alturaTerrenoM": 1.58,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.319,
+   "tapado15PorRol": {
+    "wall": 0.319
+   }
+  },
+  {
+   "f": 414,
+   "ojo": [
+    -2.706,
+    -3.475,
+    1.579
+   ],
+   "cabeceoDeg": -5.15,
+   "alturaTerrenoM": 1.579,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.354,
+   "tapado15PorRol": {
+    "wall": 0.354
+   }
+  },
+  {
+   "f": 415,
+   "ojo": [
+    -2.68,
+    -3.475,
+    1.579
+   ],
+   "cabeceoDeg": -4.96,
+   "alturaTerrenoM": 1.579,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.382,
+   "tapado15PorRol": {
+    "wall": 0.382
+   }
+  },
+  {
+   "f": 416,
+   "ojo": [
+    -2.655,
+    -3.475,
+    1.578
+   ],
+   "cabeceoDeg": -4.78,
+   "alturaTerrenoM": 1.578,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.424,
+   "tapado15PorRol": {
+    "wall": 0.424
+   }
+  },
+  {
+   "f": 417,
+   "ojo": [
+    -2.63,
+    -3.475,
+    1.578
+   ],
+   "cabeceoDeg": -4.61,
+   "alturaTerrenoM": 1.578,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.444,
+   "tapado15PorRol": {
+    "wall": 0.444
+   }
+  },
+  {
+   "f": 418,
+   "ojo": [
+    -2.605,
+    -3.475,
+    1.577
+   ],
+   "cabeceoDeg": -4.45,
+   "alturaTerrenoM": 1.577,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.479,
+   "tapado15PorRol": {
+    "wall": 0.479
+   }
+  },
+  {
+   "f": 419,
+   "ojo": [
+    -2.58,
+    -3.475,
+    1.576
+   ],
+   "cabeceoDeg": -4.29,
+   "alturaTerrenoM": 1.576,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.528,
+   "tapado15PorRol": {
+    "wall": 0.528
+   }
+  },
+  {
+   "f": 420,
+   "ojo": [
+    -2.555,
+    -3.475,
+    1.576
+   ],
+   "cabeceoDeg": -4.14,
+   "alturaTerrenoM": 1.576,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.542,
+   "tapado15PorRol": {
+    "wall": 0.542
+   }
+  },
+  {
+   "f": 421,
+   "ojo": [
+    -2.53,
+    -3.475,
+    1.575
+   ],
+   "cabeceoDeg": -4.0,
+   "alturaTerrenoM": 1.575,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.576,
+   "tapado15PorRol": {
+    "wall": 0.576
+   }
+  },
+  {
+   "f": 422,
+   "ojo": [
+    -2.506,
+    -3.475,
+    1.574
+   ],
+   "cabeceoDeg": -3.86,
+   "alturaTerrenoM": 1.574,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.597,
+   "tapado15PorRol": {
+    "wall": 0.597
+   }
+  },
+  {
+   "f": 423,
+   "ojo": [
+    -2.481,
+    -3.475,
+    1.574
+   ],
+   "cabeceoDeg": -3.73,
+   "alturaTerrenoM": 1.574,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.611,
+   "tapado15PorRol": {
+    "wall": 0.611
+   }
+  },
+  {
+   "f": 424,
+   "ojo": [
+    -2.457,
+    -3.475,
+    1.573
+   ],
+   "cabeceoDeg": -3.6,
+   "alturaTerrenoM": 1.573,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.618,
+   "tapado15PorRol": {
+    "wall": 0.618
+   }
+  },
+  {
+   "f": 425,
+   "ojo": [
+    -2.433,
+    -3.475,
+    1.573
+   ],
+   "cabeceoDeg": -3.49,
+   "alturaTerrenoM": 1.573,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.625,
+   "tapado15PorRol": {
+    "wall": 0.625
+   }
+  },
+  {
+   "f": 426,
+   "ojo": [
+    -2.409,
+    -3.475,
+    1.572
+   ],
+   "cabeceoDeg": -3.37,
+   "alturaTerrenoM": 1.572,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.625,
+   "tapado15PorRol": {
+    "wall": 0.625
+   }
+  },
+  {
+   "f": 427,
+   "ojo": [
+    -2.385,
+    -3.475,
+    1.571
+   ],
+   "cabeceoDeg": -3.26,
+   "alturaTerrenoM": 1.571,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.625,
+   "tapado15PorRol": {
+    "wall": 0.625
+   }
+  },
+  {
+   "f": 428,
+   "ojo": [
+    -2.361,
+    -3.475,
+    1.571
+   ],
+   "cabeceoDeg": -3.16,
+   "alturaTerrenoM": 1.571,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.618,
+   "tapado15PorRol": {
+    "wall": 0.611,
+    "opening-leaf": 0.007
+   }
+  },
+  {
+   "f": 429,
+   "ojo": [
+    -2.337,
+    -3.475,
+    1.57
+   ],
+   "cabeceoDeg": -3.06,
+   "alturaTerrenoM": 1.57,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.597,
+   "tapado15PorRol": {
+    "wall": 0.569,
+    "opening-leaf": 0.028
+   }
+  },
+  {
+   "f": 430,
+   "ojo": [
+    -2.314,
+    -3.475,
+    1.57
+   ],
+   "cabeceoDeg": -2.97,
+   "alturaTerrenoM": 1.57,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w24",
+   "dentro": false,
+   "tapado15": 0.576,
+   "tapado15PorRol": {
+    "wall": 0.528,
+    "opening-leaf": 0.049
+   }
+  },
+  {
+   "f": 431,
+   "ojo": [
+    -2.29,
+    -3.475,
+    1.569
+   ],
+   "cabeceoDeg": -2.88,
+   "alturaTerrenoM": 1.569,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 432,
+   "ojo": [
+    -2.266,
+    -3.475,
+    1.569
+   ],
+   "cabeceoDeg": -2.79,
+   "alturaTerrenoM": 1.568,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 433,
+   "ojo": [
+    -2.243,
+    -3.475,
+    1.568
+   ],
+   "cabeceoDeg": -2.71,
+   "alturaTerrenoM": 1.568,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 434,
+   "ojo": [
+    -2.219,
+    -3.475,
+    1.567
+   ],
+   "cabeceoDeg": -2.64,
+   "alturaTerrenoM": 1.567,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 435,
+   "ojo": [
+    -2.196,
+    -3.475,
+    1.567
+   ],
+   "cabeceoDeg": -2.56,
+   "alturaTerrenoM": 1.567,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 436,
+   "ojo": [
+    -2.173,
+    -3.475,
+    1.566
+   ],
+   "cabeceoDeg": -2.49,
+   "alturaTerrenoM": 1.566,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 437,
+   "ojo": [
+    -2.149,
+    -3.475,
+    1.566
+   ],
+   "cabeceoDeg": -2.43,
+   "alturaTerrenoM": 1.566,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 438,
+   "ojo": [
+    -2.126,
+    -3.475,
+    1.565
+   ],
+   "cabeceoDeg": -2.36,
+   "alturaTerrenoM": 1.565,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 439,
+   "ojo": [
+    -2.103,
+    -3.475,
+    1.565
+   ],
+   "cabeceoDeg": -2.3,
+   "alturaTerrenoM": 1.564,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 440,
+   "ojo": [
+    -2.079,
+    -3.475,
+    1.564
+   ],
+   "cabeceoDeg": -2.25,
+   "alturaTerrenoM": 1.564,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 441,
+   "ojo": [
+    -2.056,
+    -3.475,
+    1.563
+   ],
+   "cabeceoDeg": -2.19,
+   "alturaTerrenoM": 1.563,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.562,
+   "tapado15PorRol": {
+    "wall": 0.5,
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 442,
+   "ojo": [
+    -2.032,
+    -3.475,
+    1.563
+   ],
+   "cabeceoDeg": -2.14,
+   "alturaTerrenoM": 1.563,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.528,
+   "tapado15PorRol": {
+    "wall": 0.431,
+    "opening-leaf": 0.097
+   }
+  },
+  {
+   "f": 443,
+   "ojo": [
+    -2.009,
+    -3.475,
+    1.562
+   ],
+   "cabeceoDeg": -2.09,
+   "alturaTerrenoM": 1.562,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 444,
+   "ojo": [
+    -1.986,
+    -3.475,
+    1.562
+   ],
+   "cabeceoDeg": -2.04,
+   "alturaTerrenoM": 1.562,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 445,
+   "ojo": [
+    -1.962,
+    -3.475,
+    1.561
+   ],
+   "cabeceoDeg": -2.0,
+   "alturaTerrenoM": 1.561,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 446,
+   "ojo": [
+    -1.939,
+    -3.475,
+    1.561
+   ],
+   "cabeceoDeg": -1.96,
+   "alturaTerrenoM": 1.561,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 447,
+   "ojo": [
+    -1.915,
+    -3.475,
+    1.56
+   ],
+   "cabeceoDeg": -1.92,
+   "alturaTerrenoM": 1.56,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 448,
+   "ojo": [
+    -1.892,
+    -3.475,
+    1.56
+   ],
+   "cabeceoDeg": -1.88,
+   "alturaTerrenoM": 1.56,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 449,
+   "ojo": [
+    -1.868,
+    -3.475,
+    1.559
+   ],
+   "cabeceoDeg": -1.85,
+   "alturaTerrenoM": 1.559,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.5,
+   "tapado15PorRol": {
+    "wall": 0.375,
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 450,
+   "ojo": [
+    -1.845,
+    -3.475,
+    1.559
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.559,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.444,
+   "tapado15PorRol": {
+    "wall": 0.264,
+    "opening-leaf": 0.181
+   }
+  },
+  {
+   "f": 451,
+   "ojo": [
+    -1.821,
+    -3.475,
+    1.558
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.558,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.438,
+   "tapado15PorRol": {
+    "wall": 0.25,
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 452,
+   "ojo": [
+    -1.797,
+    -3.475,
+    1.557
+   ],
+   "cabeceoDeg": -1.76,
+   "alturaTerrenoM": 1.557,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.438,
+   "tapado15PorRol": {
+    "wall": 0.25,
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 453,
+   "ojo": [
+    -1.773,
+    -3.475,
+    1.557
+   ],
+   "cabeceoDeg": -1.73,
+   "alturaTerrenoM": 1.557,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.438,
+   "tapado15PorRol": {
+    "wall": 0.25,
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 454,
+   "ojo": [
+    -1.749,
+    -3.475,
+    1.556
+   ],
+   "cabeceoDeg": -1.7,
+   "alturaTerrenoM": 1.556,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.438,
+   "tapado15PorRol": {
+    "wall": 0.25,
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 455,
+   "ojo": [
+    -1.725,
+    -3.475,
+    1.556
+   ],
+   "cabeceoDeg": -1.68,
+   "alturaTerrenoM": 1.556,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.389,
+   "tapado15PorRol": {
+    "wall": 0.153,
+    "opening-leaf": 0.236
+   }
+  },
+  {
+   "f": 456,
+   "ojo": [
+    -1.701,
+    -3.475,
+    1.555
+   ],
+   "cabeceoDeg": -1.66,
+   "alturaTerrenoM": 1.555,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w23",
+   "dentro": false,
+   "tapado15": 0.375,
+   "tapado15PorRol": {
+    "wall": 0.125,
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 457,
+   "ojo": [
+    -1.676,
+    -3.475,
+    1.555
+   ],
+   "cabeceoDeg": -1.64,
+   "alturaTerrenoM": 1.555,
+   "distEdificioM": 0.555,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.375,
+   "tapado15PorRol": {
+    "wall": 0.125,
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 458,
+   "ojo": [
+    -1.652,
+    -3.475,
+    1.554
+   ],
+   "cabeceoDeg": -1.62,
+   "alturaTerrenoM": 1.554,
+   "distEdificioM": 0.541,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.375,
+   "tapado15PorRol": {
+    "wall": 0.125,
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 459,
+   "ojo": [
+    -1.627,
+    -3.475,
+    1.554
+   ],
+   "cabeceoDeg": -1.61,
+   "alturaTerrenoM": 1.554,
+   "distEdificioM": 0.527,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 460,
+   "ojo": [
+    -1.603,
+    -3.475,
+    1.553
+   ],
+   "cabeceoDeg": -1.6,
+   "alturaTerrenoM": 1.553,
+   "distEdificioM": 0.514,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 461,
+   "ojo": [
+    -1.578,
+    -3.475,
+    1.553
+   ],
+   "cabeceoDeg": -1.58,
+   "alturaTerrenoM": 1.553,
+   "distEdificioM": 0.502,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 462,
+   "ojo": [
+    -1.553,
+    -3.475,
+    1.552
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.552,
+   "distEdificioM": 0.491,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 463,
+   "ojo": [
+    -1.527,
+    -3.475,
+    1.552
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.552,
+   "distEdificioM": 0.481,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 464,
+   "ojo": [
+    -1.502,
+    -3.475,
+    1.551
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.551,
+   "distEdificioM": 0.472,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 465,
+   "ojo": [
+    -1.477,
+    -3.475,
+    1.551
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.551,
+   "distEdificioM": 0.464,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 466,
+   "ojo": [
+    -1.451,
+    -3.475,
+    1.55
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.551,
+   "distEdificioM": 0.457,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 467,
+   "ojo": [
+    -1.425,
+    -3.475,
+    1.55
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.55,
+   "distEdificioM": 0.452,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 468,
+   "ojo": [
+    -1.399,
+    -3.475,
+    1.55
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.549,
+   "distEdificioM": 0.448,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 469,
+   "ojo": [
+    -1.372,
+    -3.475,
+    1.549
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.549,
+   "distEdificioM": 0.446,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 470,
+   "ojo": [
+    -1.345,
+    -3.475,
+    1.549
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.549,
+   "distEdificioM": 0.445,
+   "elementoCercano": "wall:wal_ref-w21",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 471,
+   "ojo": [
+    -1.318,
+    -3.475,
+    1.548
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.548,
+   "distEdificioM": 0.445,
+   "elementoCercano": "wall:wal_ref-w22",
+   "dentro": false,
+   "tapado15": 0.312,
+   "tapado15PorRol": {
+    "opening-leaf": 0.312
+   }
+  },
+  {
+   "f": 472,
+   "ojo": [
+    -1.29,
+    -3.475,
+    1.548
+   ],
+   "cabeceoDeg": -1.56,
+   "alturaTerrenoM": 1.548,
+   "distEdificioM": 0.445,
+   "elementoCercano": "wall:wal_ref-w22",
+   "dentro": false,
+   "tapado15": 0.278,
+   "tapado15PorRol": {
+    "opening-leaf": 0.278
+   }
+  },
+  {
+   "f": 473,
+   "ojo": [
+    -1.262,
+    -3.475,
+    1.547
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.547,
+   "distEdificioM": 0.445,
+   "elementoCercano": "wall:wal_ref-w22",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 474,
+   "ojo": [
+    -1.234,
+    -3.475,
+    1.547
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.547,
+   "distEdificioM": 0.444,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 475,
+   "ojo": [
+    -1.206,
+    -3.475,
+    1.546
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.546,
+   "distEdificioM": 0.437,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 476,
+   "ojo": [
+    -1.177,
+    -3.475,
+    1.546
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.546,
+   "distEdificioM": 0.431,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 477,
+   "ojo": [
+    -1.147,
+    -3.475,
+    1.545
+   ],
+   "cabeceoDeg": -1.57,
+   "alturaTerrenoM": 1.545,
+   "distEdificioM": 0.427,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 478,
+   "ojo": [
+    -1.118,
+    -3.475,
+    1.545
+   ],
+   "cabeceoDeg": -1.58,
+   "alturaTerrenoM": 1.545,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": false,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 479,
+   "ojo": [
+    -1.088,
+    -3.475,
+    1.544
+   ],
+   "cabeceoDeg": -1.58,
+   "alturaTerrenoM": 1.544,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.25,
+   "tapado15PorRol": {
+    "opening-leaf": 0.25
+   }
+  },
+  {
+   "f": 480,
+   "ojo": [
+    -1.058,
+    -3.475,
+    1.544
+   ],
+   "cabeceoDeg": -1.58,
+   "alturaTerrenoM": 1.544,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.208,
+   "tapado15PorRol": {
+    "opening-leaf": 0.208
+   }
+  },
+  {
+   "f": 481,
+   "ojo": [
+    -1.028,
+    -3.475,
+    1.543
+   ],
+   "cabeceoDeg": -1.58,
+   "alturaTerrenoM": 1.543,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 482,
+   "ojo": [
+    -0.997,
+    -3.475,
+    1.543
+   ],
+   "cabeceoDeg": -1.58,
+   "alturaTerrenoM": 1.543,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 483,
+   "ojo": [
+    -0.966,
+    -3.475,
+    1.542
+   ],
+   "cabeceoDeg": -1.59,
+   "alturaTerrenoM": 1.542,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 484,
+   "ojo": [
+    -0.935,
+    -3.475,
+    1.542
+   ],
+   "cabeceoDeg": -1.59,
+   "alturaTerrenoM": 1.542,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.188,
+   "tapado15PorRol": {
+    "opening-leaf": 0.188
+   }
+  },
+  {
+   "f": 485,
+   "ojo": [
+    -0.904,
+    -3.475,
+    1.541
+   ],
+   "cabeceoDeg": -1.59,
+   "alturaTerrenoM": 1.541,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 486,
+   "ojo": [
+    -0.872,
+    -3.475,
+    1.541
+   ],
+   "cabeceoDeg": -1.59,
+   "alturaTerrenoM": 1.541,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 487,
+   "ojo": [
+    -0.84,
+    -3.475,
+    1.54
+   ],
+   "cabeceoDeg": -1.6,
+   "alturaTerrenoM": 1.54,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.125,
+   "tapado15PorRol": {
+    "opening-leaf": 0.125
+   }
+  },
+  {
+   "f": 488,
+   "ojo": [
+    -0.808,
+    -3.475,
+    1.54
+   ],
+   "cabeceoDeg": -1.6,
+   "alturaTerrenoM": 1.54,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.083,
+   "tapado15PorRol": {
+    "opening-leaf": 0.083
+   }
+  },
+  {
+   "f": 489,
+   "ojo": [
+    -0.776,
+    -3.475,
+    1.539
+   ],
+   "cabeceoDeg": -1.6,
+   "alturaTerrenoM": 1.539,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.062,
+   "tapado15PorRol": {
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 490,
+   "ojo": [
+    -0.744,
+    -3.475,
+    1.539
+   ],
+   "cabeceoDeg": -1.6,
+   "alturaTerrenoM": 1.539,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.062,
+   "tapado15PorRol": {
+    "opening-leaf": 0.062
+   }
+  },
+  {
+   "f": 491,
+   "ojo": [
+    -0.711,
+    -3.475,
+    1.538
+   ],
+   "cabeceoDeg": -1.61,
+   "alturaTerrenoM": 1.538,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 492,
+   "ojo": [
+    -0.678,
+    -3.475,
+    1.538
+   ],
+   "cabeceoDeg": -1.61,
+   "alturaTerrenoM": 1.538,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 493,
+   "ojo": [
+    -0.646,
+    -3.475,
+    1.537
+   ],
+   "cabeceoDeg": -1.61,
+   "alturaTerrenoM": 1.537,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 494,
+   "ojo": [
+    -0.612,
+    -3.475,
+    1.537
+   ],
+   "cabeceoDeg": -1.61,
+   "alturaTerrenoM": 1.537,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 495,
+   "ojo": [
+    -0.579,
+    -3.475,
+    1.536
+   ],
+   "cabeceoDeg": -1.62,
+   "alturaTerrenoM": 1.536,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 496,
+   "ojo": [
+    -0.546,
+    -3.475,
+    1.536
+   ],
+   "cabeceoDeg": -1.62,
+   "alturaTerrenoM": 1.536,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 497,
+   "ojo": [
+    -0.512,
+    -3.475,
+    1.535
+   ],
+   "cabeceoDeg": -1.62,
+   "alturaTerrenoM": 1.535,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 498,
+   "ojo": [
+    -0.479,
+    -3.475,
+    1.534
+   ],
+   "cabeceoDeg": -1.63,
+   "alturaTerrenoM": 1.534,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 499,
+   "ojo": [
+    -0.445,
+    -3.475,
+    1.534
+   ],
+   "cabeceoDeg": -1.63,
+   "alturaTerrenoM": 1.534,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 500,
+   "ojo": [
+    -0.411,
+    -3.475,
+    1.533
+   ],
+   "cabeceoDeg": -1.63,
+   "alturaTerrenoM": 1.533,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 501,
+   "ojo": [
+    -0.377,
+    -3.475,
+    1.533
+   ],
+   "cabeceoDeg": -1.63,
+   "alturaTerrenoM": 1.533,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 502,
+   "ojo": [
+    -0.343,
+    -3.475,
+    1.532
+   ],
+   "cabeceoDeg": -1.64,
+   "alturaTerrenoM": 1.532,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 503,
+   "ojo": [
+    -0.309,
+    -3.475,
+    1.532
+   ],
+   "cabeceoDeg": -1.64,
+   "alturaTerrenoM": 1.532,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 504,
+   "ojo": [
+    -0.275,
+    -3.475,
+    1.531
+   ],
+   "cabeceoDeg": -1.64,
+   "alturaTerrenoM": 1.531,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 505,
+   "ojo": [
+    -0.241,
+    -3.475,
+    1.531
+   ],
+   "cabeceoDeg": -1.65,
+   "alturaTerrenoM": 1.531,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 506,
+   "ojo": [
+    -0.207,
+    -3.475,
+    1.53
+   ],
+   "cabeceoDeg": -1.65,
+   "alturaTerrenoM": 1.53,
+   "distEdificioM": 0.425,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 507,
+   "ojo": [
+    -0.173,
+    -3.475,
+    1.53
+   ],
+   "cabeceoDeg": -1.65,
+   "alturaTerrenoM": 1.53,
+   "distEdificioM": 0.427,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 508,
+   "ojo": [
+    -0.138,
+    -3.475,
+    1.529
+   ],
+   "cabeceoDeg": -1.66,
+   "alturaTerrenoM": 1.529,
+   "distEdificioM": 0.432,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 509,
+   "ojo": [
+    -0.104,
+    -3.475,
+    1.529
+   ],
+   "cabeceoDeg": -1.66,
+   "alturaTerrenoM": 1.529,
+   "distEdificioM": 0.439,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 510,
+   "ojo": [
+    -0.07,
+    -3.475,
+    1.528
+   ],
+   "cabeceoDeg": -1.66,
+   "alturaTerrenoM": 1.528,
+   "distEdificioM": 0.449,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 511,
+   "ojo": [
+    -0.035,
+    -3.475,
+    1.528
+   ],
+   "cabeceoDeg": -1.67,
+   "alturaTerrenoM": 1.528,
+   "distEdificioM": 0.461,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 512,
+   "ojo": [
+    -0.001,
+    -3.475,
+    1.527
+   ],
+   "cabeceoDeg": -1.67,
+   "alturaTerrenoM": 1.527,
+   "distEdificioM": 0.476,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 513,
+   "ojo": [
+    0.033,
+    -3.475,
+    1.527
+   ],
+   "cabeceoDeg": -1.67,
+   "alturaTerrenoM": 1.527,
+   "distEdificioM": 0.492,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 514,
+   "ojo": [
+    0.068,
+    -3.475,
+    1.526
+   ],
+   "cabeceoDeg": -1.67,
+   "alturaTerrenoM": 1.526,
+   "distEdificioM": 0.51,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 515,
+   "ojo": [
+    0.102,
+    -3.475,
+    1.526
+   ],
+   "cabeceoDeg": -1.68,
+   "alturaTerrenoM": 1.526,
+   "distEdificioM": 0.53,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 516,
+   "ojo": [
+    0.136,
+    -3.475,
+    1.525
+   ],
+   "cabeceoDeg": -1.68,
+   "alturaTerrenoM": 1.525,
+   "distEdificioM": 0.551,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 517,
+   "ojo": [
+    0.17,
+    -3.475,
+    1.525
+   ],
+   "cabeceoDeg": -1.68,
+   "alturaTerrenoM": 1.525,
+   "distEdificioM": 0.574,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 518,
+   "ojo": [
+    0.205,
+    -3.475,
+    1.524
+   ],
+   "cabeceoDeg": -1.69,
+   "alturaTerrenoM": 1.524,
+   "distEdificioM": 0.597,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 519,
+   "ojo": [
+    0.239,
+    -3.475,
+    1.524
+   ],
+   "cabeceoDeg": -1.69,
+   "alturaTerrenoM": 1.524,
+   "distEdificioM": 0.622,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 520,
+   "ojo": [
+    0.273,
+    -3.475,
+    1.523
+   ],
+   "cabeceoDeg": -1.69,
+   "alturaTerrenoM": 1.523,
+   "distEdificioM": 0.647,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 521,
+   "ojo": [
+    0.306,
+    -3.475,
+    1.523
+   ],
+   "cabeceoDeg": -1.7,
+   "alturaTerrenoM": 1.523,
+   "distEdificioM": 0.673,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 522,
+   "ojo": [
+    0.34,
+    -3.475,
+    1.522
+   ],
+   "cabeceoDeg": -1.7,
+   "alturaTerrenoM": 1.522,
+   "distEdificioM": 0.699,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 523,
+   "ojo": [
+    0.374,
+    -3.475,
+    1.522
+   ],
+   "cabeceoDeg": -1.7,
+   "alturaTerrenoM": 1.522,
+   "distEdificioM": 0.726,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 524,
+   "ojo": [
+    0.408,
+    -3.475,
+    1.521
+   ],
+   "cabeceoDeg": -1.71,
+   "alturaTerrenoM": 1.521,
+   "distEdificioM": 0.754,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 525,
+   "ojo": [
+    0.441,
+    -3.475,
+    1.521
+   ],
+   "cabeceoDeg": -1.71,
+   "alturaTerrenoM": 1.521,
+   "distEdificioM": 0.782,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 526,
+   "ojo": [
+    0.475,
+    -3.475,
+    1.52
+   ],
+   "cabeceoDeg": -1.71,
+   "alturaTerrenoM": 1.521,
+   "distEdificioM": 0.81,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 527,
+   "ojo": [
+    0.508,
+    -3.475,
+    1.52
+   ],
+   "cabeceoDeg": -1.72,
+   "alturaTerrenoM": 1.52,
+   "distEdificioM": 0.838,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 528,
+   "ojo": [
+    0.541,
+    -3.475,
+    1.52
+   ],
+   "cabeceoDeg": -1.72,
+   "alturaTerrenoM": 1.52,
+   "distEdificioM": 0.867,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 529,
+   "ojo": [
+    0.574,
+    -3.475,
+    1.519
+   ],
+   "cabeceoDeg": -1.72,
+   "alturaTerrenoM": 1.519,
+   "distEdificioM": 0.896,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 530,
+   "ojo": [
+    0.607,
+    -3.475,
+    1.519
+   ],
+   "cabeceoDeg": -1.72,
+   "alturaTerrenoM": 1.519,
+   "distEdificioM": 0.925,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 531,
+   "ojo": [
+    0.639,
+    -3.475,
+    1.518
+   ],
+   "cabeceoDeg": -1.73,
+   "alturaTerrenoM": 1.518,
+   "distEdificioM": 0.954,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 532,
+   "ojo": [
+    0.672,
+    -3.475,
+    1.518
+   ],
+   "cabeceoDeg": -1.73,
+   "alturaTerrenoM": 1.518,
+   "distEdificioM": 0.983,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 533,
+   "ojo": [
+    0.704,
+    -3.475,
+    1.517
+   ],
+   "cabeceoDeg": -1.73,
+   "alturaTerrenoM": 1.517,
+   "distEdificioM": 1.012,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 534,
+   "ojo": [
+    0.736,
+    -3.475,
+    1.517
+   ],
+   "cabeceoDeg": -1.74,
+   "alturaTerrenoM": 1.517,
+   "distEdificioM": 1.042,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 535,
+   "ojo": [
+    0.768,
+    -3.475,
+    1.516
+   ],
+   "cabeceoDeg": -1.74,
+   "alturaTerrenoM": 1.516,
+   "distEdificioM": 1.071,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 536,
+   "ojo": [
+    0.799,
+    -3.475,
+    1.516
+   ],
+   "cabeceoDeg": -1.74,
+   "alturaTerrenoM": 1.516,
+   "distEdificioM": 1.1,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 537,
+   "ojo": [
+    0.831,
+    -3.475,
+    1.515
+   ],
+   "cabeceoDeg": -1.74,
+   "alturaTerrenoM": 1.515,
+   "distEdificioM": 1.129,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 538,
+   "ojo": [
+    0.862,
+    -3.475,
+    1.515
+   ],
+   "cabeceoDeg": -1.75,
+   "alturaTerrenoM": 1.515,
+   "distEdificioM": 1.158,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 539,
+   "ojo": [
+    0.893,
+    -3.475,
+    1.515
+   ],
+   "cabeceoDeg": -1.75,
+   "alturaTerrenoM": 1.515,
+   "distEdificioM": 1.187,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 540,
+   "ojo": [
+    0.923,
+    -3.475,
+    1.514
+   ],
+   "cabeceoDeg": -1.75,
+   "alturaTerrenoM": 1.514,
+   "distEdificioM": 1.215,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 541,
+   "ojo": [
+    0.954,
+    -3.475,
+    1.514
+   ],
+   "cabeceoDeg": -1.75,
+   "alturaTerrenoM": 1.514,
+   "distEdificioM": 1.244,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 542,
+   "ojo": [
+    0.984,
+    -3.475,
+    1.513
+   ],
+   "cabeceoDeg": -1.76,
+   "alturaTerrenoM": 1.513,
+   "distEdificioM": 1.272,
+   "elementoCercano": "opening-leaf:opn_door-5",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 543,
+   "ojo": [
+    1.014,
+    -3.475,
+    1.513
+   ],
+   "cabeceoDeg": -1.76,
+   "alturaTerrenoM": 1.513,
+   "distEdificioM": 1.287,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 544,
+   "ojo": [
+    1.043,
+    -3.475,
+    1.513
+   ],
+   "cabeceoDeg": -1.76,
+   "alturaTerrenoM": 1.513,
+   "distEdificioM": 1.287,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 545,
+   "ojo": [
+    1.073,
+    -3.475,
+    1.512
+   ],
+   "cabeceoDeg": -1.76,
+   "alturaTerrenoM": 1.512,
+   "distEdificioM": 1.288,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 546,
+   "ojo": [
+    1.102,
+    -3.475,
+    1.512
+   ],
+   "cabeceoDeg": -1.77,
+   "alturaTerrenoM": 1.512,
+   "distEdificioM": 1.288,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 547,
+   "ojo": [
+    1.13,
+    -3.475,
+    1.511
+   ],
+   "cabeceoDeg": -1.77,
+   "alturaTerrenoM": 1.511,
+   "distEdificioM": 1.289,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 548,
+   "ojo": [
+    1.159,
+    -3.475,
+    1.511
+   ],
+   "cabeceoDeg": -1.77,
+   "alturaTerrenoM": 1.511,
+   "distEdificioM": 1.289,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 549,
+   "ojo": [
+    1.187,
+    -3.475,
+    1.511
+   ],
+   "cabeceoDeg": -1.77,
+   "alturaTerrenoM": 1.51,
+   "distEdificioM": 1.289,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 550,
+   "ojo": [
+    1.215,
+    -3.475,
+    1.51
+   ],
+   "cabeceoDeg": -1.77,
+   "alturaTerrenoM": 1.51,
+   "distEdificioM": 1.29,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 551,
+   "ojo": [
+    1.242,
+    -3.475,
+    1.51
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.51,
+   "distEdificioM": 1.29,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 552,
+   "ojo": [
+    1.269,
+    -3.475,
+    1.509
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.509,
+   "distEdificioM": 1.291,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 553,
+   "ojo": [
+    1.295,
+    -3.475,
+    1.509
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.509,
+   "distEdificioM": 1.291,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 554,
+   "ojo": [
+    1.322,
+    -3.475,
+    1.509
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.509,
+   "distEdificioM": 1.291,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 555,
+   "ojo": [
+    1.348,
+    -3.475,
+    1.508
+   ],
+   "cabeceoDeg": -1.78,
+   "alturaTerrenoM": 1.508,
+   "distEdificioM": 1.292,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 556,
+   "ojo": [
+    1.373,
+    -3.475,
+    1.508
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.508,
+   "distEdificioM": 1.292,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 557,
+   "ojo": [
+    1.398,
+    -3.475,
+    1.508
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.508,
+   "distEdificioM": 1.292,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 558,
+   "ojo": [
+    1.423,
+    -3.475,
+    1.507
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.507,
+   "distEdificioM": 1.293,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 559,
+   "ojo": [
+    1.447,
+    -3.475,
+    1.507
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.507,
+   "distEdificioM": 1.293,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 560,
+   "ojo": [
+    1.471,
+    -3.475,
+    1.507
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.507,
+   "distEdificioM": 1.293,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 561,
+   "ojo": [
+    1.494,
+    -3.475,
+    1.506
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.506,
+   "distEdificioM": 1.294,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 562,
+   "ojo": [
+    1.517,
+    -3.475,
+    1.506
+   ],
+   "cabeceoDeg": -1.79,
+   "alturaTerrenoM": 1.506,
+   "distEdificioM": 1.294,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 563,
+   "ojo": [
+    1.54,
+    -3.475,
+    1.506
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.506,
+   "distEdificioM": 1.294,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 564,
+   "ojo": [
+    1.562,
+    -3.475,
+    1.505
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.505,
+   "distEdificioM": 1.295,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 565,
+   "ojo": [
+    1.583,
+    -3.475,
+    1.505
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.505,
+   "distEdificioM": 1.295,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 566,
+   "ojo": [
+    1.605,
+    -3.475,
+    1.505
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.505,
+   "distEdificioM": 1.295,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 567,
+   "ojo": [
+    1.625,
+    -3.475,
+    1.505
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.505,
+   "distEdificioM": 1.295,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 568,
+   "ojo": [
+    1.645,
+    -3.475,
+    1.504
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.504,
+   "distEdificioM": 1.296,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 569,
+   "ojo": [
+    1.665,
+    -3.475,
+    1.504
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.504,
+   "distEdificioM": 1.296,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 570,
+   "ojo": [
+    1.684,
+    -3.475,
+    1.504
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.504,
+   "distEdificioM": 1.296,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 571,
+   "ojo": [
+    1.703,
+    -3.475,
+    1.504
+   ],
+   "cabeceoDeg": -1.8,
+   "alturaTerrenoM": 1.504,
+   "distEdificioM": 1.296,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 572,
+   "ojo": [
+    1.721,
+    -3.475,
+    1.503
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.503,
+   "distEdificioM": 1.297,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 573,
+   "ojo": [
+    1.738,
+    -3.475,
+    1.503
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.503,
+   "distEdificioM": 1.297,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 574,
+   "ojo": [
+    1.755,
+    -3.475,
+    1.503
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.503,
+   "distEdificioM": 1.297,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 575,
+   "ojo": [
+    1.771,
+    -3.475,
+    1.503
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.503,
+   "distEdificioM": 1.297,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 576,
+   "ojo": [
+    1.787,
+    -3.475,
+    1.502
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.502,
+   "distEdificioM": 1.298,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 577,
+   "ojo": [
+    1.803,
+    -3.475,
+    1.502
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.502,
+   "distEdificioM": 1.298,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 578,
+   "ojo": [
+    1.817,
+    -3.475,
+    1.502
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.502,
+   "distEdificioM": 1.298,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 579,
+   "ojo": [
+    1.831,
+    -3.475,
+    1.502
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.502,
+   "distEdificioM": 1.298,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 580,
+   "ojo": [
+    1.845,
+    -3.475,
+    1.502
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.502,
+   "distEdificioM": 1.298,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 581,
+   "ojo": [
+    1.858,
+    -3.475,
+    1.502
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.298,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 582,
+   "ojo": [
+    1.87,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 583,
+   "ojo": [
+    1.882,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 584,
+   "ojo": [
+    1.893,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 585,
+   "ojo": [
+    1.903,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 586,
+   "ojo": [
+    1.913,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 587,
+   "ojo": [
+    1.922,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 588,
+   "ojo": [
+    1.93,
+    -3.475,
+    1.501
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.501,
+   "distEdificioM": 1.299,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 589,
+   "ojo": [
+    1.938,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 590,
+   "ojo": [
+    1.945,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 591,
+   "ojo": [
+    1.951,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 592,
+   "ojo": [
+    1.956,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 593,
+   "ojo": [
+    1.961,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 594,
+   "ojo": [
+    1.965,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 595,
+   "ojo": [
+    1.969,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 596,
+   "ojo": [
+    1.972,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 597,
+   "ojo": [
+    1.973,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 598,
+   "ojo": [
+    1.975,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  },
+  {
+   "f": 599,
+   "ojo": [
+    1.975,
+    -3.475,
+    1.5
+   ],
+   "cabeceoDeg": -1.81,
+   "alturaTerrenoM": 1.5,
+   "distEdificioM": 1.3,
+   "elementoCercano": "ceiling:rom_living",
+   "dentro": true,
+   "tapado15": 0.0,
+   "tapado15PorRol": {}
+  }
+ ],
+ "sha256": {
+  "kit": "94141bb6e7f47022722da150f925d8ddec3ee32c92d75bc97f01a0ea25c4f4f8",
+  "medidor": "473ee13ca13cc18c3f9ed7a8db8691178305df8e66cf1f4589475ed2dcf294d6"
+ }
+}

@@ -1073,9 +1073,12 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     declared.append("Pieza a pieza: piezas reales del ZIP caen (huecos 0,9 m, muebles 1,2 m) y encajan sobre su huella; órbita alta continua; sin entrada al interior (techo y luminarias fuera)") if PIEZA else declared.append(f"estancia final «{labels.get(room['id'], room['id'])}» (reconocible en la planta): descenso dentro de ella y giro lento a 1,4 m")
     return lambda f: (at(f, 1), at(f, 2))
 
-def rotulos_paisaje(sc, cam, nframes, at, attributions, declared):
-    """«Desde el paisaje»: rótulo fijo en pantalla durante todo el vídeo que identifica la vivienda como FICTICIA sobre entorno real
-    y lleva la atribución obligatoria del terreno y la ortofoto (licencia CC BY 4.0 del Sistema Cartográfico Nacional)."""
+def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"):
+    """«Desde el paisaje»: rótulo fijo en pantalla durante todo el vídeo que identifica la vivienda como FICTICIA sobre su entorno
+    (real o sintético, según la fuente del ZIP) y lleva la atribución obligatoria del terreno y la ortofoto.
+    C3.3 (04/12): el rótulo iba a 1 m delante de la cámara y, junto a una entrada en rincón, el muro lateral (a 0,55 m) tapaba
+    parte del texto y de la atribución. Ahora va a 0,1 m (por delante de cualquier geometría que la cámara llegue a tener
+    cerca; plano de recorte 0,05 m), con la misma escala en pantalla."""
     from mathutils import Vector as V
     def mat(name, col, strength, alpha):
         m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes.get("Principled BSDF")
@@ -1087,11 +1090,12 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared):
     def no_rays(o):
         for a in ("visible_shadow", "visible_diffuse", "visible_glossy", "visible_transmission", "visible_volume_scatter"): setattr(o, a, False)
     col = bpy.data.collections.new("RUBIK_rotulos_paisaje"); sc.collection.children.link(col)
-    hold = bpy.data.objects.new("RUBIK_rotulo_paisaje", None); col.objects.link(hold); hold.parent = cam; hold.location = (0, 0, -1)
+    hold = bpy.data.objects.new("RUBIK_rotulo_paisaje", None); col.objects.link(hold); hold.parent = cam; DIST = 0.1; hold.location = (0, 0, -DIST)
     for f in range(0, nframes + 6, 6):
-        w = 36.0 / at(min(f, nframes - 1), 3); hold.scale = (w, w, w); hold.keyframe_insert("scale", frame=f)
+        w = DIST * 36.0 / at(min(f, nframes - 1), 3); hold.scale = (w, w, w); hold.keyframe_insert("scale", frame=f)
     txt = mat("RUBIK_rotulo_paisaje_texto", (1, 1, 1, 1), 2.0, 1.0); fondo = mat("RUBIK_rotulo_paisaje_fondo", (.06, .06, .07, 1), .3, .7)
-    lineas = [("Proyecto de demostración sobre entorno real · vivienda ficticia de RUBIK", .022, -.215),
+    lema = f"Proyecto de demostración sobre entorno {entorno} · vivienda ficticia de RUBIK"
+    lineas = [(lema, .022, -.215),
               (("Terreno y ortofoto: " + " · ".join(attributions)) if attributions else "", .0135, -.245)]
     for body, size, y in lineas:
         if not body: continue
@@ -1101,7 +1105,7 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared):
         bpy.ops.mesh.primitive_plane_add(size=1); pl = bpy.context.active_object
         for c in list(pl.users_collection): c.objects.unlink(pl)
         col.objects.link(pl); pl.parent = hold; pl.data.materials.append(fondo); no_rays(pl); pl.location = (-.47 - .01 + wpl / 2, y, -.001); pl.scale = (wpl, size * 1.7, 1)
-    declared.append("rótulo fijo en pantalla: «Proyecto de demostración sobre entorno real · vivienda ficticia de RUBIK» y la atribución del terreno y la ortofoto")
+    declared.append(f"rótulo fijo en pantalla, a {DIST} m de la cámara: «{lema}» y la atribución del terreno y la ortofoto")
 
 def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     """«Desde el paisaje»: la vivienda en su terreno (malla de terreno y ortofoto del ZIP, p. ej. MDT05 + PNOA), acercamiento a escala comprensible,
@@ -1208,12 +1212,14 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
         return K[-1][3]
     for f in range(0, nframes, 6): cd.lens = at(f, 3); cd.keyframe_insert("lens", frame=f)
     cd.clip_start = .05; cd.clip_end = diag * 60
-    rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared)
+    fuente = lambda k: (json.loads(terr.get(k) or "null") or {}) if terr else {}
+    sint = any("sintétic" in str(fuente(k).get("sourceName", "")).lower() or str(fuente(k).get("providerId", "")).endswith("sintetico")
+               for k in ("rubik_source_terrain", "rubik_source_orthophoto"))
+    rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared, "sintético" if sint else "real")
     alt = [(f, TAB[1][f].z - g) for f in range(nframes) for g in [ground(TAB[1][f])] if g is not None and fuera_huella(TAB[1][f])]
     bajo = [f for f, a in alt if a < 0.4]; elevados = [f for f in range(nframes) if eleva[f] > 1e-4]
     sc.render.use_persistent_data = True
-    fuente = lambda k: (json.loads(terr.get(k) or "null") or {}).get("sourceName") if terr else None
-    declared.append(f"Desde el paisaje: terreno «{fuente('rubik_source_terrain') or 'del ZIP'}» y ortofoto «{fuente('rubik_source_orthophoto') or 'del ZIP'}» del ZIP ({info['vertices']} vértices, cotas {info['zMin']:.1f}–{info['zMax']:.1f} m sobre la cota cero del modelo); atribución: {' · '.join(info['attributions'])}")
+    declared.append(f"Desde el paisaje: terreno «{fuente('rubik_source_terrain').get('sourceName') or 'del ZIP'}» y ortofoto «{fuente('rubik_source_orthophoto').get('sourceName') or 'del ZIP'}» del ZIP ({info['vertices']} vértices, cotas {info['zMin']:.1f}–{info['zMax']:.1f} m sobre la cota cero del modelo); atribución: {' · '.join(info['attributions'])}")
     declared.append(f"puerta real del modelo «{ent['openingId']}» ({ent['widthMm']} × {ent['heightMm']} mm), cruzada entre los tramos «door» e «inside»; altura sobre la malla de terreno fuera de la huella: mínima {min((a for _, a in alt), default=float('nan')):.2f} m (garantía {MIN_TERRENO} m), {len(elevados)} fotogramas elevados hasta {max(eleva):.2f} m; fotogramas a menos de 0,4 m del terreno: {len(bajo)}; sin terreno debajo: {nframes - len([1 for f in range(nframes) if not fuera_huella(TAB[1][f]) or ground(TAB[1][f]) is not None])}")
     nom = {1: "a la izquierda de la puerta mirando desde fuera", -1: "a la derecha de la puerta mirando desde fuera", 0: "en el eje de la puerta"}
     declared.append(f"acceso {nom[sg]}: distancia mínima de la cámara al edificio antes del tramo «door» {dmin_edif:.2f} m (alternativas: " + ", ".join(f"{nom[k]} {cands[k][3]:.2f} m" for k in cands if k != sg) + ")")
