@@ -1,6 +1,158 @@
-# BD-01 a BD-04 · Blueprint/Despiece en móvil: barra, encuadre y Capas
+# BD-01 a BD-04 y BD-R1 · Blueprint/Despiece en móvil: barra, encuadre, Capas y retorno
 
-## BD-03, BD-04 y BD-A1 (04/12/2026)
+## BD-R1 · Retorno táctil de Blueprint/Despiece (04/12/2026)
+
+**Estado: candidata para revisión de Codex.**
+
+- Corregido y validado en Linux con el arnés, en las cuatro pantallas y en los dos módulos.
+- Pendiente:
+  - confirmación en Windows con Chromium 151, donde Codex vio el fallo;
+  - prueba en móvil físico (NOT_RUN).
+- No hay PR ni fusión.
+
+Rama `claude/bpdp-movil-barra`, punto de partida `bbef9f9c`:
+
+| Commit | SHA | Árbol |
+|---|---|---|
+| arnés | [`7651252250851814b46ff01a51f859ea41831d76`](https://github.com/Juanmaes83/floorplan-3d/commit/7651252250851814b46ff01a51f859ea41831d76) | `ecf5c16e` |
+| producto | [`ee918e0697536019173f588ea14a03dd4af897b0`](https://github.com/Juanmaes83/floorplan-3d/commit/ee918e0697536019173f588ea14a03dd4af897b0) | `ec92c50e` |
+| evidencia | el que contiene esta sección | — |
+
+### Fallo
+
+Codex lo vio en Windows con Chromium 151, a 844 × 390 y con toque emulado, de forma intermitente:
+
+1. Entregar → Blueprint 3D.
+2. Tocar «Volver».
+3. El foco vuelve al botón, pero:
+   - el desplazamiento de Entregar pasa de 2740 a 2929;
+   - el botón sube de 189 px a 0 px.
+
+Con Escape no ocurrió.
+
+### Causa (confirmada por traza)
+
+`abrir()` capturaba el origen **después** de `await deps()`. Si la tarjeta se repinta en ese intervalo, `pintarTarjeta` sustituye su contenido y el botón que se pulsó queda desconectado del documento. Un nodo desconectado:
+
+- mide `top = 0`;
+- no tiene contenedores, así que `capturarOrigen` solo guarda el desplazamiento del documento.
+
+Al volver, `restaurarOrigen`:
+
+1. no restaura Entregar;
+2. calcula `dy = 189 − 0`;
+3. corrige el desplazamiento para dejar el botón «a la altura capturada», es decir, en el borde superior.
+
+| Paso | Resultado |
+|---|---|
+| Reproducción forzada | Se repinta la tarjeta justo después del toque (`R_REPINTAR=1`). |
+| Cifras | Las de Codex, exactas: **2740 → 2929 y 189 → 0 px**. |
+| Traza | El único escritor es `restaurarOrigen (entregar.js:79)` → `#professionalWorkspace: 2740 → 2929` ([TRAZAS.md](retorno/TRAZAS.md)). |
+| Con la corrección | Se restaura 2740 → 2740 y no hay corrección de dy. |
+
+El mismo mecanismo explica que el fallo sea intermitente: depende de que un repintado caiga dentro de la espera de carga.
+
+**Disparador natural, sin identificar.** En Linux, 22 toques sobre el código anterior sin repintado forzado no fallan, con o sin enfoque previo, sin esperas y con la CPU ×4. Que Escape no fallara en Windows también es compatible con esta causa: el fallo es intermitente y Escape pasa por la misma ruta de cierre.
+
+Para confirmar el disparador en Windows, ejecutar [`retorno-traza.cjs`](../../../scripts/qa/bpdp-validacion/retorno-traza.cjs) sobre `bbef9f9c`. Si la traza de un intento fallido muestra la escritura `restaurarOrigen (entregar.js:79)` con +189, es esta causa.
+
+### Corrección mínima (`bpdp/runtime/entregar.js`, +7 −2)
+
+- `abrir()` captura el origen de forma síncrona, en el mismo manejador del toque y antes de cualquier espera. `openedMs` se sigue midiendo igual.
+- `capturarOrigen()` resuelve por su `id` un origen que ya esté desconectado. Solo mide la posición si el nodo está en el documento; si no, `y = null` y no se aplica la corrección de dy.
+
+No cambia nada más: cierre, repintado de tarjetas y foco son los de antes.
+
+### Arnés (`scripts/qa/bpdp-validacion/validar.cjs`)
+
+- **Salida con `BPDP_VAL_SOLO`.**
+  - La prueba final «matriz sin filas en FAIL» ya no se omite con `BPDP_VAL_SOLO`.
+  - Juzga las filas de **esa** ejecución y el proceso sale con código distinto de cero.
+  - `matriz.json` se escribe en los dos casos y añade `ejecucion` (filtro, pruebas, filas, totales y lista de FAIL).
+  - `informe.cjs` la muestra.
+- **Retorno, en cada pantalla y módulo:**
+  - 3 toques seguidos de «Volver» en sus coordenadas (`page.touchscreen.tap`; clic en escritorio);
+  - 1 ciclo con la tarjeta repintada durante la apertura;
+  - 1 ciclo con Escape;
+  - criterio: mismo foco, ±1 px y mismo desplazamiento.
+
+| Ejecución (`BPDP_VAL_SOLO=encuadre`) | Código | Node | Matriz |
+|---|---|---|---|
+| Arnés nuevo + producto anterior (`76512522`) | **1** | 8 pass, 1 fail («matriz sin filas en FAIL») | 340 PASS · **8 FAIL** · 10 NOT_RUN · 8 INFO ([MATRIZ](retorno/antes-76512522/MATRIZ.md), [JSON](retorno/antes-76512522/matriz.json), [TAP](retorno/antes-76512522/validar.tap)) |
+| Corrección (`ee918e06`) | **0** | 9 pass | 348 PASS · 0 FAIL · 10 NOT_RUN · 8 INFO ([MATRIZ](retorno/despues-ee918e06/MATRIZ.md), [JSON](retorno/despues-ee918e06/matriz.json), [TAP](retorno/despues-ee918e06/validar.tap)) |
+
+Los 8 FAIL de la ejecución anterior son el ciclo con repintado, uno en cada pantalla y módulo. El botón termina siempre en 0 px:
+
+| Pantalla | Antes (posición / desplazamiento) | Después (anterior) | Después (corrección) |
+|---|---|---|---|
+| Móvil vertical 390 × 844 | 441 / 2979 (BP) · 441 / 3272 (DP) | **0 / 3420 · 0 / 3713** | 441 / 2979 · 441 / 3272 |
+| Móvil horizontal 844 × 390 | 189 / 2740 | **0 / 2929** | 189 / 2740 |
+| Tableta 820 × 1180 | 590 / 2342 | **0 / 2932** | 590 / 2342 |
+| Escritorio 1440 × 900 | 449 / 1962 (BP) · 450 / 2165 (DP) | **0 / 2411 · 0 / 2615** | 449 / 1962 · 450 / 2165 |
+
+Los 3 toques seguidos y Escape pasan en las dos ejecuciones.
+
+### Repeticiones con la traza (`ee918e06`, Linux)
+
+Detalle en [TRAZAS.md](retorno/TRAZAS.md); JSON completos en [`retorno/trazas/`](retorno/trazas/).
+
+| Caso | Resultado |
+|---|---|
+| Blueprint 844 × 390, toque en «Volver» | **8/8** (189 px · 2740) |
+| Blueprint 844 × 390, toque con la tarjeta repintada | **3/3** (antes: 0/3, 0 px · 2929) |
+| Blueprint 844 × 390, Escape | **3/3** |
+| Blueprint 390 × 844, toque | **3/3** (441 px · 2979) |
+| Despiece 844 × 390, toque | **3/3** (189 px · 2740) |
+
+Sin errores de página. La comprobación se hace al volver y otra vez 1,5 s después.
+
+### Regresiones
+
+| Suite | Resultado sobre `ee918e06` |
+|---|---|
+| `tests/bpdp-routes.browser.test.cjs` | **PASS 2/2** en 479 s ([TAP](retorno/reg-bpdp-routes-ee918e06.tap)), con `python3 -m http.server 43987`, igual que en `bpdp-browser.yml`. Un primer intento falló por un fallo del entorno: no existía la carpeta de `BPDP_SAVE_DIR` (ENOENT al copiar la lámina). Tras crearla, pasa. |
+| `tests/bpdp-candidate.browser.test.cjs` | **PASS 12/12** en 616 s ([TAP](retorno/reg-bpdp-candidate-ee918e06.tap)). Incluye el retorno exacto a la tarjeta y Escape por pasos en los dos visores, y la cancelación del vídeo, que vuelve a la tarjeta. |
+| `validar.cjs` (`BPDP_VAL_SOLO=encuadre`) | **PASS 9/9**, código 0, matriz sin FAIL (ver arriba) |
+
+Entorno: Linux, Chromium 153.0.8010.12 (Playwright), SwiftShader.
+
+### Prueba en móvil físico (NOT_RUN aquí · Codex/Juanma)
+
+Teléfono en horizontal (Android Chrome o iOS Safari), sin emulación, con la candidata servida desde la rama.
+
+1. Abre el proyecto de ejemplo y pasa a la vista 3D. Abre **Entregar**.
+2. Desplaza Entregar hasta que la tarjeta **Blueprint 3D** quede a media pantalla. Anota (o captura) en qué altura queda el botón «Abrir Blueprint 3D», por ejemplo con el borde de una tarjeta vecina como referencia.
+3. Toca «Abrir Blueprint 3D». Espera a ver el modelo.
+4. Toca **Volver** (arriba a la derecha) con el dedo. Si hay un panel abierto, el primer toque lo cierra y el segundo vuelve.
+5. Comprueba:
+   - Estás en la misma tarjeta.
+   - El botón queda a la misma altura que en el paso 2: no sube al borde superior.
+   - Con un teclado Bluetooth o el lector de pantalla, el foco está en «Abrir Blueprint 3D».
+6. Repite los pasos 3 a 5 cinco veces seguidas, sin mover Entregar entre una y otra.
+7. Repite el paso 3 y, en lugar del paso 4, prueba estas variantes:
+   - **Escape** (teclado Bluetooth, si lo hay).
+   - El gesto **atrás** del sistema. Anota lo que ocurra: el gesto atrás no está en el alcance de este corte.
+8. Repite los pasos 2 a 6:
+   - con el teléfono en **vertical**;
+   - con **Despiece 3D**.
+9. Primera apertura en frío: recarga la página y haz el paso 3 justo después de llegar a Entregar, mientras aún cargan sus fichas. Esa es la carrera corregida aquí.
+10. Anota en la matriz, por cada caso: el dispositivo, el navegador y su versión, la orientación, el módulo, el número de veces que el botón quedó a la misma altura de las que se probaron y, si falló alguna vez, una captura antes y otra después.
+
+### Límites
+
+- **Windows y Chromium 151:** NOT_RUN aquí. El disparador natural del repintado en ese entorno no está confirmado; la corrección cubre cualquier repintado entre el toque y la vuelta.
+- **Gesto «atrás» del sistema:** fuera de este corte.
+
+### Reanudación
+
+1. **Codex** revisa `ee918e06`. Si es posible, en Windows con Chromium 151:
+   - `retorno-traza.cjs` sobre `bbef9f9c` y `ee918e06`, 844 × 390, 20 toques;
+   - el arnés con `BPDP_VAL_SOLO=encuadre`;
+   - `bpdp-routes`.
+2. **Juanma o Codex** hacen la prueba en móvil físico (pasos arriba).
+3. **Codex** decide la integración. Esta rama no solicita fusión, activación ni despliegue.
+
+## Corte anterior: BD-03, BD-04 y BD-A1 (04/12/2026)
 
 **Estado: hecho y validado con el arnés en Linux.**
 

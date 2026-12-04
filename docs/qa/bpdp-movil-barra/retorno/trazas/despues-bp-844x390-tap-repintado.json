@@ -1,0 +1,558 @@
+{
+ "modulo": "blueprint",
+ "viewport": "844x390",
+ "modo": "tap",
+ "errores": [],
+ "chromium": "153.0.8010.12",
+ "intentos": [
+  {
+   "i": 0,
+   "antes": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "despues": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "tarde": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "traza": [
+    {
+     "t": 3048.3,
+     "k": "pointerdown",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3048.9,
+     "k": "touchstart",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3049.1,
+     "k": "pointerup",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3049.1,
+     "k": "touchend",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3098.7,
+     "k": "mousedown",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3099.1,
+     "k": "focusin",
+     "el": "back"
+    },
+    {
+     "t": 3100.2,
+     "k": "mouseup",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3100.4,
+     "k": "click",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 3116.8,
+     "k": "call",
+     "f": "close",
+     "en": ".bpdp-host",
+     "args": "[]",
+     "pila": "at proto.<computed> [as close] (eval at evaluate (:311:30), <anonymous>:8:172) < at Object.liberar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:50:62) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:103:73) < at back (http://127.0.0.1:38967/bpdp/runtime/blueprint-app.js:355:110) < at HTMLDialogElement.onClick (http://127.0.0.1:38967/bpdp/runtime/blueprint-app.js:329:30)"
+    },
+    {
+     "t": 3133.8,
+     "k": "focusin",
+     "el": "bpdpOpen-blueprint"
+    },
+    {
+     "t": 3141.6,
+     "k": "card-rendered",
+     "en": "bpdpCard-blueprint",
+     "pila": "at HTMLDocument.eval (eval at evaluate (:311:30), <anonymous>:4:108) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:205:7) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 3143.8,
+     "k": "card-rendered",
+     "en": "bpdpCard-despiece",
+     "pila": "at HTMLDocument.eval (eval at evaluate (:311:30), <anonymous>:4:108) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:205:7) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 3144.1,
+     "k": "call",
+     "f": "focus",
+     "en": "#bpdpOpen-blueprint",
+     "args": "[{\"preventScroll\":true}]",
+     "pila": "at proto.<computed> [as focus] (eval at evaluate (:311:30), <anonymous>:8:172) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:208:83) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 3148.3,
+     "k": "focusin",
+     "el": "bpdpOpen-blueprint"
+    },
+    {
+     "t": 3153.3,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "#professionalWorkspace",
+     "v": 2740,
+     "antes": 2740,
+     "pila": "at HTMLElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 3153.4,
+     "k": "set",
+     "f": "scrollTop",
+     "en": ".guided",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLBodyElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 3153.4,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "document",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLHtmlElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 3153.4,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "document",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLHtmlElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 3153.5,
+     "k": "call",
+     "f": "focus",
+     "en": "#bpdpOpen-blueprint",
+     "args": "[{\"preventScroll\":true}]",
+     "pila": "at proto.<computed> [as focus] (eval at evaluate (:311:30), <anonymous>:8:172) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:84:9) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    }
+   ]
+  },
+  {
+   "i": 1,
+   "antes": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "despues": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "tarde": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "traza": [
+    {
+     "t": 7970.1,
+     "k": "pointerdown",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 7970.6,
+     "k": "touchstart",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 7970.9,
+     "k": "pointerup",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 7970.9,
+     "k": "touchend",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 8020.8,
+     "k": "mousedown",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 8021.1,
+     "k": "focusin",
+     "el": "back"
+    },
+    {
+     "t": 8025.8,
+     "k": "mouseup",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 8025.9,
+     "k": "click",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 8041.5,
+     "k": "call",
+     "f": "close",
+     "en": ".bpdp-host",
+     "args": "[]",
+     "pila": "at proto.<computed> [as close] (eval at evaluate (:311:30), <anonymous>:8:172) < at Object.liberar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:50:62) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:103:73) < at back (http://127.0.0.1:38967/bpdp/runtime/blueprint-app.js:355:110) < at HTMLDialogElement.onClick (http://127.0.0.1:38967/bpdp/runtime/blueprint-app.js:329:30)"
+    },
+    {
+     "t": 8068,
+     "k": "focusin",
+     "el": "bpdpOpen-blueprint"
+    },
+    {
+     "t": 8078.5,
+     "k": "card-rendered",
+     "en": "bpdpCard-blueprint",
+     "pila": "at HTMLDocument.eval (eval at evaluate (:311:30), <anonymous>:4:108) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:205:7) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 8080.5,
+     "k": "card-rendered",
+     "en": "bpdpCard-despiece",
+     "pila": "at HTMLDocument.eval (eval at evaluate (:311:30), <anonymous>:4:108) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:205:7) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 8080.7,
+     "k": "call",
+     "f": "focus",
+     "en": "#bpdpOpen-blueprint",
+     "args": "[{\"preventScroll\":true}]",
+     "pila": "at proto.<computed> [as focus] (eval at evaluate (:311:30), <anonymous>:8:172) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:208:83) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 8086.4,
+     "k": "focusin",
+     "el": "bpdpOpen-blueprint"
+    },
+    {
+     "t": 8090.8,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "#professionalWorkspace",
+     "v": 2740,
+     "antes": 2740,
+     "pila": "at HTMLElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 8091,
+     "k": "set",
+     "f": "scrollTop",
+     "en": ".guided",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLBodyElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 8091,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "document",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLHtmlElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 8091,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "document",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLHtmlElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 8091.1,
+     "k": "call",
+     "f": "focus",
+     "en": "#bpdpOpen-blueprint",
+     "args": "[{\"preventScroll\":true}]",
+     "pila": "at proto.<computed> [as focus] (eval at evaluate (:311:30), <anonymous>:8:172) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:84:9) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    }
+   ]
+  },
+  {
+   "i": 2,
+   "antes": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "despues": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "tarde": {
+    "area": "deliver",
+    "focus": "bpdpOpen-blueprint",
+    "top": 189,
+    "scroll": [
+     0,
+     2740,
+     0,
+     0,
+     0,
+     0
+    ],
+    "open": false
+   },
+   "traza": [
+    {
+     "t": 12879.9,
+     "k": "pointerdown",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12880.3,
+     "k": "touchstart",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12880.4,
+     "k": "pointerup",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12880.5,
+     "k": "touchend",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12935.9,
+     "k": "mousedown",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12936.2,
+     "k": "focusin",
+     "el": "back"
+    },
+    {
+     "t": 12941.6,
+     "k": "mouseup",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12941.8,
+     "k": "click",
+     "el": "back",
+     "x": 772,
+     "y": 34
+    },
+    {
+     "t": 12957.8,
+     "k": "call",
+     "f": "close",
+     "en": ".bpdp-host",
+     "args": "[]",
+     "pila": "at proto.<computed> [as close] (eval at evaluate (:311:30), <anonymous>:8:172) < at Object.liberar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:50:62) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:103:73) < at back (http://127.0.0.1:38967/bpdp/runtime/blueprint-app.js:355:110) < at HTMLDialogElement.onClick (http://127.0.0.1:38967/bpdp/runtime/blueprint-app.js:329:30)"
+    },
+    {
+     "t": 12984,
+     "k": "focusin",
+     "el": "bpdpOpen-blueprint"
+    },
+    {
+     "t": 12994.4,
+     "k": "card-rendered",
+     "en": "bpdpCard-blueprint",
+     "pila": "at HTMLDocument.eval (eval at evaluate (:311:30), <anonymous>:4:108) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:205:7) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 12997,
+     "k": "card-rendered",
+     "en": "bpdpCard-despiece",
+     "pila": "at HTMLDocument.eval (eval at evaluate (:311:30), <anonymous>:4:108) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:205:7) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 12997.3,
+     "k": "call",
+     "f": "focus",
+     "en": "#bpdpOpen-blueprint",
+     "args": "[{\"preventScroll\":true}]",
+     "pila": "at proto.<computed> [as focus] (eval at evaluate (:311:30), <anonymous>:8:172) < at refrescarTarjetas (http://127.0.0.1:38967/bpdp/runtime/entregar.js:208:83) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:57)"
+    },
+    {
+     "t": 13003,
+     "k": "focusin",
+     "el": "bpdpOpen-blueprint"
+    },
+    {
+     "t": 13007.2,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "#professionalWorkspace",
+     "v": 2740,
+     "antes": 2740,
+     "pila": "at HTMLElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 13007.3,
+     "k": "set",
+     "f": "scrollTop",
+     "en": ".guided",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLBodyElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 13007.3,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "document",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLHtmlElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 13007.3,
+     "k": "set",
+     "f": "scrollTop",
+     "en": "document",
+     "v": 0,
+     "antes": 0,
+     "pila": "at HTMLHtmlElement.set [as scrollTop] (eval at evaluate (:311:30), <anonymous>:10:260) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:79:71) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    },
+    {
+     "t": 13007.3,
+     "k": "call",
+     "f": "focus",
+     "en": "#bpdpOpen-blueprint",
+     "args": "[{\"preventScroll\":true}]",
+     "pila": "at proto.<computed> [as focus] (eval at evaluate (:311:30), <anonymous>:8:172) < at restaurarOrigen (http://127.0.0.1:38967/bpdp/runtime/entregar.js:84:9) < at cerrar (http://127.0.0.1:38967/bpdp/runtime/entregar.js:106:93)"
+    }
+   ]
+  }
+ ]
+}
