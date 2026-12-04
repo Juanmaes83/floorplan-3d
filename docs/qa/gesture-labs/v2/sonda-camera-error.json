@@ -1,0 +1,40 @@
+{
+  "guardedLoading": true,
+  "details": {
+    "hasLegacyCopy": true,
+    "visibleInCard": false
+  },
+  "savedGuard": {
+    "calls": 0,
+    "visibleLabel": "Revisión guardada · 30/9/26, 2:00 · la misma en las cuatro escenas"
+  },
+  "afterError": {
+    "errors": 4,
+    "camera": {
+      "state": "on",
+      "tracks": [
+        "live"
+      ],
+      "handsCreated": 1,
+      "handsClosed": 0,
+      "model": "loaded",
+      "running": true
+    },
+    "label": "Cámara activa · procesamiento en este equipo; no se graba ni se guarda imagen",
+    "closed": false
+  },
+  "afterManualStop": {
+    "camera": {
+      "state": "off",
+      "tracks": [],
+      "handsCreated": 1,
+      "handsClosed": 1,
+      "model": "none",
+      "running": false
+    },
+    "tracks": [
+      "ended"
+    ],
+    "closed": true
+  }
+}
