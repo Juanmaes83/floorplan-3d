@@ -152,6 +152,82 @@ test('client milestones point at the indexed storyboard, are static without a vi
   assert.doesNotMatch(plain,/<script>|data-at-ms="/);
 });
 
+// Ferrow C · milestones beyond the happy path. Schedules are FIXTURE A with dates moved (same ids, same project).
+const withTasks=(c,tasks)=>({...c.schedule,tasks:c.schedule.tasks.filter(t=>tasks[t.id]!==null).map(t=>tasks[t.id]?{...t,...tasks[t.id],dependsOn:[]}:{...t,dependsOn:[]})});
+const synced=(schedule,fps)=>{const clock=D.storyboard(schedule,{closingMs:6500}),b=D.planMilestones(schedule.tasks,D.storyboard(schedule).endDate,{clock,fps,durationMs:clock.totalMs});return {clock,marks:b};};
+const shows=(clock,mark,t,last)=>{const f=clock.at(t);return last?f.segment==='closing':f.segment==='timeline'&&f.date===mark.date;};
+test('milestones · each mark lands on the FIRST verifiable frame of its date at 25 and 30 fps',async()=>{
+  const {c}=await ctxA();
+  for(const fps of [25,30]){
+    const {clock,marks}=synced(c.schedule,fps);
+    assert.deepEqual(marks.map(m=>[m.kind,m.date]),[['start','2027-09-06'],['start','2027-10-11'],['start','2027-11-15'],['end','2027-11-26']]);
+    for(const [i,m] of marks.entries()){
+      const last=i===marks.length-1,frame=Math.round(m.atMs*fps/1000);
+      assert.ok(Number.isInteger(m.atMs),`${fps} fps ${m.date} synced`);
+      assert.ok(shows(clock,m,frame*1000/fps,last),`${fps} fps: frame ${frame} shows ${m.date}`);
+      assert.ok(!shows(clock,m,(frame-1)*1000/fps,last),`${fps} fps: frame ${frame-1} does not show ${m.date} yet`);
+      // The time the client player seeks to (atMs) still belongs to that frame.
+      assert.equal(Math.floor(m.atMs*fps/1000+1e-9),frame);
+    }
+  }
+});
+test('milestones · simultaneous phases are ONE milestone naming them; idle interval keeps the previous milestone',async()=>{
+  const {c}=await ctxA();
+  const s=withTasks(c,{muros:{startDate:'2027-09-06',endDate:'2027-10-08'}});
+  const {clock,marks}=synced(s,25),mid=marks.find(m=>m.date==='2027-09-06');
+  assert.ok(mid,'the shared start date is a milestone: '+JSON.stringify(marks));
+  assert.equal(mid.title,'2 fases a la vez');assert.equal(mid.detail,'Cimentacion (sin geometria en RUBIK) · Muros de fachada');
+  assert.equal(clock.at(mid.atMs).date,'2027-09-06');
+  assert.equal(new Set(marks.map(m=>m.date)).size,marks.length,'no two milestones for the same start date');
+  // Idle interval: weekend 2027-09-18/19, nothing scheduled. The video says so and the active milestone is still the first.
+  const sat=D.overlay(await A.evaluate(c),c.schedule,'2027-09-18',null);
+  assert.equal(sat.idle,true);assert.match(sat.headline,/No hay trabajos programados/);
+  const a=synced(c.schedule,25),t=a.clock.openingMs+a.clock.timelineMs*((Date.parse('2027-09-18')-Date.parse(a.clock.preStartDate))/864e5+.5)/(a.clock.positions-1);
+  assert.equal(a.clock.at(t).date,'2027-09-18');
+  const active=a.marks.findLastIndex(m=>m.atMs/1000<=t/1000);assert.equal(active,0,'during the idle weekend the active milestone stays «Cimentacion»');
+  assert.equal(a.marks.findLastIndex(m=>m.atMs<=a.clock.openingMs/2),-1,'nothing is active during the opening');
+});
+test('milestones · one-day plan and short plans show only the milestones that exist; the last is the planned completion',async()=>{
+  const {c}=await ctxA();
+  const one=withTasks(c,{cimentacion:{startDate:'2027-09-06',endDate:'2027-09-06'},muros:null,tabiques:null,cubierta:null,carpinteria:null,acabados:null,suelos:null});
+  const o=synced(one,25);
+  assert.deepEqual(o.marks.map(m=>[m.kind,m.date,m.title]),[['start','2027-09-06','Cimentacion (sin geometria en RUBIK)'],['end','2027-09-06','Fin previsto de los trabajos']]);
+  assert.ok(o.marks[0].atMs<o.marks[1].atMs&&o.marks[1].atMs<o.clock.totalMs,'start frame, then the completed plan');
+  assert.equal(o.clock.at(o.marks[0].atMs).date,'2027-09-06');assert.equal(o.clock.at(o.marks[1].atMs).segment,'closing');
+  const two=withTasks(c,{tabiques:null,cubierta:null,carpinteria:null,acabados:null,suelos:null});
+  assert.deepEqual(synced(two,25).marks.map(m=>m.date),['2027-09-06','2027-09-20','2027-10-08']);
+  // A phase title in Chinese script is never shown: generic wording instead.
+  const han=withTasks(c,{cimentacion:{title:'地基'},muros:null,tabiques:null,cubierta:null,carpinteria:null,acabados:null,suelos:null});
+  assert.equal(synced(han,25).marks[0].title,'Fase del plan');
+});
+test('milestones · output without a syncable video keeps the readable timeline and the plan; partial sync links only verified marks',async()=>{
+  const {c,m}=await ctxA(),clock=D.storyboard(c.schedule,{closingMs:6500});
+  const mp4=await D.createManifest({model:m,schedule:c.schedule,video:{type:'video/mp4',filename:'a.mp4',clock,fps:25,durationMs:clock.totalMs,sha256:'a'.repeat(64)}});
+  const webm=await D.createManifest({model:m,schedule:c.schedule,video:{type:'video/webm',filename:'a.webm',clock:null,fps:null,durationMs:clock.totalMs,sha256:'b'.repeat(64)}});
+  assert.ok(webm.plan.milestones.every(x=>!('atMs' in x)),'MediaRecorder/WebM: no verifiable clock, no marks');
+  const cases=[
+    [D.clientDocument(webm,{video:{src:'data:video/webm;base64,AAAA',type:'video/webm'}}),/no tiene un reloj verificable/],
+    [D.clientDocument(mp4),/se entrega como archivo aparte: aquí tienes la cronología/],
+    [D.clientDocument(mp4,{video:{src:'data:video/webm;base64,AAAA',type:'video/webm'}}),/no tiene un reloj verificable/],
+    [D.clientDocument(await D.createManifest({model:m,schedule:c.schedule})),/Cronología del plan\./]];
+  for(const [html,note] of cases){
+    assert.match(html,note);assert.doesNotMatch(html,/<script>|data-at-ms=|script-src/);
+    assert.equal((html.match(/<li><span class="kind">Inicio<\/span>/g)||[]).length,3);assert.match(html,/Fin previsto de los trabajos/);
+    assert.match(html,/href="#fases-plan">Ver fases del plan completo/);assert.match(html,/id="fases-plan"/);
+    assert.match(html,/data-sync="none"/);assert.doesNotMatch(html,/\p{Script=Han}/u);
+  }
+  // Partial: a mark without a verified frame stays a readable date, the others keep their link.
+  const partial={...mp4,plan:{...mp4.plan,milestones:mp4.plan.milestones.map((x,i)=>i===1?(({atMs,...r})=>r)(x):x)}};
+  const ph=D.clientDocument(partial,{video:{src:'data:video/mp4;base64,AAAA',type:'video/mp4'}});
+  assert.equal((ph.match(/data-at-ms="/g)||[]).length,3);assert.match(ph,/Los hitos sin enlace no tienen un fotograma verificable/);assert.match(ph,/data-sync="video"/);
+  // Coherence: dates are plan dates, the revision and video identity shown are the manifest's.
+  const html=D.clientDocument(mp4,{video:{src:'data:video/mp4;base64,AAAA',type:'video/mp4'}});
+  assert.ok(mp4.plan.milestones.slice(0,-1).every(x=>mp4.plan.phases.some(p=>p.startDate===x.date)));assert.equal(mp4.plan.milestones.at(-1).date,mp4.plan.endDate);
+  assert.ok(html.includes(m.fingerprints.project.slice(0,12)));
+  const embedded=JSON.parse(/id="ft3d8-manifest">([\s\S]*?)<\/script>/.exec(html)[1]);
+  assert.deepEqual(embedded.plan.milestones,mp4.plan.milestones);assert.equal(embedded.video.sha256,'a'.repeat(64));assert.equal(embedded.project.fingerprint,m.fingerprints.project);
+});
+
 test('MP4 muxer writes an indexed file whose declared duration equals its sample table',()=>{
   const M=require('../js/construction-mp4-muxer.js'),avcC=Uint8Array.from([1,66,0,31,255,225,0,4,103,66,0,31,1,0,4,104,206,60,128]);
   const samples=Array.from({length:491},(_,i)=>({data:Uint8Array.from([0,0,0,2,i%25?1:5,i&255]),key:i%25===0}));

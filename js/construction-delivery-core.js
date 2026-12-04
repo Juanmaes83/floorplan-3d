@@ -82,7 +82,11 @@
   }
   // ONE wording of «what is happening on day `date`», shared by the on-screen card and the video frame (parity, Gate D).
   const clean=t=>String(t||'').replace(/^FIXTURE /,'');
-  // Summarize actual phase starts across the plan, plus planned completion.
+  // Summarize actual phase starts across the plan (at most three distinct start dates: first, middle, last), plus the
+  // planned completion. Phases starting on the same date make ONE milestone that names them; a short plan yields fewer
+  // milestones. With an indexed video (storyboard clock + fps), each milestone gets `atMs`: the first frame that shows
+  // its date (the closing frame for the planned completion). A milestone whose frame cannot be verified keeps no `atMs`.
+  const phaseName=t=>{const c=clean(t).trim();return !c||/\p{Script=Han}/u.test(c)?'Fase del plan':c;};
   function planMilestones(phases,endDate,{clock=null,fps=null,durationMs=null}={}){
     const starts=new Map();
     for(const phase of phases){
@@ -95,11 +99,10 @@
     const count=Math.min(3,dates.length);
     const marks=Array.from({length:count},(_,index)=>{
       const date=dates[count===1?0:Math.round(index*(dates.length-1)/(count-1))];
-      const phases=starts.get(date);
-      const title=clean(phases[0].title);
-      return {date,title:phases.length>1?'Inicio de '+phases.length+' fases del plan':(!title||/\p{Script=Han}/u.test(title)?'Inicio de fase del plan':title)};
+      const group=starts.get(date),names=group.map(p=>phaseName(p.title));
+      return group.length>1?{kind:'start',date,title:group.length+' fases a la vez',detail:names.join(' · ')}:{kind:'start',date,title:names[0]};
     });
-    marks.push({date:endDate,title:'Fin previsto de los trabajos'});
+    marks.push({kind:'end',date:endDate,title:'Fin previsto de los trabajos'});
     if(!clock||!Number.isFinite(fps)||fps<=0||!Number.isFinite(durationMs))return marks;
     return marks.map((mark,index)=>{
       const day=(ms(mark.date)-ms(clock.preStartDate))/DAY;
@@ -108,8 +111,10 @@
       const frame=Math.ceil(time*fps/1000-1e-8);
       const atMs=Math.ceil(frame*1000/fps);
       if(!Number.isFinite(atMs)||atMs<0||atMs>=durationMs)return mark;
-      const state=clock.at(frame*1000/fps);
-      return (last?state.segment==='closing':state.date===mark.date)?{...mark,atMs}:mark;
+      const state=clock.at(frame*1000/fps),prev=frame>0?clock.at((frame-1)*1000/fps):null;
+      // Verifiable = this frame shows the milestone and the previous frame does not (first frame of that date).
+      const shows=f=>f&&(last?f.segment==='closing':f.segment==='timeline'&&f.date===mark.date);
+      return shows(state)&&!shows(prev)?{...mark,atMs}:mark;
     });
   }
   function moment(schedule,date,st=Schedule.stateAt(schedule,date)){
@@ -207,25 +212,33 @@
     video.currentTime=times[index];
     update();
   }));
-  for(const name of ['loadedmetadata','durationchange','emptied','error','timeupdate','seeked'])video.addEventListener(name,update);
+  for(const name of ['loadedmetadata','durationchange','emptied','error','timeupdate','seeking','seeked'])video.addEventListener(name,update);
   update();
 })();`;
-  const MILESTONE_HASH='F+U3rb3HPv6Y9f+m7JnL53fZV5FLOkfSPwGoIxe2qOg=';
+  const MILESTONE_HASH='VRIhtYDKLN87JT8WNdggvO2Qy16O0pT2pb4kMpaEg9U=';
   // video: {src:'https://…'|'data:…', type} or null. Published pages get media from the Blob host (api/view CSP).
   function clientDocument(manifest,{video=null}={}){
     if(!manifest||manifest.schema!==MANIFEST_SCHEMA)err('a delivery manifest is required');
     const m=manifest,b=m.brand,media=video?(video.src.startsWith('data:')?'data:':new URL(video.src).origin):"'none'";
     if(video&&!/^(https:|data:video\/)/.test(video.src))err('video must be an https URL or a data:video URL');
     const milestones=m.plan.milestones||planMilestones(m.plan.phases,m.plan.endDate);
-    const interactive=!!video&&m.video?.type==='video/mp4'&&video.type===m.video.type
-      &&milestones.length>0&&milestones.every((mark,index)=>Number.isInteger(mark.atMs)&&mark.atMs>=0&&mark.atMs<m.video.durationMs
-        &&(index===0||mark.atMs>milestones[index-1].atMs));
+    // A milestone links to the video only with an embedded/published indexed MP4 of THIS manifest and a verified,
+    // strictly increasing mark; the rest stay as readable dates. No link at all = no script and no script-src.
+    const synced=[];
+    if(video&&m.video?.type==='video/mp4'&&video.type===m.video.type&&Number.isFinite(m.video.durationMs))
+      for(const mark of milestones)if(Number.isInteger(mark.atMs)&&mark.atMs>=0&&mark.atMs<m.video.durationMs&&(!synced.length||mark.atMs>synced.at(-1).atMs))synced.push(mark);
+    const interactive=synced.length>0;
     const csp=`default-src 'none'; img-src data:; media-src ${media}; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'${interactive?"; script-src 'sha256-"+MILESTONE_HASH+"'":''}`;
     const marks=milestones.map(mark=>{
-      const caption=`<strong>${esc(mark.title)}</strong><time datetime="${esc(mark.date)}">${esc(Presenter.dateLabel(mark.date))}</time>`;
-      return `<li>${interactive?`<button type="button" disabled data-at-ms="${mark.atMs}">${caption}</button>`:caption}</li>`;
+      const caption=`${mark.kind==='start'?'<span class="kind">Inicio</span>':''}<strong>${esc(mark.title)}</strong>${mark.detail?`<span class="detail">${esc(mark.detail)}</span>`:''}<time datetime="${esc(mark.date)}">${esc(Presenter.dateLabel(mark.date))}</time>`;
+      return `<li>${synced.includes(mark)?`<button type="button" disabled data-at-ms="${mark.atMs}">${caption}</button>`:caption}</li>`;
     }).join('');
-    const phases=m.plan.phases.map(p=>`<tr><td>${esc(p.wbs)}</td><td>${esc(p.title.replace(/^FIXTURE /,''))}</td><td>${esc(Presenter.dateLabel(p.startDate))}</td><td>${esc(Presenter.dateLabel(p.endDate))}</td></tr>`).join('');
+    const marksNote=interactive
+      ?'Selecciona un hito para ir a ese momento del vídeo.'+(synced.length<milestones.length?' Los hitos sin enlace no tienen un fotograma verificable en este vídeo.':'')
+      :video?'Este vídeo no tiene un reloj verificable para saltar a cada hito: aquí tienes la cronología del plan. Las fechas de cada fase están en «Ver fases del plan completo».'
+      :m.video?'El vídeo se entrega como archivo aparte: aquí tienes la cronología del plan. Las fechas de cada fase están en «Ver fases del plan completo».'
+      :'Cronología del plan. Las fechas de cada fase están en «Ver fases del plan completo».';
+    const phases=m.plan.phases.map(p=>`<tr><td>${esc(p.wbs)}</td><td>${esc(phaseName(p.title))}</td><td>${esc(Presenter.dateLabel(p.startDate))}</td><td>${esc(Presenter.dateLabel(p.endDate))}</td></tr>`).join('');
     const costs=!m.costs.allowed||m.costs.mode==='none'
       ?`<p class="muted">${m.costs.allowed?'El profesional no ha incluido importes en esta presentación.':'Importes no incluidos: '+esc(m.costs.reasons.join('; ')||'no disponibles')}</p>`
       :`<p><strong>Presupuesto asignado a las fases del plan, sin IVA (importe conocido): ${esc(m.costs.summary.knownText)}</strong>${m.costs.summary.complete?'':' · <em>incompleto</em>'}</p>`+
@@ -241,12 +254,13 @@
 main{max-width:980px;margin:0 auto;padding:24px 16px 40px}header.brand{display:flex;gap:14px;align-items:center;margin-bottom:12px}header.brand img{max-height:56px;max-width:180px}
 h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:8px 0}.muted{color:var(--muted)}.card{background:var(--panel);border-radius:10px;padding:18px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 video{width:100%;border-radius:8px;background:#000}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e6e7}
-.milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;overflow-wrap:anywhere}
+#hitos h2{font-size:1.1em;margin:16px 0 4px}#hitos p{margin:0 0 8px}.milestones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 10px;overflow-wrap:anywhere}
 @media(max-width:720px){.milestones{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .milestones li{padding:10px 12px;border:1px solid #d5dddd;border-radius:8px}.milestones li:has(button){padding:0;border:0}
 .milestones button{display:block;width:100%;height:100%;text-align:left;padding:10px 12px;font:inherit;color:var(--ink);border:1px solid #d5dddd;border-radius:8px;background:#fff;cursor:pointer}
 .milestones button:disabled{cursor:default}.milestones button[aria-current]{background:#e8f4f3;border-color:var(--action)}
-.milestones time{display:block;font-size:.85em;color:var(--muted)}
+.milestones time,.milestones .detail{display:block;font-size:.85em;color:var(--muted)}.milestones .kind{display:block;font-size:.75em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.milestones button[aria-current]{box-shadow:inset 4px 0 0 var(--action)}.milestones button[aria-current] time::after{content:' · en el vídeo';font-weight:700;color:var(--action)}
 .notice{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:12px 14px}.notice ul{margin:6px 0 0;padding-left:18px}
 footer{font-size:13px;color:var(--muted);margin-top:24px}code{font-size:12px}.tag{display:inline-block;background:var(--select);color:#fff;border-radius:4px;padding:2px 8px;font-size:12px}</style></head>
 <body><main>
@@ -254,8 +268,8 @@ footer{font-size:13px;color:var(--muted);margin-top:24px}code{font-size:12px}.ta
 <span class="tag">Evolución de obra planificada</span>
 <h1>${esc(m.title)}</h1>${m.intro?`<p>${esc(m.intro)}</p>`:''}
 <p class="muted">Proyecto ${esc(m.project.name)} · revisión <code>${esc(m.project.fingerprint.slice(0,12))}</code> · plan <code>${esc(m.plan.id)}</code> (${esc(m.plan.evidence)}) · ${esc(Presenter.dateLabel(m.plan.startDate))} → ${esc(Presenter.dateLabel(m.plan.endDate))}</p>
-<section class="card" id="video">${video?`<video controls playsinline preload="metadata" src="${esc(video.src)}" aria-label="Vídeo de la evolución de obra"></video>`:`<p class="muted">Vídeo de la evolución de obra: ${m.video?`se entrega como archivo aparte (<code>${esc(m.video.filename)}</code>)`:'no incluido'}.</p>`}</section>
-${marks?`<section class="card" id="hitos"><h2>Hitos del plan</h2>${interactive?'<p class="muted">Selecciona un hito para ir a ese momento del vídeo.</p>':''}<ol class="milestones">${marks}</ol><a href="#fases-plan">Ver fases del plan completo</a></section>`:''}
+<section class="card" id="video">${video?`<video controls playsinline preload="metadata" src="${esc(video.src)}" aria-label="Vídeo de la evolución de obra"></video>`:`<p class="muted">Vídeo de la evolución de obra: ${m.video?`se entrega como archivo aparte (<code>${esc(m.video.filename)}</code>)`:'no incluido'}.</p>`}
+${marks?`<div id="hitos" data-sync="${interactive?'video':'none'}"><h2>Hitos del plan</h2><p class="muted" id="hitos-nota">${marksNote}</p><ol class="milestones">${marks}</ol><a href="#fases-plan">Ver fases del plan completo</a></div>`:''}</section>
 <section class="card" id="fases-plan"><h2>Fases del plan</h2><table><thead><tr><th>WBS</th><th>Fase</th><th>Inicio</th><th>Fin</th></tr></thead><tbody>${phases}</tbody></table></section>
 <section class="card"><h2>Presupuesto</h2>${costs}</section>
 <section class="notice" role="note"><strong>Importante</strong><ul>${warn}</ul></section>
@@ -274,5 +288,5 @@ ${marks?`<section class="card" id="hitos"><h2>Hitos del plan</h2>${interactive?'
     kind:'Tipo de archivo no admitido por el servicio.',file:'El documento no tiene el formato esperado.',method:'Método no permitido.'});
   function publishError(status,code){if(status===404)return PUBLISH_ERRORS.unavailable;return PUBLISH_ERRORS[code]||(status===401?PUBLISH_ERRORS.token:status===413?PUBLISH_ERRORS.size:status===503?PUBLISH_ERRORS['not-configured']:PUBLISH_ERRORS['storage-error']);}
   return Object.freeze({MANIFEST_SCHEMA,MANIFEST_VERSION,SHARE_LIMIT_BYTES,ENDPOINTS,COST_MODES,CONTACT_FIELDS,SIMULATION,COSTS_NOTICE,PUBLISH_ERRORS,
-    costPolicy,storyboard,moment,overlay,brandFor,createManifest,clientDocument,videoFilename,documentFilename,publishError,slug});
+    costPolicy,storyboard,planMilestones,moment,overlay,brandFor,createManifest,clientDocument,videoFilename,documentFilename,publishError,slug});
 });
