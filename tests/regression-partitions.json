@@ -162,7 +162,8 @@
    "tests/ferrow-render-capitulos.browser.test.cjs"
   ],
   "ferrow-apertura": [
-   "tests/ferrow-apertura.browser.test.cjs"
+   "tests/ferrow-apertura.browser.test.cjs",
+   "tests/ferrow-encuadre-salida.browser.test.cjs"
   ]
  },
  "classification": {
@@ -194,6 +195,7 @@
   "tests/journey-orientation.browser.test.cjs": "Six individually verified on #241 (2026-11-16, selective 6/6): T1/T9/T10 1440x900, 390x844 and 844x390 each failed because the historical background-color probe counted off-flow smart-furnishing buttons; assertion now scopes the guide, and each full case passes. T8 had the same obsolete probe and passes. T11 was a real mobile layout defect (176 px vs 170 px); compact padding reduced by 6 px and the full case passes. T13 expected the superseded stage label Distribuir; the current five-stage guide uses Diseñar and still offers Ver conflictos; updated assertion passes. Full journey suite was not rerun and remains historical.",
   "tests/nav3d-empezar-aqui.browser.test.cjs": "NAV-3D · Empezar aquí (Vista aérea de la visita del cliente): nueva y verde en local (2026-12-03, 4/4). Shard propio, mismo criterio que nav3d-waypoint: no amplía el tiempo de contract.",
   "tests/ferrow-render-capitulos.browser.test.cjs": "Ferrow · composición de la apertura «De los dibujos a la maqueta» con el Corte 2: graba un MP4 cinematográfico real con la apertura (≈947 fotogramas con SwiftShader) y recorre sus capítulos hasta Render y de vuelta. Shard propio para no compartir el límite por archivo con C2-C (en #342 C2-C consumió 2319 s de 3300). Sin H.264 queda omitida (skip); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
-  "tests/ferrow-apertura.browser.test.cjs": "Ferrow A · apertura «De los dibujos a la maqueta»: opción y motivo, fotogramas del guion, registro A/B contra la maqueta real, cuatro etapas, cancelar, movimiento reducido, sin H.264 y edificio. Exportación corta (640×360, 4 fps); el MP4 completo solo con SCULPT_FULL_FILM=1. Shard propio, separado de C1-C."
+  "tests/ferrow-apertura.browser.test.cjs": "Ferrow A · apertura «De los dibujos a la maqueta»: opción y motivo, fotogramas del guion, registro A/B contra la maqueta real, cuatro etapas, cancelar, movimiento reducido, sin H.264 y edificio. Exportación corta (640×360, 4 fps); el MP4 completo solo con SCULPT_FULL_FILM=1. Shard propio, separado de C1-C.",
+  "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura."
  }
 }

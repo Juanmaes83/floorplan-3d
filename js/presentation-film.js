@@ -169,7 +169,7 @@
   try{return await fn(paso=>{pasos.push(paso);});}
   finally{for(const paso of pasos.reverse()){try{paso();}catch(e){console.warn('[presentation-film] limpieza',e);}}busy=false;}}
  /** Prepara una operación: cámara quieta → plan → aplicador → (capas). Registra cada limpieza al tomar el recurso. */
- async function preparar(alLimpiar,{signal,reducedMotion=reduce(),ocultarCapas=true,drone=false,maqueta=false,outputAspect=null}={}){
+ async function preparar(alLimpiar,{signal,reducedMotion=reduce(),ocultarCapas=true,drone=false,maqueta=false,outputAspect=null,salida=null}={}){
   if(drone){
    await quieta(signal);
    const V=window.View3D;
@@ -184,6 +184,11 @@
    return {plan,views:{},shots:[shot],A:{aplicar(timePlan,time){flight.apply(tour.pose(time));}}};
   }
   await quieta(signal);
+  // Encuadre de salida: con `salida` ({width,height}) la escena se dibuja y se encuadra al tamaño del archivo ANTES de
+  // leer las paradas, así que paradas, narrativas, traslados, láminas y marcas usan el aspecto del vídeo y no el del
+  // lienzo en pantalla (un móvil en vertical ya no recorta la maqueta). Se deshace después de devolver la pose (orden
+  // inverso de limpieza): la Presentación vuelve a su pose, luz y foco con el aspecto de su escenario.
+  if(salida&&window.View3D?.presentationOutput)alLimpiar(window.View3D.presentationOutput(salida.width,salida.height));
   const spec=maqueta?maquetaSpec():null;
   if(maqueta&&!spec)throw Error(tx('La apertura necesita una planta con alzado y sección disponibles.','The opening needs a level with an available elevation and section.','片头需要可用的立面和剖面。'));
   const P=planificar({reducedMotion,maqueta}),A=aplicador(P.views,P.intro);alLimpiar(()=>A.cerrar(P.initial));
@@ -373,7 +378,7 @@
   return sesion(tx('Ya hay una grabación en curso.','A recording is already running.','已有录制在进行。'),async alLimpiar=>{
    const cfg=await configuracion(width,height,fps);if(!cfg)throw Object.assign(Error(tx('Este navegador no puede exportar el recorrido cinematográfico (sin WebCodecs H.264).','This browser cannot export the cinematic tour (no WebCodecs H.264).','此浏览器无法导出电影式路线（无 WebCodecs H.264）。')),{code:'NO_WEBCODECS'});
    const source=document.querySelector('#view3d canvas');if(!source)throw Error(tx('Vista 3D no disponible.','3D view not available.','三维视图不可用。'));
-   const {plan,views,shots,A,sheets}=await preparar(alLimpiar,{signal,drone,maqueta,outputAspect:width/height});
+   const {plan,views,shots,A,sheets}=await preparar(alLimpiar,{signal,drone,maqueta,outputAspect:width/height,salida:drone?null:{width,height}});
    const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');
    const times=plan.frameTimes(fps),t0=performance.now();
    async function codificar(bitrate,progress){
@@ -416,9 +421,9 @@
    return {...output,type:'video/mp4',extension:'mp4',container:'mp4-indexed',width,height,fps,frames:times.length,durationMs:Math.round(times.length*1000/fps),scriptMs:Math.round(plan.duration*1000),stops:Object.keys(views).length,
     drone,marks:marcas(plan),plan:{duration:plan.duration,shots:plan.shots.map(s=>({kind:s.kind,label:s.label,t0:s.t0,t1:s.t1})),cuts:plan.cuts,reducedMotion:plan.reducedMotion},elapsedMs:Math.round(performance.now()-t0),guion:shots.map(s=>s.kind)};});}
  /** Diagnóstico de solo lectura (QA y revisión): la imagen del lienzo 3D en el instante t del guion, con el MISMO
-  *  aplicador que la exportación. Restaura la vista. */
+  *  aplicador y el mismo encuadre de salida (1280 × 720) que la exportación. Restaura la vista. */
  function fotograma(t,{reducedMotion=reduce(),maqueta=false}={}){
-  return sesion('busy',async alLimpiar=>{const {plan,A,sheets}=await preparar(alLimpiar,{reducedMotion,maqueta});
+  return sesion('busy',async alLimpiar=>{const {plan,A,sheets}=await preparar(alLimpiar,{reducedMotion,maqueta,salida:{width:1280,height:720}});
    const at=A.aplicar(plan,Math.min(plan.duration,Math.max(0,t)));await dosFotogramas();const c=document.querySelector('#view3d canvas');
    if(!sheets)return {dataUrl:c.toDataURL('image/png'),width:c.width,height:c.height,shot:at.shot.label};
    const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
@@ -426,7 +431,7 @@
    return {dataUrl:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height,shot:at.shot.label,etapa:st?.stage||null,pliegue:st?.fold??null};});}
  /** Diagnóstico de solo lectura: la pose REAL de la cámara en cada fotograma del guion (sin codificar). */
  function trayectoria({fps=10,reducedMotion=reduce()}={}){
-  return sesion('busy',async alLimpiar=>{const {plan,A}=await preparar(alLimpiar,{reducedMotion,ocultarCapas:false});const out=[];
+  return sesion('busy',async alLimpiar=>{const {plan,A}=await preparar(alLimpiar,{reducedMotion,ocultarCapas:false,salida:{width:1280,height:720}});const out=[];
    for(const t of plan.frameTimes(fps)){const a=A.aplicar(plan,t),c=window.View3D.cameraState,pose=window.View3D.presentationPose();out.push({t,kind:a.kind,index:a.index,position:c.position,quaternion:c.quaternion,fov:c.fov,target:pose.target});}
    return {frames:out,cuts:plan.cuts,shots:plan.shots.map(s=>({kind:s.kind,t0:s.t0,t1:s.t1,label:s.label})),duration:plan.duration};});}
  window.FloorPlanPresentationFilm=Object.freeze({rotulo,planificar,guion,previsualizar,exportar,disponible,fotograma,trayectoria,
