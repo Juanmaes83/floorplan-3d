@@ -57,13 +57,14 @@
     return L() !== 'zh' && /[\u3400-\u9fff\uf900-\ufaff]/.test(n) ? tx('Proyecto sin nombre traducible', 'Project without a translatable name') : n; }
   function revision() { const p = window.FloorPlanApp?.project; if (!p) return null; const lc = window.FloorPlanApp.levelContext;
     return { projectId: p.id, name: projectName(p), updatedAt: p.updatedAt || null, levels: lc?.levels || 1, activeLevel: lc?.activeLevelId ?? null }; }
-  function deliverCard() {
-    const items = document.querySelector('#professionalWorkspace [data-group="experience"] .professional-group-items'); if (!items || document.getElementById('peliculaEfectosCard')) return;
-    const card = el('article', 'professional-card pelicula-efectos-card', items); card.id = 'peliculaEfectosCard'; card.dataset.module = 'pelicula-efectos';
+  function mountDeliveryCard(parent, launch) {
+    const card = el('article', 'professional-card pelicula-efectos-card', parent); card.id = 'peliculaEfectosCard'; card.dataset.module = 'pelicula-efectos';
     el('h3', '', card, tx('Tu proyecto cobra vida', 'Your project comes to life'));
     el('p', '', card, tx('Película de tu proyecto en Blender: elige qué quieres explicar al cliente.', 'A film of your project in Blender: choose what to explain to your client.'));
     const st = el('p', 'professional-state', card); st.id = 'peliculaEfectosState'; st.setAttribute('role', 'status');
-    const row = el('div', 'professional-card-actions', card); btn('peliculaEfectosOpen', tx('Elegir efecto', 'Choose effect'), row, () => open(), true);
+    const row = el('div', 'professional-card-actions', card);
+    const choose = btn('peliculaEfectosOpen', tx('Elegir efecto', 'Choose effect'), row, () => launch(() => open()), true);
+    choose.dataset.route = 'pelicula-efectos';
     const r = revision(); st.textContent = r ? tx('Revisión activa: ', 'Active revision: ') + (r.name || r.projectId) + ' · ' + r.levels + tx(' planta(s)', ' level(s)') : '';
   }
   let dlg = null;
@@ -145,8 +146,10 @@
     assembled: ['Vivienda montada', 'Assembled home'], enter: ['Entrada en la estancia', 'Into the room'], living: ['Interior', 'Interior'], site: ['Emplazamiento', 'Site'], approach: ['Acercamiento', 'Approach'],
     access: ['Acceso', 'Access'], door: ['Puerta', 'Door'], inside: ['Interior', 'Interior'] };
   const shotName = id => { const v = SHOTS[id]; return v ? tx(v[0], v[1]) : ''; };
-  function boot() { homeCard(); deliverCard(); }
-  new MutationObserver(() => { if (!document.getElementById('peliculaEfectosHome') || !document.getElementById('peliculaEfectosCard')) boot(); }).observe(document.body, { childList: true, subtree: true });
-  window.RubikPeliculaEfectos = { openDeliver(id) { if (id) selected = id; document.getElementById('welcomeDialog')?.close?.(); document.getElementById('workArea-deliver')?.click(); setTimeout(() => open(id), 0); }, open, state: () => ({ selected, dialog: dlg?.dataset.state || null }) };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if (Object.values(EJEMPLOS).some(example => example.video && example.cover)) {
+    new MutationObserver(() => { if (!document.getElementById('peliculaEfectosHome')) homeCard(); }).observe(document.body, { childList: true, subtree: true });
+    homeCard();
+  }
+  window.RubikPeliculaEfectos = { openDeliver(id) { if (id) selected = id; document.getElementById('welcomeDialog')?.close?.(); document.getElementById('workArea-deliver')?.click(); setTimeout(() => open(id), 0); }, mountDeliveryCard, open, state: () => ({ selected, dialog: dlg?.dataset.state || null }) };
+
 })();

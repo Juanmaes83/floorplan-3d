@@ -1,4 +1,4 @@
-// «Tu proyecto cobra vida» (claude/pelicula-efectos, fuera de #324): Home junto a «Dibujo vivo» y Entregar → Vídeo junto a P1.
+// «Tu proyecto cobra vida» · Entregar → Vídeo junto a P1. Home solo muestra ejemplos con vídeo y portada publicados.
 // Escritorio y móvil, ES y EN: orden, selector (ratón y teclado), requisitos sobre el proyecto real, previa ligera del guion,
 // estimación honesta, confirmar/cancelar sin iniciar nada, sin desbordes y sin chino visible.
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -17,17 +17,15 @@ test(`Home y Entregar · ${vp.tag} · ${lang}`,{timeout:180000},async t=>{
  await page.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
  await page.goto(url);
  if(lang==='en')await page.evaluate(()=>window.setLang?.('en'));
- await page.waitForSelector('#peliculaEfectosHome');
- // Home: la ficha va justo después de «Dibujo vivo», con los tres nombres y sin vídeo inventado.
- assert.deepEqual(await page.evaluate(()=>{const c=[...document.querySelectorAll('#welcomeInAction .demo-card')].map(x=>x.dataset.demo);return c.slice(c.indexOf('dibujo-vivo'),c.indexOf('dibujo-vivo')+2);}),['dibujo-vivo','pelicula-efectos']);
- const names=lang==='en'?['Piece by piece','Open model','From the landscape']:['Pieza a pieza','Maqueta abierta','Desde el paisaje'];
- for(const [i,id] of ['pieza-a-pieza','maqueta-abierta','desde-el-paisaje'].entries())assert.equal((await page.locator('#peliculaTab-'+id).textContent()).trim(),names[i]);
- assert.equal(await page.locator('#peliculaEfectosHome video').count(),0,'sin MP4 aprobado no hay vídeo');
- await page.locator('#peliculaTab-maqueta-abierta').focus();await page.keyboard.press('ArrowRight');
- assert.equal(await page.locator('#peliculaTab-desde-el-paisaje').getAttribute('aria-checked'),'true','flechas del teclado');
- // «Preparar con mi proyecto» → Entregar → diálogo del efecto elegido.
+ await page.waitForFunction(()=>window.RubikPeliculaEfectos);
+ assert.equal(await page.locator('#peliculaEfectosHome').count(),0,'Home espera a que se publique un caso con vídeo y portada');
  await page.locator('#welcomeExample').click();await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');
- await page.evaluate(()=>window.RubikPeliculaEfectos.openDeliver('desde-el-paisaje'));await page.waitForSelector('#peliculaEfectosDialog[open]');
+ await page.locator('#workArea-deliver').click();
+ await page.locator('#peliculaEfectosOpen').click();
+ await page.waitForSelector('#peliculaEfectosDialog[open]');
+ const names=lang==='en'?['Piece by piece','Open model','From the landscape']:['Pieza a pieza','Maqueta abierta','Desde el paisaje'];
+ for(const [i,id] of ['pieza-a-pieza','maqueta-abierta','desde-el-paisaje'].entries())assert.equal((await page.locator('#peliculaDlgTab-'+id).textContent()).trim(),names[i]);
+ await page.locator('#peliculaDlgTab-desde-el-paisaje').click();
  assert.equal(await page.evaluate(()=>{const c=document.querySelector('#peliculaEfectosCard');return c?.previousElementSibling?.dataset.module;}),'presentation','Entregar: junto a P1');
  assert.equal(await page.locator('#peliculaReq [data-req="site"]').getAttribute('class'),'missing');assert.equal(await page.locator('#peliculaConfirm').isDisabled(),true,'sin emplazamiento no se prepara');
  await page.locator('#peliculaDlgTab-maqueta-abierta').click();assert.equal(await page.locator('#peliculaConfirm').isDisabled(),false);

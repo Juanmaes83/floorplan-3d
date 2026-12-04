@@ -1020,11 +1020,18 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     # contiene la mirada final; el objetivo se desliza del centro de la estancia a la pared del fondo, que siempre está a la vista.
     Rr = ((far["x"] - c["x"]) ** 2 + (far["y"] - c["y"]) ** 2) ** .5 / 1000
     back = (eye0 - lc); back.z = 0; back = back.normalized()
-    aprox = lc + back * (1.7 * Rr + 1.5) + V((0, 0, h + 2.4)); umbral = lc + back * (.95 * Rr) + V((0, 0, h - .15))
+    # Maqueta abierta (C3.2, medición e91d7edd): (1) la imagen giraba -128° en el descenso (hasta 10°/fotograma en f383) porque la
+    # órbita acababa en el acimut +2° y la aproximación está del lado de «back»; ahora la órbita llega a ese acimut repartiendo el
+    # giro entre suelos, muros y huecos (proporcional a su duración), y el descenso sigue el mismo plano vertical que la entrada.
+    # (2) La aproximación bajaba a la altura de los muros sobre la esquina del salón y los muros del vestíbulo tapaban hasta un 31 %
+    # del encuadre a menos de 2,5 m; ahora entra desde arriba, dentro de la huella del salón, y desciende sin pasar junto a muros.
+    aprox = lc + back * (.75 * Rr) + V((0, 0, h + 2.2)); umbral = lc + back * (.66 * Rr) + V((0, 0, h + .35))
     tg_mid = (lc + V((0, 0, .5))).lerp(tg0, .55)
     eye1 = lc + back * (.32 * Rr) + V((0, 0, 1.4)); tg1 = tg0 + side * 1.5  # final: avance lento (≈ 0,3 R) y paneo suave
-    if not PIEZA: K = [(0, top(H), ctr, lens_top), (S["plan"][1], top(H * .985), ctr, lens_top), (S["floors"][1], orbit(-22, 60, 1.25), ctr, 40),
-         (S["walls"][1], orbit(-9, 50, 1.16), ctr, 36), (S["openings"][1], orbit(2, 46, 1.1), ctr, 35),
+    azB = math.degrees(math.atan2(back.x, -back.y))  # acimut de orbit() con la cámara del lado de «back» (mira como mirará al entrar)
+    fz = lambda sh: (S[sh][1] - S["plan"][1]) / max(1, S["openings"][1] - S["plan"][1])
+    if not PIEZA: K = [(0, top(H), ctr, lens_top), (S["plan"][1], top(H * .985), ctr, lens_top), (S["floors"][1], orbit(azB * fz("floors"), 60, 1.25), ctr, 40),
+         (S["walls"][1], orbit(azB * fz("walls"), 50, 1.16), ctr, 36), (S["openings"][1], orbit(azB, 46, 1.1), ctr, 35),
          (S["furniture"][1], aprox, lc + V((0, 0, .3)), 28), (S["enter"][0] + int(3.8 * fps), umbral, tg_mid, 22), (S["enter"][1], eye0, tg0, 18), (nframes - 1, eye1, tg1, 18)]
     if PIEZA:  # órbita alta y continua: volumen y huella siempre a la vista; nunca entra (sin techo ni luminarias)
         K = [(0, top(H), ctr, lens_top), (S["plan"][1], top(H * .985), ctr, lens_top), (S["floors"][1], orbit(-28, 64, 1.3), ctr, 40),
@@ -1546,15 +1553,22 @@ def main():
             return a0.lerp(a1, t), tgt
         free, _ = R.clearance(a0, bpy.context.evaluated_depsgraph_get())
         declared.append(f"plano interior: travelling de {round((a1 - a0).length, 2)} m hacia el centro de «{labels.get(rid, rid)}» a 1,35 m; holgura inicial {round(free, 2)} m")
+    MAQ = None  # Maqueta abierta: tramo en el que se suelta el norte arriba (fin de «plan» → fin de «floors»)
+    if shot == "pelicula" and ((TL.get("guion") or {}).get("effect")) == "maqueta-abierta":
+        _s = {x["id"]: x["frames"] for x in TL["shots"]}; MAQ = (_s["plan"][1], _s["floors"][1])
+    RUMBO_IMG = []  # rumbo del eje derecho de la cámara en planta: la rotación que se VE (también en cenital)
     for f in range(nframes):
         t = f / max(1, nframes - 1); t = t * t * (3 - 2 * t)  # suavizado
         loc, look = pose_f(f) if shot == "pelicula" else pose(t); cam.location = loc
         if shot == "pelicula":  # orientación explícita: con la cámara cenital, el norte del dibujo de RUBIK queda arriba
             from mathutils import Matrix
-            zc = (loc - look).normalized(); k = min(1.0, max(0.0, (0.985 - zc.z) / 0.25)); k = k * k * (3 - 2 * k)
+            zc = (loc - look).normalized(); k = min(1.0, max(0.0, (0.985 - zc.z) / 0.25))
+            if MAQ:  # Maqueta abierta (C3.2): el norte arriba solo en la planta; se suelta durante «floors» y después manda la vertical.
+                k = min(1.0, max(0.0, (f - MAQ[0]) / max(1, MAQ[1] - MAQ[0])))  # con el cabeceo (hasta -62° al bajar) la imagen rodaba al norte
+            k = k * k * (3 - 2 * k)
             hint = (Vector((0, 1, 0)) * (1 - k) + Vector((0, 0, 1)) * k).normalized(); xc = hint.cross(zc)
             xc = xc.normalized() if xc.length > 1e-6 else Vector((1, 0, 0)); yc = zc.cross(xc)
-            cam.rotation_euler = Matrix((xc, yc, zc)).transposed().to_euler()
+            cam.rotation_euler = Matrix((xc, yc, zc)).transposed().to_euler(); RUMBO_IMG.append(math.degrees(math.atan2(xc.y, xc.x)))
         else:
             cam.rotation_euler = (look - loc).to_track_quat("-Z", "Y").to_euler()
         cam.keyframe_insert("location", frame=f); cam.keyframe_insert("rotation_euler", frame=f)
@@ -1564,6 +1578,11 @@ def main():
         for x in TL["shots"]:
             a, b = x["frames"]; seg = vel[a:min(b, nframes - 2) + 1] or [0]
             declared.append(f"mirada · tramo «{x['id']}» ({x['seconds'][0]}–{x['seconds'][1]} s): giro máximo {max(seg):.1f}°/s")
+        if MAQ:  # autocontrol (C3.2): la velocidad de la mirada no ve la imagen rodar en vista alta; se declara también el giro de la imagen
+            gi = [abs((RUMBO_IMG[f + 1] - RUMBO_IMG[f] + 180) % 360 - 180) for f in range(len(RUMBO_IMG) - 1)]
+            for x in TL["shots"]:
+                a, b = x["frames"]; seg = gi[a:min(b, len(gi) - 1) + 1] or [0]
+                declared.append(f"imagen · tramo «{x['id']}» ({x['seconds'][0]}–{x['seconds'][1]} s): giro máximo {max(seg):.2f}°/fotograma ({max(seg) * fps:.1f}°/s)")
     if shot == "pelicula":  # al final de la película todo está en su sitio: huella = escena de entrada
         sc.frame_set(nframes - 1); geo2 = huella_geometria(); dif = sorted(k for k in geo0 if geo2.get(k) != geo1.get(k))
         integridad["finalPelicula"] = {"fotograma": nframes - 1, "cambiados": len(dif), "resultado": "posiciones y dimensiones finales = escena de entrada" if not dif else "DIFERENCIAS: " + ", ".join(dif[:8])}
