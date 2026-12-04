@@ -136,5 +136,6 @@
 /* BD-01 (móvil horizontal y tableta): la barra superior pasa a otra fila cuando no cabe, también por encima de 720 px, sin desplazamiento ni alto fijo. Dentro de RUBIK, la regla táctil de la cabecera del editor (index.html, hasta 1100 px: header{flex-wrap:nowrap;overflow-x:auto;height:58px}) alcanzaba a esta <header> y dejaba «Volver», «Vídeo» y «Lámina» fuera de la ventana. */
 .bpdp-host .top{flex-wrap:wrap;overflow:visible;height:auto;max-width:none}
 /* BD-02 (pantallas bajas, p. ej. 844 × 390): con el cajón abierto, el dock deja solo las intenciones. El cajón cabe entre la barra y el dock con su cabecera (✕) y las capas; «Volver» sigue en la barra, fuera del cajón. Al cerrarlo vuelve todo. */
-@media (max-height:500px){.bpdp-host:has(.drawer:not([hidden])) .dock .ctx{display:none}
+/* En esas pantallas bajas el nombre del proyecto sale de la marca, como ya hace la vista vertical (≤720 px). */
+@media (max-height:500px){.bpdp-host:has(.drawer:not([hidden])) .dock .ctx{display:none}.bpdp-host .mark small{display:none}
 }

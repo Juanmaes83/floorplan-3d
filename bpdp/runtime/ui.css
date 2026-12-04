@@ -116,4 +116,6 @@ a.btn{text-decoration:none;color:inherit}
 .top{flex-wrap:wrap;overflow:visible;height:auto;max-width:none}
 /* BD-02 (pantallas bajas, p. ej. 844 × 390): con el cajón abierto, el dock deja solo las intenciones. El cajón cabe entre la
    barra y el dock con su cabecera (✕) y las capas; «Volver» sigue en la barra, fuera del cajón. Al cerrarlo vuelve todo. */
-@media (max-height:500px){.app:has(.drawer:not([hidden])) .dock .ctx{display:none}}
+/* En esas pantallas bajas el nombre del proyecto sale de la marca, como ya hace la vista vertical (≤720 px): la barra de Blueprint
+   cabe en una fila y no resta alto a la maqueta. El nombre sigue en la lámina y en el vídeo. */
+@media (max-height:500px){.app:has(.drawer:not([hidden])) .dock .ctx{display:none}.mark small{display:none}}
