@@ -32,7 +32,7 @@
  function render(){
   title.textContent=tx('Escena para Blender','Scene for Blender','Blender 场景');
   lead.textContent=tx('Descarga la vivienda tal como se ve en la vista 3D, lista para abrir en Blender con sus medidas, materiales e identificadores.','Download the home as shown in the 3D view, ready to open in Blender with its dimensions, materials and identifiers.','按 3D 视图中的样子下载住宅，可在 Blender 中打开，保留尺寸、材质和标识。');
-  facts.replaceChildren();for(const t of [tx('Incluye: muros, suelos, huecos, muebles, luminarias, la cámara actual y la luz del visor.','Includes: walls, floors, openings, furniture, light fixtures, the current camera and the viewer light.','包含：墙体、地面、门窗洞口、家具、灯具、当前相机和查看器光照。'),tx('No incluye fotos, texturas ni imágenes del proyecto: las superficies con textura viajan con su color.','Excludes project photos, textures and images: textured surfaces travel as their colour.','不包含项目照片、纹理或图像：带纹理的表面仅保留其颜色。'),tx('Se prepara en este navegador. No se envía nada y el proyecto no cambia.','Prepared in this browser. Nothing is sent and the project does not change.','在此浏览器中准备，不会发送任何内容，项目也不会改变。')])el('li',{},facts,t);
+  facts.replaceChildren();for(const t of [tx('Incluye: muros, suelos, huecos, muebles, luminarias, la cámara actual y la luz del visor.','Includes: walls, floors, openings, furniture, light fixtures, the current camera and the viewer light.','包含：墙体、地面、门窗洞口、家具、灯具、当前相机和查看器光照。'),tx('Las texturas de la vivienda viajan como color. Desde el paisaje añade el terreno y la ortofoto del emplazamiento a su propio paquete.','Home textures travel as colour. From the landscape adds the site terrain and orthophoto to its own package.','不包含项目照片、纹理或图像：带纹理的表面仅保留其颜色。'),tx('Se prepara en este navegador. No se envía nada y el proyecto no cambia.','Prepared in this browser. Nothing is sent and the project does not change.','在此浏览器中准备，不会发送任何内容，项目也不会改变。')])el('li',{},facts,t);
   detail.replaceChildren();primary.hidden=false;secondary.hidden=false;primary.disabled=false;dlg.dataset.state=state;
   secondary.textContent=tx('Cerrar','Close','关闭');secondary.onclick=()=>dlg.close();
   if(state==='idle'||state==='no3d'){
@@ -80,7 +80,7 @@
  // Camino B: el script de preparación completa, leído del mismo origen (sin red externa). Se cachea; si falla, null.
  // M03 · Kit de render: copias exactas del repositorio leídas del mismo origen. Cada una se reconoce por su cabecera: nunca
  // se empaqueta una página de error en su lugar. Si alguna falta, el kit no se entrega a medias (el LEEME lo explica).
- const SPDX='# SPDX-License-Identifier: GPL-3.0-or-later';const KIT_HEAD={render:SPDX,verify:SPDX,profiles:'{',sh:'#!/bin/sh',bat:'@echo off',licence:'RUBIK SOTA · Licencia',copying:'                    GNU GENERAL PUBLIC LICENSE'};
+ const SPDX='# SPDX-License-Identifier: GPL-3.0-or-later';const KIT_HEAD={render:SPDX,verify:SPDX,profiles:'{',sh:'#!/bin/sh',bat:'@echo off',licence:'RUBIK SOTA · Licencia',copying:'                    GNU GENERAL PUBLIC LICENSE',rodaje:SPDX,recursos:'{',rodar:'#!/bin/sh',rodarBat:'@echo off',entorno:SPDX};
  let kitCache;async function kit(){
   if(kitCache!==undefined)return kitCache;const out={};
   for(const [k,src] of Object.entries(D.KIT_SOURCES||{})){try{const r=await fetch(src,{cache:'no-store'});if(!r.ok){kitCache=null;return null;}const b=new Uint8Array(await r.arrayBuffer());
@@ -106,14 +106,42 @@
    status.textContent=tx('Empaquetando la escena…','Packaging the scene…','正在打包场景…');await new Promise(r=>setTimeout(r));if(abort.signal.aborted)throw Object.assign(Error('cancelled'),{code:'CANCELLED'});
    const prepareScript=await script(),kitBytes=await kit();ensureCurrent();
    const rooms=D.roomsDoc?D.roomsDoc({project,label:roomLabel}):null,glb=C.toGLB(capture.doc);
-   const manifest=await D.manifest({capture,glb,project,digest,prepareScript,kit:kitBytes,rooms,reference,captureId:kitBytes&&prepareScript&&rooms?crypto.randomUUID():null,selection:opts.selection||null,app:{revision:document.documentElement.dataset.appRevision||null}});
-   const pkg=D.packageFiles({manifest,glb,prepareScript,kit:kitBytes,rooms,reference,lang:typeof LANG==='string'?LANG:'es',zip:window.FloorPlanPackage.zip});
+   // Material Tokens 1.0.0: vista derivada del proyecto (identidad pedida por superficie y objeto); si el núcleo no cargó, el ZIP sigue como antes.
+   let materials=null;try{materials=window.RubikMaterialTokens?window.RubikMaterialTokens.materialsDoc({project}):null;}catch{materials=null;}
+   const film=dlg.open&&!opts.selection?filmScript():null;
+   const site=film?.effect==='desde-el-paisaje'?await sceneSite(project):null;ensureCurrent();
+   if(film?.effect==='desde-el-paisaje'&&site?.status!=='ready'){
+    error=tx('El entorno ya no está disponible para exportar. Completa el emplazamiento y vuelve a preparar la película.','The site is no longer available for export. Complete it and prepare the film again.');set('error');primary.focus();return;
+   }
+   const manifest=await D.manifest({capture,glb,project,digest,prepareScript,kit:kitBytes,rooms,reference,materials,site,film,selection:opts.selection||null,captureId:kitBytes&&prepareScript&&rooms?crypto.randomUUID():null,app:{revision:document.documentElement.dataset.appRevision||null}});
+   const pkg=D.packageFiles({manifest,glb,prepareScript,kit:kitBytes,rooms,reference,materials,site,film,lang:typeof LANG==='string'?LANG:'es',zip:window.FloorPlanPackage.zip});
    const record=await D.record({manifest,digest,confirmed:null});ensureCurrent();
    result={manifest,bytes:pkg.bytes,name:pkg.name,record,stillCurrent};
-   set('ready');primary.focus();
+   const usedFilm=film?filmTake():null;set('ready');siteNote(site);filmNote();if(usedFilm){const n=document.getElementById('sceneExportFilm');const en=typeof LANG==='string'&&LANG==='en';n.hidden=false;n.dataset.film='included';n.textContent=(en?'Film script included: ':'Guion de la película incluido: ')+usedFilm.effect+' · '+(en?'profile ':'perfil ')+usedFilm.profile;}primary.focus();
   }catch(e){if(e.code==='CANCELLED'){set('cancelled');}else{error=explain(e);set('error');}primary.focus();}
-  finally{abort=null;}
+  finally{abort=null;filmTaken=null;}
  }
+ // «Desde el paisaje» (claude/pelicula-efectos): entorno del emplazamiento (terreno MDT05 + ortofoto PNOA de esta sesión) si el
+ // proyecto lo tiene. Sin emplazamiento no se añade nada. La parcela catastral (licencia restringida) nunca se exporta.
+ // Guion del efecto elegido en Entregar → Vídeo (si se llegó desde allí); se consume una vez.
+ // Solo vale para la MISMA entrada y proyecto en que se eligió; se consume al empaquetar (filmTake) y nunca pasa a otro proyecto.
+ let filmTaken=null,filmDropped=null;
+ function filmScript(){if(filmTaken)return filmTaken;const P=window.RubikPeliculaEfectos,l=P?._last,app=window.FloorPlanApp;if(!l)return null;
+  if(l.entryId!==(app?.entryId||null)||l.projectId!==(app?.project?.id||null)){P._last=null;filmDropped='project';return null;}
+  // El proyecto se editó tras elegir el efecto: el guion describiría otra revisión. Se descarta y se dice.
+  if(l.fingerprint&&D.canonical(app.project)!==l.fingerprint){P._last=null;filmDropped='edited';return null;}
+  filmTaken={...l.script,profile:l.profile,revision:{...(l.script.revision||{}),entryId:l.entryId}};return filmTaken;}
+ function filmTake(){if(window.RubikPeliculaEfectos)window.RubikPeliculaEfectos._last=null;const f=filmTaken;filmTaken=null;return f;}
+ async function sceneSite(project){const S=window.FloorPlanSceneSite,R=window.FloorPlanTerritorySession;if(!S||!project?.site?.parcel)return null;
+  try{R?.sync?.(window.FloorPlanApp.entryId,project.site);}catch{}const t=R?.get?.('terrain'),o=R?.get?.('orthophoto');
+  const session={terrain:t?.grid?{grid:t.grid}:null,orthophoto:o?.blob?{bytes:new Uint8Array(await o.blob.arrayBuffer())}:null};
+  try{return S.build({site:project.site,session});}catch(e){return {status:'incomplete',missing:['error:'+(e.reason||e.message)]};}}
+ const SITE_MISSING={parcel:['la parcela','the parcel'],'buildingPlacement.horizontal':['la colocación de la vivienda en la parcela','the building placement on the parcel'],'buildingPlacement.vertical':['la cota cero del modelo','the model zero elevation'],
+  northOffsetDeg:['la orientación al norte','the north orientation'],terrain:['el terreno','the terrain'],'terrain.session':['cargar el terreno en esta sesión','loading the terrain in this session'],orthophoto:['la ortofoto','the orthophoto'],'orthophoto.session':['cargar la ortofoto en esta sesión','loading the orthophoto in this session']};
+ function siteNote(site){if(!site){document.getElementById('sceneExportSite')?.remove();return;}const en=typeof LANG==='string'&&LANG==='en';let n=document.getElementById('sceneExportSite');if(!n){n=el('p',{id:'sceneExportSite',role:'status'},status.parentNode);status.after(n);}
+  if(site.status==='ready'){n.textContent=(en?'Includes the site: terrain and orthophoto aligned with the project · ':'Incluye el entorno: terreno y ortofoto alineados con el proyecto · ')+site.doc.attributions.join(' · ')+(en?'. The cadastral parcel stays in RUBIK.':'. La parcela catastral se queda en RUBIK.');n.dataset.site='ready';return;}
+  const list=(site.missing||[]).map(k=>{const v=SITE_MISSING[k];return v?(en?v[1]:v[0]):k.startsWith('terrain.licence')||k.startsWith('orthophoto.licence')?(en?'a layer whose licence does not allow export':'una capa cuya licencia no permite exportarla'):k;});
+  n.textContent=(en?'Site not included. Missing: ':'Entorno no incluido. Falta: ')+list.join(', ')+(en?'. Complete it in Analyze › Territorial context.':'. Complétalo en Analizar › Contexto territorial.');n.dataset.site='incomplete';}
  function download(){
   if(!result)return;if(!result.stillCurrent()){set('stale');return;}
   const url=URL.createObjectURL(result.bytes),a=el('a',{href:url,download:result.name},document.body);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -121,7 +149,16 @@
  }
  dlg.addEventListener('close',()=>{abort?.abort();});
  dlg.addEventListener('cancel',e=>{if(state==='working'){e.preventDefault();abort?.abort();}});
- function open(){if(state!=='ready')state='idle';else if(!result.stillCurrent())state='stale';render();dlg.showModal();(primary.hidden?secondary:primary).focus();}
+ // Película pendiente (elegida en Entregar → Vídeo): se ve en este diálogo; sigue vigente si se cierra sin preparar.
+ function filmNote(){const en=typeof LANG==='string'&&LANG==='en',P=window.RubikPeliculaEfectos,l=P?._last;let n=document.getElementById('sceneExportFilm');
+  if(!n){n=el('p',{id:'sceneExportFilm',role:'status'},status.parentNode);status.after(n);}
+  if(filmDropped){n.textContent=filmDropped==='edited'?(en?'The film choice was discarded: the project changed after choosing the effect. Choose it again in Deliver › Video.':'La elección de película se descartó: el proyecto cambió después de elegir el efecto. Vuelve a elegirlo en Entregar › Vídeo.'):(en?'The film choice belonged to another project and was discarded.':'La elección de película era de otro proyecto y se descartó.');n.dataset.film='dropped';n.hidden=false;return;}
+  const f=l&&l.projectId===(window.FloorPlanApp?.project?.id||null)?l:null;n.hidden=!f;n.dataset.film=f?'pending':'none';
+  if(f){const name=window.FloorPlanPeliculaEfectos?.byId(f.effect)?.name;n.textContent=(en?'Includes the film script: ':'Incluye el guion de la película: ')+(name?(en?name.en:name.es):f.effect)+' · '+f.script.seconds+' s · '+(en?'profile ':'perfil ')+f.profile;}}
+ function open(){if(state!=='ready')state='idle';else if(!result.stillCurrent())state='stale';
+  // Un paquete preparado no se reutiliza si hay una elección de película pendiente (la nueva no entraría) ni si ya lleva un guion
+  // (sería la elección anterior, ya consumida): se vuelve a preparar y el ZIP lleva exactamente lo elegido ahora, o nada.
+  else if(window.RubikPeliculaEfectos?._last||result.manifest?.film)state='idle';filmDropped=null;siteNote(null);render();filmNote();dlg.showModal();(primary.hidden?secondary:primary).focus();}
  // Entrada: «Entregar» → grupo «Documentación». Botón SECUNDARIO, como las demás tarjetas (sin acciones primarias en tarjetas).
  const addCard=()=>{const items=document.querySelector('[data-group="documentation"] .professional-group-items');if(!items||document.getElementById('sceneExportCard'))return; // una sola tarjeta: Entregar puede colocarla en otro grupo (UX-312 F3)
   const card=el('article',{class:'professional-card scene-export-card',id:'sceneExportCard','data-module':'blender-scene'},items);el('h3',{},card,tx('Escena para Blender','Scene for Blender','Blender 场景'));
