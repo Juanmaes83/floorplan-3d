@@ -60,7 +60,7 @@ PR en borrador: [Juanmaes83/floorplan-3d#344](https://github.com/Juanmaes83/floo
 | `c2-render-estancia` | 7/8 en la tanda con C2-F bloqueado; tras la corrección, C2-F 8 de 8 en solitario |
 | Guardas de CI: cobertura, inventario, `observe` y `prove-workflows` | 0 sin cubrir · 46 workflows y 423 pruebas sin dueños sin resolver · 45 contratos preservados |
 
-Evidencia en [`evidencia/g7-codex/`](evidencia/g7-codex/): TAP del «antes» (`g7-antes-927212ff.tap`) y del «después», traza del bloqueo de C2-F y las repeticiones, y capturas `g7-matriz-*-fachada-recaptura.png` con la fachada recapturada pendiente.
+Evidencia en [`evidencia/g7-codex/`](evidencia/g7-codex/): TAP del «antes» (`g7-antes-927212ff.tap`) y del «después», traza del bloqueo de C2-F (`c2f-bloqueo-traza.tap`) y las repeticiones (`c2f-repeticiones.txt`), y capturas `g7-matriz-*-fachada-recaptura.png` con la fachada recapturada pendiente.
 
 ## Actualización G7 · correcciones de la revisión de Codex (05/12/2026)
 
@@ -112,9 +112,9 @@ ENT_SHOTS=out ENT_FILES=out QA_ALL=1 node --test --test-concurrency=1 tests/ent-
 
 **Evidencia G7** (`evidencia/g7/`):
 
-- `g7-1-antes.log`, `g7-1-altas-cercanas-antes.log`, `g7-2-antes.log` y `g7-3-recaptura-antes.log`: las regresiones contra el código de `d63df1aa`, que fallan.
+- `g7-1-antes.txt`, `g7-1-altas-cercanas-antes.txt`, `g7-2-antes.txt` y `g7-3-recaptura-antes.txt`: las regresiones contra el código de `d63df1aa`, que fallan.
   - En G7-3, la reproducción mínima registra: «casillas marcadas 7 · aprobar deshabilitado false» tras recapturar.
-- `g7-3-recaptura-despues.log` («casillas marcadas 0 · aprobar deshabilitado true»), `g7-y-conjunto-despues.log` y `conjunto-escritorio-movil-es-en-despues.log`: las mismas pruebas sobre la corrección.
+- `g7-3-recaptura-despues.txt` («casillas marcadas 0 · aprobar deshabilitado true»), `g7-y-conjunto-despues.txt` y `conjunto-escritorio-movil-es-en-despues.txt`: las mismas pruebas sobre la corrección.
 - Capturas:
   - `g7-2-p5-tablero-pendiente.png`: aviso en P5 con las dos versiones, «Regenerar» o «Mantener», y «Añadir» desactivado;
   - `g7-2-d3-pieza-pendiente.png`: la pieza pendiente en D3 con «Revisada: mantener»;
