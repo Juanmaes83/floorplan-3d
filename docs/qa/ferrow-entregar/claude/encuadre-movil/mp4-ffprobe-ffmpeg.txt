@@ -1,0 +1,44 @@
+== encuadre-apertura-escritorio
+18c1321e22677fba71800fbe3dc865a0a0f69b7ffd3b1649a7115dd073eed853
+3642147 bytes
+codec_name=h264
+profile=Constrained Baseline
+width=1280
+height=720
+r_frame_rate=30/1
+nb_read_frames=979
+duration=32.633333
+descodificación completa: rc=0
+== encuadre-apertura-movil
+5722397f8e5eccdc2fa1c57ad2acd5f05d4aed9fa9ecc644e1d728eb8e20227e
+3624738 bytes
+codec_name=h264
+profile=Constrained Baseline
+width=1280
+height=720
+r_frame_rate=30/1
+nb_read_frames=979
+duration=32.633333
+descodificación completa: rc=0
+== encuadre-habitual-escritorio
+dc8ca26ebd8ef8820498b255bc656fabd6101cd703d2a4d63862031da1b596b0
+2991820 bytes
+codec_name=h264
+profile=Constrained Baseline
+width=1280
+height=720
+r_frame_rate=30/1
+nb_read_frames=859
+duration=28.633333
+descodificación completa: rc=0
+== encuadre-habitual-movil
+74d247b273be27255ab0f81deb801b8341a3c438783296f679976750c19fbc3c
+2990346 bytes
+codec_name=h264
+profile=Constrained Baseline
+width=1280
+height=720
+r_frame_rate=30/1
+nb_read_frames=859
+duration=28.633333
+descodificación completa: rc=0

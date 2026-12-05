@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: Entregar · P11 visible y abre desde la URL normal sin activar la cámara
+ok 1 - Entregar · P11 visible y abre desde la URL normal sin activar la cámara
+  ---
+  duration_ms: 11356.936668
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+ok 2 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+  ---
+  duration_ms: 28389.971077
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+ok 3 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+  ---
+  duration_ms: 23229.956403
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+ok 4 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+  ---
+  duration_ms: 22488.179198
+  type: 'test'
+  ...
+# Subtest: teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+ok 5 - teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+  ---
+  duration_ms: 23670.041976
+  type: 'test'
+  ...
+# Subtest: toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+ok 6 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+  ---
+  duration_ms: 20455.024866
+  type: 'test'
+  ...
+# Subtest: toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+ok 7 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+  ---
+  duration_ms: 20193.098176
+  type: 'test'
+  ...
+# Subtest: cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+ok 8 - cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+  ---
+  duration_ms: 37784.272531
+  type: 'test'
+  ...
+# Subtest: cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+ok 9 - cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+  ---
+  duration_ms: 14023.964233
+  type: 'test'
+  ...
+# Subtest: cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+ok 10 - cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+  ---
+  duration_ms: 19522.38395
+  type: 'test'
+  ...
+# Subtest: sin texto chino visible en la presentación, en ES y en EN
+ok 11 - sin texto chino visible en la presentación, en ES y en EN
+  ---
+  duration_ms: 28687.677661
+  type: 'test'
+  ...
+# Subtest: cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+ok 12 - cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+  ---
+  duration_ms: 24118.458723
+  type: 'test'
+  ...
+# Subtest: 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+ok 13 - 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+  ---
+  duration_ms: 32780.345813
+  type: 'test'
+  ...
+# Subtest: revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+ok 14 - revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+  ---
+  duration_ms: 13584.513957
+  type: 'test'
+  ...
+# Subtest: reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+ok 15 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+  ---
+  duration_ms: 20602.586751
+  type: 'test'
+  ...
+# Subtest: reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+ok 16 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+  ---
+  duration_ms: 19946.080209
+  type: 'test'
+  ...
+# \# escritorio {"d1":{"before":620,"y":620,"focus":"surface-sheet"},"b":{"before":0,"y":0,"focus":"budget-surfaces","max":975},"elapsed":32,"d2":{"before":0,"y":0,"focus":"surface-sheet"},"elapsed2":76,"d3":{"before":620,"mid":620,"y":620,"focus":"surface-sheet"},"d4":{"before":420,"y":420,"focus":"surface-sheet"}}
+# Subtest: Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+ok 17 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+  ---
+  duration_ms: 4914.385173
+  type: 'test'
+  ...
+# \# movil {"d1":{"before":620,"y":620,"focus":"surface-sheet"},"b":{"before":0,"y":0,"focus":"budget-surfaces","max":2273},"elapsed":51,"d2":{"before":0,"y":0,"focus":"surface-sheet"},"elapsed2":98,"d3":{"before":620,"mid":620,"y":620,"focus":"surface-sheet"},"d4":{"before":420,"y":420,"focus":"surface-sheet"}}
+# Subtest: Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+ok 18 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+  ---
+  duration_ms: 5366.549132
+  type: 'test'
+  ...
+# Subtest: movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+ok 19 - movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+  ---
+  duration_ms: 18330.011208
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 389738.833372

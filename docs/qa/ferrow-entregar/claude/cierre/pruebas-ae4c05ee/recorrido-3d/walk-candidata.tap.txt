@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: walk: from the entrance of the example to another room with the keyboard
+ok 1 - walk: from the entrance of the example to another room with the keyboard
+  ---
+  duration_ms: 12238.457289
+  type: 'test'
+  ...
+# Subtest: walk: a home whose entrance is elsewhere (contract example) reaches its other room
+ok 2 - walk: a home whose entrance is elsewhere (contract example) reaches its other room
+  ---
+  duration_ms: 20423.78712
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32914.939464

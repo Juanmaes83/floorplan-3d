@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: C5 · manifiesto determinista, huellas correctas y sin datos privados del proyecto
+ok 1 - C5 · manifiesto determinista, huellas correctas y sin datos privados del proyecto
+  ---
+  duration_ms: 3.968226
+  type: 'test'
+  ...
+# Subtest: C6 · registro: «observed-only» sin revisión F0; «confirmed» solo con un contentId válido de la autoridad
+ok 2 - C6 · registro: «observed-only» sin revisión F0; «confirmed» solo con un contentId válido de la autoridad
+  ---
+  duration_ms: 5.351139
+  type: 'test'
+  ...
+# Subtest: C5 · paquete: ZIP existente (project-package), solo tres nombres permitidos, LEEME en ES/EN
+ok 3 - C5 · paquete: ZIP existente (project-package), solo tres nombres permitidos, LEEME en ES/EN
+  ---
+  duration_ms: 4.406105
+  type: 'test'
+  ...
+# Subtest: Residual 1 · dos caminos declarados: importación nativa ≠ preparación completa; script con huella o ausencia explicada
+ok 4 - Residual 1 · dos caminos declarados: importación nativa ≠ preparación completa; script con huella o ausencia explicada
+  ---
+  duration_ms: 1.239344
+  type: 'test'
+  ...
+# Subtest: Residual 2 · LEEME completo en ES, EN y ZH (mismas claves, sin huecos)
+ok 5 - Residual 2 · LEEME completo en ES, EN y ZH (mismas claves, sin huecos)
+  ---
+  duration_ms: 0.84538
+  type: 'test'
+  ...
+# Subtest: sin emplazamiento el manifiesto y el ZIP son idénticos a los de siempre; con entorno listo se añaden y declaran sus dos archivos
+ok 6 - sin emplazamiento el manifiesto y el ZIP son idénticos a los de siempre; con entorno listo se añaden y declaran sus dos archivos
+  ---
+  duration_ms: 2.166878
+  type: 'test'
+  ...
+# Subtest: guion del efecto elegido: viaja declarado (huella) solo cuando existe
+ok 7 - guion del efecto elegido: viaja declarado (huella) solo cuando existe
+  ---
+  duration_ms: 1.9698
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 83.439433

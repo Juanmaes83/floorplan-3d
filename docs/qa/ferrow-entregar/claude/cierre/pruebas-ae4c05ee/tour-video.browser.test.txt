@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: Simulator B · acceso narrativo y Recorrer · chromium
+ok 1 - Simulator B · acceso narrativo y Recorrer · chromium
+  ---
+  duration_ms: 88933.280418
+  type: 'test'
+  ...
+# Subtest: Simulator B · formatos pendientes, rechazo y falta de soporte · chromium
+ok 2 - Simulator B · formatos pendientes, rechazo y falta de soporte · chromium
+  ---
+  duration_ms: 19946.462173
+  type: 'test'
+  ...
+# Subtest: Simulator B · cámara, lote y regreso durante la vista previa · chromium
+ok 3 - Simulator B · cámara, lote y regreso durante la vista previa · chromium
+  ---
+  duration_ms: 28356.536119
+  type: 'test'
+  ...
+# Subtest: Phase B3: tour video preview is the downloaded file 1440x900
+ok 4 - Phase B3: tour video preview is the downloaded file 1440x900
+  ---
+  duration_ms: 26063.186346
+  type: 'test'
+  ...
+# vídeo «paradas»: archivo en 8.8 s
+# Subtest: Phase B3: tour video preview is the downloaded file 390x844
+ok 5 - Phase B3: tour video preview is the downloaded file 390x844
+  ---
+  duration_ms: 23617.065765
+  type: 'test'
+  ...
+# vídeo «paradas»: archivo en 7.3 s
+# SCULPT preview: 0%
+# SCULPT export: 0%
+# SCULPT render: 25%
+# SCULPT render: 50%
+# SCULPT render: 75%
+# SCULPT export: 100%
+# Subtest: SCULPT plan and drone use the active project and the presentation recorder
+ok 6 - SCULPT plan and drone use the active project and the presentation recorder
+  ---
+  duration_ms: 179743.310571
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 367529.075877

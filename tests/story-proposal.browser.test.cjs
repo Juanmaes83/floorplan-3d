@@ -30,6 +30,42 @@ const LONG=('La moqueta de lana aporta confort acústico y térmico en la zona d
 async function previewBytes(page){return page.evaluate(async()=>Promise.all([...document.querySelectorAll('#storyLayersDialog [data-sl="preview"] img')].map(async i=>{const b=new Uint8Array(await (await fetch(i.src)).arrayBuffer());
  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');return h;})));}
 
+test('Entregar · el coste de la opción sigue las partidas guardadas e invalida la portada anterior',{timeout:180000},async()=>{
+ const {storage,group}=seed(),key='rubik-budget-v1',after=group.find(entry=>entry.name==='Propuesta moqueta').project;
+ const budgets=Object.fromEntries(group.map(entry=>[entry.project.id,F.budget('complete',entry.project)]));
+ const item=budgets[after.id].items.find(i=>i.id==='paint');
+ assert.ok(item);
+ item.unitPrice+=10;
+ storage[key]=JSON.stringify(budgets);
+ const {ctx,page}=await open(storage);
+ try{
+  const cost=page.locator('[data-sl="cost"]'),download=page.locator('[data-sl="download"]');
+  await cost.getByRole('heading',{name:'Partidas que cambian el importe (sin IVA)'}).waitFor();
+  await page.locator('[data-sl="save"]').click();
+  await page.locator('[data-sl="images"]').click();
+  await page.waitForSelector('[data-sl="preview"] img');
+  const before=await cost.innerText(),preview=await previewBytes(page);
+  assert.ok(await download.isEnabled());
+  if(shots) {
+   const first=await page.locator('[data-sl="preview"] img').first().getAttribute('src');
+   const data=await page.evaluate(async src=>Array.from(new Uint8Array(await (await fetch(src)).arrayBuffer())),first);
+   fs.writeFileSync(path.join(shots,'propuesta-portada.png'),Buffer.from(data));
+  }
+  item.unitPrice+=10;
+  await page.evaluate(async ([key,next])=>{
+   const frame=document.createElement('iframe');frame.srcdoc='<!doctype html>';frame.hidden=true;
+   await new Promise(resolve=>{frame.onload=resolve;document.body.append(frame);});
+   frame.contentWindow.eval(`localStorage.setItem(${JSON.stringify(key)},${JSON.stringify(next)})`);
+   frame.remove();
+  },[key,JSON.stringify(budgets)]);
+  await page.waitForFunction(old=>document.querySelector('[data-sl="cost"]').innerText!==old,before);
+  assert.ok(await download.isDisabled(),'un importe distinto obliga a revisar el ZIP de nuevo');
+  await page.locator('[data-sl="images"]').click();
+  await page.waitForFunction(()=>!document.querySelector('[data-sl="download"]').disabled);
+  assert.notDeepEqual(await previewBytes(page),preview);
+ }finally{await ctx.close();}
+});
+
 test('§7.3 · caso Baldosa 800 → Moqueta: propuesta del estudio, notas con visibilidad, vista previa = archivo, texto largo en varias páginas',{timeout:300000},async()=>{
  const {storage}=seed();const {ctx,page,w}=await open(storage);try{
   // Lo que RUBIK comprueba, en lenguaje natural, ya visible antes de escribir nada.

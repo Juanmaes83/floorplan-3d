@@ -1,0 +1,103 @@
+Run 47457905190 · SHA 4ac381e98a53332d85be650714f1183fb209d514 (combinación) · conclusión · segundos · trabajo · intento · id
+success	2571	contract	1	145475915751
+success	25	guard	1	145475915479
+success	369	historical (details)	1	145476096196
+success	706	historical (editor)	1	145476096231
+success	808	historical (ferrow-apertura)	1	145476096290
+success	1319	historical (ferrow-render-capitulos)	1	145476096379
+success	65	historical (finish-takeoff)	1	145476096121
+success	650	historical (gesture-labs-v2)	1	145476096339
+success	219	historical (muros-3d-guardado)	1	145476096185
+success	177	historical (muros-edicion)	1	145476096180
+success	273	historical (nav3d-empezar-aqui)	1	145476096188
+success	187	historical (nav3d-waypoint)	1	145476096160
+success	67	historical (pdf-inspection)	1	145476096181
+success	83	historical (pdf-measurements)	1	145476096227
+success	135	historical (pelicula-efectos)	1	145476096388
+success	917	historical (presentation-a)	1	145476096205
+success	1207	historical (presentation-b)	1	145476096255
+success	607	historical (presentation-c)	1	145476096162
+success	1404	historical (presentation-d)	1	145476096264
+success	487	historical (presentation-e)	1	145476096138
+success	1907	historical (render-cruzado)	1	145476096320
+success	2693	historical (render-estancia)	1	145476096209
+success	53	historical (roll-plan)	1	145476096125
+success	515	historical (shell-and-details)	1	145476096172
+success	1906	historical (video-cine)	1	145476096229
+success	341	historical (visita-3d)	1	145476096234
+
+Por archivo (líneas «ok|RED» de los shards historical):
+ok tests/build-measure-search.browser.test.cjs # pass 3 # fail 0
+ok tests/building-presentation.browser.test.cjs # pass 7 # fail 0
+ok tests/c05-visita-movil.browser.test.cjs # pass 10 # fail 0
+ok tests/c1-video-cinematografico.browser.test.cjs # pass 1 # fail 0
+ok tests/c2-render-cruzado.browser.test.cjs # pass 6 # fail 0
+ok tests/c2-render-estancia.browser.test.cjs # pass 8 # fail 0
+ok tests/environment-3d.browser.test.cjs # pass 3 # fail 0
+ok tests/ferrow-apertura.browser.test.cjs # pass 3 # fail 0
+ok tests/ferrow-encuadre-salida.browser.test.cjs # pass 3 # fail 0
+ok tests/ferrow-render-capitulos.browser.test.cjs # pass 1 # fail 0
+ok tests/finish-takeoff.browser.test.cjs # pass 1 # fail 0
+ok tests/first-paint-language.browser.test.cjs # pass 1 # fail 0
+ok tests/furniture-overlaps.browser.test.cjs # pass 7 # fail 0
+ok tests/gesture-lab.browser.test.cjs # pass 19 # fail 0
+ok tests/journey-orientation.browser.test.cjs # pass 17 # fail 0
+ok tests/layout-review.browser.test.cjs # pass 2 # fail 0
+ok tests/material-detail.browser.test.cjs # pass 5 # fail 0
+ok tests/mirror-pilot.browser.test.cjs # pass 1 # fail 0
+ok tests/nav3d-empezar-aqui.browser.test.cjs # pass 4 # fail 0
+ok tests/nav3d-waypoint.browser.test.cjs # pass 9 # fail 0
+ok tests/op07-s10-forma-descubrible.browser.test.cjs # pass 2 # fail 0
+ok tests/op07-s11-cotas-muro-curvo.browser.test.cjs # pass 2 # fail 0
+ok tests/op07-s4-3d.browser.test.cjs # pass 3 # fail 0
+ok tests/op07-s4b-render.browser.test.cjs # pass 1 # fail 0
+ok tests/op07-s5-edit.browser.test.cjs # pass 1 # fail 0
+ok tests/op07-s5b-edit-ui.browser.test.cjs # pass 8 # fail 0
+ok tests/op07-s7-persistence.browser.test.cjs # pass 1 # fail 0
+ok tests/op07-s8-activation.browser.test.cjs # pass 4 # fail 0
+ok tests/op07-s8b-intent.browser.test.cjs # pass 4 # fail 0
+ok tests/op07-s9-ciclos.browser.test.cjs # pass 2 # fail 0
+ok tests/opening-contextual.browser.test.cjs # pass 9 # fail 0
+ok tests/panel-pattern.browser.test.cjs # pass 12 # fail 0
+ok tests/pdf-inspection.browser.test.cjs # pass 1 # fail 0
+ok tests/pdf-measurements.browser.test.cjs # pass 1 # fail 0
+ok tests/pelicula-efectos-zip.browser.test.cjs # pass 1 # fail 0
+ok tests/pelicula-efectos.browser.test.cjs # pass 4 # fail 0
+ok tests/premium-shell.browser.test.cjs # pass 5 # fail 0
+ok tests/presentation-axon.browser.test.cjs # pass 9 # fail 0
+ok tests/presentation-batch.browser.test.cjs # pass 9 # fail 0
+ok tests/presentation-contact.browser.test.cjs # pass 5 # fail 0
+ok tests/presentation-framing.browser.test.cjs # pass 11 # fail 0
+ok tests/presentation-light.browser.test.cjs # pass 6 # fail 0
+ok tests/presentation-minimap.browser.test.cjs # pass 5 # fail 0
+ok tests/presentation-overview.browser.test.cjs # pass 4 # fail 0
+ok tests/presentation-reveal.browser.test.cjs # pass 8 # fail 0
+ok tests/presentation-route.browser.test.cjs # pass 8 # fail 0
+ok tests/presentation-section.browser.test.cjs # pass 7 # fail 0
+ok tests/presentation-visit.browser.test.cjs # pass 6 # fail 0
+ok tests/presentation.browser.test.cjs # pass 60 # fail 0
+ok tests/procedural-details.browser.test.cjs # pass 1 # fail 0
+ok tests/render-budget.browser.test.cjs # pass 1 # fail 0
+ok tests/roll-plan.browser.test.cjs # pass 1 # fail 0
+ok tests/selection-scale.browser.test.cjs # pass 3 # fail 0
+ok tests/share-image.browser.test.cjs # pass 3 # fail 0
+ok tests/sheet-scale.browser.test.cjs # pass 4 # fail 0
+ok tests/stair-conflicts.browser.test.cjs # pass 4 # fail 0
+ok tests/stair-overlap.browser.test.cjs # pass 3 # fail 0
+ok tests/stair-relocation.browser.test.cjs # pass 4 # fail 0
+ok tests/surfaces.browser.test.cjs # pass 8 # fail 0
+ok tests/ui-language.browser.test.cjs # pass 3 # fail 0
+ok tests/visita-3d-controles.browser.test.cjs # pass 5 # fail 0
+ok tests/wall-structure.browser.test.cjs # pass 2 # fail 0
+
+contract:
+# tests 86
+# pass 86
+# fail 0
+# cancelled 0
+# skipped 0
+# tests 271
+# pass 271
+# fail 0
+# cancelled 0
+# skipped 0

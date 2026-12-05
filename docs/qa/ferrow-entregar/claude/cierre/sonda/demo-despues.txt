@@ -1,0 +1,30 @@
+HEAD ae4c05eef69eb9d85a82f296da541ae2987ffc6e · inicio 2026-12-05T00:08:50Z
+[
+ {
+  "intento": 1,
+  "errores": [],
+  "demoError": null,
+  "locked": false,
+  "walkLock": null,
+  "joystick": true,
+  "walking": true
+ },
+ {
+  "intento": 2,
+  "errores": [],
+  "demoError": null,
+  "locked": false,
+  "walkLock": null,
+  "joystick": true,
+  "walking": true
+ },
+ {
+  "intento": 3,
+  "errores": [],
+  "demoError": null,
+  "locked": false,
+  "walkLock": null,
+  "joystick": true,
+  "walking": true
+ }
+]

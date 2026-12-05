@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: walk: from the entrance of the example to another room with the keyboard
+ok 1 - walk: from the entrance of the example to another room with the keyboard # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 112.986261
+  type: 'test'
+  ...
+# Subtest: walk: a home whose entrance is elsewhere (contract example) reaches its other room
+ok 2 - walk: a home whose entrance is elsewhere (contract example) reaches its other room # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.250835
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 321.541714

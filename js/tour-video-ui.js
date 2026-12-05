@@ -11,7 +11,7 @@
  const HOLD_MS=2000;
  // SIMULATOR B: recorrido cinematográfico (guion por tiempo, exportación determinista). «Paradas» es la grabación de siempre.
  const Film=window.FloorPlanPresentationFilm,Presentation=window.FloorPlanPresentation;
- let byStopsType=null,mode=null,cineOK=false,checking=false,recorderError=false,filmError=false;
+ let byStopsType=null,mode=null,maqueta=false,cineOK=false,checking=false,recorderError=false,filmError=false;
  let result=null,url='',controller=null,previewController=null,returnFocus=null,operation=null,leaving=false,handing=false;
  const slug=s=>String(s||'').normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'proyecto';
  const projectName=()=>typeof nm==='function'?nm(app.project.name):app.project.name;
@@ -135,9 +135,20 @@
    opc('paradas',tx('Por paradas','By stops','按停留点'),tx('Graba en tiempo real cada parada con una pausa (la grabación de siempre).','Records each stop in real time with a pause (the usual recording).','实时录制每个停留点（原有录制）。'),!!type,
      recorderError?tx('No se pudo comprobar la grabación en tiempo real. Usa Cinematográfico.','Could not check real-time recording. Use Cinematic.','无法检查实时录制。请选择电影式。'):
      tx('Este navegador no ofrece grabación en tiempo real. Usa Cinematográfico.','This browser cannot record in real time. Use Cinematic.','此浏览器不支持实时录制。请选择电影式。'));
+   // Ferrow A · la apertura opcional. Siempre visible bajo Cinematográfico; si no se puede grabar, dice por qué.
+   if(selectedMode()==='cine'||!cineOK){
+    const motivo=cineOK?Film.maquetaMotivo():tx('La apertura se exporta en Cinematográfico, que en este navegador necesita WebCodecs H.264.','The opening is exported in Cinematic mode, which needs H.264 WebCodecs in this browser.','片头以电影式导出，此浏览器需要 H.264 WebCodecs。');
+    const l=el('label',undefined,modo,'tour-video-mode-opt');
+    const option=el('input',undefined,l);option.id='tourVideoMaqueta';option.type='checkbox';option.disabled=!!motivo;option.checked=!motivo&&maqueta;
+    option.onchange=()=>{maqueta=option.checked;};
+    const label=el('span',undefined,l);
+    el('b',tx('Apertura: de los dibujos a la maqueta','Opening: from drawings to model','片头：从图纸到模型'),label);
+    const note=el('small',motivo||tx('Planta, alzado visual y sección del proyecto aparecen antes del recorrido.','See the project plan, visual elevation and section before the tour.','漫游前显示项目平面、立面和剖面。'),label);note.id='tourVideoMaquetaNota';
+    if(motivo)option.setAttribute('aria-describedby',note.id);
+   }
    if(['cine','drone'].includes(selectedMode())&&state!=='done'){const ver=btn(tx('Ver el recorrido en la presentación','Watch the tour in the presentation','在展示中观看路线'),modo,'btn');ver.id='tourVideoWatch';
     ver.onclick=()=>begin(async()=>{if(unavailable())return;dialog.close();previewController=new AbortController();sync();let problem='';
-     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone'});}
+     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&!Film.maquetaMotivo()});}
      catch(e){if(e?.name!=='AbortError')problem=e.message;}
      finally{previewController=null;sync();}
      if(leaving||!Presentation.active)return;
@@ -172,11 +183,12 @@
   const reason=unavailable();if(reason){draw(result?'done':'intro',reason);return;}
   const drone=selectedMode()==='drone';
   const cine=(drone||selectedMode()==='cine')&&cineOK;
+  const opening=cine&&!drone&&maqueta&&!Film.maquetaMotivo();
   controller=new AbortController();
   draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');sync();
   dialog.querySelector('#tourVideoCancel')?.focus();
   const avance=(k,l)=>{const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`正在导出 ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
-   try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone,maxBytes:window.FloorPlanShareLink?.videoLimitBytes}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
+   try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone,maqueta:opening,maxBytes:window.FloorPlanShareLink?.videoLimitBytes}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
    if(leaving)return;
    if(!r.blob.size)throw Error(tx('El navegador no generó ningún fotograma. Vuelve a intentarlo.','The browser produced no frames. Try again.','浏览器未生成任何帧，请重试。'));
    clear();result=Object.assign(r,{entryId:app.entryId,revision:window.FloorPlanGuide?.revision?.(app.project)??null})/* §8.2: el vídeo sabe de qué entrada y revisión es */;url=URL.createObjectURL(r.blob);controller=null;draw('done');dialog.querySelector('#tourVideoDownload')?.focus();}
@@ -230,7 +242,7 @@
   video.addEventListener('timeupdate',mark);video.addEventListener('seeked',mark);mark();return nav;}
  function activeChapter(video){const list=chapters(result);if(!list.length||!video)return null;const t=video.currentTime*1000;let a=list[0];for(const c of list)if(t+1>=c.atMs)a=c;return a;}
  // Parada verificable del capítulo: la del plan de la Presentación activa y del MISMO vídeo vigente (entrada y revisión).
- // «apertura» (Del plano a la vivienda) es la vista general.
+ // «apertura» (Del plano a la vivienda, o De los dibujos a la maqueta) es la vista general.
  function chapterStop(c){const plan=window.FloorPlanPresentation?.plan;if(!c||!plan||!current())return null;
   if(c.stop==='apertura')return plan.stops.find(s=>s.kind==='overview')||null;return plan.stops.find(s=>s.id===c.stop)||null;}
  function prepareChapter(video){

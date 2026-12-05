@@ -1,0 +1,947 @@
+{
+ "prueba": "C2-F",
+ "muestraCadaMs": 30000,
+ "pasos": [
+  {
+   "s": 0,
+   "paso": "abrir el proyecto de ejemplo"
+  },
+  {
+   "s": 1,
+   "paso": "vista 3D y Render"
+  },
+  {
+   "s": 37,
+   "paso": "1 · Dormitorio principal y captura"
+  },
+  {
+   "s": 43,
+   "paso": "1 · abrir Imagen con IA"
+  },
+  {
+   "s": 43,
+   "paso": "1 · cambiar la revisión y confirmar el envío"
+  },
+  {
+   "s": 44,
+   "paso": "actualizar la vista a la revisión vigente"
+  },
+  {
+   "s": 68,
+   "paso": "2 · Dormitorio principal y captura"
+  },
+  {
+   "s": 75,
+   "paso": "2 · abrir Imagen con IA"
+  },
+  {
+   "s": 76,
+   "paso": "2 · envío con respuesta retenida"
+  },
+  {
+   "s": 76,
+   "paso": "2 · cambiar la revisión y soltar la respuesta"
+  },
+  {
+   "s": 77,
+   "paso": "actualizar la vista a la revisión vigente"
+  },
+  {
+   "s": 98,
+   "paso": "3 · Dormitorio principal y captura"
+  },
+  {
+   "s": 105,
+   "paso": "3 · abrir Imagen con IA"
+  },
+  {
+   "s": 105,
+   "paso": "3 · copiar el proyecto y confirmar el envío"
+  },
+  {
+   "s": 106,
+   "paso": "3 · volver y cerrar Render"
+  }
+ ],
+ "muestras": [
+  {
+   "s": 30,
+   "paso": "vista 3D y Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Vista general",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  },
+  {
+   "s": 60,
+   "paso": "actualizar la vista a la revisión vigente",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  },
+  {
+   "s": 90,
+   "paso": "actualizar la vista a la revisión vigente",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": true,
+    "busy": true,
+    "restoring": false,
+    "mode": "editor",
+    "origin": "viewer",
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "El proyecto cambió mientras se generaba la imagen: la respuesta no se guarda ni se compara. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": [
+    "renderFlowDialog"
+   ]
+  },
+  {
+   "s": 120,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 150,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 180,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 210,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 240,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 270,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 300,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 330,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 360,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 390,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 420,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 450,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 480,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 510,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 540,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 570,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 600,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 630,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 660,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 690,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 720,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 750,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 780,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 810,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 840,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  },
+  {
+   "s": 870,
+   "paso": "3 · volver y cerrar Render",
+   "visible": "visible",
+   "video": {
+    "abierto": false,
+    "estado": "",
+    "grabando": false,
+    "inicio": false,
+    "reproductor": false,
+    "filmOcupado": false,
+    "resultado": null
+   },
+   "render": {
+    "open": false,
+    "busy": false,
+    "restoring": false,
+    "mode": null,
+    "origin": null,
+    "selected": "Dormitorio principal",
+    "stale": false
+   },
+   "ia": {
+    "abierto": false,
+    "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+    "resultados": 0
+   },
+   "dialogos": []
+  }
+ ],
+ "consola": [],
+ "errores": [],
+ "final": {
+  "s": 900,
+  "paso": "3 · volver y cerrar Render",
+  "visible": "visible",
+  "video": {
+   "abierto": false,
+   "estado": "",
+   "grabando": false,
+   "inicio": false,
+   "reproductor": false,
+   "filmOcupado": false,
+   "resultado": null
+  },
+  "render": {
+   "open": false,
+   "busy": false,
+   "restoring": false,
+   "mode": null,
+   "origin": null,
+   "selected": "Dormitorio principal",
+   "stale": false
+  },
+  "ia": {
+   "abierto": false,
+   "estado": "La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.",
+   "resultados": 0
+  },
+  "dialogos": []
+ },
+ "duracionS": 900
+}

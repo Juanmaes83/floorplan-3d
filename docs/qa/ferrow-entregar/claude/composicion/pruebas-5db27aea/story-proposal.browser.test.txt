@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: Entregar · el coste de la opción sigue las partidas guardadas e invalida la portada anterior
+ok 1 - Entregar · el coste de la opción sigue las partidas guardadas e invalida la portada anterior
+  ---
+  duration_ms: 3671.285507
+  type: 'test'
+  ...
+# Subtest: §7.3 · caso Baldosa 800 → Moqueta: propuesta del estudio, notas con visibilidad, vista previa = archivo, texto largo en varias páginas
+ok 2 - §7.3 · caso Baldosa 800 → Moqueta: propuesta del estudio, notas con visibilidad, vista previa = archivo, texto largo en varias páginas
+  ---
+  duration_ms: 4790.480352
+  type: 'test'
+  ...
+# Subtest: §7.3 · sin identidad de estudio: aviso claro y propuesta sin nombre ni logo; móvil sin desbordes
+ok 3 - §7.3 · sin identidad de estudio: aviso claro y propuesta sin nombre ni logo; móvil sin desbordes
+  ---
+  duration_ms: 2998.569793
+  type: 'test'
+  ...
+# Subtest: §7.3 · muestra del caso Baldosa → Moqueta con propuesta realista: se entiende sin explicación y sin notas internas
+ok 4 - §7.3 · muestra del caso Baldosa → Moqueta con propuesta realista: se entiende sin explicación y sin notas internas
+  ---
+  duration_ms: 4293.973893
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16069.157111

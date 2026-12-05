@@ -1,0 +1,120 @@
+TAP version 13
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+ok 1 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+  ---
+  duration_ms: 32202.224972
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+ok 2 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+  ---
+  duration_ms: 24389.226772
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+ok 3 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+  ---
+  duration_ms: 23323.955841
+  type: 'test'
+  ...
+# Subtest: teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+ok 4 - teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+  ---
+  duration_ms: 23610.397722
+  type: 'test'
+  ...
+# Subtest: toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+ok 5 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+  ---
+  duration_ms: 20993.615094
+  type: 'test'
+  ...
+# Subtest: toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+ok 6 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+  ---
+  duration_ms: 20070.938208
+  type: 'test'
+  ...
+# Subtest: cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+ok 7 - cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+  ---
+  duration_ms: 37019.670076
+  type: 'test'
+  ...
+# Subtest: cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+ok 8 - cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+  ---
+  duration_ms: 14580.570584
+  type: 'test'
+  ...
+# Subtest: cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+ok 9 - cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+  ---
+  duration_ms: 22232.524722
+  type: 'test'
+  ...
+# Subtest: sin texto chino visible en la presentación, en ES y en EN
+ok 10 - sin texto chino visible en la presentación, en ES y en EN
+  ---
+  duration_ms: 28251.004586
+  type: 'test'
+  ...
+# Subtest: cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+ok 11 - cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+  ---
+  duration_ms: 24482.833626
+  type: 'test'
+  ...
+# Subtest: 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+ok 12 - 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+  ---
+  duration_ms: 32873.347837
+  type: 'test'
+  ...
+# Subtest: revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+ok 13 - revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+  ---
+  duration_ms: 13917.899095
+  type: 'test'
+  ...
+# Subtest: reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+ok 14 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+  ---
+  duration_ms: 21092.677486
+  type: 'test'
+  ...
+# Subtest: reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+ok 15 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+  ---
+  duration_ms: 19801.418732
+  type: 'test'
+  ...
+# \# escritorio {"d1":{"before":620,"y":620,"focus":"surface-sheet"},"b":{"before":0,"y":0,"focus":"budget-surfaces","max":975},"elapsed":32,"d2":{"before":0,"y":0,"focus":"surface-sheet"},"elapsed2":79,"d3":{"before":620,"mid":620,"y":620,"focus":"surface-sheet"},"d4":{"before":420,"y":420,"focus":"surface-sheet"}}
+# Subtest: Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+ok 16 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+  ---
+  duration_ms: 4861.052321
+  type: 'test'
+  ...
+# \# movil {"d1":{"before":620,"y":620,"focus":"surface-sheet"},"b":{"before":0,"y":0,"focus":"budget-surfaces","max":2273},"elapsed":51,"d2":{"before":0,"y":0,"focus":"surface-sheet"},"elapsed2":96,"d3":{"before":620,"mid":620,"y":620,"focus":"surface-sheet"},"d4":{"before":420,"y":420,"focus":"surface-sheet"}}
+# Subtest: Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+ok 17 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+  ---
+  duration_ms: 5250.241216
+  type: 'test'
+  ...
+# Subtest: movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+ok 18 - movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+  ---
+  duration_ms: 17850.198177
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 387064.621175

@@ -1,0 +1,8 @@
+HEAD ae4c05eef69eb9d85a82f296da541ae2987ffc6e · árbol be99678b9f361430ae9b4e8864dbdc183bf27297 · inicio 2026-12-05T00:10:56Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/visita-3d-controles.browser.test.cjs rc=0 67s # pass 5 # fail 0 # skipped 0
+tests/c05-visita-movil.browser.test.cjs rc=0 123s # pass 10 # fail 0 # skipped 0
+tests/nav3d-waypoint.browser.test.cjs rc=0 91s # pass 9 # fail 0 # skipped 0
+tests/walk-controls.browser.test.cjs rc=0 1s # pass 0 # fail 0 # skipped 8
+tests/walk.browser.test.cjs rc=0 0s # pass 0 # fail 0 # skipped 2
+tests/tour-video.browser.test.cjs rc=0 368s # pass 6 # fail 0 # skipped 0
+FIN 2026-12-05T00:21:46Z
