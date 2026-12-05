@@ -1,0 +1,19 @@
+TAP version 13
+# SONDA 0 {"t":6984.200000000186,"unlockAt":6566,"ple":false,"walkLock":null,"paused":true,"display":"flex"}
+# SONDA 1 {"t":9219.700000000186,"unlockAt":6566,"ple":false,"walkLock":null,"paused":true,"display":"flex"}
+# SONDA 2 {"t":9501.100000000093,"unlockAt":9231.299999999814,"ple":false,"walkLock":null,"paused":true,"display":"flex"}
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+ok 1 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+  ---
+  duration_ms: 16790.585776
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17042.231872

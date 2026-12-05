@@ -1,0 +1,2 @@
+ok tests/c05-visita-movil.browser.test.cjs # pass 10 # fail 0 
+RED tests/visita-3d-controles.browser.test.cjs # pass 4 # fail 1 

@@ -1,0 +1,19 @@
+HEAD c6fcb1efee77aec5ed7bfc429cdd8410d8099df9 · árbol 5664ef034eb87ce369206d62f2d0c1fd08c751a6 · inicio 2026-12-04T23:12:53Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/gesture-core.test.cjs rc=0 0s # pass 11 # fail 0 # skipped 0 
+tests/gesture-core-v2.test.cjs rc=0 0s # pass 14 # fail 0 # skipped 0 
+tests/gesture-lab.browser.test.cjs rc=0 387s # pass 18 # fail 0 # skipped 0 
+tests/visita-3d-controles.browser.test.cjs rc=0 68s # pass 5 # fail 0 # skipped 0 
+tests/c05-visita-movil.browser.test.cjs rc=0 124s # pass 10 # fail 0 # skipped 0 
+tests/nav3d-waypoint.browser.test.cjs rc=0 95s # pass 9 # fail 0 # skipped 0 
+tests/proposal-options.browser.test.cjs rc=0 20s # pass 1 # fail 0 # skipped 0 
+tests/story-proposal.browser.test.cjs rc=0 12s # pass 4 # fail 0 # skipped 0 
+tests/ft3d-8-delivery.browser.test.cjs rc=0 355s # pass 6 # fail 0 # skipped 0 
+tests/ferrow-apertura.browser.test.cjs rc=0 110s # pass 3 # fail 0 # skipped 0 
+tests/ferrow-encuadre-salida.browser.test.cjs rc=0 138s # pass 3 # fail 0 # skipped 0 
+tests/ferrow-render-capitulos.browser.test.cjs rc=0 516s # pass 1 # fail 0 # skipped 0 
+tests/c1-video-cinematografico.browser.test.cjs rc=0 429s # pass 1 # fail 0 # skipped 0 
+tests/c1-home-video-capitulos.browser.test.cjs rc=1 34s # pass 2 # fail 1 # skipped 0 
+tests/tour-video.browser.test.cjs rc=0 352s # pass 6 # fail 0 # skipped 0 
+tests/no-chinese-display.browser.test.cjs rc=0 33s # pass 7 # fail 0 # skipped 0 
+tests/c2-render-estancia.browser.test.cjs rc=0 676s # pass 8 # fail 0 # skipped 0 
+FIN 2026-12-05T00:08:42Z

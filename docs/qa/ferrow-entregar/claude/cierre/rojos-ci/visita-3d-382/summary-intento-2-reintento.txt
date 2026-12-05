@@ -1,0 +1,2 @@
+2026-12-04T23:10:13.6277449Z ok tests/c05-visita-movil.browser.test.cjs # pass 10 # fail 0 
+2026-12-04T23:12:25.6027694Z ok tests/visita-3d-controles.browser.test.cjs # pass 5 # fail 0 

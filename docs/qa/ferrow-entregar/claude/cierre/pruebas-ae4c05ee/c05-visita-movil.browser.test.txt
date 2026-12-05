@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 1 - C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+  ---
+  duration_ms: 19843.004966
+  type: 'test'
+  ...
+# Subtest: C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 2 - C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+  ---
+  duration_ms: 18872.404454
+  type: 'test'
+  ...
+# Subtest: C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+ok 3 - C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+  ---
+  duration_ms: 10872.218877
+  type: 'test'
+  ...
+# Subtest: C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+ok 4 - C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+  ---
+  duration_ms: 12985.813099
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+ok 5 - C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+  ---
+  duration_ms: 8066.245334
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+ok 6 - C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+  ---
+  duration_ms: 8432.65819
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+ok 7 - C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+  ---
+  duration_ms: 9551.386406
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+ok 8 - C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+  ---
+  duration_ms: 17715.082071
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+ok 9 - C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+  ---
+  duration_ms: 9474.417991
+  type: 'test'
+  ...
+# Subtest: C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+ok 10 - C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+  ---
+  duration_ms: 7047.589251
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123089.140178
