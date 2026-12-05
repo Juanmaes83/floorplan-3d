@@ -1,0 +1,338 @@
+Consolidation regression 47515477246, intento 1, trabajo contract (rama claude/qa-aceptacion-piloto-345, cabeza 8f16f4c9).
+Extracto del registro: lineas de resultado (ok / not ok), errores y cancelacion. Registro completo: 2172 lineas.
+Resumen: 322 'ok', 0 'not ok'. Cancelado por timeout-minutes: 45 (11:38:19 -> 12:23:37).
+
+2026-12-05T11:38:47.8987097Z ##[group]Run npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+2026-12-05T11:39:09.9245877Z ##[group]Run node --test tests/project-identity.test.cjs tests/library.test.cjs tests/con-01-unit-history.test.cjs tests/con-03-budget-import.test.cjs tests/browser-test-coverage.test.cjs tests/budget-draft.test.cjs tests/budget-core.test.cjs tests/cat04-xr.test.cjs tests/review-notes-core.test.cjs
+2026-12-05T11:39:10.0866719Z ok 1 - no browser test file is left without CI coverage; the regression manifest only names existing files
+2026-12-05T11:39:10.1269674Z ok 2 - creates a separate EUR budget document linked to project/building
+2026-12-05T11:39:10.1348966Z ok 3 - budget core rejects non-EUR documents in V1
+2026-12-05T11:39:10.1353752Z ok 4 - 7A quantity provenance stays explicit and no geometry is remeasured
+2026-12-05T11:39:10.1357951Z ok 5 - unavailable 7A quantity must be null rather than zero
+2026-12-05T11:39:10.1362089Z ok 6 - manual quantity is supported but explicitly marked manual
+2026-12-05T11:39:10.1367043Z ok 7 - waste is explicit and changes budget quantity without changing geometric quantity
+2026-12-05T11:39:10.1370987Z ok 8 - priced item calculates net, VAT and gross in EUR
+2026-12-05T11:39:10.1375289Z ok 9 - money is rounded at line level to cents while quantity keeps precision
+2026-12-05T11:39:10.1430683Z ok 10 - unknown price is null and never converted to zero
+2026-12-05T11:39:10.1434524Z ok 11 - explicit zero price remains a known zero and requires provenance
+2026-12-05T11:39:10.1438225Z ok 12 - priced item without price source is rejected
+2026-12-05T11:39:10.1448378Z ok 13 - unsupported price sources remain outside Budget
+2026-12-05T11:39:10.1464979Z ok 14 - manual price helper records provenance and starts unreviewed
+2026-12-05T11:39:10.1468914Z ok 15 - review is explicit and timestamped
+2026-12-05T11:39:10.1472720Z ok 16 - cannot mark an unpriced item as reviewed
+2026-12-05T11:39:10.1476625Z ok 17 - changing manual price resets review state
+2026-12-05T11:39:10.1480732Z ok 18 - clearing price restores pending/unpriced semantics
+2026-12-05T11:39:10.1484393Z ok 19 - budget VAT can be unknown without inventing zero tax
+2026-12-05T11:39:10.1488260Z ok 20 - item VAT override takes precedence over budget VAT
+2026-12-05T11:39:10.1491824Z ok 21 - zero VAT is explicit and different from unknown VAT
+2026-12-05T11:39:10.1496260Z ok 22 - chapter totals and global totals use only known lines but expose incompleteness
+2026-12-05T11:39:10.1500835Z ok 23 - unknown quantity prevents subtotal and is reported separately
+2026-12-05T11:39:10.1505021Z ok 24 - incomplete but known 7A subtotal remains visible and flagged incomplete
+2026-12-05T11:39:10.1509678Z ok 25 - unassigned items are summarized separately for future 7D presentation
+2026-12-05T11:39:10.1513617Z ok 26 - duplicate ids and unknown chapters are rejected
+2026-12-05T11:39:10.1517974Z ok 27 - negative quantity, waste, price and invalid VAT are rejected
+2026-12-05T11:39:10.1522022Z ok 28 - calculation and price/review helpers never mutate input documents
+2026-12-05T11:39:10.1526335Z ok 29 - budget document survives JSON roundtrip with same calculation
+2026-12-05T11:39:10.1530556Z ok 30 - browser export exposes FloorPlanBudget without DOM/network
+2026-12-05T11:39:10.1535073Z ok 31 - integration: real FloorPlanQuantities room floor can feed 7B without remeasurement
+2026-12-05T11:39:10.1544315Z ok 32 - serialize/parse validates the standalone budget document
+2026-12-05T11:39:10.1573114Z ok 33 - manual provenance rejects impossible calendar dates
+2026-12-05T11:39:10.1577353Z ok 34 - FloorPlanBudgetV1 JSON Schema matches core constants
+2026-12-05T11:39:10.1580955Z ok 35 - review timestamp rejects impossible calendar dates
+2026-12-05T11:39:10.1585056Z ok 36 - legacy 1.0 parses, serializes and roundtrips without migration
+2026-12-05T11:39:10.1627506Z ok 37 - legacy 1.0 remains manual only and rejects priceReference even null
+2026-12-05T11:39:10.1796267Z ok 38 - legacy manual price and review helpers preserve 1.0 item shape
+2026-12-05T11:39:10.1836645Z ok 39 - explicit upgrade preserves legacy data and all monetary calculations
+2026-12-05T11:39:10.1848965Z ok 40 - 1.1 requires priceReference field and validates provider active-price consistency
+2026-12-05T11:39:10.1853539Z ok 41 - 1.1 reference price zero and complete source metadata survive roundtrip
+2026-12-05T11:39:10.1857685Z ok 42 - a retained reference alone never prices or reviews an item
+2026-12-05T11:39:10.1933042Z ok 43 - items from quantities, no price invented
+2026-12-05T11:39:10.1938051Z ok 44 - studio tariff prices are offered unreviewed, by finish kind
+2026-12-05T11:39:10.1942348Z ok 45 - previous prices and waste are kept; a review holds only for the same quantity
+2026-12-05T11:39:10.1946600Z ok 46 - new and demolished walls become their own items
+2026-12-05T11:39:10.5163400Z ok 47 - XR-01 · sheet disappears: a manual €/m² price is NOT re-applied to a count of units; unit, provenance and unknown quantity are kept
+2026-12-05T11:39:10.5200117Z ok 48 - XR-01 · the sheet unit changes m² → ud: no conversion; the line keeps €/m² pending and the review is invalidated until the professional decides
+2026-12-05T11:39:10.5206742Z ok 49 - XR-01 · per metre (ml) and the generic draft rule: a priced line never changes unit silently; geometric lines unaffected
+2026-12-05T11:39:10.5213036Z ok 50 - XR-02 · the same sheet linked from a second studio is refused: the first attribution is never silently re-assigned
+2026-12-05T11:39:10.5219695Z ok 51 - XR-02 · legacy links (no studio) keep working and are never silently attributed; explicit unlink + link re-attributes
+2026-12-05T11:39:10.5608747Z ok 52 - CON-01 · project opened where the sheet is missing: the unknown quantity stays unknown after Presupuestar is saved and reopened (m² and ud sheets)
+2026-12-05T11:39:10.5615679Z ok 53 - CON-01 · genuine history is still honoured: a quantity counted with its sheet keeps its units when the sheet disappears
+2026-12-05T11:39:10.6038058Z ok 54 - CON-03 · same project in a clean browser: the imported file gives back the same prices, per-item VAT, review and totals
+2026-12-05T11:39:10.6070991Z ok 55 - CON-03 · the project changed since the export: quantities come from the open project and the review of a changed quantity is withdrawn
+2026-12-05T11:39:10.6077016Z ok 56 - CON-03 · a file of another project is re-addressed only through adopt(), with every review withdrawn; items that do not exist here are not imported
+2026-12-05T11:39:10.6083699Z ok 57 - CON-03 · importing over an existing budget reports exactly what is replaced or left unpriced; building budgets and foreign documents are refused
+2026-12-05T11:39:10.8858430Z ok 58 - create/open/rename/duplicate/delete persist independently after reload
+2026-12-05T11:39:10.8934148Z ok 59 - failed storage writes and invalid names preserve collection atomically
+2026-12-05T11:39:10.8938216Z ok 60 - collection rejects corruption without overwriting source
+2026-12-05T11:39:10.8960319Z ok 61 - renaming a project updates its portable name without altering independent projects
+2026-12-05T11:39:10.8965626Z ok 62 - file import preserves the visible original atomically, even when the incoming document has the same ID
+2026-12-05T11:39:10.8970864Z ok 63 - failed or invalid file imports leave every entry and the active project unchanged
+2026-12-05T11:39:10.8976720Z ok 64 - identity: before the collection is ever written, the initial entry keeps the same id on every load (records keyed by entry survive a reload)
+2026-12-05T11:39:11.0603687Z ok 65 - import: the same project file imported repeatedly gives independent projects; no local budget is inherited; a free id is kept
+2026-12-05T11:39:11.0610691Z ok 66 - duplicate and variant: new identity with an independent copy of prices, own VAT, units, reviews and references; 11 € → 99 € in the copy leaves the original
+2026-12-05T11:39:11.0618252Z ok 67 - a copy without a saved budget, or with a budget already stored under the new id, copies nothing and overwrites nothing
+2026-12-05T11:39:11.0623546Z ok 68 - buildings: duplicating forks the budget of every level; a single project turned into a building keeps its own budget and the building level gets a copy
+2026-12-05T11:39:11.0635368Z ok 69 - migration: entries that shared an id are re-identified once, keep the budget they were already showing, and a second load changes nothing
+2026-12-05T11:39:11.0641299Z ok 70 - write failures: no half state — a failed collection write restores the budgets; a failed budget write leaves the collection; a failed migration leaves everything as it was
+2026-12-05T11:39:11.0783098Z ok 71 - a review is tied to one project version and never contains the project
+2026-12-05T11:39:11.0785994Z ok 72 - received files are read strictly
+2026-12-05T11:39:11.0788439Z ok 73 - the answer separates received, planned, discarded and implemented-in-version, and is read strictly
+2026-12-05T11:39:11.0793637Z # tests 73
+2026-12-05T11:39:11.0793952Z # suites 0
+2026-12-05T11:39:11.0794273Z # pass 73
+2026-12-05T11:39:11.0794582Z # fail 0
+2026-12-05T11:39:11.0794904Z # cancelled 0
+2026-12-05T11:39:21.3881263Z ok 1 - fixture: espera la animación que se dibuja e ignora la de un <details> cerrado (caso .menu-pop en Firefox)
+2026-12-05T11:39:26.6247342Z ok 2 - ResizeObserver · R1-T04 · normal · 1440x900: sin bucles ni errores, valores que convergen
+2026-12-05T11:39:32.4916813Z ok 3 - ResizeObserver · R1-T02b · normal · 1440x900: sin bucles ni errores, valores que convergen
+2026-12-05T11:39:37.4457568Z ok 4 - ResizeObserver · R1-T02 · normal · 1440x900: sin bucles ni errores, valores que convergen
+2026-12-05T11:39:41.0184717Z ok 5 - ResizeObserver · R1-T04 · normal · 390x844: sin bucles ni errores, valores que convergen
+2026-12-05T11:39:44.5009190Z ok 6 - ResizeObserver · R1-T02b · normal · 390x844: sin bucles ni errores, valores que convergen
+2026-12-05T11:39:52.0779080Z ok 7 - ResizeObserver · R1-T02 · normal · 390x844: sin bucles ni errores, valores que convergen
+2026-12-05T11:39:56.6190451Z ok 8 - ResizeObserver · R1-T04 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+2026-12-05T11:40:01.1572315Z ok 9 - ResizeObserver · R1-T02b · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+2026-12-05T11:40:11.6810214Z ok 10 - ResizeObserver · R1-T02 · F0.2b activo · 1440x900: sin bucles ni errores, valores que convergen
+2026-12-05T11:40:14.8189759Z ok 11 - ResizeObserver · R1-T04 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+2026-12-05T11:40:18.2871388Z ok 12 - ResizeObserver · R1-T02b · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+2026-12-05T11:40:28.7806151Z ok 13 - ResizeObserver · R1-T02 · F0.2b activo · 390x844: sin bucles ni errores, valores que convergen
+2026-12-05T11:40:34.1949957Z ok 14 - ResizeObserver · hojas del <body> en frío · normal · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+2026-12-05T11:40:38.8925135Z ok 15 - ResizeObserver · hojas del <body> en frío · F0.2b activo · 1440x900: el arranque, una confirmación y un cambio de ventana sin aviso
+2026-12-05T11:41:02.2544850Z ok 16 - ResizeObserver · normal · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+2026-12-05T11:41:20.0549385Z ok 17 - ResizeObserver · normal · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+2026-12-05T11:41:43.2718297Z ok 18 - ResizeObserver · F0.2b activo · 1440x900: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+2026-12-05T11:42:00.2529110Z ok 19 - ResizeObserver · F0.2b activo · 390x844: ningún callback del producto escribe en el DOM dentro de su entrega (2D y 3D)
+2026-12-05T11:42:05.0187706Z ok 20 - Plano · 1440x900: encuadre al arrancar y al cambiar el tamaño de la ventana
+2026-12-05T11:42:09.0220845Z ok 21 - Plano · 390x844: encuadre al arrancar y al cambiar el tamaño de la ventana
+2026-12-05T11:42:16.2467004Z ok 22 - R1-T01 · normal: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+2026-12-05T11:42:20.5764581Z ok 23 - R1-T02 · normal: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+2026-12-05T11:42:24.4354602Z ok 24 - R1-T02b · normal: marcador ilegible → estado indeterminado, se falla cerrado
+2026-12-05T11:42:28.5979627Z ok 25 - R1-T04 · normal: con la misma época nada cambia y se registra el escritor
+2026-12-05T11:42:32.8155184Z ok 26 - R1-T01 · F0.2b activo: otra pestaña sube la versión de la base de imágenes; esta cierra su conexión, no bloquea y avisa
+2026-12-05T11:42:38.1469128Z ok 27 - R1-T02 · F0.2b activo: con una época mayor ningún escritor confirma; los cambios siguen en la pestaña y se exportan
+2026-12-05T11:42:42.0382902Z ok 28 - R1-T02b · F0.2b activo: marcador ilegible → estado indeterminado, se falla cerrado
+2026-12-05T11:42:45.8665977Z ok 29 - R1-T04 · F0.2b activo: con la misma época nada cambia y se registra el escritor
+2026-12-05T11:42:49.8422107Z ok 30 - R1-T03 · F0.2b activo: época de la autoridad leída en la misma transacción; sin escrituras mezcladas
+2026-12-05T11:42:53.3793327Z ok 31 - A0 · normal: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+2026-12-05T11:42:56.8557219Z ok 32 - A0 · F0.2b activo: una escritura de bytes y una pasada de recogida que esperaban no escriben si la época cambió durante la espera
+2026-12-05T11:43:00.6000900Z ok 33 - A0 · F0.2b activo: confirmación tras esperar el lock, espejo tras la barrera y conflictos leen la época dentro de su escritura
+2026-12-05T11:43:06.6667093Z ok 34 - A0 · cambios después de exportar invalidan la autorización de recarga; sin cambios, recarga directa
+2026-12-05T11:43:08.0799481Z ok 35 - A0 · ruta satélite Evolución: una pestaña desactualizada no registra la entrega y lo dice; una al día la registra y queda como escritor
+2026-12-05T11:43:14.4268587Z ok 36 - R1-T05 · normal: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+2026-12-05T11:43:19.1420497Z ok 37 - R1-T05 · F0.2b activo: reabrir tras el cambio de época conserva la identidad y los últimos datos válidos
+2026-12-05T11:43:30.3880825Z ok 38 - Arranque bloqueado · F0.2b · ES: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos
+2026-12-05T11:43:41.4657128Z ok 39 - Arranque bloqueado · F0.2b · EN: explica el bloqueo en su idioma, sin el editor ni texto chino a la vista; los datos válidos intactos
+2026-12-05T11:43:52.6094423Z ok 40 - Home → Asesor por profesión 1440x900
+2026-12-05T11:44:03.8540158Z ok 41 - Home → Asesor por profesión 390x844
+2026-12-05T11:44:26.7761009Z ok 42 - Asesor RUBIK · laboratorio simulado 1440x900
+2026-12-05T11:44:49.0202897Z ok 43 - Asesor RUBIK · laboratorio simulado 390x844
+2026-12-05T11:44:57.1980006Z ok 44 - Nuance Live (simulador del protocolo) 1440x900
+2026-12-05T11:45:04.6546003Z ok 45 - Nuance Live (simulador del protocolo) 390x844
+2026-12-05T11:45:07.2707854Z ok 46 - modo simulado: cero peticiones al simulador del proveedor y al servidor de voz
+2026-12-05T11:45:15.1739021Z ok 47 - Asesor RUBIK · skills socráticos 1440x900
+2026-12-05T11:45:22.6720830Z ok 48 - Asesor RUBIK · skills socráticos 390x844
+2026-12-05T11:45:28.5839855Z ok 49 - memoria consentida y rechazo cliente 1440x900
+2026-12-05T11:45:34.2636397Z ok 50 - memoria consentida y rechazo cliente 390x844
+2026-12-05T11:45:38.0944352Z ok 51 - AST-01 · tarjeta de plantas abre «Plantas…» de building-ui 1440x900
+2026-12-05T11:45:41.4894833Z ok 52 - AST-01 · tarjeta de plantas abre «Plantas…» de building-ui 390x844
+2026-12-05T11:45:43.4314728Z ok 53 - AST-01 · Promotora: la tarjeta del registro «Viviendas de dos plantas» abre «Plantas…»
+2026-12-05T11:45:46.2752070Z ok 54 - AST-01 · sin la capacidad no se anuncia: ni building-ui ni registro «available» → sin tarjeta
+2026-12-05T11:45:51.0189345Z ok 55 - V01 · el presupuesto de una planta lo dice en Presupuestar, D4 (pantalla e impresión), CSV, JSON y al cambiar de planta
+2026-12-05T11:45:53.6016890Z ok 56 - V01 · con un proyecto de una sola planta nada cambia: sin línea de alcance ni columna extra en el CSV
+2026-12-05T11:45:55.7155804Z ok 57 - V02 · Analizar, la portada de D3 y el HTML P7 nombran el edificio y sus dos plantas (nunca «Planta única»)
+2026-12-05T11:45:58.0048807Z ok 58 - V02 · control de una planta: el ejemplo sigue diciendo «Planta única»
+2026-12-05T11:46:00.7437887Z ok 59 - V03 · D3 no pierde el borrador ni lo da por guardado cuando la escritura falla; reintentar lo guarda · escritorio
+2026-12-05T11:46:03.7888262Z ok 60 - V03 · D3 no pierde el borrador ni lo da por guardado cuando la escritura falla; reintentar lo guarda · movil
+2026-12-05T11:46:32.4430745Z ok 61 - V05 · abrir «Escena 3D» no da por hecha la revisión; «Revisar en 3D» sí, y volver a 2D la conserva
+2026-12-05T11:46:34.4690086Z ok 62 - V07 · P3 con dos plantas: dice el límite junto a la acción y ofrece P1, que abre la presentación del edificio
+2026-12-05T11:46:38.7668345Z ok 63 - §5.2 · escritorio: buscar → comparar → procedencia → aplicar y confirmar; recargar conserva precio, importe, fuente, sin revisar e historial
+2026-12-05T11:46:41.0803718Z ok 64 - §5.2 · unidad incompatible no se aplica; móvil 390×844 sin desplazamiento horizontal y acciones completas
+2026-12-05T11:46:46.4108241Z # Subtest: §5.2 · revisión humana: avanzar sin buscar, filtro que avisa, desglose del importe, cancelar conserva (1440x900)
+2026-12-05T11:46:46.4110245Z ok 65 - §5.2 · revisión humana: avanzar sin buscar, filtro que avisa, desglose del importe, cancelar conserva (1440x900)
+2026-12-05T11:46:49.5386116Z # Subtest: §5.2 · revisión humana: avanzar sin buscar, filtro que avisa, desglose del importe, cancelar conserva (390x844)
+2026-12-05T11:46:49.5391164Z ok 66 - §5.2 · revisión humana: avanzar sin buscar, filtro que avisa, desglose del importe, cancelar conserva (390x844)
+2026-12-05T11:47:23.0538125Z ok 67 - creation palette 1440x900
+2026-12-05T11:47:56.1020612Z ok 68 - creation palette 390x844
+2026-12-05T11:48:28.0634792Z ok 69 - creation palette 844x390
+2026-12-05T11:49:09.9107575Z ok 70 - multi-level first cut end to end 1440x900
+2026-12-05T11:50:20.3813343Z ok 71 - multi-level first cut end to end 390x844
+2026-12-05T11:50:58.9376562Z ok 72 - multi-level first cut end to end 844x390
+2026-12-05T11:51:02.2670023Z ok 73 - C-02 · Asistente en Presupuesto 1440px: fila propia, a la derecha, zona pulsable = botón; «Revisado» accesible
+2026-12-05T11:51:04.9697124Z ok 74 - C-02 · Asistente en Presupuesto 390px: fila propia, a la derecha, zona pulsable = botón; «Revisado» accesible
+2026-12-05T11:51:10.2248899Z ok 75 - C-02 · BC3 desde el ejemplo recién abierto (sin sesión: Preview/Production): todo se conserva tras una recarga normal
+2026-12-05T11:51:14.9865772Z ok 76 - C-02 · BC3 desde una copia (sin sesión: Preview/Production): todo se conserva tras una recarga normal
+2026-12-05T11:51:19.6023518Z ok 77 - C-02 · BC3 desde el ejemplo recién abierto (con sesión): todo se conserva tras una recarga normal
+2026-12-05T11:51:24.2582670Z ok 78 - C-02 · BC3 desde una copia (con sesión): todo se conserva tras una recarga normal
+2026-12-05T11:51:29.2752145Z ok 79 - C-02 · ejemplo recién abierto (sin sesión: Preview/Production): el historial de precios sobrevive a la recarga en el mismo proyecto
+2026-12-05T11:51:33.6854211Z ok 80 - C-02 · ejemplo recién abierto (con sesión de persistencia): el historial de precios sobrevive a la recarga en el mismo proyecto
+2026-12-05T11:51:43.9193584Z ok 81 - C-03 · §5.3 con BC3 (sin sesión: Preview/Production): plan vacío → borrador → revisado, cantidades y navegación conservan el precio BC3 guardado
+2026-12-05T11:51:53.7209314Z ok 82 - C-03 · §5.3 con BC3 (con sesión): plan vacío → borrador → revisado, cantidades y navegación conservan el precio BC3 guardado
+2026-12-05T11:52:12.9772380Z ok 83 - C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entrega de la misma revisión 1440 es
+2026-12-05T11:52:29.5760403Z ok 84 - C1-A · Home → Reformas → Piso: vídeo con capítulos, visita y entrega de la misma revisión 390 en
+2026-12-05T11:53:11.7491796Z # Subtest: C1-B · Presentación: Cinematográfico propuesto, Por paradas como alternativa, cancelar y volver
+2026-12-05T11:53:11.7507609Z ok 85 - C1-B · Presentación: Cinematográfico propuesto, Por paradas como alternativa, cancelar y volver
+2026-12-05T11:53:17.8280756Z ok 86 - §9 · escritorio 1440×900: un control de proyecto, fila 2 de tarea, cada acción del menú y una sola vuelta
+2026-12-05T11:53:20.1245382Z ok 87 - §9 · móvil 390×844: el menú de proyecto se alcanza y cabe; sin desplazamiento horizontal
+2026-12-05T11:53:30.4866183Z ok 88 - professional → client → professional by file 1440x900
+2026-12-05T11:53:40.4126467Z ok 89 - professional → client → professional by file 390x844
+2026-12-05T11:53:49.1411831Z ok 90 - professional → client → professional by file 844x390
+2026-12-05T11:53:51.3756970Z ok 91 - keyboard: the dialog opens with focus on its title and closes with Escape
+2026-12-05T11:54:18.0821502Z ok 92 - Escape over the presentation closes the observation dialog only; a second Escape ends the presentation
+2026-12-05T11:55:03.7573750Z ok 93 - CONSOLIDACIÓN · un mismo proyecto: 2D/3D → catálogo → presupuesto con IVA → reabrir → Asistente → exportar → aislamiento → otro navegador → importar presupuesto
+2026-12-05T11:55:14.7777377Z ok 94 - CONSOLIDACIÓN · proyecto propio (id único) llevado a otro navegador: conserva su id y su presupuesto entra sin casilla, con IVA propio y revisión
+2026-12-05T11:55:20.7871943Z ok 95 - CON-02 · a price typed in an imported copy does not change the budget of the original
+2026-12-05T11:55:27.8451983Z ok 96 - a separate browser opens the published 3D visit and revocation removes both document and snapshot
+2026-12-05T11:55:32.8502461Z ok 97 - D3 dossier cliente escritorio
+2026-12-05T11:55:37.5057090Z ok 98 - D3 dossier cliente movil
+2026-12-05T11:56:06.8020103Z ok 99 - D3 · «Preparar imágenes» desde el aviso: vuelve al dossier, a «Revisar», con lo escrito y las vistas reales
+2026-12-05T11:56:09.7133736Z ok 100 - D3 · si «Preparar imágenes» falla: vuelve a «Revisar», explica el motivo y conserva el borrador
+2026-12-05T11:56:46.7516426Z ok 101 - D3 · V04 · si falla la captura 3D real: explica el motivo, conserva el borrador y el reintento prepara las vistas
+2026-12-05T11:56:50.5803355Z ok 102 - D3 · si la persona sale mientras se preparan las vistas: no se reabre el dossier encima; aviso y borrador intacto
+2026-12-05T11:56:54.5417104Z ok 103 - E2.3 + D02 · cambio en otra pestaña: aviso, sin preparar ni descargar; verify distingue íntegro de vigente; cero escrituras
+2026-12-05T11:56:57.9912029Z ok 104 - E2.5 · orden de cambio: motivo obligatorio; con presupuestos completos lleva delta; incoherentes no; sin plazo; sin firma
+2026-12-05T11:56:59.4109219Z ok 105 - E2.4 · escritorio: contexto visible y sin desplazamiento horizontal
+2026-12-05T11:57:00.7873123Z ok 106 - E2.4 · tableta: contexto visible y sin desplazamiento horizontal
+2026-12-05T11:57:02.1248817Z ok 107 - E2.4 · movil: contexto visible y sin desplazamiento horizontal
+2026-12-05T11:57:05.9748193Z ok 108 - E2.1 · Entregar: sin variante explica cómo crearla; con variante abre el comparador existente con el mismo handoff
+2026-12-05T11:57:08.3994190Z ok 109 - E2 · asistente presente en toda la plataforma: acceso dentro del diálogo de presupuesto y panel encima, sin contaminar el diálogo
+2026-12-05T11:57:10.9903016Z ok 110 - E2 · asistente en móvil 390×844: dentro de un diálogo con cabecera en fila (territorio) no desborda la cabecera ni tapa «Cerrar»
+2026-12-05T11:57:13.4018627Z ok 111 - E2 · asistente 390×844: en una superficie no modal no tapa sus controles; al cerrarla vuelve el acceso normal
+2026-12-05T11:57:15.3274418Z ok 112 - E2 · asistente 844×390: en una superficie no modal no tapa sus controles; al cerrarla vuelve el acceso normal
+2026-12-05T11:57:17.7341477Z ok 113 - E2 · asistente 1440×900: en una superficie no modal no tapa sus controles; al cerrarla vuelve el acceso normal
+2026-12-05T11:57:20.3719472Z ok 114 - A26/H03 · cambio de datos DURANTE la generación asíncrona: el borrador se descarta, no se puede descargar ni dar por vigente
+2026-12-05T11:57:24.0279649Z ok 115 - A26/H03 · orden de cambio: cambio de datos DURANTE su generación la descarta
+2026-12-05T11:57:25.6732691Z ok 116 - Marca · los borradores del comparador no llevan la marca: cambiarla no los desfasa ni altera su contenido
+2026-12-05T11:58:30.1240664Z ok 117 - Home → «Ver demo de evolución 4D» → the example house builds itself; play, pause, back, weeks, tasks; visitor data untouched
+2026-12-05T11:58:35.1860788Z ok 118 - direct link in a clean browser, phone 390x844: loads, plays and fits
+2026-12-05T11:58:40.3739136Z ok 119 - direct link in a clean browser, phone 844x390: loads, plays and fits
+2026-12-05T11:58:41.0917332Z ok 120 - old lab URL without its fixtures (?lab=1&dossier=K): a clear message and a link to the demo, never an exception
+2026-12-05T11:58:44.6716853Z ok 121 - FOT-01 · casos inmobiliaria e interiorismo · escritorio
+2026-12-05T11:58:47.6776213Z ok 122 - FOT-01 · casos inmobiliaria e interiorismo · movil
+2026-12-05T11:59:10.3807062Z ok 123 - S3: every link expires (7/30/90, 30 by default); expired links close, legacy ones are only identified, expired files are purged
+2026-12-05T11:59:13.8956498Z ok 124 - S3 · ENT-01: an expired 3D visit says so and offers no retry; before its date it opens; legacy visits keep opening
+2026-12-05T11:59:27.1009300Z ok 125 - S3 consistency from the UI: page, tour video and 3D visit share one publication id and date, and close and purge together
+2026-12-05T11:59:30.0160745Z ok 126 - S3 on a phone 390×844: the expiry choice and the store fit, without horizontal overflow
+2026-12-05T11:59:34.8601498Z ok 127 - H01 · presupuesto sí, marca sí
+2026-12-05T11:59:37.7246256Z ok 128 - H01 · presupuesto sí, marca no
+2026-12-05T11:59:40.2514370Z ok 129 - H01 · presupuesto no, marca sí
+2026-12-05T11:59:41.8258556Z ok 130 - H01 · presupuesto no, marca no
+2026-12-05T11:59:46.4806405Z ok 131 - H02 · marca elegida
+2026-12-05T11:59:49.3322523Z ok 132 - H02 · marca ausente
+2026-12-05T11:59:51.8214593Z ok 133 - Home: «Descubre RUBIK en acción» right after the ways to start, two visual cards with real captures and clear actions
+2026-12-05T12:01:40.6448169Z ok 134 - Dibujo vivo demo from the Home: intro → play → end card → how to → back to start; the visitor's projects untouched
+2026-12-05T12:01:56.7133777Z ok 135 - Dibujo vivo demo on a phone 390×844: the intro fits, the drawing starts, no horizontal overflow
+2026-12-05T12:01:59.5934481Z ok 136 - Home UX-312: contenido aprobado, inventarios y sin desbordes 1440x900
+2026-12-05T12:02:01.8332451Z ok 137 - Home UX-312: contenido aprobado, inventarios y sin desbordes 390x844
+2026-12-05T12:02:05.8586635Z ok 138 - Home UX-312: la profesión ordena entregables y soluciones sin tocar el proyecto 1440x900
+2026-12-05T12:02:19.1863851Z ok 139 - Home UX-312: accesos reales (entregar, presupuesto, Armarios, FAQ, footer, legal) 1440x900
+2026-12-05T12:02:33.5588715Z ok 140 - Home UX-312: accesos reales (entregar, presupuesto, Armarios, FAQ, footer, legal) 390x844
+2026-12-05T12:02:37.3843430Z ok 141 - \#321: guía y módulos por profesión, FAQ por temas y footer 1440x900
+2026-12-05T12:02:41.6295335Z ok 142 - \#321: guía y módulos por profesión, FAQ por temas y footer 390x844
+2026-12-05T12:02:44.2491655Z ok 143 - \#321: movimiento reducido y EN/ZH sin chino visible en EN
+2026-12-05T12:02:54.1372508Z ok 144 - UX-24 · sugerencia explicada, aceptada en un clic y deshecha en un paso; nunca se escribe sola
+2026-12-05T12:03:00.1362053Z ok 145 - UX-26 · intercambiar el uso de dos estancias: un paso, solo nombre y tipo, deshacer y rehacer exactos
+2026-12-05T12:03:03.9472442Z ok 146 - teclado y móvil 390×844: se llega a todo sin ratón, botones de 44 px y sin desplazamiento horizontal
+2026-12-05T12:03:21.7660961Z ok 147 - Construir y Amueblar: la paleta cambia con el idioma abierta, ES→EN→ZH→ES, y equivale a cargar en ese idioma (1440x900)
+2026-12-05T12:03:32.6859447Z ok 148 - Construir: herramientas, atajos y nombres de estancia siguen su función en los tres idiomas (1440x900)
+2026-12-05T12:03:42.0078866Z ok 149 - Propiedades · overview: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:03:51.5851782Z ok 150 - Propiedades · room: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:04:01.0833757Z ok 151 - Propiedades · furniture: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:04:10.4812928Z ok 152 - Propiedades · wall: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:04:19.9339074Z ok 153 - Propiedades · opening: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:04:30.6479347Z ok 154 - Propiedades · openingEdit: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:04:41.5264919Z ok 155 - Propiedades · openingError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:04:52.0042062Z ok 156 - Propiedades · smart: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:05:01.7138248Z ok 157 - Propiedades · smartError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (1440x900)
+2026-12-05T12:05:19.4686028Z ok 158 - Construir y Amueblar: la paleta cambia con el idioma abierta, ES→EN→ZH→ES, y equivale a cargar en ese idioma (390x844)
+2026-12-05T12:05:32.3230290Z ok 159 - Construir: herramientas, atajos y nombres de estancia siguen su función en los tres idiomas (390x844)
+2026-12-05T12:05:42.1801653Z ok 160 - Propiedades · overview: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:05:52.3265091Z ok 161 - Propiedades · room: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:06:02.4321975Z ok 162 - Propiedades · furniture: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:06:12.4051298Z ok 163 - Propiedades · wall: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:06:22.3904386Z ok 164 - Propiedades · opening: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:06:33.8376236Z ok 165 - Propiedades · openingEdit: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:06:45.0990504Z ok 166 - Propiedades · openingError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:06:56.1556942Z ok 167 - Propiedades · smart: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:07:06.4970526Z ok 168 - Propiedades · smartError: el panel y la barra de selección cambian abiertos, ES→EN→ZH→ES, y no queda otro idioma (390x844)
+2026-12-05T12:07:13.5092784Z ok 169 - Diálogo «room»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:07:20.5452237Z ok 170 - Diálogo «roomPreview»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:07:28.1321649Z ok 171 - Diálogo «dimensionsRefusal»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:07:36.2163406Z ok 172 - Diálogo «dimensions»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:07:43.9076177Z ok 173 - Diálogo «project»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:07:51.3097378Z ok 174 - Diálogo «floor»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:07:58.8103615Z ok 175 - Diálogo «wall»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:08:06.4899625Z ok 176 - Diálogo «ownFurniture»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (1440x900)
+2026-12-05T12:08:14.9555345Z ok 177 - Diálogo «room»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:08:23.5092034Z ok 178 - Diálogo «roomPreview»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:08:31.7238462Z ok 179 - Diálogo «dimensionsRefusal»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:08:42.1687228Z ok 180 - Diálogo «dimensions»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:08:50.3088147Z ok 181 - Diálogo «project»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:08:58.1529934Z ok 182 - Diálogo «floor»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:09:05.9890838Z ok 183 - Diálogo «wall»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:09:15.0938461Z ok 184 - Diálogo «ownFurniture»: se abre en ES, EN y ZH sin restos de otro idioma y Escape devuelve el foco (390x844)
+2026-12-05T12:09:45.2119585Z ok 185 - Estados con datos de RUBIK: propuesta de amueblamiento y edición de huecos en EN y ZH sin español
+2026-12-05T12:09:48.3458053Z ok 186 - Amueblar: la búsqueda se rehace al cambiar de idioma y conserva la consulta; los nombres de modelos y acabados siguen los datos originales
+2026-12-05T12:09:51.3636468Z ok 187 - El panel de propiedades cambia de idioma sin perder la selección ni la posición del foco lógico
+2026-12-05T12:10:00.0797927Z ok 188 - Home: ES→EN→ZH→ES with the Home open, by keyboard, equals a fresh load in each language (1440x900)
+2026-12-05T12:10:08.2960608Z ok 189 - Home: ES→EN→ZH→ES with the Home open, by keyboard, equals a fresh load in each language (390x844)
+2026-12-05T12:10:52.6720600Z ok 190 - Editor: every work area stays open and equals a fresh load after ES→EN→ZH→ES (1440x900)
+2026-12-05T12:11:40.2362347Z ok 191 - Editor: every work area stays open and equals a fresh load after ES→EN→ZH→ES (390x844)
+2026-12-05T12:11:44.6428288Z ok 192 - Home → editor → Home keeps working in every language: Escape returns focus and the language survives a reload
+2026-12-05T12:11:47.0817669Z ok 193 - Names policy: the project and its names are shown as stored and never rewritten when the language changes
+2026-12-05T12:11:47.0951130Z ok 194 - General notices and dialogs of the core have no Spanish-only literal (static guard)
+2026-12-05T12:12:20.3312245Z ok 195 - ON/OFF reversible por la interfaz real, con el material asignado a cada muro y el proyecto intacto
+2026-12-05T12:12:45.4106671Z ok 196 - fallo de carga de un material: resultado parcial con su motivo, el resto se aplica y nada se rompe
+2026-12-05T12:13:32.2566697Z ok 197 - cambio escritorio → móvil → escritorio con V2 activo: replanifica la resolución y libera recursos; OFF vuelve a la base
+2026-12-05T12:14:03.0741364Z ok 198 - captura para Blender con F03 V2 activo frente a la exportación canónica del proyecto
+2026-12-05T12:14:07.5054005Z ok 199 - interfaz real (escritorio): exporta MSPDI del plan guardado, informa de lo que no viaja y no altera el plan
+2026-12-05T12:14:11.4725311Z ok 200 - interfaz real (móvil): exporta MSPDI del plan guardado, informa de lo que no viaja y no altera el plan
+2026-12-05T12:14:30.3447366Z ok 201 - sin chino visible en ES: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
+2026-12-05T12:14:45.9170030Z ok 202 - sin chino visible en EN: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
+2026-12-05T12:14:51.4521226Z     ok 1 - 393×659
+2026-12-05T12:14:56.0716376Z     ok 2 - 844×390
+2026-12-05T12:14:56.0720645Z ok 203 - E3: ten previews decode and navigation stays clear of the Assistant on small screens
+2026-12-05T12:15:00.5209165Z ok 204 - selector de idioma: ES / EN / ZH, el chino sigue disponible y en ES/EN no hay ningún carácter chino en el control
+2026-12-05T12:15:04.1284906Z ok 205 - FloorPlanDisplayName: traducción, red de seguridad por tipo y genérico; en chino se respeta el original
+2026-12-05T12:15:14.6621744Z ok 206 - H-1 · navegación real: quitar el trazado no borra la foto de MUE-01; sobrevive a la recarga
+2026-12-05T12:15:25.3747137Z ok 207 - H-1 · escenario Codex: quitar el trazado con otra pestaña abierta, cerrarla y recoger
+2026-12-05T12:15:28.9539659Z ok 208 - H-1 · biblioteca, historial, autoridad, conflictos, versión desconocida y foto en vuelo protegen la foto; lo huérfano se recoge
+2026-12-05T12:15:32.8491122Z ok 209 - H-1 · sin poder leer el estado guardado no se borra nada
+2026-12-05T12:15:40.9196960Z ok 210 - H-1 · cruce: reutilizar una foto huérfana mientras una recogida está en curso no la pierde
+2026-12-05T12:15:46.5857869Z # Subtest: H-1 · cancelar mientras espera el lock, durante el guardado o con el lock rechazado: sin errores ni cambios
+2026-12-05T12:15:46.5861929Z ok 211 - H-1 · cancelar mientras espera el lock, durante el guardado o con el lock rechazado: sin errores ni cambios
+2026-12-05T12:15:57.2907781Z ok 212 - U9 el Asistente no tapa controles de los diálogos 390x844
+2026-12-05T12:16:06.6708498Z ok 213 - U9 el Asistente no tapa controles de los diálogos 844x390
+2026-12-05T12:16:11.0333731Z ok 214 - U11 botón hecho 1440x900
+2026-12-05T12:16:14.8085731Z ok 215 - U11 botón hecho 390x844
+2026-12-05T12:16:26.5885064Z ok 216 - U9 «Volver» devuelve al origen 1440x900
+2026-12-05T12:16:37.8164053Z ok 217 - U9 «Volver» devuelve al origen 390x844
+2026-12-05T12:16:44.5141303Z ok 218 - U10 semáforo 1440x900
+2026-12-05T12:16:50.0223546Z ok 219 - U10 semáforo 390x844
+2026-12-05T12:16:54.4977919Z ok 220 - §5.3 corte 2 · Comprobar el plano y Exterior (1440x900)
+2026-12-05T12:16:58.2550009Z ok 221 - §5.3 corte 2 · Comprobar el plano y Exterior (390x844)
+2026-12-05T12:17:03.3047001Z ok 222 - §5.3 corte 2 · estados parcial y completado del plan; imágenes del proyecto (1440x900)
+2026-12-05T12:17:07.6940067Z ok 223 - §5.3 corte 2 · estados parcial y completado del plan; imágenes del proyecto (390x844)
+2026-12-05T12:17:11.3740471Z ok 224 - §5.3 · Presupuestar: sin plan «Falta»; plan sin tareas «Borrador · 0 tareas» → «Añadir primera tarea», nunca «Listo»; porcentaje con su base
+2026-12-05T12:17:13.6208334Z ok 225 - §5.3 · Analizar con tarjetas de Entregar: una acción principal por ficha, semáforo con texto, porcentaje con base, todas las acciones (1440x900)
+2026-12-05T12:17:15.9251321Z ok 226 - §5.3 · Analizar con tarjetas de Entregar: una acción principal por ficha, semáforo con texto, porcentaje con base, todas las acciones (390x844)
+2026-12-05T12:17:33.6514510Z ok 227 - IDENTIDAD · el mismo archivo importado dos veces: proyectos independientes; 11 € → 99 € en la copia no cambia el original; el Asistente no se mezcla; reabrir lo mantiene
+2026-12-05T12:17:47.4469436Z ok 228 - IDENTIDAD · «Duplicar» y «Crear variante»: identidad nueva con importes, IVA propio y revisión; después, independientes entre A/B/C y tras reabrir
+2026-12-05T12:17:54.7779823Z ok 229 - IDENTIDAD · migración: una colección anterior con dos entradas y un solo id se separa una vez, sin perder cifras, y no se repite
+2026-12-05T12:17:59.2193011Z ok 230 - IDENTIDAD · si falla la migración, presupuestar queda de solo lectura y no comparte escrituras
+2026-12-05T12:18:03.8981494Z ok 231 - UX-BETA-001 · §9 · descarga JSON desde Proyecto ▾ con el mismo exportador; confirma y no duplica en la cabecera
+2026-12-05T12:18:49.4840868Z ok 232 - Ferrow · opciones: profesional elige, cliente simula con imagen, partidas y total; vista previa = ZIP sin red; revalidación
+2026-12-05T12:19:00.2216503Z ok 233 - idioma del panel R02-A · 1440x900: EN sin español, ES/EN sin chino, ZH en chino; guardar y deshacer intactos
+2026-12-05T12:19:06.7240164Z ok 234 - idioma del panel R02-A · 390x844: EN sin español, ES/EN sin chino, ZH en chino; guardar y deshacer intactos
+2026-12-05T12:19:11.3709886Z ok 235 - R02-A preserves an expanded ceiling panel through a synchronous editor refresh
+2026-12-05T12:19:16.1709266Z ok 236 - teclado, foco y cambio de proyecto en EN: el resumen se abre con el teclado; otro proyecto conserva el idioma y traduce sus nombres
+2026-12-05T12:19:25.7766601Z ok 237 - activación: posible interferencia sobre el recorrido del pasillo; nada se escribe, ningún estado cambia, nada bloquea
+2026-12-05T12:19:36.2049118Z ok 238 - rendimiento y caché: renders sucesivos no recalculan rutas; cambiar la geometría invalida y avisa; consultar de nuevo recalcula una vez
+2026-12-05T12:19:42.1892287Z ok 239 - sin recorrido verificable: un elemento en la cocina (recorrido aéreo) → «No evaluado»
+2026-12-05T12:19:49.2081062Z ok 240 - cambio de proyecto: el resultado anterior no se muestra para otro proyecto
+2026-12-05T12:19:56.5394496Z ok 241 - convivencia con el editor: tras consultar, editar y guardar funcionan igual; el resultado caduca; deshacer intacto
+2026-12-05T12:20:01.5961369Z ok 242 - desactivación: sin el módulo orientativo, la sección de techo funciona igual y no aparece el bloque
+2026-12-05T12:20:18.3328136Z ok 243 - R03 holguras · 1440x900
+2026-12-05T12:20:31.7384511Z ok 244 - R03 holguras · 390x844
+2026-12-05T12:21:14.7162710Z ok 245 - Render IA · catálogo y descargas 2K/4K desde la misma vista (1536×1024)
+2026-12-05T12:22:02.6786183Z ok 246 - Render IA · catálogo y descargas 2K/4K desde la misma vista (1920×1080)
+2026-12-05T12:23:22.1528275Z ok 247 - §8.3 · P10: dato comprobable, vista y vídeo vigentes, cliente sintético, identidad, ayuda editar/aceptar/descartar, nota interna excluida, archivo = vista previa
+2026-12-05T12:23:31.8513119Z ##[error]The operation was canceled.

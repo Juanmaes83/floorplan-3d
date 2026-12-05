@@ -128,6 +128,15 @@ Ejecución local, un archivo cada vez: Chromium 1243 y Node 22.23.5, sobre `d7eb
 
 **CI de #345 sobre `d7eb1889` (de Codex):** 36 workflows en verde. Las 123 comprobaciones dan 122 en verde y 1 omitida (`full-regression`). [Consolidation regression 47508910231](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47508910231) en verde.
 
+**CI de esta rama sobre `8f16f4c9`** ([Consolidation regression 47515477246](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47515477246)), con la evidencia y el commit de AP-01 encima de `d7eb1889`:
+
+| Intento | Resultado |
+|---|---|
+| 1 | **25 de 26 trabajos en verde**: `guard` y los 24 shards `historical`, incluidos `pelicula-efectos`, `ferrow-apertura`, `ferrow-render-capitulos`, `render-estancia` y `gesture-labs-v2`. `contract` se **canceló al agotar `timeout-minutes: 45`** (11:38:19 → 12:23:37), con 322 `ok` y **ningún `not ok`**. Iba en el subtest 248 del segundo bloque ([extracto](ci/contract-47515477246-intento1.txt)) |
+| 2 (reintento solo de `contract`) | **Verde en 38 min 15 s**: 73/73 y 271/271, 0 fallos ([extracto](ci/contract-47515477246-intento2.txt)). Run completo: **success** |
+
+La cancelación fue por la variación de duración del runner, no por un fallo. Sobre `d7eb1889`, el `contract` de Codex pasó en 41 min 50 s. El límite de 45 minutos se queda corto, pero cambiarlo es infraestructura de Codex, así que aquí no se toca.
+
 ## Cómo reproducir
 
 ```bash
