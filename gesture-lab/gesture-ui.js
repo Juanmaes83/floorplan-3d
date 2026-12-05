@@ -1,5 +1,5 @@
 /* RUBIK SOTA · Gesture Labs V2 · «Presentación con gestos» (EN ENSAYO; candidata para revisión, no publicada).
-   Solo se carga con ?gesture-lab=1 (index.html); sin ese parámetro RUBIK no cambia.
+   Se carga al abrir P11 o mediante el acceso de ensayo ?gesture-lab=1 (index.html).
    Recorrido (encargo V2, §2), siempre sobre el MISMO proyecto y la MISMA revisión guardada, confirmada al abrir por la
    persistencia de RUBIK (FloorPlanApp.persistence.requireSaved); si no se puede confirmar, la presentación no empieza, lo
    explica y permite reintentar o volver:
@@ -346,7 +346,7 @@
   });
   async function demo() { const ex = document.getElementById('welcomeExample'); if (ex) { ex.click(); await sleep(900); } open({ origin: 'home' }); }
 
-  // ── Presencia en RUBIK (solo con ?gesture-lab=1): Entregar · P11 (ficha propia, en el producto) y P1; Home; lanzador ──
+  // ── Accesos adicionales del laboratorio, reservados al enlace de ensayo ──
   function injectP1() { const card = document.querySelector('#professionalWorkspace [data-entrega-code="P1"]'); if (!card || card.querySelector('#glFromP1')) return;
     const host = card.querySelector('button:not(.perla-card-selector)')?.parentElement || card.querySelector('.body') || card;
     const b = el('button', { type: 'button', class: 'btn', id: 'glFromP1', 'data-route': 'gesture-lab-p1' }, null, 'Presentar con gestos (en ensayo)'); host.append(b); b.onclick = () => open({ origin: 'P1' }); }
@@ -359,9 +359,11 @@
     el('p', { class: 'ai-service-not' }, more, 'No graba ni guarda imagen; la cámara es opcional y se apaga al salir.');
     el('p', { class: 'ai-service-limits' }, more, 'En ensayo: gestos validados con entrada sintética; falta la prueba con cámara física. Necesita HTTPS para la cámara.');
     const b = el('button', { type: 'button', class: 'btn ai-service-go', id: 'welcomeAI-gesture-presentation' }, li, 'Ver la demo con la vivienda de ejemplo'); b.onclick = () => demo(); }
-  let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; injectP1(); injectHome(); }); }).observe(document.body, { childList: true, subtree: true });
-  injectP1(); injectHome();
-  const launch = el('button', { type: 'button', class: 'btn gl-launch', id: 'gestureLabOpen' }, document.body, 'Presentar con gestos · laboratorio'); launch.onclick = () => open({ origin: 'launcher' });
+  if (new URLSearchParams(location.search).get('gesture-lab') === '1') {
+    let q = false; new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; injectP1(); injectHome(); }); }).observe(document.body, { childList: true, subtree: true });
+    injectP1(); injectHome();
+    const launch = el('button', { type: 'button', class: 'btn gl-launch', id: 'gestureLabOpen' }, document.body, 'Presentar con gestos · laboratorio'); launch.onclick = () => open({ origin: 'launcher' });
+  }
 
   // Gancho de ensayo: fotogramas SINTÉTICOS (rotulado; no simula una cámara real) y lectura del estado.
   window.RubikGestureLab = { open, demo, feed: (lm, t, meta) => onGesture(lm, t, meta), synthetic: G.syntheticHand, params: G.PARAMS,

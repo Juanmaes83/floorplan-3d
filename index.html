@@ -552,6 +552,7 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <!-- The editor markup carries its original (Chinese) labels and is translated by script; until that has run, nothing
      is painted, so the first frame is never in the wrong language. If a script fails, the page shows after 3 s anyway. -->
 <style>html:not(.lang-ready) body{visibility:hidden;animation:lang-ready-fallback 0s 3s forwards}@keyframes lang-ready-fallback{to{visibility:visible}}</style>
+<link rel="stylesheet" href="css/pelicula-efectos.css">
 </head>
 <body>
 <div class="app">
@@ -833,12 +834,28 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <script src="js/revision-compare-core.js"></script>
 <script src="js/variants-compare-adapter.js"></script><script src="js/story-layers-core.js"></script><script src="js/story-proposal-core.js"></script><script src="js/story-assist-core.js"></script><script src="js/story-layers-ui.js" defer></script>
 <script>
-if(new URLSearchParams(location.search).get('gesture-lab')==='1')addEventListener('DOMContentLoaded',()=>{
-  const css=document.createElement('link');css.rel='stylesheet';css.href='gesture-lab/gesture.css';document.head.append(css);
-  const core=document.createElement('script');core.src='gesture-lab/gesture-core.js';
-  core.onload=()=>{const ui=document.createElement('script');ui.src='gesture-lab/gesture-ui.js';document.body.append(ui);};
-  document.body.append(core);
-});
+(()=>{
+  let loading, styled=false;
+  const load=(node,path)=>new Promise((resolve,reject)=>{
+    node.onload=resolve;
+    node.onerror=()=>{node.remove();reject(new Error(path));};
+    if(node.tagName==='LINK'){node.rel='stylesheet';node.href=path;}else node.src=path;
+    document.head.append(node);
+  });
+  window.RubikLoadGestureLab=()=>{
+    loading||=(async()=>{
+      if(!styled){await load(document.createElement('link'),'gesture-lab/gesture.css');styled=true;}
+      if(!window.RubikGestureCore)await load(document.createElement('script'),'gesture-lab/gesture-core.js');
+      if(!window.RubikGestureLab)await load(document.createElement('script'),'gesture-lab/gesture-ui.js');
+      if(!window.RubikGestureLab)throw new Error('Gesture Labs');
+      return window.RubikGestureLab;
+    })().catch(error=>{loading=null;throw error;});
+    return loading;
+  };
+  if(new URLSearchParams(location.search).get('gesture-lab')==='1'){
+    addEventListener('DOMContentLoaded',()=>window.RubikLoadGestureLab().catch(()=>{}),{once:true});
+  }
+})();
 </script>
 <!-- R02-A · techos y elementos altos (EXPERIMENTAL, integración pendiente de GO): núcleo #193/#203, contrato candidato x-r02a-ceiling, puente #217 y su panel -->
 <script src="js/r02a-donor-extracts.js"></script>
@@ -6689,6 +6706,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- BP-DP · Blueprint 3D y Despiece 3D para Entregar. -->
 <script type="module" src="bpdp/runtime/entregar.js"></script>
 <script src="js/rubik-final-core.js"></script><script src="js/rubik-final-titulos.js"></script><script src="js/rubik-final-dibujo.js"></script><script src="js/rubik-final-dibujo-ui.js"></script><script src="js/studio-hero-ui.js"></script>
+<script src="js/pelicula-efectos-core.js"></script><script src="js/pelicula-efectos-ui.js"></script>
 <script src="js/professional-workspace-ui.js"></script>
 <script src="js/perla-editor-ui.js"></script>
 <script src="js/perla-entregar-ui.js"></script>
@@ -6748,7 +6766,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- OP-10 · «Entregar → Escena para Blender»: captura de solo lectura de la vista 3D → GLB + manifiesto en un ZIP local.
      Sin red, sin texturas ni fotos, sin cambios en el proyecto (candidata de integración; ver docs/integration/OP10-BLENDER-HANDOFF.md). -->
 <link rel="stylesheet" href="css/scene-export.css">
-<script src="js/scene-capture-core.js"></script><script src="js/scene-delivery-core.js"></script><script src="js/scene-export-ui.js"></script><script src="js/blender-review-core.js"></script><script src="js/blender-review-ui.js"></script><script src="js/render-flow-ui.js"></script>
+<script src="js/scene-capture-core.js"></script><script src="js/material-tokens-core.js"></script><script src="js/scene-site-core.js"></script><script src="js/scene-delivery-core.js"></script><script src="js/scene-export-ui.js"></script><script src="js/blender-review-core.js"></script><script src="js/blender-review-ui.js"></script><script src="js/render-flow-ui.js"></script>
 <!-- R03 · Armarios paramétricos (activación R03-I1, experimental): «Interior del armario…» en el editor. El interior se
      guarda solo en extensions['x-r03-cabinet']; medidas supuestas, no de fabricante; no es fabricación ni presupuesto.
      Lista de módulos fijada por las pruebas I1 (tests/r03-integration-core.test.cjs) y A4 (tests/r03-cabinet-audit.test.cjs). -->
