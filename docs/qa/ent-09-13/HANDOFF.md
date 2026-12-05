@@ -16,6 +16,52 @@ PR en borrador: [Juanmaes83/floorplan-3d#344](https://github.com/Juanmaes83/floo
 
 - **Fuera del alcance de este corte:** fusión, despliegue, activación, migración o gasto. No se ha hecho ninguna llamada real al proveedor de imagen. La revisión de aceptación y la fusión corresponden a Codex y Juanma.
 
+## Actualización · G7 de Codex sobre `927212ff` (procedencia de la paleta y reapertura de Render)
+
+[Informe de Codex](G7-CODEX-PROCEDENCIA-Y-RETORNO.md). Su corrección `3e3580fa637f3cf6708041d024dc4e9b516073b4` es hija directa de `927212ff` y entra en #344 por avance rápido, sin cambios. Sobre ella, este corte añade la acreditación en móvil y EN y cierra un rojo de sincronización que apareció al repetir las regresiones.
+
+| Criterio | Antes (código de `927212ff`) | Después |
+|---|---|---|
+| Cambiar de proyecto mientras P5 convierte el tablero en imagen | La paleta de A entra en B **como vigente** (misma revisión). G7-1b falla: «la paleta que se está convirtiendo no entra en B». | P5 fija el destino al pulsar «Añadir a la entrega». Si cambia el proyecto, la planta o la revisión, el alta se cancela con aviso y la entrega de B queda intacta. |
+| Cerrar y reabrir Render durante la vuelta a 2D | La galería nueva toma el visor aún en 3D. El cierre anterior lo suspende y el diálogo se queda en «Abriendo la vista 3D…». G7-3b falla: «la apertura espera al retorno anterior». | La apertura espera al retorno anterior y comprueba que siguen el mismo proyecto, planta y área. Se abre una galería con tarjetas y el visor en 3D; al cerrar vuelve a 2D. |
+| Captura o variante nueva de fachada | Ya corregido en G7-3 (`22b8960a`). | Las siete comprobaciones son de la imagen nueva: 0 marcadas, «Aprobar y añadir» desactivado. |
+
+**Escritorio y móvil, ES y EN.** Nuevo caso `G7 · <contexto>` en `tests/ent-g7-correcciones.browser.test.cjs`. Recorre los tres criterios con la interfaz real: P5 con toques en móvil, Render cerrado mientras vuelve a 2D y reabierto, y fachada capturada, aprobada y recapturada. Sin `QA_ALL` corre en móvil EN; con `QA_ALL=1` corre también en escritorio EN y móvil ES. El paso G7 del workflow propio usa ahora `QA_ALL=1`. G7-1b y G7-3b cubren el escritorio ES.
+
+**Rojo de sincronización en `c2-render-estancia` C2-F.**
+- En la tanda local sobre `3e3580fa`, C2-F agotó sus 900 s en «3 · volver y cerrar Render».
+- Repetido en solitario, falló 2 de 7 veces (3 de 8 contando la tanda). Con el mismo código de prueba sobre `927212ff` pasó 7 de 7.
+- Con trazas de `close`/`showModal` del diálogo se vio la causa. Render se cierra con Esc y emite `rubik:render-flow-restored` con `{moved:true}` 1 ms después, igual en las dos cabezas. Pero la prueba registraba su escucha con un `page.evaluate` sin esperar y pulsaba Esc a continuación. Chromium puede atender la tecla antes que el `evaluate` pendiente, y el evento llegaba antes que la escucha.
+- Corrección en la prueba: la escucha se registra y se espera **antes** de pulsar Esc. La aserción `{moved:true}` no cambia.
+- Resultado: 8 de 8, y la consolidación de CI de `3e3580fa` ya pasaba.
+
+**CI de `3e3580fa` en la PR.** 33 workflows, todos en verde salvo [NAV3D V1 · `walk-controls-vs-master`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47510293933/job/145643759934). Diagnóstico de infraestructura, no de 09/13:
+- Falla la prueba «desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900» en HEAD y pasa en master. Sus 18 pasos registrados pasan («Pasos nuevos rotos: 0»); cae una aserción interna del caso.
+- El mismo caso, con el mismo patrón, ya falló en tres ramas sin relación con 09/13: [`codex/pdf-inspection`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46858418400/job/143380937655), [`claude/integracion-cabecera-entregar`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/46064371308/job/140726113535) y [`claude/nav3d-empezar-aqui`](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47116175992/job/144287675163).
+- En `927212ff` el mismo workflow pasó. El delta `927212ff..3e3580fa` no toca el recorrido 3D.
+- No se ha cambiado la prueba. El artefacto `nav3d-walk-controls-3e3580fa…` está en el run.
+
+**Alcance de lo simulado.**
+- La IA de fachada usa `/api/render` interceptado con modelo `simulado-prueba`.
+- El enlace P7 usa las funciones reales `api/share.js` y `api/view.js` sobre un almacén Blob en memoria, con su límite de 4 MB.
+- No se ha hecho ninguna llamada al proveedor ni a Vercel Blob.
+
+**Entrega ya enviada.** La QA conjunta (`ent-qa-paleta-fachada`, cuatro contextos) comprueba que, tras cambiar la revisión, mantener y quitar una pieza, la copia HTML enviada y el enlace publicado conservan su revisión y sus piezas.
+
+**Pruebas sobre `3e3580fa` y la cabeza final** (Chromium 1243, Linux, `QA_ALL=1`):
+
+| Suite | Resultado |
+|---|---|
+| `delivery-pieces-core` · `ent13-render-scene` | 6/6 · 2/2 |
+| `ent-g7-correcciones` (G7-1, G7-1b, G7-2, G7-3b, G7-3 y móvil EN, escritorio EN, móvil ES) | 8/8 |
+| `ent09-paleta-entrega` · `ent13-fachada-entrega` | 4/4 · 5/5 |
+| `ent-qa-paleta-fachada` (escritorio ES/EN, móvil EN/ES) | 4/4 |
+| `project-dossier` · `c2-render-cruzado` · `no-chinese-display` | 3/3 · 6/6 · 7/7 |
+| `c2-render-estancia` | 7/8 en la tanda con C2-F bloqueado; tras la corrección, C2-F 8 de 8 en solitario |
+| Guardas de CI: cobertura, inventario, `observe` y `prove-workflows` | 0 sin cubrir · 46 workflows y 423 pruebas sin dueños sin resolver · 45 contratos preservados |
+
+Evidencia en [`evidencia/g7-codex/`](evidencia/g7-codex/): TAP del «antes» (`g7-antes-927212ff.tap`) y del «después», traza del bloqueo de C2-F y las repeticiones, y capturas `g7-matriz-*-fachada-recaptura.png` con la fachada recapturada pendiente.
+
 ## Actualización G7 · correcciones de la revisión de Codex (05/12/2026)
 
 Revisión de Codex sobre `d63df1aaedd016335173e20f2f1ff8fcac9bd2db` ([informe](https://github.com/Juanmaes83/floorplan-3d/blob/72477f078337982815ad9f0c3c21c9e2087ff15e/docs/qa/ent-09-13/REVISION-CODEX-2026-12-05.md#correcciones-antes-de-la-revisi%C3%B3n-final)). Se cierran los cuatro puntos sobre la misma base `133c3a09`. Cada fallo de producto tiene una regresión dirigida en `tests/ent-g7-correcciones.browser.test.cjs`, que se ejecutó primero contra el código anterior (falla) y después contra la corrección (pasa).
@@ -241,7 +287,7 @@ En `evidencia/`, generada por las rutas de arriba. Todas las capturas se han rev
 
 ## Siguiente acción
 
-Revisión G7 por Codex sobre el SHA final que figura en la PR. La aceptación y la fusión corresponden a Codex y Juanma. Para validar la generación real de fachada con el proveedor hace falta autorizar el gasto de **una** llamada y repetir la ruta manual de 13 con el código del Render IA.
+Revisión G7 por Codex sobre el SHA final que figura en la PR. Codex compone con Ferrow cuando entre #345 y lleva la fusión. La aceptación y la fusión corresponden a Codex y Juanma. Para validar la generación real de fachada con el proveedor hace falta autorizar el gasto de **una** llamada y repetir la ruta manual de 13 con el código del Render IA.
 
 **NOT_RUN en G7:**
 - generación real con el proveedor (requiere autorización de gasto);
