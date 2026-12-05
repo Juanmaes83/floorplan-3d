@@ -15,6 +15,8 @@
  const lead=el('p',{id:'seLead',class:'se-lead'},wrap),facts=el('ul',{class:'se-facts'},wrap);
  const status=el('p',{id:'seStatus',class:'se-status',role:'status','aria-live':'polite'},wrap),detail=el('div',{class:'se-detail'},wrap);
  const actions=el('div',{class:'se-actions'},wrap),primary=el('button',{type:'button',class:'btn primary',id:'sePrimary'},actions),secondary=el('button',{type:'button',class:'btn',id:'seSecondary'},actions);
+ const prepareAgain=el('button',{type:'button',class:'btn',hidden:''},actions);
+ prepareAgain.onclick=()=>prepare();
  let state='idle',abort=null,result=null,error=null;
  const stage={loading:tx('Esperando a que la vista 3D termine de cargar los muebles…','Waiting for the 3D view to finish loading furniture…','等待 3D 视图加载完家具…'),moving:tx('Esperando a que termine el movimiento de cámara o puertas…','Waiting for the camera or doors to stop moving…','等待相机或门停止移动…'),settling:tx('Comprobando que la escena está estable…','Checking that the scene is stable…','正在确认场景已稳定…')};
 
@@ -33,7 +35,7 @@
   title.textContent=tx('Escena para Blender','Scene for Blender','Blender 场景');
   lead.textContent=tx('Descarga la vivienda tal como se ve en la vista 3D, lista para abrir en Blender con sus medidas, materiales e identificadores.','Download the home as shown in the 3D view, ready to open in Blender with its dimensions, materials and identifiers.','按 3D 视图中的样子下载住宅，可在 Blender 中打开，保留尺寸、材质和标识。');
   facts.replaceChildren();for(const t of [tx('Incluye: muros, suelos, huecos, muebles, luminarias, la cámara actual y la luz del visor.','Includes: walls, floors, openings, furniture, light fixtures, the current camera and the viewer light.','包含：墙体、地面、门窗洞口、家具、灯具、当前相机和查看器光照。'),tx('No incluye fotos, texturas ni imágenes del proyecto: las superficies con textura viajan con su color.','Excludes project photos, textures and images: textured surfaces travel as their colour.','不包含项目照片、纹理或图像：带纹理的表面仅保留其颜色。'),tx('Se prepara en este navegador. No se envía nada y el proyecto no cambia.','Prepared in this browser. Nothing is sent and the project does not change.','在此浏览器中准备，不会发送任何内容，项目也不会改变。')])el('li',{},facts,t);
-  detail.replaceChildren();primary.hidden=false;secondary.hidden=false;primary.disabled=false;dlg.dataset.state=state;
+  detail.replaceChildren();primary.hidden=false;secondary.hidden=false;prepareAgain.hidden=true;primary.disabled=false;dlg.dataset.state=state;
   secondary.textContent=tx('Cerrar','Close','关闭');secondary.onclick=()=>dlg.close();
   if(state==='idle'||state==='no3d'){
    const ok=is3d();state=ok?'idle':'no3d';dlg.dataset.state=state;
@@ -59,8 +61,9 @@
    el('li',{},pl,hasScript?tx('Preparación completa con el script incluido: añade el sol, el cielo y las luces del visor. Instrucciones en LEEME.txt.','Full preparation with the included script: adds the viewer sun, sky and lights. Instructions in LEEME.txt.','使用附带脚本完整准备：添加查看器的太阳、天空和灯光。说明见 LEEME.txt。')
     :tx('La preparación completa no se pudo incluir esta vez; la importación directa funciona igual.','Full preparation could not be included this time; direct import works the same.','本次未能包含完整准备脚本；直接导入仍可正常使用。'));
    if(m.fallbacks.assetErrors.length)el('p',{class:'se-note'},detail,tx(`${m.fallbacks.assetErrors.length} modelo(s) no se pudieron cargar y van con su representación genérica.`,`${m.fallbacks.assetErrors.length} model(s) could not load and travel as their generic representation.`,`${m.fallbacks.assetErrors.length} 个模型无法加载，将以通用表示导出。`));
-   if(stale){primary.textContent=tx('Volver a preparar','Prepare again','重新准备');primary.onclick=prepare;}
-   else{primary.textContent=tx('Descargar ZIP','Download ZIP','下载 ZIP');primary.onclick=download;secondary.textContent=tx('Volver a preparar','Prepare again','重新准备');secondary.onclick=prepare;}
+   const againLabel=tx('Preparar de nuevo','Prepare again','重新准备');
+   if(stale){primary.textContent=againLabel;primary.onclick=prepare;}
+   else{primary.textContent=tx('Descargar ZIP','Download ZIP','下载 ZIP');primary.onclick=download;prepareAgain.textContent=againLabel;prepareAgain.hidden=false;}
   }else if(state==='error'||state==='cancelled'){
    status.textContent=state==='cancelled'?tx('Preparación cancelada. No se ha generado nada.','Preparation cancelled. Nothing was generated.','已取消准备，未生成任何内容。'):error;
    if(state==='error'&&error.hint)el('p',{class:'se-note'},detail,error.hint);
