@@ -19,7 +19,11 @@
  const W=1600,H=1100,INK='#1f2326',MUTED='#5b6266',PAPER='#ffffff',RULE='#d5d9db',ACCENT='#2b3034';
  // Preparation per project (entryId), this tab only: the reference never reaches storage unless included.
  const prep=new Map();
- const blank=()=>({image:null,canvas:null,pixels:null,samples:[],includeRef:false,room:null,board:null,seq:0});
+ const blank=()=>({image:null,canvas:null,pixels:null,samples:[],includeRef:false,room:null,board:null,origin:null,kept:null,seq:0});
+ // Provenance of the board: the project and revision it was composed in. Another revision makes it pending until the
+ // professional regenerates it or decides to keep it (that decision is recorded and the origin revision stays).
+ const vc=()=>window.FloorPlanDeliveryPiecesUI.versionCode();
+ const boardState=s=>!s.board||!s.origin?'none':s.origin.projectId!==app.project.id?'other-project':s.origin.versionCode===vc()?'current':s.kept?.versionCode===vc()?'kept':'stale';
  const cur=()=>{if(!prep.has(app.entryId))prep.set(app.entryId,blank());return prep.get(app.entryId);};
  const included=s=>s.samples.filter(x=>x.include);
  function fit(ctx,text,max){text=String(text||'');if(ctx.measureText(text).width<=max)return text;let t=text;while(t.length>1&&ctx.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…';}
@@ -72,7 +76,7 @@
   el('p',tx('Abre una imagen de referencia y toca sobre ella para tomar muestras. Nombra las que quieras enseñar (hasta seis), indica su uso y, si quieres, asócialas a una superficie o producto de tu catálogo. La imagen se queda en este navegador para preparar la paleta y solo sale en la entrega si marcas «Incluir la imagen de referencia».','Open a reference image and tap it to take samples. Name the ones you want to show (up to six), set their use and, if you want, link them to a surface or a product of your catalogue. The image stays in this browser to prepare the palette and only goes in the delivery if you tick «Include the reference image».'),root,'ai-render-note');
   draw();}
  function setStatus(t){const n=root?.querySelector('#paletteStatus');if(n)n.textContent=t;}
- function invalidate(){const s=cur();s.board=null;const pv=root?.querySelector('#palettePreview');if(pv)pv.remove();const add=root?.querySelector('#paletteAdd');if(add)add.disabled=true;}
+ function invalidate(){const s=cur();s.board=null;s.origin=null;s.kept=null;root?.querySelector('#paletteStale')?.remove();const pv=root?.querySelector('#palettePreview');if(pv)pv.remove();const add=root?.querySelector('#paletteAdd');if(add)add.disabled=true;}
  function draw(){if(!root)return;const s=cur();for(const n of [...root.children].slice(2))n.remove();
   const rowA=el('div',undefined,root,'palette-row');
   const roomL=el('label',undefined,rowA);el('span',tx('Estancia','Room')+' ',roomL);const roomS=el('select',undefined,roomL);roomS.id='paletteRoom';
@@ -100,9 +104,17 @@
   if(s.image){const ref=el('label',undefined,root,'palette-include-ref'),cb=el('input',undefined,ref);cb.type='checkbox';cb.id='paletteIncludeRef';cb.checked=s.includeRef;el('span',' '+tx('Incluir la imagen de referencia en la entrega (se reduce y se le quitan los metadatos)','Include the reference image in the delivery (resized, metadata removed)'),ref);cb.onchange=()=>{s.includeRef=cb.checked;invalidate();};}
   const st=el('p','',root,'ai-render-status');st.id='paletteStatus';st.setAttribute('role','status');
   const row=el('div',undefined,root,'tour-video-actions');const see=btn(tx('Ver el tablero','Preview the board'),row);see.id='palettePreviewBtn';see.onclick=preview;
-  const add=btn(tx('Añadir a la entrega','Add to the delivery'),row,'btn primary');add.id='paletteAdd';add.disabled=!s.board;add.onclick=addToDelivery;
+  const add=btn(tx('Añadir a la entrega','Add to the delivery'),row,'btn primary');add.id='paletteAdd';add.onclick=addToDelivery;
+  const bs=boardState(s);add.disabled=!(bs==='current'||bs==='kept');
+  if(bs==='stale'||bs==='kept'||bs==='other-project')staleNotice(s,bs,row);
   if(s.board){const img=el('img',undefined,root,'moodboard-preview');img.id='palettePreview';img.src=s.board.toDataURL('image/png');img.alt=tx('Tablero de la paleta propuesta','Proposed palette board');}
   check();}
+ function staleNotice(s,bs,row){const box=el('div',undefined,root,'palette-stale');box.id='paletteStale';box.dataset.board=bs;box.setAttribute('role','alert');row.before(box);
+  if(bs==='other-project'){el('p',tx('Este tablero se preparó en otro proyecto. Vuelve a componerlo aquí.','This board was prepared in another project. Compose it again here.'),box);}
+  else if(bs==='kept')el('p',tx(`Decidiste mantener este tablero, compuesto con la versión ${s.origin.versionCode}, tras revisar la versión ${s.kept.versionCode}. Se añadirá con su versión de origen y esa decisión.`,`You decided to keep this board, composed with version ${s.origin.versionCode}, after reviewing version ${s.kept.versionCode}. It will be added with its origin version and that decision.`),box);
+  else el('p',tx(`Este tablero se compuso con la versión ${s.origin.versionCode} del proyecto, que ha cambiado después (versión ${vc()}). Revísalo antes de añadirlo: regénéralo con la versión actual o mantenlo tal como está.`,`This board was composed with project version ${s.origin.versionCode}, which has changed since (version ${vc()}). Review it before adding it: regenerate it with the current version or keep it as it is.`),box);
+  const acts=el('div',undefined,box,'tour-video-actions');const re=btn(tx('Regenerar el tablero','Regenerate the board'),acts,'btn primary');re.id='paletteRegenerate';re.onclick=preview;
+  if(bs==='stale'){const k=btn(tx('Mantener este tablero','Keep this board'),acts);k.id='paletteKeep';k.onclick=()=>{s.kept={versionCode:vc(),at:new Date().toISOString()};draw();};}}
  function check(){const s=cur();if(!s.image&&!s.samples.length){setStatus(tx('Abre una imagen de referencia para empezar.','Open a reference image to start.'));return false;}
   const v=P.validatePalette(s.samples);if(v.ok){setStatus(tx(`${v.included.length} de ${s.samples.length} muestras incluidas. Revisa el tablero y añádelo a la entrega.`,`${v.included.length} of ${s.samples.length} samples included. Review the board and add it to the delivery.`));return true;}
   setStatus(v.errors.includes('none')?tx('Marca «Incluir» en las muestras que quieras enseñar (hasta seis).','Tick «Include» on the samples you want to show (up to six).'):v.errors.includes('unnamed')?tx('Pon nombre a cada muestra incluida.','Name every included sample.'):tx('Como máximo seis muestras incluidas.','At most six included samples.'));return false;}
@@ -117,12 +129,13 @@
   const color=P.sampleAt(s.pixels,s.canvas.width,s.canvas.height,x,y,4);if(!color)return;
   s.samples.push({id:'s'+(s.seq++),color,x:x/s.canvas.width,y:y/s.canvas.height,name:'',use:'other',note:'',include:included(s).length<P.LIMITS.swatches,origin:'sampled',product:null});invalidate();draw();
   root.querySelector(`[data-sample-name="${s.samples.length-1}"]`)?.focus({preventScroll:true});}
- async function preview(){if(!check())return null;const s=cur();s.board=await compose(s);draw();root.querySelector('#palettePreview')?.scrollIntoView({block:'nearest'});return s.board;}
- async function addToDelivery(){const s=cur(),entry=app.entryId;if(!s.board||!check())return;const add=root.querySelector('#paletteAdd');add.disabled=true;
+ async function preview(){if(!check())return null;const s=cur(),origin={projectId:app.project.id,entryId:app.entryId,versionCode:vc(),composedAt:new Date().toISOString()};s.board=await compose(s);s.origin=origin;s.kept=null;draw();root.querySelector('#palettePreview')?.scrollIntoView({block:'nearest'});return s.board;}
+ async function addToDelivery(){const s=cur(),entry=app.entryId;if(!s.board||!check())return;const bs=boardState(s);if(bs!=='current'&&bs!=='kept'){draw();return;}const add=root.querySelector('#paletteAdd');add.disabled=true;
   try{const board=await new Promise(r=>s.board.toBlob(r,'image/png'));const images=[{blob:board,role:'board',width:W,height:H}];
    if(s.includeRef&&s.image){const r=await referenceBlob(s.image);images.push({blob:r.blob,role:'reference',width:r.width,height:r.height});}
    const room=s.room||tx('Toda la vivienda','The whole home');
-   const piece=await window.FloorPlanDeliveryPiecesUI.add({kind:'palette',title:tx('Paleta propuesta · ','Proposed palette · ')+room,room,swatches:included(s).map(x=>({...x})),images});
+   const piece=await window.FloorPlanDeliveryPiecesUI.add({kind:'palette',title:tx('Paleta propuesta · ','Proposed palette · ')+room,room,swatches:included(s).map(x=>({...x})),images,
+    versionCode:s.origin.versionCode,...(bs==='kept'?{verifiedVersion:s.kept.versionCode,keptAt:s.kept.at}:{})});
    if(app.entryId!==entry)return;setStatus(tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Materiales y acabados».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Materials and finishes».'));
    window.toast?.(tx('Paleta añadida a la entrega.','Palette added to the delivery.'),3000);root.dataset.lastPiece=piece.id;}
   catch(e){setStatus(e.message||String(e));add.disabled=false;}}
