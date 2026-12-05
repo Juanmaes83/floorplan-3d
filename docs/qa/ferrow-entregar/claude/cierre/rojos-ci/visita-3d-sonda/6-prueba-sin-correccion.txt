@@ -8,9 +8,9 @@ not ok 1 - §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pa
   failureType: 'testCodeFailure'
   error: |-
     capturado de nuevo, la capa no sigue en pausa
-    
+
     true !== false
-    
+
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   expected: false

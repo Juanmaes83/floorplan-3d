@@ -1,5 +1,5 @@
 HEAD 8203d09b20cf757362a747f5b7ffb4bc3143533f · árbol c4e6d1e0af427b0eea17c492440339db6470af64 · inicio 2026-12-04T21:26:10Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
-tests/a0-browser-residuals.browser.test.cjs rc=0 93s # pass 21 # fail 0 # skipped 0 
-tests/consolidacion-transversal.browser.test.cjs rc=0 31s # pass 3 # fail 0 # skipped 0 
-tests/language-home-navigation.browser.test.cjs rc=0 97s # pass 7 # fail 0 # skipped 0 
+tests/a0-browser-residuals.browser.test.cjs rc=0 93s # pass 21 # fail 0 # skipped 0
+tests/consolidacion-transversal.browser.test.cjs rc=0 31s # pass 3 # fail 0 # skipped 0
+tests/language-home-navigation.browser.test.cjs rc=0 97s # pass 7 # fail 0 # skipped 0
 FIN 2026-12-04T21:29:51Z

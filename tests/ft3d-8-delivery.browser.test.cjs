@@ -369,6 +369,8 @@ test('mobile 390x844 · delivery steps usable without horizontal scroll',{timeou
   assert.equal(await noVideo.locator('#hitos-nota').innerText(),'Cronología del plan. Las fechas de cada fase están en «Ver fases del plan completo».');
   const items=await noVideo.locator('#hitos li').allInnerTexts();assert.ok(items.length>=2&&items.length<=4,items.join('|'));assert.match(items.at(-1),/Fin previsto de los trabajos/);
   assert.equal(await noVideo.locator('#hitos a').getAttribute('href'),'#fases-plan');
+  // Bring the preview on screen before waiting for a stable element inside its iframe.
+  await page.locator('#clientPreview').scrollIntoViewIfNeeded();
   await noVideo.locator('#hitos').scrollIntoViewIfNeeded();await elShot(noVideo.locator('#hitos'),'hitos-sin-video-390.png');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal scroll');
   await elShot(page.locator('#step3'),'11-movil-marca.png');await elShot(page.locator('#step5'),'12-movil-entrega.png');

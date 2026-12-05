@@ -1,4 +1,4 @@
 HEAD 942011dac92604e4823ef1213ef0c5e1e75423bf · árbol 1c2c9c18d02245f15a8ed00ecee57e0723526784 · inicio 2026-12-05T01:15:54Z
-tests/walk.browser.test.cjs rc=0 33s # pass 2 # fail 0 # skipped 0 
-tests/walk-controls.browser.test.cjs rc=0 166s # pass 8 # fail 0 # skipped 0 
+tests/walk.browser.test.cjs rc=0 33s # pass 2 # fail 0 # skipped 0
+tests/walk-controls.browser.test.cjs rc=0 166s # pass 8 # fail 0 # skipped 0
 FIN 2026-12-05T01:19:13Z
