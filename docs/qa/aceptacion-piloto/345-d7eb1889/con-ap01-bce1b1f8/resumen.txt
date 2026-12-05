@@ -1,0 +1,7 @@
+HEAD bce1b1f8a892cbe41e4fce316167c8dec9e39ba8 · árbol 58e1e58f3039c121d59fdadab95bd356106f4e0a · inicio 2026-12-05T11:35:38Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/pelicula-efectos-core.test.cjs rc=0 0s # pass 7 # fail 0 # skipped 0
+tests/pelicula-efectos.browser.test.cjs rc=0 27s # pass 4 # fail 0 # skipped 0
+tests/pelicula-efectos-zip.browser.test.cjs rc=0 41s # pass 1 # fail 0 # skipped 0
+tests/no-chinese-display.browser.test.cjs rc=0 43s # pass 7 # fail 0 # skipped 0
+tests/scene-site-core.test.cjs rc=0 0s # pass 9 # fail 0 # skipped 0
+FIN 2026-12-05T11:37:29Z

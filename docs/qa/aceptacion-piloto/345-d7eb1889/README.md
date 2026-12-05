@@ -16,7 +16,13 @@ Qué puede hacer hoy el profesional, qué recibe su cliente y qué impide comple
 | Arnés y fichas | `docs/qa/examen-cinco/` y `scripts/qa/examen-cinco/`, traídos sin cambios de `claude/qa-examen-cinco-proyectos@082f736f`. `construir.cjs --check`: «entradas y fichas al día» |
 | Entorno | Linux, Chromium 153.0.8010.12 de Playwright (`chromium-1243`, SwiftShader, con H.264) y Node 22.23.5. Locale POSIX salvo donde se dice `C.utf8` |
 
-Todo lo medido aquí se midió con el código de producto de `d7eb1889`. Los archivos de esta rama son `docs/` y `scripts/qa/`. La corrección de [AP-01](INCIDENCIAS.md#ap-01) va en el commit siguiente y se probó aparte.
+Todo lo de este documento se midió con el código de producto de `d7eb1889`, salvo la carpeta [`con-ap01-bce1b1f8/`](con-ap01-bce1b1f8/resumen.txt).
+
+| Commit de esta rama | Contenido |
+|---|---|
+| `0b0fc2a69fbe37ef3d0581246dd70506d9a1184b` (árbol `4d671cd9`) | Evidencia y arnés: solo `docs/` y `scripts/qa/`, sobre `d7eb1889`. El producto es idéntico a `d7eb1889` |
+| `bce1b1f8a892cbe41e4fce316167c8dec9e39ba8` (árbol `58e1e58f`) | **Corrección de [AP-01](INCIDENCIAS.md#ap-01)** con su regresión: `js/pelicula-efectos-core.js`, `js/pelicula-efectos-ui.js` y dos pruebas. Separado para que Codex decida si lo incorpora |
+| Commits posteriores | Solo `docs/`: esta actualización y el CI |
 
 ## Dictamen por recorrido
 
@@ -30,7 +36,7 @@ Todo lo medido aquí se midió con el código de producto de `d7eb1889`. Los arc
 | **Entregar → P11** Gesture Labs | **Aprobado** | sonda 24/24 × 2; prueba P11 desde la URL normal en verde |
 | **Entregar → P12** «Del mapa al 3D» y ZIP | **Aprobado con una incidencia baja** ([AP-01](INCIDENCIAS.md#ap-01), corregida aparte) | sonda; `pelicula-efectos` 4/4; `pelicula-efectos-zip` 1/1 |
 | **Entregar → P13** Villa Linde | **Aprobado** | sonda; `pelicula-efectos` 4/4 |
-| **Entregar → T1** «Cerrar» tras descargar | **Aprobado**, incluida la corrección de `d7eb1889` | sonda; `scene-export` 8/8; `pelicula-efectos-zip` 1/1 con la regresión nueva |
+| **Entregar → T1** «Cerrar» tras descargar | **Aprobado**, incluida la corrección de `d7eb1889` | sonda; `scene-export` 8/8; `pelicula-efectos-zip` 1/1, con la regresión del cierre tardío que añadió `d7eb1889` |
 | **Ferrow** apertura, Render ↔ capítulos, extras, hitos | **Aprobado** | `ferrow-apertura` 3/3 · `ferrow-render-capitulos` 1/1 · `proposal-options` 1/1 · `story-proposal` 4/4 · `ft3d-8-delivery` 6/6; los 4 MP4 aprobados, intactos y decodificados enteros |
 
 «En lo automatizado» significa los pasos A de [`RECORRIDOS.md`](../../examen-cinco/RECORRIDOS.md) (1–10). Los pasos M por caso (11–17: deshacer/rehacer, Presentar en móvil, Render y vídeo con los proyectos E1–E5, cronograma, EN y vídeo narrado único) **no se ejecutaron sobre las cinco entradas** y constan como NOT_RUN. Render, vídeo y Presentar sí se probaron con el proyecto de ejemplo; se indica en cada fila.
@@ -137,6 +143,6 @@ Las pruebas del navegador escriben en `qa-results/`. Esa carpeta se restaura des
 
 ## Siguiente acción
 
-1. **Codex** decide si incorpora a #345 el commit de AP-01. Sus cuatro archivos son `js/pelicula-efectos-core.js`, `js/pelicula-efectos-ui.js` y sus dos pruebas.
+1. **Codex** decide si incorpora a #345 el commit de AP-01, [`bce1b1f8`](https://github.com/Juanmaes83/floorplan-3d/commit/bce1b1f8a892cbe41e4fce316167c8dec9e39ba8) (árbol `58e1e58f`). Es independiente de la evidencia y se aplica sobre `d7eb1889` sin conflictos. Verificación en [`con-ap01-bce1b1f8/`](con-ap01-bce1b1f8/resumen.txt). Toca cuatro archivos: `js/pelicula-efectos-core.js`, `js/pelicula-efectos-ui.js` y sus dos pruebas.
 2. Cuando Ferrow y 09/13 compartan el árbol definitivo, Codex repite las comprobaciones afectadas: este ensayo, la sonda del índice y las pruebas de la tabla.
 3. Quedan pendientes los pasos M del examen con las cinco entradas y los navegadores NOT_RUN: Safari/iOS, Android, Firefox, Windows sobre el árbol definitivo, y Blender.
