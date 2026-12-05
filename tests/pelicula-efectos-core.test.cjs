@@ -23,3 +23,13 @@ test('muestra: transición completa del propio guion, continua a 24 fps, reconoc
  for(const e of E.EFFECTS){const s=E.script(e.id),m=s.sample;assert.deepEqual(m.shots,esperado[e.id],e.id);
   const a=s.shots.find(x=>x.id===m.shots[0]),b=s.shots.find(x=>x.id===m.shots.at(-1));assert.deepEqual(m.frames,[a.frames[0],b.frames[1]]);
   assert.ok(m.seconds[1]-m.seconds[0]>=8&&m.seconds[1]-m.seconds[0]<s.seconds,e.id);assert.equal(s.fps,24);}});
+test('lo que falta del emplazamiento se dice con palabras, nunca con la clave interna (ES y EN)',()=>{
+ const keys=['site','parcel','buildingPlacement.horizontal','buildingPlacement.vertical','northOffsetDeg','terrain','terrain.session','orthophoto','orthophoto.session','terrain.licence:no-export','orthophoto.licence:attribution-only','clave-nueva'];
+ for(const k of keys){const l=E.missingLabel(k);for(const lang of ['es','en']){assert.ok(l[lang]&&l[lang].length>2,k+' '+lang);
+  assert.doesNotMatch(l[lang],/buildingPlacement|northOffsetDeg|\.session|licence:|clave-nueva/,`${k} ${lang}: «${l[lang]}»`);}
+  assert.doesNotMatch(l.es,/\b(parcel|terrain|orthophoto|site)\b/,`${k} es: «${l.es}»`);}
+ assert.equal(E.missingLabel('parcel').es,'la parcela');assert.equal(E.missingLabel('parcel').en,'the parcel');
+ assert.equal(E.missingLabel('clave-nueva').es,'un dato del emplazamiento','clave desconocida → genérico');
+ // Mismo vocabulario que «Escena para Blender» (scene-export-ui.js · SITE_MISSING).
+ const ui=require('node:fs').readFileSync(require('node:path').join(__dirname,'../js/scene-export-ui.js'),'utf8');
+ for(const k of ['parcel','terrain','orthophoto','terrain.session','orthophoto.session','northOffsetDeg']){const l=E.missingLabel(k);assert.ok(ui.includes(`'${l.es}'`)&&ui.includes(`'${l.en}'`),k);}});

@@ -28,7 +28,9 @@ test(`Home y Entregar · ${vp.tag} · ${lang}`,{timeout:180000},async t=>{
  for(const [i,id] of ['pieza-a-pieza','maqueta-abierta','desde-el-paisaje'].entries())assert.equal((await page.locator('#peliculaDlgTab-'+id).textContent()).trim(),names[i]);
  await page.locator('#peliculaDlgTab-desde-el-paisaje').click();
  assert.equal(await page.evaluate(()=>{const c=document.querySelector('#peliculaEfectosCard');return c?.previousElementSibling?.dataset.module;}),'presentation','Entregar: junto a P1');
- assert.equal(await page.locator('#peliculaReq [data-req="site"]').getAttribute('class'),'missing');assert.equal(await page.locator('#peliculaConfirm').isDisabled(),true,'sin emplazamiento no se prepara');
+ assert.equal(await page.locator('#peliculaReq [data-req="site"]').getAttribute('class'),'missing');
+ {const falta=await page.locator('#peliculaReq [data-req="site"]').innerText();// qué falta, con palabras (no «parcel», «terrain.session»…)
+  assert.match(falta,lang==='en'?/Missing: the parcel/:/Falta: la parcela/,falta);assert.doesNotMatch(falta,lang==='en'?/\.session|buildingPlacement|northOffsetDeg/:/\b(parcel|terrain|orthophoto)\b|\.session|buildingPlacement|northOffsetDeg/,falta);}assert.equal(await page.locator('#peliculaConfirm').isDisabled(),true,'sin emplazamiento no se prepara');
  await page.locator('#peliculaDlgTab-maqueta-abierta').click();assert.equal(await page.locator('#peliculaConfirm').isDisabled(),false);
  assert.match(await page.locator('#peliculaEstimate').textContent(),lang==='en'?/Estimate not available/:/Estimación no disponible/);
  await page.locator('#peliculaPreviewPlay').click();await page.waitForFunction(()=>document.querySelector('#peliculaPreview')?.dataset.played==='false');
