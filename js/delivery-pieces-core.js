@@ -74,11 +74,12 @@
  function normalizePiece(p){if(!isObj(p)||!KINDS[p.kind]||!pieceId(p.id))return null;
   const images=(Array.isArray(p.images)?p.images:[]).map(normalizeImage).filter(Boolean).slice(0,LIMITS.images);if(!images.length)return null;
   const out={id:p.id,kind:p.kind,section:KINDS[p.kind],title:str(p.title,LIMITS.title),caption:str(p.caption,LIMITS.caption),projectId:str(p.projectId,80),levelId:str(p.levelId,80)||null,levelName:str(p.levelName,80),
-   versionCode:code(p.versionCode),verifiedVersion:code(p.verifiedVersion),addedAt:str(p.addedAt,40),images};
+   versionCode:code(p.versionCode),verifiedVersion:code(p.verifiedVersion),keptAt:str(p.keptAt,40),addedAt:str(p.addedAt,40),images};
   if(!out.projectId||!out.versionCode)return null;
   if(p.kind==='palette'){const v=validatePalette(p.swatches);if(!v.ok)return null;out.swatches=v.included;out.room=str(p.room,80);out.reference=images.some(i=>i.role==='reference');}
   if(p.kind==='facade'){out.priority=!!p.priority;out.framing=['shopfront','access','facade','office'].includes(p.framing)?p.framing:'facade';
    out.view=isObj(p.view)?{key:str(p.view.key,80),label:str(p.view.label,80),stopId:str(p.view.stopId,80)||null}:null;
+   out.source=isObj(p.source)&&p.source.captureId?{captureId:str(p.source.captureId,120),resultId:str(p.source.resultId,120)||null}:null;
    const ch=isObj(p.checks)?p.checks:{};out.checks=Object.fromEntries(FACADE_CHECKS.map(k=>[k,ch[k]===true]));out.show=['model','render','both'].includes(p.show)?p.show:'both';}
   return out;}
  function normalize(raw,entryId){const st={schema:SCHEMA,entryId:str(entryId,120),pieces:[]};
@@ -92,7 +93,8 @@
   if(p.kind==='facade'&&p.priority)for(const x of pieces)if(x.kind==='facade')x.priority=false;
   return {...state,pieces:[...pieces,p]};}
  function remove(state,id){return {...state,pieces:state.pieces.filter(p=>p.id!==id)};}
- function keep(state,id,versionCode){if(!code(versionCode))throw Error('invalid version');return {...state,pieces:state.pieces.map(p=>p.id===id?{...p,verifiedVersion:versionCode}:p)};}
+ // «Mantener»: the decision is recorded (verifiedVersion, keptAt) and the origin versionCode stays as it was.
+ function keep(state,id,versionCode,at=''){if(!code(versionCode))throw Error('invalid version');return {...state,pieces:state.pieces.map(p=>p.id===id?{...p,verifiedVersion:versionCode,keptAt:str(at,40)}:p)};}
  // ok · stale (the project changed after preparing it) · other-project (never shown).
  function status(p,{projectId,versionCode}){if(!p||p.projectId!==projectId)return 'other-project';return p.versionCode===versionCode||p.verifiedVersion===versionCode?'ok':'stale';}
  // What reaches the client, in order: the façade with priority first, then façades, then palettes, oldest first.

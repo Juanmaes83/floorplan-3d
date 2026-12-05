@@ -16,31 +16,45 @@
  const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent?.append(n);return n;};
  const all=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}};
  const mem=new Map(),cache=new Map(),missing=new Set(),listeners=new Set();let unsaved=null;
- const state=()=>P.normalize(mem.has(app.entryId)?mem.get(app.entryId):all()[app.entryId],app.entryId);
+ const read=entry=>P.normalize(mem.has(entry)?mem.get(entry):all()[entry],entry);
+ const state=()=>read(app.entryId);
  const emit=()=>{for(const fn of listeners)try{fn();}catch{}};
- function write(st){mem.set(app.entryId,st);const a=all();if(st.pieces.length)a[app.entryId]=st;else delete a[app.entryId];
-  try{localStorage.setItem(KEY,JSON.stringify(a));unsaved=null;}catch(e){unsaved={entryId:app.entryId,reason:e?.name||'Error'};}emit();return !unsaved;}
+ // Writes the state of one project; the destination is explicit, never «whatever project is open now».
+ function write(st,entry=app.entryId){mem.set(entry,st);const a=all();if(st.pieces.length)a[entry]=st;else delete a[entry];
+  try{localStorage.setItem(KEY,JSON.stringify(a));if(unsaved?.entryId===entry)unsaved=null;}catch(e){unsaved={entryId:entry,reason:e?.name||'Error'};}emit();return unsaved?.entryId!==entry;}
  const versionCode=()=>FloorPlanReviewNotes.versionCode(FloorPlanGuide.revision(app.project));
  const ctx=()=>({projectId:app.project.id,versionCode:versionCode()});
- const level=()=>({levelId:app.levelContext?.activeLevelId||null,levelName:app.levelContext?.levelName?(typeof nm==='function'?nm(app.levelContext.levelName):app.levelContext.levelName):''});
+ const level=()=>{const L=app.levelContext;return {levelId:L?.levelId||null,levelName:L?.levelName?(typeof nm==='function'?nm(L.levelName):L.levelName):''};};
+ // Where a piece is being saved: project, level and revision open when the professional asked for it.
+ const here=()=>({entry:app.entryId,projectId:app.project?.id,levelId:app.levelContext?.levelId||null,versionCode:versionCode()});
+ const moved=at=>{const b=here();return b.entry!==at.entry||b.projectId!==at.projectId||b.levelId!==at.levelId||b.versionCode!==at.versionCode;};
+ const cancelled=()=>Error(tx('Mientras se guardaba la pieza se abrió otro proyecto, otra planta o cambió la revisión: no se ha añadido. La entrega abierta no ha cambiado; vuelve al proyecto y añádela de nuevo.',
+  'While the piece was being saved another project or level was opened, or the revision changed: it was not added. The open delivery has not changed; go back to the project and add it again.'));
  async function sha(blob){const b=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
  const toData=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(blob);});
  const dataBlob=url=>{const [h,b]=url.split(',');const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:/data:([^;]+)/.exec(h)[1]});};
  // add({kind,title,caption,images:[{blob|dataUrl,role,label,width,height,model,style,generatedAt,selected}],...}) → piece
+ // Adds run one after another (a close second add reads the state the first one wrote) and inside the image store guard.
+ let queue=Promise.resolve();
  async function add(spec){
   const I=window.FloorPlanImages;if(!I?.put)throw Error(tx('El almacén local de imágenes no está disponible en este navegador.','The local image store is not available in this browser.'));
-  const entry=app.entryId,c=ctx(),files=[];
+  const at=here(),lv=level(),files=[];
   for(const im of spec.images||[]){const blob=im.blob||dataBlob(im.dataUrl);const ref='entrega/'+await sha(blob);files.push({ref,blob,meta:{...im,blob:undefined,dataUrl:undefined,ref,type:blob.type}});}
-  const piece={...spec,id:spec.id||P.newId(),projectId:c.projectId,versionCode:c.versionCode,...level(),addedAt:new Date().toISOString(),images:files.map(f=>f.meta)};
-  const next=P.add(state(),piece); // valida antes de tocar el almacén
-  if(app.entryId!==entry)throw Error(tx('Se abrió otro proyecto: la pieza no se ha añadido.','Another project was opened: the piece was not added.'));
-  await I.guard(async()=>{await I.put(files.map(f=>[f.ref,f.blob]));write(next);});
+  // versionCode: the revision the piece was prepared in (a palette board composed earlier keeps its own, see P5).
+  const piece={...spec,id:spec.id||P.newId(),projectId:at.projectId,versionCode:spec.versionCode||at.versionCode,...lv,addedAt:new Date().toISOString(),images:files.map(f=>f.meta)};
+  P.add(read(at.entry),piece); // valida antes de tocar el almacén
+  if(moved(at))throw cancelled();
+  let next;
+  const run=()=>I.guard(async()=>{if(moved(at))throw cancelled();await I.put(files.map(f=>[f.ref,f.blob]));
+   if(moved(at))throw cancelled(); // bytes without state: free for the orphan collection, the open delivery untouched
+   next=P.add(read(at.entry),piece);write(next,at.entry);});
+  const job=queue.then(run,run);queue=job.catch(()=>{});await job;
   for(const f of files){cache.set(f.ref,await toData(f.blob));missing.delete(f.ref);}
-  if(unsaved)throw Error(tx('Este navegador no ha permitido guardar la pieza. Sigue disponible mientras no recargues.','This browser did not allow the piece to be saved. It stays available until you reload.'));
+  if(unsaved?.entryId===at.entry)throw Error(tx('Este navegador no ha permitido guardar la pieza. Sigue disponible mientras no recargues.','This browser did not allow the piece to be saved. It stays available until you reload.'));
   emit();return next.pieces.find(p=>p.id===piece.id);
  }
  function remove(id){return write(P.remove(state(),id));}
- function keep(id){return write(P.keep(state(),id,versionCode()));}
+ function keep(id){return write(P.keep(state(),id,versionCode(),new Date().toISOString()));}
  function setPriority(id,on){const st=state();for(const p of st.pieces)if(p.kind==='facade')p.priority=on&&p.id===id;return write(st);}
  // Fills the data URL cache of the open project's pieces from the image store.
  let loading=null;
