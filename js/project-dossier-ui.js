@@ -48,8 +48,8 @@
      el('small',tx('Dossier del proyecto','Project dossier','项目资料'),head,'dossier-kicker');
      el('h1',name(),p,'dossier-title');
      const overview=c.views.find(v=>v.kind==='overview');const visual=el('figure',undefined,p,'dossier-cover-visual');
-     if(overview){const i=el('img',undefined,visual);i.src=overview.dataUrl;i.alt=tx('Vista general real de la vivienda en 3D','Real 3D overview of the home','住宅真实三维总览');}
-     else Preview.plan(visual,{label:tx('Planta de la vivienda','Floor plan of the home','住宅平面'),cls:'project-plan dossier-plan'});
+     if(overview){const i=el('img',undefined,visual);i.src=overview.dataUrl;i.alt=tx('Vista general real del proyecto en 3D','Real 3D overview of the project','\u9879\u76ee\u771f\u5b9e\u4e09\u7ef4\u603b\u89c8');}
+     else Preview.plan(visual,{label:tx('Planta del proyecto','Project floor plan','\u9879\u76ee\u5e73\u9762'),cls:'project-plan dossier-plan'});
      // V02: en un documento de varias plantas, la imagen dice qué muestra (el plano es solo de la planta activa).
      {const c=app.levelContext;if(s.level?.all&&c?.levelName){const v3=window.View3D?.levelView==='all';el('figcaption',overview?(v3?tx(`Vista 3D con las ${s.level.count} plantas`,`3D view with all ${s.level.count} levels`,`含全部 ${s.level.count} 层的三维视图`):tx(`Vista 3D hasta «${local(c.levelName)}»; el cómputo incluye las ${s.level.count} plantas`,`3D view up to «${local(c.levelName)}»; the total includes all ${s.level.count} levels`,`三维视图至「${local(c.levelName)}」；汇总包含全部 ${s.level.count} 层`)):tx(`Plano de «${local(c.levelName)}» (1 de ${s.level.count} plantas); el cómputo incluye las ${s.level.count}`,`Plan of «${local(c.levelName)}» (1 of ${s.level.count} levels); the total includes all ${s.level.count}`,`「${local(c.levelName)}」平面（共 ${s.level.count} 层中的 1 层）；汇总包含全部 ${s.level.count} 层`),visual,'dossier-cover-scope');}}
      const facts=el('dl',undefined,p,'dossier-facts');const fact=(k,v,cls)=>{const g=el('div',undefined,facts,cls);el('dt',k,g);el('dd',v,g);};
@@ -94,7 +94,7 @@
      continue;}
    if(key==='exterior'){const p=page('dossier-exterior',tx('Exterior','Exterior','外部'));let roof=null;try{roof=FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);}catch{}
      const facades=FloorPlanExterior.derive(app.project).walls.filter(w=>w.status==='facade').length;el('p',tx(`${facades} muros de fachada identificados a partir del plano. Cubierta: ${roof?.status==='available'?'derivada de la huella':'no disponible con la geometría actual'}.`,`${facades} facade walls identified from the plan. Roof: ${roof?.status==='available'?'derived from the footprint':'not available with the current geometry'}.`,`识别出 ${facades} 面立面墙。`),p,'dossier-note');continue;}
-   if(key==='views'){const p=page('dossier-views',tx('Imágenes de la vivienda','Images of the home','住宅图片'));
+   if(key==='views'){const p=page('dossier-views',tx('Imágenes del proyecto','Project images','\u9879\u76ee\u56fe\u7247'));
      if(!c.sections.views){el('p',st==='client'?tx('Sin vistas preparadas.','No views prepared.','尚未准备视图。'):tx('Sin vistas preparadas. Prepáralas en Entregar → Imágenes para incluirlas.','No views prepared. Prepare them in Deliver → Images to include them.','尚未准备视图。'),p,'dossier-note');continue;} // Cliente: sin instrucciones de trabajo
      const DP=window.FloorPlanDeliveryPiecesUI,lead=c.facades.filter(x=>x.piece.priority),rest=c.facades.filter(x=>!x.piece.priority);
      for(const x of lead)DP.renderFacade(p,x); // ENT-13: «Fachada y acceso» con prioridad abre la galería

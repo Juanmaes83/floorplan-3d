@@ -371,8 +371,14 @@
   facadePanel(out,cap,ok);}
  // ---------- ENT-13 · Fachada y acceso para el cliente ----------
  // Una vista exterior es una tarjeta de fachada o la «Vista 3D actual» marcada como exterior por el profesional.
- const facadeState=new Map();
- const exterior=c=>!!c&&(c.kind==='facade'||(c.kind==='current'&&facadeState.get(c.key)?.exterior===true));
+ // Editorial choices (exterior, framing, title, note, what the client sees, priority) per project and view; the seven
+ // checks per EXACT output: the capture and the variant the professional saw. A new capture or a new variant starts
+ // with them pending; going back to the same output finds them as they were; another project never shares them.
+ const facadeState=new Map(),facadeApproval=new Map(),facadeSeen=new Map();
+ const fKey=c=>(app.entryId||'')+'|'+c.key;
+ const resultId=r=>r?[r.generatedAt||'',r.style||'',r.model||''].join('|'):null;
+ const outputKey=(cap,r)=>aiKey(cap)+'|'+(r?resultId(r):'model');
+ const exterior=c=>!!c&&(c.kind==='facade'||(c.kind==='current'&&facadeState.get(fKey(c))?.exterior===true));
  const FRAMINGS=()=>[['facade',tx('Fachada','Façade','\u7acb\u9762')],['shopfront',tx('Escaparate','Shop window','\u6a71\u7a97')],['access',tx('Acceso','Access','\u5165\u53e3')],['office',tx('Fachada de oficinas','Office façade','\u529e\u516c\u7acb\u9762')]];
  const CHECKS=()=>[['light',tx('Luz: coherente con la hora y el entorno, sin sombras imposibles','Light: consistent with the time and setting, no impossible shadows','\u5149\u7ebf')],
   ['finish',tx('Acabado: materiales de fachada verosímiles y sin inventar','Finish: plausible façade materials, nothing invented','\u9970\u9762')],
@@ -383,13 +389,17 @@
   ['pavement',tx('Relación con la acera: cota de acceso y encuentro con el suelo','Relation to the pavement: entrance level and meeting with the ground','\u4eba\u884c\u9053')]];
  function facadePanel(out,cap,ok){
   if(!sel||(sel.kind!=='facade'&&sel.kind!=='current'))return;
-  const st=facadeState.get(sel.key)||{exterior:sel.kind==='facade',framing:'facade',title:'',caption:'',checks:{},show:'both',priority:true};facadeState.set(sel.key,st);
+  const st=facadeState.get(fKey(sel))||{exterior:sel.kind==='facade',framing:'facade',title:'',caption:'',show:'both',priority:true};facadeState.set(fKey(sel),st);
   const box=el('section',undefined,out,'render-flow-facade');box.id='renderFlowFacade';box.setAttribute('aria-labelledby','renderFlowFacadeTitle');
   el('h4',tx('Fachada y acceso para el cliente','Façade and access for the client','\u5ba2\u6237\u7acb\u9762\u4e0e\u5165\u53e3'),box).id='renderFlowFacadeTitle';
   if(sel.kind==='current'){const l=el('label',undefined,box,'render-flow-check'),cb=el('input',undefined,l);cb.type='checkbox';cb.id='renderFlowExterior';cb.checked=st.exterior;el('span',tx(' Es una vista exterior (fachada, escaparate o acceso)',' This is an exterior view (façade, shop window or access)',' \u5916\u90e8\u89c6\u56fe'),l);cb.onchange=()=>{st.exterior=cb.checked;draw();};
    if(!st.exterior)return;}
   if(!cap||!ok){el('p',cap?tx('La captura es de otra revisión: vuelve a capturar para preparar la fachada.','The capture is from another revision: capture again to prepare the façade.','\u8bf7\u91cd\u65b0\u6355\u83b7'):tx('Captura la vista para compararla y añadirla a la entrega.','Capture the view to compare it and add it to the delivery.','\u8bf7\u5148\u6355\u83b7'),box,'render-flow-note');return;}
   const rs=(window.FloorPlanAIRender?.results||[]).filter(r=>r.viewId===aiKey(cap)),r=rs.at(-1)||null;
+  const out0=outputKey(cap,r),prev=facadeSeen.get(fKey(sel));if(!facadeApproval.has(out0))facadeApproval.set(out0,{});const checks=facadeApproval.get(out0);facadeSeen.set(fKey(sel),out0);
+  box.dataset.output=out0;
+  if(prev&&prev!==out0&&Object.values(facadeApproval.get(prev)||{}).some(Boolean)&&!Object.values(checks).some(Boolean))
+   el('p',tx('Captura o variante nueva: las comprobaciones eran de la imagen anterior. Revísalas otra vez para esta.','New capture or variant: the checks were for the previous image. Review them again for this one.','\u8bf7\u91cd\u65b0\u68c0\u67e5'),box,'render-flow-note render-flow-recheck').id='renderFlowFacadeRecheck';
   el('p',tx(`Misma cámara, planta y revisión: «Vista del modelo» es la captura real; «Render orientativo» es la imagen con IA generada desde esa misma captura (r. ${cap.identity.revision}).`,`Same camera, level and revision: «Model view» is the real capture; «Indicative render» is the AI image generated from that same capture (r. ${cap.identity.revision}).`,'\u540c\u4e00\u76f8\u673a'),box,'render-flow-note');
   const cmp=el('div',undefined,box,'render-flow-compare render-flow-facade-compare');cmp.id='renderFlowFacadeCompare';
   const f0=el('figure',undefined,cmp,'is-real');const i0=el('img',undefined,f0);i0.src=cap.dataUrl;i0.alt='';el('figcaption',tx('Vista del modelo · captura real · ','Model view · real capture · ','\u6a21\u578b\u89c6\u56fe · ')+camText(cap.pose),f0);
@@ -401,7 +411,7 @@
   const auto=()=>sel.kind==='facade'&&st.framing==='facade'?sel.label:FRAMINGS().find(x=>x[0]===st.framing)[1]+(sel.kind==='facade'?' · '+sel.label:'');ti.value=st.title||auto();ti.oninput=()=>{st.title=ti.value;};fs.onchange=()=>{const was=auto();st.framing=fs.value;if(!st.title||st.title===was){st.title='';ti.value=auto();}};
   const cl=el('label',undefined,form,'is-wide');el('span',tx('Nota para el cliente (opcional)','Note for the client (optional)','\u5907\u6ce8'),cl);const ci=el('input',undefined,cl);ci.id='renderFlowFacadeCaption';ci.maxLength=240;ci.value=st.caption;ci.oninput=()=>{st.caption=ci.value;};
   const fsx=el('fieldset',undefined,box,'render-flow-facade-checks');el('legend',tx('Antes de aprobar, comprueba','Before approving, check','\u6279\u51c6\u524d\u8bf7\u68c0\u67e5'),fsx);
-  for(const [k,t] of CHECKS()){const l=el('label',undefined,fsx,'render-flow-check'),cb=el('input',undefined,l);cb.type='checkbox';cb.dataset.facadeCheck=k;cb.checked=!!st.checks[k];el('span',' '+t,l);cb.onchange=()=>{st.checks[k]=cb.checked;paint();};}
+  for(const [k,t] of CHECKS()){const l=el('label',undefined,fsx,'render-flow-check'),cb=el('input',undefined,l);cb.type='checkbox';cb.dataset.facadeCheck=k;cb.checked=!!checks[k];el('span',' '+t,l);cb.onchange=()=>{checks[k]=cb.checked;paint();};}
   const sh=el('fieldset',undefined,box,'render-flow-facade-show');el('legend',tx('Qué ve el cliente','What the client sees','\u5ba2\u6237\u770b\u5230'),sh);
   if(!r&&st.show!=='model')st.show='model';
   for(const [k,t] of [['both',tx('Las dos imágenes, etiquetadas','Both images, labelled','\u4e24\u5f20')],['render',tx('Sólo el render orientativo','Only the indicative render','\u4ec5\u6e32\u67d3')],['model',tx('Sólo la vista del modelo','Only the model view','\u4ec5\u6a21\u578b')]]){
@@ -409,15 +419,17 @@
   const pl=el('label',undefined,box,'render-flow-check'),pc=el('input',undefined,pl);pc.type='checkbox';pc.id='renderFlowFacadePriority';pc.checked=st.priority;el('span',tx(' Primero en la galería del cliente (Fachada y acceso)',' First in the client gallery (Façade and access)',' \u4f18\u5148'),pl);pc.onchange=()=>{st.priority=pc.checked;};
   const row=el('div',undefined,box,'render-flow-actions');const add=btn(tx('Aprobar y añadir a la entrega','Approve and add to the delivery','\u6279\u51c6\u5e76\u52a0\u5165\u4ea4\u4ed8'),row,'renderFlowFacadeAdd','btn primary');
   const msg=el('p','',box,'render-flow-note');msg.id='renderFlowFacadeStatus';msg.setAttribute('role','status');
-  function paint(){const missing=CHECKS().filter(([k])=>!st.checks[k]).length;add.disabled=busy||missing>0||!window.FloorPlanDeliveryPiecesUI;
+  function paint(){const missing=CHECKS().filter(([k])=>!checks[k]).length;box.dataset.approval=missing?'pending':'approved';add.disabled=busy||missing>0||!window.FloorPlanDeliveryPiecesUI;
    msg.textContent=missing?tx(`Faltan ${missing} comprobaciones para poder aprobar.`,`${missing} checks left before approving.`,`${missing}`):tx('Comprobado. Al aprobar, la pieza va a la entrega de este proyecto (D3 · Cliente · Revisar el dossier).','Checked. On approval, the piece goes to this project\'s delivery (D3 · Client · Review the dossier).','\u5df2\u68c0\u67e5');}
   paint();
   add.onclick=async()=>{if(!vigent(cap)){draw(STALE_DL());return;}
    if(projectOfLevel(cap.levelId)!==app.project.id||cap.levelId!==activeLevel()){msg.textContent=tx('Abre esa planta para añadir su fachada a la entrega.','Open that level to add its façade to the delivery.','\u8bf7\u6253\u5f00\u8be5\u697c\u5c42');return;}
-   const r2=(window.FloorPlanAIRender?.results||[]).filter(x=>x.viewId===aiKey(cap)).at(-1)||null;if(st.show!=='model'&&!r2){msg.textContent=tx('No hay render de esta captura.','There is no render of this capture.','\u65e0\u6e32\u67d3');return;}
+   const r2=(window.FloorPlanAIRender?.results||[]).filter(x=>x.viewId===aiKey(cap)).at(-1)||null;
+   if(outputKey(cap,r2)!==out0){draw();return;} // another variant arrived: its checks start pending
+   if(st.show!=='model'&&!r2){msg.textContent=tx('No hay render de esta captura.','There is no render of this capture.','\u65e0\u6e32\u67d3');return;}
    add.disabled=true;msg.textContent=tx('Añadiendo a la entrega…','Adding to the delivery…','\u6b63\u5728\u52a0\u5165…');
    try{const images=[{blob:cap.clean,role:'model-capture',width:cap.width,height:cap.height}];if(r2)images.push({dataUrl:r2.image,role:'render-provider',model:r2.model||'',style:r2.style||'',generatedAt:r2.generatedAt||'',scene:r2.scene||null});
-    const piece=await FloorPlanDeliveryPiecesUI.add({kind:'facade',title:(ti.value||auto()).trim(),caption:ci.value.trim(),framing:st.framing,view:{key:sel.key,label:sel.label,stopId:sel.stopId},checks:{...st.checks},show:r2?st.show:'model',priority:st.priority,images});
+    const piece=await FloorPlanDeliveryPiecesUI.add({kind:'facade',title:(ti.value||auto()).trim(),caption:ci.value.trim(),framing:st.framing,view:{key:sel.key,label:sel.label,stopId:sel.stopId},checks:{...checks},source:{captureId:cap.id,resultId:resultId(r2)},show:r2?st.show:'model',priority:st.priority,images});
     box.dataset.lastPiece=piece.id;msg.textContent=tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Fachada y acceso».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Façade and access».','\u5df2\u52a0\u5165');window.toast?.(tx('Fachada añadida a la entrega.','Façade added to the delivery.','\u5df2\u52a0\u5165'),3000);}
    catch(e){msg.textContent=ERR(e);add.disabled=false;}};}
  // La clave identifica la CAPTURA efectiva (cada captura, también tras reencuadrar, tiene su propio id y su antes/después).

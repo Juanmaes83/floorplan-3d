@@ -106,3 +106,81 @@ test('G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (reg
  assert.deepEqual([p.versionCode,p.verifiedVersion],[v1,v3],'«Mantener» después de añadir conserva la versión de origen');
  assert.deepEqual(w.errors,[]);await ctx.close();
 });
+
+// A shop on the ground floor (same synthetic project as ENT-13).
+function shop(base){const p=structuredClone(base),W=10000,D=12000,src={method:'template',review:'unreviewed'};p.id='prj_g7-shop';p.name='Local comercial en planta baja';
+ const pts=[[0,0],[W,0],[W,D],[0,D]];p.walls=pts.map((a,i)=>{const b=pts[(i+1)%4];return {id:'wal_g7-'+i,start:{x:a[0],y:a[1]},end:{x:b[0],y:b[1]},thicknessMm:300,heightMm:4000,structure:'load-bearing',status:'existing',source:src};});
+ p.openings=[{id:'opn_g7-window',wallId:'wal_g7-2',kind:'window',offsetMm:1200,widthMm:5000,heightMm:2800,sillHeightMm:400,source:src},{id:'opn_g7-door',wallId:'wal_g7-2',kind:'door',offsetMm:7000,widthMm:1600,heightMm:2700,sillHeightMm:0,source:src}];
+ p.rooms=[{id:'rom_g7-main',name:'Tienda',polygon:pts.map(([x,y])=>({x,y})),floorMaterialId:base.rooms[0]?.floorMaterialId,countsTowardArea:true,source:src}];p.objects=[];p.measurements=[];return p;}
+// The simulated provider answers with a valid PNG data URL (same generator as ENT-13).
+const PNG=(()=>{const z=require('node:zlib'),w=64,h=36,raw=Buffer.alloc((w*3+1)*h);for(let y=0;y<h;y++){raw[y*(w*3+1)]=0;for(let x=0;x<w;x++){const o=y*(w*3+1)+1+x*3;raw[o]=150+x;raw[o+1]=120+y;raw[o+2]=90;}}
+ const crc=b=>{let c=~0;for(const v of b){c^=v;for(let k=0;k<8;k++)c=(c>>>1)^(0xedb88320&-(c&1));}return ~c>>>0;},chunk=(t,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(t),d]),c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c]);};
+ const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;
+ return 'data:image/png;base64,'+Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ih),chunk('IDAT',z.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]).toString('base64');})();
+const idle=page=>page.waitForFunction(()=>RubikRenderFlow.state.open&&!RubikRenderFlow.state.busy,null,{timeout:180000});
+async function openRender(page){await page.locator('#workArea-deliver').click();const b=await accion(page,'#professionalWorkspace [data-route="render-flow"]');await b.scrollIntoViewIfNeeded();await b.click();await page.locator('#renderFlowCamera').waitFor();await idle(page);}
+const facadeOut=page=>page.locator('#renderFlowFacade').evaluate(b=>({output:b.dataset.output,approval:b.dataset.approval,checked:b.querySelectorAll('[data-facade-check]:checked').length}));
+async function approveAll(page){const c=page.locator('[data-facade-check]');for(let i=0;i<7;i++)await c.nth(i).check();assert.equal(await page.locator('#renderFlowFacadeAdd').isDisabled(),false);}
+async function facadeCard(page){const cards=await page.evaluate(()=>RubikRenderFlow.state.cards.map(c=>c.scope));const fi=cards.indexOf('facade');assert.ok(fi>0,'hay fachadas: '+cards);return fi;}
+async function capture(page,i){await page.locator('#renderFlowCapture-'+i).scrollIntoViewIfNeeded();await page.locator('#renderFlowCapture-'+i).click();await idle(page);await page.locator('#renderFlowFacade').waitFor();}
+
+test('G7-3 · aprobación de fachada por captura y variante; planta del edificio; otro proyecto; «Imágenes del proyecto»',{timeout:420000},async()=>{
+ const {ctx,page,w}=await fresh();let n=0;
+ await page.route('**/api/render',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({image:PNG,model:'simulado-prueba',style:'warm',scene:'facade',generatedAt:`2026-12-05T10:00:0${n++}Z`})}));
+ await page.evaluate(([f])=>FloorPlanApp.importProject(eval(f)(FloorPlanApp.project)),[`(${shop.toString()})`]);
+ const entry=await page.evaluate(()=>FloorPlanApp.entryId);
+ await openRender(page);const fi=await facadeCard(page);
+ await capture(page,fi);await approveAll(page);const o1=await facadeOut(page);assert.equal(o1.approval,'approved');
+ // Navigating to another view and back to the same output keeps the review.
+ await page.locator('#renderFlowCard-0').click();await idle(page);await page.locator(`#renderFlowCard-${fi}`).click();await idle(page);
+ assert.deepEqual(await facadeOut(page),o1,'misma salida exacta: la revisión se conserva');
+ // Capture again: a new image, the seven checks pending.
+ await capture(page,fi);const o2=await facadeOut(page);
+ assert.notEqual(o2.output,o1.output,'otra captura, otra salida');assert.equal(o2.approval,'pending');assert.equal(o2.checked,0,'recapturar deja las comprobaciones pendientes');
+ assert.equal(await page.locator('#renderFlowFacadeAdd').isDisabled(),true);await page.locator('#renderFlowFacadeRecheck').waitFor();
+ await page.locator('#renderFlowFacade').scrollIntoViewIfNeeded();await shot(page,'g7-3-render-recaptura-pendiente');
+ await approveAll(page);
+ // A new variant (simulated provider) for that capture: pending again.
+ await page.locator('#renderFlow-output-ai').click();await idle(page);await page.locator('#renderFlowAIOpen').click();const ai=page.locator('#aiRenderDialog');await ai.waitFor();
+ await ai.locator('#aiRenderAgree').check();await ai.locator('#aiRenderToken').fill('simulado-123');await ai.locator('#aiRenderGo').click();
+ await page.waitForFunction(()=>FloorPlanAIRender.results.length===1);await ai.locator('#aiRenderClose').click();await idle(page);
+ await page.locator('#renderFlowFacadeCompare figure').nth(1).waitFor();
+ const o3=await facadeOut(page);assert.notEqual(o3.output,o2.output);assert.equal(o3.approval,'pending','variante nueva: comprobaciones pendientes');assert.equal(o3.checked,0);
+ await approveAll(page);await page.locator('#renderFlowFacadeAdd').click();await page.waitForFunction(()=>document.querySelector('#renderFlowFacade')?.dataset.lastPiece);
+ const id=await page.locator('#renderFlowFacade').getAttribute('data-last-piece'),st=await page.evaluate(()=>RubikRenderFlow.state);
+ const p=await page.evaluate(([e,i])=>JSON.parse(localStorage.getItem('rubik-delivery-pieces-v1'))[e].pieces.find(x=>x.id===i),[entry,id]);
+ assert.equal(p.levelId,null,'local de una planta: sin planta de edificio');
+ assert.equal(p.projectId,await page.evaluate(()=>FloorPlanApp.project.id));
+ assert.equal(p.source.captureId,st.capture.aiKey.split('|').at(-1),'identidad de la captura aprobada');
+ const r=await page.evaluate(()=>FloorPlanAIRender.results.at(-1));assert.equal(p.source.resultId,[r.generatedAt,r.style,r.model].join('|'),'identidad del resultado aprobado');
+ assert.equal(p.images.find(i=>i.role==='render-provider').generatedAt,r.generatedAt);
+ await page.keyboard.press('Escape');
+ // The shop's dossier: «Imágenes del proyecto», not «de la vivienda».
+ await page.locator('#workArea-deliver').click();{const b=await accion(page,'#professionalWorkspace [data-route="dossier"]');await b.scrollIntoViewIfNeeded();await b.click();}
+ await page.waitForSelector('#dossierDialog[open]');await page.selectOption('#dossierStyle','client');await page.locator('#dossierDialog [data-dc-step="review"]').click();await page.waitForSelector('#dossierDocument',{state:'visible'});
+ const views=await page.locator('#dossierDocument .dossier-views').first().innerText();assert.match(views,/Imágenes del proyecto/i);assert.doesNotMatch(await page.locator("#dossierDocument").innerText(),/de la vivienda/i);
+ await page.locator('#dossierClose').click();
+ // The shop becomes the ground floor of a building (a new entry). With several levels the façade is the current view
+ // marked as exterior; the piece keeps the level it was prepared on, as the public level context names it.
+ await page.locator('#workArea-design').click();await require('./editor-fixture.cjs')(page); // «Plantas» is an editor tool: open all tools as a person would
+ await page.locator('#levelsBtn').click();await page.locator('#levelsDialog[open]').waitFor();await page.locator('#levelCreateEmpty').click();
+ if(await page.locator('#levelsDialog').evaluate(d=>d.open))await page.locator('#levelsClose').click();
+ const ground=await page.locator('#levelBar [data-level]').first().getAttribute('data-level');await page.locator(`#levelBar [data-level="${ground}"]`).click();
+ await page.waitForFunction(g=>FloorPlanApp.levelContext?.levelId===g,ground);
+ const lvl=await page.evaluate(()=>({...FloorPlanApp.levelContext})),bEntry=await page.evaluate(()=>FloorPlanApp.entryId);
+ assert.equal(lvl.levels,2,'edificio de dos plantas');assert.notEqual(bEntry,entry);
+ await openRender(page);const ci=await page.evaluate(()=>RubikRenderFlow.state.cards.findIndex(c=>c.scope==='free'));assert.ok(ci>=0);
+ await page.locator('#renderFlowCapture-'+ci).scrollIntoViewIfNeeded();await page.locator('#renderFlowCapture-'+ci).click();await idle(page);
+ await page.locator('#renderFlowExterior').check();await page.locator('#renderFlowFacadeCompare').waitFor();const o5=await facadeOut(page);assert.equal(o5.approval,'pending');assert.equal(o5.checked,0,'el edificio no hereda la aprobación del local');
+ await approveAll(page);await page.locator('#renderFlowFacadeAdd').click();await page.waitForFunction(()=>document.querySelector('#renderFlowFacade')?.dataset.lastPiece);
+ const bid=await page.locator('#renderFlowFacade').getAttribute('data-last-piece');
+ const bp=await page.evaluate(([e,i])=>JSON.parse(localStorage.getItem('rubik-delivery-pieces-v1'))[e].pieces.find(x=>x.id===i),[bEntry,bid]);
+ assert.equal(bp.levelId,ground,'la pieza guarda la planta del edificio');assert.equal(bp.levelName,lvl.levelName);
+ assert.equal(bp.source.captureId,(await page.evaluate(()=>RubikRenderFlow.state.capture.aiKey)).split('|').at(-1));assert.equal(bp.source.resultId,null,'sin variante: solo la vista del modelo');
+ await page.keyboard.press('Escape');
+ // Another project starts with its own review: nothing ticked for its façade.
+ await newProject(page,'Otro proyecto · G7');await openRender(page);const fj=await facadeCard(page);await capture(page,fj);
+ const o4=await facadeOut(page);assert.equal(o4.approval,'pending');assert.equal(o4.checked,0,'otro proyecto no hereda la aprobación');
+ assert.ok(!o4.output.includes(entry),'la salida es de su propio proyecto');
+ assert.deepEqual(w.errors,[]);await ctx.close();
+});
