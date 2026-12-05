@@ -1,0 +1,54 @@
+desktop
+ok 1 - finish geometry, reusable recipes and budget survive reopen
+ok 2 - PDF citations, native layers, confirmed symbols and crop calibration in RUBIK
+ok 3 - calculate, reject impossible plans, save and export the same roll plan after reload
+# tests 3
+# pass 3
+# fail 0
+
+mobile
+ok 1 - finish geometry, reusable recipes and budget survive reopen
+ok 2 - PDF citations, native layers, confirmed symbols and crop calibration in RUBIK
+ok 3 - calculate, reject impossible plans, save and export the same roll plan after reload
+# tests 3
+# pass 3
+# fail 0
+
+firefox
+ok 1 - finish geometry, reusable recipes and budget survive reopen
+ok 2 - PDF citations, native layers, confirmed symbols and crop calibration in RUBIK
+ok 3 - calculate, reject impossible plans, save and export the same roll plan after reload
+# tests 3
+# pass 3
+# fail 0
+
+webkit
+ok 1 - finish geometry, reusable recipes and budget survive reopen
+ok 2 - PDF citations, native layers, confirmed symbols and crop calibration in RUBIK
+ok 3 - calculate, reject impossible plans, save and export the same roll plan after reload
+# tests 3
+# pass 3
+# fail 0
+
+contratos
+ok 1 - net skirting uses floor openings by room and counts a threshold once
+ok 2 - open seam requires a shared edge with opposite interiors and no standing wall
+ok 3 - partial and invalid geometry are identified before a budget replacement
+ok 4 - recipes round by pack with dimensions and do not round an exact pack up
+ok 5 - opt-in keeps skirting prices and anchors purchase prices to the pack
+ok 6 - PDF externo → presupuesto → recarga → D4 y trazabilidad
+ok 7 - scale by sheet and deduct openings from area
+ok 8 - count and length, with duplicate marks and overlapping segments rejected
+ok 9 - identity by contents, page, rotation and project survives JSON
+ok 10 - PDF replaces model quantity without duplicating it or changing BC3 price, and invalidates a reviewed price on revision change
+ok 11 - ink comparison distinguishes added and removed marks, and ignores isolated pixels
+ok 12 - comparison stays attached to the original applied measurement and does not change the binding
+ok 13 - annotations are scoped to a sheet and check dimensions use verified scale
+ok 14 - open clarification guards an applied line and the proposed measurement until resolved
+ok 15 - PDF breakdown uses only currently linked lines, grouping revisions, rooms and units
+ok 16 - fixed direction, allowance, pattern repeat and purchasing increment
+ok 17 - plain material, a 33 m nominal roll and full roll constraint
+ok 18 - stock check uses rounded purchase length, including at the boundary
+# tests 18
+# pass 18
+# fail 0

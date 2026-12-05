@@ -1,57 +1,59 @@
-# RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
+# RUBIK SOTA · Documento Maestro de cierre e integración
 
-**Versión:** 1.0  
-**Fecha de corte:** 30 de noviembre de 2026  
-**Repositorio de producto:** [Juanmaes83/floorplan-3d](https://github.com/Juanmaes83/floorplan-3d)  
-**Repositorio de laboratorio:** [Juanmaes83/rubik-sculpt-simulator-lab](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab)  
-**Propietario y autoridad de aceptación:** Juanma  
-**Naturaleza:** fuente única de coordinación, continuidad, estado, priorización y decisiones de integración.  
-**Estado de este documento:** propuesta en rama documental; será autoridad operativa del repositorio cuando se apruebe su incorporación a master. Hasta entonces, es la propuesta consolidada de referencia y no sustituye los contratos técnicos aprobados de cada módulo.
+**Versión 1.0.30 · 5 de diciembre de 2026.** Registro único de capacidades, rutas de producto, pendientes y criterios de cierre. Producto comprobado en `master@133c3a092af04a69e9b01a1f54c5224fe3e66707`, árbol `5c3bef4e5530108b1d4504eea1399bf0c431b25e`. La revisión documental se lleva en [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339).
 
-> **REGLA CENTRAL DEL PROYECTO.** PRIMERO recuperar, validar conjuntamente e integrar lo que YA está desarrollado y CERRADO. SEGUNDO terminar, validar e integrar lo que YA está avanzado pero aún tiene defectos o gates abiertos. TERCERO desarrollar lo pendiente que todavía no existe. No comenzar desde cero, no duplicar motores, no introducir errores heredados, no sacrificar las funciones operativas y no ampliar el alcance sin autorización. **Una Preview, una rama o un test aislado NO equivalen a integración.**
+[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
 
-## 0. Cómo utilizar y mantener este documento
+## 0. Cómo usar el Documento Maestro
 
-1. **Leer primero este archivo** antes de asignar trabajo a ChatGPT, Claude Code, Codex o cualquier persona. Los demás handoffs son **fuentes de evidencia y contratos especializados**; no generan una segunda autoridad de prioridades.
-2. **No rehacer una auditoría general.** Actualizar únicamente la fila afectada cuando haya nueva evidencia verificable: PR, SHA, resultado de prueba, revisión humana o decisión del propietario.
-3. **No cambiar de fase por entusiasmo.** Cada candidato debe cumplir el gate definido en §3 antes de fusionarse. Si falla, queda en HOLD y se sigue con otro candidato aislado y no conflictivo de la misma fase.
-4. **No equiparar aprobación de una Preview con aprobación de un merge.** Una aceptación visual anterior permanece válida para el aspecto y SHA revisados; si cambia la composición, deben comprobarse las diferencias y los recorridos afectados.
-5. Cada modificación de este documento debe indicar fecha, responsable, SHA probado, motivo y cambio de estado. No crear otros documentos de «estado general», «roadmap vigente» o «handoff maestro» que compitan con él. Los informes detallados pueden existir, pero sus decisiones se reflejarán aquí.
-6. Si una afirmación no está demostrada, usar **NO ACREDITADO**, **NOT_RUN** o **PENDIENTE**, nunca inventar un PASS.
-7. Si surge conflicto entre un párrafo histórico de los handoffs y un estado remoto actual, prevalece la evidencia del **SHA actual** y queda registrada la discrepancia.
+Aquí se registra cada pendiente con **la rama, PR, SHA, expediente o contrato de partida**, **la ruta que se ha comprobado o que debe conectarse** y **el resultado que permitirá cerrarlo**. Las rutas descritas como objetivo están por ejecutar. Los expedientes y capturas enlazados sirven como evidencia de su propia fecha y alcance.
 
-**Alcance de esta versión:** reconciliación operativa de la documentación del 25–28 de noviembre y las verificaciones de GitHub realizadas el 30/11. **No constituye una nueva ejecución de suites, una inspección exhaustiva de todas las ramas ni una aceptación humana.** No presenta como terminadas pruebas no ejecutadas.
+Para cerrar una capacidad visible desde el producto, alguien debe poder encontrarla desde el punto de entrada previsto, ejecutarla y completar el recorrido. La prueba comprueba apertura, requisitos, archivo o resultado anunciado y vuelta al proyecto, ficha o capítulo con su contexto. Si necesita una bandera, un permiso, WebGL, H.264 o una revisión guardada, se registra la condición y el comportamiento cuando falta. Una mejora interna debe demostrar su consumidor y efecto observables.
 
-## 1. Objetivo de producto y criterio de cierre
+Se distinguen **desarrollado**, **validado**, **fusionado en master**, **conectado**, **disponible en el despliegue indicado** y **aceptado**. Una misma mejora puede estar fusionada y accesible por parámetro de ensayo, mientras su ficha normal sigue en Preview. Los dos estados se anotan bajo la misma capacidad.
 
-RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprender y comprobar su geometría, diseñar, amueblar, visualizar, analizar, presupuestar, planificar y entregar resultados fiables**. El cliente debe poder revisar los entregables y recorrer la vivienda sin conocer el editor.
+## 1. Plan de cierre
 
-**Cierre de producto** significa un conjunto de prestaciones explícitamente definido, integrado en una base única, capaz de superar pruebas completas sobre varios proyectos, con navegación clara, persistencia segura, entregas verificables, datos trazables, permisos y costes controlados. No significa terminar todas las ideas de I+D. Las funciones fuera del alcance de un piloto pueden permanecer desactivadas y honestamente etiquetadas.
+### Orden de integración y cierre del MVP
 
-**Tres fases inalterables:**
+1. **Cerrar las dos candidatas de Entregar.** Llevar `3e3580fa` a la cabeza efectiva de #344. Para Ferrow y accesos, usar `2bc6b0b2`, que ya contiene P11/P12/P13, A‑06 y «Cerrar» de Blender. Los dos runs de consolidación manual terminaron en verde. Al integrar la primera, recomponer la segunda sobre el nuevo master y revisar las rutas compartidas de Render y Entregar. Las PR tienen su propia comprobación y autorización por SHA.
+2. **Hacer accesible el resultado en el piloto.** Definir el SHA y la URL con los que trabajarán los profesionales. Recorrer desde Home y Entregar las fichas y acciones de la tabla §4, sin depender de un enlace de laboratorio salvo para los ensayos declarados. En las entregas verificar qué recibe el cliente. El alias de Production sigue en #324 al corte.
+3. **Completar lo que ya está maduro.** Blueprint/Despiece tiene el delta móvil verificable. Confirmar retorno y Capas en móvil físico y decidir el alcance premium con su revisión visual. Pueden avanzar en paralelo el contraste de pavimento y el ensayo de los cinco proyectos en el árbol elegido.
+4. **Recuperar laboratorios y completar los deltas pendientes.** La sección §5 sitúa clip independiente, K11/E4, rodaje premium, Simulator D, F0.2c/F0.3, GLB privados y demás líneas con su fuente y consumidor. La sección §6 conserva las ampliaciones aún sin producto terminado.
 
-- **FASE 1 — CONSOLIDAR LO TERMINADO:** integrar solo cambios ya cerrados y probados que superen el gate de composición sobre la base vigente. No incorporar nuevas funcionalidades durante esta fase.
-- **FASE 2 — TERMINAR LO AVANZADO:** corregir y validar módulos ya implementados o en laboratorios; integrarlos uno por uno una vez cerrados. No reescribirlos desde cero.
-- **FASE 3 — DESARROLLAR LO NO INICIADO:** abrir nuevos cortes solo cuando la base consolidada sea estable, con alcance, propietario, contrato y pruebas. Priorizar valor para el piloto.
+### Reparto inmediato entre Claude Code y Codex
 
-**Estado global a 30/11: CONSOLIDACIÓN ABIERTA, NO-GO para declarar RUBIK terminado ni lanzar una fusión indiscriminada.**
+| Responsable | Siguiente acción |
+|---|---|
+| **Claude Code 2** | El relevo de 09/13 y del delta Blueprint/Despiece queda en §§4–5. Corregir únicamente defectos confirmados del corte que se le asigne y entregar el SHA con su recorrido. |
+| **Claude Code 3** | Ferrow A/B/C y los tres vídeos A‑06 se han entregado. Sus candidatas, condiciones de integración y rutas de Entregar están en §4. |
+| **Codex** | Verificar delta y CI de la cabeza efectiva, integrar el SHA autorizado, comprobar rutas y resultados sobre el árbol resultante y registrar disponibilidad. |
+| **Juanma** | Fijar alcance del piloto, conservar las aprobaciones ya emitidas y decidir las aceptaciones, fusiones y activaciones que aún corresponden. |
 
-## 2. Fotografía verificable del repositorio a 30/11/2026
+### Encargo inmediato · Claude Code 3
 
-| Referencia | Estado observado | Consecuencia |
+El encargo Ferrow se completó y está publicado en `4e44dd93`. El relevo vigente para continuar es la ficha de Ferrow de §4, con composición, recorridos y pruebas. [Expediente de Claude Code 3](https://github.com/Juanmaes83/floorplan-3d/blob/4e44dd93/docs/qa/ferrow-entregar/claude/cierre/README.md)
+
+<a id="2-fotografía-verificable-del-repositorio-a-04122026"></a>
+
+## 2. Producto integrado y despliegue
+
+El núcleo profesional se puede examinar sobre un solo árbol. Quedan por integrar las dos candidatas de Entregar y la corrección móvil de Blueprint/Despiece. El examen del piloto sigue pendiente. La persistencia comercial, los servicios con datos reales y la promoción tienen sus propias condiciones.
+
+| Superficie | Confirmado | Trabajo residual |
 |---|---|---|
-| master | dacb5d395abf32449102d73ffd03200e6c09c019 | Base de comparación del presente corte. Reconsultar inmediatamente antes de trabajar. |
-| PR [#324](https://github.com/Juanmaes83/floorplan-3d/pull/324) | Abierta, **draft**, HEAD 7cea42ddc6a8f35797e35e236b4db64c9ca4fc22; **95 checks success, 1 skipped: full-regression**; 270 archivos afectados | Candidata principal de integración, pendiente de gate final, revisión conjunta y autorización del SHA exacto. No inferir cobertura total por CI verde. |
-| Rama NAV-3D | claude/nav3d-waypoint@cdc91ee96dbe23bfea1c718dc6ccd875208fd4a8 | Código publicado y Preview exacta; no PR. Regresión final y cierre UX todavía pendientes. |
-| PR [#310](https://github.com/Juanmaes83/floorplan-3d/pull/310) | Abierta/draft, HEAD 2c7e77392a6137be2d1efb5674fd774385942e85; GitHub señala mergeable=false | A0 no está integrado. Gate de concurrencia WebKit/Firefox y reconciliación con base efectiva. |
-| PR [#296](https://github.com/Juanmaes83/floorplan-3d/pull/296) | Abierta/draft, base distinta de master (claude/r02a-aceptacion) | Comparar su mejora de invalidación de rutas con R02-A ya integrado y NAV-3D antes de recuperar deltas. |
-| PR [#267](https://github.com/Juanmaes83/floorplan-3d/pull/267) | Abierta/draft de muros curvos/inclinados; laboratorio | No implica integración OP-07 ni aprobación de geometría estructural. |
-| PR [#321](https://github.com/Juanmaes83/floorplan-3d/pull/321), [#322](https://github.com/Juanmaes83/floorplan-3d/pull/322) | **Fusionadas** el 25/11 | PERLA/UX-312 base integrada; no programar una segunda implementación. |
-| PR [#320](https://github.com/Juanmaes83/floorplan-3d/pull/320), [#323](https://github.com/Juanmaes83/floorplan-3d/pull/323) | **Fusionadas** el 25/11 | MSPDI y persistencia de precios BC3 integrados; validar en composiciones posteriores sin duplicar. |
-| PR antiguas F0 | [#274](https://github.com/Juanmaes83/floorplan-3d/pull/274), [#276](https://github.com/Juanmaes83/floorplan-3d/pull/276), [#277](https://github.com/Juanmaes83/floorplan-3d/pull/277), [#278](https://github.com/Juanmaes83/floorplan-3d/pull/278), [#279](https://github.com/Juanmaes83/floorplan-3d/pull/279) abiertas | Persistencia transaccional, backup, migración y UX de guardado pendientes de sus gates; no fusionar la cadena ciegamente. |
-| Auditoría de ramas históricas | Checkpoint 28/11: 215 de 337 inventariadas | Inventario **incompleto** y fotografía histórica. No extrapolar que todas las ramas restantes son mejoras pendientes ni repetir toda la auditoría ahora. |
+| **GitHub y Production** | `master` está en #343. El [alias de Production](https://floorplan-3d-git-master-juanma-espinosas-projects.vercel.app) apunta a Vercel [`e63ad7f9` · #324](https://vercel.com/juanma-espinosas-projects/floorplan-3d/5PHfSdWV236rVDqaF9e3gthmX8UQ). El intento de build de #343 figura cancelado por la regla de compilación. Hay **16 integraciones en la historia principal** después de #324. | Elegir SHA y entorno del piloto. Para ofrecer por el alias las nuevas prestaciones habrá que decidir la promoción y comprobar qué sirve. Las Previews por SHA permiten revisar las candidatas. |
+| **Home, Mi estudio y Entregar** | PERLA, seis perfiles profesionales, elección de tipo de proyecto, caso **Reformas → Piso** con vídeo, visita y entrega de la misma revisión. D3, P2/FOT-01, P8/P9, P10 StoryLayers y Studio E3 ya incorporados en sus alcances. | Completar ejemplos verificables por tipología y rutas visibles de los cortes pendientes. La ficha de Villa Linde en Entregar está en candidata. Oficina y comercio aún requieren caso, revisión y entregables propios para una ficha equivalente. |
+| **Diseño, geometría y territorio** | C‑04 MDT05, C‑06 Muros, OP‑02 render a demanda, OP‑03 DXF y OP‑04 unión RoomPlan con Perla. R02-A techos, R03 armarios y M08 mover tabique ya tienen código integrado. | Activación de edición curva/inclinada, comprobación profesional de techos/armarios, importación avanzada y exterior editable quedan en sus propios alcances. |
+| **Analizar, Presupuestar y Evolución** | C‑02/BC3 con comparación y persistencia, C‑03 UX de Analizar y Presupuestar, MSPDI, obra planificada, fábrica ilustrativa y los tres cortes OpenTakeoff de PDF y acabados. | Validación de campo, interoperabilidad externa y decisiones sobre catálogos gestionados. El calendario planificado conserva su alcance. |
+| **Presentar, recorrer y renderizar** | Visita móvil C‑05, Waypoint y entrada por punto NAV‑3D, vídeo cinematográfico con capítulos y Render por estancia #342. Cámara, PNG, escena Blender e Imagen IA ya tienen su recorrido de estancia. Gesture Labs V2 #343 tiene aceptación con webcam y cámara frontal en su Preview, con ruta de ensayo `?gesture-lab=1`. M03/OP‑10 de escena Blender local y revisión ya integrado. | P11 directo sin parámetro, P12, P13 y «Cerrar» de Blender dependen de la candidata conjunta. Clip independiente y las demás salidas por estancia tienen encargo separado. |
+| **Gestión de proyecto y cliente** | A0 en código, F0.1/2a/2b en sus ámbitos, exportaciones/expediente local, revisión, publicación y revocación del enlace de cliente en su contrato actual. | A0 en el entorno acordado, secuencia F0.2c/F0.3, identidad individual, cuotas y Blob privado. Visita de cliente multiplanta y enlace real en los cortes que lo necesiten. |
 
-**AVISO:** La fecha del checkpoint o su expresión «en marcha» no asegura que un proceso siga ejecutándose. Lo que cuenta es la evidencia posterior publicada. No afirmar progreso asíncrono sin consultar el SHA correspondiente.
+**Cortes base comprobados en master.** C‑01 cabecera y Entregar [#324](https://github.com/Juanmaes83/floorplan-3d/pull/324), C‑02 BC3 [#327](https://github.com/Juanmaes83/floorplan-3d/pull/327), C‑02b contrato de vídeo [#328](https://github.com/Juanmaes83/floorplan-3d/pull/328), C‑03 Presupuestar/Analizar [#329](https://github.com/Juanmaes83/floorplan-3d/pull/329), C‑04 MDT05 [#330](https://github.com/Juanmaes83/floorplan-3d/pull/330), C‑05 visita móvil [#331](https://github.com/Juanmaes83/floorplan-3d/pull/331) y C‑06 Muros [#338](https://github.com/Juanmaes83/floorplan-3d/pull/338). OpenTakeoff [#332–#334](https://github.com/Juanmaes83/floorplan-3d/compare/b9c3b0af...935189ce), A0 [#335](https://github.com/Juanmaes83/floorplan-3d/pull/335), NAV‑3D [#336](https://github.com/Juanmaes83/floorplan-3d/pull/336) y [#341](https://github.com/Juanmaes83/floorplan-3d/pull/341), N.12 [#337](https://github.com/Juanmaes83/floorplan-3d/pull/337), Home y capítulos [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340), Render por estancia [#342](https://github.com/Juanmaes83/floorplan-3d/pull/342) y Gesture Labs V2 [#343](https://github.com/Juanmaes83/floorplan-3d/pull/343).
+
+**Home y alcance por tipo.** Los perfiles son Arquitectura, Inmobiliaria, Promotora, Reformas, Decoración e interiorismo y Constructora/jefe de obra. Se combinan con Piso, Chalet, Oficina y Comercio en planta baja. El caso verificado de Home es Reformas → Piso. El acceso a Villa Linde en candidata corresponde a Entregar, con su ficha de Home pendiente en §6.
+
+[Historia reciente de master](https://github.com/Juanmaes83/floorplan-3d/compare/e63ad7f9...133c3a09) · [Continuidad de los 14 módulos](integration/CONTINUIDAD-OPERATIVA-VIGENTE.md)
 
 ## 3. Semáforo contractual: cuándo algo está «terminado»
 
@@ -77,183 +79,155 @@ RUBIK SOTA debe permitir a un profesional **crear/importar un proyecto, comprend
 | G5 — UX real | Recorridos de la misma versión en escritorio y móvil; revisiones humanas necesarias y foco por intención | HOLD si interfaz impide usar la función |
 | G6 — Entrega real | Se descarga, abre, decodifica o imprime la salida prometida; misma revisión y contenido mostrado | HOLD cuando solo hay demo o mock |
 | G7 — QA independiente | Codex examina el SHA, evidencia y diferencias frente a base. No modifica los archivos del desarrollador | HOLD si no hay dictamen |
-| G8 — Aprobación y postmerge | El propietario autoriza **ese SHA**; se fusiona de forma controlada y se repiten checks sobre master. Production requiere decisión aparte | No fusionar o promover automáticamente |
+| G8 — Aprobación y postmerge | Juanma autoriza **ese SHA**. Codex fusiona, verifica el árbol de `master`, comprueba las rutas críticas y registra el resultado. Production requiere decisión aparte. | HOLD hasta la autorización o la verificación aplicable. |
 
 **Bloqueos P0 no negociables:** pérdida o corrupción de proyectos, rutas que atraviesan obstáculos sin avisar, errores de identidad/permisos, costes sin consentimiento, salida anunciada falsa, recursos sin derechos verificables, navegación sin salida, conflictos entre escritores, y regresiones que afectan a contratos ya aprobados.
 
 **Política de defectos heredados:** reproducir en master y candidata con misma prueba y entorno; registrar como heredado solo con evidencia. No «arreglar» tests relajando aserciones; tampoco introducir parches generales que cambien una función ajena. Una tolerancia de producto no reemplaza automáticamente una aserción exacta.
 
-## 4. FASE 1 — Lo integrado y las candidatas ya desarrolladas
+## 4. Fase 1 · conectar y cerrar lo implementado
 
-### 4.1. Producto ya en master: no rehacer
+### Cola de entrega y comprobación
 
-| ID | Capacidad | Estado y evidencia | Solo acciones permitidas |
+Las rutas de esta tabla corresponden a **la Preview de cada candidata**, salvo cuando se indica acceso en el master actual. Para #344 se anota el recorrido documentado y probado del corte. La Preview conjunta de Ferrow permite revisar por la URL normal P11, P12 y P13. [Preview de Ferrow y accesos](https://floorplan-3d-m1u4cgvge-juanma-espinosas-projects.vercel.app/)
+
+| Capacidad y estado | Dónde recuperarla | Ruta que debe quedar funcional | Qué falta para cerrarla |
 |---|---|---|---|
-| I-01 | UX-312 / PERLA: Home, Mi estudio, Entregar, continuidad y correcciones base | **INTEGRADO** mediante #321/#322. | Regresiones al componer otras ramas; nuevas mejoras puntuales solo si corrigen un defecto vigente. |
-| I-02 | Asesor de Home «Hablar con el Asesor» junto a retratos profesionales | **INTEGRADO como entrada/simulación**, no como activación de voz real de proveedor. js/guide-ui.js contiene el acceso. | Probar el acceso y permisos; no anunciar Nuance real ni usar credenciales/gasto sin gate específico. |
-| I-03 | Asistente unificado y memoria consentida del dispositivo | **INTEGRADO con límite:** js/asesor-memory-panel.js usa localStorage y consentimiento local. | No afirmar memoria multiusuario, identidad transversal ni seguridad de servidor; cerrar esos contratos antes de activarlos. |
-| I-04 | Render IA: estilos canónicos y descarga mejorada 2K/4K | **INTEGRADO con límite:** api/render.js todavía solicita generación 1536 × 1024. | Distinguir resolución nativa y reescalada, comprobar salidas y gasto; no desarrollar otro motor Render IA. |
-| I-05 | Gantt / MSPDI y persistencia de precios importados BC3 | **INTEGRADO** mediante #320/#323. | Validar formato, procedencia e interoperabilidad al componer; evitar importar el exportador por segunda vez. |
-| I-06 | Visores/módulos de Blueprint y Despiece presentes en producto | **Existe núcleo en master**, pero NO equivale a aceptación de la candidata premium posterior. | Comparar con el delta premium y las fotos de móvil; no reimplementar un visor desde cero. |
-| I-07 | Exportación básica de escena y flujo Blender | **INTEGRADO**: scripts de importación/render y ZIP de escena. | Mejorar por delta, no sustituir exportador ni confundirlo con las películas cinematográficas pendientes. |
+| **P11 · Gesture Labs V2**. Fusionado por #343 y aceptado con webcam y cámara frontal del móvil en su Preview. En master se entra con `?gesture-lab=1`. La ficha desde la URL normal está en candidata. | [#343](https://github.com/Juanmaes83/floorplan-3d/pull/343), `cfc8a8dc` incluido en `2bc6b0b2`. [Rutas y pruebas](https://github.com/Juanmaes83/floorplan-3d/blob/cfc8a8dc/docs/qa/entregar-accesos-piloto.md) | Entregar → Índice de la entrega → Para tu cliente → Presentación con gestos → Preparar la presentación. Cámara voluntaria y controles manuales disponibles. | Integrar el acceso normal. Abrir desde la URL elegida, hacer el recorrido sin cámara y comprobar la vuelta a la ficha con el mismo foco y desplazamiento. Conservar la aceptación previa de la cámara y comprobar el acceso modificado. |
+| **P12 · Películas del proyecto / A‑06**. Pieza a pieza, Maqueta abierta y Desde el paisaje tienen sus MP4 finales aprobados. Kit común y ficha disponibles en candidata. | [Kit `49a91d0b`](https://github.com/Juanmaes83/floorplan-3d/blob/49a91d0b/docs/qa/pelicula-efectos/composicion-a06/README.md), `cfc8a8dc` incluido en `2bc6b0b2`. [Rodaje aprobado de Paisaje](https://github.com/Juanmaes83/floorplan-3d/blob/d189d768/docs/qa/pelicula-efectos/desde-el-paisaje/03-render-largo-y-composicion/README.md) | Entregar → Índice → Para tu cliente → Películas del proyecto. «Ver del mapa al 3D» muestra el ejemplo sintético. «Preparar con mi proyecto» y «Elegir efecto» dejan descargar el ZIP para rodar con Blender. | Integrar y comprobar en el SHA de entrega el ejemplo reproducible, los tres efectos y el ZIP del proyecto con sus requisitos. Verificar que Render por estancia conserve cámara y revisión. Una ficha adicional en Home es una decisión editorial. |
+| **P13 · Chalet de ejemplo, Villa Linde**. Activo aprobado y ficha de acceso en candidata. | [JSON aprobado `cf974835`](https://github.com/Juanmaes83/floorplan-3d/blob/cf974835160f8a988fbd0aa357a156390bf1179a/docs/qa/auditoria-324-villa-linde/villa-linde/aceptacion/villa-linde-aprobada.json), `cfc8a8dc` incluido en `2bc6b0b2`. | Entregar → Índice → Para tu cliente → Chalet de ejemplo · Villa Linde → Abrir copia del chalet. | Ver las dos plantas y el exterior del ejemplo, navegar por 3D y comprobar que el proyecto anterior permanece en Proyectos. Una ficha de Home para Chalet y la edición general de exteriores tienen su acción en §6. |
+| **T1 · Cerrar Escena para Blender**. La exportación base ya existe. El retorno tras descargar está corregido en candidata. | [Corrección `783b6ef9`](https://github.com/Juanmaes83/floorplan-3d/blob/783b6ef9/docs/qa/escena-blender-retorno.md), `cfc8a8dc` incluido en `2bc6b0b2`. | Con la vista 3D abierta, Entregar → Herramientas de trabajo → Escena para Blender → Preparar escena → Descargar ZIP → Cerrar. | Comprobar salida visible y retorno a T1 con foco y desplazamiento. Abrir el ZIP y revisar identidad de escena. Mantener el retorno desde Render por estancia. |
+| **Ferrow A · De los dibujos a la maqueta**. Apertura y encuadre del MP4 probados, con solape breve del rótulo aceptado. | [Expediente `4e44dd93`](https://github.com/Juanmaes83/floorplan-3d/blob/4e44dd93/docs/qa/ferrow-entregar/claude/cierre/README.md), [composición `2bc6b0b2`](https://github.com/Juanmaes83/floorplan-3d/blob/2bc6b0b2/docs/qa/ferrow-entregar/INTEGRACION-CODEX-2026-12-05.md). | Entregar → P1 Presentación 3D → Grabar vídeo → Cinematográfico → De los dibujos a la maqueta. | Verificar reproducción completa y encuadre en el despliegue. Desde Dormitorio principal y Salón, «Preparar entrega» abre la estancia y devuelve al mismo segundo y al mismo foco. Probar alternativa si falta H.264 o hay movimiento reducido. |
+| **Ferrow B · Opciones y precio**, y **Ferrow C · Hitos del plan**. Preparados en la misma composición. | [Ferrow A/B/C `4e44dd93`](https://github.com/Juanmaes83/floorplan-3d/blob/4e44dd93/docs/qa/ferrow-entregar/claude/cierre/README.md), `2bc6b0b2`. | B: Entregar → P10 Historia del cambio → Propuesta de cambio → Opciones. C: Entregar → P4 Evolución de obra → presentación para el cliente → Hitos del plan. | Abrir la entrega que recibe el cliente. Cambiar una opción, observar dependencia, vista, partidas y total. Comprobar que cada hito salta al segundo correcto y se sigue leyendo cuando se entrega sin vídeo. Probar ZIP de extras sin red. |
+| **09 Paleta y 13 Fachada**. Completadas en rama. La PR #344 en borrador sigue en `927212ff`. La corrección de contexto de Codex está en `3e3580fa`. | [PR #344](https://github.com/Juanmaes83/floorplan-3d/pull/344) · [Recorridos](https://github.com/Juanmaes83/floorplan-3d/blob/3e3580fa/docs/qa/ent-09-13/HANDOFF.md) · [Corrección G7](https://github.com/Juanmaes83/floorplan-3d/blob/3e3580fa/docs/qa/ent-09-13/G7-CODEX-PROCEDENCIA-Y-RETORNO.md) | 09: Entregar → P5 Material board → Paleta propuesta desde una referencia. 13: Entregar → Render → Fachada → Capturar/Imagen con IA → Fachada y acceso para el cliente. Después, selección de piezas para D3 o P7. | Llevar la corrección a la cabeza de #344 y comprobar ambas piezas en el dossier, el HTML sin conexión y el flujo P7. Verificar cambio de proyecto, planta y revisión, y reabrir Render tras regresar a 2D. La IA de este corte está probada con proveedor simulado y P7 con almacén en memoria. Si el piloto usa P7 real, verificar su backend en el entorno acordado. |
 
-### 4.2. Cola cerrada de candidatos de integración, por orden de dependencia
+**Candidatas y CI comprobada.** Ferrow con los accesos `2bc6b0b23b997af6d00708aacd46fcc3cb95b669` obtuvo **26/26** en consolidación manual y **46/46** en Windows. Los accesos `cfc8a8dc` dieron **24/24** en su CI propia y forman parte de esa misma composición. La corrección de Paleta/Fachada `3e3580fa637f3cf6708041d024dc4e9b516073b4` obtuvo **23/23** en consolidación manual y **5/5** en su G7 dirigido de Windows. Codex leyó los resúmenes históricos de la CI manual: 62 archivos correctos en Ferrow y 57 en la corrección de #344, con cero rojos. Ferrow aún debe pasar la guarda de su PR. #344 requiere incorporar el delta correctivo y comprobar el nuevo SHA en la PR. [CI Ferrow](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47502134558) · [CI de accesos](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47456776414) · [CI de la corrección #344](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47500654091)
 
-**C-01 — PR #324: Cabecera + D3 + P2/FOT-01 + P8→P9→P10 + estilos + StoryLayersV1.**
+**Infraestructura de CI.** El workflow vigente tiene 45 minutos para `contract`. Una edición directa de ese límite falla en la guarda de preservación. Queda el corte de infraestructura con transición verificable o particiones equivalentes y check agregado. GitHub devolvió `protected:false` para `master`, ausencia de protección clásica y lista vacía de reglas aplicables en la consulta del 5 de diciembre. El equipo exige `contract` en la revisión. Para que GitHub lo bloquee de forma automática, se requiere una regla autorizada. [Diagnóstico y propuesta](https://github.com/Juanmaes83/floorplan-3d/blob/7a1ae72a/docs/auditorias/AUDITORIA-CONTRACT-C06-2026-12-03.md)
 
-- Rama: claude/integracion-cabecera-entregar; SHA 7cea42ddc6a8f35797e35e236b4db64c9ca4fc22; draft; 270 archivos.
-- Evidencia actual: 95 checks success y 1 skipped (full-regression); el fallo contract previo por códec se corrigió. Hay aprobaciones visuales de los cortes de Cabecera y Entregar en versiones anteriores.
-- Falta: cubrir explícitamente el alcance omitido de regresión; revisar vídeo MP4 y límites Safari/iOS, regreso D3/P2/P10, móvil, foco, persistencia y que la candidata conjunta respeta las Previews ya aprobadas. Codex contrasta la composición y el usuario revisa SHA final.
-- Riesgo de solapamiento: index.html, css/perla-editor.css, js/perla-entregar-ui.js, js/tour-recorder.js y superficies de visita/entrega.
-- **Decisión:** PRIMER CANDIDATO A CERRAR; no autorizar la fusión hasta satisfacer G0–G8.
-- **Cierre en curso · 30/11/2026 · Claude Code 1** (registro detallado en el historial):
-  - G0/G2 · composición: `master` `a0a6e2a9` (solo añade este documento) incorporado en la rama sin conflictos; el código es idéntico al de `7cea42dd`.
-  - G3 · la regresión completa local del conjunto (466 PASS, 8 FAIL clasificados: 3 heredados de master G-02, R2 P16 y Estudio de imágenes; 1 de entorno; 4 de la candidata ya corregidos) sigue válida: desde `ad928d43` solo cambia `js/tour-recorder.js`. Se lanza `full-regression` en GitHub Actions sobre el SHA final para cubrir lo que la CI de la PR omite.
-  - G6 · vídeo: P10 §8.3 PASS con exportación; MP4 H.264 avc3 1280×720 decodificado completo, archivo = vista previa ([evidencia](qa/integracion-324/video-avc3/README.md)). Safari/iOS y WebKit: **NOT_RUN**.
-  - G4/G5 · integridad, navegación y móvil: auditoría de Codex V01–V09 corregida con pruebas permanentes y grabaciones ([auditoría](qa/integracion-324/auditoria-codex/README.md)); recorridos P10/D3/§9 grabados en escritorio y móvil ([recorridos](qa/integracion-324/README.md)).
-  - G3 · `full-regression` sobre `22368c30`: 43/44; los 11 subtrabajos «base» de E2 necesitan evento de PR (`BASE_SHA` vacío en lanzamiento manual; master `dacb5d39` falla igual) → NOT_RUN operativo. CI de PR 31/31.
-  - **G7 Codex (30/11) sobre `22368c30`: HOLD** por el MP4 de P10: `duration=0` en WebKit Windows ([dictamen](https://github.com/Juanmaes83/floorplan-3d/pull/324#issuecomment-7285473287)).
-  - **Corrección del bloqueo (30/11, Claude Code 1):** `js/tour-recorder.js` graba con WebCodecs H.264 y el multiplexor del producto `FloorPlanConstructionMp4`. Sale un MP4 progresivo `avc1` indexado, con duración coherente y `yuv420p` BT.709. MediaRecorder queda como alternativa. Chromium: reproducción completa de dos grabaciones P10 y de una secuencia de 3 paradas; regresión del vídeo PASS salvo el heredado `tour-recorder` V1 l.83. **WebKit Windows, Firefox y Safari: NOT_RUN** ([evidencia, variantes y orden de reproducción](qa/integracion-324/video-webkit/README.md)).
-  - Pendiente: **G7 dirigido de Codex** al delta del vídeo (reproducir la batería en WebKit Windows) y, solo si pasa, **G8 del propietario** sobre el SHA final.
+## 5. Fase 2 · recuperar, completar y conectar
 
-**C-02 — §5.2 BC3: comparar y aplicar precios de referencia.**
+| Familia y referencia | Qué se puede recuperar o conservar | Condición de cierre y destino |
+|---|---|---|
+| **A‑05 Blueprint/Despiece · P8/P9** | En master están los visores base. La rama `85e9809c` termina barra, encuadre, Capas y retorno. En Windows, 348 PASS, 0 FAIL, 10 NOT_RUN y 8 INFO en arnés, 2/2 en rutas y 12/12 en composición con `8203d09b`. Ambos MP4 se decodificaron y se descargaron sus láminas. | **Destino.** Entregar → Índice → P8 Blueprint 3D / P9 Despiece 3D → Capas → Lámina/Vídeo → Volver. **Cierre.** Componer con el master final. Repetir en móvil físico vertical/horizontal y validar hoja A3 impresa al 100 %. Resolver el **NO-GO visual premium** de las issues de laboratorio #2 y #3. Acreditar jerarquía constructiva de piezas existentes, datos ausentes visibles, foco por intención, presentación, legibilidad y encaje en pantalla. El pase técnico del retorno es independiente de esa aceptación. [G7 Windows](https://github.com/Juanmaes83/floorplan-3d/blob/1d6021fc/docs/qa/bpdp-movil-barra/retorno/windows/README.md) · [Issue #2](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/issues/2) · [Issue #3](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/issues/3) |
+| **A‑07 Rodaje premium · Escena para Blender** | `230c7316` tiene kit y comparativas a 1440p. `00d0fe59` conserva tres comparativas y cómo reanudar. El ensayo SCULPT de materiales con ZIP real aporta tres fotogramas de una estancia vacía. M03 local y las películas A‑06 tienen sus propios cierres. | **Destino.** Entregar → T1 Escena para Blender → preparar ZIP → renderizar localmente → Revisar render. P12 usa los perfiles que establezca el corte. **Cierre.** Probar interior amueblado y exterior del propio proyecto con tapicería/materiales, recursos con derechos y hashes, modo estricto, continuidad y descarga/revisión. Verificar lanzador y salida continua del perfil escogido. [Materiales de rodaje](https://github.com/Juanmaes83/floorplan-3d/tree/fe19ca4e/labs/sculpt/donantes-3d/materiales-rodaje) · [Trabajo publicado](https://github.com/Juanmaes83/floorplan-3d/tree/230c7316/docs/qa/rodaje) · [Comparativa 4K](https://github.com/Juanmaes83/floorplan-3d/blob/00d0fe59/docs/qa/rodaje/terminadas/README.md) |
+| **Render por estancia · ampliación de salidas** | #342 ya selecciona vista, planta y revisión, captura PNG, prepara ZIP y muestra IA. Las paradas del vídeo sirven como capítulos. Dibujo vivo, películas Blender, Blueprint, Despiece y Evolución ya tienen superficies propias. | **Destino.** Ruta objetivo desde P1 Presentación 3D, antes de grabar y desde el capítulo → Preparar entrega de esta estancia. Reutiliza el selector de salidas de Render. **Cierre.** Preparar primero el **clip independiente** de la estancia. Después accesos desde la vista seleccionada a cada salida que admita ese alcance. Acreditar archivo autónomo, planta/revisión, retorno y qué sucede cuando una salida solo admite el proyecto completo. [Encargo original](https://github.com/Juanmaes83/floorplan-3d/blob/1e9e204ef59f171b8b6d736af33a7c46b5ea7d4f/docs/auditorias/ENCARGO-CLAUDE-CODE-2-ENTREGABLES-POR-ESTANCIA.md) |
+| **Studio E4 / K11 / IMG-12 / ENT-05** | E2 #259 y **E3 #299 ya integrados**. E4 tiene primer corte funcional de laboratorio en `lab/studio-e4-k11@0ea64e38`. Conserva `takeId`, original, bytes enviados, resultado, huellas, vigencia, favoritos y estados de procedencia. Su informe registra 26/26 unitarias y 9/9 en navegador. | **Destino.** Ruta objetivo desde Mi estudio o Entregar → Preparar entrega → seleccionar resultado visual con toma y revisión → incluir en D3/P7 donde sea admisible. **Cierre.** Revisar el contrato y conectar resultado persistido, origen de imagen, coste y adjuntos a F0/Studio. Después **K12** cámara desde 2D y luz de imagen `CAM-01/IMG-07`, Architecture Book, FF&E y láminas con escala. La captura de Render, la pose de paseo y la revisión Blender tienen contratos complementarios. [Informe K11](https://github.com/Juanmaes83/floorplan-3d/blob/0ea64e38/labs/studio-presentation/reports/24-E4-K11-RESULTADO-VISUAL.md) · [E3 #299](https://github.com/Juanmaes83/floorplan-3d/pull/299) |
+| **Simulator A/C/C-bis/E/B · D · F** | A fábrica ilustrativa #295, C/C-bis etiquetas #293, E preflight interno #291, B cinemática #313 ya están en master. D conserva captura de lienzo reproducible en Chromium con alcance medido, cuatro capturas en Firefox/Windows y comparación de WebKit/Linux con contenido. En WebKit/Windows las capturas quedan vacías en la sonda. | **Destino.** La captura D tiene como consumidor inicial las pruebas de Presentación/Studio y los scripts de captura. El preflight E es interno. **Cierre.** Para cerrar D, acotar la garantía por motor, repetir WebKit con salida real y contrastar captura de UI y GPU. C conserva ajustes de UX 3D por superficie. E tiene uso QA con cobertura acotada. F audio queda bloqueado por derechos y elección de alcance. [Evidencia Windows](integration/op07-a0-2026-11-20/cierre-v4-d/README.md) · [Contraste Linux](integration/op07-a0-2026-11-20/seguimiento-cc1-d-linux/README.md) · [Handoff del lab](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/blob/09557c4c/COMPONENTES/HANDOFF-SIMULATOR.md) |
+| **HERO / Studio A–C y Home B‑11** | HERO FINAL ya está integrado por #311, incluida la corrección del césped del ámbito HERO. `js/studio-hero-ui.js` contiene el observador de reconstrucción de Home. La PR #1 del laboratorio sigue abierta. HERO C tiene ejecución en vivo. | **Destino.** Home → demos de Evolución/Dibujo vivo, y Entregar → P6 Studio HERO. Comprobar la vuelta a Home y el epílogo en el ámbito que ya lo sirve. **Cierre.** Comprobar equivalencia de su parche en el producto y repetir las reaperturas y ciclos de idioma en el SHA elegido antes de decidir el cierre de la referencia. La exportación conjunta de B con epílogo/firma C no está acreditada. Villa Linde es la muestra independiente P13. [HERO #311](https://github.com/Juanmaes83/floorplan-3d/pull/311) · [PR #1 del laboratorio](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/pull/1) · [Continuidad](integration/CONTINUIDAD-OPERATIVA-VIGENTE.md) |
+| **A0 · F0.2c · F0.3 · F1** | A0 #335 está integrado. F0.2b usa origen aislado. En el origen normal sigue la autoridad local indicada en el código. La cadena de cinco PR cubre transacción atómica y diario (#274), copia completa (#276), migración recuperable (#277), interfaz de estados (#278) y guardar/recuperar/copia (#279). F0.3 de permiso persistente del navegador ya existe por #264. | **Destino.** Flujo interno de guardado y migración. La persona lo verifica al abrir el proyecto, ver su estado de guardado y usar copia/recuperación desde la UI F0.3. **Cierre.** Reconciliar delta con master, probar copia/restauración, cuota, caída a mitad de migración, pestaña obsoleta y salida fiel. El mínimo contractual de siete días se mide desde la activación autorizada y efectiva de A0. La migración de datos reales requiere su propia autorización. F1 privada, cuenta y sincronización multidispositivo tienen otro alcance. [Cadena y criterios](integration/HANDOFF-MAESTRO-RUBIK-SOTA.md#7-ruta-crítica-f0-a0-r1-y-comercialización) · [A0 #335](https://github.com/Juanmaes83/floorplan-3d/pull/335) |
+| **OP‑05 biblioteca GLB privada / Asset Lab** | P1–P4 aportan admisión, huellas, licencia, escala, presupuesto de memoria y referencias. `a722f9dd` conserva el laboratorio. Muebles de catálogo y MUE‑01 «Trae tu mueble» simple ya existen. C1 de persistencia privada sigue NO-GO. | **Destino.** Ruta objetivo desde Amueblar → biblioteca privada del estudio → colocar GLB → guardar/reabrir → Entregar/exportar. **Cierre.** Carga → biblioteca privada → recarga/recuperación → escena → exportación pública genérica y backup privado, sin filtrar bytes ni enlaces en archivos de cliente. P5–P8 inactivos. Reutilizar F0 y F3. [Laboratorio OP‑05](https://github.com/Juanmaes83/floorplan-3d/blob/a722f9dd/labs/sculpt/op-05/README.md) |
+| **OP‑11 ambientación, F03 V2, F04/F05, R02-A y R03** | Plantas Kenney del lote 01 #294 están integradas. F03 V2 de fachadas #317 y estabilización #319 están integrados con selección reversible. R02‑A y R03 experimentales ya se recuperaron. #297 añadió holguras y localización. | **Destino.** Diseñar → Amueblar/Catálogo y Visor 3D. Las pruebas de acabados y objetos siguen en Presentación, Entregar y el ZIP que los consume. **Cierre.** Lote 02 con licencia por activo, GPU real, consumo y pruebas móviles de F03. Verificar perfiles de iluminación F04 y encuentros F05 con muestras. F06–F09 siguen sujetos a datos y geometría. R02-A necesita referencias verticales, pasos libres y aceptación. R03 necesita medidas y revisión profesional de la entrega. Fabricación de muebles y R02‑B quedan fuera de ese cierre. [F03 V2](integration/m07-f03v2/README.md) · [R03 #297](https://github.com/Juanmaes83/floorplan-3d/pull/297) · [OP‑11 #294](https://github.com/Juanmaes83/floorplan-3d/pull/294) |
+| **C‑06/OP‑07 avanzado y OP‑08** | Muros y geometría, desplazamiento de tabique y barreras de guardado integrados. El laboratorio #267 guarda edición curva/inclinada y pruebas. Edificios y escaleras rectas tienen motor vigente. | **Destino.** Diseñar → edición de muros y edificio. Extender pruebas a Analizar, exportación CAD y preparación de escena. **Cierre.** Aceptar y activar la edición avanzada de curvas en un corte propio, con efectos en cantidades, huecos, edificio, DXF y Blender. Escaleras L/U, apilado y traslado entre niveles son residual OP‑08. [C‑06](https://github.com/Juanmaes83/floorplan-3d/pull/338) · [Laboratorio #267](https://github.com/Juanmaes83/floorplan-3d/pull/267) |
+| **F1b/F2 · R01 · G‑01/G‑06 · IFC/DXF/RoomPlan** | Importación y calibración manual de raster/PDF, revisión de PDF y mediciones trazables. R01 está preservado en `2158fd19` y `2dca1c54`, con evaluación sintética. OP‑03 exporta DXF de planta activa, OP‑04 unión estimada por puerta y #271 la UX Perla. IFC real ya usa web-ifc. | **Destino.** Entrada desde Subir un plano o importación del proyecto → verificar escala y planta → editar y Analizar → exportar. Los avisos deben quedarse en el mismo recorrido. **Cierre.** Contrastar calidad y tiempos de cinco sesiones F1b y corpus F2 de veinte planos autorizados, con calibración, huecos, errores y aprobación. Completar área/conteo sobre calco donde falte. Para G‑08, alinear el segundo plano externo por dos puntos. DXF en dos CAD y DXF de edificio según su contrato. En IFC, reproducir el caso de dos plantas a 2.500 mm y verificar IDs, asignación de muros, huecos y estancias, coordenadas y pérdidas. [F1–F3](product/F1-F3-plan.md) · [R01](https://github.com/Juanmaes83/floorplan-3d/tree/2dca1c54) · [BIMCraft](https://github.com/Juanmaes83/floorplan-3d/tree/fe19ca4e/labs/sculpt/donantes-3d) |
+| **P2 IA, Asistente, CAT‑IA y RG‑01/02** | M05 #303/#304 consulta y propuestas locales de cinco fases, K13 ProposalV1, CAT‑IA simulado, Render D1 histórico, estilos y mejoras 2K/4K. RG‑01/RG‑02 aportan UX/recetas. Las pruebas actuales de Fachada usan proveedor simulado. | **Destino.** Estudio de imágenes, Imagen con IA en Render o Asistente según servicio. Reclamar solo la salida y el estado que permita el contrato vigente. **Cierre.** Prueba C acotada del Asistente y prueba real por servicio con autorización, consentimiento, tope, ledger común, reserva/liquidación, identidad y comprobación de resultados. La prueba histórica D1 acredita ese alcance y despliegue. Declarar si se reescala una descarga 2K/4K. Consolidar suelos/paredes/techos, recetas, cámara y control de coste. [Gate C #239](https://github.com/Juanmaes83/floorplan-3d/issues/239) · [M05](integration/M05-COPILOTO-PROFESIONAL.md) |
+| **CAT‑02/03/04, materiales y OpenTakeoff** | Catálogo local con SKU, puente a C1–C4, recursos con licencia y materiales ya presentes. PDF externo #332, inspección #333 y rodapié, juntas, recetas y rollos #334 están integrados. Pedido de Nebraska acreditó longitud de suministro. | **Destino.** Catálogo del estudio → Amueblar/Presupuestar con SKU trazable. OpenTakeoff se valida desde Analizar o Presupuestar → Medición de acabados → D4. **Cierre.** Escalar catálogo con permisos de fabricante y guardar el origen de cada partida. En OpenTakeoff, validar pavimento contra lista real de piezas/cortes con material, márgenes y repetición, y repetir los recorridos en Safari nativo y móvil físico. Quedan patrones adicionales de símbolos y reconocimiento de páginas rasterizadas fuera del banco actual. [Campo](qa/opentakeoff-campo/README.md) · [CAT‑04 #235](https://github.com/Juanmaes83/floorplan-3d/issues/235) |
+| **UX móvil transversal, visita de cliente y edición** | La visita de una planta, joystick, Atrás, destinos y entrada puntual ya pasaron su aprobación, al igual que Gesture Labs en el entorno registrado. SMART #288 integró K4, K9, UX‑03 y la guía de inicio. #300, #301 y #271 están fusionadas. | **Destino.** Entregar → P3 Visita 3D del cliente y resto de fichas afectadas. Probar la salida desde el modo inmersivo y volver al mismo proyecto. **Cierre.** Recorrido de cliente **multiplanta** y compartido protegido, frente a la edición de edificios que ya existe. Auditar vuelta de cada ficha, foco, scroll, solapes y giro en ambas orientaciones. UX‑05/09, UX‑10, ayudas UX‑04, acabado de pared desde 3D UX‑11 y panel de sol UX‑21 conservan sus alcances. Revisar la issue PERLA #312 por síntomas actuales. [Visita #331](https://github.com/Juanmaes83/floorplan-3d/pull/331) · [SMART #288](https://github.com/Juanmaes83/floorplan-3d/pull/288) · [PERLA #312](https://github.com/Juanmaes83/floorplan-3d/issues/312) |
+| **MCP / Pascal / OP‑12** | Pascal A informe local #27, B captura #29, C variantes #30 y D1 lectura #31 están integradas. MCP 1 y 2 local/stdio y ProposalV1 ya existen. La etapa 2 propone posiciones. M05 amplía consulta, simulación y variantes locales. | **Destino.** Consumidores previstos: Asistente local, MCP por stdio y Variantes. La aplicación confirmada usa la autoridad de proyecto y Deshacer. **Cierre.** Delimitar qué cubre cada herramienta actual y recuperar solo el delta de las etapas 3/4. Acreditar simulación aislada, diff, permiso, confirmación, aplicación a variante y deshacer, con pruebas de contexto obsoleto. Permisos remotos, equipos, y agentes de orquestación o generación avanzada siguen en otro alcance. [Pascal](proposals/PASCAL-RUBIK-INTEGRATION-ROADMAP.md) · [MCP local](technical/local-mcp-roadmap.md) · [ProposalV1 #287](https://github.com/Juanmaes83/floorplan-3d/pull/287) |
+**Comprobación de MSPDI pendiente de escritorio.** Presupuestar → Plan de obra → Exportar a Microsoft Project / GanttProject (XML). El exportador integrado validó 9/9 muestras contra el esquema y el lector independiente MPXJ. El expediente conserva una hoja para comprobar fechas, duración, hitos y dependencias con desfases al abrir las muestras en ambas aplicaciones. La apertura nativa queda sin acreditar en la fuente consultada. [Pruebas MSPDI](integration/m13-mspdi/README.md) · [Hoja de comprobación](integration/m13-mspdi/COMPROBACION-APLICACIONES.md)
 
-- Rama: claude/ux-bc3@a9bac71854272b88d23bcdbde337ced5c4ba37a4. Preview aprobada previamente.
-- Falta: componer después de #324 y comprobar conflicto en css/perla-editor.css, sin perder persistencia de precios de #323. Repetir el mismo BC3 sintético: búsqueda, bloqueo, revisión, cancelación, aplicación y recarga.
-- **Decisión:** candidata prioritaria tras #324; no incorporar un catálogo gestionado sin permisos.
+**Estándar de calidad para recuperar A‑07.** Mantener cámara, escena y luz al comparar materiales. Comparar AgX y Khronos PBR Neutral con las demás variables fijas. Registrar licencia, escala, orientación, mapas y huella de cada recurso del ZIP. Validar primero un interior amueblado y un exterior con fotogramas y luego con salida continua. Para Presentación, Dibujo vivo, Evolución, Blueprint y Despiece del navegador, revisar legibilidad, cadencia, cámara, rótulos y cotas con el grabador vigente. Los tres MP4 de A‑06 ya aprobados sirven de referencia cuando se cambie el kit. [Comparativas y fuentes SCULPT](https://github.com/Juanmaes83/floorplan-3d/blob/fe19ca4ee09c1bec56091b498c2e782c23356875/labs/sculpt/donantes-3d/materiales-rodaje/README.md)
 
-**C-03 — §5.3 Presupuestar y Analizar.**
+### Visita geoespacial de emplazamiento · SCULPT
 
-- Rama: claude/ux-presupuestar-analizar@32de044cd9cd6a6ec2c58d0f63fb97049d693ddb. Regresión local publicada 153/153 en su contexto histórico; Preview/corte aprobados.
-- Falta: componer sobre master posterior a #324 y a la decisión de BC3; resolver el conflicto de css/perla-presupuestar.css; confirmar plan vacío, borrador, plan revisado, cantidades y navegación. Verificar no pérdida de presupuesto.
-- **Decisión:** candidata prioritaria; no repetir la implementación.
+**Valor para el profesional y el cliente.** La promotora o inmobiliaria puede enseñar cómo se llega a un inmueble antes de la visita física. El cliente reconoce la calle, la esquina y el portal y compara las perspectivas intermedias con fotos originales. En un segundo corte, el estudio puede mostrar la intervención prevista sobre la fachada desde los mismos puntos. En un tercero, el portal abre la visita 3D de la unidad exacta, con su planta y revisión.
 
-**C-04 — Corrección puntual MDT05.**
+**Estado · laboratorio.** La primera ejecución recorre el acceso exterior a la Cappella Buontalenti con fotos calibradas CC BY 4.0, siete paradas, un mapa métrico local y tres comparaciones con fotos reservadas antes de sintetizar. Pasó el recorrido en Chromium de escritorio y móvil emulado. La síntesis queda en **NO-GO para entrega profesional**: los cinco puntos medibles quedan a 1–2 px en 960 × 643, cuatro quedan sin medir y la cobertura es 8,0 %, 11,8 % y 28,8 %, frente al mínimo del 85 % fijado para el ensayo. La demo hace visibles los huecos. [Preview pública del laboratorio](https://juanmaes83.github.io/rubik-sota-visita-demo/) · [Relevo, mediciones y material reproducible](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/blob/24b31df142a39a7114a140d1a041bcdd7968b22f/docs/sculpt/SEOUL-WORLD-MODEL.md#primera-ejecución--cappella-buontalenti)
 
-- Fuente: claude/pelicula-efectos, commit histórico 6c88d08e; cambia la alineación del WCS MDT05 a la malla nativa y añade prueba terrain-provider.
-- Falta: aislar exclusivamente el proveedor y su prueba, comparar con master, reproducir sobre geometría no alineada y revisar atribuciones y pruebas de no regresión.
-- **Decisión:** valorable como parche independiente si cumple gates; nunca arrastrar la rama completa de películas.
+**Ruta objetivo.** El profesional prepara la visita en **Entregar → Para tu cliente → Visita de emplazamiento**. Selecciona la ruta y el acceso, añade las fotografías con sus derechos y revisa la comparación. El cliente abre **Cómo llegar** desde su entrega, recorre el mapa y puede volver a la foto original. El enlace a la unidad RUBIK se incorpora después de validar la transición. La ruta se probará en la ficha y en la página del cliente cuando se implemente. P12 conserva su alcance de películas.
 
-**C-05 — §5.1 Visita 3D anterior.**
+**Reanudación y cierre.** Codex retoma el ensayo en `Juanmaes83/rubik-sculpt-simulator-lab`, rama `sculpt/seoul-inventario-20261205`, SHA `24b31df142a39a7114a140d1a041bcdd7968b22f`, árbol `84f5d3f998af646be25761bffa0b784935a96226`. Elegir un local, oficina o vivienda con acceso y esquina visibles desde una acera. Reunir 16–24 referencias solapadas, cuatro tomas independientes, medidas de control y autorización para síntesis y entrega. Comparar la visita con mapa y galería, mejorar la cobertura y volver a medir esquina, fachada y portal. Para abrir el corte de producto, acreditar al menos 85 % de cobertura por vista, los tres controles visibles y hasta 8 px de error a 960 × 643. Comprobar con un profesional y un cliente que reconocen el acceso y que la preparación resulta viable. Después se prueban la fachada actual/propuesta y el vínculo a la unidad exacta con dos unidades que compartan portal.
 
-- Rama: claude/ux-visita-3d@e20644b9b23341b0d27424cf3e0380ca8c6f6f94. Preview aprobada en su corte.
-- **DEPENDENCIA NUEVA:** NAV-3D desarrolla el mismo visor, entradas/salidas, controles y minimapa. No fusionar esta rama entera sin comparar capacidades y propietarios.
-- Falta: matriz delta §5.1 vs master vs NAV, elegir una sola autoridad para cada función, preservar pausa, cámara, Escape, ratón, foco y salida.
-- **Decisión:** HOLD de integración hasta resolver el solapamiento; recuperar únicamente mejoras sin duplicación ni regresión.
+## 6. Fase 3 · desarrollos previstos pero no disponibles como producto terminado
 
-**C-06 — Muros descubiertos, curvas y composición geométrica.**
-
-- Ramas: claude/muros-forma-descubrible@94f5b981b466033a5ef966a6a3e2dadcb193edee; claude/geometria-composicion@eb5723d4e9cd186a236a658835c77d69ea298d4b; OP-07 en #267.
-- Evidencia: revisión visual previa de control y cota, pero la base y A0 afectan al comportamiento estructural.
-- Falta: reconciliar con A0, comparar 2D/3D, curva/recto, asas, cotas, Deshacer, guardar y reabrir, pruebas WebKit/Firefox, sin arrastrar evidencias generadas.
-- **Decisión:** no candidata directa hasta cerrar dependencia A0. Pasar a fase 2 si el gate estructural permanece abierto.
-
-**NO confundir fase 1 con «fusionar todo hoy».** El objetivo de hoy es cerrar el mayor número de candidatas que **realmente superen G0–G8**, no maquillar el semáforo.
-
-## 5. FASE 2 — Ya avanzado, pero no terminado o no aprobado
-
-| ID | Bloque y autoridad | Estado real y evidencia | Qué falta antes de integración |
-|---|---|---|---|
-| A-01 | NAV-3D / Waypoint — Claude Code 1 | claude/nav3d-waypoint@cdc91ee96dbe23bfea1c718dc6ccd875208fd4a8; destino, ruta desde posición, mapa único, marcador en escena, entrada y pruebas nuevas. Sin PR. | Cerrar casos límite de sincronía 2D/3D, punto de entrada y geometrías cóncavas; regresión definitiva, auditoría Codex, móvil real; integrar con §5.1 sin dos autoridades. |
-| A-02 | UX móvil transversal — Claude Code 1 | Fallos humanos reproducibles: menús que invaden escena, Atrás inconsistente, joystick y etiquetas, portada cliente, inmersión. NAV solo cubre parte. | Foco por intención, vista inmersiva, volver/escapar, joystick preciso, menús y mapas únicos; prueba de Android real y escritorio, pantalla vertical/horizontal y vuelta sin perder proyecto. |
-| A-03 | A0 · Puerta de escritores/concurrencia — agente estructural designado | PR #310 abierta/draft, con conflicto de integración; ramas de corrección ResizeObserver y pruebas históricas. | Reconciliar candidata con master actual y repetir gate de Firefox/WebKit, pruebas de doble escritor y recuperación; sin parches sin contrato. |
-| A-04 | F0.2c/F0.3 persistencia y seguridad del proyecto | PR #274, #276, #277, #278, #279 abiertas, encadenadas. | Autoridad transaccional, backup/restauración, migración recuperable, estados de guardado; ensayos con datos sintéticos poblados y fallo a mitad de operación. Depende de A0. |
-| A-05 | Blueprint 3D + Despiece premium — Claude Code 2 | Laboratorio premium claude/bpdp-premium-v2@3dbcd9262ee78c20a282791d36a0d45de835b94a, candidata de producto e informe independiente Codex. Descargas PNG/MP4 y algunos ensayos GPU documentados; issue #3 mantuvo NO-GO visual para G1. | Cerrar encuadre móvil, paneles, capas, componente real vs sintético, integridad/retorno; impresión física A3 y navegadores/dispositivos pendientes; volver a demostrar la experiencia premium ante Juanma. Sin editar shell de Claude 1. |
-| A-06 | Tres efectos de película — equipo Blender dedicado | claude/pelicula-efectos@8bf9baa3791579fd8924c1114e826406a3b1011a; interfaces, kit y pruebas parciales. | Rótulos Pieza a pieza (solapamiento), muestra desde ZIP real, validar «Desde el paisaje» con emplazamiento y puerta coherentes, derechos de fuentes, tres MP4 continuos >20 s + report, salida y QA. |
-| A-07 | Rodaje local premium/tapicería — equipo Blender dedicado | claude/rodaje-cierre-1440@230c7316695250bced2e073e13f59efff7877ba7; kit y comparativas/pilotos en rama. | Render comprobable y estable, flujo desde ZIP hasta MP4, 4K solo si nativo probado, límites del hardware, materiales, validación de salidas y mantenimiento de licencia. |
-| A-08 | Gesture Labs / P11 — propietario de laboratorio | claude/gesture-labs@92ffb5f130035228d38f5de9ace57b0c699e93f6; pruebas sintéticas publicadas. | Grabación con cámara frontal física, inicio/parada, permiso, alternativa manual, navegación y salida, Preview; no publicar como experiencia real acreditada por tests simulados. |
-| A-09 | OP-05 GLB privados y activos | Laboratorios P1–P4 con limitaciones de persistencia y privacidad. | Flujo completo carga → biblioteca privada → guardado/recuperación → escena → exportación sin filtraciones; C1 NO-GO hasta prueba. |
-| A-10 | F2 / fiabilidad de importación y verificación geométrica | Importadores y evaluación experimental ya existentes. | Validación de fidelidad frente a planos originales, umbrales por fuente y revisión profesional; sin prometer exactitud no acreditada. |
-| A-11 | Datos, identidad y gasto IA | Mecanismos parciales en master; consentimientos y ledger existentes. | Ensayos de identidad real, aislamiento entre personas/proyectos, reservas/cuotas persistentes y autorización de llamadas facturables; «simulado» sigue siendo simulado. |
-| A-12 | Corrección de rutas R02-A #296 | PR histórica abierta sobre base distinta; NAV reutiliza firma R02-A. | Confirmar qué bug sigue existiendo hoy y recuperar solo prueba o delta si aporta cobertura no existente; evitar doble invalidación y caches contradictorias. |
-
-**Regla de esta fase:** no abrir «un gran rediseño» adicional. Elegir el siguiente corte ya parcialmente implementado, establecer exactamente qué falta, probar ese delta y llevarlo a la cola de integración solo cuando esté cerrado.
-
-## 6. FASE 3 — Desarrollos previstos pero no disponibles como producto terminado
-
-| ID | Iniciativa | Estado y dependencias | Prioridad relativa |
-|---|---|---|---|
-| P-01 | Carta de materiales PBR: cerámica, maderas, telas/hilos, cuero, plásticos, electrodomésticos, muebles, cuadros y diez casos de validación | **NO INICIADA** como carta completa; existen materiales/tokens parciales y propuesta de contrato Blender. Requiere kit y licencia. | Después de estabilizar rodaje y entrega |
-| P-02 | Catálogo BCCA gestionado por RUBIK | **BLOQUEADO POR DERECHOS**; BC3 aportado por el usuario sí es otro modo de uso. Se necesita ficha de derechos por edición antes de alojar, copiar o redistribuir. | No activar hasta documentación jurídica |
-| P-03 | Servicios técnicos: ficha de inmueble/parcela/orientación, comparativa de envolvente, revisión previa de habitabilidad | Contratos y referencias documentados; pilotos técnicos no acreditados. Validar fuentes, reglas, región y profesional. | Después de prueba de valor con cliente/piloto |
-| P-04 | Presupuestar P1–P4: unificación, recetas/calculadoras, catálogos importados y sistemas constructivos | Roadmap conceptual; comprobar motor existente antes de asignar cada parte. | Por valor profesional medido |
-| P-05 | Bibliotecas OP-09/OP-11, Human-3D, exterior/vegetación y activos | Inventarios y transferencias SCULPT parciales; no son todos activos listos en F3. Licencias, escala, duplicados, rendimiento y procedencia por archivo. | Selección por demanda, sin importación masiva |
-| P-06 | CAD/BIM y controles técnicos restantes; OP-xx/MDT/terreno ampliados | Backlog amplio con resultados parciales dispersos; **NO ACREDITADO** un inventario único completo. | Después de estabilizar núcleo |
-| P-07 | Cinemática territorial y localizaciones ampliadas | Existe piloto parcial de «Desde el paisaje»; extensiones futuras sujetas a ubicación real, datos permitidos y exportación. | Posterior al efecto validado |
-| P-08 | Nuevos repositorios donantes (house-plan-designer, open-planner-studio, house-3d, M3DLayout, etc.) | Solo investigación y candidatos, no autoriza nueva implementación. Revisar si aportan un delta inexistente, derechos y riesgos. M3DLayout dataset no comercial en la fuente consultada. | CONGELADO hasta completar fases 1 y 2 |
-
-**Examen de cinco proyectos: gate final, no nueva funcionalidad.** Está definido en §9 del encargo rector; no se ha acreditado como realizado. Se ejecuta cuando exista una candidata consolidada representativa. Casos: planta regular, irregular, reforma parcial, varias plantas y datos incompletos; cada uno con ficha independiente, vídeo de recorrido y comprobación de resultados. Si faltan prestaciones de I+D opcionales, se declaran fuera del alcance del piloto, no se falsean como terminadas.
-
-## 7. Inventario heredado de 14 partidas: mapa a este documento
-
-El checkpoint enumeraba catorce partidas. **No son catorce módulos nuevos.** Se consideran trazadas así:
-
-| Partidas antiguas | Autoridad y destino actual |
+| Propuesta documentada | Qué queda por hacer y dónde iría |
 |---|---|
-| 5, 11, 12 — StoryLayers, plantilla comercial y variante→descarga | **C-01: PR #324** |
-| 7 — Visita 3D | **C-05**, condicionada por **A-01/A-02 NAV y UX** |
-| 8 — BC3 comparar/aplicar | **C-02** |
-| 9 — Presupuestar/Analizar | **C-03** |
-| 4 y 13 — A0/geometría y muros descubiertos | **A-03** y **C-06** |
-| 1, 2, 3, 10, 14 — Kit, comparativas 1440, lanzador Windows, tapicería y otra escena | **A-07** rodaje y **A-06** efectos; validar por salida y no copiar indiscriminadamente |
-| 6 — Carta de materiales | **P-01** |
+| **02 Boceto → propuesta visual** | Siguiente de la secuencia 09 → 13 → 02 → 08. En Estudio de imágenes, preparar una propuesta visual de chalet/reforma a partir de boceto o foto autorizados. Fijar geometría/cámara cuando exista captura del modelo y registrar revisión profesional de huecos y escala. Al autorizarlo, integrar la salida con las piezas de Entregar. [Auditoría de 02](https://github.com/Juanmaes83/floorplan-3d/blob/72477f07/docs/auditorias/AUDITORIA-AI-FOR-ARCHITECTURE-PROMPTS-RUBIK.md#02--del-boceto-a-la-propuesta-visual) |
+| **08 Luz difusa** | Variante de la misma cámara en Render, comparada con Natural, primero en salón y entrada de local. Preservar huecos, escala, geometría y revisión. Tiene receta documentada, sin entrega final acreditada. [Auditoría de 08](https://github.com/Juanmaes83/floorplan-3d/blob/72477f07/docs/auditorias/AUDITORIA-AI-FOR-ARCHITECTURE-PROMPTS-RUBIK.md#08--luz-difusa-como-variante-de-la-misma-vista) |
+| **Ferrow posterior y Home por tipología** | Dos propuestas completas, con coste por opción y devolución explícita de preferencia del cliente, solo si el piloto lo pide. Preparar fichas de Home con proyecto y revisión propios para chalet, oficina y comercio. Acreditar contenido y permisos antes de exponerlas al público. [Handoff Ferrow](https://github.com/Juanmaes83/floorplan-3d/blob/2d5e1fc9/docs/qa/ferrow-entregar/HANDOFF.md) |
+| **Exterior editable / territorio P‑07/P‑09** | Priorización registrada de cierre/portón, camino o patio, vegetación editable, piscina conceptual y cubierta inclinada en cortes separados. Verificar guardado, reapertura, medidas, cantidades y salida. Paisaje sintético, terreno MDT05 y ejemplo Villa Linde aportan referencias. El territorio de cliente necesita derechos y comprobación por fuente. [3Dream](https://github.com/Juanmaes83/floorplan-3d/blob/e6f47559/docs/auditorias/AUDITORIA-3DREAM-RUBIK-2026-12-03.md) |
+| **P‑01 Carta profesional PBR y P‑05 expansión de bibliotecas** | Carta completa de cerámica, madera, telas/hilo, cuero, plástico, electrodomésticos y mobiliario con diez casos. Registrar licencias, escala, duplicados y rendimiento por activo. Human‑3D, vehículos y vegetación por lote/demanda. El tablero 09 y los tokens del kit son puntos de partida. [SCULPT](product/sculpt-metodologia-y-cartera-2026-11-10.md) |
+| **P‑02/P‑04 catálogo BCCA gestionado y sistemas** | BC3 aportado por el usuario ya se usa. Gestionar BCCA requiere derechos por edición. Avanzar hacia P1–P4 y sistemas constructivos solo por delta de valor frente a presupuesto, catálogo, recetas y cantidades actuales. [Estado Maestro §6](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) |
+| **P‑03 servicios técnicos y P‑06 interoperabilidad** | Ficha de inmueble, parcela y orientación, comparativa de envolvente y habitabilidad previa. Contrastar fuentes, normativa aplicable y alcance con profesional. Instalaciones, exportación IFC/BCF, integración Revit y RVT/DWG tienen decisión propia. La revisión de donantes de BIM y generación de planos es investigación. Aprovechar sus casos de contraste antes de comprometer una integración. [Donantes BIM](https://github.com/Juanmaes83/floorplan-3d/tree/fe19ca4e/labs/sculpt/donantes-3d) |
+| **OP‑06/OP‑09, GEN‑01 y UX‑14** | Selección múltiple, alineado, agrupación, transformación y duplicación con historial único. Plantillas L/T/U y generador de distribución con validación de huecos, geometría y ranking. El movimiento topológico de estancias sigue como investigación. Reutilizar ProposalV1, revisión, deshacer y validador canónico. [Piedras SCULPT](integration/HANDOFF-MAESTRO-RUBIK-SOTA.md#3-registro-de-las-23-piedras-sculpt-14--3--6) |
+| **Studio E5/E6/E7** | E5 cubre PDF editorial avanzado y selección del motor. E6 cubre lotes con coste previo, cancelación, caducidad y privacidad. E7 cubre portal, firma, equipos y white-label. Conservar E3, marca, ZIP y HTML actuales como consumidores. [Studio y etapas](integration/HANDOFF-MAESTRO-RUBIK-SOTA.md#81-studio-e3e7--prioridad-de-valor-profesional) |
+| **Panoramas, imagen y premium** | PAN‑02 es la panorámica del modelo real y PAN‑01 la conceptual tras la decisión D10. VID‑02 cubre vídeo generativo. FOT‑02 aborda foto a espacio métrico y MUE‑02 foto a mueble. PER‑01/02/03 cubren personas y relatos con consentimiento. LUZ‑01 propone luz vinculada a elementos, con alcance visual. IMG‑09 y 16 requieren decoración visual y coherencia de receta entre vistas. [Matriz de capacidades](product/MATRIZ-TRAZABILIDAD-v1.12.md) |
+| **Identidad, mercado y operación** | GOV‑06a cuenta individual, sesiones, roles/CSRF y cuota durable. GOV‑08/ENT‑02 S4 cuota y S5 Blob privado con enlace opaco, revocable y caducable. GOV‑06b organizaciones y equipos. GOV‑05 revisión jurídica y privacidad. ECO‑01/IMG‑04/22 libro de gasto, coste por imagen/lote y panel. ECO‑03 piloto medido y ECO‑02 precios posteriores. La beta por código de tester y el ledger de Preview sirven de base. [Ruta A–D](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md#5-camino-a-la-comercialización-hitos-ad) |
+| **HOLD o propuestas descartadas** | Audio de Simulator F por derechos. IMDF G‑07 queda para decisión de aplazamiento/valor. P‑08 nuevos donantes quedan como investigación. Los descartes X‑01–X‑06 conservan su estado, incluido atrezo de grúas y automatización MEP basada en normas ajenas. [Matriz §5](product/MATRIZ-TRAZABILIDAD-v1.12.md#5-descartes-históricos-fuera-del-recuento) |
 
-No rescatar una partida histórica que ya exista de forma equivalente en master. La identidad de la función prevalece sobre el nombre de la rama.
+## 7. Olas 0–5, cortes K y fases de comercialización
 
-## 8. Colisiones y dueños de archivos: matriz de seguridad
+| Ola | Avance que corrige inventarios antiguos | Residual que conserva la ola |
+|---|---|---|
+| **0 · Orden y control** | SMART #288 integró K9. El catálogo de 98 IDs permanece como referencia de trazabilidad. | Reconciliar anuncios con SHA y despliegue. Cerrar la PR documental #339 sobre base actual, mantener el inventario histórico y resolver el gate de `contract`. |
+| **1 · Mostrar lo que existe** | Home profesional, demos, vídeo con capítulos, C‑05 y NAV‑3D ya en master. Seguridad de enlace S1–S3 disponible en el contrato actual. | Ejemplos chalet/oficina/comercio, verificación de accesos P11/P12/P13, visita multiplanta, QA físico GOV‑07, S4/S5, identidad y legal para el piloto que use datos reales. |
+| **2a–2c · Navegar, comparar y medir** | OP‑02, C/C-bis, UX‑07, ENT‑04, K13, UX‑03, UX‑08, K4, Perla OP‑04, OpenTakeoff, C‑06. | UX‑05/09, recorrido físico, aceptaciones de entrega comparativa, adquisición de superficies y conteos sobre calco, avisos de edición, activación de curvas. |
+| **2d–2f · Imágenes, obra y base comercial** | F03 V2, estilos, Render por estancia, M03 Blender, OBR‑02/03, Simulator A, MSPDI, Studio E3 y HOM‑03. | Calidad/coste previsto, libro de gasto, biblioteca licenciada única, K11/K12, cámara/luz y ensayos de recetas. OBR‑04 conserva el delta de pasos libres. Aceptación de obra y exportador en entorno profesional. |
+| **3 · Servicios y entregas de pago** | MUE‑01, AST‑01, ProposalV1, propuestas locales y simulaciones FOT/CAT. A‑06/Ferrow y ENT‑09/13 en candidatas. | Identidad, ledger, proveedor autorizado, fichas persistidas ENT‑05, lote ENT‑06, UX‑11/12/13, contexto de IA, campo de obra, piloto medido y precios. |
+| **4 · Interoperabilidad y asistentes** | IFC/RoomPlan/DXF, MSPDI, MCP local y AG‑1/2/3 local tienen alcances existentes. | F2/R01, CAD real, DXF edificio, segundo plano externo G‑08, IFC multiplanta, cámaras/edición por zona, catálogo, etapas MCP 3/4 y rutas de soporte. |
+| **5 · Investigación y escala** | Territorio, modelos, OP‑05, R02/R03 y Simulator aportan infraestructura. | GEN‑01, 360 y video generativo, edición topológica, reconstrucción métrica y de mueble, datos/personas, plataforma multiusuario, portal y firma. Valorar IMDF y derechos de audio según los aplazamientos vigentes. |
+
+**K1–K16.** K1/K2 de #259, K4/K9 de #288, K10 en el alcance de Studio E3 #299, K13 #287 y K14 MSPDI #320/#323 constan integrados. K15 DXF integrado con validación externa pendiente. K3 promoción, K5 identidad, K6 cuotas/Blob privado, K7 piloto y K8 ledger siguen abiertos. K11 es el lab de resultado persistido, K12 la cámara 2D y luz de imagen, K16 la habilitación validada de servicios IA. La lista evita tratar una prueba de captura, un proveedor simulado o el coste del log como cierre del corte comercial. [Handoff §13](integration/HANDOFF-MAESTRO-RUBIK-SOTA.md#13-k1k16-y-decisiones-explícitas-del-propietario)
+
+| Hito | Umbral pendiente |
+|---|---|
+| **A · Producto consolidado** | Completar los deltas elegidos, examen de cinco proyectos y comprobación de rutas en el entorno acordado. |
+| **B · Primera versión comercial** | Persistencia y recuperación, identidad y seguridad de enlaces según alcance, compatibilidad física, revisión legal, cinco profesionales y decisión de precios basada en uso. |
+| **C · Plataforma avanzada** | Resultado visual y cámara persistidos, E4/E5, interoperabilidad contrastada, bibliotecas y servicios IA autorizados. |
+| **D · Ecosistema premium** | E6/E7, lotes, portal/equipos/firma, 360, narrativas, reconstrucción y generación. Cada alcance mantiene derechos, coste y aceptación propios. |
+
+## 8. Colisiones y responsables
 
 | Superficie o dependencia | Responsable de implementación | Riesgo conocido / regla |
 |---|---|---|
 | Cabecera, Home, Mi estudio, Entregar, PERLA, retorno/foco | **Un único propietario UX designado** (Claude Code 1 cuando esté trabajando ese corte) | PR #324 modifica index.html, perla-editor, Entregar y vídeo. Bloquear edición paralela del shell por otros agentes. |
-| NAV-3D, minimapa, waypoints, cámara y rutas | Claude Code 1 en su rama NAV hasta cierre; responsable técnico del motor explícitamente registrado | La rama antigua de Visita 3D y #296 se solapan conceptualmente. Un solo estado de navegación y minimapa. |
+| NAV-3D, minimapa, waypoints, cámara y rutas | #336 y #341 integradas. Codex coordina las comprobaciones al componer otros cortes. | Conservar el estado único de navegación, cámara y minimapa. |
 | Blueprint / Despiece internos | Claude Code 2 | No modificar shell global ni motor NAV sin contrato con propietario; devolver cambios de cabecera como petición delimitada. |
 | Presupuestar/BC3/Analizar | Propietario único designado para la composición | Conflictos CSS con #324; preservar datos y precios guardados. |
 | A0, F0 y geometría/muros | Propietario estructural designado; **no** UX ni Blender en paralelo | Gates de múltiples escritores, persistencia, migraciones y WebKit/Firefox; no desbloquear F0 sin A0. |
 | Rodaje/Blender/efectos | Propietario del laboratorio de vídeo | No modificar Entregar/guías de cabecera simultáneamente; usar contrato y adaptador con propietaria UX. |
-| QA, contratos, revisión de deltas | Codex **independiente** | Solo lectura, worktrees y evidencias propias; no corregir archivos de producción de otros agentes. |
-| Aprobación de SHA, merge y Production | Juanma | Ningún agente puede inferir aprobación por historial, mensaje ambiguo o checks verdes. |
+| Desarrollo de los cortes pendientes | **Claude Code** | Implementa y corrige el delta en su rama, ejecuta las pruebas dirigidas y entrega un SHA con evidencia revisable. Mantiene un responsable por archivo compartido. |
+| Revisión independiente, composición e integración | **Codex** | Audita el SHA y su composición con `master` en un worktree propio. Emite GO/HOLD, devuelve hallazgos a Claude y fusiona exclusivamente el SHA autorizado por Juanma. Verifica `master` y actualiza este documento. |
+| Aprobación funcional, autorización de fusión y Production | **Juanma** | Autoriza el SHA exacto tras el dictamen. La aprobación funcional, la fusión y el despliegue o activación se deciden por separado. |
 
 Antes de comenzar un corte, registrar la **matriz real de archivos** con responsable, rama y HEAD. Si dos cortes necesitan index.html, CSS común o el mismo núcleo, no trabajar simultáneamente sobre ese archivo. Emplear interfaces/adaptadores documentados y una única ventana de composición.
 
-## 9. Plan operativo único de ejecución: cerrar sin dispersión
+## 9. Cobertura de los 98 IDs y las 23 piedras SCULPT
 
-### Ciclo repetible por cada candidato
+Cada grupo apunta al trabajo residual de esta auditoría. Los IDs conservan su definición y contrato en la matriz v1.12. Las ampliaciones locales de Entregar, las pruebas de campo y los pases de piloto no añaden IDs a los 98 históricos.
 
-1. **Elegir SOLO el siguiente candidato de fase 1** que no esté bloqueado por otro. Empezar por #324.
-2. Recuperar su **último HEAD y contrato**, no reconstruir el desarrollo ni crear otra rama de implementación sin necesidad.
-3. Revisar únicamente **delta contra master actual**, propietarios de archivos y PR simultáneas. No hacer otra auditoría global.
-4. Crear un **worktree temporal de composición**, sin tocar master ni otras ramas.
-5. Ejecutar comparaciones dirigidas y la regresión pertinente. Mantener logs por SHA y plataforma. Si una suite crítica está skipped, cubrirla de otra forma equivalente o mantener HOLD.
-6. Ejecutar **prueba de usuario de extremo a extremo** en escritorio y móvil para las acciones afectadas, incluyendo Volver, Atrás, Escape, foco, scroll y restauración.
-7. Comparar proyecto antes/después: geometría, selección, materiales, cronograma, presupuesto, persistencia y descargas. Utilizar fixtures sintéticos y datos poblados.
-8. Solicitar QA Codex independiente sobre **el mismo SHA**. Registrar limitaciones NOT_RUN y defectos heredados con evidencia de master.
-9. Mostrar a Juanma una ficha de máximo una página: objetivo, mejoras reales, SHA, tests, vídeo/Preview, riesgos abiertos, GO/HOLD y efectos sobre el resto.
-10. **Solo con autorización explícita del SHA** realizar merge aislado. Repetir CI posmerge y validación de las rutas críticas. Production es un gate independiente.
-11. Actualizar **una sola fila** aquí: estado, SHA final, PR, fecha, PASS/FAIL/SKIP, responsable, evidencia y siguiente.
-12. Pasar al siguiente candidato sin reabrir el anterior salvo regresión comprobada.
+| Grupo de la matriz | IDs cruzados | Cola en este expediente |
+|---|---|---|
+| Gobierno | GOV-01a, GOV-01b, GOV-01c, GOV-09a, GOV-09b, GOV-02, GOV-03, GOV-04, GOV-05, GOV-06a, GOV-06b, GOV-07, GOV-08 | Historial D1, registro K9, CI, entorno, legal, hardware, cuentas y enlaces. §§2, 4 y 6–10. |
+| Home | HOM-01, HOM-02, HOM-03, HOM-04 | Perfiles y demos existentes, fichas por tipología y rutas efectivas. §§2, 4, 6 y 10. |
+| Entregas | ENT-01, ENT-02, ENT-03, ENT-04, ENT-05, ENT-06, ENT-07 | Visita, seguridad, E3, comparativas, K11, lotes y portal. §§2 y 5–6. |
+| Imagen y cámara | IMG-01, IMG-02, IMG-03, IMG-04, IMG-05, IMG-06, IMG-07, IMG-08, IMG-09, IMG-10, IMG-11, IMG-12, IMG-13, IMG-14, IMG-15, IMG-16, IMG-22, CAM-01 | Etiquetas y costes D1, calidad prevista, catálogo, estilos, recetas, referencias, retoque, cámara 2D y trazabilidad K11/K12. §§4–7. |
+| Personas, foto y mueble | PER-01, PER-02, PER-03, FOT-01, FOT-02, MUE-01, MUE-02 | Simulación FOT-01, derechos, MUE-01 existente, reconstrucción y propuestas de escena. §§5–6. |
+| Catálogos | CAT-01, CAT-02, CAT-03, BIB-01 | Escalado de estudio, SKU, vinculaciones, proveedores y licencias. §§5–6. |
+| Vídeo y panorama | VID-01, PAN-01, PAN-02, VID-02 | B/D y captura de vídeo, clip, panoramas y vídeo generativo. §§4–6. |
+| Editor, presentación 3D y preflight | UX-07, UX-22, UX-23, UX-25, UX-09, UX-05, UX-03, UX-08, UX-04, PRE-01, UX-11, UX-12, UX-13, UX-24, UX-10, UX-26, UX-21, LUZ-01, UX-14 | NAV‑3D, K4/UX-03, inspección, sol, pasos móviles, amueblar experimental y ProposalV1. Revisar UX‑12/13 con activos autorizados y profesionales. §§2 y 5–7. |
+| Obra | OBR-01, OBR-02, OBR-03, OBR-04, OBR-05 | Obra calculada, fábrica ilustrativa, pasos libres y apertura de MSPDI en herramientas externas. §§2, 5 y 7. |
+| Interoperabilidad | G-06, G-01, G-08, G-02, G-07, G-04 | Calibración raster, R01, alineado externo, DXF, IMDF y métricas de IFC/foto/LiDAR según fuente. §§5–7. |
+| Asistente, generación y negocio | AG-0, AG-1, AG-2, AG-3, AG-4, AG-5, AST-01, GEN-01, ECO-01, ECO-02, ECO-03 | M05, ProposalV1, módulo local, Prueba C, simulación y aplicación revisable, tarjeta de plantas, distribución paramétrica, coste y piloto. §§5–7 y 10. |
 
-**Orden propuesto de la primera cola:**
+| Piedras | Dónde está su residual |
+|---|---|
+| OP-01 / OP-02 / OP-03 / OP-04 | Persistencia A0/F0 y rollout. OP‑02 integrado con validación en GPU/móvil cuando cambien consumidores. DXF y RoomPlan integrados con pruebas externas y sus límites. |
+| OP-05 / OP-06 / OP-07 / OP-08 / OP-09 / OP-10 / OP-11 / OP-12 | GLB privado, selección múltiple, curvas, escaleras, plantillas, Blender A‑06/A‑07 y vínculo de C6 Blender con autoridad F0/Studio, ambientación lote 02 y MCP por permisos. §§4–6. |
+| RG-01 / RG-02 / R01 / R02 / R03 | Foto y recetas simuladas, evaluación de planos, R02-A conectado en su alcance y B por definir, y R03 integrado con aceptación profesional pendiente. §5. |
+| Simulator A / B / C / D / E / F | A, B, C/C-bis y E integrados. D conserva el gate de captura. F queda en HOLD. §5. |
 
-- **1. PR #324**: cerrar gate y decidir integración de Cabecera/Entregar/StoryLayers.
-- **2. BC3 §5.2**: aislar diferencias y componer con #324, conservando precios de master.
-- **3. Presupuestar/Analizar §5.3**: componer sobre la nueva base y validar los cambios económicos.
-- **4. MDT05**: si el delta es realmente independiente, corregir por parche limitado con prueba real.
-- **5. Visita §5.1 y geometría/muros**: **no forzar**; pasar a la fase 2 si NAV o A0 impiden un gate seguro.
-
-Este es un **orden de aceptación**, no una orden de fusionar automáticamente.
-
-### Qué NO hacer hoy
-
-- No abrir otro sprint de nuevos repositorios, BIM, IA generativa, cartas de materiales o servicios técnicos.
-- No desarrollar por segunda vez un módulo fusionado.
-- No rehacer el diseño PERLA ni modificar 270 archivos para corregir un botón.
-- No rebasar ni fusionar ramas de agentes sin revisar el delta y la propiedad.
-- No lanzar varias tandas pesadas de navegador o Blender que produzcan timeouts no concluyentes.
-- No vender como funcional una demo técnica.
-- No confundir «funciona en Chromium emulado» con «validado en Android real, iOS y GPU real».
-- No promover Production por el mero hecho de que una PR esté verde.
+Los programas históricos corresponden a **P1** Studio y entregables, **P2** servicios IA, **P3** identidad/seguridad/cuotas, **P4** beta comercial y UX, **P5** fidelidad/biblioteca, **P6** interoperabilidad, **P7** generación/asistentes y **P8** premium. Su adscripción por ID se conserva en la matriz. Los rótulos P‑01–P‑09 del Estado Maestro son iniciativas de fase 3 y son independientes de esos ocho programas.
 
 ## 10. Criterios de validación transversal antes de un piloto profesional
+
+1. **Fijar alcance y URL concretos.** Para el piloto interno, definir el SHA común y qué fichas se enseñarán. Para mostrar Ferrow, las películas, P11 directo, Villa Linde y 09/13, incorporar esas candidatas y probar su convivencia. Si entra Blueprint/Despiece como premium, exigir su aceptación visual. La corrección del retorno tiene una validación técnica propia.
+2. **Ejecutar el examen sobre un solo SHA.** Reutilizar `082f736f` y sus cinco proyectos, que cubren piso regular, planta irregular, reforma parcial, edificio y datos incompletos. Recorrer crear/importar → diseñar → guardar/reabrir → analizar/presupuestar → presentar/entregar → revisar como cliente. Abrir lo que se descarga, comprobar identidad de planta/revisión, vuelta del foco y licencias/atribuciones. Registrar PASS, FAIL, SKIP y NOT_RUN por navegador y dispositivo.
+3. **Reclasificar tres incidencias del ensayo.** EX‑01 rótulos faltantes donde el JSON válido omite `labelAt`, EX‑03 punto decimal en etiquetas ES frente a coma en paneles. **EX‑02** se reproduce en Linux headless, pero el relevo posterior acredita **E4 27/27 en Chrome Windows** y nombre acentuado conservado en Edge. Contrastar en los navegadores elegidos antes de clasificarlo como bloqueo. [Incidencias](https://github.com/Juanmaes83/floorplan-3d/blob/082f736f/docs/qa/examen-cinco/INCIDENCIAS.md) · [Contraste Windows en el relevo](https://github.com/Juanmaes83/floorplan-3d/blob/c9811ebf/docs/qa/mvp-piloto/RELEVO-NOCTURNO-2026-12-03.md#checkpoint-del-viernes-4)
+4. **Distinguir prueba interna y piloto comercial.** Los cinco proyectos son un examen técnico. ECO‑03 es el piloto con cinco profesionales, con tiempos, valoración, bloqueos y resultados. Si se usan proyectos o cuentas reales, comprobar el contrato de datos, recuperación, permisos y coste que corresponda. Decidir qué controles son necesarios con el alcance del piloto.
+5. **Verificar disponibilidad.** Comprobar el despliegue por SHA, con sesión prevista, en escritorio y móvil. Registrar archivo y salida reales por ruta, incluyendo aquellas con IA simulada o muestra sintética. Las aprobaciones anteriores se conservan para el alcance revisado.
+
+**Secuencia propuesta.** Cerrar candidatas en el orden que permita preservar una base comprobada. Tras cada merge, recomponer y verificar el siguiente. En paralelo son viables la aceptación física de A‑05, la validación de campo de OpenTakeoff y la preparación del examen. Con el MVP fijado, las primeras recuperaciones por valor de Entregar son clip por estancia, K11 y el tramo de persistencia que se autorice. Las nuevas propuestas mantienen la secuencia y dependencias del Documento Maestro.
 
 **Conjunto mínimo de aceptación sobre una sola candidata consolidada:**
 
@@ -270,76 +244,30 @@ Este es un **orden de aceptación**, no una orden de fusionar automáticamente.
 | Compatibilidad | Entornos requeridos claramente identificados con PASS/FAIL/SKIP/NOT_RUN |
 | Verificación independiente | Codex y revisión humana documentadas por SHA |
 
-**Examen de cinco proyectos — contrato rector:** no aprobar la plataforma con discrepancias de datos sin resolver, archivos corruptos, controles rotos o formatos anunciados no verificados. Los datos ausentes deben permanecer ausentes. Los fallos menores registrados no se silencian.
+## 11. Referencias de PR y laboratorios por reconciliar
 
-## 11. Backlog, prioridades y decisiones reales
+Al corte se listaron **525 ramas remotas de producto, 32 del laboratorio, 15 PR abiertas del producto y tres issues abiertas del laboratorio**. El checkpoint anterior había clasificado 215 de 337 ramas en una fotografía histórica. La auditoría actual cruza el catálogo de 98 IDs por familia, las 23 piedras y los módulos y cortes con fuentes identificables. Localiza las referencias relevantes y verifica integraciones por historia de Git, PR, código de las rutas y expedientes por SHA. La lista de ramas no constituye una revisión inédita de cada commit ni convierte una rama en un pendiente de producto.
 
-### Decisiones que puede tomar el equipo sin ampliar alcance
-
-- Elegir orden de pruebas y reparar un defecto **dentro del contrato ya aprobado** en rama propia.
-- Investigar una causa concreta con comparación sobre master, sin reabrir auditoría general.
-- Reutilizar código existente, fixtures y pruebas con procedencia.
-- Preparar composiciones aisladas y PR draft para revisión cuando exista autorización de crear esa PR.
-- Actualizar este documento con evidencias y dejar HOLD cuando falta información.
-
-### Decisiones reservadas a Juanma
-
-| Decisión | Estado a 30/11 | Umbral para solicitarla |
-|---|---|---|
-| Autorizar integración de #324 | Pendiente del SHA final y gate conjunto | Matriz completa y revisión del candidato |
-| Autorizar incorporación de §5.1/§5.2/§5.3 | Aprobaciones visuales históricas, no fusión global | Delta y prueba sobre nueva master, sin conflicto |
-| Aprobar arreglo MDT05 aislado | Pendiente | Verificación de WCS real, prueba y ausencia de efectos laterales |
-| Autorizar A0/F0 y muros | Pendiente | Gate WebKit/Firefox y persistencia sobre base efectiva |
-| Aprobar NAV-3D e inmersión | Pendiente | Móvil real, rutas/cámara/retorno, auditoría independiente |
-| Aprobar Blueprint/Despiece premium | Pendiente | Comparativa visual con referencias, salida y rendimiento reales |
-| Aprobar renders largos de películas | Pendiente | Previa y ZIP válidos; 3 MP4 finales e informes |
-| Activar proveedor IA/voz o datos gestionados | No autorizado aquí | Identidad, derechos, gastos, consentimiento y prueba real |
-| Production | No autorizado aquí | Master estable y gate de despliegue independiente |
-
-**No pedir una aprobación ya registrada para la misma Preview y su mismo alcance.** Si cambia el SHA o la integración, pedir solo aceptación del delta y del efecto conjunto.
-
-## 12. Evidencias rectoras: referencias, no fuentes alternativas de estado
-
-- [Encargo de cierre PERLA/Visualización del 25/11](https://github.com/Juanmaes83/floorplan-3d/blob/codex/storylayersv1-encargo-2026-11-25/docs/integration/ENCARGO-CLAUDE-CIERRE-PERLA-VISUALIZACION-2026-11-25.md): contrato de alcance §§0–9 y examen final de cinco proyectos.
-- [Checkpoint del 28/11](https://github.com/Juanmaes83/floorplan-3d/blob/claude/cabecera-proyectos/docs/qa/cabecera-proyectos/CHECKPOINT-REANUDACION.md): decisiones históricas y mapa original de 14 partidas. **No trasladar su estado temporal sin comprobar el remoto.**
-- [Guía de auditoría e integración del 27/11](https://github.com/Juanmaes83/floorplan-3d/blob/codex/encargo-reutilizacion-cinco-repos/docs/integration/GUIA-AUDITORIA-INTEGRACION-Y-LABORATORIOS.md): candidatos, criterios de transferencia y referencias de laboratorios.
-- [Auditoría de #324 Villa Linde](https://github.com/Juanmaes83/floorplan-3d/tree/codex/auditoria-324-villa-linde/docs/qa/auditoria-324-villa-linde): contratos de servicios técnicos, efectos y UX móvil.
-- [NAV-3D · contrato y QA](https://github.com/Juanmaes83/floorplan-3d/blob/claude/nav3d-waypoint/docs/nav3d/NAV-3D-WAYPOINT-UX-MOVIL.md): rutas, retornos y pruebas por SHA.
-- [Películas · handoff](https://github.com/Juanmaes83/floorplan-3d/blob/claude/pelicula-efectos/docs/qa/pelicula-efectos/HANDOFF.md): tres efectos, ZIP, territorio y restricciones.
-- [BP-DP Premium · dictamen Claude](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/blob/claude/bpdp-premium-v2/BP-DP/premium/docs/DICTAMEN-2026-11-23.md) y [auditoría Codex](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/blob/codex/bpdp-premium-video-qa/QA-CODEX/ESTADO-PRODUCTO/2026-11-23-bpdp-integracion-perla.md): trabajo premium ya existente y limitaciones.
-- [Protocolo de coordinación multiagente](https://github.com/Juanmaes83/floorplan-3d/blob/master/docs/agents/PROTOCOLO-COORDINACION-MULTIAGENTE.md): trabajo aislado y autoridades de fusión.
-- [SCULPT-GIT-TRANSFER](https://github.com/Juanmaes83/floorplan-3d/pull/292): licencia, origen, hashes, manifiestos, commits y verificación remota de transferencias.
-
-Estos archivos conservan su valor probatorio y técnico. **No duplicar en ellos el cronograma ejecutivo de este documento**; actualizar la autoridad única cuando cambie el estado.
-
-## 13. Plantilla única para registrar cada cierre
-
-Cuando un bloque supere un gate, añadir una entrada breve al registro de cambios:
-
-| Campo | Obligatorio |
+| Referencia que podía inducir a repetir trabajo | Corrección operativa |
 |---|---|
-| Fecha y corte | Sí |
-| ID del bloque | I/C/A/P correspondiente |
-| Función concreta | Sí |
-| Master base SHA | Sí |
-| Rama / HEAD / árbol | Sí |
-| PR y commit de integración | Si existe |
-| Archivos compartidos y dueño | Sí |
-| Tests / entornos / PASS-FAIL-SKIP-NOT_RUN | Sí |
-| Integridad de proyectos y salidas | Sí |
-| Preview, capturas, vídeo y evidencia | Según tipo |
-| Revisión de Codex / resultado | Sí |
-| Aprobación del propietario | Para fusión/Production |
-| Estado siguiente y riesgos residuales | Sí |
+| El Handoff antiguo enumera Studio E3, OP‑10, A/C/E/B de Simulator, #271, #300/#301, K4/K9 y MSPDI como trabajo pendiente. | Identificar las fusiones #299, #306, #291/#293/#295/#313, #271, #300/#301, #288 y #320/#323. Usar sus deltas pendientes, no sus ramas iniciales. |
+| Los relevos nocturnos tienen simultáneamente HOLD de #342 y de las cámaras, y actualizaciones de aprobación. | Prevalecen las fusiones #342/#343, los expedientes de cámaras finales aceptadas y la rama conjunta que prepara su exposición. |
+| #273 y #310 de A0, #296 del caché de rutas y #267 de OP‑07 siguen abiertas. | #335 absorbe A0 de integración. El arreglo de #296 fue contrastado en master. La parte ya integrada de OP‑07 está en #338 y el corte avanzado conserva su gate. Clasificar las referencias antes de archivar o cerrar. |
+| El encabezado o la última cifra de CI puede corresponder a una base o un SHA anterior. | Verificar `headSha`, eventos de PR vs. ejecución manual, checks omitidos, logs y deriva de `master`. La actualización v1.0.30 se lleva en la PR documental #339. |
+| Función presente en código, bandera experimental, Preview y URL de Production aparecen mezcladas. | P11 en master es ensayo. P11 habitual, P12 y P13 están en Preview de la composición. Production sirve #324. No se repite una implementación para resolver una diferencia de despliegue. |
 
-### Historial de este archivo
+Las 15 PR abiertas se distribuyen en una de producto en validación (#344), cinco PR documentales (#339, #326, #315, #307 y #302), cinco cortes de persistencia (#274, #276–#279), dos referencias A0 (#273 y #310), el caché de rutas (#296) y el laboratorio de geometría (#267). Las cuatro issues abiertas del producto apuntan a PERLA (#312), seguimiento K4/K9/F0/K13 (#282), Prueba C de IA (#239) y catálogo a presupuesto (#235). La issue del laboratorio #1 también es una PR. Su estado B‑11 se recoge en el apartado HERO.
 
-| Fecha | Versión | Acción | Estado |
-|---|---|---|---|
-| 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
-| 30/11/2026 | 1.0.2 | C-01 #324: corrección del bloqueo MP4 de P10 (WebCodecs + `FloorPlanConstructionMp4`), evidencia y batería para WebKit (Claude Code 1). | **C-01 en HOLD hasta el G7 dirigido de Codex en WebKit Windows.** |
-| 30/11/2026 | 1.0.1 | C-01 #324: composición con `a0a6e2a9`, evidencia del vídeo avc3 y estado G0–G8 (Claude Code 1). Rama `claude/integracion-cabecera-entregar`; código = `7cea42dd`. | **C-01 en cierre: pendiente full-regression, G7 Codex y G8 propietario.** |
+**Fuentes por fecha y contrato.** [Documento Maestro v1.0.28](https://github.com/Juanmaes83/floorplan-3d/blob/1085c219/docs/ESTADO-MAESTRO-RUBIK-SOTA.md), [plan de comercialización y cortes K](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md), [matriz de 98 IDs](product/MATRIZ-TRAZABILIDAD-v1.12.md), [registros SCULPT, olas y P1–P8](integration/HANDOFF-MAESTRO-RUBIK-SOTA.md), [Pascal](proposals/PASCAL-RUBIK-INTEGRATION-ROADMAP.md), [PR abiertas del producto](https://github.com/Juanmaes83/floorplan-3d/pulls), [issues del laboratorio](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab/issues).
 
----
+**Límites de la revisión.** Estado por corte de consulta. Los resultados de prueba citados pertenecen a los expedientes identificados. Esta auditoría hace lectura de documentación, código y metadatos de GitHub/Vercel. No acredita nuevas ejecuciones funcionales, uso con clientes reales ni trabajo local sin publicar.
 
-**ORDEN PERMANENTE PARA TODO AGENTE QUE ABRA RUBIK SOTA:** consulta este documento; verifica únicamente el HEAD del bloque que vas a tocar; protege master/Production; recupera primero código existente; no dupliques trabajo; cierra el gate con evidencia del mismo SHA; presenta la aceptación humana; actualiza esta única autoridad y pasa al siguiente candidato. **El objetivo no es producir más ramas. Es terminar el producto de forma segura.**
+## 12. Fuentes, historial y límites
+
+Las referencias de cada fila apuntan al material de recuperación o a las pruebas originales. La historia detallada de decisiones, aprobaciones y cortes C‑01 a C‑06 se conserva en [el Documento Maestro v1.0.29](https://github.com/Juanmaes83/floorplan-3d/blob/29685ff4dacd6851b32c79887f8b9b32b66f178a/docs/ESTADO-MAESTRO-RUBIK-SOTA.md). Las versiones fijadas conservan las fotografías anteriores y sus registros de cambios.
+
+**5 de diciembre, v1.0.30.** Se incorporó al Documento Maestro el inventario completo de la auditoría anterior y se registraron los accesos del profesional y las pruebas de salida de cada corte. La CI manual de ambas candidatas terminó en verde. La revisión de disponibilidad se basa en código, metadatos de despliegue y expedientes identificados, con aceptación física limitada a las pruebas registradas. Queda por hacer el piloto sobre el SHA y entorno elegidos.
+
+### Al cerrar una fila
+
+Registrar fecha, dueño, base, SHA y árbol, ruta exacta, requisito de acceso, acción y salida observadas, entornos, resultados PASS/FAIL/SKIP/NOT_RUN, evidencia, autorización y enlace al despliegue si corresponde. Mantener el último paso pendiente en la misma ficha.
