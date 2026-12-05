@@ -1,14 +1,8 @@
 # Rubik Sota Floor Plan Designer — roadmap canónico
 
-## Cierre del MVP · corte del 04/12/2026
+## Cierre del MVP
 
-El [Documento Maestro](ESTADO-MAESTRO-RUBIK-SOTA.md) mantiene el estado verificable, responsables y [orden de integración](ESTADO-MAESTRO-RUBIK-SOTA.md#orden-de-integraci%C3%B3n-y-cierre-del-mvp).
-
-**Consolidado en master.** C‑01 a C‑06, OpenTakeoff #332–#334, A0, NAV‑3D con «Empezar aquí», N.12, Home con vídeo y capítulos (#340) y Render por estancia ([#342](https://github.com/Juanmaes83/floorplan-3d/pull/342), `8203d09b`). Las curvas y A0 conservan sus decisiones de activación, y F0 sus gates de persistencia.
-
-**En revisión para integrar.** Los tres MP4 A‑06 están aprobados. Quedan la CI y G7 del kit compuesto. Blueprint y Despiece tienen retorno y encuadre verificados en Windows y avanzan a validación física y visual. El [estado de las candidatas](ESTADO-MAESTRO-RUBIK-SOTA.md#cola-de-entrega-y-comprobaci%C3%B3n) recoge los SHA y los límites.
-
-**Desarrollo de lo ya iniciado.** Claude Code 2 corrige Gesture Labs V2. Claude Code 3 tiene el encargo de terminar Ferrow en Entregar. A0 está integrado y su activación sigue separada de F0.2c/F0.3. El piloto cierra con el [examen de cinco proyectos sobre un solo SHA](ESTADO-MAESTRO-RUBIK-SOTA.md#10-criterios-de-validaci%C3%B3n-transversal-antes-de-un-piloto-profesional).
+Consulta el [Documento Maestro de cierre e integración](ESTADO-MAESTRO-RUBIK-SOTA.md) para el estado actual, los SHA de partida, las rutas de producto, los responsables y la cola por fases y olas.
 
 > **Marco de fases del 18/11/2026 (propuesta v1.12).** Los ocho programas P1–P8, los hitos A–D y sus cortes se describen en el [plan maestro v1.12](product/PLAN-MAESTRO-RUBIK-SOTA-v1.12.md), con la [matriz de trazabilidad v1.12](product/MATRIZ-TRAZABILIDAD-v1.12.md) como referencia por ID. El orden de cierre del MVP se consulta en el Documento Maestro enlazado arriba.
 
