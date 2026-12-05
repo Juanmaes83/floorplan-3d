@@ -248,3 +248,63 @@ test('G7-3 · aprobación de fachada por captura y variante; planta del edificio
  assert.ok(!o4.output.includes(entry),'la salida es de su propio proyecto');
  assert.deepEqual(w.errors,[]);await ctx.close();
 });
+
+// The three G7 routes of the final review on emulated mobile and in English (QA_ALL adds desktop EN and mobile ES, as in
+// the joint delivery): P5 keeps its destination while the board becomes an image and another project opens; Render opened
+// again while the previous close is still returning the viewer to 2D shows a working gallery; a new façade capture leaves
+// the seven checks pending for the new image.
+const VIEWS=[{width:390,height:844,lang:'en',tag:'movil-en',mobile:true}];
+if(process.env.QA_ALL)VIEWS.push({width:1440,height:900,lang:'en',tag:'escritorio-en'},{width:390,height:844,lang:'es',tag:'movil-es',mobile:true});
+const press=async(l,mobile)=>{await l.scrollIntoViewIfNeeded();if(mobile)await l.tap();else await l.click();};
+for(const vp of VIEWS)
+test('G7 · '+vp.tag+' · destino de la paleta, reapertura de Render y comprobaciones de la fachada nueva',{timeout:420000},async()=>{
+ const ctx=await env.browser.newContext({viewport:{width:vp.width,height:vp.height},isMobile:!!vp.mobile,hasTouch:!!vp.mobile});
+ const page=await ctx.newPage();const w=K.watch?K.watch(page,env.base):{errors:[],external:[]};page.setDefaultTimeout(30000);
+ try{
+  await page.goto(env.base);await ready(page);if(vp.lang!=='es')await page.evaluate(l=>setLang(l),vp.lang);
+  // 1 · Palette: the board is being encoded when the professional closes P5 and opens B.
+  const A=await page.evaluate(()=>FloorPlanApp.entryId);
+  await page.locator('#projectsBtn').click();await page.locator('#projectsDialog[open]').waitFor();await page.fill('#projectName','Proyecto B · '+vp.tag);await page.click('#projectCreate');
+  await page.waitForFunction(a=>FloorPlanApp.entryId!==a,A);if(await page.locator('#projectsDialog').evaluate(d=>d.open))await page.keyboard.press('Escape');
+  const B=await page.evaluate(()=>FloorPlanApp.entryId);
+  await page.evaluate(f=>FloorPlanDeliveryPiecesUI.add(eval(f)('Paleta de B','#1f6f8b')),PALETTE);const before=await stored(page,B);assert.equal(before.length,1);
+  assert.ok(await page.evaluate(a=>FloorPlanApp.openEntry(a),A));
+  await openMoodboard(page);const d=page.locator('#moodboardDialog');
+  await d.locator('#paletteFile').setInputFiles({name:'referencia.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(REFERENCE),'base64')});await d.locator('#paletteCanvas').waitFor();
+  await d.locator('[data-sample-include="0"]').check();await d.locator('[data-sample-name="0"]').fill(vp.lang==='es'?'Muestra de A':'Sample of A');
+  await press(d.locator('#palettePreviewBtn'),vp.mobile);await d.locator('#palettePreview').waitFor();
+  await page.evaluate(()=>{const board=FloorPlanPaletteReferenceUI.state.board,original=board.toBlob;
+   board.toBlob=function(cb,...a){window.__releaseP5=()=>original.call(this,cb,...a);};
+   const b=document.querySelector('#paletteAdd'),h=b.onclick;b.onclick=function(e){window.__p5Done=h.call(this,e);};});
+  await press(d.locator('#paletteAdd'),vp.mobile);await page.waitForFunction(()=>window.__releaseP5);
+  await page.keyboard.press('Escape');assert.ok(await page.evaluate(b=>FloorPlanApp.openEntry(b),B));
+  await page.evaluate(()=>{window.__releaseP5();return window.__p5Done;});
+  assert.deepEqual(await stored(page,B),before,'la entrega de B queda intacta');
+  assert.equal((await stored(page,A)).length,0,'A no recibe una paleta a medias');
+  assert.match(await page.locator('#toast').innerText(),vp.lang==='es'?/otro proyecto/:/another project/i);
+  // 2 · Render: close, and open again while the viewer is still returning to 2D.
+  assert.ok(await page.evaluate(a=>FloorPlanApp.openEntry(a),A));
+  await openRender(page,w);
+  await page.evaluate(()=>{const original=View3D.exit;View3D.exit=async function(...a){View3D.exit=original;await new Promise(r=>{window.__releaseRenderExit=r;});return original.apply(this,a);};});
+  await press(page.locator('#renderFlowClose'),vp.mobile);await page.waitForFunction(()=>window.__releaseRenderExit);
+  await (await accion(page,'#professionalWorkspace [data-route="render-flow"]')).click();
+  assert.equal(await page.locator('#renderFlowDialog').evaluate(x=>x.open),false,'la apertura espera al retorno anterior');
+  await page.evaluate(()=>window.__releaseRenderExit());
+  await page.locator('#renderFlowCamera').waitFor();await idle(page);
+  const st=await page.evaluate(()=>({viewMode:FloorPlanApp.viewMode,cards:RubikRenderFlow.state.cards.length,loading:!!document.querySelector('#renderFlowDialog .render-flow-loading')}));
+  assert.equal(st.viewMode,'3d');assert.ok(st.cards>1,'galería con tarjetas');assert.equal(st.loading,false,'no se queda en «Abriendo la vista 3D…»');
+  // 3 · Façade: approve one capture, capture again → the checks belong to the new image.
+  const fi=await facadeCard(page);
+  await press(page.locator('#renderFlowCapture-'+fi),vp.mobile);await idle(page);await page.locator('#renderFlowFacade').waitFor();
+  const checks=page.locator('[data-facade-check]');for(let i=0;i<7;i++)await press(checks.nth(i),vp.mobile);
+  const o1=await facadeOut(page);assert.equal(o1.approval,'approved');assert.equal(await page.locator('#renderFlowFacadeAdd').isDisabled(),false);
+  await press(page.locator('#renderFlowCapture-'+fi),vp.mobile);await idle(page);await page.locator('#renderFlowFacade').waitFor();
+  const o2=await facadeOut(page);assert.notEqual(o2.output,o1.output,'captura nueva');assert.equal(o2.approval,'pending');assert.equal(o2.checked,0);
+  assert.equal(await page.locator('#renderFlowFacadeAdd').isDisabled(),true,'«Aprobar y añadir» espera las comprobaciones de la imagen nueva');
+  await page.locator('#renderFlowFacade').scrollIntoViewIfNeeded();await shot(page,'g7-matriz-'+vp.tag+'-fachada-recaptura');
+  const text=await page.locator('#renderFlowDialog').innerText();assert.ok(!/[\u3400-\u9fff\uf900-\ufaff]/.test(text),'sin chino visible');
+  await press(page.locator('#renderFlowClose'),vp.mobile);await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
+  assert.equal(await page.evaluate(()=>FloorPlanApp.viewMode),'2d');
+  assert.deepEqual(w.errors,[]);
+ }finally{await ctx.close();}
+});

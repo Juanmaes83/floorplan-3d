@@ -42,4 +42,6 @@ jobs:
           QA_ALL: '1'
         run: node --test --test-concurrency=1 tests/ent09-paleta-entrega.browser.test.cjs tests/ent13-fachada-entrega.browser.test.cjs tests/ent-qa-paleta-fachada.browser.test.cjs
       - name: G7 targeted regressions (project switch while saving, palette revision, façade approval per output)
+        env:
+          QA_ALL: '1'
         run: node --test --test-concurrency=1 tests/ent-g7-correcciones.browser.test.cjs
