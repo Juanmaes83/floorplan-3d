@@ -40,7 +40,7 @@
  const Cancelled=()=>Object.assign(Error('cancelled'),{cancelled:true});
 
  // ---------- estado ----------
- let restoring=false,saved=null,cards=[],sel=null,output='capture',env='studio',light='view',styleId='natural',size='hd',busy=false,op=null,epoch=0,lightApplied='view',returnFocus=null,adjusting=null,message='';
+ let restoration=null,saved=null,cards=[],sel=null,output='capture',env='studio',light='view',styleId='natural',size='hd',busy=false,op=null,epoch=0,lightApplied='view',returnFocus=null,adjusting=null,message='';
  const captures=new Map(),scenes=new Map();let captureSeq=0; // por tarjeta (clave estable: planta + parada)
  const dlg=el('dialog',undefined,document.body,'render-flow');dlg.id='renderFlowDialog';dlg.setAttribute('data-assistant-inline','');dlg.setAttribute('aria-labelledby','renderFlowTitle');
  {const l=document.createElement('link');l.rel='stylesheet';l.href='css/render-flow.css';document.head.append(l);}
@@ -130,7 +130,12 @@
  // ---------- abrir y volver ----------
  async function open(opts={}){
   if(dlg.open||adjusting)return false;
-  returnFocus=opts.returnFocus||document.activeElement;const my=++epoch;message='';
+  const focus=opts.returnFocus||document.activeElement,entry=app.entryId,level=activeLevel(),area=window.FloorPlanProfessionalUI?.area;
+  // A queued close can still be returning the viewer to 2D. Let it finish before taking control for a new view.
+  if(saved&&!restoration)await new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));
+  if(restoration)await restoration;
+  if(dlg.open||adjusting||entry!==app.entryId||level!==activeLevel()||area!==window.FloorPlanProfessionalUI?.area)return false;
+  returnFocus=focus;const my=++epoch;message='';
   const mode=presenting()?'presentation':'editor';
   saved={origin:opts.origin||'viewer',mode,onReturn:opts.onReturn||null,viewMode:app.viewMode,env:window.View3D?.environment3D,entryId:app.entryId,levelId:activeLevel(),state:null,view:null,pose:null,
    light:window.View3D?.presentationLight?.preset||'off',suspended:!!window.View3D?.suspended,area:window.FloorPlanProfessionalUI?.area,request:opts.stopId||null,note:opts.note||''};
@@ -179,11 +184,11 @@
   try{if(s.suspended&&window.FloorPlanProfessionalUI?.area===s.area)View3D.setSuspended(true);}catch{}
   return s;}
  // «restoring»: el visor vuelve a su planta, vista, luz y suspensión de origen; al terminar, el foco vuelve al botón de origen.
- dlg.addEventListener('close',()=>{if(adjusting)return;restoring=true;restore().then(s=>{
+ dlg.addEventListener('close',()=>{if(adjusting||!saved)return;restoration=restore().then(s=>{
   // Si el profesional abrió otro proyecto mientras tanto, se respeta esa navegación: ni se vuelve al vídeo ni al botón del anterior.
   const moved=!!s&&app.entryId!==s.entryId;
   if(!moved&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
-  dlg.dispatchEvent(new CustomEvent('rubik:render-flow-restored',{detail:{moved}}));if(!moved)try{s?.onReturn?.();}catch{}}).finally(()=>{restoring=false;});});
+  dlg.dispatchEvent(new CustomEvent('rubik:render-flow-restored',{detail:{moved}}));if(!moved)try{s?.onReturn?.();}catch{}}).finally(()=>{restoration=null;});});
 
  // ---------- operaciones (una a la vez sobre el visor) ----------
  const status=t=>{const s=dlg.querySelector('#renderFlowStatus');if(s)s.textContent=t||'';};
@@ -476,7 +481,7 @@
  window.addEventListener('floorplan-presentation-started',mountPresentation);
  document.addEventListener('rubik:languagechange',()=>{const b=document.getElementById('renderFlowOpen3d');if(b)b.textContent=tx('Render…','Render…','渲染…');mountPresentation();if(dlg.open&&!busy)draw();});
  window.RubikRenderFlow=Object.freeze({open,close:()=>{if(dlg.open)dlg.close();},
-  get state(){const map=saved?revisions():null;return {open:dlg.open,restoring:restoring||(!dlg.open&&!!saved&&!adjusting),busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
+  get state(){const map=saved?revisions():null;return {open:dlg.open,restoring:!!restoration||(!dlg.open&&!!saved&&!adjusting),busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
    selected:sel&&{key:sel.key,stopId:sel.stopId,levelId:sel.levelId,label:sel.label,scope:sel.scope,revision:code(sel.revision),pose:sel.pose||null},
    cards:cards.map(c=>({key:c.key,stopId:c.stopId,roomId:c.roomId,levelId:c.levelId,levelName:c.levelName,label:c.label,scope:c.scope,state:map?cardState(c,map):null,adjusted:!!c.pose&&c.kind!=='current'})),
    capture:(c=>c&&{cleanName:c.cleanName,deliveryName:c.deliveryName,width:c.width,height:c.height,deliveryWidth:c.deliveryWidth,deliveryHeight:c.deliveryHeight,identity:{...c.identity,revisionFull:undefined},pose:c.pose,current:map?fresh(c,map):false,aiKey:aiKey(c)})(sel&&captures.get(sel.key))||null,

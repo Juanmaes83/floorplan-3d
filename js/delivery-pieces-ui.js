@@ -36,9 +36,10 @@
  // add({kind,title,caption,images:[{blob|dataUrl,role,label,width,height,model,style,generatedAt,selected}],...}) → piece
  // Adds run one after another (a close second add reads the state the first one wrote) and inside the image store guard.
  let queue=Promise.resolve();
- async function add(spec){
+ async function add(spec,{destination=here()}={}){
   const I=window.FloorPlanImages;if(!I?.put)throw Error(tx('El almacén local de imágenes no está disponible en este navegador.','The local image store is not available in this browser.'));
-  const at=here(),lv=level(),files=[];
+  const at=destination,lv=level(),files=[];
+  if(moved(at))throw cancelled();
   for(const im of spec.images||[]){const blob=im.blob||dataBlob(im.dataUrl);const ref='entrega/'+await sha(blob);files.push({ref,blob,meta:{...im,blob:undefined,dataUrl:undefined,ref,type:blob.type}});}
   // versionCode: the revision the piece was prepared in (a palette board composed earlier keeps its own, see P5).
   const piece={...spec,id:spec.id||P.newId(),projectId:at.projectId,versionCode:spec.versionCode||at.versionCode,...lv,addedAt:new Date().toISOString(),images:files.map(f=>f.meta)};
@@ -107,7 +108,7 @@
  }
  // Anchors for the client's observations (same contract as the prepared views).
  const anchors=()=>client().pieces.map(x=>({id:'piece:'+x.piece.id,label:x.piece.title}));
- window.FloorPlanDeliveryPiecesUI=Object.freeze({add,remove,keep,setPriority,ready,client,panel,renderPalette,renderFacade,anchors,versionCode,useLabel,
+ window.FloorPlanDeliveryPiecesUI=Object.freeze({add,snapshotDestination:here,remove,keep,setPriority,ready,client,panel,renderPalette,renderFacade,anchors,versionCode,useLabel,
   list:()=>{const c=ctx();return state().pieces.map(p=>({...p,status:P.status(p,c)}));},on:fn=>{listeners.add(fn);return ()=>listeners.delete(fn);},
   get unsaved(){return !!(unsaved&&unsaved.entryId===app.entryId);},KEY});
 })();

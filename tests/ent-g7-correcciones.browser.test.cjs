@@ -60,6 +60,39 @@ const vcode=page=>page.evaluate(()=>FloorPlanDeliveryPiecesUI.versionCode());
 const thicker=page=>page.evaluate(()=>FloorPlanApp.applyExtension(p=>{const q=structuredClone(p);q.walls[0].thicknessMm+=10;return {ok:true,project:q};}));
 async function openMoodboard(page){if(await page.locator('#moodboardDialog').evaluate(d=>d.open).catch(()=>false))return;await page.locator('#workArea-deliver').click();const b=await accion(page,'#professionalWorkspace [data-route="moodboard"]');await b.scrollIntoViewIfNeeded();await b.click();await page.locator('#moodboardDialog #paletteRef').waitFor();}
 const REFERENCE=`(()=>{const c=document.createElement('canvas');c.width=480;c.height=320;const x=c.getContext('2d');x.fillStyle='#ece6dc';x.fillRect(0,0,480,200);x.fillStyle='#b98f62';x.fillRect(0,200,480,120);x.fillStyle='#7f8f74';x.fillRect(40,90,180,110);return c.toDataURL('image/png').split(',')[1];})()`;
+test('G7-1b · P5 retiene el destino al convertir la paleta en imagen', {timeout:180000}, async()=>{
+ const {ctx,page,w}=await fresh();
+ try{
+  const A=await page.evaluate(()=>FloorPlanApp.entryId);
+  const B=await newProject(page,'Proyecto B · codificación de paleta');
+  await page.evaluate(f=>FloorPlanDeliveryPiecesUI.add(eval(f)('Paleta de B','#1f6f8b')),PALETTE);
+  const before=await stored(page,B);
+  assert.ok(await page.evaluate(a=>FloorPlanApp.openEntry(a),A));
+  await openMoodboard(page);
+  const d=page.locator('#moodboardDialog');
+  await d.locator('#paletteFile').setInputFiles({name:'referencia.png',mimeType:'image/png',buffer:Buffer.from(await page.evaluate(REFERENCE),'base64')});
+  await d.locator('#paletteCanvas').waitFor();
+  await d.locator('[data-sample-include="0"]').check();
+  await d.locator('[data-sample-name="0"]').fill('Muestra exclusiva de A');
+  await d.locator('#palettePreviewBtn').click();
+  await d.locator('#palettePreview').waitFor();
+  await page.evaluate(()=>{
+   const board=FloorPlanPaletteReferenceUI.state.board,original=board.toBlob;
+   board.toBlob=function(callback,...args){window.__releaseP5=()=>original.call(this,callback,...args);};
+   const b=document.querySelector('#paletteAdd'),handler=b.onclick;
+   b.onclick=function(event){window.__p5Done=handler.call(this,event);};
+  });
+  await d.locator('#paletteAdd').click();
+  await page.waitForFunction(()=>window.__releaseP5);
+  await page.keyboard.press('Escape');
+  assert.ok(await page.evaluate(b=>FloorPlanApp.openEntry(b),B));
+  await page.evaluate(()=>{window.__releaseP5();return window.__p5Done;});
+  assert.deepEqual(await stored(page,B),before,'la paleta que se está convirtiendo no entra en B');
+  assert.equal((await stored(page,A)).length,0,'A no recibe una paleta a medias');
+  assert.match(await page.locator('#toast').innerText(),/otro proyecto/);
+  assert.deepEqual(w.errors,[]);
+ }finally{await ctx.close();}
+});
 test('G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (registrado, con su revisión de origen)',{timeout:240000},async()=>{
  const {ctx,page,w}=await fresh();const entry=await page.evaluate(()=>FloorPlanApp.entryId);
  await openMoodboard(page);const d=page.locator('#moodboardDialog');
@@ -119,11 +152,41 @@ const PNG=(()=>{const z=require('node:zlib'),w=64,h=36,raw=Buffer.alloc((w*3+1)*
  const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;
  return 'data:image/png;base64,'+Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',ih),chunk('IDAT',z.deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]).toString('base64');})();
 const idle=page=>page.waitForFunction(()=>RubikRenderFlow.state.open&&!RubikRenderFlow.state.busy,null,{timeout:180000});
-async function openRender(page){await page.locator('#workArea-deliver').click();const b=await accion(page,'#professionalWorkspace [data-route="render-flow"]');await b.scrollIntoViewIfNeeded();await b.click();await page.locator('#renderFlowCamera').waitFor();await idle(page);}
+async function openRender(page,watch){await page.locator('#workArea-deliver').click();const b=await accion(page,'#professionalWorkspace [data-route="render-flow"]');await b.scrollIntoViewIfNeeded();await b.click();
+ try{await page.locator('#renderFlowCamera').waitFor();}catch(e){const state=await page.evaluate(()=>({open:RubikRenderFlow.state.open,status:document.querySelector('#renderFlowStatus')?.textContent,viewMode:FloorPlanApp.viewMode,switching,
+  level:FloorPlanApp.levelContext,stage:document.querySelector('#stage')?.className,suspended:View3D?.suspended,lifecycle:View3D?.lifecycleMetrics,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)}));throw new Error(JSON.stringify({state,errors:watch?.errors}),{cause:e});}
+ await idle(page);}
 const facadeOut=page=>page.locator('#renderFlowFacade').evaluate(b=>({output:b.dataset.output,approval:b.dataset.approval,checked:b.querySelectorAll('[data-facade-check]:checked').length}));
 async function approveAll(page){const c=page.locator('[data-facade-check]');for(let i=0;i<7;i++)await c.nth(i).check();assert.equal(await page.locator('#renderFlowFacadeAdd').isDisabled(),false);}
 async function facadeCard(page){const cards=await page.evaluate(()=>RubikRenderFlow.state.cards.map(c=>c.scope));const fi=cards.indexOf('facade');assert.ok(fi>0,'hay fachadas: '+cards);return fi;}
 async function capture(page,i){await page.locator('#renderFlowCapture-'+i).scrollIntoViewIfNeeded();await page.locator('#renderFlowCapture-'+i).click();await idle(page);await page.locator('#renderFlowFacade').waitFor();}
+
+test('G7-3b · Render espera la vuelta a 2D antes de volver a abrir', {timeout:180000}, async()=>{
+ const {ctx,page,w}=await fresh();
+ try{
+  await openRender(page,w);
+  await page.evaluate(()=>{
+   const original=View3D.exit;
+   View3D.exit=async function(...args){
+    View3D.exit=original;
+    await new Promise(resolve=>{window.__releaseRenderExit=resolve;});
+    return original.apply(this,args);
+   };
+  });
+  await page.locator('#renderFlowClose').click();
+  await page.waitForFunction(()=>window.__releaseRenderExit);
+  await (await accion(page,'#professionalWorkspace [data-route="render-flow"]')).click();
+  assert.equal(await page.locator('#renderFlowDialog').evaluate(d=>d.open),false,'la apertura espera al retorno anterior');
+  await page.evaluate(()=>window.__releaseRenderExit());
+  await page.locator('#renderFlowCamera').waitFor();
+  await idle(page);
+  assert.equal(await page.evaluate(()=>FloorPlanApp.viewMode),'3d');
+  await page.locator('#renderFlowClose').click();
+  await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
+  assert.equal(await page.evaluate(()=>FloorPlanApp.viewMode),'2d');
+  assert.deepEqual(w.errors,[]);
+ }finally{await ctx.close();}
+});
 
 test('G7-3 · aprobación de fachada por captura y variante; planta del edificio; otro proyecto; «Imágenes del proyecto»',{timeout:420000},async()=>{
  const {ctx,page,w}=await fresh();let n=0;
@@ -170,7 +233,7 @@ test('G7-3 · aprobación de fachada por captura y variante; planta del edificio
  await page.waitForFunction(g=>FloorPlanApp.levelContext?.levelId===g,ground);
  const lvl=await page.evaluate(()=>({...FloorPlanApp.levelContext})),bEntry=await page.evaluate(()=>FloorPlanApp.entryId);
  assert.equal(lvl.levels,2,'edificio de dos plantas');assert.notEqual(bEntry,entry);
- await openRender(page);const ci=await page.evaluate(()=>RubikRenderFlow.state.cards.findIndex(c=>c.scope==='free'));assert.ok(ci>=0);
+ await openRender(page,w);const ci=await page.evaluate(()=>RubikRenderFlow.state.cards.findIndex(c=>c.scope==='free'));assert.ok(ci>=0);
  await page.locator('#renderFlowCapture-'+ci).scrollIntoViewIfNeeded();await page.locator('#renderFlowCapture-'+ci).click();await idle(page);
  await page.locator('#renderFlowExterior').check();await page.locator('#renderFlowFacadeCompare').waitFor();const o5=await facadeOut(page);assert.equal(o5.approval,'pending');assert.equal(o5.checked,0,'el edificio no hereda la aprobación del local');
  await approveAll(page);await page.locator('#renderFlowFacadeAdd').click();await page.waitForFunction(()=>document.querySelector('#renderFlowFacade')?.dataset.lastPiece);

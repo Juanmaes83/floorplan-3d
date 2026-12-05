@@ -130,14 +130,22 @@
   s.samples.push({id:'s'+(s.seq++),color,x:x/s.canvas.width,y:y/s.canvas.height,name:'',use:'other',note:'',include:included(s).length<P.LIMITS.swatches,origin:'sampled',product:null});invalidate();draw();
   root.querySelector(`[data-sample-name="${s.samples.length-1}"]`)?.focus({preventScroll:true});}
  async function preview(){if(!check())return null;const s=cur(),origin={projectId:app.project.id,entryId:app.entryId,versionCode:vc(),composedAt:new Date().toISOString()};s.board=await compose(s);s.origin=origin;s.kept=null;draw();root.querySelector('#palettePreview')?.scrollIntoView({block:'nearest'});return s.board;}
- async function addToDelivery(){const s=cur(),entry=app.entryId;if(!s.board||!check())return;const bs=boardState(s);if(bs!=='current'&&bs!=='kept'){draw();return;}const add=root.querySelector('#paletteAdd');add.disabled=true;
-  try{const board=await new Promise(r=>s.board.toBlob(r,'image/png'));const images=[{blob:board,role:'board',width:W,height:H}];
-   if(s.includeRef&&s.image){const r=await referenceBlob(s.image);images.push({blob:r.blob,role:'reference',width:r.width,height:r.height});}
-   const room=s.room||tx('Toda la vivienda','The whole home');
-   const piece=await window.FloorPlanDeliveryPiecesUI.add({kind:'palette',title:tx('Paleta propuesta · ','Proposed palette · ')+room,room,swatches:included(s).map(x=>({...x})),images,
-    versionCode:s.origin.versionCode,...(bs==='kept'?{verifiedVersion:s.kept.versionCode,keptAt:s.kept.at}:{})});
-   if(app.entryId!==entry)return;setStatus(tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Materiales y acabados».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Materials and finishes».'));
+ async function addToDelivery(){const s=cur();if(!s.board||!check())return;const bs=boardState(s);if(bs!=='current'&&bs!=='kept'){draw();return;}
+  const pieces=window.FloorPlanDeliveryPiecesUI,destination=pieces.snapshotDestination();
+  const draft=s.board,reference=s.includeRef?s.image:null,room=s.room||tx('Toda la vivienda','The whole home');
+  const metadata={kind:'palette',title:tx('Paleta propuesta · ','Proposed palette · ')+room,room,swatches:structuredClone(included(s)),
+   versionCode:s.origin.versionCode,...(bs==='kept'?{verifiedVersion:s.kept.versionCode,keptAt:s.kept.at}:{})};
+  const add=root.querySelector('#paletteAdd');add.disabled=true;
+  const samePanel=()=>app.entryId===destination.entry&&add.isConnected&&root.contains(add);
+  try{const board=await new Promise(r=>draft.toBlob(r,'image/png'));const images=[{blob:board,role:'board',width:W,height:H}];
+   if(reference){const r=await referenceBlob(reference);images.push({blob:r.blob,role:'reference',width:r.width,height:r.height});}
+   if(s.board!==draft)throw Error(tx('La paleta cambió mientras se preparaba la imagen. Revisa el tablero y vuelve a añadirlo.','The palette changed while its image was being prepared. Review the board and add it again.'));
+   const piece=await pieces.add({...metadata,images},{destination});
+   if(!samePanel())return;setStatus(tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Materiales y acabados».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Materials and finishes».'));
    window.toast?.(tx('Paleta añadida a la entrega.','Palette added to the delivery.'),3000);root.dataset.lastPiece=piece.id;}
-  catch(e){setStatus(e.message||String(e));add.disabled=false;}}
+  catch(e){const message=e.message||String(e);
+   if(!samePanel()){window.toast?.(message,6000);return;}
+   if(boardState(s)==='stale'){draw();setStatus(message);return;}
+   setStatus(message);add.disabled=false;}}
  window.FloorPlanPaletteReferenceUI=Object.freeze({mount,compose:()=>compose(cur()),get state(){return cur();}});
 })();
