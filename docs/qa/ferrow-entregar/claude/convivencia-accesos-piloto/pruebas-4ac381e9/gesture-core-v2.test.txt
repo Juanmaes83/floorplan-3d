@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: cuatro gestos con las dos manos, en la dirección que ve la persona
+ok 1 - cuatro gestos con las dos manos, en la dirección que ve la persona
+  ---
+  duration_ms: 1.764592
+  type: 'test'
+  ...
+# Subtest: espejo: la misma imagen de cámara se lee al revés si la vista no es un espejo
+ok 2 - espejo: la misma imagen de cámara se lee al revés si la vista no es un espejo
+  ---
+  duration_ms: 0.231292
+  type: 'test'
+  ...
+# Subtest: gesto sostenido: una sola orden aunque dure 3 s
+ok 3 - gesto sostenido: una sola orden aunque dure 3 s
+  ---
+  duration_ms: 4.734221
+  type: 'test'
+  ...
+# Subtest: un gesto breve (< 220 ms) no da orden
+ok 4 - un gesto breve (< 220 ms) no da orden
+  ---
+  duration_ms: 0.583871
+  type: 'test'
+  ...
+# Subtest: rearme: repetir exige pasar por la mano neutra o por otro gesto
+ok 5 - rearme: repetir exige pasar por la mano neutra o por otro gesto
+  ---
+  duration_ms: 0.961829
+  type: 'test'
+  ...
+# Subtest: cambio de mano sin perderla: la orden no se duplica
+ok 6 - cambio de mano sin perderla: la orden no se duplica
+  ---
+  duration_ms: 0.351764
+  type: 'test'
+  ...
+# Subtest: pérdida de mano: pausa inmediata, «perdida» y, al volver, la última orden no se repite
+ok 7 - pérdida de mano: pausa inmediata, «perdida» y, al volver, la última orden no se repite
+  ---
+  duration_ms: 1.248365
+  type: 'test'
+  ...
+# Subtest: un fotograma sin mano cancela el candidato en curso
+ok 8 - un fotograma sin mano cancela el candidato en curso
+  ---
+  duration_ms: 0.305344
+  type: 'test'
+  ...
+# Subtest: movimientos rápidos: no confirman nada hasta que la mano se asienta
+ok 9 - movimientos rápidos: no confirman nada hasta que la mano se asienta
+  ---
+  duration_ms: 0.615034
+  type: 'test'
+  ...
+# Subtest: histéresis de dirección: a 45° se mantiene si ya señalaba; desde cero es zona neutra
+ok 10 - histéresis de dirección: a 45° se mantiene si ya señalaba; desde cero es zona neutra
+  ---
+  duration_ms: 0.668778
+  type: 'test'
+  ...
+# Subtest: baja confianza del detector: no confirma
+ok 11 - baja confianza del detector: no confirma
+  ---
+  duration_ms: 0.885857
+  type: 'test'
+  ...
+# Subtest: escenas: plano enrollado → desplegado → axonometría → maqueta; mano abierta solo en la primera y la última
+ok 12 - escenas: plano enrollado → desplegado → axonometría → maqueta; mano abierta solo en la primera y la última
+  ---
+  duration_ms: 0.344916
+  type: 'test'
+  ...
+# Subtest: escena en transición: no se aceptan ni se acumulan cambios de escena
+ok 13 - escena en transición: no se aceptan ni se acumulan cambios de escena
+  ---
+  duration_ms: 0.068354
+  type: 'test'
+  ...
+# Subtest: goTo: vuelve a una escena sin transición (3D no disponible), en navegación y sin giro
+ok 14 - goTo: vuelve a una escena sin transición (3D no disponible), en navegación y sin giro
+  ---
+  duration_ms: 0.074217
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 56.827824
