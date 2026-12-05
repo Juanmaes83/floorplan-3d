@@ -104,7 +104,7 @@
     el('p', '', sec, T(e.explains)); const dl = el('dl', 'pelicula-beats', sec);
     for (const [k, v] of [[tx('Inicio', 'Start'), e.start], [tx('Transición', 'Transition'), e.transition], [tx('Final', 'End'), e.end]]) { el('dt', '', dl, k); el('dd', '', dl, T(v)); }
     const ul = el('ul', 'pelicula-req', sec); ul.id = 'peliculaReq';
-    for (const row of req.rows) { const li = el('li', row.ok ? 'ok' : 'missing', ul, (row.ok ? '✓ ' : '✗ ') + T(row.label)); li.dataset.req = row.key; if (!row.ok && row.missing?.length && row.key === 'site') el('small', '', li, ' · ' + tx('Falta: ', 'Missing: ') + row.missing.join(', ') + tx(' (Analizar › Contexto territorial)', ' (Analyze › Territorial context)')); }
+    for (const row of req.rows) { const li = el('li', row.ok ? 'ok' : 'missing', ul, (row.ok ? '✓ ' : '✗ ') + T(row.label)); li.dataset.req = row.key; if (!row.ok && row.missing?.length && row.key === 'site') el('small', '', li, ' · ' + tx('Falta: ', 'Missing: ') + row.missing.map(k => T(E.missingLabel(k))).join(', ') + tx(' (Analizar › Contexto territorial)', ' (Analyze › Territorial context)')); }
     const s = E.script(selected, { revision: r });
     const canvas = el('canvas', 'pelicula-preview', sec); canvas.id = 'peliculaPreview'; canvas.width = 640; canvas.height = 360; canvas.setAttribute('aria-label', tx('Vista previa esquemática del guion sobre tu planta', 'Schematic preview of the script on your plan'));
     const cap = el('p', 'pelicula-cap', sec); cap.id = 'peliculaPreviewCaption'; cap.textContent = tx('Vista previa ligera: el guion completo (', 'Light preview: the whole script (') + s.seconds + ' s) ' + tx('sobre tu planta real. No es el render.', 'on your real plan. Not the render.');

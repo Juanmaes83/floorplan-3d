@@ -85,5 +85,24 @@
   }
   // Los mismos perfiles que el kit de rodaje (scripts/interop/blender-rodaje.py · PROFILES): el guion nombra uno de ellos.
   const PROFILES = Object.freeze([{ id: 'revision', res: '1280x720', samples: 16 }, { id: 'entrega1440', res: '2560x1440', samples: 32 }, { id: 'entrega4k', res: '3840x2160', samples: 24 }]);
-  return { VERSION, FPS, EFFECTS, PROFILES, byId, requirements, script, estimate };
+  // Lo que falta del emplazamiento, dicho a la persona: FloorPlanSceneSite.missing() devuelve claves internas
+  // (parcel, terrain.session, orthophoto.licence:…) que nunca se muestran tal cual. Mismo vocabulario que
+  // «Escena para Blender» (scene-export-ui.js · SITE_MISSING). Clave desconocida → genérico.
+  const MISSING = {
+    site: t3('el emplazamiento', 'the site'),
+    parcel: t3('la parcela', 'the parcel'),
+    'buildingPlacement.horizontal': t3('la colocación de la vivienda en la parcela', 'the building placement on the parcel'),
+    'buildingPlacement.vertical': t3('la cota cero del modelo', 'the model zero elevation'),
+    northOffsetDeg: t3('la orientación al norte', 'the north orientation'),
+    terrain: t3('el terreno', 'the terrain'),
+    'terrain.session': t3('cargar el terreno en esta sesión', 'loading the terrain in this session'),
+    orthophoto: t3('la ortofoto', 'the orthophoto'),
+    'orthophoto.session': t3('cargar la ortofoto en esta sesión', 'loading the orthophoto in this session'),
+  };
+  function missingLabel(key) {
+    const k = String(key || '');
+    if (/^(terrain|orthophoto)\.licence:/.test(k)) return t3('una capa cuya licencia no permite exportarla', 'a layer whose licence does not allow export');
+    return MISSING[k] || t3('un dato del emplazamiento', 'a site detail');
+  }
+  return { VERSION, FPS, EFFECTS, PROFILES, byId, requirements, script, estimate, missingLabel };
 });
