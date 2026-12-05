@@ -1,14 +1,21 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-**Versión:** 1.0.28
+**Versión:** 1.0.29
 
-**Fecha de corte:** 4 de diciembre de 2026
+**Fecha de corte:** 5 de diciembre de 2026
 
 **Repositorio de producto:** [Juanmaes83/floorplan-3d](https://github.com/Juanmaes83/floorplan-3d)  
 **Repositorio de laboratorio:** [Juanmaes83/rubik-sculpt-simulator-lab](https://github.com/Juanmaes83/rubik-sculpt-simulator-lab)  
 **Propietario y autoridad de aceptación:** Juanma  
 **Naturaleza:** fuente única de coordinación, continuidad, estado, priorización y decisiones de integración.  
-**Estado de este documento:** actualización en la PR documental [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339), con la fotografía de `master@133c3a09`. La [v1.0.22](https://github.com/Juanmaes83/floorplan-3d/blob/c3b26cf22af03cc1c774e9ea619459e5ca400fab/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva la validación previa a la integración de Render. La [v1.0.20](https://github.com/Juanmaes83/floorplan-3d/blob/b6c05023113e0d6c16c60d285687b42c1626ed16/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) registra el cierre de #340 y la [v1.0.7 de #326](https://github.com/Juanmaes83/floorplan-3d/blob/3c993069dad0eea3ee985929411973e012df04d4/docs/ESTADO-MAESTRO-RUBIK-SOTA.md) conserva el antecedente.
+**Estado de este documento.** Actualización documental de Codex sobre la [v1.0.28 de #339](https://github.com/Juanmaes83/floorplan-3d/blob/1085c219/docs/ESTADO-MAESTRO-RUBIK-SOTA.md), contrastada con `master@133c3a09` y la URL de Production. La [auditoría de cierre, laboratorios y cartera](auditorias/AUDITORIA-COLA-CIERRE-2026-12-05.md) conserva el detalle por corte, las seis olas, los IDs y las fuentes de laboratorio.
+
+**Cola vigente al 05/12.**
+
+1. **Integrar lo preparado.** ENT‑09/13 debe incorporar en la PR #344 la corrección `3e3580fa` y acreditar esa cabeza. Ferrow y accesos P11/P12/P13, las tres películas A‑06 y «Cerrar» de Blender tienen candidata conjunta `2bc6b0b2`, con CI propia en curso al corte. La aprobación visual de los tres vídeos y de Gesture Labs conserva su alcance.
+2. **Validar un solo SHA para el piloto.** Definir el alcance y las rutas visibles, repetir el examen de cinco proyectos y verificar en los dispositivos elegidos. El alias de Production sigue en #324. La prueba E4 de Windows ya conservó el nombre y extensión del JSON, con 27/27. El comportamiento de EX‑02 en Linux queda documentado como discrepancia por entorno.
+3. **Recuperar los deltas maduros.** A‑05 Blueprint/Despiece tiene el retorno y la usabilidad móvil comprobados en Windows. Faltan teléfono físico, A3 y aceptación premium por alcance. Quedan también clip independiente por estancia, K11/E4 de laboratorio, A‑07 rodaje premium y Simulator D. A0 está integrado y su activación efectiva gobierna la observación previa a F0.2c/F0.3. El contraste de pavimento de OpenTakeoff, la autoridad de datos y el circuito comercial se siguen en sus cortes.
+4. **Preservar el orden de las ampliaciones.** 02 Boceto → propuesta visual y 08 Luz difusa quedan después de 09/13. Exterior editable, comparación de dos propuestas, E5–E7, IA real y demás iniciativas de fase 3 tienen su alcance en la auditoría. Studio E3, Simulator A/B/C/C‑bis/E, HERO, M03 Blender y MSPDI ya están integrados.
 
 > **REGLA CENTRAL DEL PROYECTO.** PRIMERO recuperar, validar conjuntamente e integrar lo que YA está desarrollado y CERRADO. SEGUNDO terminar, validar e integrar lo que YA está avanzado pero aún tiene defectos o gates abiertos. TERCERO desarrollar lo pendiente que todavía no existe. No comenzar desde cero, no duplicar motores, no introducir errores heredados, no sacrificar las funciones operativas y no ampliar el alcance sin autorización. **Una Preview, una rama o un test aislado NO equivalen a integración.**
 
@@ -314,7 +321,7 @@ La propuesta de exterior editable queda en §6. La auditoría también registra 
 | P-08 | Nuevos repositorios donantes (house-plan-designer, open-planner-studio, house-3d, M3DLayout, etc.) | Solo investigación y candidatos, no autoriza nueva implementación. Revisar si aportan un delta inexistente, derechos y riesgos. M3DLayout dataset no comercial en la fuente consultada. | CONGELADO hasta completar fases 1 y 2 |
 | P-09 | Exterior editable inspirado en 3Dream | Fase 3. Reutilizar contexto territorial, catálogo, materiales y cantidades. Primer corte con cierre/portón, camino o patio y vegetación. Piscina conceptual y cubierta inclinada como candidatos separados. | Tras los cortes de fase 2. Acreditar medida, coherencia 2D/3D, guardado, reapertura y exportación respetando la licencia de las fuentes. |
 
-**Examen de cinco proyectos: gate final, no nueva funcionalidad.** Está definido en §9 del encargo rector; no se ha acreditado como realizado. Se ejecuta cuando exista una candidata consolidada representativa. Casos: planta regular, irregular, reforma parcial, varias plantas y datos incompletos; cada uno con ficha independiente, vídeo de recorrido y comprobación de resultados. Si faltan prestaciones de I+D opcionales, se declaran fuera del alcance del piloto, no se falsean como terminadas.
+**Examen de cinco proyectos.** Ya existen fixtures, fichas y un ensayo sobre `0cb5c683`. Falta repetir el examen sobre la candidata consolidada del piloto. Se prueban planta regular, irregular, reforma parcial, varias plantas y datos incompletos, cada uno con ficha independiente, vídeo de recorrido y comprobación de resultados. El alcance del piloto identifica las prestaciones de I+D opcionales.
 
 ## 7. Inventario heredado de 14 partidas: mapa a este documento
 
@@ -368,6 +375,8 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 12. Pasar al siguiente candidato sin reabrir el anterior salvo regresión comprobada.
 
 ### Orden de integración y cierre del MVP
+
+Las referencias de preparación que siguen se conservan para trazabilidad. El apartado **Cola vigente al 05/12** y la [auditoría](auditorias/AUDITORIA-COLA-CIERRE-2026-12-05.md) registran las candidatas posteriores y el G7 que falta.
 
 1. **Base consolidada.** C‑01 a C‑06, C‑02b, OpenTakeoff, A0, NAV‑3D con entrada desde un punto, N.12, Home con vídeo y capítulos, Render por estancia y Gesture Labs V2 como ensayo ya están en master. El punto de partida efectivo es `133c3a092af04a69e9b01a1f54c5224fe3e66707`.
 2. **Integrar el kit común de películas.** Los tres MP4 finales están revisados y aprobados por Juanma. Codex compone las cámaras, confirma que cada efecto y Render por estancia conservan su comportamiento y lleva el SHA a CI y G7.
@@ -427,7 +436,7 @@ Antes de comenzar un corte, registrar la **matriz real de archivos** con respons
 
 **Comprobaciones previas sobre master.** En Chromium Windows, 17/17 de visita, entrega e identidad sobre `935189ce`, 15/15 de perfiles, recorrido, BC3 y HTML sin conexión sobre el árbol de `d4228d98`, y 5/5 dirigidas de Home y vídeo con MP4 real tras fusionar #340 sobre `0cb5c683`. Cada resultado corresponde al alcance y SHA indicado. El examen final sigue pendiente sobre una sola candidata consolidada. [Evidencia 17/17](qa/mvp-piloto/README.md) · [Evidencia 15/15](auditorias/AUDITORIA-3DREAM-RUBIK-2026-12-03.md#seis-perfiles-profesionales-y-alcance-de-la-prueba-interna) · [Evidencia 5/5](https://github.com/Juanmaes83/floorplan-3d/blob/e6f4755981cf569e47645c9856753f3296ac264e/docs/auditorias/AUDITORIA-C1-C2-VIDEO-RENDER-2026-12-03.md#integraci%C3%B3n-y-verificaci%C3%B3n-de-master).
 
-**Ensayo de cinco proyectos ya disponible.** [Claude Code 2 publicó fixtures, fichas, matriz e incidencias](https://github.com/Juanmaes83/floorplan-3d/blob/082f736f44e030bff704aff61a61d653e848636b/docs/qa/examen-cinco/README.md) sobre `0cb5c683`. E1, E1-interior, E2, E3 y E5 pasaron el ensayo. E4 quedó en 26 PASS y 1 FAIL por EX‑02, el nombre de la descarga JSON del edificio en Chromium sin interfaz. Codex lo contrasta en Chrome/Edge de Windows antes de decidir un cambio. Registrar EX‑01, rótulos faltantes sin labelAt, y EX‑03, coma decimal en rótulos, con la severidad baja del ensayo. Los recorridos manuales de aceptación se repetirán sobre el SHA del piloto.
+**Ensayo de cinco proyectos ya disponible.** [Claude Code 2 publicó fixtures, fichas, matriz e incidencias](https://github.com/Juanmaes83/floorplan-3d/blob/082f736f44e030bff704aff61a61d653e848636b/docs/qa/examen-cinco/README.md) sobre `0cb5c683`. E1, E1-interior, E2, E3 y E5 pasaron el ensayo. E4 quedó en 26 PASS y 1 FAIL por EX‑02 en Chromium Linux sin interfaz. En el contraste posterior, Codex obtuvo 27/27 en Chrome Windows, con nombre y extensión correctos, y conservó los nombres acentuados en la reproducción mínima de Edge. Queda una discrepancia por entorno. EX‑01 registra rótulos faltantes sin `labelAt` y EX‑03 el separador decimal en ES. Los recorridos manuales de aceptación se repetirán sobre el SHA del piloto. [Contraste del relevo](https://github.com/Juanmaes83/floorplan-3d/blob/c9811ebf/docs/qa/mvp-piloto/RELEVO-NOCTURNO-2026-12-03.md#checkpoint-del-viernes-4)
 
 **Conjunto mínimo de aceptación sobre una sola candidata consolidada:**
 
@@ -517,6 +526,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
+| 05/12/2026 | 1.0.29 | Codex contrasta `133c3a09` con Production, PR, ramas, expedientes y catálogo. Publica el anexo de auditoría con los pendientes de integración, laboratorio, olas, cortes y fases. | ENT‑09/13 y Ferrow + accesos en candidatas. EX‑02 reclasificado por entorno. Queda el examen en un solo SHA. |
 | 04/12/2026 | 1.0.28 | Juanma autoriza el SHA exacto y Codex fusiona #343. Comprueba los padres y el árbol del merge y el alias de Production. | A‑08 / P11 integrado en `133c3a09`; Production en `e63ad7f9`. |
 | 04/12/2026 | 1.0.27 | Codex verifica la CI #375 y registra la aceptación de Juanma con webcam y cámara frontal del móvil. | A‑08 / P11, candidata `aa01e336` aceptada en Preview, pendiente de autorización de fusión. |
 | 04/12/2026 | 1.0.26 | Codex concilia la cola con master y Vercel, registra los resultados de la CI posfusión y actualiza las referencias del roadmap, la matriz y los relevos. | #342 integrado y aprobado en móvil. Production en `e63ad7f9`. A‑06 en CI; Blueprint/Despiece a validación física; Ferrow y Gesture Labs V2 con sus encargos vigentes. |
