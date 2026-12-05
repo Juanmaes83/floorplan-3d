@@ -1,0 +1,25 @@
+PASS · Índice · URL normal sin parámetros de activación · http://127.0.0.1:43711/#inicio
+PASS · Índice · fichas del piloto en el índice · D1 D2 D3 D4 D5 P1 P12 P11 P13 P2 P3 P4 P5 P6 P7 P8 P9 P10 S1 S2 T1 T2
+PASS · Índice · sin texto chino visible · ninguno
+PASS · P11 · carga bajo demanda · sin cargar
+PASS · P11 · abre Gesture Labs desde la URL normal · abierto · origen P11 · URL «»
+PASS · P11 · no activa la cámara · 0 llamadas · 0 pistas
+PASS · P11 · revisión guardada confirmada · ok
+PASS · P11 · sin texto chino visible · ninguno
+PASS · P11 · «Volver a Entregar» devuelve a P11 · área deliver · foco {"route":"gesture-presentation","id":null,"mirror":null,"code":"P11","text":"Preparar la presentación"}
+PASS · P12 · «Ver del mapa al 3D» enlaza el MP4 de ejemplo publicado · assets/delivery/examples/desde-el-paisaje.mp4 · 2417395 bytes · sha256 8e72baaf7b1de22a…
+PASS · P12 · reproduce «Del mapa al 3D» en el navegador · {"t":2.360438,"d":25,"paused":false,"w":1280,"h":720}
+PASS · P12 · «Preparar con mi proyecto» lleva a Desde el paisaje con el proyecto activo · {"checked":"true","disabled":true,"why":"Completa lo que falta para preparar este efecto.","req":["ok: ✓ Estancias dibujadas","ok: ✓ Muros","ok: ✓ Puerta de entrada marcada en el modelo","missing: ✗ Emplazamiento: terreno, ortofoto y colocación de la vivienda · Falta: parcel (Analizar › Contexto territorial)"]}
+PASS · P12 · ZIP del proyecto descargado y legible · rubik-escena-blender-prj_reference-home.zip · 14186788 bytes · 20 archivos
+PASS · P12 · el ZIP lleva el efecto y perfil elegidos · maqueta-abierta · revision
+PASS · P12 · el ZIP es del proyecto activo · {"project":"prj_reference-home","name":null}
+PASS · T1 · ZIP de la escena descargado y legible · rubik-escena-blender-prj_reference-home.zip · 14185143 bytes · scene.glb, manifest.json, LEEME.txt, rubik_blender_prepare.py, rubik_blender_render.py, rubik_blender_verify.py, rubik_render_profiles.json, renderizar.sh, RENDERIZAR-windows.bat, LICENCIA-SCRIPTS.txt
+PASS · T1 · T1 no hereda la película de P12 · sin guion
+PASS · T1 · estado tras descargar · Descarga iniciada: rubik-escena-blender-prj_reference-home.zip
+PASS · T1 · «Cerrar» tras descargar vuelve a su ficha · {"route":null,"id":null,"mirror":"sceneExportOpen","code":null,"text":"Preparar escena…"}
+PASS · T1 · el cierre no deja una preparación cancelada pendiente · {"state":"ready","area":"deliver"}
+PASS · P13 · abre una copia de Villa Linde · {"levels":2,"txt":"Villa Linde · proyecto aprobado"}
+PASS · P13 · es una copia: el proyecto anterior sigue en la biblioteca · conservada=true · activa prj_913b71b764454420a765191015cb1293
+PASS · P13 · sin texto chino visible · ninguno
+PASS · recorrido · consola sin errores y sin red externa · 0 errores, 0 externas
+{"PASS":24,"FAIL":0,"NOT_RUN":0}

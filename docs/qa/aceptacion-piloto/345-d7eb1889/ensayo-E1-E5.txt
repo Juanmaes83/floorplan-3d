@@ -1,0 +1,70 @@
+2026-12-05T10:38:02Z
+v22.23.5
+TAP version 13
+# Subtest: E1 · ensayo del examen (real-estate)
+ok 1 - E1 · ensayo del examen (real-estate)
+  ---
+  duration_ms: 29737.263303
+  type: 'test'
+  ...
+# Subtest: E2 · ensayo del examen (architecture)
+ok 2 - E2 · ensayo del examen (architecture)
+  ---
+  duration_ms: 21912.073249
+  type: 'test'
+  ...
+# Subtest: E3 · ensayo del examen (renovation)
+ok 3 - E3 · ensayo del examen (renovation)
+  ---
+  duration_ms: 18619.332852
+  type: 'test'
+  ...
+# Subtest: E4 · ensayo del examen (developer)
+not ok 4 - E4 · ensayo del examen (developer)
+  ---
+  duration_ms: 18976.401417
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept/scripts/qa/examen-cinco/ensayo.cjs:42:22'
+  failureType: 'testCodeFailure'
+  error: |-
+    E4: 1 comprobaciones en FAIL
+    - proyecto descargado · nombre de archivo: esperado *.json con el nombre del proyecto · real download
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept/scripts/qa/examen-cinco/ensayo.cjs:157:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: E5 · ensayo del examen (construction)
+ok 5 - E5 · ensayo del examen (construction)
+  ---
+  duration_ms: 17237.143568
+  type: 'test'
+  ...
+# Subtest: E1-interior · ensayo del examen (interior)
+ok 6 - E1-interior · ensayo del examen (interior)
+  ---
+  duration_ms: 18643.703318
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 5
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 125490.793648
+
+real	2m5.527s
+user	1m26.696s
+sys	0m17.820s
+rc=1

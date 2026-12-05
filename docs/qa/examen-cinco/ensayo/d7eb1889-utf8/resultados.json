@@ -1,0 +1,179 @@
+{
+ "sha": "d7eb18893d2283f8a2c44ff4d5f3b5b5c583f403",
+ "fecha": "2026-12-05T10:41:09.993Z",
+ "navegador": "Chromium 153.0.8010.12",
+ "etiqueta": "ENSAYO sobre este SHA · no es la aceptación final",
+ "casos": {
+  "E4": {
+   "perfil": "developer",
+   "entrada": "E4-varias-plantas.zip",
+   "sha256Entrada": "d86eda0f5c2305f3263803a39b70ae09d1c71ab5136b5bccf0aa93b491ef26bc",
+   "comprobaciones": [
+    {
+     "check": "entrada íntegra (SHA-256)",
+     "esperado": "d86eda0f5c2305f3263803a39b70ae09d1c71ab5136b5bccf0aa93b491ef26bc",
+     "real": "d86eda0f5c2305f3263803a39b70ae09d1c71ab5136b5bccf0aa93b491ef26bc",
+     "estado": "PASS"
+    },
+    {
+     "check": "Planta baja · superficie «Cocina» en 2D",
+     "esperado": "9,60 m² ±0.01",
+     "real": "9,60 m²",
+     "estado": "PASS"
+    },
+    {
+     "check": "Planta baja · superficie «Estar» en 2D",
+     "esperado": "7,20 m² ±0.01",
+     "real": "7,20 m²",
+     "estado": "PASS"
+    },
+    {
+     "check": "Planta baja · sin estancias inventadas en 2D",
+     "esperado": "Cocina, Estar",
+     "real": "Cocina, Estar",
+     "estado": "PASS"
+    },
+    {
+     "check": "Planta primera · superficie «Dormitorio» en 2D",
+     "esperado": "10,56 m² ±0.01",
+     "real": "10,56 m²",
+     "estado": "PASS"
+    },
+    {
+     "check": "Planta primera · sin estancias inventadas en 2D",
+     "esperado": "Dormitorio",
+     "real": "Dormitorio",
+     "estado": "PASS"
+    },
+    {
+     "check": "2D sin texto chino visible (ES)",
+     "esperado": "ninguno",
+     "real": "ninguno",
+     "estado": "PASS"
+    },
+    {
+     "check": "Analizar · superficie útil del edificio (todas las plantas)",
+     "esperado": "27,36 m²",
+     "real": "27,36 m²",
+     "estado": "PASS",
+     "nota": "Analizar muestra la planta activa y el edificio; se busca el total del edificio"
+    },
+    {
+     "check": "Analizar · norte",
+     "esperado": "ausente",
+     "real": "ausente",
+     "estado": "PASS"
+    },
+    {
+     "check": "Analizar · horas de sol",
+     "esperado": "sin horas de sol (falta ubicación u orientación)",
+     "real": "sin horas de sol",
+     "estado": "PASS"
+    },
+    {
+     "check": "Analizar · sin texto chino visible",
+     "esperado": "ninguno",
+     "real": "ninguno",
+     "estado": "PASS"
+    },
+    {
+     "check": "3D abierto con el proyecto",
+     "esperado": "vista 3D",
+     "real": "vista 3D",
+     "estado": "PASS"
+    },
+    {
+     "check": "3D · estancias en «Ir a»",
+     "esperado": "Cocina, Estar, Dormitorio",
+     "real": "Ir a una estancia…, Estar, Cocina, Dormitorio",
+     "estado": "PASS",
+     "nota": "«Ir a» puede añadir accesos propios (entrada, vista general)"
+    },
+    {
+     "check": "reabrir · mismo proyecto activo",
+     "esperado": "prj_b225e73a3b7249329e8332f32b72f7b7",
+     "real": "prj_b225e73a3b7249329e8332f32b72f7b7",
+     "estado": "PASS"
+    },
+    {
+     "check": "reabrir · datos idénticos",
+     "esperado": "idéntico",
+     "real": "idéntico",
+     "estado": "PASS"
+    },
+    {
+     "check": "reabrir · misma planta activa",
+     "esperado": "2",
+     "real": "2",
+     "estado": "PASS"
+    },
+    {
+     "check": "proyecto descargado · nombre de archivo",
+     "esperado": "*.json con el nombre del proyecto",
+     "real": "Casa-sintética-de-dos-plantas.json",
+     "estado": "PASS"
+    },
+    {
+     "check": "edificio descargado · planta activa = pantalla",
+     "esperado": "idéntica salvo dónde guarda las imágenes",
+     "real": "idéntica",
+     "estado": "PASS"
+    },
+    {
+     "check": "trazabilidad · edificio descargado = entrada",
+     "esperado": "igual salvo dónde guarda las imágenes (navegador)",
+     "real": "igual",
+     "estado": "PASS"
+    },
+    {
+     "check": "cliente · abre sin red y sin errores",
+     "esperado": "0 peticiones, 0 errores",
+     "real": "0 peticiones, 0 errores",
+     "estado": "PASS"
+    },
+    {
+     "check": "cliente · nombre del proyecto",
+     "esperado": "Casa sintética de dos plantas",
+     "real": "Casa sintética de dos plantas",
+     "estado": "PASS"
+    },
+    {
+     "check": "cliente · superficie útil",
+     "esperado": "27,36 m²",
+     "real": "27,36 m²",
+     "estado": "PASS"
+    },
+    {
+     "check": "cliente · sin proyecto editable dentro",
+     "esperado": "sin \"walls\"",
+     "real": "sin walls",
+     "estado": "PASS"
+    },
+    {
+     "check": "cliente · sin texto chino visible",
+     "esperado": "ninguno",
+     "real": "ninguno",
+     "estado": "PASS"
+    },
+    {
+     "check": "cliente · no inventa ubicación",
+     "esperado": "sin coordenadas",
+     "real": "sin coordenadas",
+     "estado": "PASS"
+    },
+    {
+     "check": "BC3 · se lee con el códec FIEBDC-3",
+     "esperado": "conceptos > 0",
+     "real": "10 conceptos",
+     "estado": "PASS"
+    },
+    {
+     "check": "consola sin errores y sin red externa",
+     "esperado": "0 y 0",
+     "real": "0 errores, 0 externas",
+     "estado": "PASS"
+    }
+   ]
+  }
+ }
+}

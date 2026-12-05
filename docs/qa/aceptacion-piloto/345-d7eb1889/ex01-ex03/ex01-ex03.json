@@ -1,0 +1,34 @@
+{
+ "sha": "d7eb18893d2283f8a2c44ff4d5f3b5b5c583f403",
+ "EX-01": {
+  "esperado": "nombre y superficie de cada estancia en 2D",
+  "con_labelAt": [
+   "20.00 m²",
+   "9.60 m²",
+   "13.00 m²",
+   "9.10 m²",
+   "4.00 m²"
+  ],
+  "sin_labelAt": [],
+  "reproduce": true
+ },
+ "EX-03": {
+  "rotulos2d": [
+   "20.00 m²",
+   "9.60 m²",
+   "13.00 m²",
+   "9.10 m²",
+   "4.00 m²"
+  ],
+  "analizar": [
+   "55,70 m²",
+   "55,70 m²"
+  ],
+  "rotulos3d": [],
+  "reproduce": true
+ },
+ "errores": {
+  "con": 0,
+  "sin": 0
+ }
+}

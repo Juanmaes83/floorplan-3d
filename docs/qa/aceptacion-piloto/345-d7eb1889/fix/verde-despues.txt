@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: tres efectos con nombre ES/EN, qué explica, inicio, transición y final
+ok 1 - tres efectos con nombre ES/EN, qué explica, inicio, transición y final
+  ---
+  duration_ms: 1.070304
+  type: 'test'
+  ...
+# Subtest: cada guion dura estrictamente más de 20 s, planos contiguos y fotogramas coherentes
+ok 2 - cada guion dura estrictamente más de 20 s, planos contiguos y fotogramas coherentes
+  ---
+  duration_ms: 0.374982
+  type: 'test'
+  ...
+# Subtest: requisitos sobre el proyecto real: el ejemplo cumple Pieza a pieza y Maqueta abierta; Desde el paisaje pide emplazamiento
+ok 3 - requisitos sobre el proyecto real: el ejemplo cumple Pieza a pieza y Maqueta abierta; Desde el paisaje pide emplazamiento
+  ---
+  duration_ms: 0.694402
+  type: 'test'
+  ...
+# Subtest: estimación: sin medición real dice «no disponible»; con medición da rango y factores
+ok 4 - estimación: sin medición real dice «no disponible»; con medición da rango y factores
+  ---
+  duration_ms: 0.192566
+  type: 'test'
+  ...
+# Subtest: los perfiles son los del kit de rodaje (mismos id, resolución y muestras)
+ok 5 - los perfiles son los del kit de rodaje (mismos id, resolución y muestras)
+  ---
+  duration_ms: 3.208243
+  type: 'test'
+  ...
+# Subtest: muestra: transición completa del propio guion, continua a 24 fps, reconocible (≥ 8 s) y más corta que la película
+ok 6 - muestra: transición completa del propio guion, continua a 24 fps, reconocible (≥ 8 s) y más corta que la película
+  ---
+  duration_ms: 0.421844
+  type: 'test'
+  ...
+# Subtest: lo que falta del emplazamiento se dice con palabras, nunca con la clave interna (ES y EN)
+ok 7 - lo que falta del emplazamiento se dice con palabras, nunca con la clave interna (ES y EN)
+  ---
+  duration_ms: 0.805664
+  type: 'test'
+  ...
+# Subtest: Home y Entregar · escritorio · es
+ok 8 - Home y Entregar · escritorio · es
+  ---
+  duration_ms: 6497.957046
+  type: 'test'
+  ...
+# Subtest: Home y Entregar · escritorio · en
+ok 9 - Home y Entregar · escritorio · en
+  ---
+  duration_ms: 5884.768115
+  type: 'test'
+  ...
+# Subtest: Home y Entregar · movil · es
+ok 10 - Home y Entregar · movil · es
+  ---
+  duration_ms: 6510.13539
+  type: 'test'
+  ...
+# Subtest: Home y Entregar · movil · en
+ok 11 - Home y Entregar · movil · en
+  ---
+  duration_ms: 6580.559617
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25797.885652

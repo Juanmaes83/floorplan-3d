@@ -1,0 +1,186 @@
+{
+ "perfil": "movil",
+ "viewport": {
+  "width": 390,
+  "height": 844,
+  "isMobile": true,
+  "hasTouch": true
+ },
+ "navegador": "Chromium (Playwright)",
+ "fecha": "2026-12-05T10:43:58.702Z",
+ "comprobaciones": [
+  {
+   "ruta": "Índice",
+   "check": "URL normal sin parámetros de activación",
+   "esperado": "http://127.0.0.1:33677/ (sin ?…; el ancla la pone RUBIK)",
+   "real": "http://127.0.0.1:33677/#inicio",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "Índice",
+   "check": "fichas del piloto en el índice",
+   "esperado": "P12, P11 y P13 tras P1; T1 en herramientas",
+   "real": "D1 D2 D3 D4 D5 P1 P12 P11 P13 P2 P3 P4 P5 P6 P7 P8 P9 P10 S1 S2 T1 T2",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "Índice",
+   "check": "sin texto chino visible",
+   "esperado": "ninguno",
+   "real": "ninguno",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P11",
+   "check": "carga bajo demanda",
+   "esperado": "Gesture Labs no cargado antes de pulsar",
+   "real": "sin cargar",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P11",
+   "check": "abre Gesture Labs desde la URL normal",
+   "esperado": "diálogo abierto, origen P11, URL sin parámetros",
+   "real": "abierto · origen P11 · URL «»",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P11",
+   "check": "no activa la cámara",
+   "esperado": "0 llamadas a getUserMedia, 0 pistas",
+   "real": "0 llamadas · 0 pistas",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P11",
+   "check": "revisión guardada confirmada",
+   "esperado": "ok",
+   "real": "ok",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P11",
+   "check": "sin texto chino visible",
+   "esperado": "ninguno",
+   "real": "ninguno",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P11",
+   "check": "«Volver a Entregar» devuelve a P11",
+   "esperado": "área deliver, foco en la acción de P11",
+   "real": "área deliver · foco {\"route\":\"gesture-presentation\",\"id\":null,\"mirror\":null,\"code\":\"P11\",\"text\":\"Preparar la presentación\"}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P12",
+   "check": "«Ver del mapa al 3D» enlaza el MP4 de ejemplo publicado",
+   "esperado": "assets/…/desde-el-paisaje.mp4 presente",
+   "real": "assets/delivery/examples/desde-el-paisaje.mp4 · 2417395 bytes · sha256 8e72baaf7b1de22a…",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P12",
+   "check": "reproduce «Del mapa al 3D» en el navegador",
+   "esperado": "avanza el tiempo; 25 s",
+   "real": "{\"t\":2.469332,\"d\":25,\"paused\":false,\"w\":1280,\"h\":720}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P12",
+   "check": "«Preparar con mi proyecto» lleva a Desde el paisaje con el proyecto activo",
+   "esperado": "efecto elegido; si falta el emplazamiento, se dice y no se prepara",
+   "real": "{\"checked\":\"true\",\"disabled\":true,\"why\":\"Completa lo que falta para preparar este efecto.\",\"req\":[\"ok: ✓ Estancias dibujadas\",\"ok: ✓ Muros\",\"ok: ✓ Puerta de entrada marcada en el modelo\",\"missing: ✗ Emplazamiento: terreno, ortofoto y colocación de la vivienda · Falta: parcel (Analizar › Contexto territorial)\"]}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P12",
+   "check": "ZIP del proyecto descargado y legible",
+   "esperado": "*.zip con manifest.json, GLB y guion",
+   "real": "rubik-escena-blender-prj_reference-home.zip · 14193491 bytes · 20 archivos",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P12",
+   "check": "el ZIP lleva el efecto y perfil elegidos",
+   "esperado": "maqueta-abierta · revision",
+   "real": "maqueta-abierta · revision",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P12",
+   "check": "el ZIP es del proyecto activo",
+   "esperado": "proyecto prj_reference-home",
+   "real": "{\"project\":\"prj_reference-home\",\"name\":null}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "T1",
+   "check": "ZIP de la escena descargado y legible",
+   "esperado": "*.zip con manifest.json, GLB, script de Blender y LEEME",
+   "real": "rubik-escena-blender-prj_reference-home.zip · 14191846 bytes · scene.glb, manifest.json, LEEME.txt, rubik_blender_prepare.py, rubik_blender_render.py, rubik_blender_verify.py, rubik_render_profiles.json, renderizar.sh, RENDERIZAR-windows.bat, LICENCIA-SCRIPTS.txt",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "T1",
+   "check": "T1 no hereda la película de P12",
+   "esperado": "sin guion de película (se consumió en P12)",
+   "real": "sin guion",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "T1",
+   "check": "estado tras descargar",
+   "esperado": "«Descarga iniciada»",
+   "real": "Descarga iniciada: rubik-escena-blender-prj_reference-home.zip",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "T1",
+   "check": "«Cerrar» tras descargar vuelve a su ficha",
+   "esperado": "foco en la ficha T1 (móvil: selector; escritorio: «Preparar escena…» del panel)",
+   "real": "{\"route\":null,\"id\":null,\"mirror\":null,\"code\":\"T1\",\"text\":\"Ver detalles\"}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "T1",
+   "check": "el cierre no deja una preparación cancelada pendiente",
+   "esperado": "estado ready/idle; área deliver",
+   "real": "{\"state\":\"ready\",\"area\":\"deliver\"}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P13",
+   "check": "abre una copia de Villa Linde",
+   "esperado": "dos plantas, Entregar, nombre Villa Linde",
+   "real": "{\"levels\":2,\"txt\":\"Villa Linde · proyecto aprobado\"}",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P13",
+   "check": "es una copia: el proyecto anterior sigue en la biblioteca",
+   "esperado": "entrada prj_4f402a1180a9126b2f68935f22997bdb conservada; activa otra",
+   "real": "conservada=true · activa prj_d357b137f783464c8ebfb86b5f48a943",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "P13",
+   "check": "sin texto chino visible",
+   "esperado": "ninguno",
+   "real": "ninguno",
+   "estado": "PASS"
+  },
+  {
+   "ruta": "recorrido",
+   "check": "consola sin errores y sin red externa",
+   "esperado": "0 y 0",
+   "real": "0 errores, 0 externas",
+   "estado": "PASS"
+  }
+ ],
+ "resumen": {
+  "PASS": 24,
+  "FAIL": 0,
+  "NOT_RUN": 0
+ }
+}

@@ -1,0 +1,137 @@
+TAP version 13
+# Subtest: tres efectos con nombre ES/EN, qué explica, inicio, transición y final
+ok 1 - tres efectos con nombre ES/EN, qué explica, inicio, transición y final
+  ---
+  duration_ms: 2.413994
+  type: 'test'
+  ...
+# Subtest: cada guion dura estrictamente más de 20 s, planos contiguos y fotogramas coherentes
+ok 2 - cada guion dura estrictamente más de 20 s, planos contiguos y fotogramas coherentes
+  ---
+  duration_ms: 0.46591
+  type: 'test'
+  ...
+# Subtest: requisitos sobre el proyecto real: el ejemplo cumple Pieza a pieza y Maqueta abierta; Desde el paisaje pide emplazamiento
+ok 3 - requisitos sobre el proyecto real: el ejemplo cumple Pieza a pieza y Maqueta abierta; Desde el paisaje pide emplazamiento
+  ---
+  duration_ms: 0.308011
+  type: 'test'
+  ...
+# Subtest: estimación: sin medición real dice «no disponible»; con medición da rango y factores
+ok 4 - estimación: sin medición real dice «no disponible»; con medición da rango y factores
+  ---
+  duration_ms: 0.221871
+  type: 'test'
+  ...
+# Subtest: los perfiles son los del kit de rodaje (mismos id, resolución y muestras)
+ok 5 - los perfiles son los del kit de rodaje (mismos id, resolución y muestras)
+  ---
+  duration_ms: 0.750796
+  type: 'test'
+  ...
+# Subtest: muestra: transición completa del propio guion, continua a 24 fps, reconocible (≥ 8 s) y más corta que la película
+ok 6 - muestra: transición completa del propio guion, continua a 24 fps, reconocible (≥ 8 s) y más corta que la película
+  ---
+  duration_ms: 0.37373
+  type: 'test'
+  ...
+# Subtest: lo que falta del emplazamiento se dice con palabras, nunca con la clave interna (ES y EN)
+not ok 7 - lo que falta del emplazamiento se dice con palabras, nunca con la clave interna (ES y EN)
+  ---
+  duration_ms: 0.237122
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos-core.test.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: 'E.missingLabel is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos-core.test.cjs:28:33)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Home y Entregar · escritorio · es
+not ok 8 - Home y Entregar · escritorio · es
+  ---
+  duration_ms: 3511.872078
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: '✗ Emplazamiento: terreno, ortofoto y colocación de la vivienda · Falta: parcel (Analizar › Contexto territorial)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '✗ Emplazamiento: terreno, ortofoto y colocación de la vivienda · Falta: parcel (Analizar › Contexto territorial)'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:33:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: Home y Entregar · escritorio · en
+not ok 9 - Home y Entregar · escritorio · en
+  ---
+  duration_ms: 3365.949564
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: '✗ Site: terrain, orthophoto and building placement · Missing: parcel (Analyze › Territorial context)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '✗ Site: terrain, orthophoto and building placement · Missing: parcel (Analyze › Territorial context)'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:33:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Home y Entregar · movil · es
+not ok 10 - Home y Entregar · movil · es
+  ---
+  duration_ms: 3334.008831
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: '✗ Emplazamiento: terreno, ortofoto y colocación de la vivienda · Falta: parcel (Analizar › Contexto territorial)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '✗ Emplazamiento: terreno, ortofoto y colocación de la vivienda · Falta: parcel (Analizar › Contexto territorial)'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:33:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Home y Entregar · movil · en
+not ok 11 - Home y Entregar · movil · en
+  ---
+  duration_ms: 3650.828865
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:14:1'
+  failureType: 'testCodeFailure'
+  error: '✗ Site: terrain, orthophoto and building placement · Missing: parcel (Analyze › Territorial context)'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: '✗ Site: terrain, orthophoto and building placement · Missing: parcel (Analyze › Territorial context)'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept-fix/tests/pelicula-efectos.browser.test.cjs:33:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 6
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 14191.751853

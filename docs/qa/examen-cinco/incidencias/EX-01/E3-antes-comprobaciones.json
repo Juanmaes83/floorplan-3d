@@ -1,0 +1,44 @@
+[
+ {
+  "check": "superficie «Salón» en 2D",
+  "esperado": "20,00 m² ±0.01",
+  "real": "20,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Dormitorio» en 2D",
+  "esperado": "9,60 m² ±0.01",
+  "real": "no rotulada",
+  "estado": "FAIL"
+ },
+ {
+  "check": "superficie «Cocina» en 2D",
+  "esperado": "13,00 m² ±0.01",
+  "real": "13,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Baño» en 2D",
+  "esperado": "9,10 m² ±0.01",
+  "real": "9,10 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Vestidor» en 2D",
+  "esperado": "4,00 m² ±0.01",
+  "real": "no rotulada",
+  "estado": "FAIL"
+ },
+ {
+  "check": "Analizar · superficie útil total",
+  "esperado": "55,70 m²",
+  "real": "55,70 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · superficie útil",
+  "esperado": "55,70 m²",
+  "real": "55,70 m²",
+  "estado": "PASS"
+ }
+]

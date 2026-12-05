@@ -1,0 +1,5 @@
+encuadre-apertura-escritorio.mp4 sha256 2ea03106ca402e51… · h264,1280,720,30/1,979 · errores de decodificación: 0
+encuadre-apertura-movil.mp4 sha256 143cad324c054acf… · h264,1280,720,30/1,979 · errores de decodificación: 0
+encuadre-habitual-escritorio.mp4 sha256 18df4c5f37cfd89c… · h264,1280,720,30/1,859 · errores de decodificación: 0
+encuadre-habitual-movil.mp4 sha256 f63971da5915d2ff… · h264,1280,720,30/1,859 · errores de decodificación: 0
+desde-el-paisaje.mp4 sha256 8e72baaf7b1de22a5998fcd799106c3cd9e45f07b3e7585db4e880d4bf9009cb · h264,1280,720,24/1,25.000000,600 · errores: 0

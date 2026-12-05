@@ -1,0 +1,12 @@
+== LANG=POSIX LC_ALL=POSIX (headless)
+Casa-sintetica.json → Casa-sintetica.json
+Casa-sintética.json → download
+Salón.json → download
+a-é.json → download
+planta-baja.json → planta-baja.json
+== LANG=C.utf8 LC_ALL=C.utf8 (headless)
+Casa-sintetica.json → Casa-sintetica.json
+Casa-sintética.json → Casa-sintética.json
+Salón.json → Salón.json
+a-é.json → a-é.json
+planta-baja.json → planta-baja.json

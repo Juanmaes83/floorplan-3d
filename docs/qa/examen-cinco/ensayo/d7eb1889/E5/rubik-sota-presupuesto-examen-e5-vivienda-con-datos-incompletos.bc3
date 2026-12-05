@@ -1,0 +1,14 @@
+~V||FIEBDC-3/2016\05122026|Rubik Sota||ANSI||2||||||
+~C|RUBIK##||Examen E5 · Vivienda con datos incompletos||05122026|0|
+~D|RUBIK##|C001#\1\1\C002#\1\1\C003#\1\1\|
+~C|C001#||Pavimentos y rodapiés||05122026|0|
+~C|P001|m2|Pavimento Parqué de roble||05122026|0|
+~C|P002|m|Rodapié (perímetro de estancias, sin descontar puertas)||05122026|0|
+~D|C001#|P001\1\27.216\P002\1\30.24\|
+~C|C002#||Acabados de paredes||05122026|0|
+~C|P101|m2|Pintura plástica en paredes (caras netas)||05122026|0|
+~D|C002#|P101\1\150.528\|
+~C|C003#||Tabiquería||05122026|0|
+~C|P201|m2|Tabiquería nueva||05122026|0|
+~D|C003#|P201\1\77.522\|
+

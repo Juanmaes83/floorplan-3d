@@ -1,0 +1,11 @@
+Proyectos descargados en el ensayo (Proyecto → Descargar JSON). No se publican: el modelo guardado conserva nombres de
+material en chino (dato permitido, nunca visible en ES/EN), y la evidencia publicada no debe mostrarlos. La comparación byte a
+byte con la pantalla y con la entrada está en comprobaciones.json de cada caso. Se regeneran con ensayo.cjs.
+
+d7eb1889/E1/rubik-sota-floor-plan.json · 10802 bytes · sha256 35e61968bd69c23842277b4db6b8843c45e46a4c450d2f231690fcf048a51ede
+d7eb1889/E1-interior/rubik-sota-floor-plan.json · 10802 bytes · sha256 35e61968bd69c23842277b4db6b8843c45e46a4c450d2f231690fcf048a51ede
+d7eb1889/E2/rubik-sota-floor-plan.json · 55718 bytes · sha256 ad16133e5bc9f9e7ce2ac7f6b23981e2d4457ed7e8fc3121c6aa5cf9bc4d505e
+d7eb1889/E3/rubik-sota-floor-plan.json · 11848 bytes · sha256 f0daf5454031f8486ce57fff33dc710bc99b292a0bd31f92e59042187d6a6600
+d7eb1889/E4/download · 17835 bytes · sha256 3a9b9d8e40ca1ab251d1a0701e9e491584b81b83716c5044cd2fe1a5fe5e87af
+d7eb1889/E5/rubik-sota-floor-plan.json · 5775 bytes · sha256 07fdeee978c2cab78068e1fa2e29b37818776eaddcafb126408a5ed2de6d6f1d
+d7eb1889-utf8/E4/Casa-sintética-de-dos-plantas.json · 17835 bytes · sha256 83a39789dd5d7e67780d4447f4fc4f4a3e29b7ed7e9468ef1b7f2ea361ee2b83

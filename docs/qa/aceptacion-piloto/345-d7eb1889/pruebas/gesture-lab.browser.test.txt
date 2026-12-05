@@ -1,0 +1,133 @@
+TAP version 13
+# Subtest: Entregar · P11 visible y abre desde la URL normal sin activar la cámara
+ok 1 - Entregar · P11 visible y abre desde la URL normal sin activar la cámara
+  ---
+  duration_ms: 15156.615084
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+ok 2 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · escritorio
+  ---
+  duration_ms: 37051.698742
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+ok 3 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil
+  ---
+  duration_ms: 28861.824129
+  type: 'test'
+  ...
+# Subtest: gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+ok 4 - gestos · Entregar → P11 → enrollado → desplegado → axonometría → maqueta que gira → vuelta · movil-horizontal
+  ---
+  duration_ms: 26727.28692
+  type: 'test'
+  ...
+# Subtest: teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+ok 5 - teclado · P11 → cuatro escenas → giro → Escape devuelve el foco a P11
+  ---
+  duration_ms: 29741.098402
+  type: 'test'
+  ...
+# Subtest: toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+ok 6 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil vertical
+  ---
+  duration_ms: 23650.963761
+  type: 'test'
+  ...
+# Subtest: toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+ok 7 - toque · «Controles» recorre las cuatro escenas, gira y detiene · móvil horizontal
+  ---
+  duration_ms: 22836.041786
+  type: 'test'
+  ...
+# Subtest: cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+ok 8 - cámara · «Apagar», Escape, Atrás del navegador, abandono de página y pestaña oculta durante el permiso
+  ---
+  duration_ms: 42867.085282
+  type: 'test'
+  ...
+# Subtest: cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+ok 9 - cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» cierra el modelo; un resultado tardío no da órdenes
+  ---
+  duration_ms: 16757.535155
+  type: 'test'
+  ...
+# Subtest: cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+ok 10 - cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara
+  ---
+  duration_ms: 27497.830355
+  type: 'test'
+  ...
+# Subtest: sin texto chino visible en la presentación, en ES y en EN
+ok 11 - sin texto chino visible en la presentación, en ES y en EN
+  ---
+  duration_ms: 33043.178284
+  type: 'test'
+  ...
+# Subtest: cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+ok 12 - cámara · si falla el detector se apaga (pista, modelo y bucle) y siguen teclado y toque; un fallo tardío no apaga la reactivada
+  ---
+  duration_ms: 29032.281247
+  type: 'test'
+  ...
+# Subtest: 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+ok 13 - 3D · abrir P11 antes de que exista el visor: espera, llega al 3D y vuelve; equipo sin 3D: la planta sigue y se vuelve a Entregar
+  ---
+  duration_ms: 35971.467566
+  type: 'test'
+  ...
+# Subtest: revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+ok 14 - revisión · si requireSaved no confirma, la presentación no empieza, lo explica, permite reintentar y volver a Entregar
+  ---
+  duration_ms: 15959.086568
+  type: 'test'
+  ...
+# Subtest: reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+ok 15 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · escritorio
+  ---
+  duration_ms: 24836.142171
+  type: 'test'
+  ...
+# Subtest: reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+ok 16 - reapertura rápida · reabrir mientras termina la salida: se recuperan foco y desplazamiento de Entregar · movil
+  ---
+  duration_ms: 23271.427122
+  type: 'test'
+  ...
+# \# escritorio {"d1":{"before":620,"y":620,"focus":"surface-sheet"},"b":{"before":0,"y":0,"focus":"budget-surfaces","max":975},"elapsed":59,"d2":{"before":0,"y":0,"focus":"surface-sheet"},"elapsed2":97,"d3":{"before":620,"mid":620,"y":620,"focus":"surface-sheet"},"d4":{"before":420,"y":420,"focus":"surface-sheet"}}
+# Subtest: Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+ok 17 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · escritorio
+  ---
+  duration_ms: 5660.925065
+  type: 'test'
+  ...
+# \# movil {"d1":{"before":620,"y":620,"focus":"surface-sheet"},"b":{"before":0,"y":0,"focus":"budget-surfaces","max":2273},"elapsed":70,"d2":{"before":0,"y":0,"focus":"surface-sheet"},"elapsed2":181,"d3":{"before":620,"mid":620,"y":620,"focus":"surface-sheet"},"d4":{"before":420,"y":420,"focus":"surface-sheet"}}
+# Subtest: Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+ok 18 - Entregar → Presupuestar · cambio rápido de área con una segunda ficha: cada área conserva su posición y su foco · movil
+  ---
+  duration_ms: 6305.188616
+  type: 'test'
+  ...
+# Subtest: movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+not ok 19 - movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose
+  ---
+  duration_ms: 61169.43878
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept/tests/gesture-lab.browser.test.cjs:548:1'
+  failureType: 'testCodeFailure'
+  error: 'page.waitForFunction: Timeout 60000ms exceeded.'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TimeoutError'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/acept/tests/gesture-lab.browser.test.cjs:552:56)
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 18
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506738.567418
