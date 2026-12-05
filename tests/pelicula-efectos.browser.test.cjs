@@ -2,8 +2,9 @@
 // Escritorio y móvil, ES y EN: orden, selector (ratón y teclado), requisitos sobre el proyecto real, previa ligera del guion,
 // estimación honesta, confirmar/cancelar sin iniciar nada, sin desbordes y sin chino visible.
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
+const {accion}=require('./helpers-perla-entregar.cjs');
 const root=path.resolve(__dirname,'..');let server,browser,url;
-const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.mp4':'video/mp4','.glb':'model/gltf-binary','.wasm':'application/wasm'};
 const CJK=/[㐀-鿿豈-﫿]/;
 before(async()=>{server=createServer(async(req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://l').pathname),f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))throw 0;res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f));}catch{res.writeHead(404);res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${server.address().port}/`;
@@ -21,7 +22,7 @@ test(`Home y Entregar · ${vp.tag} · ${lang}`,{timeout:180000},async t=>{
  assert.equal(await page.locator('#peliculaEfectosHome').count(),0,'Home espera a que se publique un caso con vídeo y portada');
  await page.locator('#welcomeExample').click();await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');
  await page.locator('#workArea-deliver').click();
- await page.locator('#peliculaEfectosOpen').click();
+ await (await accion(page,'#peliculaEfectosOpen')).click();
  await page.waitForSelector('#peliculaEfectosDialog[open]');
  const names=lang==='en'?['Piece by piece','Open model','From the landscape']:['Pieza a pieza','Maqueta abierta','Desde el paisaje'];
  for(const [i,id] of ['pieza-a-pieza','maqueta-abierta','desde-el-paisaje'].entries())assert.equal((await page.locator('#peliculaDlgTab-'+id).textContent()).trim(),names[i]);
@@ -37,4 +38,25 @@ test(`Home y Entregar · ${vp.tag} · ${lang}`,{timeout:180000},async t=>{
  assert.equal(await page.evaluate(()=>window.RubikPeliculaEfectos._last||null),null,'nada preparado tras cancelar');
  assert.equal(await page.evaluate(()=>{const d=document.querySelector('#peliculaEfectosDialog').getBoundingClientRect();return d.left>=0&&d.right<=innerWidth+1;}),true,'sin desborde');
  assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);assert.deepEqual(errors,[]);
+ await page.locator('#peliculaEfectosClose').click();
+ await page.locator('#peliculaEfectosExample').click();
+ const demo=page.locator('#peliculaEfectosDialog[data-state="example"]');
+ await demo.waitFor();
+ const video=demo.locator('video');
+ assert.match(await video.getAttribute('src'),/desde-el-paisaje\.mp4$/);
+ if(await video.evaluate(v=>!!v.canPlayType('video/mp4; codecs="avc1.64001f"'))){
+  await page.waitForFunction(()=>document.querySelector('#peliculaEfectosDialog video')?.duration===25);
+ }
+ await demo.locator('#peliculaExamplePrepare').click();
+ assert.equal(await page.locator('#peliculaDlgTab-desde-el-paisaje').getAttribute('aria-checked'),'true');
+ assert.equal(await page.locator('#peliculaConfirm').isDisabled(),true);
+ await page.locator('#peliculaEfectosClose').click();
+
+ const original=await page.evaluate(()=>FloorPlanApp.entryId);
+ await (await accion(page,'[data-route="villa-linde"]')).click();
+ await page.waitForFunction(()=>FloorPlanApp.levelContext?.levels===2&&FloorPlanProfessionalUI.area==='deliver');
+ assert.equal(await page.evaluate(id=>library.list().some(entry=>entry.id===id),original),true,'el ejemplo conserva el proyecto anterior');
+ assert.match(await page.locator('#professionalWorkspace').innerText(),/Villa Linde/);
+ assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);
+ assert.deepEqual(errors,[]);
 });

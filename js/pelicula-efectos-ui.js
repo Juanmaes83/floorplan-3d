@@ -18,6 +18,7 @@
   const btn = (id, text, parent, fn, primary) => { const b = el('button', 'btn' + (primary ? ' primary' : ''), parent, text); b.type = 'button'; if (id) b.id = id; b.onclick = fn; return b; };
   // MP4 reales publicados (se rellenan al aprobar cada render). Sin entrada → «Ejemplo en preparación».
   const EJEMPLOS = Object.freeze({ /* 'maqueta-abierta': { video:'assets/pelicula/maqueta-abierta.mp4', cover:'…', report:'…', seconds: 30 } */ });
+  const EXAMPLE = { video: 'assets/delivery/examples/desde-el-paisaje.mp4', cover: 'assets/delivery/perla/p12-paisaje.jpg' };
   // Medición real (segundos por fotograma) del piloto 720p v1.0 en la máquina de pruebas: 720 fotogramas, 8 muestras.
   // Solo sirve como medida de aquella prueba; los perfiles sin medida dicen «Estimación no disponible».
   const MEDIDAS = Object.freeze({});
@@ -59,19 +60,21 @@
     return { projectId: p.id, name: projectName(p), updatedAt: p.updatedAt || null, levels: lc?.levels || 1, activeLevel: lc?.activeLevelId ?? null }; }
   function mountDeliveryCard(parent, launch) {
     const card = el('article', 'professional-card pelicula-efectos-card', parent); card.id = 'peliculaEfectosCard'; card.dataset.module = 'pelicula-efectos';
-    el('h3', '', card, tx('Tu proyecto cobra vida', 'Your project comes to life'));
+    el('h3', '', card, tx('Películas del proyecto', 'Project films'));
     el('p', '', card, tx('Película de tu proyecto en Blender: elige qué quieres explicar al cliente.', 'A film of your project in Blender: choose what to explain to your client.'));
     const st = el('p', 'professional-state', card); st.id = 'peliculaEfectosState'; st.setAttribute('role', 'status');
-    const row = el('div', 'professional-card-actions', card);
-    const choose = btn('peliculaEfectosOpen', tx('Elegir efecto', 'Choose effect'), row, () => launch(() => open()), true);
+    const choose = btn('peliculaEfectosOpen', tx('Elegir efecto', 'Choose effect'), card, () => launch(() => open(), 'pelicula-efectos'));
     choose.dataset.route = 'pelicula-efectos';
+    const example = btn('peliculaEfectosExample', tx('Ver del mapa al 3D', 'Watch map to 3D'), card,
+      () => launch(() => open('desde-el-paisaje', 'example'), 'pelicula-example'));
+    example.dataset.route = 'pelicula-example';
     const r = revision(); st.textContent = r ? tx('Revisión activa: ', 'Active revision: ') + (r.name || r.projectId) + ' · ' + r.levels + tx(' planta(s)', ' level(s)') : '';
   }
   let dlg = null;
-  function open(id) {
+  function open(id, state) {
     if (id) selected = id;
     if (!dlg) { dlg = el('dialog', 'pelicula-efectos-dialog', document.body); dlg.id = 'peliculaEfectosDialog'; dlg.setAttribute('aria-labelledby', 'peliculaEfectosTitle'); dlg.addEventListener('close', () => stopPreview()); }
-    render(); if (!dlg.open) dlg.showModal();
+    render(state); if (!dlg.open) dlg.showModal();
   }
   let previewTimer = 0;
   function stopPreview() { cancelAnimationFrame(previewTimer); previewTimer = 0; }
@@ -79,6 +82,19 @@
     stopPreview(); dlg.replaceChildren(); dlg.dataset.state = state;
     const head = el('header', 'pelicula-head', dlg); const h = el('h2', '', head, tx('Tu proyecto cobra vida', 'Your project comes to life')); h.id = 'peliculaEfectosTitle';
     btn('peliculaEfectosClose', tx('Cerrar', 'Close'), head, () => dlg.close());
+    if (state === 'example') {
+      h.textContent = tx('Desde el paisaje · del mapa al 3D', 'From the landscape · map to 3D');
+      el('p', 'pelicula-rev', dlg, tx('Película de ejemplo · emplazamiento sintético · 25 s', 'Example film · synthetic site · 25 s'));
+      const video = el('video', 'pelicula-preview', dlg);
+      video.src = EXAMPLE.video; video.poster = EXAMPLE.cover;
+      video.controls = true; video.playsInline = true; video.preload = 'metadata';
+      video.setAttribute('aria-label', h.textContent);
+      const status = el('p', 'pelicula-cap', dlg); status.setAttribute('role', 'status');
+      video.addEventListener('error', () => { status.textContent = tx('El vídeo no se pudo reproducir en este navegador.', 'The video could not play in this browser.'); });
+      btn('peliculaExamplePrepare', tx('Preparar con mi proyecto', 'Prepare with my project'), el('div', 'pelicula-acts', dlg),
+        () => { render(); dlg.querySelector('#peliculaDlgTab-desde-el-paisaje').focus(); }, true);
+      return;
+    }
     const r = revision(); el('p', 'pelicula-rev', dlg, r ? tx('Revisión: ', 'Revision: ') + (r.name || r.projectId) + ' · ' + (r.updatedAt ? new Date(r.updatedAt).toLocaleString(L()) : tx('sin fecha', 'no date')) + ' · ' + r.levels + tx(' planta(s) incluidas', ' level(s) included') : tx('Abre un proyecto.', 'Open a project.'));
     const tabs = el('div', 'pelicula-tabs', dlg); tabs.setAttribute('role', 'radiogroup');
     for (const e of E.EFFECTS) { const b = btn('peliculaDlgTab-' + e.id, T(e.name), tabs, () => { selected = e.id; render(); document.getElementById('peliculaDlgTab-' + e.id)?.focus(); }); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(e.id === selected)); b.classList.toggle('primary', e.id === selected); }

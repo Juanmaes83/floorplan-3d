@@ -834,12 +834,28 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <script src="js/revision-compare-core.js"></script>
 <script src="js/variants-compare-adapter.js"></script><script src="js/story-layers-core.js"></script><script src="js/story-proposal-core.js"></script><script src="js/story-assist-core.js"></script><script src="js/story-layers-ui.js" defer></script>
 <script>
-if(new URLSearchParams(location.search).get('gesture-lab')==='1')addEventListener('DOMContentLoaded',()=>{
-  const css=document.createElement('link');css.rel='stylesheet';css.href='gesture-lab/gesture.css';document.head.append(css);
-  const core=document.createElement('script');core.src='gesture-lab/gesture-core.js';
-  core.onload=()=>{const ui=document.createElement('script');ui.src='gesture-lab/gesture-ui.js';document.body.append(ui);};
-  document.body.append(core);
-});
+(()=>{
+  let loading, styled=false;
+  const load=(node,path)=>new Promise((resolve,reject)=>{
+    node.onload=resolve;
+    node.onerror=()=>{node.remove();reject(new Error(path));};
+    if(node.tagName==='LINK'){node.rel='stylesheet';node.href=path;}else node.src=path;
+    document.head.append(node);
+  });
+  window.RubikLoadGestureLab=()=>{
+    loading||=(async()=>{
+      if(!styled){await load(document.createElement('link'),'gesture-lab/gesture.css');styled=true;}
+      if(!window.RubikGestureCore)await load(document.createElement('script'),'gesture-lab/gesture-core.js');
+      if(!window.RubikGestureLab)await load(document.createElement('script'),'gesture-lab/gesture-ui.js');
+      if(!window.RubikGestureLab)throw new Error('Gesture Labs');
+      return window.RubikGestureLab;
+    })().catch(error=>{loading=null;throw error;});
+    return loading;
+  };
+  if(new URLSearchParams(location.search).get('gesture-lab')==='1'){
+    addEventListener('DOMContentLoaded',()=>window.RubikLoadGestureLab().catch(()=>{}),{once:true});
+  }
+})();
 </script>
 <!-- R02-A · techos y elementos altos (EXPERIMENTAL, integración pendiente de GO): núcleo #193/#203, contrato candidato x-r02a-ceiling, puente #217 y su panel -->
 <script src="js/r02a-donor-extracts.js"></script>
