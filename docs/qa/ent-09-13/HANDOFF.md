@@ -9,12 +9,70 @@
 |---|---|---|
 | 09 · Paleta | `0ba077890bf9b15fd4d28781007784d70eafbded` | P5 → paleta → pieza de entrega → D3 / PDF / HTML / P7 → observación |
 | 13 · Fachada | `20fc773a8296f7b542d367501b9f665dc6b29332` | Render → fachada → comparación → comprobaciones → «Fachada y acceso» |
-| QA conjunta y CI | `f96f74c382bc277620e0f34819f870e0a549451a` | Una entrega con las dos piezas, enlace P7 real, límite de 4 MB; pruebas en «Project-First regressions» |
+| QA conjunta y CI | `f96f74c382bc277620e0f34819f870e0a549451a` | Una entrega con las dos piezas, enlace P7 real, límite de 4 MB. Desde G7, las pruebas van en el workflow propio `ent09-13-entrega-piezas.yml` |
 | Regresión C2 y relevo | `6912de918cc6e051fe715ada597c3cd04eee02aa` y el commit de evidencia | La lista de tarjetas de `c2-render-estancia` incluye las fachadas; este documento y su evidencia |
 
 PR en borrador: [Juanmaes83/floorplan-3d#344](https://github.com/Juanmaes83/floorplan-3d/pull/344). El SHA y el árbol finales, junto con la CI de ese SHA, se publican en el PR. Esta nota no cita su propio commit.
 
 - **Fuera del alcance de este corte:** fusión, despliegue, activación, migración o gasto. No se ha hecho ninguna llamada real al proveedor de imagen. La revisión de aceptación y la fusión corresponden a Codex y Juanma.
+
+## Actualización G7 · correcciones de la revisión de Codex (05/12/2026)
+
+Revisión de Codex sobre `d63df1aaedd016335173e20f2f1ff8fcac9bd2db` ([informe](https://github.com/Juanmaes83/floorplan-3d/blob/72477f078337982815ad9f0c3c21c9e2087ff15e/docs/qa/ent-09-13/REVISION-CODEX-2026-12-05.md#correcciones-antes-de-la-revisi%C3%B3n-final)). Se cierran los cuatro puntos sobre la misma base `133c3a09`. Cada fallo de producto tiene una regresión dirigida en `tests/ent-g7-correcciones.browser.test.cjs`, que se ejecutó primero contra el código anterior (falla) y después contra la corrección (pasa).
+
+| Punto | Commit | Antes (código de `d63df1aa`) | Después |
+|---|---|---|---|
+| G7-1 · Guardado al cambiar de proyecto | `bfb8d5f1bb37a30fa3da719d9a88e0e9a3aa7ddd` | El alta de A, pausada mientras se escribe la imagen, termina en B: `add()` se resuelve sin error. Con dos altas cercanas en B se pierde «Paleta B1». | El alta guarda su destino (entrada, proyecto, planta y revisión) y lo comprueba antes y después de escribir la imagen. Si cambia, cancela con el aviso «Mientras se guardaba la pieza se abrió otro proyecto, otra planta o cambió la revisión: no se ha añadido…», y la lista de B queda intacta. `write()` recibe el destino explícito. Las altas van en cola dentro de la guarda del almacén: se conservan las dos piezas. |
+| G7-2 · Vigencia de la paleta | `447bfd584fe4a4017b8aa5dfa54473669cc91920` | Tras cambiar un muro 10 mm y reabrir P5, no hay aviso y «Añadir a la entrega» sigue activo con el tablero anterior. | El tablero guarda su procedencia al componerse. En otra revisión, P5 lo marca pendiente («Este tablero se compuso con la versión X…»), desactiva «Añadir» y ofrece «Regenerar el tablero» o «Mantener este tablero». Si se mantiene, la pieza conserva `versionCode` de origen y registra `verifiedVersion` y `keptAt`. «Revisada: mantener» en D3 también conserva el origen. |
+| G7-3 · Aprobación de la fachada | `22b8960ac8b278f473470fcc4ff74059ca9d8f13` | Al recapturar la misma tarjeta siguen marcadas las 7 casillas y «Aprobar y añadir» está activo (estado por tarjeta). | Las comprobaciones son de la salida exacta: captura y variante. Recapturar o generar otra variante las deja pendientes, con aviso. Volver a la misma salida las conserva. El estado editorial va por proyecto y vista, así que otro proyecto no hereda nada. La pieza guarda `source.captureId` y `source.resultId`, y la planta del edificio (`levelContext.levelId`; antes se leía `activeLevelId`, que el getter público no expone). El dossier usa «Imágenes del proyecto» y «Planta del proyecto». |
+| G7-4 · CI | `21841e898381a29fd9929a7762fbefa52814ce1e` y `65c305f52b3b890984fbd31a336a5ea91deee27c` | `observe` falla en `prove-workflows.py` («project-first.yml changed execution contracts») y `integration-gate` falla por eso. | `project-first.yml` es idéntico al de la base. Las pruebas del corte y las regresiones G7 van en `.github/workflows/ent09-13-entrega-piezas.yml` (`pull_request`, `push` a master y `workflow_dispatch`). En local: `scripts/ci/*.test.cjs` 34/34; inventario «46 workflows, 423 test files, zero unresolved owners»; «45 original workflow contracts checked»; cobertura de pruebas de navegador con 0 sin cubrir. |
+
+**Regresiones dirigidas** (`tests/ent-g7-correcciones.browser.test.cjs`, Chromium, escritorio 1440 × 900):
+
+- **G7-1:** se abre B mientras se escribe la imagen de A. El alta se rechaza con el aviso, la lista persistida de B es la misma y A no recibe nada. Después, dos altas cercanas en B: están las tres piezas.
+- **G7-2:** tablero → cerrar P5 → muro +10 mm → reabrir. El tablero preparado se conserva tal cual, pero pendiente, con las dos versiones y «Añadir» desactivado. «Regenerar» lo compone en la revisión nueva. Otro cambio → «Mantener» → añadir: la pieza tiene la revisión de composición, la de la decisión y su hora. Tras otro cambio, D3 la muestra pendiente; «Revisada: mantener» conserva el origen.
+- **G7-3:**
+  - Local de una planta: capturar fachada → 7 comprobaciones → otra vista y vuelta: se conservan. Recapturar: 0 marcadas, «Aprobar» desactivado y aviso. Variante nueva del proveedor simulado: pendiente otra vez. Al añadir, la pieza guarda la captura y el resultado aprobados.
+  - Dossier del local: «Imágenes del proyecto», sin «de la vivienda».
+  - El local convertido en edificio de dos plantas, en la planta baja: la «Vista 3D actual» marcada como exterior empieza pendiente, y la pieza guarda el `levelId` y el nombre de esa planta.
+  - Otro proyecto: su fachada empieza sin nada marcado.
+
+- **CI · `project-first` (rojo en `65c305f5`, corregido en `3f895ade87cf897bb2111ed33bafa0612b3dfe17`):** `tests/project-dossier.browser.test.cjs` esperaba «IMÁGENES DE LA VIVIENDA» en escritorio y móvil. La base `133c3a09` mostraba ese rótulo y G7-3 lo cambia a propósito. Se actualizan solo las dos expectativas (orden de secciones y primera sección del estilo cliente); las demás aserciones del dossier no cambian. Ninguna otra prueba ni script depende del rótulo (búsqueda en `tests/` y `scripts/`, mayúsculas y minúsculas).
+- **Botones desactivados visibles:** en los diálogos de P5 y Render, un botón principal desactivado se veía igual que uno activo (estilo de la base). En los paneles de 09 y 13 (`.palette-ref`, `.render-flow-facade`) se atenúa, para que «Añadir» y «Aprobar» no parezcan disponibles cuando no lo están.
+- **Recorrido conjunto:** se añaden los casos escritorio EN y móvil ES a `ent-qa-paleta-fachada` (con `QA_ALL=1`, como en el workflow). Ya cubre escritorio y móvil emulado, en ES y en EN.
+
+**Pruebas sobre el árbol final** (Chromium 1243 headless, Linux, `QA_ALL=1`):
+
+| Suite | Resultado |
+|---|---|
+| `delivery-pieces-core` · `ent13-render-scene` | 6/6 · 2/2 |
+| `ent-g7-correcciones.browser` | 3/3 |
+| `ent09-paleta-entrega.browser` · `ent13-fachada-entrega.browser` | 4/4 · 5/5 |
+| `ent-qa-paleta-fachada.browser` (escritorio ES y EN, móvil EN y ES) | 4/4 |
+| `project-dossier.browser` | 3/3 |
+| `c2-render-estancia.browser` · `c2-render-cruzado.browser` | 8/8 · 6/6 |
+| `no-chinese-display.browser` | 7/7 |
+| `scripts/ci/*.test.cjs`, inventario, `prove-workflows`, cobertura de navegador | 34/34 · 46 workflows y 423 pruebas sin dueños sin resolver · 45 contratos preservados · 0 sin cubrir |
+
+**Comandos** (desde la raíz; `CHROME` y `NODE_PATH` apuntan al Chromium y al Playwright 1.62.1 locales):
+
+```bash
+QA_ALL=1 node --test --test-concurrency=1 tests/delivery-pieces-core.test.cjs tests/ent13-render-scene.test.cjs tests/ent-g7-correcciones.browser.test.cjs tests/ent09-paleta-entrega.browser.test.cjs tests/ent13-fachada-entrega.browser.test.cjs tests/ent-qa-paleta-fachada.browser.test.cjs tests/project-dossier.browser.test.cjs
+```
+
+```bash
+ENT_SHOTS=out ENT_FILES=out QA_ALL=1 node --test --test-concurrency=1 tests/ent-qa-paleta-fachada.browser.test.cjs tests/ent-g7-correcciones.browser.test.cjs
+```
+
+**Evidencia G7** (`evidencia/g7/`):
+
+- `g7-1-antes.log`, `g7-1-altas-cercanas-antes.log`, `g7-2-antes.log` y `g7-3-recaptura-antes.log`: las regresiones contra el código de `d63df1aa`, que fallan.
+  - En G7-3, la reproducción mínima registra: «casillas marcadas 7 · aprobar deshabilitado false» tras recapturar.
+- `g7-3-recaptura-despues.log` («casillas marcadas 0 · aprobar deshabilitado true»), `g7-y-conjunto-despues.log` y `conjunto-escritorio-movil-es-en-despues.log`: las mismas pruebas sobre la corrección.
+- Capturas:
+  - `g7-2-p5-tablero-pendiente.png`: aviso en P5 con las dos versiones, «Regenerar» o «Mantener», y «Añadir» desactivado;
+  - `g7-2-d3-pieza-pendiente.png`: la pieza pendiente en D3 con «Revisada: mantener»;
+  - `g7-3-render-recaptura-pendiente.png`: aviso de captura nueva y las siete comprobaciones sin marcar.
 
 ## Qué se entrega
 
@@ -71,7 +129,7 @@ PR en borrador: [Juanmaes83/floorplan-3d#344](https://github.com/Juanmaes83/floo
 - **D3 → Cliente → Revisar el dossier → «Piezas preparadas para el cliente»** muestra el estado de cada pieza (vigente, pendiente de revisar, de otro proyecto) y tiene dos acciones: «Revisada: mantener en la entrega» y «Quitar de la entrega».
 - **Dossier PDF, HTML descargable y enlace P7.** Los tres usan el mismo `FloorPlanClientShare.build`.
   - La paleta va en la sección «**Materiales y acabados**».
-  - La fachada va en «Imágenes de la vivienda» como «**Fachada y acceso**», y primera si es prioritaria.
+  - La fachada va en «Imágenes del proyecto» como «**Fachada y acceso**», y primera si es prioritaria.
 - Cada pieza tiene su botón: «**Comentar esta paleta**» o «**Comentar esta fachada**». La observación lleva el ancla `{kind:'view', viewId:'piece:<id>'}` y llega al profesional con el título de la pieza.
 
 ## Tres orígenes de imagen, sin confusión
@@ -143,7 +201,8 @@ Entorno: Chromium 1243 headless con SwiftShader, Linux, sobre el árbol de `6912
   - Con 12 piezas, el máximo por entrega, el peso depende de las capturas. La alternativa es descargar el HTML.
 - **Cambio de revisión.**
   - Todas las piezas pasan a «pendiente de revisar» y **salen de la entrega**.
-  - «Revisada: mantener en la entrega» las devuelve con la versión nueva. Es una decisión del profesional, por ejemplo cuando el cambio no afecta a la fachada.
+  - «Revisada: mantener en la entrega» las devuelve a la entrega. La pieza **conserva su versión de origen** y registra la revisión en que se decidió mantenerla (`verifiedVersion`, `keptAt`). Es una decisión del profesional, por ejemplo cuando el cambio no afecta a la fachada.
+  - El tablero de P5 que se compuso en una revisión anterior queda pendiente en P5: hay que regenerarlo o mantenerlo antes de añadirlo (G7-2).
   - El aviso de pendiente se muestra en D3.
 - **Cambio de proyecto.** Las piezas son del proyecto en el que se prepararon; otro proyecto no las ve.
 - **Retirada.** Quitar una pieza no altera lo ya enviado: el HTML descargado es un archivo cerrado, y el enlace publicado sirve la copia del almacén. Ambas cosas se comprueban en la QA conjunta.
@@ -175,11 +234,18 @@ En `evidencia/`, generada por las rutas de arriba. Todas las capturas se han rev
   - `ent13-cliente-fachada-*.png`;
   - `ent13-profesional-observacion-*.png`.
 - QA conjunta:
-  - `entqa-d3-dos-piezas-*.png`;
+  - `entqa-d3-dos-piezas-*.png` (la fachada) y `entqa-d3-paleta-*.png` (la paleta), en escritorio ES y EN y en móvil EN y ES;
   - `entqa-enlace-p7-*.png`: el enlace publicado abierto;
   - `entqa-d3-revision-*.png`: piezas pendientes tras el cambio de revisión.
-- **Entrega de ejemplo:** `entrega-ejemplo-paleta-fachada-escritorio-es.html` (383 KB) y `entrega-ejemplo-paleta-fachada-movil-en.html` (375 KB). Es el archivo que recibe el cliente (vivienda de ejemplo: paleta del salón y fachada principal con render **simulado**), se abre sin conexión y permite devolver observaciones.
+- **Entrega de ejemplo:** `entrega-ejemplo-paleta-fachada-{escritorio-es,escritorio-en,movil-es,movil-en}.html` (de 375 a 383 KB), regenerados sobre el árbol final. Es el archivo que recibe el cliente (vivienda de ejemplo: paleta del salón y fachada principal con render **simulado**), se abre sin conexión y permite devolver observaciones.
 
 ## Siguiente acción
 
-Revisión de aceptación por Codex y Juanma sobre el PR en borrador. Para validar la generación real de fachada con el proveedor hace falta autorizar el gasto de **una** llamada y repetir la ruta manual de 13 con el código del Render IA.
+Revisión G7 por Codex sobre el SHA final que figura en la PR. La aceptación y la fusión corresponden a Codex y Juanma. Para validar la generación real de fachada con el proveedor hace falta autorizar el gasto de **una** llamada y repetir la ruta manual de 13 con el código del Render IA.
+
+**NOT_RUN en G7:**
+- generación real con el proveedor (requiere autorización de gasto);
+- dispositivos físicos iOS y Android: el móvil está emulado a 390 × 844;
+- Firefox y WebKit para estos recorridos;
+- enlace P7 en Vercel con Blob real: se usa `api/share.js` y `api/view.js` sobre almacén en memoria;
+- impresión física y PDF final inspeccionado: se abre la ventana que se envía a imprimir.
