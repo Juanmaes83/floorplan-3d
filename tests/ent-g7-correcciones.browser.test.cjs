@@ -99,7 +99,8 @@ test('G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (reg
  assert.equal(await page.evaluate(i=>FloorPlanDeliveryPiecesUI.list().find(x=>x.id===i).status,id),'stale');
  await page.locator('#workArea-deliver').click();{const b=await accion(page,'#professionalWorkspace [data-route="dossier"]');await b.scrollIntoViewIfNeeded();await b.click();}
  await page.waitForSelector('#dossierDialog[open]');await page.selectOption('#dossierStyle','client');await page.locator('#dossierDialog [data-dc-step="review"]').click();
- await page.locator(`#dcPieces [data-piece-id="${id}"][data-status="stale"]`).waitFor();await shot(page,'g7-2-d3-pieza-pendiente');
+ await page.locator(`#dcPieces [data-piece-id="${id}"][data-status="stale"]`).waitFor();
+ await page.locator(`#dcPieces [data-piece-id="${id}"]`).evaluate(n=>n.scrollIntoView({block:'center'}));await shot(page,'g7-2-d3-pieza-pendiente');
  await page.locator(`#dcPieces [data-piece-keep="${id}"]`).click();
  await page.waitForSelector(`#dcPieces [data-piece-id="${id}"][data-status="ok"]`);
  p=await page.evaluate(([e,i])=>JSON.parse(localStorage.getItem('rubik-delivery-pieces-v1'))[e].pieces.find(x=>x.id===i),[entry,id]);
@@ -138,7 +139,7 @@ test('G7-3 · aprobación de fachada por captura y variante; planta del edificio
  await capture(page,fi);const o2=await facadeOut(page);
  assert.notEqual(o2.output,o1.output,'otra captura, otra salida');assert.equal(o2.approval,'pending');assert.equal(o2.checked,0,'recapturar deja las comprobaciones pendientes');
  assert.equal(await page.locator('#renderFlowFacadeAdd').isDisabled(),true);await page.locator('#renderFlowFacadeRecheck').waitFor();
- await page.locator('#renderFlowFacade').scrollIntoViewIfNeeded();await shot(page,'g7-3-render-recaptura-pendiente');
+ await page.locator('#renderFlowFacadeRecheck').evaluate(n=>n.scrollIntoView({block:'start'}));await shot(page,'g7-3-render-recaptura-pendiente');
  await approveAll(page);
  // A new variant (simulated provider) for that capture: pending again.
  await page.locator('#renderFlow-output-ai').click();await idle(page);await page.locator('#renderFlowAIOpen').click();const ai=page.locator('#aiRenderDialog');await ai.waitFor();

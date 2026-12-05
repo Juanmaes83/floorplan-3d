@@ -13,6 +13,7 @@ const CJK=/[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef]/;
 const SHARE='share-fixture-code-0123456789abcdef',ENV={BLOB_READ_WRITE_TOKEN:'vercel_blob_rw_Store42_secret',RUBIK_SHARE_TOKEN:SHARE,RUBIK_RENDER_TOKEN:'render-fixture-code-0123456789abcdef'},HOST='store42.public.blob.vercel-storage.com';
 const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const cases=[{width:1440,height:900,lang:'es',tag:'escritorio-es'},{width:390,height:844,lang:'en',tag:'movil-en',mobile:true}];
+if(process.env.QA_ALL)cases.push({width:1440,height:900,lang:'en',tag:'escritorio-en'},{width:390,height:844,lang:'es',tag:'movil-es',mobile:true});
 const T=(lang,es,en)=>lang==='es'?es:en;
 function fakeRes(){return {statusCode:0,headers:{},body:'',setHeader(k,v){this.headers[k.toLowerCase()]=v;},end(b){this.body=b;}};}
 async function ready(page){await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');if(await page.locator('#welcomeDialog').evaluate(d=>d.open).catch(()=>false))await page.keyboard.press('Escape');}
@@ -66,7 +67,8 @@ test('ENT-QA paleta + fachada en una entrega · '+vp.tag,{timeout:600000},async 
  const doc=page.locator('#dossierDocument');await doc.locator('.dossier-facade img').first().waitFor();
  assert.equal(await doc.locator('.dossier-views figure, .dossier-views .dossier-facade').first().evaluate(n=>n.dataset.pieceId),facade,'«Fachada y acceso» primera en la galería');
  assert.equal(await doc.locator(`.dossier-materials [data-piece-id="${palette}"]`).count(),1);assert.ok(!CJK.test(await doc.innerText()));
- await shot(page,`entqa-d3-dos-piezas-${vp.tag}`);
+ await doc.locator(".dossier-facade").first().evaluate(async n=>{for(const i of n.querySelectorAll("img"))await i.decode().catch(()=>{});n.scrollIntoView({block:"start"});});await shot(page,`entqa-d3-dos-piezas-${vp.tag}`);
+ await doc.locator(`.dossier-materials [data-piece-id="${palette}"]`).evaluate(n=>n.scrollIntoView({block:"start"}));await shot(page,`entqa-d3-paleta-${vp.tag}`);
  const sent=await page.evaluate(async()=>{const o=await FloorPlanClientShare.build();return {html:o.html,bytes:o.bytes,pieces:o.pieces};});
  assert.deepEqual([...sent.pieces].sort(),[facade,palette].sort());assert.ok(sent.bytes<4*1024*1024,'cabe en el enlace: '+sent.bytes);
  const sentFile=path.join(dir,'enviado.html');await fs.writeFile(sentFile,sent.html);

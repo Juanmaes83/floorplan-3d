@@ -64,6 +64,7 @@
 @media (max-width:600px){.render-flow{padding:12px 14px;width:calc(100vw - 16px)}.render-flow-cards{grid-auto-columns:minmax(160px,64vw)}.render-flow-choices-style{grid-template-columns:repeat(2,minmax(0,1fr))}.render-flow-ambience{grid-template-columns:1fr}.render-flow-compare{grid-template-columns:1fr}}
 /* ENT-13 · Fachada y acceso para el cliente */
 .render-flow-facade{margin-top:14px;padding:12px;border:1px solid var(--line,#d9d6cf);border-radius:10px;background:#fbfbfa}
+.render-flow-facade .btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
 .render-flow-facade h4{margin:0 0 6px}.render-flow-facade fieldset{border:1px solid var(--line,#d9d6cf);border-radius:8px;margin:10px 0;padding:8px 10px}
 .render-flow-facade legend{font-weight:600;padding:0 4px}
 .render-flow-facade .render-flow-check{display:flex;align-items:flex-start;gap:6px;min-height:36px;margin:2px 0;font-weight:400}
