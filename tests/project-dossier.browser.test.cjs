@@ -29,7 +29,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test('Pro
  // Technical: every available section, real sheet and the area table from the metric.
  assert.equal(await page.locator('#dossierStyle').inputValue(),'technical');
  assert.match(await doc.locator('.dossier-cover').innerText(),/Estudio Ejemplo[\s\S]*Proyecto de ejemplo[\s\S]*87,18 m²/);
- assert.deepEqual((await titles()).map(s=>s.toUpperCase()),['PLANO DE DISTRIBUCIÓN','SUPERFICIES','ORIENTACIÓN Y SOL','EXTERIOR','IMÁGENES DE LA VIVIENDA','FUENTES Y ALCANCE']);
+ assert.deepEqual((await titles()).map(s=>s.toUpperCase()),['PLANO DE DISTRIBUCIÓN','SUPERFICIES','ORIENTACIÓN Y SOL','EXTERIOR','IMÁGENES DEL PROYECTO','FUENTES Y ALCANCE']);
  const sheet=await doc.locator('img.dossier-sheet-image').evaluate(async i=>{await i.decode();return {blob:i.src.startsWith('blob:'),w:i.naturalWidth,svg:(await (await fetch(i.src)).text()).includes('Estudio Ejemplo')};});
  assert.deepEqual(sheet,{blob:true,w:sheet.w,svg:true});assert.ok(sheet.w>0,'real signed sheet');
  assert.equal(await doc.locator('.dossier-surfaces tbody tr').count(),await page.evaluate(()=>FloorPlanSurfaceMetrics.home(FloorPlanApp.project).levels[0].rooms.length));
@@ -38,7 +38,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test('Pro
  assert.match(await doc.locator('.dossier-sources').innerText(),/No se ha preparado presupuesto para este proyecto/);assert.doesNotMatch(await doc.locator('.dossier-sources').innerText(),/no disponible todavía/,'C4: the budget exists as a feature');
  // Styles reorder and recompose the same content.
  const orders={};for(const style of ['client','realestate','studio']){await page.locator('#dossierStyle').selectOption(style);orders[style]=(await titles()).map(s=>s.toUpperCase());assert.equal(await doc.getAttribute('data-style'),style);}
- assert.equal(orders.client[0],'IMÁGENES DE LA VIVIENDA');assert.ok(!orders.client.includes('FUENTES Y ALCANCE'));
+ assert.equal(orders.client[0],'IMÁGENES DEL PROYECTO');assert.ok(!orders.client.includes('FUENTES Y ALCANCE'));
  assert.equal(orders.realestate[1],'SUPERFICIES');assert.equal(orders.studio[0],'PLANO DE DISTRIBUCIÓN');assert.ok(orders.studio.includes('FUENTES Y ALCANCE'));
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth+1),false);
  // Print window: its own data copies of the images, same sections.
