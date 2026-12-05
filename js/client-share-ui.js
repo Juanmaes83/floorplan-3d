@@ -52,7 +52,8 @@
   const where=el('label',undefined,f);el('span',tx('Sobre','About','关于'),where);const sel=el('select',undefined,where);sel.id='shareAnchor';
   // B6: the same anchors as in Rubik — rooms, elements named with their room, images — each option carries its anchor.
   const names={project:tx('Toda la vivienda','The whole home','整个住宅'),rooms:tx('Estancias','Rooms','房间'),elements:tx('Muebles, puertas y ventanas','Furniture, doors and windows','家具、门窗'),images:tx('Imágenes','Images','图片'),image:tx('Imagen','Image','图片'),point:tx('Punto del plano','Point on the plan','平面图上的点'),door:tx('Puerta','Door','门'),window:tx('Ventana','Window','窗'),room:roomLabel,object:o=>typeof nm==='function'?nm(o.name||o.type):(o.name||o.type)};
-  const views=(window.FloorPlanProjectViews?.current()||[]).map(v=>({id:v.id,label:v.label}));
+  // ENT-09/13: las piezas que el profesional añadió a la entrega se comentan igual que una imagen (viewId «piece:<id>»).
+  const views=[...(window.FloorPlanProjectViews?.current()||[]).map(v=>({id:v.id,label:v.label})),...(window.FloorPlanDeliveryPiecesUI?.anchors?.()||[])];
   for(const g of FloorPlanReviewAnchors.groups(app.project,{names,views})){const parent=g.key==='project'?sel:el('optgroup',undefined,sel);if(g.key!=='project')parent.label=g.label;
    for(const it of g.items){const o=el('option',it.label,parent);o.value=g.key==='project'?'':JSON.stringify(it.anchor);}}
   // A point on the plan: the client taps the drawing; the room under the tap names it.
@@ -94,10 +95,15 @@ draw()})();`;
 \n.share-chapters ol{list-style:none;margin:10px 0 0;padding:0;display:flex;gap:8px;overflow-x:auto}.share-chapters li{flex:none}.share-chapter{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid #aeb5b9;border-radius:999px;background:#fff;color:#1f2326;font:600 13px system-ui,sans-serif;cursor:pointer;white-space:nowrap}.share-chapter-time{font-variant-numeric:tabular-nums;font-size:12px;padding:2px 6px;border-radius:999px;background:#eceeee}.share-chapter[aria-current=true]{border-color:#1f5a66;box-shadow:inset 0 0 0 1px #1f5a66;color:#1f5a66}.share-chapter:focus-visible{outline:2px solid #1f5a66;outline-offset:2px}
 .share-pick{margin:0}.share-pick figcaption{font-size:13px;color:#5b6266;margin-bottom:4px}.share-pick-plan{display:block;width:100%;max-height:340px;background:#f3f4f4;border:1px solid #d5d9db;border-radius:4px;cursor:crosshair}.share-pick-plan .preview-room{fill:#e9dfcd;stroke:#b8ab94;stroke-width:20}.share-pick-plan .preview-wall{fill:#2d332f}.share-point-mark{fill:#b0442c;stroke:#fff;stroke-width:30}.share-comment-view{margin-top:6px;min-height:40px;padding:0 12px;border:1px solid #aeb5b9;border-radius:4px;background:#ffffff;font:inherit;cursor:pointer}@media print{.share-comment-view{display:none}}\n.share-tour video{display:block;width:100%;max-height:70vh;background:#111;border-radius:4px}.share-tour-note{font-size:13px;color:#5b6266}@media(max-width:700px){.share-form{grid-template-columns:minmax(0,1fr)}}@media print{.share-review{display:none}}`;
  // opts.video {url,host,type}: B4 link only — the published tour video, played from the owner's Blob store (media-src).
- // Each project image in the file gets «Comentar esta imagen», which selects that image as the anchor.
- function commentViews(paper){paper.querySelectorAll('.dossier-views figure').forEach((fig,i)=>{const v=(window.FloorPlanProjectViews?.current()||[])[i];if(!v)return;const b=el('button',tx('Comentar esta imagen','Comment on this image','评论此图片'),fig,'share-comment-view');b.type='button';b.dataset.anchor=JSON.stringify({kind:'view',viewId:v.id,label:tx('Imagen: ','Image: ','图片：')+v.label});});}
+ // Each project image in the file gets «Comentar esta imagen», which selects that image as the anchor. ENT-09/13: the
+ // dossier marks what can be commented (data-anchor-view): prepared views and the pieces chosen for the client, so a
+ // palette or a façade is commented as one piece, whatever images it shows.
+ function commentViews(paper){paper.querySelectorAll('[data-anchor-view]').forEach(node=>{const piece=node.dataset.pieceId,kind=node.classList.contains('dossier-palette')?'palette':node.classList.contains('dossier-facade')?'facade':null;
+  const b=el('button',kind==='palette'?tx('Comentar esta paleta','Comment on this palette','\u8bc4\u8bba\u6b64\u914d\u8272'):kind==='facade'?tx('Comentar esta fachada','Comment on this façade','\u8bc4\u8bba\u6b64\u7acb\u9762'):tx('Comentar esta imagen','Comment on this image','\u8bc4\u8bba\u6b64\u56fe\u7247'),node,'share-comment-view');b.type='button';if(piece)b.dataset.piece=piece;
+  b.dataset.anchor=JSON.stringify({kind:'view',viewId:node.dataset.anchorView,label:node.dataset.anchorLabel});});}
  async function build(opts={}){
   const v=window.FloorPlanProjectViews,views=v?.current()||[];
+  await window.FloorPlanDeliveryPiecesUI?.ready?.(); // las imágenes de las piezas, en la caché antes de componer
   const paper=el('article',undefined,undefined,'dossier-paper');const bag=FloorPlanDossier.compose(paper,'client');
   try{
    for(const img of paper.querySelectorAll('img')){if(img.src.startsWith('blob:'))img.src=await blobToData(await (await fetch(img.src)).blob());else if(img.src.startsWith('data:image/png'))img.src=await jpeg(img.src);}
@@ -115,7 +121,7 @@ draw()})();`;
   const topLine=opts.video||opts.experience?top.replace(tx('No necesita conexión ni instalar nada.','No connection or installation needed.','无需联网或安装。'),tx('No necesita instalar nada; el vídeo o la visita 3D necesitan conexión.','No installation needed; the video or 3D visit needs a connection.','无需安装；视频或三维参观需要联网。')):top;
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const html=`<!doctype html><html lang="${esc(lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="${opts.video?CSP.replace("img-src data:;",`img-src data:; media-src ${opts.video.sameOrigin?"'self'":'https://'+opts.video.host};`):CSP}"><meta name="generator" content="Rubik Sota"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${dossierCss}\n${siteCss}\n${SHARE_CSS}</style></head><body class="rubik-client-file"><p class="share-top">${esc(topLine)}</p>${paper.outerHTML}<script type="application/json" id="rubik-share">${safe(JSON.stringify(config))}</script><script>${reviewCore}</script><script>${SCRIPT}</script></body></html>`;
-  return {html,bytes:new Blob([html]).size,views:views.length,versionCode:config.versionCode};
+  return {html,bytes:new Blob([html]).size,views:views.length,pieces:[...paper.querySelectorAll('[data-piece-id]')].map(n=>n.dataset.pieceId),versionCode:config.versionCode};
  }
  const slug=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,60)||'proyecto';
  async function download(){const out=await build(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.html],{type:'text/html;charset=utf-8'}));a.download=`rubik-sota-${slug(name())}-para-el-cliente.html`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return out;}

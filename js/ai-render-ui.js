@@ -41,7 +41,7 @@
   if(stale())throw Error(ERRORS().stale);
   const k=key(view.id,style,floor,walls);if(results.has(k))return results.get(k);
   // Only the image, the style and (when chosen) the finish keys leave the browser.
-  const body={style,image:await jpeg(view.dataUrl)};if(stale())throw Error(ERRORS().stale);if(floor)body.floor=floor;if(walls)body.walls=walls;
+  const body={style,image:await jpeg(view.dataUrl)};if(stale())throw Error(ERRORS().stale);if(view.scene==='facade')body.scene='facade';else{if(floor)body.floor=floor;if(walls)body.walls=walls;} // ENT-13: fachada → prompt exterior cerrado del servidor
   let r;try{r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-rubik-render-token':token()},body:JSON.stringify(body)});}
   catch{seen('error','provider-unreachable');throw Error(ERRORS()['provider-unreachable']);}
   if(r.status===404){seen('error','unavailable');throw Error(ERRORS().unavailable);}
@@ -49,7 +49,7 @@
   if(!r.ok||!out?.image?.startsWith('data:image/')){seen('error',out?.error||'provider-error');throw Error(ERRORS()[out?.error]||ERRORS()['provider-error']);}
   seen('ok',null);
   if(stale())throw Error(ERRORS()['stale-reply']);
-  const result={viewId:view.id,label:view.label,style,floor:floor||null,walls:walls||null,image:out.image,original:view.dataUrl,model:out.model||null,usage:out.usage||null,cost:out.cost||null,generatedAt:out.generatedAt||new Date().toISOString()};results.set(k,result);return result;
+  const result={viewId:view.id,label:view.label,style,floor:view.scene==='facade'?null:floor||null,walls:view.scene==='facade'?null:walls||null,scene:view.scene==='facade'?'facade':null,image:out.image,original:view.dataUrl,model:out.model||null,usage:out.usage||null,cost:out.cost||null,generatedAt:out.generatedAt||new Date().toISOString()};results.set(k,result);return result;
  }
  // Download: the AI image in the delivery format, saying in its own band that it is AI-generated and orientative.
  // valid (opcional): se comprueba DESPUÉS de componer y justo antes de entregar el archivo; si falla, no sale nada.
@@ -85,6 +85,7 @@
   const sl=el('label',undefined,form);el('span',tx('Estilo','Style','风格'),sl);const ss=el('select',undefined,sl);ss.id='aiRenderStyle';for(const [k,l] of STYLES()){const o=el('option',l,ss);o.value=k;}if(result)ss.value=result.style;
   const fl=el('label',undefined,form);el('span',tx('Alternativa de suelo (opcional)','Floor alternative (optional)','地面替代（可选）'),fl);const fs=el('select',undefined,fl);fs.id='aiRenderFloor';for(const [k,l] of FLOORS()){const o=el('option',l,fs);o.value=k;}fs.value=result?.floor||'';
   const wl=el('label',undefined,form);el('span',tx('Alternativa de paredes (opcional)','Wall alternative (optional)','墙面替代（可选）'),wl);const ws=el('select',undefined,wl);ws.id='aiRenderWalls';for(const [k,l] of WALLS()){const o=el('option',l,ws);o.value=k;}ws.value=result?.walls||'';
+  if(current?.scene==='facade'){fl.hidden=wl.hidden=true;fs.value=ws.value='';el('p',tx('Vista exterior (fachada o acceso): el servidor usa su instrucción cerrada de exterior, que conserva forma, huecos, escala, rótulos existentes y la relación con la acera. Las alternativas de suelo y paredes son de interior y no se aplican.','Exterior view (façade or access): the server uses its closed exterior instruction, which keeps form, openings, scale, existing signs and the relation to the pavement. Floor and wall alternatives are for interiors and do not apply.','\u5916\u90e8\u89c6\u56fe'),form,'ai-render-note').id='aiRenderFacadeNote';}
   const ok=el('label',undefined,form,'ai-render-consent');const cb=el('input',undefined,ok);cb.type='checkbox';cb.id='aiRenderAgree';cb.checked=consent;el('span',tx('Entiendo qué se envía y que el resultado es una imagen IA orientativa.','I understand what is sent and that the result is an orientative AI image.','我了解发送内容，且结果为参考性 AI 图片。'),ok);
   const go=el('button',tx('Generar render IA','Generate AI render','生成 AI 渲染'),form,'btn primary');go.type='button';go.id='aiRenderGo';
   const status=el('p',error,dialog,'ai-render-status');status.id='aiRenderStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');

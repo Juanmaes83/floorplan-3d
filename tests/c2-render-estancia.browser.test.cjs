@@ -75,8 +75,8 @@ test('C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio
  await page.evaluate(()=>setView('3d'));await page.locator('#renderFlowOpen3d').waitFor({state:'visible'});
  const m0=await model(page),env0=await page.evaluate(()=>View3D.environment3D);
  await page.locator('#renderFlowOpen3d').click();await page.locator('#renderFlowCamera').waitFor();
- let s=await state(page);assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Salón','Dormitorio principal','Dormitorio juvenil','Dormitorio infantil','Vista 3D actual']);
- assert.deepEqual(s.cards.map(c=>c.scope),['project','room','room','room','room','free']);assert.equal(s.selected.label,'Vista general');
+ let s=await state(page);assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Salón','Dormitorio principal','Dormitorio juvenil','Dormitorio infantil','Fachada B','Fachada A','Fachada C','Fachada D','Vista 3D actual']); // ENT-13: una tarjeta por fachada del modelo (la principal primero)
+ assert.deepEqual(s.cards.map(c=>c.scope),['project','room','room','room','room','facade','facade','facade','facade','free']);assert.equal(s.selected.label,'Vista general');
  await idle(page);s=await state(page);assert.ok(s.cards.every(c=>c.state==='ok'),'todas las tarjetas tienen miniatura real');
  assert.equal(await page.locator('.render-flow-card img:not([src])').count(),0);assert.equal(g.ai.length,0,'abrir Render no pide nada a la IA');
  assert.equal(await page.locator('#renderFlow-style-natural').count(),0,'los estilos sólo aparecen con Imagen con IA');
@@ -196,7 +196,7 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
  const prep=page.locator('#presentationTools #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta vista');
  const pose0=await page.evaluate(()=>View3D.presentationPose().position);
  d.paso('Render desde la presentación');await prep.click();await page.locator('#renderFlowCamera').waitFor();let s=await state(page);
- assert.equal(s.mode,'presentation');assert.equal(s.selected.label,'Vista general');assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Dormitorio principal','Salón','Vista 3D actual'],'las paradas de la Presentación');
+ assert.equal(s.mode,'presentation');assert.equal(s.selected.label,'Vista general');assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Dormitorio principal','Salón','Fachada B','Fachada A','Fachada C','Fachada D','Vista 3D actual'],'las paradas de la Presentación y las fachadas del modelo (ENT-13)');
  await idle(page);await shot(page,'c2-c-1-desde-presentacion');
  d.paso('cerrar Render y volver a la pose');await page.keyboard.press('Escape');await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);await page.waitForTimeout(500);
  assert.deepEqual(await page.evaluate(()=>({active:FloorPlanPresentation.active,cur:FloorPlanPresentation.current?.id,focus:document.activeElement?.id})),{active:true,cur:'overview',focus:'presentationPrepareDelivery'});
@@ -345,8 +345,9 @@ test('C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al con
  assert.equal(g.ai.length,1,'otro proyecto: ninguna petición nueva');assert.equal(await page.evaluate(()=>FloorPlanAIRender.results.length),0);await shot(page,'c2-f-3-proyecto-al-enviar');
  // Volver: se respeta la navegación nueva (no se devuelve el foco ni la vista del proyecto anterior).
  d.paso('3 · volver y cerrar Render');const entry1=await page.evaluate(()=>FloorPlanApp.entryId);await back();
- const restored=page.evaluate(()=>new Promise(r=>document.getElementById('renderFlowDialog').addEventListener('rubik:render-flow-restored',e=>r(e.detail),{once:true})));
- await page.keyboard.press('Escape');assert.deepEqual(await restored,{moved:true});await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
+ // The listener must exist before Escape: Chromium may handle the key before a pending evaluate, and the return is immediate.
+ await page.evaluate(()=>{window.__c2fRestored=new Promise(r=>document.getElementById('renderFlowDialog').addEventListener('rubik:render-flow-restored',e=>r(e.detail),{once:true}));});
+ await page.keyboard.press('Escape');assert.deepEqual(await page.evaluate(()=>window.__c2fRestored),{moved:true});await page.waitForFunction(()=>!RubikRenderFlow.state.open&&!RubikRenderFlow.state.restoring);
  assert.equal(await page.evaluate(()=>FloorPlanApp.entryId),entry1,'sigue en el proyecto nuevo');
  d.paso('comprobaciones finales');assert.ok(!CJK.test(await visibleText(page)),'sin chino visible');assert.deepEqual(g.external,[]);assert.deepEqual(g.errors,[]);
 });

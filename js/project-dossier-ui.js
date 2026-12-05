@@ -14,10 +14,10 @@
  const locale=()=>({es:'es-ES',en:'en-GB',zh:'zh-CN'})[typeof LANG==='string'?LANG:'es']||'es-ES';
  // Styles: which sections, in which order, and the visual tone. Same data for every style.
  const STYLES={
-  technical:{label:()=>tx('Técnico','Technical','技术'),sections:['cover','sheet','surfaces','orientation','site','exterior','views','review','economic','sources']},
-  client:{label:()=>tx('Cliente','Client','客户'),sections:['cover','views','sheet','surfaces','orientation','review','economic']},
-  realestate:{label:()=>tx('Inmobiliario','Real estate','房产'),sections:['cover','views','surfaces','sheet','site','orientation']},
-  studio:{label:()=>tx('Estudio','Studio','事务所'),sections:['cover','sheet','views','surfaces','orientation','site','economic','sources']}};
+  technical:{label:()=>tx('Técnico','Technical','\u6280\u672f'),sections:['cover','sheet','surfaces','orientation','site','exterior','views','materials','review','economic','sources']},
+  client:{label:()=>tx('Cliente','Client','\u5ba2\u6237'),sections:['cover','views','materials','sheet','surfaces','orientation','review','economic']},
+  realestate:{label:()=>tx('Inmobiliario','Real estate','\u623f\u4ea7'),sections:['cover','views','materials','surfaces','sheet','site','orientation']},
+  studio:{label:()=>tx('Estudio','Studio','\u4e8b\u52a1\u6240'),sections:['cover','sheet','views','materials','surfaces','orientation','site','economic','sources']}};
  const css=document.createElement('link');css.rel='stylesheet';css.href='css/project-dossier.css';document.head.append(css);
  let style='technical',urls=[],returnFocus=null;
  function metrics(){const s=window.FloorPlanBuildingUI?.presentationSources?.();return FloorPlanSurfaceMetrics.home(s?{levels:s.levels.map(l=>({id:l.levelId,name:l.name,order:l.order,project:l.project}))}:app.project);}
@@ -28,7 +28,10 @@
   const m=metrics(),summary=Visual.summary({project:app.project,geometry:app.geometry,metrics:m,levelContext:app.levelContext,brand:window.FloorPlanBrandUI?.snapshot()||null});
   let sheetOk=known.sheet;if(sheetOk===undefined){try{sheetOk=!!window.FloorPlanSheet?.preview?.();}catch{sheetOk=false;}}
   const site=window.FloorPlanSitePreview?.data(),views=window.FloorPlanProjectViews?.current()||[],review=reviewCounts();
-  return {summary,metrics:m,sections:{cover:true,sheet:sheetOk,surfaces:m.areaM2!==null,orientation:!!site&&site.facades.status!=='unavailable',site:!!site&&site.siteView.status!=='unavailable',exterior:true,views:views.length>0,review:review.pending+review.written>0,economic:!!window.FloorPlanEconomicDossierUI?.current(),sources:true},site,views,review}; // H01: el inventario declara la página económica cuando el renderizador la compone
+  // ENT-09/13: piezas elegidas para el cliente (paleta → Materiales y acabados; fachada → galería). Opcionales: sin piezas,
+  // «materials» no cuenta como sección pendiente.
+  const pieces=window.FloorPlanDeliveryPiecesUI?.client?.()||{pieces:[],pending:false},palettes=pieces.pieces.filter(x=>x.piece.kind==='palette'),facades=pieces.pieces.filter(x=>x.piece.kind==='facade');
+  return {summary,metrics:m,pieces,palettes,facades,sections:{cover:true,sheet:sheetOk,surfaces:m.areaM2!==null,orientation:!!site&&site.facades.status!=='unavailable',site:!!site&&site.siteView.status!=='unavailable',exterior:true,views:views.length>0||facades.length>0,materials:palettes.length?true:null,review:review.pending+review.written>0,economic:!!window.FloorPlanEconomicDossierUI?.current(),sources:true},site,views,review}; // H01: el inventario declara la página económica cuando el renderizador la compone
  }
  function release(){for(const u of urls)URL.revokeObjectURL(u);urls=[];}
  // Own copy of the real sheet image: the workspace releases its previews on every render.
@@ -45,8 +48,8 @@
      el('small',tx('Dossier del proyecto','Project dossier','项目资料'),head,'dossier-kicker');
      el('h1',name(),p,'dossier-title');
      const overview=c.views.find(v=>v.kind==='overview');const visual=el('figure',undefined,p,'dossier-cover-visual');
-     if(overview){const i=el('img',undefined,visual);i.src=overview.dataUrl;i.alt=tx('Vista general real de la vivienda en 3D','Real 3D overview of the home','住宅真实三维总览');}
-     else Preview.plan(visual,{label:tx('Planta de la vivienda','Floor plan of the home','住宅平面'),cls:'project-plan dossier-plan'});
+     if(overview){const i=el('img',undefined,visual);i.src=overview.dataUrl;i.alt=tx('Vista general real del proyecto en 3D','Real 3D overview of the project','\u9879\u76ee\u771f\u5b9e\u4e09\u7ef4\u603b\u89c8');}
+     else Preview.plan(visual,{label:tx('Planta del proyecto','Project floor plan','\u9879\u76ee\u5e73\u9762'),cls:'project-plan dossier-plan'});
      // V02: en un documento de varias plantas, la imagen dice qué muestra (el plano es solo de la planta activa).
      {const c=app.levelContext;if(s.level?.all&&c?.levelName){const v3=window.View3D?.levelView==='all';el('figcaption',overview?(v3?tx(`Vista 3D con las ${s.level.count} plantas`,`3D view with all ${s.level.count} levels`,`含全部 ${s.level.count} 层的三维视图`):tx(`Vista 3D hasta «${local(c.levelName)}»; el cómputo incluye las ${s.level.count} plantas`,`3D view up to «${local(c.levelName)}»; the total includes all ${s.level.count} levels`,`三维视图至「${local(c.levelName)}」；汇总包含全部 ${s.level.count} 层`)):tx(`Plano de «${local(c.levelName)}» (1 de ${s.level.count} plantas); el cómputo incluye las ${s.level.count}`,`Plan of «${local(c.levelName)}» (1 of ${s.level.count} levels); the total includes all ${s.level.count}`,`「${local(c.levelName)}」平面（共 ${s.level.count} 层中的 1 层）；汇总包含全部 ${s.level.count} 层`),visual,'dossier-cover-scope');}}
      const facts=el('dl',undefined,p,'dossier-facts');const fact=(k,v,cls)=>{const g=el('div',undefined,facts,cls);el('dt',k,g);el('dd',v,g);};
@@ -91,16 +94,22 @@
      continue;}
    if(key==='exterior'){const p=page('dossier-exterior',tx('Exterior','Exterior','外部'));let roof=null;try{roof=FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);}catch{}
      const facades=FloorPlanExterior.derive(app.project).walls.filter(w=>w.status==='facade').length;el('p',tx(`${facades} muros de fachada identificados a partir del plano. Cubierta: ${roof?.status==='available'?'derivada de la huella':'no disponible con la geometría actual'}.`,`${facades} facade walls identified from the plan. Roof: ${roof?.status==='available'?'derived from the footprint':'not available with the current geometry'}.`,`识别出 ${facades} 面立面墙。`),p,'dossier-note');continue;}
-   if(key==='views'){const p=page('dossier-views',tx('Imágenes de la vivienda','Images of the home','住宅图片'));
+   if(key==='views'){const p=page('dossier-views',tx('Imágenes del proyecto','Project images','\u9879\u76ee\u56fe\u7247'));
      if(!c.sections.views){el('p',st==='client'?tx('Sin vistas preparadas.','No views prepared.','尚未准备视图。'):tx('Sin vistas preparadas. Prepáralas en Entregar → Imágenes para incluirlas.','No views prepared. Prepare them in Deliver → Images to include them.','尚未准备视图。'),p,'dossier-note');continue;} // Cliente: sin instrucciones de trabajo
-     const g=el('div',undefined,p,'dossier-gallery');for(const v of c.views){const f=el('figure',undefined,g);const i=el('img',undefined,f);i.src=v.dataUrl;i.alt=tx('Vista 3D real: ','Real 3D view: ','真实三维视图：')+v.label;el('figcaption',v.label,f);}
-     el('p',tx('Vistas de la vista 3D real del proyecto. Imágenes orientativas.','Views from the project\'s real 3D view. Indicative images.','来自项目真实三维视图，仅供参考。'),p,'dossier-note');continue;}
+     const DP=window.FloorPlanDeliveryPiecesUI,lead=c.facades.filter(x=>x.piece.priority),rest=c.facades.filter(x=>!x.piece.priority);
+     for(const x of lead)DP.renderFacade(p,x); // ENT-13: «Fachada y acceso» con prioridad abre la galería
+     if(c.views.length){const g=el('div',undefined,p,'dossier-gallery');for(const v of c.views){const f=el('figure',undefined,g);f.dataset.anchorView=v.id;f.dataset.anchorLabel=tx('Imagen: ','Image: ','\u56fe\u7247\uff1a')+v.label;const i=el('img',undefined,f);i.src=v.dataUrl;i.alt=tx('Vista 3D real: ','Real 3D view: ','\u771f\u5b9e\u4e09\u7ef4\u89c6\u56fe\uff1a')+v.label;el('figcaption',v.label,f);}
+     el('p',tx('Vistas de la vista 3D real del proyecto. Imágenes orientativas.','Views from the project\'s real 3D view. Indicative images.','\u6765\u81ea\u9879\u76ee\u771f\u5b9e\u4e09\u7ef4\u89c6\u56fe\uff0c\u4ec5\u4f9b\u53c2\u8003\u3002'),p,'dossier-note');}
+     for(const x of rest)DP.renderFacade(p,x);continue;}
+   if(key==='materials'){if(!c.palettes.length)continue;const p=page('dossier-materials',tx('Materiales y acabados','Materials and finishes','\u6750\u6599\u4e0e\u9970\u9762'));
+     for(const x of c.palettes)window.FloorPlanDeliveryPiecesUI.renderPalette(p,x);continue;}
    if(key==='review'){if(!c.sections.review)continue;const p=page('dossier-review',tx('Observaciones','Observations','意见'));el('p',c.review.pending?tx(`${c.review.pending} observaciones del cliente pendientes de decisión.`,`${c.review.pending} client observations pending a decision.`,`${c.review.pending} 条客户意见待决定。`):tx(`${c.review.written} observaciones redactadas para el cliente.`,`${c.review.written} observations written for the client.`,`已为客户撰写 ${c.review.written} 条意见。`),p,'dossier-note');continue;}
    // C4: compact economic page, only when a budget was prepared, from the same report as the economic dossier; the client style uses the client variant.
    if(key==='economic'&&window.FloorPlanEconomicDossierUI?.current()){const p=page('dossier-economic',tx('Presupuesto','Budget','预算'));FloorPlanEconomicDossierUI.section(p,st==='client'?'client':'professional');}
    if(key==='sources'){const p=page('dossier-sources',tx('Fuentes y alcance','Sources and scope','来源与范围'));const ul=el('ul',undefined,p);
      for(const line of [tx('Geometría, superficies y plano: el proyecto Rubik de este dossier.','Geometry, areas and plan: the Rubik project of this dossier.','几何、面积与平面：本资料对应的 Rubik 项目。'),s.scale==='real'?tx('Escala confirmada por el profesional.','Scale confirmed by the professional.','比例经专业人员确认。'):tx('Medidas orientativas: escala sin calibración confirmada.','Indicative dimensions: scale without confirmed calibration.','尺寸仅供参考：比例未确认。'),tx('Orientación, sol y emplazamiento: datos declarados por el profesional; cálculo solar SunCalc 2.1.1.','Orientation, sun and site: data declared by the professional; SunCalc 2.1.1 solar calculation.','朝向、日照与场地：专业人员声明的数据；SunCalc 2.1.1。'),(window.FloorPlanEconomicDossierUI?.current()?tx('Presupuesto: preparado por el profesional en Presupuestar; cifras orientativas, ver «Presupuesto».','Budget: prepared by the professional in Budget; indicative figures, see «Budget».','预算：由专业人员准备；参考数字。'):tx('No se ha preparado presupuesto para este proyecto.','No budget has been prepared for this project.','尚未为此项目准备预算。'))])el('li',line,ul);}
   }
+  if(c.pieces.pending&&paper.isConnected&&paper.closest('dialog'))window.FloorPlanDeliveryPiecesUI.ready().then(()=>{if(dialog.open)renderDialog();});
   el('p',tx('Dossier generado por Rubik Sota a partir del proyecto. Documento orientativo; no es un proyecto técnico visado.','Dossier generated by Rubik Sota from the project. Orientative document; not a certified technical project.','由 Rubik Sota 根据项目生成的参考资料，非经审定的技术项目。')+(b?' '+FloorPlanBrand.credit({name:b.name}):''),paper,'dossier-foot');
   return c;
  }

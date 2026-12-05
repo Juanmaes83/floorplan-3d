@@ -1,0 +1,152 @@
+TAP version 13
+# Subtest: G7-1 · alta interrumpida por otro proyecto → cancelada con aviso; dos altas cercanas → ambas piezas
+ok 1 - G7-1 · alta interrumpida por otro proyecto → cancelada con aviso; dos altas cercanas → ambas piezas
+  ---
+  duration_ms: 1960.237297
+  type: 'test'
+  ...
+# Subtest: G7-1b · P5 retiene el destino al convertir la paleta en imagen
+not ok 2 - G7-1b · P5 retiene el destino al convertir la paleta en imagen
+  ---
+  duration_ms: 3189.518288
+  type: 'test'
+  location: '<worktree 927212ff>/tests/ent-g7-correcciones.browser.test.cjs:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la paleta que se está convirtiendo no entra en B
+    + actual - expected
+    
+      [
+        {
+          id: 'pz_os3xrdkxc3az',
+          projectId: 'prj_5249c2c760754e389723f9f956af0884',
+          title: 'Paleta de B',
+          versionCode: 'e33407d8'
+        },
+    +   {
+    +     id: 'pz_cp5c0frmjdii',
+    +     projectId: 'prj_5249c2c760754e389723f9f956af0884',
+    +     title: 'Paleta propuesta · Salón',
+    +     versionCode: 'e33407d8'
+    +   }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      id: 'pz_os3xrdkxc3az'
+      title: 'Paleta de B'
+      projectId: 'prj_5249c2c760754e389723f9f956af0884'
+      versionCode: 'e33407d8'
+  actual:
+    0:
+      id: 'pz_os3xrdkxc3az'
+      title: 'Paleta de B'
+      projectId: 'prj_5249c2c760754e389723f9f956af0884'
+      versionCode: 'e33407d8'
+    1:
+      id: 'pz_cp5c0frmjdii'
+      title: 'Paleta propuesta · Salón'
+      projectId: 'prj_5249c2c760754e389723f9f956af0884'
+      versionCode: 'e33407d8'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<worktree 927212ff>/tests/ent-g7-correcciones.browser.test.cjs:90:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (registrado, con su revisión de origen)
+ok 3 - G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (registrado, con su revisión de origen)
+  ---
+  duration_ms: 5987.817411
+  type: 'test'
+  ...
+# Subtest: G7-3b · Render espera la vuelta a 2D antes de volver a abrir
+not ok 4 - G7-3b · Render espera la vuelta a 2D antes de volver a abrir
+  ---
+  duration_ms: 30626.221181
+  type: 'test'
+  location: '<worktree 927212ff>/tests/ent-g7-correcciones.browser.test.cjs:164:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la apertura espera al retorno anterior
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (<worktree 927212ff>/tests/ent-g7-correcciones.browser.test.cjs:179:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: G7-3 · aprobación de fachada por captura y variante; planta del edificio; otro proyecto; «Imágenes del proyecto»
+ok 5 - G7-3 · aprobación de fachada por captura y variante; planta del edificio; otro proyecto; «Imágenes del proyecto»
+  ---
+  duration_ms: 62299.315385
+  type: 'test'
+  ...
+# Subtest: G7 · movil-en · destino de la paleta, reapertura de Render y comprobaciones de la fachada nueva
+not ok 6 - G7 · movil-en · destino de la paleta, reapertura de Render y comprobaciones de la fachada nueva
+  ---
+  duration_ms: 3782.638143
+  type: 'test'
+  location: '<worktree 927212ff>/tests/ent-g7-correcciones.browser.test.cjs:260:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    la entrega de B queda intacta
+    + actual - expected
+    
+      [
+        {
+          id: 'pz_plben64roiqs',
+          projectId: 'prj_2b02c79c99214d8f9a7b65ba97e4586f',
+          title: 'Paleta de B',
+          versionCode: 'e33407d8'
+        },
+    +   {
+    +     id: 'pz_v66f5lt2c76h',
+    +     projectId: 'prj_2b02c79c99214d8f9a7b65ba97e4586f',
+    +     title: 'Proposed palette · Living Room',
+    +     versionCode: 'e33407d8'
+    +   }
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      id: 'pz_plben64roiqs'
+      title: 'Paleta de B'
+      projectId: 'prj_2b02c79c99214d8f9a7b65ba97e4586f'
+      versionCode: 'e33407d8'
+  actual:
+    0:
+      id: 'pz_plben64roiqs'
+      title: 'Paleta de B'
+      projectId: 'prj_2b02c79c99214d8f9a7b65ba97e4586f'
+      versionCode: 'e33407d8'
+    1:
+      id: 'pz_v66f5lt2c76h'
+      title: 'Proposed palette · Living Room'
+      projectId: 'prj_2b02c79c99214d8f9a7b65ba97e4586f'
+      versionCode: 'e33407d8'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<worktree 927212ff>/tests/ent-g7-correcciones.browser.test.cjs:282:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 3
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 108115.4367

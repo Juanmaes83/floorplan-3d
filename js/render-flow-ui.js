@@ -35,12 +35,12 @@
  // ofrece reescalado desde 2K y se dice.
  const SIZES=[{key:'hd',name:'HD',width:1600,height:900},{key:'2k',name:'2K',width:2560,height:1440}];
  const OUTPUTS=()=>[['capture',tx('Captura','Capture','截图'),tx('PNG del modelo','Model PNG','模型 PNG')],['blender',tx('Escena para Blender','Scene for Blender','Blender 场景'),'ZIP · GLB'],['ai',tx('Imagen con IA','AI image','AI 图片'),tx('Antes / después','Before / after','前 / 后')]];
- const SCOPE=()=>({project:tx('Proyecto','Project','项目'),level:tx('Planta','Level','楼层'),room:tx('Estancia','Room','房间'),free:tx('Vista libre','Free view','自由视图')});
+ const SCOPE=()=>({project:tx('Proyecto','Project','\u9879\u76ee'),level:tx('Planta','Level','\u697c\u5c42'),room:tx('Estancia','Room','\u623f\u95f4'),free:tx('Vista libre','Free view','\u81ea\u7531\u89c6\u56fe'),facade:tx('Fachada','Façade','\u7acb\u9762')});
  const ERR=e=>e?.message||String(e);
  const Cancelled=()=>Object.assign(Error('cancelled'),{cancelled:true});
 
  // ---------- estado ----------
- let restoring=false,saved=null,cards=[],sel=null,output='capture',env='studio',light='view',styleId='natural',size='hd',busy=false,op=null,epoch=0,lightApplied='view',returnFocus=null,adjusting=null,message='';
+ let restoration=null,saved=null,cards=[],sel=null,output='capture',env='studio',light='view',styleId='natural',size='hd',busy=false,op=null,epoch=0,lightApplied='view',returnFocus=null,adjusting=null,message='';
  const captures=new Map(),scenes=new Map();let captureSeq=0; // por tarjeta (clave estable: planta + parada)
  const dlg=el('dialog',undefined,document.body,'render-flow');dlg.id='renderFlowDialog';dlg.setAttribute('data-assistant-inline','');dlg.setAttribute('aria-labelledby','renderFlowTitle');
  {const l=document.createElement('link');l.rel='stylesheet';l.href='css/render-flow.css';document.head.append(l);}
@@ -62,6 +62,28 @@
     const pick=FloorPlanProjectVisual.automaticRoomIds({geometry:l.geometry,project:l.project,saved:kept});for(const roomId of pick.roomIds)selection.push({levelId:l.levelId,roomId});}
    const plan=Core.createBuilding(s.building,s.levels,app.entryId,selection);if(plan)return {plan,levels:s.levels};}
   return {plan:PV.plan(),levels:null};}
+ /* ENT-13 · «Fachada y acceso»: una tarjeta por fachada que el modelo demuestra (FloorPlanPresentationElevation, la
+    misma lectura que la Presentación), con una cámara exterior a la altura de los ojos, ligeramente oblicua, que encuadra
+    el ancho de la fachada y su planta baja. Sólo en una planta suelta (en un edificio, «Vista 3D actual» o «Ajustar»).
+    La cámara se calcula aquí, en el marco de la vista 3D (origen en el centro de la geometría, metros). */
+ const CARDINAL_EN={norte:'north',noreste:'north-east',este:'east',sureste:'south-east',sur:'south',suroeste:'south-west',oeste:'west',noroeste:'north-west'};
+ function lookQuat(pos,target){const f=norm3([target[0]-pos[0],target[1]-pos[1],target[2]-pos[2]]),r=norm3([-f[2],0,f[0]]),u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]];
+  const m00=r[0],m01=u[0],m02=-f[0],m10=r[1],m11=u[1],m12=-f[1],m20=r[2],m21=u[2],m22=-f[2],t=m00+m11+m22;let x,y,z,w;
+  if(t>0){const S=Math.sqrt(t+1)*2;w=S/4;x=(m21-m12)/S;y=(m02-m20)/S;z=(m10-m01)/S;}else if(m00>m11&&m00>m22){const S=Math.sqrt(1+m00-m11-m22)*2;w=(m21-m12)/S;x=S/4;y=(m01+m10)/S;z=(m02+m20)/S;}
+  else if(m11>m22){const S=Math.sqrt(1+m11-m00-m22)*2;w=(m02-m20)/S;x=(m01+m10)/S;y=S/4;z=(m12+m21)/S;}else{const S=Math.sqrt(1+m22-m00-m11)*2;w=(m10-m01)/S;x=(m02+m20)/S;y=(m12+m21)/S;z=S/4;}
+  return [x,y,z,w];}
+ function norm3(v){const l=Math.hypot(...v)||1;return v.map(x=>x/l);}
+ function facadePose(c){const G=app.geometry?.center;if(!G)return null;const f=c.frame,n=c.normalPlan,t=c.tangentPlan,fov=50,aspect=16/9,eye=1.6;
+  const dot=(p,v)=>p.x*v[0]+p.y*v[1],ft=dot(f.centerMm,t),fn=dot(c.centerMm||f.centerMm,n),pm={x:t[0]*ft+n[0]*fn,y:t[1]*ft+n[1]*fn}; // en el plano de la fachada (frame.centerMm es el centro del edificio)
+  const centre=[(pm.x-G.x)/1000,0,(pm.y-G.y)/1000],w=Math.max(1,f.widthMm/1000),h=Math.min(Math.max(2.4,f.heightMm/1000),4.2);
+  const tv=Math.tan(fov*Math.PI/360),d=Math.max(4,(w/2*1.12)/(tv*aspect),(h*.62)/tv);
+  const target=[centre[0],Math.min(h/2,eye),centre[2]],position=[centre[0]+n[0]*d+t[0]*d*.18,eye,centre[2]+n[1]*d+t[1]*d*.18];
+  return {position,target,fov,quaternion:lookQuat(position,target),aspect};}
+ function facadeCards(){const E=window.FloorPlanPresentationElevation;if(!E||((app.levelContext?.levels?.length??app.levelContext?.levels??1)>1))return [];
+  let d;try{d=E.derive({levels:[{levelId:activeLevel(),project:app.project,geometry:app.geometry,offsetMm:{x:0,y:0},elevationMm:0}],northOffsetDeg:app.project.site?.northOffsetDeg});}catch{return [];}
+  if(!d?.supported)return [];const rev=levelRev(activeLevel());
+  return d.candidates.map(c=>{const pose=facadePose(c);if(!pose)return null;const card=c.cardinal?(lang()==='es'?c.cardinal:CARDINAL_EN[c.cardinal]||c.cardinal):'';
+   return {key:'facade|'+c.id,stopId:c.id,stop:null,kind:'facade',facadeId:c.id,isDefault:c.id===d.defaultId,levelId:activeLevel(),levelName:'',roomId:null,label:tx('Fachada ','Façade ','\u7acb\u9762 ')+c.letter+(card?' · '+card:''),scope:'facade',revision:rev,projectId:app.project.id,pose:null,facadePose:pose,thumb:null,thumbRev:null};}).filter(Boolean).sort((a,b)=>b.isDefault-a.isDefault);} // la fachada principal (más huecos reales) primero
  function buildCards(){
   const src=source(),plan=src.plan;if(!plan)return [];
   const multi=(plan.levels?.length||0)>1;
@@ -92,7 +114,8 @@
   // Una cámara por tarjeta: la pose confirmada («Ajustar») o, si no se ajustó, la de su parada tal como se vio la primera
   // vez. Miniatura, PNG, ZIP (RUBIK_camera y referencia) y fuente de la IA usan exactamente esa pose.
   // presentationGo siempre: aplica el corte de muros y el encuadre de SU parada; después se fija la pose exacta.
-  if(c.kind!=='current'){await View3D.presentationGo(c.stop,true);await nextFrame();if(!c.pose&&!c.goPose){await settle();alive(my);c.goPose=View3D.presentationPose();}}
+  if(c.kind==='facade'){const ov=cards.find(x=>x.kind==='overview');if(ov)await View3D.presentationGo(ov.stop,true);await nextFrame();if(!c.goPose)c.goPose=c.facadePose;} // ENT-13: muros completos (vista general) y la cámara exterior
+  else if(c.kind!=='current'){await View3D.presentationGo(c.stop,true);await nextFrame();if(!c.pose&&!c.goPose){await settle();alive(my);c.goPose=View3D.presentationPose();}}
   const want=cameraOf(c);for(let i=0;i<3;i++){View3D.presentationRestorePose(want);await nextFrame();if(samePose(View3D.presentationPose(),want))break;}
   await nextFrame();await settle();alive(my);}
  async function ambience(my){
@@ -107,7 +130,12 @@
  // ---------- abrir y volver ----------
  async function open(opts={}){
   if(dlg.open||adjusting)return false;
-  returnFocus=opts.returnFocus||document.activeElement;const my=++epoch;message='';
+  const focus=opts.returnFocus||document.activeElement,entry=app.entryId,level=activeLevel(),area=window.FloorPlanProfessionalUI?.area;
+  // A queued close can still be returning the viewer to 2D. Let it finish before taking control for a new view.
+  if(saved&&!restoration)await new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));
+  if(restoration)await restoration;
+  if(dlg.open||adjusting||entry!==app.entryId||level!==activeLevel()||area!==window.FloorPlanProfessionalUI?.area)return false;
+  returnFocus=focus;const my=++epoch;message='';
   const mode=presenting()?'presentation':'editor';
   saved={origin:opts.origin||'viewer',mode,onReturn:opts.onReturn||null,viewMode:app.viewMode,env:window.View3D?.environment3D,entryId:app.entryId,levelId:activeLevel(),state:null,view:null,pose:null,
    light:window.View3D?.presentationLight?.preset||'off',suspended:!!window.View3D?.suspended,area:window.FloorPlanProfessionalUI?.area,request:opts.stopId||null,note:opts.note||''};
@@ -124,6 +152,7 @@
    saved.pose=pose;
    if(mode==='presentation')saved.view=View3D.presentationViewState();else saved.state=View3D.presentationCapture();
    cards=buildCards();
+   cards.push(...facadeCards());
    cards.push({key:'current',stopId:null,kind:'current',levelId:activeLevel(),levelName:(app.levelContext?.levels||1)>1?app.levelContext.levelName:'',roomId:null,label:tx('Vista 3D actual','Current 3D view','当前三维视图'),scope:'free',revision:levelRev(activeLevel()),projectId:app.project.id,pose,thumb:thumb.dataUrl,thumbRev:levelRev(activeLevel())});
    sel=pick(saved.request)||cards[0];
    if(saved.request&&!pick(saved.request))message=tx('Este tramo no tiene una vista asociada que se pueda comprobar: elige una vista.','This part has no view that can be verified: choose a view.','此片段没有可验证的视图：请选择视图。');
@@ -155,11 +184,11 @@
   try{if(s.suspended&&window.FloorPlanProfessionalUI?.area===s.area)View3D.setSuspended(true);}catch{}
   return s;}
  // «restoring»: el visor vuelve a su planta, vista, luz y suspensión de origen; al terminar, el foco vuelve al botón de origen.
- dlg.addEventListener('close',()=>{if(adjusting)return;restoring=true;restore().then(s=>{
+ dlg.addEventListener('close',()=>{if(adjusting||!saved)return;restoration=restore().then(s=>{
   // Si el profesional abrió otro proyecto mientras tanto, se respeta esa navegación: ni se vuelve al vídeo ni al botón del anterior.
   const moved=!!s&&app.entryId!==s.entryId;
   if(!moved&&returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
-  dlg.dispatchEvent(new CustomEvent('rubik:render-flow-restored',{detail:{moved}}));if(!moved)try{s?.onReturn?.();}catch{}}).finally(()=>{restoring=false;});});
+  dlg.dispatchEvent(new CustomEvent('rubik:render-flow-restored',{detail:{moved}}));if(!moved)try{s?.onReturn?.();}catch{}}).finally(()=>{restoration=null;});});
 
  // ---------- operaciones (una a la vez sobre el visor) ----------
  const status=t=>{const s=dlg.querySelector('#renderFlowStatus');if(s)s.textContent=t||'';};
@@ -223,7 +252,7 @@
    b.onclick=()=>onPick(k);b.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const j=(i+d+list.length)%list.length;onPick(list[j][0]);requestAnimationFrame(()=>document.getElementById(`renderFlow-${name}-${list[j][0]}`)?.focus());};});
   return g;}
  function cardBadge(c,map){const st=cardState(c,map);
-  return st==='stale'?tx('Cambió la revisión: vuelve a capturar','Revision changed: capture again','版本已更改：请重新捕获'):st==='missing'?tx('Falta capturar','Not captured yet','尚未捕获'):c.pose&&c.kind!=='current'?tx('Encuadre ajustado','Framing adjusted','已调整取景'):tx('Captura real','Real capture','真实截图');}
+  return st==='stale'?tx('Cambió la revisión: vuelve a capturar','Revision changed: capture again','\u7248\u672c\u5df2\u66f4\u6539\uff1a\u8bf7\u91cd\u65b0\u6355\u83b7'):st==='missing'?tx('Falta capturar','Not captured yet','\u5c1a\u672a\u6355\u83b7'):c.kind==='facade'&&!c.pose?tx('Fachada del modelo','Model façade','\u6a21\u578b\u7acb\u9762'):c.pose&&c.kind!=='current'?tx('Encuadre ajustado','Framing adjusted','\u5df2\u8c03\u6574\u53d6\u666f'):tx('Captura real','Real capture','\u771f\u5b9e\u622a\u56fe');}
  function paintCard(c){const n=dlg.querySelector(`.render-flow-card[data-key="${CSS.escape(c.key)}"]`);if(!n)return;const map=revisions();const im=n.querySelector('img');if(im&&c.thumb)im.src=c.thumb;const bd=n.querySelector('.render-flow-badge');if(bd){bd.textContent=cardBadge(c,map);bd.dataset.state=cardState(c,map);}n.dataset.state=cardState(c,map);}
  function choose(c){if(c===sel)return;sel=c;draw();focusSelected(true);}
  function draw(msg=''){
@@ -303,7 +332,8 @@
   const ext=el('div',undefined,out,'render-flow-external');el('h4',tx('Para otro proveedor (local)','For another provider (local)','用于其他服务商（本地）'),ext);
   el('p',tx('Descarga la vista limpia y copia las instrucciones: proyecto, revisión, cámara, estilo y «conservar la geometría». No se envía nada.','Download the clean view and copy the instructions: project, revision, camera, style and «keep the geometry». Nothing is sent.','下载纯净视图并复制说明。不发送任何内容。'),ext,'render-flow-note');
   const cp=btn(tx('Copiar instrucciones','Copy instructions','复制说明'),ext,'renderFlowCopy');cp.disabled=!ok;cp.onclick=copyInstructions;
-  const pre=el('pre',instructions(cap),ext,'render-flow-instructions');pre.id='renderFlowInstructions';pre.hidden=true;}
+  const pre=el('pre',instructions(cap),ext,'render-flow-instructions');pre.id='renderFlowInstructions';pre.hidden=true;
+  facadePanel(out,cap,ok);}
  function drawScene(out,map){
   el('h4',tx('Escena para Blender','Scene for Blender','Blender 场景'),out);
   const sc=scenes.get(sel.key),ok=sc&&fresh(sc,map);
@@ -333,7 +363,7 @@
    const key0=sel.key,frozen={entryId:cap.identity.entryId,projectId:cap.identity.projectId,levelId:cap.levelId,revision:cap.revision,captureId:cap.id};
    // Identidad congelada: la comprueba el diálogo de IA al confirmar el envío y al recibir la respuesta.
    const isCurrent=()=>app.entryId===frozen.entryId&&projectOfLevel(frozen.levelId)===frozen.projectId&&levelRev(frozen.levelId)===frozen.revision&&captures.get(key0)?.id===frozen.captureId;
-   const v={id:aiKey(cap),label:sel.label+(sel.levelName?' · '+sel.levelName:''),dataUrl:cap.dataUrl,revision:cap.identity.revision,levelId:cap.levelId,stopId:cap.identity.stopId,captureId:cap.id,takenAt:cap.takenAt,isCurrent};
+   const v={id:aiKey(cap),label:sel.label+(sel.levelName?' · '+sel.levelName:''),...(exterior(sel)?{scene:'facade'}:{}),dataUrl:cap.dataUrl,revision:cap.identity.revision,levelId:cap.levelId,stopId:cap.identity.stopId,captureId:cap.id,takenAt:cap.takenAt,isCurrent};
    const ai=document.getElementById('aiRenderDialog');dlg.close();adjusting=null;
    // Un solo diálogo activo: Render se cierra sin restaurar mientras la IA está abierta y vuelve igual al cerrarla.
    holdForAI(ai,v);};
@@ -342,7 +372,71 @@
   const rs=(window.FloorPlanAIRender?.results||[]).filter(r=>r.viewId===aiKey(cap));
   if(!rs.length)el('p',tx('Después: aún no hay imagen con IA para esta vista.','After: no AI image for this view yet.','后：此视图尚无 AI 图片。'),cmp,'render-flow-note').id='renderFlowAIEmpty';
   for(const r of rs){const f=el('figure',undefined,cmp,'is-ai');const im=el('img',undefined,f);im.src=r.image;im.alt=tx('Imagen con IA (orientativa)','AI image (orientative)','AI 图片（参考）');
-   el('figcaption',tx('Después · Imagen con IA · orientativa · ','After · AI image · orientative · ','后 · AI 图片 · 参考 · ')+(RubikRenderStyles.label(r.style,lang())||r.style)+' · '+tx('origen: captura de ','source: capture of ','来源：')+r.label+' (r. '+cap.identity.revision+') · '+tx('permiso: tu código y tu confirmación de envío','permission: your code and your sending consent','许可：你的代码和发送确认'),f).className='render-flow-ai-caption';}}
+   el('figcaption',tx('Después · Imagen con IA · orientativa · ','After · AI image · orientative · ','\u540e · AI \u56fe\u7247 · \u53c2\u8003 · ')+(RubikRenderStyles.label(r.style,lang())||r.style)+' · '+tx('origen: captura de ','source: capture of ','\u6765\u6e90\uff1a')+r.label+' (r. '+cap.identity.revision+') · '+tx('permiso: tu código y tu confirmación de envío','permission: your code and your sending consent','\u8bb8\u53ef\uff1a\u4f60\u7684\u4ee3\u7801\u548c\u53d1\u9001\u786e\u8ba4'),f).className='render-flow-ai-caption';}
+  facadePanel(out,cap,ok);}
+ // ---------- ENT-13 · Fachada y acceso para el cliente ----------
+ // Una vista exterior es una tarjeta de fachada o la «Vista 3D actual» marcada como exterior por el profesional.
+ // Editorial choices (exterior, framing, title, note, what the client sees, priority) per project and view; the seven
+ // checks per EXACT output: the capture and the variant the professional saw. A new capture or a new variant starts
+ // with them pending; going back to the same output finds them as they were; another project never shares them.
+ const facadeState=new Map(),facadeApproval=new Map(),facadeSeen=new Map();
+ const fKey=c=>(app.entryId||'')+'|'+c.key;
+ const resultId=r=>r?[r.generatedAt||'',r.style||'',r.model||''].join('|'):null;
+ const outputKey=(cap,r)=>aiKey(cap)+'|'+(r?resultId(r):'model');
+ const exterior=c=>!!c&&(c.kind==='facade'||(c.kind==='current'&&facadeState.get(fKey(c))?.exterior===true));
+ const FRAMINGS=()=>[['facade',tx('Fachada','Façade','\u7acb\u9762')],['shopfront',tx('Escaparate','Shop window','\u6a71\u7a97')],['access',tx('Acceso','Access','\u5165\u53e3')],['office',tx('Fachada de oficinas','Office façade','\u529e\u516c\u7acb\u9762')]];
+ const CHECKS=()=>[['light',tx('Luz: coherente con la hora y el entorno, sin sombras imposibles','Light: consistent with the time and setting, no impossible shadows','\u5149\u7ebf')],
+  ['finish',tx('Acabado: materiales de fachada verosímiles y sin inventar','Finish: plausible façade materials, nothing invented','\u9970\u9762')],
+  ['form',tx('Forma: el volumen y las alineaciones son las del modelo','Form: volume and alignments are those of the model','\u5f62\u4f53')],
+  ['openings',tx('Huecos: puertas, ventanas y escaparates en su sitio y con su tamaño','Openings: doors, windows and shop windows in place and at their size','\u6d1e\u53e3')],
+  ['scale',tx('Escala: proporciones y alturas del modelo','Scale: the model\'s proportions and heights','\u6bd4\u4f8b')],
+  ['signs',tx('Rótulos existentes: ni inventados ni borrados','Existing signs: neither invented nor removed','\u62db\u724c')],
+  ['pavement',tx('Relación con la acera: cota de acceso y encuentro con el suelo','Relation to the pavement: entrance level and meeting with the ground','\u4eba\u884c\u9053')]];
+ function facadePanel(out,cap,ok){
+  if(!sel||(sel.kind!=='facade'&&sel.kind!=='current'))return;
+  const st=facadeState.get(fKey(sel))||{exterior:sel.kind==='facade',framing:'facade',title:'',caption:'',show:'both',priority:true};facadeState.set(fKey(sel),st);
+  const box=el('section',undefined,out,'render-flow-facade');box.id='renderFlowFacade';box.setAttribute('aria-labelledby','renderFlowFacadeTitle');
+  el('h4',tx('Fachada y acceso para el cliente','Façade and access for the client','\u5ba2\u6237\u7acb\u9762\u4e0e\u5165\u53e3'),box).id='renderFlowFacadeTitle';
+  if(sel.kind==='current'){const l=el('label',undefined,box,'render-flow-check'),cb=el('input',undefined,l);cb.type='checkbox';cb.id='renderFlowExterior';cb.checked=st.exterior;el('span',tx(' Es una vista exterior (fachada, escaparate o acceso)',' This is an exterior view (façade, shop window or access)',' \u5916\u90e8\u89c6\u56fe'),l);cb.onchange=()=>{st.exterior=cb.checked;draw();};
+   if(!st.exterior)return;}
+  if(!cap||!ok){el('p',cap?tx('La captura es de otra revisión: vuelve a capturar para preparar la fachada.','The capture is from another revision: capture again to prepare the façade.','\u8bf7\u91cd\u65b0\u6355\u83b7'):tx('Captura la vista para compararla y añadirla a la entrega.','Capture the view to compare it and add it to the delivery.','\u8bf7\u5148\u6355\u83b7'),box,'render-flow-note');return;}
+  const rs=(window.FloorPlanAIRender?.results||[]).filter(r=>r.viewId===aiKey(cap)),r=rs.at(-1)||null;
+  const out0=outputKey(cap,r),prev=facadeSeen.get(fKey(sel));if(!facadeApproval.has(out0))facadeApproval.set(out0,{});const checks=facadeApproval.get(out0);facadeSeen.set(fKey(sel),out0);
+  box.dataset.output=out0;
+  if(prev&&prev!==out0&&Object.values(facadeApproval.get(prev)||{}).some(Boolean)&&!Object.values(checks).some(Boolean))
+   el('p',tx('Captura o variante nueva: las comprobaciones eran de la imagen anterior. Revísalas otra vez para esta.','New capture or variant: the checks were for the previous image. Review them again for this one.','\u8bf7\u91cd\u65b0\u68c0\u67e5'),box,'render-flow-note render-flow-recheck').id='renderFlowFacadeRecheck';
+  el('p',tx(`Misma cámara, planta y revisión: «Vista del modelo» es la captura real; «Render orientativo» es la imagen con IA generada desde esa misma captura (r. ${cap.identity.revision}).`,`Same camera, level and revision: «Model view» is the real capture; «Indicative render» is the AI image generated from that same capture (r. ${cap.identity.revision}).`,'\u540c\u4e00\u76f8\u673a'),box,'render-flow-note');
+  const cmp=el('div',undefined,box,'render-flow-compare render-flow-facade-compare');cmp.id='renderFlowFacadeCompare';
+  const f0=el('figure',undefined,cmp,'is-real');const i0=el('img',undefined,f0);i0.src=cap.dataUrl;i0.alt='';el('figcaption',tx('Vista del modelo · captura real · ','Model view · real capture · ','\u6a21\u578b\u89c6\u56fe · ')+camText(cap.pose),f0);
+  if(r){const f1=el('figure',undefined,cmp,'is-ai');const i1=el('img',undefined,f1);i1.src=r.image;i1.alt='';el('figcaption',tx('Render orientativo · ','Indicative render · ','\u53c2\u8003\u6e32\u67d3 · ')+(RubikRenderStyles.label(r.style,lang())||r.style)+(r.model?' · '+r.model:''),f1);}
+  else el('p',tx('Aún no hay render de esta captura: puedes añadir sólo la vista del modelo o generar el render en «Imagen con IA».','There is no render of this capture yet: you can add only the model view or generate the render in «AI image».','\u5c1a\u65e0\u6e32\u67d3'),cmp,'render-flow-note').id='renderFlowFacadeNoRender';
+  const form=el('div',undefined,box,'render-flow-facade-form');
+  const fl=el('label',undefined,form);el('span',tx('Qué muestra','What it shows','\u5185\u5bb9'),fl);const fs=el('select',undefined,fl);fs.id='renderFlowFacadeFraming';for(const [k,t] of FRAMINGS())el('option',t,fs).value=k;fs.value=st.framing;
+  const tl=el('label',undefined,form);el('span',tx('Título para el cliente','Title for the client','\u6807\u9898'),tl);const ti=el('input',undefined,tl);ti.id='renderFlowFacadeTitleInput';ti.maxLength=90;
+  const auto=()=>sel.kind==='facade'&&st.framing==='facade'?sel.label:FRAMINGS().find(x=>x[0]===st.framing)[1]+(sel.kind==='facade'?' · '+sel.label:'');ti.value=st.title||auto();ti.oninput=()=>{st.title=ti.value;};fs.onchange=()=>{const was=auto();st.framing=fs.value;if(!st.title||st.title===was){st.title='';ti.value=auto();}};
+  const cl=el('label',undefined,form,'is-wide');el('span',tx('Nota para el cliente (opcional)','Note for the client (optional)','\u5907\u6ce8'),cl);const ci=el('input',undefined,cl);ci.id='renderFlowFacadeCaption';ci.maxLength=240;ci.value=st.caption;ci.oninput=()=>{st.caption=ci.value;};
+  const fsx=el('fieldset',undefined,box,'render-flow-facade-checks');el('legend',tx('Antes de aprobar, comprueba','Before approving, check','\u6279\u51c6\u524d\u8bf7\u68c0\u67e5'),fsx);
+  for(const [k,t] of CHECKS()){const l=el('label',undefined,fsx,'render-flow-check'),cb=el('input',undefined,l);cb.type='checkbox';cb.dataset.facadeCheck=k;cb.checked=!!checks[k];el('span',' '+t,l);cb.onchange=()=>{checks[k]=cb.checked;paint();};}
+  const sh=el('fieldset',undefined,box,'render-flow-facade-show');el('legend',tx('Qué ve el cliente','What the client sees','\u5ba2\u6237\u770b\u5230'),sh);
+  if(!r&&st.show!=='model')st.show='model';
+  for(const [k,t] of [['both',tx('Las dos imágenes, etiquetadas','Both images, labelled','\u4e24\u5f20')],['render',tx('Sólo el render orientativo','Only the indicative render','\u4ec5\u6e32\u67d3')],['model',tx('Sólo la vista del modelo','Only the model view','\u4ec5\u6a21\u578b')]]){
+   const l=el('label',undefined,sh,'render-flow-check'),rb=el('input',undefined,l);rb.type='radio';rb.name='renderFlowFacadeShow';rb.value=k;rb.id='renderFlowFacadeShow-'+k;rb.checked=st.show===k;rb.disabled=k!=='model'&&!r;el('span',' '+t,l);rb.onchange=()=>{st.show=k;};}
+  const pl=el('label',undefined,box,'render-flow-check'),pc=el('input',undefined,pl);pc.type='checkbox';pc.id='renderFlowFacadePriority';pc.checked=st.priority;el('span',tx(' Primero en la galería del cliente (Fachada y acceso)',' First in the client gallery (Façade and access)',' \u4f18\u5148'),pl);pc.onchange=()=>{st.priority=pc.checked;};
+  const row=el('div',undefined,box,'render-flow-actions');const add=btn(tx('Aprobar y añadir a la entrega','Approve and add to the delivery','\u6279\u51c6\u5e76\u52a0\u5165\u4ea4\u4ed8'),row,'renderFlowFacadeAdd','btn primary');
+  const msg=el('p','',box,'render-flow-note');msg.id='renderFlowFacadeStatus';msg.setAttribute('role','status');
+  function paint(){const missing=CHECKS().filter(([k])=>!checks[k]).length;box.dataset.approval=missing?'pending':'approved';add.disabled=busy||missing>0||!window.FloorPlanDeliveryPiecesUI;
+   msg.textContent=missing?tx(`Faltan ${missing} comprobaciones para poder aprobar.`,`${missing} checks left before approving.`,`${missing}`):tx('Comprobado. Al aprobar, la pieza va a la entrega de este proyecto (D3 · Cliente · Revisar el dossier).','Checked. On approval, the piece goes to this project\'s delivery (D3 · Client · Review the dossier).','\u5df2\u68c0\u67e5');}
+  paint();
+  add.onclick=async()=>{if(!vigent(cap)){draw(STALE_DL());return;}
+   if(projectOfLevel(cap.levelId)!==app.project.id||cap.levelId!==activeLevel()){msg.textContent=tx('Abre esa planta para añadir su fachada a la entrega.','Open that level to add its façade to the delivery.','\u8bf7\u6253\u5f00\u8be5\u697c\u5c42');return;}
+   const r2=(window.FloorPlanAIRender?.results||[]).filter(x=>x.viewId===aiKey(cap)).at(-1)||null;
+   if(outputKey(cap,r2)!==out0){draw();return;} // another variant arrived: its checks start pending
+   if(st.show!=='model'&&!r2){msg.textContent=tx('No hay render de esta captura.','There is no render of this capture.','\u65e0\u6e32\u67d3');return;}
+   add.disabled=true;msg.textContent=tx('Añadiendo a la entrega…','Adding to the delivery…','\u6b63\u5728\u52a0\u5165…');
+   try{const images=[{blob:cap.clean,role:'model-capture',width:cap.width,height:cap.height}];if(r2)images.push({dataUrl:r2.image,role:'render-provider',model:r2.model||'',style:r2.style||'',generatedAt:r2.generatedAt||'',scene:r2.scene||null});
+    const piece=await FloorPlanDeliveryPiecesUI.add({kind:'facade',title:(ti.value||auto()).trim(),caption:ci.value.trim(),framing:st.framing,view:{key:sel.key,label:sel.label,stopId:sel.stopId},checks:{...checks},source:{captureId:cap.id,resultId:resultId(r2)},show:r2?st.show:'model',priority:st.priority,images});
+    box.dataset.lastPiece=piece.id;msg.textContent=tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Fachada y acceso».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Façade and access».','\u5df2\u52a0\u5165');window.toast?.(tx('Fachada añadida a la entrega.','Façade added to the delivery.','\u5df2\u52a0\u5165'),3000);}
+   catch(e){msg.textContent=ERR(e);add.disabled=false;}};}
  // La clave identifica la CAPTURA efectiva (cada captura, también tras reencuadrar, tiene su propio id y su antes/después).
  const aiKey=cap=>`render|${cap.identity.entryId}|${cap.levelId||'-'}|${cap.identity.stopId||'current'}|${cap.identity.revision}|${cap.id}`;
  function holdForAI(ai,v){
@@ -387,7 +481,7 @@
  window.addEventListener('floorplan-presentation-started',mountPresentation);
  document.addEventListener('rubik:languagechange',()=>{const b=document.getElementById('renderFlowOpen3d');if(b)b.textContent=tx('Render…','Render…','渲染…');mountPresentation();if(dlg.open&&!busy)draw();});
  window.RubikRenderFlow=Object.freeze({open,close:()=>{if(dlg.open)dlg.close();},
-  get state(){const map=saved?revisions():null;return {open:dlg.open,restoring:restoring||(!dlg.open&&!!saved&&!adjusting),busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
+  get state(){const map=saved?revisions():null;return {open:dlg.open,restoring:!!restoration||(!dlg.open&&!!saved&&!adjusting),busy,origin:saved?.origin||null,mode:saved?.mode||null,output,env,light,style:styleId,size,
    selected:sel&&{key:sel.key,stopId:sel.stopId,levelId:sel.levelId,label:sel.label,scope:sel.scope,revision:code(sel.revision),pose:sel.pose||null},
    cards:cards.map(c=>({key:c.key,stopId:c.stopId,roomId:c.roomId,levelId:c.levelId,levelName:c.levelName,label:c.label,scope:c.scope,state:map?cardState(c,map):null,adjusted:!!c.pose&&c.kind!=='current'})),
    capture:(c=>c&&{cleanName:c.cleanName,deliveryName:c.deliveryName,width:c.width,height:c.height,deliveryWidth:c.deliveryWidth,deliveryHeight:c.deliveryHeight,identity:{...c.identity,revisionFull:undefined},pose:c.pose,current:map?fresh(c,map):false,aiKey:aiKey(c)})(sel&&captures.get(sel.key))||null,
