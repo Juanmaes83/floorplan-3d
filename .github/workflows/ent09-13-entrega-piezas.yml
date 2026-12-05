@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: '22.13.0'
       - name: Syntax
-        run: for f in js/delivery-pieces-core.js js/delivery-pieces-ui.js js/palette-reference-ui.js js/render-flow-ui.js js/ai-render-ui.js api/render.js tests/ent*.cjs; do node --check "$f"; done
+        run: for f in js/delivery-pieces-core.js js/delivery-pieces-ui.js js/palette-reference-ui.js js/render-flow-ui.js js/ai-render-ui.js js/project-dossier-ui.js api/render.js tests/ent*.cjs; do node --check "$f"; done
       - name: Pure cores (delivery pieces, exterior render scene)
         run: node --test --test-concurrency=1 tests/delivery-pieces-core.test.cjs tests/ent13-render-scene.test.cjs
       - name: Chromium
@@ -41,3 +41,5 @@ jobs:
         env:
           QA_ALL: '1'
         run: node --test --test-concurrency=1 tests/ent09-paleta-entrega.browser.test.cjs tests/ent13-fachada-entrega.browser.test.cjs tests/ent-qa-paleta-fachada.browser.test.cjs
+      - name: G7 targeted regressions (project switch while saving, palette revision, façade approval per output)
+        run: node --test --test-concurrency=1 tests/ent-g7-correcciones.browser.test.cjs
