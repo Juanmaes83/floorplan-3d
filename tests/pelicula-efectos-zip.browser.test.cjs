@@ -59,8 +59,10 @@ test('ZIP = efecto, perfil y revisión elegidos: dos descargas, edición entre e
  check('3 · y la interfaz lo dice',C.film?.state==='dropped'&&/proyecto cambió/.test(C.film.text),C.film);
  check('3 · la revisión exportada es la editada',C.manifest.source.observedProjectSha256!==A.manifest.source.observedProjectSha256,null);
  // 4 · cerrar el diálogo de exportación sin preparar y volver a «Escena para Blender»
- await choose(page,'pieza-a-pieza','revision');await go(page);await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#sceneExportDialog[open]'));
+ await choose(page,'pieza-a-pieza','revision');await go(page);
  const studio=await page.evaluate(async () => {
+  // El evento nativo close se entrega después de iniciar la preparación por estancia.
+  document.querySelector('#sceneExportDialog').close();
   const view={projectId:FloorPlanApp.project.id,levelId:FloorPlanApp.levelContext?.activeLevelId??null,stopId:'rom_living',roomId:'rom_living',scope:'room',view:'Salón',revision:'regresion-p12'};
   await RubikSceneExport.prepare({selection:view});
   return RubikSceneExport.result?.manifest;
@@ -68,6 +70,13 @@ test('ZIP = efecto, perfil y revisión elegidos: dos descargas, edición entre e
  check('4 · Render por estancia conserva vista y revisión y no hereda la película pendiente',
   studio?.selection?.roomId==='rom_living'&&studio.selection.revision==='regresion-p12'&&!studio.film&&!studio.files['rubik-entorno.json']&&!studio.files['rubik-ortofoto.jpg'],
   {selection:studio?.selection,film:studio?.film||null});
+ const cancelled=await page.evaluate(async selection=>{
+  const pending=RubikSceneExport.prepare({selection});
+  RubikSceneExport.cancelSelection();
+  await pending;
+  return {state:RubikSceneExport.state,hasResult:!!RubikSceneExport.result};
+ },studio.selection);
+ check('4 · Render puede cancelar su propia preparación',cancelled.state==='cancelled'&&!cancelled.hasResult,cancelled);
  await page.evaluate(()=>window.RubikSceneExport.open());
  check('4 · al volver, la elección sigue y se ve',(await page.locator('#sceneExportFilm').getAttribute('data-film'))==='pending'&&/Pieza a pieza/.test(await page.locator('#sceneExportFilm').textContent()),await page.locator('#sceneExportFilm').textContent());
  const D4=await prepareAndDownload(page,'D-cerrar-y-volver');

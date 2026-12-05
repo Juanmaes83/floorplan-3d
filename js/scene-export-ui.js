@@ -17,7 +17,7 @@
  const actions=el('div',{class:'se-actions'},wrap),primary=el('button',{type:'button',class:'btn primary',id:'sePrimary'},actions),secondary=el('button',{type:'button',class:'btn',id:'seSecondary'},actions);
  const prepareAgain=el('button',{type:'button',class:'btn',hidden:''},actions);
  prepareAgain.onclick=()=>prepare();
- let state='idle',abort=null,result=null,error=null;
+ let state='idle',abort=null,selectionExport=false,result=null,error=null;
  const stage={loading:tx('Esperando a que la vista 3D termine de cargar los muebles…','Waiting for the 3D view to finish loading furniture…','等待 3D 视图加载完家具…'),moving:tx('Esperando a que termine el movimiento de cámara o puertas…','Waiting for the camera or doors to stop moving…','等待相机或门停止移动…'),settling:tx('Comprobando que la escena está estable…','Checking that the scene is stable…','正在确认场景已稳定…')};
 
  // «Entregar» suspende el visor detrás del área. Cederlo solo durante la operación del diálogo.
@@ -98,6 +98,7 @@
  let scriptBytes;async function script(){if(scriptBytes!==undefined)return scriptBytes;try{const r=await fetch('scripts/interop/blender-scene-import.py',{cache:'no-store'});scriptBytes=r.ok?new Uint8Array(await r.arrayBuffer()):null;}catch{scriptBytes=null;}if(scriptBytes&&!new TextDecoder().decode(scriptBytes.subarray(0,64)).startsWith(SPDX))scriptBytes=null;/* nunca una página de error servida en su lugar */return scriptBytes;}
  async function prepare(opts={}){
   if(state==='working')return;if(!is3d()){set('no3d');return;}
+  selectionExport=!!opts.selection;
   abort=new AbortController();result=null;error=null;set('working');status.textContent=stage.settling;
   try{
    const project=app.project,entry=app.entryId,level=app.levelContext?.activeLevelId??null;
@@ -122,8 +123,9 @@
    result={manifest,bytes:pkg.bytes,name:pkg.name,record,stillCurrent};
    const usedFilm=film?filmTake():null;set('ready');siteNote(site);filmNote();if(usedFilm){const n=document.getElementById('sceneExportFilm');const en=typeof LANG==='string'&&LANG==='en';n.hidden=false;n.dataset.film='included';n.textContent=(en?'Film script included: ':'Guion de la película incluido: ')+usedFilm.effect+' · '+(en?'profile ':'perfil ')+usedFilm.profile;}primary.focus();
   }catch(e){if(e.code==='CANCELLED'){set('cancelled');}else{error=explain(e);set('error');}primary.focus();}
-  finally{abort=null;filmTaken=null;}
+  finally{abort=null;selectionExport=false;filmTaken=null;}
  }
+ function cancelSelection(){if(selectionExport)abort?.abort();}
  // «Desde el paisaje» (claude/pelicula-efectos): entorno del emplazamiento (terreno MDT05 + ortofoto PNOA de esta sesión) si el
  // proyecto lo tiene. Sin emplazamiento no se añade nada. La parcela catastral (licencia restringida) nunca se exporta.
  // Guion del efecto elegido en Entregar → Vídeo (si se llegó desde allí); se consume una vez.
@@ -150,7 +152,8 @@
   const url=URL.createObjectURL(result.bytes),a=el('a',{href:url,download:result.name},document.body);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   status.textContent=tx('Descarga iniciada: ','Download started: ','已开始下载：')+result.name;
  }
- dlg.addEventListener('close',()=>{abort?.abort();});
+ // A queued native close belongs to this dialog. Render owns cancellation of its selection.
+ dlg.addEventListener('close',()=>{if(!dlg.open&&!selectionExport)abort?.abort();});
  dlg.addEventListener('cancel',e=>{if(state==='working'){e.preventDefault();abort?.abort();}});
  // Película pendiente (elegida en Entregar → Vídeo): se ve en este diálogo; sigue vigente si se cierra sin preparar.
  function filmNote(){const en=typeof LANG==='string'&&LANG==='en',P=window.RubikPeliculaEfectos,l=P?._last;let n=document.getElementById('sceneExportFilm');
@@ -170,5 +173,5 @@
   // M03 · segundo paso del mismo recorrido: revisar el render hecho en Blender y preparar la entrega.
   const r=el('button',{type:'button',class:'btn',id:'blenderReviewOpen'},card,tx('Revisar render…','Review render…','审阅渲染…'));r.onclick=()=>window.RubikBlenderReview?.open();};
  let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;addCard();});}).observe(document.body,{childList:true,subtree:true});addCard();
- window.RubikSceneExport=Object.freeze({open,prepare,get state(){return state;},get result(){return result&&{manifest:result.manifest,record:result.record,name:result.name,size:result.bytes.size};},bytes:async()=>result&&new Uint8Array(await result.bytes.arrayBuffer())});
+ window.RubikSceneExport=Object.freeze({open,prepare,cancelSelection,get state(){return state;},get result(){return result&&{manifest:result.manifest,record:result.record,name:result.name,size:result.bytes.size};},bytes:async()=>result&&new Uint8Array(await result.bytes.arrayBuffer())});
 })();
