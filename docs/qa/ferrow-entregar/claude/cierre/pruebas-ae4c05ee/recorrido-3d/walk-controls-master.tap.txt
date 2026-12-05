@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900
+ok 1 - desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900
+  ---
+  duration_ms: 47805.716846
+  type: 'test'
+  ...
+# Subtest: desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900
+ok 2 - desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900
+  ---
+  duration_ms: 38164.843088
+  type: 'test'
+  ...
+# Subtest: phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844
+ok 3 - phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844
+  ---
+  duration_ms: 43038.38732
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 1440x900
+ok 4 - entry panel and pointer refusal 1440x900
+  ---
+  duration_ms: 10609.327803
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 390x844
+ok 5 - entry panel and pointer refusal 390x844
+  ---
+  duration_ms: 7127.244247
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 844x390
+ok 6 - entry panel and pointer refusal 844x390
+  ---
+  duration_ms: 6964.928738
+  type: 'test'
+  ...
+# Subtest: 844x390 with mouse: only instructions that work with that input
+ok 7 - 844x390 with mouse: only instructions that work with that input
+  ---
+  duration_ms: 8598.221393
+  type: 'test'
+  ...
+# Subtest: 844x390 with touch: only instructions that work with that input
+ok 8 - 844x390 with touch: only instructions that work with that input
+  ---
+  duration_ms: 9816.580274
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 172385.71872

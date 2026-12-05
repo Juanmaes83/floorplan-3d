@@ -136,13 +136,31 @@ Nota de procedencia: la corrección de `ae4c05ee` (solo `index.html`, +5/−1) s
 
 Pruebas puras sobre `ae4c05ee` (cobertura de la CI, Presupuestar, opciones de la propuesta, propuesta, entrega de obra, maqueta, identidad del proyecto y notas de revisión; 13 archivos): **109/109**, código 0 ([registro](pruebas-ae4c05ee/puros.txt)).
 
-### Recorrido con 3D (`walk`, `walk-controls`), master frente a la candidata
+### Recorrido con 3D (`walk`, `walk-controls`), master frente a la candidata ([`recorrido-3d/`](pruebas-ae4c05ee/recorrido-3d/))
 
-**En curso** (se añade al terminar).
+Las dos pruebas solo corren con `THREE_LOCAL_DIR` (como en `nav3d-pro-v1`). Como la candidata toca el bloqueo del puntero, se ejecutaron sobre `master@133c3a09` y sobre la candidata (`942011da`, mismo código que `ae4c05ee`), y se compararon con el comparador del repositorio (`scripts/qa/compare-walk-controls.cjs`).
 
-### MP4 completos (`SCULPT_FULL_FILM=1`)
+| Lado | `walk` | `walk-controls` |
+|---|---|---|
+| `master@133c3a09` | 2/2 | 8/8 |
+| Candidata | 2/2 | 8/8 |
 
-**En curso.** Una primera tanda sobre `ae4c05ee` se interrumpió por un reinicio del contenedor tras dos de los cuatro MP4; se repite entera.
+Comparación control a control (teclas, Mayús, ratón, Esc, foco, reanudar, E cerca y fuera de alcance, joystick, puertas táctiles, salir, panel de entrada y captura rechazada, en 1440 × 900, 390 × 844 y 844 × 390): **0 pasos nuevos rotos** ([tabla](pruebas-ae4c05ee/recorrido-3d/comparacion.md.txt)). En master, la fila «E fuera de alcance (3.7 m)» no llegó a registrarse en la matriz, aunque su prueba pasó; en la candidata, PASS.
+
+### MP4 completos (`SCULPT_FULL_FILM=1`) sobre `ae4c05ee` ([registro](pruebas-ae4c05ee/mp4-completos/))
+
+`ferrow-encuadre-salida` con `SCULPT_FULL_FILM=1`: **7/7**, código 0, 1944 s. Graba desde la interfaz (Entregar → Preparar presentación → Grabar vídeo → Cinematográfico, con la casilla de la apertura o sin ella) y descarga con «Descargar» el mismo archivo revisado. Una primera tanda se interrumpió por un reinicio del contenedor tras dos MP4 y se repitió entera; la que figura es la completa.
+
+| Archivo | Fotogramas | Duración | Bytes | sha256 |
+|---|---|---|---|---|
+| [encuadre-habitual-escritorio.mp4](mp4/encuadre-habitual-escritorio.mp4) | 859 | 28,633 s | 2.982.257 | `18df4c5f37cfd89c24099226e91f1bbb8d7a271f330c462a9de3e4a877c30efe` |
+| [encuadre-habitual-movil.mp4](mp4/encuadre-habitual-movil.mp4) | 859 | 28,633 s | 2.979.859 | `f63971da5915d2ff3e90b5ec3ba03dcde1dba4fadaf6df567192a6444e2e277a` |
+| [encuadre-apertura-escritorio.mp4](mp4/encuadre-apertura-escritorio.mp4) | 979 | 32,633 s | 3.649.582 | `2ea03106ca402e514cccef74003525c1069cea186e15462a3d8423b1f797b0bf` |
+| [encuadre-apertura-movil.mp4](mp4/encuadre-apertura-movil.mp4) | 979 | 32,633 s | 3.614.558 | `143cad324c054acf7f5de2ca41c5e9aaeabacf39d10484ab9cfeb61e5d93aa0c` |
+
+- Los cuatro: H.264 Constrained Baseline, 1280 × 720, 30/1, y descodificación completa con `ffmpeg -v error -xerror` con código 0 ([medición](mp4/mp4-ffprobe-ffmpeg.txt)). Mismos fotogramas que en el corte del encuadre (859 y 979).
+- La prueba exige, en cada MP4: capítulos en su sitio (0:00 «De los dibujos a la maqueta» o «Del plano a la vivienda», Dormitorio principal y Salón); tamaño ≤ 4 MiB; `entryId`/`revision` iguales a los del proyecto; pose, lienzo y luz de vuelta exactos; foco en «Grabar vídeo»; y nada de chino visible.
+- Revisión visual con fotogramas extraídos de los MP4: con apertura a 0,5 · 3 · 6 · 10,3 · 16,2 · 22 · 26,6 · 30,6 s ([escritorio](mp4/hoja-apertura-escritorio.png) · [móvil](mp4/hoja-apertura-movil.png)); habitual a 1,8 · 4,5 · 6,3 · 9 · 12,2 · 18 · 24,4 · 26,6 s ([escritorio arriba, móvil abajo](mp4/hoja-habitual-escritorio-movil.png)). En escritorio y en móvil, los planos coinciden; los dibujos, la maqueta y las estancias caben enteros.
 
 ## Experiencia acreditada
 
@@ -182,7 +200,31 @@ Todo con el proyecto de ejemplo de RUBIK, en Chromium. Capturas revisadas una a 
 | [47444793061](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47444793061) | `c6fcb1ef` (candidata) | **25/25 trabajos verdes.** `contract` 2735 s (45 min 35 s: con el límite anterior de 45 min se habría cortado), `visita-3d` 369 s, `render-estancia` 1593 s, `gesture-labs-v2` 504 s, `ferrow-apertura` 820 s, `ferrow-render-capitulos` 1111 s, `video-cine` 1924 s, `render-cruzado` 2363 s ([detalle](ci/ci-47444793061.txt)) |
 | [47450221977](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47450221977) | `ae4c05ee` (código final) | **25/25 trabajos verdes, sin ningún reintento.** `contract` 2436 s (40 min 36 s) con 86/86 y 271/271. Los 23 shards `historical`: 60 archivos `ok`, ninguno `RED`, sin cancelaciones. `visita-3d` 308 s, `render-estancia` 2094 s, `gesture-labs-v2` 739 s, `ferrow-apertura` 804 s, `ferrow-render-capitulos` 2217 s (1/1 con MP4 real, sin omitir), `video-cine` 1041 s ([detalle por trabajo y por archivo](ci/ci-47450221977.txt)) |
 
-La CI sobre el commit de este expediente (solo `docs/`) se lanza al publicarlo y se comunica en el informe de entrega.
+| [47457667998](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47457667998) | `942011da` (avance del expediente; código = `ae4c05ee`) | **25/25 trabajos verdes, sin reintentos.** `contract` 2929 s (48 min 49 s) con 86/86 y 271/271; 60 archivos `historical` `ok`, ninguno `RED`. `visita-3d` 443 s, `render-estancia` 2121 s, `gesture-labs-v2` 504 s, `ferrow-apertura` 1013 s, `ferrow-render-capitulos` 2229 s ([detalle](ci/ci-47457667998.txt)) |
+| [OP-10 · 47457966225](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47457966225) | `942011da` | Verde. Núcleo de la escena 26/26 y `scene-export` 8/8 en Chromium, con «Cerrar» tras descargar ([detalle](ci/op10-47457966225.txt)). La validación completa con Blender (bajo demanda) no se lanzó |
+
+`contract` tardó 2436 s y 2929 s con el mismo código: es variación del runner, y los dos quedan por debajo del límite de 60 minutos.
+
+La CI sobre el commit final de este expediente (solo `docs/`) se lanza al publicarlo y se comunica en el informe de entrega.
+
+## Preview
+
+Vercel despliega cada cabeza de la rama (Preview, sin Production).
+- `942011da`: `floorplan-3d-ax1i6g8wd-juanma-espinosas-projects.vercel.app`, estado READY.
+- Comprobado sobre el `index.html` servido: lleva las dos correcciones del recorrido y la salida del encuadre (`presentationOutput`).
+- La Preview del commit final se indica en el informe de entrega.
+- La revisión en un móvil físico queda pendiente.
+
+## Convivencia con `codex/entregar-accesos-piloto@cfc8a8dc`
+
+Se probó en un árbol aparte, sin tocar la rama de Codex, y con evidencia propia: rama `claude/ferrow-convivencia-accesos-piloto`, código `4ac381e98a53332d85be650714f1183fb209d514`, árbol `8758032be2b8d8b66a0718d129b0175c12bda02f`. Es la fusión sin conflictos de `942011da` con `cfc8a8dc`.
+
+**Funcionan juntos y no hay ningún fallo exclusivo de la combinación.**
+- CI de consolidación [47457905190](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47457905190): 26/26 verdes, incluida la partición nueva `pelicula-efectos`.
+- [OP-10](https://github.com/Juanmaes83/floorplan-3d/actions/runs/47457963337): verde, con «Cerrar» de Blender.
+- En local, 28/28 archivos: Desde el paisaje y Villa Linde, Gesture Labs (P11), Entregar, Ferrow A/B/C, capítulos → Render y Render por estancia.
+
+Expediente: [`convivencia-accesos-piloto/`](https://github.com/Juanmaes83/floorplan-3d/tree/0430d7bd3459606c9e7ea301c6865201bbb65333/docs/qa/ferrow-entregar/claude/convivencia-accesos-piloto) (commit `0430d7bd`, solo `docs/`).
 
 ## Cómo reproducir
 
@@ -212,6 +254,10 @@ SCULPT_FULL_FILM=1 QA_SHOTS=./mp4 node --test tests/ferrow-encuadre-salida.brows
 node --test tests/gesture-lab.browser.test.cjs tests/c2-render-estancia.browser.test.cjs
 ```
 
+```bash
+THREE_LOCAL_DIR="$PWD/vendor/three" node --test --test-concurrency=1 tests/walk.browser.test.cjs tests/walk-controls.browser.test.cjs
+```
+
 A mano, con el proyecto de ejemplo:
 - **Película:** Entregar → Preparar presentación → Grabar vídeo → Cinematográfico, con o sin «Apertura: de los dibujos a la maqueta» → Grabar. En el reproductor, el capítulo «Dormitorio principal» → Render (vista elegida: Dormitorio principal · desde el vídeo) → Volver: el mismo segundo, con el foco en el control de origen. Lo mismo con «Salón».
 - **Extras:** Entregar → Propuesta de cambio → Opciones. Marcar «Pintura de paredes»: se añade «Rodapié», del que depende, y el total con IVA se recalcula con cada partida explicada.
@@ -223,5 +269,12 @@ A mano, con el proyecto de ejemplo:
 - El solape breve del rótulo sobre el plano en la apertura móvil queda aceptado por Juanma (04/12/2026).
 - Durante la exportación, el lienzo de la pantalla se ve a 16:9 con bandas, detrás del diálogo modal. La vista previa en tiempo real sigue el aspecto de la pantalla.
 - **Observado, no cambiado (master):** en el reproductor de «Vídeo del recorrido» a 1440 × 900, el botón flotante «Asistente» tapa la esquina inferior derecha del vídeo en revisión ([captura](capturas/capitulos-vuelta-reproductor.png)). En el plan de obra del fixture A, la fase se llama «Cimentacion (sin geometria en RUBIK)» sin tildes; es un dato del fixture.
+- **Observado, no cambiado (Presupuestar, master):** en los extras, el IVA se redondea por partida y luego se suma (`js/budget-core.js:334,358`). Por eso 13.329,81 € × 21 % da 2.799,26 €, y la entrega muestra 2.799,27 €. Es correcto contablemente, y Ferrow B toma Presupuestar como única autoridad de importes.
+- **Observado, no cambiado (master):** a 390 px, `#fullscreen` sobresale 3 px (393), igual en master, en la candidata y en la combinación.
+- El arnés del ZIP (`proposal-options`) no se ha ejecutado en Windows. La validación completa de OP-10 con Blender (bajo demanda) no se lanzó.
 - Materiales 09 y Fachada 13 van en el corte de Claude Code 2; no están en esta candidata.
 - Codex revisa G7 y coordina la PR de integración y la fusión.
+
+## Siguiente acción
+
+Codex revisa G7 sobre esta rama: el código de `ae4c05ee` y el commit de este expediente. Codex coordina también la PR de integración y el orden respecto a los accesos piloto. Claude no abre PR ni fusiona. El propietario decide el SHA exacto que se integra.
