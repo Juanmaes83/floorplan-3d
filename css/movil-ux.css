@@ -78,7 +78,7 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
    ESTÁTICA (igual reproduciendo, en pausa y al final: la tarjeta, la cabecera, el play, el deslizador y el rótulo no se
    mueven entre estados, contrato de presentation-ux-stability):
    - una sola fila de cabecera: título · «Grabar vídeo» · ✕ (el nombre accesible sigue siendo «Volver a editar»);
-   - el motivo de vídeo no disponible en una línea pequeña; el rótulo reserva 2 líneas en vez de 3; acciones de 44 px. */
+   - el motivo de vídeo no disponible en una línea pequeña; rótulo de 3 líneas a 12 px; deslizador y acciones de 44 px. */
 @media (max-width:760px) and (min-height:501px){
  body.presenting .presentation-card{padding:8px 10px}
  body.presenting .presentation-card-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 6px}
@@ -91,12 +91,15 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
  body.presenting #presentationVideoAvailability:empty{display:none}
  body.presenting .presentation-story{margin:4px 0;gap:4px}
  body.presenting .presentation-story-caption{font-size:12px;height:4.05em}
- body.presenting .presentation-story-slider{min-height:30px;height:30px}
+ /* El deslizador es un objetivo táctil: 44 px (presentation-story exige ≥40). */
+ body.presenting .presentation-story-slider{min-height:44px;height:44px}
  body.presenting .presentation-story-actions{min-height:44px}
  /* «Pausa la historia para ver…» repetía la línea de estado de la cabecera («Termina la historia o pulsa «Pausa»…»). */
  body.presenting .presentation-overlay[data-story] .presentation-playing-hint{display:none}
- /* Altura fija de la historia: 44 % (antes 52 %, hasta 440 px). Las paradas (elegir estancia) encabezan el cuerpo. */
- body.presenting .presentation-overlay[data-story] .presentation-card{height:min(44%,360px)}
+ /* Altura fija de la tarjeta en TODOS los estados (paradas, historia, final): 44 % (la historia ocupaba el 52 %, hasta
+    440 px). Misma tarjeta = misma zona libre, así la cámara encuadra igual la vista general con y sin historia
+    (presentation-story: p = 1 = vista general). Las paradas (elegir estancia) encabezan el cuerpo. */
+ body.presenting :is(.presentation-overlay,.presentation-overlay[data-story]) .presentation-card{height:min(44%,360px);max-height:none}
  body.presenting .presentation-card-body{display:flex;flex-direction:column}
  body.presenting .presentation-card-body>*{flex:none}
  body.presenting .presentation-card-body>.presentation-stops{order:-1;margin:4px 0}
