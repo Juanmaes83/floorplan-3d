@@ -73,3 +73,38 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
 /* Móvil: el estado de guardado ya se muestra siempre en la barra inferior («Guardado local», #persistenceStatus); el ✓ de
    la cabecera lo duplicaba y robaba el ancho del nombre del proyecto. */
 @media (max-width:760px){body.perla .perla-left #perlaSaved{display:none!important}}
+
+/* Revisión móvil · Presentación («Dibujo vivo», paradas): la tarjeta inferior ocupaba más de media pantalla. Compactación
+   ESTÁTICA (igual reproduciendo, en pausa y al final: la tarjeta, la cabecera, el play, el deslizador y el rótulo no se
+   mueven entre estados, contrato de presentation-ux-stability):
+   - una sola fila de cabecera: título · «Grabar vídeo» · ✕ (el nombre accesible sigue siendo «Volver a editar»);
+   - el motivo de vídeo no disponible en una línea pequeña; el rótulo reserva 2 líneas en vez de 3; acciones de 44 px. */
+@media (max-width:760px) and (min-height:501px){
+ body.presenting .presentation-card{padding:8px 10px}
+ body.presenting .presentation-card-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 6px}
+ body.presenting .presentation-card-top>h2{max-width:none!important;margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.presenting .presentation-card-top>.presentation-video-access{display:contents}
+ body.presenting #presentationVideo{grid-row:1;grid-column:2;min-height:44px;padding:0 10px;font-size:13px}
+ body.presenting #presentationClose{grid-row:1;grid-column:3;width:44px;min-width:44px;min-height:44px;padding:0;font-size:0;justify-content:center}
+ body.presenting #presentationClose::before{content:"✕" / "";font-size:18px;line-height:1}
+ body.presenting #presentationVideoAvailability{grid-column:1/-1;font-size:11px;line-height:1.3;margin:0}
+ body.presenting #presentationVideoAvailability:empty{display:none}
+ body.presenting .presentation-story{margin:4px 0;gap:4px}
+ body.presenting .presentation-story-caption{font-size:13px;height:2.7em}
+ body.presenting .presentation-story-slider{min-height:30px;height:30px}
+ body.presenting .presentation-story-actions{min-height:44px}
+ body.presenting .presentation-playing-hint{font-size:12px;margin:2px 0}
+ /* Altura fija de la historia: 44 % (antes 52 %, hasta 440 px). Las paradas (elegir estancia) encabezan el cuerpo. */
+ body.presenting .presentation-overlay[data-story] .presentation-card{height:min(44%,360px)}
+ body.presenting .presentation-card-body{display:flex;flex-direction:column}
+ body.presenting .presentation-card-body>*{flex:none}
+ body.presenting .presentation-card-body>.presentation-stops{order:-1;margin:4px 0}
+}
+
+/* Revisión móvil · Recorrido en primera persona: el centro de la vista es para mirar (arrastrar). «Capas de contexto»
+   (implantación en el territorio) no aporta dentro de la vivienda y se retira mientras se camina; el plano de situación
+   sube a la esquina superior en su lugar, sin tapar la zona central donde se arrastra para girar. */
+@media (max-width:760px) and (min-height:501px){
+ body.perla.perla-walking #stage #territoryLayers{visibility:hidden}
+ body.perla.perla-walking #stage #nav3dMap{top:8px}
+}

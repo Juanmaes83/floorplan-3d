@@ -8,6 +8,9 @@
      miniatura de P5 es la lámina, sin texto recortado de la pantalla.
    - Evolución (demo): cabecera compacta, reproductor mínimo (« ▶ » y semana; línea de tiempo debajo; sin ‹ › ⏮ ⏭ ni
      velocidad, que repetían funciones) y el calendario (Gantt) a la vista sin desplazar la página; «SEM nn» legibles y el cursor del día siempre dentro de la vista del calendario.
+   Segunda ronda (mismo día): «Proyectos locales» con «← Volver» fijo en su cabecera (una sola salida); Blueprint 3D y
+   Despiece 3D con el lienzo primero (acciones en una fila, dock en filas deslizables, leyenda en tira); «Dibujo vivo» con
+   una tarjeta compacta y estable y las paradas por estancia primero; el recorrido deja libre el centro de la vista.
    Ningún texto chino visible. Capturas opcionales: MOVIL_SHOTS=<dir>. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const K=require('./ux07/kit.cjs');
@@ -111,5 +114,81 @@ test(`Evolución (demo) ${vp.width}×${vp.height}: visor, reproductor y calendar
     }
     await shot(p,`evolucion-${vp.width}x${vp.height}.png`);
     assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+// ── Segunda ronda de fotos (08/12/2026): Proyectos locales, Blueprint/Despiece, Dibujo vivo y recorrido. ──
+const hits=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return false;const r=e.getBoundingClientRect();const h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!h&&(h===e||e.contains(h));},sel);
+
+test('Proyectos locales 360×740: «← Volver» fijo en la cabecera, una sola salida; cabecera del editor sin solapes',{timeout:180000},async()=>{
+  const {ctx,p,errors}=await editor({width:360,height:740});
+  try{
+    // Cabecera: el grupo «Proyecto ▾» no invade la lupa y el ✓ duplicado no se pinta (la barra inferior ya lo dice).
+    const head=await p.evaluate(()=>{const g=s=>document.querySelector(s).getBoundingClientRect();const w=g('.perla-left .perla-projwrap'),m=g('#perlaProjectMenu'),u=g('.perla-utils'),l=g('.perla-left');
+      return {wrapRight:Math.round(w.right),menuRight:Math.round(m.right),leftRight:Math.round(l.right),utilsLeft:Math.round(u.left),saved:!!document.getElementById('perlaSaved')?.getClientRects().length,status:document.getElementById('persistenceStatus')?.textContent.trim()};});
+    assert.ok(head.menuRight<=head.leftRight&&head.wrapRight<=head.utilsLeft,`el menú ▾ cabe y no pisa la lupa (${JSON.stringify(head)})`);
+    assert.equal(head.saved,false,'el ✓ de guardado no se repite en la cabecera del teléfono');assert.match(head.status,/Guardado/);
+    await p.locator('#projectsBtn').tap();await p.locator('#projectsDialog[open]').waitFor();
+    const exits=await p.evaluate(()=>[...document.querySelectorAll('#projectsDialog button')].filter(b=>b.getClientRects().length&&/^(Cerrar|Volver)$/.test(b.textContent.trim())).map(b=>b.id));
+    assert.deepEqual(exits,['projectClose'],'una sola salida');
+    assert.equal(await p.evaluate(()=>!!document.querySelector('#projectsDialog>.dlg-head>#projectClose')),true,'la salida vive en la cabecera');
+    await p.evaluate(()=>{document.getElementById('projectsDialog').scrollTop=1e5;});await p.waitForTimeout(200);
+    const pos=await p.evaluate(()=>{const d=document.getElementById('projectsDialog').getBoundingClientRect(),b=document.getElementById('projectClose').getBoundingClientRect();return {dTop:d.top,bTop:b.top,bBottom:b.bottom,scrolled:document.getElementById('projectsDialog').scrollTop>0};});
+    assert.ok(pos.scrolled&&pos.bTop>=pos.dTop-1&&pos.bBottom<=pos.dTop+64,`«Volver» sigue arriba al desplazar (${JSON.stringify(pos)})`);
+    assert.equal(await hits(p,'#projectClose'),true,'«Volver» se puede tocar');
+    await shot(p,'proyectos-360x740.png');
+    await p.locator('#projectClose').tap();await p.locator('#projectsDialog:not([open])').waitFor({state:'attached'});
+    await p.locator('#projectsBtn').tap();await p.locator('#projectsDialog[open]').waitFor();await p.keyboard.press('Escape');await p.locator('#projectsDialog:not([open])').waitFor({state:'attached'});
+    assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+for(const [demo,label] of [['blueprint','Blueprint 3D'],['despiece','Despiece 3D']])
+test(`${label} (demo) 360×740: el lienzo primero, acciones en una fila, sin «Volver al inicio» duplicado`,{timeout:240000},async()=>{
+  const {ctx,p,errors}=await page({width:360,height:740});
+  try{
+    await p.goto(env.base+'bpdp/?demo='+demo);await p.waitForFunction(()=>!!(window.BPDP?.app&&document.getElementById('bpdpDemoAction')),null,{timeout:180000});await p.waitForTimeout(800);
+    const g=await p.evaluate(()=>{const t=document.querySelector('.top').getBoundingClientRect(),d=document.querySelector('.dock').getBoundingClientRect(),acts=[...document.querySelectorAll('.top .acts>.btn')].map(b=>b.getBoundingClientRect().top),lg=document.querySelector('.legend');
+      return {free:(d.top-t.bottom)/innerHeight,spread:Math.max(...acts)-Math.min(...acts),n:acts.length,home:!!document.getElementById('bpdpDemoHome').getClientRects().length,back:[...document.querySelectorAll('.top .acts>.btn')].sort((x,y)=>x.getBoundingClientRect().left-y.getBoundingClientRect().left)[0].dataset.a,legend:lg?lg.getBoundingClientRect().height:0,hscroll:document.documentElement.scrollWidth>innerWidth+1,ident:document.querySelector('.demo-tag').innerText};});
+    assert.ok(g.free>=0.55,`lienzo libre ≥ 55 % (${(g.free*100).toFixed(0)} %)`);
+    assert.ok(g.n>=5&&g.spread<=1,`acciones en una sola fila (${g.n}, ${g.spread} px)`);assert.equal(g.back,'back','«← Volver» encabeza la fila');
+    assert.equal(g.home,false,'«Volver al inicio» no repite a «Volver»');assert.ok(g.legend<=48,`leyenda en una tira (${g.legend} px)`);
+    assert.equal(g.hscroll,false);assert.match(g.ident,/Demostración/);
+    assert.equal(await hits(p,'#bpdpDemoAction'),true,'la acción de la demostración se puede tocar');
+    await shot(p,`${demo}-360x740.png`);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+test('Dibujo vivo (demo) 360×740: tarjeta compacta y estable; en pausa, las estancias primero',{timeout:300000},async()=>{
+  const {ctx,p,errors}=await page({width:360,height:740});
+  try{
+    await p.goto(env.base+'?demo=dibujo-vivo');await p.locator('#homeDemoStart').waitFor({timeout:180000});await p.locator('#homeDemoStart').tap();
+    await p.locator('#presentationOverlay[data-story="playing"]').waitFor({timeout:180000});await p.waitForTimeout(1500);
+    const geo=()=>p.evaluate(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.left,b.top,b.width,b.height].map(Math.round);};
+      return {card:r('#presentationOverlay .presentation-card'),play:r('#presentationStoryPlay'),slider:r('#presentationStorySlider'),cap:r('#presentationStoryCaption'),close:r('#presentationClose'),video:r('#presentationVideo'),title:r('#presentationOverlay .presentation-card h2'),H:innerHeight};});
+    const a=await geo();
+    assert.ok(a.card[3]<=a.H*0.45+1,`tarjeta ≤ 45 % de la pantalla (${a.card[3]} de ${a.H})`);
+    const mid=x=>x[1]+x[3]/2;assert.ok(Math.abs(mid(a.close)-mid(a.video))<=2&&Math.abs(mid(a.title)-mid(a.close))<=6,'título, vídeo y ✕ en una sola fila');
+    assert.ok(a.close[2]>=44&&a.close[3]>=44&&a.video[3]>=44,'objetivos táctiles de 44 px');
+    assert.equal(await p.locator('#presentationClose').evaluate(b=>b.textContent.trim()),'Volver a editar','el nombre accesible no cambia');
+    await shot(p,'dibujo-vivo-360x740-play.png');
+    await p.locator('#presentationStoryPlay').tap();await p.locator('#presentationOverlay[data-story="paused"]').waitFor();await p.waitForTimeout(600);
+    const b=await geo();for(const k of ['card','play','slider','cap'])assert.deepEqual(b[k],a[k],`${k} no se mueve al pausar`);
+    const order=await p.evaluate(()=>{const s=document.querySelector('.presentation-stops').getBoundingClientRect(),n=document.querySelector('.presentation-nav').getBoundingClientRect();return {stops:s.top,nav:n.top,stopsVisible:s.height>20};});
+    assert.ok(order.stopsVisible&&order.stops<order.nav,'las paradas por estancia van antes que «Anterior / Siguiente»');
+    await shot(p,'dibujo-vivo-360x740-pausa.png');
+    assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+test('Recorrido 390×844: el centro de la vista queda libre para mirar; sin «Capas de contexto» mientras se camina',{timeout:240000},async()=>{
+  const {ctx,p,errors}=await editor({width:390,height:844});
+  try{
+    await p.locator('#viewSeg button[data-view="3d"]').tap();await p.waitForFunction(()=>window.FloorPlanApp?.viewMode==='3d'&&!document.body.classList.contains('busy'),null,{timeout:90000});await p.waitForTimeout(800);
+    await p.locator('[data-mode="walk"]').first().tap();await p.locator('#walkOverlay').tap();await p.waitForFunction(()=>document.body.classList.contains('perla-walking'));await p.waitForTimeout(600);
+    const r=await p.evaluate(()=>{const c=document.querySelector('#view3d canvas').getBoundingClientRect();const free=[];for(const fx of [.3,.5,.7])for(const fy of [.4,.5])free.push(document.elementFromPoint(c.left+c.width*fx,c.top+c.height*fy)?.tagName);
+      const t=document.getElementById('territoryLayers');return {free,territory:!!t&&t.getClientRects().length>0&&getComputedStyle(t).visibility!=='hidden'};});
+    assert.deepEqual([...new Set(r.free)],['CANVAS'],`centro libre para arrastrar (${r.free})`);assert.equal(r.territory,false);
+    await shot(p,'recorrido-390x844.png');assert.deepEqual(errors,[]);
   }finally{await ctx.close();}
 });

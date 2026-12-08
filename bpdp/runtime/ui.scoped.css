@@ -132,3 +132,6 @@
 
 /* V09 (#324): ningún botón de la barra de intenciones es más estrecho que su etiqueta (en Villa Linde se truncaban «Visual limpio» e «Inspeccionar»). Si falta sitio, la barra se desplaza (escritorio) o salta de línea (móvil). */
 .bpdp-host .seg .btn{flex:0 0 auto;min-width:max-content;overflow:visible}
+
+/* Revisión móvil: el grupo de acciones de la barra superior no altera la maquetación de la capa sobre RUBIK. */
+.bpdp-host .top .acts{display:contents}
