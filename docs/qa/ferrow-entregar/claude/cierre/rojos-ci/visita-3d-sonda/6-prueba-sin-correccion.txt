@@ -1,0 +1,32 @@
+TAP version 13
+# Subtest: §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+not ok 1 - §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+  ---
+  duration_ms: 12363.615673
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/cierre/tests/visita-3d-controles.browser.test.cjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    capturado de nuevo, la capa no sigue en pausa
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/cierre/tests/visita-3d-controles.browser.test.cjs:60:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12589.584022

@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: normalize: identificadores válidos, máximo de opciones, estado inicial y vistas
+ok 1 - normalize: identificadores válidos, máximo de opciones, estado inicial y vistas
+  ---
+  duration_ms: 1.00918
+  type: 'test'
+  ...
+# Subtest: incluido al abrir, excluido y sin precio: estados, importes de Presupuestar y motivo visible
+ok 2 - incluido al abrir, excluido y sin precio: estados, importes de Presupuestar y motivo visible
+  ---
+  duration_ms: 26.536246
+  type: 'test'
+  ...
+# Subtest: suma, resta una sola vez, IVA y redondeo: cada combinación es la de Presupuestar y cuadra al céntimo
+ok 3 - suma, resta una sola vez, IVA y redondeo: cada combinación es la de Presupuestar y cuadra al céntimo
+  ---
+  duration_ms: 10.361109
+  type: 'test'
+  ...
+# Subtest: dependencias: elegir añade lo requerido; quitarlo quita lo que depende; la combinación sin su requisito no existe
+ok 4 - dependencias: elegir añade lo requerido; quitarlo quita lo que depende; la combinación sin su requisito no existe
+  ---
+  duration_ms: 20.490544
+  type: 'test'
+  ...
+# Subtest: imagen: base al abrir, vista propia cuando corresponde, base explicada en el resto
+ok 5 - imagen: base al abrir, vista propia cuando corresponde, base explicada en el resto
+  ---
+  duration_ms: 7.434258
+  type: 'test'
+  ...
+# Subtest: indisponibles: sin presupuesto, otra revisión, base incompleta, moneda y sin opciones
+ok 6 - indisponibles: sin presupuesto, otra revisión, base incompleta, moneda y sin opciones
+  ---
+  duration_ms: 21.761274
+  type: 'test'
+  ...
+# Subtest: HTML del cliente: solo lectura, sin red, script fijo con hash CSP, datos congelados y textos en el idioma
+ok 7 - HTML del cliente: solo lectura, sin red, script fijo con hash CSP, datos congelados y textos en el idioma
+  ---
+  duration_ms: 26.753556
+  type: 'test'
+  ...
+# Subtest: Ferrow · opciones: profesional elige, cliente simula con imagen, partidas y total; vista previa = ZIP sin red; revalidación
+ok 8 - Ferrow · opciones: profesional elige, cliente simula con imagen, partidas y total; vista previa = ZIP sin red; revalidación
+  ---
+  duration_ms: 19265.09793
+  type: 'test'
+  ...
+# Subtest: caso de control Baldosa 800 → Moqueta: qué cambia y qué se conserva, en lenguaje natural
+ok 9 - caso de control Baldosa 800 → Moqueta: qué cambia y qué se conserva, en lenguaje natural
+  ---
+  duration_ms: 66.24201
+  type: 'test'
+  ...
+# Subtest: notas: las internas no entran en el documento ni en el manifiesto del cliente; las visibles van a su capítulo o generales
+ok 10 - notas: las internas no entran en el documento ni en el manifiesto del cliente; las visibles van a su capítulo o generales
+  ---
+  duration_ms: 28.685224
+  type: 'test'
+  ...
+# Subtest: coste: completo con importes trazables; parcial con lo pendiente; sin presupuesto o incoherente, ausente
+ok 11 - coste: completo con importes trazables; parcial con lo pendiente; sin presupuesto o incoherente, ausente
+  ---
+  duration_ms: 0.439334
+  type: 'test'
+  ...
+# Subtest: desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia
+ok 12 - desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia
+  ---
+  duration_ms: 0.527003
+  type: 'test'
+  ...
+# Subtest: identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico
+ok 13 - identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico
+  ---
+  duration_ms: 0.178074
+  type: 'test'
+  ...
+# Subtest: ajuste de texto y paso de página: nada se trunca, ninguna línea ni página se desborda
+ok 14 - ajuste de texto y paso de página: nada se trunca, ninguna línea ni página se desborda
+  ---
+  duration_ms: 0.582201
+  type: 'test'
+  ...
+# Subtest: §7.2 · ningún cambio guardado se calla: quitar un mueble es un cambio con su capítulo; lo no detallado se cuenta como «otros ajustes»
+ok 15 - §7.2 · ningún cambio guardado se calla: quitar un mueble es un cambio con su capítulo; lo no detallado se cuenta como «otros ajustes»
+  ---
+  duration_ms: 40.16495
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19564.84447
+rc=0

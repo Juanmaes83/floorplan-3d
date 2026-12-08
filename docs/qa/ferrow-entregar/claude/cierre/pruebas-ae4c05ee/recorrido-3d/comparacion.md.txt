@@ -1,0 +1,53 @@
+### walk-controls · master frente al HEAD
+
+| Prueba | master | HEAD |
+|---|---|---|
+| desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900 | pass | pass |
+| desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900 | pass | pass |
+| phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844 | pass | pass |
+| entry panel and pointer refusal 1440x900 | pass | pass |
+| entry panel and pointer refusal 390x844 | pass | pass |
+| entry panel and pointer refusal 844x390 | pass | pass |
+| 844x390 with mouse: only instructions that work with that input | pass | pass |
+| 844x390 with touch: only instructions that work with that input | pass | pass |
+
+Históricos (fallan también en master): 0 · Corregidos por la PR: 0 · **Nuevos: 0**
+
+| Paso | master | HEAD |
+|---|---|---|
+| 1440x900 · Clic en «Pulsa para empezar» | PASS | PASS |
+| 1440x900 · W | PASS | PASS |
+| 1440x900 · S | PASS | PASS |
+| 1440x900 · ↑ | PASS | PASS |
+| 1440x900 · ↓ | PASS | PASS |
+| 1440x900 · D | PASS | PASS |
+| 1440x900 · A | PASS | PASS |
+| 1440x900 · → | PASS | PASS |
+| 1440x900 · ← | PASS | PASS |
+| 1440x900 · Mayús + W | PASS | PASS |
+| 1440x900 · Ratón | PASS | PASS |
+| 1440x900 · Esc | PASS | PASS |
+| 1440x900 · Foco en un campo de texto | PASS | PASS |
+| 1440x900 · Reanudar (clic) | PASS | PASS |
+| 1440x900 · Vista aérea → Recorrer | PASS | PASS |
+| 1440x900 · E fuera de alcance (3.7 m) | not reached | PASS |
+| 1440x900 · E cerca (cerrar) | PASS | PASS |
+| 1440x900 · E cerca (abrir) | PASS | PASS |
+| 390x844 · Tocar «Pulsa para empezar» | PASS | PASS |
+| 390x844 · Joystick hacia arriba | PASS | PASS |
+| 390x844 · Arrastrar para mirar | PASS | PASS |
+| 390x844 · Tocar la puerta (cerrar) | PASS | PASS |
+| 390x844 · Tocar la puerta (abrir) | PASS | PASS |
+| 390x844 · «Salir del recorrido» | PASS | PASS |
+| 1440x900 · Panel de entrada | PASS | PASS |
+| 1440x900 · Botón «Empezar el recorrido» | PASS | PASS |
+| 1440x900 · Captura del ratón rechazada | PASS | PASS |
+| 390x844 · Panel de entrada | PASS | PASS |
+| 844x390 · Panel de entrada | PASS | PASS |
+| 844x390 mouse · Textos del recorrido | PASS | PASS |
+| 844x390 mouse · Clic, W y Esc | PASS | PASS |
+| 844x390 touch · Textos del recorrido | PASS | PASS |
+| 844x390 touch · Tocar, joystick y «Salir del recorrido» visible | PASS | PASS |
+
+**Pasos nuevos rotos: 0**
+comparador rc=0

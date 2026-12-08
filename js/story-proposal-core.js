@@ -33,6 +33,9 @@
       costProposal: (n, g, t) => `Presupuesto de la propuesta: ${n} sin IVA · ${g} con IVA (${t} %).`, costCurrent: n => `Presupuesto del estado actual: ${n} sin IVA.`,
       costDelta: d => `Diferencia frente al estado actual: ${d} sin IVA.`, costPartial: (k, d) => `Diferencia en las ${k} partidas que se pueden comparar: ${d} sin IVA. No es la diferencia total.`,
       costPendingItems: n => `${n} partida(s) pendientes de valorar.`, costProvisional: 'Hay precios sin revisar: los importes son provisionales.',
+      costBreakdown: 'Partidas que cambian el importe (sin IVA)', costItem: 'Partida sin nombre visible',
+      costMore: (n, d) => `Otras partidas con cambios (${n}) · ${d}`,
+      costOptions: (k, x, n, g) => `Opciones: puedes activar o quitar ${k} extra(s) en «opciones.html». El importe anterior suma todas las partidas valoradas; tal como se presenta la propuesta${x ? `, sin los ${x} extra(s) no incluidos al abrir,` : ''} son ${n} sin IVA · ${g} con IVA.`,
       costOneSided: 'No hay presupuesto del estado actual con el que comparar.', credit: n => `Preparado por ${n} con RUBIK SOTA`, creditNone: 'Preparado con RUBIK SOTA',
       page: (i, n) => `Página ${i} de ${n}` },
     en: { current: 'Current state', proposal: 'Proposal', changes: 'What changes', kept: 'What is kept', where: 'What is proposed and where', why: 'Why and what it aims to improve',
@@ -50,6 +53,9 @@
       costProposal: (n, g, t) => `Budget of the proposal: ${n} excl. VAT · ${g} incl. VAT (${t} %).`, costCurrent: n => `Budget of the current state: ${n} excl. VAT.`,
       costDelta: d => `Difference from the current state: ${d} excl. VAT.`, costPartial: (k, d) => `Difference in the ${k} comparable items: ${d} excl. VAT. It is not the total difference.`,
       costPendingItems: n => `${n} item(s) still to be priced.`, costProvisional: 'Some prices are unreviewed: the amounts are provisional.',
+      costBreakdown: 'Line items that change the amount (excl. VAT)', costItem: 'Unnamed line item',
+      costMore: (n, d) => `Other changed line items (${n}) · ${d}`,
+      costOptions: (k, x, n, g) => `Options: you can add or remove ${k} extra(s) in «opciones.html». The amount above adds up every priced item; the proposal as presented${x ? `, without the ${x} extra(s) not included at opening,` : ''} comes to ${n} excl. VAT · ${g} incl. VAT.`,
       costOneSided: 'There is no budget of the current state to compare with.', credit: n => `Prepared by ${n} with RUBIK SOTA`, creditNone: 'Prepared with RUBIK SOTA',
       page: (i, n) => `Page ${i} of ${n}` } };
   const tr = lang => T[lang] || T.es;
@@ -67,7 +73,18 @@
     }).filter(n => n.text);
     const fields = Array.isArray(p.contact && p.contact.fields) ? CONTACT.filter(f => p.contact.fields.includes(f)) : [];
     return { version: VERSION, title: clean(p.title, LIMITS.title), summary: clean(p.summary, LIMITS.summary), why: clean(p.why, LIMITS.why), how: clean(p.how, LIMITS.how),
-      decision: clean(p.decision, LIMITS.decision), contact: { fields, logo: !(p.contact && p.contact.logo === false) }, notes, client: normClient(p.client), media: normMedia(p.media) };
+      decision: clean(p.decision, LIMITS.decision), contact: { fields, logo: !(p.contact && p.contact.logo === false) }, notes, client: normClient(p.client), media: normMedia(p.media), options: normOptions(p.options) };
+  }
+  /* Ferrow · Opciones de la propuesta: qué partidas del presupuesto guardado son opcionales, su estado al abrir, la vista que
+     las acredita y la partida que requieren. Solo identificadores; los importes los da Presupuestar (proposal-options-core). */
+  function normOptions(o) {
+    o = o && typeof o === 'object' ? o : {}; const ID = /^[\w:.\-]{1,96}$/, V = /^[\w:.\-]{1,80}$/, seen = new Set(), items = [];
+    for (const it of Array.isArray(o.items) ? o.items : []) {
+      if (!it || !ID.test(it.itemId || '') || seen.has(it.itemId) || items.length >= 6) continue; seen.add(it.itemId);
+      items.push({ itemId: it.itemId, initial: it.initial === 'included' ? 'included' : 'excluded', viewId: V.test(it.viewId || '') ? it.viewId : null,
+        requires: [...new Set((Array.isArray(it.requires) ? it.requires : []).filter(x => ID.test(x || '') && x !== it.itemId))].slice(0, 6) });
+    }
+    return { items, baseViewId: V.test(o.baseViewId || '') ? o.baseViewId : null };
   }
   /* §8.2 · Cliente: datos que el profesional introduce o carga (opcional). Cada campo dice si se USA para personalizar (lo que
      recibe la ayuda de redacción) y si APARECE en la entrega. Por defecto, nada se usa ni se muestra hasta que se marca. */
@@ -129,7 +146,22 @@
     } else if (st === 'one-sided' && cmp.after && typeof cmp.after.net === 'number') {
       lines.push(t.costProposal(eur(cmp.after.net, lang), eur(cmp.after.gross, lang), num(cmp.after.taxRatePercent, lang))); pending.push(t.costOneSided);
     } else pending.push(st === 'incoherent' ? t.costIncoherent : t.costNone, t.pendingValue);
-    return { status: st === 'complete' ? 'complete' : lines.length ? 'partial' : 'absent', lines, pending };
+    const comparable = ['complete', 'partial'].includes(st) && cmp.before?.currency === 'EUR' && cmp.after?.currency === 'EUR';
+    const changes = comparable ? (cmp.lines || [])
+      .filter(item => item.status === 'exact' && Number.isFinite(item.delta?.net) && item.delta.net !== 0)
+      .sort((a, b) => Math.abs(b.delta.net) - Math.abs(a.delta.net)) : [];
+    const detail = changes.slice(0, 3).map(item => {
+      const description = String(item.description || '').trim();
+      const label = description && !/\p{Script=Han}/u.test(description) ? description : t.costItem;
+      return `${label} · ${signed(item.delta.net, lang)}`;
+    });
+    const remaining = changes.slice(3);
+    if (remaining.length) {
+      const cents = remaining.reduce((sum, item) => sum + Math.round(item.delta.net * 100), 0);
+      detail.push(t.costMore(remaining.length, signed(cents / 100, lang)));
+    }
+    if (detail.length && st === 'partial' && (cmp.before.unreviewed?.length || cmp.after.unreviewed?.length)) pending.push(t.costProvisional);
+    return { status: st === 'complete' ? 'complete' : lines.length ? 'partial' : 'absent', lines, pending, detail, detailTitle: t.costBreakdown };
   }
 
   /** Identidad para esta entrega desde la instantánea de Mi estudio, con SOLO los campos elegidos. */
@@ -155,7 +187,7 @@
     return { lang, identity: id, client, title: proposal.title || t.title(projectName || '—'), summary: proposal.summary || t.summary(f.changes), facts: f, chapters,
       hero: chapters[0] ? chapters[0].id : null, labels: { current: t.current, proposal: t.proposal, changes: t.changes, kept: t.kept, where: t.where, note: t.note, notes: t.notes },
       sections: [{ key: 'why', title: t.why, ...or(proposal.why, t.pendingDefine) }, { key: 'how', title: t.how, ...or(proposal.how, t.pendingDefine) },
-        { key: 'cost', title: t.cost, lines: c.lines, pending: c.pending, status: c.status }, { key: 'decision', title: t.decision, ...or(proposal.decision, t.pendingDefine) }],
+        { key: 'cost', title: t.cost, lines: c.lines, pending: c.pending, detail: c.detail, detailTitle: c.detailTitle, status: c.status }, { key: 'decision', title: t.decision, ...or(proposal.decision, t.pendingDefine) }],
       // Una nota de un capítulo que no tiene página propia (p. ej. el resumen, que va en la portada) pasa a las generales: nunca se pierde.
       generalNotes: notes.filter(n => n.anchor.kind === 'general' || !chapters.some(c => c.id === n.anchor.id)).map(n => n.text), credit: id.credit, page: t.page, mark };
   }
@@ -165,7 +197,9 @@
    *  poder comprobar que el archivo no se alteró. */
   function clientManifest(doc, pages, { date } = {}) {
     return { schema: 'rubik-sota.story-client', version: '1.0.0', title: doc.title, preparedBy: doc.identity.present ? doc.identity.name : null, preparedFor: doc.client ? doc.client.addressee : null, requests: doc.client ? doc.client.requests : [], date: date || null,
-      summary: doc.summary, changes: doc.facts.changes, kept: doc.facts.kept, sections: doc.sections.map(s => ({ title: s.title, text: s.text ?? null, lines: s.lines || null, pending: s.pending === true || (Array.isArray(s.pending) ? s.pending : false) })),
+      summary: doc.summary, changes: doc.facts.changes, kept: doc.facts.kept, sections: doc.sections.map(s => ({ title: s.title, text: s.text ?? null, lines: s.lines || null, pending: s.pending === true || (Array.isArray(s.pending) ? s.pending : false),
+        ...(s.detail?.length ? { detailTitle: s.detailTitle, detail: s.detail } : {}) })),
+      ...(doc.options ? { options: doc.options } : {}),
       notes: [...doc.generalNotes, ...doc.chapters.flatMap(c => c.notes)], pages: pages.filter(p => !p.attachment).map(p => ({ file: p.file, sha256: p.sha256, bytes: p.bytes, content: p.content })),
       attachments: pages.filter(p => p.attachment).map(p => ({ file: p.file, sha256: p.sha256, bytes: p.bytes, content: p.content })) };
   }
@@ -217,5 +251,7 @@
     });
     return pages;
   }
-  return Object.freeze({ VERSION, LIMITS, CONTACT, normalize, clientNotes, facts, cost, identity, document, clientManifest, clientFromFile, clientForAssist, mediaState, CLIENT, wrap, flow, eur, num });
+  /** Línea de la portada cuando la entrega lleva opciones (importes al abrir, de Presupuestar). */
+  const optionsLine = (k, x, net, gross, lang = 'es') => tr(lang).costOptions(k, x, eur(net, lang), eur(gross, lang));
+  return Object.freeze({ VERSION, LIMITS, CONTACT, normalize, optionsLine, clientNotes, facts, cost, identity, document, clientManifest, clientFromFile, clientForAssist, mediaState, CLIENT, wrap, flow, eur, num });
 });

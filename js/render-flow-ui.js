@@ -142,7 +142,7 @@
   return cards.find(c=>c.stopId===request||c.key===request)||null;}
  async function restore(){
   if(!saved)return;const s=saved;saved=null;epoch++;
-  try{document.getElementById('sceneExportDialog')?.dispatchEvent(new Event('close'));}catch{}
+  window.RubikSceneExport?.cancelSelection?.();
   try{await op;}catch{}
   if(adjusting){adjusting.bar.remove();adjusting=null;}
   const same=app.entryId===s.entryId;

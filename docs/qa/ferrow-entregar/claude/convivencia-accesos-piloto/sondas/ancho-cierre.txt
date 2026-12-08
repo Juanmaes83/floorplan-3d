@@ -1,0 +1,52 @@
+[
+ {
+  "lang": "es",
+  "before": {
+   "iw": 390,
+   "sw": 390
+  },
+  "editor": {
+   "iw": 390,
+   "sw": 390,
+   "vv": 390
+  },
+  "entregar": {
+   "iw": 390,
+   "sw": 390,
+   "vv": 390,
+   "n": 1,
+   "muestra": [
+    {
+     "sel": "button#fullscreen.btn.advanced-control",
+     "right": 393,
+     "pos": "static"
+    }
+   ]
+  }
+ },
+ {
+  "lang": "en",
+  "before": {
+   "iw": 390,
+   "sw": 390
+  },
+  "editor": {
+   "iw": 390,
+   "sw": 390,
+   "vv": 390
+  },
+  "entregar": {
+   "iw": 390,
+   "sw": 390,
+   "vv": 390,
+   "n": 1,
+   "muestra": [
+    {
+     "sel": "button#fullscreen.btn.advanced-control",
+     "right": 393,
+     "pos": "static"
+    }
+   ]
+  }
+ }
+]

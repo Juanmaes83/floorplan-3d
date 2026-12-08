@@ -1,0 +1,21 @@
+Medición en Linux · ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers
+== encuadre-habitual-escritorio.mp4
+stream|codec_name=h264|profile=Constrained Baseline|width=1280|height=720|r_frame_rate=30/1|nb_read_frames=859
+format|duration=28.633333|size=2982257
+descodificación rc=0
+18df4c5f37cfd89c24099226e91f1bbb8d7a271f330c462a9de3e4a877c30efe  encuadre-habitual-escritorio.mp4
+== encuadre-habitual-movil.mp4
+stream|codec_name=h264|profile=Constrained Baseline|width=1280|height=720|r_frame_rate=30/1|nb_read_frames=859
+format|duration=28.633333|size=2979859
+descodificación rc=0
+f63971da5915d2ff3e90b5ec3ba03dcde1dba4fadaf6df567192a6444e2e277a  encuadre-habitual-movil.mp4
+== encuadre-apertura-escritorio.mp4
+stream|codec_name=h264|profile=Constrained Baseline|width=1280|height=720|r_frame_rate=30/1|nb_read_frames=979
+format|duration=32.633333|size=3649582
+descodificación rc=0
+2ea03106ca402e514cccef74003525c1069cea186e15462a3d8423b1f797b0bf  encuadre-apertura-escritorio.mp4
+== encuadre-apertura-movil.mp4
+stream|codec_name=h264|profile=Constrained Baseline|width=1280|height=720|r_frame_rate=30/1|nb_read_frames=979
+format|duration=32.633333|size=3614558
+descodificación rc=0
+143cad324c054acf7f5de2ca41c5e9aaeabacf39d10484ab9cfeb61e5d93aa0c  encuadre-apertura-movil.mp4

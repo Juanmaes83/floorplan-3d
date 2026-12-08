@@ -1,0 +1,126 @@
+TAP version 13
+# Subtest: Encuadre de salida · escritorio: guion 16:9, fotograma entero y exportación corta habitual y con apertura; la vista vuelve
+ok 1 - Encuadre de salida · escritorio: guion 16:9, fotograma entero y exportación corta habitual y con apertura; la vista vuelve
+  ---
+  duration_ms: 92988.281806
+  type: 'test'
+  ...
+# Subtest: Encuadre de salida · movil: guion 16:9, fotograma entero y exportación corta habitual y con apertura; la vista vuelve
+ok 2 - Encuadre de salida · movil: guion 16:9, fotograma entero y exportación corta habitual y con apertura; la vista vuelve
+  ---
+  duration_ms: 75233.829864
+  type: 'test'
+  ...
+# Subtest: Encuadre de salida · móvil y escritorio producen el mismo guion (planos, tiempos y capítulos)
+ok 3 - Encuadre de salida · móvil y escritorio producen el mismo guion (planos, tiempos y capítulos)
+  ---
+  duration_ms: 0.571583
+  type: 'test'
+  ...
+# Subtest: Encuadre de salida · MP4 completo habitual · escritorio: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+ok 4 - Encuadre de salida · MP4 completo habitual · escritorio: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+  ---
+  duration_ms: 516813.058721
+  type: 'test'
+  ...
+# vídeo «cine»: 31 s · Exportando 8 % · Del plano a la vivienda
+# vídeo «cine»: 61 s · Exportando 17 % · Del plano a la vivienda
+# vídeo «cine»: 91 s · Exportando 30 % · Entrar en Dormitorio principal
+# vídeo «cine»: 121 s · Exportando 38 % · Entrar en Dormitorio principal
+# vídeo «cine»: 152 s · Exportando 50 % · Salón
+# vídeo «cine»: 182 s · Exportando 53 % · Salón
+# vídeo «cine»: 213 s · Exportando 57 % · Salón
+# vídeo «cine»: 244 s · Exportando 59 % · Salón
+# vídeo «cine»: 275 s · Exportando 63 % · Salón
+# vídeo «cine»: 306 s · Exportando 65 % · Salón
+# vídeo «cine»: 336 s · Exportando 68 % · Salón
+# vídeo «cine»: 367 s · Exportando 71 % · Salón
+# vídeo «cine»: 397 s · Exportando 74 % · Salón
+# vídeo «cine»: 428 s · Exportando 76 % · Salón
+# vídeo «cine»: 459 s · Exportando 80 % · Salón
+# vídeo «cine»: 490 s · Exportando 83 % · Salón
+# vídeo «cine»: archivo en 504.7 s
+# MP4 habitual escritorio: 859 fotogramas · 28633 ms (guion 28576 ms) · 2991820 B · sha256 dc8ca26ebd8ef8820498b255bc656fabd6101cd703d2a4d63862031da1b596b0
+# foco tras cerrar: {"id":"presentationVideo","tag":"BUTTON","enDialogo":false,"texto":"Grabar vídeo"}
+# Subtest: Encuadre de salida · MP4 completo apertura · escritorio: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+ok 5 - Encuadre de salida · MP4 completo apertura · escritorio: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+  ---
+  duration_ms: 560276.667249
+  type: 'test'
+  ...
+# vídeo «cine»: 31 s · Exportando 6 % · De los dibujos a la maqueta
+# vídeo «cine»: 62 s · Exportando 13 % · De los dibujos a la maqueta
+# vídeo «cine»: 92 s · Exportando 19 % · De los dibujos a la maqueta
+# vídeo «cine»: 122 s · Exportando 26 % · De los dibujos a la maqueta
+# vídeo «cine»: 152 s · Exportando 37 % · Entrar en Dormitorio principal
+# vídeo «cine»: 182 s · Exportando 45 % · Entrar en Dormitorio principal
+# vídeo «cine»: 213 s · Exportando 56 % · Salón
+# vídeo «cine»: 244 s · Exportando 59 % · Salón
+# vídeo «cine»: 274 s · Exportando 62 % · Salón
+# vídeo «cine»: 305 s · Exportando 65 % · Salón
+# vídeo «cine»: 335 s · Exportando 67 % · Salón
+# vídeo «cine»: 366 s · Exportando 70 % · Salón
+# vídeo «cine»: 396 s · Exportando 73 % · Salón
+# vídeo «cine»: 426 s · Exportando 75 % · Salón
+# vídeo «cine»: 458 s · Exportando 78 % · Salón
+# vídeo «cine»: 488 s · Exportando 80 % · Salón
+# vídeo «cine»: 519 s · Exportando 83 % · Salón
+# vídeo «cine»: archivo en 548.3 s
+# MP4 apertura escritorio: 979 fotogramas · 32633 ms (guion 32576 ms) · 3642147 B · sha256 18c1321e22677fba71800fbe3dc865a0a0f69b7ffd3b1649a7115dd073eed853
+# foco tras cerrar: {"id":"presentationVideo","tag":"BUTTON","enDialogo":false,"texto":"Grabar vídeo"}
+# Subtest: Encuadre de salida · MP4 completo habitual · movil: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+ok 6 - Encuadre de salida · MP4 completo habitual · movil: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+  ---
+  duration_ms: 439827.353834
+  type: 'test'
+  ...
+# vídeo «cine»: 30 s · Exportando 10 % · Del plano a la vivienda
+# vídeo «cine»: 60 s · Exportando 21 % · Vista general
+# vídeo «cine»: 91 s · Exportando 37 % · Entrar en Dormitorio principal
+# vídeo «cine»: 121 s · Exportando 50 % · Salón
+# vídeo «cine»: 152 s · Exportando 53 % · Salón
+# vídeo «cine»: 182 s · Exportando 57 % · Salón
+# vídeo «cine»: 213 s · Exportando 60 % · Salón
+# vídeo «cine»: 244 s · Exportando 64 % · Salón
+# vídeo «cine»: 274 s · Exportando 67 % · Salón
+# vídeo «cine»: 304 s · Exportando 70 % · Salón
+# vídeo «cine»: 335 s · Exportando 73 % · Salón
+# vídeo «cine»: 365 s · Exportando 76 % · Salón
+# vídeo «cine»: 395 s · Exportando 80 % · Salón
+# vídeo «cine»: 425 s · Exportando 84 % · Salón
+# vídeo «cine»: archivo en 428.6 s
+# MP4 habitual movil: 859 fotogramas · 28633 ms (guion 28576 ms) · 2990346 B · sha256 74d247b273be27255ab0f81deb801b8341a3c438783296f679976750c19fbc3c
+# foco tras cerrar: {"id":"presentationVideo","tag":"BUTTON","enDialogo":false,"texto":"Grabar vídeo"}
+# Subtest: Encuadre de salida · MP4 completo apertura · movil: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+ok 7 - Encuadre de salida · MP4 completo apertura · movil: 1280 × 720, capítulos, pose y vínculo con el proyecto y la revisión
+  ---
+  duration_ms: 492670.928503
+  type: 'test'
+  ...
+# vídeo «cine»: 30 s · Exportando 7 % · De los dibujos a la maqueta
+# vídeo «cine»: 61 s · Exportando 16 % · De los dibujos a la maqueta
+# vídeo «cine»: 91 s · Exportando 24 % · De los dibujos a la maqueta
+# vídeo «cine»: 121 s · Exportando 37 % · Entrar en Dormitorio principal
+# vídeo «cine»: 152 s · Exportando 46 % · Entrar en Dormitorio principal
+# vídeo «cine»: 182 s · Exportando 57 % · Salón
+# vídeo «cine»: 213 s · Exportando 60 % · Salón
+# vídeo «cine»: 244 s · Exportando 63 % · Salón
+# vídeo «cine»: 274 s · Exportando 66 % · Salón
+# vídeo «cine»: 304 s · Exportando 69 % · Salón
+# vídeo «cine»: 335 s · Exportando 71 % · Salón
+# vídeo «cine»: 365 s · Exportando 74 % · Salón
+# vídeo «cine»: 396 s · Exportando 77 % · Salón
+# vídeo «cine»: 426 s · Exportando 80 % · Salón
+# vídeo «cine»: 457 s · Exportando 83 % · Salón
+# vídeo «cine»: archivo en 481.7 s
+# MP4 apertura movil: 979 fotogramas · 32633 ms (guion 32576 ms) · 3624738 B · sha256 5722397f8e5eccdc2fa1c57ad2acd5f05d4aed9fa9ecc644e1d728eb8e20227e
+# foco tras cerrar: {"id":"presentationVideo","tag":"BUTTON","enDialogo":false,"texto":"Grabar vídeo"}
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2178155.860659

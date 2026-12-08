@@ -1,0 +1,22 @@
+// Sonda: abre la demo «?demo=recorrido» directamente (sin gesto previo) a 1440×900 y registra errores de página y el modo
+// de recorrido resultante. Uso: node sonda-demo-recorrido.cjs <raíz del repositorio>
+'use strict';
+const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
+const root=path.resolve(process.argv[2]);
+(async()=>{
+ const server=createServer(async(req,res)=>{try{const p=new URL(req.url,'http://l').pathname,f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))throw 0;
+  const ext=path.extname(f),types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.glb':'model/gltf-binary','.woff2':'font/woff2'};
+  res.setHeader('Content-Type',types[ext]||'application/octet-stream');res.end(await fs.readFile(f));}catch{res.statusCode=404;res.end();}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;
+ const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox','--enable-unsafe-swiftshader']});
+ const out=[];
+ for(let i=1;i<=3;i++){
+  const ctx=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});await ctx.addInitScript(()=>{try{localStorage.setItem('rubik-lang','es');}catch{}});
+  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{const u=r.request().url();return (u.startsWith(url)||u.startsWith('blob:')||u.startsWith('data:'))?r.continue():r.abort();});
+  await page.goto(url+'?demo=recorrido');await page.waitForFunction(()=>window.RubikHomeEnAccion?.demo?.ready||window.RubikHomeEnAccion?.demo?.error,null,{timeout:180000});
+  await page.waitForTimeout(1500);
+  const s=await page.evaluate(()=>({demoError:RubikHomeEnAccion.demo.error,locked:!!document.pointerLockElement,walkLock:document.body.dataset.walkLock||null,joystick:document.getElementById('joy')?.style.display==='block',walking:!!window.View3D.walking?.()}));
+  out.push({intento:i,errores:errors,...s});await ctx.close();}
+ console.log(JSON.stringify(out,null,1));await browser.close();server.close();
+})().catch(e=>{console.error(e);process.exit(1);});

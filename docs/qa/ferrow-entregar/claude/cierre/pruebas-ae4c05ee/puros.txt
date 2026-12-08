@@ -1,0 +1,667 @@
+HEAD ae4c05eef69eb9d85a82f296da541ae2987ffc6e · árbol be99678b9f361430ae9b4e8864dbdc183bf27297 · 2026-12-05T00:41:25Z · node v22.23.5
+node --test tests/browser-test-coverage.test.cjs tests/budget-core.test.cjs tests/budget-draft.test.cjs tests/cat04-xr.test.cjs tests/con-01-unit-history.test.cjs tests/con-03-budget-import.test.cjs tests/construction-delivery-core.test.cjs tests/library.test.cjs tests/presentation-maqueta-core.test.cjs tests/project-identity.test.cjs tests/proposal-options-core.test.cjs tests/review-notes-core.test.cjs tests/story-proposal-core.test.cjs
+TAP version 13
+# Subtest: no browser test file is left without CI coverage; the regression manifest only names existing files
+ok 1 - no browser test file is left without CI coverage; the regression manifest only names existing files
+  ---
+  duration_ms: 48.488799
+  type: 'test'
+  ...
+# Subtest: creates a separate EUR budget document linked to project/building
+ok 2 - creates a separate EUR budget document linked to project/building
+  ---
+  duration_ms: 1.25851
+  type: 'test'
+  ...
+# Subtest: budget core rejects non-EUR documents in V1
+ok 3 - budget core rejects non-EUR documents in V1
+  ---
+  duration_ms: 0.378445
+  type: 'test'
+  ...
+# Subtest: 7A quantity provenance stays explicit and no geometry is remeasured
+ok 4 - 7A quantity provenance stays explicit and no geometry is remeasured
+  ---
+  duration_ms: 0.170373
+  type: 'test'
+  ...
+# Subtest: unavailable 7A quantity must be null rather than zero
+ok 5 - unavailable 7A quantity must be null rather than zero
+  ---
+  duration_ms: 0.587536
+  type: 'test'
+  ...
+# Subtest: manual quantity is supported but explicitly marked manual
+ok 6 - manual quantity is supported but explicitly marked manual
+  ---
+  duration_ms: 0.18406
+  type: 'test'
+  ...
+# Subtest: waste is explicit and changes budget quantity without changing geometric quantity
+ok 7 - waste is explicit and changes budget quantity without changing geometric quantity
+  ---
+  duration_ms: 0.590103
+  type: 'test'
+  ...
+# Subtest: priced item calculates net, VAT and gross in EUR
+ok 8 - priced item calculates net, VAT and gross in EUR
+  ---
+  duration_ms: 0.163719
+  type: 'test'
+  ...
+# Subtest: money is rounded at line level to cents while quantity keeps precision
+ok 9 - money is rounded at line level to cents while quantity keeps precision
+  ---
+  duration_ms: 0.234678
+  type: 'test'
+  ...
+# Subtest: unknown price is null and never converted to zero
+ok 10 - unknown price is null and never converted to zero
+  ---
+  duration_ms: 0.30692
+  type: 'test'
+  ...
+# Subtest: explicit zero price remains a known zero and requires provenance
+ok 11 - explicit zero price remains a known zero and requires provenance
+  ---
+  duration_ms: 0.308369
+  type: 'test'
+  ...
+# Subtest: priced item without price source is rejected
+ok 12 - priced item without price source is rejected
+  ---
+  duration_ms: 0.181753
+  type: 'test'
+  ...
+# Subtest: unsupported price sources remain outside Budget
+ok 13 - unsupported price sources remain outside Budget
+  ---
+  duration_ms: 2.616655
+  type: 'test'
+  ...
+# Subtest: manual price helper records provenance and starts unreviewed
+ok 14 - manual price helper records provenance and starts unreviewed
+  ---
+  duration_ms: 0.471626
+  type: 'test'
+  ...
+# Subtest: review is explicit and timestamped
+ok 15 - review is explicit and timestamped
+  ---
+  duration_ms: 1.126408
+  type: 'test'
+  ...
+# Subtest: cannot mark an unpriced item as reviewed
+ok 16 - cannot mark an unpriced item as reviewed
+  ---
+  duration_ms: 0.852475
+  type: 'test'
+  ...
+# Subtest: changing manual price resets review state
+ok 17 - changing manual price resets review state
+  ---
+  duration_ms: 0.219244
+  type: 'test'
+  ...
+# Subtest: clearing price restores pending/unpriced semantics
+ok 18 - clearing price restores pending/unpriced semantics
+  ---
+  duration_ms: 0.080569
+  type: 'test'
+  ...
+# Subtest: budget VAT can be unknown without inventing zero tax
+ok 19 - budget VAT can be unknown without inventing zero tax
+  ---
+  duration_ms: 0.37857
+  type: 'test'
+  ...
+# Subtest: item VAT override takes precedence over budget VAT
+ok 20 - item VAT override takes precedence over budget VAT
+  ---
+  duration_ms: 0.099837
+  type: 'test'
+  ...
+# Subtest: zero VAT is explicit and different from unknown VAT
+ok 21 - zero VAT is explicit and different from unknown VAT
+  ---
+  duration_ms: 0.05419
+  type: 'test'
+  ...
+# Subtest: chapter totals and global totals use only known lines but expose incompleteness
+ok 22 - chapter totals and global totals use only known lines but expose incompleteness
+  ---
+  duration_ms: 0.215267
+  type: 'test'
+  ...
+# Subtest: unknown quantity prevents subtotal and is reported separately
+ok 23 - unknown quantity prevents subtotal and is reported separately
+  ---
+  duration_ms: 0.113702
+  type: 'test'
+  ...
+# Subtest: incomplete but known 7A subtotal remains visible and flagged incomplete
+ok 24 - incomplete but known 7A subtotal remains visible and flagged incomplete
+  ---
+  duration_ms: 0.142455
+  type: 'test'
+  ...
+# Subtest: unassigned items are summarized separately for future 7D presentation
+ok 25 - unassigned items are summarized separately for future 7D presentation
+  ---
+  duration_ms: 0.098378
+  type: 'test'
+  ...
+# Subtest: duplicate ids and unknown chapters are rejected
+ok 26 - duplicate ids and unknown chapters are rejected
+  ---
+  duration_ms: 0.164583
+  type: 'test'
+  ...
+# Subtest: negative quantity, waste, price and invalid VAT are rejected
+ok 27 - negative quantity, waste, price and invalid VAT are rejected
+  ---
+  duration_ms: 0.110808
+  type: 'test'
+  ...
+# Subtest: calculation and price/review helpers never mutate input documents
+ok 28 - calculation and price/review helpers never mutate input documents
+  ---
+  duration_ms: 0.138734
+  type: 'test'
+  ...
+# Subtest: budget document survives JSON roundtrip with same calculation
+ok 29 - budget document survives JSON roundtrip with same calculation
+  ---
+  duration_ms: 0.29115
+  type: 'test'
+  ...
+# Subtest: browser export exposes FloorPlanBudget without DOM/network
+ok 30 - browser export exposes FloorPlanBudget without DOM/network
+  ---
+  duration_ms: 1.120246
+  type: 'test'
+  ...
+# Subtest: integration: real FloorPlanQuantities room floor can feed 7B without remeasurement
+ok 31 - integration: real FloorPlanQuantities room floor can feed 7B without remeasurement
+  ---
+  duration_ms: 10.172277
+  type: 'test'
+  ...
+# Subtest: serialize/parse validates the standalone budget document
+ok 32 - serialize/parse validates the standalone budget document
+  ---
+  duration_ms: 0.695028
+  type: 'test'
+  ...
+# Subtest: manual provenance rejects impossible calendar dates
+ok 33 - manual provenance rejects impossible calendar dates
+  ---
+  duration_ms: 0.082471
+  type: 'test'
+  ...
+# Subtest: FloorPlanBudgetV1 JSON Schema matches core constants
+ok 34 - FloorPlanBudgetV1 JSON Schema matches core constants
+  ---
+  duration_ms: 0.401055
+  type: 'test'
+  ...
+# Subtest: review timestamp rejects impossible calendar dates
+ok 35 - review timestamp rejects impossible calendar dates
+  ---
+  duration_ms: 0.77639
+  type: 'test'
+  ...
+# Subtest: legacy 1.0 parses, serializes and roundtrips without migration
+ok 36 - legacy 1.0 parses, serializes and roundtrips without migration
+  ---
+  duration_ms: 0.387499
+  type: 'test'
+  ...
+# Subtest: legacy 1.0 remains manual only and rejects priceReference even null
+ok 37 - legacy 1.0 remains manual only and rejects priceReference even null
+  ---
+  duration_ms: 0.151277
+  type: 'test'
+  ...
+# Subtest: legacy manual price and review helpers preserve 1.0 item shape
+ok 38 - legacy manual price and review helpers preserve 1.0 item shape
+  ---
+  duration_ms: 0.112591
+  type: 'test'
+  ...
+# Subtest: explicit upgrade preserves legacy data and all monetary calculations
+ok 39 - explicit upgrade preserves legacy data and all monetary calculations
+  ---
+  duration_ms: 0.634273
+  type: 'test'
+  ...
+# Subtest: 1.1 requires priceReference field and validates provider active-price consistency
+ok 40 - 1.1 requires priceReference field and validates provider active-price consistency
+  ---
+  duration_ms: 0.55936
+  type: 'test'
+  ...
+# Subtest: 1.1 reference price zero and complete source metadata survive roundtrip
+ok 41 - 1.1 reference price zero and complete source metadata survive roundtrip
+  ---
+  duration_ms: 0.360177
+  type: 'test'
+  ...
+# Subtest: a retained reference alone never prices or reviews an item
+ok 42 - a retained reference alone never prices or reviews an item
+  ---
+  duration_ms: 0.118842
+  type: 'test'
+  ...
+# Subtest: items from quantities, no price invented
+ok 43 - items from quantities, no price invented
+  ---
+  duration_ms: 33.227795
+  type: 'test'
+  ...
+# Subtest: studio tariff prices are offered unreviewed, by finish kind
+ok 44 - studio tariff prices are offered unreviewed, by finish kind
+  ---
+  duration_ms: 13.081469
+  type: 'test'
+  ...
+# Subtest: previous prices and waste are kept; a review holds only for the same quantity
+ok 45 - previous prices and waste are kept; a review holds only for the same quantity
+  ---
+  duration_ms: 14.367198
+  type: 'test'
+  ...
+# Subtest: new and demolished walls become their own items
+ok 46 - new and demolished walls become their own items
+  ---
+  duration_ms: 15.013884
+  type: 'test'
+  ...
+# Subtest: XR-01 · sheet disappears: a manual €/m² price is NOT re-applied to a count of units; unit, provenance and unknown quantity are kept
+ok 47 - XR-01 · sheet disappears: a manual €/m² price is NOT re-applied to a count of units; unit, provenance and unknown quantity are kept
+  ---
+  duration_ms: 70.393388
+  type: 'test'
+  ...
+# Subtest: XR-01 · the sheet unit changes m² → ud: no conversion; the line keeps €/m² pending and the review is invalidated until the professional decides
+ok 48 - XR-01 · the sheet unit changes m² → ud: no conversion; the line keeps €/m² pending and the review is invalidated until the professional decides
+  ---
+  duration_ms: 16.428649
+  type: 'test'
+  ...
+# Subtest: XR-01 · per metre (ml) and the generic draft rule: a priced line never changes unit silently; geometric lines unaffected
+ok 49 - XR-01 · per metre (ml) and the generic draft rule: a priced line never changes unit silently; geometric lines unaffected
+  ---
+  duration_ms: 61.252011
+  type: 'test'
+  ...
+# Subtest: XR-02 · the same sheet linked from a second studio is refused: the first attribution is never silently re-assigned
+ok 50 - XR-02 · the same sheet linked from a second studio is refused: the first attribution is never silently re-assigned
+  ---
+  duration_ms: 16.387399
+  type: 'test'
+  ...
+# Subtest: XR-02 · legacy links (no studio) keep working and are never silently attributed; explicit unlink + link re-attributes
+ok 51 - XR-02 · legacy links (no studio) keep working and are never silently attributed; explicit unlink + link re-attributes
+  ---
+  duration_ms: 17.25241
+  type: 'test'
+  ...
+# Subtest: CON-01 · project opened where the sheet is missing: the unknown quantity stays unknown after Presupuestar is saved and reopened (m² and ud sheets)
+ok 52 - CON-01 · project opened where the sheet is missing: the unknown quantity stays unknown after Presupuestar is saved and reopened (m² and ud sheets)
+  ---
+  duration_ms: 123.066506
+  type: 'test'
+  ...
+# Subtest: CON-01 · genuine history is still honoured: a quantity counted with its sheet keeps its units when the sheet disappears
+ok 53 - CON-01 · genuine history is still honoured: a quantity counted with its sheet keeps its units when the sheet disappears
+  ---
+  duration_ms: 56.801141
+  type: 'test'
+  ...
+# Subtest: CON-03 · same project in a clean browser: the imported file gives back the same prices, per-item VAT, review and totals
+ok 54 - CON-03 · same project in a clean browser: the imported file gives back the same prices, per-item VAT, review and totals
+  ---
+  duration_ms: 50.416702
+  type: 'test'
+  ...
+# Subtest: CON-03 · the project changed since the export: quantities come from the open project and the review of a changed quantity is withdrawn
+ok 55 - CON-03 · the project changed since the export: quantities come from the open project and the review of a changed quantity is withdrawn
+  ---
+  duration_ms: 43.472633
+  type: 'test'
+  ...
+# Subtest: CON-03 · a file of another project is re-addressed only through adopt(), with every review withdrawn; items that do not exist here are not imported
+ok 56 - CON-03 · a file of another project is re-addressed only through adopt(), with every review withdrawn; items that do not exist here are not imported
+  ---
+  duration_ms: 56.461033
+  type: 'test'
+  ...
+# Subtest: CON-03 · importing over an existing budget reports exactly what is replaced or left unpriced; building budgets and foreign documents are refused
+ok 57 - CON-03 · importing over an existing budget reports exactly what is replaced or left unpriced; building budgets and foreign documents are refused
+  ---
+  duration_ms: 23.158889
+  type: 'test'
+  ...
+# Subtest: cost policy: costs only when project, plan and budget agree; null stays unknown; never "spent"
+ok 58 - cost policy: costs only when project, plan and budget agree; null stays unknown; never "spent"
+  ---
+  duration_ms: 75.676475
+  type: 'test'
+  ...
+# Subtest: cost policy blocks a foreign plan, a foreign budget, a building and double counting
+ok 59 - cost policy blocks a foreign plan, a foreign budget, a building and double counting
+  ---
+  duration_ms: 33.589886
+  type: 'test'
+  ...
+# Subtest: storyboard: opening, timeline over whole plan days, closing; deterministic and bounded
+ok 60 - storyboard: opening, timeline over whole plan days, closing; deterministic and bounded
+  ---
+  duration_ms: 9.978432
+  type: 'test'
+  ...
+# Subtest: overlay texts come from the plan and the cost policy
+ok 61 - overlay texts come from the plan and the cost policy
+  ---
+  duration_ms: 5.890142
+  type: 'test'
+  ...
+# Subtest: brand: FloorPlanBrand snapshot, re-validated, contact filtered to the fields explicitly included
+ok 62 - brand: FloorPlanBrand snapshot, re-validated, contact filtered to the fields explicitly included
+  ---
+  duration_ms: 1.27266
+  type: 'test'
+  ...
+# Subtest: manifest is frozen; later brand or project changes never alter an existing delivery
+ok 63 - manifest is frozen; later brand or project changes never alter an existing delivery
+  ---
+  duration_ms: 16.318979
+  type: 'test'
+  ...
+# Subtest: client document: read-only, api/view-compatible, no editable project, honest notices
+ok 64 - client document: read-only, api/view-compatible, no editable project, honest notices
+  ---
+  duration_ms: 13.867685
+  type: 'test'
+  ...
+# Subtest: publish errors map the real api/share responses; endpoints are absolute
+ok 65 - publish errors map the real api/share responses; endpoints are absolute
+  ---
+  duration_ms: 0.188985
+  type: 'test'
+  ...
+# Subtest: client milestones point at the indexed storyboard, are static without a video, and run under a fixed CSP hash
+ok 66 - client milestones point at the indexed storyboard, are static without a video, and run under a fixed CSP hash
+  ---
+  duration_ms: 12.415379
+  type: 'test'
+  ...
+# Subtest: milestones · each mark lands on the FIRST verifiable frame of its date at 25 and 30 fps
+ok 67 - milestones · each mark lands on the FIRST verifiable frame of its date at 25 and 30 fps
+  ---
+  duration_ms: 6.688761
+  type: 'test'
+  ...
+# Subtest: milestones · simultaneous phases are ONE milestone naming them; idle interval keeps the previous milestone
+ok 68 - milestones · simultaneous phases are ONE milestone naming them; idle interval keeps the previous milestone
+  ---
+  duration_ms: 8.186839
+  type: 'test'
+  ...
+# Subtest: milestones · one-day plan and short plans show only the milestones that exist; the last is the planned completion
+ok 69 - milestones · one-day plan and short plans show only the milestones that exist; the last is the planned completion
+  ---
+  duration_ms: 4.273301
+  type: 'test'
+  ...
+# Subtest: milestones · output without a syncable video keeps the readable timeline and the plan; partial sync links only verified marks
+ok 70 - milestones · output without a syncable video keeps the readable timeline and the plan; partial sync links only verified marks
+  ---
+  duration_ms: 9.429316
+  type: 'test'
+  ...
+# Subtest: MP4 muxer writes an indexed file whose declared duration equals its sample table
+ok 71 - MP4 muxer writes an indexed file whose declared duration equals its sample table
+  ---
+  duration_ms: 1.538073
+  type: 'test'
+  ...
+# Subtest: S1 manifest 0.2.0: carries the dossier identity and only the territory text its export policy allows
+ok 72 - S1 manifest 0.2.0: carries the dossier identity and only the territory text its export policy allows
+  ---
+  duration_ms: 56.176956
+  type: 'test'
+  ...
+# Subtest: every amount shown to the client says «sin IVA» (allocations are net C1-C4 amounts)
+ok 73 - every amount shown to the client says «sin IVA» (allocations are net C1-C4 amounts)
+  ---
+  duration_ms: 5.083329
+  type: 'test'
+  ...
+# Subtest: create/open/rename/duplicate/delete persist independently after reload
+ok 74 - create/open/rename/duplicate/delete persist independently after reload
+  ---
+  duration_ms: 73.905486
+  type: 'test'
+  ...
+# Subtest: failed storage writes and invalid names preserve collection atomically
+ok 75 - failed storage writes and invalid names preserve collection atomically
+  ---
+  duration_ms: 7.867835
+  type: 'test'
+  ...
+# Subtest: collection rejects corruption without overwriting source
+ok 76 - collection rejects corruption without overwriting source
+  ---
+  duration_ms: 2.766767
+  type: 'test'
+  ...
+# Subtest: renaming a project updates its portable name without altering independent projects
+ok 77 - renaming a project updates its portable name without altering independent projects
+  ---
+  duration_ms: 11.959142
+  type: 'test'
+  ...
+# Subtest: file import preserves the visible original atomically, even when the incoming document has the same ID
+ok 78 - file import preserves the visible original atomically, even when the incoming document has the same ID
+  ---
+  duration_ms: 26.304838
+  type: 'test'
+  ...
+# Subtest: failed or invalid file imports leave every entry and the active project unchanged
+ok 79 - failed or invalid file imports leave every entry and the active project unchanged
+  ---
+  duration_ms: 26.300923
+  type: 'test'
+  ...
+# Subtest: identity: before the collection is ever written, the initial entry keeps the same id on every load (records keyed by entry survive a reload)
+ok 80 - identity: before the collection is ever written, the initial entry keeps the same id on every load (records keyed by entry survive a reload)
+  ---
+  duration_ms: 11.457923
+  type: 'test'
+  ...
+# Subtest: proyectar = PerspectiveCamera.project de Three.js (misma cámara, mismos píxeles)
+ok 81 - proyectar = PerspectiveCamera.project de Three.js (misma cámara, mismos píxeles)
+  ---
+  duration_ms: 38.114178
+  type: 'test'
+  ...
+# Subtest: cubrir: el mismo recorte que el vídeo (escala para llenar, centrado)
+ok 82 - cubrir: el mismo recorte que el vídeo (escala para llenar, centrado)
+  ---
+  duration_ms: 4.687742
+  type: 'test'
+  ...
+# Subtest: lámina: abatida en el suelo hacia fuera, en su plano al plegarse; las marcas viajan con ella
+ok 83 - lámina: abatida en el suelo hacia fuera, en su plano al plegarse; las marcas viajan con ella
+  ---
+  duration_ms: 0.402978
+  type: 'test'
+  ...
+# Subtest: tiempo: dibujos → contorno → acabado → recorrido, determinista y monótono
+ok 84 - tiempo: dibujos → contorno → acabado → recorrido, determinista y monótono
+  ---
+  duration_ms: 3.894273
+  type: 'test'
+  ...
+# Subtest: tinta: bordes del render en tinta sobre papel; zonas planas, papel
+ok 85 - tinta: bordes del render en tinta sobre papel; zonas planas, papel
+  ---
+  duration_ms: 0.390462
+  type: 'test'
+  ...
+# Subtest: encaje: cabe con margen y nunca amplía
+ok 86 - encaje: cabe con margen y nunca amplía
+  ---
+  duration_ms: 0.199188
+  type: 'test'
+  ...
+# Subtest: import: the same project file imported repeatedly gives independent projects; no local budget is inherited; a free id is kept
+ok 87 - import: the same project file imported repeatedly gives independent projects; no local budget is inherited; a free id is kept
+  ---
+  duration_ms: 78.968211
+  type: 'test'
+  ...
+# Subtest: duplicate and variant: new identity with an independent copy of prices, own VAT, units, reviews and references; 11 € → 99 € in the copy leaves the original
+ok 88 - duplicate and variant: new identity with an independent copy of prices, own VAT, units, reviews and references; 11 € → 99 € in the copy leaves the original
+  ---
+  duration_ms: 102.494964
+  type: 'test'
+  ...
+# Subtest: a copy without a saved budget, or with a budget already stored under the new id, copies nothing and overwrites nothing
+ok 89 - a copy without a saved budget, or with a budget already stored under the new id, copies nothing and overwrites nothing
+  ---
+  duration_ms: 9.267395
+  type: 'test'
+  ...
+# Subtest: buildings: duplicating forks the budget of every level; a single project turned into a building keeps its own budget and the building level gets a copy
+ok 90 - buildings: duplicating forks the budget of every level; a single project turned into a building keeps its own budget and the building level gets a copy
+  ---
+  duration_ms: 47.324442
+  type: 'test'
+  ...
+# Subtest: migration: entries that shared an id are re-identified once, keep the budget they were already showing, and a second load changes nothing
+ok 91 - migration: entries that shared an id are re-identified once, keep the budget they were already showing, and a second load changes nothing
+  ---
+  duration_ms: 54.354411
+  type: 'test'
+  ...
+# Subtest: write failures: no half state — a failed collection write restores the budgets; a failed budget write leaves the collection; a failed migration leaves everything as it was
+ok 92 - write failures: no half state — a failed collection write restores the budgets; a failed budget write leaves the collection; a failed migration leaves everything as it was
+  ---
+  duration_ms: 33.900606
+  type: 'test'
+  ...
+# Subtest: normalize: identificadores válidos, máximo de opciones, estado inicial y vistas
+ok 93 - normalize: identificadores válidos, máximo de opciones, estado inicial y vistas
+  ---
+  duration_ms: 1.2295
+  type: 'test'
+  ...
+# Subtest: incluido al abrir, excluido y sin precio: estados, importes de Presupuestar y motivo visible
+ok 94 - incluido al abrir, excluido y sin precio: estados, importes de Presupuestar y motivo visible
+  ---
+  duration_ms: 30.197346
+  type: 'test'
+  ...
+# Subtest: suma, resta una sola vez, IVA y redondeo: cada combinación es la de Presupuestar y cuadra al céntimo
+ok 95 - suma, resta una sola vez, IVA y redondeo: cada combinación es la de Presupuestar y cuadra al céntimo
+  ---
+  duration_ms: 15.274415
+  type: 'test'
+  ...
+# Subtest: dependencias: elegir añade lo requerido; quitarlo quita lo que depende; la combinación sin su requisito no existe
+ok 96 - dependencias: elegir añade lo requerido; quitarlo quita lo que depende; la combinación sin su requisito no existe
+  ---
+  duration_ms: 30.635281
+  type: 'test'
+  ...
+# Subtest: imagen: base al abrir, vista propia cuando corresponde, base explicada en el resto
+ok 97 - imagen: base al abrir, vista propia cuando corresponde, base explicada en el resto
+  ---
+  duration_ms: 10.866659
+  type: 'test'
+  ...
+# Subtest: indisponibles: sin presupuesto, otra revisión, base incompleta, moneda y sin opciones
+ok 98 - indisponibles: sin presupuesto, otra revisión, base incompleta, moneda y sin opciones
+  ---
+  duration_ms: 15.723753
+  type: 'test'
+  ...
+# Subtest: HTML del cliente: solo lectura, sin red, script fijo con hash CSP, datos congelados y textos en el idioma
+ok 99 - HTML del cliente: solo lectura, sin red, script fijo con hash CSP, datos congelados y textos en el idioma
+  ---
+  duration_ms: 25.783892
+  type: 'test'
+  ...
+# Subtest: a review is tied to one project version and never contains the project
+ok 100 - a review is tied to one project version and never contains the project
+  ---
+  duration_ms: 1.676138
+  type: 'test'
+  ...
+# Subtest: received files are read strictly
+ok 101 - received files are read strictly
+  ---
+  duration_ms: 0.542017
+  type: 'test'
+  ...
+# Subtest: the answer separates received, planned, discarded and implemented-in-version, and is read strictly
+ok 102 - the answer separates received, planned, discarded and implemented-in-version, and is read strictly
+  ---
+  duration_ms: 0.426771
+  type: 'test'
+  ...
+# Subtest: caso de control Baldosa 800 → Moqueta: qué cambia y qué se conserva, en lenguaje natural
+ok 103 - caso de control Baldosa 800 → Moqueta: qué cambia y qué se conserva, en lenguaje natural
+  ---
+  duration_ms: 58.651556
+  type: 'test'
+  ...
+# Subtest: notas: las internas no entran en el documento ni en el manifiesto del cliente; las visibles van a su capítulo o generales
+ok 104 - notas: las internas no entran en el documento ni en el manifiesto del cliente; las visibles van a su capítulo o generales
+  ---
+  duration_ms: 17.907951
+  type: 'test'
+  ...
+# Subtest: coste: completo con importes trazables; parcial con lo pendiente; sin presupuesto o incoherente, ausente
+ok 105 - coste: completo con importes trazables; parcial con lo pendiente; sin presupuesto o incoherente, ausente
+  ---
+  duration_ms: 0.310634
+  type: 'test'
+  ...
+# Subtest: desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia
+ok 106 - desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia
+  ---
+  duration_ms: 0.583344
+  type: 'test'
+  ...
+# Subtest: identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico
+ok 107 - identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico
+  ---
+  duration_ms: 0.151555
+  type: 'test'
+  ...
+# Subtest: ajuste de texto y paso de página: nada se trunca, ninguna línea ni página se desborda
+ok 108 - ajuste de texto y paso de página: nada se trunca, ninguna línea ni página se desborda
+  ---
+  duration_ms: 0.610342
+  type: 'test'
+  ...
+# Subtest: §7.2 · ningún cambio guardado se calla: quitar un mueble es un cambio con su capítulo; lo no detallado se cuenta como «otros ajustes»
+ok 109 - §7.2 · ningún cambio guardado se calla: quitar un mueble es un cambio con su capítulo; lo no detallado se cuenta como «otros ajustes»
+  ---
+  duration_ms: 25.869094
+  type: 'test'
+  ...
+1..109
+# tests 109
+# suites 0
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 935.496438
+rc=0

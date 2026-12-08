@@ -552,6 +552,7 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <!-- The editor markup carries its original (Chinese) labels and is translated by script; until that has run, nothing
      is painted, so the first frame is never in the wrong language. If a script fails, the page shows after 3 s anyway. -->
 <style>html:not(.lang-ready) body{visibility:hidden;animation:lang-ready-fallback 0s 3s forwards}@keyframes lang-ready-fallback{to{visibility:visible}}</style>
+<link rel="stylesheet" href="css/pelicula-efectos.css">
 </head>
 <body>
 <div class="app">
@@ -833,12 +834,28 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <script src="js/revision-compare-core.js"></script>
 <script src="js/variants-compare-adapter.js"></script><script src="js/story-layers-core.js"></script><script src="js/story-proposal-core.js"></script><script src="js/story-assist-core.js"></script><script src="js/story-layers-ui.js" defer></script>
 <script>
-if(new URLSearchParams(location.search).get('gesture-lab')==='1')addEventListener('DOMContentLoaded',()=>{
-  const css=document.createElement('link');css.rel='stylesheet';css.href='gesture-lab/gesture.css';document.head.append(css);
-  const core=document.createElement('script');core.src='gesture-lab/gesture-core.js';
-  core.onload=()=>{const ui=document.createElement('script');ui.src='gesture-lab/gesture-ui.js';document.body.append(ui);};
-  document.body.append(core);
-});
+(()=>{
+  let loading, styled=false;
+  const load=(node,path)=>new Promise((resolve,reject)=>{
+    node.onload=resolve;
+    node.onerror=()=>{node.remove();reject(new Error(path));};
+    if(node.tagName==='LINK'){node.rel='stylesheet';node.href=path;}else node.src=path;
+    document.head.append(node);
+  });
+  window.RubikLoadGestureLab=()=>{
+    loading||=(async()=>{
+      if(!styled){await load(document.createElement('link'),'gesture-lab/gesture.css');styled=true;}
+      if(!window.RubikGestureCore)await load(document.createElement('script'),'gesture-lab/gesture-core.js');
+      if(!window.RubikGestureLab)await load(document.createElement('script'),'gesture-lab/gesture-ui.js');
+      if(!window.RubikGestureLab)throw new Error('Gesture Labs');
+      return window.RubikGestureLab;
+    })().catch(error=>{loading=null;throw error;});
+    return loading;
+  };
+  if(new URLSearchParams(location.search).get('gesture-lab')==='1'){
+    addEventListener('DOMContentLoaded',()=>window.RubikLoadGestureLab().catch(()=>{}),{once:true});
+  }
+})();
 </script>
 <!-- R02-A · techos y elementos altos (EXPERIMENTAL, integración pendiente de GO): núcleo #193/#203, contrato candidato x-r02a-ceiling, puente #217 y su panel -->
 <script src="js/r02a-donor-extracts.js"></script>
@@ -3257,6 +3274,11 @@ const stage = $('#stage'), host = $('#view3d');
 let OX = geometry.center.x, OY = geometry.center.y, H = project.defaults.wallHeightMm/1000; const FOV = 45;       // 户型中心放在世界原点，层高 2.8 m
 const wx = x => (x - OX) / 1000, wz = y => (y - OY) / 1000, M = v => v / 1000;
 const SW = () => stage.clientWidth, SH = () => stage.clientHeight;
+// Ferrow · encuadre de salida (presentationOutput): mientras se exporta un vídeo, la escena se dibuja y se ENCUADRA al
+// tamaño del archivo (p. ej. 1280 × 720), no al del lienzo en pantalla. Paradas, narrativas y traslados de la
+// Presentación toman ese aspecto (VA) en lugar del del escenario; fuera de una exportación VA() = SW()/SH().
+let presentationOutputSize = null;
+const VA = () => presentationOutputSize ? presentationOutputSize.w/presentationOutputSize.h : SW()/Math.max(1, SH());
 const opt = {cut:2.8, furn:true, labels:true, night:false, hour:10, mode:'orbit',surfaceQuality:'base',roof:false};
 const topHeight=()=>opt.cut===2.8?Math.max(project.defaults.wallHeightMm,...project.walls.map(w=>w.heightMm))/1000:opt.cut;
 
@@ -3302,7 +3324,9 @@ function init(){
   // Three.js publishes "lock" before its isLocked flag. Check held input on the queued frame.
   walkCtl.addEventListener('lock', () => {
     if (!walkLockRequested || !active || opt.mode !== 'walk'){ walkCtl.unlock(); return; }
-    $('#walkOverlay').style.display = 'none'; $('#cross').style.display = 'block'; $('#walkLockHint').hidden = false; document.body.dataset.walkLock = 'on';
+    // §5.1: capturado no hay pausa. La capa se oculta y deja de marcarse «paused» («unlock» la vuelve a marcar en la próxima pausa):
+    // así ninguna lectura toma una pausa vieja por la nueva mientras el «unlock» de la siguiente aún no ha llegado (CI #382, visita-3d).
+    $('#walkOverlay').style.display = 'none'; $('#walkOverlay').classList.remove('paused'); $('#cross').style.display = 'block'; $('#walkLockHint').hidden = false; document.body.dataset.walkLock = 'on';
     walkClock.start(performance.now()); requestFrame();
   });
   walkCtl.addEventListener('unlock', () => { walkLockRequested = false; resetWalkInput(); $('#walkLockHint').hidden = true; delete document.body.dataset.walkLock;
@@ -3409,7 +3433,7 @@ function init(){
   // el siguiente fotograma, nunca dentro de la entrega del ResizeObserver (ver el observador del plano).
   let stageFitFrame = 0;
   new ResizeObserver(() => { if (!stageFitFrame) stageFitFrame = requestAnimationFrame(() => { stageFitFrame = 0;
-    if (!SW() || !SH()) return;
+    if (!SW() || !SH() || presentationOutputSize) return;
     renderer.setSize(SW(), SH()); labelRenderer.setSize(SW(), SH());
     camera.aspect = SW()/SH(); camera.updateProjectionMatrix();
     requestFrame();
@@ -4943,7 +4967,11 @@ function startTouchWalk(){
 function startWalkInput(){
   if (COARSE){ startTouchWalk(); return; }
   walkLockRequested = true;
-  walkCtl.lock();
+  // requestPointerLock devuelve una promesa en Chromium: sin gesto del usuario (p. ej. la demo de Home, que pulsa «Empezar»
+  // por script) se rechaza. El rechazo ya lo atiende «pointerlockerror» (recorrido con joystick); se recoge aquí para que no
+  // quede como error de página sin tratar. Es lo mismo que walkCtl.lock(), que no devuelve la promesa.
+  const lock = walkCtl.domElement.requestPointerLock();
+  if (lock && typeof lock.catch === 'function') lock.catch(() => {});
 }
 function stopTouchWalk(){
   touchWalk = false; walkLockRequested = false; resetWalkInput();
@@ -5622,7 +5650,7 @@ function presentationGo(stop,reduced=false,view={}){
   territorialPresentation=stop.kind==='territorial-context';
   if(stop.kind==='territorial-context'){if(!territorialViewLimits)territorialViewLimits={maxDistance:orbit.maxDistance,far:camera.far};if(levelContext&&levelView!=='all'){levelView='all';sigArch='';sync();}setPresentationCut(2.8);opt.roof=true;syncRoofVisibility();syncTerritory();const box=new THREE.Box3();for(const g of [archFloor,archUp,furnG,levelsG,roofG,exteriorG])if(g.visible)box.expandByObject(g);for(const o of territoryRenderer.group.children)if(o.visible)box.expandByObject(o);if(!box.isEmpty()){const b={x:box.min.x*1000+OX,y:box.min.z*1000+OY,w:(box.max.x-box.min.x)*1000,h:(box.max.z-box.min.z)*1000},center=box.getCenter(new THREE.Vector3()),radius=Math.max(6,box.getSize(new THREE.Vector3()).length()*1.5),next=overviewPose(b,center,new THREE.Vector3(.42,.84,.34).normalize(),radius,camera.aspect,view.region);orbit.maxDistance=Math.max(orbit.maxDistance,next.p.distanceTo(next.t)*1.1);camera.far=Math.max(camera.far,orbit.maxDistance+box.getSize(new THREE.Vector3()).length()*2);camera.updateProjectionMatrix();if(reduced){setPose(next);orbit.update();return Promise.resolve(true);}return flyTo(next,650);}}else if(window.FloorPlanPresentation?.active){opt.roof=false;syncRoofVisibility();}
   if(presentationBaseCut==null)presentationBaseCut=opt.cut;
-  const aspect=Math.max(.2,SW()/Math.max(1,SH()));
+  const aspect=Math.max(.2,VA());
   const framed=stop.kind==='room'&&stop.roomId?presentationFrame(stop.roomId,aspect,view.region):null;
   frameInfo=framed?{...framed,region:view.region||null}:null;if(framed)overviewInfo=null;
   if(framed)showRoomOutline(stop.roomId);else clearRoomOutline();
@@ -5662,7 +5690,7 @@ function presentationRoute(roomId,reduced=false,view={}){
   endPresentationStory();
   clearPresentationRoute();
   const Route=window.FloorPlanPresentationRoute;
-  const routeAspect=SW()/Math.max(1,SH()),routeVfov=Math.min(72,Math.max(48,2*Math.atan(Math.tan(37*Math.PI/180)/routeAspect)*180/Math.PI));
+  const routeAspect=VA(),routeVfov=Math.min(72,Math.max(48,2*Math.atan(Math.tan(37*Math.PI/180)/routeAspect)*180/Math.PI));
   const hfovDeg=2*Math.atan(Math.tan(routeVfov*Math.PI/360)*routeAspect)*180/Math.PI;
   const lookOptions={hfovDeg,vfovDeg:routeVfov,region:view.region};
   let plan=Route.plan(project,geometry,roomId),moves=plan.kind==='unavailable'?null:Route.choreography(project,geometry,roomId,plan,lookOptions);
@@ -5685,7 +5713,7 @@ function presentationRoute(roomId,reduced=false,view={}){
   orbit.enabled=false;if(roomOutline)roomOutline.visible=false;
   if(interior)setWalkAids(true);
   const fullTop=Math.max(project.defaults.wallHeightMm,...project.walls.map(w=>w.heightMm))/1000,tallest=Math.max(0,...project.objects.map(o=>M(o.size.heightMm||0)));
-  const above=Math.max(topHeight(),fullTop,tallest)+(interior?.8:1.8),aspect=SW()/Math.max(1,SH());
+  const above=Math.max(topHeight(),fullTop,tallest)+(interior?.8:1.8),aspect=VA();
   const walkFov=interior?routeVfov:camera.fov;
   const forward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);
   const stopKey={x:camera.position.x*1000+OX,y:camera.position.z*1000+OY,h:camera.position.y,yaw:Math.atan2(forward.z,forward.x),pitch:Math.asin(Math.max(-1,Math.min(1,-forward.y)))*180/Math.PI,fov:camera.fov};
@@ -5753,7 +5781,7 @@ function presentationRestore(state){
   Object.assign(opt,state.options);if(state.territoryLayers)territoryRenderer?.setLayers(state.territoryLayers);
   surfaceRenderer.setQuality(opt.surfaceQuality);
   camera.position.fromArray(state.position);orbit.target.fromArray(state.target);
-  camera.fov=state.fov;if(SW()&&SH())camera.aspect=SW()/SH();camera.updateProjectionMatrix();
+  camera.fov=state.fov;if(SW()&&SH())camera.aspect=VA();camera.updateProjectionMatrix();
   if(opt.mode==='walk'){
     camera.quaternion.fromArray(state.quaternion);orbit.enabled=false;
     $('#walkOverlay').style.display='flex';$('#cross').style.display='none';
@@ -5762,7 +5790,7 @@ function presentationRestore(state){
   document.querySelectorAll('#toggles3d .btn').forEach(b=>b.classList.toggle('on',!!opt[b.dataset.t]));
   $('#sun').value=String(opt.hour);applyLight();sync(true);showLabels(opt.labels&&!roofG?.visible);
   state.doors.forEach((saved,i)=>{if(doors[i]){doors[i].open=saved.open;doors[i].cur=saved.cur;doors[i].pivot.rotation.y=saved.cur;}});
-  if(SW()&&SH()){renderer.setSize(SW(),SH());labelRenderer.setSize(SW(),SH());}
+  if(SW()&&SH()&&!presentationOutputSize){renderer.setSize(SW(),SH());labelRenderer.setSize(SW(),SH());}
 }
 // Resolves once the stage has a real size and the camera and renderer match it (after a layout change such as leaving
 // the presentation); bounded so a hidden 3D view never blocks the caller.
@@ -5788,7 +5816,7 @@ function viewportSettled(timeoutMs=3000){
         if(now-quietSince>=quietMs){
           const aspect=w/h;
           const size=renderer.getSize(new THREE.Vector2());
-          if(camera.aspect!==aspect||size.x!==w||size.y!==h){
+          if(!presentationOutputSize&&(camera.aspect!==aspect||size.x!==w||size.y!==h)){
             camera.aspect=aspect;camera.updateProjectionMatrix();
             renderer.setSize(w,h);labelRenderer.setSize(w,h);requestFrame();
           }
@@ -5820,6 +5848,26 @@ function presentationRestoreView(view){
   setPresentationCut(view.cut);territorialViewLimits=view.viewLimits&&{...view.viewLimits};if(view.orbitMaxDistance)orbit.maxDistance=view.orbitMaxDistance;if(view.far){camera.far=view.far;camera.updateProjectionMatrix();}syncRoofVisibility();frameInfo=view.frame?{...view.frame}:null;
   if(frameInfo)showRoomOutline(frameInfo.roomId);else clearRoomOutline();
   presentationRestorePose(view.pose);
+}
+// Ferrow · encuadre de salida. Dibuja y encuadra la Presentación a w × h píxeles (pixelRatio 1) mientras dura una
+// exportación: el lienzo en pantalla conserva su tamaño CSS y muestra la imagen entera (object-fit: contain). Devuelve
+// la función que lo deshace: tamaño, pixelRatio, aspecto de la cámara y estilo vuelven a los del escenario.
+function presentationOutput(w,h){
+  if(!active||contextLost||!renderer)throw Error('Vista 3D no disponible.');
+  if(presentationOutputSize)throw Error('Ya hay una salida en curso.');
+  w=Math.round(w);h=Math.round(h);if(!(w>0&&h>0)||w*h>SHOT_MAX_PIXELS)throw Error('Tamaño de salida no válido.');
+  const ratio=renderer.getPixelRatio(),fit=renderer.domElement.style.objectFit,gl=renderer.getContext();
+  presentationOutputSize={w,h};let open=true;
+  const end=()=>{if(!open)return;open=false;presentationOutputSize=null;if(!renderer)return;
+    renderer.domElement.style.objectFit=fit;renderer.setPixelRatio(ratio);
+    if(SW()&&SH()){renderer.setSize(SW(),SH());labelRenderer.setSize(SW(),SH());camera.aspect=SW()/SH();camera.updateProjectionMatrix();}
+    requestFrame();};
+  try{
+    renderer.setPixelRatio(1);renderer.setSize(w,h,false);renderer.domElement.style.objectFit='contain';
+    if(gl.drawingBufferWidth!==w||gl.drawingBufferHeight!==h)throw Error(`Este navegador no puede dibujar el vídeo a ${w} × ${h} px.`);
+    camera.aspect=w/h;camera.updateProjectionMatrix();requestFrame();
+  }catch(error){end();throw error;}
+  return end;
 }
 // Temporary aerial camera over the already active product scene.
 function presentationDrone(){
@@ -5853,7 +5901,7 @@ function presentationRestorePose(state){
   // would otherwise keep rotating/zooming the camera away from the pose a capture or export is about to use).
   if(orbit.enableDamping){orbit.enableDamping=false;orbit.update();orbit.enableDamping=true;}
   camera.position.fromArray(state.position);orbit.target.fromArray(state.target);
-  camera.fov=state.fov;camera.aspect=SW()/Math.max(1,SH());camera.updateProjectionMatrix();
+  camera.fov=state.fov;camera.aspect=VA();camera.updateProjectionMatrix();
   camera.quaternion.fromArray(state.quaternion);renderer.render(scene,camera);requestFrame();
 }
 
@@ -5899,14 +5947,14 @@ const visitPlanCache=new WeakMap();
 // is full screen, and the (costly, ~1 s of JavaScript) choreography is then shared by the availability check and the
 // scene, so entering the scene has no hitch.
 function roomVisitPlan(roomId){
-  const key=`${roomId}|${SW()}x${SH()}`,region=undefined;let byGeo=visitPlanCache.get(geometry);
+  const key=`${roomId}|${presentationOutputSize?presentationOutputSize.w+'x'+presentationOutputSize.h+'@salida':SW()+'x'+SH()}`,region=undefined;let byGeo=visitPlanCache.get(geometry);
   if(!byGeo){byGeo=new Map();visitPlanCache.set(geometry,byGeo);}
   if(!byGeo.has(key))byGeo.set(key,computeVisitPlan(roomId,region));
   return byGeo.get(key);
 }
 function computeVisitPlan(roomId,region){
   const Route=window.FloorPlanPresentationRoute;if(!Route)return {ok:false,code:'no_route_module',reason:'Rutas no disponibles.'};
-  const aspect=SW()/Math.max(1,SH()),vfov=Math.min(72,Math.max(48,2*Math.atan(Math.tan(37*Math.PI/180)/aspect)*180/Math.PI)),hfovDeg=2*Math.atan(Math.tan(vfov*Math.PI/360)*aspect)*180/Math.PI;
+  const aspect=VA(),vfov=Math.min(72,Math.max(48,2*Math.atan(Math.tan(37*Math.PI/180)/aspect)*180/Math.PI)),hfovDeg=2*Math.atan(Math.tan(vfov*Math.PI/360)*aspect)*180/Math.PI;
   const plan=Route.plan(project,geometry,roomId);
   if(plan.kind!=='interior')return {ok:false,code:plan.code||plan.kind,reason:plan.reason||'Sin ruta interior.',plan};
   const moves=Route.choreography(project,geometry,roomId,plan,{hfovDeg,vfovDeg:vfov,region});
@@ -5991,7 +6039,7 @@ function beginRoomVisit(stop,view,aspect,startPose){
   // The part of the screen the presentation card covers: the visit's view is shifted so its subject sits in the free
   // region (same offsets as the classic route), kept until the arrival, so the hand-over keeps the exact pose.
   const reg=view.region&&view.region[2]-view.region[0]>.25&&view.region[3]-view.region[1]>.25?view.region:[0,0,1,1];
-  const asp=SW()/Math.max(1,SH()),tV=Math.tan(r.vfov*Math.PI/360),tH=tV*asp;
+  const asp=VA(),tV=Math.tan(r.vfov*Math.PI/360),tH=tV*asp;
   const yawOffset=-Math.atan(((reg[0]+reg[2])-1)*tH),pitchOffsetDeg=Math.atan((1-(reg[1]+reg[3]))*tV)*180/Math.PI;
   const baseCut=presentationBaseCut??2.8,builtBase=baseCut===2.8?fullTop:Math.min(fullTop,baseCut);
   const narrative=window.FloorPlanPresentationStory.create('room-visit',{start,samples,above,eye,walkFov:r.vfov,arrival:r.arrival,base:{near:camera.near,far:camera.far},view:{yawOffset,pitchOffsetDeg},walls:{base:builtBase,low:1.1,full:fullTop}});
@@ -6034,7 +6082,7 @@ function presentationStoryBegin(stop,view={},kind='plan-reveal'){
   if(fly?.res)fly.res(false);fly=null;
   if(presentationBaseCut==null)presentationBaseCut=opt.cut;
   setPresentationCut(presentationBaseCut);clearRoomOutline();frameInfo=null;
-  const aspect=Math.max(.2,SW()/Math.max(1,SH()));
+  const aspect=Math.max(.2,VA());
   const wallTop=Math.max(project.defaults?.wallHeightMm||2800,...project.walls.filter(w=>w.status!=='demolished').map(w=>w.heightMm||0))/1000;
   const saved={position:camera.position.clone(),quaternion:camera.quaternion.clone(),target:orbit.target.clone(),fov:camera.fov,near:camera.near,far:camera.far,maxDistance:orbit.maxDistance,orbitEnabled:orbit.enabled};
   let narrative,sectionCut=null,section=null,elevation=null,axon=null,visit=null,living=null;
@@ -6123,7 +6171,7 @@ function presentationStoryApply(p){
 // free region. No rebuild, no derive, no reset of the story.
 function presentationStoryReframe(view={}){
   if(!storyRun?.axon||!active)throw Error('Narrativa no iniciada.');
-  const aspect=Math.max(.2,SW()/Math.max(1,SH()));
+  const aspect=Math.max(.2,VA());
   storyRun.axon.narrative=axonNarrative(storyRun.axon,storyRun.stop,aspect,view.region,{near:storyRun.saved.near,far:storyRun.saved.far,maxDistance:storyRun.saved.maxDistance},view.startRegion);storyRun.narrative=storyRun.axon.narrative;
   return {...storyRun.narrative.info};
 }
@@ -6390,7 +6438,7 @@ window.View3D = {
     if(renderSuspended) resetWalkInput();
     if(renderSuspended&&!anim&&!fly)renderScheduler.cancel();else requestFrame();
   },get suspended(){return renderSuspended;},
-  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
+  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationOutput,get presentationOutputSize(){return presentationOutputSize&&{...presentationOutputSize};},presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
   // Doors the walk can open (read-only): open state, current and target angles, hinge (plan mm) and leaf length.
   // What the cross points at in the walk (read-only): the first hit, its kind and distance; the door the next E toggles.
   get walkAim(){if(!active)return null;ptr.set(0,0);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true).find(h=>h.object.material!==glassMat&&!h.object.isLine&&!h.object.isPoints);if(!h)return null;const o=h.object;return {door:o.userData.door?.id||null,wall:o.userData.wallId||null,name:o.name||o.type,dist:+h.distance.toFixed(2),mesh:o.geometry?.type};},
@@ -6622,7 +6670,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/dossier-client-core.js"></script><script src="js/dossier-client-ui.js"></script><script src="js/project-dossier-ui.js"></script>
 <script src="js/client-share-ui.js"></script>
 <!-- SIMULATOR B · recorrido cinematográfico por tiempo (guion, contrato de suavidad, exportación fotograma a fotograma con el muxer de RUBIK) -->
-<script src="js/shot-timeline-core.js"></script><script src="js/film-plan-core.js"></script><script src="js/motion-quality-core.js"></script><script src="js/construction-mp4-muxer.js"></script><script src="js/plan-validation-core.js"></script><script src="js/plan-sun-drone-core.js"></script><script src="js/plan-analysis-ui.js"></script><script src="js/presentation-film.js"></script>
+<script src="js/shot-timeline-core.js"></script><script src="js/film-plan-core.js"></script><script src="js/motion-quality-core.js"></script><script src="js/construction-mp4-muxer.js"></script><script src="js/plan-validation-core.js"></script><script src="js/plan-sun-drone-core.js"></script><script src="js/plan-analysis-ui.js"></script><script src="js/presentation-maqueta-core.js"></script><script src="js/presentation-film.js"></script>
 <script src="js/tour-video-ui.js"></script>
 <script src="js/share-expiry-core.js"></script>
 <script src="js/share-registry-core.js"></script>
@@ -6638,7 +6686,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/pdf-revision-compare.js"></script>
 <script src="js/budget-presentation.js"></script>
 <script src="js/budget-draft-core.js"></script>
-<script src="js/revision-budget-core.js"></script>
+<script src="js/revision-budget-core.js"></script><script src="js/proposal-options-core.js"></script>
 <script src="js/fiebdc3-codec.js"></script>
 <script src="js/cost-provider.js"></script>
 <script src="js/budget-cost-bridge.js"></script>
@@ -6658,6 +6706,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- BP-DP · Blueprint 3D y Despiece 3D para Entregar. -->
 <script type="module" src="bpdp/runtime/entregar.js"></script>
 <script src="js/rubik-final-core.js"></script><script src="js/rubik-final-titulos.js"></script><script src="js/rubik-final-dibujo.js"></script><script src="js/rubik-final-dibujo-ui.js"></script><script src="js/studio-hero-ui.js"></script>
+<script src="js/pelicula-efectos-core.js"></script><script src="js/pelicula-efectos-ui.js"></script>
 <script src="js/professional-workspace-ui.js"></script>
 <script src="js/perla-editor-ui.js"></script>
 <script src="js/perla-entregar-ui.js"></script>
@@ -6717,7 +6766,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- OP-10 · «Entregar → Escena para Blender»: captura de solo lectura de la vista 3D → GLB + manifiesto en un ZIP local.
      Sin red, sin texturas ni fotos, sin cambios en el proyecto (candidata de integración; ver docs/integration/OP10-BLENDER-HANDOFF.md). -->
 <link rel="stylesheet" href="css/scene-export.css">
-<script src="js/scene-capture-core.js"></script><script src="js/scene-delivery-core.js"></script><script src="js/scene-export-ui.js"></script><script src="js/blender-review-core.js"></script><script src="js/blender-review-ui.js"></script><script src="js/render-flow-ui.js"></script>
+<script src="js/scene-capture-core.js"></script><script src="js/material-tokens-core.js"></script><script src="js/scene-site-core.js"></script><script src="js/scene-delivery-core.js"></script><script src="js/scene-export-ui.js"></script><script src="js/blender-review-core.js"></script><script src="js/blender-review-ui.js"></script><script src="js/render-flow-ui.js"></script>
 <!-- R03 · Armarios paramétricos (activación R03-I1, experimental): «Interior del armario…» en el editor. El interior se
      guarda solo en extensions['x-r03-cabinet']; medidas supuestas, no de fabricante; no es fabricación ni presupuesto.
      Lista de módulos fijada por las pruebas I1 (tests/r03-integration-core.test.cjs) y A4 (tests/r03-cabinet-audit.test.cjs). -->

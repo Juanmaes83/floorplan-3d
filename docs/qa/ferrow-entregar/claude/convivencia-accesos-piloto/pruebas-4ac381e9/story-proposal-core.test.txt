@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: caso de control Baldosa 800 → Moqueta: qué cambia y qué se conserva, en lenguaje natural
+ok 1 - caso de control Baldosa 800 → Moqueta: qué cambia y qué se conserva, en lenguaje natural
+  ---
+  duration_ms: 33.568378
+  type: 'test'
+  ...
+# Subtest: notas: las internas no entran en el documento ni en el manifiesto del cliente; las visibles van a su capítulo o generales
+ok 2 - notas: las internas no entran en el documento ni en el manifiesto del cliente; las visibles van a su capítulo o generales
+  ---
+  duration_ms: 17.078957
+  type: 'test'
+  ...
+# Subtest: coste: completo con importes trazables; parcial con lo pendiente; sin presupuesto o incoherente, ausente
+ok 3 - coste: completo con importes trazables; parcial con lo pendiente; sin presupuesto o incoherente, ausente
+  ---
+  duration_ms: 0.392208
+  type: 'test'
+  ...
+# Subtest: desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia
+ok 4 - desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia
+  ---
+  duration_ms: 0.509551
+  type: 'test'
+  ...
+# Subtest: identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico
+ok 5 - identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico
+  ---
+  duration_ms: 0.141303
+  type: 'test'
+  ...
+# Subtest: ajuste de texto y paso de página: nada se trunca, ninguna línea ni página se desborda
+ok 6 - ajuste de texto y paso de página: nada se trunca, ninguna línea ni página se desborda
+  ---
+  duration_ms: 0.572061
+  type: 'test'
+  ...
+# Subtest: §7.2 · ningún cambio guardado se calla: quitar un mueble es un cambio con su capítulo; lo no detallado se cuenta como «otros ajustes»
+ok 7 - §7.2 · ningún cambio guardado se calla: quitar un mueble es un cambio con su capítulo; lo no detallado se cuenta como «otros ajustes»
+  ---
+  duration_ms: 23.560582
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142.421173

@@ -1,0 +1,35 @@
+[
+ {
+  "intento": 1,
+  "errores": [
+   "A user gesture is required to request Pointer Lock."
+  ],
+  "demoError": null,
+  "locked": false,
+  "walkLock": null,
+  "joystick": true,
+  "walking": true
+ },
+ {
+  "intento": 2,
+  "errores": [
+   "A user gesture is required to request Pointer Lock."
+  ],
+  "demoError": null,
+  "locked": false,
+  "walkLock": null,
+  "joystick": true,
+  "walking": true
+ },
+ {
+  "intento": 3,
+  "errores": [
+   "A user gesture is required to request Pointer Lock."
+  ],
+  "demoError": null,
+  "locked": false,
+  "walkLock": null,
+  "joystick": true,
+  "walking": true
+ }
+]

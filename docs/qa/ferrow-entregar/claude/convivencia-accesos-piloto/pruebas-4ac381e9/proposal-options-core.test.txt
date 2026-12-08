@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: normalize: identificadores válidos, máximo de opciones, estado inicial y vistas
+ok 1 - normalize: identificadores válidos, máximo de opciones, estado inicial y vistas
+  ---
+  duration_ms: 0.970735
+  type: 'test'
+  ...
+# Subtest: incluido al abrir, excluido y sin precio: estados, importes de Presupuestar y motivo visible
+ok 2 - incluido al abrir, excluido y sin precio: estados, importes de Presupuestar y motivo visible
+  ---
+  duration_ms: 18.380337
+  type: 'test'
+  ...
+# Subtest: suma, resta una sola vez, IVA y redondeo: cada combinación es la de Presupuestar y cuadra al céntimo
+ok 3 - suma, resta una sola vez, IVA y redondeo: cada combinación es la de Presupuestar y cuadra al céntimo
+  ---
+  duration_ms: 8.366779
+  type: 'test'
+  ...
+# Subtest: dependencias: elegir añade lo requerido; quitarlo quita lo que depende; la combinación sin su requisito no existe
+ok 4 - dependencias: elegir añade lo requerido; quitarlo quita lo que depende; la combinación sin su requisito no existe
+  ---
+  duration_ms: 16.369057
+  type: 'test'
+  ...
+# Subtest: imagen: base al abrir, vista propia cuando corresponde, base explicada en el resto
+ok 5 - imagen: base al abrir, vista propia cuando corresponde, base explicada en el resto
+  ---
+  duration_ms: 4.923047
+  type: 'test'
+  ...
+# Subtest: indisponibles: sin presupuesto, otra revisión, base incompleta, moneda y sin opciones
+ok 6 - indisponibles: sin presupuesto, otra revisión, base incompleta, moneda y sin opciones
+  ---
+  duration_ms: 9.10005
+  type: 'test'
+  ...
+# Subtest: HTML del cliente: solo lectura, sin red, script fijo con hash CSP, datos congelados y textos en el idioma
+ok 7 - HTML del cliente: solo lectura, sin red, script fijo con hash CSP, datos congelados y textos en el idioma
+  ---
+  duration_ms: 16.022486
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.692852

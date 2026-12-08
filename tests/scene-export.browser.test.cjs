@@ -44,7 +44,8 @@ for (const browser of browsers) {
     assert.match(fs.readFileSync(path.join(out, 'package-name.txt'), 'utf8'), /^rubik-escena-blender-prj_op10-f3-openings\.zip$/);
     const m = J(path.join(out, 'manifest.json')), scene = J(path.join(out, 'scene.json'));
     assert.equal(m.format, 'rubik-sota.scene-delivery');
-    assert.match(m.captureId, /^[0-9a-f-]{36}$/, 'each render kit identifies its capture'); assert.equal(m.scene.stats.unlinked, 0, 'C2: every mesh identified');
+    assert.match(m.captureId, /^[0-9a-f-]{36}$/, 'each render kit identifies its capture');
+    for (const f of ['rodar.sh', 'RODAR-windows.bat', 'rubik_blender_rodaje.py', 'rubik-materiales.json']) assert.ok(m.files[f]?.sha256, 'rodaje kit and Material Tokens in the ZIP from the real UI: ' + f); assert.equal(m.scene.stats.unlinked, 0, 'C2: every mesh identified');
     assert.ok(m.scene.view.camera && m.scene.view.light, 'C7: camera and light declared');
     assert.equal(Scene.coincidentFaces(scene).defects.length, 0, 'C3: no visible coincident faces');
     assert.equal(J(path.join(out, 'record.json')).identity.status, 'observed-only', 'C6: no confirmed F0 revision claimed');
@@ -190,9 +191,21 @@ test('Residuales · ZIP con los dos caminos y script idéntico; diálogo en ZH/E
       await page.locator('#fileIn').setInputFiles(path.join(fx, 'f3-openings.json'));
       await page.waitForFunction(() => window.FloorPlanApp.project?.id === 'prj_op10-f3-openings');
       await page.evaluate(() => setView('3d')); await page.waitForFunction(() => window.FloorPlanApp.viewMode === '3d');
-      await page.evaluate(() => window.RubikSceneExport.open()); await page.locator('#sePrimary').click();
+      await page.locator('#workArea-deliver').click();
+      await abrirFicha(page, 'T1');
+      const panel = page.locator('#professionalWorkspace .mesa .panel.perla-panel-open');
+      const prepare = panel.getByRole('button', { name: 'Preparar escena…', exact: true });
+      await prepare.click();
+      await page.locator('#sePrimary').click();
       await page.waitForFunction(() => window.RubikSceneExport.state === 'ready');
       assert.match(await page.locator('#sePaths').innerText(), /no dan el mismo render/);
+      const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#sePrimary').click()]);
+      assert.match(download.suggestedFilename(), /\.zip$/);
+      assert.match(await page.locator('#seStatus').innerText(), /Descarga iniciada/);
+      const exportDialog = page.locator('#sceneExportDialog');
+      const close = exportDialog.getByRole('button', { name: 'Cerrar', exact: true });
+      assert.ok(await close.isVisible(), 'the downloaded state offers a visible way back');
+      assert.ok(await exportDialog.getByRole('button', { name: 'Preparar de nuevo', exact: true }).isVisible());
       // El asistente (convención de assistant-ui: botón dentro del modal abierto) no tapa ninguna acción del diálogo.
       for (const id of ['#sePrimary', '#seSecondary']) {
         const free = await page.locator(id).evaluate(b => { b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), pts = [[.5, .5], [.1, .5], [.9, .5]];
@@ -201,7 +214,19 @@ test('Residuales · ZIP con los dos caminos y script idéntico; diálogo en ZH/E
       }
       const access = await page.evaluate(() => { const d = document.querySelector('#sceneExportDialog'), host = d.lastElementChild; return host && host.shadowRoot === null && !host.closest('.scene-export') ? { tag: host.tagName, inside: d.contains(host) } : null; });
       assert.ok(access && access.inside, 'assistant entry is the dialog-level convention, outside our content');
+      if (viewport.width < 1000) await close.tap();
+      else await close.click();
+      await exportDialog.waitFor({ state: 'hidden' });
+      await page.waitForFunction(narrow => {
+        const origin = narrow
+          ? '#professionalWorkspace [data-entrega-code="T1"] .perla-card-selector'
+          : '#professionalWorkspace .perla-panel-open [data-perla-mirror="sceneExportOpen"]';
+        return document.activeElement === document.querySelector(origin);
+      }, viewport.width < 1000);
+      await abrirFicha(page, 'T1');
+      assert.ok(await panel.getByRole('button', { name: 'Revisar render…', exact: true }).isVisible());
       // Escape cierra NUESTRO diálogo (no lo captura el asistente) y el foco no queda atrapado.
+      await prepare.click();
       await page.locator('#sePrimary').focus(); await page.keyboard.press('Escape');
       assert.equal(await page.locator('#sceneExportDialog').evaluate(d => d.open), false);
       // ZH y EN: todos los textos visibles del diálogo en el idioma, sin restos en español.
@@ -213,7 +238,6 @@ test('Residuales · ZIP con los dos caminos y script idéntico; diálogo en ZH/E
       }
       // M03: exercise the real review entry point and verify that changing project invalidates an accepted delivery.
       await page.evaluate(() => { LANG = 'es'; });
-      await page.locator('#workArea-deliver').click();
       await (await accion(page,'#blenderReviewOpen')).click();
       const dlg = page.locator('#blenderReviewDialog'), primary = dlg.locator('#brPrimary');
       assert.match(await primary.innerText(), /manifiesto original/);

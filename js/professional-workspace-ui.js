@@ -64,6 +64,22 @@
    const title=document.querySelector('#professionalTitle');title?.focus();const mo=new MutationObserver(()=>{const n=section.querySelector(sel);if(n){mo.disconnect();if(document.activeElement===title||document.activeElement===document.body)n.focus();}});
    mo.observe(section,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),2000);}},{once:true});}
  const route=(parent,label,id,fn,primary=false)=>{const b=button(label,parent,()=>launch(fn,id),primary);b.dataset.route=id;return b;};
+ let openingVilla=false;
+ async function openVillaExample(){
+  if(openingVilla)return;
+  openingVilla=true;
+  const ctx=here('villa-linde'),operation=app.beginFileImport();
+  try{
+   const response=await fetch('assets/delivery/examples/villa-linde.json');
+   if(!response.ok)throw new Error('Villa Linde');
+   const data=await response.blob();
+   if(leftContext(ctx)||!app.fileImportCurrent(operation))return;
+   const file=new File([data],'villa-linde.json',{type:'application/json'});
+   if(await app.importProjectFile(file,{transaction:operation}))open('deliver');
+  }catch{
+   toast(tx('No se pudo abrir la copia de Villa Linde. Vuelve a pulsar para reintentar.','The Villa Linde copy could not open. Select it again to retry.','无法打开 Villa Linde 副本，请重试。'),6000);
+  }finally{openingVilla=false;}
+ }
  const site=()=>window.FloorPlanBuildingUI?.site||app.project.site||{};
  const sources=()=>window.FloorPlanBuildingUI?.presentationSources?.();
  const metrics=()=>{const s=sources();return FloorPlanSurfaceMetrics.home(s?{levels:s.levels.map(l=>({id:l.levelId,name:l.name,order:l.order,project:l.project}))}:app.project);};
@@ -113,7 +129,7 @@
     Entregar: firma → lo que recibirá tu cliente → índice (con códigos y recuentos) → Recorrido de obra → cinco fases.
     Mi estudio: identidad → más ajustes → personalización HERO → cinco fases («Tu marca en RUBIK»). */
  const INDICE=()=>[['documentation',null,[['surface-sheet','D1'],['sheet','D2'],['dossier','D3'],['economic-dossier','D4'],['e3-entregas','D5']]],
-  ['experience',null,[['presentation','P1'],['images','P2'],['client-3d','P3'],['construction-delivery','P4'],['moodboard','P5'],['studio-hero-acceso','P6'],['client-file','P7'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['story-layers','P10'],['gesture-presentation','P11']]],
+  ['experience',null,[['presentation','P1'],['pelicula-efectos','P12'],['gesture-presentation','P11'],['villa-linde','P13'],['images','P2'],['client-3d','P3'],['construction-delivery','P4'],['moodboard','P5'],['studio-hero-acceso','P6'],['client-file','P7'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['story-layers','P10']]],
   ['coordination',null,[['budget','S1'],['review','S2']]],
   ['tools',tx('Herramientas de trabajo (no son para el cliente)','Working tools (not for the client)','工作工具（不交给客户）'),[['blender-scene','T1'],['compare','T2']]]];
  const moduleOf=c=>c.dataset.compareState!==undefined?'compare':c.dataset.module;
@@ -132,6 +148,8 @@
   return g;}
  // Encadres y orden de la maqueta PERLA V3, c96888ac. Los estados y acciones viven en las fichas del producto.
  const perlaCovers={"D1":{"images":["d1-ficha.jpg"],"document":true,"sample":false},"D2":{"images":["d2-lamina.jpg"],"document":true,"sample":false},"D3":{"images":["d3-dossier.jpg"],"document":true,"sample":false},"D4":{"images":[],"document":false,"sample":false},"D5":{"images":["d5-entregables.jpg"],"document":true,"sample":false},"P1":{"images":["vista-general.jpg"],"document":false,"sample":false},"P2":{"images":["vista-salon.jpg","vista-dormitorio-principal.jpg","vista-dormitorio-infantil.jpg"],"document":false,"sample":false},"P3":{"images":["fase-recorrer.jpg"],"document":false,"sample":false},"P4":{"images":["demo-evolucion.jpg"],"document":false,"sample":true},"P5":{"images":["p5-material-board.jpg"],"document":true,"sample":false},"P6":{"images":["fase-hero.jpg"],"document":false,"sample":true},"P7":{"images":["p7-archivo-cliente.jpg"],"document":true,"sample":false},"P10":{"images":["p10-historia.jpg"],"document":false,"sample":false},"P11":{"images":["p11-gestos.jpg"],"document":false,"sample":false},"S1":{"images":["s1-presupuesto.jpg"],"document":true,"sample":false},"S2":{"images":["s2-observaciones.jpg"],"document":true,"sample":false},"T1":{"images":["t1-render-cycles.jpg"],"document":false,"sample":false},"T2":{"images":["vista-general.jpg"],"document":false,"sample":false}};
+ perlaCovers.P12={images:['p12-paisaje.jpg'],sample:true};
+ perlaCovers.P13={images:['p13-villa-linde.jpg'],sample:true};
  function perlaImage(parent,file){
   const img=el('img',undefined,parent);
   img.src='assets/delivery/perla/'+file;img.alt='';img.loading='lazy';
@@ -478,6 +496,7 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
    if(R)route(x,R.done(app.project)?tx('Desmarcar revisión','Unmark review','取消检查标记'):tx('Marcar revisión completada','Mark review completed','标记检查完成'),'exterior-review',()=>{R.set(app.project,!R.done(app.project));render(false);});}
  }else if(area==='budget')budget(grid);
  else if(area==='deliver'){
+  window.RubikPeliculaEfectos?.mountDeliveryCard(grid,launch);
   const c=card(grid,tx('Ficha de superficies','Area schedule','面积明细表'),areaText(m));detail(c,tx(`${m.levels.flatMap(l=>l.rooms).filter(r=>r.counted).length} estancias incluidas · ${m.excluded.length} zonas fuera del cómputo`,`${m.levels.flatMap(l=>l.rooms).filter(r=>r.counted).length} rooms included · ${m.excluded.length} excluded`,`${m.levels.flatMap(l=>l.rooms).filter(r=>r.counted).length} 个计入房间 · ${m.excluded.length} 个排除区域`));route(c,tx('Ver ficha','View schedule','查看明细'),'surface-sheet',()=>FloorPlanSurfaceSheet.open());
   const sheet=card(grid,tx('Lámina profesional','Professional sheet','专业图纸'),tx('Preparar escala y firma al abrir','Prepare scale and signature when opening','打开后准备比例与签名'));detail(sheet,tx('Elige ajustar a hoja o una escala de impresión compatible.','Choose fit-to-page or a supported print scale.','选择适合页面或支持的打印比例。'));route(sheet,tx('Abrir lámina','Open sheet','打开图纸'),'sheet',()=>FloorPlanSheet.open());
   const p=card(grid,tx('Presentación 3D','3D presentation','三维展示'),(sources()?tx('Edificio de dos plantas','Two-level building','两层建筑'):tx('Planta única','Single level','单层'))+' · '+app.project.rooms.length+' '+tx('estancias en la planta activa','rooms on the active level','个当前楼层房间'));detail(p,FloorPlanBuildingUI?.status?.().state==='pending'?tx('Hay avisos de distribución que revisar antes de presentar.','Layout warnings need review before presenting.','展示前需要检查布局警告。'):tx('Prepara las vistas y su orden; exterior según geometría y contexto disponible.','Prepare views and order; exterior depends on available geometry and context.','准备视图及顺序；外部取决于可用几何与环境。'));if(window.FloorPlanTourVideo&&window.FloorPlanTourRecorder?.pickType())detail(p,tx('Vídeo del recorrido: inicia la presentación y pulsa «Grabar vídeo» para revisarlo y descargarlo.','Tour video: start the presentation and press «Record video» to check and download it.','路线视频：开始展示后点击“录制视频”即可检查并下载。'));route(p,tx('Preparar presentación','Prepare presentation','准备展示'),'presentation',()=>FloorPlanPresentation.open());
@@ -497,10 +516,18 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
     'not-eligible':tx('Solo se compara un original con sus variantes del mismo grupo. Abre el original o una de sus variantes.','Only an original and its variants in the same group are compared. Open the original or one of its variants.','只能比较同一组中的原始方案及其变体。请打开原始方案或其变体。')}[t.state]);
    if(t.state==='ready')for(const [i,pr] of t.pairs.entries()){const b=route(cmp,(t.pairs.length===1?tx('Comparar','Compare','比较'):tx(`Comparar «${localName(pr.name)}»`,`Compare «${localName(pr.name)}»`,`比较「${localName(pr.name)}」`)),'compare-'+i,()=>app.persistence.openComparison(pr.href));b?.setAttribute?.('data-compare-variant',pr.id);}
    else if(t.state==='no-variant'||t.state==='no-library')route(cmp,tx('Abrir proyectos','Open projects','打开项目'),'compare-projects',()=>document.getElementById('projectsBtn')?.click());}
-  // Gesture Labs §6 (P11 · EN ENSAYO, solo con ?gesture-lab=1): ficha propia de «Presentación con gestos».
-  if(window.RubikGestureLab){const gp=card(grid,tx('Presentación con gestos','Gesture presentation','手势演示'),tx('En ensayo · para revisión','In trial · for review','试验中 · 待审阅'));gp.dataset.module='gesture-presentation';
-   detail(gp,tx('Qué prepara: sobre una revisión guardada de este proyecto, tu cliente ve el plano enrollado, lo despliega, pasa de la planta a la axonometría y termina en una maqueta que gira alrededor de la vivienda. Los controles (toque, ratón y teclado) están disponibles en todo momento; la cámara es opcional (permiso, HTTPS y buena luz; no se graba nada y se apaga al salir). Si la revisión no está confirmada o el equipo no abre el 3D, la presentación lo indica y vuelves a Entregar. En ensayo: gestos validados con entrada sintética; falta la prueba con cámara física.','What it prepares: on a saved revision of this project, your client sees the rolled plan, unrolls it, moves from the plan to the axonometric view and ends with a model that turns around the home. Controls (touch, mouse and keyboard) are always available; the camera is optional (permission, HTTPS and good light; nothing is recorded and it turns off on exit). If the revision is not confirmed or the device cannot open 3D, the presentation says so and you return to Deliver. In trial: gestures validated with synthetic input; the physical camera test is pending.','准备内容：客户看到卷起的平面图，展开后进入同一住宅的三维。'));
-   route(gp,tx('Preparar la presentación','Prepare the presentation','准备演示'),'gesture-presentation',()=>window.RubikGestureLab.open({origin:'P11'}));}
+  const gp=card(grid,tx('Presentación con gestos','Gesture presentation','手势演示'),tx('Gesture Labs V2 · En ensayo','Gesture Labs V2 · Trial','Gesture Labs V2 · 试验中'));
+  gp.dataset.module='gesture-presentation';
+  detail(gp,tx('En una revisión guardada, despliega la planta y pasa a una maqueta que gira. Usa toque, ratón o teclado. Puedes activar la cámara durante la presentación.','On a saved revision, unroll the plan and reveal a rotating model. Use touch, mouse or keyboard. You can turn on the camera during the presentation.','展开已保存版本的平面图并查看旋转模型。支持触摸、鼠标和键盘，也可在演示时开启摄像头。'));
+  route(gp,tx('Preparar la presentación','Prepare the presentation','准备演示'),'gesture-presentation',async()=>{
+   const ctx=here('gesture-presentation');
+   const lab=await window.RubikLoadGestureLab().catch(()=>{throw new Error(tx('No se pudo cargar la presentación. Vuelve a pulsar para reintentar.','The presentation could not load. Select it again to retry.','演示加载失败，请重试。'));});
+   if(!leftContext(ctx)&&!document.querySelector('dialog[open]'))await lab.open({origin:'P11'});
+  });
+  const villa=card(grid,tx('Chalet de ejemplo · Villa Linde','Example house · Villa Linde','独栋住宅示例 · Villa Linde'),tx('Proyecto de ejemplo · 2 plantas','Example project · 2 floors','示例项目 · 两层'));
+  villa.dataset.module='villa-linde';
+  detail(villa,tx('Abre una copia local para preparar sus vistas, planos y entregables. Tu proyecto actual se conserva.','Open a local copy to prepare its views, drawings and deliverables. Your current project is preserved.','打开本地副本，准备视图、图纸和交付物。当前项目会保留。'));
+  route(villa,tx('Abrir copia del chalet','Open a copy of the house','打开住宅副本'),'villa-linde',openVillaExample);
   // StoryLayersV1 (P10) · «Historia del cambio» (§7.2): tres pasos visibles y la acción principal según el estado del par.
   if(window.FloorPlanStoryLayersUI){const m=FloorPlanStoryLayersUI.cardModel();
    const sl=card(grid,tx('Historia del cambio','Story of the change','变更说明'),m.status);sl.dataset.module='story-layers';sl.dataset.storyState=m.state;sl.dataset.storyStep=String(m.step);
