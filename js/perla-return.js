@@ -45,11 +45,15 @@
   else b.hidden=true;}
  function goBack(){const p=pending;if(!p)return;pending=null;origin=null;// volver no crea un retorno nuevo (evita el vaivén entre dos áreas)
  PW()?.open(p.area);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=section();if(s){s.scrollTop=p.y;
-    // Misma posición en pantalla: la acción pulsada vuelve a quedar donde estaba.
-    const el=p.route&&[...s.querySelectorAll(`[data-route="${p.route}"]`)].find(e=>e.checkVisibility());if(el)s.scrollTop+=el.getBoundingClientRect().top-p.top;}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const s=section();if(!s||areaNow()!==p.area)return;
+   s.scrollTop=p.y;
    if(p.code){const sel=$(`#professionalWorkspace [data-entrega-code="${p.code}"] .perla-card-selector`);if(sel&&!$('#professionalWorkspace .perla-panel-open'))sel.click();}
-   const t=$('#professionalTitle');t?.focus?.({preventScroll:true});paint();}));}
+   const t=$('#professionalTitle');t?.focus?.({preventScroll:true});paint();
+   // La ficha restaurada puede cambiar el alto del catálogo. Alinea su acción tras recomponer la vista.
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(areaNow()!==p.area)return;
+    const card=p.code&&s.querySelector(`[data-entrega-code="${p.code}"]`);
+    const el=p.route&&[...(card||s).querySelectorAll(`[data-route="${p.route}"]`)].find(e=>e.checkVisibility());
+    if(el)s.scrollTop+=el.getBoundingClientRect().top-p.top;else s.scrollTop=p.y;}));}));}
  // El «← Volver» de la cabecera del área obedece al retorno pendiente.
  document.addEventListener('click',e=>{const h=e.target.closest?.('#professionalWorkspace .professional-head>button[data-perla-return]');if(!h)return;e.preventDefault();e.stopImmediatePropagation();goBack();},true);
 

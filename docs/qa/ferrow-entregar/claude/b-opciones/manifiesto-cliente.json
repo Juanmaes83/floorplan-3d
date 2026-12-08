@@ -1,0 +1,135 @@
+{
+ "schema": "rubik-sota.story-client",
+ "version": "1.0.0",
+ "title": "Propuesta de cambio · Proyecto inicial",
+ "preparedBy": "Estudio Norte Interiorismo",
+ "preparedFor": null,
+ "requests": [],
+ "date": "2026-12-04",
+ "summary": "Proponemos: Suelo de Salón: Baldosa 80×80 → Moqueta.",
+ "changes": [
+  "Suelo de Salón: Baldosa 80×80 → Moqueta."
+ ],
+ "kept": [
+  "La superficie útil se conserva: 87,18 m².",
+  "Se conservan las 13 estancias.",
+  "La distribución se conserva: no se añade ni se quita ningún muro.",
+  "Puertas y ventanas se conservan."
+ ],
+ "sections": [
+  {
+   "title": "Por qué y qué mejora busca",
+   "text": "Pendiente de definir por el estudio.",
+   "lines": null,
+   "pending": true
+  },
+  {
+   "title": "Cómo se haría y qué implica",
+   "text": "Pendiente de definir por el estudio.",
+   "lines": null,
+   "pending": true
+  },
+  {
+   "title": "Cuánto cuesta y qué incluye",
+   "text": null,
+   "lines": [
+    "Presupuesto de la propuesta: 13.329,81 € sin IVA · 16.129,08 € con IVA (21 %).",
+    "Diferencia en las 11 partidas que se pueden comparar: −271,25 € sin IVA. No es la diferencia total.",
+    "Opciones: puedes activar o quitar 3 extra(s) en «opciones.html». El importe anterior suma todas las partidas valoradas; tal como se presenta la propuesta, sin los 2 extra(s) no incluidos al abrir, son 9.452,45 € sin IVA · 11.437,47 € con IVA."
+   ],
+   "pending": [
+    "1 partida(s) pendientes de valorar.",
+    "Hay precios sin revisar: los importes son provisionales."
+   ],
+   "detailTitle": "Partidas que cambian el importe (sin IVA)",
+   "detail": [
+    "Pavimento Baldosa 80×80 · −723,33 €",
+    "Pavimento Moqueta · +452,08 €"
+   ]
+  },
+  {
+   "title": "Qué debes decidir ahora",
+   "text": "Pendiente de definir por el estudio.",
+   "lines": null,
+   "pending": true
+  }
+ ],
+ "options": {
+  "file": "propuesta/opciones.html",
+  "initial": {
+   "net": 9452.45,
+   "tax": 1985.02,
+   "gross": 11437.47,
+   "currency": "EUR"
+  },
+  "items": [
+   {
+    "label": "Ventana",
+    "initial": "included",
+    "available": true,
+    "reason": null,
+    "net": 4680,
+    "view": false
+   },
+   {
+    "label": "Pintura de paredes",
+    "initial": "excluded",
+    "available": true,
+    "reason": null,
+    "net": 2622.74,
+    "view": true
+   },
+   {
+    "label": "Rodapié (perímetro de estancias, sin descontar puertas)",
+    "initial": "excluded",
+    "available": true,
+    "reason": null,
+    "net": 1254.62,
+    "view": false
+   },
+   {
+    "label": "Puerta corredera",
+    "initial": "excluded",
+    "available": false,
+    "reason": "Sin precio en el presupuesto guardado.",
+    "net": null,
+    "view": false
+   }
+  ]
+ },
+ "notes": [],
+ "pages": [
+  {
+   "file": "propuesta/01-portada.png",
+   "sha256": "d2a7f9383d7616afb64f1834c25fce8722a7ce6da9ad64e11ec86cf8515295c5",
+   "bytes": 236087,
+   "content": [
+    "Propuesta de cambio · Proyecto inicial",
+    "Qué se propone y dónde",
+    "Suelo de Salón",
+    "Cuánto cuesta y qué incluye"
+   ]
+  },
+  {
+   "file": "propuesta/02-pagina.png",
+   "sha256": "6e4f053e6dbf74a183d1e0c083dbfa75c12fa43d9d7e69f4156e23d95afa05c1",
+   "bytes": 243617,
+   "content": [
+    "Suelo de Salón",
+    "Por qué y qué mejora busca",
+    "Cómo se haría y qué implica",
+    "Qué debes decidir ahora"
+   ]
+  }
+ ],
+ "attachments": [
+  {
+   "file": "propuesta/opciones.html",
+   "sha256": "49dc24eaf64c54f9ea0a74b155140857fe0b3363ba893e82263bc721b2e8ad6c",
+   "bytes": 700138,
+   "content": [
+    "Opciones de la propuesta (simulación de extras)"
+   ]
+  }
+ ]
+}

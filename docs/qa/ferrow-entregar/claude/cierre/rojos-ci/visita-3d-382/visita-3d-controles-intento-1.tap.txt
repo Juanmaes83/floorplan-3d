@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+ok 1 - §5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa sin perder encuadre, controles directos, sin recaptura → reanudar
+  ---
+  duration_ms: 21388.038163
+  ...
+# Subtest: §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
+ok 2 - §5.1 · móvil 390×844 táctil: joystick, un miniplano, sin solapes, sin desplazamiento horizontal
+  ---
+  duration_ms: 10045.675088
+  ...
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
+ok 3 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1440x900)
+  ---
+  duration_ms: 31282.892871
+  ...
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+not ok 4 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+  ---
+  duration_ms: 13496.983297
+  location: '/home/runner/work/floorplan-3d/floorplan-3d/tests/visita-3d-controles.browser.test.cjs:90:1'
+  failureType: 'testCodeFailure'
+  error: 'en pausa se puede usar: {"over":"CotasEstanciasMuebles\\n      \\n ","label":"Exterior","reach":false,"hit":true,"inside":true,"note":"Vista aérea","modes":false,"dim":true}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/floorplan-3d/floorplan-3d/tests/visita-3d-controles.browser.test.cjs:112:54)
+    async Test.run (node:internal/test_runner/test:932:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
+ok 5 - §5.1 · móvil 390×844: Fachadas en Vista aérea entero dentro de la pantalla; opciones de Vista aérea señaladas en Recorrer
+  ---
+  duration_ms: 14312.38893
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 4
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 90866.116089

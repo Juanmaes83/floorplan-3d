@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900
+ok 1 - desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 134.727277
+  type: 'test'
+  ...
+# Subtest: desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900
+ok 2 - desktop E: out of reach nothing changes; near, E closes the door (blocked) and opens it (pass) 1440x900 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.189816
+  type: 'test'
+  ...
+# Subtest: phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844
+ok 3 - phone: joystick, drag to look, tap a door, «Salir del recorrido» 390x844 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.069614
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 1440x900
+ok 4 - entry panel and pointer refusal 1440x900 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.110954
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 390x844
+ok 5 - entry panel and pointer refusal 390x844 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.09771
+  type: 'test'
+  ...
+# Subtest: entry panel and pointer refusal 844x390
+ok 6 - entry panel and pointer refusal 844x390 # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.087459
+  type: 'test'
+  ...
+# Subtest: 844x390 with mouse: only instructions that work with that input
+ok 7 - 844x390 with mouse: only instructions that work with that input # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.05105
+  type: 'test'
+  ...
+# Subtest: 844x390 with touch: only instructions that work with that input
+ok 8 - 844x390 with touch: only instructions that work with that input # SKIP THREE_LOCAL_DIR not set: the walk needs 3D
+  ---
+  duration_ms: 0.135451
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 8
+# todo 0
+# duration_ms 337.645632

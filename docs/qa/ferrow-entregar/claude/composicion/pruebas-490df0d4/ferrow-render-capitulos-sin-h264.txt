@@ -1,0 +1,16 @@
+TAP version 13
+# Subtest: Ferrow · capítulos con la apertura «De los dibujos a la maqueta»: 0:00 → vista general; Dormitorio principal y Salón → su estancia y vuelta al mismo punto
+ok 1 - Ferrow · capítulos con la apertura «De los dibujos a la maqueta»: 0:00 → vista general; Dormitorio principal y Salón → su estancia y vuelta al mismo punto # SKIP OMITIDO: este navegador no ofrece H.264 en WebCodecs; la prueba necesita un MP4 cinematográfico real
+  ---
+  duration_ms: 1435.967646
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 1744.296716

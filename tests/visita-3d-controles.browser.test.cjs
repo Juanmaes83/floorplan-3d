@@ -55,6 +55,9 @@ test('§5.1 · escritorio: cursor libre → mirada con el ratón → Esc pausa s
   assert.equal(await pose(pop),p1,'usar los controles no cambia el encuadre');
   // Reanudar: vuelve a capturar desde el mismo encuadre.
   await pop.click('#walkStart');await pop.waitForFunction(()=>!!document.pointerLockElement);assert.equal(await pose(pop),p1,'reanudar conserva el encuadre');
+  // Capturado de nuevo («lock» recibido): la capa ya no se marca en pausa, para que la próxima pausa no se lea antes de su «unlock».
+  await pop.waitForFunction(()=>document.body.dataset.walkLock==='on');
+  assert.equal(await pop.evaluate(()=>document.getElementById('walkOverlay').classList.contains('paused')),false,'capturado de nuevo, la capa no sigue en pausa');
   await pop.keyboard.press('Escape');await pop.waitForFunction(()=>!document.pointerLockElement);
   // Salir de la visita.
   await pop.click('#deliveryExit');await pop.waitForFunction(()=>!document.documentElement.classList.contains('delivery-in-visit'));

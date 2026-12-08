@@ -45,6 +45,23 @@ async function boot(vp, { camera = 'granted', delay = 0, model = null, modelDela
   return { ctx, page, errors, release };
 }
 const pause = (p, ms = 900) => REC ? p.waitForTimeout(ms) : null;
+test('Entregar · P11 visible y abre desde la URL normal sin activar la cámara', { timeout: 120000 }, async t => {
+  const ctx=await env.browser.newContext({viewport:{width:1440,height:900}});
+  t.after(()=>ctx.close());
+  const page=await ctx.newPage();
+  await page.goto(env.base);
+  await page.locator('#welcomeExample').click();
+  await page.locator('#workArea-deliver').click();
+  assert.equal(await page.evaluate(()=>!!window.RubikGestureLab),false,'carga diferida');
+  await (await accion(page,'[data-route="gesture-presentation"]')).click();
+  await page.locator('#gestureLab[open]').waitFor();
+  assert.equal(await lab(page,'origin'),'P11');
+  assert.deepEqual((await lab(page,'camera')).tracks,[]);
+  assert.equal(new URL(page.url()).search,'');
+  await page.locator('#glBack').click();
+  await page.locator('#gestureLab[open]').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>FloorPlanProfessionalUI.area),'deliver');
+});
 const save = async (ctx, page, name) => { const v = REC && page.video(); await ctx.close(); if (v) fs.renameSync(await v.path(), path.join(REC, name)); };
 const shot = (page, n) => SHOTS ? page.screenshot({ path: path.join(SHOTS, n) }) : null;
 // Fotogramas sintéticos con RELOJ VIRTUAL (33 ms por fotograma, como una cámara a 30 fps): el resultado no depende de la carga

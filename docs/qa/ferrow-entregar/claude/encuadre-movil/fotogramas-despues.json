@@ -1,0 +1,346 @@
+{
+ "escritorio-habitual": {
+  "duracion": 28.575821,
+  "fotogramas": [
+   {
+    "k": "apertura-30",
+    "t": 1.8,
+    "shot": "Del plano a la vivienda",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "apertura-60",
+    "t": 3.6,
+    "shot": "Del plano a la vivienda",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "vista-general",
+    "t": 6.3,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 6.4,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Dormitorio principal",
+    "t": 12.2,
+    "shot": "Dormitorio principal",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Salón",
+    "t": 24.376,
+    "shot": "Salón",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 26.576,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   }
+  ],
+  "poseDelta": 0,
+  "aspect": [
+   1.6,
+   1.6
+  ],
+  "lienzo": [
+   {
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1
+   },
+   {
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1
+   }
+  ],
+  "salidaAbierta": null
+ },
+ "escritorio-apertura": {
+  "duracion": 32.575821,
+  "fotogramas": [
+   {
+    "k": "apertura-30",
+    "t": 3,
+    "shot": "De los dibujos a la maqueta",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "apertura-60",
+    "t": 6,
+    "shot": "De los dibujos a la maqueta",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "vista-general",
+    "t": 10.3,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 10.4,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Dormitorio principal",
+    "t": 16.2,
+    "shot": "Dormitorio principal",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Salón",
+    "t": 28.376,
+    "shot": "Salón",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 30.576,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   }
+  ],
+  "poseDelta": 0,
+  "aspect": [
+   1.6,
+   1.6
+  ],
+  "lienzo": [
+   {
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1
+   },
+   {
+    "width": 1440,
+    "height": 900,
+    "pixelRatio": 1
+   }
+  ],
+  "salidaAbierta": null
+ },
+ "movil-habitual": {
+  "duracion": 28.575821,
+  "fotogramas": [
+   {
+    "k": "apertura-30",
+    "t": 1.8,
+    "shot": "Del plano a la vivienda",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "apertura-60",
+    "t": 3.6,
+    "shot": "Del plano a la vivienda",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "vista-general",
+    "t": 6.3,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 6.4,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Dormitorio principal",
+    "t": 12.2,
+    "shot": "Dormitorio principal",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Salón",
+    "t": 24.376,
+    "shot": "Salón",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 26.576,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   }
+  ],
+  "poseDelta": 0,
+  "aspect": [
+   0.46208530805687204,
+   0.46208530805687204
+  ],
+  "lienzo": [
+   {
+    "width": 390,
+    "height": 844,
+    "pixelRatio": 1
+   },
+   {
+    "width": 390,
+    "height": 844,
+    "pixelRatio": 1
+   }
+  ],
+  "salidaAbierta": null
+ },
+ "movil-apertura": {
+  "duracion": 32.575821,
+  "fotogramas": [
+   {
+    "k": "apertura-30",
+    "t": 3,
+    "shot": "De los dibujos a la maqueta",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "apertura-60",
+    "t": 6,
+    "shot": "De los dibujos a la maqueta",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "vista-general",
+    "t": 10.3,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 10.4,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Dormitorio principal",
+    "t": 16.2,
+    "shot": "Dormitorio principal",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Salón",
+    "t": 28.376,
+    "shot": "Salón",
+    "size": [
+     1280,
+     720
+    ]
+   },
+   {
+    "k": "Vista general",
+    "t": 30.576,
+    "shot": "Vista general",
+    "size": [
+     1280,
+     720
+    ]
+   }
+  ],
+  "poseDelta": 0,
+  "aspect": [
+   0.46208530805687204,
+   0.46208530805687204
+  ],
+  "lienzo": [
+   {
+    "width": 390,
+    "height": 844,
+    "pixelRatio": 1
+   },
+   {
+    "width": 390,
+    "height": 844,
+    "pixelRatio": 1
+   }
+  ],
+  "salidaAbierta": null
+ }
+}

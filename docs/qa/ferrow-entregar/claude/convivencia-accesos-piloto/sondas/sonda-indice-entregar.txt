@@ -1,0 +1,491 @@
+[
+ {
+  "viewport": "1440x900",
+  "lang": "es",
+  "cards": [
+   {
+    "code": "D1",
+    "module": "surface-sheet",
+    "title": "Ficha de superficies"
+   },
+   {
+    "code": "D2",
+    "module": "sheet",
+    "title": "Lámina profesional"
+   },
+   {
+    "code": "D3",
+    "module": "dossier",
+    "title": "Dossier del proyecto"
+   },
+   {
+    "code": "D4",
+    "module": "economic-dossier",
+    "title": "Dossier económico"
+   },
+   {
+    "code": "D5",
+    "module": "e3-entregas",
+    "title": "Entregables profesionales"
+   },
+   {
+    "code": "P1",
+    "module": "presentation",
+    "title": "Presentación 3D"
+   },
+   {
+    "code": "P12",
+    "module": "pelicula-efectos",
+    "title": "Películas del proyecto"
+   },
+   {
+    "code": "P11",
+    "module": "gesture-presentation",
+    "title": "Presentación con gestos"
+   },
+   {
+    "code": "P13",
+    "module": "villa-linde",
+    "title": "Chalet de ejemplo · Villa Linde"
+   },
+   {
+    "code": "P2",
+    "module": "images",
+    "title": "Imágenes"
+   },
+   {
+    "code": "P3",
+    "module": "client-3d",
+    "title": "Visita 3D interactiva · prueba privada"
+   },
+   {
+    "code": "P4",
+    "module": "construction-delivery",
+    "title": "Evolución de obra"
+   },
+   {
+    "code": "P5",
+    "module": "moodboard",
+    "title": "Material board"
+   },
+   {
+    "code": "P6",
+    "module": "studio-hero-acceso",
+    "title": "Personalización HERO FINAL"
+   },
+   {
+    "code": "P7",
+    "module": "client-file",
+    "title": "Archivo para tu cliente"
+   },
+   {
+    "code": "P8",
+    "module": "bpdp-blueprint",
+    "title": "Blueprint 3D · planta, cotas, alzados y secciones"
+   },
+   {
+    "code": "P9",
+    "module": "bpdp-despiece",
+    "title": "Despiece 3D · cómo se separa y se monta"
+   },
+   {
+    "code": "P10",
+    "module": "story-layers",
+    "title": "Historia del cambio"
+   },
+   {
+    "code": "S1",
+    "module": "budget",
+    "title": "Presupuesto"
+   },
+   {
+    "code": "S2",
+    "module": "review",
+    "title": "Observaciones del cliente"
+   },
+   {
+    "code": "T1",
+    "module": "blender-scene",
+    "title": "Escena para Blender"
+   },
+   {
+    "code": "T2",
+    "module": "compare-projects",
+    "title": "Comparar con el original"
+   }
+  ],
+  "pelicula": true,
+  "villa": true,
+  "gestos": true,
+  "cjk": false,
+  "hScroll": false,
+  "errors": []
+ },
+ {
+  "viewport": "1440x900",
+  "lang": "en",
+  "cards": [
+   {
+    "code": "D1",
+    "module": "surface-sheet",
+    "title": "Area schedule"
+   },
+   {
+    "code": "D2",
+    "module": "sheet",
+    "title": "Professional sheet"
+   },
+   {
+    "code": "D3",
+    "module": "dossier",
+    "title": "Project dossier"
+   },
+   {
+    "code": "D4",
+    "module": "economic-dossier",
+    "title": "Economic dossier"
+   },
+   {
+    "code": "D5",
+    "module": "e3-entregas",
+    "title": "Professional deliverables"
+   },
+   {
+    "code": "P1",
+    "module": "presentation",
+    "title": "3D presentation"
+   },
+   {
+    "code": "P12",
+    "module": "pelicula-efectos",
+    "title": "Project films"
+   },
+   {
+    "code": "P11",
+    "module": "gesture-presentation",
+    "title": "Gesture presentation"
+   },
+   {
+    "code": "P13",
+    "module": "villa-linde",
+    "title": "Example house · Villa Linde"
+   },
+   {
+    "code": "P2",
+    "module": "images",
+    "title": "Images"
+   },
+   {
+    "code": "P3",
+    "module": "client-3d",
+    "title": "Interactive 3D visit · private test"
+   },
+   {
+    "code": "P4",
+    "module": "construction-delivery",
+    "title": "Evolución de obra"
+   },
+   {
+    "code": "P5",
+    "module": "moodboard",
+    "title": "Material board"
+   },
+   {
+    "code": "P6",
+    "module": "studio-hero-acceso",
+    "title": "HERO FINAL personalisation"
+   },
+   {
+    "code": "P7",
+    "module": "client-file",
+    "title": "File for your client"
+   },
+   {
+    "code": "P8",
+    "module": "bpdp-blueprint",
+    "title": "Blueprint 3D · planta, cotas, alzados y secciones"
+   },
+   {
+    "code": "P9",
+    "module": "bpdp-despiece",
+    "title": "Despiece 3D · cómo se separa y se monta"
+   },
+   {
+    "code": "P10",
+    "module": "story-layers",
+    "title": "Story of the change"
+   },
+   {
+    "code": "S1",
+    "module": "budget",
+    "title": "Budget"
+   },
+   {
+    "code": "S2",
+    "module": "review",
+    "title": "Client observations"
+   },
+   {
+    "code": "T1",
+    "module": "blender-scene",
+    "title": "Scene for Blender"
+   },
+   {
+    "code": "T2",
+    "module": "compare-projects",
+    "title": "Compare with the original"
+   }
+  ],
+  "pelicula": true,
+  "villa": true,
+  "gestos": true,
+  "cjk": false,
+  "hScroll": false,
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "es",
+  "cards": [
+   {
+    "code": "D1",
+    "module": "surface-sheet",
+    "title": "Ficha de superficies"
+   },
+   {
+    "code": "D2",
+    "module": "sheet",
+    "title": "Lámina profesional"
+   },
+   {
+    "code": "D3",
+    "module": "dossier",
+    "title": "Dossier del proyecto"
+   },
+   {
+    "code": "D4",
+    "module": "economic-dossier",
+    "title": "Dossier económico"
+   },
+   {
+    "code": "D5",
+    "module": "e3-entregas",
+    "title": "Entregables profesionales"
+   },
+   {
+    "code": "P1",
+    "module": "presentation",
+    "title": "Presentación 3D"
+   },
+   {
+    "code": "P12",
+    "module": "pelicula-efectos",
+    "title": "Películas del proyecto"
+   },
+   {
+    "code": "P11",
+    "module": "gesture-presentation",
+    "title": "Presentación con gestos"
+   },
+   {
+    "code": "P13",
+    "module": "villa-linde",
+    "title": "Chalet de ejemplo · Villa Linde"
+   },
+   {
+    "code": "P2",
+    "module": "images",
+    "title": "Imágenes"
+   },
+   {
+    "code": "P3",
+    "module": "client-3d",
+    "title": "Visita 3D interactiva · prueba privada"
+   },
+   {
+    "code": "P4",
+    "module": "construction-delivery",
+    "title": "Evolución de obra"
+   },
+   {
+    "code": "P5",
+    "module": "moodboard",
+    "title": "Material board"
+   },
+   {
+    "code": "P6",
+    "module": "studio-hero-acceso",
+    "title": "Personalización HERO FINAL"
+   },
+   {
+    "code": "P7",
+    "module": "client-file",
+    "title": "Archivo para tu cliente"
+   },
+   {
+    "code": "P8",
+    "module": "bpdp-blueprint",
+    "title": "Blueprint 3D · planta, cotas, alzados y secciones"
+   },
+   {
+    "code": "P9",
+    "module": "bpdp-despiece",
+    "title": "Despiece 3D · cómo se separa y se monta"
+   },
+   {
+    "code": "P10",
+    "module": "story-layers",
+    "title": "Historia del cambio"
+   },
+   {
+    "code": "S1",
+    "module": "budget",
+    "title": "Presupuesto"
+   },
+   {
+    "code": "S2",
+    "module": "review",
+    "title": "Observaciones del cliente"
+   },
+   {
+    "code": "T1",
+    "module": "blender-scene",
+    "title": "Escena para Blender"
+   },
+   {
+    "code": "T2",
+    "module": "compare-projects",
+    "title": "Comparar con el original"
+   }
+  ],
+  "pelicula": true,
+  "villa": true,
+  "gestos": true,
+  "cjk": false,
+  "hScroll": false,
+  "errors": []
+ },
+ {
+  "viewport": "390x844",
+  "lang": "en",
+  "cards": [
+   {
+    "code": "D1",
+    "module": "surface-sheet",
+    "title": "Area schedule"
+   },
+   {
+    "code": "D2",
+    "module": "sheet",
+    "title": "Professional sheet"
+   },
+   {
+    "code": "D3",
+    "module": "dossier",
+    "title": "Project dossier"
+   },
+   {
+    "code": "D4",
+    "module": "economic-dossier",
+    "title": "Economic dossier"
+   },
+   {
+    "code": "D5",
+    "module": "e3-entregas",
+    "title": "Professional deliverables"
+   },
+   {
+    "code": "P1",
+    "module": "presentation",
+    "title": "3D presentation"
+   },
+   {
+    "code": "P12",
+    "module": "pelicula-efectos",
+    "title": "Project films"
+   },
+   {
+    "code": "P11",
+    "module": "gesture-presentation",
+    "title": "Gesture presentation"
+   },
+   {
+    "code": "P13",
+    "module": "villa-linde",
+    "title": "Example house · Villa Linde"
+   },
+   {
+    "code": "P2",
+    "module": "images",
+    "title": "Images"
+   },
+   {
+    "code": "P3",
+    "module": "client-3d",
+    "title": "Interactive 3D visit · private test"
+   },
+   {
+    "code": "P4",
+    "module": "construction-delivery",
+    "title": "Evolución de obra"
+   },
+   {
+    "code": "P5",
+    "module": "moodboard",
+    "title": "Material board"
+   },
+   {
+    "code": "P6",
+    "module": "studio-hero-acceso",
+    "title": "HERO FINAL personalisation"
+   },
+   {
+    "code": "P7",
+    "module": "client-file",
+    "title": "File for your client"
+   },
+   {
+    "code": "P8",
+    "module": "bpdp-blueprint",
+    "title": "Blueprint 3D · planta, cotas, alzados y secciones"
+   },
+   {
+    "code": "P9",
+    "module": "bpdp-despiece",
+    "title": "Despiece 3D · cómo se separa y se monta"
+   },
+   {
+    "code": "P10",
+    "module": "story-layers",
+    "title": "Story of the change"
+   },
+   {
+    "code": "S1",
+    "module": "budget",
+    "title": "Budget"
+   },
+   {
+    "code": "S2",
+    "module": "review",
+    "title": "Client observations"
+   },
+   {
+    "code": "T1",
+    "module": "blender-scene",
+    "title": "Scene for Blender"
+   },
+   {
+    "code": "T2",
+    "module": "compare-projects",
+    "title": "Compare with the original"
+   }
+  ],
+  "pelicula": true,
+  "villa": true,
+  "gestos": true,
+  "cjk": false,
+  "hScroll": false,
+  "errors": []
+ }
+]
+sonda rc=0

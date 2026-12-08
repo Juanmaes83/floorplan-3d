@@ -1,0 +1,211 @@
+{
+  "mp4Aprobado": {
+    "candidataKit": "bb206611ab3a473597acfdc78f47f2a7fec6bd23",
+    "arbolExportacion": "5562d2e6b8da6be0cba87e87f68b37cc9fd4ac2d",
+    "kitSha256": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
+    "zipSha256": "7996ae593cf95c32dc3925225803c3e89f2c0c429b2e1c646ab488b1931fff2a",
+    "manifestSha256": "04f0234b782ce513391497bb355d3478fac57d4dd274529483c55fe77944671a",
+    "mp4": {
+      "archivo": "desde-el-paisaje-bb206611-1440p.mp4",
+      "bytes": 20107099,
+      "sha256": "1a0861c883f19e2e837148ca388c11de9f46a22f1f2cbccb8fda4b992e3ca79b",
+      "codec_name": "h264",
+      "width": 2560,
+      "height": 1440,
+      "avg_frame_rate": "24/1",
+      "duration": "25.000000",
+      "nb_frames": "600"
+    },
+    "fotogramasDecodificados": 600,
+    "pngConHuellaIgual": 600
+  },
+  "exportacionSinteticaCompuesta": {
+    "verificacion": {
+      "zip": "rubik-escena-blender-prj_demo-entorno-sintetico.zip",
+      "manifestSha256": "c7cbe3bd34f18599f5f0959d75d0c7ad445189e8fc5f1c024c074ed173d3be8a",
+      "guionSha256": "08aa766212935b39d236d83ef894efe79f78d7d17fd889285faf0e0eeda76499",
+      "kitSha256": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
+      "muestra": {
+        "shots": [
+          "access",
+          "door"
+        ],
+        "seconds": [
+          11,
+          19.5
+        ],
+        "frames": [
+          264,
+          467
+        ]
+      },
+      "rolesGlTF": {
+        "room": 13,
+        "opening": 20,
+        "ceiling": 13,
+        "wall": 70,
+        "opening-leaf": 6,
+        "object": 46,
+        "fixture": 11
+      },
+      "comprobaciones": [
+        {
+          "comprobacion": "manifiesto: proyecto = el abierto al exportar",
+          "ok": true,
+          "detalle": [
+            "prj_demo-entorno-sintetico",
+            "prj_demo-entorno-sintetico"
+          ]
+        },
+        {
+          "comprobacion": "manifiesto: huella canónica del proyecto = la de la app",
+          "ok": true,
+          "detalle": [
+            "da01ee5ce523dd3fb31b89e45e94b17343624d701a6dfb27eef5da5d521e7a15",
+            "da01ee5ce523dd3fb31b89e45e94b17343624d701a6dfb27eef5da5d521e7a15"
+          ]
+        },
+        {
+          "comprobacion": "manifiesto: película declarada = desde-el-paisaje · revision",
+          "ok": true,
+          "detalle": {
+            "file": "rubik-pelicula-guion.json",
+            "effect": "desde-el-paisaje",
+            "seconds": 25,
+            "frames": 600,
+            "profile": "revision"
+          }
+        },
+        {
+          "comprobacion": "guion: efecto y perfil",
+          "ok": true,
+          "detalle": [
+            "desde-el-paisaje",
+            "revision"
+          ]
+        },
+        {
+          "comprobacion": "guion: revisión (proyecto, entrada, fecha) = la abierta al exportar",
+          "ok": true,
+          "detalle": {
+            "guion": {
+              "projectId": "prj_demo-entorno-sintetico",
+              "entryId": "prj_a62cc8a8bc39469ebe236021c1b01e48",
+              "updatedAt": "2026-12-04T15:52:54.470Z"
+            },
+            "app": {
+              "projectId": "prj_demo-entorno-sintetico",
+              "entryId": "prj_a62cc8a8bc39469ebe236021c1b01e48",
+              "updatedAt": "2026-12-04T15:52:54.470Z"
+            }
+          }
+        },
+        {
+          "comprobacion": "manifiesto: huella del guion = el guion del ZIP",
+          "ok": true,
+          "detalle": "08aa766212935b39d236d83ef894efe79f78d7d17fd889285faf0e0eeda76499"
+        },
+        {
+          "comprobacion": "cada fichero del ZIP = su huella en el manifiesto",
+          "ok": true,
+          "detalle": {
+            "ficheros": 20,
+            "distintos": []
+          }
+        },
+        {
+          "comprobacion": "kit del ZIP = kit de la candidata (byte a byte)",
+          "ok": true,
+          "detalle": {
+            "zip": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647",
+            "candidata": "d486b0565e85533658c54a4dab9f587d99f73969e6973ad3c10c04f824c7d647"
+          }
+        },
+        {
+          "comprobacion": "glTF: piezas «wall» = modelo",
+          "ok": true,
+          "detalle": {
+            "glTF": 70,
+            "modelo": 70,
+            "solo_glTF": [],
+            "solo_modelo": []
+          }
+        },
+        {
+          "comprobacion": "glTF: piezas «room» = modelo",
+          "ok": true,
+          "detalle": {
+            "glTF": 13,
+            "modelo": 13,
+            "solo_glTF": [],
+            "solo_modelo": []
+          }
+        },
+        {
+          "comprobacion": "glTF: piezas «object» = modelo",
+          "ok": true,
+          "detalle": {
+            "glTF": 46,
+            "modelo": 46,
+            "solo_glTF": [],
+            "solo_modelo": []
+          }
+        },
+        {
+          "comprobacion": "glTF: piezas «opening» = modelo",
+          "ok": true,
+          "detalle": {
+            "glTF": 20,
+            "modelo": 20,
+            "solo_glTF": [],
+            "solo_modelo": []
+          }
+        },
+        {
+          "comprobacion": "glTF: los huecos libres (sin carpintería) no tienen pieza propia",
+          "ok": true,
+          "detalle": {
+            "huecos_libres": [
+              "opn_bay-0",
+              "opn_bay-1"
+            ]
+          }
+        },
+        {
+          "comprobacion": "glTF: cada hoja pertenece a un hueco con carpintería del modelo",
+          "ok": true,
+          "detalle": {
+            "hojas": 6
+          }
+        }
+      ],
+      "todas": true
+    },
+    "archivosIgualesAlRodaje": [
+      "scene.glb",
+      "rubik-ortofoto.jpg",
+      "rubik_blender_rodaje.py",
+      "rubik-estancias.json",
+      "rubik-materiales.json",
+      "rubik_blender_prepare.py",
+      "rubik_blender_render.py"
+    ]
+  },
+  "renderPorEstanciaConEntornoCargado": {
+    "state": "ready",
+    "selection": {
+      "projectId": "prj_demo-entorno-sintetico",
+      "levelId": null,
+      "levelName": null,
+      "stopId": "rom_living",
+      "roomId": "rom_living",
+      "scope": "room",
+      "view": "Salón",
+      "revision": "prueba-candidata",
+      "revisionFull": null,
+      "meaning": "RUBIK view chosen in Render: RUBIK_camera and referencia-rubik.png are this view; the GLB holds the whole level"
+    },
+    "hasFilm": false,
+    "environment": []
+  }
+}

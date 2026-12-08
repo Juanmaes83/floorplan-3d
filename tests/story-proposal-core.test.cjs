@@ -53,6 +53,22 @@ test('coste: completo con importes trazables; parcial con lo pendiente; sin pres
   for (const c of [null, { totals: { status: 'none' } }, { totals: { status: 'incoherent' } }]) { const r = P.cost(c); assert.equal(r.status, 'absent'); assert.equal(r.lines.length, 0); assert.ok(r.pending.length >= 1); }
 });
 
+test('desglose de la propuesta: partidas comparables, exclusiones y un resumen que conserva la diferencia', () => {
+  const side = { currency: 'EUR', net: 1000, gross: 1210, taxRatePercent: 21, unreviewed: [] };
+  const row = (description, net, status = 'exact') => ({ description, status, delta: { net } });
+  const comparison = { before: side, after: side, totals: { status: 'partial', comparable: { items: 6, netDelta: 52.75 }, excluded: [{}] },
+    lines: [row('Moqueta de lana', 100), row('Baldosa retirada', -60), row('Remate', 10), row('Adhesivo', 2.5), row('Transporte', .25), row('Igual', 0), row('Sin precio', 900, 'partial')] };
+  const price = P.cost(comparison);
+  assert.equal(price.detail.length, 4);
+  assert.match(price.detail[0], /^Moqueta de lana · \+100/);
+  assert.match(price.detail[1], /^Baldosa retirada · [−-]60/);
+  assert.match(price.detail[3], /^Otras partidas con cambios \(2\) · \+2,75/);
+  assert.ok(!price.detail.join(' ').includes('Sin precio'));
+  assert.match(P.cost(comparison, 'en').detailTitle, /excl\. VAT/);
+  assert.deepEqual(P.cost({ ...comparison, totals: { status: 'incoherent' } }).detail, []);
+  assert.deepEqual(P.cost({ ...comparison, after: { ...side, currency: 'USD' } }).detail, []);
+});
+
 test('identidad: de Mi estudio, solo los campos elegidos; sin identidad, crédito genérico', () => {
   const snap = { profile: { id: 'brd_abc123', name: 'Estudio Norte', person: 'Ana Ruiz', phone: '+34 600 000 000', email: 'ana@norte.es', web: 'https://norte.es', logo: null }, takenAt: 'x' };
   const id = P.identity(snap, { fields: ['person', 'web'] });

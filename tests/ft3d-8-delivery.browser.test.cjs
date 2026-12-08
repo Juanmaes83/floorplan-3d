@@ -83,6 +83,63 @@ async function verifyVideoFile(file,type,{caseId,declaredMs,prefix}){
   return {info,player:res,phases};
 }
 
+// Ferrow C · drive the plan milestones of a client document (lab preview iframe, downloaded file or published page).
+// Checks: each link lands on the first frame of its date (storyboard of the recorded video), click/tap, keyboard,
+// seek forward and back, an idle interval, the opening and real playback update the active milestone.
+async function driveMilestones(target,{sb,touch=false,keyboard=true,playback=true,label}){
+  const marks=target.locator('#hitos button[data-at-ms]'),video=target.locator('#video video');
+  await video.evaluate(v=>v.readyState>=1||new Promise((r,j)=>{v.addEventListener('loadedmetadata',r,{once:true});v.addEventListener('error',()=>j(Error('video error')),{once:true});}));
+  assert.equal(await target.locator('#hitos').getAttribute('data-sync'),'video',label);
+  const n=await marks.count();assert.ok(n>=3&&n<=4,`${label}: ${n} milestones`);
+  const at=await marks.evaluateAll(bs=>bs.map(b=>Number(b.dataset.atMs)));
+  const dates=await marks.locator('time').evaluateAll(ts=>ts.map(t=>t.getAttribute('datetime')));
+  at.forEach((ms,i)=>{const f=sb.at(ms);if(i===n-1)assert.equal(f.segment,'closing',label);else assert.equal(f.date,dates[i],`${label}: frame at ${ms} ms shows ${dates[i]}`);
+    const p=sb.at(ms-40);assert.ok(i===n-1?p.segment!=='closing':p.date!==dates[i],`${label}: ${ms} ms is the FIRST frame of ${dates[i]}`);});
+  const current=()=>marks.evaluateAll(bs=>bs.findIndex(b=>b.getAttribute('aria-current')==='step'));
+  const time=()=>video.evaluate(v=>v.currentTime);
+  const seek=s=>video.evaluate((v,s)=>new Promise(r=>{v.addEventListener('seeked',r,{once:true});v.currentTime=s;}),s);
+  // Click (or tap) every milestone, last to first: the video jumps to its frame and it becomes the active one.
+  for(let i=n-1;i>=0;i--){
+    const seeked=video.evaluate(v=>new Promise(r=>v.addEventListener('seeked',r,{once:true})));
+    if(touch)await marks.nth(i).tap();else await marks.nth(i).click();
+    await seeked;assert.ok(Math.abs(await time()-at[i]/1000)<.05,`${label}: milestone ${i} -> ${at[i]} ms, got ${await time()}`);
+    assert.equal(await current(),i,`${label}: active after activating ${i}`);
+  }
+  if(keyboard){
+    await marks.nth(0).focus();await marks.nth(0).press('Tab');
+    assert.equal(await marks.nth(1).evaluate(b=>b===document.activeElement),true,`${label}: Tab moves to the next milestone`);
+    await marks.nth(1).press('Space');await target.locator('#video video').evaluate(v=>v.seeking?new Promise(r=>v.addEventListener('seeked',r,{once:true})):0);
+    assert.equal(await current(),1,`${label}: Space`);
+    await marks.nth(2).press('Enter');assert.equal(await current(),2,`${label}: Enter`);
+  }
+  // Seek forward and back with the player itself (not the buttons).
+  await seek((at[1]+at[2])/2000);assert.equal(await current(),1,`${label}: between milestones 1 and 2`);
+  await seek((at[n-1]+40)/1000);assert.equal(await current(),n-1,`${label}: seek forward to the end`);
+  const idle=sb.openingMs+sb.timelineMs*((Date.parse('2027-09-18')-Date.parse(sb.preStartDate))/864e5+.5)/(sb.positions-1);
+  assert.equal(sb.at(idle).date,'2027-09-18');
+  await seek(idle/1000);assert.equal(await current(),0,`${label}: idle weekend keeps the first milestone`);
+  await seek(sb.openingMs/2000);assert.equal(await current(),-1,`${label}: nothing active during the opening`);
+  if(playback){
+    await seek(at[2]/1000-.5);await video.evaluate(v=>{v.muted=true;return v.play();});
+    await video.evaluate((v,t)=>new Promise((r,j)=>{const h=setInterval(()=>{if(v.currentTime>t){clearInterval(h);v.pause();r();}},20);setTimeout(()=>{clearInterval(h);j(Error('no playback'));},15000);}),at[2]/1000+.15);
+    assert.equal(await current(),2,`${label}: playback reaches milestone 2 and it becomes active`);
+  }
+  await target.locator('#hitos a[href="#fases-plan"]').waitFor();
+  return {at,dates};
+}
+// Frames of the DOWNLOADED video at each milestone (evidence: the date on screen is the milestone date).
+async function milestoneFrames(file,type,at,dates,prefix){
+  const ctx=await browser.newContext();const page=await ctx.newPage();
+  await page.route('http://player.local/**',r=>r.request().url().endsWith('/video')?r.fulfill({path:file,contentType:type,headers:{'accept-ranges':'bytes'}}):r.fulfill({body:'<!doctype html><body></body>',contentType:'text/html'}));
+  await page.goto('http://player.local/');
+  const pngs=await page.evaluate(async at=>{const v=document.createElement('video');v.muted=true;v.src='/video';document.body.append(v);await new Promise(r=>v.onloadedmetadata=r);const out=[];
+    for(const ms of at){v.currentTime=ms/1000;await new Promise(r=>v.addEventListener('seeked',r,{once:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);out.push(c.toDataURL('image/png'));}return out;},at);
+  await ctx.close();
+  if(shots)for(const [i,png] of pngs.entries())await fs.writeFile(path.join(shots,`${prefix}-hito-${i+1}-${dates[i]}-${at[i]}ms.png`),Buffer.from(png.split(',')[1],'base64'));
+  return pngs.length;
+}
+
 test('desktop · brand, real video, download, playback of the downloaded file, client document',{timeout:900000},async t=>{
   const ctx=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});t.after(()=>ctx.close());
   const page=await ctx.newPage(),{errors,external}=watch(page);
@@ -146,7 +203,34 @@ test('desktop · brand, real video, download, playback of the downloaded file, c
   const docManifest=JSON.parse(/<script type="application\/json" id="ft3d8-manifest">([\s\S]*?)<\/script>/.exec(html)[1]);
   assert.equal(docManifest.video.sha256,v.sha256);assert.equal(docManifest.brand.name,'FIXTURE Estudio Demo');assert.equal(docManifest.id,v.manifestId);
   assert.equal(docManifest.costs.mode,'tasks');
+  // Ferrow C · milestones in the lab preview (sandboxed iframe), same manifest as the video.
+  const client=page.frameLocator('#clientPreview');
+  assert.deepEqual(docManifest.plan.milestones,await page.evaluate(()=>window.__ft3dDelivery.state.manifest.plan.milestones));
+  assert.equal(docManifest.project.fingerprint,await page.evaluate(()=>window.__ft3dDelivery.state.manifest.project.fingerprint));
+  assert.ok(html.includes('revisión <code>'+docManifest.project.fingerprint.slice(0,12)));
+  const ms=await driveMilestones(client,{sb,label:'vista previa'});
+  assert.deepEqual(ms.dates,docManifest.plan.milestones.map(x=>x.date));
+  assert.ok(ms.dates.every((d,i)=>i===ms.dates.length-1?d===docManifest.plan.endDate:docManifest.plan.phases.some(p=>p.startDate===d)));
+  assert.equal(await milestoneFrames(file,v.type,ms.at,ms.dates,'A'),ms.at.length);
+  await client.locator('#hitos button').nth(1).click();
+  await elShot(client.locator('#hitos'),'04b-hitos-del-plan.png');
   await page.waitForTimeout(800);await elShot(page.locator('#clientPreview'),'04-documento-cliente.png');
+  // Ferrow C · the DOWNLOADED presentation, opened from disk without network: desktop (mouse + keyboard) and phone (touch).
+  const dd=page.waitForEvent('download');await page.locator('#docDownload').click();const docFile=path.join(tmp,(await dd).suggestedFilename());await (await dd).saveAs(docFile);
+  assert.equal(await fs.readFile(docFile,'utf8'),html,'downloaded file = previewed document');
+  for(const [w,h,touch] of [[1440,900,false],[390,844,true]]){
+    const octx=await browser.newContext({viewport:{width:w,height:h},offline:true,...(touch?{isMobile:true,hasTouch:true}:{})});
+    const op=await octx.newPage(),oerr=[],onet=[];op.on('pageerror',e=>oerr.push(e.message));op.on('console',m=>{if(m.type()==='error')oerr.push(m.text());});
+    op.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))onet.push(r.url());});
+    await op.goto('file://'+docFile);
+    await driveMilestones(op,{sb,touch,keyboard:!touch,label:`descargado ${w}`});
+    await op.locator('#hitos button').nth(touch?2:1).evaluate(b=>b.click());
+    if(touch)assert.ok(await op.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'no horizontal scroll on the phone');
+    await op.locator('#hitos a[href="#fases-plan"]').click();assert.equal(new URL(op.url()).hash,'#fases-plan');
+    if(shots){await op.locator('#video').scrollIntoViewIfNeeded();await op.screenshot({path:path.join(shots,`hitos-descargado-${w}${touch?'-tactil':''}.png`),fullPage:false});
+      await op.locator('#hitos').screenshot({path:path.join(shots,`hitos-descargado-${w}-detalle.png`)});}
+    assert.deepEqual(oerr,[]);assert.deepEqual(onet,[],'no network from the downloaded file');await octx.close();
+  }
   await page.locator('#publishBox summary').click();await elShot(page.locator('#step5'),'05-descargar-compartir.png');
   // Nothing was published automatically.
   assert.deepEqual(shareCalls,[]);
@@ -160,6 +244,17 @@ test('desktop · brand, real video, download, playback of the downloaded file, c
   assert.deepEqual(uploads.map(u=>[u.kind,u.path]),[['mp4','/api/share'],['html','/api/share']]);
   assert.equal(crypto.createHash('sha256').update(uploads[0].body).digest('hex'),v.sha256,'the uploaded video is the generated file');
   assert.ok(uploads[1].body.toString().includes(`src="${uploads[0].url}"`),'the published page plays that uploaded video');
+  // Ferrow C · the published page (api/view CSP) plays the uploaded video and its milestones jump within it.
+  {const pctx=await browser.newContext({viewport:{width:1280,height:900}});const pp=await pctx.newPage(),perr=[];
+    pp.on('pageerror',e=>perr.push(e.message));pp.on('console',m=>{if(m.type()==='error')perr.push(m.text());});
+    await pp.route(`https://${BLOB_HOST}/**`,r=>r.fulfill({path:file,contentType:'video/mp4',headers:{'accept-ranges':'bytes','access-control-allow-origin':'*'}}));
+    await pp.route('**/api/view**',r=>r.fulfill({status:200,contentType:'text/html; charset=utf-8',headers:{'content-security-policy':View.csp(BLOB_HOST)},body:uploads[1].body}));
+    await pp.goto(base+'api/view?f='+encodeURIComponent(uploads[1].url));
+    assert.equal(await pp.locator('#video video').getAttribute('src'),uploads[0].url);
+    await driveMilestones(pp,{sb,keyboard:false,playback:false,label:'publicado'});
+    await pp.locator('#hitos button').nth(2).click();
+    if(shots)await pp.locator('#hitos').screenshot({path:path.join(shots,'hitos-publicado-simulado.png')});
+    assert.deepEqual(perr,[],'no CSP violation on the published page');await pctx.close();}
   await elShot(page.locator('#step5'),'05b-publicacion-con-video-simulada.png');
   // Professional / client modes (same data).
   await page.locator('[data-mode=client]').click();await page.waitForTimeout(500);
@@ -268,6 +363,15 @@ test('mobile 390x844 · delivery steps usable without horizontal scroll',{timeou
   await page.locator('#deliverPanel').scrollIntoViewIfNeeded();await labBrand(page,'FIXTURE Estudio Móvil');
   await page.locator('#docPrepare').click();await page.waitForFunction(()=>window.__ft3dDelivery.state.doc);
   assert.match(await page.locator('#docMeta').innerText(),/sin vídeo dentro del archivo/);
+  // Ferrow C · no video: the plan milestones stay readable (static), with the planned completion last and the full plan.
+  const noVideo=page.frameLocator('#clientPreview');
+  assert.equal(await noVideo.locator('#hitos').getAttribute('data-sync'),'none');assert.equal(await noVideo.locator('#hitos button').count(),0);
+  assert.equal(await noVideo.locator('#hitos-nota').innerText(),'Cronología del plan. Las fechas de cada fase están en «Ver fases del plan completo».');
+  const items=await noVideo.locator('#hitos li').allInnerTexts();assert.ok(items.length>=2&&items.length<=4,items.join('|'));assert.match(items.at(-1),/Fin previsto de los trabajos/);
+  assert.equal(await noVideo.locator('#hitos a').getAttribute('href'),'#fases-plan');
+  // Bring the preview on screen before waiting for a stable element inside its iframe.
+  await page.locator('#clientPreview').scrollIntoViewIfNeeded();
+  await noVideo.locator('#hitos').scrollIntoViewIfNeeded();await elShot(noVideo.locator('#hitos'),'hitos-sin-video-390.png');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal scroll');
   await elShot(page.locator('#step3'),'11-movil-marca.png');await elShot(page.locator('#step5'),'12-movil-entrega.png');
   assert.match(await page.locator('#stepPlan').innerText(),/no equivale a la obra presupuestada/);
@@ -275,7 +379,7 @@ test('mobile 390x844 · delivery steps usable without horizontal scroll',{timeou
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
 });
 
-test('fallback without WebCodecs H.264 is announced honestly (real-time MediaRecorder, may not be seekable)',{timeout:120000},async t=>{
+test('fallback without WebCodecs H.264 is announced honestly (real-time MediaRecorder, may not be seekable)',{timeout:300000},async t=>{
   const ctx=await browser.newContext({viewport:{width:1440,height:900}});t.after(()=>ctx.close());
   const page=await ctx.newPage();await page.addInitScript(()=>{delete window.VideoEncoder;});
   await open(page,'A');await page.waitForFunction(()=>window.__ft3dDelivery.state.encoder===null);
@@ -283,4 +387,16 @@ test('fallback without WebCodecs H.264 is announced honestly (real-time MediaRec
   if(type.startsWith('video/mp4'))assert.match(text,/tiempo real \(MediaRecorder\): algunos reproductores no permiten saltar/);
   else assert.match(text,/WebM .*No se renombra a \.mp4/);
   assert.equal(await page.locator('#videoFormat').evaluate(e=>e.classList.contains('warn')),true);
+  // Ferrow C · a real-time recording has no verifiable clock: the presentation keeps the dated milestones and the plan,
+  // without links into the video and without any script.
+  const v=await recordVideo(page);assert.ok(v,'MediaRecorder video: '+await page.locator('#videoStatus').innerText());
+  assert.equal(await page.evaluate(()=>window.__ft3dDelivery.state.video.seekable),false);
+  assert.ok((await page.evaluate(()=>window.__ft3dDelivery.state.manifest.plan.milestones)).every(x=>!('atMs' in x)));
+  await page.evaluate(()=>window.__ft3dUI.reveal('#deliverPanel'));
+  await page.locator('#docPrepare').click();await page.waitForFunction(()=>window.__ft3dDelivery.state.doc);
+  const html=await page.evaluate(()=>window.__ft3dDelivery.state.doc.html);
+  assert.doesNotMatch(html,/<script>|script-src|data-at-ms/);assert.match(html,/data-sync="none"/);
+  assert.match(html,/no tiene un reloj verificable para saltar a cada hito|se entrega como archivo aparte/);
+  const prev=page.frameLocator('#clientPreview');assert.equal(await prev.locator('#hitos li').count(),4);
+  await prev.locator('#hitos').evaluate(e=>e.scrollIntoView({block:'center'}));await page.waitForTimeout(300);await elShot(page.locator('#clientPreview'),'hitos-sin-h264.png');
 });

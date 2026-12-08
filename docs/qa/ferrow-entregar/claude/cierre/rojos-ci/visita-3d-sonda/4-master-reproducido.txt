@@ -1,0 +1,30 @@
+TAP version 13
+# SONDA 0 {"t":6808.399999999907,"unlockAt":6387,"ple":false,"walkLock":null,"paused":true,"display":"flex"}
+# SONDA 1 {"t":9439.799999999814,"unlockAt":9436.600000000093,"ple":false,"walkLock":"on","paused":true,"display":"none"}
+# Subtest: §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+not ok 1 - §5.1 · barra en Recorrer: antes, capturada, en pausa; opciones de Vista aérea; Fachadas; pausar ×3 (1024x560)
+  ---
+  duration_ms: 10841.081674
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/master/tests/sonda-visita-retraso.browser.test.cjs:90:1'
+  failureType: 'testCodeFailure'
+  error: 'en pausa se puede usar: {"over":"CotasEstanciasMuebles\\n      \\n ","label":"Exterior","reach":false,"hit":true,"inside":true,"note":"Vista aérea","modes":false,"dim":true}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/8ae691a0-8fef-5086-ba65-d2c190bb8356/scratchpad/ferrow/master/tests/sonda-visita-retraso.browser.test.cjs:113:54)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11095.532657

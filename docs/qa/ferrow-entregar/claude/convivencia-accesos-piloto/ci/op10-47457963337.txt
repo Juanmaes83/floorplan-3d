@@ -1,0 +1,3 @@
+OP-10 Blender scene · run 47457963337 · SHA 4ac381e9 · trabajo scene: success
+Núcleo, entrega y comparador: # tests 28 # pass 28 # fail 0 # cancelled 0 # skipped 0
+scene-export.browser (Chromium; incluye «Cerrar» tras descargar): # tests 8 # pass 8 # fail 0 # cancelled 0 # skipped 0
