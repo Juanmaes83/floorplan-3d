@@ -23,8 +23,10 @@
  body.perla .perla-r2>.perla-split>#uploadPlanBtn{font-size:12px!important}
 
  /* ── Escena 3D: el lienzo manda ── */
- /* Aviso de gestos: se lee al entrar y se retira solo (no tapa la maqueta). En el paseo no se toca. */
- body.perla:not(.perla-walking) #view3d #hint3d{animation:movilHint 7s ease forwards;pointer-events:none;font-size:12px;padding:6px 10px}
+ /* Aviso de gestos: compacto y sin interceptar toques. Sin animación de salida: settleLayout (tests/layout-fixture.cjs)
+    espera a toda animación visible y 7 s de desvanecido sumaban hasta 7 s a cada prueba en el 3D del teléfono
+    (contract superaba sus 45 min). En el paseo no se toca. */
+ body.perla:not(.perla-walking) #view3d #hint3d{pointer-events:none;font-size:12px;padding:6px 10px}
  /* Panel «Navegación» abierto: hoja inferior con cabecera fija y separada; deja ver la mitad superior de la maqueta. */
  body.perla #stage #nav3d.open{top:auto!important;bottom:8px;left:8px!important;right:8px;width:auto!important;max-width:none!important;max-height:52%!important;z-index:20}
  body.perla #stage #nav3d.open>.nav3d-toggle{border-bottom:1px solid var(--line,#d8d2c8);border-radius:12px 12px 0 0;background:#fff;position:relative;padding-right:52px}
@@ -46,8 +48,6 @@
  body.perla #mobileDock :is(#undo,#redo){color:var(--perla-ink,#1f2326)!important;opacity:1}
  body.perla #mobileDock :is(#undo,#redo):disabled{opacity:.45}
 }
-@keyframes movilHint{0%,80%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){@keyframes movilHint{0%,99%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden}}}
 /* Entregar en el teléfono: la barra «Descargar archivo para el cliente» llega al borde inferior del área; antes quedaba una
    franja de 14 px por la que asomaban las fichas de debajo y parecía flotar sobre ellas. */
 @media (max-width:700px),(pointer:coarse) and (max-height:520px){
