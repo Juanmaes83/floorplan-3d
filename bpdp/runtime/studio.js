@@ -83,6 +83,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   // ── materiales por estilo (los mismos objetos geométricos; solo cambia la apariencia) ──
   const mats = { cache: new Map() };
   const mat = (k, f) => { if (!mats.cache.has(k)) mats.cache.set(k, f()); return mats.cache.get(k); };
+  let scope = null; // alcance por estancia: { keys:Set, box:Box3, ... } o null = proyecto completo
   let state = { style: null, visible: Object.fromEntries(model.systems.map(s => [s.id, true])), hidden: new Set(), isolate: null, selected: null, highlight: new Set(), A: 1, growth: 1, poche: false };
   function applyStyle(st) {
     state.style = st; const bp = st === 'blueprint';
@@ -135,7 +136,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   function fitPose(p, opts = {}) {
     if (opts.ui === false || !pad.alt?.length) return fitWith(pad, p, opts);
     const all = [pad, ...pad.alt].map(P => fitWith(P, p, opts)); return all.reduce((x, y) => ((y.half ?? y.dist) < (x.half ?? x.dist) ? y : x)); }
-  function fitWith(pad, p, { box = bbox, margin, ui = true } = {}) {
+  function fitWith(pad, p, { box = scope?.box || bbox, margin, ui = true } = {}) {
     const R = canvas.getBoundingClientRect(), H = R.height || 900, W = R.width || 1600, a = aspect(), m = margin || 1.12;
     const fy = ui ? Math.max(.2, (H - pad.top - pad.bottom) / H) : 1, fx = ui ? Math.max(.2, (W - pad.left - pad.right) / W) : 1;
     const dy = ui ? (pad.bottom - pad.top) / 2 : 0, dx = ui ? (pad.right - pad.left) / 2 : 0;
@@ -192,7 +193,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   function refreshVisibility() {
     for (const c of model.components) { const g = groups.get(c.key);
       const iso = state.isolate; const inIso = !iso || (iso.type === 'system' ? c.system === iso.id : iso.type === 'level' ? c.level === iso.id : c.key === iso.id);
-      g.visible = state.visible[c.system] !== false && !state.hidden.has(c.key) && inIso;
+      g.visible = state.visible[c.system] !== false && !state.hidden.has(c.key) && inIso && (!scope || scope.keys.has(c.key));
       const sel = state.selected === c.key, hl = state.highlight.has(c.key);
       for (const ch of g.children) { if (ch.isLineSegments) { ch.material = sel || hl ? selMat() : SOFT.has(c.system) ? softEdge(state.style) : edgeMat(state.style); }
         else if (ch.userData.poche) ch.visible = state.poche; } }
@@ -254,6 +255,14 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
     applyStyle, poseFor, fitPose, refit, setPadding(p) { pad = { ...pad, alt: undefined, ...p }; }, getPadding: () => ({ ...pad }), applyPose, currentPose, blendPose, goTo, setAssembly, setGrowth, setClip, pickAt, project, projectTo, request, renderAt, fitHalf,
     setSystemVisible(id, on) { state.visible[id] = !!on; refreshVisibility(); },
     setIsolate(iso) { state.isolate = iso; refreshVisibility(); },
+    /** Alcance de presentación: una estancia (resultado de BpdpModel.scopeForRoom) o null = proyecto completo. Solo cambia qué
+     *  piezas se ven y la caja que encuadran las vistas; la geometría y la revisión no cambian. */
+    setScope(sc) { if (!sc) scope = null; else { const b = new THREE.Box3(new THREE.Vector3(...sc.box.min), new THREE.Vector3(...sc.box.max)); scope = { ...sc, keys: new Set(sc.keys), box: b.isEmpty() ? bbox : b }; }
+      state.selected = state.selected && scope && !scope.keys.has(state.selected) ? null : state.selected; refreshVisibility(); },
+    get scope() { return scope ? { ...scope, keys: [...scope.keys] } : null; },
+    /** Caja de lo que se presenta: la de la estancia elegida o la del proyecto completo. */
+    get activeBox() { return scope?.box || bbox; },
+    inScope: key => !scope || scope.keys.has(key),
     setSelected(key) { state.selected = key; refreshVisibility(); },
     setHighlight(keys) { state.highlight = new Set(keys || []); refreshVisibility(); },
     groupOf: key => groups.get(key), controls,

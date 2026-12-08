@@ -87,5 +87,44 @@
       return SYS[c.system].label;
     }
   }
-  return Object.freeze({ build, SYSTEMS, SYS });
+  /**
+   * ALCANCE POR ESTANCIA (puro). Qué piezas pertenecen a la estancia `roomId` de la planta que se ve:
+   *  - suelo, techo y acabado de la propia estancia;
+   *  - muros, cerramientos y tabiques que forman parte de su contorno (tramo de al menos dos muestras del eje junto al
+   *    polígono y con la estancia a un lado) y los huecos alojados en ellos que caen sobre ese contorno;
+   *  - pilares en el contorno o dentro, y muebles, luminarias y acabados cuyo centro está dentro.
+   * Nunca piezas de otra planta: en RUBIK solo la planta activa (sin `level`); en la escena sintética, la planta de la estancia.
+   * Las piezas auxiliares que abarcan varias estancias (p. ej. todas las luminarias en un bloque) no se atribuyen a ninguna.
+   * Devuelve null si la estancia no existe. */
+  function scopeForRoom(model, pkg, roomId) {
+    const P = pkg && pkg.project, room = P && (P.rooms || []).find(r => r.id === roomId);
+    if (!room || !Array.isArray(room.polygon) || room.polygon.length < 3) return null;
+    const synthetic = model.synthetic, origin = (pkg.frame && pkg.frame.originPlanMm) || { x: 0, y: 0 }, poly = room.polygon, level = synthetic ? room.levelId || null : null;
+    const plan = c => ({ x: c.center[0] * 1000 + origin.x, y: c.center[2] * 1000 + origin.y });
+    const inside = pt => { let k = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > pt.y) !== (b.y > pt.y) && pt.x < (b.x - a.x) * (pt.y - a.y) / (b.y - a.y) + a.x) k = !k; } return k; };
+    const edge = pt => { let d = Infinity; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length], vx = b.x - a.x, vy = b.y - a.y, L2 = vx * vx + vy * vy || 1;
+      const t = Math.max(0, Math.min(1, ((pt.x - a.x) * vx + (pt.y - a.y) * vy) / L2)); d = Math.min(d, Math.hypot(pt.x - a.x - t * vx, pt.y - a.y - t * vy)); } return d; };
+    const minX = Math.min(...poly.map(p => p.x)), maxX = Math.max(...poly.map(p => p.x)), minY = Math.min(...poly.map(p => p.y)), maxY = Math.max(...poly.map(p => p.y));
+    const sameLevel = c => synthetic ? c.level === level : !c.level;
+    const onContour = w => { const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y); if (L < 1) return false;
+      const ux = (w.end.x - w.start.x) / L, uy = (w.end.y - w.start.y) / L, half = (w.thicknessMm || 100) / 2, reach = half + 150; let ok = 0;
+      for (let t = .05; t < 1; t += .1) { const p = { x: w.start.x + ux * L * t, y: w.start.y + uy * L * t };
+        if (edge(p) <= half + 80 && (inside({ x: p.x - uy * reach, y: p.y + ux * reach }) || inside({ x: p.x + uy * reach, y: p.y - ux * reach }))) ok++; }
+      return ok >= 2 || (L < 1500 && ok >= 1); };
+    const keys = new Set(), walls = new Set();
+    for (const c of model.components) { if (!sameLevel(c)) continue; const e = c.entity;
+      if (['walls', 'envelope', 'partitions'].includes(c.system) && e && e.start && e.end && e.status !== 'demolished' && onContour(e)) { keys.add(c.key); walls.add(e.id); } }
+    for (const c of model.components) { if (!sameLevel(c) || keys.has(c.key)) continue; const e = c.entity, at = plan(c);
+      if (c.system === 'floors' || c.system === 'ceilings') { if (synthetic ? inside(at) : c.entityId === roomId) keys.add(c.key); continue; }
+      if (c.system === 'openings') { const host = (e && e.wallId) || (c.meta && c.meta.host); if (host && walls.has(host) && edge(at) <= 600) keys.add(c.key); continue; }
+      if (c.system === 'structure') { if (inside(at) || edge(at) <= 400) keys.add(c.key); continue; }
+      if (['finishes', 'furniture', 'fixtures'].includes(c.system)) {
+        if (c.auxiliary) { const b = c.bounds, x0 = b.min[0] * 1000 + origin.x, x1 = b.max[0] * 1000 + origin.x, y0 = b.min[2] * 1000 + origin.y, y1 = b.max[2] * 1000 + origin.y;
+          if (x0 < minX - 300 || x1 > maxX + 300 || y0 < minY - 300 || y1 > maxY + 300) continue; }
+        if (inside(at)) keys.add(c.key); } }
+    const box = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
+    for (const k of keys) union(box, model.byKey.get(k).bounds);
+    return Object.freeze({ type: 'room', roomId, levelId: level, keys: [...keys], walls: [...walls], box, counts: SYSTEMS.map(s => [s.id, [...keys].filter(k => model.byKey.get(k).system === s.id).length]).filter(x => x[1]) });
+  }
+  return Object.freeze({ build, scopeForRoom, SYSTEMS, SYS });
 });

@@ -7,6 +7,7 @@
 import { exportMp4, videoModal, sheetModal, titleBlock, pngConDensidad, escalaQueCabe, cajaGirada, solapa } from './outputs.js';
 import * as HERO from './hero-firma.js';
 import * as REV from './revision.js';
+import { montarAlcance, nombreEstancia, rotuloAlcance, sufijoArchivo } from './alcance.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = () => window.RubikBpdpEvidence;
 const INTENTS = [['clean', 'Visual limpio'], ['spaces', 'Espacios'], ['measure', 'Medición'], ['inspect', 'Inspeccionar'], ['present', 'Presentar']];
@@ -29,7 +30,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   const bp = window.RubikBlueprintCore.build({ project: P, Core, revision: pkg.revision, displayName: (n, t) => names[n] || n, sources: [] });
   const itemById = new Map(bp.items.map(i => [i.id, i]));
   // Estado de la experiencia (se conserva al cambiar de vista o intención).
-  const st = { intent: 'clean', view: 'axon', level: synthetic ? 'L0' : null, elev: 'elev-s', secAxis: 'z', secPos: 0, measure: 'perimeter', selected: null, panel: null, film: null };
+  const st = { scope: null, intent: 'clean', view: 'axon', level: synthetic ? 'L0' : null, elev: 'elev-s', secAxis: 'z', secPos: 0, measure: 'perimeter', selected: null, panel: null, film: null };
   shell.app.dataset.theme = 'paper'; S.applyStyle('blueprint');
   const TOTAL = FILM + (HERO.available() ? HERO.FIRMA_S() : 0), reduced = () => !exporting && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   // El MP4 es un entregable para el cliente: siempre lleva la versión cinematográfica completa (órbita y aparición escalonada).
@@ -40,6 +41,11 @@ export function mountBlueprint(shell, S, { onBack }) {
    <span class="spacer"></span><div class="acts" role="group" aria-label="Acciones"><button type="button" class="btn" data-a="layers" aria-pressed="false">Capas</button><button type="button" class="btn" data-a="firma">Firma</button><button type="button" class="btn" data-a="video">Vídeo</button><button type="button" class="btn" data-a="sheet">Lámina</button><button type="button" class="btn" data-a="back" aria-label="Volver al paso anterior">Volver</button></div>`;
   shell.dock.innerHTML = `<div class="ctx" data-ctx></div><div class="seg" role="tablist" aria-label="¿Qué quieres mostrar?">${INTENTS.map(([k, l]) => `<button type="button" class="btn" role="tab" data-intent="${k}" aria-pressed="${k === st.intent}">${l}</button>`).join('')}</div>`;
   const ctx = shell.dock.querySelector('[data-ctx]');
+  // ── alcance: proyecto completo o una estancia (piezas, cotas, rótulos, encuadre, lámina y vídeo de la estancia elegida) ──
+  const markSmall = shell.top.querySelector('.mark small');
+  const modKey = () => 'blueprint' + sufijoArchivo(st.scope);
+  const AL = montarAlcance(shell, S, { onChange: a => { st.scope = a; if (a && synthetic && a.levelId) st.level = a.levelId; st.selected = null; st.secPos = 0; S.setSelected(null); if (st.panel === 'inspect') closePanel();
+    markSmall.textContent = a ? `${NOMBRE} · ${rotuloAlcance(a)}` : NOMBRE; if (st.panel === 'layers') renderPanel(); FP = null; if (st.film) { stopFilm(false); startFilm(); } else applyView(); } });
   // ── capa de anotaciones (SVG + rótulos) ──
   const annot = shell.annot, svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); annot.appendChild(svg);
   const labels = document.createElement('div'); annot.appendChild(labels);
@@ -49,7 +55,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   function dimsFor(levelId) {
     const rooms = (P.rooms || []).filter(r => !synthetic || r.levelId === levelId), e = elevOf(levelId) + 0.02, out = [];
     for (const w of P.walls || []) {
-      if (w.status === 'demolished' || (synthetic && w.levelId !== levelId)) continue;
+      if (w.status === 'demolished' || (synthetic && w.levelId !== levelId) || (st.scope && !st.scope.walls.includes(w.id))) continue;
       const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y); if (L < 600) continue;
       const ux = (w.end.x - w.start.x) / L, uy = (w.end.y - w.start.y) / L, nx = -uy, ny = ux, mid = { x: (w.start.x + w.end.x) / 2, y: (w.start.y + w.end.y) / 2 }, d = w.thicknessMm / 2 + 400;
       const sA = rooms.some(r => inPoly({ x: mid.x + nx * d, y: mid.y + ny * d }, r.polygon)), sB = rooms.some(r => inPoly({ x: mid.x - nx * d, y: mid.y - ny * d }, r.polygon));
@@ -68,7 +74,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     const accepted = target ? [] : uiObstacles(), fits = r => !accepted.some(a => r.x < a.x + a.w + 8 && a.x < r.x + r.w + 8 && r.y < a.y + a.h + 6 && a.y < r.y + r.h + 6);
     let s = '', html = '';
     if (showDims) for (const d of dimsFor(st.level)) {
-      if (st.measure === 'perimeter' && !d.exterior) continue;
+      if (st.measure === 'perimeter' && !d.exterior && !st.scope) continue;
       const a = project(d.a), b = project(d.b), wa = project(d.wa), wb = project(d.wb), len = Math.hypot(b.x - a.x, b.y - a.y); if (len < 46) continue;
       const ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       // Caja REAL del texto girado (ancho por número de caracteres, alto de línea) desplazada 5 px hacia fuera de la línea.
@@ -79,8 +85,8 @@ export function mountBlueprint(shell, S, { onBack }) {
       const deg = ang * 180 / Math.PI, rot = deg > 90 || deg < -90 ? deg + 180 : deg;
       s += `<text x="${mx}" y="${my}" transform="rotate(${rot} ${mx} ${my}) translate(0 -5)" text-anchor="middle" class="dt">${d.text}</text>`;
     }
-    if (showRooms) for (const r of (P.rooms || []).filter(r => !synthetic || r.levelId === st.level).sort((x, y) => area(y.polygon) - area(x.polygon))) {
-      const at = r.labelAt || r.polygon[0], p = project(W(at.x, at.y, elevOf(st.level) + .05)), nm = names[r.id] || r.name, w = Math.max(70, nm.length * 7.4 + 14, 136), rr = { x: p.x - w / 2, y: p.y - 18, w, h: 36 };
+    if (showRooms) for (const r of (P.rooms || []).filter(r => (!synthetic || r.levelId === st.level) && (!st.scope || r.id === st.scope.roomId)).sort((x, y) => area(y.polygon) - area(x.polygon))) {
+      const at = r.labelAt || r.polygon[0], p = project(W(at.x, at.y, elevOf(st.level) + .05)), nm = nombreEstancia(pkg, r, (P.rooms || []).indexOf(r)), w = Math.max(70, nm.length * 7.4 + 14, 136), rr = { x: p.x - w / 2, y: p.y - 18, w, h: 36 };
       if (!fits(rr)) continue; accepted.push(rr);
       html += `<div class="lbl" style="left:${p.x}px;top:${p.y}px">${esc(nm)}<small>${area(r.polygon).toFixed(1).replace('.', ',')} m² · estimado</small></div>`;
     }
@@ -95,12 +101,12 @@ export function mountBlueprint(shell, S, { onBack }) {
   S.onFrame(() => { if (!st.film?.playing) drawAnnotations(); });
   S.controls.addEventListener('change', () => drawAnnotations());
   // ── vistas ──
-  const levelBox = () => { if (!synthetic || !st.level) return S.bbox; const b = new (S.bbox.constructor)(); for (const c of M.components) if (c.level === st.level || (st.view === 'plan' && c.system === 'foundation' && false)) { b.expandByPoint({ x: c.bounds.min[0], y: c.bounds.min[1], z: c.bounds.min[2] }); b.expandByPoint({ x: c.bounds.max[0], y: c.bounds.max[1], z: c.bounds.max[2] }); } return b.isEmpty() ? S.bbox : b; };
+  const levelBox = () => { if (st.scope) return S.activeBox; if (!synthetic || !st.level) return S.bbox; const b = new (S.bbox.constructor)(); for (const c of M.components) if (c.level === st.level || (st.view === 'plan' && c.system === 'foundation' && false)) { b.expandByPoint({ x: c.bounds.min[0], y: c.bounds.min[1], z: c.bounds.min[2] }); b.expandByPoint({ x: c.bounds.max[0], y: c.bounds.max[1], z: c.bounds.max[2] }); } return b.isEmpty() ? S.bbox : b; };
   function applyView(animate = true) {
     const v = st.view; let pose;
     S.setIsolate(synthetic && v === 'plan' && st.level ? { type: 'level', id: st.level } : null);
     if (v === 'plan') { S.setClip({ plan: elevOf(st.level) + 1.2 }); pose = S.poseFor('plan', { box: levelBox() }); }
-    else if (v === 'section') { const b = S.bbox; if (!st.secPos) st.secPos = secDefault(st.secAxis);
+    else if (v === 'section') { if (!st.secPos) st.secPos = secDefault(st.secAxis);
       S.setClip({ section: { axis: st.secAxis, pos: st.secPos } }); pose = S.poseFor(st.secAxis === 'z' ? 'elev-s' : 'elev-e'); }
     else if (v === 'elev') { S.setClip({}); pose = S.poseFor(st.elev); }
     else { S.setClip({}); pose = S.poseFor('axon'); }
@@ -118,7 +124,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     if (st.intent === 'present') { ctx.innerHTML = `<button type="button" class="btn primary" data-film="play">${st.film?.playing ? 'Pausa' : 'Reproducir'}</button><button type="button" class="btn" data-film="restart">Desde el inicio</button><label>Tiempo<input type="range" data-filmt min="0" max="${Math.round(TOTAL * 100)}" value="${Math.round((st.film?.t || 0) * 100)}" aria-label="Posición en la presentación"></label><button type="button" class="btn" data-film="video">Preparar vídeo</button>`; return; }
     ctx.innerHTML = vbtn + extra;
   }
-  const secValue = () => { const b = S.bbox, lo = st.secAxis === 'z' ? b.min.z : b.min.x, hi = st.secAxis === 'z' ? b.max.z : b.max.x; return Math.round((st.secPos - lo) / (hi - lo) * 1000); };
+  const secValue = () => { const b = S.activeBox, lo = st.secAxis === 'z' ? b.min.z : b.min.x, hi = st.secAxis === 'z' ? b.max.z : b.max.x; return Math.round((st.secPos - lo) / (hi - lo) * 1000); };
   // ── intenciones ──
   function setIntent(k) {
     if (st.film && k !== 'present') stopFilm(true);
@@ -134,11 +140,14 @@ export function mountBlueprint(shell, S, { onBack }) {
   // ── cajón: capas / inspector ──
   function openPanel(kind) { st.panel = kind; shell.drawer.hidden = false; shell.top.querySelector('[data-a="layers"]').setAttribute('aria-pressed', String(kind === 'layers')); renderPanel(); }
   function closePanel() { st.panel = null; shell.drawer.hidden = true; shell.top.querySelector('[data-a="layers"]').setAttribute('aria-pressed', 'false'); }
+  // Sistemas y recuentos del alcance (todo el proyecto o solo la estancia elegida).
+  const sistemas = () => st.scope ? M.systems.map(s => { const cs = s.components.filter(k => S.inScope(k)).map(k => M.byKey.get(k));
+    return { ...s, count: cs.filter(c => c.canonical).length, auxiliary: cs.filter(c => c.auxiliary).length, n: cs.length }; }).filter(s => s.n) : M.systems;
   function renderPanel() {
     const D = shell.drawer;
     if (st.panel === 'layers') {
       D.innerHTML = `<header><h2>Capas</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar capas">✕</button></header><div class="body">
-       ${M.systems.map(s => `<div class="layer"><input type="checkbox" id="ly-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="ly-${s.id}">${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''}</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.type === 'system' && S.state.isolate.id === s.id}">Aislar</button></div>`).join('')}
+       ${st.scope ? `<p class="scope-note">Piezas de ${esc(rotuloAlcance(st.scope))}. Elige «Proyecto completo» para ver todas.</p>` : ''}${sistemas().map(s => `<div class="layer"><input type="checkbox" id="ly-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="ly-${s.id}">${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''}</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.type === 'system' && S.state.isolate.id === s.id}">Aislar</button></div>`).join('')}
        <h3>No modelado</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`;
       return;
     }
@@ -170,7 +179,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   let FP = null;
   // Plano → volumen SIN deformar geometría: el plano de corte horizontal sube desde 1,2 m hasta por encima de la cubierta.
   function filmApply(t) {
-    FP = FP || filmPoses(); const b = S.bbox, top = b.max.y + .2, cut0 = elevOf(synthetic ? 'L0' : null) + 1.2;
+    FP = FP || filmPoses(); const b = S.activeBox, top = b.max.y + .2, cut0 = elevOf(synthetic ? (st.scope?.levelId || 'L0') : null) + 1.2;
     S.setIsolate(null); S.setGrowth(1);
     if (t < 2.2) { S.setClip({ plan: cut0 }); S.applyPose(FP.plan); }
     else if (t < 5.2) { const k = (t - 2.2) / 3; S.setClip({ plan: cut0 + (top - cut0) * sm(k) }); S.applyPose(S.blendPose(FP.plan, FP.axon, k)); }
@@ -184,14 +193,14 @@ export function mountBlueprint(shell, S, { onBack }) {
   let heroAspect = 16 / 9;
   const firmaAt = t => t <= FILM || !FIRMA ? 0 : HERO.epilogo(t - FILM, { reduced: reduced() }).firma;
   /** Posición por defecto del plano de sección: a un 38 % de la profundidad, para no coincidir con un tabique del eje. */
-  const secDefault = axis => { const b = S.bbox; return axis === 'z' ? b.min.z + (b.max.z - b.min.z) * .38 : b.min.x + (b.max.x - b.min.x) * .38; };
+  const secDefault = axis => { const b = S.activeBox; return axis === 'z' ? b.min.z + (b.max.z - b.min.z) * .38 : b.min.x + (b.max.x - b.min.x) * .38; };
   const phaseAt = t => (PHASES.find(p => t >= p[0] && t < p[1]) || PHASES[PHASES.length - 1])[2];
   function drawFilmOverlay(ctx2, t, w, h) {
     const k = w / 1920; ctx2.save();
     if (t < 2.2) { // la planta del vídeo lleva sus cotas perimetrales: las mismas que «Medición · Perímetro» en la herramienta
       // Mismas reglas que la lámina: caja real del texto girado; se omiten las cotas que pisarían otra o saldrían del encuadre.
       const acc = [{ x: 0, y: h - 110 * k, w: w, h: 110 * k }]; ctx2.font = `600 ${Math.round(18 * k)}px ui-monospace,Consolas,monospace`; ctx2.textBaseline = 'middle';
-      for (const d of dimsFor(synthetic ? 'L0' : null)) { if (!d.exterior) continue; const a = S.projectTo(d.a, w, h), bb = S.projectTo(d.b, w, h), len = Math.hypot(bb.x - a.x, bb.y - a.y);
+      for (const d of dimsFor(synthetic ? (st.scope?.levelId || 'L0') : null)) { if (!d.exterior && !st.scope) continue; const a = S.projectTo(d.a, w, h), bb = S.projectTo(d.b, w, h), len = Math.hypot(bb.x - a.x, bb.y - a.y);
         const ang0 = Math.atan2(bb.y - a.y, bb.x - a.x), ang = ang0 > Math.PI / 2 || ang0 < -Math.PI / 2 ? ang0 + Math.PI : ang0, tw = ctx2.measureText(d.text).width + 8 * k, th = 24 * k;
         const cx = (a.x + bb.x) / 2 + Math.sin(ang) * 14 * k, cy = (a.y + bb.y) / 2 - Math.cos(ang) * 14 * k, box = cajaGirada(cx, cy, tw, th, ang);
         const tintaV = r => { const d = ctx2.getImageData(Math.floor(r.x), Math.floor(r.y), Math.max(1, Math.ceil(r.w)), Math.max(1, Math.ceil(r.h))).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 170 && d[i + 1] < 170) n++; return n / (d.length / 4); };
@@ -203,7 +212,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     const fp = firmaAt(t); ctx2.globalAlpha = Math.max(0, 1 - fp * 8);
     ctx2.fillStyle = '#26328a'; ctx2.font = `600 ${Math.round(22 * k)}px ui-monospace,Consolas,monospace`; ctx2.textAlign = 'left'; ctx2.fillText(phaseAt(Math.min(t, FILM - 1e-6)).toUpperCase(), 64 * k, h - 64 * k);
     ctx2.font = `500 ${Math.round(16 * k)}px ui-monospace,Consolas,monospace`; ctx2.fillStyle = '#5d6480';
-    ctx2.fillText(`${(NOMBRE).toUpperCase()} · REV ${pkg.revision.slice(0, 10)} · ${synthetic ? 'ESCENA SINTÉTICA' : 'DATOS REALES DE RUBIK'}`, 64 * k, h - 34 * k);
+    ctx2.fillText(`${(NOMBRE).toUpperCase()}${st.scope ? ' · ' + rotuloAlcance(st.scope).toUpperCase() : ''} · REV ${pkg.revision.slice(0, 10)} · ${synthetic ? 'ESCENA SINTÉTICA' : 'DATOS REALES DE RUBIK'}`, 64 * k, h - 34 * k);
     ctx2.textAlign = 'right'; ctx2.fillText('Cotas calculadas de la geometría del modelo · Estimado', w - 64 * k, h - 34 * k);
     ctx2.restore(); if (fp > 0) HERO.pintar(ctx2, w, h, FIRMA, fp);
   }
@@ -229,7 +238,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   async function makeVideo({ fresh = false, opener = document.activeElement } = {}) {
     const wasFilm = !!st.film; if (st.film) st.film.playing = false;
     const restoreSize = () => S.renderAt(S.canvas.clientWidth || 1, S.canvas.clientHeight || 1).restore();
-    const vm = videoModal(shell.app, { cached: fresh ? null : REV.ultima(pkg, 'blueprint', 'video'), validez, opener, onResult: r => REV.recordar(pkg, 'blueprint', 'video', r), title: 'Vídeo Blueprint', filename: `blueprint-${pkg.projectId}-${pkg.revision.slice(0, 8)}.mp4`, run: buildVideo });
+    const vm = videoModal(shell.app, { cached: fresh ? null : REV.ultima(pkg, modKey(), 'video'), validez, opener, onResult: r => REV.recordar(pkg, modKey(), 'video', r), title: st.scope ? `Vídeo Blueprint · ${rotuloAlcance(st.scope)}` : 'Vídeo Blueprint', filename: `blueprint-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.mp4`, run: buildVideo });
     vm.done.finally(() => { restoreSize(); if (!wasFilm) { S.setGrowth(1); applyView(false); } }).catch(() => {});
     return vm;
   }
@@ -257,9 +266,9 @@ export function mountBlueprint(shell, S, { onBack }) {
       const v = { id, nombre, celda: [x, y, w, h], dibujo: [dx, dy, dw, dh], escala: esc?.escala ?? null, ppm: esc?.ppm ?? null, ilustrativa: !esc, noCabe: !!esc?.noCabe }; vistas.push(v);
       return { v, proj: p => { const q = S.projectTo(p, dw, dh); return { x: dx + q.x, y: dy + q.y }; } };
     };
-    const lv0 = synthetic ? 'L0' : null, lb = levelBox(), sz = lb.getSize(new lb.min.constructor()), all = S.bbox.getSize(new lb.min.constructor());
+    const lv0 = synthetic ? (st.scope?.levelId || 'L0') : null, lb = levelBox(), sz = lb.getSize(new lb.min.constructor()), all = S.activeBox.getSize(new lb.min.constructor());
     const [px, py, pw, ph] = opts.celdaPlanta || [90, 90, 1600, 1250];
-    const P1 = vista({ id: 'planta', nombre: synthetic ? 'PLANTA BAJA' : 'PLANTA', x: px, y: py, w: pw, h: ph, barra: true, ext: [sz.x + 2.5, sz.z + 2.5], // 1,25 m por lado: separación de la cota (0,65 m) + medio muro + rótulo
+    const P1 = vista({ id: 'planta', nombre: (synthetic ? (lv0 === 'L1' ? 'PLANTA PRIMERA' : 'PLANTA BAJA') : 'PLANTA') + (st.scope ? ' · ' + st.scope.nombre.toUpperCase() : ''), x: px, y: py, w: pw, h: ph, barra: true, ext: [sz.x + 2.5, sz.z + 2.5], // 1,25 m por lado: separación de la cota (0,65 m) + medio muro + rótulo
       setup: () => { st.level = lv0; S.setIsolate(synthetic ? { type: 'level', id: lv0 } : null); S.setGrowth(1); S.setClip({ plan: elevOf(lv0) + 1.2 }); S.applyPose(S.poseFor('plan', { box: lb, ui: false })); } });
     // ── cotas exteriores sin solapes ──
     const [dx, dy, dw, dh] = P1.v.dibujo, aceptadas = [], cotas = []; let omitidas = 0, control = null;
@@ -267,7 +276,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     const tinta = r => { const x = Math.floor(r.x), y = Math.floor(r.y), w = Math.max(1, Math.ceil(r.w)), h = Math.max(1, Math.ceil(r.h)), d = g.getImageData(x, y, w, h).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (oscuro(d, i)) n++; return n / (w * h); };
     const tintaLinea = (a, b) => { const n = Math.max(8, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 6)); let k = 0, t = 0; for (let i = 1; i < n; i++) { const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n, d = g.getImageData(Math.round(x), Math.round(y), 1, 1).data; t++; if (oscuro(d, 0)) k++; } return k / t; };
     g.save(); g.strokeStyle = '#26328a'; g.fillStyle = '#26328a'; g.lineWidth = 2; g.font = '600 24px ui-monospace,Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const d of dimsFor(lv0)) { if (!d.exterior) continue; const a = P1.proj(d.a), b = P1.proj(d.b), wa = P1.proj(d.wa), wb = P1.proj(d.wb), len = Math.hypot(b.x - a.x, b.y - a.y);
+    for (const d of dimsFor(lv0)) { if (!d.exterior && !st.scope) continue; const a = P1.proj(d.a), b = P1.proj(d.b), wa = P1.proj(d.wa), wb = P1.proj(d.wb), len = Math.hypot(b.x - a.x, b.y - a.y);
       const ang0 = Math.atan2(b.y - a.y, b.x - a.x), ang = ang0 > Math.PI / 2 || ang0 < -Math.PI / 2 ? ang0 + Math.PI : ang0, tw = g.measureText(d.text).width + 10, th = 30;
       // el rótulo va 18 px hacia fuera de la línea de cota (perpendicular), nunca sobre el muro
       const nx = Math.sin(ang), ny = -Math.cos(ang), cx = (a.x + b.x) / 2 + nx * 18, cy = (a.y + b.y) / 2 + ny * 18, box = cajaGirada(cx, cy, tw, th, ang);
@@ -306,17 +315,17 @@ export function mountBlueprint(shell, S, { onBack }) {
     S.renderAt(1, 1).restore();
     const grupos = {}; for (const v of vistas.filter(v => v.escala)) (grupos['1:' + v.escala] = grupos['1:' + v.escala] || []).push({ planta: 'planta', 'alzado-s': 'alzado', 'seccion-aa': 'sección' }[v.id]);
     const escalas = Object.entries(grupos).map(([e, vs]) => `${vs.join(' y ').replace(/^./, c => c.toUpperCase())} ${e}`).join(' · ') + ' · Axonometría sin escala';
-    titleBlock(g, 2230, 1370, 987, 870, [['Proyecto', NOMBRE, true], ['Escenario', escenario], ['Revisión', pkg.revision.slice(0, 20)],
+    titleBlock(g, 2230, 1370, 987, 870, [['Proyecto', NOMBRE, true], ['Alcance', rotuloAlcance(st.scope)], ['Escenario', escenario], ['Revisión', pkg.revision.slice(0, 20)],
       ['Formato', 'A3 apaisado · 420 × 297 mm · 200 ppp'], ['Escalas', escalas], ['Norte', northDeg === null ? 'Sin configurar' : `${northDeg}° desde arriba del plano`], ['Imprimir', 'Al 100 %, sin «Ajustar a página»'], ['Certeza', 'Cotas calculadas de la geometría · Estimado'],
       ['Fecha', new Date().toISOString().slice(0, 10)], HERO.firma(pkg, 'blueprint', { synthetic })?.estudio ? ['Profesional', HERO.firma(pkg, 'blueprint', { synthetic }).estudio, true] : ['Generado con', 'RUBIK · Blueprint 3D']]);
     st.level = save.level; S.setClip({}); applyView(false); S.applyPose(save.pose);
     const blob = await pngConDensidad(await new Promise(r => cv.toBlob(r, 'image/png')), DPI);
-    const meta = { formato: 'A3 apaisado', mm: [+(Wp / DPI * 25.4).toFixed(2), +(Hp / DPI * 25.4).toFixed(2)], px: [Wp, Hp], dpi: DPI, vistas, barra, cotas, omitidas, control, revision: pkg.revision, impresionFisica: 'PENDIENTE' };
+    const meta = { alcance: st.scope ? { roomId: st.scope.roomId, nombre: st.scope.nombre, planta: st.scope.planta, piezas: st.scope.keys.length } : null, formato: 'A3 apaisado', mm: [+(Wp / DPI * 25.4).toFixed(2), +(Hp / DPI * 25.4).toFixed(2)], px: [Wp, Hp], dpi: DPI, vistas, barra, cotas, omitidas, control, revision: pkg.revision, impresionFisica: 'PENDIENTE' };
     window.__bpdpLastSheetMeta = meta; return { blob, meta, revision: pkg.revision, sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('') };
   }
   async function makeSheet(opts = {}) {
-    const r = await buildSheet(opts); REV.recordar(pkg, 'blueprint', 'sheet', r); const m = r.meta, pl = m.vistas.find(v => v.id === 'planta');
-    sheetModal(shell.app, { revision: pkg.revision, validez, opener: opts.opener ?? shell.top.querySelector('[data-a="sheet"]'), title: 'Lámina técnica Blueprint (A3)', filename: `lamina-blueprint-${pkg.projectId}-${pkg.revision.slice(0, 8)}.png`, blob: r.blob,
+    const r = await buildSheet(opts); REV.recordar(pkg, modKey(), 'sheet', r); const m = r.meta, pl = m.vistas.find(v => v.id === 'planta');
+    sheetModal(shell.app, { revision: pkg.revision, validez, opener: opts.opener ?? shell.top.querySelector('[data-a="sheet"]'), title: st.scope ? `Lámina técnica Blueprint (A3) · ${rotuloAlcance(st.scope)}` : 'Lámina técnica Blueprint (A3)', filename: `lamina-blueprint-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.png`, blob: r.blob,
       meta: `PNG · A3 apaisado 420 × 297 mm · 200 ppp · planta E 1:${pl.escala}${pl.escala !== 100 ? ' (no cabe a 1:100)' : ''} · axonometría ilustrativa · revisión ${pkg.revision.slice(0, 12)} · firma: ${HERO.firma(pkg, 'blueprint', { synthetic })?.estudio || 'sin firma'}` });
     return r;
   }
@@ -343,7 +352,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   function onInput(e) {
     const t = e.target;
     if (t.dataset.layer) { S.setSystemVisible(t.dataset.layer, t.checked); return; }
-    if (t.dataset.secpos !== undefined) { const b = S.bbox, lo = st.secAxis === 'z' ? b.min.z : b.min.x, hi = st.secAxis === 'z' ? b.max.z : b.max.x; st.secPos = lo + (hi - lo) * (+t.value / 1000); S.setClip({ section: { axis: st.secAxis, pos: st.secPos } }); return; }
+    if (t.dataset.secpos !== undefined) { const b = S.activeBox, lo = st.secAxis === 'z' ? b.min.z : b.min.x, hi = st.secAxis === 'z' ? b.max.z : b.max.x; st.secPos = lo + (hi - lo) * (+t.value / 1000); S.setClip({ section: { axis: st.secAxis, pos: st.secPos } }); return; }
     if (t.dataset.filmt !== undefined && st.film) { st.film.t = +t.value / 100; st.film.playing = false; }
   }
   function onKey(e) {
@@ -352,17 +361,17 @@ export function mountBlueprint(shell, S, { onBack }) {
     if (e.key === ' ' && st.film && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); st.film.playing = !st.film.playing; st.film.last = performance.now(); }
   }
   /** Atrás = paso anterior: cerrar panel → salir de la intención → volver a la elección (nunca a una «Home»). */
-  function back() { if (st.panel) return closePanel(); if (st.intent !== 'clean') return setIntent('clean'); onBack(); }
+  function back() { if (st.panel) return closePanel(); if (st.intent !== 'clean') return setIntent('clean'); if (st.scope) { AL.set(null); AL.select.focus({ preventScroll: true }); return; } onBack(); }
   applyView(false); renderCtx();
   // BD-03/04: el encuadre sigue a las reservas MEDIDAS (barra, dock, cajón): al abrir Capas, al girar el móvil o al cambiar el
   // dock, el modelo se reencuadra en lo que queda libre, con la misma dirección de cámara (también si el usuario orbitó).
   // Durante la película se anotan las reservas, pero la cámara es la del guion.
   let lastRes = '';
   const fitUI = () => { const p = shell.reserves(S.canvas), r = S.canvas.getBoundingClientRect(), key = JSON.stringify([p, Math.round(r.width), Math.round(r.height)]);
-    if (key === lastRes) return; lastRes = key; S.setPadding(p); if (st.film) return; S.refit({ box: st.view === 'plan' ? levelBox() : S.bbox }); drawAnnotations(); };
+    if (key === lastRes) return; lastRes = key; S.setPadding(p); if (st.film) return; S.refit({ box: st.view === 'plan' ? levelBox() : S.activeBox }); drawAnnotations(); };
   const offLayout = shell.onLayout(fitUI); fitUI();
   const api = { get state() { return { ...st, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, annotations: shell.state.annotations || 0 }; }, setIntent, makeVideo, makeSheet, buildSheet, buildVideo, dims: dimsFor, bp, filmApply, FILM, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
-    setView(v, o = {}) { Object.assign(st, o); st.view = v; applyView(false); }, select(key) { st.selected = key; S.setSelected(key); openPanel('inspect'); },
+    setView(v, o = {}) { Object.assign(st, o); st.view = v; applyView(false); }, setScope: roomId => AL.set(roomId), get rooms() { return AL.rooms; }, select(key) { st.selected = key; S.setSelected(key); openPanel('inspect'); },
     unmount() { offLayout(); stopFilm(false); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); catcher.remove(); } };
   return api;
 }

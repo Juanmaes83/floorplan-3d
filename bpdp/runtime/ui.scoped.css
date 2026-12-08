@@ -176,3 +176,12 @@
 
 /* Revisión móvil: el grupo de acciones de la barra superior no altera la maquetación de la capa sobre RUBIK. */
 .bpdp-host .top .acts{display:contents}
+/* Alcance: «Proyecto completo» o una estancia (selector nativo, teclado y toque). */
+.bpdp-host .scope{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;background:rgb(251 251 253 / .96);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font:600 12px/1 var(--sans,system-ui);color:var(--ink-2,#3b4256);max-width:100%}
+.bpdp-host .scope select{min-height:34px;max-width:min(62vw,260px);font:500 14px/1.2 var(--sans,system-ui);color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.bpdp-host .scope[data-scope="room"]{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18),var(--shadow)}
+.bpdp-host .scope select:focus-visible{outline:2px solid #3a4fc8;outline-offset:1px}
+/* Teléfono vertical: el selector va en la fila de acciones (deslizable); sin rótulo visible (lo lleva aria-label). */
+@media (max-width:720px){.bpdp-host .top .acts>.scope{flex:0 0 auto;padding:0;border:0;box-shadow:none;background:none}.bpdp-host .top .acts>.scope .scope-k{display:none}.bpdp-host .top .acts>.scope select{max-width:46vw;font-size:13px}.bpdp-host .top .acts>.scope[data-scope="room"] select{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18)}}
+/* Horizontal: compacto para ir en línea con las filas del dock. */
+@media (max-height:500px){.bpdp-host .dock>.scope{order:9;padding:2px 3px 2px 8px}.bpdp-host .dock>.scope select{max-width:170px;font-size:13px}}

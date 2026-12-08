@@ -198,3 +198,12 @@ a.btn{text-decoration:none;color:inherit}
  .demo-bar #bpdpDemoHome{display:none}
  .dock .btn,.dock .seg .btn{min-height:34px}
 }
+/* Alcance: «Proyecto completo» o una estancia (selector nativo, teclado y toque). */
+.scope{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;background:rgb(251 251 253 / .96);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font:600 12px/1 var(--sans,system-ui);color:var(--ink-2,#3b4256);max-width:100%}
+.scope select{min-height:34px;max-width:min(62vw,260px);font:500 14px/1.2 var(--sans,system-ui);color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.scope[data-scope="room"]{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18),var(--shadow)}
+.scope select:focus-visible{outline:2px solid #3a4fc8;outline-offset:1px}
+/* Teléfono vertical: el selector va en la fila de acciones (deslizable); sin rótulo visible (lo lleva aria-label). */
+@media (max-width:720px){.top .acts>.scope{flex:0 0 auto;padding:0;border:0;box-shadow:none;background:none}.top .acts>.scope .scope-k{display:none}.top .acts>.scope select{max-width:46vw;font-size:13px}.top .acts>.scope[data-scope="room"] select{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18)}}
+/* Horizontal: compacto para ir en línea con las filas del dock. */
+@media (max-height:500px){.dock>.scope{order:9;padding:2px 3px 2px 8px}.dock>.scope select{max-width:170px;font-size:13px}}
