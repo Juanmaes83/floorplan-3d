@@ -1,0 +1,115 @@
+'use strict';
+/* Revisión móvil del propietario (08/12/2026, fotos de un teléfono real de 360 px de ancho).
+   - Diseñar: la fila de herramientas es UNA sola línea (2D y 3D); el lienzo conserva al menos el 60 % de la pantalla;
+     el paso de la guía viaja como insignia «n/m» del botón de tareas; 2D/3D conservan su nombre accesible.
+   - Escena 3D: «Navegación» abierta es una hoja inferior (deja ver la maqueta arriba) que se cierra con un toque;
+     con Construir abierto, ni etiquetas ni chips de la maqueta se pintan encima del panel.
+   - Entregar: la barra «Descargar archivo para el cliente» llega al borde inferior (no asoman fichas por debajo) y la
+     miniatura de P5 es la lámina, sin texto recortado de la pantalla.
+   - Evolución (demo): cabecera compacta, reproductor mínimo (« ▶ » y semana; línea de tiempo debajo; sin ‹ › ⏮ ⏭ ni
+     velocidad, que repetían funciones) y el calendario (Gantt) a la vista sin desplazar la página; «SEM nn» legibles y el cursor del día siempre dentro de la vista del calendario.
+   Ningún texto chino visible. Capturas opcionales: MOVIL_SHOTS=<dir>. */
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const K=require('./ux07/kit.cjs');
+const shots=process.env.MOVIL_SHOTS||null;if(shots)fs.mkdirSync(shots,{recursive:true});
+const CJK=/[㐀-鿿豈-﫿]/;
+let env;test.before(async()=>{env=await K.start({authority:true});});test.after(async()=>{await env?.stop();});
+async function page(viewport){
+  const ctx=await env.browser.newContext({viewport,isMobile:true,hasTouch:true});const p=await ctx.newPage();p.setDefaultTimeout(60000);
+  const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  await p.route('https://cdn.jsdelivr.net/**',async r=>{if(!process.env.THREE_LOCAL_DIR)return r.abort();try{await r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:await require('./helpers/three-module.cjs')(r.request().url(),()=>Promise.reject(Error('no cdn')))});}catch{await r.abort();}});
+  return {ctx,p,errors};
+}
+const shot=async(p,name)=>{if(shots)await p.screenshot({path:path.join(shots,name)});};
+async function editor(viewport){
+  const o=await page(viewport);await o.p.goto(env.base);await o.p.locator('#welcomeExample').tap();
+  await o.p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');await o.p.waitForTimeout(600);return o;}
+// Fila de herramientas: todos sus controles visibles en la misma línea; altura de la fila y fracción del lienzo.
+const toolbar=p=>p.evaluate(()=>{const r2=document.querySelector('.perla-r2'),vis=[...r2.children].filter(n=>n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden'&&n.getBoundingClientRect().width>2);
+  const tops=vis.map(n=>Math.round(n.getBoundingClientRect().top+n.getBoundingClientRect().height/2));
+  return {ids:vis.map(n=>n.id||n.className),spread:Math.max(...tops)-Math.min(...tops),h:Math.round(r2.getBoundingClientRect().height),
+    stage:document.getElementById('stage').getBoundingClientRect().height/innerHeight,step:document.getElementById('perlaTasks')?.dataset.step||'',
+    hscroll:document.documentElement.scrollWidth-innerWidth>1,cjk:/[㐀-鿿]/.test(document.body.innerText)};});
+
+for(const vp of [{width:360,height:740},{width:390,height:844}])
+test(`Diseñar ${vp.width}×${vp.height}: una sola fila de herramientas en 2D y 3D, lienzo ≥ 60 %`,{timeout:240000},async()=>{
+  const {ctx,p,errors}=await editor(vp);
+  try{
+    for(const view of ['2d','3d']){
+      if(view==='3d'){await p.locator('#viewSeg button[data-view="3d"]').tap();await p.waitForFunction(()=>window.FloorPlanApp?.viewMode==='3d'&&!document.body.classList.contains('busy'),null,{timeout:90000});await p.waitForTimeout(800);}
+      const t=await toolbar(p);
+      assert.ok(t.spread<=4,`${view}: todos los controles en una línea (${t.spread} px) ${t.ids.join(',')}`);
+      assert.ok(t.h<=54,`${view}: la fila mide ${t.h} px`);assert.ok(t.stage>=.6,`${view}: lienzo ${Math.round(t.stage*100)} %`);
+      assert.match(t.step,/^\d+\/\d+$/,'la insignia del botón de tareas lleva el paso de la guía');
+      assert.equal(t.hscroll,false);assert.equal(t.cjk,false);
+      await shot(p,`disenar-${view}-${vp.width}x${vp.height}.png`);
+    }
+    // 2D / 3D: rótulo corto, mismo nombre accesible.
+    assert.equal(await p.getByRole('button',{name:'Escena 3D',exact:true}).count(),1);assert.equal(await p.getByRole('button',{name:'Plano 2D',exact:true}).count(),1);
+    // Navegación: hoja inferior, la maqueta sigue visible arriba; un toque en su cabecera la cierra.
+    await p.locator('#nav3dToggle').tap();await p.waitForFunction(()=>document.getElementById('nav3d').classList.contains('open'));await p.waitForTimeout(300);
+    const sheet=await p.evaluate(()=>{const s=document.getElementById('nav3d').getBoundingClientRect(),v=document.getElementById('view3d').getBoundingClientRect(),t=document.getElementById('territoryLayers');
+      return {top:(s.top-v.top)/v.height,bottom:v.bottom-s.bottom,terr:t?getComputedStyle(t).visibility:'hidden'};});
+    assert.ok(sheet.top>=.4,`la hoja empieza en la mitad inferior (${sheet.top.toFixed(2)})`);assert.ok(sheet.bottom>=0&&sheet.bottom<=24);assert.equal(sheet.terr,'hidden');
+    await shot(p,`navegacion-${vp.width}x${vp.height}.png`);
+    await p.locator('#nav3dToggle').tap();await p.waitForFunction(()=>!document.getElementById('nav3d').classList.contains('open'));
+    // Construir con la escena 3D: el panel queda por encima; ninguna etiqueta ni chip de la maqueta se pinta sobre él.
+    await p.locator('#mobileDock button:has-text("Construir")').tap();await p.locator('#palette3dNote').waitFor({state:'visible'});await p.waitForTimeout(400);
+    const over=await p.evaluate(()=>{const a=document.querySelector('aside.lib.open').getBoundingClientRect(),hits=[];
+      for(let x=a.left+8;x<a.right-8;x+=24)for(let y=a.top+8;y<a.bottom-8;y+=24){const e=document.elementFromPoint(x,y);if(e&&!e.closest('aside.lib')&&!e.closest('#mobileDock'))hits.push((e.id||e.className||e.tagName)+'');}
+      return [...new Set(hits)];});
+    assert.deepEqual(over,[],'nada de la maqueta encima del panel Construir');
+    await shot(p,`construir-3d-${vp.width}x${vp.height}.png`);
+    assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+test('Entregar 360×740: la barra de descarga llega al borde y la miniatura de P5 es la lámina',{timeout:180000},async()=>{
+  const {ctx,p,errors}=await editor({width:360,height:740});
+  try{
+    await p.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));await p.waitForSelector('#professionalWorkspace [data-entrega-code="P5"]',{state:'attached'});
+    await p.evaluate(()=>{document.getElementById('professionalWorkspace').scrollTop=900;});await p.waitForTimeout(500);
+    const d=await p.evaluate(()=>{const w=document.getElementById('professionalWorkspace').getBoundingClientRect(),k=document.querySelector('#professionalWorkspace .professional-dock').getBoundingClientRect();return {gap:Math.round(w.bottom-k.bottom)};});
+    assert.ok(Math.abs(d.gap)<=1,`sin franja bajo la barra de descarga (${d.gap} px)`);
+    const card=p.locator('#professionalWorkspace [data-entrega-code="P5"]');await card.scrollIntoViewIfNeeded();
+    const img=await card.locator('.thumb img').evaluate(async i=>{await i.decode().catch(()=>{});return {src:i.getAttribute('src')||i.src,w:i.naturalWidth,h:i.naturalHeight};});
+    assert.match(img.src,/p5-material-board\.jpg$/);
+    const file=path.join(K.ROOT,'assets/delivery/perla/p5-material-board.jpg'),buf=fs.readFileSync(file);
+    // JPEG SOF0/SOF2: la lámina recortada mide 987×571 (antes 1023×657 con una línea de pantalla cortada encima).
+    let i=2,size=null;while(i<buf.length){if(buf[i]!==0xFF){i++;continue;}const m=buf[i+1];if(m===0xC0||m===0xC2){size={h:buf.readUInt16BE(i+5),w:buf.readUInt16BE(i+7)};break;}i+=2+buf.readUInt16BE(i+2);}
+    assert.deepEqual(size,{w:987,h:571});
+    await shot(p,'entregar-p5-360x740.png');
+    assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
+for(const vp of [{width:360,height:640},{width:390,height:844}])
+test(`Evolución (demo) ${vp.width}×${vp.height}: visor, reproductor y calendario a la vez, sin desplazar la página`,{timeout:180000},async()=>{
+  const {ctx,p,errors}=await page(vp);
+  try{
+    await p.goto(env.base+'evolucion/?demo=obra');await p.waitForFunction(()=>window.__ft3dFidelity&&document.querySelector('#gantt [data-role=cursor]'),null,{timeout:90000});
+    await p.evaluate(()=>{const o=document.getElementById('introOverlay');if(o)o.hidden=true;});
+    for(const date of ['2027-03-29','2027-06-10','2027-10-12']){
+      await p.evaluate(d=>{window.__ft3dFidelity.setDate(d);},date);await p.waitForTimeout(500);
+      const m=await p.evaluate(()=>{const R=s=>document.querySelector(s).getBoundingClientRect(),H=innerHeight,W=innerWidth;
+        const vis=n=>n.getClientRects().length>0,tb=[...document.querySelectorAll('#panel-evolucion .transport>button')].filter(vis).map(b=>b.getBoundingClientRect());
+        const g=R('#ganttWrap'),c=document.querySelector('#gantt [data-role=cursor]').getBoundingClientRect();
+        const wk=[...document.querySelectorAll('#ganttWrap .ghead .wk')].filter(w=>{const r=w.getBoundingClientRect();return r.right>g.left+130&&r.left<g.right;});
+        return {scrollY,hscroll:document.documentElement.scrollWidth-W>1,top:Math.round(R('.topbar').height),stage:Math.round(R('#stage').height),transport:Math.round(R('#panel-evolucion .transport').height),
+          ganttTop:Math.round(g.top),H,rows:[...document.querySelectorAll('#gantt .row')].filter(r=>r.getBoundingClientRect().bottom<=H).length,
+          buttonsRow:Math.max(...tb.map(r=>r.top))-Math.min(...tb.map(r=>r.top)),visibleButtons:[...document.querySelectorAll('#panel-evolucion .transport>button')].filter(vis).map(b=>b.id),speed:vis(document.querySelector('#panel-evolucion .transport>.speed')),weekSel:vis(document.getElementById('weekSel')),buttonsIn:tb.every(r=>r.left>=0&&r.right<=W&&r.width>=30&&r.height>=32),
+          wkCut:wk.filter(w=>getComputedStyle(w).overflowX!=='visible'&&w.scrollWidth>w.clientWidth+1).map(w=>w.textContent),wkText:wk.map(w=>w.textContent).slice(0,3),
+          cursorIn:c.left>=g.left+120&&c.right<=g.right,cjk:/[㐀-鿿]/.test(document.body.innerText)};});
+      assert.equal(m.scrollY,0);assert.equal(m.hscroll,false);assert.equal(m.cjk,false);
+      assert.ok(m.top<=84,`cabecera de la demo ${m.top} px`);assert.ok(m.stage>=260,`visor ${m.stage} px`);assert.ok(m.transport<=72,`reproductor ${m.transport} px`);
+      // Reproductor mínimo: sin controles repetidos ni velocidad en el teléfono (decisión del propietario).
+      assert.deepEqual(m.visibleButtons,['wback','play','wfwd']);assert.equal(m.speed,false);assert.equal(m.weekSel,true);
+      assert.ok(m.buttonsRow<=2&&m.buttonsIn,'los botones en una fila, enteros y tocables');
+      assert.ok(m.ganttTop<=m.H-150,`el calendario empieza a ${m.ganttTop} px de ${m.H}`);assert.ok(m.rows>=5,`${m.rows} partidas visibles sin desplazar`);
+      assert.deepEqual(m.wkCut,[],'«SEM nn» enteros');assert.ok(m.wkText.every(t=>/^SEM \d{2}$/.test(t)),m.wkText.join('|'));
+      assert.ok(m.cursorIn,`${date}: el cursor del día está dentro de la vista del calendario`);
+    }
+    await shot(p,`evolucion-${vp.width}x${vp.height}.png`);
+    assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});

@@ -277,3 +277,53 @@ body[data-mode=client] .credits{display:none}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* N-10: inside RUBIK the technical credits (module names, licences) are not shown to the user; the lab keeps them. */
 html[data-embedded] footer.credits{display:none}
+/* Revisión móvil (08/12/2026, teléfono real de 360 px): visor, reproducción y calendario en la MISMA pantalla.
+   Cabecera de la demo compacta y no fija (no corta el titular); reproductor en dos filas finas (los siete botones y la
+   semana; la línea de tiempo y la velocidad); el calendario (Gantt) va justo debajo, antes de la ficha del momento,
+   con «SEM 01…19» legibles, la columna de partidas fija al desplazar y el cursor siempre a la vista (gantt-view.js). */
+@media (max-width:760px) and (min-height:480px){
+  .topbar.ux{position:static;padding:6px 10px;gap:6px;min-height:0;flex-wrap:wrap;align-items:center}
+  html[data-source=demo] .topbar.ux .ptitle{display:none}
+  html[data-source=demo] .topbar.ux .brand{display:none} /* «Volver a RUBIK» ya nombra la marca */
+  html[data-source=demo] .demo-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;flex:1 1 100%;margin:0}
+  html[data-source=demo] .demo-bar .demo-tag{grid-column:1/-1;justify-self:start;padding:2px 8px;font-size:11.5px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-source=demo] .demo-bar>:is(a,button){min-height:34px!important;padding:2px 6px!important;font-size:12px!important;line-height:1.15;min-width:0;margin:0!important;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center}
+  #panel-evolucion>.stagewrap{height:42vh;min-height:260px}
+  .hero-t{font-size:20px}.hero-k{font-size:11px;padding:3px 8px}
+  #panel-evolucion .cams{left:8px;right:8px;bottom:8px;display:flex;overflow-x:auto;scrollbar-width:none}
+  #panel-evolucion .cams::-webkit-scrollbar{display:none}
+  #panel-evolucion .cams button{flex:1 0 auto;min-height:30px;padding:0 6px;font-size:10.5px;letter-spacing:.02em}
+  .scene-top{bottom:46px;right:8px}.scene-top .stamp{font-size:11px;padding:5px 9px}
+  .scene-note{max-width:min(220px,60vw);font-size:12px}
+  /* Reproductor mínimo (petición del propietario): sin funciones repetidas. Semana anterior, reproducir, semana siguiente
+     y el selector de semana en una fila; la línea de tiempo, fina, debajo. Día a día (‹ ›) ya lo da la línea de tiempo,
+     inicio/final (⏮ ⏭) el selector de semana; la velocidad (×1 ×2 ×4) no se ofrece en el teléfono. Los laboratorios
+     (?lab=1) conservan su reproductor completo. */
+  #panel-evolucion .transport{display:grid!important;grid-template-columns:44px 56px 44px minmax(0,1fr);grid-template-rows:36px 18px;gap:6px;padding:6px 10px 4px!important;align-items:center}
+  html:not([data-source=lab]) #panel-evolucion .transport>:is(#reset,#back,#fwd,#end,.speed){display:none!important}
+  html[data-source=lab] #panel-evolucion .transport{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:34px 30px 18px}
+  html[data-source=lab] #panel-evolucion .transport>#weekSel{grid-column:1/5;grid-row:2}
+  html[data-source=lab] #panel-evolucion .transport>.speed{grid-column:5/8;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  html[data-source=lab] #panel-evolucion .transport>.speed>button{min-width:0!important;width:100%;height:30px!important;padding:0!important}
+  html[data-source=lab] #panel-evolucion .transport>#scrub{grid-row:3}
+  #panel-evolucion .transport>button{min-width:0!important;width:100%;height:36px!important;padding:0!important;font-size:16px}
+  #panel-evolucion .transport>#play{min-width:0!important;height:36px!important}
+  #panel-evolucion .transport>#weekSel{min-width:0;width:100%;height:36px;font-size:13px;text-overflow:ellipsis}
+  #panel-evolucion .transport>#scrub{grid-column:1/-1;grid-row:2;order:0;flex-basis:auto;width:100%;margin:0;height:18px}
+  #panel-evolucion .transport>#dateReadout{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} /* la fecha va en la ficha (#cardDate) */
+  /* El calendario antes que la ficha del momento. */
+  #panel-evolucion>.evo-panel{display:flex!important;flex-direction:column}
+  #panel-evolucion>.evo-panel>#ganttWrap{order:-1;padding:6px 8px 6px 0}
+  #panel-evolucion .evo-panel .card{padding:10px 12px}
+  .evo-panel #cardWeek{font-size:20px;white-space:nowrap}.evo-panel #cardWeek.long{font-size:17px}
+  .evo-panel #cardHeadline{font-size:15px}
+  /* Gantt: semanas legibles y partidas fijas a la izquierda al desplazar. */
+  #ganttWrap{--labw:132px}
+  #ganttWrap .gantt{min-width:calc(132px + 19 * 40px)}
+  #ganttWrap .ghead .wk{font-size:9.5px;letter-spacing:0;padding-left:3px}
+  #ganttWrap .ghead .wk:last-child{overflow:visible}#ganttWrap .gantt{margin-right:34px} /* la última semana, más corta, se lee entera */
+  #ganttWrap .ghead>.lab,#ganttWrap .row>.lab{position:sticky;left:0;z-index:5;background:var(--surface-panel,#fff);padding-left:8px;box-shadow:1px 0 0 var(--line,#d6d0c6)}
+  #ganttWrap .row[data-phase=in-progress]>.lab{background:var(--action-soft,#e3eef0)}
+  #ganttWrap .row .name{font-size:11.5px}
+  #ganttWrap .row{height:22px}
+}
