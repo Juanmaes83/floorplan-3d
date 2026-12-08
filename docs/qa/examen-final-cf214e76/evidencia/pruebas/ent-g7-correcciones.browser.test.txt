@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: G7-1 · alta interrumpida por otro proyecto → cancelada con aviso; dos altas cercanas → ambas piezas
+ok 1 - G7-1 · alta interrumpida por otro proyecto → cancelada con aviso; dos altas cercanas → ambas piezas
+  ---
+  duration_ms: 2324.778489
+  type: 'test'
+  ...
+# Subtest: G7-1b · P5 retiene el destino al convertir la paleta en imagen
+ok 2 - G7-1b · P5 retiene el destino al convertir la paleta en imagen
+  ---
+  duration_ms: 3260.140697
+  type: 'test'
+  ...
+# Subtest: G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (registrado, con su revisión de origen)
+ok 3 - G7-2 · tablero de otra revisión → pendiente; Regenerar o Mantener (registrado, con su revisión de origen)
+  ---
+  duration_ms: 5778.275148
+  type: 'test'
+  ...
+# Subtest: G7-3b · Render espera la vuelta a 2D antes de volver a abrir
+ok 4 - G7-3b · Render espera la vuelta a 2D antes de volver a abrir
+  ---
+  duration_ms: 54932.367329
+  type: 'test'
+  ...
+# Subtest: G7-3 · aprobación de fachada por captura y variante; planta del edificio; otro proyecto; «Imágenes del proyecto»
+ok 5 - G7-3 · aprobación de fachada por captura y variante; planta del edificio; otro proyecto; «Imágenes del proyecto»
+  ---
+  duration_ms: 62097.256334
+  type: 'test'
+  ...
+# Subtest: G7 · movil-en · destino de la paleta, reapertura de Render y comprobaciones de la fachada nueva
+ok 6 - G7 · movil-en · destino de la paleta, reapertura de Render y comprobaciones de la fachada nueva
+  ---
+  duration_ms: 49322.16928
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 178011.494963

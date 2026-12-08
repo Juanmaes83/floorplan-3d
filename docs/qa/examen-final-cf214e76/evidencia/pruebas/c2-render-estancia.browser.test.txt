@@ -1,0 +1,114 @@
+TAP version 13
+# Subtest: C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión
+ok 1 - C2-A · Visor 3D antes de grabar (1440 ES): tarjetas reales → Dormitorio → encuadre → PNG, ZIP, IA simulada; cambio de revisión
+  ---
+  duration_ms: 90389.195552
+  type: 'test'
+  ...
+# Subtest: C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vuelta a Entregar
+ok 2 - C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vuelta a Entregar
+  ---
+  duration_ms: 28720.182113
+  type: 'test'
+  ...
+# [diag C2-C +0s] paso: abrir el proyecto de ejemplo
+# [diag C2-C +2s] paso: Entregar → Preparar presentación
+# [diag C2-C +2s] paso: iniciar la presentación
+# [diag C2-C +11s] paso: Render desde la presentación
+# [diag C2-C +30s] muestra: {"s":30,"paso":"Render desde la presentación","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"presentation","origin":"presentation","selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-C +32s] paso: cerrar Render y volver a la pose
+# [diag C2-C +34s] paso: paradas de la presentación
+# [diag C2-C +38s] paso: abrir el diálogo de vídeo
+# [diag C2-C +38s] paso: grabar el vídeo cinematográfico (espera del reproductor)
+# [diag C2-C +60s] muestra: {"s":60,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 6 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +90s] muestra: {"s":90,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 16 % · Del plano a la vivienda","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +120s] muestra: {"s":120,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 30 % · Entrar en Dormitorio principal","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +150s] muestra: {"s":150,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 38 % · Entrar en Dormitorio principal","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +181s] muestra: {"s":180,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 50 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +210s] muestra: {"s":210,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 53 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +240s] muestra: {"s":240,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 57 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +270s] muestra: {"s":270,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 60 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +300s] muestra: {"s":300,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 63 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +330s] muestra: {"s":330,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 65 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +360s] muestra: {"s":360,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 68 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +391s] muestra: {"s":390,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 71 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +420s] muestra: {"s":420,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 74 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +451s] muestra: {"s":450,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 78 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +481s] muestra: {"s":480,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 80 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +510s] muestra: {"s":510,"paso":"grabar el vídeo cinematográfico (espera del reproductor)","visible":"visible","video":{"abierto":true,"estado":"Exportando 84 % · Salón","grabando":true,"inicio":false,"reproductor":false,"filmOcupado":true,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Vista general","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# [diag C2-C +515s] paso: reproductor visible
+# [diag C2-C +515s] paso: capítulo Dormitorio principal
+# [diag C2-C +515s] paso: Render desde el capítulo
+# [diag C2-C +536s] paso: Salón: previa, captura y Blender
+# [diag C2-C +541s] muestra: {"s":540,"paso":"Salón: previa, captura y Blender","visible":"visible","video":{"abierto":false,"estado":"Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.","grabando":false,"inicio":true,"reproductor":true,"filmOcupado":false,"resultado":{"frames":859,"fps":30,"durationMs":28633,"bytes":3001737,"elapsedMs":475121}},"render":{"open":true,"busy":true,"restoring":false,"mode":"presentation","origin":"video","selected":"Salón","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-C +541s] paso: volver al reproductor
+# [diag C2-C +543s] paso: comprobaciones finales
+# Subtest: C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+ok 3 - C2-C · Presentación y capítulo activo: Dormitorio elegido y visible → Salón → vuelta al mismo punto del vídeo
+  ---
+  duration_ms: 543044.41741
+  type: 'test'
+  ...
+# diag C2-C · último paso: comprobaciones finales · 543 s
+# diag C2-C · estado final: {"s":543,"paso":"comprobaciones finales","visible":"visible","video":{"abierto":true,"estado":"Revisa el vídeo antes de descargarlo: es exactamente el archivo que se descarga.","grabando":false,"inicio":true,"reproductor":true,"filmOcupado":false,"resultado":{"frames":859,"fps":30,"durationMs":28633,"bytes":3001737,"elapsedMs":475121}},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Salón","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["tourVideoDialog"]}
+# diag C2-C · errores de página 0 · errores de consola 0
+# Subtest: C2-D · Edificio de dos plantas con una estancia homónima (misma ID): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+ok 4 - C2-D · Edificio de dos plantas con una estancia homónima (misma ID): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+  ---
+  duration_ms: 22631.831803
+  type: 'test'
+  ...
+# Subtest: C2-D · Edificio de dos plantas con una estancia homónima (IDs distintas): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+ok 5 - C2-D · Edificio de dos plantas con una estancia homónima (IDs distintas): PNG, ZIP e IA de la planta correcta y vuelta a la planta de origen
+  ---
+  duration_ms: 21996.875741
+  type: 'test'
+  ...
+# Subtest: C2-E · Sin 3D: Render lo dice y no prepara nada
+ok 6 - C2-E · Sin 3D: Render lo dice y no prepara nada
+  ---
+  duration_ms: 2814.990927
+  type: 'test'
+  ...
+# [diag C2-F +0s] paso: abrir el proyecto de ejemplo
+# [diag C2-F +2s] paso: vista 3D y Render
+# [diag C2-F +27s] paso: 1 · Dormitorio principal y captura
+# [diag C2-F +30s] muestra: {"s":30,"paso":"1 · Dormitorio principal y captura","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"editor","origin":"viewer","selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-F +30s] paso: 1 · abrir Imagen con IA
+# [diag C2-F +31s] paso: 1 · cambiar la revisión y confirmar el envío
+# [diag C2-F +31s] paso: actualizar la vista a la revisión vigente
+# [diag C2-F +43s] paso: 2 · Dormitorio principal y captura
+# [diag C2-F +47s] paso: 2 · abrir Imagen con IA
+# [diag C2-F +47s] paso: 2 · envío con respuesta retenida
+# [diag C2-F +47s] paso: 2 · cambiar la revisión y soltar la respuesta
+# [diag C2-F +48s] paso: actualizar la vista a la revisión vigente
+# [diag C2-F +60s] paso: 3 · Dormitorio principal y captura
+# [diag C2-F +60s] muestra: {"s":60,"paso":"3 · Dormitorio principal y captura","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"editor","origin":"viewer","selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"El proyecto cambió mientras se generaba la imagen: la respuesta no se guarda ni se compara. Vuelve a capturar la vista en Render.","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-F +63s] paso: 3 · abrir Imagen con IA
+# [diag C2-F +63s] paso: 3 · copiar el proyecto y confirmar el envío
+# [diag C2-F +64s] paso: 3 · volver y cerrar Render
+# [diag C2-F +64s] paso: comprobaciones finales
+# Subtest: C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+ok 7 - C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+  ---
+  duration_ms: 64331.57786
+  type: 'test'
+  ...
+# diag C2-F · último paso: comprobaciones finales · 64 s
+# diag C2-F · estado final: {"s":64,"paso":"comprobaciones finales","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.","resultados":0},"dialogos":[]}
+# diag C2-F · errores de página 0 · errores de consola 0
+# Subtest: C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo
+ok 8 - C2-G · Imagen con IA ya generada: con otra revisión u otro proyecto no se descarga, no se usa (2K/4K, alternativa) ni se compara, tampoco si cambia durante la espera o se cierra y reabre el diálogo
+  ---
+  duration_ms: 72710.572709
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 847015.246153

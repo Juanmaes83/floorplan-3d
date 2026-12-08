@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: the façade prompt keeps the exterior invariants; the interior prompt is unchanged
+ok 1 - the façade prompt keeps the exterior invariants; the interior prompt is unchanged
+  ---
+  duration_ms: 1.362311
+  type: 'test'
+  ...
+# Subtest: scene is a closed list and refuses interior finishes; the provider receives the façade prompt
+ok 2 - scene is a closed list and refuses interior finishes; the provider receives the façade prompt
+  ---
+  duration_ms: 17.188855
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 70.208742

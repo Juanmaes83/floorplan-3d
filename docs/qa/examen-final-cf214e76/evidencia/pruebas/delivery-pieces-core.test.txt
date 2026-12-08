@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: sampling and suggested samples come from the reference pixels
+ok 1 - sampling and suggested samples come from the reference pixels
+  ---
+  duration_ms: 6.673085
+  type: 'test'
+  ...
+# Subtest: a palette needs 1 to 6 named samples; the source image stays out unless included
+ok 2 - a palette needs 1 to 6 named samples; the source image stays out unless included
+  ---
+  duration_ms: 1.448328
+  type: 'test'
+  ...
+# Subtest: product association references an authority, never copies it
+ok 3 - product association references an authority, never copies it
+  ---
+  duration_ms: 0.201703
+  type: 'test'
+  ...
+# Subtest: a façade is added only approved; priority leads the gallery and is unique
+ok 4 - a façade is added only approved; priority leads the gallery and is unique
+  ---
+  duration_ms: 0.789178
+  type: 'test'
+  ...
+# Subtest: revision and project: stale pieces wait for «Mantener»; other projects never show
+ok 5 - revision and project: stale pieces wait for «Mantener»; other projects never show
+  ---
+  duration_ms: 0.164476
+  type: 'test'
+  ...
+# Subtest: normalize drops damaged pieces and anchors use the existing view contract
+ok 6 - normalize drops damaged pieces and anchors use the existing view contract
+  ---
+  duration_ms: 1.330923
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 60.157829

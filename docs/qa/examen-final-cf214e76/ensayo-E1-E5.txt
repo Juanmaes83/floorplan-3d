@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: E1 · ensayo del examen (real-estate)
+ok 1 - E1 · ensayo del examen (real-estate)
+  ---
+  duration_ms: 36992.293851
+  type: 'test'
+  ...
+# Subtest: E2 · ensayo del examen (architecture)
+ok 2 - E2 · ensayo del examen (architecture)
+  ---
+  duration_ms: 19729.304397
+  type: 'test'
+  ...
+# Subtest: E3 · ensayo del examen (renovation)
+ok 3 - E3 · ensayo del examen (renovation)
+  ---
+  duration_ms: 15306.753695
+  type: 'test'
+  ...
+# Subtest: E4 · ensayo del examen (developer)
+ok 4 - E4 · ensayo del examen (developer)
+  ---
+  duration_ms: 15907.607183
+  type: 'test'
+  ...
+# Subtest: E5 · ensayo del examen (construction)
+ok 5 - E5 · ensayo del examen (construction)
+  ---
+  duration_ms: 14346.39679
+  type: 'test'
+  ...
+# Subtest: E1-interior · ensayo del examen (interior)
+ok 6 - E1-interior · ensayo del examen (interior)
+  ---
+  duration_ms: 14738.848608
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117386.680372

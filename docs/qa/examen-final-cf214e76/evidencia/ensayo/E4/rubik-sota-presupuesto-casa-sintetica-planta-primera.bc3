@@ -1,0 +1,17 @@
+~V||FIEBDC-3/2016\08122026|Rubik Sota||ANSI||2||||||
+~C|RUBIK##||Casa sintética · planta primera · Planta «Planta primera»||08122026|0|
+~D|RUBIK##|C001#\1\1\C002#\1\1\C003#\1\1\C004#\1\1\|
+~C|C001#||Pavimentos y rodapiés||08122026|0|
+~C|P001|m2|Pavimento Parqué de roble||08122026|0|
+~C|P002|m|Rodapié (perímetro de estancias, sin descontar puertas)||08122026|0|
+~D|C001#|P001\1\11.088\P002\1\14.28\|
+~C|C002#||Acabados de paredes||08122026|0|
+~C|P101|m2|Pintura plástica en paredes (caras netas)||08122026|0|
+~D|C002#|P101\1\78.656\|
+~C|C003#||Tabiquería||08122026|0|
+~C|P201|m2|Tabiquería nueva||08122026|0|
+~D|C003#|P201\1\40.508\|
+~C|C004#||Carpintería||08122026|0|
+~C|P301|ud|Ventana||08122026|0|
+~D|C004#|P301\1\1\|
+

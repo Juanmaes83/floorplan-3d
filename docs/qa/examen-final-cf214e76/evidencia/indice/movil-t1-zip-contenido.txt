@@ -1,0 +1,20 @@
+t1-zip.zip · 14191846 bytes · sha256 d7d4ae2634ca20df67020eecc7dccfeffc9e5aac9d11caece804e4c09348b6d9
+  13354348  scene.glb
+      8593  manifest.json
+      3485  LEEME.txt
+     13968  rubik_blender_prepare.py
+     30113  rubik_blender_render.py
+      4339  rubik_blender_verify.py
+       633  rubik_render_profiles.json
+      3858  renderizar.sh
+      3889  RENDERIZAR-windows.bat
+      3761  LICENCIA-SCRIPTS.txt
+     35149  COPYING-GPL-3.0.txt
+    146586  rubik_blender_rodaje.py
+     12843  rubik_rodaje_recursos.json
+      4566  rodar.sh
+      5680  RODAR-windows.bat
+      3944  rubik_blender_entorno.py
+      8785  rubik-estancias.json
+    524883  referencia-rubik.png
+     20237  rubik-materiales.json

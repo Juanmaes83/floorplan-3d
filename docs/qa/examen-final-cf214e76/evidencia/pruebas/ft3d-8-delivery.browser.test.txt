@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: desktop · brand, real video, download, playback of the downloaded file, client document
+ok 1 - desktop · brand, real video, download, playback of the downloaded file, client document
+  ---
+  duration_ms: 189422.652192
+  type: 'test'
+  ...
+# Subtest: cancel, frozen delivery after a brand change, foreign plan and over-limit video
+ok 2 - cancel, frozen delivery after a brand change, foreign plan and over-limit video
+  ---
+  duration_ms: 5039.261218
+  type: 'test'
+  ...
+# Subtest: publication through the existing /api/share contract (mocked): consent, errors, routes, CSP, no token leak
+ok 3 - publication through the existing /api/share contract (mocked): consent, errors, routes, CSP, no token leak
+  ---
+  duration_ms: 2163.084004
+  type: 'test'
+  ...
+# Subtest: second project with a different geometry (B): video without costs, plays back
+ok 4 - second project with a different geometry (B): video without costs, plays back
+  ---
+  duration_ms: 160843.043507
+  type: 'test'
+  ...
+# Subtest: mobile 390x844 · delivery steps usable without horizontal scroll
+ok 5 - mobile 390x844 · delivery steps usable without horizontal scroll
+  ---
+  duration_ms: 1363.733704
+  type: 'test'
+  ...
+# Subtest: fallback without WebCodecs H.264 is announced honestly (real-time MediaRecorder, may not be seekable)
+ok 6 - fallback without WebCodecs H.264 is announced honestly (real-time MediaRecorder, may not be seekable)
+  ---
+  duration_ms: 42891.453355
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 402072.295504

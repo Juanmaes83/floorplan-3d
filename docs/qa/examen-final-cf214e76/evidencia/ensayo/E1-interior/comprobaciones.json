@@ -1,0 +1,159 @@
+[
+ {
+  "check": "entrada íntegra (SHA-256)",
+  "esperado": "860abc1241313d3f2599eca7982ff37a9f46af011614e3456e030cb704770fc9",
+  "real": "860abc1241313d3f2599eca7982ff37a9f46af011614e3456e030cb704770fc9",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Salón» en 2D",
+  "esperado": "20,00 m² ±0.01",
+  "real": "20,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Dormitorio» en 2D",
+  "esperado": "14,00 m² ±0.01",
+  "real": "14,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Cocina» en 2D",
+  "esperado": "13,00 m² ±0.01",
+  "real": "13,00 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Baño» en 2D",
+  "esperado": "9,10 m² ±0.01",
+  "real": "9,10 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "sin estancias inventadas en 2D",
+  "esperado": "Salón, Dormitorio, Cocina, Baño",
+  "real": "Salón, Dormitorio, Cocina, Baño",
+  "estado": "PASS"
+ },
+ {
+  "check": "2D sin texto chino visible (ES)",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · superficie útil total",
+  "esperado": "56,10 m²",
+  "real": "56,10 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · escala rotulada según su confianza",
+  "esperado": "estimated: /orientativ/i",
+  "real": "Medidas orientativas",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · norte",
+  "esperado": "Norte 0°",
+  "real": "Norte 0°",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · horas de sol",
+  "esperado": "tabla con horas de sol",
+  "real": "tabla con horas de sol",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · sin texto chino visible",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "3D abierto con el proyecto",
+  "esperado": "vista 3D",
+  "real": "vista 3D",
+  "estado": "PASS"
+ },
+ {
+  "check": "3D · estancias en «Ir a»",
+  "esperado": "Salón, Dormitorio, Cocina, Baño",
+  "real": "Ir a una estancia…, Salón, Cocina, Dormitorio, Baño",
+  "estado": "PASS",
+  "nota": "«Ir a» puede añadir accesos propios (entrada, vista general)"
+ },
+ {
+  "check": "reabrir · mismo proyecto activo",
+  "esperado": "prj_8df928ce368246009819e9b7610c9a97",
+  "real": "prj_8df928ce368246009819e9b7610c9a97",
+  "estado": "PASS"
+ },
+ {
+  "check": "reabrir · datos idénticos",
+  "esperado": "idéntico",
+  "real": "idéntico",
+  "estado": "PASS"
+ },
+ {
+  "check": "proyecto descargado · nombre de archivo",
+  "esperado": "*.json con el nombre del proyecto",
+  "real": "rubik-sota-floor-plan.json",
+  "estado": "PASS"
+ },
+ {
+  "check": "proyecto descargado = pantalla",
+  "esperado": "idéntico",
+  "real": "idéntico",
+  "estado": "PASS"
+ },
+ {
+  "check": "trazabilidad · geometría, escala y emplazamiento de la entrada conservados",
+  "esperado": "iguales a la entrada",
+  "real": "iguales",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · abre sin red y sin errores",
+  "esperado": "0 peticiones, 0 errores",
+  "real": "0 peticiones, 0 errores",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · nombre del proyecto",
+  "esperado": "Examen E1 · Piso regular",
+  "real": "Examen E1 · Piso regular",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · superficie útil",
+  "esperado": "56,10 m²",
+  "real": "56,10 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · sin proyecto editable dentro",
+  "esperado": "sin \"walls\"",
+  "real": "sin walls",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · sin texto chino visible",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "BC3 · se lee con el códec FIEBDC-3",
+  "esperado": "conceptos > 0",
+  "real": "11 conceptos",
+  "estado": "PASS"
+ },
+ {
+  "check": "consola sin errores y sin red externa",
+  "esperado": "0 y 0",
+  "real": "0 errores, 0 externas",
+  "estado": "PASS"
+ }
+]

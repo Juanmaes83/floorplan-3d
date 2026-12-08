@@ -1,0 +1,21 @@
+~V||FIEBDC-3/2016\08122026|Rubik Sota||ANSI||2||||||
+~C|RUBIK##||Examen E2 · Vivienda irregular girada||08122026|0|
+~D|RUBIK##|C001#\1\1\C002#\1\1\C003#\1\1\|
+~C|C001#||Pavimentos y rodapiés||08122026|0|
+~C|P001|m2|Pavimento Parqué de roble||08122026|0|
+~C|P002|m2|Pavimento Baldosa antideslizante 300||08122026|0|
+~C|P003|m2|Pavimento Baldosa 600||08122026|0|
+~C|P004|m2|Pavimento Baldosa 800||08122026|0|
+~C|P005|m2|Pavimento Parqué de nogal||08122026|0|
+~C|P006|m2|Pavimento Mármol||08122026|0|
+~C|P007|m|Rodapié (perímetro de estancias, sin descontar puertas)||08122026|0|
+~D|C001#|P001\1\30.945\P002\1\9.471\P003\1\6.339\P004\1\35.984\P005\1\5.556\P006\1\2.718\P007\1\139.396\|
+~C|C002#||Acabados de paredes||08122026|0|
+~C|P101|m2|Pintura plástica en paredes (caras netas)||08122026|0|
+~D|C002#|P101\1\374.706\|
+~C|C003#||Carpintería||08122026|0|
+~C|P201|ud|Puerta de paso||08122026|0|
+~C|P202|ud|Puerta corredera||08122026|0|
+~C|P203|ud|Ventana||08122026|0|
+~D|C003#|P201\1\6\P202\1\2\P203\1\12\|
+

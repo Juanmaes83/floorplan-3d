@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: ENT-09 paleta → entrega → cliente · escritorio-es
+ok 1 - ENT-09 paleta → entrega → cliente · escritorio-es
+  ---
+  duration_ms: 6682.50441
+  type: 'test'
+  ...
+# Subtest: ENT-09 paleta → entrega → cliente · movil-en
+ok 2 - ENT-09 paleta → entrega → cliente · movil-en
+  ---
+  duration_ms: 8138.650633
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15091.049944

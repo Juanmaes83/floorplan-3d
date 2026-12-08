@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: Apertura Maqueta · registro A/B en la maqueta real, cuatro etapas, cancelar y movimiento reducido
+ok 1 - Apertura Maqueta · registro A/B en la maqueta real, cuatro etapas, cancelar y movimiento reducido
+  ---
+  duration_ms: 44143.087899
+  type: 'test'
+  ...
+# Subtest: Apertura Maqueta · sin H.264 y en un edificio, la opción dice por qué no está
+ok 2 - Apertura Maqueta · sin H.264 y en un edificio, la opción dice por qué no está
+  ---
+  duration_ms: 25109.604901
+  type: 'test'
+  ...
+# Subtest: Apertura Maqueta · se ofrece en Cinematográfico y reutiliza las lecturas de la presentación · escritorio
+ok 3 - Apertura Maqueta · se ofrece en Cinematográfico y reutiliza las lecturas de la presentación · escritorio
+  ---
+  duration_ms: 63034.098845
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 132612.744166

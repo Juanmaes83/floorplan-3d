@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: sin chino visible en ES: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
+ok 1 - sin chino visible en ES: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
+  ---
+  duration_ms: 11621.790323
+  type: 'test'
+  ...
+# Subtest: sin chino visible en EN: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
+ok 2 - sin chino visible en EN: plano, paneles, interiores R03 con holguras, techo R02-A, áreas de trabajo y cantidades
+  ---
+  duration_ms: 11499.073707
+  type: 'test'
+  ...
+# Subtest: E3: ten previews decode and navigation stays clear of the Assistant on small screens
+    # Subtest: 393×659
+    ok 1 - 393×659
+      ---
+      duration_ms: 4285.623938
+      type: 'test'
+      ...
+    # Subtest: 844×390
+    ok 2 - 844×390
+      ---
+      duration_ms: 3846.823744
+      type: 'test'
+      ...
+    1..2
+ok 3 - E3: ten previews decode and navigation stays clear of the Assistant on small screens
+  ---
+  duration_ms: 8133.51104
+  type: 'test'
+  ...
+# Subtest: selector de idioma: ES / EN / ZH, el chino sigue disponible y en ES/EN no hay ningún carácter chino en el control
+ok 4 - selector de idioma: ES / EN / ZH, el chino sigue disponible y en ES/EN no hay ningún carácter chino en el control
+  ---
+  duration_ms: 3271.948445
+  type: 'test'
+  ...
+# Subtest: FloorPlanDisplayName: traducción, red de seguridad por tipo y genérico; en chino se respeta el original
+ok 5 - FloorPlanDisplayName: traducción, red de seguridad por tipo y genérico; en chino se respeta el original
+  ---
+  duration_ms: 2282.614044
+  type: 'test'
+  ...
+1..5
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 37068.280214

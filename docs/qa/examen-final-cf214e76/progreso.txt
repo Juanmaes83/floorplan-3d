@@ -1,0 +1,7 @@
+inicio 2026-12-08T11:38:03Z HEAD cf214e767c268ed4220c2d8c86024a5e6c165dfe
+construir rc=0
+ensayo rc=0 11:40:01
+indice escritorio rc=0 11:40:37
+indice movil rc=0 11:41:11
+ex01-ex03 rc=0 11:41:24
+FIN 2026-12-08T12:34:51Z

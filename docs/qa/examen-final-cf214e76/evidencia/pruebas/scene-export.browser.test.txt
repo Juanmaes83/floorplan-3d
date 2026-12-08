@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: C5 · interfaz real de principio a fin (chromium): ZIP con GLB + manifiesto + LEEME, sin mutación ni red
+ok 1 - C5 · interfaz real de principio a fin (chromium): ZIP con GLB + manifiesto + LEEME, sin mutación ni red
+  ---
+  duration_ms: 10650.288444
+  type: 'test'
+  ...
+# Subtest: C3: acwall has no visible coincident faces between louver and grille
+ok 2 - C3: acwall has no visible coincident faces between louver and grille
+  ---
+  duration_ms: 6770.067963
+  type: 'test'
+  ...
+# Subtest: Robustez · GLB retrasado 6 s: espera y produce los MISMOS bytes; exportaciones sucesivas deterministas
+ok 3 - Robustez · GLB retrasado 6 s: espera y produce los MISMOS bytes; exportaciones sucesivas deterministas
+  ---
+  duration_ms: 24265.046466
+  type: 'test'
+  ...
+# Subtest: El encuadre observado conserva el centro del plano al entrar en 3D con un resize pendiente
+ok 4 - El encuadre observado conserva el centro del plano al entrar en 3D con un resize pendiente
+  ---
+  duration_ms: 7090.883052
+  type: 'test'
+  ...
+# Subtest: Robustez · modelo ausente: la escena se entrega con su representación genérica y lo declara
+ok 5 - Robustez · modelo ausente: la escena se entrega con su representación genérica y lo declara
+  ---
+  duration_ms: 6804.087613
+  type: 'test'
+  ...
+# Subtest: Robustez · cancelación: nada se genera y nada cambia
+ok 6 - Robustez · cancelación: nada se genera y nada cambia
+  ---
+  duration_ms: 5224.277927
+  type: 'test'
+  ...
+# Subtest: UX · sin 3D explica y ofrece abrirla; escena vacía explica la causa y la salida; Escape cancela; móvil sin desbordes; OP-02 vuelve a reposo
+ok 7 - UX · sin 3D explica y ofrece abrirla; escena vacía explica la causa y la salida; Escape cancela; móvil sin desbordes; OP-02 vuelve a reposo
+  ---
+  duration_ms: 10037.290187
+  type: 'test'
+  ...
+# Subtest: Residuales · ZIP con los dos caminos y script idéntico; diálogo en ZH/EN; el asistente no tapa ni roba las acciones
+ok 8 - Residuales · ZIP con los dos caminos y script idéntico; diálogo en ZH/EN; el asistente no tapa ni roba las acciones
+  ---
+  duration_ms: 42854.722276
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113890.520229

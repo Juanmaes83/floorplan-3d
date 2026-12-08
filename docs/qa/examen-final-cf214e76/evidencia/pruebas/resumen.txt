@@ -1,0 +1,23 @@
+HEAD cf214e767c268ed4220c2d8c86024a5e6c165dfe · árbol 92fda930060ffff9540e3864fa2d760abd0cec4b · inicio 2026-12-08T11:41:24Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/pelicula-efectos-core.test.cjs rc=0 0s # pass 7 # fail 0 # skipped 0 
+tests/delivery-pieces-core.test.cjs rc=0 0s # pass 6 # fail 0 # skipped 0 
+tests/ent13-render-scene.test.cjs rc=0 0s # pass 2 # fail 0 # skipped 0 
+tests/scene-site-core.test.cjs rc=0 1s # pass 9 # fail 0 # skipped 0 
+tests/pelicula-efectos.browser.test.cjs rc=0 21s # pass 4 # fail 0 # skipped 0 
+tests/pelicula-efectos-zip.browser.test.cjs rc=0 34s # pass 1 # fail 0 # skipped 0 
+tests/scene-export.browser.test.cjs rc=0 114s # pass 8 # fail 0 # skipped 0 
+tests/gesture-lab.browser.test.cjs rc=0 426s # pass 19 # fail 0 # skipped 0 
+tests/professional-workspace.browser.test.cjs rc=0 170s # pass 17 # fail 0 # skipped 0 
+tests/ferrow-apertura.browser.test.cjs rc=0 133s # pass 3 # fail 0 # skipped 0 
+tests/proposal-options.browser.test.cjs rc=0 20s # pass 1 # fail 0 # skipped 0 
+tests/story-proposal.browser.test.cjs rc=0 14s # pass 4 # fail 0 # skipped 0 
+tests/ft3d-8-delivery.browser.test.cjs rc=0 402s # pass 6 # fail 0 # skipped 0 
+tests/ent09-paleta-entrega.browser.test.cjs rc=0 15s # pass 2 # fail 0 # skipped 0 
+tests/ent13-fachada-entrega.browser.test.cjs rc=0 53s # pass 3 # fail 0 # skipped 0 
+tests/ent-qa-paleta-fachada.browser.test.cjs rc=0 78s # pass 2 # fail 0 # skipped 0 
+tests/ent-g7-correcciones.browser.test.cjs rc=0 178s # pass 6 # fail 0 # skipped 0 
+tests/project-dossier.browser.test.cjs rc=0 19s # pass 3 # fail 0 # skipped 0 
+tests/no-chinese-display.browser.test.cjs rc=0 37s # pass 7 # fail 0 # skipped 0 
+tests/c2-render-estancia.browser.test.cjs rc=0 847s # pass 8 # fail 0 # skipped 0 
+tests/ferrow-render-capitulos.browser.test.cjs rc=0 644s # pass 1 # fail 0 # skipped 0 
+FIN 2026-12-08T12:34:50Z

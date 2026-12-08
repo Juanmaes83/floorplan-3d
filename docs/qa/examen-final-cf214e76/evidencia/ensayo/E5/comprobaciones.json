@@ -1,0 +1,153 @@
+[
+ {
+  "check": "entrada íntegra (SHA-256)",
+  "esperado": "1dac2c62e1af32a08db2016b0ef086f33f9ee2d3ad85a1872190ec259f682f24",
+  "real": "1dac2c62e1af32a08db2016b0ef086f33f9ee2d3ad85a1872190ec259f682f24",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Estancia principal» en 2D",
+  "esperado": "15,12 m² ±0.01",
+  "real": "15,12 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "superficie «Habitación» en 2D",
+  "esperado": "10,80 m² ±0.01",
+  "real": "10,80 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "sin estancias inventadas en 2D",
+  "esperado": "Estancia principal, Habitación",
+  "real": "Estancia principal, Habitación",
+  "estado": "PASS"
+ },
+ {
+  "check": "2D sin texto chino visible (ES)",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · superficie útil total",
+  "esperado": "25,92 m²",
+  "real": "25,92 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · escala rotulada según su confianza",
+  "esperado": "pending: /orientativ/i",
+  "real": "Medidas orientativas",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · norte",
+  "esperado": "ausente",
+  "real": "ausente",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · horas de sol",
+  "esperado": "sin horas de sol (falta ubicación u orientación)",
+  "real": "sin horas de sol",
+  "estado": "PASS"
+ },
+ {
+  "check": "Analizar · sin texto chino visible",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "3D abierto con el proyecto",
+  "esperado": "vista 3D",
+  "real": "vista 3D",
+  "estado": "PASS"
+ },
+ {
+  "check": "3D · estancias en «Ir a»",
+  "esperado": "Estancia principal, Habitación",
+  "real": "Ir a una estancia…, Habitación, Estancia principal",
+  "estado": "PASS",
+  "nota": "«Ir a» puede añadir accesos propios (entrada, vista general)"
+ },
+ {
+  "check": "reabrir · mismo proyecto activo",
+  "esperado": "prj_1874a1434b2c4a38b0b3e9c750f63580",
+  "real": "prj_1874a1434b2c4a38b0b3e9c750f63580",
+  "estado": "PASS"
+ },
+ {
+  "check": "reabrir · datos idénticos",
+  "esperado": "idéntico",
+  "real": "idéntico",
+  "estado": "PASS"
+ },
+ {
+  "check": "proyecto descargado · nombre de archivo",
+  "esperado": "*.json con el nombre del proyecto",
+  "real": "rubik-sota-floor-plan.json",
+  "estado": "PASS"
+ },
+ {
+  "check": "proyecto descargado = pantalla",
+  "esperado": "idéntico",
+  "real": "idéntico",
+  "estado": "PASS"
+ },
+ {
+  "check": "trazabilidad · geometría, escala y emplazamiento de la entrada conservados",
+  "esperado": "iguales a la entrada",
+  "real": "iguales",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · abre sin red y sin errores",
+  "esperado": "0 peticiones, 0 errores",
+  "real": "0 peticiones, 0 errores",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · nombre del proyecto",
+  "esperado": "Examen E5 · Vivienda con datos incompletos",
+  "real": "Examen E5 · Vivienda con datos incompletos",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · superficie útil",
+  "esperado": "25,92 m²",
+  "real": "25,92 m²",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · sin proyecto editable dentro",
+  "esperado": "sin \"walls\"",
+  "real": "sin walls",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · sin texto chino visible",
+  "esperado": "ninguno",
+  "real": "ninguno",
+  "estado": "PASS"
+ },
+ {
+  "check": "cliente · no inventa ubicación",
+  "esperado": "sin coordenadas",
+  "real": "sin coordenadas",
+  "estado": "PASS"
+ },
+ {
+  "check": "BC3 · se lee con el códec FIEBDC-3",
+  "esperado": "conceptos > 0",
+  "real": "8 conceptos",
+  "estado": "PASS"
+ },
+ {
+  "check": "consola sin errores y sin red externa",
+  "esperado": "0 y 0",
+  "real": "0 errores, 0 externas",
+  "estado": "PASS"
+ }
+]
