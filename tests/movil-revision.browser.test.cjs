@@ -163,6 +163,31 @@ test(`${label} (demo) 360×740: el lienzo primero, acciones en una fila, sin «V
   }finally{await ctx.close();}
 });
 
+for(const [demo,label] of [['blueprint','Blueprint 3D'],['despiece','Despiece 3D']])
+test(`${label} (demo) 844×390 horizontal: barra en una fila, demostración en una línea, todo dentro de la ventana`,{timeout:240000},async()=>{
+  const {ctx,p,errors}=await page({width:844,height:390});
+  try{
+    await p.goto(env.base+'bpdp/?demo='+demo);await p.waitForFunction(()=>!!(window.BPDP?.app&&document.getElementById('bpdpDemoAction')),null,{timeout:180000});await p.waitForTimeout(800);
+    const g=await p.evaluate(()=>{const t=document.querySelector('.top').getBoundingClientRect(),d=document.querySelector('.dock').getBoundingClientRect();
+      const btns=[...document.querySelectorAll('.top .btn,.demo-bar .btn')].filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return {id:b.id||b.dataset.a,l:r.left,r:r.right,t:r.top,h:r.height};});
+      const acts=btns.filter(b=>!/^bpdpDemo/.test(b.id)),bar=btns.filter(b=>/^bpdpDemo/.test(b.id));
+      return {topH:t.bottom,free:(d.top-t.bottom)/innerHeight,out:btns.filter(b=>b.l<-1||b.r>innerWidth+1).map(b=>b.id),minH:Math.min(...btns.map(b=>b.h)),
+        actsSpread:Math.max(...acts.map(b=>b.t))-Math.min(...acts.map(b=>b.t)),barSpread:Math.max(...bar.map(b=>b.t))-Math.min(...bar.map(b=>b.t)),
+        home:!!document.getElementById('bpdpDemoHome').getClientRects().length,hscroll:document.documentElement.scrollWidth>innerWidth+1,
+        ident:document.querySelector('.demo-tag').textContent,badge:document.querySelector('.top .badge').textContent,badgeCut:(e=>e.scrollWidth>e.clientWidth+1)(document.querySelector('.top .badge'))};});
+    assert.deepEqual(g.out,[],'ningún botón fuera de la ventana');
+    assert.ok(g.actsSpread<=1,`acciones de la barra en una fila (${g.actsSpread} px)`);assert.ok(g.barSpread<=1,`demostración en una línea (${g.barSpread} px)`);
+    assert.ok(g.topH<=100,`barra superior ≤ 100 px de 390 (${Math.round(g.topH)} px)`);assert.ok(g.free>=0.45,`lienzo libre ≥ 45 % (${(g.free*100).toFixed(0)} %)`);
+    assert.ok(g.minH>=34,`controles de ≥ 34 px (${g.minH})`);assert.equal(g.home,false,'«Volver al inicio» no repite a «Volver»');
+    assert.match(g.ident,/^Demostración · .+/,'el rótulo conserva su texto completo');assert.match(g.badge,/SINTÉTICA|DATOS REALES/);assert.equal(g.badgeCut,false,'el sello no se recorta');
+    assert.equal(g.hscroll,false);
+    assert.equal(await hits(p,'#bpdpDemoAction'),true,'la acción de la demostración se puede tocar');
+    if(demo==='despiece')assert.equal(await hits(p,'#bpdpDemoScene'),true,'el cambio de escena se puede tocar');
+    assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);
+    await shot(p,`${demo}-844x390.png`);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});
+
 test('Dibujo vivo (demo) 360×740: tarjeta compacta y estable; en pausa, las estancias primero',{timeout:300000},async()=>{
   const {ctx,p,errors}=await page({width:360,height:740});
   try{

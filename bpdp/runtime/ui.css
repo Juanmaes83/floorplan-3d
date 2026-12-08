@@ -182,3 +182,19 @@ a.btn{text-decoration:none;color:inherit}
  .legend{top:var(--top-h,64px);left:0;right:0;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding:4px 8px;scrollbar-width:none}
  .legend .it{flex:0 0 auto;min-height:32px;padding:4px 9px;font-size:12px}
 }
+/* Revisión móvil · horizontal (pantallas bajas, p. ej. 844 × 390). La barra superior se quedaba con 166–194 px de 390: la
+   barra de la demostración ocupaba dos filas con «Volver al inicio» y, en el Despiece, «Volver» bajaba solo a una segunda fila.
+   Aquí la barra es compacta (marca, sello y botones de 34 px) y la demostración va en UNA fila: el rótulo se recorta con «…»
+   y conserva su texto completo para lectores de pantalla; «Volver al inicio» se retira como en vertical («Volver» lleva al
+   mismo sitio). El sello SINTÉTICA / DATOS REALES no se recorta nunca. Si aun así no cabe, BD-01 sigue pasando a otra fila. */
+@media (max-height:500px){
+ .top{gap:6px;padding:6px max(10px,env(safe-area-inset-left)) 0}
+ .top>.mark{padding:6px 10px;font-size:12px;letter-spacing:.06em}
+ .top>.badge{font-size:10px;padding:5px 6px;letter-spacing:.03em}
+ .top .btn{min-height:34px;padding:0 10px;font-size:13px}
+ .demo-bar{flex-wrap:nowrap;gap:6px;padding:4px 6px;justify-content:flex-start;min-width:0;max-width:100%}
+ .demo-bar .demo-tag{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:.03em;padding:0 4px}
+ .demo-bar .btn{flex:0 0 auto;min-height:34px;padding:0 10px;font-size:13px}
+ .demo-bar #bpdpDemoHome{display:none}
+ .dock .btn,.dock .seg .btn{min-height:34px}
+}
