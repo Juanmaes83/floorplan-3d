@@ -192,3 +192,24 @@ test('Recorrido 390×844: el centro de la vista queda libre para mirar; sin «Ca
     await shot(p,'recorrido-390x844.png');assert.deepEqual(errors,[]);
   }finally{await ctx.close();}
 });
+
+test('Dibujo vivo (demo) 360×740: elegir estancias y ambientación antes de ver la historia',{timeout:300000},async()=>{
+  const {ctx,p,errors}=await page({width:360,height:740});
+  try{
+    await p.goto(env.base+'?demo=dibujo-vivo');await p.locator('#homeDemoRooms').waitFor({timeout:180000});await p.locator('#homeDemoRooms').tap();
+    const chips=await p.$$eval('#homeDemoRoomList .btn',bs=>bs.map(b=>({id:b.dataset.room,name:b.textContent.trim(),pressed:b.getAttribute('aria-pressed')})));
+    assert.ok(chips.length>=10&&chips.every(c=>c.pressed==='false'&&c.name),'todas las estancias del ejemplo, sin elegir');
+    assert.equal(await p.locator('#homeDemoRoomsGo').isDisabled(),true,'sin estancias no se puede empezar');
+    for(const n of ['Cocina','Salón']){const b=p.locator('#homeDemoRoomList .btn',{hasText:n}).first();await b.tap();assert.equal(await b.getAttribute('aria-pressed'),'true');}
+    await p.locator('#homeDemoAmbience').tap();assert.equal(await p.locator('#homeDemoRoomsGo').isDisabled(),false);
+    assert.equal(await p.evaluate(()=>{const c=document.getElementById('homeDemoCard').getBoundingClientRect();return c.top>=0&&c.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth+1;}),true,'la tarjeta cabe');
+    await shot(p,'dibujo-vivo-360x740-estancias.png');
+    await p.locator('#homeDemoRoomsGo').tap();
+    await p.waitForFunction(()=>window.FloorPlanPresentation?.story?.kind==='living-drawing',null,{timeout:180000});
+    const r=await p.evaluate(()=>({stops:[...document.querySelectorAll('.presentation-stops .btn')].map(b=>b.textContent.trim()),amb:document.getElementById('presentationLivingAmbience')?.checked}));
+    assert.deepEqual(r.stops,['Vista general','Cocina','Salón'],'la historia recorre las estancias elegidas');assert.equal(r.amb,true,'con la ambientación elegida');
+    await p.waitForFunction(()=>/Ambientación sugerida/.test(document.getElementById('presentationStoryCaption').textContent),null,{timeout:60000});
+    assert.equal(await p.evaluate(()=>{const c=document.getElementById('presentationStoryCaption');return c.scrollHeight<=c.clientHeight+1;}),true,'la aclaración de la ambientación se lee entera');
+    assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});

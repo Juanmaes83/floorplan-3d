@@ -90,10 +90,11 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
  body.presenting #presentationVideoAvailability{grid-column:1/-1;font-size:11px;line-height:1.3;margin:0}
  body.presenting #presentationVideoAvailability:empty{display:none}
  body.presenting .presentation-story{margin:4px 0;gap:4px}
- body.presenting .presentation-story-caption{font-size:13px;height:2.7em}
+ body.presenting .presentation-story-caption{font-size:12px;height:4.05em}
  body.presenting .presentation-story-slider{min-height:30px;height:30px}
  body.presenting .presentation-story-actions{min-height:44px}
- body.presenting .presentation-playing-hint{font-size:12px;margin:2px 0}
+ /* «Pausa la historia para ver…» repetía la línea de estado de la cabecera («Termina la historia o pulsa «Pausa»…»). */
+ body.presenting .presentation-overlay[data-story] .presentation-playing-hint{display:none}
  /* Altura fija de la historia: 44 % (antes 52 %, hasta 440 px). Las paradas (elegir estancia) encabezan el cuerpo. */
  body.presenting .presentation-overlay[data-story] .presentation-card{height:min(44%,360px)}
  body.presenting .presentation-card-body{display:flex;flex-direction:column}
