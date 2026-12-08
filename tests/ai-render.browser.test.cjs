@@ -27,7 +27,7 @@ test('Phase B2: AI render of a real view with consent, access code and honest la
  assert.match(await dialog.locator('#aiRenderConsent').innerText(),/Se envía sólo la imagen de esta vista a OpenAI[\s\S]*No se envían el proyecto, la ubicación ni tus datos/);
  // Consent and access code are required before anything leaves the browser.
  await dialog.locator('#aiRenderGo').click();assert.match(await dialog.locator('#aiRenderStatus').innerText(),/Confirma que entiendes qué se envía/);
- await dialog.locator('#aiRenderAgree').check();await dialog.locator('#aiRenderGo').click();assert.match(await dialog.locator('#aiRenderStatus').innerText(),/Introduce el código de acceso/);assert.equal(sent.length,0);
+ await dialog.locator('#aiRenderAgree').check();await dialog.locator('#aiRenderGo').click();assert.match(await dialog.locator('#aiRenderStatus').innerText(),/Introduce el código de Render IA/);assert.equal(sent.length,0);
  await dialog.locator('#aiRenderToken').fill('access-123');await dialog.locator('#aiRenderStyle').selectOption('warm');await dialog.locator('#aiRenderGo').click();
  await dialog.locator('figure.is-ai img').waitFor();
  // Only the image and the style travel, with the access code in its header.
@@ -57,7 +57,7 @@ test('Phase B2: AI render of a real view with consent, access code and honest la
  assert.equal(await page.evaluate(()=>FloorPlanAIRender.results.length),2);await alts.first().focus();
  // Server answers are said plainly; a wrong access code is forgotten.
  reply={status:401,body:{error:'token'}};await dialog.locator('#aiRenderStyle').selectOption('natural');await dialog.locator('#aiRenderGo').click();
- await page.waitForFunction(()=>/El código de acceso no es correcto/.test(document.querySelector('#aiRenderStatus').textContent));assert.equal(await page.evaluate(()=>localStorage.getItem('rubik-render-token')),null);
+ await page.waitForFunction(()=>/Este código no abre Render IA[\s\S]*distinto del código de publicación/.test(document.querySelector('#aiRenderTokenError')?.textContent||''));assert.equal(await page.evaluate(()=>localStorage.getItem('rubik-render-token')),null);
  reply={status:503,body:{error:'not-configured'}};await dialog.locator('#aiRenderToken').fill('access-123');await dialog.locator('#aiRenderAgree').check();await dialog.locator('#aiRenderStyle').selectOption('premium');await dialog.locator('#aiRenderGo').click();
  await page.waitForFunction(()=>/no está configurado en este servidor[\s\S]*OPENAI_API_KEY y RUBIK_RENDER_TOKEN/.test(document.querySelector('#aiRenderStatus').textContent));
  // RENDER AI D1: the server's new refusals are said plainly too, and they do not forget a valid access code.
