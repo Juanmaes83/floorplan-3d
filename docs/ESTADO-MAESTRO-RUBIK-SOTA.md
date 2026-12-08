@@ -2,7 +2,7 @@
 
 **Versión 1.0.30 · 5 de diciembre de 2026.** Registro único de capacidades, rutas de producto, pendientes y criterios de cierre. Producto comprobado en `master@133c3a092af04a69e9b01a1f54c5224fe3e66707`, árbol `5c3bef4e5530108b1d4504eea1399bf0c431b25e`. La revisión documental se lleva en [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339).
 
-[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
+[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Panel de Presentación 3D](#panel-de-presentación-3d) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
 
 ## 0. Cómo usar el Documento Maestro
 
@@ -213,13 +213,43 @@ Empieza aquí si llegas por primera vez a RUBIK. **RUBIK SOTA es el espacio de t
 #### Resultados que debe entregar Claude Code 1
 
 1. **Cerrar primero el corte móvil que se pueda acreditar.** Conservar la barra compacta, el modelo visible y el retorno a la ficha. Completar en Blueprint y Despiece la elección de una estancia real, por ejemplo Cocina, y la vuelta a Proyecto completo. Las piezas y rótulos corresponden a la planta y estancia elegidas. Probar escritorio y móvil vertical y horizontal, giro, capas y vuelta a Entregar. Acreditar la regresión en una máquina donde Chromium arranque y registrar aparte los errores de entorno. Si quedan criterios de #45–#47 que no constan en GitHub, indicar cuáles ha podido recuperar y comprobar.
-2. **Hacer claro el paso Presentación → Vídeo → Render.** El profesional ve el proyecto, la planta, la estancia y la acción principal sin competir con el Asistente. Distingue «Viendo el recorrido» de «Grabando vídeo» y puede detener la vista previa antes de abrir Render. Cada planta conserva su selección y, al cerrar, vuelve a la vista o al capítulo correctos. La apertura «De los dibujos a la maqueta» muestra qué se obtiene con fotogramas reales. En el piso de una planta se puede elegir en Cinematográfico. En Villa Linde de dos plantas queda clara la apertura que sí se puede usar y se puede ver un ejemplo de la otra. Una apertura real de dos plantas requiere un corte propio con ambas plantas y su transición acreditadas.
+2. **Hacer claro el paso Presentación → Vídeo → Render.** Aplicar la [especificación del panel de Presentación 3D](#panel-de-presentación-3d). Cada planta conserva su selección y, al cerrar, el profesional vuelve a la vista o al capítulo correctos. La apertura «De los dibujos a la maqueta» muestra qué se obtiene con fotogramas reales. En el piso de una planta se puede elegir en Cinematográfico. En Villa Linde de dos plantas queda clara la apertura que sí se puede usar y se puede ver un ejemplo de la otra. Una apertura real de dos plantas requiere un corte propio con ambas plantas y su transición acreditadas.
 3. **Dar una salida entendible cuando Render IA rechaza el acceso.** En la Preview actual Codex reprodujo `401 token` antes de contactar con el proveedor. El profesional distingue el código de Render IA del código de publicación, ve el error junto al campo y puede introducir otro código o quedarse con la captura. Conservar imagen, vista y estilo al corregir el acceso. Probar el error y el éxito simulado, con comparación antes/después y verificación de la revisión. El uso del proveedor real requiere la autorización de gasto correspondiente.
 4. **Mejorar el acceso desde Home y el catálogo.** Cada fase muestra un resultado reconocible y una acción principal. El catálogo conserva visibles la búsqueda, los filtros y Cerrar al recorrerlo. La tarjeta que necesita un código o permiso lo comunica antes de entrar. Debe poder completarse el paso previsto en ES y EN, con teclado y toque. El Asistente queda accesible sin tapar controles. Usar imágenes reales del producto en las fichas donde ayudan a entender la salida.
 
 **Evidencia para Codex.** Publicar cortes revisables en rama propia, con base, SHA, árbol, Preview, antes y después, resultados dirigidos y CI de la cabeza. Reproducir cada fallo, corregirlo y repetir la prueba hasta acreditarlo. Presentar los recorridos al mismo tamaño y con el mismo proyecto para que se pueda comparar. Codex repite en Windows y audita la composición y el acceso. La promoción de Production, #44 del informe, sigue pendiente de autorización de un SHA exacto.
 
 **Paisaje urbano.** El informe menciona rodajes A/B en curso y repetición de pruebas con Chromium correcto. Conservar ese trabajo en su rama y recuperar ZIP, fotogramas y logs si están accesibles antes de repetir render. Su progreso, compatibilidad con Paleta y Fachada y aceptación siguen el [encargo de entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm). Se acredita con sus propios MP4 y SHA.
+
+#### Panel de Presentación 3D
+
+**8 de diciembre de 2026 · Diseño acordado con Juanma. Implementación y validación pendientes.** Cambiar el panel de **Presentación 3D** en la ruta «Presentar mi vivienda» → «Iniciar presentación». Blueprint y Despiece son la referencia visual. El profesional reconoce la misma jerarquía, los mismos códigos de selección y las acciones equivalentes en los mismos lugares. Los controles propios de Presentación le permiten elegir qué enseñar, recorrer el proyecto y preparar la vista para el cliente.
+
+**Punto de partida.** En la captura del profesional, la columna derecha mezcla el estado de la vista previa, dos contadores, la selección de estancias, el aspecto del 3D, las descargas, las observaciones y el Asistente. «Capas de contexto» queda fuera de esa columna. Recuperar la candidata móvil citada en este relevo, comprobar si hay avances posteriores y abrir la presentación de una vivienda con «Vista general» y «Dormitorio principal». [Panel actual](https://github.com/Juanmaes83/floorplan-3d/blob/8f1571f035c01519d8864156a2319acc5917ce98/js/presentation-ui.js) · [Estructura de Blueprint y Despiece](https://github.com/Juanmaes83/floorplan-3d/blob/8f1571f035c01519d8864156a2319acc5917ce98/bpdp/runtime/shell.js)
+
+**Escritorio.** Sustituir la columna permanente por esta distribución, con los mismos códigos visuales de botones, estados activos y paneles que los otros visores.
+
+```text
+← Volver a editar     Presentación 3D                    Capas   Vídeo   ⋯ Más
+
+[Plano ▾]
+                                MAQUETA
+
+          [‹]  [Vista general · 1 de 2 ▾]  [›]     [Preparar esta vista]
+```
+
+| Zona | Comportamiento esperado |
+| --- | --- |
+| **Cabecera** | «Volver a editar» ocupa el extremo izquierdo y conserva el retorno al contexto de origen. «Capas» abre las capas de contexto existentes. «Vídeo» abre el selector actual del recorrido, con sus modos y la apertura «De los dibujos a la maqueta» cuando sea compatible. |
+| **Lienzo** | La maqueta se centra y aprovecha el espacio liberado. «Plano» pliega o despliega el minimapa arriba a la izquierda. Los paneles auxiliares aparecen al abrirlos. |
+| **Barra inferior** | El selector muestra la vista activa y un único contador. La lista agrupa las vistas por planta cuando hay varias. Las flechas recorren el mismo orden y reflejan los extremos. «Preparar esta vista» abre el Render existente para la vista, planta y revisión activas, con Captura, Escena para Blender e Imagen con IA. |
+| **Más** | Mostrar primero «Ajustar vista» con Luz y Sombras. Después, «Guardar PNG», «Compartir imagen», «Añadir observación» y «Descargar vistas y proyecto editable (ZIP)». El Asistente se abre desde este menú cuando se solicita. Las acciones de imagen u observación actúan sobre la vista activa. El ZIP se identifica como material de trabajo. |
+
+**Vista previa.** La barra de exploración da paso a `Vista previa · 1 de 2` y **«Detener vista previa»** como acción principal. El contador avanza con el recorrido y detenerlo, también con Escape, devuelve la barra de exploración. Desde ahí se puede abrir «Vídeo» para grabar el recorrido o «Preparar esta vista» para trabajar con la imagen. La grabación real se identifica como **«Grabando vídeo…»**, con su progreso. [Flujo de vídeo](https://github.com/Juanmaes83/floorplan-3d/blob/8f1571f035c01519d8864156a2319acc5917ce98/js/tour-video-ui.js) · [Flujo de Render](https://github.com/Juanmaes83/floorplan-3d/blob/8f1571f035c01519d8864156a2319acc5917ce98/js/render-flow-ui.js)
+
+**Móvil.** Mantener «Volver», «Capas», «Vídeo» y «Más» en la cabecera. En vertical, la barra inferior tiene dos filas. Arriba van las flechas y el selector. Abajo, «Preparar esta vista» ocupa el ancho disponible. En horizontal se recupera una sola fila. El selector y «Más» abren sus propias listas desplazables. La maqueta queda visible y todos los botones principales quedan enteros y pulsables en las dos orientaciones.
+
+**Criterio de aceptación.** En escritorio, móvil vertical y móvil horizontal, un profesional que ya haya usado Blueprint o Despiece debe poder pasar de «Vista general» a «Dormitorio principal», abrir Render y volver a la misma estancia, planta y vista. A continuación previsualiza el recorrido, lo detiene y encuentra dónde grabarlo. Comprobar la diferencia entre ambos estados, la selección por planta, el retorno a la vista o al capítulo correcto y el espacio útil del lienzo. Acreditar con el mismo proyecto y tamaño antes y después, con toque y teclado y en ES y EN. Guardar la Preview, el SHA y los resultados en el relevo de esta misma fila para la auditoría G7 de Codex.
 
 ## 6. Fase 3 · desarrollos previstos pero no disponibles como producto terminado
 
@@ -352,6 +382,8 @@ Las referencias de cada fila apuntan al material de recuperación o a las prueba
 **5 de diciembre, v1.0.30.** Se incorporó al Documento Maestro el inventario completo de la auditoría anterior y se registraron los accesos del profesional y las pruebas de salida de cada corte. La CI manual de ambas candidatas terminó en verde. La revisión de disponibilidad se basa en código, metadatos de despliegue y expedientes identificados, con aceptación física limitada a las pruebas registradas. Queda por hacer el piloto sobre el SHA y entorno elegidos.
 
 **8 de diciembre · actualización de v1.0.30.** Se añadió a §5 el encargo de entorno urbano para «Desde el paisaje», su arranque para Claude Code con las capacidades integradas y el enlace al ZIP de Blosm publicado en el laboratorio privado. La base actual del encargo ya incluye #345 y #344. Las tablas de estado del 5 de diciembre conservan el corte de su comprobación.
+
+**8 de diciembre · Panel de Presentación 3D.** Se añadió a §5 el diseño acordado para escritorio y móvil, su relación con Blueprint y Despiece, el reparto de acciones y los criterios para validar el recorrido desde la selección de una estancia hasta Render y Vídeo.
 
 ### Al cerrar una fila
 
