@@ -248,3 +248,30 @@ test('Dibujo vivo (demo) 360×740: elegir estancias y ambientación antes de ver
     assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);assert.deepEqual(errors,[]);
   }finally{await ctx.close();}
 });
+
+// ── #48 · Elegir una estancia en Blueprint 3D y Despiece 3D (Capas › Estancia), sobre la vivienda de ejemplo. ──
+for(const [demo,label,q] of [['blueprint','Blueprint 3D',''],['despiece','Despiece 3D','&escena=rubik-real']])
+test(`${label} (demo) 360×740: elegir una estancia la aísla y la encuadra; «Toda la vivienda» lo deshace`,{timeout:240000},async()=>{
+  const {ctx,p,errors}=await page({width:360,height:740});
+  try{
+    await p.goto(env.base+'bpdp/?demo='+demo+q);await p.waitForFunction(()=>!!(window.BPDP?.app&&document.getElementById('bpdpDemoAction')),null,{timeout:180000});await p.waitForTimeout(600);
+    await p.locator('.top [data-a="layers"]').tap();await p.locator('.drawer [data-room]').first().waitFor();
+    const names=await p.locator('.drawer [data-room]').allTextContents();
+    assert.equal(names[0],'Toda la vivienda');assert.ok(names.length>=10,names.join('|'));assert.ok(names.every(n=>n&&!CJK.test(n)),'nombres visibles sin chino');
+    const kitchen=p.locator('.drawer [data-room]',{hasText:/^Cocina$/});await kitchen.scrollIntoViewIfNeeded();await kitchen.tap();
+    const r=await p.evaluate(()=>{const A=window.BPDP.app,S=window.BPDP.studio,id=A.state.room,iso=S.state.isolate,keys=A.roomKeys(id),M=S.model,cv=S.canvas.getBoundingClientRect();
+      let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const k of keys){const c=M.byKey.get(k);for(const cx of [c.bounds.min[0],c.bounds.max[0]])for(const cy of [c.bounds.min[1],c.bounds.max[1]])for(const cz of [c.bounds.min[2],c.bounds.max[2]]){const s=S.project([cx,cy,cz]);x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y);}}
+      return {id,type:iso?.type,size:iso?.keys?.size,keys:keys.length,pressed:document.querySelector('.drawer [data-room][aria-pressed="true"]')?.textContent,caption:document.querySelector('.caption').textContent,fill:Math.max((x1-x0)/cv.width,(y1-y0)/cv.height),inside:x0>=-2&&y0>=-2&&x1<=cv.width+2&&y1<=cv.height+2};});
+    assert.ok(r.id,'estancia elegida');assert.equal(r.type,'keys');assert.equal(r.size,r.keys);assert.ok(r.keys>=5&&r.keys<40,`piezas de la cocina (${r.keys})`);
+    assert.equal(r.pressed,'Cocina');assert.match(r.caption,/^Estancia: Cocina/);
+    await p.locator('.top [data-a="layers"]').tap();await p.waitForTimeout(900);
+    const f=await p.evaluate(()=>{const A=window.BPDP.app,S=window.BPDP.studio,keys=A.roomKeys(A.state.room),M=S.model,cv=S.canvas.getBoundingClientRect();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(const k of keys){const c=M.byKey.get(k);for(const cx of [c.bounds.min[0],c.bounds.max[0]])for(const cy of [c.bounds.min[1],c.bounds.max[1]])for(const cz of [c.bounds.min[2],c.bounds.max[2]]){const s=S.project([cx,cy,cz]);x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y);}}
+      return {fill:Math.max((x1-x0)/cv.width,(y1-y0)/cv.height)};});
+    assert.ok(f.fill>=0.4,`la estancia llena el lienzo (${(f.fill*100).toFixed(0)} %)`);
+    await shot(p,`${demo}-estancia-360x740.png`);
+    await p.locator('.top [data-a="layers"]').tap();const all=p.locator('.drawer [data-room=""]');await all.scrollIntoViewIfNeeded();await all.tap();
+    assert.deepEqual(await p.evaluate(()=>[window.BPDP.app.state.room,window.BPDP.studio.state.isolate,document.querySelector('.caption').textContent]),[null,null,'']);
+    assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);assert.deepEqual(errors,[]);
+  }finally{await ctx.close();}
+});

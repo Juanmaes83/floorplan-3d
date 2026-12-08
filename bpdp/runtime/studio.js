@@ -191,7 +191,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   // ── estado de presentación: visibilidad, aislamiento, selección, ensamblaje, crecimiento, recortes ──
   function refreshVisibility() {
     for (const c of model.components) { const g = groups.get(c.key);
-      const iso = state.isolate; const inIso = !iso || (iso.type === 'system' ? c.system === iso.id : iso.type === 'level' ? c.level === iso.id : c.key === iso.id);
+      const iso = state.isolate; const inIso = !iso || (iso.type === 'system' ? c.system === iso.id : iso.type === 'level' ? c.level === iso.id : iso.type === 'keys' ? iso.keys.has(c.key) : c.key === iso.id);
       g.visible = state.visible[c.system] !== false && !state.hidden.has(c.key) && inIso;
       const sel = state.selected === c.key, hl = state.highlight.has(c.key);
       for (const ch of g.children) { if (ch.isLineSegments) { ch.material = sel || hl ? selMat() : SOFT.has(c.system) ? softEdge(state.style) : edgeMat(state.style); }

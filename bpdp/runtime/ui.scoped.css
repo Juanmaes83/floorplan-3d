@@ -176,3 +176,5 @@
 
 /* Revisión móvil: el grupo de acciones de la barra superior no altera la maquetación de la capa sobre RUBIK. */
 .bpdp-host .top .acts{display:contents}
+.bpdp-host .bpdp-rooms{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.bpdp-host .bpdp-rooms .btn{min-height:40px}

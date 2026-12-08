@@ -8,6 +8,7 @@ on:
       - 'css/**'
       - 'index.html'
       - 'tests/bpdp-*.browser.test.cjs'
+      - 'tests/bpdp-estancia.test.cjs'
       - '.github/workflows/bpdp-browser.yml'
 permissions:
   contents: read
@@ -29,6 +30,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.0'
+      - name: Room selection model (unit)
+        if: matrix.suite == 'candidate'
+        run: node --test tests/bpdp-estancia.test.cjs
       - name: Install browser and video validation tools
         run: |
           npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1

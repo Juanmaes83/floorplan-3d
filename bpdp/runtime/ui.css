@@ -198,3 +198,5 @@ a.btn{text-decoration:none;color:inherit}
  .demo-bar #bpdpDemoHome{display:none}
  .dock .btn,.dock .seg .btn{min-height:34px}
 }
+.bpdp-rooms{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.bpdp-rooms .btn{min-height:40px}

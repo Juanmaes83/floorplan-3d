@@ -7,6 +7,7 @@
 import { exportMp4, videoModal, sheetModal, titleBlock, pngConDensidad, escalaQueCabe, cajaGirada, solapa } from './outputs.js';
 import * as HERO from './hero-firma.js';
 import * as REV from './revision.js';
+import * as ROOM from './estancia.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = () => window.RubikBpdpEvidence;
 const INTENTS = [['clean', 'Visual limpio'], ['spaces', 'Espacios'], ['measure', 'Medición'], ['inspect', 'Inspeccionar'], ['present', 'Presentar']];
@@ -29,7 +30,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   const bp = window.RubikBlueprintCore.build({ project: P, Core, revision: pkg.revision, displayName: (n, t) => names[n] || n, sources: [] });
   const itemById = new Map(bp.items.map(i => [i.id, i]));
   // Estado de la experiencia (se conserva al cambiar de vista o intención).
-  const st = { intent: 'clean', view: 'axon', level: synthetic ? 'L0' : null, elev: 'elev-s', secAxis: 'z', secPos: 0, measure: 'perimeter', selected: null, panel: null, film: null };
+  const st = { intent: 'clean', view: 'axon', level: synthetic ? 'L0' : null, elev: 'elev-s', secAxis: 'z', secPos: 0, measure: 'perimeter', selected: null, panel: null, film: null, room: null };
   shell.app.dataset.theme = 'paper'; S.applyStyle('blueprint');
   const TOTAL = FILM + (HERO.available() ? HERO.FIRMA_S() : 0), reduced = () => !exporting && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   // El MP4 es un entregable para el cliente: siempre lleva la versión cinematográfica completa (órbita y aparición escalonada).
@@ -96,16 +97,26 @@ export function mountBlueprint(shell, S, { onBack }) {
   S.controls.addEventListener('change', () => drawAnnotations());
   // ── vistas ──
   const levelBox = () => { if (!synthetic || !st.level) return S.bbox; const b = new (S.bbox.constructor)(); for (const c of M.components) if (c.level === st.level || (st.view === 'plan' && c.system === 'foundation' && false)) { b.expandByPoint({ x: c.bounds.min[0], y: c.bounds.min[1], z: c.bounds.min[2] }); b.expandByPoint({ x: c.bounds.max[0], y: c.bounds.max[1], z: c.bounds.max[2] }); } return b.isEmpty() ? S.bbox : b; };
+  const ROOMS = ROOM.roomsOf(pkg); let roomCache = null, roomCap = false;
+  const roomSet = () => { if (roomCache?.id !== st.room) roomCache = { id: st.room, keys: ROOM.roomKeys(M, pkg, st.room) }; return roomCache.keys.size ? roomCache.keys : null; };
+  function roomCaption() { if (st.film || st.intent === 'inspect') return; const r = ROOMS.find(x => x.id === st.room);
+    if (r) { shell.caption.textContent = `Estancia: ${r.name}${['plan', 'axon'].includes(st.view) ? '' : ' (en sección y alzados se ve la vivienda entera)'}`; roomCap = true; }
+    else if (roomCap) { shell.caption.textContent = ''; roomCap = false; } }
+  function setRoom(id) { st.room = ROOMS.some(r => r.id === id) ? id : null; const r = ROOMS.find(x => x.id === st.room);
+    if (synthetic && r?.levelId) st.level = r.levelId; if (st.room && !['plan', 'axon'].includes(st.view)) st.view = 'plan'; applyView(); if (st.panel === 'layers') renderPanel(); }
   function applyView(animate = true) {
     const v = st.view; let pose;
-    S.setIsolate(synthetic && v === 'plan' && st.level ? { type: 'level', id: st.level } : null);
-    if (v === 'plan') { S.setClip({ plan: elevOf(st.level) + 1.2 }); pose = S.poseFor('plan', { box: levelBox() }); }
+    // #48 · estancia elegida: solo sus piezas, encuadradas (planta y axonometría); en sección y alzados, la vivienda entera.
+    const room = st.room && ['plan', 'axon'].includes(v) ? roomSet() : null;
+    S.setIsolate(room ? { type: 'keys', keys: room } : synthetic && v === 'plan' && st.level ? { type: 'level', id: st.level } : null);
+    const roomBox = room ? ROOM.boxOf(M, room, S.bbox.constructor) : null;
+    if (v === 'plan') { S.setClip({ plan: elevOf(st.level) + 1.2 }); pose = S.poseFor('plan', { box: roomBox || levelBox() }); }
     else if (v === 'section') { const b = S.bbox; if (!st.secPos) st.secPos = secDefault(st.secAxis);
       S.setClip({ section: { axis: st.secAxis, pos: st.secPos } }); pose = S.poseFor(st.secAxis === 'z' ? 'elev-s' : 'elev-e'); }
     else if (v === 'elev') { S.setClip({}); pose = S.poseFor(st.elev); }
-    else { S.setClip({}); pose = S.poseFor('axon'); }
+    else { S.setClip({}); pose = S.poseFor('axon', roomBox ? { box: roomBox } : undefined); }
     S.goTo(pose, animate ? 750 : 0).then(() => drawAnnotations());
-    renderCtx();
+    renderCtx(); roomCaption();
   }
   // ── barra contextual por intención/vista ──
   function renderCtx() {
@@ -139,6 +150,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     if (st.panel === 'layers') {
       D.innerHTML = `<header><h2>Capas</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar capas">✕</button></header><div class="body">
        ${M.systems.map(s => `<div class="layer"><input type="checkbox" id="ly-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="ly-${s.id}">${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''}</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.type === 'system' && S.state.isolate.id === s.id}">Aislar</button></div>`).join('')}
+       ${ROOMS.length ? ROOM.pickerHtml(ROOMS, st.room, esc) : ''}
        <h3>No modelado</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`;
       return;
     }
@@ -335,7 +347,8 @@ export function mountBlueprint(shell, S, { onBack }) {
     if (b.dataset.elev) { st.elev = b.dataset.elev; return applyView(); }
     if (b.dataset.sec) { st.secAxis = b.dataset.sec; st.secPos = 0; return applyView(); }
     if (b.dataset.meas) { st.measure = b.dataset.meas; renderCtx(); return drawAnnotations(); }
-    if (b.dataset.solo) { const cur = S.state.isolate; S.setIsolate(cur?.type === 'system' && cur.id === b.dataset.solo ? null : { type: 'system', id: b.dataset.solo }); return renderPanel(); }
+    if (b.dataset.room !== undefined) return setRoom(b.dataset.room);
+    if (b.dataset.solo) { st.room = null; roomCaption(); const cur = S.state.isolate; S.setIsolate(cur?.type === 'system' && cur.id === b.dataset.solo ? null : { type: 'system', id: b.dataset.solo }); return renderPanel(); }
     if (b.dataset.film === 'play') { if (!st.film) startFilm(); else { if (st.film.t >= TOTAL) st.film.t = 0; st.film.playing = !st.film.playing; st.film.last = performance.now(); } return; }
     if (b.dataset.film === 'restart' && st.film) { st.film.t = 0; st.film.playing = true; st.film.last = performance.now(); return; }
     if (b.dataset.film === 'video') return makeVideo();
@@ -359,10 +372,10 @@ export function mountBlueprint(shell, S, { onBack }) {
   // Durante la película se anotan las reservas, pero la cámara es la del guion.
   let lastRes = '';
   const fitUI = () => { const p = shell.reserves(S.canvas), r = S.canvas.getBoundingClientRect(), key = JSON.stringify([p, Math.round(r.width), Math.round(r.height)]);
-    if (key === lastRes) return; lastRes = key; S.setPadding(p); if (st.film) return; S.refit({ box: st.view === 'plan' ? levelBox() : S.bbox }); drawAnnotations(); };
+    if (key === lastRes) return; lastRes = key; S.setPadding(p); if (st.film) return; const rk = st.room && ['plan', 'axon'].includes(st.view) ? roomSet() : null; S.refit({ box: rk ? ROOM.boxOf(M, rk, S.bbox.constructor) : st.view === 'plan' ? levelBox() : S.bbox }); drawAnnotations(); };
   const offLayout = shell.onLayout(fitUI); fitUI();
   const api = { get state() { return { ...st, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, annotations: shell.state.annotations || 0 }; }, setIntent, makeVideo, makeSheet, buildSheet, buildVideo, dims: dimsFor, bp, filmApply, FILM, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
-    setView(v, o = {}) { Object.assign(st, o); st.view = v; applyView(false); }, select(key) { st.selected = key; S.setSelected(key); openPanel('inspect'); },
+    setView(v, o = {}) { Object.assign(st, o); st.view = v; applyView(false); }, setRoom, get rooms() { return ROOMS.map(r => ({ ...r })); }, roomKeys: id => [...ROOM.roomKeys(M, pkg, id)], select(key) { st.selected = key; S.setSelected(key); openPanel('inspect'); },
     unmount() { offLayout(); stopFilm(false); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); catcher.remove(); } };
   return api;
 }

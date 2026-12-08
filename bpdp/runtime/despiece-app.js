@@ -5,6 +5,7 @@
 import { exportMp4, videoModal, sheetModal, titleBlock, pngConDensidad } from './outputs.js';
 import * as HERO from './hero-firma.js';
 import * as REV from './revision.js';
+import * as ROOM from './estancia.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = () => window.RubikBpdpEvidence;
 const SW = { foundation: '#a7a29a', floors: '#d8ccb9', slab: '#bdb8b0', structure: '#8f8a82', walls: '#ebe5da', envelope: '#e2d8c8', partitions: '#f4f2ee', openings: '#2f3338', ceilings: '#f3f0ea', fixtures: '#e5d4a8', 'roof-structure': '#c59b6b', roof: '#d9d4cb', 'roof-finish': '#9c4f3b', finishes: '#c8a57c', furniture: '#bfae95' };
@@ -15,7 +16,7 @@ export function mountDespiece(shell, S, { onBack }) {
   // Nombre VISIBLE por el embudo de RUBIK (nunca en chino en ES/EN): RubikFinalCore.textoVisible vía HERO.nombreProyecto.
   const NOMBRE = HERO.nombreProyecto(pkg);
   const DUR = AS.DURATION;
-  const st = { autoFrame: true, frameDirty: false, intent: 'explore', A: 1, target: 1, from: 1, start: 0, playing: false, rate: 1, dir: 1, selected: null, sys: null, panel: null, film: null, freeCam: false, style: 'archviz' };
+  const st = { autoFrame: true, frameDirty: false, intent: 'explore', A: 1, target: 1, from: 1, start: 0, playing: false, rate: 1, dir: 1, selected: null, sys: null, panel: null, film: null, freeCam: false, style: 'archviz', room: null };
   shell.app.dataset.theme = 'studio'; S.applyStyle('archviz');
   // Guion de 15 s (anexo 8) + fase de firma del HERO FINAL común (misma duración y mismo pintado que el resto de vídeos de RUBIK).
   const TOTAL = DUR + (HERO.available() ? HERO.FIRMA_S() : 0), reduced = () => !exporting && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -46,8 +47,15 @@ export function mountDespiece(shell, S, { onBack }) {
   let lt = 0; const renderLegendThrottled = () => { const n = performance.now(); if (n - lt > 120) { lt = n; renderLegend(); } };
   // Encuadre de exploración: interpola entre la casa montada y la separada según A (se desactiva si el usuario orbita).
   let EXP = null;
-  function frameExplore() { if (!EXP) { const box0 = new (S.bbox.constructor)(); for (const c of M.components) { const o = AS.offset(c.key, 0); box0.expandByPoint({ x: c.bounds.min[0] + o[0], y: c.bounds.min[1] + o[1], z: c.bounds.min[2] + o[2] }); box0.expandByPoint({ x: c.bounds.max[0] + o[0], y: c.bounds.max[1] + o[1], z: c.bounds.max[2] + o[2] }); }
-      EXP = { a: S.poseFor('hero', { margin: 1.25 }), b: S.poseFor('hero', { box: box0, margin: 1.12 }) }; }
+  // #48 · estancia elegida (Capas › Estancia): solo sus piezas, con el encuadre de exploración calculado sobre ellas.
+  const ROOMS = ROOM.roomsOf(pkg); let roomCache = null, roomCap = false;
+  const roomSet = () => { if (!st.room) return null; if (roomCache?.id !== st.room) roomCache = { id: st.room, keys: ROOM.roomKeys(M, pkg, st.room) }; return roomCache.keys.size ? roomCache.keys : null; };
+  const framed = () => { const k = roomSet(); return k ? M.components.filter(c => k.has(c.key)) : M.components; };
+  function roomCaption() { if (st.film) return; const r = ROOMS.find(x => x.id === st.room); if (r) { shell.caption.textContent = `Estancia: ${r.name}`; roomCap = true; } else if (roomCap) { shell.caption.textContent = ''; roomCap = false; } }
+  function setRoom(id) { st.room = ROOMS.some(r => r.id === id) ? id : null; const k = roomSet(); st.sys = null; S.setHighlight([]); S.setIsolate(k ? { type: 'keys', keys: k } : null);
+    EXP = null; st.autoFrame = true; st.frameDirty = false; frameExplore(); roomCaption(); renderLegend(); renderCtx(); if (st.panel === 'layers') renderPanel(); }
+  function frameExplore() { if (!EXP) { const box0 = new (S.bbox.constructor)(), k = roomSet(); for (const c of framed()) { const o = AS.offset(c.key, 0); box0.expandByPoint({ x: c.bounds.min[0] + o[0], y: c.bounds.min[1] + o[1], z: c.bounds.min[2] + o[2] }); box0.expandByPoint({ x: c.bounds.max[0] + o[0], y: c.bounds.max[1] + o[1], z: c.bounds.max[2] + o[2] }); }
+      EXP = { a: S.poseFor('hero', k ? { box: ROOM.boxOf(M, k, S.bbox.constructor), margin: 1.25 } : { margin: 1.25 }), b: S.poseFor('hero', { box: box0, margin: 1.12 }) }; }
     S.applyPose(S.blendPose(EXP.a, EXP.b, 1 - st.A)); }
   S.controls.addEventListener('start', () => { st.autoFrame = false; });
   // ── película: guion de 15 s sobre el mismo sistema (A(t) + cámara RubikShotTimeline) ──
@@ -97,6 +105,7 @@ export function mountDespiece(shell, S, { onBack }) {
     const D = shell.drawer;
     if (st.panel === 'layers') { D.innerHTML = `<header><h2>Capas</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar capas">✕</button></header><div class="body">
       ${M.systems.map(s => `<div class="layer"><input type="checkbox" id="dl-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="dl-${s.id}"><span class="sw" style="display:inline-block;background:${SW[s.id]};width:10px;height:10px;border-radius:2px;margin-right:6px"></span>${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''} · ${s.meshes} mallas</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.id === s.id}">Aislar</button></div>`).join('')}
+      ${ROOMS.length ? ROOM.pickerHtml(ROOMS, st.room, esc) : ''}
       <h3>Recuento honesto</h3><dl class="rows"><dt>Elementos del proyecto</dt><dd>${M.summary.canonicalEntities}</dd><dt>Piezas del despiece</dt><dd>${M.summary.components}</dd><dt>Piezas auxiliares (sin entidad)</dt><dd>${M.summary.auxiliary}</dd><dt>Mallas visuales</dt><dd>${M.summary.visualMeshes}</dd></dl>
       <h3>No modelado</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`; return; }
     const c = st.selected && M.byKey.get(st.selected); if (!c) { closePanel(); return; }
@@ -168,7 +177,7 @@ export function mountDespiece(shell, S, { onBack }) {
   }
   // ── eventos ──
   function setIntent(k) { st.intent = k; shell.dock.querySelectorAll('[data-intent]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.intent === k)));
-    if (k === 'film') { closePanel(); startFilm(); } else { stopFilm(); st.autoFrame = true; st.frameDirty = true; } renderCtx(); renderLegend(); }
+    if (k === 'film') { closePanel(); if (st.room) { S.setIsolate(null); roomCap = false; } startFilm(); } else { stopFilm(); st.autoFrame = true; st.frameDirty = true; if (st.room) { const r = st.room; st.room = null; setRoom(r); } } renderCtx(); renderLegend(); }
   shell.app.addEventListener('click', onClick); shell.app.addEventListener('input', onInput); window.addEventListener('keydown', onKey, true);
   function onClick(e) {
     const b = e.target.closest('button'); if (!b || shell.app.querySelector('.modal')?.contains(b)) return; const a = b.dataset.a;
@@ -178,11 +187,12 @@ export function mountDespiece(shell, S, { onBack }) {
         const { canvas, restore } = S.renderAt(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(canvas, 0, 0, w, h); restore(); S.setAssembly(save.A); st.A = save.A; S.applyPose(save.pose); st.freeCam = save.free; return c; },
       onChange: () => { FIRMA = HERO.firma(pkg, 'despiece', { synthetic }); } });
     if (a === 'style') { st.style = st.style === 'archviz' ? 'blueprint' : 'archviz'; S.applyStyle(st.style); shell.app.dataset.theme = st.style === 'archviz' ? 'studio' : 'paper'; b.setAttribute('aria-pressed', String(st.style === 'blueprint')); return; }
-    if (a === 'isolate') { const cur = S.state.isolate; S.setIsolate(cur?.id === st.sys ? null : { type: 'system', id: st.sys }); return renderCtx(); }
-    if (a === 'isolate-sel') { const cur = S.state.isolate; S.setIsolate(cur?.id === st.selected ? null : { type: 'component', id: st.selected }); return; }
+    if (a === 'isolate') { st.room = null; roomCaption(); const cur = S.state.isolate; S.setIsolate(cur?.id === st.sys ? null : { type: 'system', id: st.sys }); return renderCtx(); }
+    if (a === 'isolate-sel') { st.room = null; roomCaption(); const cur = S.state.isolate; S.setIsolate(cur?.id === st.selected ? null : { type: 'component', id: st.selected }); return; }
     if (b.dataset.intent) return setIntent(b.dataset.intent);
     if (b.dataset.sys) { st.sys = st.sys === b.dataset.sys ? null : b.dataset.sys; S.setHighlight(st.sys ? M.systems.find(s => s.id === st.sys).components : []); renderLegend(); return renderCtx(); }
-    if (b.dataset.solo) { const cur = S.state.isolate; S.setIsolate(cur?.id === b.dataset.solo ? null : { type: 'system', id: b.dataset.solo }); return renderPanel(); }
+    if (b.dataset.room !== undefined) return setRoom(b.dataset.room);
+    if (b.dataset.solo) { st.room = null; roomCaption(); const cur = S.state.isolate; S.setIsolate(cur?.id === b.dataset.solo ? null : { type: 'system', id: b.dataset.solo }); return renderPanel(); }
     if (b.dataset.sepgo) { const g = b.dataset.sepgo;
       // «Invertir» a mitad cambia el sentido desde el estado actual (sin salto); el botón principal en marcha pausa.
       if (g === 'reverse') return animateTo(st.target > .5 ? 0 : 1); if (g !== 'reset' && st.playing) { st.playing = false; return renderCtx(); } if (g === 'reset') { st.autoFrame = true; st.frameDirty = true; st.playing = false; S.setIsolate(null); S.setHighlight([]); st.sys = null; S.setAssembly(1); st.A = 1; st.target = 1; renderLegend(); syncSlider(); return renderCtx(); }
@@ -201,17 +211,17 @@ export function mountDespiece(shell, S, { onBack }) {
   function onKey(e) { if (shell.app.querySelector('.modal')) return;
     if (e.key === 'Escape') { e.preventDefault(); back(); }
     if ((e.key === ' ' || e.key === 'Enter') && !/INPUT|BUTTON/.test(e.target.tagName)) { e.preventDefault(); if (st.film) { st.film.playing = !st.film.playing; st.film.last = performance.now(); } else animateTo(st.target > .5 ? 0 : 1); } }
-  function back() { if (st.panel) { closePanel(); st.selected = null; S.setSelected(null); return; } if (st.intent !== 'explore') return setIntent('explore'); if (st.sys) { st.sys = null; S.setHighlight([]); S.setIsolate(null); renderLegend(); return renderCtx(); } onBack(); }
+  function back() { if (st.panel) { closePanel(); st.selected = null; S.setSelected(null); return; } if (st.intent !== 'explore') return setIntent('explore'); if (st.sys) { st.sys = null; S.setHighlight([]); S.setIsolate(roomSet() ? { type: 'keys', keys: roomSet() } : null); renderLegend(); return renderCtx(); } if (st.room) return setRoom(null); onBack(); }
   S.goTo(S.poseFor('hero', { margin: 1.25 }), 0); renderLegend(); renderCtx();
   // BD-03/04: el encuadre sigue a las reservas MEDIDAS (barra, dock, cajón, leyenda). En exploración automática se recalculan
   // las dos poses (montada y separada); si el usuario orbitó, se reencuadra su vista con la caja real de las piezas en A.
-  const boxAtA = A => { const bx = new (S.bbox.constructor)(); for (const c of M.components) { const o = AS.offset(c.key, A); bx.expandByPoint({ x: c.bounds.min[0] + o[0], y: c.bounds.min[1] + o[1], z: c.bounds.min[2] + o[2] }); bx.expandByPoint({ x: c.bounds.max[0] + o[0], y: c.bounds.max[1] + o[1], z: c.bounds.max[2] + o[2] }); } return bx; };
+  const boxAtA = A => { const bx = new (S.bbox.constructor)(); for (const c of framed()) { const o = AS.offset(c.key, A); bx.expandByPoint({ x: c.bounds.min[0] + o[0], y: c.bounds.min[1] + o[1], z: c.bounds.min[2] + o[2] }); bx.expandByPoint({ x: c.bounds.max[0] + o[0], y: c.bounds.max[1] + o[1], z: c.bounds.max[2] + o[2] }); } return bx; };
   let lastRes = '';
   const fitUI = () => { const p = shell.reserves(S.canvas), r = S.canvas.getBoundingClientRect(), key = JSON.stringify([p, Math.round(r.width), Math.round(r.height)]);
     if (key === lastRes) return; lastRes = key; S.setPadding(p); EXP = null; if (st.film) return;
     if (st.autoFrame) { st.frameDirty = false; frameExplore(); } else S.refit({ box: boxAtA(st.A), margin: 1.12 }); };
   shell.watch(legend); const offLayout = shell.onLayout(fitUI); fitUI();
-  return { get state() { return { intent: st.intent, A: st.A, playing: st.playing, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, rate: st.rate, dir: st.dir, selected: st.selected, sys: st.sys, freeCam: st.freeCam, style: st.style }; },
-    setIntent, makeVideo, makeSheet, buildSheet, buildVideo, filmApply, animateTo, DUR, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
+  return { get state() { return { intent: st.intent, A: st.A, playing: st.playing, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, rate: st.rate, dir: st.dir, selected: st.selected, sys: st.sys, freeCam: st.freeCam, style: st.style, room: st.room }; },
+    setIntent, makeVideo, makeSheet, buildSheet, buildVideo, filmApply, animateTo, DUR, TOTAL, setRoom, get rooms() { return ROOMS.map(r => ({ ...r })); }, roomKeys: id => [...ROOM.roomKeys(M, pkg, id)], get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
     unmount() { offLayout(); stopFilm(); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); legend.remove(); } };
 }
