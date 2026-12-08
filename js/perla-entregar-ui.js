@@ -126,9 +126,24 @@
   ['hero','tools',A,['Personalización HERO FINAL','HERO FINAL customisation','HERO FINAL 定制'],['El cierre de tus entregas, en Mi estudio.','The closing of your deliveries, in My studio.','在“我的事务所”中设置交付收尾。'],'—',['Ninguno.','None.','无。'],{label:['Personalizar en Mi estudio','Customise in My studio','在我的事务所中定制'],run:()=>route('studio-hero')?.click(),enabled:()=>!!route('studio-hero')},()=>stateOf('studio-hero'),[]],
   ['identidad','tools',A,['Identidad de la entrega','Delivery identity','交付身份'],['La firma con la que salen tus documentos.','The signature your documents carry.','文件所带的签名。'],'—',['Ninguno.','None.','无。'],{label:['Configurar Mi estudio','Set up My studio','设置我的事务所'],run:()=>route('studio')?.click(),enabled:()=>!!route('studio')},()=>stateOf('studio'),[]]];
  const GROUPS=()=>[['docs',tx('Documentación profesional','Professional documentation','专业文档')],['img',tx('Imágenes y render','Images and render','图像与渲染')],['anim',tx('Presentaciones y animaciones','Presentations and animations','演示与动画')],['cli',tx('Para tu cliente','For your client','给客户')],['work',tx('Exportaciones de trabajo','Working exports','工作导出')],['tools',tx('Herramientas y accesos (no son salidas)','Tools and access points (not outputs)','工具与入口（非输出）')]];
+ // MV-4 · rótulo corto de cada filtro (el nombre completo del grupo va en el título del botón).
+ const CHIP=()=>({docs:tx('Documentos','Documents','\u6587\u6863'),img:tx('Imágenes','Images','\u56fe\u50cf'),anim:tx('Presentaciones','Presentations','\u6f14\u793a'),cli:tx('Cliente','Client','\u5ba2\u6237'),work:tx('Exportar','Export','\u5bfc\u51fa'),tools:tx('Herramientas','Tools','\u5de5\u5177')});
+ // Lo que hace falta ANTES de entrar (código o permiso), a la vista en la ficha y leído con su acción.
+ const NEEDS={'render-ia':['Necesita el código de Render IA','Needs the Render AI code','\u9700\u8981 AI \u6e32\u67d3\u4ee3\u7801'],
+  enlace:['Necesita tu permiso y el código de publicación','Needs your permission and the publishing code','\u9700\u8981\u4f60\u7684\u8bb8\u53ef\u548c\u53d1\u5e03\u4ee3\u7801']};
+ // Imágenes reales del producto (las mismas portadas del índice; procedencia en assets/delivery/perla y assets/welcome).
+ // Solo donde enseñan la salida: sin imagen para lo que no tiene una captura fiel (Render IA, DXF, JSON, PNG del plano…).
+ const PP='assets/delivery/perla/',BW='assets/welcome/';
+ const PIC={superficies:[PP+'d1-ficha.jpg',1],lamina:[PP+'d2-lamina.jpg',1],dossier:[PP+'d3-dossier.jpg',1],
+  'bp-lamina':[BW+'demo-blueprint-3d.webp'],'dp-lamina':[BW+'demo-despiece-3d.webp'],vistas:[PP+'vista-salon.jpg'],moodboard:[PP+'p5-material-board.jpg',1],
+  presentacion:[PP+'vista-general.jpg'],video:[PP+'fase-recorrer.jpg'],'bp-visor':[BW+'demo-blueprint-3d.webp'],'dp-visor':[BW+'demo-despiece-3d.webp'],
+  'bp-video':[BW+'demo-blueprint-3d.webp'],'dp-video':[BW+'demo-despiece-3d.webp'],evolucion:[PP+'demo-evolucion.jpg'],
+  'archivo-cliente':[PP+'p7-archivo-cliente.jpg',1],visita:[PP+'fase-recorrer.jpg'],blender:[PP+'t1-render-cycles.jpg'],
+  e3:[PP+'d5-entregables.jpg',1],presupuesto:[PP+'s1-presupuesto.jpg',1],observaciones:[PP+'s2-observaciones.jpg',1],
+  'revision-render':[PP+'t1-render-cycles.jpg'],comparar:[PP+'p10-historia.jpg'],hero:[PP+'fase-hero.jpg']};
  window.FloorPlanPerlaCatalog=Object.freeze({entries:()=>CAT().map(([id,g,kind,name,que,format,req])=>({id,group:g,kind,name:T(name),format:T(format),requirements:T(req)}))});
 
- let catOpen=false,catFocus=null;
+ let catOpen=false,catFocus=null,catQuery='',catGroup='';
  function buildCatalog(index){
   let toggle=$('#perlaCatToggle'),panel=$('#perlaCatalog');
   const count=index.querySelector(':scope>.professional-count');
@@ -139,6 +154,35 @@
   if(!panel){panel=el('div','perla-catalog');panel.setAttribute('role','region');panel.id='perlaCatalog';panel.setAttribute('aria-labelledby','perlaCatTitle');}
   if(panel.previousElementSibling!==toggle)toggle.after(panel);
   function signature(items){return [catOpen,L(),...items.map(e=>{let s='',on=true;try{s=e[8]()||'';}catch{}try{on=e[7].enabled?e[7].enabled():true;}catch{on=false;}return e[0]+'|'+s+'|'+on;})].join('\n');}
+  // MV-4 · el catálogo conserva a la vista la búsqueda, los filtros y «Cerrar» mientras se recorre (barra fija), dice ANTES de
+  // entrar qué ficha necesita un código o un permiso y enseña la salida con una imagen real del producto donde ayuda.
+  // La barra no se repinta con el catálogo: el texto de búsqueda y el foco sobreviven a los repintados de estado.
+  function bar(){let b=panel.querySelector(':scope>.perla-cat-bar');if(b){b._label();return b;}
+   b=el('div','perla-cat-bar',panel);b.setAttribute('role','search');
+   const lab=el('label','perla-cat-search',b);const lt=el('span','perla-cat-search-label',lab);const q=el('input',undefined,lab);q.type='search';q.id='perlaCatSearch';q.value=catQuery;q.autocomplete='off';
+   q.oninput=()=>{catQuery=q.value;filter(true);};
+   const close=el('button','btn perla-cat-close',b);close.type='button';close.id='perlaCatClose';close.setAttribute('aria-controls','perlaCatalog');
+   close.onclick=()=>{catOpen=false;paint(true);toggle.focus({preventScroll:false});toggle.scrollIntoView({block:'nearest'});};
+   const chips=el('div','perla-cat-filters',b);chips.setAttribute('role','group');
+   const res=el('p','perla-cat-results',b);res.setAttribute('aria-live','polite');
+   b._label=()=>{lt.textContent=tx('Buscar en el catálogo','Search the catalogue','\u641c\u7d22\u76ee\u5f55');q.placeholder=tx('PDF, vídeo, cliente…','PDF, video, client…','PDF\u3001\u89c6\u9891\u3001\u5ba2\u6237…');
+    close.textContent=tx('Cerrar catálogo','Close catalogue','\u5173\u95ed\u76ee\u5f55');chips.setAttribute('aria-label',tx('Filtrar por tipo','Filter by type','\u6309\u7c7b\u578b\u7b5b\u9009'));
+    chips.replaceChildren();for(const[g,gname]of[['',tx('Todo','All','\u5168\u90e8')],...GROUPS()]){const c=el('button','perla-cat-chip',chips,g?CHIP()[g]||gname:gname);c.type='button';c.dataset.catFilter=g;if(g)c.title=gname;
+     c.setAttribute('aria-pressed',String(catGroup===g));c.onclick=()=>{catGroup=g;for(const x of chips.children)x.setAttribute('aria-pressed',String(x===c));filter(true);};}};
+   b._label();stick();return b;}
+  // La barra se fija al borde visible del área con scroll (Entregar tiene relleno arriba: sin esto, las fichas asomarían encima).
+  function stick(){const b=panel.querySelector(':scope>.perla-cat-bar'),sc=ws();if(!b||!sc)return;b.style.top=-(parseFloat(getComputedStyle(sc).paddingTop)||0)+'px';}
+  if(!buildCatalog._resize){buildCatalog._resize=1;addEventListener('resize',()=>$('#perlaCatalog')?._stick?.());}
+  panel._stick=stick;
+  const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  function filter(user){const body=panel.querySelector(':scope>.perla-cat-body');if(!body)return;const words=norm(catQuery).split(/\s+/).filter(Boolean);let n=0;
+   for(const sec of body.querySelectorAll('.perla-cat-group')){let any=false;
+    for(const it of sec.querySelectorAll('.perla-cat-item')){const hay=it._text||'';const ok=(!catGroup||sec.dataset.catGroup===catGroup)&&words.every(w=>hay.includes(w));it.hidden=!ok;if(ok){any=true;n++;}}
+    sec.hidden=!any;}
+   const res=panel.querySelector('.perla-cat-results');if(res)res.textContent=n?tx(`${n} resultados`,`${n} results`,`${n} \u4e2a\u7ed3\u679c`):tx('Nada coincide. Borra la búsqueda o elige «Todo».','Nothing matches. Clear the search or choose «All».','\u6ca1\u6709\u5339\u914d\u9879\u3002\u8bf7\u6e05\u9664\u641c\u7d22\u6216\u9009\u62e9“\u5168\u90e8”\u3002');
+   body.dataset.empty=String(!n);
+   // Al buscar o filtrar desde abajo, el primer resultado queda justo bajo la barra (no se ve solo el final de la lista).
+   const sc=ws();if(user&&sc){const d=panel.getBoundingClientRect().top-sc.getBoundingClientRect().top;if(d<0)sc.scrollTop+=d;}}
   function paint(force){
    const items=CAT(),out=items.filter(e=>e[2]===S).length,acc=items.length-out;
    const sig=signature(items);if(!force&&panel._sig===sig&&(catOpen?panel.childElementCount>0:panel.hidden))return;panel._sig=sig;
@@ -146,26 +190,37 @@
    toggle.textContent=catOpen?tx('Ocultar el catálogo','Hide the catalogue','隐藏目录'):tx('Ver todos los documentos y entregables','View all documents and deliverables','查看全部文件与交付物');
    panel.hidden=!catOpen;if(!catOpen){panel.replaceChildren();return;}
    const keepFocus=document.activeElement&&panel.contains(document.activeElement)?document.activeElement.dataset.perlaAction:catFocus;
-   panel.replaceChildren();
-   const h=el('h3',undefined,panel,tx('Todos los documentos y entregables','All documents and deliverables','全部文件与交付物'));h.id='perlaCatTitle';
-   el('p','perla-cat-count',panel,tx(`${out} salidas · ${acc} herramientas y accesos`,`${out} outputs · ${acc} tools and access points`,`${out} 项输出 · ${acc} 个工具与入口`));
+   let h=panel.querySelector(':scope>h3'),cnt=panel.querySelector(':scope>.perla-cat-count'),body=panel.querySelector(':scope>.perla-cat-body');
+   if(!h||!cnt||!body){panel.replaceChildren();h=el('h3',undefined,panel);h.id='perlaCatTitle';cnt=el('p','perla-cat-count',panel);bar();body=el('div','perla-cat-body',panel);}else bar();
+   h.textContent=tx('Todos los documentos y entregables','All documents and deliverables','\u5168\u90e8\u6587\u4ef6\u4e0e\u4ea4\u4ed8\u7269');
+   cnt.textContent=tx(`${out} salidas · ${acc} herramientas y accesos`,`${out} outputs · ${acc} tools and access points`,`${out} \u9879\u8f93\u51fa · ${acc} \u4e2a\u5de5\u5177\u4e0e\u5165\u53e3`);
+   body.replaceChildren();
    for(const[g,gname]of GROUPS()){const list=items.filter(e=>e[1]===g);if(!list.length)continue;
-    const sec=el('div','perla-cat-group',panel);sec.setAttribute('role','group');sec.dataset.catGroup=g;const gh=el('h4',undefined,sec,gname);gh.id='perlaCatG-'+g;sec.setAttribute('aria-labelledby',gh.id);
+    const sec=el('div','perla-cat-group',body);sec.setAttribute('role','group');sec.dataset.catGroup=g;const gh=el('h4',undefined,sec,gname);gh.id='perlaCatG-'+g;sec.setAttribute('aria-labelledby',gh.id);
     const grid=el('div','perla-cat-grid',sec);grid.setAttribute('role','list');
     for(const[id,,kind,name,que,format,req,act,state,opts]of list){
+     // Ficha PERLA, como las del índice: portada (imagen real o formato), título, una línea, estado con color y semáforo,
+     // aviso de código o permiso, requisito si condiciona, y UNA acción con flecha.
      const it=el('article','perla-cat-item',grid);it.setAttribute('role','listitem');it.dataset.catId=id;it.dataset.kind=kind;
-     el('h5',undefined,it,T(name));
-     const st=el('p','professional-state',it);let s='';try{s=state()||'';}catch{}st.textContent=s||tx('Disponible','Available','可用');
-     el('span','perla-cat-format',it,T(format));
+     const pic=PIC[id];const f=el('figure','perla-cat-thumb'+(pic?(pic[1]?' doc':''):' is-empty'),it);
+     if(pic){const im=el('img',undefined,f);im.src=pic[0];im.alt='';im.loading='lazy';im.decoding='async';}else el('span','perla-cat-thumb-fmt',f,T(format));
+     const fmt=el('span','perla-cat-format',f,T(format));if(opts?.length)fmt.title=opts.map(T).join(' · ');
+     const bd=el('div','perla-cat-card',it);
+     el('h5',undefined,bd,T(name));el('p','perla-cat-desc',bd,T(que));
      let enabled=true;try{enabled=act.enabled?act.enabled():true;}catch{enabled=false;}
-     const b=el('button','btn perla-cat-action',it,T(act.label));b.type='button';b.dataset.perlaAction=id;b.disabled=!enabled;
-     // Requisito a la vista cuando condiciona la acción (no escondido en el detalle).
      const needs=!enabled||/^bp-|^dp-/.test(id)&&bpNeeds3d(id.startsWith('bp')?'blueprint':'despiece');
-     if(needs){const r=el('p','perla-cat-req',it,tx('Requisito: ','Requirement: ','要求：')+T(req));b.setAttribute('aria-describedby',idFor(r));}
+     let s='';try{s=state()||'';}catch{}s=s||tx('Disponible','Available','\u53ef\u7528');const k=needs?'req':toneOf(s);it.dataset.sem=k;
+     const meta=el('div','perla-cat-meta',bd);el('span','perla-pill '+k,meta,s);
+     const need=NEEDS[id];let needEl=null;if(need){needEl=el('p','perla-cat-need',bd,T(need));idFor(needEl);}
+     const desc=[];if(needEl)desc.push(needEl.id);
+     // Requisito a la vista cuando condiciona la acción (no escondido en un detalle).
+     if(needs){const r=el('p','perla-cat-req',bd,tx('Requisito: ','Requirement: ','\u8981\u6c42\uff1a')+T(req));desc.push(idFor(r));}
+     const b=el('button','perla-cat-action',bd,T(act.label));b.type='button';b.dataset.perlaAction=id;b.disabled=!enabled;
+     if(desc.length)b.setAttribute('aria-describedby',desc.join(' '));
      b.onclick=()=>{catFocus=id;launched=id;try{const r=act.run(b);if(r&&r.then)r.catch(e=>window.toast?.(e.message,6000));}catch(e){window.toast?.(e.message,6000);}};
-     const desc=el('p','perla-cat-desc',null,T(que));
-     compact(it,{details:[desc],meta:[[tx('Formato','Format','格式'),T(format)],[tx('Requisitos','Requirements','要求'),T(req)],...(opts?.length?[[tx('Opciones','Options','选项'),opts.map(T).join(' · ')]]:[])]});
+     it._text=norm([T(name),T(que),T(format),T(req),gname,need?T(need):'',...(opts||[]).map(T),...(Array.isArray(name)?name.slice(0,2):[]),...(Array.isArray(que)?que.slice(0,2):[])].join(' '));
     }}
+   filter();
    if(keepFocus)panel.querySelector(`[data-perla-action="${keepFocus}"]`)?.focus({preventScroll:true});
   }
   toggle._paint=paint;paint(false);
@@ -213,9 +268,9 @@
   if(code==='T1'||code==='P8'||code==='P9'){const ok3d=document.body.classList.contains('m3d')&&!/Requiere la vista 3D|Requires the 3D/.test(st);return ['pend',ok3d?tx('Se prepara al pulsar','Prepared on demand','点击时准备'):tx('Requiere la vista 3D abierta','Requires the 3D view open','需要打开三维视图')];}
   // P2 · el estado informa («5 vistas preparadas»); la acción vive aparte («Ver imágenes y opciones»).
   if(code==='P2'){if(viewsReady()){let n=5;try{n=(window.FloorPlanProjectViews?.current?.()||[]).length||5;}catch{}return ['ok',tx(`${n} vistas preparadas`,`${n} views prepared`,`已准备 ${n} 个视图`)];}return ['pend',st];}
-  if(/Requiere|Necesita|Requires|Needs|Sin presupuesto|No budget|Sin firma|No signature|Sin variantes|No variants|^0 de|^0 of|no disponible|not available|sin precio|without price|unpriced|需要|没有|未选|尚未准备|尚未选择|无价格/i.test(st))return ['req',st];
-  if(/Lista|Listo|Ready|disponible|available|m²|estancias|rooms|suelos|floors|就绪|房间|可供|可发送|单层|地面/i.test(st))return ['ok',st];
-  return ['pend',st];}
+  return [toneOf(st),st];}
+ // Tono del estado (listo / al pulsar / falta): el mismo para las fichas del índice y las del catálogo.
+ const toneOf=st=>/Requiere|Necesita|Requires|Needs|Sin presupuesto|No budget|Sin firma|No signature|Sin variantes|No variants|^0 de|^0 of|no disponible|not available|sin precio|without price|unpriced|\u9700\u8981|\u6ca1\u6709|\u672a\u9009|\u5c1a\u672a\u51c6\u5907|\u5c1a\u672a\u9009\u62e9|\u65e0\u4ef7\u683c/i.test(st)?'req':/Lista|Listo|Ready|disponible|available|m²|estancias|rooms|suelos|floors|\u5c31\u7eea|\u623f\u95f4|\u53ef\u4f9b|\u53ef\u53d1\u9001|\u5355\u5c42|\u5730\u9762/i.test(st)?'ok':'pend';
  function tile(card){const code=card.dataset.entregaCode;if(!REF[code])return;card.classList.add('perla-ref');const body=bodyOf(card);if(!body)return;
   // Portada honesta: es una imagen de la vivienda de ejemplo; en otro proyecto (o en P2 sin vistas preparadas) lo dice.
   const th=card.querySelector(':scope>.thumb');if(th){let ex=false;try{ex=window.FloorPlanGuideUI?.state?.()?.kind==='example';}catch{}

@@ -422,10 +422,13 @@
     if(++n<40)setTimeout(find,100);
    };
    setTimeout(find,60);}
+  const DNEED={P7:['El enlace necesita tu permiso y el código de publicación','The link needs your permission and the publishing code','\u94fe\u63a5\u9700\u8981\u4f60\u7684\u8bb8\u53ef\u548c\u53d1\u5e03\u4ee3\u7801']};
   const deliv=el('section',undefined,audienceSection,'welcome-deliverables');deliv.id='welcomeDeliverables';deliv.setAttribute('aria-labelledby','welcomeDeliverablesTitle');
   const dItem=(d,parent,tag='article')=>{const [code,,img,name,what,format,req,signed]=d;const card=el(tag,undefined,parent,'deliverable');card.dataset.entregaCode=code;
    const fig=el('div',undefined,card,'deliverable-thumb');if(img){realImg(fig,img,label(name)+' · '+tx('captura real de RUBIK','real RUBIK capture','RUBIK 真实截图'));}else{fig.classList.add('is-empty');el('span',code,fig);}
    const body=el('div',undefined,card,'deliverable-body');const top=el('p',undefined,body,'deliverable-meta');el('span',code,top,'deliverable-code');el('span',format,top);if(signed)el('span',tx('Limpio o con tu firma','Clean or signed','可不署名或署名'),top);
+   // MV-4 · lo que necesita un código o un permiso se dice ANTES de entrar (mismo aviso que el catálogo de Entregar).
+   if(DNEED[code])el('p',label(DNEED[code]),body,'deliverable-need perla-cat-need');
    el('h4',label(name),body);el('p',label(what),body);el('p',label(req),body,'deliverable-req');
    btn('welcomeDeliver-'+code+(tag==='li'?'-all':''),tx('Abrir en Entregar','Open in Deliver','在交付中打开'),()=>openDeliver(code),body).classList.add('guide-link');return card;};
   function renderDeliverables(){deliv.replaceChildren();

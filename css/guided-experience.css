@@ -271,3 +271,10 @@ body.guided #newRoomBtn{display:none}
 .welcome-demo-tag{position:absolute;max-width:46%;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:#5a3a00;font-size:11px;font-weight:600;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.18);pointer-events:none}
 .welcome-demo-tag[data-kind=rubik]{background:#184e52;color:#fff}
 .welcome-demo-tag[data-q=tl]{left:3%;top:5%}.welcome-demo-tag[data-q=tr]{left:53%;top:5%}.welcome-demo-tag[data-q=bl]{left:3%;top:52%}.welcome-demo-tag[data-q=br]{left:53%;top:52%}
+/* MV-4 · Home: cada fase del caso y cada resultado de «Qué recibe tu cliente» muestran UNA acción principal reconocible
+   (botón con borde y flecha), no un texto suelto. Mismo destino y mismo identificador que antes. */
+#welcomeDialog .welcome-case-step>.btn.guide-link,#welcomeDialog .deliverable-cards>.deliverable .btn.guide-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 14px;font-weight:600;color:var(--action);text-decoration:none;background:var(--surface-panel);border:1.5px solid var(--action);border-radius:10px}
+#welcomeDialog .welcome-case-step>.btn.guide-link::after,#welcomeDialog .deliverable-cards>.deliverable .btn.guide-link::after{content:"\2192";font-weight:700}
+#welcomeDialog .welcome-case-step>.btn.guide-link:hover,#welcomeDialog .deliverable-cards>.deliverable .btn.guide-link:hover{color:#fff;background:var(--action)}
+#welcomeDialog .welcome-case-step>.btn.guide-link:focus-visible,#welcomeDialog .deliverable-cards>.deliverable .btn.guide-link:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+@media(max-width:560px){#welcomeDialog .welcome-case-step>.btn.guide-link{align-self:stretch;margin-right:10px!important}}
