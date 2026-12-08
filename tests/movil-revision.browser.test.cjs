@@ -175,7 +175,8 @@ test('Dibujo vivo (demo) 360×740: tarjeta compacta y estable; en pausa, las est
     const mid=x=>x[1]+x[3]/2;assert.ok(Math.abs(mid(a.close)-mid(a.video))<=2&&Math.abs(mid(a.title)-mid(a.close))<=6,'título, vídeo y ✕ en una sola fila');
     assert.ok(a.close[2]>=44&&a.close[3]>=44&&a.video[3]>=44,'objetivos táctiles de 44 px');
     assert.equal(await p.locator('#presentationClose').evaluate(b=>b.textContent.trim()),'Volver a editar','el nombre accesible no cambia');
-    await shot(p,'dibujo-vivo-360x740-play.png');
+    // Pausar mientras la historia sigue en marcha (en CI una captura con SwiftShader puede tardar lo que dura la historia).
+    assert.equal(await p.locator('#presentationOverlay').getAttribute('data-story'),'playing','la historia sigue en marcha al pausar');
     await p.locator('#presentationStoryPlay').tap();await p.locator('#presentationOverlay[data-story="paused"]').waitFor();await p.waitForTimeout(600);
     const b=await geo();for(const k of ['card','play','slider','cap'])assert.deepEqual(b[k],a[k],`${k} no se mueve al pausar`);
     const order=await p.evaluate(()=>{const s=document.querySelector('.presentation-stops').getBoundingClientRect(),n=document.querySelector('.presentation-nav').getBoundingClientRect();return {stops:s.top,nav:n.top,stopsVisible:s.height>20};});

@@ -34,7 +34,6 @@
   "tests/home-ux312.browser.test.cjs",
 "tests/m07-f03v2.browser.test.cjs", 
   "tests/no-chinese-display.browser.test.cjs",
-  "tests/movil-revision.browser.test.cjs",
   "tests/r03-clearance-in-rubik.browser.test.cjs",
   "tests/r02a-i18n.browser.test.cjs",
   "tests/r02a-passage-in-editor.browser.test.cjs",
@@ -172,6 +171,9 @@
   "ferrow-apertura": [
    "tests/ferrow-apertura.browser.test.cjs",
    "tests/ferrow-encuadre-salida.browser.test.cjs"
+  ],
+  "movil-revision": [
+   "tests/movil-revision.browser.test.cjs"
   ]
  },
  "classification": {
@@ -206,6 +208,7 @@
   "tests/nav3d-empezar-aqui.browser.test.cjs": "NAV-3D · Empezar aquí (Vista aérea de la visita del cliente): nueva y verde en local (2026-12-03, 4/4). Shard propio, mismo criterio que nav3d-waypoint: no amplía el tiempo de contract.",
   "tests/ferrow-render-capitulos.browser.test.cjs": "Ferrow · composición de la apertura «De los dibujos a la maqueta» con el Corte 2: graba un MP4 cinematográfico real con la apertura (≈947 fotogramas con SwiftShader) y recorre sus capítulos hasta Render y de vuelta. Shard propio para no compartir el límite por archivo con C2-C (en #342 C2-C consumió 2319 s de 3300). Sin H.264 queda omitida (skip); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/ferrow-apertura.browser.test.cjs": "Ferrow A · apertura «De los dibujos a la maqueta»: opción y motivo, fotogramas del guion, registro A/B contra la maqueta real, cuatro etapas, cancelar, movimiento reducido, sin H.264 y edificio. Exportación corta (640×360, 4 fps); el MP4 completo solo con SCULPT_FULL_FILM=1. Shard propio, separado de C1-C.",
-  "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura."
+  "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura.",
+  "tests/movil-revision.browser.test.cjs": "Revisión móvil (claude/movil-usabilidad-revision, 08/12/2026): Proyectos locales, cabecera, Blueprint/Despiece, Dibujo vivo con elección de estancias y recorrido a 360×740 y 390×844. Shard propio: en `contract` (≈42 de 45 min) se canceló por tiempo en f25f66c8 y ac6e6aa4. Verde en local (11/11); comprobar el shard en el gate de la candidata."
  }
 }
