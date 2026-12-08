@@ -1,0 +1,91 @@
+{
+  "sha": "ee918e0697536019173f588ea14a03dd4af897b0",
+  "navegador": "Chromium 151.0.7922.34",
+  "totales": {
+    "PASS": 348,
+    "NOT_RUN": 10,
+    "INFO": 8
+  },
+  "repintado": [
+    {
+      "dimension": "retorno",
+      "modulo": "blueprint",
+      "entorno": "movil-vertical-390x844",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-blueprint@441px/2885 → bpdpOpen-blueprint@441px/2885",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "despiece",
+      "entorno": "movil-vertical-390x844",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-despiece@441px/3156 → bpdpOpen-despiece@441px/3156",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "blueprint",
+      "entorno": "movil-horizontal-844x390",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-blueprint@189px/2740 → bpdpOpen-blueprint@189px/2740",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "despiece",
+      "entorno": "movil-horizontal-844x390",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-despiece@189px/2740 → bpdpOpen-despiece@189px/2740",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "blueprint",
+      "entorno": "tableta-820x1180",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-blueprint@590px/2341 → bpdpOpen-blueprint@590px/2341",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "despiece",
+      "entorno": "tableta-820x1180",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-despiece@590px/2341 → bpdpOpen-despiece@590px/2341",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "blueprint",
+      "entorno": "escritorio-1440x900",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-blueprint@449px/1905 → bpdpOpen-blueprint@449px/1905",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900"
+    },
+    {
+      "dimension": "retorno",
+      "modulo": "despiece",
+      "entorno": "escritorio-1440x900",
+      "comprobacion": "con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento",
+      "esperado": "igual",
+      "real": "bpdpOpen-despiece@450px/2113 → bpdpOpen-despiece@450px/2113",
+      "estado": "PASS",
+      "prueba": "encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900"
+    }
+  ]
+}

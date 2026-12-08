@@ -133,5 +133,46 @@
 /* V09 (#324): ningún botón de la barra de intenciones es más estrecho que su etiqueta (en Villa Linde se truncaban «Visual limpio» e «Inspeccionar»). Si falta sitio, la barra se desplaza (escritorio) o salta de línea (móvil). */
 .bpdp-host .seg .btn{flex:0 0 auto;min-width:max-content;overflow:visible}
 
+/* BD-01 (móvil horizontal y tableta): la barra superior pasa a otra fila cuando no cabe, también por encima de 720 px, sin desplazamiento ni alto fijo. Dentro de RUBIK, la regla táctil de la cabecera del editor (index.html, hasta 1100 px: header{flex-wrap:nowrap;overflow-x:auto;height:58px}) alcanzaba a esta <header> y dejaba «Volver», «Vídeo» y «Lámina» fuera de la ventana. */
+.bpdp-host .top{flex-wrap:wrap;overflow:visible;height:auto;max-width:none}
+/* BD-02 (pantallas bajas, p. ej. 844 × 390): con el cajón abierto, el dock deja solo las intenciones. El cajón cabe entre la barra y el dock con su cabecera (✕) y las capas; «Volver» sigue en la barra, fuera del cajón. Al cerrarlo vuelve todo. */
+/* En esas pantallas bajas el nombre del proyecto sale de la marca, como ya hace la vista vertical (≤720 px). */
+@media (max-height:500px){.bpdp-host:has(.drawer:not([hidden])) .dock .ctx{display:none}.bpdp-host .mark small{display:none}
+}
+
+/* BD-03/04 · El modelo sigue visible y manipulable con Capas abierto en móvil vertical y horizontal.
+   El dock ocupa todo el ancho (antes, con left:50% su ancho disponible era la mitad de la pantalla y en vertical cada pestaña
+   iba en su propia fila: 386 px de dock) y deja pasar los gestos fuera de sus paneles. El encuadre usa las reservas medidas
+   por el marco (shell.reserves): barra, dock, cajón y leyenda. */
+.bpdp-host .dock{left:12px;right:12px;transform:none;max-width:none;pointer-events:none}
+.bpdp-host .dock>*{pointer-events:auto}
+@media (max-width:720px),(max-height:500px){
+.bpdp-host .dock{gap:6px}
+.bpdp-host .dock .btn{padding:0 10px;font-size:13px}
+.bpdp-host .ctx{gap:4px;padding:4px 6px}
+.bpdp-host .ctx label{font-size:0;gap:0}
+.bpdp-host .ctx input[type=range]{width:min(140px,32vw)}
+.bpdp-host .drawer header{padding:6px 8px 4px 14px}
+.bpdp-host .drawer .body{padding:4px 12px 8px}
+.bpdp-host .layer{grid-template-columns:auto minmax(0,1fr) auto auto;padding:0}
+.bpdp-host .layer label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bpdp-host .layer .btn{min-height:36px;padding:0 8px}
+.bpdp-host:has(.drawer:not([hidden])) .dock .ctx{display:none}
+.bpdp-host:has(.drawer:not([hidden])) .legend{visibility:hidden}
+}
+/* Vertical: el cajón es una hoja baja (deja arriba sitio al modelo) y la leyenda, una franja de una fila bajo la barra. */
+@media (max-width:720px){
+.bpdp-host .drawer{height:min(34vh,300px,calc(100% - var(--top-h,64px) - var(--dock-h,150px) - 16px))}
+.bpdp-host .legend{top:calc(var(--top-h,64px) + 4px);right:max(16px,env(safe-area-inset-right));flex-direction:row;overflow-x:auto;max-height:none;scrollbar-width:none}
+.bpdp-host .legend .it{flex:0 0 auto;white-space:nowrap}
+}
+/* Horizontal (pantallas bajas): los paneles del dock van uno junto a otro y el cajón es un panel lateral. */
+@media (max-height:500px){
+.bpdp-host .dock{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+}
+/* Hasta 1100 px (tableta) la leyenda tampoco convive con el cajón abierto: juntos dejaban al modelo una franja de ~170 px. */
+@media (max-width:1100px){.bpdp-host:has(.drawer:not([hidden])) .legend{visibility:hidden}
+}
+
 /* Revisión móvil: el grupo de acciones de la barra superior no altera la maquetación de la capa sobre RUBIK. */
 .bpdp-host .top .acts{display:contents}

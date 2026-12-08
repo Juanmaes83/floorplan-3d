@@ -1,0 +1,125 @@
+TAP version 13
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844
+ok 1 - encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844
+  ---
+  duration_ms: 43547.720564
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844
+ok 2 - encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844
+  ---
+  duration_ms: 34299.935593
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390
+ok 3 - encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390
+  ---
+  duration_ms: 41552.267214
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390
+ok 4 - encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390
+  ---
+  duration_ms: 36416.122218
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180
+ok 5 - encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180
+  ---
+  duration_ms: 43779.001539
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180
+ok 6 - encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180
+  ---
+  duration_ms: 41392.19861
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900
+ok 7 - encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900
+  ---
+  duration_ms: 45108.355048
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900
+ok 8 - encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900
+  ---
+  duration_ms: 41142.130675
+  type: 'test'
+  ...
+# Subtest: sintetica identificada · blueprint · movil-vertical-390x844
+ok 9 - sintetica identificada · blueprint · movil-vertical-390x844 # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.21956
+  type: 'test'
+  ...
+# Subtest: sintetica identificada · despiece · movil-vertical-390x844
+ok 10 - sintetica identificada · despiece · movil-vertical-390x844 # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.127616
+  type: 'test'
+  ...
+# Subtest: revision comun PNG y MP4 · despiece
+ok 11 - revision comun PNG y MP4 · despiece # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.041751
+  type: 'test'
+  ...
+# Subtest: revision comun PNG y MP4 · blueprint
+ok 12 - revision comun PNG y MP4 · blueprint # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.178469
+  type: 'test'
+  ...
+# Subtest: matriz sin filas en FAIL
+not ok 13 - matriz sin filas en FAIL
+  ---
+  duration_ms: 5.069285
+  type: 'test'
+  location: '/tmp/claude-0/-home-user/f18da444-ec78-5298-b836-06fe16cf01e3/scratchpad/bd-wt/scripts/qa/bpdp-validacion/validar.cjs:338:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'blueprint · movil-vertical-390x844 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@441px/2979 → bpdpOpen-blueprint@0px/3420',
+    +   'despiece · movil-vertical-390x844 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@441px/3272 → bpdpOpen-despiece@0px/3713',
+    +   'blueprint · movil-horizontal-844x390 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@189px/2740 → bpdpOpen-blueprint@0px/2929',
+    +   'despiece · movil-horizontal-844x390 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@189px/2740 → bpdpOpen-despiece@0px/2929',
+    +   'blueprint · tableta-820x1180 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@590px/2342 → bpdpOpen-blueprint@0px/2932',
+    +   'despiece · tableta-820x1180 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@590px/2342 → bpdpOpen-despiece@0px/2932',
+    +   'blueprint · escritorio-1440x900 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@449px/1962 → bpdpOpen-blueprint@0px/2411',
+    +   'despiece · escritorio-1440x900 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@450px/2165 → bpdpOpen-despiece@0px/2615'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'blueprint · movil-vertical-390x844 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@441px/2979 → bpdpOpen-blueprint@0px/3420'
+    1: 'despiece · movil-vertical-390x844 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@441px/3272 → bpdpOpen-despiece@0px/3713'
+    2: 'blueprint · movil-horizontal-844x390 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@189px/2740 → bpdpOpen-blueprint@0px/2929'
+    3: 'despiece · movil-horizontal-844x390 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@189px/2740 → bpdpOpen-despiece@0px/2929'
+    4: 'blueprint · tableta-820x1180 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@590px/2342 → bpdpOpen-blueprint@0px/2932'
+    5: 'despiece · tableta-820x1180 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@590px/2342 → bpdpOpen-despiece@0px/2932'
+    6: 'blueprint · escritorio-1440x900 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-blueprint@449px/1962 → bpdpOpen-blueprint@0px/2411'
+    7: 'despiece · escritorio-1440x900 · con la tarjeta repintada durante la apertura: mismo foco, posición y desplazamiento: bpdpOpen-despiece@450px/2165 → bpdpOpen-despiece@0px/2615'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/claude-0/-home-user/f18da444-ec78-5298-b836-06fe16cf01e3/scratchpad/bd-wt/scripts/qa/bpdp-validacion/validar.cjs:338:100)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 8
+# fail 1
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 327633.67287
+EXIT=1

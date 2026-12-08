@@ -90,7 +90,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   }
   function uiObstacles() {
     const o = shell.annot.getBoundingClientRect(), rel = r => ({ x: r.left - o.left - 6, y: r.top - o.top - 6, w: r.width + 12, h: r.height + 12, ui: true }), out = [];
-    for (const el of [...shell.top.children, shell.dock, shell.caption, shell.drawer.hidden ? null : shell.drawer]) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.width && r.height) out.push(rel(r)); }
+    for (const el of [...[...shell.top.children].flatMap(c => c.classList.contains('acts') ? [...c.children] : [c]), ...shell.dock.children, shell.caption, shell.drawer.hidden ? null : shell.drawer]) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.width && r.height) out.push(rel(r)); }
     return out; }
   S.onFrame(() => { if (!st.film?.playing) drawAnnotations(); });
   S.controls.addEventListener('change', () => drawAnnotations());
@@ -354,8 +354,15 @@ export function mountBlueprint(shell, S, { onBack }) {
   /** Atrás = paso anterior: cerrar panel → salir de la intención → volver a la elección (nunca a una «Home»). */
   function back() { if (st.panel) return closePanel(); if (st.intent !== 'clean') return setIntent('clean'); onBack(); }
   applyView(false); renderCtx();
+  // BD-03/04: el encuadre sigue a las reservas MEDIDAS (barra, dock, cajón): al abrir Capas, al girar el móvil o al cambiar el
+  // dock, el modelo se reencuadra en lo que queda libre, con la misma dirección de cámara (también si el usuario orbitó).
+  // Durante la película se anotan las reservas, pero la cámara es la del guion.
+  let lastRes = '';
+  const fitUI = () => { const p = shell.reserves(S.canvas), r = S.canvas.getBoundingClientRect(), key = JSON.stringify([p, Math.round(r.width), Math.round(r.height)]);
+    if (key === lastRes) return; lastRes = key; S.setPadding(p); if (st.film) return; S.refit({ box: st.view === 'plan' ? levelBox() : S.bbox }); drawAnnotations(); };
+  const offLayout = shell.onLayout(fitUI); fitUI();
   const api = { get state() { return { ...st, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, annotations: shell.state.annotations || 0 }; }, setIntent, makeVideo, makeSheet, buildSheet, buildVideo, dims: dimsFor, bp, filmApply, FILM, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
     setView(v, o = {}) { Object.assign(st, o); st.view = v; applyView(false); }, select(key) { st.selected = key; S.setSelected(key); openPanel('inspect'); },
-    unmount() { stopFilm(false); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); catcher.remove(); } };
+    unmount() { offLayout(); stopFilm(false); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); catcher.remove(); } };
   return api;
 }

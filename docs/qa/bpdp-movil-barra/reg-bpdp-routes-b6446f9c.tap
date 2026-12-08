@@ -1,0 +1,49 @@
+TAP version 13
+# chromium 153.0.8010.12
+# Home: blueprint
+# Home: despiece
+# Preparar: blueprint-lamina
+# PREP blueprint-lamina 3.8 s
+# Entregar: blueprint-lamina 916787
+# Preparar: despiece-lamina
+# PREP despiece-lamina 3.3 s
+# Entregar: despiece-lamina 883480
+# Preparar: blueprint-video
+# PREP blueprint-video 111.2 s
+# MP4 descargado y decodificado: blueprint-video
+# Entregar: blueprint-video 11231644
+# Preparar: despiece-video
+# PREP despiece-video 306.7 s
+# MP4 descargado y decodificado: despiece-video
+# Entregar: despiece-video 12206807
+# Subtest: Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real
+ok 1 - Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real
+  ---
+  duration_ms: 459327.550401
+  type: 'test'
+  ...
+# Edificio: blueprint {
+#   meshes: 94,
+#   renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+#   fps: 14
+# }
+# Edificio: despiece {
+#   meshes: 94,
+#   renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+#   fps: 5.3
+# }
+# Subtest: Entregar · edificio de dos plantas con escalera y cierre reversible
+ok 2 - Entregar · edificio de dos plantas con escalera y cierre reversible
+  ---
+  duration_ms: 16488.207498
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 476461.010434
