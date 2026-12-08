@@ -472,7 +472,12 @@
   const b=btn(tx('Render…','Render…','渲染…'),grp,'renderFlowOpen3d');b.title=tx('Elegir vista y preparar captura, escena para Blender o imagen con IA','Choose a view and prepare a capture, Blender scene or AI image','选择视图并准备截图、Blender 场景或 AI 图片');b.onclick=()=>open({origin:'viewer'});}
  // Presentación editable: una sola acción en el grupo de herramientas existente, con la parada actual ya elegida.
  function mountPresentation(){const tools=document.getElementById('presentationTools');if(!tools)return;let b=document.getElementById('presentationPrepareDelivery');
-  if(!b){b=btn('',tools,'presentationPrepareDelivery');b.onclick=()=>{const cur=window.FloorPlanPresentation?.current,ov=document.getElementById('presentationOverlay');if(!cur||ov?.dataset.moving==='true'||ov?.dataset.batch==='true')return;open({origin:'presentation',stopId:cur.id,returnFocus:b});};}
+  if(!b){b=btn('',tools,'presentationPrepareDelivery');b.onclick=async()=>{
+   // MV-2 · si se está viendo el recorrido (vista previa del vídeo), primero se detiene y la vista vuelve a su parada:
+   // Render nunca se abre con la cámara del recorrido en marcha ni el diálogo del vídeo reaparece encima.
+   const TV=window.FloorPlanTourVideo,ov=document.getElementById('presentationOverlay');
+   if(TV?.previewing){b.disabled=true;try{await TV.stopPreview({reopen:false});for(let i=0;i<60&&ov?.dataset.moving==='true';i++)await new Promise(r=>setTimeout(r,50));}finally{b.disabled=false;}}
+   const cur=window.FloorPlanPresentation?.current;if(!cur||ov?.dataset.moving==='true'||ov?.dataset.batch==='true'||!window.FloorPlanPresentation?.active)return;open({origin:'presentation',stopId:cur.id,returnFocus:b});};}
   const cur=window.FloorPlanPresentation?.current,ov=document.getElementById('presentationOverlay');
   const label=cur?.kind==='room'?tx('Preparar entrega de esta estancia','Prepare delivery of this room','准备此房间的交付'):tx('Preparar entrega de esta vista','Prepare delivery of this view','准备此视图的交付');
   if(b.textContent!==label)b.textContent=label;b.disabled=!cur||ov?.dataset.moving==='true'||ov?.dataset.batch==='true';}

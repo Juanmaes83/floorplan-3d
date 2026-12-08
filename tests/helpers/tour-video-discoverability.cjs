@@ -210,12 +210,12 @@ module.exports = ({ getBrowser, getOrigin }) => {
         const detail=document.getElementById('presentationVideoAvailability');
         const button=document.getElementById('presentationVideo');
         const observer=new MutationObserver(()=>{
-          if(!detail.textContent.includes('Vista previa en curso')||!FloorPlanPresentationFilm.busy)return;
+          if(!detail.textContent.includes('Viendo el recorrido')||!FloorPlanPresentationFilm.busy)return;
           observer.disconnect();
           const rect=button.getBoundingClientRect();
           const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
           window.recordingDuringPreview={
-            disabled:button.getAttribute('aria-disabled')==='true',
+            disabled:button.getAttribute('aria-disabled')==='true',stops:button.dataset.state==='viendo'&&button.textContent==='Detener vista previa',
             described:button.getAttribute('aria-describedby')===detail.id&&detail.getAttribute('role')==='status',
             visible:getComputedStyle(button).visibility==='visible'&&rect.width>=44&&rect.height>=44,
             inside:rect.left>=0&&rect.top>=0&&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1,
@@ -228,7 +228,8 @@ module.exports = ({ getBrowser, getOrigin }) => {
       await page.locator('#tourVideoWatch').click();
       await page.waitForFunction(()=>window.recordingDuringPreview);
       assert.deepEqual(await page.evaluate(()=>window.recordingDuringPreview),{
-        disabled:true,described:true,visible:true,inside:true,unobscured:true,noOverflow:true,
+        // MV-2 · durante la vista previa el botón NO dice «Grabando»: está activo y la detiene.
+        disabled:false,stops:true,described:true,visible:true,inside:true,unobscured:true,noOverflow:true,
       });
       await page.locator('#presentationOverlay').waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>FloorPlanPresentationFilm.busy),false);

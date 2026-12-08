@@ -1,0 +1,8 @@
+Fotogramas de ejemplo de la apertura «De los dibujos a la maqueta» (Cinematográfico).
+
+Origen: capturas reales del lienzo de la vista previa de RUBIK SOTA (FloorPlanPresentationFilm.previsualizar con
+maqueta:true) sobre el proyecto de ejemplo de una planta, en Chromium sin conexión, 08/12/2026.
+Contenido propio del proyecto (sin imágenes de terceros, sin datos personales). Rótulos en español (-es-) y en inglés (-en-).
+Fases: 1 = planta, alzado y sección; 2 = los dibujos se pliegan; 3 = la maqueta.
+Uso: ejemplo en el diálogo «Vídeo del recorrido» cuando la apertura no está disponible (edificios de varias plantas)
+y como muestra de lo que se obtiene. Tamaño 480×270, JPEG.

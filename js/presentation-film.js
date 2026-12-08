@@ -126,7 +126,8 @@
  }
  /** Por qué la apertura no se puede grabar ahora ('' si se puede). El motivo se muestra junto a la opción. */
  function maquetaMotivo({reducedMotion=reduce()}={}){
-  if(window.FloorPlanApp?.levelContext)return tx('La apertura está disponible en proyectos de una planta; este proyecto es un edificio con varias plantas.','The opening is available for single-level projects; this project is a building with several levels.','片头仅适用于单层项目；此项目为多层建筑。');
+  // MV-2 · dice qué apertura SÍ usa el edificio (la de siempre de Cinematográfico) y por qué no esta.
+  if(window.FloorPlanApp?.levelContext)return tx('Edificio de varias plantas: el vídeo empieza con «Del plano a la vivienda» en la planta que presentas. «De los dibujos a la maqueta» es para proyectos de una planta.','Multi-level building: the video starts with “From plan to home” on the level you present. “From drawings to model” is for single-level projects.','\u591a\u5c42\u5efa\u7b51\uff1a\u89c6\u9891\u4ece\u201c\u4ece\u5e73\u9762\u56fe\u5230\u4f4f\u5b85\u201d\u5f00\u59cb\u3002');
   if(!maquetaSpec())return tx('Disponible para proyectos de una planta con alzado y sección.','Available for single-level projects with an elevation and section.','仅适用于具有立面和剖面的单层项目。');
   if(reducedMotion)return tx('El sistema pide reducir el movimiento: el vídeo empieza en la vista general, sin la apertura animada.','The system asks for reduced motion: the video starts at the overview, without the animated opening.','系统要求减少动态效果：视频从总览开始，不含动画片头。');
   return '';
