@@ -41,8 +41,7 @@
  body.perla .app>aside:is(.lib,.right).open{z-index:30}
  body.perla:has(aside.lib.open,aside.right.open) #stage :is(.rlabel,#rubikLabelLeaders,#territoryLayers,#nav3d,#hint3d){visibility:hidden!important}
  /* Barra «Explorar · Luz solar…»: se desliza en horizontal; los bordes se desvanecen para que se lea «hay más». */
- body.perla.m3d .perla-canvas-top{scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding-inline:10px}
- body.perla.m3d .perla-canvas-top>*{scroll-snap-align:start}
+ body.perla.m3d .perla-canvas-top{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding-inline:10px}
  /* Deshacer / rehacer del dock: legibles. */
  body.perla #mobileDock :is(#undo,#redo){color:var(--perla-ink,#1f2326)!important;opacity:1}
  body.perla #mobileDock :is(#undo,#redo):disabled{opacity:.45}
@@ -54,3 +53,23 @@
 @media (max-width:700px),(pointer:coarse) and (max-height:520px){
  #professionalWorkspace[data-area=deliver]{padding-bottom:0!important}
 }
+
+/* Revisión móvil · «Proyectos locales»: la salida («← Volver») vive en una cabecera fija del diálogo, siempre a la vista
+   al desplazar, en lugar de un «Cerrar» perdido entre las acciones. Una sola salida (sin duplicar); Escape, el botón atrás
+   de Android y tocar fuera del diálogo (closedby="any") también lo cierran. Todas las anchuras. */
+dialog>.dlg-head{position:sticky;top:-1em;z-index:3;display:flex;align-items:center;gap:10px;margin:-1em -1em .6em;padding:.6em 1em;background:var(--panel,#fff);border-bottom:1px solid var(--line,#e6dde0)}
+dialog>.dlg-head>h2{margin:0;font-size:1.2em;line-height:1.2;min-width:0}
+dialog>.dlg-head>.dlg-back{flex:none;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+dialog>.dlg-head>.dlg-back::before{content:"←" / "";font-size:1.1em;line-height:1}
+/* «✓ Guardado» en la cabecera del editor: el chip vive dentro del control del proyecto (.perla-projwrap) y la regla compacta
+   (solo «✓») exigía que fuera hijo directo de .perla-left; con texto completo se montaba sobre la lupa en el móvil. */
+body.perla .perla-left #perlaSaved{flex:none;font-size:0;min-width:28px;padding:0;justify-content:center;border-radius:0;border-width:0 0 0 1px;border-color:var(--perla-line,#e6dde0)}
+body.perla .perla-left #perlaSaved::before{content:"✓";font-size:14px}
+body.perla .perla-left #perlaSaved[data-state="error"]::before{content:"!"}
+/* El grupo «Proyecto ▾ ✓» encoge (el nombre se abrevia) en vez de cortar el ✓ y el ▾ contra la lupa. */
+body.perla .perla-left>.perla-projwrap{flex:0 1 auto;min-width:0}
+body.perla .perla-left>.perla-projwrap>#projectsBtn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
+/* Móvil: el estado de guardado ya se muestra siempre en la barra inferior («Guardado local», #persistenceStatus); el ✓ de
+   la cabecera lo duplicaba y robaba el ancho del nombre del proyecto. */
+@media (max-width:760px){body.perla .perla-left #perlaSaved{display:none!important}}
