@@ -43,7 +43,19 @@ const WALLS={
  sage:'soft sage green painted walls',
  'sand-plaster':'sand-coloured lime plaster walls',
  'grey-blue':'muted grey-blue painted walls'};
-function prompt(style,{floor=null,walls=null}={}){
+// ENT-13: closed scene mode for an exterior view (façade, shop front, access). Same contract as the interior prompt:
+// server-side text, no free input; the geometry invariants are explicit (form, openings, scale, existing signs, the
+// building's relation to the ground and pavement) and no text, sign or brand may be invented or removed.
+const SCENES=Object.freeze({facade:'facade'});
+function facadePrompt(style){
+ return 'Turn this 3D view of a building exterior (facade, shop front or entrance) into a photorealistic architectural visualization. '
+  +'Keep EXACTLY the same camera angle, building volume and form, facade alignments, every door, window and shop window with its position and size, the scale and storey heights, and the relation of the building to the ground and the pavement (entrance level, kerb and threshold). '
+  +'Do not add or remove storeys, openings, awnings or volumes. Keep any existing sign or lettering exactly as it is and do not add new text, signs, logos, brands or people. '
+  +'Only light, the appearance of the materials and the atmosphere may change. '
+  +`Style: ${STYLES[style]}.`;
+}
+function prompt(style,{floor=null,walls=null,scene=null}={}){
+ if(scene==='facade')return facadePrompt(style);
  return 'Turn this 3D view of a home into a photorealistic architectural visualization. '
   +'Keep EXACTLY the same camera angle, walls, wall positions, doors, windows, room layout, proportions and furniture placement. '
   +'Do not add or remove rooms, walls, openings or large furniture. Do not add text, logos or people. '
@@ -141,6 +153,8 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,meter
  const style=CATALOG.canonical(body?.style);if(!style)return send(res,400,{error:'style'});
  const floor=body?.floor??null,walls=body?.walls??null;
  if((floor!==null&&!Object.hasOwn(FLOORS,floor))||(walls!==null&&!Object.hasOwn(WALLS,walls)))return send(res,400,{error:'finish'});
+ const scene=body?.scene??null;if(scene!==null&&!Object.hasOwn(SCENES,scene))return send(res,400,{error:'scene'});
+ if(scene==='facade'&&(floor!==null||walls!==null))return send(res,400,{error:'finish'}); // interior finish lists never apply to a façade
  const image=parseImage(body?.image);if(!image)return send(res,400,{error:'image'});
  const slot=meter.reserve(now(),lim);
  if(!slot.ok){res.setHeader('Retry-After',String(slot.retryAfter));return send(res,429,{error:'limit',retryAfter:slot.retryAfter});}
@@ -162,18 +176,18 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,meter
    if(ok&&!known)logCall({status:'render-cost-unknown',id,settledUsd:usd},log);
    let r;try{r=await store.settle(id,{usd,units:ok?1:0,subject:'render-ia',basis:known?cost.basis:(ok?'reserve-bound':null)});}catch(e){r={settled:false,reason:'store-error'};}
    if(!r||!r.settled){logCall({status:'ledger-settle-failed',id,reason:r&&r.reason||'unknown',usd},log);res.setHeader('x-rubik-ledger','unsettled');}};}
- const form=new FormData();form.append('model',MODEL);form.append('prompt',prompt(style,{floor,walls}));form.append('n','1');form.append('size','1536x1024');form.append('quality','high');
+ const form=new FormData();form.append('model',MODEL);form.append('prompt',prompt(style,{floor,walls,scene}));form.append('n','1');form.append('size','1536x1024');form.append('quality','high');
  form.append('image',new Blob([image.bytes],{type:image.type}),image.type==='image/png'?'view.png':'view.jpg');
- const started=clock(),base={model:MODEL,style,floor,walls};
+ const started=clock(),base={model:MODEL,style,floor,walls,...(scene?{scene}:{})};
  let r;try{r=await fetchImpl('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:`Bearer ${env.OPENAI_API_KEY}`},body:form});}
  catch{logCall({...base,status:'provider-unreachable',ms:clock()-started,usage:null,cost:null},log);await settle(false,null);return send(res,502,{error:'provider-unreachable'});}
  const out=await r.json().catch(()=>null),usage=usageOf(out?.usage),cost=costOf(usage,tariff(env)),ms=clock()-started;
  if(!r.ok){const code=r.status===429?'provider-rate-limit':r.status===400?'provider-rejected':'provider-error';logCall({...base,status:code,providerStatus:r.status,ms,usage,cost},log);await settle(false,cost);return send(res,502,{error:code});}
  const b64=out?.data?.[0]?.b64_json;if(!b64){logCall({...base,status:'provider-empty',ms,usage,cost},log);await settle(false,cost);return send(res,502,{error:'provider-empty'});}
  logCall({...base,status:'ok',ms,usage,cost},log);await settle(true,cost);
- return send(res,200,{image:`data:image/png;base64,${b64}`,model:MODEL,style,floor,walls,usage,cost,generatedAt:new Date().toISOString()});
+ return send(res,200,{image:`data:image/png;base64,${b64}`,model:MODEL,style,floor,walls,...(scene?{scene}:{}),usage,cost,generatedAt:new Date().toISOString()});
 }
 module.exports=(req,res)=>handler(req,res);
-module.exports.handler=handler;module.exports.STYLES=STYLES;module.exports.FLOORS=FLOORS;module.exports.WALLS=WALLS;module.exports.prompt=prompt;
+module.exports.handler=handler;module.exports.STYLES=STYLES;module.exports.FLOORS=FLOORS;module.exports.WALLS=WALLS;module.exports.prompt=prompt;module.exports.SCENES=SCENES;
 module.exports.createMeter=createMeter;module.exports.limits=limits;module.exports.DEFAULT_LIMITS=DEFAULT_LIMITS;module.exports.globalQuota=globalQuota;module.exports.imageDims=imageDims;module.exports.MODEL=MODEL;
 module.exports.usageOf=usageOf;module.exports.tariff=tariff;module.exports.costOf=costOf;

@@ -1,0 +1,28 @@
+# C2-F (c2-render-estancia) repetido en solitario
+Tanda completa sobre 3e3580fa: C2-F cancelado a los 900 s en «3 · volver y cerrar Render».
+## 3e3580fa, prueba original
+run 1: bloqueo en «3 · volver y cerrar Render» (cortado por timeout de 300 s)
+run 2: # pass 1 # fail 0 # cancelled 0 
+run 3: # pass 1 # fail 0 # cancelled 0 
+run 4: # pass 1 # fail 0 # cancelled 0 
+run 5: # pass 1 # fail 0 # cancelled 0 
+## 3e3580fa, prueba original con trazas
+run 1: # pass 1 # fail 0 
+run 2: # pass 0 # fail 1 
+## 927212ff, prueba original con trazas
+run 1: # pass 1 # fail 0 
+run 2: # pass 1 # fail 0 
+run 3: # pass 1 # fail 0 
+run 4: # pass 1 # fail 0 
+run 5: # pass 1 # fail 0 
+run 6: # pass 1 # fail 0 
+run 7: # pass 1 # fail 0 
+## cabeza nueva, escucha registrada antes de Esc
+fix run 1: # pass 1 # fail 0 
+fix run 2: # pass 1 # fail 0 
+fix run 3: # pass 1 # fail 0 
+fix run 4: # pass 1 # fail 0 
+fix run 5: # pass 1 # fail 0 
+fix run 6: # pass 1 # fail 0 
+fix run 7: # pass 1 # fail 0 
+fix run 8: # pass 1 # fail 0 

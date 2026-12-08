@@ -87,6 +87,8 @@
       // Datos pendientes con una entrada real para completarlos: se ofrece desde el aviso y se vuelve al dossier con lo escrito.
       if (prepError) el('p', { class: 'dc-prep-error', id: 'dcPrepError', role: 'alert' }, mw, L('No se pudieron preparar las imágenes: ', 'The images could not be prepared: ', '无法准备图像：') + prepError + L(' Tu borrador está guardado; puedes volver a intentarlo.', ' Your draft is saved; you can try again.', ''));
       if (miss.includes('views') && window.FloorPlanProjectViews) { const pv = el('button', { type: 'button', class: 'btn', id: 'dcPrepareViews' }, mw, L('Preparar imágenes', 'Prepare images', '准备图像')); pv.onclick = prepareViews; } }
+    // ENT-09/13: piezas añadidas desde P5 (paleta) y Render (fachada): estado, «Mantener» tras revisar y «Quitar».
+    if (window.FloorPlanDeliveryPiecesUI) { const pw = part('review', el('div', {}, body)); window.FloorPlanDeliveryPiecesUI.panel(pw, () => { render(); rerender(); }); }
     // Pie del paso: una acción principal por vista.
     const foot = el('div', { class: 'dc-foot' }, body);
     const idx = STEPS.findIndex(x => x[0] === step);
