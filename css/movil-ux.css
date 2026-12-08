@@ -109,3 +109,11 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
  body.perla.perla-walking #stage #territoryLayers{visibility:hidden}
  body.perla.perla-walking #stage #nav3dMap{top:8px}
 }
+
+/* Revisión móvil · Cabecera de las áreas (Analizar, Presupuestar, Entregar): «Asistente» con texto quitaba el ancho del
+   nombre del proyecto («P…», ▾ cortado). En el teléfono es el icono ✦ (mismo signo que en el dock de Diseñar); el nombre
+   accesible sigue siendo «Asistente». */
+@media (max-width:760px){
+ body.perla .perla-assistant-slot #assistantOpen{font-size:0!important;width:36px;min-width:36px;padding:0!important;justify-content:center}
+ body.perla .perla-assistant-slot #assistantOpen::before{content:"✦" / "";font-size:16px}
+}

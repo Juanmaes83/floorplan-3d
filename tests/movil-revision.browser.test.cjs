@@ -71,6 +71,10 @@ test('Entregar 360×740: la barra de descarga llega al borde y la miniatura de P
   const {ctx,p,errors}=await editor({width:360,height:740});
   try{
     await p.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));await p.waitForSelector('#professionalWorkspace [data-entrega-code="P5"]',{state:'attached'});
+    // Cabecera del área: «Proyecto ▾» completo (el menú no se corta) y el asistente como icono con su nombre accesible.
+    const hd=await p.evaluate(()=>{const g=s=>document.querySelector(s)?.getBoundingClientRect();const m=g('#perlaProjectMenu'),l=g('.perla-left'),b=g('#projectsBtn'),a=document.querySelector('.perla-assistant-slot #assistantOpen');
+      return {menuIn:!!m&&m.right<=l.right+0.5&&m.width>20,btn:Math.round(b.width),aW:a?Math.round(a.getBoundingClientRect().width):0,aName:a?.textContent.trim()||''};});
+    assert.ok(hd.menuIn&&hd.btn>=60,`«Proyecto ▾» cabe en la cabecera (${JSON.stringify(hd)})`);assert.ok(hd.aW>0&&hd.aW<=40&&/Asistente/.test(hd.aName),'asistente como icono accesible');
     await p.evaluate(()=>{document.getElementById('professionalWorkspace').scrollTop=900;});await p.waitForTimeout(500);
     const d=await p.evaluate(()=>{const w=document.getElementById('professionalWorkspace').getBoundingClientRect(),k=document.querySelector('#professionalWorkspace .professional-dock').getBoundingClientRect();return {gap:Math.round(w.bottom-k.bottom)};});
     assert.ok(Math.abs(d.gap)<=1,`sin franja bajo la barra de descarga (${d.gap} px)`);
