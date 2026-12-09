@@ -217,7 +217,7 @@
 #professionalWorkspace[data-area=deliver] .perla-ref{position:relative;display:grid;grid-template-rows:auto 1fr;cursor:pointer}
 #professionalWorkspace[data-area=deliver] .perla-ref>.bpdp-card-figure{display:none}
 #professionalWorkspace[data-area=deliver] .perla-ref>.body,#professionalWorkspace[data-area=deliver] .perla-ref>.bpdp-card-body{padding:12px 14px 14px;display:grid;gap:6px;align-content:start;min-width:0}
-#professionalWorkspace[data-area=deliver] .perla-ref>:is(.body,.bpdp-card-body)>:not(h3):not(.perla-desc):not(.perla-meta):not(.perla-go):not(.perla-card-selector):not(.bpdp-card-actions):not(.delivery3d-body){display:none!important}
+#professionalWorkspace[data-area=deliver] .perla-ref>:is(.body,.bpdp-card-body)>:not(h3):not(.perla-desc):not(.perla-meta):not(.perla-recibe):not(.perla-go):not(.perla-card-selector):not(.bpdp-card-actions):not(.delivery3d-body){display:none!important}
 #professionalWorkspace[data-area=deliver] .perla-ref .bpdp-card-actions>:not(.perla-go){display:none!important}
 /* P3 (visita 3D) anida su contenido: participa en la misma rejilla; su mensaje de estado se ve si dice algo */
 #professionalWorkspace[data-area=deliver] .perla-ref .delivery3d-body{display:contents!important}
@@ -349,3 +349,19 @@
   #perlaCatalog .perla-cat-card>h5{font-size:14px}
   #perlaCatalog .perla-cat-action{min-height:40px}
 }
+
+/* AE-1/AE-2 · Estado común (Listo · Se prepara · Requiere · Ejemplo · En ensayo · Simulación), qué recibe el cliente y varias acciones */
+.perla-estado{display:inline-flex;align-items:center;margin:0 6px 2px 0;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;line-height:1.5;border:1px solid transparent;vertical-align:middle}
+.perla-estado[hidden]{display:none}
+.perla-estado.is-ok{color:#14532d;background:#e8f5ec;border-color:#a8d5b5}
+.perla-estado.is-pend{color:#1f3a5f;background:#eaf1fa;border-color:#b5c9e3}
+.perla-estado.is-req{color:#6b3a00;background:#fff4e0;border-color:#e3b866}
+.perla-estado.is-example{color:#3d2f6b;background:#f0edfa;border-color:#c8bdea}
+.perla-estado.is-trial,.perla-estado.is-simulation{color:#4a3b00;background:#fbf6dc;border-color:#e0cf7a}
+#professionalWorkspace[data-area=deliver] .perla-ref .perla-recibe{order:3;margin:0;font-size:12.5px;line-height:1.4;font-weight:600;color:var(--ink,#1d2327)}
+#professionalWorkspace[data-area=deliver] .perla-ref .perla-meta{order:3}
+#professionalWorkspace[data-area=deliver] .perla-ref .perla-go+.perla-go{margin-top:-2px}
+#perlaCatalog .perla-cat-recibe{margin:0;font-size:12.5px;line-height:1.4;font-weight:600;color:#2a3035}
+#perlaCatalog .perla-cat-opts{margin:0;font-size:12px;line-height:1.4;color:#5b6266}
+.dc-prepare{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.render-flow-next,.palette-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}

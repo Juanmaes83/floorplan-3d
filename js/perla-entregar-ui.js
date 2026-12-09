@@ -141,7 +141,9 @@
   'archivo-cliente':[PP+'p7-archivo-cliente.jpg',1],visita:[PP+'fase-recorrer.jpg'],blender:[PP+'t1-render-cycles.jpg'],
   e3:[PP+'d5-entregables.jpg',1],presupuesto:[PP+'s1-presupuesto.jpg',1],observaciones:[PP+'s2-observaciones.jpg',1],
   'revision-render':[PP+'t1-render-cycles.jpg'],comparar:[PP+'p10-historia.jpg'],hero:[PP+'fase-hero.jpg']};
- window.FloorPlanPerlaCatalog=Object.freeze({entries:()=>CAT().map(([id,g,kind,name,que,format,req])=>({id,group:g,kind,name:T(name),format:T(format),requirements:T(req)}))});
+ // AE · portadas reales de las entradas nuevas del catálogo.
+ Object.assign(PIC,{peliculas:[PP+'p12-paisaje.jpg'],gestos:[PP+'p11-gestos.jpg'],villa:[PP+'p13-villa-linde.jpg'],historia:[PP+'p10-historia.jpg'],imagenes:[PP+'vista-dormitorio-principal.jpg'],fachada:[PP+'vista-general.jpg'],paleta:[PP+'p5-material-board.jpg']});
+ window.FloorPlanPerlaCatalog=Object.freeze({entries:()=>CATX().map(([id,g,kind,name,que,format,req])=>({id,group:g,kind,name:T(name),format:T(format),requirements:T(req)}))});
 
  let catOpen=false,catFocus=null,catQuery='',catGroup='';
  function buildCatalog(index){
@@ -184,7 +186,7 @@
    // Al buscar o filtrar desde abajo, el primer resultado queda justo bajo la barra (no se ve solo el final de la lista).
    const sc=ws();if(user&&sc){const d=panel.getBoundingClientRect().top-sc.getBoundingClientRect().top;if(d<0)sc.scrollTop+=d;}}
   function paint(force){
-   const items=CAT(),out=items.filter(e=>e[2]===S).length,acc=items.length-out;
+   const items=CATX(),out=items.filter(e=>e[2]===S).length,acc=items.length-out;
    const sig=signature(items);if(!force&&panel._sig===sig&&(catOpen?panel.childElementCount>0:panel.hidden))return;panel._sig=sig;
    toggle.setAttribute('aria-expanded',String(catOpen));
    toggle.textContent=catOpen?tx('Ocultar el catálogo','Hide the catalogue','隐藏目录'):tx('Ver todos los documentos y entregables','View all documents and deliverables','查看全部文件与交付物');
@@ -207,10 +209,12 @@
      const fmt=el('span','perla-cat-format',f,T(format));if(opts?.length)fmt.title=opts.map(T).join(' · ');
      const bd=el('div','perla-cat-card',it);
      el('h5',undefined,bd,T(name));el('p','perla-cat-desc',bd,T(que));
+     {const oc=OUT[CODE_OF[id]];if(oc&&id!=='villa')el('p','perla-cat-recibe',bd,T(oc[2]));if(opts?.length&&/^(presentacion|video|peliculas)$/.test(id))el('p','perla-cat-opts',bd,opts.map(T).join(' · '));}
      let enabled=true;try{enabled=act.enabled?act.enabled():true;}catch{enabled=false;}
      const needs=!enabled||/^bp-|^dp-/.test(id)&&bpNeeds3d(id.startsWith('bp')?'blueprint':'despiece');
      let s='';try{s=state()||'';}catch{}s=s||tx('Disponible','Available','\u53ef\u7528');const k=needs?'req':toneOf(s);it.dataset.sem=k;
      const meta=el('div','perla-cat-meta',bd);el('span','perla-pill '+k,meta,s);
+     {const est=catEstado(id,k);it.dataset.estado=est;estadoChip(meta,est,s);}
      const need=NEEDS[id];let needEl=null;if(need){needEl=el('p','perla-cat-need',bd,T(need));idFor(needEl);}
      const desc=[];if(needEl)desc.push(needEl.id);
      // Requisito a la vista cuando condiciona la acción (no escondido en un detalle).
@@ -256,6 +260,81 @@
  const GROUP_SUB={documentation:['Lo que se imprime o se archiva','What gets printed or archived','用于打印或归档'],experience:['Lo que verá y recibirá','What they will see and receive','客户将看到和收到的'],coordination:['Precios y respuesta del cliente','Prices and client response','价格与客户反馈'],tools:['No son para el cliente','Not for the client','不提供给客户']};
  const BPDP={blueprint:['P8','assets/welcome/demo-blueprint-3d.webp'],despiece:['P9','assets/welcome/demo-despiece-3d.webp']};
  const PRIMARY={P2:/5 vistas|5 views|5 个视图/,P12:/del mapa al 3D|map to 3D/};
+ // ── AE-1/AE-2/AE-3 · Accesos, resultado visible y estados comunes (09/12/2026, Documento Maestro #339, «Auditoría de
+ // visibilidad en Entregar»). Las fichas del índice y las entradas del catálogo que son la MISMA capacidad comparten código,
+ // nombre, requisito, ruta y estado; lo que recibe el cliente se dice en la ficha, en el catálogo y en el detalle.
+ // Cadenas nuevas sin chino literal: en ZH se muestra el inglés (Q es [es,en,en]).
+ const Q=(es,en)=>[es,en,en];
+ PRIMARY.P12=/^(Elegir efecto|Choose effect)$/;PRIMARY.R1=/^(Render por vista|Render by view)$/;PRIMARY.P5=/^(Ver material board|View material board)$/;
+ // Fichas con varias acciones a la vista (cada una es el control real de la ficha, por su ruta).
+ const MULTI={P5:['moodboard','moodboard-palette'],R1:['render-flow','render-facade'],P7:['client-view','client-file','client-link']};
+ // Estados comunes: Listo · Se prepara · Requiere · Ejemplo · En ensayo (y Simulación, rotulada como en la Home).
+ const WORD={ok:Q('Listo','Ready'),pend:Q('Se prepara','Prepared on demand'),req:Q('Requiere','Requires'),example:Q('Ejemplo','Example'),trial:Q('En ensayo','In trial'),simulation:Q('Simulación','Simulation')};
+ const FIXED={P11:'trial',P12:'example',P13:'example'};
+ // Entrada del catálogo → ficha del índice que es la misma capacidad.
+ const CODE_OF={superficies:'D1',lamina:'D2',dossier:'D3',economico:'D4',e3:'D5',presentacion:'P1',peliculas:'P12',gestos:'P11',villa:'P13',
+  vistas:'P2',imagenes:'R1',fachada:'R1',visita:'P3',evolucion:'P4',moodboard:'P5',paleta:'P5',hero:'P6','archivo-cliente':'P7',enlace:'P7',
+  'bp-visor':'P8','dp-visor':'P9',historia:'P10',presupuesto:'S1',observaciones:'S2',blender:'T1',comparar:'T2'};
+ const CAT_FIXED={peliculas:'example',villa:'example',gestos:'trial',foto:'simulation'};
+ const estadoOf=(code,tone)=>FIXED[code]||tone||'pend';
+ // La palabra de estado solo se muestra si el texto del estado no empieza ya por ella (sin «Requiere · Requiere…»).
+ function estadoChip(meta,key,txt){let e=meta.querySelector(':scope>.perla-estado');if(!e){e=el('span','perla-estado');meta.prepend(e);}
+  const w=T(WORD[key]||WORD.pend);if(e.textContent!==w)e.textContent=w;e.dataset.estado=key;e.className='perla-estado is-'+key;
+  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();e.hidden=norm(txt).startsWith(norm(w));}
+ // Qué recibe el cliente (o qué hace el profesional con ello) y formato; el siguiente paso es la acción principal de la ficha.
+ const OUT={
+  P5:[Q('Un material board con los acabados del proyecto y, si lo preparas, una paleta propuesta desde una referencia: lo que está en el modelo y lo que propone el estudio.','A material board with the project finishes and, if you prepare it, a palette proposed from a reference: what is in the model and what the studio proposes.'),Q('PNG · pieza del dossier (D3) y de la entrega (P7)','PNG · piece of the dossier (D3) and the delivery (P7)'),Q('Tu cliente recibe: material board y paleta propuesta (PNG).','Your client receives: material board and proposed palette (PNG).')],
+  R1:[Q('Imágenes de las vistas que elijas y la fachada o el acceso que apruebes, con su revisión; van al dossier (D3) y a la entrega (P7).','Images of the views you choose and the façade or access you approve, with their revision; they go to the dossier (D3) and the delivery (P7).'),Q('PNG (captura del modelo) · ZIP para Blender · imagen con IA bajo sus requisitos','PNG (model capture) · ZIP for Blender · AI image under its requirements'),Q('Tu cliente recibe: las vistas y la fachada que apruebes (PNG).','Your client receives: the views and the façade you approve (PNG).')],
+  P10:[Q('Una propuesta con opciones: qué cambia entre el original y la variante, con extras, imágenes y precio. Entiende qué partidas cambian el total.','A proposal with options: what changes between the original and the variant, with extras, images and price. They see which items change the total.'),Q('HTML interactivo dentro del ZIP de la propuesta','Interactive HTML inside the proposal ZIP'),Q('Tu cliente recibe: una propuesta con opciones y precio (HTML).','Your client receives: a proposal with options and price (HTML).')],
+  P4:[Q('La obra por fases sobre el 3D y los hitos del plan. Puede leer los hitos aunque falte el vídeo y saltar a su momento si está incluido.','The works by phase on the 3D and the plan milestones. They can read the milestones even without the video and jump to each moment if included.'),Q('MP4 · presentación HTML con hitos','MP4 · HTML presentation with milestones'),Q('Tu cliente recibe: vídeo y presentación con los hitos (MP4 · HTML).','Your client receives: video and presentation with milestones (MP4 · HTML).')],
+  P7:[Q('La vivienda en un archivo que abre sin conexión, o en un enlace que publicas tú, con vistas, lámina, superficies, vídeo y piezas anexas; puede devolverte observaciones.','The home in a file that opens offline, or in a link you publish, with views, sheet, areas, video and attached pieces; they can send you comments.'),Q('HTML sin conexión · enlace (URL) con tu confirmación · vista del cliente','Offline HTML · link (URL) with your confirmation · client view'),Q('Tu cliente recibe: archivo sin conexión, enlace o vista 3D (HTML · URL).','Your client receives: offline file, link or 3D view (HTML · URL).')],
+  P12:[Q('Una película MP4 de su proyecto: Desde el paisaje (llegada y acceso), Maqueta abierta (distribución) o Pieza a pieza (cómo encajan muros, carpinterías y mobiliario).','An MP4 film of their project: From the landscape (arrival and access), Open model (layout) or Piece by piece (how walls, joinery and furniture fit).'),Q('ZIP para rodar en Blender → MP4 renderizado y revisado por ti','ZIP to shoot in Blender → MP4 rendered and reviewed by you'),Q('Tu cliente recibe: una película MP4 de su proyecto.','Your client receives: an MP4 film of their project.')],
+  P11:[Q('Una sesión interactiva sobre una revisión guardada: despliegas el plano y giras la maqueta delante de él.','An interactive session on a saved revision: you unroll the plan and turn the model in front of them.'),Q('Sesión en vivo · sin archivo','Live session · no file'),Q('Tu cliente vive una sesión en directo con su maqueta.','Your client gets a live session with their model.')],
+  P13:[Q('Nada todavía: abres una copia local de un chalet de dos plantas para recorrerla y preparar entregables con ella.','Nothing yet: you open a local copy of a two-storey house to explore it and prepare deliverables with it.'),Q('Proyecto de ejemplo (copia local)','Example project (local copy)'),Q('Para ti: un chalet de ejemplo que explorar; no es una salida.','For you: an example house to explore; not an output.')]};
+ // Textos de las fichas que la auditoría pidió aclarar (se aplican sobre REF; nada se quita).
+ REF.P5=[Q('Material board con los acabados del proyecto, o una paleta propuesta desde una referencia.','Material board with the project finishes, or a palette proposed from a reference.'),Q('Acabados asignados; la paleta, una imagen de referencia','Assigned finishes; the palette, a reference image'),Q('Material board real','Real material board')];
+ REF.P7=[Q('Archivo para tu cliente (HTML sin conexión), enlace publicado y vista del cliente, juntos.','File for your client (offline HTML), published link and client view, together.'),Q('Publicar el enlace requiere tu confirmación','Publishing the link requires your confirmation'),Q('Portada real del archivo descargado','Real cover of the downloaded file')];
+ REF.P9=[Q('Montaje por familias: cómo se separa y se monta la vivienda por sistemas.','Assembly by families: how the home comes apart and goes together by system.'),Q('La vista 3D abierta','The 3D view open'),Q('Portada de la Home · captura real de Despiece 3D','Home cover · real Exploded 3D capture')];
+ REF.P12=[Q('Elige qué explicar: Desde el paisaje, Maqueta abierta o Pieza a pieza.','Choose what to explain: From the landscape, Open model or Piece by piece.'),Q('El 3D del proyecto; Desde el paisaje, además, el contexto territorial','The project 3D; From the landscape also needs the territorial context'),Q('Fotograma del ejemplo sintético Desde el paisaje','Still from the synthetic From the landscape example')];
+ REF.P11=[Q('Despliega el plano y gira la maqueta con toque, teclado o cámara opcional.','Unroll the plan and turn the model with touch, keyboard or an optional camera.'),Q('Una revisión guardada · cámara opcional (permiso, HTTPS)','One saved revision · optional camera (permission, HTTPS)'),Q('Plano real de la vivienda de ejemplo · en ensayo','Real plan of the example home · in trial')];
+ REF.P13=[Q('Villa Linde: explora un chalet de dos plantas y prepara sus entregables.','Villa Linde: explore a two-storey house and prepare its deliverables.'),Q('Se abre una copia local; tu proyecto se conserva','Opens a local copy; your project is kept'),Q('Planta baja de Villa Linde','Villa Linde ground floor')];
+ REF.P10=[Q('Propuesta con opciones: lo que cambia entre el original y una variante, con extras, imágenes y precio.','Proposal with options: what changes between the original and a variant, with extras, images and price.'),Q('Una variante guardada con algún cambio','A saved variant with some change'),Q('Comparación real de la vivienda de ejemplo (StoryLayers)','Real comparison of the example home (StoryLayers)')];
+ REF.P4=[Q('La obra por fases sobre su plan, en vídeo y presentación con hitos.','The works by phase on its plan, as a video and a presentation with milestones.'),Q('Plan de obra (Presupuestar → Plan de obra)','Construction plan (Budget → Construction plan)'),Q('Ejemplo: demo con el plan de la vivienda de ejemplo','Example: demo with the example home plan')];
+ REF.R1=[Q('Render por vista y Fachada y acceso, desde la misma cámara del proyecto.','Render by view and Façade and access, from the same project camera.'),Q('La vista 3D del proyecto; la imagen con IA, su código','The project 3D view; the AI image, its code'),Q('Vistas reales de la vivienda de ejemplo','Real views of the example home')];
+ REF.T1=[Q('Descargar escena → Renderizar en Blender → Revisar render en RUBIK. Paquete técnico ZIP; no es un vídeo.','Download scene → Render in Blender → Review the render in RUBIK. Technical ZIP package; it is not a video.'),Q('La vista 3D abierta','The 3D view open'),Q('Render Cycles real de la vivienda de ejemplo','Real Cycles render of the example home')];
+ REF.P1=[Q('Recorrido guiado con «Grabar vídeo». Escenas: Dibujo vivo (experimental) y sección. Apertura del vídeo: De los dibujos a la maqueta.','Guided tour with «Record video». Scenes: Living drawing (experimental) and section. Video opening: From drawings to model.'),Q('Ninguna; la apertura, H.264 y respeta el movimiento reducido','None; the opening needs H.264 and respects reduced motion'),Q('Vista 3D real de la vivienda de ejemplo','Real 3D view of the example home')];
+ CARD_META['render-flow']=[Q('PNG · ZIP para Blender · imagen con IA','PNG · ZIP for Blender · AI image'),Q('La vista 3D del proyecto.','The project 3D view.')];
+ CARD_META['pelicula-efectos']=[Q('ZIP para Blender → MP4','ZIP for Blender → MP4'),Q('El 3D del proyecto.','The project 3D.')];
+ CARD_META['gesture-presentation']=[Q('Sesión interactiva','Interactive session'),Q('Una revisión guardada.','A saved revision.')];
+ CARD_META['villa-linde']=[Q('Proyecto de ejemplo','Example project'),Q('Ninguno.','None.')];
+ CARD_META['story-layers']=[Q('HTML interactivo (ZIP de la propuesta)','Interactive HTML (proposal ZIP)'),Q('Una variante guardada.','A saved variant.')];
+ // Catálogo: las capacidades que faltaban (P12, P11, P13, P10, Preparar imágenes, Fachada, Paleta, foto) y los textos aclarados.
+ const clickRoute=r=>()=>{const b=route(r);if(!b)throw Error(tx('Abre Entregar para usar esta acción.','Open Deliver to use this action.','Open Deliver to use this action.'));b.click();};
+ const routeLabel=(r,fallback)=>route(r)?.textContent.trim()||T(fallback);
+ const EXTRA={
+  vistas:[['imagenes','img',S,Q('Preparar imágenes para el cliente · Render por vista','Prepare images for the client · Render by view'),Q('Captura del modelo, escena para Blender o imagen con IA desde la misma cámara de una vista del proyecto.','Model capture, Blender scene or AI image from the same camera of a project view.'),'PNG · ZIP · IA',Q('La vista 3D del proyecto; la IA, su código.','The project 3D view; AI needs its code.'),{label:Q('Render por vista','Render by view'),run:clickRoute('render-flow'),enabled:()=>!!route('render-flow')},()=>stateOf('render-flow')],
+   ['fachada','img',S,Q('Fachada y acceso','Façade and access'),Q('Una fachada de la planta (o la vista exterior actual en un edificio), aprobada por ti, para el dossier y la entrega.','A façade of the floor (or the current exterior view in a building), approved by you, for the dossier and the delivery.'),'PNG',Q('La vista 3D del proyecto; en un edificio, una vista exterior.','The project 3D view; in a building, an exterior view.'),{label:Q('Preparar fachada','Prepare façade'),run:clickRoute('render-facade'),enabled:()=>!!route('render-facade')},()=>stateOf('render-facade')]],
+  'render-ia':[['foto','img',S,Q('Probar sobre una foto · Simulación','Try on a photo · Simulation'),Q('Reformar desde fotografía y Estudio de imágenes: una simulación rotulada sobre una foto autorizada.','Renovate from a photo and Image studio: a labelled simulation on an authorised photo.'),'PNG',Q('Una foto con permiso de uso; antes de enviar nada a un proveedor se indica el origen y el permiso.','A photo you may use; before anything is sent to a provider, its origin and permission are shown.'),{label:Q('Reformar desde fotografía','Renovate from a photo'),run:()=>call('RubikPhotoReform','open'),enabled:()=>typeof window.RubikPhotoReform?.open==='function'},()=>T(Q('Simulación rotulada','Labelled simulation'))]],
+  moodboard:[['paleta','img',S,Q('Paleta desde una referencia','Palette from a reference'),Q('Propuesta de colores y materiales a partir de una imagen, junto a lo que ya está en el modelo.','A proposal of colours and materials from an image, next to what is already in the model.'),'PNG',Q('Una imagen de referencia.','A reference image.'),{label:Q('Crear paleta desde una referencia','Create a palette from a reference'),run:clickRoute('moodboard-palette'),enabled:()=>!!route('moodboard-palette')},()=>stateOf('moodboard')]],
+  video:[['peliculas','anim',S,Q('Películas del proyecto','Project films'),Q('Desde el paisaje · del mapa al 3D, Maqueta abierta y Pieza a pieza. Eliges el efecto y descargas el ZIP para rodarla en Blender.','From the landscape · map to 3D, Open model and Piece by piece. Choose the effect and download the ZIP to shoot it in Blender.'),Q('ZIP para Blender → MP4','ZIP for Blender → MP4'),Q('El 3D del proyecto; Desde el paisaje, además, el contexto territorial.','The project 3D; From the landscape also needs the territorial context.'),{label:Q('Elegir efecto','Choose effect'),run:clickRoute('pelicula-efectos'),enabled:()=>!!route('pelicula-efectos')},()=>T(Q('Ejemplo disponible · tu película se rueda en Blender','Example available · your film is shot in Blender')),[Q('Desde el paisaje','From the landscape'),Q('Maqueta abierta','Open model'),Q('Pieza a pieza','Piece by piece')]],
+   ['gestos','anim',S,Q('Presentación con gestos','Gesture presentation'),Q('Despliega el plano y gira la maqueta con toque, teclado o cámara opcional. Para enseñar en vivo una revisión guardada.','Unroll the plan and turn the model with touch, keyboard or an optional camera. To show a saved revision live.'),Q('Sesión interactiva','Interactive session'),Q('Una revisión guardada; la cámara es opcional (permiso, HTTPS).','A saved revision; the camera is optional (permission, HTTPS).'),{label:Q('Abrir presentación con gestos','Open gesture presentation'),run:clickRoute('gesture-presentation'),enabled:()=>!!route('gesture-presentation')},()=>T(Q('En ensayo','In trial'))]],
+  visita:[['historia','cli',S,Q('Historia del cambio · propuesta con opciones','Story of the change · proposal with options'),Q('Qué cambia entre el original y una variante, con extras, imágenes y precio; el cliente ve qué partidas cambian el total.','What changes between the original and a variant, with extras, images and price; the client sees which items change the total.'),Q('HTML interactivo (ZIP de la propuesta)','Interactive HTML (proposal ZIP)'),Q('Una variante guardada con algún cambio.','A saved variant with some change.'),{label:Q('Historia del cambio','Story of the change'),run:clickRoute('story-layers'),enabled:()=>!!route('story-layers'),dynamic:()=>routeLabel('story-layers',Q('Historia del cambio','Story of the change'))},()=>stateOf('story-layers')]],
+  e3:[['villa','tools',A,Q('Proyecto de ejemplo · chalet de dos plantas (Villa Linde)','Example project · two-storey house (Villa Linde)'),Q('Abre una copia local para recorrerla y preparar entregables con ella. Tu proyecto se conserva.','Open a local copy to explore it and prepare deliverables with it. Your project is kept.'),Q('Proyecto de ejemplo','Example project'),Q('Ninguno.','None.'),{label:Q('Abrir copia del chalet','Open a copy of the house'),run:clickRoute('villa-linde'),enabled:()=>!!route('villa-linde')},()=>T(Q('Ejemplo · 2 plantas','Example · 2 floors'))]]};
+ const RENAME={moodboard:{name:Q('Materiales y acabados · Material board','Materials and finishes · Material board'),que:Q('Suelos, paredes y colores del proyecto en una lámina; la paleta propuesta se crea aparte.','Project floors, walls and colours on one board; the proposed palette is created separately.')},
+  evolucion:{name:Q('Evolución y entrega de obra · vídeo, presentación e hitos','Construction evolution and handover · video, presentation and milestones'),que:Q('La obra avanza por fases sobre el 3D; el cliente lee los hitos aunque falte el vídeo.','The works progress by phase on the 3D; the client reads the milestones even without the video.'),format:'MP4 · HTML'},
+  presentacion:{que:Q('Recorrido guiado. Escenas: Dibujo vivo (experimental, según el proyecto) y sección.','Guided tour. Scenes: Living drawing (experimental, depends on the project) and section.'),opts:[Q('Escenas: Dibujo vivo · sección','Scenes: Living drawing · section')]},
+  video:{que:Q('Se graba desde la presentación con «Grabar vídeo». Apertura: De los dibujos a la maqueta (H.264; respeta el movimiento reducido).','Recorded from the presentation with «Record video». Opening: From drawings to model (H.264; respects reduced motion).'),opts:[Q('Apertura: De los dibujos a la maqueta','Opening: From drawings to model')]},
+  'dp-visor':{que:Q('Montaje por familias: separa y vuelve a montar los componentes por sistemas.','Assembly by families: separates and reassembles the components by system.')},
+  blender:{que:Q('Descargar escena → Renderizar en Blender → Revisar render en RUBIK. Medidas e identificadores; nunca lleva marca.','Download scene → Render in Blender → Review the render in RUBIK. Dimensions and identifiers; never branded.')},
+  'revision-render':{que:Q('Último paso del ciclo de Blender: compara el render con el proyecto antes de entregarlo.','Last step of the Blender cycle: compares the render with the project before delivering it.')}};
+ function CATX(){const out=[];for(const e of CAT()){const r=RENAME[e[0]];if(r){e[3]=r.name||e[3];e[4]=r.que||e[4];if(r.format)e[5]=r.format;if(r.opts)e[9]=[...(e[9]||[]),...r.opts];}
+   if(e[0]==='e3')out.push(...EXTRA.e3);out.push(e);if(e[0]!=='e3'&&EXTRA[e[0]])out.push(...EXTRA[e[0]]);}
+  for(const e of out){const a=e[7];if(a?.dynamic)a.label=a.dynamic();}return out;}
+ // Estado del catálogo: el de su ficha del índice si es la misma capacidad (mismo significado en las dos superficies).
+ function catEstado(id,tone){const code=CODE_OF[id];const card=code&&$(`#professionalWorkspace .professional-index [data-entrega-code="${code}"]`);
+  return card?.dataset.perlaEstado||CAT_FIXED[id]||tone;}
+ window.FloorPlanPerlaEstado=Object.freeze({CODE_OF,WORD:()=>Object.fromEntries(Object.entries(WORD).map(([k,v])=>[k,T(v)])),
+  openCard:code=>{const s=$(`#professionalWorkspace .professional-index [data-entrega-code="${code}"] .perla-card-selector`);if(!s)return false;s.closest('.professional-card')?.scrollIntoView({block:'center'});if(s.getAttribute('aria-pressed')!=='true'||!$('#perlaPanelT')?.checkVisibility())s.click();return true;}});
  const narrow=()=>matchMedia('(max-width:1100px)').matches;
  const bodyOf=c=>c.querySelector(':scope>.body, :scope>.bpdp-card-body');
  // Todas las acciones de la ficha, también las que otros módulos añaden fuera de su cuerpo (Reformar desde fotografía, Estudio de imágenes…)
@@ -277,10 +356,12 @@
    const noViews=code==='P2'&&!viewsReady();const need=!ex||noViews;
    let tag=th.querySelector(':scope>.tag-ej');if(need&&!tag){tag=el('span','tag-ej perla-tag-ej',th);}
    if(tag?.classList.contains('perla-tag-ej')){if(!need)tag.remove();else{const t=tx('Ejemplo','Example','示例');if(tag.textContent!==t)tag.textContent=t;}}}
-  const [k,txt]=pillOf(code,card);card.dataset.perlaPill=k;
+  let [k,txt]=pillOf(code,card);if(/^(T1|P8|P9)$/.test(code)&&/Requiere la vista 3D|Requires the 3D/.test(txt))k='req';card.dataset.perlaPill=k;
   let desc=body.querySelector(':scope>.perla-desc');if(!desc)desc=el('p','perla-desc',body);const d=T(REF[code][0]);if(desc.textContent!==d)desc.textContent=d;
   let meta=body.querySelector(':scope>.perla-meta');if(!meta){meta=el('div','perla-meta',body);el('span','perla-pill',meta);}
-  const pill=meta.firstChild;if(pill.className!=='perla-pill '+k)pill.className='perla-pill '+k;if(pill.textContent!==txt)pill.textContent=txt;
+  const pill=meta.querySelector(':scope>.perla-pill');if(pill.className!=='perla-pill '+k)pill.className='perla-pill '+k;if(pill.textContent!==txt)pill.textContent=txt;
+  const est=estadoOf(code,k);card.dataset.perlaEstado=est;estadoChip(meta,est,txt);
+  let rec=body.querySelector(':scope>.perla-recibe');if(OUT[code]){if(!rec){rec=el('p','perla-recibe',null);desc.after(rec);}const rt=T(OUT[code][2]);if(rec.textContent!==rt)rec.textContent=rt;}else rec?.remove();
   // U9 sin duplicados: si la cabecera ya ofrece esta acción como principal, la ficha muestra otra de las suyas.
   const heroT=new Set([...document.querySelectorAll('#professionalWorkspace .hero-ent .acciones button')].map(b=>b.textContent.trim()));
   const all=actionsOf(card),own=all.filter(b=>!heroT.has(b.textContent.trim())),acts=own.length?own:all;
@@ -294,7 +375,7 @@
   else if(p2o){p2o.hidden=true;p2o.classList.remove('perla-go');p2o=null;}
   if(p2o)p2o.hidden=false;
   const pri=p2o||acts.find(b=>code==='P2'&&b.dataset.route==='prepare-views')||acts.find(b=>PRIMARY[code]?.test(b.textContent))||acts[0];
-  for(const b of all)b.classList.toggle('perla-go',b===pri);if(p2o)p2o.classList.add('perla-go');
+  for(const b of all)b.classList.toggle('perla-go',b===pri||!!MULTI[code]?.includes(b.dataset.route));if(p2o)p2o.classList.add('perla-go');
   let sel=body.querySelector(':scope>.perla-card-selector');
   if(!sel){sel=el('button','btn perla-card-selector professional-card-details',body,tx('Ver detalles','View details','查看详情'));sel.type='button';}
   const label=tx('Ver detalles','View details','查看详情')+' · '+code+' '+(card.querySelector('h3')?.textContent||'')+': '+txt;if(sel.getAttribute('aria-label')!==label)sel.setAttribute('aria-label',label);
@@ -334,6 +415,8 @@
   const dl=el('dl',undefined,b);const row=(k,v,node)=>{el('dt',undefined,dl,k);const dd=el('dd',undefined,dl);node?dd.append(node):dd.textContent=v;};
   row(tx('Estado','Status','状态'),null,card.querySelector('.perla-pill')?.cloneNode(true));
   if(r[1])row(tx('Necesita','Needs','需要'),T(r[1]));
+  if(OUT[code]){row(tx('Tu cliente recibe','Your client receives','Your client receives'),T(OUT[code][0]));row(tx('Cómo lo recibe','How they receive it','How they receive it'),T(OUT[code][1]));}
+  {const nx=$$('.perla-go',card).map(b=>b.textContent.trim()).filter(Boolean);if(nx.length)row(tx('Siguiente paso','Next step','Next step'),nx.join(' · '));}
   const m=CARD_META[card.dataset.module||''];if(m)row(tx('Formato','Format','格式'),T(m[0]));
   if(r[2])row(tx('Imagen','Image','图像'),T(r[2]));
   row(tx('Al cerrar','On close','关闭后'),tx('Vuelves a esta tarjeta del índice','You return to this index card','返回此索引卡片'));

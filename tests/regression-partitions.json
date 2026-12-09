@@ -182,9 +182,13 @@
   ],
   "presentacion-panel-estancia": [
    "tests/presentacion-panel-estancia.browser.test.cjs"
+  ],
+  "entregar-accesos": [
+   "tests/entregar-accesos.browser.test.cjs"
   ]
  },
  "classification": {
+  "tests/entregar-accesos.browser.test.cjs": "AE-1…AE-4 (09/12/2026, Documento Maestro #339): la misma capacidad tiene el mismo estado, acción y destino en el índice de Entregar, su catálogo y «Todas las herramientas» de la Home; P12 «Elegir efecto», P11 «Abrir presentación con gestos», P13 en herramientas, «Preparar imágenes para el cliente» (Render por vista · Fachada y acceso); qué recibe el cliente en P5, R1, P10, P4, P7, P12 y P11. Recorridos por intención con teclado y toque en escritorio, vertical y horizontal, ES/EN, sin chino visible. Shard propio (5 casos).",
   "tests/presentacion-panel-estancia.browser.test.cjs": "Panel de Presentación 3D (09/12/2026): regresiones de los dos fallos que Codex reprodujo sobre 97954cea. Fallo 1: «Capas», «Más» y la lista de vistas tapan como máximo el 4 % de la maqueta en Vista general, Dormitorio principal y al volver de Render (vertical, horizontal, escritorio y 375×667, ES/EN), con «Ocultar capas». Fallo 2: el selector abierto durante la transición inicial sigue abierto, se elige una estancia con teclado o toque y se cierra a propósito. Fallan sobre 97954cea y pasan sobre la corrección. Shard propio por duración (12 casos).",
   "tests/c1-video-cinematografico.browser.test.cjs": "Corte 1 (#340): MP4 cinematográfico real (≈830 fotogramas con SwiftShader). Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/pelicula-efectos.browser.test.cjs": "Rodaje P12: comprobar la entrada de Home y Entregar en escritorio y móvil, en español e inglés.",
