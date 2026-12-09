@@ -3,15 +3,16 @@
 Encargo: rediseñar el panel que aparece en **Presentar mi vivienda → Iniciar presentación** para que el profesional lo
 reconozca como la misma plataforma que Blueprint y Despiece, con los controles propios de una presentación al cliente
 (Documento Maestro v1.0.30, «Panel de Presentación 3D»). Corrección posterior del propietario: «el menú tapa el lienzo y
-la vivienda»; ver §3.
+la vivienda»; ver §3. **Actualización PB (09/12/2026):** cierre de los dos fallos que Codex reprodujo sobre `97954cea`
+y registro en CI de su regresión; ver §8.
 
 | Dato | Valor |
 |---|---|
 | Repositorio | `Juanmaes83/floorplan-3d` |
 | Rama | `claude/compassionate-galileo-mlgigy` |
 | Base | `claude/movil-usabilidad-revision` @ `8f1571f035c01519d8864156a2319acc5917ce98` + relevo móvil MV-1…MV-4 (`172c14d2`, ver `docs/qa/relevo-movil-presentacion/HANDOFF.md`) |
-| Commits de este corte | `fb807495` (panel) · `40c67fec` (lente) · `c6a01feb` (Escape, notas, servidores de prueba) · `a8734009` (encuadre) · `cfd426c7`…`a1adb9b8` (correcciones del recorrido, §4) · `f5d11a33` (vídeos) · el commit que cierra este documento |
-| SHA candidato y árbol | código `a1adb9b8` · árbol `845c3459` (§7); commit del documento y Preview en el informe de entrega |
+| Commits de este corte | `fb807495` (panel) · `40c67fec` (lente) · `c6a01feb` (Escape, notas, servidores de prueba) · `a8734009` (encuadre) · `cfd426c7`…`a1adb9b8` (correcciones del recorrido, §4) · `f5d11a33` (vídeos) · el commit que cierra este documento · **PB (§8):** `cdbc1c82`, `fdba0361`, `7f6d2fb7`, `89487efa`, `4a15c8c6`, `bc503c8a` y el commit que publica §8 |
+| SHA candidato y árbol | **PB (§8):** código `89487efa20290135312cd54762c2f78d41c7fc1a` · árbol `45b9a498ab1e8b79a67f3f7c2eac57edec22f9a6` (Preview probada en §8.4). Anterior: código `a1adb9b8` · árbol `845c3459` (§7) |
 | Producción | **Pendiente.** Requiere autorización del propietario sobre un SHA exacto. Sin PR productiva, fusión, despliegue, activación ni gasto. |
 
 ## 1. Punto de partida comprobado
@@ -133,3 +134,112 @@ emulado). **Dispositivo físico: NOT_RUN.**
 El SHA y el árbol del commit que publica este documento, con su Preview de Vercel, se comunican en el informe de entrega
 (un commit no puede citar su propio SHA). Rama `claude/compassionate-galileo-mlgigy`; base en la cabecera de este
 documento; contiene `master@cf214e76` (#344, #345).
+
+## 8. PB · Fallos reproducidos por Codex sobre `97954cea` (09/12/2026)
+
+Punto de partida: `97954cea` (auditado por Codex) y `fdba0361` (último corte auditado del panel). Se conservan todos los
+avances posteriores de esta rama. Corte independiente de AE-0 y de los cambios de Entregar.
+
+### 8.1 Causas y correcciones
+
+| Fallo | Síntoma (Codex, reproducido) | Causa | Corrección |
+|---|---|---|---|
+| **1 · Capas tapa la maqueta desde una estancia** | Móvil vertical, Dormitorio principal: «Capas» cubre el 9,93 % de la maqueta (horizontal 6,73 %; 375×667 25,26 %) | En una estancia la maqueta proyectada es mayor que la pantalla; la lente escalaba con un factor fijo y no comprobaba cuánto quedaba bajo los paneles abiertos. En vertical, «Capas» era un panel flotante sin fondo opaco ni cierre propio | `lensTarget()` (`js/presentation-ui.js`) mide el solape de cada panel abierto con la maqueta y busca el factor de escala que lo deja ≤ 3 % (si no existe, el que lo deja ≤ 1 % alejando la cámara); `updateLens()` repite la medida hasta 2 veces cuando el panel termina de colocarse. En vertical, «Capas» es una hoja inferior opaca sobre la barra (`css/presentation-panel.css`) con **«Ocultar capas»** (44 px) para plegarla de un toque y volver a abrirla desde «Capas» cuando se quiera personalizar (corrección del propietario). Al cerrar, la lente vuelve al encuadre de la vista. |
+| **2 · El selector se cierra al terminar la transición inicial** | Abierto mientras la vista inicial se mueve, al terminar queda `open:false`, `aria-expanded=false` y el foco en «Volver a editar» | Al final de la secuencia de inicio, `closeButton.focus()` sin condición; el foco al salir del selector lo cerraba. Además, abierto tan pronto la lista aún no tiene vistas y el foco no entraba en ella | El foco solo va a «Volver a editar» si nadie lo ha tomado (ni menú, ni «Capas», ni foco dentro del panel). `menuFocusPending`: si la lista se abre antes de dibujarse, el foco entra en la vista activa en cuanto se dibuja. |
+
+Commits: `cdbc1c82` (corrección), `fdba0361` (la prueba ya no pisa el nombre del panel), `7f6d2fb7` (foco al dibujarse
+la lista), `89487efa` (registro en CI), `4a15c8c6` (`PANEL_BASE` para repetir en una Preview), `bc503c8a` (evidencia).
+
+### 8.2 Regresiones (fallan antes, pasan después)
+
+`tests/presentacion-panel-estancia.browser.test.cjs` (12 casos):
+
+- **Fallo 1** (7): vertical ES/EN, horizontal ES/EN, escritorio ES/EN y 375×667 ES; toque en móvil, teclado en escritorio.
+  Para «Capas», «Más» y la lista de vistas mide el solape (≤ 4 %) y el tamaño útil de la maqueta (≥ 20 %) en Vista
+  general, Dormitorio principal y **al volver de Render** con «Preparar esta vista»; comprueba que Render abre en la
+  estancia elegida (`room:rom_master`), que el foco vuelve al botón y que el encuadre se recupera al cerrar. Después,
+  «Ocultar capas» cierra el panel y, con teclado, devuelve el foco a «Capas».
+- **Fallo 2** (5): escritorio ES/EN, vertical ES/EN, horizontal EN. Abre el selector mientras la vista inicial se mueve
+  (`moving=true`), espera a que termine y 1,2 s más: sigue abierto, `aria-expanded=true` y el foco dentro de la lista;
+  elige Dormitorio principal con teclado (↓ + Intro) o toque; vuelve a abrir y cierra a propósito (Escape o el propio
+  selector) con el foco en el selector.
+
+| Código | Fallo 1 | Fallo 2 |
+|---|---|---|
+| `97954cea` (antes; worktree servido con `UX07_ROOT`) | **5 FAIL** · vertical ES/EN 9,93 %, horizontal ES/EN 6,73 %, 375×667 25,26 %; escritorio pasa (1,09 %) | **5 FAIL** · `{"open":false,"expanded":"false","focus":"presentationClose"}` |
+| `89487efa` (después, local) | **7 PASS** · máx. en Dormitorio y tras Render: vertical 0,98 %, horizontal 0,82 %, escritorio 0,99 %, 375×667 0,73 %; Vista general 0 % | **5 PASS** |
+| Preview de `89487efa` (§8.4) | **7 PASS** (mismos valores) | **5 PASS** |
+
+Nota para la aceptación visual: con un panel abierto en una estancia, la lente puede alejar la cámara para mostrar la
+estancia dentro de la vivienda (p. ej. lista de vistas en horizontal: tamaño 0,652), como ya hacía «Más». Decide Juanma.
+
+### 8.3 Registro en CI (punto de Codex)
+
+Codex encontró sobre `fdba0361` que la guarda de cobertura fallaba porque la nueva prueba no estaba en ningún workflow.
+`89487efa` la registra en `tests/regression-partitions.json` como shard histórico propio
+`presentacion-panel-estancia` con su clasificación (se ejecuta en `.github/workflows/consolidation-regression.yml`,
+job `historical`, en `pull_request`; 459 s locales frente al límite de 1100 s × `RENDER_TIME_SCALE`).
+
+```bash
+node --test tests/browser-test-coverage.test.cjs
+node scripts/qa/check-browser-test-coverage.cjs
+node scripts/qa/check-browser-test-coverage.cjs --list presentacion-panel-estancia
+```
+
+Resultado: `# pass 1 · # fail 0`; «247 browser test files · 128 in the regression manifest (59 blocking) · 0 uncovered»;
+el shard aparece en `--matrix` y `--list` devuelve el fichero.
+
+### 8.4 Pruebas
+
+**Local** (09/12/2026, `node --test`, Chromium de Playwright, emulación; código idéntico a `89487efa` en `js/`, `css/` e
+`index.html`):
+
+| Conjunto | Resultado |
+|---|---|
+| `presentacion-panel-estancia` (nuevo) | 12 PASS · 0 FAIL |
+| Panel: `presentacion-panel` 9, `presentation-focus` 2, `presentation-ux-stability` 8 | PASS |
+| Móvil: `movil-revision` 13 | PASS |
+| Vídeo: `tour-video` 6, `presentacion-video-render` 6, `ferrow-apertura` 3, `ferrow-encuadre-salida` 3 | PASS |
+| Render por estancia: `c2-render-estancia` 8 | PASS |
+| Presentación: `presentation` 60 | PASS |
+| Idioma y vecinos: `no-chinese-display` 7 (ES/EN sin CJK visible), `territory-integration` 3, `professional-workspace` 17 | PASS |
+| Pruebas puras (197 ficheros) | 1842 PASS · 0 FAIL · 3 SKIP (omitidas por la propia prueba) |
+| Guarda de cobertura | PASS (§8.3) |
+
+```bash
+node --test --test-concurrency=1 tests/presentacion-panel-estancia.browser.test.cjs
+node --test --test-name-pattern 'Fallo 1' tests/presentacion-panel-estancia.browser.test.cjs
+node --test --test-name-pattern 'Fallo 2' tests/presentacion-panel-estancia.browser.test.cjs
+```
+
+Antes: el mismo fichero con `UX07_ROOT=<worktree de 97954cea>`.
+
+**Preview** (Vercel, despliegue `dpl_Bha8QtihPuxEz9cC8QuESBkcMj99`, commit `89487efa`, estado READY):
+<https://floorplan-3d-a611urgc4-juanma-espinosas-projects.vercel.app/> — 12 PASS · 0 FAIL con
+
+```bash
+PANEL_BASE=https://floorplan-3d-a611urgc4-juanma-espinosas-projects.vercel.app/ node --test --test-concurrency=1 tests/presentacion-panel-estancia.browser.test.cjs
+```
+
+**CI:** **no ejecutada** sobre estos SHA. La rama no tiene PR (no autorizada) y los workflows se disparan con
+`pull_request`; en GitHub solo corrió «Vercel Preview Comments». El registro (§8.3) hace que la regresión corra en
+cuanto exista la PR.
+
+**Dispositivo físico:** **NOT_RUN** (iPhone/Android, vertical y horizontal, toque real; teclado físico en escritorio).
+
+### 8.5 Evidencia antes/después
+
+`docs/qa/panel-presentacion/fallos-codex/` (rótulos «ANTES · 97954cea» / «DESPUÉS · 89487efa», mismo proyecto y vista):
+
+- `capas-vertical-antes-despues.jpg` — 390×844, Dormitorio principal, «Capas» abierta: antes tapa la vivienda (9,93 %);
+  después hoja inferior opaca con «Ocultar capas» y la vivienda libre.
+- `vistas-horizontal-antes-despues.jpg` — 844×390, lista de vistas abierta en Dormitorio principal (6,73 % → 0,82 %).
+- `selector-transicion-antes-despues.jpg` — selector abierto durante la transición inicial: antes se cierra y el foco
+  salta a «Volver a editar»; después sigue abierto con la vista activa enfocada.
+
+### 8.6 Límites y siguiente acción
+
+- La lente nunca cambia la pose ni el proyecto ni la captura PNG; solo el encuadre en pantalla con un panel abierto.
+- Pendientes: CI con PR (P4), dispositivo físico (P2), aceptación visual de Juanma (§8.2, nota), Producción con
+  autorización sobre SHA exacto.
+- Siguiente: Codex revisa e integra; AE-0…AE-5 (Entregar) continúan en rama separada.
