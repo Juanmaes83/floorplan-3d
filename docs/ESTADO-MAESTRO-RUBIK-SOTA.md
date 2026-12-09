@@ -304,7 +304,7 @@ Fuentes de los recorridos con preparación y contratados por revisión. [Opcione
 
 ### Generar y entregar la película desde RUBIK
 
-**Encargo · 9 de diciembre de 2026 · en cola, pendiente de desarrollo.** Responsable único: **Claude Code 1**, en la rama propia `claude/pelicula-desde-rubik` (se crea al arrancar, sobre la cabeza efectiva de `master` que fije Codex). Codex revisa código, pruebas e integración. Juanma valida la experiencia y la calidad en móvil y ordenador. La fusión y Producción quedan bajo control de Codex y Juanma.
+**Encargo · 9 de diciembre de 2026 · en cola, pendiente de desarrollo.** Responsable único: **Claude Code 1**, en la rama propia `claude/pelicula-desde-rubik`. **Base de arranque:** el encargo arrancará sobre una base que ya incluya **Entregar** y **Paisaje urbano** validados por Codex. Si todavía están pendientes de fusión, Codex fijará la candidata integrada (SHA y árbol) sobre la que trabajar. Hasta entonces, el desarrollo queda en cola. Codex revisa código, pruebas e integración. Juanma valida la experiencia y la calidad en móvil y ordenador. La fusión y Producción quedan bajo control de Codex y Juanma.
 
 **Orden acordado y dependencias.** Este encargo no empieza hasta cerrar los dos trabajos anteriores del mismo responsable:
 
@@ -483,7 +483,7 @@ Las referencias de cada fila apuntan al material de recuperación o a las prueba
 
 **9 de diciembre · Auditoría de visibilidad en Entregar.** Se contrastaron la Preview, sus catálogos y los recorridos integrados. §5 registra dónde faltan accesos, cómo presentarlos al profesional y qué recibe el cliente.
 
-**9 de diciembre · Generar y entregar la película desde RUBIK.** Se añadió a §5 el encargo de generar, revisar, descargar y enviar el MP4 «Desde el paisaje» sin Blender. Queda en cola tras el relevo de Entregar y la comparativa de calidad de Paisaje urbano, con Claude Code 1 como responsable y rama propia.
+**9 de diciembre · Generar y entregar la película desde RUBIK.** Se añadió a §5 el encargo de generar, revisar, descargar y enviar el MP4 «Desde el paisaje» sin Blender. Queda en cola tras el relevo de Entregar y la comparativa de calidad de Paisaje urbano, con Claude Code 1 como responsable y rama propia. Precisión del mismo día: arranca sobre una base con Entregar y Paisaje urbano validados por Codex o, si siguen pendientes de fusión, sobre la candidata integrada que fije Codex.
 
 ### Al cerrar una fila
 
