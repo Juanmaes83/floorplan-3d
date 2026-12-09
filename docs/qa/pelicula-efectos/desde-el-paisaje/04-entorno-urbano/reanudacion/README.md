@@ -1,0 +1,82 @@
+# Punto de reanudación · rodajes A/B de «Desde el paisaje · entorno urbano»
+
+Sirve para que otra sesión o cuenta continúe los rodajes sin reconstruir nada ni empezar de cero.
+- El material del emplazamiento real (ZIP, cámara, fotogramas, MP4) **no está en este repositorio público**. Va por el canal privado.
+- Aquí quedan las huellas, los parámetros, el estado y el comando.
+
+## Insumos (no modificar)
+
+| Insumo | Huella sha256 | Origen |
+|---|---|---|
+| `urbano.zip` (B, con calle y edificios vecinos) | `681e71f213beb4a4e7084bf251964c8e21b4d29fe88fe036f2b1a5cc3c2823c7` · 15.541.966 B | Descargado con «Descargar ZIP» de la Preview |
+| `actual.zip` (A, fondo actual) | `93822c351eb3855fd0bd614eae47713294e47c45512b53747bea8bb4f79c3e70` · 14.934.895 B | Misma Preview, misma revisión |
+| `camara-B.json` (cámara común a A y B) | `b804a9617065d108237a33165ac0f05344c3729ccac16428a0c1fe4c75085d20` | Guardada por el rodaje B antes del primer fotograma |
+
+- **Preview de origen:** `1e0f03c40de437818a03ae93f9975eae2fe5467e` (kit corregido), despliegue `dpl_CzVtRRgpJaXv1oX21R264ynpddmg`. El `blender-entorno.py` servido coincide byte a byte con el commit.
+- **Fotogramas descartados:** los del kit anterior no se usan.
+- **Texturas:** `--fetch` descarga el juego de Poly Haven (CC0) y verifica cada sha256 contra `rubik_rodaje_recursos.json`, incluido en el ZIP.
+
+## Parámetros del rodaje (idénticos en A y B)
+
+```
+rubik_blender_rodaje.py -- escena-preparada . resultados/pelicula --profile revision --shot pelicula --light dia --tex rodaje-texturas --con-guion --camara camara-B.json
+```
+
+- Perfil `revision`: 1280×720, 16 muestras de Cycles en CPU, 24 fps, 600 fotogramas (25 s).
+- Guion: emplazamiento 0–95, acercamiento 96–263, acceso 264–383, puerta 384–467 e interior 468–599.
+- Blender 5.2.1 LTS. Aquí se usa `bpy` 5.2.1 con Python 3.13, con un envoltorio de la orden `blender`.
+- B empezó con `--camara-guardar camara-B.json`. Al reanudar se usa `--camara camara-B.json`, que produce la misma cámara.
+- Ritmo medido en 4 vCPU: unos 12,7 s por fotograma en B.
+
+**Fotogramas válidos.** Un fotograma vale si se cumplen las tres condiciones:
+- su PNG existe;
+- su número figura en `rodaje-report.json`;
+- su sha256 coincide con el registrado.
+
+El kit escribe cada fotograma de forma atómica (`_fNNNN.part.png` → `fNNNN.png`) y salta los ya hechos, así que se reanuda en el primer número que falta.
+
+## Puntos de reanudación entregados por el canal privado
+
+Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe del rodaje.
+- Al extraerlo, los PNG son idénticos píxel a píxel a los originales: comprobado en los 95 fotogramas del punto 1.
+- Ocupa la mitad que los PNG.
+
+| Película | Punto | Fotogramas válidos | Siguiente | Vídeo (sha256) | Informe (sha256) |
+|---|---|---|---|---|---|
+| B | 1 | 0–94 | 95 | `B-f0000-f0094-sin-perdida.mkv` (`4d821978e94595cad359231c27206f1fd6ca2392acf3faaa51906a1d625e9671`) | `B-rodaje-report-f0000-f0094.json` (`60c99bebfc80017703163b3d40c668b7013c7c40d1cb7164d464356eea42902d`) |
+| A | — | ninguno | 0 | — | — |
+
+**Canal privado.** Archivos enviados a Juanma en la sesión de Claude Code de este corte (tarjetas de archivo). La carpeta privada de su Google Drive «RUBIK · Paisaje urbano · reanudación A-B (privado, emplazamiento real)» guarda la cámara.
+- El conector de Drive solo admite archivos de hasta unos 7 MB, así que los ZIP y los vídeos van como archivos adjuntos de la sesión.
+- Juanma decide con quién compartirlos.
+
+## Comando para continuar
+
+```bash
+BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json
+```
+
+```bash
+BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A
+```
+
+[`reanudar.sh`](reanudar.sh) hace todo el proceso:
+1. comprueba las huellas del ZIP y de la cámara;
+2. prepara la escena;
+3. restaura los puntos y los anota en el informe;
+4. rueda los fotogramas que faltan con los mismos parámetros;
+5. codifica `pelicula.mp4` (H.264, crf 16, yuv420p) y comprueba que se decodifica entero.
+
+Si hay varios puntos se pasan en orden (`vídeo inicio informe`, repetido).
+
+Se ensayó aquí con el rodaje simulado. Resultado:
+- preparación `PASS` (1508/1508 objetos);
+- 95 fotogramas restaurados sin una sola diferencia de píxel;
+- orden de rodaje correcta;
+- MP4 de prueba decodificado entero.
+
+## Después de A y B
+
+- Imagen de dossier: el mismo comando con `--profile entrega1440 --frames 60-60` (vista aérea) y `--frames 200-200` (llegada por la calle), salida `resultados/dossier`, en A y en B.
+- Comparativa: A y B lado a lado con los mismos fotogramas (misma cámara).
+- Registrar duración, resolución, fotogramas, peso y sha256 en el expediente (`../README.md`, «Rodajes A/B»). El vídeo y las imágenes no se publican.

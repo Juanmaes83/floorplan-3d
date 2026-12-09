@@ -88,6 +88,8 @@ Los dos rodajes A/B se hicieron con **estos dos ZIP descargados de la Preview**,
 
 ## Rodajes A/B
 
+En curso. Estado, insumos con sus huellas y comando para continuar: [punto de reanudación](reanudacion/README.md).
+
 <!-- PENDIENTE: se completa al terminar los dos rodajes de 600 fotogramas -->
 
 ## Blosm 2.9.0 frente al importador de RUBIK
