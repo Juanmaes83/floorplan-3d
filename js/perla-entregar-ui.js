@@ -407,7 +407,7 @@
   const x=el('button','panel-x',head,'✕');x.type='button';x.setAttribute('aria-label',tx('Volver al índice','Return to index','返回索引'));x.onclick=()=>closePanel(true);
   const b=el('div','panel-b');if(code==='P2')el('h3','perla-panel-sec',b,tx('Vistas del proyecto','Project views','项目视图'));const th=card.querySelector(':scope>.thumb');if(th){const prev=el('div','prev',b),c=th.cloneNode(true);c.querySelector('.code')?.remove();c.querySelectorAll('img').forEach(i=>i.loading='eager');prev.append(c);}
   if(r[0])el('p','perla-panel-desc',b,T(r[0]));
-  const seen=new Set();const pillTxt=card.querySelector('.perla-pill')?.textContent.trim();for(const n of $$('p:not(.perla-desc):not(.perla-pill), figcaption, small',card)){const t=n.textContent.trim();if(!t||t===pillTxt||seen.has(t)||n.closest('.perla-meta,.thumb,[data-panel-extra]'))continue;if(code==='P2'&&(/^\d+ (vistas preparadas|views prepared)\.?$/.test(t)||/^\d+ (vistas reales preparadas|real views prepared) · /.test(t)||/^Propuesta visual|^Illustrative visual|^Visual proposal/.test(t)))continue;seen.add(t);el('p','perla-panel-more',b,t);}
+  const seen=new Set();const pillTxt=card.querySelector('.perla-pill')?.textContent.trim();for(const n of $$('p:not(.perla-desc):not(.perla-pill):not(.perla-recibe), figcaption, small',card)){const t=n.textContent.trim();if(!t||t===pillTxt||seen.has(t)||n.closest('.perla-meta,.thumb,[data-panel-extra]'))continue;if(code==='P2'&&(/^\d+ (vistas preparadas|views prepared)\.?$/.test(t)||/^\d+ (vistas reales preparadas|real views prepared) · /.test(t)||/^Propuesta visual|^Illustrative visual|^Visual proposal/.test(t)))continue;seen.add(t);el('p','perla-panel-more',b,t);}
   // Contenido propio de una tarjeta para su ficha (p. ej. §10 FOT-01: casos con su ejemplo): se copia entero, con imágenes;
   // sus botones funcionan por delegación en el módulo que los crea. Los id se pasan a data-panel-id (sin duplicados).
   if(code==='P2'&&$$('[data-panel-extra]',card).length)el('h3','perla-panel-sec',b,tx('Reformar desde fotografía','Renovate from a photo','从照片改造'));
@@ -415,7 +415,7 @@
   const dl=el('dl',undefined,b);const row=(k,v,node)=>{el('dt',undefined,dl,k);const dd=el('dd',undefined,dl);node?dd.append(node):dd.textContent=v;};
   row(tx('Estado','Status','状态'),null,card.querySelector('.perla-pill')?.cloneNode(true));
   if(r[1])row(tx('Necesita','Needs','需要'),T(r[1]));
-  if(OUT[code]){row(tx('Tu cliente recibe','Your client receives','Your client receives'),T(OUT[code][0]));row(tx('Cómo lo recibe','How they receive it','How they receive it'),T(OUT[code][1]));}
+  if(OUT[code]){row(tx('Tu cliente recibe','Your client receives','Your client receives'),T(OUT[code][0]));if(!CARD_META[card.dataset.module||''])row(tx('Cómo lo recibe','How they receive it','How they receive it'),T(OUT[code][1]));}
   {const nx=$$('.perla-go',card).map(b=>b.textContent.trim()).filter(Boolean);if(nx.length)row(tx('Siguiente paso','Next step','Next step'),nx.join(' · '));}
   const m=CARD_META[card.dataset.module||''];if(m)row(tx('Formato','Format','格式'),T(m[0]));
   if(r[2])row(tx('Imagen','Image','图像'),T(r[2]));
