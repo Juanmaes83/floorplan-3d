@@ -48,7 +48,7 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 | B | 3 | 137–326 (acumulado 0–326, verificado contra el informe) | 327 | `B-f0137-f0326-sin-perdida.mkv` (`f33b849d10110f13db27e72ebf627f1719d6f8538e04c9997a53cbc63a4c47e5`) | `B-rodaje-report-f0326.json` (`317e10bbc36f1bc3791427fbc0de5a346a3e42ca62af3a87a495ce4bdf4d1620`) |
 | B | 4 | 327–479 (acumulado 0–479, verificado) | 480 | `B-f0327-f0479-sin-perdida.mkv` (`098c86803a3551fbece4620889e40873411f6dc20b1037436dea8785e98479a6`) | `B-rodaje-report-f0479.json` (`0be26fccea0a9a8adb794c3086d09b08e527fd68a900114849ad59ed46d336fb`) |
 | B | 5 · **completo** | 480–599 (acumulado 0–599: 600 en disco y 600 en el informe) | — | `B-f0480-f0599-sin-perdida.mkv` (`8dd12b84d9bceef705688fe51505f7eb3c7222087379a0d453ff8164e983c204`) | `B-rodaje-report-f0599.json` (`5019beb14a2fce699a5d7c8885f6c6d9fcdc9e39bb49a2e03f115e66c298be31`) |
-| A | — | ninguno; empezó el 9/12 a las 16:54 UTC | 0 | — | — |
+| A | 1 | 0–383 (exterior completo; verificado contra el informe) | **384** | `A-f0000-f0383-sin-perdida.mkv` (`3cbc528670a30da64e9e7bd919eacbdf89c3acb7c4ecc48bfd9018886195f55d`) | `A-rodaje-report-f0383.json` (`ffa1b95bbe3d424b9c6cd10283c395c9b9a069c55d90e3e51ddb060e328145e1`) |
 
 **MP4 de B (completo, enviado en privado el 9/12).**
 - `pelicula.mp4` del rodaje B (enviado con ese nombre; en `SHA256SUMS` figura como `B-pelicula.mp4`, así que hay que renombrarlo al recibirlo): 1280 × 720, 24 fps, **600 fotogramas** contados con `ffprobe -count_frames`, 25,000 s y 8 757 030 B.
@@ -78,7 +78,7 @@ BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0
 Con los cinco tramos, B ya está completo: el comando solo restaura los fotogramas y vuelve a montar el MP4.
 
 ```bash
-BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A
+BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A A-f0000-f0383-sin-perdida.mkv 0 A-rodaje-report-f0383.json
 ```
 
 [`reanudar.sh`](reanudar.sh) hace todo el proceso:
