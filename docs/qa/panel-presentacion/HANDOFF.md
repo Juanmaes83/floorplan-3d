@@ -59,6 +59,11 @@ Hoja inferior en vertical; panel lateral en horizontal y escritorio; se desplaza
 | Sección dinámica movía la vista general (§14.38) | la fila de escenas agrandaba la barra y reducía la región | la fila de escenas no cuenta para el encuadre (`a8734009`) |
 | Escape durante «Descargar vistas…» no cancelaba | Escape cerraba primero «Más» | con la exportación en curso, Escape cancela (`c6a01feb`) |
 | Minimapa tardaba en anunciar «Vista 2» | la primera `.presentation-status` era la línea de exportación | el anunciador vuelve a ser el primero (`c6a01feb`) |
+| Escape durante un recorrido solo cerraba «Más»; «Recorrer desde entrada» dejaba «Más» abierto | prioridad de Escape | Escape corta antes el recorrido o la exportación; el recorrido cierra «Más» (`cfd426c7`) |
+| Avisos (toast) encima de la cabecera | posición del aviso del editor | en presentación, el aviso sale bajo la cabecera (`571f338b`) |
+| Fachada visual bajo el reproductor en 844×390 | la escena se encuadraba sin el reproductor | solo la fachada frontal (pose intermedia) se encuadra en la banda sobre el reproductor; inicio y final siguen siendo las vistas exactas (p = 0 / p = 1) (`0da19ff9`, `85f678ea`) |
+| El botón ▶ saltaba 66 px al pulsarlo | el reproductor iba encima de la navegación, que se oculta al reproducir | el reproductor es lo último de la barra inferior (`85f678ea`) |
+| Aviso de fallo de una plantilla en curso invisible | se insertaba dentro de «Más» (cerrado) | va a las notas de la barra inferior (`85f678ea`) |
 | `presentation-reveal`/`route`/… : el minimapa «tapaba» Volver | sus servidores de prueba servían `.css` como `text/html` y Chromium ignoraba `css/presentation-panel.css` | `text/css` en esos 6 servidores (solo pruebas; en Vercel ya es correcto) |
 
 Probado y **descartado**: usar la altura de catálogo de los muebles en el encuadre del motor (`presentation-core.js`)
