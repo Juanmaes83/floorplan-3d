@@ -17,9 +17,17 @@ async function present(t,viewport,init){const narrow=viewport.width<=1100,contex
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false'&&!document.querySelector('#presentationShare').disabled,null,{timeout:200000});
  return {page,errors,before};}
 
+// Panel de Presentación 3D (08/12/2026): «Compartir imagen» lives in «Más». The visible route, as the person takes it:
+// a click on the desktop, a tap on the phone; «Más» is opened first when it is not already open.
+async function openShare(page,touch){
+ const press=l=>touch?l.tap():l.click();
+ if(await page.locator('#presentationCardBody').isHidden()){await press(page.locator('#presentationMoreBtn'));await page.locator('#presentationCardBody').waitFor();}
+ await press(page.locator('#presentationCardBody').getByRole('button',{name:'Compartir imagen',exact:true}));await page.locator('#shareDialog[open]').waitFor({timeout:120000});
+}
+
 for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`without file sharing: panel with the image, download, WhatsApp and e-mail ${viewport.width}x${viewport.height}`,{timeout:300000,skip},async t=>{
  const {page,errors,before}=await present(t,viewport,()=>{Object.defineProperty(navigator,'canShare',{value:undefined,configurable:true});});
- await page.locator('#presentationShare').click({timeout:120000});await page.locator('#shareDialog[open]').waitFor({timeout:120000});
+ const touch=viewport.width<=1100;await openShare(page,touch);
  assert.ok(await page.locator('.share-preview').evaluate(i=>i.complete?i.naturalWidth:new Promise(r=>i.onload=()=>r(i.naturalWidth)))>200,'the preview is the real image');
  assert.match(await page.locator('.share-note').textContent(),/no un enlace al proyecto/);assert.equal(await page.locator('#shareNative').count(),0,'no native button without file sharing');
  assert.match(await page.locator('#shareWhatsApp').getAttribute('href'),/^https:\/\/wa\.me\/\?text=.+medidas%20orientativas/);
@@ -27,20 +35,24 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`wit
  const p=page.waitForEvent('download');await page.locator('#shareDownload').click({timeout:120000});const d=await p,bytes=await fs.readFile(await d.path());
  assert.equal(d.suggestedFilename(),'rubik-sota-vivienda-horizontal.png');assert.deepEqual([...bytes.subarray(0,4)],[0x89,0x50,0x4e,0x47],'a PNG');
  await page.screenshot({path:path.join(process.env.SHARE_ARTIFACTS||os.tmpdir(),`share-panel-${viewport.width}.png`)});
- await page.locator('#shareDialog .btn:has-text("Cerrar")').click();
+ const closeBtn=page.locator('#shareDialog .btn:has-text("Cerrar")');await(touch?closeBtn.tap():closeBtn.click());await page.waitForFunction(()=>!document.querySelector('#shareDialog').open);
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true,'the presentation goes on');
- // Finding 20: Escape closes the panel only; the presentation goes on (a second Escape, below, ends it).
- await page.locator('#presentationShare').click();await page.locator('#shareDialog[open]').waitFor();
+ // Finding 20: Escape closes the panel only; the presentation goes on. Then Escape closes «Más» (focus back on «Más»)
+ // and only a third Escape ends the presentation.
+ await openShare(page,touch);
  await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#shareDialog').open);await page.waitForTimeout(300);
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true,'Escape in the panel keeps the presentation');
  assert.equal(await page.evaluate(()=>document.activeElement?.id),'presentationShare','the focus returns to «Compartir imagen»');
+ await page.keyboard.press('Escape');await page.waitForFunction(()=>document.querySelector('#presentationCardBody').hidden);
+ assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true,'closing «Más» keeps the presentation');
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'presentationMoreBtn','the focus returns to «Más»');
  await page.keyboard.press('Escape');await page.waitForFunction(()=>!FloorPlanPresentation.active,null,{timeout:120000});
  assert.equal(await page.evaluate(()=>JSON.stringify(FloorPlanApp.project)),before,'nothing changes in the project');assert.deepEqual(errors,[]);
 });
 
 test('with file sharing (phone): the panel opens with the prepared PNG; «Compartir…» calls the share sheet inside its own tap 390x844',{timeout:300000,skip},async t=>{
  const {page,errors}=await present(t,{width:390,height:844},()=>{window.__shared=null;navigator.canShare=d=>!!d?.files?.length;navigator.share=async d=>{window.__shared={type:d.files[0].type,name:d.files[0].name,size:d.files[0].size,text:d.text,url:d.url||null,activation:navigator.userActivation?.isActive??null};};});
- await page.locator('#presentationShare').tap();await page.locator('#shareDialog[open]').waitFor();
+ await openShare(page,true);
  assert.equal(await page.evaluate(()=>window.__shared),null,'nothing is shared before the person taps «Compartir…»');
  assert.match(await page.locator('.share-note').textContent(),/no un enlace al proyecto/);
  await page.locator('#shareNative').tap();await page.waitForFunction(()=>window.__shared);

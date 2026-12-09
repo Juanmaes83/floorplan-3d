@@ -80,8 +80,28 @@ test('V1 records the presentation stops into one playable video of the 3D scene 
  // The presentation is back on its view, and the recording action is ready again.
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true);assert.equal(await page.evaluate(()=>FloorPlanPresentation.current?.kind),before);
  assert.equal(await page.evaluate(()=>FloorPlanTourRecorder.busy),false);
- const recordAgain=page.getByRole('button',{name:'Grabar vídeo',exact:true}).and(page.locator('#presentationVideo[data-state="listo"][aria-disabled="false"]'));
- await recordAgain.click({trial:true});
+ // Panel de Presentación 3D (08/12/2026): the header action is «Vídeo». After the first recording it is ready and,
+ // through the visible route («Vídeo» → «Grabar recorrido»), records again into a playable file of the 3D scene.
+ const recordAgain=page.getByRole('button',{name:'Vídeo',exact:true}).and(page.locator('#presentationVideo[data-state="listo"][aria-disabled="false"]'));
+ await recordAgain.click();await page.locator('#tourVideoDialog[open]').waitFor();
+ // «Por paradas» is the recorder measured above; it is chosen when the dialog offers a choice of tour.
+ const byStops=page.locator('#tourVideoDialog input[name=tourVideoMode][value=paradas]');if(await byStops.count()&&await byStops.isEnabled())await byStops.check();
+ await page.locator('#tourVideoGo').click();
+ await page.locator('#tourVideoDialog[open] #tourVideoPreview').waitFor({timeout:300000});
+ const again=await page.locator('#tourVideoPreview').evaluate(async v=>{if(v.readyState<1)await new Promise((ok,ko)=>{v.onloadedmetadata=ok;v.onerror=()=>ko(Error('video does not load'));});
+  if(!Number.isFinite(v.duration)){v.currentTime=1e6;await new Promise(ok=>v.ontimeupdate=ok);}
+  v.currentTime=Math.min(1,v.duration/2);await new Promise(ok=>v.onseeked=ok);const c=document.createElement('canvas');c.width=160;c.height=90;const x=c.getContext('2d');x.drawImage(v,0,0,160,90);
+  const d=x.getImageData(0,0,160,90).data;let sum=0,sum2=0;for(let i=0;i<d.length;i+=4){const l=(d[i]+d[i+1]+d[i+2])/3;sum+=l;sum2+=l*l;}const n=d.length/4,mean=sum/n;
+  return {width:v.videoWidth,height:v.videoHeight,duration:v.duration,variance:sum2/n-mean*mean,state:document.getElementById('presentationVideo').dataset.state};});
+ assert.equal(again.width,1280);assert.equal(again.height,720);assert.ok(again.duration>2,`second video duration ${again.duration}`);assert.ok(again.variance>20,'the second video shows the 3D scene, not a flat frame');
+ assert.equal(again.state,'hecho','«Vídeo» shows the new video is ready');
+ const dl=page.waitForEvent('download');await page.locator('#tourVideoDownload').click();const second=await dl,secondFile=path.join(OUT,'tour-v1-again'+path.extname(second.suggestedFilename()));await second.saveAs(secondFile);
+ assert.ok((await fs.stat(secondFile)).size>20_000,'the second video file is not empty');assert.match(second.suggestedFilename(),/\.(mp4|webm)$/);
+ if(ffprobe.status==='passed'){const out=await run('ffprobe',['-v','error','-show_entries','stream=width,height','-of','json',secondFile]);const st=JSON.parse(out.stdout).streams[0];assert.deepEqual([st.width,st.height],[1280,720]);}
+ assert.equal(await page.locator('#tourVideoGo').isEnabled(),true,'«Grabar de nuevo» stays available');
+ await page.locator('#tourVideoClose').click();await page.waitForFunction(()=>!document.querySelector('#tourVideoDialog').open);
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'presentationVideo','the focus returns to «Vídeo»');
+ assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true);assert.equal(await page.evaluate(()=>FloorPlanTourRecorder.busy),false);
  await page.screenshot({path:path.join(OUT,'presentation-after.png')});assert.deepEqual(errors,[]);
 });
 
