@@ -29,13 +29,49 @@ Recorrido real del producto en Chromium 1440×900 sobre la parcela que eligió e
 | Paso | Resultado |
 |---|---|
 | Parcela · ortofoto · terreno | 32 ms (caché) · 448 ms · 579 ms |
-| OpenStreetMap en línea | Overpass bloqueado en este contenedor: aviso a los 1,2 s y camino del archivo |
+| OpenStreetMap en línea | En esta primera pasada local, el script de recorrido bloqueaba Overpass a propósito: aviso a los 1,2 s y camino del archivo. Con Overpass abierto, ver «Recorrido en la Preview exacta». |
 | Archivo `.osm` (1,7 MB) | Cargado en 726 ms; preparación 615 ms |
 | Entorno | 65 edificios (5 por plantas, 60 estimados), 36 calles (26 con nombre), 174 fuera de radio, 1 retirado de la parcela |
 | Acceso | Calle residencial a 14,2 m de la parcela, recorrido de llegada de 70 m |
 | ZIP con entorno urbano | 15.541.276 B, preparado en 4,6 s |
 | ZIP fondo actual | 14.934.205 B, preparado en 3,4 s (+607 KB con entorno) |
 | Errores de página | 0 |
+
+## Recorrido en la Preview exacta (Vercel)
+
+Recorrido completo sobre la Preview de la rama, desplegada con el código de `85dfb8de3377788b3166997a88df54bb02cb0b18` (`dpl_6xFZiJ6zS7QpipDYexG62ktfRDfS`).
+- El `index.html` servido solo difiere del commit en el script de comentarios de Vercel; los `js/` servidos son idénticos.
+- Mismo emplazamiento real, Chromium 1440×900, sin servidor local.
+- Se descargan los dos paquetes con el botón real «Descargar ZIP».
+
+| Paso | Resultado |
+|---|---|
+| Parcela · ortofoto · terreno | 26 ms · 381 ms · 623 ms |
+| OpenStreetMap en línea | Error a los 8,5 s, con el aviso correcto («Puedes usar un archivo .osm…»). Causa externa, diagnosticada en la tabla siguiente. |
+| Archivo `.osm` (1,7 MB) | Cargado en 739 ms; preparación 637 ms. Mismos recuentos y acceso que en local. |
+| P12 | Casilla `ready`; la confirmación indica la llegada y los edificios vecinos. Sin entorno: «fondo de siempre». |
+| ZIP con entorno urbano | 15.541.276 B, preparado en 6,1 s. Descarga real idéntica al preparado: sha256 `c56bf5fa…59b6bd4` |
+| ZIP fondo actual | 14.934.205 B, preparado en 3,3 s. Descarga real idéntica: sha256 `00973c67…fd20e9` |
+| Errores de página | 0 |
+
+**OpenStreetMap en línea · diagnóstico.** Se reprodujo fuera del navegador con la misma consulta que genera `osm-urban-provider.js`:
+
+| Servidor | Respuesta | Comportamiento del producto |
+|---|---|---|
+| `overpass-api.de` | Corta la conexión TLS desde este contenedor (`/api/status` también). | Lo pasa al siguiente servidor. |
+| `overpass.kumi.systems` | HTTP 200, `text/html`, con la página «OSM3S Response» y `runtime error: open64 … /opt/osm/db//osm3s_osm_base`: su base de datos no está disponible. | Lo rechaza, porque no es JSON. |
+
+El producto actúa como debe: no acepta una página de error como datos y ofrece el archivo. Es un fallo de los servidores públicos, no del código; queda como verificación G7 con red abierta.
+
+**De P12 al rodaje.** Desde el ZIP descargado de la Preview, sin tocar nada, se ejecutó la preparación del kit (`PASS`: 1508 objetos, 1508 mallas esperadas). Después se rodó el fotograma 300 con la cámara del rodaje B.
+
+| Comparación con el mismo fotograma del rodaje B | Resultado |
+|---|---|
+| Tamaño | 1280×720 |
+| Diferencia media | 0,057/255 |
+| Píxeles con diferencia > 8 | 0,011 % (ruido del muestreo) |
+
+El ZIP de la Preview y el ZIP rodado tienen la misma escena, texturas, ortofoto, terreno y kit. Solo difieren en la identificación de la captura, las fechas de obtención y el texto de privacidad del manifiesto.
 
 ## Rodajes A/B
 
@@ -90,11 +126,17 @@ Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `sce
 
 ## Límites
 
-- Overpass no responde desde el contenedor de pruebas; el camino en línea se probó hasta el aviso y la carga real se hizo con archivo. Un navegador con red abierta debe ver la carga en línea (verificación G7).
+- **Carga en línea de OpenStreetMap con datos reales: no verificada.**
+  - Desde el contenedor, `overpass-api.de` corta la conexión y `overpass.kumi.systems` devuelve su propia página de error (ver «Recorrido en la Preview exacta»).
+  - El camino en línea está cubierto con respuestas simuladas (pruebas unitarias y de navegador).
+  - La carga real se hizo con archivo.
+  - Verificación G7: un navegador con red abierta debe completar la carga en línea.
 - Las alturas sin etiqueta son estimaciones por tipo, declaradas. Los volúmenes son orientativos y blancos a la altura de los ojos; la ortofoto ampliada pierde nitidez en primer plano.
 - Precisión de colocación limitada por la huella aproximada cuando faltan fachadas clasificadas.
 
 ## Relevo G7 para Codex (Windows)
+
+El contrato del acceso «Elegir efecto» de P12 (ruta, estado y salida) y los resultados de #48 están en [el relevo a Codex del 09/12](../../../../integration/relevo-codex-p12-y-48-2026-12-09.md).
 
 1. Sobre el SHA de cierre: `node --test tests/urban-context-core.test.cjs tests/osm-urban-provider.test.cjs tests/territory-runtime-urban.test.cjs tests/scene-site-core.test.cjs` y `node --test tests/paisaje-urbano.browser.test.cjs` (Chromium local).
 2. Con red abierta: Analizar › Contexto territorial › «Cargar» contra Overpass en un emplazamiento sintético o autorizado; anotar tiempo, recuentos y que la atribución aparezca en ES y EN.
