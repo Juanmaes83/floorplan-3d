@@ -98,13 +98,13 @@ test(`Fallo 2 · el selector abierto durante la transición inicial sigue abiert
     else requestAnimationFrame(tick);};requestAnimationFrame(tick);});});
   await p.locator('#presentationConfig').getByRole('button',{name:T.start,exact:true}).click();
   const al=await p.evaluate(()=>window.__abierto);
-  assert.equal(al.moving,'true','se abre durante la transición inicial');assert.ok(al.open&&al.focusIn,'abierto, con el foco en la vista activa');
+  assert.equal(al.moving,'true','se abre durante la transición inicial');assert.ok(al.open,'la lista se abre (sus vistas pueden no estar dibujadas aún)');
   await quieto(p);await p.waitForTimeout(1200);
   const tras=await p.evaluate(()=>({open:!document.getElementById('presentationStopMenu').hidden,expanded:document.getElementById('presentationStopPicker').getAttribute('aria-expanded'),
     focus:document.activeElement?.id||document.activeElement?.getAttribute('aria-current')||document.activeElement?.tagName,
     focusIn:document.getElementById('presentationStopMenu').contains(document.activeElement)}));
   assert.ok(tras.open,`el selector sigue abierto al terminar la transición (${JSON.stringify(tras)})`);
-  assert.equal(tras.expanded,'true');assert.ok(tras.focusIn,`el foco sigue en la lista (${JSON.stringify(tras)})`);
+  assert.equal(tras.expanded,'true');assert.ok(tras.focusIn,`el foco está en la lista, en la vista activa (${JSON.stringify(tras)})`);
   // Elegir una estancia: teclado (↓ y Enter) o toque.
   if(keyboard){await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');}
   else await p.locator('#presentationStopMenu .presentation-stops button:last-child').tap();

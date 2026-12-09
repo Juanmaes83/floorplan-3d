@@ -88,13 +88,14 @@
  const stops=el('div',undefined,stopMenu,'presentation-stops');
  // ---- Menus of the bar: the list of views (selector) and «Más». One open at a time; Escape, a choice or a tap outside
  // closes it and the focus goes back to the button that opened it.
- let menu=null;
+ // A list opened before its views are drawn (during the opening transition) takes the focus as soon as they are.
+ let menu=null,menuFocusPending=false;
  function setMenu(which,{focus=true}={}){
-  const was=menu;menu=which||null;
+  const was=menu;menu=which||null;if(menu!=='stops')menuFocusPending=false;
   stopMenu.hidden=menu!=='stops';body.hidden=menu!=='more';overlay.dataset.menu=menu||'';
   picker.setAttribute('aria-expanded',String(menu==='stops'));moreButton.setAttribute('aria-expanded',String(menu==='more'));
   if(menu&&menu!==was){
-   if(menu==='stops'){const current=stops.querySelector('button[aria-current="step"]')||stops.querySelector('button');current?.scrollIntoView({block:'nearest',inline:'nearest'});if(focus)current?.focus({preventScroll:true});}
+   if(menu==='stops'){const current=stops.querySelector('button[aria-current="step"]')||stops.querySelector('button');current?.scrollIntoView({block:'nearest',inline:'nearest'});if(focus){if(current)current.focus({preventScroll:true});else menuFocusPending=true;}}
    else{body.scrollTop=0;if(focus)body.querySelector('button:not([hidden]):not(:disabled)')?.focus({preventScroll:true});}
   }
   if(!menu&&was&&focus)(was==='stops'?picker:moreButton).focus({preventScroll:true});
@@ -1211,6 +1212,8 @@
    const other=focused===next?previous:focused===previous?next:null,active=stops.querySelectorAll('button')[index];
    (other&&!other.disabled?other:menu==='stops'&&active&&!active.disabled?active:picker.disabled?closeButton:picker).focus({preventScroll:true});
   }
+  if(menuFocusPending&&menu==='stops'&&!batchActive){const a=stops.querySelectorAll('button')[index],f=document.activeElement;
+   if(a&&!a.disabled){if(!f||f===document.body||f===picker)a.focus({preventScroll:true});menuFocusPending=false;}}
   if(menu==='stops')stops.querySelectorAll('button')[index]?.scrollIntoView({block:'nearest',inline:'nearest'});
   if(active&&overlay.dataset.moving!=='true')renderMinimap();
  }
