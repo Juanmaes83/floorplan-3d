@@ -46,8 +46,16 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 | B | 1 | 0–94 | 95 | `B-f0000-f0094-sin-perdida.mkv` (`4d821978e94595cad359231c27206f1fd6ca2392acf3faaa51906a1d625e9671`) | `B-rodaje-report-f0000-f0094.json` (`60c99bebfc80017703163b3d40c668b7013c7c40d1cb7164d464356eea42902d`) |
 | B | 2 | 95–136 (acumulado 0–136) | 137 | `B-f0095-f0136-sin-perdida.mkv` (`11163ed631418ee12f28e6d49ded8effa974931081b7daa778eb8acecf3c94fe`) | `B-rodaje-report-f0136.json` (`7360b97995fdf49039ce28806f2c47b53098e22e686fb0cd5ca9f8addd9e3f37`) |
 | B | 3 | 137–326 (acumulado 0–326, verificado contra el informe) | 327 | `B-f0137-f0326-sin-perdida.mkv` (`f33b849d10110f13db27e72ebf627f1719d6f8538e04c9997a53cbc63a4c47e5`) | `B-rodaje-report-f0326.json` (`317e10bbc36f1bc3791427fbc0de5a346a3e42ca62af3a87a495ce4bdf4d1620`) |
-| B | 4 | 327–479 (acumulado 0–479, verificado) | **480** | `B-f0327-f0479-sin-perdida.mkv` (`098c86803a3551fbece4620889e40873411f6dc20b1037436dea8785e98479a6`) | `B-rodaje-report-f0479.json` (`0be26fccea0a9a8adb794c3086d09b08e527fd68a900114849ad59ed46d336fb`) |
-| A | — | ninguno | 0 | — | — |
+| B | 4 | 327–479 (acumulado 0–479, verificado) | 480 | `B-f0327-f0479-sin-perdida.mkv` (`098c86803a3551fbece4620889e40873411f6dc20b1037436dea8785e98479a6`) | `B-rodaje-report-f0479.json` (`0be26fccea0a9a8adb794c3086d09b08e527fd68a900114849ad59ed46d336fb`) |
+| B | 5 · **completo** | 480–599 (acumulado 0–599: 600 en disco y 600 en el informe) | — | `B-f0480-f0599-sin-perdida.mkv` (`8dd12b84d9bceef705688fe51505f7eb3c7222087379a0d453ff8164e983c204`) | `B-rodaje-report-f0599.json` (`5019beb14a2fce699a5d7c8885f6c6d9fcdc9e39bb49a2e03f115e66c298be31`) |
+| A | — | ninguno; empezó el 9/12 a las 16:54 UTC | 0 | — | — |
+
+**MP4 de B (completo, enviado en privado el 9/12).**
+- `pelicula.mp4` del rodaje B: 1280 × 720, 24 fps, **600 fotogramas** contados con `ffprobe -count_frames`, 25,000 s y 8 757 030 B.
+- sha256 `8b6c0ac66b5bc17bd9645f413b6572f562e256e79b9283511043bbc81ad6eb4f`.
+- Se decodifica entero: `ffmpeg -v error -i pelicula.mp4 -f null -` devuelve rc 0 sin errores.
+- Tiempo del rodaje: 16 098 s, unas 4,5 h.
+- Durante unos 7 min estuvo en pausa (SIGSTOP), mientras se medían los pares del corte de calidad. No se perdió ni se repitió ningún fotograma.
 
 **Recepción por la otra cuenta.**
 - Todos los insumos se entregan a Juanma como adjuntos de esta sesión: los dos ZIP, la cámara, cada MKV y su informe. Esta sesión no puede enviarlos directamente a otra cuenta; la otra cuenta los recibe de Juanma.
@@ -64,8 +72,10 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 Desde la carpeta donde están los archivos recibidos; la carpeta de trabajo puede no existir:
 
 ```bash
-BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json B-f0095-f0136-sin-perdida.mkv 95 B-rodaje-report-f0136.json B-f0137-f0326-sin-perdida.mkv 137 B-rodaje-report-f0326.json B-f0327-f0479-sin-perdida.mkv 327 B-rodaje-report-f0479.json
+BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json B-f0095-f0136-sin-perdida.mkv 95 B-rodaje-report-f0136.json B-f0137-f0326-sin-perdida.mkv 137 B-rodaje-report-f0326.json B-f0327-f0479-sin-perdida.mkv 327 B-rodaje-report-f0479.json B-f0480-f0599-sin-perdida.mkv 480 B-rodaje-report-f0599.json
 ```
+
+Con los cinco tramos, B ya está completo: el comando solo restaura los fotogramas y vuelve a montar el MP4.
 
 ```bash
 BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A
