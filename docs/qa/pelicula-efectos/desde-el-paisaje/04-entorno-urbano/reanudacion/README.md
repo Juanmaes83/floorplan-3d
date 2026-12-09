@@ -51,7 +51,7 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 | A | — | ninguno; empezó el 9/12 a las 16:54 UTC | 0 | — | — |
 
 **MP4 de B (completo, enviado en privado el 9/12).**
-- `pelicula.mp4` del rodaje B: 1280 × 720, 24 fps, **600 fotogramas** contados con `ffprobe -count_frames`, 25,000 s y 8 757 030 B.
+- `pelicula.mp4` del rodaje B (enviado con ese nombre; en `SHA256SUMS` figura como `B-pelicula.mp4`, así que hay que renombrarlo al recibirlo): 1280 × 720, 24 fps, **600 fotogramas** contados con `ffprobe -count_frames`, 25,000 s y 8 757 030 B.
 - sha256 `8b6c0ac66b5bc17bd9645f413b6572f562e256e79b9283511043bbc81ad6eb4f`.
 - Se decodifica entero: `ffmpeg -v error -i pelicula.mp4 -f null -` devuelve rc 0 sin errores.
 - Tiempo del rodaje: 16 098 s, unas 4,5 h.
