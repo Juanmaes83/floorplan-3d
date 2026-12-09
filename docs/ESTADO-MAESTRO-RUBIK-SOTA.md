@@ -2,7 +2,7 @@
 
 **Versión 1.0.30 · 5 de diciembre de 2026.** Registro único de capacidades, rutas de producto, pendientes y criterios de cierre. Producto comprobado en `master@133c3a092af04a69e9b01a1f54c5224fe3e66707`, árbol `5c3bef4e5530108b1d4504eea1399bf0c431b25e`. La revisión documental se lleva en [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339).
 
-[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Auditoría de Entregar](#auditoría-de-visibilidad-en-entregar) · [Panel de Presentación 3D](#panel-de-presentación-3d) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
+[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Auditoría de Entregar](#auditoría-de-visibilidad-en-entregar) · [Película desde RUBIK](#generar-y-entregar-la-película-desde-rubik) · [Panel de Presentación 3D](#panel-de-presentación-3d) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
@@ -302,6 +302,51 @@ Fuentes de los recorridos con preparación y contratados por revisión. [Opcione
 3. **Probar por intención y por salida.** Desde `#editor`, un profesional debe encontrar el montaje «Pieza a pieza», la gestual y el chalet, preparar una fachada o la paleta, localizar las opciones con precio y encontrar los hitos de obra. Probar desde las tarjetas y desde «Todos los documentos y entregables» en escritorio y móvil vertical y horizontal, con teclado y toque, en ES y EN. Usar una revisión preparada y otra con datos faltantes para comprobar que la UI explica cómo completarlos. Desde la vista de cliente, comprobar los medios que puede abrir y la procedencia de las piezas. Cada ejecución de QA debe comparar los identificadores, las acciones y sus destinos entre superficies. Un recuento en verde por sí solo puede pasar aunque se omita una ficha.
 4. **Publicar evidencia para G7.** Adjuntar antes/después, Preview del SHA, entradas y salidas verificadas por caso y el estado de cada excepción. Coordinar con el corte de Presentación 3D y #48 para conservar los retornos y evitar dos cambios sobre la misma interfaz. Codex verifica la coherencia de las rutas y Juanma hace la aceptación visual.
 
+### Generar y entregar la película desde RUBIK
+
+**Encargo · 9 de diciembre de 2026 · en cola, pendiente de desarrollo.** Responsable único: **Claude Code 1**, en la rama propia `claude/pelicula-desde-rubik` (se crea al arrancar, sobre la cabeza efectiva de `master` que fije Codex). Codex revisa código, pruebas e integración. Juanma valida la experiencia y la calidad en móvil y ordenador. La fusión y Producción quedan bajo control de Codex y Juanma.
+
+**Orden acordado y dependencias.** Este encargo no empieza hasta cerrar los dos trabajos anteriores del mismo responsable:
+
+1. [Auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Terminar AE‑0…AE‑5 y publicar su relevo en `claude/entregar-accesos-ae`. Deja en P12 la acción principal **Elegir efecto** y, debajo, el ejemplo **Ver del mapa al 3D**.
+2. [Desde el paisaje · entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm). La cuenta de Paisaje urbano entrega el **relevo A/B** (candidata, kit corregido y fotogramas A/B). Claude Code 1 cierra después, en rama propia, la **comparativa de calidad**: aéreo, descenso y llegada con la misma cámara antes y después, mejora de suelo cercano, luz y contraste, y coste de render por perfil. Codex y Juanma validan esos fotogramas antes de otro rodaje completo.
+3. **Este encargo.** Usa A/B y la comparativa de calidad como referencia visual.
+
+Si la cuenta de Paisaje urbano no puede terminar, Claude Code 1 recupera primero ese relevo privado y cierra lo que falte de A y B.
+
+#### Meta de producto
+
+Un profesional, por ejemplo una inmobiliaria, quiere enseñar a su cliente cómo se llega a una vivienda y cómo se ve el proyecto. Con su proyecto abierto en RUBIK:
+
+- elige **Desde el paisaje**;
+- genera una película de calidad, la revisa y descarga el MP4, o envía un enlace para verla;
+- completa todo el proceso **sin instalar ni abrir Blender**.
+
+El cliente abre el enlace en móvil u ordenador **sin cuenta de Vercel**.
+
+**Primer corte:** un recorrido completo con «Desde el paisaje» que produzca un **MP4 H.264 de 2560 × 1440**. La película lleva la cámara, el entorno y las atribuciones del proyecto preparado. Debe verse bien desde el aire y a la altura de la calle. La resolución se comprueba junto con la calidad visual de los planos cercanos.
+
+#### Experiencia en RUBIK
+
+| Paso | Qué debe poder hacer el profesional | Qué acredita el cierre |
+| --- | --- | --- |
+| **Entregar → Películas del proyecto → Elegir efecto → Desde el paisaje** | Entiende qué va a recibir y qué le falta para generarlo. Si falta contexto territorial, la ficha explica qué preparar y le lleva a ese paso. **Ver del mapa al 3D** sigue siendo el acceso al ejemplo, con su acción y su resultado bien identificados. | Accesos y estados existentes de P12 sin regresión. «Elegir efecto» y el ejemplo siguen funcionando desde la ficha, el catálogo y la Home. |
+| **Generar película** (acción principal) | Mientras se prepara, ve el estado en la misma ficha, sigue trabajando o vuelve más tarde. Al terminar encuentra la película en el proyecto desde el que la pidió. | Estados y botón principal con el lenguaje y la jerarquía de Entregar (**Se prepara · Listo · Requiere**). Al recargar, cerrar la pestaña o cambiar de proyecto durante el rodaje, el trabajo se recupera y el vídeo conserva su proyecto y su revisión de origen. Si se interrumpe, el estado dice qué pasó y cómo continuar. |
+| **Ver película** | Desde ahí puede **Descargar MP4** o **Añadir a la entrega del cliente**. | El MP4 se reproduce en RUBIK y se descarga en la resolución prevista. El original se descarga a plena resolución. |
+| **P7 · Entrega al cliente** | Envía la película con el enlace de cliente de P7 y lo copia desde RUBIK. La película es privada hasta que decide compartirla. | El cliente abre el enlace en escritorio y móvil sin instalar nada ni iniciar sesión en Vercel. Se comprueba un MP4 de más de 4 MiB, porque el límite actual de P7 se queda corto para algunas películas. |
+| **Herramientas de trabajo → Descargar escena para Blender** | Acción técnica para quien quiera editar el proyecto en Blender. | Sigue disponible y separada del recorrido del cliente. |
+
+#### Qué tiene que demostrar la candidata
+
+1. **Recorrido real.** Desde un proyecto de ejemplo, el profesional genera un MP4 real, lo reproduce en RUBIK, lo descarga a la resolución prevista y lo incorpora a P7. Codex repite el recorrido desde una Preview del SHA candidato.
+2. **Recuperación y procedencia.** Recarga, cierre de pestaña y cambio de proyecto durante el rodaje, con recuperación del trabajo, proyecto y revisión de origen conservados, y un estado claro si se interrumpe.
+3. **Cliente sin cuenta.** Enlace abierto en escritorio y móvil sin instalar nada ni iniciar sesión en Vercel. Caso de MP4 mayor de 4 MiB. Descarga del original a plena resolución.
+4. **Sin regresiones.** Mismos accesos y estados de P12 y P7, con el ejemplo **Ver del mapa al 3D** y el acceso **Elegir efecto** comprobados.
+5. **Propuesta técnica.** Cómo se ejecuta el rodaje en segundo plano y dónde se guarda el vídeo, con coste, límites y privacidad. Antes de activar cualquier gasto o servicio nuevo hace falta la autorización del propietario.
+6. **Entrega.** SHA, árbol, Preview exacta, un vídeo de ejemplo, tiempos medidos de generación, resultados de CI y un relevo que permita repetir el recorrido. Distingue lo comprobado de lo pendiente.
+
+**Reparto.** La cuenta de A/B entrega la referencia visual. Claude Code 1 publica el candidato de este flujo. Las imágenes del emplazamiento real siguen privadas y las atribuciones se conservan.
+
 ## 6. Fase 3 · desarrollos previstos pero no disponibles como producto terminado
 
 | Propuesta documentada | Qué queda por hacer y dónde iría |
@@ -437,6 +482,8 @@ Las referencias de cada fila apuntan al material de recuperación o a las prueba
 **8 de diciembre · Panel de Presentación 3D.** Se añadió a §5 el diseño acordado para escritorio y móvil, su relación con Blueprint y Despiece, el reparto de acciones y los criterios para validar el recorrido desde la selección de una estancia hasta Render y Vídeo.
 
 **9 de diciembre · Auditoría de visibilidad en Entregar.** Se contrastaron la Preview, sus catálogos y los recorridos integrados. §5 registra dónde faltan accesos, cómo presentarlos al profesional y qué recibe el cliente.
+
+**9 de diciembre · Generar y entregar la película desde RUBIK.** Se añadió a §5 el encargo de generar, revisar, descargar y enviar el MP4 «Desde el paisaje» sin Blender. Queda en cola tras el relevo de Entregar y la comparativa de calidad de Paisaje urbano, con Claude Code 1 como responsable y rama propia.
 
 ### Al cerrar una fila
 
