@@ -11,7 +11,7 @@ la vivienda»; ver §3.
 | Rama | `claude/compassionate-galileo-mlgigy` |
 | Base | `claude/movil-usabilidad-revision` @ `8f1571f035c01519d8864156a2319acc5917ce98` + relevo móvil MV-1…MV-4 (`172c14d2`, ver `docs/qa/relevo-movil-presentacion/HANDOFF.md`) |
 | Commits de este corte | `fb807495` (panel) · `40c67fec` (lente) · `c6a01feb` (Escape, notas, servidores de prueba) · `a8734009` (encuadre) · `cfd426c7`…`a1adb9b8` (correcciones del recorrido, §4) · `f5d11a33` (vídeos) · el commit que cierra este documento |
-| SHA candidato y árbol | ver §7 (se fijan al publicar este documento) |
+| SHA candidato y árbol | código `a1adb9b8` · árbol `845c3459` (§7); commit del documento y Preview en el informe de entrega |
 | Producción | **Pendiente.** Requiere autorización del propietario sobre un SHA exacto. Sin PR productiva, fusión, despliegue, activación ni gasto. |
 
 ## 1. Punto de partida comprobado
@@ -83,7 +83,26 @@ rompía 4 de 7 pruebas puras de encuadre; cambio de alcance mayor, queda como P3
 
 ## 5. Pruebas
 
-RESULTADOS_PRUEBAS
+Código probado: `a1adb9b8` (los commits posteriores solo añaden documentos y evidencias en `docs/`). Ejecución local
+09/12/2026, `node --test`, Chromium de Playwright.
+
+| Conjunto | Resultado |
+|---|---|
+| Pruebas puras (195 ficheros, sin navegador) | **1802 PASS · 0 FAIL · 3 SKIP** (omitidas por la propia prueba) |
+| Panel y cabecera: `presentacion-panel` 9, `presentation-focus` 2, `presentation-ux-stability` 8, `tour-video` 6 | PASS |
+| Presentación: `presentation` 60, `-visit` 6, `-visit-handover` 3, `-story` 8, `-templates` 19, `-elevation` 10, `-overview` 4, `-framing` 11, `-section` 7, `-axon` 9, `-minimap` 5, `-batch` 9, `-route` 8, `-reveal` 8, `-contact` 5, `-light` 6, `building-presentation` 7 | PASS |
+| Render y vídeo: `c2-render-estancia` 8, `c2-render-cruzado` 6, `ferrow-render-capitulos` 1, `presentacion-video-render` 6, `render-ia-codigo` 2, `scene-export` 8, `ferrow-apertura` 3, `ferrow-encuadre-salida` 3 | PASS |
+| Móvil, idioma y vecinos: `movil-revision` 13, `no-chinese-display` 7 (ES/EN, sin CJK visible), `professional-workspace` 17, `territory-integration` 3 + 11 puras, `material-detail` 5, `home-catalogo` 4 | PASS |
+
+`tour-video` y la tanda de `presentation`/`movil-revision`/`presentacion-panel` se ejecutaron sobre `d9765253`; el único
+cambio de código posterior (`a1adb9b8`, rótulos de «Capas» en EN) se validó con `professional-workspace`,
+`territory-integration`, `presentation-ux-stability` y `no-chinese-display`.
+
+Recorrido del encargo cubierto: Vista general → Dormitorio principal → «Preparar esta vista» (Render) → volver a la misma
+vista → vista previa → «Detener vista previa» / Escape → grabación con avance (`tour-video`, `presentacion-video-render`,
+`c2-render-*`, vídeos de §7); vuelta desde un capítulo (`ferrow-render-capitulos`, `presentation-story`); edificio de
+varias plantas y lista agrupada (`building-presentation`); apertura «De los dibujos a la maqueta» (`presentacion-panel`,
+`presentacion-video-render`, `ferrow-render-capitulos`, `ferrow-apertura`, `ferrow-encuadre-salida`); toque (móvil emulado) y teclado (`presentation-focus`, `tour-video`); ES y EN.
 
 Emulación Playwright/Chromium (escritorio 1440×900, móvil vertical 390×844 y 360×800, horizontal 844×390; toque
 emulado). **Dispositivo físico: NOT_RUN.**
@@ -110,4 +129,7 @@ emulado). **Dispositivo físico: NOT_RUN.**
   principal → «Preparar esta vista» (Render) → volver → «Más» y «Capas» → «Vídeo» → vista previa y «Detener vista previa»
   → grabación «Grabando vídeo…» con avance → cancelar. Los rótulos numerados son de la toma, no del producto.
 
-SHA_ARBOL
+**Candidata:** código `a1adb9b874f207795f8666b1320e6ef233b24f0e` (árbol `845c345977c2f80ceb4093727ffee3a41b4700bc`).
+El SHA y el árbol del commit que publica este documento, con su Preview de Vercel, se comunican en el informe de entrega
+(un commit no puede citar su propio SHA). Rama `claude/compassionate-galileo-mlgigy`; base en la cabecera de este
+documento; contiene `master@cf214e76` (#344, #345).
