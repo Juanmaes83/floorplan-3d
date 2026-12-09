@@ -198,19 +198,21 @@ test('Dibujo vivo (demo) 360×740: tarjeta compacta y estable; en pausa, las est
     await p.locator('#presentationOverlay[data-story="playing"]').waitFor({timeout:180000});
     await p.locator('#presentationStoryPlay').tap();await p.locator('#presentationOverlay[data-story="paused"]').waitFor();await p.waitForTimeout(600);
     const GEO=()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.left,b.top,b.width,b.height].map(Math.round);};
-      return {state:document.getElementById('presentationOverlay').dataset.story,card:r('#presentationOverlay .presentation-card'),play:r('#presentationStoryPlay'),slider:r('#presentationStorySlider'),cap:r('#presentationStoryCaption'),close:r('#presentationClose'),video:r('#presentationVideo'),title:r('#presentationOverlay .presentation-card h2'),H:innerHeight};};
+      return {state:document.getElementById('presentationOverlay').dataset.story,card:r('#presentationDock'),head:r('#presentationHeader'),play:r('#presentationStoryPlay'),slider:r('#presentationStorySlider'),cap:r('#presentationStoryCaption'),close:r('#presentationClose'),video:r('#presentationVideo'),title:r('#presentationOverlay .presentation-card h2'),H:innerHeight};};
     const b=await p.evaluate(GEO);assert.equal(b.state,'paused');
-    const order=await p.evaluate(()=>{const s=document.querySelector('.presentation-stops').getBoundingClientRect(),n=document.querySelector('.presentation-nav').getBoundingClientRect();return {stops:s.top,nav:n.top,stopsVisible:s.height>20};});
-    assert.ok(order.stopsVisible&&order.stops<order.nav,'las paradas por estancia van antes que «Anterior / Siguiente»');
+    // En pausa vuelve el selector de vistas de la barra inferior (‹ · «Vista general · 1 de N» · ›), que abre la lista por estancias.
+    const order=await p.evaluate(()=>{const s=document.querySelector('#presentationStopPicker').getBoundingClientRect(),n=document.querySelector('.presentation-nav').getBoundingClientRect();return {picker:s.height>20&&s.top>=n.top-1&&s.bottom<=n.bottom+1};});
+    assert.ok(order.picker,'en pausa, el selector de vistas está en la barra inferior');
     await shot(p,'dibujo-vivo-360x740-pausa.png');
     assert.equal(CJK.test(await p.evaluate(()=>document.body.innerText)),false);
     await p.evaluate(()=>{const s=document.querySelector('#presentationStorySlider');s.value='0';s.dispatchEvent(new Event('input',{bubbles:true}));});
     await p.locator('#presentationStoryPlay').tap();
     const a=await (await p.waitForFunction(`(()=>{const g=(${GEO})();return g.state==='playing'&&g;})()`,null,{timeout:60000})).jsonValue();
-    assert.ok(a.card[3]<=a.H*0.45+1,`tarjeta ≤ 45 % de la pantalla (${a.card[3]} de ${a.H})`);
+    assert.ok(a.card[3]+a.head[3]<=a.H*0.45+1,`cabecera y barra inferior ≤ 45 % de la pantalla (${a.head[3]}+${a.card[3]} de ${a.H})`);
+    assert.equal(a.card[1]+a.card[3],b.card[1]+b.card[3],'la barra inferior no se mueve de su borde entre reproducir y pausar');
     const mid=x=>x[1]+x[3]/2;assert.ok(Math.abs(mid(a.close)-mid(a.video))<=2&&Math.abs(mid(a.title)-mid(a.close))<=6,'título, vídeo y ✕ en una sola fila');
     assert.ok(a.close[2]>=44&&a.close[3]>=44&&a.video[3]>=44,'objetivos táctiles de 44 px');
-    for(const k of ['card','play','slider','cap'])assert.deepEqual(b[k],a[k],`${k} no se mueve entre reproducir y pausar`);
+    for(const k of ['head','play','slider','cap'])assert.deepEqual(b[k],a[k],`${k} no se mueve entre reproducir y pausar`);
     assert.equal(await p.locator('#presentationClose').evaluate(b=>b.textContent.trim()),'Volver a editar','el nombre accesible no cambia');
     assert.deepEqual(errors,[]);
   }finally{await ctx.close();}

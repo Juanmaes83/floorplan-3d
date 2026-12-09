@@ -141,10 +141,10 @@ test('The assistant stays reachable without blocking presentation stops in a mul
   await start(page);
   await scrub(page,0);
   const last=page.locator('.presentation-stops button').last();
-  await last.click({timeout:7000});
+  await PP.click(page,last);
   await page.waitForFunction(()=>!FloorPlanPresentation.story&&document.querySelector('#presentationOverlay').dataset.moving==='false');
   const access=page.locator('#presentationCardBody rubik-assistant-access');
-  await access.click();
+  await PP.click(page,access);
   assert.equal(await page.locator('#assistantPanel').isVisible(),true);
   await page.locator('#assistantClose').click();
   assert.equal(await access.evaluate(b=>b===document.activeElement),true);

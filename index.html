@@ -6136,7 +6136,7 @@ function presentationStoryBegin(stop,view={},kind='plan-reveal'){
     // box from the same descriptor (walls of every level, never furniture), the overview it starts and ends on.
     elevation=beginElevation(view.elevation);
     const end=presentationStopPose(stop,aspect,view.region);
-    narrative=window.FloorPlanPresentationStory.create('elevation-open',{facade:elevation.facade,corners:elevation.corners,end:{position:end.p.toArray(),target:end.t.toArray(),fov:camera.fov},aspect,region:view.region,base:{near:camera.near,far:camera.far},solar:!!elevation.solar});
+    narrative=window.FloorPlanPresentationStory.create('elevation-open',{facade:elevation.facade,corners:elevation.corners,end:{position:end.p.toArray(),target:end.t.toArray(),fov:camera.fov},aspect,region:view.sceneRegion??view.region,base:{near:camera.near,far:camera.far},solar:!!elevation.solar});
   }else if(kind==='section-open'){
     // FT3D-3: the vertical cut derived from this level's own walls and rooms (descriptor computed once, here).
     const d=window.FloorPlanPresentationSection.derive({project,geometry},{overviewDirection:OVERVIEW_DIRECTION,axis:view.sectionAxis,levelId:levelContext?.activeLevelId??null});

@@ -190,8 +190,8 @@ test('room descent: overview → first room continuously, p = 1 = room stop, rev
  await page.locator('#presentationStoryPlay').click();await settledRoom(page);await page.waitForTimeout(300);const after=await stageShot(page);
  const room=await pose(page);assert.ok(near(room,roomOff,1e-4),'continues from the room view without a jump');
  await fs.writeFile(path.join(QA,'1440x900-descent-swap-before.png'),before);await fs.writeFile(path.join(QA,'1440x900-descent-swap-after.png'),after);
- // Only the scene: the card (overview → room) and the minimap change by design.
- const ui=await page.evaluate(()=>['.presentation-card','#presentationMinimap','#territoryLayers'].map(q=>document.querySelector(q)?.getBoundingClientRect()).filter(Boolean).map(r=>({x:r.left-8,y:r.top-8,width:r.width+16,height:r.height+16})));
+ // Only the scene: the bars (overview → room) and the minimap change by design.
+ const ui=await page.evaluate(()=>['#presentationHeader','#presentationDock','#presentationMinimap','#territoryLayers'].map(q=>document.querySelector(q)?.getBoundingClientRect()).filter(Boolean).map(r=>({x:r.left-8,y:r.top-8,width:r.width+16,height:r.height+16})));
  const diff=await pixelDiff(page,before,after,ui);await fs.writeFile(path.join(QA,'1440x900-descent-swap.json'),JSON.stringify({meanAbsDiff:diff}));
  assert.ok(diff<8,`walls swap to the real section with a small change (${diff.toFixed(2)})`);
  assert.deepEqual(await page.evaluate(()=>({section:View3D.presentationFrameInfo.section,wallTop:View3D.presentationFrameInfo.wallTop})),{section:frameOff.section,wallTop:frameOff.wallTop});

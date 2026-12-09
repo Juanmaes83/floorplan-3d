@@ -812,7 +812,7 @@
  // starts from (descent)}. Entering a scene ends the previous narrative and begins the next on the same scene graph.
  function storyControls(){
   if(storyUi)return storyUi;
-  const panel=el('div',undefined,null,'presentation-story');panel.id='presentationStory';panel.setAttribute('role','group');panel.hidden=true;dock.insertBefore(panel,controls);
+  const panel=el('div',undefined,null,'presentation-story');panel.id='presentationStory';panel.setAttribute('role','group');panel.hidden=true;dock.append(panel); // last in the bar, anchored to the bottom: the navigation hiding while it plays never moves it
   const counter=el('p',undefined,panel,'presentation-story-counter');counter.id='presentationStoryCounter';counter.hidden=true;
   const caption=el('p',undefined,panel,'presentation-story-caption');caption.id='presentationStoryCaption';caption.setAttribute('aria-live','polite');
   const slider=el('input',undefined,panel,'presentation-story-slider');slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.id='presentationStorySlider';
@@ -1021,15 +1021,16 @@
   if(activeLevelId()!==levelId){window.View3D?.presentationStoryEnd?.({keepPose:true});await showLevel(levelId);}
   if(story!==run||!active)return false;
   const saved=story;story=null;
-  index=sceneEnd(sc);draw();
-  // draw() ran without the story (story=null) and hid its player; the scene plays with the player in the bottom bar,
-  // so the free region is measured with it shown (and the notes a story hides, hidden).
-  if(storyUi){storyUi.panel.hidden=false;if(!('story' in overlay.dataset))overlay.dataset.story='paused';}
-  const region=viewRegion();
+  // Start and end poses are presentation stops: they are framed in the same region as the stops (player hidden), so
+  // p = 0 / p = 1 are exactly those stops.
+  index=sceneEnd(sc);draw();const region=viewRegion();
   let fromRegion=null;if(sc.kind==='room-descent'||sc.kind==='room-visit'){index=sc.from;draw();fromRegion=viewRegion();}
-  index=sceneHome(sc);story=saved;story.i=i;draw();
+  index=sceneHome(sc);story=saved;story.i=i;draw();const startRegion=viewRegion();
+  // Poses inside a scene (the frontal façade) play with the player in the bottom bar: framed in the band left above it.
+  if(storyUi){storyUi.panel.hidden=false;if(!('story' in overlay.dataset))overlay.dataset.story='paused';}
+  const sceneRegion=viewRegion()||region;
   if(run.failed?.has(i)){View3D.presentationStoryEnd?.({keepPose:true});await View3D.presentationGo(plan.stops[index],true,{region:viewRegion()});return story===run;}
-  try{View3D.presentationStoryBegin(plan.stops[sc.stop],{region,startRegion:viewRegion(),...((sc.kind==='room-descent'||sc.kind==='room-visit')&&(run.scenes.length>1||sc.kind==='room-visit')?{fromStop:plan.stops[sc.from],fromRegion}:{}),...(sc.kind==='section-open'&&sectionAxis?{sectionAxis}:{}),...(sc.kind==='elevation-open'?{elevation:elevationView()}:{}),...(isAxonKind(sc.kind)?{axon:axonView(sc.kind)}:{}),...(sc.kind==='living-drawing'?{living:livingView(sc.stop)}:{})},sc.kind);}
+  try{View3D.presentationStoryBegin(plan.stops[sc.stop],{region,startRegion,...((sc.kind==='room-descent'||sc.kind==='room-visit')&&(run.scenes.length>1||sc.kind==='room-visit')?{fromStop:plan.stops[sc.from],fromRegion}:{}),...(sc.kind==='section-open'&&sectionAxis?{sectionAxis}:{}),...(sc.kind==='elevation-open'?{elevation:elevationView(),sceneRegion}:{}),...(isAxonKind(sc.kind)?{axon:axonView(sc.kind)}:{}),...(sc.kind==='living-drawing'?{living:livingView(sc.stop)}:{})},sc.kind);}
   catch(error){if(!frozenTemplate)throw error;return templateSceneFailure(run,sc,error);}
   sc.ms=View3D.presentationStoryInfo?.info?.playMs||FloorPlanPresentationStory.SCENE_MS[sc.kind];
   return true;
@@ -1042,7 +1043,7 @@
   const target=sc.target||{levelId:plan.stops[sc.stop]?.levelId??null};
   if(!templateFailures.some(f=>f.capability===capability&&f.target?.levelId===target.levelId))templateFailures.push({capability,target,reason:'adapter-failed'});
   const result=Templates.runtimeFailure(frozenTemplate,templateFailures);(run.failed||(run.failed=new Set())).add(run.i);
-  if(!templateRuntimeNote){templateRuntimeNote=el('p',undefined,body,'presentation-warning');templateRuntimeNote.id='presentationTemplateRuntimeWarning';templateRuntimeNote.setAttribute('role','alert');}
+  if(!templateRuntimeNote){templateRuntimeNote=el('p',undefined,notes,'presentation-warning');templateRuntimeNote.id='presentationTemplateRuntimeWarning';templateRuntimeNote.setAttribute('role','alert');}
   templateRuntimeNote.textContent=result.warnings.map(w=>FloorPlanPresentationTemplatesUI.warningText(w,templateSnapshot)).join(' ');
   if(result.action==='close'){pauseStory();toast(templateRuntimeNote.textContent,6000);setTimeout(()=>stop(),0);return false;}
   const home=plan.stops.findIndex(s=>s.kind==='overview'&&(s.levelId??null)===activeLevelId());
