@@ -22,10 +22,10 @@ Se entrega lo siguiente:
   - materiales PBR del suelo;
   - detalle sobre la ortofoto;
   - corrección del rótulo «entorno real» en los emplazamientos de prueba.
-- **Recursos:** 5 texturas CC0 de Poly Haven añadidas a `scripts/interop/rodaje-recursos.json` con uso `ext-*`, huella SHA-256 y dimensiones del autor. `--fetch` las descarga con el resto (52,5 MB más).
+- **Recursos:** 5 texturas CC0 de Poly Haven añadidas a `scripts/interop/rodaje-recursos.json` con uso `ext-*`, huella SHA-256 y dimensiones del autor. `--fetch` las descarga (52,5 MB) **solo** cuando el rodaje usa el suelo PBR de «Desde el paisaje» (§6b, `704b6822`).
 - **Pruebas:** `tests/paisaje-suelo.test.cjs` (8 pruebas, sin Blender).
 - **Comparativa:** las láminas sintéticas están en `laminas/`, las medidas en `medidas.json` y el banco reproducible en `banco/`.
-- **Material real privado:** queda pendiente; ver §6.
+- **Material real privado:** entregado por el canal privado el 9/12; ver §6.
 
 ## 2. Comparativa antes/después (emplazamiento SINTÉTICO, misma cámara)
 
@@ -146,12 +146,63 @@ Hace falta lo siguiente. Lo tiene la cuenta del relevo A/B; ver `04-entorno-urba
 | `camara-B.json` | `b804a961…` |
 | `actual.zip` | opcional, `93822c35…` |
 
-**Estado (9/12):** pendiente de recibir esos archivos. La otra cuenta sigue con el rodaje B (tramo 137–326; siguiente fotograma 327 según `f7df29db`) y no ha tocado el kit desde la base. Ese rodaje usa el suelo de maqueta.
+**Estado (9/12): hecho.** Los seis fotogramas se han renderizado y las láminas se han entregado en privado (adjuntos de sesión, 9/12). Medidas y huellas en [`medidas-reales.json`](medidas-reales.json). Aquí no hay imágenes, nombres de calle ni coordenadas.
 
-Si se aprueba este corte, la decisión entre las dos opciones siguientes es de **Codex y Juanma**:
+**Insumos.** Se trabajó sobre una **copia** de los insumos. Sus huellas coinciden con `04-entorno-urbano/reanudacion/SHA256SUMS` de `5ab375ce`: `urbano.zip` `681e71f2…2823c7` y `camara-B.json` `b804a961…085d20`. Los rodajes A y B en curso siguen con sus ZIP originales y su kit (1e0f03c4).
+
+**Método.**
+- Kit de `704b6822`, instalado en la copia del ZIP. La escena se preparó con el `rubik_blender_prepare.py` del propio ZIP: 1508 objetos, PASS.
+- Perfil `revision`, luz `dia`, guion del ZIP y la cámara de B por fotograma.
+- Solo cambia `--suelo modelo` → `--suelo pbr`.
+- Cada fotograma se renderizó suelto (`--frames N-N`). Durante cada medida, el rodaje A/B quedó en pausa (SIGSTOP) para que los tiempos no compitan por la CPU. Se reanudó al terminar, con una salvaguarda que lo reanuda a los 30 min pase lo que pase.
+
+**El «antes» es la película B.** El «antes» con el kit nuevo y el fotograma correspondiente del rodaje B en curso, hecho con el kit anterior, difieren en menos del 0,01 % de los píxeles (umbral de 8 niveles): 0,0041 % en f60, 0,0034 % en f200 y 0,009 % en f263. Es solo ruido de muestreo, así que el par compara exactamente lo que el cliente ve hoy con lo que vería con el suelo PBR.
+
+| Plano | Fotograma | Antes · render / fotograma completo | Después · render / fotograma completo | Sobrecoste de render |
+|---|---|---|---|---|
+| Aéreo | 60 | 14,2 s / 57,0 s | 21,8 s / 66,7 s | +54 % |
+| Descenso a la calle | 200 | 13,5 s / 56,1 s | 17,2 s / 58,8 s | +27 % |
+| Llegada al acceso | 263 | 16,3 s / 62,2 s | 20,3 s / 66,5 s | +25 % |
+
+El suelo aplicado es el mismo en los tres pares: 3316 tramos de acera de 1,8 m con bordillo de 14 cm en 24 calzadas con tráfico. Los 63 edificios vecinos y las 34 calles son iguales en los dos lados.
+
+**Revisión de las láminas.**
+
+| Criterio | Resultado | Detalle |
+|---|---|---|
+| Calzada limpia | **Sí, mejora** | Asfalto con fisuras y desgaste, sin terreno que asome. En la llegada (f263), la calzada de maqueta se veía como una franja azulada a ras de suelo; el asfalto y la acera la sustituyen. |
+| Acera y bordillo · tramo recto y descenso | **Sí, mejora clara** | En f200 hay bordillo con su cara vista y acera de adoquín, y siguen la curva de la calle. Es el plano donde más se nota. |
+| Acera y bordillo · cruce | **No encaja del todo** | La acera se corta en el cruce como paso, pero las esquinas no cierran: quedan huecos con astillas grises en tres esquinas y un solape en una cuarta. Se ve desde el aire (f60). |
+| Acera y bordillo · acceso | **No encaja** | La acera pasa por delante de la parcela sin vado ni camino a la puerta. La llegada cruza la ortofoto, no un acceso pavimentado. |
+| La vivienda sigue destacando | **Sí, con un matiz** | Sigue en sus colores y los vecinos en gris. El tono crema de la acera se acerca al de la fachada y, desde el aire, le resta algo de protagonismo. |
+| Atribuciones legibles | **Sí** | Iguales y legibles en los seis fotogramas. |
+| Terreno lejano | Sin cambio | Más allá de la acera, la ortofoto sigue borrosa a ras de suelo. Este corte no lo resuelve. |
+
+**Lectura para decidir.** El suelo PBR mejora claramente lo que el cliente ve en el descenso y en la llegada. Desde el aire también mejora, pero las esquinas de los cruces y la falta de acceso a la parcela se notan. Antes de un rodaje completo con `--suelo pbr` conviene corregir tres cosas:
+1. Cerrar las esquinas de los cruces con un cuarto de círculo de acera.
+2. Abrir un vado y un camino de acceso desde la acera hasta la puerta real (`rubik-estancias.json` › `entrance`).
+3. Bajar algo el tono de la acera.
+
+Con la máquina de medida, el sobrecoste del rodaje completo en `revision` ronda el +25–55 % en los planos exteriores; en el interior apenas cambia.
+
+Si se aprueba, la decisión entre las dos opciones siguientes es de **Codex y Juanma**:
 
 - un nuevo render completo con `--suelo pbr`;
 - terminar el B en curso como referencia, sin el suelo nuevo.
+
+## 6b. Descarga de los recursos del suelo exterior (hallazgo de Codex, `704b6822`)
+
+- **Solo cuando se usan.** Los cinco recursos `ext-*` (52,5 MB) solo se descargan cuando el rodaje usa el suelo PBR de «Desde el paisaje»: guion `desde-el-paisaje` y `--suelo pbr`, el valor por defecto.
+  - Se ahorran la descarga Maqueta abierta, Pieza a pieza, Del plano a la vivienda, los planos sueltos y «Desde el paisaje» con `--suelo modelo`.
+  - El informe lo declara: «5 de suelo exterior (ext-*) no descargados».
+- **Fallo que apareció en el emplazamiento real, corregido.** Con una carpeta `rodaje-texturas` de un kit anterior, el kit leía primero la copia del manifiesto que guarda esa carpeta, que no tiene los `ext-*`. No los descargaba y caía en silencio al suelo de maqueta.
+  - Ahora manda el manifiesto del kit (`manifiesto_recursos`). La copia de la carpeta solo se usa si el kit no trae manifiesto.
+- **Prueba:** `tests/paisaje-suelo-descarga.test.cjs`, 6 pruebas, sin Blender ni red. Ejecuta las funciones reales del kit con `urlopen` sustituido y cuenta las URL pedidas. Comprueba:
+  - que ninguna URL `ext-*` se pide fuera del suelo PBR de paisaje;
+  - que con él se piden todas y verifican su huella;
+  - que lo ya verificado no se vuelve a pedir;
+  - la prioridad del manifiesto.
+- **CI:** `paisaje-suelo` y `paisaje-suelo-descarga` entran en el workflow *Point 8C-D terrain context*, tanto en las rutas como en la ejecución.
 
 ## 7. Pruebas
 
@@ -178,7 +229,12 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
   - CI de GitHub Actions de esta rama;
   - pruebas de navegador (`paisaje-urbano.browser`, `pelicula-efectos-zip.browser`): no cambia código de la aplicación, solo el kit que viaja en el ZIP;
   - render en Windows;
-  - pares del emplazamiento real (pendiente de archivos).
+  - CI de `704b6822`, que añade `paisaje-suelo` y `paisaje-suelo-descarga` al workflow 8C-D; pendiente de ejecución.
+
+**Añadido el 9/12 (`704b6822`):**
+- `node --test tests/paisaje-suelo-descarga.test.cjs`: 6/6.
+- Regresión del kit y del entorno, junto con `paisaje-suelo` y `paisaje-suelo-descarga`: **70/70**.
+- Pares del emplazamiento real: 6 fotogramas, todos con `rc=0` (§6).
 
 ## 8. Límites y puntos de contacto
 
@@ -197,7 +253,15 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
   2. Ejecutar `node docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/banco/banco-sintetico.cjs /tmp/zip` (Playwright y Chromium). Genera `sintetico-urbano.zip`.
   3. Descomprimirlo y preparar con `blender -b --factory-startup --python rubik_blender_prepare.py -- . escena-preparada`.
   4. Copiar `banco/camara-sintetica.json` y lanzar `banco/comparar.sh`.
+- **Ajuste de descarga y pares reales:** `704b6822247b4d7c87fb88c78cf57fa07011d040` (código y pruebas). Las medidas y este relevo van en el commit siguiente, que solo añade documentación (`medidas-reales.json` y este README).
+- **Reanudar los pares reales desde otra sesión:**
+  1. Recibir del canal privado `urbano.zip` y `camara-B.json` y comprobarlos con `sha256sum -c` contra `04-entorno-urbano/reanudacion/SHA256SUMS`.
+  2. Descomprimir una copia del ZIP.
+  3. Instalar el kit de la rama: copiar `scripts/interop/blender-rodaje.py`, `blender-entorno.py` y `rodaje-recursos.json` como `rubik_blender_rodaje.py`, `rubik_blender_entorno.py` y `rubik_rodaje_recursos.json`.
+  4. Preparar con `rubik_blender_prepare.py -- . escena-preparada`.
+  5. Ejecutar `CAMARA=camara-B.json PROF=revision FR="60 200 263" bash comparar.sh`. La primera ejecución lleva `--fetch`.
+  6. Las huellas de los seis fotogramas están en `medidas-reales.json`.
 - **Siguiente acción:**
-  1. Codex y Juanma validan las láminas.
-  2. Con los archivos privados (§6), se renderizan y se entregan en privado los tres pares reales.
-  3. Después, Codex y Juanma deciden el render completo.
+  1. Codex y Juanma revisan los tres pares privados.
+  2. Si compensa, se corrigen las esquinas de los cruces, el vado y acceso y el tono de la acera (§6) antes de cualquier rodaje completo con `--suelo pbr`.
+  3. La decisión del rodaje completo es suya.
