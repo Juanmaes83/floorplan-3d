@@ -125,7 +125,9 @@ test(`paisaje urbano · ${viewport.width}x${viewport.height} · ${lang}`,{timeou
   await page.evaluate(()=>document.getElementById('peliculaConfirm').click());await page.waitForSelector('#peliculaGo');
   const confirmUrban=page.locator('#peliculaConfirmUrban');
   if(withUrban)assert.match(await confirmUrban.textContent(),/Calle Mayor/);else assert.equal(await confirmUrban.isVisible().catch(()=>false)&&/Calle Mayor/.test(await confirmUrban.textContent()),false);
-  await page.evaluate(()=>document.getElementById('peliculaGo').click());await page.waitForSelector('#sceneExportDialog[open]');
+  // Sin entorno, además, sin la tarjeta T1 montada: la salida de P12 abre la exportación por su API, no por el botón de T1.
+  await page.evaluate(sinT1=>{if(sinT1)document.getElementById('sceneExportCard')?.remove();document.getElementById('peliculaGo').click();},!withUrban);
+  await page.waitForSelector('#sceneExportDialog[open]').catch(async e=>{throw Error(e.message+' · diagnóstico: '+JSON.stringify(await page.evaluate(()=>({t1:!!document.getElementById('sceneExportOpen'),api:typeof window.RubikSceneExport?.open,state:window.RubikSceneExport?.state,p12:window.RubikPeliculaEfectos?.state?.(),last:!!window.RubikPeliculaEfectos?._last,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id)}))));});
   if(await page.evaluate(()=>window.RubikSceneExport.state)==='no3d'){await page.evaluate(()=>document.getElementById('sePrimary').click());await page.waitForFunction(()=>window.RubikSceneExport.state==='idle',null,{timeout:90000});}
   await page.evaluate(()=>document.getElementById('sePrimary').click());await page.waitForFunction(()=>['ready','error'].includes(window.RubikSceneExport.state),null,{timeout:180000});
   assert.equal(await page.evaluate(()=>window.RubikSceneExport.state),'ready');

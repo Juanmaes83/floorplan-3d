@@ -132,6 +132,12 @@ Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `sce
 - **Rodaje: proyecto y entorno.** En los primeros 407 fotogramas del rodaje B aparecieron dos defectos; el rodaje se detuvo, se corrigió el kit (`blender-entorno.py`) y se rodó de nuevo desde cero.
   - Los vecinos tenían el mismo blanco cálido que la vivienda y desde el aire no se distinguía cuál era el proyecto. Ahora van en gris de maqueta: el contexto en gris y el proyecto en su color.
   - El terreno atravesaba la cinta de la calzada y dejaba manchas de ortofoto sobre el asfalto. Ahora la cinta se remuestrea cada metro y cada sección queda por encima de cinco muestras a lo ancho.
+- **Salida de P12 → Escena para Blender.**
+  - Fallo: 8C-D falló una vez en `44d36a23` ([run 48305762326](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48305762326)): el diálogo de exportación no se abrió. «Descargar el paquete para Blender» pulsaba el botón de la tarjeta T1, que Entregar monta en un fotograma posterior; si aún no existía, el clic no hacía nada.
+  - Reproducción: con la tarjeta retirada justo antes del clic falla igual (diálogo cerrado, elección guardada).
+  - Corrección: la salida abre la exportación con su API (`RubikSceneExport.open`) y solo usa el botón si la API falta.
+  - Regresión nueva en `paisaje-urbano.browser.test.cjs`: falla con el código anterior y pasa con el nuevo. Si vuelve a agotarse la espera, la prueba informa del estado.
+  - No cambia el contenido del ZIP: los paquetes de los rodajes siguen siendo válidos.
 - **Sentido de llegada.** «Llegar desde el otro extremo» muestra su estado pulsado (`aria-pressed`) de forma visible también en móvil.
 
 ## Pruebas

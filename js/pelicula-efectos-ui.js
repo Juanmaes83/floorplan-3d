@@ -71,6 +71,9 @@
     const r = revision(); st.textContent = r ? tx('Revisión activa: ', 'Active revision: ') + (r.name || r.projectId) + ' · ' + r.levels + tx(' planta(s)', ' level(s)') : '';
   }
   let dlg = null;
+  // Salida de P12 → T1 (Escena para Blender). La API abre el diálogo aunque la tarjeta T1 aún no esté montada (Entregar la
+  // monta en un fotograma posterior y la recoloca al volver a pintar); antes, el clic sobre un botón ausente no hacía nada.
+  function openSceneExport() { const api = window.RubikSceneExport; if (api?.open) api.open(); else document.getElementById('sceneExportOpen')?.click(); }
   function open(id, state) {
     if (id) selected = id;
     if (!dlg) { dlg = el('dialog', 'pelicula-efectos-dialog', document.body); dlg.id = 'peliculaEfectosDialog'; dlg.setAttribute('aria-labelledby', 'peliculaEfectosTitle'); dlg.addEventListener('close', () => stopPreview()); }
@@ -148,7 +151,7 @@
       mp.textContent = tx('Antes del render completo, rueda la muestra: ', 'Before the full render, shoot the sample: ') + m.shots.map(x => SN[x] || x).join(' → ') + ' (' + (m.seconds[1] - m.seconds[0]) + ' s, ' + nf + tx(' fotogramas a 24 fps, 1280×720, misma cámara, piezas y rótulos que el render). En el paquete: «RODAR-windows.bat muestra» (Windows) o «sh rodar.sh muestra» (macOS/Linux); queda en «resultados/muestra/muestra.mp4».', ' frames at 24 fps, 1280×720, same camera, pieces and labels as the render). In the package: «RODAR-windows.bat muestra» (Windows) or «sh rodar.sh muestra» (macOS/Linux); it ends up in «resultados/muestra/muestra.mp4».'); }
     const acts = el('div', 'pelicula-acts', dlg);
     btn('peliculaCancel', tx('Cancelar', 'Cancel'), acts, () => render());
-    btn('peliculaGo', tx('Descargar el paquete para Blender', 'Download the package for Blender'), acts, () => { window.RubikPeliculaEfectos._last = { effect: s.effect, profile: profileId, script: s, urban: s.effect === 'desde-el-paisaje' && !!urban, entryId: window.FloorPlanApp?.entryId || null, projectId: window.FloorPlanApp?.project?.id || null, fingerprint: window.RubikSceneDelivery?.canonical?.(window.FloorPlanApp?.project) || null }; dlg.close(); document.getElementById('sceneExportOpen')?.click(); }, true);
+    btn('peliculaGo', tx('Descargar el paquete para Blender', 'Download the package for Blender'), acts, () => { window.RubikPeliculaEfectos._last = { effect: s.effect, profile: profileId, script: s, urban: s.effect === 'desde-el-paisaje' && !!urban, entryId: window.FloorPlanApp?.entryId || null, projectId: window.FloorPlanApp?.project?.id || null, fingerprint: window.RubikSceneDelivery?.canonical?.(window.FloorPlanApp?.project) || null }; dlg.close(); openSceneExport(); }, true);
   }
   // Vista previa ligera: el guion sobre la planta real (estancias, muros, huecos, muebles por sistemas); la cámara del render
   // se resume como encuadre (zoom hacia la estancia de destino). Sirve para juzgar ritmo y montaje antes del render.
