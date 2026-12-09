@@ -97,9 +97,11 @@ def urbano(doc, origin, col, terr, orto):
                     uu, vv = uvs[m.loops[li].vertex_index]; uvl.data[li].uv = (uu, 1.0 - vv)
         o = bpy.data.objects.new(name, m); col.objects.link(o); o["rubik_role"] = role; o["rubik_attribution"] = atr
         return o
-    # Edificios: una malla con fachadas (tono cálido con una variación leve y estable por edificio) y cubiertas con la ortofoto.
+    # Edificios: una malla con fachadas y cubiertas con la ortofoto. Fachadas en gris de maqueta (convención de presentación:
+    # el contexto en gris, el proyecto en su color), con una variación leve y estable por edificio. Con tonos cálidos claros
+    # los vecinos se confundían con la vivienda de RUBIK, que también es clara.
     rnd = random.Random(1729)
-    tonos = [material(f"RUBIK_vecinos_fachada_{i}", c) for i, c in enumerate([(.80, .77, .71), (.84, .82, .78), (.76, .72, .66), (.86, .80, .70)])]
+    tonos = [material(f"RUBIK_vecinos_fachada_{i}", c) for i, c in enumerate([(.24, .24, .235), (.27, .27, .26), (.22, .22, .22), (.26, .255, .24)])]
     V, F, UV = [], [], []; n_ok = n_fuera = 0
     for b in u.get("buildings", []):
         ring = [to_blender(x, y, origin) for x, y in b["ringPlanMm"]]
@@ -119,7 +121,9 @@ def urbano(doc, origin, col, terr, orto):
     ed = objeto("RUBIK_vecinos", V, F, [orto] + tonos, "site-building", UV) if F else None
     if ed:
         for poly in ed.data.polygons: poly.use_smooth = False
-    # Calzadas: cinta de la anchura de su clase, remuestreada cada 2 m y apoyada en el terreno (+8 cm).
+    # Calzadas: cinta de la anchura de su clase, remuestreada cada metro y apoyada en el terreno. Cada sección se apoya en cinco
+    # muestras a lo ancho y se eleva lo necesario para quedar por encima de todas (+6–9 cm): con solo los dos bordes, el terreno
+    # convexo atravesaba la calzada y aparecían manchas de ortofoto sobre el asfalto.
     asfalto = material("RUBIK_calzada", (.075, .075, .08), .9); acera = material("RUBIK_senda", (.42, .40, .37), .9)
     RV, RF = [], []; n_calles = 0
     orden = {"motorway": 6, "trunk": 6, "primary": 5, "secondary": 4, "tertiary": 3}
@@ -127,7 +131,7 @@ def urbano(doc, origin, col, terr, orto):
         if r.get("tunnel"): continue
         pts = [to_blender(x, y, origin) for x, y in r["pathPlanMm"]]; dense = []
         for a, c in zip(pts, pts[1:]):
-            L = math.hypot(c[0] - a[0], c[1] - a[1]); k = max(1, int(L / 2))
+            L = math.hypot(c[0] - a[0], c[1] - a[1]); k = max(1, int(L))
             for i in range(k): dense.append((a[0] + (c[0] - a[0]) * i / k, a[1] + (c[1] - a[1]) * i / k))
         dense.append((pts[-1][0], pts[-1][1]))
         w = float(r.get("widthM") or 5) / 2; lift = .06 + .006 * orden.get(r["highway"], 1); mi = 1 if r["highway"] in ("footway", "path", "cycleway", "steps", "bridleway", "pedestrian") else 0
@@ -137,6 +141,11 @@ def urbano(doc, origin, col, terr, orto):
             nx, ny = -dy / L * w, dx / L * w
             zl, zr = gz(x + nx, y + ny), gz(x - nx, y - ny)
             if zl is None or zr is None: prev = None; continue
+            sube = 0.0
+            for t in (.25, .5, .75):
+                zt = gz(x + nx * (1 - 2 * t), y + ny * (1 - 2 * t))
+                if zt is not None: sube = max(sube, zt - (zl + (zr - zl) * t))
+            zl += sube; zr += sube
             k = len(RV); RV.extend([(x + nx, y + ny, zl + lift), (x - nx, y - ny, zr + lift)])
             if prev is not None: RF.append(((prev, prev + 1, k + 1, k), mi))
             prev = k
