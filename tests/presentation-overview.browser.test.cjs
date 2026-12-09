@@ -22,7 +22,7 @@ async function open(t,viewport){const mobile=viewport.width<1000,context=await b
  await page.goto(url);await page.waitForFunction(()=>window.FloorPlanPresentation&&window.View3D?.presentationRoute,null,{timeout:budget(30000)});return {page,errors};}
 async function present(page){await page.locator('#presentationBtn:visible,#guidePresent:visible').first().click();await page.getByRole('button',{name:'Iniciar presentación'}).click();
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(180000)});await page.waitForTimeout(300);}
-// Screen position of every corner of every wall mesh, and the free region beside the card (as the card-aware framing).
+// Screen position of every corner of every wall mesh, and the free region between header and bottom bar (as the framing).
 const measure=page=>page.evaluate(()=>{const c=View3D.cameraState,[qx,qy,qz,qw]=c.quaternion,p=c.position,tV=Math.tan(c.fov*Math.PI/360),tH=tV*c.aspect;
  // Camera rotation matrix (columns: camera x, y, z axes in world); camera space = Rᵀ·(v − p), looking along −z.
  const R=[[1-2*(qy*qy+qz*qz),2*(qx*qy-qz*qw),2*(qx*qz+qy*qw)],[2*(qx*qy+qz*qw),1-2*(qx*qx+qz*qz),2*(qy*qz-qx*qw)],[2*(qx*qz-qy*qw),2*(qy*qz+qx*qw),1-2*(qx*qx+qy*qy)]];
@@ -30,9 +30,11 @@ const measure=page=>page.evaluate(()=>{const c=View3D.cameraState,[qx,qy,qz,qw]=
  const pts=[];for(const w of View3D.wallMeshes){const {width,height,depth}=w.dimensions,ca=Math.cos(w.angle),sa=Math.sin(w.angle);
   for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const lx=sx*width/2,lz=sz*depth/2;pts.push([w.position[0]+lx*ca+lz*sa,w.position[1]+sy*height/2,w.position[2]-lx*sa+lz*ca]);}}
  const ndc=pts.map(q=>{const v=inv([q[0]-p[0],q[1]-p[1],q[2]-p[2]]);return [v[0]/(-v[2])/tH,v[1]/(-v[2])/tV];});
- const stage=document.querySelector('#stage').getBoundingClientRect(),box=document.querySelector('.presentation-card').getBoundingClientRect();
- const l=(box.left-stage.left)/stage.width,r=(box.right-stage.left)/stage.width,t=(box.top-stage.top)/stage.height,b=(box.bottom-stage.top)/stage.height;
- const region=[[0,0,l,1],[r,0,1,1],[0,0,1,t],[0,b,1,1]].map(x=>x.map(v=>Math.min(1,Math.max(0,v)))).sort((x,y)=>(y[2]-y[0])*(y[3]-y[1])-(x[2]-x[0])*(x[3]-x[1]))[0];
+ // The panel frames the model in the band between the header and the bottom bar (js/presentation-ui.js · viewRegion);
+ // the chosen-scenes row above the navigation does not count (§14.38).
+ const stage=document.querySelector('#stage').getBoundingClientRect(),head=document.querySelector('#presentationHeader').getBoundingClientRect(),dock=document.querySelector('#presentationDock').getBoundingClientRect();
+ const acts=document.querySelector('#presentationDock .presentation-actions').getBoundingClientRect(),nav=document.querySelector('#presentationDock .presentation-nav').getBoundingClientRect(),scenes=acts.height&&nav.height?Math.max(0,nav.top-acts.top):0;
+ const region=[0,(head.bottom-stage.top)/stage.height,1,(dock.top+scenes-stage.top)/stage.height].map(v=>Math.min(1,Math.max(0,v)));
  const sx=ndc.map(n=>(n[0]+1)/2),sy=ndc.map(n=>(1-n[1])/2);
  return {walls:View3D.wallMeshes.length,region,box:[Math.min(...sx),Math.min(...sy),Math.max(...sx),Math.max(...sy)].map(v=>+v.toFixed(3)),stop:document.querySelector('.presentation-card h2')?.textContent.trim(),order:FloorPlanBuildingUI?.context?.order??null};});
 const inside=(m,tol=.005)=>m.box[0]>=m.region[0]-tol&&m.box[1]>=m.region[1]-tol&&m.box[2]<=m.region[2]+tol&&m.box[3]<=m.region[3]+tol;
