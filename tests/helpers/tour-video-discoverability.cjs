@@ -217,7 +217,7 @@ module.exports = ({ getBrowser, getOrigin }) => {
           const rect=button.getBoundingClientRect();
           const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
           window.recordingDuringPreview={
-            disabled:button.getAttribute('aria-disabled')==='true',stops:button.dataset.state==='viendo'&&button.textContent==='Detener vista previa',
+            disabled:button.getAttribute('aria-disabled')==='true',stops:button.dataset.state==='viendo'&&(()=>{const s=document.getElementById('presentationPreviewStop');return !!s&&!s.hidden&&s.textContent==='Detener vista previa';})(), // panel nuevo: «Detener vista previa» en la barra inferior
             described:button.getAttribute('aria-describedby')===detail.id&&detail.getAttribute('role')==='status',
             visible:getComputedStyle(button).visibility==='visible'&&rect.width>=44&&rect.height>=44,
             inside:rect.left>=0&&rect.top>=0&&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1,
