@@ -87,9 +87,9 @@
 /* La historia (si se eligió) ocupa la barra mientras se reproduce; en pausa vuelve la navegación. */
 #presentationOverlay .presentation-story{width:min(560px,calc(100vw - 24px));padding:8px 10px;background:var(--pres-surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pres-shadow);margin:0}
 #presentationOverlay[data-story="playing"] .presentation-controls{display:none}
-/* An open menu (views or «Más») takes the notes' room for the model: only a warning stays. */
-#presentationOverlay:is([data-menu="more"],[data-menu="stops"]) .presentation-dock-notes>:not(.presentation-warning){display:none}
-#presentationOverlay:is([data-menu="more"],[data-menu="stops"]) .presentation-dock-notes:not(:has(>.presentation-warning:not([hidden]):not(:empty))){display:none}
+/* An open menu (views or «Más») takes the notes' room for the model: only a warning or a batch/route status stays. */
+#presentationOverlay:is([data-menu="more"],[data-menu="stops"]) .presentation-dock-notes>:not(.presentation-warning):not(.presentation-status){display:none}
+#presentationOverlay:is([data-menu="more"],[data-menu="stops"]) .presentation-dock-notes:not(:has(>:is(.presentation-warning,.presentation-status):not([hidden]):not(:empty))){display:none}
 #presentationOverlay[data-story] .presentation-dock-notes>:is(.presentation-info,.presentation-section,.presentation-intro,.presentation-next){display:none}
 #presentationOverlay[data-route="true"] .presentation-controls{display:none}
 

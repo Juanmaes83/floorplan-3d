@@ -648,6 +648,8 @@
   const token=epoch,roomId=plan.stops[index].roomId;
   // The card collapses to title, exit and route status while walking, so the walk is framed for (almost) the
   // whole stage instead of turning toward the strip beside a full card. It expands again when the route ends.
+  // «Más» (where the route starts) closes: the walk is seen whole; its status stays in the bar.
+  setMenu(null);
   overlay.dataset.route='true';routeStatus.hidden=false;routeStatus.textContent='';
   const stageBox=document.querySelector('#stage')?.getBoundingClientRect(),cardBox=card.getBoundingClientRect(),corner=stageBox?.width&&cardBox.width*cardBox.height<.2*stageBox.width*stageBox.height;
   try{const pending=View3D.presentationRoute(roomId,matchMedia('(prefers-reduced-motion: reduce)').matches,{region:corner?null:viewRegion()});const info=View3D.presentationRouteInfo;
@@ -1450,9 +1452,9 @@
   if(active&&walking){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();leaveWalk('stop');}return;}
   // Escape closes what is open first (a menu, the layers), then stops the preview (the exploration bar comes back) and
   // only then ends the presentation. While the views are being exported, Escape cancels at once (nothing partial is
-  // downloaded), whatever is open.
+  // downloaded), whatever is open; so does a running route (no late camera move).
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();
-   if(batchActive){stop();return;}
+   if(batchActive||window.View3D?.presentationRouteInfo?.status==='running'){stop();return;}
    if(menu){setMenu(null);return;}
    if(overlay.dataset.layers==='open'){toggleLayers(false);return;}
    if(window.FloorPlanTourVideo?.previewing){stopVideoPreview();return;}

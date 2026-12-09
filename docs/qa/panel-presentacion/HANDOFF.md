@@ -1,0 +1,93 @@
+# Panel de Presentación 3D · relevo (09/12/2026)
+
+Encargo: rediseñar el panel que aparece en **Presentar mi vivienda → Iniciar presentación** para que el profesional lo
+reconozca como la misma plataforma que Blueprint y Despiece, con los controles propios de una presentación al cliente
+(Documento Maestro v1.0.30, «Panel de Presentación 3D»). Corrección posterior del propietario: «el menú tapa el lienzo y
+la vivienda»; ver §3.
+
+| Dato | Valor |
+|---|---|
+| Repositorio | `Juanmaes83/floorplan-3d` |
+| Rama | `claude/compassionate-galileo-mlgigy` |
+| Base | `claude/movil-usabilidad-revision` @ `8f1571f035c01519d8864156a2319acc5917ce98` + relevo móvil MV-1…MV-4 (`172c14d2`, ver `docs/qa/relevo-movil-presentacion/HANDOFF.md`) |
+| Commits de este corte | `fb807495` (panel) · `40c67fec` (lente) · `c6a01feb` (Escape, notas, servidores de prueba) · `a8734009` (encuadre) · el commit que añade este documento |
+| SHA candidato y árbol | ver §7 (se fijan al publicar este documento) |
+| Producción | **Pendiente.** Requiere autorización del propietario sobre un SHA exacto. Sin PR productiva, fusión, despliegue, activación ni gasto. |
+
+## 1. Punto de partida comprobado
+
+- Remoto `claude/movil-usabilidad-revision`: HEAD `d1b27fe97b55cdb385efe6e296ba811022e7a530` («Blueprint y Despiece 3D:
+  elegir y encuadrar una estancia (#48)», 08/12/2026 23:44 UTC), único avance publicado después de `8f1571f0`.
+  Es **otra implementación** de la elección de estancia en Blueprint/Despiece, distinta de MV-1 (`75eac612`, ya en esta
+  rama): toca los mismos 9 ficheros (`bpdp/runtime/*`, `tests/bpdp-estancia.test.cjs`, `tests/movil-revision…`,
+  `.github/workflows/bpdp-browser.yml`). **No se integra aquí** (fuera del alcance del panel). Pendiente P1 de §6.
+- Antes: `172c14d2` (worktree aparte servido con `UX07_ROOT`), mismo proyecto de ejemplo y mismas vistas.
+
+## 2. Qué ve el profesional
+
+**Cabecera** (familia Blueprint/Despiece): `← Volver a editar` · `PRESENTACIÓN 3D` · nombre de la vista · `Capas` ·
+`● Vídeo` · `··· Más`. El plano pequeño («Plano ▾») se pliega desde el lienzo.
+
+**Barra inferior:** `‹` · selector con **un solo contador** («Dormitorio principal · 2 de 2 ▾», lista agrupada por
+planta en edificios) · `›` · `Preparar esta vista` (abre Render con esa vista, planta y revisión, y vuelve al origen).
+Móvil vertical: dos filas (navegación / «Preparar esta vista» a todo el ancho; la planta, bajo la vista en el selector).
+Horizontal y escritorio: una fila.
+
+**Vista previa:** avance + «Detener vista previa»; Escape la detiene. **Grabación:** «Grabando vídeo…» con avance en la
+barra y en «Vídeo». «Vídeo» abre el selector con «De los dibujos a la maqueta».
+
+**«Más»:** Ajustar vista (Luz, Sombras, Revelar acabados, Recorrer desde entrada) · Imagen y observación (Guardar PNG,
+Compartir imagen, Añadir observación) · Material de trabajo (Descargar vistas y proyecto editable (ZIP)) · Asistente.
+Hoja inferior en vertical; panel lateral en horizontal y escritorio; se desplaza si no cabe.
+
+## 3. La maqueta no queda bajo los paneles (corrección del propietario)
+
+- **Lente de cámara** (`View3D.setPresentationLens`): al abrir «Más», «Capas» o la lista de vistas, la cámara desplaza y
+  escala la imagen (view offset) para que la vivienda quede en el lado libre; al cerrarlos vuelve. No cambia la pose ni
+  el proyecto; **la captura PNG no cambia** (la lente se suspende al capturar y en entregables/espejo).
+- Con un menú abierto, las notas de la barra se ocultan (salvo un aviso) y la hoja de «Más» baja: más espacio para la
+  maqueta en vertical.
+- Paneles desplazables sobre WebGL: `clip-path` evita la franja sin pintar de Chromium.
+- Prueba: `tests/presentacion-panel.browser.test.cjs` mide cuánto de la maqueta cubre cada panel (≤ 4 %) y su tamaño.
+
+## 4. Fallos encontrados en el recorrido y regresiones → causa → corrección
+
+| Síntoma | Causa | Corrección |
+|---|---|---|
+| Lente deformaba la vista; luz/contacto fallaban (`aspect`) | `setViewOffset` fija `camera.aspect=fullW/fullH` | se pasa la imagen completa con el aspecto de la cámara (`40c67fec`) |
+| Dormitorio en móvil horizontal: vista baja sobre los armarios del cuarto vecino | la banda libre (~3:1) elegía otra cámara; los armarios sin altura guardada no cuentan como obstáculo | la estancia se encuadra en una región de proporción ≤ 1,5:1 centrada en la banda (`a8734009`); mismo ángulo que antes |
+| Sección dinámica movía la vista general (§14.38) | la fila de escenas agrandaba la barra y reducía la región | la fila de escenas no cuenta para el encuadre (`a8734009`) |
+| Escape durante «Descargar vistas…» no cancelaba | Escape cerraba primero «Más» | con la exportación en curso, Escape cancela (`c6a01feb`) |
+| Minimapa tardaba en anunciar «Vista 2» | la primera `.presentation-status` era la línea de exportación | el anunciador vuelve a ser el primero (`c6a01feb`) |
+| `presentation-reveal`/`route`/… : el minimapa «tapaba» Volver | sus servidores de prueba servían `.css` como `text/html` y Chromium ignoraba `css/presentation-panel.css` | `text/css` en esos 6 servidores (solo pruebas; en Vercel ya es correcto) |
+
+Probado y **descartado**: usar la altura de catálogo de los muebles en el encuadre del motor (`presentation-core.js`)
+rompía 4 de 7 pruebas puras de encuadre; cambio de alcance mayor, queda como P3.
+
+## 5. Pruebas
+
+RESULTADOS_PRUEBAS
+
+Emulación Playwright/Chromium (escritorio 1440×900, móvil vertical 390×844 y 360×800, horizontal 844×390; toque
+emulado). **Dispositivo físico: NOT_RUN.**
+
+**CI:** los workflows se disparan con `pull_request`; sin PR (no autorizada) no hay ejecución de CI sobre este SHA.
+
+## 6. Pendientes y efecto
+
+- **P1 · Reconciliar `d1b27fe9` con MV-1.** Dos implementaciones de «elegir estancia» en Blueprint/Despiece. Efecto: al
+  integrar ambas ramas habrá conflicto en `bpdp/runtime/*`; decide el propietario/Codex cuál se conserva.
+- **P2 · Dispositivo físico** (iPhone/Android, vertical y horizontal): NOT_RUN. Efecto: barra de direcciones, zona
+  segura y rendimiento de la lente sin verificar en hardware.
+- **P3 · Altura de catálogo en el encuadre.** El proyecto de ejemplo no guarda `heightMm` de muebles; el motor de
+  encuadre los trata como de 0 m. Efecto: en otras proporciones podría elegirse una vista sobre muebles altos.
+- **P4 · CI** sobre el SHA candidato: requiere PR (no autorizada aquí).
+- **Producción:** pendiente de autorización sobre SHA exacto.
+
+## 7. Evidencias
+
+- `antes-despues/` — mismo proyecto y vistas (Vista general, Dormitorio principal) en escritorio, vertical y horizontal.
+- `despues/` — lista de vistas, «Más» y «Capas» abiertos: la vivienda sigue visible.
+- `video/` — recorrido continuo por formato (ver §5).
+
+SHA_ARBOL
