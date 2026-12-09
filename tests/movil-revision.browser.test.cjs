@@ -210,7 +210,8 @@ test('Dibujo vivo (demo) 360×740: tarjeta compacta y estable; en pausa, las est
     const a=await (await p.waitForFunction(`(()=>{const g=(${GEO})();return g.state==='playing'&&g;})()`,null,{timeout:60000})).jsonValue();
     assert.ok(a.card[3]+a.head[3]<=a.H*0.45+1,`cabecera y barra inferior ≤ 45 % de la pantalla (${a.head[3]}+${a.card[3]} de ${a.H})`);
     assert.equal(a.card[1]+a.card[3],b.card[1]+b.card[3],'la barra inferior no se mueve de su borde entre reproducir y pausar');
-    const mid=x=>x[1]+x[3]/2;assert.ok(Math.abs(mid(a.close)-mid(a.video))<=2&&Math.abs(mid(a.title)-mid(a.close))<=6,'título, vídeo y ✕ en una sola fila');
+    const mid=x=>x[1]+x[3]/2;// En vertical el título no se repite en la cabecera: la vista se nombra en el selector de la barra inferior.
+    assert.ok(Math.abs(mid(a.close)-mid(a.video))<=2&&(a.title[3]===0||Math.abs(mid(a.title)-mid(a.close))<=6),'título (si se muestra), vídeo y ✕ en una sola fila');
     assert.ok(a.close[2]>=44&&a.close[3]>=44&&a.video[3]>=44,'objetivos táctiles de 44 px');
     for(const k of ['head','play','slider','cap'])assert.deepEqual(b[k],a[k],`${k} no se mueve entre reproducir y pausar`);
     assert.equal(await p.locator('#presentationClose').evaluate(b=>b.textContent.trim()),'Volver a editar','el nombre accesible no cambia');

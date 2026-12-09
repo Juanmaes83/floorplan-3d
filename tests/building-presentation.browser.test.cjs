@@ -27,7 +27,8 @@ async function setup(context,at=url){
   try{await route.fulfill({status:200,contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:await p});}catch{await route.abort();}});
  await page.goto(at);await page.waitForFunction(()=>window.FloorPlanPresentation&&window.View3D);await require('./editor-fixture.cjs')(page);return {page,errors};
 }
-const press=async(page,locator,mobile)=>{const l=typeof locator==='string'?page.locator(locator):locator;await l.scrollIntoViewIfNeeded();if(mobile)await l.tap();else await l.click();};
+// Las vistas y la exportación viven en menús del panel (selector de vistas, «Más»): se abren antes, como haría el profesional.
+const press=async(page,locator,mobile)=>{const l=await PP.reveal(page,typeof locator==='string'?page.locator(locator).first():locator);await l.scrollIntoViewIfNeeded();if(mobile)await l.tap();else await l.click();};
 const digest=value=>createHash('sha256').update(typeof value==='string'?value:B.canonical(value)).digest('hex'),sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 async function buildingZip(building,bytesFor=()=>null){const {entries}=await B.packageEntries(building,im=>bytesFor(im.id),T.imageInfo);return Buffer.from(await P.zip(entries,{check:B.packagePath}).arrayBuffer());}
 // Each import is a new library entry; wait for it to be the open entry with its two levels.
@@ -43,11 +44,13 @@ async function readBatch(zip){const files=await P.unzip(zip,{check:batchFile,req
 async function download(page,trigger,timeout=240000){const pending=page.waitForEvent('download',{timeout});pending.catch(()=>{});await trigger();const d=await pending,chunks=[];for await(const c of await d.createReadStream())chunks.push(c);return {name:d.suggestedFilename(),bytes:Buffer.concat(chunks)};}
 async function inspectStop(page){return page.evaluate(()=>{const plan=FloorPlanPresentation.plan,on=document.querySelector('.presentation-stops button[aria-current="step"]'),r=e=>e?.getBoundingClientRect().toJSON();
  const card=document.querySelector('.presentation-card'),levelLine=document.querySelector('#presentationLevel');
+ // Móvil vertical: la planta no cabe en la cabecera; se anuncia allí y se ve bajo el nombre de la vista, en el selector.
+ const shown=levelLine.getBoundingClientRect().width>1?levelLine:document.querySelector('#presentationStopPicker .presentation-picker-level');
  return {title:document.querySelector('.presentation-card h2').textContent,level:levelLine.textContent,levelHidden:levelLine.hidden,status:document.querySelector('.presentation-status').textContent,active:FloorPlanBuildingUI.context.levelId,
   active3d:View3D.levelInspect().levels.find(l=>l.active)?.id,current:on&&{text:on.textContent,level:on.dataset.level,label:on.getAttribute('aria-label')},
   headings:[...document.querySelectorAll('.presentation-stops-level')].map(e=>e.textContent),
-  close:r(document.querySelector('#presentationClose')),title_:r(document.querySelector('.presentation-card h2')),card:r(card),levelBox:r(levelLine),currentBox:r(on),stopsBox:r(document.querySelector('.presentation-stops')),
-  levelOnTop:(()=>{const b=levelLine.getBoundingClientRect(),hit=document.elementFromPoint(b.left+Math.min(20,b.width/2),b.top+b.height/2);return !!hit&&levelLine.contains(hit);})(),
+  close:r(document.querySelector('#presentationClose')),title_:r(document.querySelector('.presentation-card h2')),card:r(card),levelBox:r(shown),levelShown:shown.textContent,currentBox:r(on),stopsBox:r(document.querySelector('.presentation-stops')),
+  levelOnTop:(()=>{const b=shown.getBoundingClientRect(),hit=document.elementFromPoint(b.left+Math.min(20,b.width/2),b.top+b.height/2);return !!hit&&shown.contains(hit)||(hit?(hit.id||hit.className||hit.tagName)+'':'none');})(),picker:document.querySelector('#presentationStopPicker').textContent,
   viewport:[innerWidth,innerHeight],hScroll:document.documentElement.scrollWidth>innerWidth+1,cardScroll:card.scrollTop,stops:plan.stops.length};});}
 const inside=(box,[w,h])=>box&&box.left>=-1&&box.top>=-1&&box.right<=w+1&&box.bottom<=h+1;
 
@@ -85,8 +88,10 @@ test(`two-level building: one presentation and one batch with both levels ${view
   assert.deepEqual(s.headings,['Planta baja','Planta primera']);
   assert.ok(inside(s.close,s.viewport)&&inside(s.title_,s.viewport)&&inside(s.levelBox,s.viewport),`close, title and level visible at stop ${i+1}: ${JSON.stringify([s.close,s.title_,s.levelBox])}`);
   assert.equal(s.levelOnTop,true,`level line not covered at stop ${i+1}`);
+  assert.ok(s.levelShown.includes(upper?'Planta primera':'Planta baja'),`level visible at stop ${i+1}: ${s.levelShown}`);
   assert.ok(s.card.left>=-1&&s.card.right<=viewport.width+1,'card not cut horizontally');assert.equal(s.hScroll,false);
-  assert.ok(s.currentBox.right>s.stopsBox.left&&s.currentBox.left<s.stopsBox.right,'current stop button scrolled into its row');
+  // Un solo contador: el selector de la barra nombra la vista y su número; en la lista, esa vista es la actual.
+  assert.ok(s.picker.includes(label)&&s.picker.includes(`${i+1} de 5`),`selector shows the current view: ${s.picker}`);
   await page.screenshot({path:path.join(shots,`${size}-0${i+2}-stop-${i+1}${kind==='overview'?'-overview':''}-${upper?'upper':'ground'}.png`)});
  }
  // One batch: five views of both levels and the editable building; the level of the last stop comes back.
@@ -134,7 +139,7 @@ test('equal room IDs and names on both levels: distinct stops, buttons, views an
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.presentation-stops button')].map(b=>b.getAttribute('aria-label'))),['Vista general · Planta baja','Cocina · Planta baja','Vista general · Planta primera','Cocina · Planta primera']);
  await PP.click(page,page.locator('.presentation-stops button').nth(3));await settled(page);assert.equal((await inspectStop(page)).active,'lvl_fixture-upper');
  await page.waitForFunction(()=>!document.querySelector('#presentationBatch').disabled,null,{timeout:budget(60000)});
- const {manifest,summary}=await readBatch((await download(page,()=>page.locator('#presentationBatch').click({timeout:budget(120000)}))).bytes);
+ const {manifest,summary}=await readBatch((await download(page,()=>PP.click(page,page.locator('#presentationBatch'),{timeout:budget(120000)}))).bytes);
  const rooms=manifest.views.filter(v=>v.kind==='room');
  assert.deepEqual(rooms.map(v=>[v.levelId,v.roomId,v.label,v.filename]),[['lvl_fixture-ground',shared,'Cocina','views/view-002.png'],['lvl_fixture-upper',shared,'Cocina','views/view-004.png']]);
  assert.notEqual(rooms[0].sha256,rooms[1].sha256,'two different images');assert.deepEqual(summary.byLevel,{'lvl_fixture-ground':2,'lvl_fixture-upper':2});
@@ -213,7 +218,7 @@ async function singleLevel(at,tag){
   const plan=await page.evaluate(()=>FloorPlanPresentation.plan);
   await page.waitForFunction(()=>!document.querySelector('#presentationBatch').disabled,null,{timeout:budget(60000)});
   // Software rendering keeps the main thread busy (≈2.5 s per evaluate on master and here): a longer click wait.
-  const file=await download(page,()=>page.locator('#presentationBatch').click({timeout:budget(120000)})),files=await P.unzip(file.bytes,{check:batchFile,required:'presentation.json',jsonNames:['presentation.json'],maxEntries:40});
+  const file=await download(page,()=>PP.click(page,page.locator('#presentationBatch'),{timeout:budget(120000)})),files=await P.unzip(file.bytes,{check:batchFile,required:'presentation.json',jsonNames:['presentation.json'],maxEntries:40});
   const manifest=JSON.parse(new TextDecoder().decode(files.get('presentation.json')));
   await page.screenshot({path:path.join(shots,`single-level-${tag}.png`)});
   const round=v=>JSON.parse(JSON.stringify(v,(_,x)=>typeof x==='number'?Math.round(x*1e6)/1e6:x));

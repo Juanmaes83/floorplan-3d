@@ -194,7 +194,7 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
  d.paso('iniciar la presentación');await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
  const settled=()=>page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});await settled();
  // Presentación editable: una acción junto a las existentes, con la parada actual ya elegida.
- const prep=page.locator('#presentationTools #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta vista');
+ const prep=page.locator('#presentationDockPrimary #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta vista');
  const pose0=await page.evaluate(()=>View3D.presentationPose().position);
  d.paso('Render desde la presentación');await prep.click();await page.locator('#renderFlowCamera').waitFor();let s=await state(page);
  assert.equal(s.mode,'presentation');assert.equal(s.selected.label,'Vista general');assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Dormitorio principal','Salón','Fachada B','Fachada A','Fachada C','Fachada D','Vista 3D actual'],'las paradas de la Presentación y las fachadas del modelo (ENT-13)');
