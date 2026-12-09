@@ -211,7 +211,7 @@ Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `sce
 | Base | `master@cf214e767c268ed4220c2d8c86024a5e6c165dfe` |
 | **SHA de código** | `e5165cbaf1edaa01d1f995ae6218699c9d887345` (árbol `8246672729a8aec0f04dd8089db00a1c5d95278c`). Lo que va después solo cambia `docs/`: `git diff --name-only e5165cba HEAD` no lista nada fuera de `docs/`. |
 | Preview del SHA de código | `https://floorplan-3d-mayujz164-juanma-espinosas-projects.vercel.app` (`dpl_3cVjNNLJvnL2KZM5xnyDP4svnD4k`, READY) |
-| SHA final y su Preview | El commit de documentación que publica este expediente y el siguiente, que solo anota su Preview. Los dos figuran en el informe de publicación. |
+| Expediente y su Preview | `a7416472073ec121f8c905888d391d8b36eba2ff` (árbol `318c051287c1ee08db7c29731ea241589dd0589f`) → `https://floorplan-3d-gj7a5su46-juanma-espinosas-projects.vercel.app` (`dpl_BZZJPDkfydamk1JEd3YgbmRkMmp6`, READY). El SHA final es el commit siguiente, que solo anota esta fila; su Preview figura en el informe de publicación. |
 | No hay | PR, fusión, activación, despliegue ni Producción, que sigue congelada en #324. |
 
 **CI sobre el código de la candidata.**
