@@ -202,8 +202,16 @@
  }
  addEventListener('floorplan-tour-video-state',e=>{video={...video,...(e.detail||{})};if(!video.state)video={state:'',fraction:0,stop:null};drawVideo();});
  // The bar's height decides the free region of the camera and where the menus open: measured, never assumed.
- const sizes=new ResizeObserver(()=>{const head=Math.round(top.getBoundingClientRect().height)+'px';overlay.style.setProperty('--pres-head',head);document.documentElement.style.setProperty('--pres-head',head);/* the notification (#toast) sits under the header */const dockH=Math.round(dock.getBoundingClientRect().height)+'px';overlay.style.setProperty('--pres-dock',dockH);document.documentElement.style.setProperty('--pres-dock',dockH);/* «Capas» (#territoryLayers) sits above the bar */
-  if(lens||openPanels().length)updateLens();});
+ // The ResizeObserver callback only SCHEDULES the measurement for the next frame (one per frame), as in js/app-shell.js
+ // (A0 residual #273): writing the variables inside the delivery resizes observed elements in the same frame, which
+ // WebKit reports as «ResizeObserver loop completed with undelivered notifications». A value that has not changed is
+ // not written again, so the frame that applies it does not trigger another delivery.
+ const root=document.documentElement;let sizesFrame=0;
+ const setVar=(name,value)=>{if(overlay.style.getPropertyValue(name)!==value)overlay.style.setProperty(name,value);if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value);};
+ function measureBars(){sizesFrame=0;setVar('--pres-head',Math.round(top.getBoundingClientRect().height)+'px');/* the notification (#toast) sits under the header */
+  setVar('--pres-dock',Math.round(dock.getBoundingClientRect().height)+'px');/* «Capas» (#territoryLayers) sits above the bar */
+  if(lens||openPanels().length)updateLens();}
+ const sizes=new ResizeObserver(()=>{if(!sizesFrame)sizesFrame=requestAnimationFrame(measureBars);});
  sizes.observe(top);sizes.observe(dock);sizes.observe(body);sizes.observe(stopMenu);
  let plan=null,entry=null,sceneState=null,index=0,epoch=0,movement=0,resizeSettle=null,active=false,pendingStart=null,returnFocus=null,stopping=false,visited=new Set();
  // Focus goes back to the control that opened the presentation; if the guide has since moved the entry (one
