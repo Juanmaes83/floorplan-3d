@@ -6,6 +6,7 @@
 
 python blender-rodaje.py -- PREP-DIR PACKAGE-DIR OUT-DIR --profile revision|entrega1440|entrega4k [--realismo on|off] [--tex DIR] --shot aereo|interior
     [--room ROOM_ID] [--light dia|tarde] [--seconds 2] [--fps 24] [--res WxH] [--samples N] [--frames a-b] [--still]
+    [--suelo pbr|modelo]  («Desde el paisaje»: suelo cercano con asfalto, aceras y bordillos PBR, o de maqueta)
 
 - Reutiliza la escena, la cámara del visor y las estancias del paquete; NO toca geometría ni materiales importados. Lo
   añadido (cámara animada, focos, cielo de tarde) vive en RUBIK_derived y se declara en rodaje-report.json.
@@ -1081,6 +1082,12 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     declared.append("Pieza a pieza: piezas reales del ZIP caen (huecos 0,9 m, muebles 1,2 m) y encajan sobre su huella; órbita alta continua; sin entrada al interior (techo y luminarias fuera)") if PIEZA else declared.append(f"estancia final «{labels.get(room['id'], room['id'])}» (reconocible en la planta): descenso dentro de ella y giro lento a 1,4 m")
     return lambda f: (at(f, 1), at(f, 2))
 
+def es_sintetico(src):
+    """Fuente de terreno u ortofoto de banco de pruebas: nunca se rotula como entorno real."""
+    nombre = str((src or {}).get("sourceName", "")).lower(); prov = str((src or {}).get("providerId", "")).lower()
+    return any(t in nombre for t in ("sintétic", "sintetic", "synthetic", "fixture")) or prov.endswith("sintetico") or prov.startswith("fixture") or "synthetic" in prov
+
+
 def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real", calle=None, urbano=False):
     """«Desde el paisaje»: rótulo fijo en pantalla durante todo el vídeo que identifica la vivienda como FICTICIA sobre su entorno
     (real o sintético, según la fuente del ZIP) y lleva la atribución obligatoria del terreno y la ortofoto.
@@ -1128,6 +1135,24 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"
     declared.append(f"rótulo fijo en pantalla, a {DIST} m de la cámara: «{lema}» y la atribución del terreno y la ortofoto"
                     f" (cuerpo de la atribución {round(.019 * 1280)} px a 1280 de ancho; cajas medidas {medidas})")
 
+def suelo_cercano(EN, declared):
+    """«Desde el paisaje» · suelo cercano: --suelo pbr (por defecto) usa los recursos ext-* de rodaje-recursos.json si están todos
+    y con su huella SHA-256 (--fetch los descarga con el resto); --suelo modelo deja el suelo de maqueta (escena «antes»)."""
+    modo = arg("--suelo", "pbr")
+    if modo not in ("pbr", "modelo"): raise SystemExit("--suelo: pbr o modelo")
+    if modo == "modelo":
+        return None
+    tex = Path(arg("--tex", str(HERE.with_name("rodaje-texturas")))).resolve()
+    man_p = next((q for q in (tex / "rodaje-recursos.json", HERE.with_name("rubik_rodaje_recursos.json"), HERE.with_name("rodaje-recursos.json")) if q.exists()), None)
+    by_use = {a["use"]: a for a in json.loads(man_p.read_text())["assets"]} if man_p else {}
+    usos = getattr(EN, "SUELO_USOS", ())
+    listos = {u: by_use[u] for u in usos if u in by_use and all((tex / f["file"]).exists() and hashlib.sha256((tex / f["file"]).read_bytes()).hexdigest() == f["sha256"]
+                                                           for f in by_use[u]["files"].values())}
+    if usos and len(listos) == len(usos):
+        return {"dir": str(tex), "assets": listos}
+    declared.append("suelo cercano: faltan recursos verificados (" + ", ".join(sorted(set(usos) - set(listos))) + ") en " + str(tex) + " → suelo de maqueta, declarado")
+    return None
+
 def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     """«Desde el paisaje»: la vivienda en su terreno (malla de terreno y ortofoto del ZIP, p. ej. MDT05 + PNOA), acercamiento a escala comprensible,
     el acceso y el paso por la PUERTA REAL del modelo (rubik-estancias.json › entrance) hasta el interior. Sin crecimientos:
@@ -1138,7 +1163,8 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     if not (pkg / "rubik-entorno.json").exists() or not src:
         raise SystemExit("«Desde el paisaje» necesita el entorno del ZIP (rubik-entorno.json): complétalo en RUBIK › Analizar › Contexto territorial.")
     sp = iu.spec_from_file_location("rubik_entorno", src); EN = iu.module_from_spec(sp); sp.loader.exec_module(EN)
-    info = EN.importar(pkg, origin)
+    info = EN.importar(pkg, origin, suelo=suelo_cercano(EN, declared))
+    if (info.get("urban") or {}).get("suelo"): declared.append(info["urban"]["suelo"])
     # Vista exterior: el techo del visor es de una cara (transparente desde arriba) y la vivienda se veía abierta. Aquí se ve
     # cerrado por fuera: copia del material con las dos caras visibles (cubierta plana del color del techo, declarado).
     roof = {}
@@ -1424,8 +1450,7 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
         Path(CAMARA["guardar"]).write_text(json.dumps({"format": "rubik-sota.camara-rodaje", "version": "1.0.0", "frames": [
             {"loc": [round(c, 5) for c in at(f, 1)], "look": [round(c, 5) for c in at(f, 2)], "lens": round(at(f, 3), 5)} for f in range(nframes)]}))
     fuente = lambda k: (json.loads(terr.get(k) or "null") or {}) if terr else {}
-    sint = any("sintétic" in str(fuente(k).get("sourceName", "")).lower() or str(fuente(k).get("providerId", "")).endswith("sintetico")
-               for k in ("rubik_source_terrain", "rubik_source_orthophoto"))
+    sint = any(es_sintetico(fuente(k)) for k in ("rubik_source_terrain", "rubik_source_orthophoto"))
     rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared, "sintético" if sint else "real",
                     calle=(CALLE or {}).get("calle") if CALLE else None, urbano=bool(info.get("urban")))
     alt = [(f, TAB[1][f].z - g) for f in range(nframes) for g in [ground(TAB[1][f])] if g is not None and fuera_huella(TAB[1][f])]
