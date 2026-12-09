@@ -1,10 +1,12 @@
 'use strict';
 /* Presentación → Vídeo → Render (relevo móvil, 08/12/2026).
-   - «Ver antes el recorrido (no graba)» y, mientras se ve, el botón del vídeo dice «Detener vista previa» (activo, con
+   - «Ver antes el recorrido (no graba)» y, mientras se ve, la barra dice «Detener vista previa» (activo, con
      ratón, teclado y toque), su estado es «viendo» y el detalle dice que no se graba nada. Nunca «Grabando vídeo…».
-   - Detenerla (botón o Esc) devuelve el diálogo del vídeo con «Grabar recorrido» enfocado y la misma parada de antes.
-   - «Preparar entrega» (Render) durante la vista previa: la detiene primero, abre Render de la parada en la que estaba y
-     el diálogo del vídeo no reaparece; al cerrar Render se vuelve a la misma parada con el foco en ese botón.
+   - Detenerla con «Vídeo» de la cabecera devuelve el diálogo del vídeo con «Grabar recorrido» enfocado y la misma parada;
+     Esc o «Detener vista previa» de la barra vuelven a la presentación (foco en «Vídeo»).
+   - Panel nuevo: durante la vista previa la barra muestra su progreso y «Detener vista previa» en lugar de «Preparar esta
+     vista»; detenida desde la barra, Render abre la parada en la que estaba y el diálogo del vídeo no reaparece; al cerrar
+     Render se vuelve a la misma parada con el foco en ese botón.
    - Proyecto de una planta: la apertura «De los dibujos a la maqueta» se puede elegir y hay un ejemplo con fotogramas reales.
    - Villa Linde (2 plantas): la apertura está desactivada y dice cuál usa el vídeo («Del plano a la vivienda»); el ejemplo
      de la otra se abre solo, con sus tres fotogramas cargados (ES y EN). Cada planta conserva sus estancias elegidas.
@@ -32,7 +34,9 @@ async function iniciar(p,lang='es'){
   await p.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false');
 }
 const estado=p=>p.evaluate(()=>{const b=document.getElementById('presentationVideo'),d=document.getElementById('presentationVideoAvailability'),r=b.getBoundingClientRect();
-  return {label:b.textContent,state:b.dataset.state,disabled:b.getAttribute('aria-disabled'),detail:d.textContent,busy:!!FloorPlanPresentationFilm.busy,
+  // Panel nuevo: durante la vista previa, «Detener vista previa» es la acción principal de la barra inferior; la cabecera sigue diciendo «Vídeo».
+  const stopB=document.getElementById('presentationPreviewStop'),stopShown=!!stopB&&!stopB.hidden&&stopB.getClientRects().length>0;
+  return {label:stopShown?stopB.textContent:b.textContent,header:b.textContent,state:b.dataset.state,disabled:b.getAttribute('aria-disabled'),detail:d.textContent,busy:!!FloorPlanPresentationFilm.busy,
     previewing:FloorPlanTourVideo.previewing,dialog:!!document.querySelector('#tourVideoDialog[open]'),render:!!document.querySelector('#renderFlowDialog[open]'),
     stop:FloorPlanPresentation.current?.id||null,inside:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&r.width>=44&&r.height>=34,
     hscroll:document.documentElement.scrollWidth>innerWidth+1,cjk:/[\u3400-\u9fff\uf900-\ufaff]/.test(document.body.innerText)};});
@@ -76,17 +80,26 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   assert.equal(await p.evaluate(()=>document.activeElement?.id),'tourVideoGo');
   s=await estado(p);assert.equal(s.stop,parada,'la vista vuelve a la parada en la que estaba');assert.notEqual(s.state,'grabando');
   await shot(p,`${dev.id}-2-detenida.png`);
-  // 2) Esc también la detiene (teclado, escritorio).
+  // 2) Esc también la detiene (teclado, escritorio), como «Detener vista previa» de la barra: vuelve a la presentación con
+  //    la exploración y el foco en «Vídeo», sin reabrir el diálogo.
   if(!dev.touch){
     await p.locator('#tourVideoWatch').click();await p.waitForFunction(()=>FloorPlanTourVideo.previewing);
     // Esc: se pulsa en la misma tarea en que se comprueba que sigue en marcha.
     for(let i=0;i<4&&!await p.evaluate(()=>{if(!FloorPlanTourVideo.previewing)return false;document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));return true;});i++){
-      await p.locator('#tourVideoDialog[open]').waitFor();await p.locator('#tourVideoWatch').click();await p.waitForFunction(()=>FloorPlanTourVideo.previewing);}
-    await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&document.querySelector('#tourVideoDialog[open]'));
+      {if(!await p.locator('#tourVideoDialog[open]').count())await p.locator('#presentationVideo').click();await p.locator('#tourVideoDialog[open]').waitFor();await p.locator('#tourVideoWatch').click();await p.waitForFunction(()=>FloorPlanTourVideo.previewing);}}
+    await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy&&FloorPlanPresentation.active);
+    assert.equal(await p.locator('#tourVideoDialog[open]').count(),0,'Esc no reabre el diálogo');
+    assert.equal(await p.evaluate(()=>document.activeElement?.id),'presentationVideo');
+    await p.locator('#presentationVideo').click();await p.locator('#tourVideoDialog[open]').waitFor();
   }
-  // 3) Render durante la vista previa: la detiene, abre Render de la parada y el diálogo del vídeo no reaparece.
+  // 3) Panel nuevo: durante la vista previa la barra ofrece su progreso y «Detener vista previa» en lugar de «Preparar esta
+  //    vista». Detenerla desde la barra vuelve a la presentación (sin reabrir el diálogo) y Render abre la misma parada.
   await press(p,'#tourVideoWatch',dev.touch);await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
-  await pulsarDuranteVistaPrevia(p,'#presentationPrepareDelivery',dev.touch);
+  assert.equal(await p.locator('#presentationPrepareDelivery').isVisible(),false,'durante la vista previa la barra ofrece detenerla, no Render');
+  await pulsarDuranteVistaPrevia(p,'#presentationPreviewStop',dev.touch);
+  await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy);
+  assert.equal(await p.locator('#tourVideoDialog[open]').count(),0,'detenida desde la barra, no reabre el diálogo del vídeo');
+  await press(p,'#presentationPrepareDelivery',dev.touch);
   await p.waitForFunction(()=>document.querySelector('#renderFlowDialog[open]'));
   s=await estado(p);await shot(p,`${dev.id}-3-render.png`);
   assert.equal(s.previewing,false,'la vista previa se detiene antes de abrir Render');assert.equal(s.busy,false);
