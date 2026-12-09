@@ -19,7 +19,8 @@ Capturas del fixture sintético (escritorio y móvil, ES y EN): [1440 ES](captur
 - **OpenStreetMap (ODbL).** Se atribuye en pantalla, en el ZIP y en el rótulo de la película. Los volúmenes son orientativos. Las alturas salen de la etiqueta `height`, de `building:levels` o se estiman por tipo, y cada caso se declara con su recuento.
 - **Persistencia mínima.** El proyecto solo guarda metadatos pequeños en `extensions['x-urban-context']` (radio, calle y sentido elegidos). Los datos pesados son de sesión. Tras recargar, P12 pide volver a cargar el entorno y la casilla queda desactivada hasta entonces.
 - **Sin referencia catastral.** El manifiesto del sitio pasa a `1.1.0` con el bloque `urban` solo cuando se incluye, y nunca lleva la referencia. Sin entorno urbano, el manifiesto no cambia.
-- **Revisión intacta.** La huella de revisión (`FloorPlanGuide.revision`) no incluye `site` ni `extensions`. Cargar, guardar o quitar el entorno no deja desactualizadas las piezas ancladas a la revisión. La prueba de navegador lo comprueba antes, después y tras recargar.
+- **Revisión intacta.** La revisión de las piezas (`versionCode` de `FloorPlanGuide.revision`) no incluye `site` ni `extensions`. La prueba de navegador crea piezas reales de Paleta 09 y Fachada 13 (aprobada) y comprueba que siguen en estado `ok` tras guardar el entorno y tras recargar.
+- **Historia del cambio (P10): hallazgo y corrección.** La huella de P10 era el SHA-256 del proyecto guardado completo, con su `updatedAt`. Cualquier guardado, también el del entorno, dejaba la historia **obsoleta**; se reprodujo en el navegador (historia guardada → entorno guardado → recarga → `OBSOLETE`). Ahora las historias nuevas usan `revision-v2`: la misma huella, sin la marca de guardado y sin las extensiones que se declaran `revisionNeutral` (el entorno urbano lo hace). Si el entorno creó `extensions`, al quitarlo el proyecto vuelve a ser idéntico. Las historias guardadas antes conservan su método y se evalúan como siempre. Un cambio real (nombre, muros, estancias…) sigue dejándolas obsoletas.
 
 ## Medidas del recorrido real
 
@@ -62,9 +63,9 @@ Blosm se instaló en un perfil aislado de Blender 5.2 e importó el mismo `.osm`
 | Entregable | ¿Lee el entorno urbano? | Efecto | Evidencia |
 |---|---|---|---|
 | P12 Desde el paisaje | Sí, con la casilla | Llegada y vecinos en el ZIP y el rodaje | `paisaje-urbano.browser` 4/4 |
-| 13 Fachada (piezas `facade`) | No | La revisión no cambia: las fachadas aprobadas siguen vigentes | Aserción `versionCode` |
-| 09 Paleta (piezas `palette`) | No | Ídem | Aserción `versionCode` |
-| P10 Historia del cambio | No | Compara revisiones guardadas; el entorno no las altera | Huella de revisión |
+| 13 Fachada (piezas `facade`) | No | Fachada aprobada en `ok` tras guardar el entorno y recargar | `paisaje-urbano.browser` 4/4 |
+| 09 Paleta (piezas `palette`) | No | Paleta en `ok` tras guardar el entorno y recargar | `paisaje-urbano.browser` 4/4 |
+| P10 Historia del cambio | No (lo ignora por `revisionNeutral`) | Sigue vigente tras guardar el entorno y recargar; un cambio real la deja obsoleta | `story-layers.browser` 5/5 · `story-layers-core` |
 | P4 Evolución de obra (hitos) | No | Sin cambios | Consumidores: solo P12 y Escena |
 | P3 Visita 3D · P11 Presentación | No | Sin cambios | Ídem |
 | Render por estancia | No | Su manifiesto no lleva `urban` | `zip(false)` sin `urban` ni versión |
@@ -81,7 +82,8 @@ Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `sce
 
 ## Pruebas
 
-- **Unitarias:** `urban-context-core`, `osm-urban-provider`, `territory-runtime-urban`, `scene-site-core` (24/24) y la suite completa (1817/1817).
+- **Unitarias:** `urban-context-core`, `osm-urban-provider`, `territory-runtime-urban`, `scene-site-core`, `story-layers-core` y la suite completa (1861: 1858 superadas, 3 omitidas, 0 fallos).
+- **P10:** `story-layers.browser` 5/5 (incluida la nueva: entorno guardado + recarga → vigente; historia heredada → se evalúa con su huella) · `story-flow` y `story-proposal` 6/6.
 - **Navegador:** `paisaje-urbano.browser.test.cjs`, 4/4 en {1440×900, 390×844} × {ES, EN}. Cubre datos ausentes, OSM en línea caído, archivo no válido, archivo válido, calle sin nombre legible (nombre CJK oculto), sentido de llegada, cerrar y reabrir, ZIP con y sin entorno, quitar y volver a cargar, recarga de la página, cambio de proyecto, revisión intacta, sin desbordes en móvil, sin chino visible y sin peticiones externas salvo Overpass.
 - **Regresión local:** territorio 3/3, terreno 2/2, parcela 6/6, ortofoto 2/2, espacio profesional 17/17, exportación de escena 8/8, m2-s4 14/14, película 4/4, ZIP de película 1/1, guarda de idioma 7/7, navegación de la guía 14/14.
 - **CI:** `point-8c-d-terrain` incorpora las pruebas nuevas; la guarda de cobertura registra 0 archivos sin cubrir.

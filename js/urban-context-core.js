@@ -229,7 +229,8 @@
   function toExtension({ parcel, radiusM, extent, sources, counts, access: acc }) {
     if (!parcel) fail('urban-requires-parcel');
     const src = (s) => s ? { providerId: s.providerId, sourceName: s.sourceName, retrievedAt: s.retrievedAt, attribution: s.attribution, license: s.license ? { status: s.license.status, name: s.license.name, url: s.license.url } : undefined } : null;
-    return { version: VERSION, parcelKey: parcelKey(parcel), radiusM, extent: extent ? { minX: extent.minX, minY: extent.minY, maxX: extent.maxX, maxY: extent.maxY } : null,
+    // revisionNeutral: contexto de presentación; no cambia la revisión del proyecto ni deja obsoleta la Historia del cambio (P10).
+    return { version: VERSION, revisionNeutral: true, parcelKey: parcelKey(parcel), radiusM, extent: extent ? { minX: extent.minX, minY: extent.minY, maxX: extent.maxX, maxY: extent.maxY } : null,
       sources: { osm: src(sources?.osm), orthophoto: src(sources?.orthophoto), terrain: src(sources?.terrain) },
       counts: counts ? { buildings: counts.buildings, roads: counts.roads, namedRoads: counts.namedRoads, barriers: counts.barriers, heightTagged: counts.heightTagged, heightFromLevels: counts.heightFromLevels, heightByType: counts.heightByType, excludedOnParcel: counts.excludedOnParcel } : null,
       access: acc ? { streetName: acc.streetName, reverse: !!acc.reverse, source: acc.source || 'osm' } : null };

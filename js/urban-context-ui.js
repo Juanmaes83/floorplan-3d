@@ -100,7 +100,8 @@
  function persist(){
   const a=S.get('urban'),s=site();if(!a||!s?.parcel)return;
   const ext=U.toExtension({parcel:s.parcel,radiusM:a.radiusM,extent:a.extent,sources:{osm:a.source,orthophoto:a.orthophoto.source,terrain:a.terrain.source},counts:a.model.counts,access:a.access});
-  const r=app.applyExtension(p=>{p.extensions={...(p.extensions||{}),[U.KEY]:ext};return {ok:true,project:p};});
+  // createdContainer: el entorno creó `extensions`; al quitarlo, el proyecto vuelve a quedar exactamente como estaba.
+  const r=app.applyExtension(p=>{const had=p.extensions&&typeof p.extensions==='object',created=!had||p.extensions[U.KEY]?.createdContainer===true;p.extensions={...(had?p.extensions:{}),[U.KEY]:created?{...ext,createdContainer:true}:ext};return {ok:true,project:p};});
   if(!r?.ok)error=t('El entorno está cargado en esta sesión, pero no se pudo guardar la calle de acceso en el proyecto.','The context is loaded in this session, but the access street could not be saved in the project.','无法保存入口街道。');
  }
  function choose(name,reverse){
@@ -110,7 +111,7 @@
  }
  function removeAll(){
   S.clear('urban');
-  if(app.project?.extensions?.[U.KEY])app.applyExtension(p=>{const e={...(p.extensions||{})};delete e[U.KEY];p.extensions=e;return {ok:true,project:p};});
+  if(app.project?.extensions?.[U.KEY])app.applyExtension(p=>{const e={...(p.extensions||{})},created=e[U.KEY]?.createdContainer===true;delete e[U.KEY];if(created&&!Object.keys(e).length)delete p.extensions;else p.extensions=e;return {ok:true,project:p};});
   error='';note=t('Entorno urbano quitado. La película usará el fondo de siempre.','Urban context removed. The film will use the usual background.','已移除城市环境。');render();
  }
  /** Para Entregar › Películas: entorno listo para exportar (o null) y explicación de lo que falta. */

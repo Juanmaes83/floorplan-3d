@@ -57,6 +57,16 @@ test(`paisaje urbano · ${viewport.width}x${viewport.height} · ${lang}`,{timeou
  assert.match(await page.textContent('#territoryPlacementStatus'),en?/Approximate footprint/:/Huella aproximada/);
  await page.fill('#territoryPlacementElevation','100');await page.evaluate(()=>document.getElementById('territoryPlacementSave').click());
  await page.waitForFunction(()=>FloorPlanApp.project.site?.buildingPlacement?.vertical?.modelZeroElevationM===100);
+ // Piezas reales ancladas a la revisión (Paleta 09 y Fachada 13 aprobada) y huella de la Historia del cambio (P10, SHA-256 del
+ // proyecto guardado). El entorno urbano es contexto de presentación: no debe dejar obsoleta ninguna de las tres.
+ await page.evaluate(async()=>{const c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d');x.fillStyle='#8a6d4b';x.fillRect(0,0,16,16);const d=c.toDataURL('image/png');
+  await FloorPlanDeliveryPiecesUI.add({kind:'palette',title:'Paleta · Salón',room:'Salón',swatches:[{color:'#8a6d4b',name:'Roble',use:'floor'}],images:[{dataUrl:d,role:'board',width:16,height:16}]});
+  await FloorPlanDeliveryPiecesUI.add({kind:'facade',title:'Fachada y acceso',framing:'access',show:'both',priority:true,checks:Object.fromEntries(FloorPlanDeliveryPieces.FACADE_CHECKS.map(k=>[k,true])),
+   images:[{dataUrl:d,role:'model-capture',width:16,height:16},{dataUrl:d,role:'render-provider',width:16,height:16,model:'simulado-prueba',style:'natural'}]});});
+ const pieces=()=>page.evaluate(()=>FloorPlanDeliveryPiecesUI.list().map(p=>p.kind+':'+p.status).sort().join(','));
+ const fp=()=>page.evaluate(()=>FloorPlanStoryLayers.revisionFingerprint(JSON.parse(JSON.stringify(FloorPlanApp.project)),async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(v=>v.toString(16).padStart(2,'0')).join('')));
+ assert.equal(await pieces(),'facade:ok,palette:ok');
+ const fp0=await fp();
  // 3 · En línea sin red: Overpass no responde → mensaje con la salida del archivo .osm; nada se guarda.
  await page.evaluate(()=>{FloorPlanUrbanContextUI.render();document.getElementById('territoryUrban').scrollIntoView();});
  assert.equal(await page.locator('#territoryUrbanLoad').isDisabled(),false);
@@ -129,10 +139,14 @@ test(`paisaje urbano · ${viewport.width}x${viewport.height} · ${lang}`,{timeou
  const without=await zip(false);
  assert.equal(without.urban,undefined);assert.equal(without.version,undefined);assert.equal(JSON.stringify(without).includes('Calle Mayor'),false);
  assert.equal(await rev(),rev0,'site, placement and urban context leave the revision (and every piece anchored to it) unchanged');
+ assert.equal(await page.evaluate(()=>FloorPlanApp.project.extensions?.['x-urban-context']?.revisionNeutral),true);
+ assert.equal(await pieces(),'facade:ok,palette:ok','Fachada 13 y Paleta 09 siguen vigentes con el entorno guardado');
+ assert.equal(await fp(),fp0,'la Historia del cambio (P10) no queda obsoleta por guardar el entorno');
  // 9 · Quitar el entorno: P12 lo declara ausente; volver a cargarlo con el archivo.
  await openTerritory(page);await page.locator('#territoryUrbanRemove').click();
  assert.equal(await page.getAttribute('#territoryUrbanStatus','data-state'),'absent');
  assert.equal(await page.evaluate(()=>!!FloorPlanApp.project.extensions?.['x-urban-context']),false);
+ assert.equal(await fp(),fp0,'quitar el entorno devuelve exactamente el proyecto anterior');
  await page.setInputFiles('#territoryUrbanFile',{name:'entorno.osm',mimeType:'application/xml',buffer:Buffer.from(F.osm())});
  await page.waitForFunction(()=>document.getElementById('territoryUrbanStatus').dataset.state==='ready');
  await closeTerritory(page);
@@ -141,6 +155,8 @@ test(`paisaje urbano · ${viewport.width}x${viewport.height} · ${lang}`,{timeou
  assert.equal(await page.evaluate(id=>FloorPlanApp.project.id===id&&FloorPlanApp.project.extensions?.['x-urban-context']?.access?.streetName,projectId),'Calle Mayor','the project keeps the chosen street after a reload');
  assert.equal(await page.evaluate(()=>FloorPlanTerritorySession.get('urban')),null);
  assert.equal(await rev(),rev0,'the revision survives the reload');
+ assert.equal(await pieces(),'facade:ok,palette:ok','tras recargar, las piezas siguen vigentes');
+ assert.equal(await fp(),fp0,'tras recargar, la historia sigue vigente');
  assert.equal(await page.evaluate(()=>FloorPlanUrbanContextUI.state().reason),'not-loaded');
  await openTerritory(page);assert.equal(await page.getAttribute('#territoryUrbanStatus','data-state'),'configured');
  assert.match(await page.textContent('#territoryUrbanStatus'),en?/Load it again for the film/:/Vuelve a cargarlo para la película/);await closeTerritory(page);

@@ -121,12 +121,15 @@
   }
   async function pairs() { return window.FloorPlanApp?.storyTargets?.() || { state: 'no-library', pairs: [] }; }
   async function makeStory(pair) {
-    const fb = await S.fingerprint(pair.before.project, digest), fa = await S.fingerprint(pair.after.project, digest);
-    const refs = { before: { entryId: pair.before.id, fingerprint: fb }, after: { entryId: pair.after.id, fingerprint: fa } };
+    // Historias nuevas: huella de revisión (no cambia al guardar sin cambios ni por el entorno urbano de P12). Las
+    // guardadas antes conservan su método (heredado): se comparan con la huella con la que se guardaron.
+    const M = S.REVISION_METHOD, fb = await S.revisionFingerprint(pair.before.project, digest), fa = await S.revisionFingerprint(pair.after.project, digest);
+    const legacy = { before: await S.fingerprint(pair.before.project, digest), after: await S.fingerprint(pair.after.project, digest) };
+    const refs = { before: { entryId: pair.before.id, fingerprint: fb, method: M }, after: { entryId: pair.after.id, fingerprint: fa, method: M } };
     const matShown = m => (window.FloorPlanDisplayName ? window.FloorPlanDisplayName(m.name, 'material') : m.id) || m.id;
     const story = S.build({ before: pair.before.project, after: pair.after.project, refs, relation: 'library-variant', name: shown, material: matShown, lang: lang(),
       labels: { before: projName(pair.before.name), after: projName(pair.after.name) } });
-    return { story, current: { before: fb, after: fa } };
+    return { story, current: { before: fb, after: fa }, legacy };
   }
   const keyOf = p => p.before.id + '→' + p.after.id;
 
@@ -601,11 +604,12 @@
     save('rubik-historia-trazabilidad-INTERNA.json', new TextEncoder().encode(JSON.stringify(tech, null, 1) + '\n'), 'application/json'); ctx.lastTrace = tech; return tech;
   }
   async function load(fresh = false) {
-    const { story, current } = await makeStory(ctx.pair);
+    const { story, current: now, legacy } = await makeStory(ctx.pair);
     const saved = fresh ? null : store.get(keyOf(ctx.pair)), psaved = fresh ? null : pstore.get(keyOf(ctx.pair));
     // Una historia guardada se reabre TAL CUAL (con sus huellas): si las revisiones cambiaron, queda obsoleta.
     ctx.story = saved && saved.schema === S.SCHEMA ? JSON.parse(JSON.stringify(saved)) : story; ctx.saved = saved && saved.schema === S.SCHEMA ? saved : null;
     ctx.proposal = P.normalize(psaved || {}, { chapterIds: ctx.story.order }); ctx.proposalSaved = psaved ? JSON.parse(JSON.stringify(ctx.proposal)) : null;
+    const current = { before: ctx.story.revisions.before.method === S.REVISION_METHOD ? now.before : legacy.before, after: ctx.story.revisions.after.method === S.REVISION_METHOD ? now.after : legacy.after };
     ctx.current = current; ctx.media = ctx.media || {}; ctx.pages = ctx.pages || [];
     ctx.comparison = Compare.compare(ctx.pair.before.project, ctx.pair.after.project, { relation: 'library-variant' }); ctx.identical = ctx.comparison.identical === true;
   }

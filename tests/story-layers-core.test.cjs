@@ -81,3 +81,29 @@ test('manifiesto de exportación: referencias durables (entradas + huellas) y hu
   assert.equal(m.revisions.after.entryId, 'e2'); assert.equal(m.chapters.length, s.chapters.length);
   for (const c of m.chapters) { assert.ok(c.image.sha256); for (const d of c.data) assert.ok(d.source && d.revision.fingerprint && d.unit); }
 });
+
+test('revision-v2: guardar sin cambios o con el entorno urbano de P12 no cambia la huella; un cambio real sí; la huella heredada no cambia', async () => {
+  const U = require('../js/urban-context-core.js');
+  const { after } = pair(), legacy = await S.fingerprint(after, digest), base = await S.revisionFingerprint(after, digest);
+  // Huella heredada intacta: SHA-256 del proyecto canónico (las historias guardadas antes se evalúan igual que siempre).
+  assert.equal(legacy, await digest(new TextEncoder().encode(S.canonical(after))));
+  const saved = Core.clone(after); saved.updatedAt = '2026-12-09T09:00:00.000Z';
+  assert.equal(await S.revisionFingerprint(saved, digest), base, 'guardar sin cambios no deja obsoleta la historia');
+  assert.notEqual(await S.fingerprint(saved, digest), legacy, 'la huella heredada sí incluía la marca de guardado');
+  const parcel = { sourceGeometry: { polygons: [{ rings: [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]] }] } };
+  const ext = U.toExtension({ parcel, radiusM: 150, extent: null, sources: {}, counts: null, access: { streetName: 'Calle Mayor', reverse: false } });
+  assert.equal(ext.revisionNeutral, true, 'el entorno urbano se declara neutro para la revisión');
+  for (const prev of [undefined, {}, { 'x-otra': { a: 1 } }]) {
+    const p = Core.clone(after); if (prev) p.extensions = Core.clone(prev); else delete p.extensions;
+    const ref = await S.revisionFingerprint(p, digest);
+    const w = Core.clone(p); w.updatedAt = '2026-12-09T10:00:00.000Z';
+    w.extensions = { ...(w.extensions || {}), 'x-urban-context': prev ? ext : { ...ext, createdContainer: true } };
+    assert.equal(await S.revisionFingerprint(w, digest), ref, 'con el entorno guardado la huella no cambia · extensiones previas: ' + JSON.stringify(prev));
+    w.name += ' (cambiada)';
+    assert.notEqual(await S.revisionFingerprint(w, digest), ref, 'un cambio real del proyecto sí deja obsoleta la historia');
+  }
+  const q = Core.clone(after); q.extensions = { ...(q.extensions || {}), 'x-otra': { a: 2 } };
+  assert.notEqual(await S.revisionFingerprint(q, digest), base, 'una extensión no declarada neutra sigue contando');
+  const story = S.build({ before: pair().before, after, refs: { before: { entryId: 'e1', fingerprint: 'a'.repeat(64), method: S.REVISION_METHOD }, after: { entryId: 'e2', fingerprint: base, method: S.REVISION_METHOD } }, relation: 'library-variant', name: r => r.name, material: m => m.id, lang: 'es', labels: { before: 'A', after: 'B' } });
+  assert.equal(story.revisions.after.method, S.REVISION_METHOD, 'la historia guarda con qué método se calculó su huella');
+});
