@@ -196,15 +196,19 @@
   const cine=(drone||selectedMode()==='cine')&&cineOK;
   const opening=cine&&!drone&&maqueta&&!Film.maquetaMotivo();
   controller=new AbortController();
-  draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');sync();
+  draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');
+  // Mientras se graba, el diálogo deja de ser modal y se pliega en una tarjeta pequeña bajo la cabecera (avance y
+  // «Cancelar grabación»): la vivienda sigue a la vista; la barra inferior muestra «Grabando vídeo…» con su avance.
+  dialog.classList.add('is-recording');if(dialog.open){handing=true;dialog.close();}dialog.show();sync();
   dialog.querySelector('#tourVideoCancel')?.focus();
+  const unfold=()=>{if(!dialog.classList.contains('is-recording'))return;dialog.classList.remove('is-recording');if(dialog.open){handing=true;dialog.close();}if(!leaving)dialog.showModal();};
   const avance=(k,l,stop)=>{emit({state:'recording',fraction:k,stop:stop||null});const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`\u6b63\u5728\u5bfc\u51fa ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
    try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone,maqueta:opening,maxBytes:window.FloorPlanShareLink?.videoLimitBytes}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
    if(leaving)return;
    if(!r.blob.size)throw Error(tx('El navegador no generó ningún fotograma. Vuelve a intentarlo.','The browser produced no frames. Try again.','浏览器未生成任何帧，请重试。'));
-   clear();result=Object.assign(r,{entryId:app.entryId,revision:window.FloorPlanGuide?.revision?.(app.project)??null})/* §8.2: el vídeo sabe de qué entrada y revisión es */;url=URL.createObjectURL(r.blob);controller=null;draw('done');dialog.querySelector('#tourVideoDownload')?.focus();}
-  catch(error){const aborted=error?.name==='AbortError';controller=null;if(!leaving){draw(result?'done':'intro',aborted?tx('Grabación cancelada. No se ha guardado nada.','Recording cancelled. Nothing was kept.','录制已取消，未保留任何内容。'):error.message);dialog.querySelector('#tourVideoGo')?.focus();}}
-  finally{controller=null;sync();}
+   clear();result=Object.assign(r,{entryId:app.entryId,revision:window.FloorPlanGuide?.revision?.(app.project)??null})/* §8.2: el vídeo sabe de qué entrada y revisión es */;url=URL.createObjectURL(r.blob);controller=null;draw('done');unfold();dialog.querySelector('#tourVideoDownload')?.focus();}
+  catch(error){const aborted=error?.name==='AbortError';controller=null;if(!leaving){unfold();draw(result?'done':'intro',aborted?tx('Grabación cancelada. No se ha guardado nada.','Recording cancelled. Nothing was kept.','录制已取消，未保留任何内容。'):error.message);dialog.querySelector('#tourVideoGo')?.focus();}}
+  finally{controller=null;if(leaving)dialog.classList.remove('is-recording');sync();}
  }
  (()=>{const st=document.createElement('style');st.textContent=`
   .presentation-video-access{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;flex:1 1 100%}
@@ -222,6 +226,10 @@
   #presentationVideo[data-state=grabando]::before{background:#fff;animation:recPulse 1s ease-in-out infinite}
   #presentationVideo[data-state=hecho]::before{content:'✓';width:auto;height:auto;background:none;color:#2f6e4a;font-size:14px}
   @keyframes recPulse{50%{opacity:.25}}
+  #tourVideoDialog.is-recording{position:fixed;inset:calc(var(--pres-head,60px) + 8px) max(12px,env(safe-area-inset-right)) auto auto;margin:0;width:min(340px,calc(100vw - 24px));max-height:none;padding:10px 12px;z-index:30;box-shadow:0 10px 30px rgb(43 40 36 / .18)}
+  #tourVideoDialog.is-recording :is(#tourVideoNote,#tourVideoFormat,#tourVideoClose){display:none}
+  #tourVideoDialog.is-recording .ai-render-head h2{font-size:14px;margin:0}
+  #tourVideoDialog.is-recording #tourVideoStatus{margin:6px 0}
   @media (prefers-reduced-motion:reduce){#presentationVideo[data-state=grabando]::before{animation:none}}
   .presentation-video-detail.is-flash{color:#783B4B;font-weight:600;animation:recFlash 1.2s ease-out}
   @keyframes recFlash{0%{background:#F4E8EC}100%{background:transparent}}
@@ -289,6 +297,9 @@
  window.addEventListener('floorplan-project-switched',()=>{leavePresentation();clear();});
  window.FloorPlanTourVideo={open:()=>open.click(),get result(){return result;},get current(){return current()?result:null;},chapters:()=>chapters(result),identity,filename:()=>result?filename(result):null,
   cancelPreview(){if(!previewController)return false;previewController.abort();return true;},leavePresentation,
+  /** Cancela la grabación en curso (Esc en la Presentación). */
+  cancelRecording(){if(!controller)return false;controller.abort();return true;},
+  get recording(){return !!controller;},
   get previewing(){return !!previewController;},
   /** Detiene la vista previa y espera a que la vista vuelva. reopen:false no reabre el diálogo (Render toma el relevo). */
   stopPreview(opts){return stopPreview(opts);}};

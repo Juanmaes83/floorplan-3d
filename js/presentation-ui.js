@@ -1462,6 +1462,8 @@
    if(batchActive||window.View3D?.presentationRouteInfo?.status==='running'){stop();return;}
    if(menu){setMenu(null);return;}
    if(overlay.dataset.layers==='open'){toggleLayers(false);return;}
+   // Recording (its compact card under the header is not modal): Escape cancels it; nothing is kept.
+   if(window.FloorPlanTourVideo?.recording){window.FloorPlanTourVideo.cancelRecording();return;}
    if(window.FloorPlanTourVideo?.previewing){stopVideoPreview();return;}
    stop();return;}
   // The list of views: ↑ ↓ move between its entries (Home/End to the ends); Enter or Space chooses.
