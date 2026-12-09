@@ -5491,6 +5491,7 @@ function shot(opts = {}){
   syncRoofVisibility();
   if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Captura 3D')) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
   const name = tr('户型装修方案', 'floor-plan-design') + '-3D.png', size = shotSize(opts);
+  const lensWas=suspendPresentationLens();
   const territoryCapture=territoryRenderer?.capture();renderer.render(scene,camera);
   let url;
   try{
@@ -5512,7 +5513,7 @@ function shot(opts = {}){
       renderer.render(scene, camera);
     }
   }
-  }finally{territoryCapture?.restore();renderer.render(scene,camera);if(livingDrawing)requestFrame();}
+  }finally{territoryCapture?.restore();resumePresentationLens(lensWas);renderer.render(scene,camera);if(livingDrawing)requestFrame();}
   if(opts.download!==false){const a = document.createElement('a'); a.download = name; a.href = url; a.click();}
   return {width:size.width, height:size.height, mode:size.mode, reduced:!!size.reduced,attribution:territoryCapture?.attribution||[],...(opts.download===false?{dataUrl:url}:{})};
 }
@@ -5528,7 +5529,7 @@ function deliveryShot({width, height, margin = .03, frame = true} = {}){
   const box = new THREE.Box3();
   for (const g of [archFloor, archUp, furnG, levelsG, roofG, exteriorG]) if (g?.visible) box.expandByObject(g);
   const contextBox=territoryRenderer?.group;if(contextBox)for(const o of contextBox.children)if(o.visible&&(o.userData.territoryPolicies||[]).every(p=>p.canExport))box.expandByObject(o);
-  const cam = camera.clone();
+  const cam = camera.clone(); cam.clearViewOffset();
   if (!frame || box.isEmpty()){
     // A room stop keeps its own camera: same «contain» rule as shot(), nothing visible in the view is cropped.
     const work = camera.aspect; cam.aspect = w/h; if (cam.aspect < work) cam.fov = 2*Math.atan(Math.tan(camera.fov*Math.PI/360)*work/cam.aspect)*180/Math.PI; cam.updateProjectionMatrix();
@@ -5640,6 +5641,19 @@ function presentationStopPose(stop,aspect,region){
   return overviewPose(b,target,direction,radius,aspect,region);
 }
 function restoreTerritorialViewLimits(){if(territorialViewLimits){orbit.maxDistance=territorialViewLimits.maxDistance;camera.far=territorialViewLimits.far;camera.updateProjectionMatrix();territorialViewLimits=null;}}
+// Presentation lens: while a panel of the presentation is open over the canvas, the image is shifted and scaled (camera
+// view offset, in fractions of the canvas) so the model stays in the part left free. The camera pose does not change, and
+// every capture renders without it (shot, deliveryShot, mirrors): it only affects what is seen on screen.
+let presentationLens=null;
+function setPresentationLens(lens){
+  presentationLens=Array.isArray(lens)&&lens.length===4&&lens.every(Number.isFinite)&&lens[2]>0&&lens[3]>0?lens.slice():null;
+  if(!camera)return;
+  if(presentationLens)camera.setViewOffset(1,1,presentationLens[0],presentationLens[1],presentationLens[2],presentationLens[3]);
+  else if(camera.view?.enabled)camera.clearViewOffset();
+  requestFrame();
+}
+function suspendPresentationLens(){if(!camera?.view?.enabled)return false;camera.clearViewOffset();return true;}
+function resumePresentationLens(was){if(was&&presentationLens)camera.setViewOffset(1,1,presentationLens[0],presentationLens[1],presentationLens[2],presentationLens[3]);}
 function presentationGo(stop,reduced=false,view={}){
   if(!active||anim||!stop?.bounds)throw Error('Presentación no disponible.');
   endPresentationStory();releaseHeldEntry();
@@ -5767,6 +5781,7 @@ function presentationRoute(roomId,reduced=false,view={}){
   });
 }
 function presentationRestore(state){
+  setPresentationLens(null);
   endPresentationStory();releaseHeldEntry();storyPlanStart=null;
   restoreTerritorialViewLimits();
   territorialPresentation=false;territorialBaseLevelView=null;if(state?.levelView)levelView=state.levelView;
@@ -5830,6 +5845,14 @@ function viewportSettled(timeoutMs=3000){
     };
     check();
   });
+}
+// Screen rectangle of the model (fractions of the canvas, lens included): what the client sees of the house, for checks.
+function presentationModelRect(){
+  if(!active||!camera)return null;const box=new THREE.Box3();
+  for(const g of [archFloor,archUp,furnG,levelsG,roofG])if(g?.visible)box.expandByObject(g);
+  if(box.isEmpty())return null;camera.updateMatrixWorld();let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).project(camera);x0=Math.min(x0,(p.x+1)/2);x1=Math.max(x1,(p.x+1)/2);y0=Math.min(y0,(1-p.y)/2);y1=Math.max(y1,(1-p.y)/2);}
+  return [x0,y0,x1,y1];
 }
 function presentationInspect(){return active?{
   position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbit.target.toArray(),
@@ -6438,7 +6461,7 @@ window.View3D = {
     if(renderSuspended) resetWalkInput();
     if(renderSuspended&&!anim&&!fly)renderScheduler.cancel();else requestFrame();
   },get suspended(){return renderSuspended;},
-  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationOutput,get presentationOutputSize(){return presentationOutputSize&&{...presentationOutputSize};},presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
+  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,setPresentationLens,get presentationLens(){return presentationLens&&presentationLens.slice();},get presentationModelRect(){return presentationModelRect();},presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationOutput,get presentationOutputSize(){return presentationOutputSize&&{...presentationOutputSize};},presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
   // Doors the walk can open (read-only): open state, current and target angles, hinge (plan mm) and leaf length.
   // What the cross points at in the walk (read-only): the first hit, its kind and distance; the door the next E toggles.
   get walkAim(){if(!active)return null;ptr.set(0,0);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true).find(h=>h.object.material!==glassMat&&!h.object.isLine&&!h.object.isPoints);if(!h)return null;const o=h.object;return {door:o.userData.door?.id||null,wall:o.userData.wallId||null,name:o.name||o.type,dist:+h.distance.toFixed(2),mesh:o.geometry?.type};},
@@ -6626,7 +6649,7 @@ window.View3D.measureMirrorPilot=id=>{
   if(!facing||!visible||!unoccluded)return {status:'not-visible',facing,visible,unoccluded,first:first&&{type:first.object.geometry?.type,id:first.object.parent?.userData?.fid,wall:first.object.userData?.wallId,distance:first.distance},textures:renderer.info.memory.textures};
   const reflect=v=>v.clone().addScaledVector(normal,-2*v.clone().sub(point).dot(normal));
   const virtual=camera.clone(),look=camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()));
-  virtual.position.copy(reflect(camera.position));virtual.up.copy(camera.up.clone().reflect(normal));virtual.lookAt(reflect(look));virtual.aspect=1;virtual.updateProjectionMatrix();
+  virtual.position.copy(reflect(camera.position));virtual.up.copy(camera.up.clone().reflect(normal));virtual.lookAt(reflect(look));virtual.clearViewOffset();virtual.aspect=1;virtual.updateProjectionMatrix();
   const texturesBefore=renderer.info.memory.textures,target=new THREE.WebGLRenderTarget(256,256,{depthBuffer:true}),previousTarget=renderer.getRenderTarget(),previousMaterial=face.material,previousVisible=face.visible;
   let material,preview,reflection,calls=0,triangles=0,renderMs=0;
   try{
@@ -6780,5 +6803,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 </template>
 <!-- Revisión móvil (08/12/2026): una sola fila de herramientas y lienzo despejado en el teléfono; va la última. -->
 <link rel="stylesheet" href="css/movil-ux.css">
+<!-- Panel de Presentación 3D (08/12/2026): cabecera y barra inferior como Blueprint y Despiece; va tras movil-ux. -->
+<link rel="stylesheet" href="css/presentation-panel.css">
 </body>
 </html>

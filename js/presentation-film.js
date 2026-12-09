@@ -224,7 +224,7 @@
     if(signal?.aborted)throw abortError();
     const t=drone&&reduce()?plan.duration:Math.min(plan.duration,(performance.now()-t0)/1000),at=A.aplicar(plan,t);
     if(canvas){canvas.hidden=at.index!==0;await unFotograma();if(!canvas.hidden)componer(ctx,source,canvas.width,canvas.height,sheets,at);}
-    onProgress?.(t/plan.duration,plan.at(t).shot.label);if(t>=plan.duration)break;await unFotograma();
+    {const shot=plan.at(t).shot;onProgress?.(t/plan.duration,shot.label,shot.stop||shot.to||null);}if(t>=plan.duration)break;await unFotograma();
    }
    return {duration:plan.duration,shots:plan.shots.length,cuts:plan.cuts.length};});}
  async function configuracion(width,height,fps,{reportErrors=false}={}){if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'||!window.FloorPlanConstructionMp4)return null;
@@ -394,7 +394,7 @@
       if(rotulos&&!drone){const r=rotulo(ctx,plan,times[i],width,height,{reducedMotion:plan.reducedMotion});if(r&&!captions.has(r))captions.set(r,Math.round(times[i]*1000));}
       const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});try{enc.encode(vf,{keyFrame:i%fps===0});}finally{vf.close();}
       while(enc.encodeQueueSize>6){if(signal?.aborted)throw abortError();if(failure)throw failure;await new Promise(r=>setTimeout(r,5));}
-      if(i%3===0)progress?.(i/times.length,plan.at(times[i]).shot.label);
+      if(i%3===0){const shot=plan.at(times[i]).shot;progress?.(i/times.length,shot.label,shot.stop||shot.to||null);}
      }
      await enc.flush();if(signal?.aborted)throw abortError();if(failure)throw failure;
     }finally{if(enc.state!=='closed')enc.close();}

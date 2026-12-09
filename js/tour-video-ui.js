@@ -31,10 +31,11 @@
   return out;}
  const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
- const overlay=document.querySelector('#presentationOverlay'),header=overlay.querySelector('.presentation-card-top');
+ // Panel de Presentación 3D: «Vídeo» va en la cabecera, entre «Capas» y «Más» (js/presentation-ui.js).
+ const overlay=document.querySelector('#presentationOverlay'),header=overlay.querySelector('.presentation-head-actions')||overlay.querySelector('.presentation-card-top');
  const walkBar=overlay.querySelector('#presentationWalkBar');
  const access=el('div',undefined,header,'presentation-video-access');
- const open=btn(tx('Grabar vídeo','Record video','录制视频'),access);open.id='presentationVideo';
+ const open=btn(tx('Vídeo','Video'),access);open.id='presentationVideo';
  const detail=el('span','',access,'presentation-video-detail');detail.id='presentationVideoAvailability';
  detail.setAttribute('role','status');open.setAttribute('aria-describedby',detail.id);
  // Corte 1 · B: se PROPONE Cinematográfico cuando el navegador confirma WebCodecs H.264; si la persona eligió otro modo
@@ -61,6 +62,8 @@
   if(moving==='true')return tx('Espera a que la cámara se detenga.','Wait for the camera to stop.','请等待相机停止。');
   return '';
  }
+ let lastPhase='';
+ const emit=detail=>window.dispatchEvent(new CustomEvent('floorplan-tour-video-state',{detail}));
  function sync(){
   const slot=overlay.dataset.walking==='true'?walkBar:header;
   if(access.parentElement!==slot){
@@ -80,10 +83,12 @@
   else detail.removeAttribute('tabindex');
   // Estado visible del botón: bloqueado (con motivo), listo, grabando o vídeo listo. Nunca parece activo si no lo está.
   const busy=!previewing&&!!(controller||Recorder?.busy||Film?.busy),state=previewing?'viendo':busy?'grabando':reason?'bloqueado':result?'hecho':'listo';
-  open.dataset.state=state;const label=previewing?tx('Detener vista previa','Stop preview','\u505c\u6b62\u9884\u89c8'):busy?tx('Grabando vídeo…','Recording video…','\u6b63\u5728\u5f55\u5236\u89c6\u9891…'):tx('Grabar vídeo','Record video','\u5f55\u5236\u89c6\u9891');if(open.textContent!==label)open.textContent=label;
+  open.dataset.state=state;const label=busy?tx('Grabando vídeo…','Recording video…'):tx('Vídeo','Video');if(open.textContent!==label)open.textContent=label;
   const message=previewing?tx('Viendo el recorrido (vista previa): no se graba nada. Detenlo aquí o con Esc para grabar o preparar el render.','Watching the tour (preview): nothing is recorded. Stop it here or with Esc to record or prepare the render.','\u6b63\u5728\u9884\u89c8\u8def\u7ebf\uff1a\u4e0d\u4f1a\u5f55\u5236\u3002')
    :reason||(result?tx('Vídeo listo para revisar o descargar.','Video ready to review or download.','\u89c6\u9891\u5df2\u5c31\u7eea\uff0c\u53ef\u4ee5\u9884\u89c8\u6216\u4e0b\u8f7d\u3002'):'');
   if(detail.textContent!==message)detail.textContent=message;
+  // La barra de la Presentación distingue a primera vista la vista previa de la grabación real (y su avance).
+  const phase=previewing?'preview':busy?'recording':'';if(phase!==lastPhase){lastPhase=phase;emit({state:phase,fraction:phase?0:null,stop:null});}
   if(playingStory&&focusTarget===open)detail.focus({preventScroll:true});
   else if(!playingStory&&focusTarget===detail)open.focus({preventScroll:true});
  }
@@ -154,7 +159,7 @@
    }
    if(['cine','drone'].includes(selectedMode())&&state!=='done'){const ver=btn(tx('Ver antes el recorrido (no graba)','Preview the tour first (does not record)','\u5148\u9884\u89c8\u8def\u7ebf\uff08\u4e0d\u5f55\u5236\uff09'),modo,'btn');ver.id='tourVideoWatch';
     ver.onclick=()=>begin(async()=>{if(unavailable())return;dialog.close();previewController=new AbortController();previewReopen=true;let ended;previewDone=new Promise(r=>{ended=r;});sync();let problem='';
-     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&!Film.maquetaMotivo()});}
+     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&!Film.maquetaMotivo(),onProgress:(k,l,stop)=>{if(previewController)emit({state:'preview',fraction:k,stop:stop||null});}});}
      catch(e){if(e?.name!=='AbortError')problem=e.message;}
      finally{previewController=null;sync();ended();}
      if(leaving||!Presentation.active||!previewReopen)return;
@@ -193,7 +198,7 @@
   controller=new AbortController();
   draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');sync();
   dialog.querySelector('#tourVideoCancel')?.focus();
-  const avance=(k,l)=>{const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`正在导出 ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
+  const avance=(k,l,stop)=>{emit({state:'recording',fraction:k,stop:stop||null});const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`\u6b63\u5728\u5bfc\u51fa ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
    try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone,maqueta:opening,maxBytes:window.FloorPlanShareLink?.videoLimitBytes}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
    if(leaving)return;
    if(!r.blob.size)throw Error(tx('El navegador no generó ningún fotograma. Vuelve a intentarlo.','The browser produced no frames. Try again.','浏览器未生成任何帧，请重试。'));

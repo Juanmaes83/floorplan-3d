@@ -74,36 +74,8 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
    la cabecera lo duplicaba y robaba el ancho del nombre del proyecto. */
 @media (max-width:760px){body.perla .perla-left #perlaSaved{display:none!important}}
 
-/* Revisión móvil · Presentación («Dibujo vivo», paradas): la tarjeta inferior ocupaba más de media pantalla. Compactación
-   ESTÁTICA (igual reproduciendo, en pausa y al final: la tarjeta, la cabecera, el play, el deslizador y el rótulo no se
-   mueven entre estados, contrato de presentation-ux-stability):
-   - una sola fila de cabecera: título · «Grabar vídeo» · ✕ (el nombre accesible sigue siendo «Volver a editar»);
-   - el motivo de vídeo no disponible en una línea pequeña; rótulo de 3 líneas a 12 px; deslizador y acciones de 44 px. */
-@media (max-width:760px) and (min-height:501px){
- body.presenting .presentation-card{padding:8px 10px}
- body.presenting .presentation-card-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 6px}
- body.presenting .presentation-card-top>h2{max-width:none!important;margin:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- body.presenting .presentation-card-top>.presentation-video-access{display:contents}
- body.presenting #presentationVideo{grid-row:1;grid-column:2;min-height:44px;padding:0 10px;font-size:13px}
- body.presenting #presentationClose{grid-row:1;grid-column:3;width:44px;min-width:44px;min-height:44px;padding:0;font-size:0;justify-content:center}
- body.presenting #presentationClose::before{content:"✕" / "";font-size:18px;line-height:1}
- body.presenting #presentationVideoAvailability{grid-column:1/-1;font-size:11px;line-height:1.3;margin:0}
- body.presenting #presentationVideoAvailability:empty{display:none}
- body.presenting .presentation-story{margin:4px 0;gap:4px}
- body.presenting .presentation-story-caption{font-size:12px;height:4.05em}
- /* El deslizador es un objetivo táctil: 44 px (presentation-story exige ≥40). */
- body.presenting .presentation-story-slider{min-height:44px;height:44px}
- body.presenting .presentation-story-actions{min-height:44px}
- /* «Pausa la historia para ver…» repetía la línea de estado de la cabecera («Termina la historia o pulsa «Pausa»…»). */
- body.presenting .presentation-overlay[data-story] .presentation-playing-hint{display:none}
- /* Altura fija de la tarjeta en TODOS los estados (paradas, historia, final): 44 % (la historia ocupaba el 52 %, hasta
-    440 px). Misma tarjeta = misma zona libre, así la cámara encuadra igual la vista general con y sin historia
-    (presentation-story: p = 1 = vista general). Las paradas (elegir estancia) encabezan el cuerpo. */
- body.presenting :is(.presentation-overlay,.presentation-overlay[data-story]) .presentation-card{height:min(44%,360px);max-height:none}
- body.presenting .presentation-card-body{display:flex;flex-direction:column}
- body.presenting .presentation-card-body>*{flex:none}
- body.presenting .presentation-card-body>.presentation-stops{order:-1;margin:4px 0}
-}
+/* Revisión móvil · Presentación: la tarjeta compacta de esta revisión queda sustituida por el panel de Presentación 3D
+   (cabecera + barra inferior + menús), css/presentation-panel.css, que se carga después de este archivo. */
 
 /* Revisión móvil · Recorrido en primera persona: el centro de la vista es para mirar (arrastrar). «Capas de contexto»
    (implantación en el territorio) no aporta dentro de la vivienda y se retira mientras se camina; el plano de situación
