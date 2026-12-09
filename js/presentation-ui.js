@@ -831,8 +831,10 @@
   const nextButton=button('',row,()=>{const run=story;if(!run)return;playStory(nextStart(run));});nextButton.id='presentationStoryNext';nextButton.hidden=true;
   // Section → Spatial Visit V1: on arrival, hand over to «Recorrer» at the same pose, or go back to the section.
   // Arrival actions get their own row under the transport, so they never reflow it.
-  // Above the transport row: appearing at the arrival, it never moves ◀ ▶ ▷ (the player is anchored to the bottom).
+  // Above the transport row, and reserved (empty, invisible) from the start of any story that ends in a visit: the bar
+  // keeps its height when the buttons appear, so neither ◀ ▶ ▷ nor the slider and the caption move at the arrival.
   const arrival=el('div',undefined,null,'presentation-story-arrival');arrival.id='presentationStoryArrival';arrival.hidden=true;panel.insertBefore(arrival,row);
+  const ghost=el('span',undefined,arrival,'btn presentation-story-arrival-ghost');ghost.setAttribute('aria-hidden','true');ghost.textContent='\u00a0';
   const visitWalk=button('',arrival,()=>walkFromVisit());visitWalk.id='presentationVisitWalk';visitWalk.hidden=true;visitWalk.classList.add('primary');
   const visitSection=button('',arrival,()=>backToSection());visitSection.id='presentationVisitSection';visitSection.hidden=true;
   const replay=button('',scenesGroup,()=>{openStory(epoch,[{kind:'plan-reveal',stop:index}],{from:1,to:0});});replay.id='presentationStoryReplay';replay.hidden=true;
@@ -948,7 +950,7 @@
   // bring the stops and tools back in the body, below the player, without moving it.
   const ui=story.playing?'playing':story.P>=1?'end':'paused';if(overlay.dataset.story!==ui)overlay.dataset.story=ui;
   u.hint.textContent=tx('Pausa la historia para ver las vistas y las herramientas.','Pause the story to see the views and tools.','暂停故事以查看视图和工具。');
-  u.arrival.hidden=u.visitWalk.hidden&&u.visitSection.hidden;
+  {const empty=u.visitWalk.hidden&&u.visitSection.hidden,reserve=story.scenes.some(x=>x.kind==='room-visit');u.arrival.hidden=empty&&!reserve;u.arrival.classList.toggle('is-reserved',empty&&reserve);}
   // The header names what is on screen: the room once a descent or a visit has entered it (it used to keep saying
   // «Vista general» inside the room).
   storyTitle();

@@ -191,3 +191,7 @@ html body.presenting #toast{top:calc(var(--pres-head,60px) + 8px);bottom:auto;le
 html body.presenting #toast.show{transform:translate(-50%,0)}
 /* «Recorrer» desde la visita: el panel (cabecera y barra) y el plano pequeño se apartan para la barra compacta del paseo. */
 #presentationOverlay[data-walking="true"] :is(.presentation-card,.presentation-minimap){display:none}
+
+/* The arrival row is reserved while a story that ends in a visit plays: an invisible placeholder keeps its height. */
+#presentationOverlay .presentation-story-arrival-ghost{visibility:hidden;pointer-events:none}
+#presentationOverlay .presentation-story-arrival:not(.is-reserved) .presentation-story-arrival-ghost{display:none}
