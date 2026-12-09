@@ -2,7 +2,8 @@
 
 **Estado:** propuesta para que la validen Codex y Juanma antes de cualquier render completo. No hay PR, fusión, activación ni despliegue.
 **Rama:** `claude/paisaje-calidad` · **Base:** `e5165cbaf1edaa01d1f995ae6218699c9d887345` (árbol `8246672729a8aec0f04dd8089db00a1c5d95278c`), la candidata del kit corregido de Paisaje urbano.
-**Último corte (§6d, continuidad calle → acera → puerta):** `dc93f209f82e59c3dbda79d949f3d47f5ef5386f` (árbol `1aa621c1d416d5e94e99299ded633a989a6006ce`) · Preview `https://floorplan-3d-c8ufayizr-juanma-espinosas-projects.vercel.app` · CI 8C-D en verde ([run 48384258226](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48384258226)).
+**Último corte (salida de `comparar.sh`, hallazgo de Codex sobre `512741aa`):** `0d28126d47f1fb8e24b01a529bcd6122ad45d22e` (árbol `3b743e61e442a24b0297578f9453c54245d8ba21`) · Preview `https://floorplan-3d-azc753e6p-juanma-espinosas-projects.vercel.app` · CI 8C-D en verde ([run 48395853060](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48395853060)). El kit de `scripts/` es el de §6d, sin cambios.
+**Corte §6d (continuidad calle → acera → puerta):** `dc93f209f82e59c3dbda79d949f3d47f5ef5386f` (árbol `1aa621c1d416d5e94e99299ded633a989a6006ce`) · Preview `https://floorplan-3d-c8ufayizr-juanma-espinosas-projects.vercel.app` · CI 8C-D en verde ([run 48384258226](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48384258226)).
 **Primer corte, código y evidencias:** `3bb7d41ee904da23845b65733289e8bc56bb2069` (árbol `60df09e3763c0943eda1afc082580095373d116f`) · Preview `https://floorplan-3d-ev7vj3q3p-juanma-espinosas-projects.vercel.app` (`dpl_H9mtxeWTDaS3S4VaaJDLrAkoiLcA`; el ZIP de «Escena para Blender» que descarga lleva este kit).
 
 ## 1. Qué se pidió y qué se entrega
@@ -434,32 +435,61 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
 - **Continuidad calle → acera → puerta (§6d):** `dc93f209f82e59c3dbda79d949f3d47f5ef5386f` (árbol `1aa621c1d416d5e94e99299ded633a989a6006ce`), sobre `66af7e2d`. Contiene código, pruebas, workflow, láminas del banco sintético y medidas. Este relevo va en el commit siguiente, que solo cambia este README.
   - Preview del commit: `https://floorplan-3d-c8ufayizr-juanma-espinosas-projects.vercel.app` (`dpl_49ZwLJHJ76hL3mzGv5cJs8TRybZg`, Vercel READY, construida desde `dc93f209`). El ZIP de «Escena para Blender» que descarga lleva este kit.
   - CI: *Point 8C-D terrain context* en verde sobre `dc93f209` ([run 48384258226](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48384258226)), con `paisaje-esquinas` y `paisaje-acceso`.
+- **Salida de `comparar.sh` (hallazgo de Codex sobre `512741aa`):** `0d28126d47f1fb8e24b01a529bcd6122ad45d22e` (árbol `3b743e61e442a24b0297578f9453c54245d8ba21`), sobre `512741aa`. Este relevo va en el commit siguiente, que solo cambia este README.
+  - **Fallo reproducido:** con el `comparar.sh` de `dc93f209` y un Blender simulado que falla siempre, las seis llamadas de los pares y la vista de revisión salían con `rc=1`, pero el script terminaba con código 0.
+  - **Corrección:**
+    - Un render solo cuenta como correcto si Blender sale con 0 **y** deja su imagen.
+    - Cada fallo deja una línea `FALLO` con el lado, el fotograma o la vista, el código de Blender y el log (`log-<lado>-<perfil>-<fotograma>.txt` o `log-vista-acceso-<perfil>.txt`), seguida de sus tres últimas líneas.
+    - Si falla cualquier render, el script termina con código 1. Si todo se completa, termina con 0.
+    - Si la vista se omite porque los datos no llevan senda (`vistaAcceso.estado = "sin senda propuesta"`), queda una línea `CASO` con el motivo: es un resultado del caso, no un fallo de Blender, y no cambia el código de salida.
+    - Todo lo que se muestra se guarda también en `comparar-resultado.txt`.
+  - **Pruebas:** `tests/paisaje-comparar.test.cjs` (6/6) ejecuta el script en una carpeta temporal con `banco/blender-simulado.sh`, sin rodaje ni archivos privados. Cubre estos casos:
+    - fallo total: código 1 y siete `FALLO`;
+    - fallo en un fotograma (`despues:200`): código 1, un `FALLO` con su log;
+    - fallo en la vista de revisión: código 1, `FALLO vista=acceso` con su log;
+    - Blender sale con 0 sin dejar imagen: código 1;
+    - ejecución correcta: código 0, siete `OK`;
+    - senda omitida por los datos: código 0, una línea `CASO` y seis `OK`.
+    El script de `dc93f209` falla las seis. Regresión local: 91/91 en 15 archivos de prueba.
+  - **Preview:** `https://floorplan-3d-azc753e6p-juanma-espinosas-projects.vercel.app` (`dpl_EnfUY5J2woSFia1iahnqjRBTrStD`, Vercel READY, construida desde `0d28126d`).
+  - **CI:** *Point 8C-D terrain context* en verde sobre `0d28126d` ([run 48395853060](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48395853060)), con `paisaje-esquinas`, `paisaje-acceso` y `paisaje-comparar`.
+  - **Ensayo en seco (opcional, sin Blender):** `BLENDER=$PWD/blender-simulado.sh CAMARA=camara-B.json bash comparar.sh; echo "código=$?"` en una carpeta vacía con los dos scripts. Para simular fallos, usar `SIM_FALLA="despues:200"` o `SIM_FALLA=vista`.
 - **Repetir SOLO f60, f200 y f263 en el emplazamiento real con este kit** (cuenta A/B; las imágenes y los archivos reales no salen del canal privado):
   1. Recibir del canal privado `urbano.zip` y `camara-B.json`. Comprobarlos con `sha256sum -c` contra `04-entorno-urbano/reanudacion/SHA256SUMS`: deben coincidir los dos.
-  2. Obtener el kit **exactamente** en `dc93f209`: `git fetch origin claude/paisaje-calidad && git checkout dc93f209f82e59c3dbda79d949f3d47f5ef5386f`.
-  3. En una copia descomprimida del ZIP, instalar el kit:
+  2. Obtener el kit **exactamente** en `0d28126d`: `git fetch origin claude/paisaje-calidad && git checkout 0d28126d47f1fb8e24b01a529bcd6122ad45d22e`. El kit de `scripts/` es el mismo de `dc93f209`; solo cambia `comparar.sh`.
+  3. **Descomprimir el ZIP en una carpeta nueva y separada**, distinta de la del rodaje A/B y de cualquier comparativa anterior. `comparar.sh` borra y sustituye los fotogramas `antes-revision/` y `despues-revision/` y la vista de revisión de ejecuciones anteriores en esa carpeta. En esa copia, instalar el kit:
      - `scripts/interop/blender-rodaje.py` como `rubik_blender_rodaje.py`;
      - `scripts/interop/blender-entorno.py` como `rubik_blender_entorno.py`;
      - `scripts/interop/rodaje-recursos.json` como `rubik_rodaje_recursos.json`;
      - copiar también `docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/banco/comparar.sh`.
-  4. Preparar con `blender -b --factory-startup --python rubik_blender_prepare.py -- . escena-preparada`. Si ya existe `escena-preparada/` del mismo ZIP, se puede reutilizar: la preparación no cambia con este kit.
-  5. Lanzar `CAMARA=camara-B.json PROF=revision FR="60 200 263" bash comparar.sh`.
-     - Borra antes de cada render el fotograma de una ejecución anterior; el rodaje salta los fotogramas existentes.
+  4. Preparar con `blender -b --factory-startup --python rubik_blender_prepare.py -- . escena-preparada`. Si ya existe `escena-preparada/` del mismo ZIP, se puede copiar: la preparación no cambia con este kit.
+  5. **Comando de reanudación**, en la copia separada:
+     ```bash
+     CAMARA=camara-B.json PROF=revision FR="60 200 263" bash comparar.sh; echo "código=$?"
+     ```
+     - Borra antes de cada render el fotograma de la ejecución anterior, porque el rodaje salta los fotogramas existentes. Esto se puede evitar con `CONSERVAR=1`, pero entonces no se repite nada.
      - Al final renderiza `despues-revision/revision-acceso.png`.
-     - La primera ejecución lleva `--fetch`.
-     - Todas las líneas deben salir con `rc=0`.
-  6. Comprobaciones (los seis puntos de «Pendiente en el emplazamiento real» de §6d):
+     - La primera llamada lleva `--fetch`.
+  6. **Cómo saber que la comparativa terminó:**
+     - El comando imprime `código=0`.
+     - La última línea de `comparar-resultado.txt` es `COMPARATIVA COMPLETA: N renders correctos, 0 fallos (código de salida 0)`.
+     - Hay seis líneas `OK` (antes y después de f60, f200 y f263), cada una con `rc=0`, su imagen y su log.
+     - Para la vista de revisión hay una línea `OK vista=acceso`. Si los datos no llevan senda, hay una línea `CASO` con el motivo (en ese caso N = 6).
+     - Hay una línea `ACCESO:` con el estado.
+     - Si sale `código=1` o `COMPARATIVA INCOMPLETA`, la comparativa **no** terminó. Cada línea `FALLO` nombra el lado y el fotograma o la vista, y su log. Hay que corregir la causa y repetir el paso 5 en la misma copia.
+  7. Comprobaciones (los seis puntos de «Pendiente en el emplazamiento real» de §6d):
      - el `sha256` del «antes» de cada fotograma, en `antes-revision/rodaje-report.json`, es igual al de `medidas-reales.json` (referencia A/B);
      - `despues-revision/rodaje-report.json › accesoPropuesto`: estado y, si se omite, motivo. Si es `propuesta`, revisar `revision-acceso.png` y `vistaAcceso.visibles`;
      - la línea «propuesta visual de RUBIK» en los tres «después», solo si hay propuesta;
      - tiempos de `frames › seconds` y de `vistaAcceso.seconds`.
-  7. Entregar en privado los seis fotogramas, `revision-acceso.png` y los dos `rodaje-report.json`. En la rama solo se publican huellas, tiempos y el estado del acceso, como bloque nuevo de `medidas-reales.json` (sin imágenes).
+  8. Entregar en privado los seis fotogramas, `revision-acceso.png`, los dos `rodaje-report.json` y `comparar-resultado.txt`. En la rama solo se publican huellas, tiempos y el estado del acceso, como bloque nuevo de `medidas-reales.json` (sin imágenes).
 - **Comprobación pendiente:**
-  - **Archivo:** `docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/medidas-reales.json`, nuevo bloque «acceso dc93f209».
-  - **Responsable:** la cuenta A/B, que tiene `urbano.zip` y `camara-B.json`.
-  - **Punto exacto de reanudación:** paso 5 del procedimiento anterior, con el kit de `dc93f209`.
+  - **Archivo:** `docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/medidas-reales.json`, nuevo bloque «acceso 0d28126d».
+  - **Responsable:** la cuenta A/B, que tiene `urbano.zip` y `camara-B.json`, después de terminar su rodaje y el dossier con el kit acordado.
+  - **Punto exacto de reanudación:** paso 5 del procedimiento anterior, con el kit de `0d28126d` y en una copia separada del ZIP. Se da por terminado solo con `código=0` y `COMPARATIVA COMPLETA`.
   - **Revisión:** Codex y Juanma revisan los tres pares reales y la vista de revisión.
 - **Siguiente acción:**
-  1. La cuenta A/B repite solo f60, f200 y f263 en el emplazamiento real con el kit de `dc93f209`, según el procedimiento anterior, y entrega en privado.
-  2. Codex y Juanma validan los tres pares reales y la vista de revisión. Deciden si se justifica otro rodaje completo, la fusión y Producción.
-  3. «Generar y entregar la película desde RUBIK» sigue en cola hasta que Codex fije el SHA y el árbol de la base integrada con Entregar y Paisaje urbano.
+  1. La cuenta A/B termina su rodaje y el dossier con el kit acordado.
+  2. Después repite solo f60, f200 y f263 en el emplazamiento real, con el kit de `0d28126d`, la misma cámara y según el procedimiento anterior, y entrega en privado.
+  3. Codex y Juanma validan los tres pares reales y la vista de revisión. Deciden si se justifica otro rodaje completo, la fusión y Producción.
+  4. «Generar y entregar la película desde RUBIK» sigue en cola hasta que Codex fije el SHA y el árbol de la base integrada con Entregar y Paisaje urbano.
