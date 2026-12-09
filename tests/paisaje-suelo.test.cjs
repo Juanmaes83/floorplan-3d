@@ -13,7 +13,7 @@ def extrae(p,nombres,consts=()):
   mod=ast.parse(open(p,encoding='utf-8').read())
   keep=[n for n in mod.body if (isinstance(n,ast.Assign) and any(getattr(t,'id','') in consts for t in n.targets)) or (isinstance(n,ast.FunctionDef) and n.name in nombres)]
   ns={};exec(compile(ast.Module(body=keep,type_ignores=[]),p,'exec'),ns);return ns
-E=extrae(sys.argv[1],('en_poligono','clase_suelo','aceras'),('ACERA','CALZADAS_CON_ACERA','SENDAS','SUELO_USOS','ALBEDO'))
+E=extrae(sys.argv[1],('en_poligono','clase_suelo','cruces','aceras'),('ACERA','CALZADAS_CON_ACERA','SENDAS','SUELO_USOS','ALBEDO'))
 K=extrae(sys.argv[2],('es_sintetico',))
 a=json.loads(sys.argv[3]);out={'ACERA':E['ACERA'],'CALZADAS':list(E['CALZADAS_CON_ACERA']),'USOS':list(E['SUELO_USOS'])}
 def seccion(pts,w,zr=0.07):

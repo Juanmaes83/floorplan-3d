@@ -204,6 +204,55 @@ Si se aprueba, la decisión entre las dos opciones siguientes es de **Codex y Ju
   - la prioridad del manifiesto.
 - **CI:** `paisaje-suelo` y `paisaje-suelo-descarga` entran en el workflow *Point 8C-D terrain context*, tanto en las rutas como en la ejecución.
 
+## 6c. Segundo corte (9/12): esquinas de los cruces, continuidad hasta la puerta y tono de la acera
+
+Responde a las tres correcciones de la revisión real (§6). Solo cambia `scripts/interop/blender-entorno.py` (y sus pruebas); `blender-rodaje.py`, la cámara y el guion no cambian. `--suelo modelo` («antes») queda exactamente igual.
+
+**1. Esquinas de los cruces cerradas.** Causa encontrada en el código del primer corte: cada acera se cortaba punto a punto donde se acercaba a la otra calzada. En la esquina quedaba un cuadrado sin acera (las «astillas» de terreno) y, a la vez, las dos aceras se pisaban en el cuadrado de 2 × 2 m junto al bordillo (el solape).
+- `cruces()` localiza los nudos entre calzadas con acera (vértice compartido o cruce de ejes) y sus brazos.
+- En cada esquina, `aceras()` pone un **cuarto de círculo de acera** con bordillo de radio 3 m (`ACERA.radio`), tangente a las dos aceras, que se recortan **exactamente** en las tangencias. El asfalto entre el bordillo curvo y la esquina de las calzadas se rellena.
+- En la cara exterior de una unión en ángulo (dos calles que terminan en el nudo), la acera gira alrededor del nudo y la calzada se completa en abanico.
+- Si la esquina no cabe en el tramo disponible, el radio baja hasta 2,05 m; si aun así no cabe, la esquina se deja como en el primer corte (declarado en el recuento).
+- Lámina en planta, misma geometría pura del rodaje, kit `5e3e1f8c` frente al nuevo: [`laminas-corte2/esquinas-en-planta.png`](laminas-corte2/esquinas-en-planta.png). Cruce, calle en T, unión en ángulo, cruce agudo (40°) y oblicuo (70°): los solapes (rojo) y huecos del primer corte desaparecen.
+
+**2. Continuidad hasta la puerta (según el acceso verificable).**
+- Datos que sí se pueden verificar: la **puerta** del modelo (`rubik-estancias.json` › `entrance`: centro, normal hacia fuera y ancho) y la **calle de acceso** elegida en RUBIK (`rubik-entorno.json` › `access`: eje y anchura). Es la misma pareja de datos que ya guía la cámara de llegada.
+- Dato que **no** existe: el camino real de la parcela. Por eso la senda es **inferida** y se declara así en el rótulo técnico, en el informe y en la propiedad `rubik_inferido` del objeto `RUBIK_senda_acceso`.
+- Trazado (`senda_acceso()`): el recorrido más corto en L. Sale de la puerta con un rellano recto y llega a la acera por un tramo perpendicular a la calle, sin pisar el proyecto ni edificios vecinos y con holgura. En una puerta en rincón, el eje se desplaza de lado hasta 0,3 m sin dejar de cubrir la puerta. Si ningún recorrido queda libre, no se inventa senda y se declara.
+- En la acera, un **vado**: el bordillo baja a 2 cm a lo ancho de la senda (+0,3 m a cada lado, con 0,9 m de transición) y la pisada sube en rampa hasta la coronación. La cinta de la senda (losetas de la acera, 3 cm sobre el terreno) entra en la acera a su cota, sin escalón.
+- Banco sintético: puerta en rincón mirando al oeste, a 0,56 m del ala norte. Senda de **29,1 m × 1,2 m**: 5,7 m de rellano y 23,4 m hasta la acera de la calle de acceso, con el eje desplazado 0,2 m y 0,15 m de holgura al edificio.
+
+**3. Tono de la acera moderado.** Las losetas (`concrete_pavers`) y el bordillo (`concrete_floor_01`) de Poly Haven son crema (color medio lineal 0,138/0,113/0,087). Con el albedo del primer corte quedaban casi como la fachada clara.
+- Acera: albedo 0,26 → **0,19** y saturación ×**0,35**.
+- Bordillo: albedo 0,36 → **0,27** y saturación ×**0,35**.
+- Asfalto y ortofoto sin cambios. El resultado es un gris neutro algo cálido (relación rojo/azul < 1,2) que ya no compite con la fachada.
+
+**Validación con los tres encuadres y la misma cámara (banco sintético).** Las láminas `laminas-corte2/` comparan, con `camara-sintetica.json`, **tres** columnas: maqueta, primer corte y segundo corte.
+
+| Plano | Fotograma | Qué se ve |
+|---|---|---|
+| Aéreo | 60 | La senda en L sale de la puerta, dobla junto al edificio y llega a la acera de la calle de acceso; acera y bordillo, grises, ya no compiten con la vivienda. Detalle 2×: [`0060-aereo-detalle-tres.png`](laminas-corte2/0060-aereo-detalle-tres.png). |
+| Descenso | 200 | Acera y bordillo siguen la curva de la calle con su relieve, ahora en gris en lugar de crema. La geometría de la calle no cambia. |
+| Llegada | 263 | Igual que en el primer corte: con esta cámara el suelo cercano queda casi entero bajo los rótulos (§2). Solo asoma el arranque de la senda en el borde inferior. La senda se juzga en f60. |
+
+**Límite del banco sintético.** Sus cuatro calles son paralelas y no se cruzan (la calle de acceso es una vía partida en dos tramos en línea). Por eso **las esquinas no aparecen en sus fotogramas**: se validan con las pruebas de geometría y la lámina en planta.
+
+**Comprobación pendiente en el emplazamiento real.** Esta sesión no tiene `urbano.zip` ni `camara-B.json`. Repetir los tres pares reales (f60, f200, f263, `--camara camara-B.json`) con el kit de este corte corresponde a la cuenta que los tiene, con el mismo procedimiento de §6 y §9. Hay que mirar:
+1. que se cierran las tres esquinas con huecos y la del solape de f60;
+2. que la senda y el vado llegan a la puerta real, y que el trazado inferido es razonable frente a la ortofoto;
+3. el tono de la acera frente a la fachada;
+4. el coste de render frente a `medidas-reales.json`.
+
+**Coste de render (banco sintético, perfil `revision`, misma máquina que §4).**
+
+| Plano | Fotograma | Antes (maqueta) | Corte 1 | Corte 2 | Sobrecoste del corte 2 sobre maqueta |
+|---|---|---|---|---|---|
+| Aéreo | 60 | 20,5 s | 31,7 s | 31,6 s | +54 % |
+| Descenso | 200 | 15,6 s | 22,1 s | 21,1 s | +35 % |
+| Llegada | 263 | 24,4 s | 29,3 s | 27,1 s | +11 % |
+
+Las esquinas, la senda y el vado añaden geometría mínima (menos de mil caras) y la desaturación es un nodo más: el coste por fotograma no cambia frente al primer corte (las diferencias están dentro del ruido de medida). El «antes» es idéntico al del primer corte: 0 % de píxeles con más de 8 niveles de diferencia. Tiempos y huellas en [`medidas-corte2.json`](medidas-corte2.json).
+
 ## 7. Pruebas
 
 Todas se ejecutaron en local sobre el árbol del commit de código:
@@ -230,6 +279,18 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
   - pruebas de navegador (`paisaje-urbano.browser`, `pelicula-efectos-zip.browser`): no cambia código de la aplicación, solo el kit que viaja en el ZIP;
   - render en Windows;
   - ~~CI de `704b6822`~~ → **hecho**: *Point 8C-D terrain context* en verde sobre `21ce6c7b`, que solo añade documentación sobre `704b6822` ([run 48353969410](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48353969410)). Incluye `paisaje-suelo` y `paisaje-suelo-descarga`: 14/14.
+
+**Añadido el 9/12, segundo corte (§6c):**
+- `node --test tests/paisaje-esquinas.test.cjs`: 10/10. Cubre:
+  - cruce, calle en T, unión en ángulo, cruce agudo y oblicuo: esquinas y giros esperados, ningún punto bajo dos pisadas, cada banda de acera es una sola cadena y el asfalto de la esquina queda a la cota de la calzada;
+  - vado: bordillo a 2 cm, transición y coronación detrás;
+  - senda en L desde una puerta en rincón, sin pisar el edificio, y sin senda cuando no hay recorrido libre;
+  - cinta de la senda sobre el terreno, hacia arriba y entrando a la cota de la acera;
+  - tono de acera y bordillo.
+- `paisaje-suelo` sigue 8/8 (extrae también `cruces`). Regresión del kit y del entorno con los tres archivos `paisaje-*`: **80/80**.
+- Renders reales con bpy 5.2.1 en el banco sintético: 6 fotogramas (f60, f200 y f263, antes y después), todos con `rc=0`.
+- El workflow *Point 8C-D terrain context* incluye ya `paisaje-esquinas`.
+- **NOT_RUN:** los pares del emplazamiento real con este kit (§6c, comprobación pendiente).
 
 **Añadido el 9/12 (`704b6822`):**
 - `node --test tests/paisaje-suelo-descarga.test.cjs`: 6/6.

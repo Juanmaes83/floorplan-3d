@@ -56,6 +56,7 @@ on:
       - 'scripts/interop/rodaje-recursos.json'
       - 'tests/paisaje-suelo.test.cjs'
       - 'tests/paisaje-suelo-descarga.test.cjs'
+      - 'tests/paisaje-esquinas.test.cjs'
       - '.github/workflows/point-8c-d-terrain.yml'
 permissions:
   contents: read
@@ -92,7 +93,7 @@ jobs:
           node --test tests/terrain-core.test.cjs tests/terrain-provider.test.cjs tests/geo-provider.test.cjs tests/parcel-core.test.cjs tests/orthophoto-core.test.cjs
           node --test tests/territory-integration.test.cjs
           node --test tests/urban-context-core.test.cjs tests/osm-urban-provider.test.cjs tests/territory-runtime-urban.test.cjs tests/scene-site-core.test.cjs
-          node --test tests/paisaje-suelo.test.cjs tests/paisaje-suelo-descarga.test.cjs
+          node --test tests/paisaje-suelo.test.cjs tests/paisaje-suelo-descarga.test.cjs tests/paisaje-esquinas.test.cjs
           python -m pip install jsonschema==4.26.0
           python tests/terrain_schema.test.py
           python tests/territory_integration_schema.test.py
