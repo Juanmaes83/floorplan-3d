@@ -205,3 +205,9 @@ html body.presenting #toast.show{transform:translate(-50%,0)}
  #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) #presentationStoryPlan::before{content:'\2039';font-size:26px;line-height:1}
  #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) #presentationStoryNext::before{content:'\203A';font-size:26px;line-height:1}
 }
+@media (max-width:600px) and (min-height:501px){
+ /* At the end of a story (the arrival inside the room) the player offers every way on («Explorar desde aquí», «Volver a
+    la sección», «Continuar presentación»): the views bar steps aside so the room stays in view, and comes back with
+    «Continuar presentación». */
+ #presentationOverlay[data-story="end"] .presentation-controls{display:none}
+}
