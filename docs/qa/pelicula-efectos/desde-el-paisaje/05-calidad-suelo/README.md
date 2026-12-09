@@ -2,7 +2,7 @@
 
 **Estado:** propuesta para que la validen Codex y Juanma antes de cualquier render completo. No hay PR, fusión, activación ni despliegue.
 **Rama:** `claude/paisaje-calidad` · **Base:** `e5165cbaf1edaa01d1f995ae6218699c9d887345` (árbol `8246672729a8aec0f04dd8089db00a1c5d95278c`), la candidata del kit corregido de Paisaje urbano.
-**Código y evidencias:** ver §9 (SHA, árbol y Preview).
+**Código y evidencias:** `3bb7d41ee904da23845b65733289e8bc56bb2069` (árbol `60df09e3763c0943eda1afc082580095373d116f`) · Preview `https://floorplan-3d-ev7vj3q3p-juanma-espinosas-projects.vercel.app` (`dpl_H9mtxeWTDaS3S4VaaJDLrAkoiLcA`; el ZIP de «Escena para Blender» que descarga lleva este kit).
 
 ## 1. Qué se pidió y qué se entrega
 
@@ -190,7 +190,8 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
 ## 9. Publicación y reanudación
 
 - **Repositorio:** `Juanmaes83/floorplan-3d` · **Rama:** `claude/paisaje-calidad`.
-- **Código y evidencias:** el commit de código se cita en el commit de relevo que añade esta sección (ver el historial de la rama).
+- **Código y evidencias:** `3bb7d41ee904da23845b65733289e8bc56bb2069` (árbol `60df09e3763c0943eda1afc082580095373d116f`), sobre la base `e5165cba…`. Este relevo se publica en el commit siguiente, que solo cambia este README.
+- **Preview del commit de código:** `https://floorplan-3d-ev7vj3q3p-juanma-espinosas-projects.vercel.app`.
 - **Reanudar desde otra sesión:**
   1. Clonar la rama.
   2. Ejecutar `node docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/banco/banco-sintetico.cjs /tmp/zip` (Playwright y Chromium). Genera `sintetico-urbano.zip`.
