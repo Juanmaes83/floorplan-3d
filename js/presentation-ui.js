@@ -1013,6 +1013,8 @@
    u.nextButton.textContent=tx('Escena siguiente →','Next scene →','下一幕 →');u.nextButton.disabled=story.playing||story.busy||story.P>=1;
    u.play.textContent=story.playing?tx('Pausa','Pause','暂停'):story.P>=1?tx('Continuar presentación','Continue presentation','继续展示'):story.P<=0?tx('Reproducir historia','Play the story','播放故事'):tx('Seguir','Resume','继续');}
   else{u.slider.max='100';u.slider.value=String(Math.round(p*100));}
+  // Narrow screens show ◀ ▷ as arrows (css/presentation-panel.css): their names stay as the tooltip.
+  u.planButton.title=u.nextButton.hidden?'':u.planButton.textContent;u.nextButton.title=u.nextButton.hidden?'':u.nextButton.textContent;
   u.slider.setAttribute('aria-valuetext',`${Math.round(story.P*100)} % · ${caption}`);
   u.panel.dataset.scene=sc.kind;
   if(sc.kind==='section-open'||sc.kind==='elevation-open'||sc.kind==='room-visit'||u.panel.dataset.sectionMap)renderMinimap();

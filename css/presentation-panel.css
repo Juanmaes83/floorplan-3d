@@ -195,3 +195,13 @@ html body.presenting #toast.show{transform:translate(-50%,0)}
 /* The arrival row is reserved while a story that ends in a visit plays: an invisible placeholder keeps its height. */
 #presentationOverlay .presentation-story-arrival-ghost{visibility:hidden;pointer-events:none}
 #presentationOverlay .presentation-story-arrival:not(.is-reserved) .presentation-story-arrival-ghost{display:none}
+@media (max-width:600px) and (min-height:501px){
+ /* Narrow player: «Escena anterior» and «Escena siguiente» become arrows (their names stay for assistive technology and
+    as a tooltip), so the main action keeps the room between them and no label spills over its neighbour. */
+ #presentationOverlay .presentation-story-actions{grid-template-columns:48px minmax(0,1fr) 48px}
+ #presentationOverlay .presentation-story-actions:has(>#presentationStoryNext[hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ #presentationOverlay .presentation-story-actions .btn{white-space:normal;overflow-wrap:anywhere}
+ #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) :is(#presentationStoryPlan,#presentationStoryNext){font-size:0;padding:0;justify-content:center}
+ #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) #presentationStoryPlan::before{content:'\2039';font-size:26px;line-height:1}
+ #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) #presentationStoryNext::before{content:'\203A';font-size:26px;line-height:1}
+}
