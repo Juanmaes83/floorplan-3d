@@ -105,6 +105,19 @@
     for (const [k, v] of [[tx('Inicio', 'Start'), e.start], [tx('Transición', 'Transition'), e.transition], [tx('Final', 'End'), e.end]]) { el('dt', '', dl, k); el('dd', '', dl, T(v)); }
     const ul = el('ul', 'pelicula-req', sec); ul.id = 'peliculaReq';
     for (const row of req.rows) { const li = el('li', row.ok ? 'ok' : 'missing', ul, (row.ok ? '✓ ' : '✗ ') + T(row.label)); li.dataset.req = row.key; if (!row.ok && row.missing?.length && row.key === 'site') el('small', '', li, ' · ' + tx('Falta: ', 'Missing: ') + row.missing.map(k => T(E.missingLabel(k))).join(', ') + tx(' (Analizar › Contexto territorial)', ' (Analyze › Territorial context)')); }
+    // «Desde el paisaje» · entorno urbano (Analizar › Contexto territorial › Calles y edificios vecinos): opcional; si está cargado
+    // en esta sesión se incluye por defecto. Sin él, el fondo es el de siempre (terreno y ortofoto de la parcela).
+    let urbanToggle = null;
+    if (selected === 'desde-el-paisaje') {
+      const US = window.FloorPlanUrbanContextUI, u = US?.state?.() || { ready: false, reason: 'absent' };
+      const box = el('div', 'pelicula-urban', sec); box.id = 'peliculaUrban'; const lab = el('label', '', box);
+      urbanToggle = el('input', '', lab); urbanToggle.type = 'checkbox'; urbanToggle.id = 'peliculaUrbanToggle'; urbanToggle.checked = !!u.ready; urbanToggle.disabled = !u.ready;
+      lab.append(document.createTextNode(' ' + tx('Incluir la calle de acceso y los edificios vecinos (entorno urbano)', 'Include the access street and neighbouring buildings (urban context)')));
+      const info = el('small', '', box); info.id = 'peliculaUrbanInfo'; box.dataset.urban = u.ready ? 'ready' : u.reason;
+      info.textContent = u.ready ? (u.access ? tx('Llegada por ', 'Arrival along ') + US.streetLabel(u.access.streetName) + ' (' + String(u.access.lengthM).replace('.', tx(',', '.')) + ' m) · ' : tx('Sin calle de acceso: acercamiento aéreo · ', 'No access street: aerial approach · ')) + u.counts.buildings + tx(' edificios vecinos (OpenStreetMap)', ' neighbouring buildings (OpenStreetMap)')
+        : u.reason === 'not-loaded' ? tx('Entorno urbano configurado pero no cargado en esta sesión: vuelve a cargarlo en Analizar › Contexto territorial para incluirlo.', 'Urban context configured but not loaded in this session: load it again in Analyze › Territorial context to include it.')
+        : tx('Opcional: carga la calle y los edificios vecinos en Analizar › Contexto territorial para que el cliente reconozca la calle y el acceso. Sin ellos se usa el fondo de siempre.', 'Optional: load the street and neighbouring buildings in Analyze › Territorial context so the client recognises the street and the access. Without them the usual background is used.');
+    }
     const s = E.script(selected, { revision: r });
     const canvas = el('canvas', 'pelicula-preview', sec); canvas.id = 'peliculaPreview'; canvas.width = 640; canvas.height = 360; canvas.setAttribute('aria-label', tx('Vista previa esquemática del guion sobre tu planta', 'Schematic preview of the script on your plan'));
     const cap = el('p', 'pelicula-cap', sec); cap.id = 'peliculaPreviewCaption'; cap.textContent = tx('Vista previa ligera: el guion completo (', 'Light preview: the whole script (') + s.seconds + ' s) ' + tx('sobre tu planta real. No es el render.', 'on your real plan. Not the render.');
@@ -117,23 +130,25 @@
     sel.onchange = paintEst; paintEst();
     const acts = el('div', 'pelicula-acts', dlg);
     btn('peliculaPreviewPlay', tx('Ver vista previa', 'Watch preview'), acts, () => play(canvas, s, project), false);
-    const go = btn('peliculaConfirm', tx('Preparar el render en Blender…', 'Prepare the Blender render…'), acts, () => confirm(s, sel.value), true); go.disabled = !req.ready;
+    const go = btn('peliculaConfirm', tx('Preparar el render en Blender…', 'Prepare the Blender render…'), acts, () => confirm(s, sel.value, !!urbanToggle?.checked), true); go.disabled = !req.ready;
     if (!req.ready) el('p', 'pelicula-why', dlg, tx('Completa lo que falta para preparar este efecto.', 'Complete what is missing to prepare this effect.')).id = 'peliculaWhy';
     drawPlan(canvas.getContext('2d'), project, 0, s.shots[0].id);
   }
-  function confirm(s, profileId) {
+  function confirm(s, profileId, urban = false) {
     dlg.replaceChildren(); dlg.dataset.state = 'confirm';
     el('h2', '', dlg, tx('Preparar el render', 'Prepare the render')).id = 'peliculaEfectosTitle';
     el('p', '', dlg, tx('El render se ejecuta en Blender en tu equipo, no en el navegador. RUBIK prepara el paquete con la escena, el guion y el kit; ', 'The render runs in Blender on your computer, not in the browser. RUBIK prepares the package with the scene, the script and the kit; ')
       + tx('al terminar, el MP4 y su informe quedan en la carpeta «resultados/pelicula» (macOS/Linux: sh rodar.sh pelicula) del paquete.', 'when finished, the MP4 and its report are in the package folder «resultados/pelicula» (macOS/Linux: sh rodar.sh pelicula).'));
     el('p', '', dlg, tx('Efecto: ', 'Effect: ') + T(E.byId(s.effect).name) + ' · ' + s.seconds + ' s · ' + tx('perfil ', 'profile ') + profileId);
+    if (s.effect === 'desde-el-paisaje') { const u = urban ? window.FloorPlanUrbanContextUI?.state?.() : null; const p = el('p', '', dlg); p.id = 'peliculaConfirmUrban'; p.dataset.urban = urban ? 'on' : 'off';
+      p.textContent = urban && u?.ready ? tx('Entorno: calle de acceso y edificios vecinos', 'Context: access street and neighbouring buildings') + (u.access ? ' · ' + tx('llegada por ', 'arrival along ') + window.FloorPlanUrbanContextUI.streetLabel(u.access.streetName) : '') : tx('Entorno: terreno y ortofoto de la parcela (fondo de siempre)', 'Context: parcel terrain and orthophoto (usual background)'); }
     // Muestra antes de confirmar el render completo: la transición representativa del propio guion, en el mismo kit.
     if (s.sample) { const m = s.sample, nf = m.frames[1] - m.frames[0] + 1, SN = { plan: tx('planta', 'plan'), floors: tx('suelos', 'floors'), walls: tx('muros', 'walls'), openings: tx('huecos y carpinterías', 'openings and joinery'), furniture: tx('mobiliario', 'furniture'), enter: tx('entrada en la estancia', 'entering the room'), living: tx('interior', 'interior'), site: tx('emplazamiento', 'site'), approach: tx('acercamiento', 'approach'), access: tx('acceso', 'access'), door: tx('paso por la puerta', 'through the door'), inside: tx('interior', 'inside'), assembled: tx('vivienda montada', 'assembled home') };
       const mp = el('p', 'pelicula-muestra', dlg); mp.id = 'peliculaMuestra'; mp.dataset.frames = m.frames.join('-');
       mp.textContent = tx('Antes del render completo, rueda la muestra: ', 'Before the full render, shoot the sample: ') + m.shots.map(x => SN[x] || x).join(' → ') + ' (' + (m.seconds[1] - m.seconds[0]) + ' s, ' + nf + tx(' fotogramas a 24 fps, 1280×720, misma cámara, piezas y rótulos que el render). En el paquete: «RODAR-windows.bat muestra» (Windows) o «sh rodar.sh muestra» (macOS/Linux); queda en «resultados/muestra/muestra.mp4».', ' frames at 24 fps, 1280×720, same camera, pieces and labels as the render). In the package: «RODAR-windows.bat muestra» (Windows) or «sh rodar.sh muestra» (macOS/Linux); it ends up in «resultados/muestra/muestra.mp4».'); }
     const acts = el('div', 'pelicula-acts', dlg);
     btn('peliculaCancel', tx('Cancelar', 'Cancel'), acts, () => render());
-    btn('peliculaGo', tx('Descargar el paquete para Blender', 'Download the package for Blender'), acts, () => { window.RubikPeliculaEfectos._last = { effect: s.effect, profile: profileId, script: s, entryId: window.FloorPlanApp?.entryId || null, projectId: window.FloorPlanApp?.project?.id || null, fingerprint: window.RubikSceneDelivery?.canonical?.(window.FloorPlanApp?.project) || null }; dlg.close(); document.getElementById('sceneExportOpen')?.click(); }, true);
+    btn('peliculaGo', tx('Descargar el paquete para Blender', 'Download the package for Blender'), acts, () => { window.RubikPeliculaEfectos._last = { effect: s.effect, profile: profileId, script: s, urban: s.effect === 'desde-el-paisaje' && !!urban, entryId: window.FloorPlanApp?.entryId || null, projectId: window.FloorPlanApp?.project?.id || null, fingerprint: window.RubikSceneDelivery?.canonical?.(window.FloorPlanApp?.project) || null }; dlg.close(); document.getElementById('sceneExportOpen')?.click(); }, true);
   }
   // Vista previa ligera: el guion sobre la planta real (estancias, muros, huecos, muebles por sistemas); la cámara del render
   // se resume como encuadre (zoom hacia la estancia de destino). Sirve para juzgar ritmo y montaje antes del render.

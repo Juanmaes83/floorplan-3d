@@ -70,3 +70,39 @@ test('UV de la ortofoto por vértice con la fórmula del visor (esquina noroeste
  const r=S.build({site:site(),session});const uv=r.doc.terrain.uv;assert.equal(uv.length,9);
  // Primer vértice: muestra (500010, 4500015) en la extensión 500000–500030 × 4500000–4500020.
  near(uv[0][0],10/30);near(uv[0][1],5/20);near(uv[8][0],20/30);near(uv[8][1],15/20);});
+
+// ── Entorno urbano (1.1.0): calle de acceso y edificios vecinos de OpenStreetMap en el plano del modelo ──────────────────────
+const U=require('../js/urban-context-core.js');
+const urbanFixture=()=>{
+ // Extracto mínimo en el marco local de la parcela (mm): calle al norte y un edificio vecino al este.
+ const model={radiusM:150,centerMm:[0,0],buildings:[{id:'w1',kind:'house',ring:[[25000,-5000],[35000,-5000],[35000,5000],[25000,5000]],heightM:6.5,heightSource:'type-default'}],
+  roads:[{id:'w2',name:'Carrer Nord',highway:'residential',widthM:6.5,widthSource:'class-estimate',refs:['1','2'],points:[[-80000,-20000],[80000,-20000]]}],barriers:[],
+  counts:{buildings:1,roads:1,namedRoads:1,barriers:0,heightTagged:0,heightFromLevels:0,heightByType:1,excludedOnParcel:0,relationsIgnored:0}};
+ const access={...U.access(model,'Carrer Nord',[0,0]),source:'osm'};
+ const big={sourceCrs:'EPSG:25830',cols:3,rows:3,cellSizeX:100,cellSizeY:100,noData:null,sampleDomain:{minX:499915,minY:4499910,maxX:500115,maxY:4500110},values:[620,621,622,620,621,622,620,621,622]};
+ return {model,access,source:U.osmSource({retrievedAt:'2026-12-08T00:00:00Z'}),orthophoto:{bytes:new Uint8Array([0xff,0xd8,0xff,0xdb]),extent:{minX:499865,minY:4499860,maxX:500165,maxY:4500160},widthPx:1200,heightPx:1200,source:ok},terrain:{grid:big,source:ok,productName:'MDT05',resolutionM:5}};};
+
+test('entorno urbano: 1.1.0 con edificios, calles y acceso en el plano del modelo; terreno y ortofoto ampliados',()=>{
+ const st=site(37),u=urbanFixture(),r=S.build({site:st,session,urban:u});assert.equal(r.status,'ready');const d=r.doc;
+ assert.equal(d.version,S.URBAN_VERSION);assert.equal(d.terrain.coverage,'urban-context');assert.equal(d.terrain.cols,3);assert.equal(r.files.get(S.ORTHO),u.orthophoto.bytes,'la ortofoto ampliada sustituye a la de la parcela');
+ assert.equal(d.orthophoto.widthPx,1200);
+ const b=d.urban.buildings[0],m=C.parcelToModel(st,{x:25000,y:-5000});near(b.ringPlanMm[0][0],Math.round(m.x),1);near(b.ringPlanMm[0][1],Math.round(m.y),1);
+ assert.equal(b.roofUv.length,4);assert.ok(b.roofUv.every(([uu,vv])=>uu>=0&&uu<=1&&vv>=0&&vv<=1));
+ assert.equal(d.access.streetName,'Carrer Nord');assert.equal(d.access.roadWidthM,6.5);assert.equal(d.access.distanceToSiteM,20);
+ const sp=C.parcelToModel(st,{x:0,y:-20000});near(d.access.streetPointPlanMm[0],Math.round(sp.x),1);near(d.access.streetPointPlanMm[1],Math.round(sp.y),1);
+ assert.deepEqual(d.attributions,['Sistema Cartográfico Nacional',U.ATTRIBUTION]);assert.equal(d.layers.urban.canExport,true);
+ const json=new TextDecoder().decode(r.files.get(S.FILE));for(const v of ['1907401VK4810H','500015','4500010','499865','x-urban-context','parcelKey'])assert.equal(json.includes(v),false,v);});
+
+test('sin entorno urbano el documento es exactamente el 1.0.0 de siempre',()=>{
+ const a=S.build({site:site(37),session}),b=S.build({site:site(37),session,urban:null});
+ assert.equal(a.doc.version,'1.0.0');assert.equal(a.doc.urban,undefined);assert.equal(a.doc.access,undefined);assert.equal(a.doc.terrain.coverage,'parcel');
+ assert.deepEqual(new TextDecoder().decode(a.files.get(S.FILE)),new TextDecoder().decode(b.files.get(S.FILE)));});
+
+test('entorno urbano incompleto o sin licencia: dice qué falta y no exporta',()=>{
+ const u=urbanFixture();
+ assert.deepEqual(S.build({site:site(),session,urban:{...u,terrain:null}}).missing,['urban.terrain']);
+ assert.deepEqual(S.build({site:site(),session,urban:{...u,orthophoto:{...u.orthophoto,bytes:null}}}).missing,['urban.orthophoto']);
+ assert.deepEqual(S.build({site:site(),session,urban:{...u,model:null}}).missing,['urban.model']);
+ assert.ok(S.build({site:site(),session,urban:{...u,source:{...u.source,attribution:''}}}).missing.includes('urban.licence:missing-attribution'));
+ // sin colocación sigue faltando lo de siempre
+ assert.ok(S.build({site:{parcel,northOffsetDeg:0},session,urban:u}).missing.includes('buildingPlacement.horizontal'));});

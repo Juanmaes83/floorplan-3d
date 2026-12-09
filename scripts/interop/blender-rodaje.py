@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve()
 _spec = importlib.util.spec_from_file_location("rubik_render", next(p for p in (HERE.with_name("blender-scene-render.py"), HERE.with_name("rubik_blender_render.py")) if p.exists()))
 R = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(R)
 PKG = [None]  # carpeta del ZIP (la usa «Desde el paisaje» para el entorno)
+CAMARA = {"fija": None, "guardar": None}  # «Desde el paisaje»: reproducir/guardar la cámara exacta por fotograma (comparación A/B)
 PROFILES = {"revision": {"res": "1280x720", "samples": 16}, "entrega1440": {"res": "2560x1440", "samples": 32}, "entrega4k": {"res": "3840x2160", "samples": 24}}
 
 def arg(n, d=None):
@@ -1080,7 +1081,7 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     declared.append("Pieza a pieza: piezas reales del ZIP caen (huecos 0,9 m, muebles 1,2 m) y encajan sobre su huella; órbita alta continua; sin entrada al interior (techo y luminarias fuera)") if PIEZA else declared.append(f"estancia final «{labels.get(room['id'], room['id'])}» (reconocible en la planta): descenso dentro de ella y giro lento a 1,4 m")
     return lambda f: (at(f, 1), at(f, 2))
 
-def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"):
+def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real", calle=None, urbano=False):
     """«Desde el paisaje»: rótulo fijo en pantalla durante todo el vídeo que identifica la vivienda como FICTICIA sobre su entorno
     (real o sintético, según la fuente del ZIP) y lleva la atribución obligatoria del terreno y la ortofoto.
     C3.3 (04/12): el rótulo iba a 1 m delante de la cámara y, junto a una entrada en rincón, el muro lateral (a 0,55 m) tapaba
@@ -1107,8 +1108,9 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"
     # fondo medido sobre el texto ya compuesto y más opaco, y las líneas apiladas desde el borde inferior para que nada se corte.
     X0, ANCHO, PAD, HUECO, Y = -.46, .92, .008, .006, -.28125 + .024   # unidades: ancho del fotograma = 1; Y es el borde inferior
     atr = " · ".join(attributions)                                           # sin repetir «Terreno y ortofoto» si la fuente ya lo dice
-    atr = (atr if atr.lower().startswith("terreno y ortofoto") else "Terreno y ortofoto: " + atr) if atr else ""
-    lineas = [(atr, .019), (lema, .024)]
+    if urbano: atr = ("Terreno, ortofoto, calles y edificios vecinos: " + atr) if atr else ""   # incluye © colaboradores de OpenStreetMap
+    else: atr = (atr if atr.lower().startswith("terreno y ortofoto") else "Terreno y ortofoto: " + atr) if atr else ""
+    lineas = [(atr, .019), (lema, .024)] + ([(f"Llegada por {calle}", .024)] if calle else [])
     medidas = []
     for body, size in lineas:
         if not body: continue
@@ -1220,15 +1222,98 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
         for f in range(nframes): TAB[1][f] = TAB[1][f] + V((0, 0, eleva[f]))
         dmin = min((d for d in (EB.find_nearest(TAB[1][f])[3] for f in range(S["door"][0])) if d is not None), default=99.0) if EB else 99.0
         return K, TAB, eleva, dmin
+    def calle(acc, sg=0):
+        """Llegada POR LA CALLE elegida en RUBIK (entorno urbano, rubik-entorno.json › access): plano aéreo sobre el barrio con la
+        vivienda al fondo, descenso al principio de la calle y recorrido a la altura de los ojos (1,7 m sobre el terreno real) hasta el
+        punto de la calle más cercano a la PUERTA; después, acceso, puerta e interior como siempre. Mismas curvas monótonas por eje
+        (PCHIP) y la misma garantía de altura sobre el terreno fuera de la huella."""
+        pts = [R.to_blender(x, y, origin, 0) for x, y in acc["pathPlanMm"]]
+        cum = [0.0]
+        for a, b in zip(pts, pts[1:]): cum.append(cum[-1] + (b - a).to_2d().length)
+        def en(s_):
+            s_ = max(0.0, min(cum[-1], s_)); i = max(0, min(len(pts) - 2, next((k for k in range(len(pts) - 1) if s_ <= cum[k + 1]), len(pts) - 2)))
+            t = (s_ - cum[i]) / max(1e-9, cum[i + 1] - cum[i]); return pts[i].lerp(pts[i + 1], t)
+        # punto de la calle más cercano a la puerta (la calle puede seguir más allá)
+        best = (1e18, cum[-1])
+        for i in range(len(pts) - 1):
+            a, b = pts[i].to_2d(), pts[i + 1].to_2d(); ab = b - a; L2 = ab.length_squared
+            t = max(0.0, min(1.0, (door.to_2d() - a).dot(ab) / L2)) if L2 else 0.0; q = a + ab * t; d = (door.to_2d() - q).length
+            if d < best[0]: best = (d, cum[i] + (cum[i + 1] - cum[i]) * t)
+        s_fin = best[1] if best[1] >= 15 else cum[-1]; s_ini = max(0.0, s_fin - 55.0); L = s_fin - s_ini
+        SP, ST = en(s_fin), en(s_ini); dir_in = (SP - ST).to_2d(); dir_in = dir_in.normalized() if dir_in.length > 1e-6 else out.to_2d() * -1
+        d3 = V((dir_in.x, dir_in.y, 0)); Z = lambda z: V((0, 0, z))
+        fS0, fS1 = S["site"]; fA0, fA1 = S["approach"]
+        k0 = ST - d3 * 35 + Z(ground(ST) or 0) + Z(58); k1 = ST - d3 * 6 + Z(ground(ST) or 0) + Z(12)
+        mira = lambda s_: en(min(s_fin, s_ + 20)) + Z((ground(en(min(s_fin, s_ + 20))) or 0) + 1.5)
+        K = [(0, k0, ctr, 28), (fS1, k1, mira(s_ini + 5), 30)]
+        # Paseo por la calle hasta el 60 % del tramo «approach»; la mirada empieza a volverse hacia la puerta en la segunda mitad
+        # del paseo y termina de hacerlo en la clave de acceso (giro repartido en ~4 s, sin latigazo).
+        fW = fA0 + .6 * (fA1 - fA0)
+        # La mirada se interpola en DIRECCIÓN (slerp) y a distancia fija: interpolar el punto mirado hacía que, al volverse hacia la
+        # puerta, el objetivo pasara junto a la cámara (giro de 132°/s medido en la primera prueba).
+        fG = fS1 + .35 * (fA1 - fS1)   # empieza a volverse hacia la puerta; termina en la clave de acceso (fA1): giro ≈ 30°/s como máximo
+        ease = lambda x: (lambda c: c * c * (3 - 2 * c))(max(0.0, min(1.0, x)))
+        for fr in [i / 8 for i in range(9)]:
+            s_ = s_ini + L * fr; f = int(round(fS1 + (fW - fS1) * (.2 + .8 * fr))); cam = eye(en(s_), 1.7)
+            # dirección de la calle por su tangente (al final del tramo «20 m más adelante» coincide con la propia cámara)
+            tg = (en(min(cum[-1], s_ + 3)) - en(max(0.0, s_ - 3))).to_2d(); tg = tg.normalized() if tg.length > 1e-6 else dir_in
+            d0 = V((tg.x, tg.y, -.05)).normalized(); d1 = (tdoor + Z(.6) - cam).normalized()
+            K.append((f, cam, cam + d0.slerp(d1, ease((f - fG) / max(1.0, fA1 - fG))) * 12.0, 30 - 3 * fr))
+        # Clave de acceso delante de la puerta (como el acercamiento de siempre), desplazada a un lado si hace falta holgura.
+        dacc = min(9.0, max(4.0, .6 * best[0]))
+        K += [(fA1, eye(door + out * dacc + side * (sg * 1.5), 1.7), tdoor + Z(.6), 26),
+              (S["access"][1], eye(door + out * 2.4, 1.6), tdoor, 24), (S["door"][1], thr, tin, 20), (nframes - 1, inside, tin + side * 2.5, 18)]
+        K2 = []
+        for k in K:
+            if not K2 or k[0] > K2[-1][0]: K2.append(k)
+        K = K2; ts = [k[0] for k in K]
+        curva = {idx: [pchip(ts, [k[idx][j] for k in K]) for j in range(3)] for idx in (1, 2)}
+        TAB = {idx: [V([c(f) for c in curva[idx]]) for f in range(nframes)] for idx in (1, 2)}
+        # Mirada suavizada en DIRECCIÓN (media de vectores unitarios, ±24 fotogramas) entre el fin del plano aéreo y la clave de
+        # acceso: el giro de la calle hacia la puerta se reparte y no supera ~30°/s aunque la puerta esté cerca de la esquina.
+        W = 24; dirs = [(TAB[2][f] - TAB[1][f]).normalized() for f in range(nframes)]; dist = [(TAB[2][f] - TAB[1][f]).length for f in range(nframes)]
+        for f in range(fS1 + 1, fA1):
+            acc_v = V((0, 0, 0)); n = 0
+            w = min(W, f - fS1, fA1 - f)   # ventana simétrica que se estrecha en los extremos: continuidad con los planos vecinos
+            for g in range(f - w, f + w + 1): acc_v += dirs[g]; n += 1
+            if acc_v.length > 1e-6: TAB[2][f] = TAB[1][f] + acc_v.normalized() * dist[f]
+        falta = []
+        for f in range(nframes):
+            p = TAB[1][f]; g = ground(p) if fuera_huella(p) else None
+            falta.append(max(0.0, g + MIN_TERRENO - p.z) if g is not None else 0.0)
+        mx = [max(falta[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
+        eleva = [sum(mx[max(0, f - VENT):f + VENT + 1]) / len(mx[max(0, f - VENT):f + VENT + 1]) for f in range(nframes)]
+        for f in range(nframes): TAB[1][f] = TAB[1][f] + V((0, 0, eleva[f]))
+        dmin = min((d for d in (EB.find_nearest(TAB[1][f])[3] for f in range(S["door"][0])) if d is not None), default=99.0) if EB else 99.0
+        # holgura a los EDIFICIOS VECINOS (OpenStreetMap): la cámara no debe atravesarlos
+        NV, NF = [], []
+        for o in bpy.data.objects:
+            if o.type == "MESH" and o.get("rubik_role") in ("site-building", "site-barrier"):
+                ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = ev.matrix_world; n0 = len(NV)
+                NV.extend(mw @ v.co for v in me.vertices); NF.extend([n0 + j for j in q.vertices] for q in me.polygons); ev.to_mesh_clear()
+        NB = BVHTree.FromPolygons(NV, NF) if NF else None
+        dvec = [NB.find_nearest(TAB[1][f])[3] for f in range(nframes)] if NB else []
+        dvec = [d for d in dvec if d is not None]
+        cara = (door - SP).to_2d(); frente = cara.length < 1e-6 or out.to_2d().dot(cara) <= 0
+        return {"K": K, "TAB": TAB, "eleva": eleva, "dmin": dmin, "dminVecinos": min(dvec) if dvec else None, "calle": acc.get("streetName"), "longitud": round(L, 1),
+                "puertaAlCalle": round(best[0], 1), "puertaMiraALaCalle": frente}
     # Trayectoria (C3.3, 04/12; reproducción de Codex sobre fa9b2127: 60 fotogramas bajo el terreno, 278–337, mínimo −1,041 m):
     # Catmull-Rom tomaba en «acc» la tangente hacia «far1» (34 m más alto) y se hundía entre «acc» y «near», que están a la altura
     # de los ojos. Ahora cada eje se interpola con un cúbico monótono (Fritsch–Carlson, sin rebasar las claves vecinas; tangente
     # nula en los extremos = arranque y llegada suaves) y, fuera de la huella del edificio, se garantiza por fotograma una
     # altura mínima sobre la malla de terreno. La elevación necesaria se suaviza (máximo móvil y media móvil de ±12 fotogramas),
     # de modo que nunca queda por debajo del mínimo y no introduce quiebros.
-    cands = {sg: trayectoria(sg) for sg in (1, -1, 0)}
-    sg = 1 if cands[1][3] >= 1.0 else max(cands, key=lambda k: cands[k][3])
-    K, TAB, eleva, dmin_edif = cands[sg]
+    ACC = info.get("access") if info.get("urban") else None
+    CALLE = None
+    if ACC and len(ACC.get("pathPlanMm") or []) >= 2:   # misma regla de holgura que el acercamiento de siempre: centrado si guarda 1 m
+        cc = {k: calle(ACC, k) for k in (0, 1, -1)}
+        CALLE = cc[0] if cc[0]["dmin"] >= 1.0 else max(cc.values(), key=lambda c: c["dmin"])
+    if CALLE:
+        K, TAB, eleva, dmin_edif = CALLE["K"], CALLE["TAB"], CALLE["eleva"], CALLE["dmin"]; sg = 0; cands = {0: (K, TAB, eleva, dmin_edif)}
+    else:
+        cands = {sg: trayectoria(sg) for sg in (1, -1, 0)}
+        sg = 1 if cands[1][3] >= 1.0 else max(cands, key=lambda k: cands[k][3])
+        K, TAB, eleva, dmin_edif = cands[sg]
     # Encuadre aéreo sin el BORDE DE LA MALLA (C3.3, 04/12; relevo 39f489f5): las claves aéreas estaban a ~100 m del centro y
     # 75 m de altura, fuera de la malla de terreno (parcela de 140 m en el emplazamiento sintético): en el plano inicial y en todo
     # el descenso se veía su borde contra el fondo. (1) Las dos claves aéreas conservan su acimut; se elige el cabeceo (hasta 46°,
@@ -1289,9 +1374,13 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
                     break
                 D *= .97
         return (p0, cab0, D0, None) if mejor is None else (mejor[2], cab0, D0, mejor)
-    a0, a1 = clave_aerea(0), clave_aerea(1)
-    K, TAB, eleva, dmin_edif = trayectoria(sg, (a0[0], a1[0]))
-    f_aire = S["approach"][1]; incl = [0.0] * nframes; resto = []
+    if CALLE:   # por la calle: la corrección de encuadre solo en el plano aéreo; a la altura de los ojos el horizonte es el faldón
+        a0 = a1 = None; f_aire = S["site"][1]
+    else:
+        a0, a1 = clave_aerea(0), clave_aerea(1)
+        K, TAB, eleva, dmin_edif = trayectoria(sg, (a0[0], a1[0]))
+        f_aire = S["approach"][1]
+    incl = [0.0] * nframes; resto = []
     def girar(loc, look, deg):
         v = look - loc; hz = V((v.x, v.y, 0)); L = v.length; cab = math.atan2(-v.z, hz.length) + math.radians(deg)
         return loc + (hz.normalized() * math.cos(cab) - V((0, 0, 1)) * math.sin(cab)) * L
@@ -1314,7 +1403,7 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     lente = lambda f: next((K[k][3] + (K[k + 1][3] - K[k][3]) * (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]) for k in range(len(K) - 1) if K[k][0] <= f <= K[k + 1][0]), K[-1][3])
     resto = [f for f in range(f_aire + 1) if fuera_de_malla(TAB[1][f], TAB[2][f], lente(f))]  # comprobación sobre las poses finales
     ENC_ACC = [f for f in range(f_aire + 1, nframes) if incl_s[f] > 1e-4]
-    ENCUADRE = {"necesarios": [nec[0], nec[-1]] if nec else None, "claves": [(round(a[2], 1), round(a[1], 1), None if a[3] is None else round(a[3][0], 1), None if a[3] is None else a[3][1]) for a in (a0, a1)],
+    ENCUADRE = {"necesarios": [nec[0], nec[-1]] if nec else None, "claves": [(round(a[2], 1), round(a[1], 1), None if a[3] is None else round(a[3][0], 1), None if a[3] is None else a[3][1]) for a in (a0, a1)] if not CALLE else [],
                 "inclinados": sum(1 for v in incl_s if v > 1e-4), "inclMax": max(incl_s), "resto": resto}
     def at(f, idx):
         if idx < 3: return TAB[idx][max(0, min(nframes - 1, int(round(f))))].copy()
@@ -1322,22 +1411,40 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
             if K[k][0] <= f <= K[k + 1][0]:
                 t = (f - K[k][0]) / max(1, K[k + 1][0] - K[k][0]); return K[k][3] + (K[k + 1][3] - K[k][3]) * t
         return K[-1][3]
+    if CAMARA["fija"]:   # comparación A/B: la MISMA cámara (posición, mirada y objetivo por fotograma) que otro rodaje
+        CJ = CAMARA["fija"]
+        if CJ.get("frames") is None or len(CJ["frames"]) != nframes: raise SystemExit("--camara: el archivo no tiene los mismos fotogramas que este guion")
+        def at(f, idx):
+            k = CJ["frames"][max(0, min(nframes - 1, int(round(f))))]
+            return V(k["loc"]) if idx == 1 else V(k["look"]) if idx == 2 else k["lens"]
+        declared.append(f"cámara REPRODUCIDA fotograma a fotograma de otro rodaje (sha256 {CJ.get('_sha256', '')[:12]}…): misma posición, mirada y objetivo")
     for f in range(0, nframes, 6): cd.lens = at(f, 3); cd.keyframe_insert("lens", frame=f)
-    cd.clip_start = .05; cd.clip_end = diag * 60
+    cd.clip_start = .05; cd.clip_end = max(diag * 60, 2500.0 if CALLE else 0)
+    if CAMARA["guardar"]:
+        Path(CAMARA["guardar"]).write_text(json.dumps({"format": "rubik-sota.camara-rodaje", "version": "1.0.0", "frames": [
+            {"loc": [round(c, 5) for c in at(f, 1)], "look": [round(c, 5) for c in at(f, 2)], "lens": round(at(f, 3), 5)} for f in range(nframes)]}))
     fuente = lambda k: (json.loads(terr.get(k) or "null") or {}) if terr else {}
     sint = any("sintétic" in str(fuente(k).get("sourceName", "")).lower() or str(fuente(k).get("providerId", "")).endswith("sintetico")
                for k in ("rubik_source_terrain", "rubik_source_orthophoto"))
-    rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared, "sintético" if sint else "real")
+    rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared, "sintético" if sint else "real",
+                    calle=(CALLE or {}).get("calle") if CALLE else None, urbano=bool(info.get("urban")))
     alt = [(f, TAB[1][f].z - g) for f in range(nframes) for g in [ground(TAB[1][f])] if g is not None and fuera_huella(TAB[1][f])]
     bajo = [f for f, a in alt if a < 0.4]; elevados = [f for f in range(nframes) if eleva[f] > 1e-4]
     sc.render.use_persistent_data = True
     declared.append(f"Desde el paisaje: terreno «{fuente('rubik_source_terrain').get('sourceName') or 'del ZIP'}» y ortofoto «{fuente('rubik_source_orthophoto').get('sourceName') or 'del ZIP'}» del ZIP ({info['vertices']} vértices, cotas {info['zMin']:.1f}–{info['zMax']:.1f} m sobre la cota cero del modelo); atribución: {' · '.join(info['attributions'])}")
     declared.append(f"puerta real del modelo «{ent['openingId']}» ({ent['widthMm']} × {ent['heightMm']} mm), cruzada entre los tramos «door» e «inside»; altura sobre la malla de terreno fuera de la huella: mínima {min((a for _, a in alt), default=float('nan')):.2f} m (garantía {MIN_TERRENO} m), {len(elevados)} fotogramas elevados hasta {max(eleva):.2f} m; fotogramas a menos de 0,4 m del terreno: {len(bajo)}; sin terreno debajo: {nframes - len([1 for f in range(nframes) if not fuera_huella(TAB[1][f]) or ground(TAB[1][f]) is not None])}")
     nom = {1: "a la izquierda de la puerta mirando desde fuera", -1: "a la derecha de la puerta mirando desde fuera", 0: "en el eje de la puerta"}
-    declared.append(f"acceso {nom[sg]}: distancia mínima de la cámara al edificio antes del tramo «door» {dmin_edif:.2f} m (alternativas: " + ", ".join(f"{nom[k]} {cands[k][3]:.2f} m" for k in cands if k != sg) + ")")
+    if CALLE:
+        u = info["urban"]
+        declared.append(f"entorno urbano (OpenStreetMap): {u['edificios']} edificios vecinos (alturas: {u['alturas']}; {u['edificiosFueraDeMalla']} fuera de la malla, omitidos), {u['calles']} calles, {u['muros']} tramos de muro/valla; faldón de suelo más allá de la malla")
+        declared.append(f"llegada por la calle «{CALLE['calle']}»: {CALLE['longitud']} m a 1,7 m sobre el terreno hasta el punto de la calle a {CALLE['puertaAlCalle']} m de la puerta"
+                        + ("" if CALLE["puertaMiraALaCalle"] else " · AVISO: la puerta no mira a la calle (el tramo de acceso rodea la vivienda)")
+                        + f"; distancia mínima de la cámara al edificio antes de «door» {dmin_edif:.2f} m; a los edificios vecinos {CALLE['dminVecinos'] if CALLE['dminVecinos'] is None else round(CALLE['dminVecinos'], 2)} m")
+    else:
+        declared.append(f"acceso {nom[sg]}: distancia mínima de la cámara al edificio antes del tramo «door» {dmin_edif:.2f} m (alternativas: " + ", ".join(f"{nom[k]} {cands[k][3]:.2f} m" for k in cands if k != sg) + ")")
     clave = lambda c, que: (f"{que} a {c[2]} m del centro con cabeceo {c[3]}° (antes {c[0]} m y {c[1]}°)" if c[2] is not None
                             else f"{que} sin cambios ({c[0]} m, {c[1]}°: {'sin malla de terreno' if TB is None else 'ninguna distancia deja todo el encuadre sobre la malla'})")
-    declared.append(f"encuadre aéreo sobre la malla de terreno: {clave(ENCUADRE['claves'][0], 'clave inicial')}, "
+    if not CALLE: declared.append(f"encuadre aéreo sobre la malla de terreno: {clave(ENCUADRE['claves'][0], 'clave inicial')}, "
                     f"{clave(ENCUADRE['claves'][1], 'clave de fin de «site»')}; mirada inclinada hacia abajo en {ENCUADRE['inclinados']} fotogramas "
                     f"(hasta {ENCUADRE['inclMax']:.1f}°; necesaria en {ENCUADRE['necesarios']}); fotogramas del vuelo que aún ven fuera de la malla: {len(ENCUADRE['resto'])}"
                     + (f" ({ENCUADRE['resto'][0]}–{ENCUADRE['resto'][-1]}; rejilla con rayos rasantes y silueta exacta del terreno)" if ENCUADRE["resto"] else " (rejilla con rayos rasantes y silueta exacta del terreno)")
@@ -1354,6 +1461,10 @@ def main():
             i += 1 if a[i] in ("--still", "--preflight", "--fetch", "--sin-materiales", "--con-guion", "--muestra") else 2; continue
         pos.append(a[i]); i += 1
     prep, pkg, out = (Path(p).resolve() for p in pos[:3]); PKG[0] = str(pkg)
+    if arg("--camara"):
+        cp = Path(arg("--camara")).resolve(); CAMARA["fija"] = json.loads(cp.read_bytes()); CAMARA["fija"]["_sha256"] = hashlib.sha256(cp.read_bytes()).hexdigest()
+        if CAMARA["fija"].get("format") != "rubik-sota.camara-rodaje": raise SystemExit("--camara: formato inesperado")
+    if arg("--camara-guardar"): CAMARA["guardar"] = str(Path(arg("--camara-guardar")).resolve())
     # «Tu proyecto cobra vida»: el guion elegido en RUBIK › Entregar › Vídeo (rubik-pelicula-guion.json en el ZIP) manda sobre
     # efecto, planos, fotogramas y perfil. Sin guion, el kit funciona como siempre.
     GUION = None; gp = arg("--guion") or (str(Path(pos[1]).resolve() / "rubik-pelicula-guion.json") if flag("--con-guion") else None)

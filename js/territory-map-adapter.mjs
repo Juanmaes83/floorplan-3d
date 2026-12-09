@@ -17,6 +17,15 @@ export function parcelPoint(sourceCrs, point, project) {
   return [lng, lat];
 }
 
+// Inverse of parcelPoint: WGS84 [lng, lat] → source CRS [x, y] (urban context: OpenStreetMap nodes into the parcel frame).
+export function sourcePoint(sourceCrs, lngLat, project) {
+  const projection = projections[sourceCrs];
+  if (!projection) throw Error('Unsupported parcel CRS');
+  const [x, y] = project('EPSG:4326', projection, lngLat);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) throw Error('Invalid source position');
+  return [x, y];
+}
+
 let projectionReady;
 export function loadProjection() {
   projectionReady ||= Promise.resolve(window.proj4 || loadAsset('../vendor/proj4/proj4.js', 'script'))
