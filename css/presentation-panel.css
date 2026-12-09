@@ -176,3 +176,7 @@
  #presentationOverlay .presentation-story-caption{height:2.7em;font-size:12px}
 }
 @media (pointer:coarse){#presentationOverlay .btn{min-height:44px}#presentationOverlay .presentation-arrow{width:44px;min-width:44px}}
+
+/* Notifications during the presentation: centred just under the header, never over the header or the bottom bar. */
+html body.presenting #toast{top:calc(var(--pres-head,60px) + 8px);bottom:auto;left:50%;max-width:min(560px,calc(100vw - 24px));transform:translate(-50%,-8px)}
+html body.presenting #toast.show{transform:translate(-50%,0)}

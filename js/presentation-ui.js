@@ -180,7 +180,7 @@
  }
  addEventListener('floorplan-tour-video-state',e=>{video={...video,...(e.detail||{})};if(!video.state)video={state:'',fraction:0,stop:null};drawVideo();});
  // The bar's height decides the free region of the camera and where the menus open: measured, never assumed.
- const sizes=new ResizeObserver(()=>{overlay.style.setProperty('--pres-head',Math.round(top.getBoundingClientRect().height)+'px');overlay.style.setProperty('--pres-dock',Math.round(dock.getBoundingClientRect().height)+'px');
+ const sizes=new ResizeObserver(()=>{const head=Math.round(top.getBoundingClientRect().height)+'px';overlay.style.setProperty('--pres-head',head);document.documentElement.style.setProperty('--pres-head',head);/* the notification (#toast) sits under the header */overlay.style.setProperty('--pres-dock',Math.round(dock.getBoundingClientRect().height)+'px');
   if(lens||openPanels().length)updateLens();});
  sizes.observe(top);sizes.observe(dock);sizes.observe(body);sizes.observe(stopMenu);
  let plan=null,entry=null,sceneState=null,index=0,epoch=0,movement=0,resizeSettle=null,active=false,pendingStart=null,returnFocus=null,stopping=false,visited=new Set();

@@ -66,7 +66,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
  const capture=page.locator('#presentationCapture'),expected=await page.evaluate(()=>View3D.shotSize({size:'1280',aspect:'view'}));
  assert.equal(await capture.textContent(),`Guardar PNG ${expected.width}×${expected.height}`);
- const rect=await capture.boundingBox();assert.ok(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width&&rect.y+rect.height<=viewport.height,`${size} capture visible`);
+ await PP.reveal(page,capture);const rect=await capture.boundingBox();await PP.closeMenus(page);assert.ok(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width&&rect.y+rect.height<=viewport.height,`${size} capture visible`);
  const viewState=()=>page.evaluate(()=>({scene:View3D.presentationInspect(),canvas:View3D.canvasState,stop:document.querySelector('.presentation-status').textContent}));
  const stable=v=>JSON.parse(JSON.stringify(v,(_,x)=>typeof x==='number'?Math.round(x*1e8)/1e8:x));
  const general=await viewState(),generalPng=await presentationPng(page);assert.deepEqual(stable(await viewState()),stable(general));
