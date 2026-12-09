@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { test } = require('node:test');
 const playwright = require('playwright');
+const PP = require('./presentation-panel.cjs'); // abre «Más» cuando el control vive allí
 
 const viewports = [[1440,900],[1366,768],[768,1024],[390,844],[360,800],[844,390]];
 const options = ['presentationStoryOption','presentationSectionOption','presentationVisitOption','presentationElevationOption'];
@@ -90,10 +91,11 @@ module.exports = ({ getBrowser, getOrigin }) => {
       const observer=new MutationObserver(()=>{
         if(overlay.dataset.story!=='playing')return;
         observer.disconnect();
+        // The reason is reached with the keyboard (Tab from «Vídeo»): focused, it is shown under the header, unobscured.
+        hint.focus();
         const box=hint.getBoundingClientRect();
         const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
         const buttonVisible=document.getElementById('presentationVideo').getClientRects().length!==0;
-        hint.focus();
         window.recordingDuringStory={
           buttonVisible,buttonBlocked:document.getElementById('presentationVideo').getAttribute('aria-disabled')==='true',role:hint.getAttribute('role'),text:hint.textContent,
           keyboard:hint.tabIndex===0&&document.activeElement===hint,
@@ -191,14 +193,14 @@ module.exports = ({ getBrowser, getOrigin }) => {
     });
     const resumeMove=()=>page.evaluate(()=>window.releaseVideoTestMove());
     await holdNextMove();
-    await page.locator('.presentation-nav button').last().click();
+    await page.locator('#presentationNext').click(); // › en la barra inferior
     await activeBlock('Espera a que la cámara');
     await resumeMove();
     await settled(page);await assertReachable(page);
     await holdNextMove();
-    await page.locator('#presentationBatch').click();
+    await PP.click(page,'#presentationBatch');
     await activeBlock('Espera a que termine el lote');
-    await page.locator('#presentationBatchCancel').click();
+    await PP.click(page,'#presentationBatchCancel');
     await resumeMove();
     await page.waitForFunction(()=>document.getElementById('presentationVideo').getAttribute('aria-disabled')==='false');
     await video(page).click();

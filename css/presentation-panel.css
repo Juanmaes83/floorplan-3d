@@ -41,7 +41,7 @@
 #presentationOverlay #presentationVideoAvailability{position:absolute;top:calc(100% + 10px);right:0;width:max-content;max-width:min(300px,80vw);margin:0;padding:8px 10px;
  border:1px solid var(--line);border-radius:8px;background:var(--pres-panel);box-shadow:var(--pres-shadow);font-size:12px;line-height:1.35;white-space:normal;
  clip-path:inset(50%);height:1px;overflow:hidden;opacity:0;pointer-events:none}
-#presentationOverlay #presentationVideoAvailability.is-flash:not(:empty){clip-path:none;height:auto;overflow:visible;opacity:1}
+#presentationOverlay #presentationVideoAvailability:is(.is-flash,:focus):not(:empty){clip-path:none;height:auto;overflow:visible;opacity:1}
 
 /* ---------- Lienzo: el plano pequeño se pliega desde su botón ---------- */
 #presentationOverlay .presentation-minimap{top:calc(var(--pres-head,60px) + 10px);left:12px;z-index:3;width:min(220px,calc(100% - 24px));padding:6px}
