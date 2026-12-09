@@ -300,9 +300,10 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
 ## 8. Límites y puntos de contacto
 
 - Las aceras son **orientativas**: OSM rara vez trae su anchura real. Se ponen 1,8 m en las calzadas con tráfico y nunca dentro de edificios ni del proyecto. Si en el emplazamiento real la ortofoto muestra otra cosa (aparcamiento en batería, calle sin acera), se verá en el par privado. La opción `--suelo modelo` sigue disponible.
+- La senda de acceso es **inferida** (no hay dato del camino real): forma de L, losetas de la acera y 1,2 m de ancho. Si la parcela real tiene otro acceso (rampa de garaje, escalera, cancela), la senda no lo sabe. Sin recorrido libre no se pone.
 - La grava y el césped se deciden por el color de la ortofoto. Una cubierta verde o una piscina reciben grano de césped u hormigón. Es un efecto leve, porque el cociente de luminancia no cambia el color.
 - El reparto `clase_suelo` en Python es la referencia del material de nodos. Si se cambian los umbrales, hay que cambiarlos en los dos sitios (`detalle_terreno`).
-- **Contacto con la cuenta A/B y con Codex.** Este corte toca `blender-entorno.py`, `blender-rodaje.py` (`suelo_cercano`, `es_sintetico` y la llamada a `EN.importar`) y `rodaje-recursos.json`. La rama `claude/paisaje-entorno-urbano` no ha tocado esos archivos desde la base, así que la integración es directa.
+- **Contacto con la cuenta A/B y con Codex.** El segundo corte (§6c) solo toca `blender-entorno.py`, sus pruebas y el workflow 8C-D; la cuenta A/B conserva su rodaje y su kit. El primer corte toca `blender-entorno.py`, `blender-rodaje.py` (`suelo_cercano`, `es_sintetico` y la llamada a `EN.importar`) y `rodaje-recursos.json`. La rama `claude/paisaje-entorno-urbano` no ha tocado esos archivos desde la base, así que la integración es directa.
 
 ## 9. Publicación y reanudación
 
@@ -322,7 +323,11 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
   4. Preparar con `rubik_blender_prepare.py -- . escena-preparada`.
   5. Ejecutar `CAMARA=camara-B.json PROF=revision FR="60 200 263" bash comparar.sh`. La primera ejecución lleva `--fetch`.
   6. Las huellas de los seis fotogramas están en `medidas-reales.json`.
+- **Segundo corte (§6c):** `be442d9c54daa95f5cb4a75969d688de6f4280cd` (árbol `56f57694e32dac772f1c47123189c5aaed4e35bc`), sobre `5e3e1f8c`. Código, pruebas, láminas del banco sintético y medidas. Este relevo va en el commit siguiente, que solo cambia este README.
+  - Preview del commit: `https://floorplan-3d-b5e9z4fym-juanma-espinosas-projects.vercel.app` (Vercel READY, construida desde `be442d9c`).
+  - CI: *Point 8C-D terrain context* en verde sobre `be442d9c` ([run 48373497379](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48373497379)), con `paisaje-esquinas`.
+- **Reanudar el segundo corte en el emplazamiento real (pendiente):** mismos pasos que los pares reales de arriba, instalando el kit de `be442d9c`. Revisar los cuatro puntos de §6c y añadir las medidas a `medidas-reales.json`. Las láminas siguen siendo privadas.
 - **Siguiente acción:**
-  1. Codex y Juanma revisan los tres pares privados.
-  2. Si compensa, se corrigen las esquinas de los cruces, el vado y acceso y el tono de la acera (§6) antes de cualquier rodaje completo con `--suelo pbr`.
-  3. La decisión del rodaje completo es suya.
+  1. La cuenta que tiene `urbano.zip` y `camara-B.json` repite f60, f200 y f263 con el kit de `be442d9c` y los entrega en privado.
+  2. Codex y Juanma revisan esos pares. La decisión de un rodaje completo con `--suelo pbr` es suya.
+  3. La película desde RUBIK sigue en cola hasta que Codex fije el SHA y el árbol de la base integrada.
