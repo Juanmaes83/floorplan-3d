@@ -1,0 +1,1231 @@
+{
+ "dev": "escritorio",
+ "lang": "es",
+ "errors": [],
+ "home": [
+  {
+   "id": "import",
+   "cat": "imaginar",
+   "name": "Subir y calibrar tu plano",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "variants",
+   "cat": "disenar",
+   "name": "Comparar propuestas",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "building",
+   "cat": "disenar",
+   "name": "Viviendas de dos plantas",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "furnish",
+   "cat": "disenar",
+   "name": "Amueblar y elegir acabados",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "room-type",
+   "cat": "disenar",
+   "name": "Sugerir el tipo de estancia e intercambiar usos",
+   "state": "En validación",
+   "action": "Sin acceso aún"
+  },
+  {
+   "id": "catalogs",
+   "cat": "disenar",
+   "name": "Mis catálogos",
+   "state": "Piloto",
+   "action": "Abrir"
+  },
+  {
+   "id": "analyze",
+   "cat": "construir",
+   "name": "Orientación, sol y emplazamiento",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "budget",
+   "cat": "construir",
+   "name": "Mediciones y presupuesto",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "construction-plan",
+   "cat": "construir",
+   "name": "Plan de obra y Gantt",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "evolution-4d",
+   "cat": "construir",
+   "name": "Evolución de obra en 3D (4D)",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "catalog-budget",
+   "cat": "construir",
+   "name": "Tus fichas en Presupuestar",
+   "state": "Piloto",
+   "action": "Abrir"
+  },
+  {
+   "id": "presentation",
+   "cat": "presentar",
+   "name": "Presentación 3D guiada",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "render-ai",
+   "cat": "presentar",
+   "name": "Render IA fotorrealista",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "sheet",
+   "cat": "presentar",
+   "name": "Lámina a escala con tu marca",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "client-file",
+   "cat": "presentar",
+   "name": "Entrega al cliente",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "deliver-films",
+   "cat": "presentar",
+   "name": "Películas del proyecto",
+   "state": "Ejemplo",
+   "action": "Abrir"
+  },
+  {
+   "id": "deliver-gestures",
+   "cat": "presentar",
+   "name": "Presentación con gestos",
+   "state": "En ensayo",
+   "action": "Abrir"
+  },
+  {
+   "id": "deliver-blueprint",
+   "cat": "presentar",
+   "name": "Blueprint 3D",
+   "state": "En validación",
+   "action": "Abrir"
+  },
+  {
+   "id": "deliver-exploded",
+   "cat": "presentar",
+   "name": "Despiece 3D",
+   "state": "En validación",
+   "action": "Abrir"
+  },
+  {
+   "id": "walk3d",
+   "cat": "recorrer",
+   "name": "Recorrido 3D por dentro",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "brand",
+   "cat": "estudio",
+   "name": "Tu marca en cada entrega",
+   "state": "Disponible",
+   "action": "Abrir"
+  },
+  {
+   "id": "assistant",
+   "cat": "ia",
+   "name": "Asistente RUBIK · consulta guiada",
+   "state": "Piloto",
+   "action": "Abrir"
+  },
+  {
+   "id": "visual-studio",
+   "cat": "ia",
+   "name": "Estudio de imágenes",
+   "state": "Simulación",
+   "action": "Abrir"
+  },
+  {
+   "id": "photo-reform",
+   "cat": "ia",
+   "name": "Reformar desde fotografía",
+   "state": "Simulación",
+   "action": "Abrir"
+  },
+  {
+   "id": "assistant-llm",
+   "cat": "ia",
+   "name": "Asistente conversacional con IA",
+   "state": "En preparación",
+   "action": "Sin acceso aún"
+  },
+  {
+   "id": "photo-real",
+   "cat": "ia",
+   "name": "Imágenes reales desde tu foto",
+   "state": "En preparación",
+   "action": "Sin acceso aún"
+  },
+  {
+   "id": "assistant-catalogs",
+   "cat": "ia",
+   "name": "El Asistente consulta tus catálogos",
+   "state": "Piloto",
+   "action": "Abrir"
+  },
+  {
+   "id": "deliver-villa",
+   "cat": "ejemplos",
+   "name": "Villa Linde · proyecto de ejemplo",
+   "state": "Ejemplo",
+   "action": "Abrir"
+  }
+ ],
+ "homeDeliverables": [
+  {
+   "code": "D2",
+   "name": "Lámina profesional",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P1",
+   "name": "Presentación 3D",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P3",
+   "name": "Visita 3D interactiva",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P7",
+   "name": "Archivo o enlace para tu cliente",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "S1",
+   "name": "Mediciones y presupuesto",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "D1",
+   "name": "Ficha de superficies",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "D2",
+   "name": "Lámina profesional",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "D3",
+   "name": "Dossier del proyecto",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "D4",
+   "name": "Dossier económico",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P1",
+   "name": "Presentación 3D",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P2",
+   "name": "Imágenes",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P5",
+   "name": "Material board",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P6",
+   "name": "Personalización HERO FINAL",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P3",
+   "name": "Visita 3D interactiva",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P7",
+   "name": "Archivo o enlace para tu cliente",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "S2",
+   "name": "Observaciones del cliente",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "S1",
+   "name": "Mediciones y presupuesto",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "P4",
+   "name": "Evolución de obra",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "D5",
+   "name": "Entregables profesionales",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "T1",
+   "name": "Escena para Blender",
+   "action": "Abrir en Entregar"
+  },
+  {
+   "code": "T2",
+   "name": "Comparar con el original",
+   "action": "Abrir en Entregar"
+  }
+ ],
+ "index": [
+  {
+   "code": "D1",
+   "module": "surface-sheet",
+   "group": "documentation",
+   "title": "Ficha de superficies",
+   "pill": "87,18 m² · Estimado",
+   "tone": "ok",
+   "desc": "Superficie útil por estancia, lista para imprimir.",
+   "primary": "Ver ficha",
+   "primaryRoute": "surface-sheet",
+   "actions": [
+    "Ver ficha →surface-sheet"
+   ]
+  },
+  {
+   "code": "D2",
+   "module": "sheet",
+   "group": "documentation",
+   "title": "Lámina profesional",
+   "pill": "Lista para revisar · ajustada a la hoja",
+   "tone": "ok",
+   "desc": "Plano de distribución con acabados, cotas y tu cajetín.",
+   "primary": "Abrir lámina",
+   "primaryRoute": "sheet",
+   "actions": [
+    "Abrir lámina →sheet"
+   ]
+  },
+  {
+   "code": "D3",
+   "module": "dossier",
+   "group": "documentation",
+   "title": "Dossier del proyecto",
+   "pill": "5 de 8 secciones con contenido real",
+   "tone": "pend",
+   "desc": "Portada, plano, superficies, orientación y exterior en un documento.",
+   "primary": "Preparar dossier",
+   "primaryRoute": "dossier",
+   "actions": [
+    "Preparar dossier →dossier"
+   ]
+  },
+  {
+   "code": "D4",
+   "module": "economic-dossier",
+   "group": "documentation",
+   "title": "Dossier económico",
+   "pill": "Sin presupuesto preparado",
+   "tone": "req",
+   "desc": "El presupuesto en versión para el cliente.",
+   "primary": "Preparar dossier económico",
+   "primaryRoute": "economic-dossier",
+   "actions": [
+    "Preparar dossier económico →economic-dossier",
+    "Los precios se revisan en S1 · Presupuesto →economic-review"
+   ]
+  },
+  {
+   "code": "D5",
+   "module": "e3-entregas",
+   "group": "documentation",
+   "title": "Entregables profesionales",
+   "pill": "14 entregables disponibles",
+   "tone": "ok",
+   "desc": "Paquete por pasos: elegir, previsualizar y preparar.",
+   "primary": "Preparar entregables",
+   "primaryRoute": "e3-entregas",
+   "actions": [
+    "Preparar entregables →e3-entregas"
+   ]
+  },
+  {
+   "code": "P1",
+   "module": "presentation",
+   "group": "experience",
+   "title": "Presentación 3D",
+   "pill": "Planta única · 13 estancias en la planta activa",
+   "tone": "ok",
+   "desc": "Recorrido guiado con «Grabar vídeo». Escenas: Dibujo vivo (experimental) y sección. Apertura del vídeo: De los dibujos a la maqueta.",
+   "primary": "Preparar presentación",
+   "primaryRoute": "presentation",
+   "actions": [
+    "Preparar presentación →presentation"
+   ]
+  },
+  {
+   "code": "P12",
+   "module": "pelicula-efectos",
+   "group": "experience",
+   "title": "Películas del proyecto",
+   "pill": "Revisión activa: Proyecto de ejemplo · 1 planta(s)",
+   "tone": "pend",
+   "desc": "Elige qué explicar: Desde el paisaje, Maqueta abierta o Pieza a pieza.",
+   "primary": "Elegir efecto",
+   "primaryRoute": "pelicula-efectos",
+   "actions": [
+    "Elegir efecto →pelicula-efectos",
+    "Ver del mapa al 3D →pelicula-example"
+   ]
+  },
+  {
+   "code": "P11",
+   "module": "gesture-presentation",
+   "group": "experience",
+   "title": "Presentación con gestos",
+   "pill": "Gesture Labs V2 · En ensayo",
+   "tone": "pend",
+   "desc": "Despliega el plano y gira la maqueta con toque, teclado o cámara opcional.",
+   "primary": "Abrir presentación con gestos",
+   "primaryRoute": "gesture-presentation",
+   "actions": [
+    "Abrir presentación con gestos →gesture-presentation"
+   ]
+  },
+  {
+   "code": "P2",
+   "module": "images",
+   "group": "experience",
+   "title": "Imágenes",
+   "pill": "Plano 2D · Vista 3D · Exterior",
+   "tone": "pend",
+   "desc": "Vista general y estancias a color, limpias o con tu firma.",
+   "primary": "Preparar 5 vistas del proyecto",
+   "primaryRoute": "prepare-views",
+   "actions": [
+    "Generar imágenes →images",
+    "Preparar 5 vistas del proyecto →prepare-views"
+   ]
+  },
+  {
+   "code": "R1",
+   "module": "render-flow",
+   "group": "experience",
+   "title": "Preparar imágenes para el cliente",
+   "pill": "Render por vista · Fachada y acceso",
+   "tone": "pend",
+   "desc": "Render por vista y Fachada y acceso, desde la misma cámara del proyecto.",
+   "primary": "Render por vista",
+   "primaryRoute": "render-flow",
+   "actions": [
+    "Render por vista →render-flow",
+    "Fachada y acceso →render-facade"
+   ]
+  },
+  {
+   "code": "P3",
+   "module": "client-3d",
+   "group": "experience",
+   "title": "Visita 3D interactiva · prueba privada",
+   "pill": "Prueba privada · no se publica",
+   "tone": "pend",
+   "desc": "Tu cliente recorre la vivienda a la altura de los ojos.",
+   "primary": "Revisar como cliente",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "P4",
+   "module": "construction-delivery",
+   "group": "experience",
+   "title": "Evolución de obra",
+   "pill": "Necesita un plan de obra",
+   "tone": "req",
+   "desc": "La obra por fases sobre su plan, en vídeo y presentación con hitos.",
+   "primary": "Crear plan de obra",
+   "primaryRoute": "construction-plan-from-deliver",
+   "actions": [
+    "Crear plan de obra →construction-plan-from-deliver"
+   ]
+  },
+  {
+   "code": "P5",
+   "module": "moodboard",
+   "group": "experience",
+   "title": "Materiales y acabados · Material board",
+   "pill": "6 suelos · 0 paredes · 8 colores",
+   "tone": "ok",
+   "desc": "Material board con los acabados del proyecto, o una paleta propuesta desde una referencia.",
+   "primary": "Ver material board",
+   "primaryRoute": "moodboard",
+   "actions": [
+    "Ver material board →moodboard",
+    "Crear paleta desde una referencia →moodboard-palette"
+   ]
+  },
+  {
+   "code": "P6",
+   "module": "studio-hero-acceso",
+   "group": "experience",
+   "title": "Personalización HERO FINAL",
+   "pill": "Sin firma elegida",
+   "tone": "req",
+   "desc": "Cómo termina tu presentación, con tu firma.",
+   "primary": "Personalizar el cierre en Mi estudio",
+   "primaryRoute": "studio-hero",
+   "actions": [
+    "Personalizar el cierre en Mi estudio →studio-hero"
+   ]
+  },
+  {
+   "code": "P7",
+   "module": "client-file",
+   "group": "experience",
+   "title": "Entrega al cliente",
+   "pill": "Listo para enviar · sin servidor",
+   "tone": "ok",
+   "desc": "Archivo para tu cliente (HTML sin conexión), enlace publicado y vista del cliente, juntos.",
+   "primary": "Ver como cliente",
+   "primaryRoute": "client-view",
+   "actions": [
+    "Ver como cliente →client-view",
+    "Descargar archivo para el cliente →client-file",
+    "Publicar enlace para el cliente →client-link"
+   ]
+  },
+  {
+   "code": "P8",
+   "module": "bpdp-blueprint",
+   "group": "experience",
+   "title": "Blueprint 3D · planta, cotas, alzados y secciones",
+   "pill": "Requiere la vista 3D abierta",
+   "tone": "req",
+   "desc": "Planta, cotas, alzados y secciones sobre el 3D del proyecto.",
+   "primary": "Abrir la vista 3D",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "P9",
+   "module": "bpdp-despiece",
+   "group": "experience",
+   "title": "Despiece 3D · cómo se separa y se monta",
+   "pill": "Requiere la vista 3D abierta",
+   "tone": "req",
+   "desc": "Montaje por familias: cómo se separa y se monta la vivienda por sistemas.",
+   "primary": "Abrir la vista 3D",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "P10",
+   "module": "story-layers",
+   "group": "experience",
+   "title": "Historia del cambio",
+   "pill": "Primer paso: crear una variante",
+   "tone": "pend",
+   "desc": "Propuesta con opciones: lo que cambia entre el original y una variante, con extras, imágenes y precio.",
+   "primary": "Crear variante",
+   "primaryRoute": "story-layers",
+   "actions": [
+    "Crear variante →story-layers"
+   ]
+  },
+  {
+   "code": "S1",
+   "module": "budget",
+   "group": "coordination",
+   "title": "Presupuesto",
+   "pill": "Sin presupuesto preparado",
+   "tone": "req",
+   "desc": "Partidas desde las cantidades del proyecto, con tus precios.",
+   "primary": "Revisar presupuesto",
+   "primaryRoute": "budget",
+   "actions": [
+    "Revisar presupuesto →budget"
+   ]
+  },
+  {
+   "code": "S2",
+   "module": "review",
+   "group": "coordination",
+   "title": "Observaciones del cliente",
+   "pill": "Sin observaciones pendientes",
+   "tone": "pend",
+   "desc": "Lo que te devuelve el cliente, anclado al plano.",
+   "primary": "Gestionar observaciones",
+   "primaryRoute": "review",
+   "actions": [
+    "Gestionar observaciones →review"
+   ]
+  },
+  {
+   "code": "T1",
+   "module": "blender-scene",
+   "group": "tools",
+   "title": "Escena para Blender",
+   "pill": "Requiere la vista 3D abierta",
+   "tone": "req",
+   "desc": "Descargar escena → Renderizar en Blender → Revisar render en RUBIK. Paquete técnico ZIP; no es un vídeo.",
+   "primary": "Preparar escena…",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "T2",
+   "module": "compare-projects",
+   "group": "tools",
+   "title": "Comparar con el original",
+   "pill": "Sin variantes para comparar",
+   "tone": "req",
+   "desc": "Antes y después, cambios reales y presupuesto de cada revisión.",
+   "primary": "Abrir proyectos",
+   "primaryRoute": "compare-projects",
+   "actions": [
+    "Abrir proyectos →compare-projects"
+   ]
+  },
+  {
+   "code": "P13",
+   "module": "villa-linde",
+   "group": "tools",
+   "title": "Proyecto de ejemplo · chalet de dos plantas",
+   "pill": "Proyecto de ejemplo · 2 plantas",
+   "tone": "pend",
+   "desc": "Villa Linde: explora un chalet de dos plantas y prepara sus entregables.",
+   "primary": "Abrir copia del chalet",
+   "primaryRoute": "villa-linde",
+   "actions": [
+    "Abrir copia del chalet →villa-linde"
+   ]
+  }
+ ],
+ "outsideIndex": [
+  {
+   "module": "studio",
+   "title": "Identidad de la entrega",
+   "actions": [
+    "Configurar Mi estudio"
+   ]
+  },
+  {
+   "title": "Proyecto editable",
+   "actions": [
+    "Exportar proyecto JSON / ZIP",
+    "Exportar planta activa en DXF"
+   ]
+  }
+ ],
+ "catalogCount": "31 salidas · 8 herramientas y accesos",
+ "catalog": [
+  {
+   "id": "superficies",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Ficha de superficies",
+   "state": "87,18 m² · Estimado",
+   "tone": "ok",
+   "format": "PDF",
+   "req": null,
+   "need": null,
+   "action": "Ver ficha",
+   "disabled": false
+  },
+  {
+   "id": "lamina",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Lámina profesional",
+   "state": "Lista para revisar · ajustada a la hoja",
+   "tone": "ok",
+   "format": "SVG",
+   "req": null,
+   "need": null,
+   "action": "Abrir lámina",
+   "disabled": false
+  },
+  {
+   "id": "dossier",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Dossier del proyecto",
+   "state": "5 de 8 secciones con contenido real",
+   "tone": "pend",
+   "format": "PDF (impresión)",
+   "req": null,
+   "need": null,
+   "action": "Preparar dossier",
+   "disabled": false
+  },
+  {
+   "id": "economico",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Dossier económico",
+   "state": "Sin presupuesto preparado",
+   "tone": "req",
+   "format": "PDF · CSV · JSON · BC3",
+   "req": null,
+   "need": null,
+   "action": "Preparar dossier económico",
+   "disabled": false
+  },
+  {
+   "id": "orientacion",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Informe de orientación y emplazamiento",
+   "state": "Disponible",
+   "tone": "ok",
+   "format": "PDF (impresión)",
+   "req": null,
+   "need": null,
+   "action": "Ver informe",
+   "disabled": false
+  },
+  {
+   "id": "bp-lamina",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Lámina Blueprint 3D",
+   "state": "Necesita la vista 3D",
+   "tone": "req",
+   "format": "PNG A3 · 200 ppp",
+   "req": "Requisito: La vista 3D del proyecto activo. La escala 1:100 en papel se anunciará tras medir la impresión.",
+   "need": null,
+   "action": "Previsualizar lámina",
+   "disabled": false
+  },
+  {
+   "id": "dp-lamina",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Lámina Despiece 3D",
+   "state": "Necesita la vista 3D",
+   "tone": "req",
+   "format": "PNG A3 · 200 ppp",
+   "req": "Requisito: La vista 3D del proyecto activo.",
+   "need": null,
+   "action": "Previsualizar lámina",
+   "disabled": false
+  },
+  {
+   "id": "plano-png",
+   "kind": "salida",
+   "group": "img",
+   "name": "Plano 2D",
+   "state": "Se prepara al pulsar",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Descargar PNG",
+   "disabled": false
+  },
+  {
+   "id": "vistas",
+   "kind": "salida",
+   "group": "img",
+   "name": "Vistas reales del proyecto",
+   "state": "Plano 2D · Vista 3D · Exterior",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Preparar vistas",
+   "disabled": false
+  },
+  {
+   "id": "imagenes",
+   "kind": "salida",
+   "group": "img",
+   "name": "Preparar imágenes para el cliente · Render por vista",
+   "state": "Render por vista · Fachada y acceso",
+   "tone": "pend",
+   "format": "PNG · ZIP · IA",
+   "req": null,
+   "need": null,
+   "action": "Render por vista",
+   "disabled": false
+  },
+  {
+   "id": "fachada",
+   "kind": "salida",
+   "group": "img",
+   "name": "Fachada y acceso",
+   "state": "Render por vista · Fachada y acceso",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Preparar fachada",
+   "disabled": false
+  },
+  {
+   "id": "render-ia",
+   "kind": "salida",
+   "group": "img",
+   "name": "Render IA",
+   "state": "Con condiciones",
+   "tone": "req",
+   "format": "PNG",
+   "req": "Requisito: Una vista preparada del proyecto; servicio y créditos, que se confirman antes de generar.",
+   "need": "Necesita el código de Render IA",
+   "action": "Abrir Render IA",
+   "disabled": true
+  },
+  {
+   "id": "foto",
+   "kind": "salida",
+   "group": "img",
+   "name": "Probar sobre una foto · Simulación",
+   "state": "Simulación rotulada",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Reformar desde fotografía",
+   "disabled": false
+  },
+  {
+   "id": "moodboard",
+   "kind": "salida",
+   "group": "img",
+   "name": "Materiales y acabados · Material board",
+   "state": "6 suelos · 0 paredes · 8 colores",
+   "tone": "ok",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Ver material board",
+   "disabled": false
+  },
+  {
+   "id": "paleta",
+   "kind": "salida",
+   "group": "img",
+   "name": "Paleta desde una referencia",
+   "state": "6 suelos · 0 paredes · 8 colores",
+   "tone": "ok",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Crear paleta desde una referencia",
+   "disabled": false
+  },
+  {
+   "id": "presentacion",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Presentación 3D guiada",
+   "state": "Planta única · 13 estancias en la planta activa",
+   "tone": "ok",
+   "format": "3D interactiva",
+   "req": null,
+   "need": null,
+   "action": "Preparar presentación",
+   "disabled": false
+  },
+  {
+   "id": "video",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Vídeo del recorrido",
+   "state": "Desde la presentación",
+   "tone": "pend",
+   "format": "WebM · MP4",
+   "req": null,
+   "need": null,
+   "action": "Grabar vídeo",
+   "disabled": false
+  },
+  {
+   "id": "peliculas",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Películas del proyecto",
+   "state": "Ejemplo disponible · tu película se rueda en Blender",
+   "tone": "ok",
+   "format": "ZIP para Blender → MP4",
+   "req": null,
+   "need": null,
+   "action": "Elegir efecto",
+   "disabled": false
+  },
+  {
+   "id": "gestos",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Presentación con gestos",
+   "state": "En ensayo",
+   "tone": "pend",
+   "format": "Sesión interactiva",
+   "req": null,
+   "need": null,
+   "action": "Abrir presentación con gestos",
+   "disabled": false
+  },
+  {
+   "id": "bp-visor",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Blueprint 3D",
+   "state": "Necesita la vista 3D",
+   "tone": "req",
+   "format": "3D interactiva",
+   "req": "Requisito: La vista 3D del proyecto activo.",
+   "need": null,
+   "action": "Abrir Blueprint",
+   "disabled": false
+  },
+  {
+   "id": "dp-visor",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Despiece 3D",
+   "state": "Necesita la vista 3D",
+   "tone": "req",
+   "format": "3D interactiva",
+   "req": "Requisito: La vista 3D del proyecto activo.",
+   "need": null,
+   "action": "Abrir Despiece",
+   "disabled": false
+  },
+  {
+   "id": "bp-video",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Vídeo Blueprint 3D",
+   "state": "Necesita la vista 3D",
+   "tone": "req",
+   "format": "MP4 1920 × 1080",
+   "req": "Requisito: Vista 3D y codificación H.264 en este navegador.",
+   "need": null,
+   "action": "Preparar vídeo",
+   "disabled": false
+  },
+  {
+   "id": "dp-video",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Vídeo Despiece 3D",
+   "state": "Necesita la vista 3D",
+   "tone": "req",
+   "format": "MP4 1920 × 1080",
+   "req": "Requisito: Vista 3D y codificación H.264 en este navegador.",
+   "need": null,
+   "action": "Preparar vídeo",
+   "disabled": false
+  },
+  {
+   "id": "evolucion",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Evolución y entrega de obra · vídeo, presentación e hitos",
+   "state": "Necesita un plan de obra",
+   "tone": "req",
+   "format": "MP4 · HTML",
+   "req": null,
+   "need": null,
+   "action": "Crear plan de obra",
+   "disabled": false
+  },
+  {
+   "id": "archivo-cliente",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Archivo para tu cliente",
+   "state": "Listo para enviar · sin servidor",
+   "tone": "ok",
+   "format": "HTML",
+   "req": null,
+   "need": null,
+   "action": "Descargar archivo",
+   "disabled": false
+  },
+  {
+   "id": "enlace",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Enlace para tu cliente",
+   "state": "Requiere confirmación",
+   "tone": "req",
+   "format": "URL",
+   "req": null,
+   "need": "Necesita tu permiso y el código de publicación",
+   "action": "Publicar enlace…",
+   "disabled": false
+  },
+  {
+   "id": "visita",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Visita 3D interactiva",
+   "state": "Prueba privada",
+   "tone": "pend",
+   "format": "3D interactiva (prueba privada)",
+   "req": null,
+   "need": null,
+   "action": "Revisar como cliente",
+   "disabled": false
+  },
+  {
+   "id": "historia",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Historia del cambio · propuesta con opciones",
+   "state": "Primer paso: crear una variante",
+   "tone": "pend",
+   "format": "HTML interactivo (ZIP de la propuesta)",
+   "req": null,
+   "need": null,
+   "action": "Crear variante",
+   "disabled": false
+  },
+  {
+   "id": "proyecto",
+   "kind": "salida",
+   "group": "work",
+   "name": "Proyecto editable",
+   "state": "Listo",
+   "tone": "ok",
+   "format": "JSON",
+   "req": null,
+   "need": null,
+   "action": "Exportar proyecto",
+   "disabled": false
+  },
+  {
+   "id": "dxf",
+   "kind": "salida",
+   "group": "work",
+   "name": "DXF de la planta activa",
+   "state": "Se prepara al pulsar",
+   "tone": "pend",
+   "format": "DXF",
+   "req": null,
+   "need": null,
+   "action": "Exportar DXF",
+   "disabled": false
+  },
+  {
+   "id": "blender",
+   "kind": "salida",
+   "group": "work",
+   "name": "Escena para Blender",
+   "state": "Herramienta de trabajo",
+   "tone": "pend",
+   "format": "ZIP · GLB",
+   "req": null,
+   "need": null,
+   "action": "Preparar escena…",
+   "disabled": false
+  },
+  {
+   "id": "villa",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Proyecto de ejemplo · chalet de dos plantas (Villa Linde)",
+   "state": "Ejemplo · 2 plantas",
+   "tone": "pend",
+   "format": "Proyecto de ejemplo",
+   "req": null,
+   "need": null,
+   "action": "Abrir copia del chalet",
+   "disabled": false
+  },
+  {
+   "id": "e3",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Preparar entregables",
+   "state": "Acceso",
+   "tone": "pend",
+   "format": "Según lo elegido",
+   "req": null,
+   "need": null,
+   "action": "Preparar entregables",
+   "disabled": false
+  },
+  {
+   "id": "presupuesto",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Presupuesto",
+   "state": "Sin presupuesto preparado",
+   "tone": "req",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Revisar presupuesto",
+   "disabled": false
+  },
+  {
+   "id": "observaciones",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Observaciones del cliente",
+   "state": "Sin observaciones pendientes",
+   "tone": "pend",
+   "format": "JSON",
+   "req": null,
+   "need": null,
+   "action": "Gestionar observaciones",
+   "disabled": false
+  },
+  {
+   "id": "revision-render",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Revisión del render",
+   "state": "Herramienta de trabajo",
+   "tone": "pend",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Revisar render…",
+   "disabled": false
+  },
+  {
+   "id": "comparar",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Comparar con el original",
+   "state": "Sin variantes para comparar",
+   "tone": "req",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Abrir proyectos",
+   "disabled": false
+  },
+  {
+   "id": "hero",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Personalización HERO FINAL",
+   "state": "Sin firma elegida",
+   "tone": "req",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Personalizar en Mi estudio",
+   "disabled": false
+  },
+  {
+   "id": "identidad",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Identidad de la entrega",
+   "state": "Sin marca seleccionada",
+   "tone": "pend",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Configurar Mi estudio",
+   "disabled": false
+  }
+ ],
+ "d5": [
+  {
+   "id": "vistas",
+   "name": "Vistas reales del proyecto",
+   "available": true
+  },
+  {
+   "id": "render-ia",
+   "name": "Render IA",
+   "available": true
+  },
+  {
+   "id": "blender",
+   "name": "Escena para Blender (OP-10)",
+   "available": true
+  },
+  {
+   "id": "lamina",
+   "name": "Lámina a escala",
+   "available": true
+  },
+  {
+   "id": "superficies",
+   "name": "Ficha de superficies",
+   "available": true
+  },
+  {
+   "id": "dossier",
+   "name": "Dossier del proyecto",
+   "available": true
+  },
+  {
+   "id": "video",
+   "name": "Vídeo del recorrido",
+   "available": true
+  },
+  {
+   "id": "presentacion",
+   "name": "Presentación 3D guiada",
+   "available": true
+  },
+  {
+   "id": "blueprint-lamina",
+   "name": "Lámina Blueprint 3D",
+   "available": true
+  },
+  {
+   "id": "despiece-lamina",
+   "name": "Lámina Despiece 3D",
+   "available": true
+  },
+  {
+   "id": "blueprint-video",
+   "name": "Vídeo Blueprint 3D",
+   "available": true
+  },
+  {
+   "id": "despiece-video",
+   "name": "Vídeo Despiece 3D",
+   "available": true
+  },
+  {
+   "id": "archivo-cliente",
+   "name": "Archivo para tu cliente",
+   "available": true
+  },
+  {
+   "id": "enlace",
+   "name": "Enlace para tu cliente",
+   "available": true
+  }
+ ]
+}

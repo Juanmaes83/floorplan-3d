@@ -35,8 +35,35 @@
    [tx('La vivienda de ejemplo empieza como un dibujo a grafito y cobra vida estancia a estancia con sus propios materiales.','The example home starts as a graphite drawing and comes to life room by room with its own materials.','示例住宅从石墨图纸开始，逐个房间以自身材料变得真实。'),
     ready?tx('Es la misma presentación que puedes hacer con tu proyecto. No cambia nada ni usa IA.','It is the same presentation you can make with your project. It changes nothing and uses no AI.','这与你可以用自己项目制作的演示相同。不会更改任何内容，也不使用 AI。')
      :tx('Preparando la vivienda de ejemplo…','Preparing the example home…','正在准备示例住宅…')],
-   ready?[[tx('▶ Ver el dibujo vivo','▶ Watch the living drawing','▶ 观看活绘'),()=>start(),true,'homeDemoStart']]:[]);
+   ready?[[tx('▶ Ver el dibujo vivo','▶ Watch the living drawing','▶ 观看活绘'),()=>start(),true,'homeDemoStart'],
+    [tx('Elegir estancias','Choose rooms','选择房间'),()=>chooseRooms(),false,'homeDemoRooms']]:[]);
+  if(ready&&choice.rooms){const n=choice.rooms.length;const p=el('p','home-demo-choice',null,tx(`Tu selección: ${n} estancia(s)${choice.ambience?' · con ambientación sugerida':''}.`,`Your choice: ${n} room(s)${choice.ambience?' · with suggested ambience':''}.`,`你的选择：${n} 个房间${choice.ambience?' · 含建议氛围':''}。`));p.id='homeDemoChoice';card.querySelector('.home-demo-actions').before(p);}
  }
+ // Personalización de la demostración: qué estancias cobran vida (y en qué orden de la vivienda) y la ambientación
+ // sugerida del catálogo. Se aplica al MISMO diálogo «Presentar mi vivienda» que usa el profesional con su proyecto
+ // (casillas de estancia por id y «Ambientación sugerida»); sin elección, la demostración usa la estancia sugerida.
+ const choice={rooms:null,ambience:false};
+ function demoRooms(){const app=window.FloorPlanApp,geo=app?.geometry,proj=app?.project;if(!geo||!proj)return [];
+  const area=poly=>{let a=0;for(let i=0;i<poly.length;i++){const [x1,y1]=poly[i],[x2,y2]=poly[(i+1)%poly.length];a+=x1*y2-x2*y1;}return Math.abs(a)/2;};
+  return (geo.rooms||[]).filter(r=>Array.isArray(r.poly)&&r.poly.length>=3&&area(r.poly)>0).map(r=>{const room=(proj.rooms||[]).find(x=>x.id===r.id)||{};
+   const name=window.FloorPlanDisplayName?window.FloorPlanDisplayName(room.name,room.type):(room.name||'');return {id:r.id,name:name||tx('Estancia','Room','房间')};});}
+ function chooseRooms(){
+  const rooms=demoRooms(),sel=new Set(choice.rooms||[]);
+  show(tx('Elige las estancias','Choose the rooms','选择房间'),[tx('Cada estancia elegida pasa del dibujo a grafito a su aspecto real, una tras otra.','Each chosen room goes from the graphite drawing to its real look, one after another.','每个所选房间依次从石墨图纸变为真实外观。')],
+   [[tx('▶ Ver con mi selección','▶ Watch with my choice','▶ 按我的选择观看'),()=>{choice.rooms=[...sel];choice.ambience=amb.checked;start();},true,'homeDemoRoomsGo'],
+    [tx('Volver','Back','返回'),()=>intro(true),false,'homeDemoRoomsBack']]);
+  const go=card.querySelector('#homeDemoRoomsGo'),list=el('div','home-demo-rooms',null);list.id='homeDemoRoomList';list.setAttribute('role','group');list.setAttribute('aria-label',tx('Estancias','Rooms','房间'));
+  for(const r of rooms){const b=button(r.name,list,()=>{sel.has(r.id)?sel.delete(r.id):sel.add(r.id);b.setAttribute('aria-pressed',String(sel.has(r.id)));go.disabled=!sel.size;});b.dataset.room=r.id;b.setAttribute('aria-pressed',String(sel.has(r.id)));}
+  const ambL=el('label','home-demo-ambience',null);const amb=el('input',null,ambL);amb.type='checkbox';amb.id='homeDemoAmbience';amb.checked=choice.ambience;
+  el('span',null,ambL,tx('Ambientación sugerida del catálogo (no forma parte del proyecto)','Suggested ambience from the catalogue (not part of the project)','目录中的建议氛围（不属于项目）'));
+  card.querySelector('.home-demo-actions').before(list,ambL);go.disabled=!sel.size;
+ }
+ // Aplica la elección en el diálogo abierto: casillas de estancia por id (cambio por clic, como una persona) y ambientación.
+ function applyChoice(config){if(!choice.rooms)return;const want=new Set(choice.rooms);
+  const boxes=[...config.querySelectorAll('.presentation-room-list input[type=checkbox]')];
+  if(!boxes.some(i=>want.has(i.value)))return;
+  for(const i of boxes)if(i.checked!==want.has(i.value))i.click();
+  const amb=document.getElementById('presentationLivingAmbience');if(amb&&amb.checked!==choice.ambience)amb.click();}
  function showHelp(){
   show(tx('Cómo se usa','How it works','使用方法'),[
    tx('Reproducir o pausar: el botón de reproducción de la historia. Arrastra la barra para ir atrás o adelante.','Play or pause: the story play button. Drag the bar to go back or forward.','播放或暂停：故事播放按钮。拖动进度条可后退或前进。'),
@@ -56,7 +83,8 @@
   show(tx('Así se presenta una vivienda en RUBIK','This is how RUBIK presents a home','RUBIK 就是这样展示住宅的'),
    [tx('Puedes volver a verlo, recorrer las estancias o aprender a hacerlo con tu proyecto.','Watch it again, go through the rooms or learn to do it with your project.','可以再看一遍、浏览房间，或学习如何用你的项目来做。')],
    [[tx('Volver a ver','Watch again','再看一遍'),()=>replay(),true,'homeDemoReplay'],[tx('Cómo hacerlo con mi proyecto','How to do it with my project','如何用我的项目来做'),()=>howTo(),false,'homeDemoHowTo'],
-    [tx('Explorar las estancias','Explore the rooms','浏览房间'),()=>hide(),false,'homeDemoExplore']]);
+    [tx('Explorar las estancias','Explore the rooms','浏览房间'),()=>hide(),false,'homeDemoExplore'],
+    [tx('Elegir otras estancias','Choose other rooms','选择其他房间'),()=>chooseRooms(),false,'homeDemoRoomsEnd']]);
  }
  function fail(e){console.warn('Demostración no disponible:',e);
   show(tx('La demostración no se ha podido abrir','The demo could not open','无法打开演示'),[tx('Vuelve al inicio e inténtalo de nuevo, o prueba el ejemplo por tu cuenta.','Go back to the start and try again, or try the example yourself.','请返回首页重试，或自行试用示例。')],
@@ -77,8 +105,10 @@
  async function start(){
   hide();state.started=true;state.ended=false;state.seen=false;
   try{
+   // Con otra selección al final: se cierra la presentación en curso y se abre de nuevo con la elección.
+   if(window.FloorPlanPresentation?.active){document.getElementById('presentationClose')?.click();await wait(()=>!window.FloorPlanPresentation.active,30000);}
    visible('#presentationBtn,#guidePresent').click();await wait(()=>document.querySelector('#presentationConfig[open]'));
-   const option=await wait(()=>document.getElementById('presentationLivingDrawing'));if(!option.checked)option.click();
+   const option=await wait(()=>document.getElementById('presentationLivingDrawing'));if(!option.checked)option.click();applyChoice(document.getElementById('presentationConfig'));
    const go=[...document.querySelectorAll('#presentationConfig button')].find(b=>/Iniciar presentación|Start presentation|开始演示/.test(b.textContent));
    if(!go)throw new Error('no start button');go.click();
    await wait(()=>window.FloorPlanPresentation.story?.kind==='living-drawing');state.seen=true;watch();

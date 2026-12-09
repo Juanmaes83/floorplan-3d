@@ -102,9 +102,12 @@
  function decorate(card,snap,{index,count,kind}={}){
   card.querySelectorAll('.presentation-brand,.presentation-intro,.presentation-next').forEach(n=>n.remove());if(!snap)return;
   const p=snap.profile,top=el('div',undefined,undefined,'presentation-brand');if(p.logo){const i=el('img',undefined,top);i.src=p.logo;i.alt='';}
-  const t=el('div',undefined,top);el('strong',p.name,t);el('small',snap.title,t);card.prepend(top);
-  if(kind==='overview'&&snap.intro){const intro=el('p',snap.intro,undefined,'presentation-intro'),body=card.querySelector('.presentation-card-body');if(body)body.prepend(intro);else top.after(intro);}
-  if(index===count-1){const next=el('p',undefined,undefined,'presentation-next');el('strong','Siguiente paso: ',next);next.append(`contacta con ${p.name}`+(B.contactLine(p)?` · ${B.contactLine(p)}`:''));card.querySelector('.presentation-controls')?.before(next);}
+  const t=el('div',undefined,top);el('strong',p.name,t);el('small',snap.title,t);
+  // Panel de Presentación 3D: la marca en la cabecera, tras el título; la introducción y el siguiente paso, en las notas de la
+  // barra inferior (a la vista del cliente, nunca dentro de «Más»).
+  const mark=card.querySelector('.presentation-mark'),notes=card.querySelector('.presentation-dock-notes');if(mark)mark.after(top);else card.prepend(top);
+  if(kind==='overview'&&snap.intro){const intro=el('p',snap.intro,undefined,'presentation-intro'),body=notes||card.querySelector('.presentation-card-body');if(body)body.prepend(intro);else top.after(intro);}
+  if(index===count-1){const next=el('p',undefined,undefined,'presentation-next');el('strong','Siguiente paso: ',next);next.append(`contacta con ${p.name}`+(B.contactLine(p)?` · ${B.contactLine(p)}`:''));if(notes)notes.append(next);else card.querySelector('.presentation-controls')?.before(next);}
  }
  // PNG view with a bottom strip: logo, business name, project title and the view label. Same size as the input.
  async function stamp(dataUrl,snap,label){

@@ -269,12 +269,14 @@
    if(window.FloorPlanReferencePricesUI)route(p,'Buscar precios de referencia','reference-prices',()=>window.FloorPlanReferencePricesUI.open(),false);
   }
   if(area==='deliver'){
-   const st=planState(snap),last=snap.record?.deliveries?.at(-1),c=card(grid,'Evolución de obra',snap.record?.schedule?st.text:'Necesita un plan de obra');c.dataset.module='construction-delivery';c.id='constructionDeliveryCard';sym(c,'evolution');
-   detail(c,'Vídeo MP4 y presentación HTML de la obra prevista, con tu firma, desde el plan y el presupuesto de este proyecto. Se descargan en este equipo: no se publica nada.');
+   // AE-2 · la ficha P4 (hitos) también en inglés: antes se construía solo en español.
+   const lg=typeof LANG==='string'?LANG:'es',t2=(es,en)=>lg==='es'?es:en;
+   const st=planState(snap),last=snap.record?.deliveries?.at(-1),c=card(grid,t2('Evolución de obra','Construction evolution'),snap.record?.schedule?st.text:t2('Necesita un plan de obra','Needs a construction plan'));c.dataset.module='construction-delivery';c.id='constructionDeliveryCard';sym(c,'evolution');
+   detail(c,t2('Vídeo MP4 y presentación HTML de la obra prevista, con tu firma, desde el plan y el presupuesto de este proyecto. Se descargan en este equipo: no se publica nada.','MP4 video and HTML presentation of the planned works, with your signature, from this project\'s plan and budget. They are downloaded on this device: nothing is published.'));
    const ds=await deliveryState(snap);
-   if(ds){const d=detail(c,`Última entrega: ${new Date(ds.last.at).toLocaleString('es-ES',{dateStyle:'medium',timeStyle:'short'})} · ${ds.result==='match'?'corresponde al estado actual':'desactualizada: ha cambiado '+ds.changed.join(', ')+'. La entrega descargada no cambia; genera una nueva versión.'}`);d.id='deliveryState';d.dataset.result=ds.result;}
-   if(snap.record?.schedule)route(c,'Preparar evolución de obra','construction-delivery',()=>openEvolution({mode:'deliver'}),true);
-   else route(c,'Crear plan de obra','construction-plan-from-deliver',()=>window.FloorPlanConstructionPlanUI.open());
+   if(ds){const d=detail(c,`${t2('Última entrega','Last delivery')}: ${new Date(ds.last.at).toLocaleString(lg==='es'?'es-ES':'en-GB',{dateStyle:'medium',timeStyle:'short'})} · ${ds.result==='match'?t2('corresponde al estado actual','matches the current state'):t2('desactualizada: ha cambiado ','out of date: changed ')+ds.changed.join(', ')+t2('. La entrega descargada no cambia; genera una nueva versión.','. The downloaded delivery does not change; generate a new version.')}`);d.id='deliveryState';d.dataset.result=ds.result;}
+   if(snap.record?.schedule)route(c,t2('Preparar evolución de obra','Prepare construction evolution'),'construction-delivery',()=>openEvolution({mode:'deliver'}),true);
+   else route(c,t2('Crear plan de obra','Create construction plan'),'construction-plan-from-deliver',()=>window.FloorPlanConstructionPlanUI.open());
    const items=grid.querySelector('[data-group="experience"] .professional-group-items');if(items)items.append(c);
   }
   if(area==='analyze'){

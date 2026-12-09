@@ -142,10 +142,13 @@
    if(s.board!==draft)throw Error(tx('La paleta cambió mientras se preparaba la imagen. Revisa el tablero y vuelve a añadirlo.','The palette changed while its image was being prepared. Review the board and add it again.'));
    const piece=await pieces.add({...metadata,images},{destination});
    if(!samePanel())return;setStatus(tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Materiales y acabados».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Materials and finishes».'));
-   window.toast?.(tx('Paleta añadida a la entrega.','Palette added to the delivery.'),3000);root.dataset.lastPiece=piece.id;}
+   window.toast?.(tx('Paleta añadida a la entrega.','Palette added to the delivery.'),3000);root.dataset.lastPiece=piece.id;nextSteps(add.parentElement);}
   catch(e){const message=e.message||String(e);
    if(!samePanel()){window.toast?.(message,6000);return;}
    if(boardState(s)==='stale'){draw();setStatus(message);return;}
    setStatus(message);add.disabled=false;}}
+ // AE-2 · tras «Añadir a la entrega», el siguiente paso a la vista: el dossier (D3) y la entrega al cliente (P7).
+ function nextSteps(row){if(!row||row.querySelector('#paletteNextD3'))return;for(const [id,label,route] of [['paletteNextD3',tx('Revisar el dossier (D3)','Review the dossier (D3)'),'dossier'],['paletteNextP7',tx('Ver como cliente (P7)','View as client (P7)'),'client-view']]){
+  const b=btn(label,row,'btn');b.id=id;b.onclick=()=>window.FloorPlanProfessionalUI?.ir?.(route);}}
  window.FloorPlanPaletteReferenceUI=Object.freeze({mount,compose:()=>compose(cur()),get state(){return cur();}});
 })();

@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 // UX-312 PERLA: la guía es un panel a demanda («Tareas del proyecto», V4); antes de «Cerrar guía» se abre ese panel.
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
@@ -50,7 +51,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
 });
 async function presentationPng(page){
  const expected=await page.evaluate(()=>View3D.shotSize({size:'1280',aspect:'view'}));
- const pending=page.waitForEvent('download');await page.locator('#presentationCapture').click();const download=await pending;
+ const pending=page.waitForEvent('download');await PP.click(page,page.locator('#presentationCapture'));const download=await pending;
  assert.match(download.suggestedFilename(),/3D\.png$/);
  const chunks=[];for await(const chunk of await download.createReadStream())chunks.push(chunk);const png=Buffer.concat(chunks);
  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(png.subarray(12,16).toString(),'IHDR');
@@ -65,14 +66,14 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
  const capture=page.locator('#presentationCapture'),expected=await page.evaluate(()=>View3D.shotSize({size:'1280',aspect:'view'}));
  assert.equal(await capture.textContent(),`Guardar PNG ${expected.width}×${expected.height}`);
- const rect=await capture.boundingBox();assert.ok(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width&&rect.y+rect.height<=viewport.height,`${size} capture visible`);
+ await PP.reveal(page,capture);const rect=await capture.boundingBox();await PP.closeMenus(page);assert.ok(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width&&rect.y+rect.height<=viewport.height,`${size} capture visible`);
  const viewState=()=>page.evaluate(()=>({scene:View3D.presentationInspect(),canvas:View3D.canvasState,stop:document.querySelector('.presentation-status').textContent}));
  const stable=v=>JSON.parse(JSON.stringify(v,(_,x)=>typeof x==='number'?Math.round(x*1e8)/1e8:x));
  const general=await viewState(),generalPng=await presentationPng(page);assert.deepEqual(stable(await viewState()),stable(general));
  await screenshot(page,`${size}-p13-overview`);
  // Every state of the flight is recorded in the page, so a slow software renderer cannot hide it behind a slow click.
  await page.evaluate(()=>{const o=document.querySelector('#presentationOverlay'),c=document.querySelector('#presentationCapture');window.__motion=[];new MutationObserver(()=>window.__motion.push({moving:o.dataset.moving,captureDisabled:c.disabled})).observe(o,{attributes:true,attributeFilter:['data-moving']});});
- await page.getByRole('button',{name:'Siguiente →'}).click();
+ await page.getByRole('button',{name:'Vista siguiente'}).click();
  await page.waitForFunction(()=>window.__motion.some(m=>m.moving==='true'),null,{timeout:budget(30000)});
  assert.deepEqual(await page.evaluate(()=>window.__motion.filter(m=>m.moving==='true').map(m=>m.captureDisabled).filter(d=>!d)),[],'capture serialized with camera motion');
  await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
@@ -131,7 +132,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  await page.getByRole('button',{name:'Iniciar presentación'}).click();await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
  assert.match(await page.locator('.presentation-progress').textContent(),/1 de 2 vistas visitadas/);
  await screenshot(page,`${size}-overview`);
- await page.getByRole('button',{name:'Siguiente →'}).click();await page.waitForFunction(()=>document.querySelector('.presentation-status')?.textContent?.includes('Vista 2')&&document.querySelector('#presentationOverlay').dataset.moving==='false');await screenshot(page,`${size}-room`);
+ await page.getByRole('button',{name:'Vista siguiente'}).click();await page.waitForFunction(()=>document.querySelector('.presentation-status')?.textContent?.includes('Vista 2')&&document.querySelector('#presentationOverlay').dataset.moving==='false');await screenshot(page,`${size}-room`);
  assert.match(await page.locator('.presentation-progress').textContent(),/2 de 2 vistas visitadas/);
  const layout=await page.evaluate(()=>({viewport:innerWidth,card:document.querySelector('.presentation-card').getBoundingClientRect().toJSON(),canvas:document.querySelector('#view3d canvas').getBoundingClientRect().toJSON(),roomId:FloorPlanPresentation.plan.stops[1].roomId}));
  assert.ok(layout.roomId);assert.ok(layout.card.left>=0&&layout.card.right<=layout.viewport);assert.ok(layout.canvas.left>=0&&layout.canvas.right<=layout.viewport);
@@ -147,18 +148,18 @@ test('R2 P06/P12 manual jumps and revisits count completed stops without guide e
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
  const progress=()=>page.locator('.presentation-progress').textContent();
  assert.match(await progress(),/1 de 3 vistas visitadas/);
- assert.equal(await page.getByRole('button',{name:'← Anterior'}).isDisabled(),true);
- await page.locator('.presentation-stops button').nth(2).click();
+ assert.equal(await page.getByRole('button',{name:'Vista anterior'}).isDisabled(),true);
+ await PP.click(page,page.locator('.presentation-stops button').nth(2));
  await page.waitForFunction(()=>document.querySelector('.presentation-status').textContent.includes('Vista 3')&&document.querySelector('#presentationOverlay').dataset.moving==='false');
  assert.match(await progress(),/2 de 3 vistas visitadas/);
- assert.equal(await page.getByRole('button',{name:'Siguiente →'}).isDisabled(),true);
- await page.getByRole('button',{name:'← Anterior'}).click();
+ assert.equal(await page.getByRole('button',{name:'Vista siguiente'}).isDisabled(),true);
+ await page.getByRole('button',{name:'Vista anterior'}).click();
  await page.waitForFunction(()=>document.querySelector('.presentation-status').textContent.includes('Vista 2')&&document.querySelector('#presentationOverlay').dataset.moving==='false');
  assert.match(await progress(),/3 de 3 vistas visitadas/);
- await page.locator('.presentation-stops button').first().click();
+ await PP.click(page,page.locator('.presentation-stops button').first());
  await page.waitForFunction(()=>document.querySelector('.presentation-status').textContent.includes('Vista 1')&&document.querySelector('#presentationOverlay').dataset.moving==='false');
  assert.match(await progress(),/3 de 3 vistas visitadas/);
- assert.equal(await page.getByRole('button',{name:'← Anterior'}).isDisabled(),true);
+ assert.equal(await page.getByRole('button',{name:'Vista anterior'}).isDisabled(),true);
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden);
  assert.deepEqual(await state(page),beforeState);assert.deepEqual(errors,[]);assert.deepEqual(consoleErrors,[]);
  await (await presentEntry(page)).click();await page.getByRole('button',{name:'Iniciar presentación'}).click();
@@ -185,7 +186,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  assert.equal(await page.locator('.presentation-warning').isVisible(),true);
  assert.equal(await page.evaluate(id=>View3D.assetObjects.some(o=>o.id===id),target.id),false);
  await screenshot(page,`${size}-asset-fallback`);
- await page.getByRole('button',{name:'Siguiente →'}).click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false');
+ await page.getByRole('button',{name:'Vista siguiente'}).click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false');
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden);
  assert.deepEqual(await state(page),beforeState);assert.deepEqual(errors,[]);
 });
@@ -236,7 +237,7 @@ test('R2 P14 reduced motion and four resize aspects keep the active stop framed'
  await page.emulateMedia({reducedMotion:'reduce'});
  await (await presentEntry(page)).click();await page.getByRole('button',{name:'Iniciar presentación'}).click();
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
- await page.locator('.presentation-stops button').nth(1).click();
+ await PP.click(page,page.locator('.presentation-stops button').nth(1));
  assert.equal(await page.locator('#presentationOverlay').getAttribute('data-moving'),'false','reduced-motion jump resolves without tour animation');
  for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390},{width:360,height:800}]){
   await page.setViewportSize(viewport);
@@ -276,7 +277,7 @@ test('R2 P15 ten presentation cycles release their loop and keep renderer memory
  for(let cycle=0;cycle<=10;cycle++){
   await (await presentEntry(page)).click();await page.getByRole('button',{name:'Iniciar presentación'}).click();
   await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
-  await page.locator('.presentation-stops button').nth(1).click();
+  await PP.click(page,page.locator('.presentation-stops button').nth(1));
   await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
   if(cycle===10)await screenshot(page,'390x844-ten-cycles-room');
   await page.locator('#presentationClose').click();
@@ -308,10 +309,11 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  await screenshot(page,`${size}-long-name-config`);
  await page.getByRole('button',{name:'Iniciar presentación'}).click();
  await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
- await page.locator('.presentation-stops button').nth(1).click();
+ await PP.click(page,page.locator('.presentation-stops button').nth(1));
  await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
  assert.equal(await page.locator('.presentation-card h2').textContent(),name);
  assert.equal(await page.locator('.presentation-stops button').nth(1).textContent(),name);
+ await PP.reveal(page,page.locator('.presentation-stops button').last()); // the list of views opens from the selector
  const bounds=await page.evaluate(()=>{const card=document.querySelector('.presentation-card'),button=document.querySelector('.presentation-stops button:last-child'),close=document.querySelector('#presentationClose');return {viewport:{width:innerWidth,height:innerHeight},card:card.getBoundingClientRect().toJSON(),close:close.getBoundingClientRect().toJSON(),stop:button.getBoundingClientRect().toJSON(),stopContentFits:button.scrollWidth<=button.clientWidth+1,overflow:document.documentElement.scrollWidth>innerWidth,executed:window.__presentationInjected};});
  assert.equal(bounds.executed,undefined);assert.equal(await page.locator('script').count(),beforeScripts);
  assert.equal(bounds.overflow,false,'no page horizontal overflow');
@@ -319,7 +321,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  assert.ok(bounds.close.left>=0&&bounds.close.right<=bounds.viewport.width&&bounds.close.top>=0&&bounds.close.bottom<=bounds.viewport.height,'close button fits viewport');
  assert.ok(bounds.stop.left>=bounds.card.left&&bounds.stop.right<=bounds.card.right&&bounds.stopContentFits,'stop button text fits card');
  assert.ok(bounds.stop.top>=bounds.card.top&&bounds.stop.bottom<=bounds.card.bottom,`selected stop remains visible within card ${JSON.stringify(bounds)}`);
- await screenshot(page,`${size}-long-name-room`);
+ await screenshot(page,`${size}-long-name-room`);await PP.closeMenus(page);
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden);
  assert.deepEqual(await state(page),beforeState);assert.deepEqual(errors,[]);
 });
@@ -345,7 +347,7 @@ test('R2 P16 mixed room name follows the visible language, stays text and leaves
   assert.equal(await page.locator('#presentationConfig script').count(),0,lang);
   await page.getByRole('button',{name:start,exact:true}).click();
   await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(30000)});
-  await page.locator('.presentation-stops button').nth(1).click();
+  await PP.click(page,page.locator('.presentation-stops button').nth(1));
   await page.waitForFunction(id=>FloorPlanPresentation.current?.roomId===id&&document.querySelector('#presentationOverlay').dataset.moving==='false',roomId,{timeout:budget(30000)});
   assert.equal(await page.locator('.presentation-card h2').textContent(),visible,lang);
   assert.equal(await page.locator('.presentation-stops button').nth(1).textContent(),visible,lang);
@@ -372,7 +374,7 @@ test('3D camera, focus and editor state return after Escape and browser Back',{t
   if(exit==='Back')await page.addStyleTag({content:'.app{transition-delay:220ms !important}'});
   await (await presentEntry(page)).click();await page.getByRole('button',{name:'Iniciar presentación'}).click();
   await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false');
-  await page.getByRole('button',{name:'Siguiente →'}).click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false');
+  await page.getByRole('button',{name:'Vista siguiente'}).click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false');
   if(exit==='Escape')await page.keyboard.press('Escape');else await page.goBack();
   await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden&&!document.body.classList.contains('presentation-exiting'));
   const afterState=await state(page);for(const key of Object.keys(beforeState))assert.ok(afterState[key]===beforeState[key],`${exit}: ${key} restored`);
@@ -491,7 +493,7 @@ for(const {viewport,exit} of [
  // the renderer speed; the recorded state proves it.
  await page.evaluate(exit=>{const o=document.querySelector('#presentationOverlay');window.__exitAt=null;const mo=new MutationObserver(()=>{if(o.dataset.moving!=='true'||window.__exitAt)return;window.__exitAt={moving:o.dataset.moving,active:FloorPlanPresentation.active};mo.disconnect();
   if(exit==='Back')history.back();else if(exit==='Close')document.querySelector('#presentationClose').click();else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));});mo.observe(o,{attributes:true,attributeFilter:['data-moving']});},exit);
- await page.locator('.presentation-stops button').nth(1).click();
+ await PP.click(page,page.locator('.presentation-stops button').nth(1));
  await page.waitForFunction(()=>window.__exitAt,null,{timeout:budget(30000)});
  assert.deepEqual(await page.evaluate(()=>window.__exitAt),{moving:'true',active:true},'exit during the room flight');
  await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden&&location.hash==='#editor');
@@ -555,10 +557,12 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
    const expected=await page.evaluate(poly=>({area:FloorPlanPresentationCore.area(poly),bounds:FloorPlanPresentationCore.bounds(poly)}),room.poly);
    assert.ok(Math.abs(stop.areaM2-expected.area)<1e-8);assert.deepEqual(stop.bounds,expected.bounds);
   }
-  const toastOverlap=await page.evaluate(()=>{const toast=document.querySelector('#toast'),card=document.querySelector('.presentation-card');if(!toast.classList.contains('show'))return false;const a=toast.getBoundingClientRect(),b=card.getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;});
+  const toastOverlap=await page.evaluate(()=>{const toast=document.querySelector('#toast');if(!toast.classList.contains('show'))return false;const a=toast.getBoundingClientRect();
+   // The presentation controls are the header and the bottom bar (the panel frame itself is transparent).
+   return ['#presentationHeader','#presentationDock'].some(q=>{const b=document.querySelector(q).getBoundingClientRect();return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;});});
   assert.equal(toastOverlap,false,`${kind} notification does not cover presentation controls`);
   await screenshot(page,`${size}-p05-${kind}-overview`);
-  await page.locator('.presentation-stops button').nth(1).click();
+  await PP.click(page,page.locator('.presentation-stops button').nth(1));
   await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
   const firstPose=await page.evaluate(()=>View3D.presentationInspect());
   assert.ok(firstPose.position.every(Number.isFinite));assert.equal(await page.locator('.presentation-card h2').textContent(),await page.evaluate(name=>nm(name),source.rooms[0].name));
@@ -567,7 +571,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
   assert.deepEqual(await state(page),before,`${kind} return is intact`);
   await page.locator('#presentationBtn').click();assert.equal(await page.locator('.presentation-room-row input:checked').count(),2);
   await page.getByRole('button',{name:'Iniciar presentación'}).click();await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false');
-  await page.locator('.presentation-stops button').nth(1).click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
+  await PP.click(page,page.locator('.presentation-stops button').nth(1));await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
   const secondPose=await page.evaluate(()=>View3D.presentationInspect());
   for(const key of ['position','quaternion','target'])for(let i=0;i<firstPose[key].length;i++)assert.ok(Math.abs(firstPose[key][i]-secondPose[key][i])<1e-5,`${kind} repeat ${key}[${i}]`);
   await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden);

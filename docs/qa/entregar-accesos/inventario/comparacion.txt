@@ -1,0 +1,80 @@
+## escritorio-es
+  index: 22  →  23
+  catalogCount: 24 salidas · 7 herramientas y accesos  →  31 salidas · 8 herramientas y accesos
+  catalog: 31  →  39
+  home: 23  →  28
+  d5: 14  →  14
+  errors: 0  →  0
+  outside: 3  →  2
+  P12: Ver del mapa al 3D  →  Elegir efecto
+  P11: Preparar la presentación  →  Abrir presentación con gestos
+  R1: None  →  Preparar imágenes para el cliente
+  P13group: experience  →  tools
+  tones: {'P8': 'pend', 'P9': 'pend', 'T1': 'pend'}  →  {'P8': 'req', 'P9': 'req', 'T1': 'req'}
+  cat_tones: {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}  →  {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}
+  newcat: []  →  ['peliculas', 'gestos', 'villa', 'historia', 'imagenes', 'fachada', 'paleta', 'foto']
+  newhome: []  →  ['deliver-films', 'deliver-gestures', 'deliver-blueprint', 'deliver-exploded', 'deliver-villa']
+## escritorio-en
+  index: 22  →  23
+  catalogCount: 24 outputs · 7 tools and access points  →  31 outputs · 8 tools and access points
+  catalog: 31  →  39
+  home: 23  →  28
+  d5: 14  →  14
+  errors: 0  →  0
+  outside: 3  →  2
+  P12: Watch map to 3D  →  Choose effect
+  P11: Prepare the presentation  →  Open gesture presentation
+  R1: None  →  Prepare images for the client
+  P13group: experience  →  tools
+  tones: {'P8': 'pend', 'P9': 'pend', 'T1': 'pend'}  →  {'P8': 'req', 'P9': 'req', 'T1': 'req'}
+  cat_tones: {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}  →  {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}
+  newcat: []  →  ['peliculas', 'gestos', 'villa', 'historia', 'imagenes', 'fachada', 'paleta', 'foto']
+  newhome: []  →  ['deliver-films', 'deliver-gestures', 'deliver-blueprint', 'deliver-exploded', 'deliver-villa']
+## vertical-es
+  index: 22  →  23
+  catalogCount: 24 salidas · 7 herramientas y accesos  →  31 salidas · 8 herramientas y accesos
+  catalog: 31  →  39
+  home: 23  →  28
+  d5: 14  →  14
+  errors: 0  →  0
+  outside: 3  →  2
+  P12: Ver del mapa al 3D  →  Elegir efecto
+  P11: Preparar la presentación  →  Abrir presentación con gestos
+  R1: None  →  Preparar imágenes para el cliente
+  P13group: experience  →  tools
+  tones: {'P8': 'pend', 'P9': 'pend', 'T1': 'pend'}  →  {'P8': 'req', 'P9': 'req', 'T1': 'req'}
+  cat_tones: {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}  →  {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}
+  newcat: []  →  ['peliculas', 'gestos', 'villa', 'historia', 'imagenes', 'fachada', 'paleta', 'foto']
+  newhome: []  →  ['deliver-films', 'deliver-gestures', 'deliver-blueprint', 'deliver-exploded', 'deliver-villa']
+## horizontal-es
+  index: 22  →  23
+  catalogCount: 24 salidas · 7 herramientas y accesos  →  31 salidas · 8 herramientas y accesos
+  catalog: 31  →  39
+  home: 23  →  28
+  d5: 14  →  14
+  errors: 0  →  0
+  outside: 3  →  2
+  P12: Ver del mapa al 3D  →  Elegir efecto
+  P11: Preparar la presentación  →  Abrir presentación con gestos
+  R1: None  →  Preparar imágenes para el cliente
+  P13group: experience  →  tools
+  tones: {'P8': 'pend', 'P9': 'pend', 'T1': 'pend'}  →  {'P8': 'req', 'P9': 'req', 'T1': 'req'}
+  cat_tones: {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}  →  {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}
+  newcat: []  →  ['peliculas', 'gestos', 'villa', 'historia', 'imagenes', 'fachada', 'paleta', 'foto']
+  newhome: []  →  ['deliver-films', 'deliver-gestures', 'deliver-blueprint', 'deliver-exploded', 'deliver-villa']
+## vertical-en
+  index: —  →  23
+  catalogCount: —  →  31 outputs · 8 tools and access points
+  catalog: —  →  39
+  home: —  →  28
+  d5: —  →  14
+  errors: —  →  0
+  outside: —  →  2
+  P12: —  →  Choose effect
+  P11: —  →  Open gesture presentation
+  R1: —  →  Prepare images for the client
+  P13group: —  →  tools
+  tones: —  →  {'P8': 'req', 'P9': 'req', 'T1': 'req'}
+  cat_tones: —  →  {'bp-visor': 'req', 'dp-visor': 'req', 'blender': 'pend'}
+  newcat: —  →  ['peliculas', 'gestos', 'villa', 'historia', 'imagenes', 'fachada', 'paleta', 'foto']
+  newhome: —  →  ['deliver-films', 'deliver-gestures', 'deliver-blueprint', 'deliver-exploded', 'deliver-villa']

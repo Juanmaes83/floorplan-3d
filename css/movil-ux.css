@@ -1,0 +1,94 @@
+/* Revisión móvil (08/12/2026, fotos del propietario en un teléfono real de 360 px).
+   Teléfono vertical: la fila de herramientas de Diseñar es UNA sola línea y el lienzo no queda tapado por capas.
+   Solo presentación: ningún id, texto, nombre accesible ni manejador cambia. Va la última hoja del editor. */
+@media (max-width:760px) and (min-height:501px){
+ /* ── Fila 2: una sola línea. Si un estado trae más botones, la fila se desliza en horizontal; nunca salta de línea. ── */
+ body.perla .app>header>.perla-r2{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;column-gap:4px!important;row-gap:0!important;padding:4px 8px!important;min-height:0}
+ body.perla .app>header>.perla-r2::-webkit-scrollbar{display:none}
+ body.perla .app>header>.perla-r2>*{flex-shrink:0}
+ body.perla .perla-r2>.perla-break,body.perla .perla-r2>.perla-spacer{display:none!important}
+ /* El resumen del paso pasa a la insignia del botón de tareas (sigue en el DOM y en la guía). */
+ body.perla .perla-r2>#perlaProgress{display:none!important}
+ body.perla .perla-r2 :is(#perlaFile,#perlaTasks)>summary,body.perla .perla-r2>#perlaTasks{min-width:40px;width:auto;padding:0 8px!important;min-height:38px}
+ body.perla .perla-r2 :is(#perlaFile>summary,#perlaTasks)>svg:last-of-type:not(:first-of-type){display:none}
+ body.perla .perla-r2>#perlaTasks{position:relative}
+ body.perla .perla-r2>#perlaTasks[data-step]::after{content:attr(data-step) / '';position:absolute;top:-3px;right:-3px;min-width:22px;height:16px;padding:0 4px;border-radius:8px;background:var(--perla-wine,#7a2848);color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center;pointer-events:none}
+ /* 2D | 3D: rótulo corto visible; el nombre accesible sigue siendo «Plano 2D» / «Escena 3D». */
+ body.perla .perla-r2>#viewSeg{flex:0 0 auto!important;min-height:38px}
+ body.perla .perla-r2>#viewSeg>button[data-view]{font-size:0!important;padding:0 12px!important;min-width:44px}
+ body.perla .perla-r2>#viewSeg>button[data-view="2d"]::after{content:'2D' / '';font-size:14px;font-weight:600}
+ body.perla .perla-r2>#viewSeg>button[data-view="3d"]::after{content:'3D' / '';font-size:14px;font-weight:600}
+ body.perla .perla-r2>#presentationBtn{min-width:40px!important;min-height:38px!important;height:40px!important;padding:0 8px!important}
+ body.perla .perla-r2>#perlaPrimary{margin-left:auto;min-height:38px;padding:0 12px!important;font-size:13px!important;white-space:nowrap}
+ body.perla .perla-r2>.perla-split>#uploadPlanBtn{font-size:12px!important}
+
+ /* ── Escena 3D: el lienzo manda ── */
+ /* Aviso de gestos: compacto y sin interceptar toques. Sin animación de salida: settleLayout (tests/layout-fixture.cjs)
+    espera a toda animación visible y 7 s de desvanecido sumaban hasta 7 s a cada prueba en el 3D del teléfono
+    (contract superaba sus 45 min). En el paseo no se toca. */
+ body.perla:not(.perla-walking) #view3d #hint3d{pointer-events:none;font-size:12px;padding:6px 10px}
+ /* Panel «Navegación» abierto: hoja inferior con cabecera fija y separada; deja ver la mitad superior de la maqueta. */
+ body.perla #stage #nav3d.open{top:auto!important;bottom:8px;left:8px!important;right:8px;width:auto!important;max-width:none!important;max-height:52%!important;z-index:20}
+ body.perla #stage #nav3d.open>.nav3d-toggle{border-bottom:1px solid var(--line,#d8d2c8);border-radius:12px 12px 0 0;background:#fff;position:relative;padding-right:52px}
+ body.perla #stage #nav3d.open>.nav3d-toggle::after{content:'✕' / '';position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#f1eee8;font-size:16px;font-weight:700}
+ body.perla #stage #nav3d.open>.nav3d-body{padding-top:8px}
+ /* Mientras la hoja está abierta, «Capas de contexto» y el aviso no compiten con ella. */
+ body.perla #stage:has(#nav3d.open) #territoryLayers{visibility:hidden}
+ /* «Mobiliario» es un interruptor (se suma a Acabados o Maqueta blanca), no una tercera opción: se dibuja como tal. */
+ body.perla #nav3dFurniture{flex-basis:100%!important}
+ body.perla #nav3dFurniture[aria-pressed]{background:#fff!important;color:#1f2326!important;border:1px solid var(--line,#d8d2c8)!important;justify-content:flex-start;gap:8px}
+ body.perla #nav3dFurniture[aria-pressed]::before{content:'' / '';flex:none;width:34px;height:20px;border-radius:10px;background:radial-gradient(circle at 10px 50%,#fff 7px,transparent 8px) #b9b3a9}
+ body.perla #nav3dFurniture[aria-pressed=true]::before{background:radial-gradient(circle at 24px 50%,#fff 7px,transparent 8px) #1f4d4f}
+ /* Con un panel lateral abierto (Construir, Inspector) las etiquetas y chips de la maqueta no se pintan encima de él. */
+ body.perla .app>aside:is(.lib,.right).open{z-index:30}
+ body.perla:has(aside.lib.open,aside.right.open) #stage :is(.rlabel,#rubikLabelLeaders,#territoryLayers,#nav3d,#hint3d){visibility:hidden!important}
+ /* Barra «Explorar · Luz solar…»: se desliza en horizontal; los bordes se desvanecen para que se lea «hay más». */
+ body.perla.m3d .perla-canvas-top{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding-inline:10px}
+ /* Deshacer / rehacer del dock: legibles. */
+ body.perla #mobileDock :is(#undo,#redo){color:var(--perla-ink,#1f2326)!important;opacity:1}
+ body.perla #mobileDock :is(#undo,#redo):disabled{opacity:.45}
+}
+/* Entregar en el teléfono: la barra «Descargar archivo para el cliente» llega al borde inferior del área; antes quedaba una
+   franja de 14 px por la que asomaban las fichas de debajo y parecía flotar sobre ellas. */
+@media (max-width:700px),(pointer:coarse) and (max-height:520px){
+ #professionalWorkspace[data-area=deliver]{padding-bottom:0!important}
+}
+
+/* Revisión móvil · «Proyectos locales»: la salida («← Volver») vive en una cabecera fija del diálogo, siempre a la vista
+   al desplazar, en lugar de un «Cerrar» perdido entre las acciones. Una sola salida (sin duplicar); Escape, el botón atrás
+   de Android y tocar fuera del diálogo (closedby="any") también lo cierran. Todas las anchuras. */
+dialog>.dlg-head{position:sticky;top:-1em;z-index:3;display:flex;align-items:center;gap:10px;margin:-1em -1em .6em;padding:.6em 1em;background:var(--panel,#fff);border-bottom:1px solid var(--line,#e6dde0)}
+dialog>.dlg-head>h2{margin:0;font-size:1.2em;line-height:1.2;min-width:0}
+dialog>.dlg-head>.dlg-back{flex:none;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+dialog>.dlg-head>.dlg-back::before{content:"←" / "";font-size:1.1em;line-height:1}
+/* «✓ Guardado» en la cabecera del editor: el chip vive dentro del control del proyecto (.perla-projwrap) y la regla compacta
+   (solo «✓») exigía que fuera hijo directo de .perla-left; con texto completo se montaba sobre la lupa en el móvil. */
+body.perla .perla-left #perlaSaved{flex:none;font-size:0;min-width:28px;padding:0;justify-content:center;border-radius:0;border-width:0 0 0 1px;border-color:var(--perla-line,#e6dde0)}
+body.perla .perla-left #perlaSaved::before{content:"✓";font-size:14px}
+body.perla .perla-left #perlaSaved[data-state="error"]::before{content:"!"}
+/* El grupo «Proyecto ▾ ✓» encoge (el nombre se abrevia) en vez de cortar el ✓ y el ▾ contra la lupa. */
+body.perla .perla-left>.perla-projwrap{flex:0 1 auto;min-width:0}
+body.perla .perla-left>.perla-projwrap>#projectsBtn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
+/* Móvil: el estado de guardado ya se muestra siempre en la barra inferior («Guardado local», #persistenceStatus); el ✓ de
+   la cabecera lo duplicaba y robaba el ancho del nombre del proyecto. */
+@media (max-width:760px){body.perla .perla-left #perlaSaved{display:none!important}}
+
+/* Revisión móvil · Presentación: la tarjeta compacta de esta revisión queda sustituida por el panel de Presentación 3D
+   (cabecera + barra inferior + menús), css/presentation-panel.css, que se carga después de este archivo. */
+
+/* Revisión móvil · Recorrido en primera persona: el centro de la vista es para mirar (arrastrar). «Capas de contexto»
+   (implantación en el territorio) no aporta dentro de la vivienda y se retira mientras se camina; el plano de situación
+   sube a la esquina superior en su lugar, sin tapar la zona central donde se arrastra para girar. */
+@media (max-width:760px) and (min-height:501px){
+ body.perla.perla-walking #stage #territoryLayers{visibility:hidden}
+ body.perla.perla-walking #stage #nav3dMap{top:8px}
+}
+
+/* Revisión móvil · Cabecera de las áreas (Analizar, Presupuestar, Entregar): «Asistente» con texto quitaba el ancho del
+   nombre del proyecto («P…», ▾ cortado). En el teléfono es el icono ✦ (mismo signo que en el dock de Diseñar); el nombre
+   accesible sigue siendo «Asistente». */
+@media (max-width:760px){
+ body.perla .perla-assistant-slot #assistantOpen{font-size:0!important;width:36px;min-width:36px;padding:0!important;justify-content:center}
+ body.perla .perla-assistant-slot #assistantOpen::before{content:"✦" / "";font-size:16px}
+}

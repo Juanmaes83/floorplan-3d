@@ -171,9 +171,25 @@
   "ferrow-apertura": [
    "tests/ferrow-apertura.browser.test.cjs",
    "tests/ferrow-encuadre-salida.browser.test.cjs"
+  ],
+  "movil-revision": [
+   "tests/movil-revision.browser.test.cjs",
+   "tests/bpdp-estancia.browser.test.cjs",
+   "tests/presentacion-video-render.browser.test.cjs",
+   "tests/render-ia-codigo.browser.test.cjs",
+   "tests/home-catalogo.browser.test.cjs",
+   "tests/presentacion-panel.browser.test.cjs"
+  ],
+  "presentacion-panel-estancia": [
+   "tests/presentacion-panel-estancia.browser.test.cjs"
+  ],
+  "entregar-accesos": [
+   "tests/entregar-accesos.browser.test.cjs"
   ]
  },
  "classification": {
+  "tests/entregar-accesos.browser.test.cjs": "AE-1…AE-4 (09/12/2026, Documento Maestro #339): la misma capacidad tiene el mismo estado, acción y destino en el índice de Entregar, su catálogo y «Todas las herramientas» de la Home; P12 «Elegir efecto», P11 «Abrir presentación con gestos», P13 en herramientas, «Preparar imágenes para el cliente» (Render por vista · Fachada y acceso); qué recibe el cliente en P5, R1, P10, P4, P7, P12 y P11. Recorridos por intención con teclado y toque en escritorio, vertical y horizontal, ES/EN, sin chino visible. Shard propio (5 casos).",
+  "tests/presentacion-panel-estancia.browser.test.cjs": "Panel de Presentación 3D (09/12/2026): regresiones de los dos fallos que Codex reprodujo sobre 97954cea. Fallo 1: «Capas», «Más» y la lista de vistas tapan como máximo el 4 % de la maqueta en Vista general, Dormitorio principal y al volver de Render (vertical, horizontal, escritorio y 375×667, ES/EN), con «Ocultar capas». Fallo 2: el selector abierto durante la transición inicial sigue abierto, se elige una estancia con teclado o toque y se cierra a propósito. Fallan sobre 97954cea y pasan sobre la corrección. Shard propio por duración (12 casos).",
   "tests/c1-video-cinematografico.browser.test.cjs": "Corte 1 (#340): MP4 cinematográfico real (≈830 fotogramas con SwiftShader). Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/pelicula-efectos.browser.test.cjs": "Rodaje P12: comprobar la entrada de Home y Entregar en escritorio y móvil, en español e inglés.",
   "tests/pelicula-efectos-zip.browser.test.cjs": "Rodaje P12: ZIP de la revisión elegida, cancelación, cambio de proyecto y aislamiento de Render por estancia.",
@@ -205,6 +221,12 @@
   "tests/nav3d-empezar-aqui.browser.test.cjs": "NAV-3D · Empezar aquí (Vista aérea de la visita del cliente): nueva y verde en local (2026-12-03, 4/4). Shard propio, mismo criterio que nav3d-waypoint: no amplía el tiempo de contract.",
   "tests/ferrow-render-capitulos.browser.test.cjs": "Ferrow · composición de la apertura «De los dibujos a la maqueta» con el Corte 2: graba un MP4 cinematográfico real con la apertura (≈947 fotogramas con SwiftShader) y recorre sus capítulos hasta Render y de vuelta. Shard propio para no compartir el límite por archivo con C2-C (en #342 C2-C consumió 2319 s de 3300). Sin H.264 queda omitida (skip); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
   "tests/ferrow-apertura.browser.test.cjs": "Ferrow A · apertura «De los dibujos a la maqueta»: opción y motivo, fotogramas del guion, registro A/B contra la maqueta real, cuatro etapas, cancelar, movimiento reducido, sin H.264 y edificio. Exportación corta (640×360, 4 fps); el MP4 completo solo con SCULPT_FULL_FILM=1. Shard propio, separado de C1-C.",
-  "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura."
+  "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura.",
+  "tests/bpdp-estancia.browser.test.cjs": "Relevo móvil (claude/compassionate-galileo-mlgigy, 08/12/2026): Blueprint y Despiece eligen una estancia real (Cocina) con el selector «Mostrar» y vuelven a «Proyecto completo»; piezas, capas, rótulos, cotas y lámina de la estancia; escritorio, móvil vertical y giro; ruta desde Entregar sin cambiar el proyecto. Shard movil-revision.",
+  "tests/presentacion-panel.browser.test.cjs": "Relevo móvil (09/12/2026): panel de Presentación 3D con la familia visual de Blueprint y Despiece. Cabecera (Volver a editar, Capas, Vídeo, Más), barra inferior (‹, selector con un único contador agrupado por planta, ›, Preparar esta vista → Render con vista, planta y revisión, y vuelta al origen), vista previa con «Detener vista previa» y Escape, grabación con progreso; «Más», «Capas» y la lista de vistas no tapan la maqueta (lente de cámara) y la captura PNG no cambia. Escritorio, móvil vertical y horizontal; ES/EN; toque y teclado. Shard movil-revision.",
+  "tests/presentacion-video-render.browser.test.cjs": "Relevo móvil (08/12/2026): Presentación → Vídeo → Render. Vista previa ≠ grabación (botón «Detener vista previa»), Render detiene la vista previa antes de abrirse y vuelve a la misma parada; apertura en una planta con ejemplo de fotogramas reales; Villa Linde (2 plantas) explica qué apertura usa y conserva la selección por planta; ES/EN, escritorio y móvil. Sin H.264 lo anota como OMITIDO. Shard movil-revision.",
+  "tests/render-ia-codigo.browser.test.cjs": "Relevo móvil (08/12/2026): Render IA con /api/render SIMULADO (sin proveedor ni gasto). Un 401 del código deja el error junto al campo «Código de Render IA» (distinto del de publicación), con el código seleccionado, «Probar otro código» y «Conservar la captura sin Render IA»; conserva captura, vista, estilo y acabados; éxito simulado después. Escritorio y móvil. Shard movil-revision.",
+  "tests/home-catalogo.browser.test.cjs": "Relevo móvil (08/12/2026), §5 punto 4: Home (cinco fases con captura real cargada y una acción principal con borde; P7 avisa del permiso y el código; el Asistente no tapa acciones) y catálogo de Entregar con fichas PERLA (imágenes reales que se decodifican, estado con color, aviso de código en Render IA y el enlace leído por la acción), barra fija con búsqueda, filtros y «Cerrar catálogo» al recorrerlo, búsqueda que sobrevive al repintado y cierre con el foco de vuelta. ES/EN, escritorio con teclado y móvil con toque. Shard movil-revision.",
+  "tests/movil-revision.browser.test.cjs": "Revisión móvil (claude/movil-usabilidad-revision, 08/12/2026): Proyectos locales, cabecera, Blueprint/Despiece, Dibujo vivo con elección de estancias y recorrido a 360×740 y 390×844. Shard propio: en `contract` (≈42 de 45 min) se canceló por tiempo en f25f66c8 y ac6e6aa4. Verde en local (11/11); comprobar el shard en el gate de la candidata."
  }
 }

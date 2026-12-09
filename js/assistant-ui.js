@@ -115,7 +115,10 @@
   if(state.open&&d&&!hostDlg.open)hostDlg.showModal();else if(!(state.open&&d))closeHost();
   accessBtn.hidden=state.open;
   const navVisible=opener.isConnected&&opener.offsetParent!==null&&!opener.closest('[inert]');
-  fab.hidden=state.open||!!d||navVisible;}
+  // Una superficie que ofrece el Asistente desde un menú ([data-assistant-menu], la Presentación 3D: «Más») no lleva el
+  // flotante encima de sus barras: se abre desde ese menú cuando se pide.
+  const inMenu=[...document.querySelectorAll('[data-assistant-menu]')].some(x=>x.getClientRects().length>0);
+  fab.hidden=state.open||!!d||navVisible||inMenu;}
  hostDlg.addEventListener('cancel',e=>{e.preventDefault();closePanel();});
  hostDlg.addEventListener('close',()=>{if(ownCloses>0){ownCloses--;return;}if(state.open)closePanel();});
  // Las mutaciones de los propios elementos del asistente no reprograman (evita un bucle: rehost escribe «hidden»).

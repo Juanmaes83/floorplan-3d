@@ -18,7 +18,9 @@ export async function livePackage({ signal } = {}) {
   const meshes = doc.meshes.map(m => { const v = m.vertices.flat(), f = m.faces.flat(); pos.set(v, ov); idx.set(f, of); const r = { name: m.name, entity: m.entity, level: m.level, material: m.material, bounds: m.bounds, v: [ov / 3, v.length / 3], f: [of, f.length] }; ov += v.length; of += f.length; return r; });
   const P = JSON.parse(before), names = Object.fromEntries([...(P.rooms || []).map(r => [r.id, window.FloorPlanDisplayName?.(r.name, 'room') || r.id]), ...(P.objects || []).map(o => [o.id, window.FloorPlanDisplayName?.(o.name, o.type) || o.id])]);
   const pkg = { schema: 'rubik-sota.bpdp.scene-package@1', scenario: 'rubik-real', label: 'Proyecto abierto en RUBIK (en vivo)', source: { api: ['FloorPlanApp.project', 'View3D.captureScene'], live: true },
-    revision: await hashProject(before), projectId: P.id, project: P, displayNames: names, frame: doc.frame, meshes, geometry: { sha256: null } };
+    revision: await hashProject(before), projectId: P.id, project: P, displayNames: names, frame: doc.frame, meshes, geometry: { sha256: null },
+    // Planta que se presenta (edificio de varias plantas): Blueprint y Despiece la rotulan junto a la estancia elegida.
+    level: (() => { const c = window.FloorPlanBuildingUI?.context; return c ? { id: c.levelId, name: c.levelName, index: c.index, count: c.levels } : null; })() };
   return { pkg, pos, idx, projectHash: pkg.revision };
 }
 

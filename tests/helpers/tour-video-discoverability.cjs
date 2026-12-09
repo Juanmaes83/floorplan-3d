@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { test } = require('node:test');
 const playwright = require('playwright');
+const PP = require('./presentation-panel.cjs'); // abre «Más» cuando el control vive allí
 
 const viewports = [[1440,900],[1366,768],[768,1024],[390,844],[360,800],[844,390]];
 const options = ['presentationStoryOption','presentationSectionOption','presentationVisitOption','presentationElevationOption'];
@@ -90,10 +91,11 @@ module.exports = ({ getBrowser, getOrigin }) => {
       const observer=new MutationObserver(()=>{
         if(overlay.dataset.story!=='playing')return;
         observer.disconnect();
+        // The reason is reached with the keyboard (Tab from «Vídeo»): focused, it is shown under the header, unobscured.
+        hint.focus();
         const box=hint.getBoundingClientRect();
         const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
         const buttonVisible=document.getElementById('presentationVideo').getClientRects().length!==0;
-        hint.focus();
         window.recordingDuringStory={
           buttonVisible,buttonBlocked:document.getElementById('presentationVideo').getAttribute('aria-disabled')==='true',role:hint.getAttribute('role'),text:hint.textContent,
           keyboard:hint.tabIndex===0&&document.activeElement===hint,
@@ -114,7 +116,10 @@ module.exports = ({ getBrowser, getOrigin }) => {
     assert.equal(recorded.keyboard,true,'the recording instruction can receive keyboard focus');
     await scene(page,'paused');
     await assertReachable(page,/Elige una parada/);
+    // Cabecera del panel: Volver a editar → Capas → Vídeo → Más (orden de la especificación).
     await page.locator('#presentationClose').focus();await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'presentationLayersBtn');
+    await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'presentationVideo');
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#tourVideoDialog[open]').count(),0);
@@ -133,7 +138,7 @@ module.exports = ({ getBrowser, getOrigin }) => {
     await shot(page,engine+'-recorrer-390');
     await page.keyboard.press('Escape');await settled(page);
     await assertReachable(page);
-    await page.locator('#presentationClose').focus();await page.keyboard.press('Tab');await page.keyboard.press('Enter');
+    await page.locator('#presentationVideo').focus();await page.keyboard.press('Enter'); // «Vídeo» alcanzado por teclado (orden comprobado arriba)
     await page.locator('#tourVideoDialog[open]').waitFor();await page.keyboard.press('Escape');
     await page.waitForFunction(()=>document.activeElement.id==='presentationVideo');
     await page.keyboard.press('Escape');await page.locator('#presentationOverlay').waitFor({state:'hidden'});
@@ -191,14 +196,14 @@ module.exports = ({ getBrowser, getOrigin }) => {
     });
     const resumeMove=()=>page.evaluate(()=>window.releaseVideoTestMove());
     await holdNextMove();
-    await page.locator('.presentation-nav button').last().click();
+    await page.locator('#presentationNext').click(); // › en la barra inferior
     await activeBlock('Espera a que la cámara');
     await resumeMove();
     await settled(page);await assertReachable(page);
     await holdNextMove();
-    await page.locator('#presentationBatch').click();
+    await PP.click(page,'#presentationBatch');
     await activeBlock('Espera a que termine el lote');
-    await page.locator('#presentationBatchCancel').click();
+    await PP.click(page,'#presentationBatchCancel');
     await resumeMove();
     await page.waitForFunction(()=>document.getElementById('presentationVideo').getAttribute('aria-disabled')==='false');
     await video(page).click();
@@ -210,12 +215,12 @@ module.exports = ({ getBrowser, getOrigin }) => {
         const detail=document.getElementById('presentationVideoAvailability');
         const button=document.getElementById('presentationVideo');
         const observer=new MutationObserver(()=>{
-          if(!detail.textContent.includes('Vista previa en curso')||!FloorPlanPresentationFilm.busy)return;
+          if(!detail.textContent.includes('Viendo el recorrido')||!FloorPlanPresentationFilm.busy)return;
           observer.disconnect();
           const rect=button.getBoundingClientRect();
           const hit=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
           window.recordingDuringPreview={
-            disabled:button.getAttribute('aria-disabled')==='true',
+            disabled:button.getAttribute('aria-disabled')==='true',stops:button.dataset.state==='viendo'&&(()=>{const s=document.getElementById('presentationPreviewStop');return !!s&&!s.hidden&&s.textContent==='Detener vista previa';})(), // panel nuevo: «Detener vista previa» en la barra inferior
             described:button.getAttribute('aria-describedby')===detail.id&&detail.getAttribute('role')==='status',
             visible:getComputedStyle(button).visibility==='visible'&&rect.width>=44&&rect.height>=44,
             inside:rect.left>=0&&rect.top>=0&&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1,
@@ -228,7 +233,8 @@ module.exports = ({ getBrowser, getOrigin }) => {
       await page.locator('#tourVideoWatch').click();
       await page.waitForFunction(()=>window.recordingDuringPreview);
       assert.deepEqual(await page.evaluate(()=>window.recordingDuringPreview),{
-        disabled:true,described:true,visible:true,inside:true,unobscured:true,noOverflow:true,
+        // MV-2 · durante la vista previa el botón NO dice «Grabando»: está activo y la detiene.
+        disabled:false,stops:true,described:true,visible:true,inside:true,unobscured:true,noOverflow:true,
       });
       await page.locator('#presentationOverlay').waitFor({state:'hidden'});
       assert.equal(await page.evaluate(()=>FloorPlanPresentationFilm.busy),false);

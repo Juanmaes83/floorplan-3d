@@ -47,7 +47,7 @@ async function opcionApertura(page){
 const MOTIVO={
  h264:'La apertura se exporta en Cinematográfico, que en este navegador necesita WebCodecs H.264.',
  reducido:'El sistema pide reducir el movimiento: el vídeo empieza en la vista general, sin la apertura animada.',
- edificio:'La apertura está disponible en proyectos de una planta; este proyecto es un edificio con varias plantas.',
+ edificio:'Edificio de varias plantas: el vídeo empieza con «Del plano a la vivienda» en la planta que presentas. «De los dibujos a la maqueta» es para proyectos de una planta.',
  normal:'Planta, alzado visual y sección del proyecto aparecen antes del recorrido.'
 };
 

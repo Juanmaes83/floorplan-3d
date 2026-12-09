@@ -286,15 +286,34 @@
   analyze:'construir',budget:'construir','construction-plan':'construir','evolution-4d':'construir',variants:'disenar',building:'disenar',furnish:'disenar','room-type':'disenar',
   brand:'estudio',assistant:'ia','assistant-catalogs':'ia','assistant-llm':'ia',catalogs:'disenar','catalog-budget':'construir','visual-studio':'ia','photo-reform':'ia','photo-real':'ia'};
  const ESTADO={available:['Disponible','Available','可用'],validation:['En validación','In validation','验证中'],preparation:['En preparación','In preparation','准备中'],pilot:['Piloto','Pilot','试点'],simulation:['Simulación','Simulation','模拟']};
+ // AE-3 · estados de Entregar que la Home también muestra (Ejemplo · En ensayo), con acceso a su ficha.
+ ESTADO.example=['Ejemplo','Example','\u793a\u4f8b'];ESTADO.trial=['En ensayo','In trial','\u8bd5\u7528\u4e2d'];
+ const L3=(es,en,zh)=>({es,en,zh});
+ // Capacidades de Entregar que faltaban en «Todas las herramientas»: abren su ficha en Entregar (misma ruta y estado).
+ const HOME_EXTRA=()=>[
+  {id:'deliver-films',nombre:L3('Películas del proyecto','Project films','\u9879\u76ee\u5f71\u7247'),texto:L3('Desde el paisaje, Maqueta abierta o Pieza a pieza: eliges el efecto y la ruedas en Blender (MP4).','From the landscape, Open model or Piece by piece: choose the effect and shoot it in Blender (MP4).','From the landscape, Open model or Piece by piece (MP4).'),estado:'example',access:'deliver:P12',fase:'presentar'},
+  {id:'deliver-gestures',nombre:L3('Presentación con gestos','Gesture presentation','\u624b\u52bf\u6f14\u793a'),texto:L3('Despliega el plano y gira la maqueta con toque, teclado o cámara opcional, delante de tu cliente.','Unroll the plan and turn the model with touch, keyboard or an optional camera, in front of your client.','Unroll the plan and turn the model in front of your client.'),estado:'trial',access:'deliver:P11',fase:'presentar'},
+  {id:'deliver-blueprint',nombre:L3('Blueprint 3D','Blueprint 3D','Blueprint 3D'),texto:L3('La vivienda en planos técnicos animados: lámina y vídeo. Requiere la vista 3D abierta.','The home as animated technical drawings: sheet and video. Requires the 3D view open.','Animated technical drawings: sheet and video.'),estado:'validation',access:'deliver:P8',fase:'presentar'},
+  {id:'deliver-exploded',nombre:L3('Despiece 3D','Exploded 3D','Exploded 3D'),texto:L3('Montaje por familias: cómo se separa y se monta la vivienda por sistemas. Requiere la vista 3D abierta.','Assembly by families: how the home comes apart and goes together by system. Requires the 3D view open.','Assembly by families, by system.'),estado:'validation',access:'deliver:P9',fase:'presentar'},
+  {id:'deliver-villa',nombre:L3('Villa Linde · proyecto de ejemplo','Villa Linde · example project','Villa Linde'),texto:L3('Chalet de dos plantas: abre una copia local para explorarlo y preparar entregables. Tu proyecto se conserva.','Two-storey house: open a local copy to explore it and prepare deliverables. Your project is kept.','Two-storey example house (local copy).'),estado:'example',access:'deliver:P13',fase:'ejemplos'}]
+  .map(x=>({...x,nombre:x.nombre[L_()]||x.nombre.es,texto:x.texto[L_()]||x.texto.es}));
  function capacidades(){const C=window.FloorPlanCapabilities;if(!C)return [];const L=i=>Array.isArray(i)?i[{es:0,en:1,zh:2}[L_()]||0]:i;
   const vistos=new Set(),out=[];
   for(const c of [...(C.CAPABILITIES||[]),...(C.INTEGRATED||[])]){if(c.level==='developed'||c.level==='planned'&&!c.state)continue;vistos.add(c.id);
    out.push({id:c.id,nombre:L(c.name),texto:L(c.benefit||c.what||''),estado:C.homeState?C.homeState(c.level):c.state,access:c.access||null,fase:FASE_DE[c.id]||'estudio'});}
+  for(const x of HOME_EXTRA())if(!vistos.has(x.id)){vistos.add(x.id);out.push(x);}
   for(const a of C.AI_SERVICES||[]){if(vistos.has(a.id))continue;out.push({id:a.id,nombre:L(a.name),texto:L(a.what||''),estado:C.aiState?C.aiState(a.level):a.state,access:a.access||null,fase:FASE_DE[a.id]||'ia',ia:true});}
   return out;}
  const L_=()=>{const l=typeof LANG==='string'?LANG:'es';return ['es','en','zh'].includes(l)?l:'es';};
  function abrirAcceso(c){
   const area=k=>{salirBienvenida();if(window.FloorPlanProfessionalUI?.open)window.FloorPlanProfessionalUI.open(k);else ir(k);};
+  // AE-3 · deliver:<código> abre Entregar y la ficha de esa capacidad (su detalle, su estado y su acción).
+  if(c.access?.startsWith('deliver:')){const code=c.access.slice(8);area('deliver');
+   // Entregar puede repintar su índice justo después de abrirse: se comprueba que el detalle de ESA ficha quede abierto.
+   return new Promise((ok,ko)=>{const t0=Date.now();let last=0;const go=()=>{const sel=document.querySelector(`#professionalWorkspace .professional-index [data-entrega-code="${code}"] .perla-card-selector`);
+    if(sel?.getAttribute('aria-pressed')==='true'&&document.getElementById('perlaPanelT')?.checkVisibility())return ok(true);
+    if(sel&&Date.now()-last>450){last=Date.now();window.FloorPlanPerlaEstado?.openCard(code);}
+    if(Date.now()-t0>6000)return ko(Error(tx('No se encontró la ficha en Entregar.','The card was not found in Deliver.','The card was not found in Deliver.')));setTimeout(go,120);};go();});}
   if(c.access==='upload'){editor();return llamar('FloorPlanUpload','pick');}
   if(c.access==='walk'){salirBienvenida();return document.getElementById('welcomeWalkExample')?.click();}
   if(c.access==='render-band')return (salirBienvenida(),llamar('FloorPlanAIRender','open'));
@@ -315,13 +334,14 @@
   const q=el('input',undefined,dlg,'studio-todas-q');q.type='search';q.id='studioTodasQ';q.placeholder=tx('Buscar una herramienta…','Search a tool…','搜索工具…');q.setAttribute('aria-label',q.placeholder);
   const filtros=el('div',undefined,dlg,'studio-todas-filtros');const cuerpo=el('div',undefined,dlg,'studio-todas-cuerpo');
   const CATS=[['todas',tx('Todas','All','全部')],...FASES().map(f=>[f.id,f.t]),['estudio',tx('Tu estudio','Your studio','你的事务所')],['ia',tx('IA y Asistente','AI and Assistant','AI 与助手')]];
+  CATS.push(['ejemplos',tx('Ejemplos','Examples','\u793a\u4f8b')]);
   let cat='todas';const items=capacidades();
   const pintar=()=>{cuerpo.replaceChildren();const t=q.value.trim().toLowerCase();let n=0;
    for(const [id,nombre] of CATS.slice(1)){const grupo=items.filter(c=>c.fase===id&&(cat==='todas'||cat===id)&&(!t||(c.nombre+' '+c.texto).toLowerCase().includes(t)));if(!grupo.length)continue;
     const sec=el('section',undefined,cuerpo,'studio-todas-grupo');sec.dataset.cat=id;el('h3',nombre,sec);
     for(const c of grupo){n++;const row=el('div',undefined,sec,'studio-todas-item');row.dataset.cap=c.id;row.dataset.estado=c.estado;const tt=el('div',undefined,row);el('b',c.nombre,tt);el('small',c.texto,tt);
      el('span',tx(...ESTADO[c.estado]||ESTADO.preparation),row,'studio-chip studio-chip-'+c.estado);
-     const accesible=['available','pilot','simulation'].includes(c.estado)&&c.access;
+     const accesible=(['available','pilot','simulation'].includes(c.estado)||String(c.access||'').startsWith('deliver:'))&&c.access;
      if(accesible){const b=el('button',tx('Abrir','Open','打开'),row,'btn');b.type='button';b.onclick=()=>{try{dlg.close();const r=abrirAcceso(c);r?.catch?.(e=>window.toast?.(e.message,5000));}catch(e){window.toast?.(e.message,5000);}};}
      else el('span',tx('Sin acceso aún','Not accessible yet','暂不可用'),row,'studio-todas-sin');}}
    if(!n)el('p',tx('Ninguna herramienta coincide.','No tool matches.','没有匹配的工具。'),cuerpo,'studio-todas-nada');};
@@ -423,7 +443,7 @@
  .studio-todas-filtro[aria-pressed=true]{background:var(--action);color:#fff;border-color:var(--action)}.studio-todas-grupo h3{font-family:var(--font-sans);font-size:18px;margin:14px 0 6px}
  .studio-todas-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid rgba(43,40,36,.08)}
  .studio-todas-item b{display:block;font-weight:600;font-size:14px}.studio-todas-item small{display:block;font-size:12px;color:var(--ink-muted)}.studio-todas-item .btn{min-height:40px}
- .studio-chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}.studio-chip-available{background:#e3efe7;color:#1d5a3a}.studio-chip-pilot{background:#fff1d6;color:#7a4b00}.studio-chip-simulation{background:#efe6f7;color:#5a3a7a}.studio-chip-validation{background:#e6eef7;color:#24496b}.studio-chip-preparation{background:#eee;color:#555}
+ .studio-chip{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}.studio-chip-available{background:#e3efe7;color:#1d5a3a}.studio-chip-pilot{background:#fff1d6;color:#7a4b00}.studio-chip-simulation{background:#efe6f7;color:#5a3a7a}.studio-chip-validation{background:#e6eef7;color:#24496b}.studio-chip-preparation{background:#eee;color:#555}.studio-chip-example{background:#f0edfa;color:#3d2f6b}.studio-chip-trial{background:#fbf6dc;color:#4a3b00}
  .studio-todas-sin{font-size:12px;color:var(--ink-muted)}
  @media(max-width:620px){.studio-todas-item{grid-template-columns:minmax(0,1fr) auto}.studio-todas-item .btn,.studio-todas-sin{grid-column:1/-1}}
  @media(max-width:1100px){.studio-vision-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}.studio-vision-ia{grid-template-columns:auto minmax(0,1fr) auto}.studio-ia-caps{grid-column:1/-1}}

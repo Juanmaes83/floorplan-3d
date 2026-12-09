@@ -27,6 +27,10 @@ export function createGanttView(container,{schedule,report,timeline,S,G,P,onPick
   function update(pos,date){
     const fr=(pos+1)/span;cursor.style.left=`calc(var(--labw) + (100% - var(--labw)) * ${fr})`;cursor.dataset.date=G.cursor(schedule,date).date;
     const lab=cursor.querySelector('span');lab.textContent='PLAN · '+P.dateLabel(date);lab.style.transform=fr>.86?'translateX(-100%)':fr<.08?'translateX(0)':'translateX(-50%)';
+    // Teléfono: si el calendario se desliza en horizontal, el cursor del día nunca se sale de la vista.
+    {const sc=container.closest('#ganttWrap');if(sc&&sc.scrollWidth>sc.clientWidth+1){const lw=parseFloat(getComputedStyle(container).getPropertyValue('--labw'))||0,
+      x=lw+(container.scrollWidth-lw)*fr,vis0=sc.scrollLeft+lw+12,vis1=sc.scrollLeft+sc.clientWidth-24;
+      if(x<vis0||x>vis1)sc.scrollLeft=Math.max(0,x-lw-(sc.clientWidth-lw)*.35);}}
     const st=S.stateAt(schedule,date);for(const row of container.querySelectorAll('.row')){const t=st.tasks.find(x=>x.id===row.dataset.task);row.dataset.phase=t.plannedPhase;row.querySelector('.fill').style.width=(t.visualProgress*100)+'%';}
   }
   // GOV-07: one Gantt per selection. Its listeners live on the shared container (#gantt), so they are registered with

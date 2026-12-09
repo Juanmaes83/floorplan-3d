@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: demo Blueprint · vista representativa y acción comprobada · desktop
+ok 1 - demo Blueprint · vista representativa y acción comprobada · desktop
+  ---
+  duration_ms: 3803.9326
+  type: 'test'
+  ...
+# Subtest: demo Despiece · escena sintética identificada, separar y montar · desktop
+ok 2 - demo Despiece · escena sintética identificada, separar y montar · desktop
+  ---
+  duration_ms: 7332.3404
+  type: 'test'
+  ...
+# Subtest: demo Blueprint · vista representativa y acción comprobada · mobile
+ok 3 - demo Blueprint · vista representativa y acción comprobada · mobile
+  ---
+  duration_ms: 3739.8725
+  type: 'test'
+  ...
+# Subtest: demo Despiece · escena sintética identificada, separar y montar · mobile
+ok 4 - demo Despiece · escena sintética identificada, separar y montar · mobile
+  ---
+  duration_ms: 7268.0173
+  type: 'test'
+  ...
+# Subtest: Entregar · ambos visores en la ruta normal y diagnóstico por módulo
+ok 5 - Entregar · ambos visores en la ruta normal y diagnóstico por módulo
+  ---
+  duration_ms: 3989.4003
+  type: 'test'
+  ...
+# Subtest: Entregar · blueprint: tarjeta → lámina real → retorno exacto a la tarjeta; Escape por pasos; proyecto intacto
+ok 6 - Entregar · blueprint: tarjeta → lámina real → retorno exacto a la tarjeta; Escape por pasos; proyecto intacto
+  ---
+  duration_ms: 12036.5393
+  type: 'test'
+  ...
+# Subtest: Entregar · despiece: tarjeta → lámina real → retorno exacto a la tarjeta; Escape por pasos; proyecto intacto
+ok 7 - Entregar · despiece: tarjeta → lámina real → retorno exacto a la tarjeta; Escape por pasos; proyecto intacto
+  ---
+  duration_ms: 9009.8419
+  type: 'test'
+  ...
+# Subtest: Entregar · vídeo real con firma de «Mi estudio», reproducido y descargado (ffprobe) y cancelar vuelve a la tarjeta
+ok 8 - Entregar · vídeo real con firma de «Mi estudio», reproducido y descargado (ffprobe) y cancelar vuelve a la tarjeta
+  ---
+  duration_ms: 183693.8625
+  type: 'test'
+  ...
+# Subtest: Vigencia con el proyecto abierto: cambio de revisión, salida obsoleta bloqueada, vuelta a vigente
+ok 9 - Vigencia con el proyecto abierto: cambio de revisión, salida obsoleta bloqueada, vuelta a vigente
+  ---
+  duration_ms: 8237.5275
+  type: 'test'
+  ...
+# Subtest: Firma con el almacén de marca de RUBIK: borrador, Escape, Aplicar y foco
+ok 10 - Firma con el almacén de marca de RUBIK: borrador, Escape, Aplicar y foco
+  ---
+  duration_ms: 6011.2984
+  type: 'test'
+  ...
+# Subtest: Recursos: coste del contexto WebGL adicional, fluidez y liberación (3 ciclos)
+ok 11 - Recursos: coste del contexto WebGL adicional, fluidez y liberación (3 ciclos)
+  ---
+  duration_ms: 29576.3268
+  type: 'test'
+  ...
+# Subtest: Catálogo de Entregar · preparar sin abrir el visor: láminas y vídeo reales, cancelar sin residuos, obsoleta rechazada
+ok 12 - Catálogo de Entregar · preparar sin abrir el visor: láminas y vídeo reales, cancelar sin residuos, obsoleta rechazada
+  ---
+  duration_ms: 87920.8841
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 362934.7798

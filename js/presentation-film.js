@@ -126,7 +126,8 @@
  }
  /** Por qué la apertura no se puede grabar ahora ('' si se puede). El motivo se muestra junto a la opción. */
  function maquetaMotivo({reducedMotion=reduce()}={}){
-  if(window.FloorPlanApp?.levelContext)return tx('La apertura está disponible en proyectos de una planta; este proyecto es un edificio con varias plantas.','The opening is available for single-level projects; this project is a building with several levels.','片头仅适用于单层项目；此项目为多层建筑。');
+  // MV-2 · dice qué apertura SÍ usa el edificio (la de siempre de Cinematográfico) y por qué no esta.
+  if(window.FloorPlanApp?.levelContext)return tx('Edificio de varias plantas: el vídeo empieza con «Del plano a la vivienda» en la planta que presentas. «De los dibujos a la maqueta» es para proyectos de una planta.','Multi-level building: the video starts with “From plan to home” on the level you present. “From drawings to model” is for single-level projects.','\u591a\u5c42\u5efa\u7b51\uff1a\u89c6\u9891\u4ece\u201c\u4ece\u5e73\u9762\u56fe\u5230\u4f4f\u5b85\u201d\u5f00\u59cb\u3002');
   if(!maquetaSpec())return tx('Disponible para proyectos de una planta con alzado y sección.','Available for single-level projects with an elevation and section.','仅适用于具有立面和剖面的单层项目。');
   if(reducedMotion)return tx('El sistema pide reducir el movimiento: el vídeo empieza en la vista general, sin la apertura animada.','The system asks for reduced motion: the video starts at the overview, without the animated opening.','系统要求减少动态效果：视频从总览开始，不含动画片头。');
   return '';
@@ -223,7 +224,7 @@
     if(signal?.aborted)throw abortError();
     const t=drone&&reduce()?plan.duration:Math.min(plan.duration,(performance.now()-t0)/1000),at=A.aplicar(plan,t);
     if(canvas){canvas.hidden=at.index!==0;await unFotograma();if(!canvas.hidden)componer(ctx,source,canvas.width,canvas.height,sheets,at);}
-    onProgress?.(t/plan.duration,plan.at(t).shot.label);if(t>=plan.duration)break;await unFotograma();
+    {const shot=plan.at(t).shot;onProgress?.(t/plan.duration,shot.label,shot.stop||shot.to||null);}if(t>=plan.duration)break;await unFotograma();
    }
    return {duration:plan.duration,shots:plan.shots.length,cuts:plan.cuts.length};});}
  async function configuracion(width,height,fps,{reportErrors=false}={}){if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'||!window.FloorPlanConstructionMp4)return null;
@@ -393,7 +394,7 @@
       if(rotulos&&!drone){const r=rotulo(ctx,plan,times[i],width,height,{reducedMotion:plan.reducedMotion});if(r&&!captions.has(r))captions.set(r,Math.round(times[i]*1000));}
       const vf=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});try{enc.encode(vf,{keyFrame:i%fps===0});}finally{vf.close();}
       while(enc.encodeQueueSize>6){if(signal?.aborted)throw abortError();if(failure)throw failure;await new Promise(r=>setTimeout(r,5));}
-      if(i%3===0)progress?.(i/times.length,plan.at(times[i]).shot.label);
+      if(i%3===0){const shot=plan.at(times[i]).shot;progress?.(i/times.length,shot.label,shot.stop||shot.to||null);}
      }
      await enc.flush();if(signal?.aborted)throw abortError();if(failure)throw failure;
     }finally{if(enc.state!=='closed')enc.close();}
