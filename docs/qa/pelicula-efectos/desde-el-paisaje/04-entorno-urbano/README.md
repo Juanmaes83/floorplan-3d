@@ -1,6 +1,6 @@
 # Desde el paisaje · calles y edificios vecinos (entorno urbano)
 
-Rama `claude/paisaje-entorno-urbano`, base `master@cf214e767c268ed4220c2d8c86024a5e6c165dfe` (incluye 09 Paleta y 13 Fachada). El SHA de cierre figura en el informe de publicación.
+Rama `claude/paisaje-entorno-urbano`, base `master@cf214e767c268ed4220c2d8c86024a5e6c165dfe` (incluye 09 Paleta y 13 Fachada). SHA de código `e5165cba`; candidata y CI en § «Candidata para revisión».
 
 **Qué resuelve.** «Desde el paisaje» (Entregar › P12) mostraba la vivienda sobre el terreno y la ortofoto de su parcela. El cliente veía la casa, pero no reconocía la calle ni por dónde se llega. Ahora el profesional añade desde la plataforma, sin herramientas externas, la calle de acceso, los edificios vecinos y una ortofoto y un terreno de mayor radio. El ZIP lo lleva y el rodaje de Blender lo monta.
 
@@ -88,9 +88,54 @@ Los dos rodajes A/B se hicieron con **estos dos ZIP descargados de la Preview**,
 
 ## Rodajes A/B
 
-En curso. Estado, insumos con sus huellas y comando para continuar: [punto de reanudación](reanudacion/README.md).
+**Terminados el 9/12.** Los dos rodajes se hicieron con los ZIP descargados de la Preview del kit corregido (1e0f03c4), con el mismo perfil y la misma cámara.
+- **A · entorno actual:** `actual.zip`, sin entorno urbano.
+- **B · entorno urbano:** `urbano.zip`, con calle y edificios vecinos.
+- **Perfil común:** `--profile revision --shot pelicula --light dia --tex rodaje-texturas --con-guion`.
+- **Cámara:** B la guardó (`camara-B.json`, sha256 `b804a961…085d20`) y A la reprodujo fotograma a fotograma. El informe de A lo declara: «cámara REPRODUCIDA … sha256 b804a9617065…».
 
-<!-- PENDIENTE: se completa al terminar los dos rodajes de 600 fotogramas -->
+Insumos, tramos sin pérdida y comando de reanudación: [punto de reanudación](reanudacion/README.md).
+
+| Salida | Fotogramas | Duración | Resolución · cadencia | Códec | Peso (B) | sha256 | Decodificación |
+|---|---|---|---|---|---|---|---|
+| `A-entorno-actual.mp4` | 600 | 25,000 s | 1280 × 720 · 24 fps | H.264 High, yuv420p | 6 854 209 | `2723210ee4779527522d6c7f86e0f7d580f42cddb9a25ab46d090d0553eb3f79` | entera, `ffmpeg -f null`, rc 0 |
+| `B-entorno-urbano.mp4` | 600 | 25,000 s | 1280 × 720 · 24 fps | H.264 High, yuv420p | 8 757 030 | `8b6c0ac66b5bc17bd9645f413b6572f562e256e79b9283511043bbc81ad6eb4f` | entera, rc 0 |
+| `comparativa-A-B.mp4` (A a la izquierda, B a la derecha) | 600 | 25,000 s | 1920 × 540 · 24 fps | H.264 | 7 015 380 | `d5d8df6fce67c3a0c66be19bba34281b4a814512ced77764df6d55bdb368414b` | entera, rc 0 |
+
+Los fotogramas se cuentan con `ffprobe -count_frames`. Rodaje en CPU (4 vCPU Xeon a 2,1 GHz, bpy 5.2.1): **B en 16 098 s y A en 13 407 s**.
+
+**Dossier 2560 × 1440** (perfil `entrega1440`, 32 muestras, misma cámara):
+
+| Imagen | Tiempo | sha256 |
+|---|---|---|
+| B · f60 aéreo | 144 s | `0b87bcc0b357d05adc8c413325a15dfd33269ef6a67355693deb0a48f32e44e9` |
+| B · f200 descenso | 137 s | `5917324ecc89a45735da67a0092a9569209439fdc3c9142b2353340a18274f52` |
+| A · f60 aéreo | 188 s | `1c5cb561f7da8529715ec15a46f3b85bf4f28e434452866963059b61be5b6fbf` |
+| A · f200 descenso | 232 s | `16d82cf4739610a4b43385aee7b7fec8178dcac7b679059fe35cbee449f04f2f` |
+
+**Láminas A|B con fotogramas equivalentes:**
+
+| Lámina | sha256 |
+|---|---|
+| f60 aéreo | `6c3c10a8…f0` |
+| f140 aéreo | `0e848516…aa` |
+| f200 descenso | `bf1e2eaf…d5` |
+| f263 llegada | `7b8a46ee…a5` |
+| f300 acceso | `7cfbb022…f0` |
+| f450 interior | `7e7c19f0…28` |
+
+Todas las salidas, imágenes y vídeos del emplazamiento real se entregaron **solo por el canal privado** (adjuntos de sesión a Juanma, 9/12). Las huellas completas están en `reanudacion/SHA256SUMS` y en el `SHA256SUMS` privado que acompaña a las salidas.
+
+**Revisión.**
+
+| Criterio | Resultado |
+|---|---|
+| Vista aérea (f0–95) | B sitúa la vivienda en su manzana: calle, cruce y vecinos en gris de maqueta. En A, con la misma cámara, la parcela aparece como una placa aislada sobre fondo oscuro. Es la diferencia que aporta el entorno urbano. |
+| La vivienda se distingue de los vecinos | Sí. La vivienda va en sus colores claros y los vecinos en gris uniforme, también en el dossier a 2560 × 1440. |
+| Descenso y llegada desde la calle (f96–383) | Sí en B: se sigue la calle hasta la vivienda y el rótulo «Llegada por <CALLE>» identifica el acceso. A no tiene calle. |
+| Calzada limpia | Sin terreno que asome en ningún plano. **Límite:** a ras de suelo, en la llegada (≈ f250–300), la calzada de maqueta se ve como una franja azulada. El suelo PBR de `claude/paisaje-calidad` (pares reales del 9/12) la sustituye por asfalto y acera. |
+| Atribuciones legibles | Sí, en los dos vídeos y en el dossier. B añade «© colaboradores de OpenStreetMap (ODbL)». |
+| Puerta e interior (f384–599) | Iguales en A y B. El entorno no cambia el interior. |
 
 ## Blosm 2.9.0 frente al importador de RUBIK
 
@@ -157,6 +202,42 @@ Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `sce
   - Verificación G7: un navegador con red abierta debe completar la carga en línea.
 - Las alturas sin etiqueta son estimaciones por tipo, declaradas. Los volúmenes son orientativos y blancos a la altura de los ojos; la ortofoto ampliada pierde nitidez en primer plano.
 - Precisión de colocación limitada por la huella aproximada cuando faltan fachadas clasificadas.
+
+## Candidata para revisión (9/12)
+
+| Dato | Valor |
+|---|---|
+| Repositorio · rama | `Juanmaes83/floorplan-3d` · `claude/paisaje-entorno-urbano` |
+| Base | `master@cf214e767c268ed4220c2d8c86024a5e6c165dfe` |
+| **SHA de código** | `e5165cbaf1edaa01d1f995ae6218699c9d887345` (árbol `8246672729a8aec0f04dd8089db00a1c5d95278c`). Lo que va después solo cambia `docs/`: `git diff --name-only e5165cba HEAD` no lista nada fuera de `docs/`. |
+| Preview del SHA de código | `https://floorplan-3d-mayujz164-juanma-espinosas-projects.vercel.app` (`dpl_3cVjNNLJvnL2KZM5xnyDP4svnD4k`, READY) |
+| SHA final y su Preview | El commit de documentación que publica este expediente y el siguiente, que solo anota su Preview. Los dos figuran en el informe de publicación. |
+| No hay | PR, fusión, activación, despliegue ni Producción, que sigue congelada en #324. |
+
+**CI sobre el código de la candidata.**
+
+- **Point 8C-D terrain context:** en verde.
+  - Sobre e5165cba: [run 48309145595](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48309145595).
+  - Sobre `eee27e90`, mismo código: [run 48377221926](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48377221926).
+- **Consolidation regression:** **pendiente por tiempo, sin fallos.** El job `contract` agota su límite de 45 min.
+  - Sobre e5165cba, [run 48309150994](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48309150994), dos intentos: 323 `ok`, 0 `not ok`.
+  - Sobre `eee27e90`, [run 48377227599](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48377227599): 332 `ok`, 0 `not ok`.
+  - Los otros 25 jobs, en verde.
+  - En 44d36a23 terminó en verde en 41 min 49 s ([run 48305767137](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48305767137)).
+  - Diagnóstico y propuesta (partir el job o subir el límite): [relevo a Codex](../../../../integration/relevo-codex-p12-y-48-2026-12-09.md), §3.
+
+**OSM.**
+
+| Ruta | Estado |
+|---|---|
+| Con archivo `.osm` | **Funciona con datos reales**: 634 ms, 65 edificios y 36 calles, y el acceso a unos 70 m. Es el origen de `urbano.zip` y del rodaje B. |
+| Carga en línea (Overpass) | **No verificada**, por causas externas (§ «Recorrido en la Preview exacta»). Desde el contenedor, overpass-api.de corta la conexión TLS y overpass.kumi.systems devuelve HTML con un error de su base de datos. El producto rechaza las dos respuestas y ofrece el archivo. Queda para G7 con red abierta (punto 2 de abajo). |
+
+**Pendiente para la revisión.**
+- Consolidation completo dentro de su límite.
+- Carga en línea de OSM.
+- G7 en Windows (abajo).
+- Decidir si compensa un rodaje completo con el suelo PBR de `claude/paisaje-calidad`. Los pares reales f60, f200 y f263 de esa rama se entregaron en privado el 9/12.
 
 ## Relevo G7 para Codex (Windows)
 
