@@ -8,7 +8,7 @@ entienda qué recibirá el cliente**. Sale de la «Auditoría de visibilidad en 
 | Repositorio | `Juanmaes83/floorplan-3d` |
 | Rama | `claude/entregar-accesos-ae` (rama propia, separada del panel de Presentación) |
 | Base | `claude/compassionate-galileo-mlgigy` @ `792deaa45babfd7f575a0fe8c875486eb61a2ae7` (cierre PB del panel de Presentación 3D) |
-| Commit de código | `7d50062464aef53892a4b74415add981f6ed1679` |
+| Commits de código | `7d50062464aef53892a4b74415add981f6ed1679` (AE‑1…AE‑4) · `1d5c2866c6425797daf92bbb83714ca861c99bb7` (detalle sin duplicados, estado R1) · `59bd1406c11e7f5205d369b528edb86c27f55afd` (`ACCESOS_BASE`) · `4ab0d62c78c7da7ac212a5049c63e12fa9cc6517` (P12 con sus dos acciones) |
 | SHA candidato y árbol | ver §7 (el commit que publica este relevo) |
 | Preview | ver §7 |
 | Producción | **Pendiente.** Requiere autorización del propietario sobre un SHA exacto. Sin PR productiva, fusión, despliegue, activación, migración ni gasto. |
@@ -34,7 +34,8 @@ Sin errores de página en ninguna.
 - **«Preparar imágenes para el cliente»** (R1, nueva en «Para tu cliente»): dos acciones a la vista, **Render por vista** y
   **Fachada y acceso** (abre Render en la parada de fachada). Al aprobar una fachada, Render ofrece **Revisar el dossier
   (D3)** y **Ver como cliente (P7)**.
-- **P12 Películas del proyecto:** acción **Elegir efecto** (selector Desde el paisaje · Maqueta abierta · Pieza a pieza).
+- **P12 Películas del proyecto:** acción principal **Elegir efecto** (selector Desde el paisaje · Maqueta abierta · Pieza a
+  pieza) y, debajo, el ejemplo **Ver del mapa al 3D**, que sigue a la vista.
 - **P11 Presentación con gestos:** acción **Abrir presentación con gestos**; estado **En ensayo**.
 - **P13** pasa a «Herramientas de trabajo y ejemplos (no son para el cliente)» como **Proyecto de ejemplo · chalet de dos
   plantas**, acción **Abrir copia del chalet**.
@@ -65,7 +66,7 @@ Despiece 3D (En validación), y Villa Linde en una categoría nueva **Ejemplos**
 ## 3. Puntos de contacto con Codex (P12 · rodaje · ZIP de Blender)
 
 - **No se ha tocado** el rodaje, el ZIP de Blender, Paisaje urbano ni #48. Cambios en P12: rótulo de la acción principal
-  (`PRIMARY.P12` en `js/perla-entregar-ui.js`), textos «Tu cliente recibe…» y su entrada en catálogo/Home. La ruta sigue siendo
+  (`PRIMARY.P12` en `js/perla-entregar-ui.js`), las dos acciones visibles (`MULTI.P12`: `pelicula-efectos` y `pelicula-example`), textos «Tu cliente recibe…» y su entrada en catálogo/Home. La ruta sigue siendo
   `pelicula-efectos` y abre el mismo selector.
 - Si el ZIP o el MP4 cambian de formato, actualizar `OUT.P12` y `CARD_META['pelicula-efectos']` en `js/perla-entregar-ui.js`
   (formato «ZIP para rodar en Blender → MP4»). Si Paisaje urbano cambia sus requisitos, `REF.P12[1]` y `EXTRA.video` (catálogo).
