@@ -50,7 +50,18 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 | B | 5 · **completo** | 480–599 (acumulado 0–599: 600 en disco y 600 en el informe) | — | `B-f0480-f0599-sin-perdida.mkv` (`8dd12b84d9bceef705688fe51505f7eb3c7222087379a0d453ff8164e983c204`) | `B-rodaje-report-f0599.json` (`5019beb14a2fce699a5d7c8885f6c6d9fcdc9e39bb49a2e03f115e66c298be31`) |
 | A | 1 | 0–383 (exterior completo; verificado contra el informe) | 384 | `A-f0000-f0383-sin-perdida.mkv` (`3cbc528670a30da64e9e7bd919eacbdf89c3acb7c4ecc48bfd9018886195f55d`) | `A-rodaje-report-f0383.json` (`ffa1b95bbe3d424b9c6cd10283c395c9b9a069c55d90e3e51ddb060e328145e1`) |
 | A | 2 | 384–457 (acumulado 0–457, verificado) | 458 | `A-f0384-f0457-sin-perdida.mkv` (`e702d7abb2ac13c984bc16a50baa9ab5590a8bef672743809bb060dee578e598`) | `A-rodaje-report-f0457.json` (`c97d824b3c8ccbdb13c6a12a0fabfb88666391475728e4b17d72c73488ec56c9`) |
-| A | 3 | 458–495 (acumulado 0–495, verificado) | **496** | `A-f0458-f0495-sin-perdida.mkv` (`9b4a86d17c3903543d675523e9724552920548ec336975982e6dfd1fe9efd0ab`) | `A-rodaje-report-f0495.json` (`afe45ddd706e392394feb6bb535ded8ea2561197e20aaedef968892ac10596b3`) |
+| A | 3 | 458–495 (acumulado 0–495, verificado) | 496 | `A-f0458-f0495-sin-perdida.mkv` (`9b4a86d17c3903543d675523e9724552920548ec336975982e6dfd1fe9efd0ab`) | `A-rodaje-report-f0495.json` (`afe45ddd706e392394feb6bb535ded8ea2561197e20aaedef968892ac10596b3`) |
+| A | 4 · **completo** | 496–599 (acumulado 0–599: 600 en disco y 600 en el informe) | — | `A-f0496-f0599-sin-perdida.mkv` (`af6b6d9fa3ce16d3c19461abd5b02fdfcb761ab1b9a972f7ca6d1bafbe5da676`) | `A-rodaje-report-f0599.json` (`898cf3505ca8b539946d4ae6620289ddb0af6f944feb0a4a0953b949bf8561fa`) |
+
+**MP4 de A (completo; enviado en privado el 9/12 como `A-entorno-actual.mp4`).**
+- 1280 × 720, 24 fps, **600 fotogramas** (`ffprobe -count_frames`), 25,000 s y 6 854 209 B.
+- H.264 High, yuv420p.
+- sha256 `2723210ee4779527522d6c7f86e0f7d580f42cddb9a25ab46d090d0553eb3f79`.
+- Se decodifica entero (`ffmpeg -f null`, rc 0).
+- Rodaje de 13 407 s, unas 3,7 h.
+- El informe declara «cámara REPRODUCIDA fotograma a fotograma de otro rodaje (sha256 b804a9617065…)», que es `camara-B.json`.
+
+B se envió también renombrado como `B-entorno-urbano.mp4`, con la misma huella que `B-pelicula.mp4`.
 
 **MP4 de B (completo, enviado en privado el 9/12).**
 - `pelicula.mp4` del rodaje B (enviado con ese nombre; en `SHA256SUMS` figura como `B-pelicula.mp4`, así que hay que renombrarlo al recibirlo): 1280 × 720, 24 fps, **600 fotogramas** contados con `ffprobe -count_frames`, 25,000 s y 8 757 030 B.
@@ -80,8 +91,10 @@ BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0
 Con los cinco tramos, B ya está completo: el comando solo restaura los fotogramas y vuelve a montar el MP4.
 
 ```bash
-BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A A-f0000-f0383-sin-perdida.mkv 0 A-rodaje-report-f0383.json A-f0384-f0457-sin-perdida.mkv 384 A-rodaje-report-f0457.json A-f0458-f0495-sin-perdida.mkv 458 A-rodaje-report-f0495.json
+BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A A-f0000-f0383-sin-perdida.mkv 0 A-rodaje-report-f0383.json A-f0384-f0457-sin-perdida.mkv 384 A-rodaje-report-f0457.json A-f0458-f0495-sin-perdida.mkv 458 A-rodaje-report-f0495.json A-f0496-f0599-sin-perdida.mkv 496 A-rodaje-report-f0599.json
 ```
+
+Con los cuatro tramos, A ya está completo: el comando solo restaura los fotogramas y vuelve a montar el MP4.
 
 [`reanudar.sh`](reanudar.sh) hace todo el proceso:
 1. comprueba las huellas del ZIP y de la cámara;
