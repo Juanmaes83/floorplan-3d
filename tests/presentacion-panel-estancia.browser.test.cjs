@@ -8,7 +8,8 @@
    2) El selector de vistas abierto durante la transición inicial se cerraba al terminarla (el foco saltaba a «Volver a
       editar»). Criterio: sigue abierto, con el foco dentro; se elige una estancia con el teclado o con el toque; y se
       cierra a propósito (Escape o el propio selector), con el foco de vuelta en el selector.
-   Escritorio (teclado), móvil vertical y horizontal (toque) y un móvil pequeño (375×667), en ES y EN. */
+   Escritorio (teclado), móvil vertical y horizontal (toque) y un móvil pequeño (375×667), en ES y EN.
+   PANEL_BASE=<url> repite el recorrido en una Preview publicada (p. ej. la de Vercel del SHA candidato). */
 const test=require('node:test'),assert=require('node:assert/strict');
 const K=require('./ux07/kit.cjs'),three=require('./helpers/three-module.cjs');
 const L={es:{start:'Iniciar presentación',prep:'Preparar presentación',hide:'Ocultar capas',overview:'Vista general'},
@@ -21,7 +22,7 @@ async function abrir(dev,lang){
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.route('https://cdn.jsdelivr.net/**',async r=>{if(!process.env.THREE_LOCAL_DIR)return r.continue();try{await r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:await three(r.request().url(),()=>Promise.reject(Error('sin three local')))});}catch{await r.abort();}});
   await p.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
-  await p.goto(env.base);await p.locator('#welcomeExample').click();
+  await p.goto(process.env.PANEL_BASE||env.base);await p.locator('#welcomeExample').click();
   await p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true'&&window.RubikRenderFlow);
   await p.locator('#workArea-deliver').click();
   await p.locator('#professionalWorkspace').getByRole('button',{name:L[lang].prep}).first().click();
