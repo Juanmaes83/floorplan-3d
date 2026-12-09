@@ -325,7 +325,10 @@
   const stage=document.querySelector('#stage')?.getBoundingClientRect();
   if(!stage?.width||!stage.height)return null;
   const h=top.getBoundingClientRect(),d=dock.getBoundingClientRect(),clamp=v=>Math.min(1,Math.max(0,v));
-  const t=h.height?clamp((h.bottom-stage.top)/stage.height):0,b=d.height?clamp((d.top-stage.top)/stage.height):1;
+  // The row of chosen scenes («Ver sección dinámica», «Dibujo vivo»…) does not move the framing: turning a scene on
+  // leaves the same view (§14.38); its compact chips sit over the lower margin of the framed region.
+  const a=actionsRow.getBoundingClientRect(),n=nav.getBoundingClientRect(),scenes=a.height&&n.height?Math.max(0,n.top-a.top):0;
+  const t=h.height?clamp((h.bottom-stage.top)/stage.height):0,b=d.height?clamp((d.top+scenes-stage.top)/stage.height):1;
   return b-t>.2?[0,t,1,b]:null;
  }
  function sourceCurrent(){

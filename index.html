@@ -5604,7 +5604,17 @@ function showRoomOutline(roomId){
 }
 // sync() compares the built signature, so a cut restored without a rebuild (route cancel) is rebuilt here.
 function setPresentationCut(cut){if(cut!=null)opt.cut=cut;sync();}
+/* A room is framed in a free region no wider than ROOM_REGION_MAX_ASPECT:1 (as the side cards of the presentation
+   always left it). In a very wide band (a phone in landscape, between the header and the bottom bar) the room stays
+   centred with its neighbours around it, instead of a low view across the next room's furniture. */
+const ROOM_REGION_MAX_ASPECT=1.5;
+function roomRegion(region,aspect){
+  if(!region)return region;const w=region[2]-region[0],h=region[3]-region[1];
+  if(!(h>0)||w*aspect/h<=ROOM_REGION_MAX_ASPECT)return region;
+  const w2=ROOM_REGION_MAX_ASPECT*h/aspect,c=(region[0]+region[2])/2;return [c-w2/2,region[1],c+w2/2,region[3]];
+}
 function presentationFrame(roomId,aspect,region){
+  region=roomRegion(region,aspect);
   const fullTop=presentationBaseCut===2.8?Math.max(project.defaults.wallHeightMm,...project.walls.map(w=>w.heightMm))/1000:presentationBaseCut;
   const key=[roomId,aspect.toFixed(3),(region||[0,0,1,1]).map(v=>v.toFixed(3)).join(','),fullTop].join('|');
   let cache=frameCache.get(geometry);if(!cache){cache=new Map();frameCache.set(geometry,cache);}
