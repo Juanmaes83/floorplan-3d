@@ -67,7 +67,7 @@
  function sync(){
   const slot=overlay.dataset.walking==='true'?walkBar:header;
   if(access.parentElement!==slot){
-   const focused=document.activeElement===open;slot.append(access);if(focused)open.focus({preventScroll:true});
+   const focused=document.activeElement===open;const more=slot===header&&header.querySelector('#presentationMoreBtn');if(more)header.insertBefore(access,more);else slot.append(access); /* en la cabecera, antes de «Más»: el orden del teclado es el que se ve (Capas, Vídeo, Más) */if(focused)open.focus({preventScroll:true});
   }
   const playingStory=overlay.dataset.story==='playing'&&slot===header;
   const focusTarget=document.activeElement;
