@@ -35,7 +35,7 @@ const libre=(p,sel)=>p.evaluate(async sel=>{await new Promise(r=>setTimeout(r,50
   const st=document.getElementById('stage').getBoundingClientRect(),m=View3D.presentationModelRect,pn=document.querySelector(sel).getBoundingClientRect();if(!m)return {error:'sin maqueta'};
   const x0=st.left+m[0]*st.width,x1=st.left+m[2]*st.width,y0=st.top+m[1]*st.height,y1=st.top+m[3]*st.height;
   const ow=Math.max(0,Math.min(x1,pn.right)-Math.max(x0,pn.left)),oh=Math.max(0,Math.min(y1,pn.bottom)-Math.max(y0,pn.top));
-  return {cover:+(ow*oh/((x1-x0)*(y1-y0))).toFixed(4),size:+Math.max((x1-x0)/st.width,(y1-y0)/st.height).toFixed(3),panel:[pn.left,pn.top,pn.right,pn.bottom].map(Math.round)};},sel);
+  return {cover:+(ow*oh/((x1-x0)*(y1-y0))).toFixed(4),size:+Math.max((x1-x0)/st.width,(y1-y0)/st.height).toFixed(3),rect:[pn.left,pn.top,pn.right,pn.bottom].map(Math.round)};},sel);
 
 const CASES1=[['vertical','es'],['vertical','en'],['horizontal','es'],['horizontal','en'],['escritorio','es'],['escritorio','en'],['pequeno','es']];
 for(const [devId,lang] of CASES1)
