@@ -128,6 +128,11 @@
 #stage[data-presenting][data-presentation-layers] #territoryLayers{display:block!important;top:calc(var(--pres-head,60px) + 8px)!important;right:max(12px,env(safe-area-inset-right))!important;
  z-index:16!important;max-height:calc(100% - var(--pres-head,60px) - 120px)!important;box-shadow:var(--pres-shadow,0 10px 30px rgb(43 40 36 / .16))}
 #stage[data-presenting] #territoryLayers>summary{display:none}
+/* «Ocultar capas»: arriba a la derecha del panel, siempre a mano; fuera de la presentación no existe para el usuario. */
+#territoryLayers>#presentationLayersClose{display:none}
+#stage[data-presenting][data-presentation-layers] #territoryLayers>#presentationLayersClose{display:inline-flex;float:right;align-items:center;gap:6px;min-height:44px;margin:0 0 0 8px;padding:0 12px}
+#stage[data-presenting][data-presentation-layers] #territoryLayers>.btn:not(#presentationLayersClose){margin:0;min-height:44px}
+#stage[data-presenting][data-presentation-layers] #territoryLayers>#presentationLayersClose::before{content:'\00D7';font-size:20px;line-height:1}
 
 /* ---------- Móvil vertical: barra inferior en dos filas (navegación arriba, «Preparar esta vista» a todo el ancho) ---------- */
 @media (max-width:600px) and (min-height:501px){
@@ -155,6 +160,13 @@
  /* «Más» en vertical: hoja sobre la barra inferior; la maqueta queda arriba, entre la cabecera y la hoja. */
  #presentationOverlay .presentation-card-body.presentation-more{top:auto;right:8px;left:8px;width:auto;
   bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px);max-height:min(52vh,calc(100% - var(--pres-head,56px) - var(--pres-dock,110px) - 170px))}
+ /* «Capas» en vertical: la misma hoja sobre la barra inferior; la estancia o la maqueta quedan arriba, a buen tamaño. */
+ #stage[data-presenting][data-presentation-layers] #territoryLayers{top:auto!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
+  bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px)!important;max-height:min(46vh,calc(100% - var(--pres-head,56px) - var(--pres-dock,110px) - 170px))!important;box-sizing:border-box;background:var(--pres-panel,#fffdf9)!important}
+ /* Hoja baja: las capas en dos columnas, con su estado bajo el nombre; cada fila conserva su altura táctil. */
+ #stage[data-presenting][data-presentation-layers] #territoryLayers label{display:inline-grid!important;width:calc(50% - 4px);box-sizing:border-box;vertical-align:top;grid-template-columns:18px minmax(0,1fr);column-gap:6px;align-items:center}
+ #stage[data-presenting][data-presentation-layers] #territoryLayers label input{grid-row:1/span 2}
+ #stage[data-presenting][data-presentation-layers] #territoryLayers .territory-layer-state{grid-column:2;grid-row:2;font-size:11px;line-height:1.2}
 }
 @media (max-width:360px) and (min-height:501px){
  #presentationOverlay .presentation-card-top .btn{padding:0 8px;font-size:12px}

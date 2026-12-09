@@ -107,6 +107,11 @@
  function toggleLayers(force,{focus=true}={}){
   const l=layersPanel();const open=!!l&&(force??overlay.dataset.layers!=='open');
   if(open)setMenu(null,{focus:false});
+  // «Ocultar capas» inside the panel: one tap gives the canvas back (as do a tap outside, Escape and «Capas» itself);
+  // «Capas» opens them again when the person wants to adjust more.
+  if(l&&!l.querySelector('#presentationLayersClose')){const b=document.createElement('button');b.type='button';b.id='presentationLayersClose';b.className='btn presentation-layers-close';
+   b.onclick=()=>toggleLayers(false);(l.querySelector('summary')||l.firstChild)?.after?.(b);if(!b.isConnected)l.prepend(b);}
+  if(l)l.querySelector('#presentationLayersClose').textContent=tx('Ocultar capas','Hide layers');
   overlay.dataset.layers=open?'open':'';document.querySelector('#stage')?.toggleAttribute('data-presentation-layers',open);
   if(l)l.open=open;layersButton.setAttribute('aria-expanded',String(open));
   if(open&&focus)(l.querySelector('input:not([disabled]):not([hidden])')||l.querySelector('summary'))?.focus({preventScroll:true});
@@ -142,19 +147,35 @@
   }
   if(!hit)return null;
   const px=(r[2]-r[0])*.03,py=(r[3]-r[1])*.03;r=[r[0]+px,r[1]+py,r[2]-px,r[3]-py];
-  const k=Math.min(1,scale(r));if(!(k>.05))return null;
+  let k=Math.min(1,scale(r));if(!(k>.05))return null;
   const cx0=(src[0]+src[2])/2,cy0=(src[1]+src[3])/2,cx1=(r[0]+r[2])/2,cy1=(r[1]+r[3])/2;
+  // The open panels never cover more than 3 % of the house. Zooming out shrinks the whole house (a room view only shows
+  // part of it), so a tall panel can end up over more of it than without the lens: then the house is drawn larger, up to
+  // its usual size; if even then the panels cover too much of it (a small phone), it is drawn smaller, until it clears
+  // them (at most 1 % under them).
+  if(m){const house=[L[0]+m[0]*L[2],L[1]+m[1]*L[3],L[0]+m[2]*L[2],L[1]+m[3]*L[3]],boxes=openPanels().map(panel=>{const q=panel.getBoundingClientRect();
+    return [(q.left-stage.left)/stage.width,(q.top-stage.top)/stage.height,(q.right-stage.left)/stage.width,(q.bottom-stage.top)/stage.height];}).filter(b=>b[2]>b[0]&&b[3]>b[1]);
+   const covered=k=>{const ox=cx0-cx1/k,oy=cy0-cy1/k,h=[(house[0]-ox)*k,(house[1]-oy)*k,(house[2]-ox)*k,(house[3]-oy)*k],area=(h[2]-h[0])*(h[3]-h[1]);
+    return area>0?boxes.reduce((s,b)=>s+Math.max(0,Math.min(h[2],b[2])-Math.max(h[0],b[0]))*Math.max(0,Math.min(h[3],b[3])-Math.max(h[1],b[1])),0)/area:0;};
+   let best=k,least=covered(k);
+   for(let q=k+.02;least>.03&&q<1.02;q+=.02){const v=covered(Math.min(1,q));if(v<least||v<=.03){least=v;best=Math.min(1,q);}}
+   for(let q=k-.02;least>.01&&q>=.1;q-=.02){const v=covered(q);if(v<least||v<=.01){least=v;best=q;}}
+   k=best;}
   return [cx0-cx1/k,cy0-cy1/k,1/k,1/k];
  }
- function updateLens(){
+ function updateLens(settle=0){
   const V=window.View3D;cancelAnimationFrame(lensFrame);
   if(!V?.setPresentationLens)return;
   const target=lensTarget(),from=lens||[0,0,1,1],to=target||[0,0,1,1];
   const apply=v=>{lens=v;try{V.setPresentationLens(v);}catch{}};
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||from.every((v,i)=>Math.abs(v-to[i])<1e-4)){apply(target);return;}
+  // Once in place, the framing is checked again with the house as it is now drawn (the panel or the camera may still have
+  // been settling when the target was chosen), at most twice.
+  const settled=()=>{if(settle>=2)return;lensFrame=requestAnimationFrame(()=>{const again=lensTarget(),a=again||[0,0,1,1],b=target||[0,0,1,1];
+   if(a.some((v,i)=>Math.abs(v-b[i])>.01))updateLens(settle+1);});};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||from.every((v,i)=>Math.abs(v-to[i])<1e-4)){apply(target);settled();return;}
   const t0=performance.now();
   const step=now=>{const k=Math.min(1,(now-t0)/220),e=1-Math.pow(1-k,3);
-   if(k<1){apply(from.map((v,i)=>v+(to[i]-v)*e));lensFrame=requestAnimationFrame(step);}else apply(target);};
+   if(k<1){apply(from.map((v,i)=>v+(to[i]-v)*e));lensFrame=requestAnimationFrame(step);}else{apply(target);settled();}};
   lensFrame=requestAnimationFrame(step);
  }
  addEventListener('pointerdown',e=>{if(!active)return;const t=e.target;
@@ -180,7 +201,7 @@
  }
  addEventListener('floorplan-tour-video-state',e=>{video={...video,...(e.detail||{})};if(!video.state)video={state:'',fraction:0,stop:null};drawVideo();});
  // The bar's height decides the free region of the camera and where the menus open: measured, never assumed.
- const sizes=new ResizeObserver(()=>{const head=Math.round(top.getBoundingClientRect().height)+'px';overlay.style.setProperty('--pres-head',head);document.documentElement.style.setProperty('--pres-head',head);/* the notification (#toast) sits under the header */overlay.style.setProperty('--pres-dock',Math.round(dock.getBoundingClientRect().height)+'px');
+ const sizes=new ResizeObserver(()=>{const head=Math.round(top.getBoundingClientRect().height)+'px';overlay.style.setProperty('--pres-head',head);document.documentElement.style.setProperty('--pres-head',head);/* the notification (#toast) sits under the header */const dockH=Math.round(dock.getBoundingClientRect().height)+'px';overlay.style.setProperty('--pres-dock',dockH);document.documentElement.style.setProperty('--pres-dock',dockH);/* «Capas» (#territoryLayers) sits above the bar */
   if(lens||openPanels().length)updateLens();});
  sizes.observe(top);sizes.observe(dock);sizes.observe(body);sizes.observe(stopMenu);
  let plan=null,entry=null,sceneState=null,index=0,epoch=0,movement=0,resizeSettle=null,active=false,pendingStart=null,returnFocus=null,stopping=false,visited=new Set();
@@ -1379,7 +1400,11 @@
    if(frozenTemplate||sectionEnabled||elevationEnabled||axonEnabled||livingEnabled)storyControls();
    if(frozenTemplate&&fullStory().length)await openStory(token,fullStory(),{from:0,to:reducedMotion()?null:1});
    else if(livingEnabled&&livingAt(plan.stops[0]))await openStory(token,[{kind:'living-drawing',stop:0}],{from:0,to:reducedMotion()?null:1});
-   else if(storyEnabled&&plan.stops[0]?.kind==='overview')await openStory(token,[{kind:'plan-reveal',stop:0}],{from:0,to:reducedMotion()?null:1});else await go(0,token);closeButton.focus();
+   else if(storyEnabled&&plan.stops[0]?.kind==='overview')await openStory(token,[{kind:'plan-reveal',stop:0}],{from:0,to:reducedMotion()?null:1});else await go(0,token);
+   // The focus goes to «Volver a editar» only if the person has not already taken it: a list of views, «Más» or «Capas»
+   // opened during the opening transition stays open (moving the focus out of it would close it), and so does a
+   // control already focused in the presentation.
+   if(token===epoch&&!menu&&overlay.dataset.layers!=='open'&&!overlay.contains(document.activeElement))closeButton.focus();
   }catch(error){
    if(token===epoch){status.textContent=error.message;info.textContent=tx('El plano permanece disponible.','Your plan remains available.','平面图仍可用。');
     toast(error.message,6000);
@@ -1489,7 +1514,7 @@
   if(active&&opener?.isConnected&&!opener.disabled&&(!a||a===document.body))opener.focus();},0);},true);
  addEventListener('popstate',()=>{if(entry&&(active||pendingStart))stop(true);});
  addEventListener('resize',()=>{
-  if(active&&(lens||openPanels().length))requestAnimationFrame(updateLens);
+  if(active&&(lens||openPanels().length))requestAnimationFrame(()=>updateLens());
   if(!active||!sourceCurrent())return;
   if(batchActive){batchResized=true;cancelBatch();}
   if(story){restartStory();return;}
