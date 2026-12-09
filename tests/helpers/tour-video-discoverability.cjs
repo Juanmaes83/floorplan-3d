@@ -116,7 +116,10 @@ module.exports = ({ getBrowser, getOrigin }) => {
     assert.equal(recorded.keyboard,true,'the recording instruction can receive keyboard focus');
     await scene(page,'paused');
     await assertReachable(page,/Elige una parada/);
+    // Cabecera del panel: Volver a editar → Capas → Vídeo → Más (orden de la especificación).
     await page.locator('#presentationClose').focus();await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'presentationLayersBtn');
+    await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'presentationVideo');
     await page.keyboard.press('Enter');
     assert.equal(await page.locator('#tourVideoDialog[open]').count(),0);
@@ -135,7 +138,7 @@ module.exports = ({ getBrowser, getOrigin }) => {
     await shot(page,engine+'-recorrer-390');
     await page.keyboard.press('Escape');await settled(page);
     await assertReachable(page);
-    await page.locator('#presentationClose').focus();await page.keyboard.press('Tab');await page.keyboard.press('Enter');
+    await page.locator('#presentationVideo').focus();await page.keyboard.press('Enter'); // «Vídeo» alcanzado por teclado (orden comprobado arriba)
     await page.locator('#tourVideoDialog[open]').waitFor();await page.keyboard.press('Escape');
     await page.waitForFunction(()=>document.activeElement.id==='presentationVideo');
     await page.keyboard.press('Escape');await page.locator('#presentationOverlay').waitFor({state:'hidden'});
