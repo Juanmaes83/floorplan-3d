@@ -1021,7 +1021,11 @@
   if(activeLevelId()!==levelId){window.View3D?.presentationStoryEnd?.({keepPose:true});await showLevel(levelId);}
   if(story!==run||!active)return false;
   const saved=story;story=null;
-  index=sceneEnd(sc);draw();const region=viewRegion();
+  index=sceneEnd(sc);draw();
+  // draw() ran without the story (story=null) and hid its player; the scene plays with the player in the bottom bar,
+  // so the free region is measured with it shown (and the notes a story hides, hidden).
+  if(storyUi){storyUi.panel.hidden=false;if(!('story' in overlay.dataset))overlay.dataset.story='paused';}
+  const region=viewRegion();
   let fromRegion=null;if(sc.kind==='room-descent'||sc.kind==='room-visit'){index=sc.from;draw();fromRegion=viewRegion();}
   index=sceneHome(sc);story=saved;story.i=i;draw();
   if(run.failed?.has(i)){View3D.presentationStoryEnd?.({keepPose:true});await View3D.presentationGo(plan.stops[index],true,{region:viewRegion()});return story===run;}

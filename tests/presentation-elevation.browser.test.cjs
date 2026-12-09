@@ -38,7 +38,7 @@ async function configure(page,{elevation=false,section=false,chapter=false,facad
  const start=page.getByRole('button',{name:'Iniciar presentación'});await start.scrollIntoViewIfNeeded();await start.click();}
 const snapshot=page=>page.evaluate(()=>({project:JSON.stringify(FloorPlanApp.project),undo:undoStack.length,storage:Object.keys(localStorage).filter(k=>/elevation|facade|fachada|ft3d|story|section/i.test(k))}));
 const state=page=>page.evaluate(()=>({cam:(()=>{try{return View3D.presentationPose();}catch{const c=View3D.cameraState;return {...c,target:View3D.presentationInspect()?.target};}})(),info:View3D.presentationStoryInfo,residue:View3D.presentationElevationResidue,story:FloorPlanPresentation.story,caption:document.querySelector('#presentationStoryCaption')?.textContent||'',
- aspect:View3D.presentationInspect()?.aspect,card:(()=>{const s=document.querySelector('#stage').getBoundingClientRect(),c=document.querySelector('.presentation-card').getBoundingClientRect();return {l:(c.left-s.left)/s.width,r:(c.right-s.left)/s.width,t:(c.top-s.top)/s.height,b:(c.bottom-s.top)/s.height};})()}));
+ aspect:View3D.presentationInspect()?.aspect,free:(()=>{const s=document.querySelector('#stage').getBoundingClientRect(),h=document.querySelector('#presentationHeader').getBoundingClientRect(),d=document.querySelector('#presentationDock').getBoundingClientRect(),a=document.querySelector('#presentationDock .presentation-actions').getBoundingClientRect(),n=document.querySelector('#presentationDock .presentation-nav').getBoundingClientRect(),sc=a.height&&n.height?Math.max(0,n.top-a.top):0;return {t:(h.bottom-s.top)/s.height,b:(d.top+sc-s.top)/s.height};})()}));
 async function scrub(page,value){await page.evaluate(v=>{const s=document.querySelector('#presentationStorySlider');s.value=String(v);s.dispatchEvent(new Event('input',{bubbles:true}));},value);await frames(page);return state(page);}
 const samePose=(a,b,eps=1e-6)=>a.position.every((v,i)=>Math.abs(v-b.position[i])<=eps)&&a.target.every((v,i)=>Math.abs(v-b.target[i])<=eps)&&Math.abs(a.fov-b.fov)<=1e-6;
 const shot=(page,name)=>page.screenshot({path:path.join(QA,name+'.png')});
@@ -101,7 +101,7 @@ test('OFF parity; ON: selector, default, checkpoints, perpendicular 4° front in
   assert.ok(Math.abs(d[1]/l)<1e-6,'frontal: horizontal camera, verticals vertical');assert.ok(Math.abs((d[0]*el.facade.normal[0]+d[2]*el.facade.normal[2])/l+1)<1e-6,'frontal: perpendicular to the façade');
   assert.ok(Math.abs(s.cam.fov-4)<1e-9,'frontal: narrow 4° lens');
   const pts=project(s.cam,s.aspect,facadeCorners(s.info.elevation.facade)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  assert.ok(Math.min(...xs)>=0&&Math.min(...ys)>=0&&Math.max(...ys)<=1,'façade inside the screen');assert.ok(Math.max(...xs)<=s.card.l+1e-3,`façade left of the card ${Math.max(...xs)} ≤ ${s.card.l}`);}
+  assert.ok(Math.min(...xs)>=0&&Math.min(...ys)>=0&&Math.max(...ys)<=1,'façade inside the screen');assert.ok(Math.min(...ys)>=s.free.t-1e-3&&Math.max(...ys)<=s.free.b+1e-3,`façade in the band between header and bottom bar ${JSON.stringify([Math.min(...ys),Math.max(...ys),s.free])}`);}
  assert.equal(forward[35].info.phase,'front');assert.equal(forward[50].info.phase,'light');assert.ok(samePose(forward[35].cam,forward[50].cam,1e-9),'still through the hold');
  assert.equal(forward[35].info.contextVisible,false,'context hidden in the frontal phase');assert.equal(forward[72].info.contextVisible,true);
  assert.equal(forward[72].info.phase,'perspective');assert.equal(forward[86].info.phase,'exterior');
@@ -267,9 +267,10 @@ test(`phone ${viewport.width}x${viewport.height}: framed, readable, operable, no
  const start=page.getByRole('button',{name:'Iniciar presentación'});await start.scrollIntoViewIfNeeded();await start.click();await settled(page);
  const play=page.locator('#presentationElevationPlay');await play.scrollIntoViewIfNeeded();await play.click();await page.waitForFunction(()=>FloorPlanPresentation.story?.kind==='elevation-open');
  for(const v of [35,72,86]){const s=await scrub(page,v);assert.ok(await noOverflow(page),'no horizontal overflow');await shot(page,`phone-${viewport.width}x${viewport.height}-p${String(v).padStart(3,'0')}`);
-  if(v===35){const pts=project(s.cam,s.aspect,facadeCorners(s.info.elevation.facade)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),c=s.card;
+  if(v===35){const pts=project(s.cam,s.aspect,facadeCorners(s.info.elevation.facade)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),c=s.free;
    assert.ok(Math.min(...xs)>=-.01&&Math.max(...xs)<=1.01&&Math.min(...ys)>=-.01&&Math.max(...ys)<=1.01,'façade on screen');
-   const overlap=Math.max(0,Math.min(Math.max(...xs),c.r)-Math.max(Math.min(...xs),c.l))*Math.max(0,Math.min(Math.max(...ys),c.b)-Math.max(Math.min(...ys),c.t));assert.ok(overlap<1e-3,`façade not under the card (${overlap})`);}}
+   // Under the header or the bottom bar = outside the free band (the panel frame itself is transparent).
+   const under=Math.max(0,c.t-Math.min(...ys))+Math.max(0,Math.max(...ys)-c.b);assert.ok(under<.01,`façade not under the header or the bottom bar (${under})`);}}
  assert.equal(await page.locator('#presentationStoryCaption').isVisible(),true);
  const b=page.locator('#presentationStoryPlay');await b.scrollIntoViewIfNeeded();assert.ok((await b.boundingBox()).height>=40,'touch target');
  // Resize during the scene: same candidate, same progress.
