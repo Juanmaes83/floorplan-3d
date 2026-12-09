@@ -179,8 +179,10 @@
  #presentationOverlay .presentation-story>:not(.presentation-story-slider):not(.presentation-story-actions){grid-column:1/-1}
  #presentationOverlay .presentation-story-caption{height:auto;max-height:1.35em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #presentationOverlay .presentation-story-slider{grid-column:1;min-width:0}
- #presentationOverlay .presentation-story-actions{grid-column:2;display:flex;min-height:0;gap:6px}
- #presentationOverlay .presentation-story-actions .btn{white-space:nowrap;padding:0 12px}
+ /* Three fixed slots (◀ · ▶/❚❚ · ▷): a hidden one keeps its place and a longer label never moves the play button. */
+ #presentationOverlay .presentation-story-actions{grid-column:2;display:grid;grid-template-columns:repeat(3,112px);min-height:0;gap:6px}
+ #presentationOverlay .presentation-story-actions .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+ #presentationOverlay .presentation-story-actions>.btn[hidden]{display:block;visibility:hidden}
 }
 @media (pointer:coarse){#presentationOverlay .btn{min-height:44px}#presentationOverlay .presentation-arrow{width:44px;min-width:44px}}
 

@@ -831,7 +831,8 @@
   const nextButton=button('',row,()=>{const run=story;if(!run)return;playStory(nextStart(run));});nextButton.id='presentationStoryNext';nextButton.hidden=true;
   // Section → Spatial Visit V1: on arrival, hand over to «Recorrer» at the same pose, or go back to the section.
   // Arrival actions get their own row under the transport, so they never reflow it.
-  const arrival=el('div',undefined,panel,'presentation-story-arrival');arrival.id='presentationStoryArrival';arrival.hidden=true;
+  // Above the transport row: appearing at the arrival, it never moves ◀ ▶ ▷ (the player is anchored to the bottom).
+  const arrival=el('div',undefined,null,'presentation-story-arrival');arrival.id='presentationStoryArrival';arrival.hidden=true;panel.insertBefore(arrival,row);
   const visitWalk=button('',arrival,()=>walkFromVisit());visitWalk.id='presentationVisitWalk';visitWalk.hidden=true;visitWalk.classList.add('primary');
   const visitSection=button('',arrival,()=>backToSection());visitSection.id='presentationVisitSection';visitSection.hidden=true;
   const replay=button('',scenesGroup,()=>{openStory(epoch,[{kind:'plan-reveal',stop:index}],{from:1,to:0});});replay.id='presentationStoryReplay';replay.hidden=true;
