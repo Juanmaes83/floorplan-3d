@@ -177,7 +177,8 @@
    "tests/bpdp-estancia.browser.test.cjs",
    "tests/presentacion-video-render.browser.test.cjs",
    "tests/render-ia-codigo.browser.test.cjs",
-   "tests/home-catalogo.browser.test.cjs"
+   "tests/home-catalogo.browser.test.cjs",
+   "tests/presentacion-panel.browser.test.cjs"
   ]
  },
  "classification": {
@@ -214,6 +215,7 @@
   "tests/ferrow-apertura.browser.test.cjs": "Ferrow A · apertura «De los dibujos a la maqueta»: opción y motivo, fotogramas del guion, registro A/B contra la maqueta real, cuatro etapas, cancelar, movimiento reducido, sin H.264 y edificio. Exportación corta (640×360, 4 fps); el MP4 completo solo con SCULPT_FULL_FILM=1. Shard propio, separado de C1-C.",
   "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura.",
   "tests/bpdp-estancia.browser.test.cjs": "Relevo móvil (claude/compassionate-galileo-mlgigy, 08/12/2026): Blueprint y Despiece eligen una estancia real (Cocina) con el selector «Mostrar» y vuelven a «Proyecto completo»; piezas, capas, rótulos, cotas y lámina de la estancia; escritorio, móvil vertical y giro; ruta desde Entregar sin cambiar el proyecto. Shard movil-revision.",
+  "tests/presentacion-panel.browser.test.cjs": "Relevo móvil (09/12/2026): panel de Presentación 3D con la familia visual de Blueprint y Despiece. Cabecera (Volver a editar, Capas, Vídeo, Más), barra inferior (‹, selector con un único contador agrupado por planta, ›, Preparar esta vista → Render con vista, planta y revisión, y vuelta al origen), vista previa con «Detener vista previa» y Escape, grabación con progreso; «Más», «Capas» y la lista de vistas no tapan la maqueta (lente de cámara) y la captura PNG no cambia. Escritorio, móvil vertical y horizontal; ES/EN; toque y teclado. Shard movil-revision.",
   "tests/presentacion-video-render.browser.test.cjs": "Relevo móvil (08/12/2026): Presentación → Vídeo → Render. Vista previa ≠ grabación (botón «Detener vista previa»), Render detiene la vista previa antes de abrirse y vuelve a la misma parada; apertura en una planta con ejemplo de fotogramas reales; Villa Linde (2 plantas) explica qué apertura usa y conserva la selección por planta; ES/EN, escritorio y móvil. Sin H.264 lo anota como OMITIDO. Shard movil-revision.",
   "tests/render-ia-codigo.browser.test.cjs": "Relevo móvil (08/12/2026): Render IA con /api/render SIMULADO (sin proveedor ni gasto). Un 401 del código deja el error junto al campo «Código de Render IA» (distinto del de publicación), con el código seleccionado, «Probar otro código» y «Conservar la captura sin Render IA»; conserva captura, vista, estilo y acabados; éxito simulado después. Escritorio y móvil. Shard movil-revision.",
   "tests/home-catalogo.browser.test.cjs": "Relevo móvil (08/12/2026), §5 punto 4: Home (cinco fases con captura real cargada y una acción principal con borde; P7 avisa del permiso y el código; el Asistente no tapa acciones) y catálogo de Entregar con fichas PERLA (imágenes reales que se decodifican, estado con color, aviso de código en Render IA y el enlace leído por la acción), barra fija con búsqueda, filtros y «Cerrar catálogo» al recorrerlo, búsqueda que sobrevive al repintado y cierre con el foco de vuelta. ES/EN, escritorio con teclado y móvil con toque. Shard movil-revision.",

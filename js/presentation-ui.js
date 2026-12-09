@@ -47,8 +47,8 @@
  // Bottom bar: the notes of the view (area, section, warnings, batch and route), the scenes chosen, the story player
  // (while a story is open) and the navigation row. One counter only: the selector «Vista general · 1 de 2».
  const dock=el('div',undefined,card,'presentation-dock');dock.id='presentationDock';
+ const status=el('p',undefined,dock,'presentation-status presentation-sr');status.setAttribute('role','status'); // first .presentation-status of the panel: the view announcer (batch/route lines follow, in the notes)
  const notes=el('div',undefined,dock,'presentation-dock-notes');notes.id='presentationNotes';
- const status=el('p',undefined,dock,'presentation-status presentation-sr');status.setAttribute('role','status');
  const progress=el('p',undefined,dock,'presentation-progress');progress.hidden=true;
  const info=el('p',undefined,notes,'presentation-info');
  const sectionNote=el('p',undefined,notes,'presentation-section');sectionNote.id='presentationSection';sectionNote.hidden=true;
@@ -1446,8 +1446,10 @@
   // Walking from the visit: the keys belong to the walk (arrows move); Escape first returns to the presentation.
   if(active&&walking){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();leaveWalk('stop');}return;}
   // Escape closes what is open first (a menu, the layers), then stops the preview (the exploration bar comes back) and
-  // only then ends the presentation.
+  // only then ends the presentation. While the views are being exported, Escape cancels at once (nothing partial is
+  // downloaded), whatever is open.
   if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();
+   if(batchActive){stop();return;}
    if(menu){setMenu(null);return;}
    if(overlay.dataset.layers==='open'){toggleLayers(false);return;}
    if(window.FloorPlanTourVideo?.previewing){stopVideoPreview();return;}
