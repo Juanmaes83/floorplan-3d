@@ -106,6 +106,13 @@ Regresión local en el momento de la entrega:
 
 - **CI.**
   - `contract` (Consolidation regression) corre cerca de su límite de 45 min. Propuesta: partirlo en dos jobs; el cambio está preparado en local en la candidata integrada, sin publicar.
+  - Evidencia en `claude/paisaje-entorno-urbano`:
+    - En 44d36a23 terminó en verde en 41 min 49 s ([run 48305767137](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48305767137)).
+    - En e5165cba ([run 48309150994](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48309150994)) se canceló por el límite en los dos intentos, ambos con **323 `ok` y 0 `not ok`**. En el segundo intento ([job 148379322308](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48309150994/job/148379322308)) el corte llegó en la prueba 248. Los 25 jobs `historical` y `guard` terminaron en verde.
+    - Las 320 pruebas comunes a ambos commits sumaron 37,2 min en 44d36a23 y 44,3 min en e5165cba.
+    - La ralentización se reparte por igual: entre 7 y 12 s más por prueba, en todas las áreas. No se concentra en P12 ni en Paisaje.
+    - Lectura: es variación de velocidad de la máquina de CI sobre un job al límite, no una regresión del cambio.
+    - Partir el job, o subir su límite, es decisión de Codex y Juanma.
   - Los nombres de los checks obligatorios de la protección de rama no se pudieron leer (403). Hay que confirmarlos antes de fusionar.
 - **Huella de revisión.**
   - Historia del cambio (P10) usa ahora `revision-v2`: excluye `updatedAt` y las extensiones `revisionNeutral` (el entorno urbano). Las historias antiguas siguen comparándose con la huella heredada.
