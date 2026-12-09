@@ -187,3 +187,5 @@
 /* Notifications during the presentation: centred just under the header, never over the header or the bottom bar. */
 html body.presenting #toast{top:calc(var(--pres-head,60px) + 8px);bottom:auto;left:50%;max-width:min(560px,calc(100vw - 24px));transform:translate(-50%,-8px)}
 html body.presenting #toast.show{transform:translate(-50%,0)}
+/* «Recorrer» desde la visita: el panel (cabecera y barra) y el plano pequeño se apartan para la barra compacta del paseo. */
+#presentationOverlay[data-walking="true"] :is(.presentation-card,.presentation-minimap){display:none}
