@@ -44,7 +44,8 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 | Película | Punto | Fotogramas válidos | Siguiente | Vídeo (sha256) | Informe (sha256) |
 |---|---|---|---|---|---|
 | B | 1 | 0–94 | 95 | `B-f0000-f0094-sin-perdida.mkv` (`4d821978e94595cad359231c27206f1fd6ca2392acf3faaa51906a1d625e9671`) | `B-rodaje-report-f0000-f0094.json` (`60c99bebfc80017703163b3d40c668b7013c7c40d1cb7164d464356eea42902d`) |
-| B | 2 | 95–136 (acumulado 0–136) | **137** | `B-f0095-f0136-sin-perdida.mkv` (`11163ed631418ee12f28e6d49ded8effa974931081b7daa778eb8acecf3c94fe`) | `B-rodaje-report-f0136.json` (`7360b97995fdf49039ce28806f2c47b53098e22e686fb0cd5ca9f8addd9e3f37`) |
+| B | 2 | 95–136 (acumulado 0–136) | 137 | `B-f0095-f0136-sin-perdida.mkv` (`11163ed631418ee12f28e6d49ded8effa974931081b7daa778eb8acecf3c94fe`) | `B-rodaje-report-f0136.json` (`7360b97995fdf49039ce28806f2c47b53098e22e686fb0cd5ca9f8addd9e3f37`) |
+| B | 3 | 137–326 (acumulado 0–326, verificado contra el informe) | **327** | `B-f0137-f0326-sin-perdida.mkv` (`f33b849d10110f13db27e72ebf627f1719d6f8538e04c9997a53cbc63a4c47e5`) | `B-rodaje-report-f0326.json` (`317e10bbc36f1bc3791427fbc0de5a346a3e42ca62af3a87a495ce4bdf4d1620`) |
 | A | — | ninguno | 0 | — | — |
 
 **Recepción por la otra cuenta.**
@@ -62,7 +63,7 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 Desde la carpeta donde están los archivos recibidos; la carpeta de trabajo puede no existir:
 
 ```bash
-BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json B-f0095-f0136-sin-perdida.mkv 95 B-rodaje-report-f0136.json
+BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json B-f0095-f0136-sin-perdida.mkv 95 B-rodaje-report-f0136.json B-f0137-f0326-sin-perdida.mkv 137 B-rodaje-report-f0326.json
 ```
 
 ```bash
