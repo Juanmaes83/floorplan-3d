@@ -112,6 +112,7 @@ Regresión local en el momento de la entrega:
     - Las 320 pruebas comunes a ambos commits sumaron 37,2 min en 44d36a23 y 44,3 min en e5165cba.
     - La ralentización se reparte por igual: entre 7 y 12 s más por prueba, en todas las áreas. No se concentra en P12 ni en Paisaje.
     - Lectura: es variación de velocidad de la máquina de CI sobre un job al límite, no una regresión del cambio.
+    - Tercera ejecución, sobre `eee27e90` (mismo código que e5165cba; solo cambia documentación): [run 48377227599](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48377227599). `contract` se canceló otra vez por el límite: el [job 148565189718](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48377227599/job/148565189718) acabó con **332 `ok` y 0 `not ok`** y se cortó en la prueba 259. Los otros 25 jobs, en verde. 8C-D en verde sobre el mismo SHA ([run 48377221926](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48377221926)). No se relanza más: el resultado se repite y lo que falta es tiempo para el job, no una corrección.
     - Partir el job, o subir su límite, es decisión de Codex y Juanma.
   - Los nombres de los checks obligatorios de la protección de rama no se pudieron leer (403). Hay que confirmarlos antes de fusionar.
 - **Huella de revisión.**
