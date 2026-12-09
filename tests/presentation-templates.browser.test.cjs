@@ -144,7 +144,9 @@ test('The assistant stays reachable without blocking presentation stops in a mul
   await PP.click(page,last);
   await page.waitForFunction(()=>!FloorPlanPresentation.story&&document.querySelector('#presentationOverlay').dataset.moving==='false');
   const access=page.locator('#presentationCardBody rubik-assistant-access');
-  await PP.click(page,access);
+  // El Asistente se ofrece desde «Más»: su acceso se monta al abrirlo.
+  await page.locator('#presentationMoreBtn').click();
+  await access.click();
   assert.equal(await page.locator('#assistantPanel').isVisible(),true);
   await page.locator('#assistantClose').click();
   assert.equal(await access.evaluate(b=>b===document.activeElement),true);
