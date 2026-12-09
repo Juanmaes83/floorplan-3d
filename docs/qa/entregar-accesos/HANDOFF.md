@@ -9,8 +9,8 @@ entienda qué recibirá el cliente**. Sale de la «Auditoría de visibilidad en 
 | Rama | `claude/entregar-accesos-ae` (rama propia, separada del panel de Presentación) |
 | Base | `claude/compassionate-galileo-mlgigy` @ `792deaa45babfd7f575a0fe8c875486eb61a2ae7` (cierre PB del panel de Presentación 3D) |
 | Commits de código | `7d50062464aef53892a4b74415add981f6ed1679` (AE‑1…AE‑4) · `1d5c2866c6425797daf92bbb83714ca861c99bb7` (detalle sin duplicados, estado R1) · `59bd1406c11e7f5205d369b528edb86c27f55afd` (`ACCESOS_BASE`) · `4ab0d62c78c7da7ac212a5049c63e12fa9cc6517` (P12 con sus dos acciones) |
-| SHA candidato y árbol | ver §7 (el commit que publica este relevo) |
-| Preview | ver §7 |
+| Código candidato | `4ab0d62c78c7da7ac212a5049c63e12fa9cc6517`, árbol `4e25460ae3a9b699c049e1564d4ea051876af5fc`. Los commits posteriores solo añaden documentación y evidencia (`docs/`). |
+| Preview del código candidato | [floorplan-3d-7a2t72x1x-juanma-espinosas-projects.vercel.app](https://floorplan-3d-7a2t72x1x-juanma-espinosas-projects.vercel.app) · `dpl_DvEQwSQHhvpaiCkywMonVWNrXj9a` · READY · commit `4ab0d62c` |
 | Producción | **Pendiente.** Requiere autorización del propietario sobre un SHA exacto. Sin PR productiva, fusión, despliegue, activación, migración ni gasto. |
 
 ## 1. Antes (AE‑0) · qué encontraba el profesional
@@ -82,8 +82,82 @@ Ver §7 para la lista completa con resultados.
 - En chino, las cadenas nuevas se muestran en inglés (no hay traducción revisada); ES y EN sin ningún carácter chino.
 - «Ver como cliente» (P7) abre la vista 3D de prueba privada (P3); no publica nada.
 - Blueprint y Despiece figuran **En validación** en la Home y se pueden abrir (su ficha avisa de que requieren la vista 3D).
+- La miniatura de P12 lleva grabado un pie en español («Proyecto de demostración…») que también se ve en inglés. Es parte de la
+  imagen, no del texto de la interfaz; no se ha cambiado en este corte.
+- CI de GitHub Actions: **NOT_RUN**. Los flujos no se lanzan al empujar esta rama (no hay PR). En los commits solo constan
+  Vercel y Vercel Preview Comments, ambos en verde. Las suites se ejecutaron en local y la prueba nueva, contra la Preview.
 
 ## 6. Siguiente acción
 
 Codex revisa e integra; Juanma hace la aceptación visual con las capturas de `antes-despues/`. La fusión, el enlace público
 compartido y Producción quedan bajo su control.
+
+## 7. Resultados de las pruebas
+
+Ejecutadas el 09/12/2026 sobre el código de `4ab0d62c` (Chromium, Playwright), salvo que se indique otra cosa.
+
+**Prueba nueva · `tests/entregar-accesos.browser.test.cjs` (5 casos).**
+
+| Dónde | Resultado |
+|---|---|
+| Local | 5/5 PASS |
+| Preview de `4ab0d62c` (`ACCESOS_BASE=<Preview>`) | 5/5 PASS (62 s) |
+
+Los casos comprueban:
+- Que índice, catálogo y Home dicen lo mismo de cada capacidad, en ES y en EN.
+- Los recorridos por intención en escritorio, vertical (EN) y horizontal:
+  - película → efecto «Pieza a pieza»;
+  - «Fachada y acceso» → Render;
+  - «Crear paleta» → foco en el tablero;
+  - Home → Villa Linde → ficha abierta con «Tu cliente recibe» y «Siguiente paso».
+
+**Regresiones locales · 32 suites, todas PASS salvo lo indicado.**
+
+| Suite | Casos | Suite | Casos |
+|---|---|---|---|
+| home-catalogo | 4/4 | no-chinese-display | 7/7 |
+| moodboard | 2/2 | presentacion-panel | 9/9 |
+| client-share | 2/2 | story-layers | 4/4 |
+| perla-semaforo | 2/2 | story-flow | 2/2 |
+| perla-done | 2/2 | story-proposal | 4/4 |
+| perla-return | 2/2 | proposal-options | 1/1 |
+| scene-export | 8/8 | ent01-preview | 3/3 |
+| pelicula-efectos | 4/4 (tras `4ab0d62c`) | ent13-fachada-entrega | 3/3 |
+| ent09-paleta-entrega | 2/2 | auditoria-324 | 8/8 |
+| ent-qa-paleta-fachada | 2/2 | c05-visita-movil | 10/10 |
+| c2-render-estancia | 8/8 | story-assist | 1/1 |
+| c2-render-cruzado | 6/6 | nav3d-empezar-aqui | 4/4 |
+| ent-g7-correcciones | 6/6 | presentacion-video-render | 6/6 |
+| perla-dialog-assistant | 2/2 | visita-3d-controles | 5/5 |
+| gesture-lab | 18/19 + 6/6 repeticiones (ver abajo) | assistant-ai-v2 | 10/10 |
+| entregar-accesos | 5/5 | home-ux312 | 8/8 |
+
+- **pelicula-efectos:** falló 0/4 en `1d5c2866`. Al pasar «Elegir efecto» a acción principal, quedaba oculto el ejemplo
+  «Ver del mapa al 3D». Lo corrige `4ab0d62c`, que muestra las dos acciones (`MULTI.P12`). Tras la corrección pasa 4/4.
+- **gesture-lab · «salir mientras carga el modelo»:**
+  - Falló una vez en la tanda completa, con la máquina cargada por tres líneas en paralelo.
+  - Repetido aislado, pasó 3/3 en la rama y 3/3 en la base `792deaa4`.
+  - Se clasifica como inestable por su ventana fija de 2 s bajo carga, no como regresión de este corte. AE no toca ese módulo.
+
+**Guardas.**
+- Cobertura del manifiesto: `tests/browser-test-coverage.test.cjs` PASS, con la prueba nueva en la partición histórica
+  `entregar-accesos`.
+- Sin chino:
+  - `no-chinese-display` 7/7.
+  - Sondas de inventario en ES y EN: sin caracteres CJK y sin errores de página.
+  - Capturas rehechas en escritorio ES y EN, vertical EN y horizontal ES: 0 errores de página, sin texto en chino.
+
+**No ejecutado.**
+- Dispositivo físico: NOT_RUN.
+- Firefox y WebKit: NOT_RUN en este corte.
+- CI de GitHub Actions: NOT_RUN (ver §5).
+
+**Evidencia.**
+- `antes-despues/{antes,despues}/`: fichas, catálogo, Home y detalle, en los cuatro formatos/idiomas.
+- `inventario/{antes,despues}/*.json` e `inventario/comparacion.txt`, con los recuentos por superficie:
+  - índice: 22 → 23 fichas;
+  - catálogo: «24 salidas · 7» → «31 salidas · 8»;
+  - Home: 23 → 28 herramientas;
+  - D5: 14 → 14.
+- `inventario/capturas/`: pantallas completas antes y después.
+- Scripts reproducibles: `inv.cjs` y `shots.cjs`.
