@@ -35,6 +35,7 @@
  const overlay=document.querySelector('#presentationOverlay'),header=overlay.querySelector('.presentation-head-actions')||overlay.querySelector('.presentation-card-top');
  const walkBar=overlay.querySelector('#presentationWalkBar');
  const access=el('div',undefined,header,'presentation-video-access');
+ {const more=header.querySelector('#presentationMoreBtn');if(more)header.insertBefore(access,more);} // orden del teclado = orden visible
  const open=btn(tx('Vídeo','Video'),access);open.id='presentationVideo';
  const detail=el('span','',access,'presentation-video-detail');detail.id='presentationVideoAvailability';
  detail.setAttribute('role','status');open.setAttribute('aria-describedby',detail.id);
