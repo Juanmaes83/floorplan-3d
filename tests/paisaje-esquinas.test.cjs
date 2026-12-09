@@ -16,7 +16,7 @@ def extrae(p,nombres,consts=()):
   mod=ast.parse(open(p,encoding='utf-8').read())
   keep=[n for n in mod.body if (isinstance(n,ast.Assign) and any(getattr(t,'id','') in consts for t in n.targets)) or (isinstance(n,ast.FunctionDef) and n.name in nombres)]
   ns={};exec(compile(ast.Module(body=keep,type_ignores=[]),p,'exec'),ns);return ns
-E=extrae(sys.argv[1],('en_poligono','cruces','aceras','senda_acceso','cinta'),('ACERA','ALBEDO','SATURACION'))
+E=extrae(sys.argv[1],('en_poligono','cruces','aceras','senda_acceso','cinta','_dist_seg'),('ACERA','ALBEDO','SATURACION'))
 a=json.loads(sys.argv[2]);out={'ACERA':E['ACERA'],'ALBEDO':E['ALBEDO'],'SATURACION':E['SATURACION']}
 def seccion(pts,w,zr=0.07):
   o=[]

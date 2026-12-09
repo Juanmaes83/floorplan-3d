@@ -253,6 +253,90 @@ Responde a las tres correcciones de la revisión real (§6). Solo cambia `script
 
 Las esquinas, la senda y el vado añaden geometría mínima (menos de mil caras) y la desaturación es un nodo más: el coste por fotograma no cambia frente al primer corte (las diferencias están dentro del ruido de medida). El «antes» es idéntico al del primer corte: 0 % de píxeles con más de 8 niveles de diferencia. Tiempos y huellas en [`medidas-corte2.json`](medidas-corte2.json).
 
+## 6d. Continuidad calle → acera → puerta verificable (9/12, hallazgo de Codex sobre `be442d9c`)
+
+**Hallazgo reproducido.** Con el kit de `be442d9c`, sobre el banco sintético y con las mismas funciones del kit:
+- **Calle elegida sin acera junto a otra calle con acera.** Si la calle de acceso es de una clase sin acera (`service`, `living_street`, `pedestrian`, `road`, `trunk`), la senda iba igualmente hacia ella, hasta una acera que no existe. El informe declaraba «con vado en el bordillo» con **0** secciones de bordillo rebajadas.
+- **Muro de parcela.** La senda atravesaba un muro de parcela de OpenStreetMap: los muros y las vallas no formaban parte de la comprobación de obstáculos.
+- **Vado fuera de su acera.** El vado se aplicaba a cualquier bordillo cercano, también al de otra calle o al de una esquina.
+
+Reproducción en `medidas-acceso.json › variantesKitBe442d9c`.
+
+**Qué cambia** (`scripts/interop/blender-entorno.py`; geometría pura, la misma que ejecutan las pruebas):
+1. **Solo cuenta la acera de la calle elegida.**
+   - Cada calzada con acera lleva su id de OSM. Las de la calle elegida se reconocen por `access › wayIds`; si faltan, porque su eje sigue al de `access`.
+   - Si la calle elegida es de una clase sin acera, no hay senda ni rebaje. Motivo: «la calle elegida («…») no lleva acera en el modelo de RUBIK (clase …); no se dibuja una senda hacia la acera de otra calle».
+   - La llegada se comprueba contra el **borde exterior generado** de esa acera (`llegada_acera()`). Toda la anchura de la senda, más 0,3 m a cada lado, debe caer sobre la acera de una sola vía. Un hueco de la acera (edificio, proyecto o borde del terreno) no cuenta como llegada.
+2. **Recorrido libre.** `senda_acceso()` descarta un trazado si:
+   - pisa el proyecto o un edificio vecino (como antes);
+   - pasa a menos de media senda + 15 cm de un **muro o valla de parcela** (los mismos `barriers` que el kit levanta como `RUBIK_muros_parcela`);
+   - invade **otra calzada**.
+
+   OpenStreetMap no trae cancelas en estos datos. Por eso solo un hueco real entre dos cerramientos, con sitio para la senda, cuenta como paso. Si no queda ningún recorrido, la senda se omite con el motivo según la causa: `cerramiento`, `acera-discontinua`, `calzada` o `sin-recorrido`. El recuento de descartes va en el informe.
+3. **El rebaje se declara solo si existe.**
+   - El vado se aplica solo a la acera alcanzada (sección y lado), nunca a otra calle ni a las piezas de esquina. Se corta exactamente en sus extremos con secciones insertadas.
+   - `conexion_acceso()` comprueba en la geometría final que hay secciones con el bordillo a 2 cm a lo largo de todo el ancho del rebaje en esa acera. Solo entonces lo declara: `rebaje: {punto, ancho, secciones, cotaBordillo}`.
+   - Si no lo encuentra, la senda llega a la coronación de la acera y el informe dice «sin rebaje».
+4. **Propuesta visual identificada delante del cliente.**
+   - El rótulo fijo de la película añade, encima de la atribución (que no cambia), la línea **«Senda de acceso y rebaje del bordillo: propuesta visual de RUBIK, no documentada»**, o «Senda de acceso: …» si no hay rebaje.
+   - El informe (`rodaje-report.json › accesoPropuesto`, con `naturaleza: "propuesta visual de RUBIK (inferida, no documentada)"`) y las propiedades `rubik_inferido` y `rubik_rebaje_propuesto` de los objetos dicen lo mismo.
+   - Terreno, ortofoto y OpenStreetMap conservan su atribución.
+   - Con `--suelo modelo` no hay senda ni línea nueva: la referencia A/B no cambia.
+5. **Vista de revisión para el profesional.**
+   - `--vista-acceso` renderiza una sola imagen sin rótulos (`revision-acceso.png`) donde se ven juntos la puerta, la senda, el rebaje y 8 m de la acera de la calle elegida.
+   - La cámara se eleva delante de la puerta. Se prueban rumbos e inclinaciones hasta que un rayo llega sin obstáculo a la puerta, al quiebro de la senda y a la acera; en el banco, la puerta en rincón quedaba oculta desde el primer rumbo.
+   - Si ningún rumbo lo consigue, la imagen se hace igual y el informe lo avisa.
+   - `banco/comparar.sh` la renderiza al final de los pares.
+
+**Evidencia sintética** (misma cámara `camara-sintetica.json`, perfil `revision`, 1280 × 720). Láminas en `laminas-acceso/`, con tres columnas: maqueta, segundo corte y este corte.
+
+| Plano | Lámina | Qué se ve |
+|---|---|---|
+| Aéreo f60 | [`0060-aereo-tres.png`](laminas-acceso/0060-aereo-tres.png) | La misma senda y acera que en el segundo corte. En la tercera columna, la línea «propuesta visual de RUBIK» sobre la atribución. |
+| Descenso f200 | [`0200-descenso-tres.png`](laminas-acceso/0200-descenso-tres.png) | Igual; solo cambia la franja de rótulos. |
+| Llegada f263 | [`0263-llegada-tres.png`](laminas-acceso/0263-llegada-tres.png) | Los rótulos tapan el suelo cercano (como en §6c). Por eso existe la vista de revisión. |
+| Revisión | [`revision-acceso-lamina.png`](laminas-acceso/revision-acceso-lamina.png) ([original](laminas-acceso/revision-acceso.png)) | Puerta en rincón, senda de 29,1 m, rebaje de 1,8 m con el bordillo a 2 cm y acera de la calle elegida, con detalles a 3×. Cámara elegida al sexto rumbo (+60°, 50°). |
+
+- **Fuera de la franja de rótulos** (filas 0–450), el «después» difiere del segundo corte en menos del 0,02 % de los píxeles, con un máximo de 8 niveles: la geometría de la senda no cambia. El trazado sigue siendo el mismo eje; el rebaje se corta ahora exactamente en sus extremos.
+- **Referencia A/B:** el «antes» (`--suelo modelo`) es idéntico píxel a píxel al del segundo corte en los tres fotogramas (diferencia máxima 0).
+- **Repetibilidad:** dos pasadas del «después» con el kit final dan las mismas huellas.
+
+**Variantes del banco con el kit completo en Blender** (`banco/acceso-variantes.py` y `banco/acceso-importa.py`, sin render):
+
+| Variante | `be442d9c` | Este corte |
+|---|---|---|
+| Válida (banco tal cual) | senda y «vado» | senda **propuesta** a la acera sur de la calle elegida y rebaje de 1,8 m presente en la geometría (3 secciones a 2 cm) |
+| Calle elegida `service` + calle residencial con acera a 14 m | senda hacia una acera inexistente; «vado» declarado | **omitida**, `calle-sin-acera`; la otra calle conserva su acera sin rebaje |
+| Muro de parcela de 1,8 m entre la vivienda y la calle | senda que atraviesa el muro; «vado» declarado | **omitida**, `cerramiento` |
+
+**Coste por fotograma** (banco sintético, `revision`, misma máquina que §4 y §6c; render de Cycles sin la carga de la escena):
+
+| Plano | Antes (maqueta) | Segundo corte | Este corte | Sobrecoste sobre maqueta |
+|---|---|---|---|---|
+| f60 | 23,0 s | 31,6 s | 33,0 s | +43 % |
+| f200 | 16,7 s | 21,1 s | 22,4 s | +34 % |
+| f263 | 23,7 s | 27,1 s | 29,8 s | +26 % |
+| Vista de revisión | — | — | 31,6 s (una imagen) | — |
+
+- Las diferencias con el segundo corte están dentro del ruido de esta máquina: el «antes», con el mismo código, varía entre 0,7 y 2,5 s entre pasadas.
+- La comprobación del acceso es Python puro y se ejecuta una vez por rodaje. Tarda menos de 2 s, incluida la importación del entorno (`medidas-acceso.json › variantes*.segundos`), y no afecta al tiempo por fotograma.
+- Huellas y tiempos en [`medidas-acceso.json`](medidas-acceso.json).
+
+**Comprobado en el banco sintético:**
+- la lógica (pruebas puras, 5 casos);
+- el kit completo en Blender sobre las tres variantes;
+- los seis fotogramas;
+- la vista de revisión;
+- la identidad A/B del «antes».
+
+**Pendiente en el emplazamiento real** (responsable: la cuenta que tiene `urbano.zip` y `camara-B.json`; procedimiento en §9):
+1. el estado del acceso en `rodaje-report.json › accesoPropuesto`, y su motivo si se omite;
+2. si hay senda, que en `revision-acceso.png` llegue a la acera de la calle elegida y no cruce muros, vallas ni otras calzadas visibles en la ortofoto;
+3. que el rebaje esté donde la senda toca la acera;
+4. que la línea «propuesta visual de RUBIK» aparezca en f60, f200 y f263;
+5. que el «antes» real coincida con el de `medidas-reales.json` (referencia A/B);
+6. el coste frente a `medidas-reales.json`.
+
 ## 7. Pruebas
 
 Todas se ejecutaron en local sobre el árbol del commit de código:
@@ -280,6 +364,19 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
   - render en Windows;
   - ~~CI de `704b6822`~~ → **hecho**: *Point 8C-D terrain context* en verde sobre `21ce6c7b`, que solo añade documentación sobre `704b6822` ([run 48353969410](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48353969410)). Incluye `paisaje-suelo` y `paisaje-suelo-descarga`: 14/14.
 
+**Añadido el 9/12, continuidad calle → acera → puerta (§6d):**
+- `node --test tests/paisaje-acceso.test.cjs`: 5/5. Cubre:
+  - caso válido: la senda sale de la puerta y llega al borde exterior de la acera generada de la calle elegida; el rebaje existe en esa acera con su ancho completo (bordillo a 2 cm, secciones presentes en la geometría) y en ningún otro bordillo; la cinta entra a la cota de la acera;
+  - calle elegida sin acera junto a otra calle con acera: ni senda ni rebaje, con motivo; la otra calle conserva su acera;
+  - muro de parcela sin paso: ni senda ni rebaje, con motivo; con un hueco de 2 m, senda por el hueco;
+  - otra calzada entre la puerta y la calle elegida, y acera interrumpida frente a la puerta: ni senda ni rebaje.
+- Repetidas las pruebas de cruces: `paisaje-esquinas` 10/10 y `paisaje-suelo` 8/8.
+- Regresión del kit y del entorno con los cuatro archivos `paisaje-*`: **85/85**.
+- Kit completo en Blender (bpy 5.2.1) sobre tres variantes del banco y, con `be442d9c`, reproducción del hallazgo (§6d).
+- Renders: 6 fotogramas (f60, f200 y f263, antes y después) y la vista de revisión, todos con `rc=0`. El «antes» es idéntico al del segundo corte.
+- El workflow *Point 8C-D terrain context* incluye ya `paisaje-acceso`.
+- **NOT_RUN:** los pares del emplazamiento real con este kit (§6d, pendiente).
+
 **Añadido el 9/12, segundo corte (§6c):**
 - `node --test tests/paisaje-esquinas.test.cjs`: 10/10. Cubre:
   - cruce, calle en T, unión en ángulo, cruce agudo y oblicuo: esquinas y giros esperados, ningún punto bajo dos pisadas, cada banda de acera es una sola cadena y el asfalto de la esquina queda a la cota de la calzada;
@@ -300,10 +397,16 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
 ## 8. Límites y puntos de contacto
 
 - Las aceras son **orientativas**: OSM rara vez trae su anchura real. Se ponen 1,8 m en las calzadas con tráfico y nunca dentro de edificios ni del proyecto. Si en el emplazamiento real la ortofoto muestra otra cosa (aparcamiento en batería, calle sin acera), se verá en el par privado. La opción `--suelo modelo` sigue disponible.
-- La senda de acceso es **inferida** (no hay dato del camino real): forma de L, losetas de la acera y 1,2 m de ancho. Si la parcela real tiene otro acceso (rampa de garaje, escalera, cancela), la senda no lo sabe. Sin recorrido libre no se pone.
+- La senda de acceso y su rebaje son una **propuesta visual de RUBIK** (no hay dato del camino real): forma de L, losetas de la acera y 1,2 m de ancho, rotulada así delante del cliente. Si la parcela real tiene otro acceso (rampa de garaje, escalera), la senda no lo sabe.
+- La senda solo llega a la acera de la calle elegida y no cruza muros, vallas ni otras calzadas. Como OSM no trae cancelas en estos datos, un muro continuo deja la senda omitida aunque en la realidad tenga una puerta. Se declara el motivo y el profesional lo ve en la vista de revisión. Sin recorrido libre no se pone.
 - La grava y el césped se deciden por el color de la ortofoto. Una cubierta verde o una piscina reciben grano de césped u hormigón. Es un efecto leve, porque el cociente de luminancia no cambia el color.
 - El reparto `clase_suelo` en Python es la referencia del material de nodos. Si se cambian los umbrales, hay que cambiarlos en los dos sitios (`detalle_terreno`).
-- **Contacto con la cuenta A/B y con Codex.** El segundo corte (§6c) solo toca `blender-entorno.py`, sus pruebas y el workflow 8C-D; la cuenta A/B conserva su rodaje y su kit. El primer corte toca `blender-entorno.py`, `blender-rodaje.py` (`suelo_cercano`, `es_sintetico` y la llamada a `EN.importar`) y `rodaje-recursos.json`. La rama `claude/paisaje-entorno-urbano` no ha tocado esos archivos desde la base, así que la integración es directa.
+- **Contacto con la cuenta A/B y con Codex.** La continuidad verificable (§6d) toca:
+  - `blender-entorno.py`: aceras, senda, `conexion_acceso` e informe;
+  - `blender-rodaje.py`: la línea de propuesta en `rotulos_paisaje`, `--vista-acceso` y `accesoPropuesto` en el informe;
+  - `tests/paisaje-acceso.test.cjs`, el workflow 8C-D y `banco/comparar.sh`.
+
+  Con `--suelo modelo` el «antes» no cambia (A/B intacto). La cuenta A/B conserva su rodaje y su kit; para repetir solo f60, f200 y f263 con este kit, ver §9. El segundo corte (§6c) solo toca `blender-entorno.py`, sus pruebas y el workflow 8C-D; la cuenta A/B conserva su rodaje y su kit. El primer corte toca `blender-entorno.py`, `blender-rodaje.py` (`suelo_cercano`, `es_sintetico` y la llamada a `EN.importar`) y `rodaje-recursos.json`. La rama `claude/paisaje-entorno-urbano` no ha tocado esos archivos desde la base, así que la integración es directa.
 
 ## 9. Publicación y reanudación
 

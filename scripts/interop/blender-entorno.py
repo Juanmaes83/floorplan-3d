@@ -154,10 +154,14 @@ def aceras(secciones, gz, excluir=(), cajas=(), ancho=ACERA["ancho"], bordillo=A
     entre el bordillo curvo y la esquina de las dos calzadas se rellena. En la cara exterior de una unión en ángulo (calles que
     terminan en el nudo) la acera gira alrededor del nudo. Sin acera sobre otra calzada, sobre la propia en una curva cerrada,
     dentro de un edificio vecino (excluir: anillos) o en la huella del proyecto (cajas: (x0, y0, x1, y1)). La coronación queda
-    `alto` sobre la calzada y siempre 3 cm por encima del terreno; en un VADO ((x, y, semilargo) en el bordillo) el bordillo baja
-    a 2 cm y la pisada sube en rampa hasta la coronación (transición de 0,9 m a cada lado).
+    `alto` sobre la calzada y siempre 3 cm por encima del terreno; en un VADO ((x, y, semilargo, (j, lado)) en el bordillo) el
+    bordillo baja a 2 cm y la pisada sube en rampa hasta la coronación (transición de 0,9 m a cada lado). El vado solo se aplica a
+    la acera recta de la sección j y el lado indicados (nunca a otra calle ni a las piezas de esquina) y el tramo rebajado se corta
+    exactamente en sus extremos (secciones insertadas), de modo que el rebaje existe en la geometría con su ancho completo.
     Devuelve (V, F, n): F = [(índices, material)] con 0 = bordillo (cara vista, coronación y cara exterior), 1 = pisada de acera y
-    2 = asfalto de las esquinas; n = tramos de acera. info (dict, opcional) recibe esquinas, giros y la cota de cada vado."""
+    2 = asfalto de las esquinas; n = tramos de acera. info (dict, opcional) recibe esquinas, giros, «tramos» (borde exterior de cada
+    tramo recto de acera generado: ((j, lado), (x0, y0), (x1, y1), coronación)) y «vados_z» (cada sección rebajada: x, y y
+    coronación del borde exterior, fracción de rebaje, (j, lado), x, y del bordillo, cota del bordillo y de la calzada)."""
     import math
     celda = 4.0; rej = {}
     for j, s in enumerate(secciones):
@@ -194,31 +198,36 @@ def aceras(secciones, gz, excluir=(), cajas=(), ancho=ACERA["ancho"], bordillo=A
                         return False
         return True
 
-    def baja(ax, ay):
-        """Fracción de rebaje del bordillo (1 = vado completo) en el punto de bordillo (ax, ay)."""
+    vados = [tuple(v) + (None,) * (4 - len(v)) for v in vados]
+    def baja(ax, ay, kk):
+        """Fracción de rebaje del bordillo (1 = vado completo) en el punto de bordillo (ax, ay) de la acera kk = (j, lado)."""
         f = 0.0
-        for vx, vy, sl in vados:
-            d = math.hypot(ax - vx, ay - vy); f = max(f, 1.0 if d <= sl else max(0.0, 1 - (d - sl) / .9))
+        if kk is None: return f                                          # piezas de esquina: nunca rebajadas
+        for vx, vy, sl, cl in vados:
+            if cl is not None and tuple(cl) != kk: continue                  # el vado pertenece a otra calle o al otro lado
+            d = math.hypot(ax - vx, ay - vy); f = max(f, 1.0 if d <= sl + 1e-6 else max(0.0, 1 - (d - sl) / .9))
         return f
 
     V, F = [], []; tramos = [0]
-    def corte(ax, ay, dx, dy, ze, j=None, comprobar=True):
+    def corte(ax, ay, dx, dy, ze, j=None, comprobar=True, kk=None):
         """Sección de acera desde el punto de bordillo (ax, ay) hacia dentro (dx, dy): 5 vértices o None si no cabe."""
         c = [(ax + dx * d, ay + dy * d) for d in (0.0, bordillo, bordillo + ancho / 2, bordillo + ancho)]
         gs = [gz(*q) for q in c[1:]]
         if any(g is None for g in gs): return None
         if comprobar and not all((libre(qx, qy, j) if j is not None else fuera_de_obras(qx, qy)) for qx, qy in c[1:]): return None
-        zt = max(ze + alto, *(g + .03 for g in gs)); f = baja(ax, ay); zb = max(zt + (ze + .02 - zt) * f, gs[0] + .03) if f > 0 else zt
+        zt = max(ze + alto, *(g + .03 for g in gs)); f = baja(ax, ay, kk); zb = max(zt + (ze + .02 - zt) * f, gs[0] + .03) if f > 0 else zt
         i0 = len(V); V.extend([(ax, ay, ze - .05), (ax, ay, zb), (c[1][0], c[1][1], zb), (c[3][0], c[3][1], zt), (c[3][0], c[3][1], gs[-1] - .2)])
-        if f > 0 and info is not None: info.setdefault("vados_z", []).append((c[3][0], c[3][1], zt, f))
+        if f > 0 and info is not None: info.setdefault("vados_z", []).append((c[3][0], c[3][1], zt, f, kk, ax, ay, zb, ze))
         return i0
-    def une(a, b):
+    def une(a, b, kk=None):
         """Une dos secciones consecutivas: cara vista, coronación del bordillo, pisada y cara exterior; pisada siempre hacia arriba."""
         (x0, y0, _), (x1, y1, _), (x2, y2, _), (x3, y3, _) = V[a + 2], V[b + 2], V[b + 3], V[a + 3]
         area = (x0 * y1 - x1 * y0) + (x1 * y2 - x2 * y1) + (x2 * y3 - x3 * y2) + (x3 * y0 - x0 * y3)
         for p, q, m in ((0, 1, 0), (1, 2, 0), (2, 3, 1), (3, 4, 0)):
             quad = (a + p, b + p, b + q, a + q); F.append((quad if area > 0 else quad[::-1], m))
         tramos[0] += 1
+        if kk is not None and info is not None:
+            info.setdefault("tramos", []).append((kk, (V[a + 3][0], V[a + 3][1]), (V[b + 3][0], V[b + 3][1]), (V[a + 3][2] + V[b + 3][2]) / 2))
     def asfalto(pts):
         """Abanico de asfalto (cota de la calzada) con las caras hacia arriba."""
         i0 = len(V); V.extend(pts)
@@ -294,11 +303,31 @@ def aceras(secciones, gz, excluir=(), cajas=(), ancho=ACERA["ancho"], bordillo=A
         prohib[kk] = fus
     dentro = lambda kk, s: any(x0 + 1e-6 < s < x1 - 1e-6 for x0, x1 in prohib.get(kk, ()))
 
-    # Tramos rectos: cada punto del eje y, además, las tangencias exactas; un tramo se une si su punto medio no está prohibido.
+    def s_de(j, x, y):
+        """Posición a lo largo del eje de j del punto más cercano a (x, y)."""
+        acu = 0.0; prev = None; best = None
+        for p in secciones[j]["pts"]:
+            if p is None:
+                prev = None; continue
+            if prev is not None:
+                dx, dy = p[0] - prev[0], p[1] - prev[1]; L = math.hypot(dx, dy)
+                if L > 1e-12:
+                    t = max(0.0, min(1.0, ((x - prev[0]) * dx + (y - prev[1]) * dy) / (L * L))); d = math.hypot(prev[0] + dx * t - x, prev[1] + dy * t - y)
+                    if best is None or d < best[0]: best = (d, acu + L * t)
+                acu += L
+            prev = p
+        return best[1] if best else None
+    # Tramos rectos: cada punto del eje y, además, las tangencias exactas y los extremos de los vados; un tramo se une si su punto
+    # medio no está prohibido.
     for j, s in enumerate(secciones):
         w = s["w"]
         for lado in (1, -1):
-            kk = (j, lado); bordes = sorted(x for iv in prohib.get(kk, ()) for x in iv)
+            kk = (j, lado); bordes = [x for iv in prohib.get(kk, ()) for x in iv]
+            for vx, vy, sl, cl in vados:
+                if cl is not None and tuple(cl) == kk:
+                    sv = s_de(j, vx, vy)
+                    if sv is not None: bordes += [sv - sl - .9, sv - sl, sv + sl, sv + sl + .9]
+            bordes = sorted(bordes)
             prev = None; acu = 0.0; ant = None
             for p in s["pts"]:
                 if p is None:
@@ -313,9 +342,9 @@ def aceras(secciones, gz, excluir=(), cajas=(), ancho=ACERA["ancho"], bordillo=A
                 pos.append((acu, p)); ant = p
                 for sp, q in pos:
                     x, y, ux, uy, zl, zr = q; nn = math.hypot(ux, uy) or 1; ux, uy = ux / nn, uy / nn
-                    i0 = None if dentro(kk, sp) else corte(x + ux * lado * w, y + uy * lado * w, ux * lado, uy * lado, zl if lado > 0 else zr, j)
+                    i0 = None if dentro(kk, sp) else corte(x + ux * lado * w, y + uy * lado * w, ux * lado, uy * lado, zl if lado > 0 else zr, j, kk=kk)
                     if i0 is not None and prev is not None and not dentro(kk, (prev[1] + sp) / 2):
-                        une(prev[0], i0)
+                        une(prev[0], i0, kk)
                     prev = (i0, sp) if i0 is not None else None
     # Piezas de esquina y de giro.
     for tipo, arco, (Cx, Cy), P in piezas:
@@ -334,14 +363,60 @@ def aceras(secciones, gz, excluir=(), cajas=(), ancho=ACERA["ancho"], bordillo=A
     return V, F, tramos[0]
 
 
-def senda_acceso(puerta, fuera, calle, w_calle, obst, ancho=1.2, holgura=.3, ancho_acera=ACERA["ancho"] + ACERA["bordillo"], puerta_ancho=.9):
+def _dist_seg(p, q, a, b):
+    """Distancia en planta entre los segmentos pq y ab."""
+    import math
+    def pt(x, y, u, v):
+        dx, dy = v[0] - u[0], v[1] - u[1]; L2 = dx * dx + dy * dy
+        t = max(0.0, min(1.0, ((x - u[0]) * dx + (y - u[1]) * dy) / L2)) if L2 else 0.0
+        return math.hypot(x - u[0] - dx * t, y - u[1] - dy * t)
+    def lado(o, u, v): return (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0])
+    d1, d2, d3, d4 = lado(p, q, a), lado(p, q, b), lado(a, b, p), lado(a, b, q)
+    if ((d1 > 0) != (d2 > 0)) and ((d3 > 0) != (d4 > 0)) and d1 and d2 and d3 and d4: return 0.0
+    return min(pt(*p, a, b), pt(*q, a, b), pt(*a, p, q), pt(*b, p, q))
+
+
+def llegada_acera(tramos, claves, tol=.3, paso=.1):
+    """Comprobador de llegada para senda_acceso: f(E, t, semi) devuelve la acera (j, lado) de `claves` cuyo borde exterior GENERADO
+    (aceras() › info["tramos"]) cubre sin interrupción el segmento E ± t·semi (a menos de `tol`), o None. Una acera de otra calle,
+    un hueco de la acera (edificio, proyecto, borde del terreno) o el cambio de una vía a otra no cuentan como llegada."""
+    import math
+    rej = {}; segs = [(tuple(k), a, b) for k, a, b, *_ in tramos if tuple(k) in claves]
+    for i, (k, a, b) in enumerate(segs):
+        for gx in range(math.floor((min(a[0], b[0]) - tol) / 2), math.floor((max(a[0], b[0]) + tol) / 2) + 1):
+            for gy in range(math.floor((min(a[1], b[1]) - tol) / 2), math.floor((max(a[1], b[1]) + tol) / 2) + 1):
+                rej.setdefault((gx, gy), []).append(i)
+    def cerca(x, y):
+        out = set()
+        for i in rej.get((math.floor(x / 2), math.floor(y / 2)), ()):
+            k, a, b = segs[i]
+            if _dist_seg((x, y), (x, y), a, b) <= tol: out.add(k)
+        return out
+    def f(E, t, semi):
+        n = max(1, int(math.ceil(2 * semi / paso))); comun = None
+        for i in range(n + 1):
+            u = -semi + 2 * semi * i / n; ks = cerca(E[0] + t[0] * u, E[1] + t[1] * u)
+            comun = ks if comun is None else comun & ks
+            if not comun: return None
+        return min(comun)
+    return f
+
+
+def senda_acceso(puerta, fuera, calle, w_calle, obst, ancho=1.2, holgura=.3, ancho_acera=ACERA["ancho"] + ACERA["bordillo"], puerta_ancho=.9,
+                 cerramientos=(), calzadas=(), llegada=None, diag=None):
     """Senda peatonal inferida desde la PUERTA del modelo (rubik-estancias.json › entrance: centro y normal hacia fuera) hasta la
     acera de la CALLE DE ACCESO elegida en RUBIK (rubik-entorno.json › access: eje y anchura). No hay dato del camino real: se
-    elige el recorrido más corto con forma de L (rellano recto delante de la puerta y tramo perpendicular a la calle) que no
-    pisa el proyecto ni edificios vecinos (obst(x, y) → True si hay obra) con `holgura` a cada lado; en una puerta en rincón el eje
-    se desplaza de lado (hasta 0,3 m) siempre que la senda siga cubriendo el ancho de la puerta (5 cm de tolerancia). Geometría pura.
-    Devuelve {"eje": [(x, y), ...] de la puerta a la acera, "vado": (x, y) en el bordillo, "pie": (x, y) en el eje de la calle,
-    "longitud", "rellano"} o None si ningún recorrido queda libre."""
+    elige el recorrido más corto con forma de L (rellano recto delante de la puerta y tramo perpendicular a la calle) que:
+    - no pisa el proyecto ni edificios vecinos (obst(x, y) → True si hay obra), con `holgura` a cada lado;
+    - no cruza muros ni vallas de parcela (`cerramientos`: polilíneas en planta; OSM no trae cancelas, así que solo un hueco real
+      entre dos cerramientos de al menos el ancho de la senda cuenta como paso);
+    - no cruza otra calzada (`calzadas`: [(polilínea del eje, semiancho)] de las vías que NO son la calle elegida);
+    - llega a la acera generada de la calle elegida (llegada(E, t, semi) → (j, lado) o None; ver llegada_acera()).
+    En una puerta en rincón el eje se desplaza de lado (hasta 0,3 m) siempre que la senda siga cubriendo el ancho de la puerta
+    (5 cm de tolerancia). Geometría pura. Devuelve {"eje": [(x, y), ...] de la puerta a la acera, "vado": (x, y) en el bordillo,
+    "pie": (x, y) en el eje de la calle, "longitud", "rellano", "desplazamiento", "acera": (j, lado) o None} o None si ningún
+    recorrido cumple. diag (dict, opcional) cuenta los candidatos descartados por causa: edificio, cerramiento, calzada,
+    sin_acera (no llega a la acera de la calle elegida) y solo_cerramiento (válido salvo por un muro o valla)."""
     import math
     def pie(x, y):
         best = None
@@ -363,6 +438,12 @@ def senda_acceso(puerta, fuera, calle, w_calle, obst, ancho=1.2, holgura=.3, anc
             for o in (0.0, hw + holgura, -(hw + holgura)):
                 if obst(x + nx * o, y + ny * o): return False
         return True
+    muros = [(a, c) for pl in cerramientos for a, c in zip(pl, pl[1:])]
+    vias = [(a, c, w) for pl, w in calzadas for a, c in zip(pl, pl[1:])]
+    def cruza_muro(p, q): return any(_dist_seg(p, q, a, c) < hw + .15 for a, c in muros)       # muro de 20 cm + 5 cm
+    def cruza_via(p, q): return any(_dist_seg(p, q, a, c) < w + hw for a, c, w in vias)
+    if diag is not None:
+        for k in ("candidatos", "edificio", "cerramiento", "calzada", "sin_acera", "solo_cerramiento"): diag.setdefault(k, 0)
     ox, oy = fuera; L0 = math.hypot(ox, oy) or 1; ox, oy = ox / L0, oy / L0; sx, sy = -oy, ox; mejor = None
     for lat in (0.0, .1, -.1, .2, -.2, .3, -.3):
       if abs(lat) > hw - puerta_ancho / 2 + .05 + 1e-9: continue           # la senda cubre la puerta (5 cm de tolerancia en el marco)
@@ -372,12 +453,89 @@ def senda_acceso(puerta, fuera, calle, w_calle, obst, ancho=1.2, holgura=.3, anc
         d, fx, fy = pie(*R)
         if d <= w_calle + ancho_acera: continue                        # el rellano ya pisaría la acera o la calzada
         nx, ny = (R[0] - fx) / d, (R[1] - fy) / d; E = (fx + nx * (w_calle + ancho_acera), fy + ny * (w_calle + ancho_acera))
-        if not libre(umbral, R, desde=.6) or not libre(R, E): continue
         Lt = k + math.hypot(E[0] - R[0], E[1] - R[1]); coste = Lt + 2 * abs(lat)
-        if mejor is None or coste < mejor["coste"] - 1e-9:
-            mejor = {"eje": [umbral, R, E], "vado": (fx + nx * w_calle, fy + ny * w_calle), "pie": (fx, fy), "longitud": Lt, "rellano": k,
-                     "desplazamiento": lat, "coste": coste}
+        if mejor is not None and coste >= mejor["coste"] - 1e-9: continue
+        causas = set()
+        if not libre(umbral, R, desde=.6) or not libre(R, E): causas.add("edificio")
+        if cruza_muro(umbral, R) or cruza_muro(R, E): causas.add("cerramiento")
+        if cruza_via(umbral, R) or cruza_via(R, E): causas.add("calzada")
+        t = (-ny, nx); acera = llegada(E, t, hw + .3) if llegada else None
+        if diag is not None:
+            diag["candidatos"] += 1
+            for c in causas: diag[c] += 1
+            if causas == {"cerramiento"} and (llegada is None or acera): diag["solo_cerramiento"] += 1
+        if causas: continue
+        if llegada and not acera:
+            if diag is not None: diag["sin_acera"] += 1
+            continue
+        mejor = {"eje": [umbral, R, E], "vado": (fx + nx * w_calle, fy + ny * w_calle), "pie": (fx, fy), "longitud": Lt, "rellano": k,
+                 "desplazamiento": lat, "coste": coste, "acera": acera}
     return mejor
+
+
+MOTIVOS_SENDA = {
+    "calle-sin-acera": "la calle elegida{nombre} no lleva acera en el modelo de RUBIK{clase}; no se dibuja una senda hacia la acera de otra calle",
+    "sin-calle": "RUBIK no ha elegido calle de acceso",
+    "sin-puerta": "el modelo no declara la puerta de entrada",
+    "cerramiento": "el único recorrido hasta la acera de la calle elegida cruza un muro o valla de parcela sin paso (OpenStreetMap no trae cancelas)",
+    "acera-discontinua": "la acera de la calle elegida no es continua frente a la puerta (interrumpida por edificios, el proyecto o el borde del terreno)",
+    "calzada": "el recorrido cruzaría otra calzada antes de llegar a la calle elegida",
+    "sin-recorrido": "ningún recorrido en L entre la puerta y la acera de la calle elegida queda libre del edificio y de los vecinos",
+    "sin-terreno": "la senda no se apoya en la malla de terreno",
+}
+
+
+def conexion_acceso(secciones, gz, puerta, calle, obst, excluir=(), cajas=(), cerramientos=(), calzadas=(), sin_acera=None):
+    """Continuidad calle → acera → puerta, PROPUESTA VISUAL de RUBIK (no hay dato del camino real). Geometría pura.
+    secciones: las de aceras(), con "acceso": True en las de la calle elegida; puerta: {"x", "y", "fx", "fy", "ancho"}; calle: eje de
+    la calle elegida (access › pathPlanMm en planta de Blender); sin_acera: (nombre, clase) si la calle elegida es de una clase sin
+    acera; cerramientos y calzadas: ver senda_acceso().
+    1. Aceras sin vado y, de ellas, el borde exterior de la acera de la calle elegida (solo esa calle cuenta como llegada).
+    2. Senda en L que llega a esa acera sin pisar obra ni cruzar muros, vallas u otras calzadas; si no existe, se omite con motivo.
+    3. Aceras con el vado restringido a la acera alcanzada; el rebaje se declara solo si la geometría lo contiene con su ancho
+       completo en esa acera (secciones rebajadas a los dos extremos); si no, la senda llega a la coronación sin rebaje.
+    Devuelve (V, F, n, info, acceso): las aceras finales, su info y acceso = {"estado": "propuesta" | "omitida", "causa", "motivo",
+    ...} con, si es propuesta, eje, longitud, ancho, rellano, holgura, desplazamiento, acera (j, lado), rebaje ({"punto", "ancho",
+    "secciones", "cotaBordillo"} o None) y cinta (V, F)."""
+    import math
+    info = {}
+    V, F, n = aceras(secciones, gz, excluir, cajas, info=info)
+    def omitida(causa, **kw):
+        nombre, clase = sin_acera if sin_acera else ("", "")
+        motivo = MOTIVOS_SENDA[causa].format(nombre=f" («{nombre}»)" if nombre else "", clase=f" (clase {clase})" if clase else "")
+        return V, F, n, info, {"estado": "omitida", "causa": causa, "motivo": motivo, **kw}
+    if not puerta: return omitida("sin-puerta")
+    if not calle or len(calle) < 2: return omitida("sin-calle")
+    claves = {(j, l) for j, s in enumerate(secciones) if s.get("acceso") for l in (1, -1)}
+    if sin_acera or not claves: return omitida("calle-sin-acera")
+    w_calle = max(secciones[j]["w"] for j, _ in claves)
+    lleg = llegada_acera(info.get("tramos", []), claves); diag = {}; acc = None
+    for ancho_s, holg in ((1.2, .3), (1.2, .15), (1.0, .1), (1.0, 0.0)):
+        a = max(ancho_s, puerta["ancho"] + .3)
+        acc = senda_acceso((puerta["x"], puerta["y"]), (puerta["fx"], puerta["fy"]), calle, w_calle, obst, ancho=a, holgura=holg,
+                           puerta_ancho=puerta["ancho"], cerramientos=cerramientos, calzadas=calzadas, llegada=lleg, diag=diag)
+        if acc:
+            acc["ancho"] = a; acc["holgura"] = holg; break
+    if not acc:
+        causa = ("cerramiento" if diag.get("solo_cerramiento") else "acera-discontinua" if diag.get("sin_acera")
+                 else "calzada" if diag.get("calzada") and not diag.get("edificio") else "sin-recorrido")
+        return omitida(causa, descartes=diag)
+    sl = acc["ancho"] / 2 + .3; vx, vy = acc["vado"]; info2 = {}
+    V2, F2, n2 = aceras(secciones, gz, excluir, cajas, vados=[(vx, vy, sl, acc["acera"])], info=info2)
+    llenas = [q for q in info2.get("vados_z", []) if q[4] == acc["acera"] and q[3] >= .99 and math.hypot(q[5] - vx, q[6] - vy) <= sl + .05]
+    tramo = max((math.hypot(p[5] - q[5], p[6] - q[6]) for p in llenas for q in llenas), default=0.0)
+    fin = acc["eje"][-1]; rebaje = None
+    if len(llenas) >= 2 and tramo >= 2 * sl - .1:
+        V, F, n, info = V2, F2, n2, info2
+        rebaje = {"punto": [vx, vy], "ancho": round(tramo, 2), "secciones": len(llenas), "cotaBordillo": round(min(q[7] - q[8] for q in llenas), 3)}
+        z_fin = min(llenas, key=lambda q: math.hypot(q[0] - fin[0], q[1] - fin[1]))[2]
+    else:
+        tr = [t for t in info.get("tramos", []) if tuple(t[0]) == acc["acera"]]
+        z_fin = min(tr, key=lambda t: _dist_seg(fin, fin, t[1], t[2]))[3] if tr else None
+    SV, SF = cinta(acc["eje"], gz, acc["ancho"], z_fin=z_fin)
+    if not SF: return omitida("sin-terreno")
+    acc.update({"estado": "propuesta", "causa": None, "motivo": None, "rebaje": rebaje, "cinta": (SV, SF), "descartes": diag})
+    return V, F, n, info, acc
 
 
 def cinta(eje, gz, ancho=1.2, z_fin=None, rampa=2.0, paso=.5):
@@ -618,6 +776,22 @@ def importar(pkg, origin=None, suelo=None):
     return out
 
 
+def informe_senda(acceso, acc=None, puerta=None):
+    """Resumen de conexion_acceso() para el informe del rodaje (sin geometría): estado «propuesta» u «omitida», motivo y, si es
+    propuesta, trazado y rebaje. Todo lo que contiene es inferido por RUBIK: «naturaleza» lo dice para quien lo lea fuera del kit."""
+    if not acceso: return None
+    r = lambda v: [round(float(c), 3) for c in v]
+    out = {"estado": acceso["estado"], "naturaleza": "propuesta visual de RUBIK (inferida, no documentada)", "calle": (acc or {}).get("streetName"),
+           "motivo": acceso.get("motivo"), "causa": acceso.get("causa"), "descartes": acceso.get("descartes"),
+           "puerta": r((puerta["x"], puerta["y"])) if puerta else None}
+    if acceso["estado"] == "propuesta":
+        reb = acceso.get("rebaje")
+        out.update({"longitud": round(acceso["longitud"], 2), "ancho": acceso["ancho"], "rellano": acceso["rellano"], "holgura": acceso["holgura"],
+                    "desplazamiento": acceso["desplazamiento"], "acera": list(acceso["acera"]) if acceso.get("acera") else None,
+                    "eje": [r(q) for q in acceso["eje"]], "rebaje": ({**reb, "punto": r(reb["punto"])} if reb else None)})
+    return out
+
+
 def urbano(doc, origin, col, terr, orto, suelo=None, puerta=None):
     """Entorno urbano (rubik-entorno.json › urban, OpenStreetMap): edificios vecinos extruidos desde el terreno real (fachada
     neutra; cubierta con la ortofoto, así desde el aire conservan su color), calzadas sobre el terreno con la anchura orientativa
@@ -680,7 +854,17 @@ def urbano(doc, origin, col, terr, orto, suelo=None, puerta=None):
         asfalto = material_suelo("RUBIK_calzada", suelo, "ext-asfalto"); acera = material_suelo("RUBIK_senda", suelo, "ext-acera")
     else:
         asfalto = material("RUBIK_calzada", (.075, .075, .08), .9); acera = material("RUBIK_senda", (.42, .40, .37), .9)
-    RV, RF = [], []; n_calles = 0; secciones = []
+    RV, RF = [], []; n_calles = 0; secciones = []; calzadas = []
+    acc = doc.get("access") or {}; ids_acc = set(acc.get("wayIds") or [])
+    calle_acc = [to_blender(x, y, origin)[:2] for x, y in acc.get("pathPlanMm") or []]
+    def es_acceso(r, pts):
+        """La vía es la calle elegida en RUBIK: por su id de OSM (access › wayIds) o, sin ids, porque su eje sigue al de access."""
+        if ids_acc: return r.get("id") in ids_acc
+        if len(calle_acc) < 2: return False
+        w = float(r.get("widthM") or 5) / 2
+        cerca = [min(_dist_seg(q, q, a, c) for a, c in zip(calle_acc, calle_acc[1:])) <= w + .5 for q in pts]
+        return sum(cerca) >= .6 * len(cerca)
+    clase_acc = None
     orden = {"motorway": 6, "trunk": 6, "primary": 5, "secondary": 4, "tertiary": 3}
     for r in u.get("roads", []):
         if r.get("tunnel"): continue
@@ -690,7 +874,11 @@ def urbano(doc, origin, col, terr, orto, suelo=None, puerta=None):
             for i in range(k): dense.append((a[0] + (c[0] - a[0]) * i / k, a[1] + (c[1] - a[1]) * i / k))
         dense.append((pts[-1][0], pts[-1][1]))
         w = float(r.get("widthM") or 5) / 2; lift = .06 + .006 * orden.get(r["highway"], 1); mi = 1 if r["highway"] in SENDAS else 0
-        prev = None; sec = {"w": w, "pts": []} if r["highway"] in CALZADAS_CON_ACERA and not r.get("bridge") else None
+        acceso_r = es_acceso(r, [q[:2] for q in pts])
+        if acceso_r and clase_acc is None: clase_acc = r["highway"] + (" (puente)" if r.get("bridge") else "")
+        if not acceso_r and r["highway"] not in SENDAS: calzadas.append(([q[:2] for q in pts], w))
+        prev = None; sec = {"w": w, "pts": [], "id": r.get("id"), "acceso": acceso_r} if r["highway"] in CALZADAS_CON_ACERA and not r.get("bridge") else None
+        if sec and acceso_r: clase_acc = r["highway"]
         for i, (x, y) in enumerate(dense):
             a = dense[max(0, i - 1)]; c = dense[min(len(dense) - 1, i + 1)]; dx, dy = c[0] - a[0], c[1] - a[1]; L = math.hypot(dx, dy) or 1
             nx, ny = -dy / L * w, dx / L * w
@@ -712,37 +900,33 @@ def urbano(doc, origin, col, terr, orto, suelo=None, puerta=None):
         if sec: secciones.append(sec)
     calles = objeto("RUBIK_calles", RV, RF, [asfalto, acera], "site-road") if RF else None
     aceras_ob = senda_ob = None; n_aceras = 0; ainfo = {}; acceso = None
+    cerramientos = [[to_blender(x, y, origin)[:2] for x, y in bb["pathPlanMm"]] for bb in u.get("barriers", []) if len(bb.get("pathPlanMm") or []) >= 2]
     if suelo and secciones:
-        # Continuidad hasta la PUERTA: senda inferida (puerta del modelo + calle de acceso de RUBIK) y vado en el bordillo.
-        acc = doc.get("access") or {}
-        if puerta and len(acc.get("pathPlanMm") or []) >= 2:
-            calle_acc = [to_blender(x, y, origin)[:2] for x, y in acc["pathPlanMm"]]
-            w_acc = float(acc.get("roadWidthM") or 5) / 2
-            PV, PF = [], []
-            for o in bpy.data.objects:
-                if o.type == "MESH" and o.get("rubik_role") in ("room", "wall"):
-                    n0 = len(PV); PV.extend(o.matrix_world @ v.co for v in o.data.vertices); PF.extend([n0 + i for i in q.vertices] for q in o.data.polygons)
-            PB = BVHTree.FromPolygons(PV, PF) if PF else None
-            def obst(x, y):
-                if PB is not None and PB.ray_cast(Vector((x, y, 500.0)), Vector((0, 0, -1)))[0] is not None: return True
-                return any(en_poligono(x, y, r) for r in anillos)
-            for ancho_s, holg in ((1.2, .3), (1.2, .15), (1.0, .1), (1.0, 0.0)):
-                acceso = senda_acceso((puerta["x"], puerta["y"]), (puerta["fx"], puerta["fy"]), calle_acc, w_acc, obst, ancho=max(ancho_s, puerta["ancho"] + .3),
-                                      holgura=holg, puerta_ancho=puerta["ancho"])
-                if acceso: acceso["ancho"] = max(ancho_s, puerta["ancho"] + .3); acceso["holgura"] = holg; break
-        vados = [(acceso["vado"][0], acceso["vado"][1], acceso["ancho"] / 2 + .3)] if acceso else []
-        AV, AF, n_aceras = aceras(secciones, gz, anillos, huella_proyecto(), vados=vados, info=ainfo)
+        # Continuidad calle → acera → puerta (propuesta visual de RUBIK): conexion_acceso() decide la senda y el rebaje del bordillo
+        # solo sobre la acera generada de la calle elegida, sin cruzar obra, muros, vallas ni otras calzadas; si no, se omite con motivo.
+        PV, PF = [], []
+        for o in bpy.data.objects:
+            if o.type == "MESH" and o.get("rubik_role") in ("room", "wall"):
+                n0 = len(PV); PV.extend(o.matrix_world @ v.co for v in o.data.vertices); PF.extend([n0 + i for i in q.vertices] for q in o.data.polygons)
+        PB = BVHTree.FromPolygons(PV, PF) if PF else None
+        cajas_ed = [(min(q[0] for q in r_), min(q[1] for q in r_), max(q[0] for q in r_), max(q[1] for q in r_), r_) for r_ in anillos]
+        def obst(x, y):
+            if PB is not None and PB.ray_cast(Vector((x, y, 500.0)), Vector((0, 0, -1)))[0] is not None: return True
+            return any(x0 <= x <= x1 and y0 <= y <= y1 and en_poligono(x, y, r_) for x0, y0, x1, y1, r_ in cajas_ed)
+        sin_acera = (acc.get("streetName") or "", clase_acc) if clase_acc and not any(sc_.get("acceso") for sc_ in secciones) else None
+        AV, AF, n_aceras, ainfo, acceso = conexion_acceso(secciones, gz, puerta, calle_acc, obst, anillos, huella_proyecto(),
+                                                          cerramientos=cerramientos, calzadas=calzadas, sin_acera=sin_acera)
         if AF:
             bordillo = material_suelo("RUBIK_bordillo", suelo, "ext-bordillo", caja=True, relieve=.3); pisada = material_suelo("RUBIK_acera", suelo, "ext-acera")
             aceras_ob = objeto("RUBIK_aceras", AV, AF, [bordillo, pisada, asfalto], "site-sidewalk")
             for poly in aceras_ob.data.polygons: poly.use_smooth = False
-            if acceso:
-                fin = acceso["eje"][-1]; zs = sorted(ainfo.get("vados_z", []), key=lambda q: math.hypot(q[0] - fin[0], q[1] - fin[1]))
-                SV, SF = cinta(acceso["eje"], gz, acceso["ancho"], z_fin=zs[0][2] if zs else None)
-                if SF:
-                    senda_ob = objeto("RUBIK_senda_acceso", SV, SF, [bordillo, pisada], "site-access-path")
-                    senda_ob["rubik_inferido"] = "trazado inferido: puerta del modelo + calle de acceso de RUBIK; sin dato del camino real"
-                    for poly in senda_ob.data.polygons: poly.use_smooth = False
+            if acceso["estado"] == "propuesta" and acceso.get("rebaje"):
+                aceras_ob["rubik_rebaje_propuesto"] = "rebaje del bordillo en la acera de la calle elegida: propuesta visual de RUBIK, no documentada"
+            if acceso["estado"] == "propuesta":
+                SV, SF = acceso["cinta"]
+                senda_ob = objeto("RUBIK_senda_acceso", SV, SF, [bordillo, pisada], "site-access-path")
+                senda_ob["rubik_inferido"] = "propuesta visual de RUBIK: trazado inferido de la puerta del modelo y la calle de acceso; sin dato del camino real"
+                for poly in senda_ob.data.polygons: poly.use_smooth = False
     # Muros y vallas de parcela (si OSM los tiene): 20 cm de grueso.
     muro = material("RUBIK_muros_parcela", (.70, .67, .61)); BV, BF = [], []
     for b in u.get("barriers", []):
@@ -768,11 +952,12 @@ def urbano(doc, origin, col, terr, orto, suelo=None, puerta=None):
     objeto("RUBIK_faldon", FV, FF, [falda], "site-skirt")
     hs = u.get("counts", {}).get("heights", {})
     if suelo:
-        if acceso:
-            sen = (f"; senda de acceso de {acceso['longitud']:.1f} m y {acceso['ancho']:.1f} m de ancho de la acera a la puerta con vado en el bordillo "
-                   f"(trazado inferido de la puerta del modelo y la calle de acceso; no hay dato del camino real)")
-        elif puerta:
-            sen = "; sin senda de acceso: ningún recorrido en L entre la puerta y la acera de la calle de acceso queda libre del edificio"
+        if acceso and acceso["estado"] == "propuesta":
+            sen = (f"; PROPUESTA VISUAL DE RUBIK (inferida, no documentada): senda de acceso de {acceso['longitud']:.1f} m y {acceso['ancho']:.1f} m de ancho "
+                   f"de la puerta a la acera de la calle elegida" + (f", con rebaje del bordillo de {acceso['rebaje']['ancho']:.1f} m en esa acera" if acceso.get("rebaje")
+                   else ", sin rebaje del bordillo (no se ha podido generar en esa acera)") + " (no hay dato del camino real)")
+        elif acceso:
+            sen = f"; sin senda de acceso ni rebaje: {acceso['motivo']}"
         else:
             sen = ""
         txt = (f"suelo cercano PBR a escala real (CC0, Poly Haven): asfalto, sendas de adoquín, {n_aceras} tramos de acera de {ACERA['ancho']:.1f} m "
@@ -784,8 +969,7 @@ def urbano(doc, origin, col, terr, orto, suelo=None, puerta=None):
         txt = "suelo cercano de maqueta: calzadas y sendas en color plano, sin aceras ni bordillos; ortofoto sin detalle"
     return {"edificios": n_ok, "edificiosFueraDeMalla": n_fuera, "calles": n_calles, "muros": len(BF) // 5, "alturas": hs, "aceras": n_aceras,
             "esquinas": ainfo.get("esquinas", 0), "giros": ainfo.get("giros", 0),
-            "senda": {"longitud": round(acceso["longitud"], 2), "ancho": acceso["ancho"], "rellano": acceso["rellano"], "holgura": acceso["holgura"], "desplazamiento": acceso["desplazamiento"],
-                      "vado": [round(v, 3) for v in acceso["vado"]], "eje": [[round(v, 3) for v in q] for q in acceso["eje"]]} if acceso else None,
+            "senda": informe_senda(acceso, acc, puerta),
             "objetos": [o.name for o in (ed, calles, aceras_ob, senda_ob, muros) if o], "atribucion": atr, "suelo": txt}
 
 

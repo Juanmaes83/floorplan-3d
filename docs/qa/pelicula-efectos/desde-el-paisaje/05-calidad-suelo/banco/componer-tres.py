@@ -1,14 +1,15 @@
 """Uso: python componer-tres.py <antes> <corte1> <corte2> <salida> [caja60]. Tres columnas por fotograma con la MISMA cámara:
 suelo de maqueta, suelo PBR del primer corte y suelo PBR del segundo (esquinas, senda y vado, tono). Cada argumento de entrada es
-una carpeta con frames/fNNNN.png. caja60 = x0,y0,x1,y1 (píxeles a 1280×720) del recorte ampliado del plano aéreo."""
-import sys
+una carpeta con frames/fNNNN.png. caja60 = x0,y0,x1,y1 (píxeles a 1280×720) del recorte ampliado del plano aéreo.
+ROTULOS="a|b|c" (entorno) cambia los títulos de las tres columnas (§6d: maqueta, segundo corte y acceso verificado)."""
+import os, sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 A, C1, C2, out = (Path(p) for p in sys.argv[1:5]); out.mkdir(parents=True, exist_ok=True)
 caja = tuple(int(v) for v in sys.argv[5].split(",")) if len(sys.argv) > 5 else None
 font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
 NOM = {60: "aereo", 200: "descenso", 263: "llegada"}
-ROT = ("ANTES · suelo de maqueta", "CORTE 1 · suelo PBR", "CORTE 2 · esquinas, senda y vado, tono")
+ROT = tuple(os.environ["ROTULOS"].split("|")) if os.environ.get("ROTULOS") else ("ANTES · suelo de maqueta", "CORTE 1 · suelo PBR", "CORTE 2 · esquinas, senda y vado, tono")
 for f, nom in NOM.items():
     ims = [Image.open(c / f"frames/f{f:04d}.png").convert("RGB").resize((1280, 720)) for c in (A, C1, C2)]
     W = 864; H = int(720 * W / 1280); lam = Image.new("RGB", (3 * W + 32, H + 46), (24, 24, 24)); dr = ImageDraw.Draw(lam)
