@@ -488,12 +488,24 @@ def acabados(project, by_use, ok, img, mean_lin, pbr):
         res.append("piezas SIN acabado identificado (se conserva el color plano del visor), por tipo: " + json.dumps(sin, ensure_ascii=False))
     return res
 
-def descargar(man, tex):
-    """Kit en el ordenador del profesional: descarga los recursos CC0 del manifiesto y verifica cada huella SHA-256. Sin red
-    o con una huella distinta, ese recurso no se usa (la superficie conserva su color plano y el informe lo dice)."""
+SUELO_EXT = [False]  # lo fija main(): True solo si el rodaje es «Desde el paisaje» con --suelo pbr (usa los recursos ext-*)
+
+def usa_suelo_ext(efecto, suelo):
+    """Los recursos ext-* (suelo cercano PBR, ~52,5 MB) solo los usa «Desde el paisaje» con --suelo pbr (valor por defecto)."""
+    return efecto == "desde-el-paisaje" and (suelo or "pbr") == "pbr"
+
+def recursos_a_descargar(man, con_suelo_ext):
+    """Recursos del manifiesto que este rodaje necesita: los ext-* solo con el suelo PBR de «Desde el paisaje»."""
+    return [a for a in man["assets"] if con_suelo_ext or not str(a.get("use", "")).startswith("ext-")]
+
+def descargar(man, tex, con_suelo_ext=False):
+    """Kit en el ordenador del profesional: descarga los recursos CC0 que usa este rodaje y verifica cada huella SHA-256. Sin red
+    o con una huella distinta, ese recurso no se usa (la superficie conserva su color plano y el informe lo dice). Los recursos
+    ext-* del suelo cercano solo se descargan si el rodaje es «Desde el paisaje» con --suelo pbr."""
     import urllib.request
     tex.mkdir(parents=True, exist_ok=True); got = bad = 0
-    for a in man["assets"]:
+    lista = recursos_a_descargar(man, con_suelo_ext); omit = len(man["assets"]) - len(lista)
+    for a in lista:
         for f in a["files"].values():
             dst = tex / f["file"]
             if dst.exists() and hashlib.sha256(dst.read_bytes()).hexdigest() == f["sha256"]:
@@ -506,13 +518,20 @@ def descargar(man, tex):
                 bad += 1; continue
             tmp = dst.with_suffix(".part"); tmp.write_bytes(b); os.replace(tmp, dst); got += 1
     (tex / "rodaje-recursos.json").write_text(json.dumps(man, ensure_ascii=False, indent=1))
-    return f"recursos: {got} descargados y verificados; {bad} no disponibles (sin red o huella distinta: color plano declarado)"
+    return (f"recursos: {got} descargados y verificados; {bad} no disponibles (sin red o huella distinta: color plano declarado)"
+            + (f"; {omit} de suelo exterior (ext-*) no descargados: este rodaje no usa el suelo PBR de «Desde el paisaje»" if omit else ""))
+
+def manifiesto_recursos(tex, here):
+    """Manda el manifiesto del kit (junto a este script): la copia que deja --fetch en la carpeta de texturas puede ser de un kit
+    anterior sin los recursos nuevos (p. ej. los ext-* del suelo cercano) y, si se leyera primero, los ocultaría. Esa copia solo
+    se usa si el kit no trae manifiesto."""
+    return next((q for q in (here.with_name("rubik_rodaje_recursos.json"), here.with_name("rodaje-recursos.json"), tex / "rodaje-recursos.json") if q.exists()), None)
 
 def realismo(project, labels, light, sun, tex):
     import numpy as np
-    out = []; man_p = next((p for p in (tex / "rodaje-recursos.json", HERE.with_name("rubik_rodaje_recursos.json"), HERE.with_name("rodaje-recursos.json")) if p.exists()), tex / "rodaje-recursos.json")
+    out = []; man_p = manifiesto_recursos(tex, HERE) or tex / "rodaje-recursos.json"
     if man_p.exists() and flag("--fetch"):
-        out.append(descargar(json.loads(man_p.read_text()), tex))
+        out.append(descargar(json.loads(man_p.read_text()), tex, SUELO_EXT[0]))
     if not man_p.exists():
         return ["realismo: no hay rodaje-recursos.json en " + str(tex) + "; se conservan los colores planos (sustitución declarada)"]
     man = json.loads(man_p.read_text()); by_use = {a["use"]: a for a in man["assets"]}
@@ -1143,7 +1162,7 @@ def suelo_cercano(EN, declared):
     if modo == "modelo":
         return None
     tex = Path(arg("--tex", str(HERE.with_name("rodaje-texturas")))).resolve()
-    man_p = next((q for q in (tex / "rodaje-recursos.json", HERE.with_name("rubik_rodaje_recursos.json"), HERE.with_name("rodaje-recursos.json")) if q.exists()), None)
+    man_p = manifiesto_recursos(tex, HERE)
     by_use = {a["use"]: a for a in json.loads(man_p.read_text())["assets"]} if man_p else {}
     usos = getattr(EN, "SUELO_USOS", ())
     listos = {u: by_use[u] for u in usos if u in by_use and all((tex / f["file"]).exists() and hashlib.sha256((tex / f["file"]).read_bytes()).hexdigest() == f["sha256"]
@@ -1510,6 +1529,7 @@ def main():
     elif shot == "pelicula":  # §11 «Película del proyecto» · formato «Del plano a la vivienda»: la cronología manda
         tlp = Path(arg("--timeline")).resolve(); TL = json.loads(tlp.read_bytes()); TL["_sha256"] = hashlib.sha256(tlp.read_bytes()).hexdigest()
         fps = int(TL["output"]["fps"]); nframes = int(TL["output"]["frames"])
+    SUELO_EXT[0] = shot == "pelicula" and usa_suelo_ext(((TL or {}).get("guion") or {}).get("effect"), arg("--suelo", "pbr"))
     fr = arg("--frames"); f0, f1 = (int(x) for x in fr.split("-")) if fr else (0, nframes - 1)
     MUESTRA = flag("--muestra")  # muestra para el profesional: solo el tramo «sample» del guion, continuo, mismos fotogramas
     if MUESTRA:
