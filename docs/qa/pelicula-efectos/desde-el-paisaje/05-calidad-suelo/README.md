@@ -229,7 +229,7 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
   - CI de GitHub Actions de esta rama;
   - pruebas de navegador (`paisaje-urbano.browser`, `pelicula-efectos-zip.browser`): no cambia código de la aplicación, solo el kit que viaja en el ZIP;
   - render en Windows;
-  - CI de `704b6822`, que añade `paisaje-suelo` y `paisaje-suelo-descarga` al workflow 8C-D; pendiente de ejecución.
+  - ~~CI de `704b6822`~~ → **hecho**: *Point 8C-D terrain context* en verde sobre `21ce6c7b`, que solo añade documentación sobre `704b6822` ([run 48353969410](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48353969410)). Incluye `paisaje-suelo` y `paisaje-suelo-descarga`: 14/14.
 
 **Añadido el 9/12 (`704b6822`):**
 - `node --test tests/paisaje-suelo-descarga.test.cjs`: 6/6.
