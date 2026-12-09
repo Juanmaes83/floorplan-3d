@@ -95,7 +95,11 @@ test(`paisaje urbano · ${viewport.width}x${viewport.height} · ${lang}`,{timeou
  if(mobile){const over=await page.evaluate(()=>{const d=document.getElementById('territoryDialog').getBoundingClientRect(),s=document.getElementById('territoryUrban');return d.left<-1||d.right>innerWidth+1||s.scrollWidth>s.clientWidth+1;});assert.equal(over,false,'no horizontal overflow on mobile');}
  assert.equal(CJK.test(await visibleText(page)),false,'no visible CJK in the territory dialog');
  await fs.mkdir(path.join(ROOT,'output/playwright/paisaje-urbano'),{recursive:true});
- await page.locator('#territoryUrban').screenshot({path:path.join(ROOT,'output/playwright/paisaje-urbano',`${viewport.width}-${lang}-entorno.png`)});
+ // Captura de evidencia: la sección entera, sin la barra fija del diálogo encima; la ventana vuelve a su tamaño real.
+ const sectionH=await page.evaluate(()=>Math.ceil(document.getElementById('territoryUrban').scrollHeight));
+ await page.setViewportSize({width:viewport.width,height:Math.max(viewport.height,sectionH+400)});await page.locator('#territoryUrban').scrollIntoViewIfNeeded();
+ await page.locator('#territoryUrban').screenshot({path:path.join(ROOT,'output/playwright/paisaje-urbano',`${viewport.width}-${lang}-entorno.png`),mask:[page.locator('.assistant-fab')]});
+ await page.setViewportSize(viewport);
  // 7 · Cerrar y volver a abrir: se conserva.
  await closeTerritory(page);await openTerritory(page);
  assert.equal(await page.getAttribute('#territoryUrbanStatus','data-state'),'ready');

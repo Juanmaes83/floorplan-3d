@@ -1,0 +1,100 @@
+# Desde el paisaje · calles y edificios vecinos (entorno urbano)
+
+Rama `claude/paisaje-entorno-urbano`, base `master@cf214e767c268ed4220c2d8c86024a5e6c165dfe` (incluye 09 Paleta y 13 Fachada). El SHA de cierre figura en el informe de publicación.
+
+**Qué resuelve.** «Desde el paisaje» (Entregar › P12) mostraba la vivienda sobre el terreno y la ortofoto de su parcela. El cliente veía la casa, pero no reconocía la calle ni por dónde se llega. Ahora el profesional añade desde la plataforma, sin herramientas externas, la calle de acceso, los edificios vecinos y una ortofoto y un terreno de mayor radio. El ZIP lo lleva y el rodaje de Blender lo monta.
+
+## Recorrido del profesional (sin Claude Code)
+
+1. **Analizar › Contexto territorial.** Parcela (Catastro), ortofoto (PNOA) y terreno (MDT05), como hasta ahora. Coloca la vivienda tocando la parcela y guarda.
+2. **«Calles y edificios vecinos».** Elige el radio (150 m por defecto) y pulsa «Cargar». Si OpenStreetMap no responde, la pantalla lo dice y ofrece «Usar archivo OSM…» con un `.osm` exportado de openstreetmap.org (Exportar). Un archivo no válido se rechaza con un mensaje claro.
+3. **Calle de acceso.** RUBIK propone las calles con nombre más cercanas, ordenadas por distancia. «Llegar desde el otro extremo» invierte el sentido. La vista cenital muestra ortofoto, edificios (rojo), calles (amarillo), recorrido de llegada (verde) y parcela (blanco).
+4. **Entregar › P12 › Desde el paisaje.** La casilla «Incluir la calle de acceso y los edificios vecinos» resume la llegada y el número de edificios. Desmarcada, el ZIP es el de siempre (fondo actual).
+5. **Escena para Blender.** Al preparar el ZIP se declaran el entorno, las fuentes y las licencias. «Render y entrega sin código» con `RENDERIZAR-windows.bat` / `renderizar.sh`, como en el resto de películas.
+
+Capturas del fixture sintético (escritorio y móvil, ES y EN): [1440 ES](capturas/1440-es-entorno.png) · [1440 EN](capturas/1440-en-entorno.png) · [390 ES](capturas/390-es-entorno.png) · [390 EN](capturas/390-en-entorno.png)
+
+## Datos y licencias
+
+- **OpenStreetMap (ODbL).** Se atribuye en pantalla, en el ZIP y en el rótulo de la película. Los volúmenes son orientativos. Las alturas salen de la etiqueta `height`, de `building:levels` o se estiman por tipo, y cada caso se declara con su recuento.
+- **Persistencia mínima.** El proyecto solo guarda metadatos pequeños en `extensions['x-urban-context']` (radio, calle y sentido elegidos). Los datos pesados son de sesión. Tras recargar, P12 pide volver a cargar el entorno y la casilla queda desactivada hasta entonces.
+- **Sin referencia catastral.** El manifiesto del sitio pasa a `1.1.0` con el bloque `urban` solo cuando se incluye, y nunca lleva la referencia. Sin entorno urbano, el manifiesto no cambia.
+- **Revisión intacta.** La huella de revisión (`FloorPlanGuide.revision`) no incluye `site` ni `extensions`. Cargar, guardar o quitar el entorno no deja desactualizadas las piezas ancladas a la revisión. La prueba de navegador lo comprueba antes, después y tras recargar.
+
+## Medidas del recorrido real
+
+Recorrido real del producto en Chromium 1440×900 sobre la parcela que eligió el propietario. Este repositorio es público, así que aquí no figuran la referencia, el nombre de las calles ni imágenes del emplazamiento real; ese material se entrega aparte. [Medidas](medidas-flujo.json)
+
+| Paso | Resultado |
+|---|---|
+| Parcela · ortofoto · terreno | 32 ms (caché) · 448 ms · 579 ms |
+| OpenStreetMap en línea | Overpass bloqueado en este contenedor: aviso a los 1,2 s y camino del archivo |
+| Archivo `.osm` (1,7 MB) | Cargado en 726 ms; preparación 615 ms |
+| Entorno | 65 edificios (5 por plantas, 60 estimados), 36 calles (26 con nombre), 174 fuera de radio, 1 retirado de la parcela |
+| Acceso | Calle residencial a 14,2 m de la parcela, recorrido de llegada de 70 m |
+| ZIP con entorno urbano | 15.541.276 B, preparado en 4,6 s |
+| ZIP fondo actual | 14.934.205 B, preparado en 3,4 s (+607 KB con entorno) |
+| Errores de página | 0 |
+
+## Rodajes A/B
+
+<!-- PENDIENTE: se completa al terminar los dos rodajes de 600 fotogramas -->
+
+## Blosm 2.9.0 frente al importador de RUBIK
+
+Blosm se instaló en un perfil aislado de Blender 5.2 e importó el mismo `.osm` del recorrido real en el modo 3D simple. Blosm es GPL-3.0, así que RUBIK no lo empaqueta ni lo redistribuye.
+
+| Aspecto | Blosm 2.9.0 | RUBIK (esta rama) |
+|---|---|---|
+| Quién lo usa | El profesional instala Blender y el complemento, y configura capas | Desde la plataforma, en Analizar y Entregar |
+| Tiempo de importación | 0,12–0,24 s | 0,6 s de preparación en el navegador |
+| Alcance | Todo el archivo: 180 edificios en una malla, sin radio | 65 edificios en 150 m alrededor de la parcela |
+| Parcela propia | Conserva el edificio que ocupa la parcela (choca con la vivienda) | Lo retira y lo declara |
+| Marco | Mercator transversal con origen en el centro del archivo; la parcela no cae en el origen | Mismo marco que la vivienda, el terreno y la ortofoto |
+| Terreno y ortofoto | No, sin red ni credenciales propias | MDT05 y PNOA ampliados y alineados |
+| Calle de acceso | No | Elegida por el profesional, con sentido y recorrido |
+| Materiales | Pared y cubierta lisas | Cubiertas con la ortofoto y volúmenes integrados en el rodaje |
+
+**Conclusión.** Blosm es una buena herramienta de escritorio para un artista en Blender, pero no cumple el requisito del encargo: que el profesional lo haga desde RUBIK sin instalar nada. Se adopta el importador propio y Blosm queda como referencia de calidad. Las cifras proceden de [`blosm-3Dsimple.json`](blosm-3Dsimple.json).
+
+## Encaje con el resto de entregables
+
+| Entregable | ¿Lee el entorno urbano? | Efecto | Evidencia |
+|---|---|---|---|
+| P12 Desde el paisaje | Sí, con la casilla | Llegada y vecinos en el ZIP y el rodaje | `paisaje-urbano.browser` 4/4 |
+| 13 Fachada (piezas `facade`) | No | La revisión no cambia: las fachadas aprobadas siguen vigentes | Aserción `versionCode` |
+| 09 Paleta (piezas `palette`) | No | Ídem | Aserción `versionCode` |
+| P10 Historia del cambio | No | Compara revisiones guardadas; el entorno no las altera | Huella de revisión |
+| P4 Evolución de obra (hitos) | No | Sin cambios | Consumidores: solo P12 y Escena |
+| P3 Visita 3D · P11 Presentación | No | Sin cambios | Ídem |
+| Render por estancia | No | Su manifiesto no lleva `urban` | `zip(false)` sin `urban` ni versión |
+
+Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `scene-export-ui.js`, `scene-delivery-core.js`, `scene-site-core.js` y el propio módulo de territorio.
+
+## Correcciones hechas durante la prueba
+
+- **Huella aproximada.** Con la clasificación de fachadas incompleta, la colocación usa el contorno exterior de los muros y lo avisa en pantalla en vez de bloquear.
+- **Idioma.** En EN, la atribución OSM y la distancia de acceso aparecían en español (el respaldo de `t()` trataba la cadena vacía como ausente); corregido.
+- **Decimales.** La longitud en P12 usaba punto en ES; ahora usa coma.
+- **Vista previa.** El recorte sigue la proporción del panel y llena el recuadro (`slice`): sin bandas oscuras.
+- **Sentido de llegada.** «Llegar desde el otro extremo» muestra su estado pulsado (`aria-pressed`) de forma visible también en móvil.
+
+## Pruebas
+
+- **Unitarias:** `urban-context-core`, `osm-urban-provider`, `territory-runtime-urban`, `scene-site-core` (24/24) y la suite completa (1817/1817).
+- **Navegador:** `paisaje-urbano.browser.test.cjs`, 4/4 en {1440×900, 390×844} × {ES, EN}. Cubre datos ausentes, OSM en línea caído, archivo no válido, archivo válido, calle sin nombre legible (nombre CJK oculto), sentido de llegada, cerrar y reabrir, ZIP con y sin entorno, quitar y volver a cargar, recarga de la página, cambio de proyecto, revisión intacta, sin desbordes en móvil, sin chino visible y sin peticiones externas salvo Overpass.
+- **Regresión local:** territorio 3/3, terreno 2/2, parcela 6/6, ortofoto 2/2, espacio profesional 17/17, exportación de escena 8/8, m2-s4 14/14, película 4/4, ZIP de película 1/1, guarda de idioma 7/7, navegación de la guía 14/14.
+- **CI:** `point-8c-d-terrain` incorpora las pruebas nuevas; la guarda de cobertura registra 0 archivos sin cubrir.
+
+## Límites
+
+- Overpass no responde desde el contenedor de pruebas; el camino en línea se probó hasta el aviso y la carga real se hizo con archivo. Un navegador con red abierta debe ver la carga en línea (verificación G7).
+- Las alturas sin etiqueta son estimaciones por tipo, declaradas. Los volúmenes son orientativos y blancos a la altura de los ojos; la ortofoto ampliada pierde nitidez en primer plano.
+- Precisión de colocación limitada por la huella aproximada cuando faltan fachadas clasificadas.
+
+## Relevo G7 para Codex (Windows)
+
+1. Sobre el SHA de cierre: `node --test tests/urban-context-core.test.cjs tests/osm-urban-provider.test.cjs tests/territory-runtime-urban.test.cjs tests/scene-site-core.test.cjs` y `node --test tests/paisaje-urbano.browser.test.cjs` (Chromium local).
+2. Con red abierta: Analizar › Contexto territorial › «Cargar» contra Overpass en un emplazamiento sintético o autorizado; anotar tiempo, recuentos y que la atribución aparezca en ES y EN.
+3. Entregar › P12 › Desde el paisaje: ZIP con y sin entorno de la misma revisión; `RENDERIZAR-windows.bat` con `--shot pelicula`; comprobar que el rótulo incluye «© colaboradores de OpenStreetMap (ODbL)».
+4. Publicar el resultado en `g7-windows/` junto a este expediente, sin referencia catastral, sin nombres de calle e imágenes reales solo con permiso.

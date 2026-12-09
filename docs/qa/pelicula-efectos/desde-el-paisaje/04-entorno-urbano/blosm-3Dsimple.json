@@ -1,0 +1,92 @@
+{
+ "formato": "rubik-sota.evaluacion-blosm",
+ "blosm": "2.9.0",
+ "blender": "5.2",
+ "modo": "3D simple",
+ "nota": "Importación del mismo .osm del recorrido real. Se omite el origen de la proyección (localizaría el emplazamiento).",
+ "resultado": [
+  "FINISHED"
+ ],
+ "segundos": 0.24,
+ "objetos": 17,
+ "por_objeto": [
+  {
+   "nombre": "profile_paths_cycleway",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_paths_footway",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_roads_primary",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_roads_residential",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_roads_secondary",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_roads_service",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_roads_tertiary",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "profile_roads_unclassified",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_buildings",
+   "vertices": 2262,
+   "caras": 1312,
+   "materiales": [
+    "wall",
+    "roof"
+   ],
+   "dim": [
+    578.8,
+    511.2,
+    20.7
+   ]
+  },
+  {
+   "nombre": "s2.osm_paths_cycleway",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_paths_footway",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_roads_primary",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_roads_residential",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_roads_secondary",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_roads_service",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_roads_tertiary",
+   "tipo": "CURVE"
+  },
+  {
+   "nombre": "s2.osm_roads_unclassified",
+   "tipo": "CURVE"
+  }
+ ]
+}

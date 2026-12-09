@@ -1,0 +1,50 @@
+{
+ "formato": "rubik-sota.medidas-entorno-urbano",
+ "version": "1.0.0",
+ "nota": "Recorrido real del producto en Chromium 1440×900 sobre la parcela real que eligió el propietario para este encargo. Sin referencia catastral ni nombres de calle (el repositorio es público).",
+ "tiemposMs": {
+  "parcela(cache)": 32,
+  "ortofotoParcela": 448,
+  "terrenoParcela": 579,
+  "overpassEnLineaHastaError": 1246,
+  "cargaArchivoOsm": 726,
+  "preparacion": 615
+ },
+ "entrada": {
+  "osmBytes": 1704973,
+  "ortofotoAmpliadaBytes": 309904,
+  "muestrasTerreno": 3721
+ },
+ "conteos": {
+  "buildings": 65,
+  "roads": 36,
+  "namedRoads": 26,
+  "barriers": 0,
+  "heightTagged": 0,
+  "heightFromLevels": 5,
+  "heightByType": 60,
+  "excludedOnParcel": 1,
+  "excludedInvalid": 0,
+  "outOfRadius": 174,
+  "relationsIgnored": 44,
+  "construction": 1
+ },
+ "acceso": {
+  "recorridoM": 70,
+  "distanciaParcelaM": 14.2,
+  "callesConNombreCandidatas": 5
+ },
+ "zip": {
+  "conEntornoUrbano": {
+   "bytes": 15541276,
+   "prepMs": 4590
+  },
+  "fondoActual": {
+   "bytes": 14934205,
+   "prepMs": 3404
+  },
+  "diferenciaBytes": 607071
+ },
+ "red": "Catastro, IGN (PNOA) e IDEE (MDT05) responden 200; Overpass (overpass-api.de y kumi) bloqueado en este contenedor → camino del archivo .osm.",
+ "erroresDePagina": 0
+}

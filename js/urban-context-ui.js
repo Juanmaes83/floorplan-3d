@@ -158,7 +158,7 @@
   // El recuadro sigue la proporción del panel (apaisado en escritorio): se amplía el lado largo dentro de lo cargado, sin bandas vacías.
   const box=ui.preview.getBoundingClientRect(),ratio=box.width>0&&box.height>0?box.width/box.height:1,hx=Math.min(w/2,half*Math.max(1,ratio)),hy=Math.min(h/2,half*Math.max(1,1/ratio));
   const cx=Math.min(x0+w-hx,Math.max(x0+hx,(Math.max(...fx)+Math.min(...fx))/2)),cy=Math.min(y0+h-hy,Math.max(y0+hy,(Math.max(...fy)+Math.min(...fy))/2));
-  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`${cx-hx} ${cy-hy} ${2*hx} ${2*hy}`);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('role','img');
+  const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',`${cx-hx} ${cy-hy} ${2*hx} ${2*hy}`);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('role','img');
   svg.setAttribute('aria-label',t('Entorno urbano y recorrido de llegada, norte arriba','Urban context and arrival route, north up','城市环境与到达路线，北朝上'));
   const node=(tag,attrs)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));svg.append(n);return n;};
   const pts=list=>list.map(p=>p.join(',')).join(' ');
