@@ -2,7 +2,8 @@
 
 **Estado:** propuesta para que la validen Codex y Juanma antes de cualquier render completo. No hay PR, fusión, activación ni despliegue.
 **Rama:** `claude/paisaje-calidad` · **Base:** `e5165cbaf1edaa01d1f995ae6218699c9d887345` (árbol `8246672729a8aec0f04dd8089db00a1c5d95278c`), la candidata del kit corregido de Paisaje urbano.
-**Código y evidencias:** `3bb7d41ee904da23845b65733289e8bc56bb2069` (árbol `60df09e3763c0943eda1afc082580095373d116f`) · Preview `https://floorplan-3d-ev7vj3q3p-juanma-espinosas-projects.vercel.app` (`dpl_H9mtxeWTDaS3S4VaaJDLrAkoiLcA`; el ZIP de «Escena para Blender» que descarga lleva este kit).
+**Último corte (§6d, continuidad calle → acera → puerta):** `dc93f209f82e59c3dbda79d949f3d47f5ef5386f` (árbol `1aa621c1d416d5e94e99299ded633a989a6006ce`) · Preview `https://floorplan-3d-c8ufayizr-juanma-espinosas-projects.vercel.app` · CI 8C-D en verde ([run 48384258226](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48384258226)).
+**Primer corte, código y evidencias:** `3bb7d41ee904da23845b65733289e8bc56bb2069` (árbol `60df09e3763c0943eda1afc082580095373d116f`) · Preview `https://floorplan-3d-ev7vj3q3p-juanma-espinosas-projects.vercel.app` (`dpl_H9mtxeWTDaS3S4VaaJDLrAkoiLcA`; el ZIP de «Escena para Blender» que descarga lleva este kit).
 
 ## 1. Qué se pidió y qué se entrega
 
@@ -429,8 +430,36 @@ Todas se ejecutaron en local sobre el árbol del commit de código:
 - **Segundo corte (§6c):** `be442d9c54daa95f5cb4a75969d688de6f4280cd` (árbol `56f57694e32dac772f1c47123189c5aaed4e35bc`), sobre `5e3e1f8c`. Código, pruebas, láminas del banco sintético y medidas. Este relevo va en el commit siguiente, que solo cambia este README.
   - Preview del commit: `https://floorplan-3d-b5e9z4fym-juanma-espinosas-projects.vercel.app` (Vercel READY, construida desde `be442d9c`).
   - CI: *Point 8C-D terrain context* en verde sobre `be442d9c` ([run 48373497379](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48373497379)), con `paisaje-esquinas`.
-- **Reanudar el segundo corte en el emplazamiento real (pendiente):** mismos pasos que los pares reales de arriba, instalando el kit de `be442d9c`. Revisar los cuatro puntos de §6c y añadir las medidas a `medidas-reales.json`. Las láminas siguen siendo privadas.
+- **Reanudar el segundo corte en el emplazamiento real:** *sustituido por la repetición con el kit de `dc93f209` (abajo), que incluye el segundo corte.* Mismos pasos que los pares reales de arriba, instalando el kit de `be442d9c`. Revisar los cuatro puntos de §6c y añadir las medidas a `medidas-reales.json`. Las láminas siguen siendo privadas.
+- **Continuidad calle → acera → puerta (§6d):** `dc93f209f82e59c3dbda79d949f3d47f5ef5386f` (árbol `1aa621c1d416d5e94e99299ded633a989a6006ce`), sobre `66af7e2d`. Contiene código, pruebas, workflow, láminas del banco sintético y medidas. Este relevo va en el commit siguiente, que solo cambia este README.
+  - Preview del commit: `https://floorplan-3d-c8ufayizr-juanma-espinosas-projects.vercel.app` (`dpl_49ZwLJHJ76hL3mzGv5cJs8TRybZg`, Vercel READY, construida desde `dc93f209`). El ZIP de «Escena para Blender» que descarga lleva este kit.
+  - CI: *Point 8C-D terrain context* en verde sobre `dc93f209` ([run 48384258226](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48384258226)), con `paisaje-esquinas` y `paisaje-acceso`.
+- **Repetir SOLO f60, f200 y f263 en el emplazamiento real con este kit** (cuenta A/B; las imágenes y los archivos reales no salen del canal privado):
+  1. Recibir del canal privado `urbano.zip` y `camara-B.json`. Comprobarlos con `sha256sum -c` contra `04-entorno-urbano/reanudacion/SHA256SUMS`: deben coincidir los dos.
+  2. Obtener el kit **exactamente** en `dc93f209`: `git fetch origin claude/paisaje-calidad && git checkout dc93f209f82e59c3dbda79d949f3d47f5ef5386f`.
+  3. En una copia descomprimida del ZIP, instalar el kit:
+     - `scripts/interop/blender-rodaje.py` como `rubik_blender_rodaje.py`;
+     - `scripts/interop/blender-entorno.py` como `rubik_blender_entorno.py`;
+     - `scripts/interop/rodaje-recursos.json` como `rubik_rodaje_recursos.json`;
+     - copiar también `docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/banco/comparar.sh`.
+  4. Preparar con `blender -b --factory-startup --python rubik_blender_prepare.py -- . escena-preparada`. Si ya existe `escena-preparada/` del mismo ZIP, se puede reutilizar: la preparación no cambia con este kit.
+  5. Lanzar `CAMARA=camara-B.json PROF=revision FR="60 200 263" bash comparar.sh`.
+     - Borra antes de cada render el fotograma de una ejecución anterior; el rodaje salta los fotogramas existentes.
+     - Al final renderiza `despues-revision/revision-acceso.png`.
+     - La primera ejecución lleva `--fetch`.
+     - Todas las líneas deben salir con `rc=0`.
+  6. Comprobaciones (los seis puntos de «Pendiente en el emplazamiento real» de §6d):
+     - el `sha256` del «antes» de cada fotograma, en `antes-revision/rodaje-report.json`, es igual al de `medidas-reales.json` (referencia A/B);
+     - `despues-revision/rodaje-report.json › accesoPropuesto`: estado y, si se omite, motivo. Si es `propuesta`, revisar `revision-acceso.png` y `vistaAcceso.visibles`;
+     - la línea «propuesta visual de RUBIK» en los tres «después», solo si hay propuesta;
+     - tiempos de `frames › seconds` y de `vistaAcceso.seconds`.
+  7. Entregar en privado los seis fotogramas, `revision-acceso.png` y los dos `rodaje-report.json`. En la rama solo se publican huellas, tiempos y el estado del acceso, como bloque nuevo de `medidas-reales.json` (sin imágenes).
+- **Comprobación pendiente:**
+  - **Archivo:** `docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/medidas-reales.json`, nuevo bloque «acceso dc93f209».
+  - **Responsable:** la cuenta A/B, que tiene `urbano.zip` y `camara-B.json`.
+  - **Punto exacto de reanudación:** paso 5 del procedimiento anterior, con el kit de `dc93f209`.
+  - **Revisión:** Codex y Juanma revisan los tres pares reales y la vista de revisión.
 - **Siguiente acción:**
-  1. La cuenta que tiene `urbano.zip` y `camara-B.json` repite f60, f200 y f263 con el kit de `be442d9c` y los entrega en privado.
-  2. Codex y Juanma revisan esos pares. La decisión de un rodaje completo con `--suelo pbr` es suya.
-  3. La película desde RUBIK sigue en cola hasta que Codex fije el SHA y el árbol de la base integrada.
+  1. La cuenta A/B repite solo f60, f200 y f263 en el emplazamiento real con el kit de `dc93f209`, según el procedimiento anterior, y entrega en privado.
+  2. Codex y Juanma validan los tres pares reales y la vista de revisión. Deciden si se justifica otro rodaje completo, la fusión y Producción.
+  3. «Generar y entregar la película desde RUBIK» sigue en cola hasta que Codex fije el SHA y el árbol de la base integrada con Entregar y Paisaje urbano.
