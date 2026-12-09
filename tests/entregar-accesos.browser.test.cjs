@@ -2,6 +2,7 @@
 // La MISMA capacidad tiene el mismo estado, la misma acción y el mismo destino en el índice de Entregar, en su catálogo
 // («Ver todos los documentos y entregables») y en la Home («Todas las herramientas»). Cada salida dice qué recibe el cliente.
 // Recorridos por intención con ratón/teclado (1440×900) y toque (390×844 y 844×390), en ES y EN; nunca chino visible.
+// ACCESOS_BASE=<url> repite todo en una Preview publicada (p. ej. la de Vercel del SHA candidato).
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -21,7 +22,7 @@ async function boot(viewport,touch,lang){
  const context=await browser.newContext({viewport,isMobile:touch,hasTouch:touch});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
  await page.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
- await page.goto(url);await page.locator('#welcomeExample').click();await page.waitForTimeout(900);
+ await page.goto(process.env.ACCESOS_BASE||url);await page.locator('#welcomeExample').click();await page.waitForTimeout(900);
  await page.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));await page.waitForFunction(()=>document.querySelector('#professionalWorkspace [data-entrega-code="P13"][data-perla-estado]'));
  return {context,page,errors};}
 const cards=page=>page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#professionalWorkspace .professional-index [data-entrega-code]')].map(c=>[c.dataset.entregaCode,{
