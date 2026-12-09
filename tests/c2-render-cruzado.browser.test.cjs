@@ -55,7 +55,7 @@ test(`X0 · ${E} · sin 3D: Render lo explica, la Presentación no arranca y el 
 test(`X1 · ${E} · Presentación → estancia → PNG, ZIP e IA de la misma vista → vuelta a la misma parada, pose y control`,{timeout:1500000},async t=>{
  if(need(t,['gl']))return;const {page,g}=await open(t);const m0=await K.model(page);await presentation(page);await settled(page);
  await PP.click(page,page.locator('.presentation-stops button').nth(1));await settled(page);
- const prep=page.locator('#presentationDockPrimary #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta estancia');
+ const prep=page.locator('#presentationDockPrimary #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar esta vista');
  const at=await page.evaluate(()=>({stop:FloorPlanPresentation.current?.id,pose:View3D.presentationPose().position}));
  await prep.click();await page.locator('#renderFlowCamera').waitFor();await K.idle(page);let s=await K.state(page);
  assert.equal(s.mode,'presentation');assert.equal(s.selected.label,'Dormitorio principal');assert.equal(s.selected.stopId,at.stop,'la tarjeta es la parada de la Presentación');
