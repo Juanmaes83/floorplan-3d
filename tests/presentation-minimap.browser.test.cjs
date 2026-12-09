@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http');
@@ -24,7 +25,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  const room=page.locator(`#presentationMinimap svg polygon[data-room-id="${source.stop}"]`);await room.click();await page.waitForFunction(id=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&FloorPlanPresentation.plan.stops[1].roomId===id&&document.querySelector('.presentation-status').textContent.includes('Vista 2'),source.stop);
  assert.equal(await room.getAttribute('aria-current'),'location');const heading=await page.locator('#presentationMinimap svg path.presentation-minimap-heading').evaluate(node=>({dx:Number(node.getAttribute('data-heading-x')),dy:Number(node.getAttribute('data-heading-y'))}));assert.ok(Math.hypot(heading.dx,heading.dy)>.99);
  await capture(page,`${size}-room-map`);
- await page.locator('.presentation-stops button').first().click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 1'));
+ await PP.click(page,page.locator('.presentation-stops button').first());await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 1'));
  await room.press('Enter');await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&document.querySelector('.presentation-status').textContent.includes('Vista 2'));
  await toggle.click();assert.equal(await panel.isVisible(),false);await capture(page,`${size}-collapsed`);
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&FloorPlanApp.viewMode==='2d');assert.deepEqual(await state(page),beforeState);assert.equal(await page.locator('#presentationMinimap').isVisible(),false);assert.deepEqual(errors,[]);

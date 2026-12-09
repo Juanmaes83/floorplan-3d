@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 // Presentation of a two-level building, end to end in Chromium at 1440×900, 390×844 and 844×390: rooms chosen per
 // level, one presentation that changes level with its own overview, one ZIP batch whose manifest relates every view to
@@ -131,7 +132,7 @@ test('equal room IDs and names on both levels: distinct stops, buttons, views an
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.presentation-level-group input:checked')].map(i=>[i.dataset.level,i.value,i.parentElement.textContent])),[['lvl_fixture-ground',shared,'Cocina'],['lvl_fixture-upper',shared,'Cocina']]);
  await page.getByRole('button',{name:'Iniciar presentación'}).click();await settled(page);
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.presentation-stops button')].map(b=>b.getAttribute('aria-label'))),['Vista general · Planta baja','Cocina · Planta baja','Vista general · Planta primera','Cocina · Planta primera']);
- await page.locator('.presentation-stops button').nth(3).click();await settled(page);assert.equal((await inspectStop(page)).active,'lvl_fixture-upper');
+ await PP.click(page,page.locator('.presentation-stops button').nth(3));await settled(page);assert.equal((await inspectStop(page)).active,'lvl_fixture-upper');
  await page.waitForFunction(()=>!document.querySelector('#presentationBatch').disabled,null,{timeout:budget(60000)});
  const {manifest,summary}=await readBatch((await download(page,()=>page.locator('#presentationBatch').click({timeout:budget(120000)}))).bytes);
  const rooms=manifest.views.filter(v=>v.kind==='room');
@@ -159,7 +160,7 @@ test('professional brand reaches both levels of the building presentation batch'
  assert.match(await page.locator('.presentation-brand').textContent(),/Estudio Dos Plantas[\s\S]*Casa para cliente/);
  assert.match(await page.locator('.presentation-intro').textContent(),/Dos plantas en una entrega/);
  await page.waitForFunction(()=>!document.querySelector('#presentationBatch').disabled,null,{timeout:budget(60000)});
- const {files,manifest,summary}=await readBatch((await download(page,()=>page.locator('#presentationBatch').click())).bytes);
+ const {files,manifest,summary}=await readBatch((await download(page,()=>PP.click(page,page.locator('#presentationBatch')))).bytes);
  assert.equal(summary.version,2);assert.deepEqual(summary.levels,['lvl_fixture-ground','lvl_fixture-upper']);
  assert.equal(manifest.views.length,4,'two overviews and one chosen room per level');
  assert.ok(!/Estudio Dos Plantas|Casa para cliente|brd_/.test(Buffer.from(files.get('presentation.json')).toString()+Buffer.from(files.get('editable-building.zip')).toString('latin1')),'manifest and editable building remain brand-free');
@@ -190,10 +191,10 @@ test('pending distribution: no presentation, and no batch or PNG through any pat
  await page.locator('#presentationBtn').click();await page.getByRole('button',{name:'Iniciar presentación'}).click();await settled(page);
  await page.waitForFunction(()=>!document.querySelector('#presentationBatch').disabled,null,{timeout:budget(60000)});
  await page.evaluate(()=>{window.__status=FloorPlanBuildingUI.status;FloorPlanBuildingUI.status=()=>({state:'pending',headline:'1 mueble sobre la escalera',conflicts:[{}],unevaluated:[]});});
- await page.locator('#presentationBatch').click();await page.waitForTimeout(1500);
+ await PP.click(page,page.locator('#presentationBatch'));await page.waitForTimeout(1500);
  assert.match(await page.locator('#presentationBatchStatus').textContent(),/^No se exporta: la distribución está pendiente \(1 mueble sobre la escalera\)\. Corrígelo en el editor\.$/);
  assert.equal(await page.evaluate(()=>document.querySelector('#presentationOverlay').dataset.batch),undefined,'no batch started');
- await page.locator('#presentationCapture').click();await page.waitForTimeout(1500);
+ await PP.click(page,page.locator('#presentationCapture'));await page.waitForTimeout(1500);
  assert.deepEqual(downloads,[],'nothing downloaded');
  await page.evaluate(()=>{FloorPlanBuildingUI.status=window.__status;});await page.locator('#presentationClose').click();
  await page.waitForFunction(()=>!FloorPlanPresentation.active,null,{timeout:budget(60000)});

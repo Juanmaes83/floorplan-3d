@@ -102,7 +102,7 @@ test(`stable card through a whole story ${viewport.width}x${viewport.height}${re
   await page.waitForFunction(()=>(FloorPlanPresentation.story?.P||0)>0.3,null,{timeout:900000});await page.screenshot({path:path.join(QA,`${size}-2-playing.png`)});
   await page.evaluate(()=>document.querySelector('#presentationStoryPlay').click());await page.waitForFunction(()=>!FloorPlanPresentation.story?.playing);
   await page.waitForTimeout(800);await page.screenshot({path:path.join(QA,`${size}-3-paused.png`)});
-  assert.ok(await page.locator('#presentationOverlay .presentation-stops button').first().isVisible(),`${size}: paused, the stops are back`);
+  assert.ok(await page.locator('#presentationStopPicker').isVisible(),`${size}: paused, the view selector is back`);
   await page.evaluate(()=>document.querySelector('#presentationStoryPlay').click());
   await page.waitForFunction(()=>{const s=FloorPlanPresentation.story;return !s||(s.P>=1&&!s.playing&&!s.busy);},null,{timeout:900000});
  }else{

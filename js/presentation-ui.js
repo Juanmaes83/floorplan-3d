@@ -125,18 +125,25 @@
   if(!active||overlay.dataset.video)return null;
   const stage=document.querySelector('#stage')?.getBoundingClientRect(),r0=viewRegion();
   if(!stage?.width||!stage.height||!r0)return null;
-  const scale=k=>Math.min((k[2]-k[0])/(r0[2]-r0[0]),(k[3]-k[1])/(r0[3]-r0[1]));
-  let r=r0.slice();
+  // What has to stay visible: the house on screen without the lens (a room view fills the band: then the band itself).
+  let src=r0;const m=window.View3D?.presentationModelRect,L=lens||[0,0,1,1];
+  if(m){const u=[L[0]+m[0]*L[2],L[1]+m[1]*L[3],L[0]+m[2]*L[2],L[1]+m[3]*L[3]],c=[Math.max(u[0],r0[0]),Math.max(u[1],r0[1]),Math.min(u[2],r0[2]),Math.min(u[3],r0[3])];
+   if(c[2]-c[0]>.05&&c[3]-c[1]>.05)src=c;}
+  const scale=k=>Math.min((k[2]-k[0])/(src[2]-src[0]),(k[3]-k[1])/(src[3]-src[1]));
+  const meets=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  let r=r0.slice(),hit=false;
   for(const panel of openPanels()){
    const q=panel.getBoundingClientRect();if(!q.width||!q.height)continue;
    const gx=10/stage.width,gy=10/stage.height;
-   const x0=(q.left-stage.left)/stage.width-gx,x1=(q.right-stage.left)/stage.width+gx,y0=(q.top-stage.top)/stage.height-gy,y1=(q.bottom-stage.top)/stage.height+gy;
-   if(x1<=r[0]||x0>=r[2]||y1<=r[1]||y0>=r[3])continue;
+   const box=[(q.left-stage.left)/stage.width-gx,(q.top-stage.top)/stage.height-gy,(q.right-stage.left)/stage.width+gx,(q.bottom-stage.top)/stage.height+gy];
+   if(!meets(box,r))continue;hit=hit||meets(box,src);
    // Of the four free sides, the one where the house can be drawn largest.
-   r=[[r[0],r[1],Math.max(r[0],x0),r[3]],[Math.min(r[2],x1),r[1],r[2],r[3]],[r[0],r[1],r[2],Math.max(r[1],y0)],[r[0],Math.min(r[3],y1),r[2],r[3]]].reduce((a,b)=>scale(b)>scale(a)?b:a);
+   r=[[r[0],r[1],Math.max(r[0],box[0]),r[3]],[Math.min(r[2],box[2]),r[1],r[2],r[3]],[r[0],r[1],r[2],Math.max(r[1],box[1])],[r[0],Math.min(r[3],box[3]),r[2],r[3]]].reduce((a,b)=>scale(b)>scale(a)?b:a);
   }
-  const k=scale(r);if(!(k>.05)||k>.995)return null;
-  const cx0=(r0[0]+r0[2])/2,cy0=(r0[1]+r0[3])/2,cx1=(r[0]+r[2])/2,cy1=(r[1]+r[3])/2;
+  if(!hit)return null;
+  const px=(r[2]-r[0])*.03,py=(r[3]-r[1])*.03;r=[r[0]+px,r[1]+py,r[2]-px,r[3]-py];
+  const k=Math.min(1,scale(r));if(!(k>.05))return null;
+  const cx0=(src[0]+src[2])/2,cy0=(src[1]+src[3])/2,cx1=(r[0]+r[2])/2,cy1=(r[1]+r[3])/2;
   return [cx0-cx1/k,cy0-cy1/k,1/k,1/k];
  }
  function updateLens(){

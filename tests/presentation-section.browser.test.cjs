@@ -87,7 +87,7 @@ test('OFF unchanged; ON: checkpoints, real plane on the building only, reverse, 
  assert.equal(await page.locator('#presentationStoryPlay').innerText(),'Continuar presentación');await shot(page,'desktop-reduced-held');
  await page.locator('#presentationStoryPlay').click();await settled(page);const continued=await state(page);assert.ok(clean(continued.clip));assert.ok(samePose(continued.cam,overview.cam,1e-4),'continuing keeps the same view');
  // Next stop (the room) as before.
- await page.getByRole('button',{name:'Siguiente →',exact:true}).click();await settled(page);await page.waitForTimeout(300);await shot(page,'desktop-room-after');assert.ok(clean((await state(page)).clip));
+ await page.getByRole('button',{name:'Vista siguiente',exact:true}).click();await settled(page);await page.waitForTimeout(300);await shot(page,'desktop-room-after');assert.ok(clean((await state(page)).clip));
  await exit(page,editor,'on');await shot(page,'desktop-after-exit');assert.deepEqual(errors,[]);
 });
 

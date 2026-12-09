@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 // Corte 2 · Render por estancia en Firefox, WebKit y Chromium (RENDER_ENGINE), con lo que cada navegador ofrece de verdad.
 // Meta: desde una vista de la Presentación o desde un capítulo de un vídeo real, «Preparar entrega de esta estancia» abre
 // Render con su planta, encuadre y revisión; PNG, ZIP de Blender e imagen con IA SIMULADA salen de esa misma vista; al
@@ -53,7 +54,7 @@ test(`X0 · ${E} · sin 3D: Render lo explica, la Presentación no arranca y el 
 
 test(`X1 · ${E} · Presentación → estancia → PNG, ZIP e IA de la misma vista → vuelta a la misma parada, pose y control`,{timeout:1500000},async t=>{
  if(need(t,['gl']))return;const {page,g}=await open(t);const m0=await K.model(page);await presentation(page);await settled(page);
- await page.locator('.presentation-stops button').nth(1).click();await settled(page);
+ await PP.click(page,page.locator('.presentation-stops button').nth(1));await settled(page);
  const prep=page.locator('#presentationTools #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta estancia');
  const at=await page.evaluate(()=>({stop:FloorPlanPresentation.current?.id,pose:View3D.presentationPose().position}));
  await prep.click();await page.locator('#renderFlowCamera').waitFor();await K.idle(page);let s=await K.state(page);

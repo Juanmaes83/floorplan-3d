@@ -122,7 +122,7 @@ test('OFF parity; ON: selector, default, checkpoints, perpendicular 4° front in
  await residueClean(page,'cancel',offResidue);assert.equal(cancelled.info.orbitEnabled,true);assert.equal(await page.locator('#presentationCapture').isDisabled(),false,'capture available again');
  assert.equal(await page.locator('#presentationMinimap svg').getAttribute('aria-label'),'Plano de orientación');
  // Continue to the room as before.
- await page.getByRole('button',{name:'Siguiente →',exact:true}).click();await settled(page);await page.waitForTimeout(300);await shot(page,'desktop-room-after');
+ await page.getByRole('button',{name:'Vista siguiente',exact:true}).click();await settled(page);await page.waitForTimeout(300);await shot(page,'desktop-room-after');
  await exit(page,editor,'on');await shot(page,'desktop-after-exit');assert.deepEqual(errors,[]);assert.deepEqual(external,[],'no network for the narrative');
 });
 

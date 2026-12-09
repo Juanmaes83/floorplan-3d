@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 /* FT3D-1a «Empezar desde el plano»: an optional chapter of the presentation, off by default. Checked on the real app:
    - FT3D off: the presentation is the one that existed (no chapter controls, same tools, same overview pose);
    - FT3D on: checkpoints p = 0, .25, .5, .75, 1 (walls rise, lens opens), p = 1 equals the overview pose of the
@@ -90,7 +91,7 @@ test('FT3D off: the presentation is unchanged; FT3D on: checkpoints, p = 1 = ove
  assert.ok(near(await pose(page),states[0],1e-6),'back to the same plan');
  await page.locator('#presentationStoryPlay').click();await settledOverview(page);assert.ok(near(await pose(page),overview,1e-4));
  // Moving to a room closes nothing that existed: the replay hides there.
- await page.locator('.presentation-stops button').nth(1).click();
+ await PP.click(page,page.locator('.presentation-stops button').nth(1));
  await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false'&&FloorPlanPresentation.current?.kind==='room',null,{timeout:120000});
  assert.equal(await page.locator('#presentationStoryReplay').isHidden(),true);
  await exitAndCheck(page,editor,'on',afterOff);
@@ -165,7 +166,7 @@ test('room descent: overview → first room continuously, p = 1 = room stop, rev
  const {page,errors}=await open(t,{width:1440,height:900});await page.locator('#welcomeExample').click();await page.waitForTimeout(800);
  const editor=await snapshot(page);
  // Without the chapter: the existing «Siguiente →» to the first room gives the reference pose and section.
- await configure(page,false);await settledOverview(page);await page.locator('.presentation-stops button').nth(1).click();await settledRoom(page);await page.waitForTimeout(300);
+ await configure(page,false);await settledOverview(page);await PP.click(page,page.locator('.presentation-stops button').nth(1));await settledRoom(page);await page.waitForTimeout(300);
  const roomOff=await pose(page),frameOff=await page.evaluate(()=>View3D.presentationFrameInfo);
  assert.equal(await page.locator('#presentationStoryEnter').count(),0,'no chapter tool without the chapter');
  const off=await exitAndCheck(page,editor,'descent off');
@@ -196,7 +197,7 @@ test('room descent: overview → first room continuously, p = 1 = room stop, rev
  assert.deepEqual(await page.evaluate(()=>({section:View3D.presentationFrameInfo.section,wallTop:View3D.presentationFrameInfo.wallTop})),{section:frameOff.section,wallTop:frameOff.wallTop});
  assert.equal(await page.locator('#presentationStoryEnter').isHidden(),true,'only on overviews');
  // Back: enter again from the overview and return with «Volver a la vista general».
- await page.locator('.presentation-stops button').nth(0).click();await settledOverview(page);
+ await PP.click(page,page.locator('.presentation-stops button').nth(0));await settledOverview(page);
  await enterAndHold(page);
  await scrub(page,60);await page.locator('#presentationStoryPlan').click();await settledOverview(page);
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.current.kind),'overview');assert.ok(near(await pose(page),overview,1e-4),'back on the overview');
@@ -241,7 +242,7 @@ test('whole story: plan → overview → first room as one progress; scenes matc
  // References without the chapter: the overview and the first room stop.
  await configure(page,false);await settledOverview(page);await page.waitForTimeout(300);const overview=await pose(page);
  assert.equal(await page.locator('#presentationStoryFull').count(),0,'no story tool without the chapter');
- await page.locator('.presentation-stops button').nth(1).click();await settledRoom(page);await page.waitForTimeout(300);const room=await pose(page);
+ await PP.click(page,page.locator('.presentation-stops button').nth(1));await settledRoom(page);await page.waitForTimeout(300);const room=await pose(page);
  const off=await exitAndCheck(page,editor,'story off');
  await configure(page,true);await page.waitForFunction(()=>FloorPlanPresentation.story,null,{timeout:180000});await settledOverview(page);await page.waitForTimeout(300);
  const full=page.locator('#presentationStoryFull');assert.equal(await full.isVisible(),true);assert.equal(await full.textContent(),'Ver la historia completa');

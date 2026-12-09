@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http');
@@ -32,27 +33,24 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  const restored=await snapshot(page);assert.equal(restored.project,editor.project);assert.equal(restored.entry,editor.entry);assert.equal(restored.cut,editor.cut);assert.equal(restored.decor.outline,null);assert.equal(restored.decor.ceilingFixtures,editor.decor.ceilingFixtures);
  assert.deepEqual(errors,[]);
 });
-// The client's navigation comes first; the professional's tools are one group. On a phone that group is a single row,
-// so a tool added to it does not make the card cover more of the home (#75 and #78 each add one).
-for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:360,height:800},{width:844,height:390}])test(`R10 card keeps client navigation first and tools in one row ${viewport.width}x${viewport.height}`,{timeout:budget(240000)},async t=>{
- const {page,errors}=await setup(t,viewport),size=`${viewport.width}x${viewport.height}`,phone=viewport.width<=600||viewport.height<=500;
+// The client's navigation is the bottom bar; the professional's tools are one group inside «Más», outside the bar. A tool
+// added to that group (#75 and #78 each add one) does not make the bar cover more of the home, and stays reachable in «Más».
+for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:360,height:800},{width:844,height:390}])test(`R10 bar keeps client navigation; tools in «Más» ${viewport.width}x${viewport.height}`,{timeout:budget(240000)},async t=>{
+ const {page,errors}=await setup(t,viewport),size=`${viewport.width}x${viewport.height}`;
  await present(page,['rom_mbath','rom_master']);
- const layout=()=>page.evaluate(()=>{const tools=document.querySelector('#presentationTools'),card=document.querySelector('.presentation-card');
-  const shown=[...tools.querySelectorAll('button')].filter(b=>b.getClientRects().length);
-  return {role:tools.getAttribute('role'),label:tools.getAttribute('aria-label'),navFirst:[...document.querySelectorAll('.presentation-nav button')].every(b=>b.compareDocumentPosition(tools)&Node.DOCUMENT_POSITION_FOLLOWING),
-   tops:[...new Set(shown.map(b=>Math.round(b.getBoundingClientRect().top)))],count:shown.length,height:Math.round(card.getBoundingClientRect().height)};});
- const before=await layout();assert.equal(before.role,'group',size);assert.equal(before.label,'Herramientas de la presentación',size);assert.ok(before.navFirst,`${size} navigation before tools`);
- assert.ok(before.count>=4,`${size} tools shown ${before.count}`);
- if(phone){
-  assert.equal(before.tops.length,1,`${size} tools in one row ${JSON.stringify(before)}`);
-  await page.evaluate(()=>{const b=document.createElement('button');b.className='btn';b.id='r10ExtraTool';b.textContent='Herramienta añadida';document.querySelector('#presentationTools').append(b);});
-  const after=await layout();assert.equal(after.height,before.height,`${size} an added tool does not grow the card`);assert.equal(after.tops.length,1,`${size} still one row`);
-  // Every tool stays reachable: the row scrolls to it and it is inside the card.
-  for(const id of ['presentationCapture','presentationBatch','r10ExtraTool']){const b=page.locator('#'+id);await b.scrollIntoViewIfNeeded();
-   const inside=await b.evaluate(el=>{const r=el.getBoundingClientRect(),c=el.closest('.presentation-card').getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1;});assert.ok(inside,`${size} ${id} reachable`);}
-  await page.evaluate(()=>document.querySelector('#r10ExtraTool').remove());
- }
+ const layout=()=>page.evaluate(()=>{const tools=document.querySelector('#presentationTools'),dock=document.querySelector('#presentationDock');
+  const shown=[...tools.querySelectorAll('button')].filter(b=>!b.hidden);
+  return {role:tools.getAttribute('role'),label:tools.getAttribute('aria-label'),inMore:!!tools.closest('#presentationCardBody'),navInDock:[...document.querySelectorAll('.presentation-nav button')].every(b=>dock.contains(b)&&!b.closest('#presentationCardBody')),
+   count:shown.length,dock:Math.round(dock.getBoundingClientRect().height)};});
+ const before=await layout();assert.equal(before.role,'group',size);assert.equal(before.label,'Herramientas de la presentación',size);
+ assert.ok(before.inMore,`${size} tools in «Más»`);assert.ok(before.navInDock,`${size} navigation in the bottom bar`);assert.ok(before.count>=3,`${size} tools ${before.count}`);
+ await page.evaluate(()=>{const b=document.createElement('button');b.className='btn';b.id='r10ExtraTool';b.textContent='Herramienta añadida';document.querySelector('#presentationTools').append(b);});
+ const after=await layout();assert.equal(after.dock,before.dock,`${size} an added tool does not grow the bar`);
+ // Every tool stays reachable: «Más» opens, scrolls to it and it is inside the panel and the window.
+ for(const id of ['presentationCapture','presentationBatch','r10ExtraTool']){const b=page.locator('#'+id);await PP.reveal(page,b);await b.scrollIntoViewIfNeeded();
+  const inside=await b.evaluate(el=>{const r=el.getBoundingClientRect(),c=el.closest('#presentationCardBody').getBoundingClientRect();return r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1&&r.bottom<=innerHeight;});assert.ok(inside,`${size} ${id} reachable`);}
  await page.screenshot({path:path.join(QA,`${size}-card-groups.png`)});
+ await page.evaluate(()=>document.querySelector('#r10ExtraTool').remove());
  assert.deepEqual(errors,[]);
 });
 test('R10 framing is repeatable, respects reduced motion and an editor wall cut',{timeout:budget(240000)},async t=>{

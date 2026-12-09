@@ -49,6 +49,14 @@ const disposicion=p=>p.evaluate(()=>{const q=s=>document.querySelector(s),r=s=>q
    picker:q('.presentation-picker-name').textContent+' · '+q('.presentation-picker-count').textContent,title:q('#presentationOverlay .presentation-card h2').textContent,
    cjk:/[㐀-鿿豈-﫿]/.test(document.body.innerText)};});
 const shot=async(p,name)=>{if(shots)await p.screenshot({path:path.join(shots,name)});};
+// La vivienda nunca queda bajo un panel abierto: rectángulo en pantalla de la maqueta (con la lente) frente al panel.
+// Se espera al final de la transición (220 ms) y a la del panel; «cover» = fracción de la maqueta tapada.
+const libre=(p,sel)=>p.evaluate(async sel=>{await new Promise(r=>setTimeout(r,500));await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
+  const st=document.getElementById('stage').getBoundingClientRect(),m=View3D.presentationModelRect,pn=document.querySelector(sel).getBoundingClientRect();if(!m)return {error:'sin maqueta'};
+  const x0=st.left+m[0]*st.width,x1=st.left+m[2]*st.width,y0=st.top+m[1]*st.height,y1=st.top+m[3]*st.height;
+  const ow=Math.max(0,Math.min(x1,pn.right)-Math.max(x0,pn.left)),oh=Math.max(0,Math.min(y1,pn.bottom)-Math.max(y0,pn.top));
+  return {cover:+(ow*oh/((x1-x0)*(y1-y0))).toFixed(3),lens:View3D.presentationLens,size:+Math.max((x1-x0)/st.width,(y1-y0)/st.height).toFixed(3)};},sel);
+const sinLente=p=>p.waitForFunction(()=>View3D.presentationLens===null);
 
 const CASES=[['escritorio','es','raton'],['escritorio','en','teclado'],['vertical','es','toque'],['vertical','en','toque'],['horizontal','es','toque'],['horizontal','en','toque']];
 for(const [devId,lang,modo] of CASES)
@@ -79,10 +87,12 @@ test(`Panel de Presentación 3D · ${devId} · ${lang} · ${modo}`,{timeout:4200
   await pulsar(p,'#presentationStopPicker',{touch,keyboard});await p.locator('#presentationStopMenu').waitFor();
   const lista=await p.locator('#presentationStopMenu .presentation-stops button').allInnerTexts();assert.equal(lista.length,2);assert.equal(lista[0].trim(),T.overview);
   const room=lista[1].trim();assert.equal(await visible(p,'#presentationStopMenu .presentation-stops button:last-child',min),'ok');
+  const lv=await libre(p,'#presentationStopMenu');assert.ok(lv.cover<=.04,`la lista de vistas no tapa la vivienda (${JSON.stringify(lv)})`);assert.ok(lv.size>=.2,'la vivienda sigue a buen tamaño');
   await shot(p,`${tag}-2-selector.png`);
   if(keyboard){assert.equal(await p.evaluate(()=>document.activeElement?.getAttribute('aria-current')),'step','el foco entra en la vista activa');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');}
   else await pulsar(p,'#presentationStopMenu .presentation-stops button:last-child',{touch});
   await p.waitForFunction(()=>document.getElementById('presentationStopMenu').hidden);await quieto(p);
+  await sinLente(p);
   d=await disposicion(p);assert.equal(d.title,room);assert.equal(d.picker,`${room} · 2 ${T.of} 2`);assert.deepEqual(d.counters,[`2 ${T.of} 2`]);
   assert.equal(await p.evaluate(()=>FloorPlanPresentation.current.roomId),'rom_master');
   if(keyboard)assert.equal(await p.evaluate(()=>document.activeElement?.id),'presentationStopPicker','al elegir, el foco vuelve al selector');
@@ -101,6 +111,13 @@ test(`Panel de Presentación 3D · ${devId} · ${lang} · ${modo}`,{timeout:4200
   const mas=await p.evaluate(()=>{const b=document.getElementById('presentationCardBody'),r=b.getBoundingClientRect();
     const items=[...b.querySelectorAll('h4,button,#assistantAccess')].filter(e=>e.getClientRects().length).map(e=>e.tagName==='H4'?'#'+e.textContent:e.id==='assistantAccess'?'@asistente':e.textContent.trim());
     return {items,inside:r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1,scroll:b.scrollHeight>b.clientHeight?'desplazable':'entero',focus:b.contains(document.activeElement)};});
+  const lm=await libre(p,'#presentationCardBody');assert.ok(lm.lens,'«Más» desplaza la imagen');assert.ok(lm.cover<=.04,`«Más» no tapa la vivienda (${JSON.stringify(lm)})`);assert.ok(lm.size>=.2,'la vivienda sigue a buen tamaño');
+  if(devId==='escritorio'&&lang==='es'){
+    // Las capturas no llevan la lente: el PNG con «Más» abierto es idéntico al de la vista sin panel.
+    const con=await p.evaluate(()=>View3D.shot({download:false}).dataUrl);
+    const sin=await p.evaluate(()=>{const l=View3D.presentationLens;View3D.setPresentationLens(null);const u=View3D.shot({download:false}).dataUrl;View3D.setPresentationLens(l);return u;});
+    assert.ok(con===sin,'la captura se hace sin la lente');assert.ok(await p.evaluate(()=>!!View3D.presentationLens),'la lente vuelve tras la captura');
+  }
   await shot(p,`${tag}-5-mas.png`);
   assert.ok(mas.inside,'«Más» dentro de la ventana');assert.ok(mas.focus,'el foco entra en «Más»');
   assert.equal(mas.items[0],'#'+T.adjust);assert.match(mas.items[1],T.light);assert.match(mas.items[2],T.shadows);
@@ -109,13 +126,16 @@ test(`Panel de Presentación 3D · ${devId} · ${lang} · ${modo}`,{timeout:4200
   assert.equal(await p.locator('#assistantFab:visible,[id^="assistantFab"]:visible').count(),0,'sin Asistente flotante sobre las barras');
   if(keyboard)await p.keyboard.press('Escape');else await pulsar(p,'#presentationMoreBtn',{touch});
   await p.waitForFunction(()=>document.getElementById('presentationCardBody').hidden);
+  await sinLente(p);
   if(keyboard)assert.equal(await p.evaluate(()=>document.activeElement?.id),'presentationMoreBtn');
   // 6) Capas, bajo la cabecera; Escape o el mismo botón la cierran. Plano: se pliega y se despliega.
   await pulsar(p,'#presentationLayersBtn',{touch,keyboard});
   const capas=await p.evaluate(()=>{const l=document.getElementById('territoryLayers').getBoundingClientRect(),h=document.getElementById('presentationHeader').getBoundingClientRect();return {shown:l.height>0,below:l.top>=h.bottom-1};});
-  assert.ok(capas.shown&&capas.below,'«Capas» se abre bajo la cabecera');await shot(p,`${tag}-6-capas.png`);
+  assert.ok(capas.shown&&capas.below,'«Capas» se abre bajo la cabecera');
+  const lc=await libre(p,'#territoryLayers');assert.ok(lc.cover<=.04,`«Capas» no tapa la vivienda (${JSON.stringify(lc)})`);await shot(p,`${tag}-6-capas.png`);
   if(keyboard)await p.keyboard.press('Escape');else await pulsar(p,'#presentationLayersBtn',{touch});
   assert.equal(await p.evaluate(()=>document.getElementById('territoryLayers').getBoundingClientRect().height),0);
+  await sinLente(p);
   const plano0=await p.evaluate(()=>!document.getElementById('presentationMinimapPanel').hidden);
   await pulsar(p,'#presentationMinimapToggle',{touch,keyboard});assert.equal(await p.evaluate(()=>!document.getElementById('presentationMinimapPanel').hidden),!plano0);
   await pulsar(p,'#presentationMinimapToggle',{touch,keyboard});assert.equal(await p.evaluate(()=>!document.getElementById('presentationMinimapPanel').hidden),plano0);
@@ -182,6 +202,8 @@ test(`Villa Linde (2 plantas): la lista agrupa por planta y Render abre la vista
   const b=p.locator('#presentationStopMenu .presentation-stops button').nth(i);await b.scrollIntoViewIfNeeded();if(touch)await b.tap();else await b.click();await quieto(p);
   assert.equal(await p.evaluate(()=>FloorPlanPresentation.current.levelId),upper);
   assert.match(await p.locator('#presentationLevel').innerText(),new RegExp(lang==='en'?'level 2 of 2':'planta 2 de 2'));
+  if(devId==='vertical'){const pl=await p.evaluate(()=>{const e=document.querySelector('.presentation-picker-level');return {text:e.textContent,shown:e.getBoundingClientRect().height>0,name:FloorPlanPresentation.current.levelName};});
+    assert.ok(pl.shown&&pl.text===pl.name,'en vertical, la planta se lee en el selector');}
   await pulsar(p,'#presentationPrepareDelivery',{touch});await p.locator('#renderFlowDialog[open]').waitFor();
   const r=await p.evaluate(()=>({sel:RubikRenderFlow.state.selected,cur:FloorPlanPresentation.current}));
   assert.equal(r.sel.stopId,r.cur.id);assert.equal(r.sel.levelId,upper,'Render abre la planta de la vista');

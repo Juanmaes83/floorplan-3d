@@ -5648,12 +5648,14 @@ let presentationLens=null;
 function setPresentationLens(lens){
   presentationLens=Array.isArray(lens)&&lens.length===4&&lens.every(Number.isFinite)&&lens[2]>0&&lens[3]>0?lens.slice():null;
   if(!camera)return;
-  if(presentationLens)camera.setViewOffset(1,1,presentationLens[0],presentationLens[1],presentationLens[2],presentationLens[3]);
+  if(presentationLens)applyPresentationLens();
   else if(camera.view?.enabled)camera.clearViewOffset();
   requestFrame();
 }
+// setViewOffset() also sets camera.aspect = fullWidth/fullHeight: the full image is given at the camera's own aspect.
+function applyPresentationLens(){const a=camera.aspect,[x,y,w,h]=presentationLens;camera.setViewOffset(a,1,x*a,y,w*a,h);}
 function suspendPresentationLens(){if(!camera?.view?.enabled)return false;camera.clearViewOffset();return true;}
-function resumePresentationLens(was){if(was&&presentationLens)camera.setViewOffset(1,1,presentationLens[0],presentationLens[1],presentationLens[2],presentationLens[3]);}
+function resumePresentationLens(was){if(was&&presentationLens)applyPresentationLens();}
 function presentationGo(stop,reduced=false,view={}){
   if(!active||anim||!stop?.bounds)throw Error('Presentación no disponible.');
   endPresentationStory();releaseHeldEntry();

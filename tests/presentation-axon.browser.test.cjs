@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 /* FT3D-5 «Lectura del edificio»: axonometric reading (axon-open) and spatial breakdown (exploded-levels-open) checked on
    the real app in Chromium (contract V2 §36, docs/product/ft3d-5-axon-exploded-building-contract-2026-11-01.md).
@@ -179,7 +180,7 @@ test('active upper level, offsets X/Z, different footprints, unusual heights: th
  // active level is the upper one.
  await configure(page,{mode:'exploded'});await settled(page);
  const upperStop=await page.evaluate(id=>FloorPlanPresentation.plan.stops.findIndex(s=>s.kind==='overview'&&s.levelId===id),upperId);assert.ok(upperStop>0,'upper level overview stop');
- await page.locator('.presentation-stops button').nth(upperStop).click();await settled(page);
+ await PP.click(page,page.locator('.presentation-stops button').nth(upperStop));await settled(page);
  assert.equal(await page.evaluate(()=>FloorPlanBuildingUI.presentationSources().activeLevelId),upperId,'active upper level');const overview=await info(page);
  const s0=await standalone(page,'exploded-levels-open');assert.ok(samePose(s0.pose,overview.pose));
  for(const [p,name] of [[22,'active-upper-compact'],[64,'active-upper-hold']]){const s=await scrub(page,p);await shot(page,name);
@@ -218,7 +219,7 @@ test('Begin failure after active → all rolls back; all → all; furniture OFF 
  await page.locator('[data-view="3d"]').first().click();await page.waitForTimeout(1500);
  await page.evaluate(()=>document.querySelector('#toggles3d [data-t="furn"]').click());await page.waitForTimeout(300);const editor=await snapshot(page);
  await configure(page,{mode:'exploded'});await settled(page);
- await page.locator('#presentationContactShadows').click();await page.waitForTimeout(300);
+ await PP.click(page,page.locator('#presentationContactShadows'));await page.waitForTimeout(300);
  const overview=await info(page),contactOn=await page.evaluate(()=>View3D.presentationContactShadows.enabled);
  // Begin fails after active → all: everything is undone before the error comes out.
  const fail=await page.evaluate(()=>{const before={view:View3D.levelView,res:View3D.presentationAxonResidue,pose:View3D.presentationPose()};

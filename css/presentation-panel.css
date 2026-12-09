@@ -105,6 +105,9 @@
 #presentationOverlay .presentation-card-body.presentation-more{position:absolute;top:calc(var(--pres-head,60px) + 8px);right:max(12px,env(safe-area-inset-right));z-index:6;flex:none;
  width:min(340px,calc(100% - 24px));max-height:max(160px,calc(100% - var(--pres-head,60px) - var(--pres-dock,72px) - 40px));margin:0;padding:12px;overflow-y:auto;overscroll-behavior:contain;
  background:var(--pres-panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pres-shadow);box-sizing:border-box}
+/* Paneles desplazables sobre el lienzo 3D: el recorte (con margen para la sombra) evita que el compositor deje sin pintar
+   el lienzo junto al panel (zona vacía del color del escenario observada en Chromium con el panel desplazable). */
+#presentationOverlay .presentation-card-body.presentation-more,#presentationOverlay .presentation-stop-menu,#stage[data-presenting][data-presentation-layers] #territoryLayers{clip-path:inset(-40px round 12px)}
 #presentationOverlay .presentation-more-title{margin:0 0 4px;font-size:14px}
 #presentationOverlay .presentation-more-head{margin:12px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 /* Compacto, en dos columnas: el panel ocupa poco lienzo y la maqueta se reencuadra al lado (js: updateLens). */
@@ -148,7 +151,7 @@
  #presentationOverlay .presentation-stop-menu{width:calc(100% - 16px);bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px)}
  /* «Más» en vertical: hoja sobre la barra inferior; la maqueta queda arriba, entre la cabecera y la hoja. */
  #presentationOverlay .presentation-card-body.presentation-more{top:auto;right:8px;left:8px;width:auto;
-  bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px);max-height:min(42vh,calc(100% - var(--pres-head,56px) - var(--pres-dock,110px) - 140px))}
+  bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px);max-height:min(52vh,calc(100% - var(--pres-head,56px) - var(--pres-dock,110px) - 170px))}
 }
 @media (max-width:360px) and (min-height:501px){
  #presentationOverlay .presentation-card-top .btn{padding:0 8px;font-size:12px}

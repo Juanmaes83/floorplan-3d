@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 /* Section → Spatial Visit: the REAL end of an autoplayed whole story and the hand-over to «Recorrer» (human QA, PR #172,
    recording 2026-11-06 10:13:13). The user turns on «Empezar desde el plano», «Incluir sección dinámica» and
@@ -84,7 +85,7 @@ test('whole story autoplay ends INSIDE the room at eye level, stays there and ha
  const back=await state(page);assert.equal(back.current,'room','back in the presentation, on the room stop');assert.equal(back.walking,false);
  await page.screenshot({path:path.join(QA,'3-back-to-presentation.png')});
  // Cycle 2 from the overview: pause during the visit, resume with the play button (its own end path), arrival again.
- await page.locator('.presentation-stops button').nth(0).click();await settled(page);const mem1=(await state(page)).memory;
+ await PP.click(page,page.locator('.presentation-stops button').nth(0));await settled(page);const mem1=(await state(page)).memory;
  s=await playWholeStory(page,{pauseInVisit:true});arrived(s,'cycle 2 (paused and resumed)');
  await page.locator('#presentationVisitWalk').click();await page.waitForFunction(()=>View3D.walking());
  // «Volver a la sección» from «Recorrer»: the section, held at its start.
@@ -94,14 +95,14 @@ test('whole story autoplay ends INSIDE the room at eye level, stays there and ha
  // Back on the overview stop: no clipping and the presentation's own wall height. (The section scene keeps its
  // geometries until the next scene — identical on staging 339d24b, see docs — so memory is compared after one more
  // cycle by the same path as cycle 1.)
- await page.locator('.presentation-stops button').nth(0).click();await settled(page);
+ await PP.click(page,page.locator('.presentation-stops button').nth(0));await settled(page);
  const ov=await state(page);assert.equal(ov.clip.materialsWithPlanes??0,0,'no clipping after the section');assert.equal(ov.clip.localClipping,false);
  assert.equal(await page.evaluate(()=>View3D.presentationInspect().options.cut),2.8,'wall height of the overview restored');
  await page.evaluate(()=>document.querySelector('#presentationStoryFull').click());await page.waitForFunction(()=>FloorPlanPresentation.story?.scenes>1&&!FloorPlanPresentation.story.busy,null,{timeout:budget(120000)});
  await page.evaluate(()=>{const s=document.querySelector('#presentationStorySlider');s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>FloorPlanPresentation.story?.P>=1&&!FloorPlanPresentation.story.busy,null,{timeout:budget(300000)});
  await page.locator('#presentationVisitWalk').click();await page.waitForFunction(()=>View3D.walking());await page.locator('#presentationWalkBack').click();await page.waitForFunction(()=>!View3D.walking());await settled(page);
- await page.locator('.presentation-stops button').nth(0).click();await settled(page);const mem3=(await state(page)).memory;
+ await PP.click(page,page.locator('.presentation-stops button').nth(0));await settled(page);const mem3=(await state(page)).memory;
  assert.ok(Math.abs(mem3.geometries-mem1.geometries)<=4&&Math.abs(mem3.textures-mem1.textures)<=2,`no growth over the cycles ${JSON.stringify([mem1,mem3])}`);
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active);await page.waitForTimeout(800);
  const end=await state(page);assert.equal(end.clip.materialsWithPlanes??0,0,'no clipping left');assert.equal(end.clip.localClipping,false);assert.equal(end.walking,false);
@@ -111,7 +112,7 @@ test('whole story autoplay ends INSIDE the room at eye level, stays there and ha
 test('regression: a whole story WITHOUT the visit, and «Ver sección dinámica» alone, still end as before (autoplay)',{timeout:budget(1800000)},async t=>{
  const {page,errors}=await open(t);await start(page,{visit:false});
  const s=await playWholeStory(page);assert.equal(s.story,null,'the story closes at its end, as before');assert.equal(s.current,'room','on its last stop (the room of the descent)');
- assert.equal(s.walkBtn,null);await page.locator('.presentation-stops button').nth(0).click();await settled(page);
+ assert.equal(s.walkBtn,null);await PP.click(page,page.locator('.presentation-stops button').nth(0));await settled(page);
  await page.evaluate(()=>document.querySelector('#presentationSectionPlay').click());
  await page.waitForFunction(()=>FloorPlanPresentation.story?.kind==='section-open',null,{timeout:budget(120000)});
  await page.waitForFunction(()=>!FloorPlanPresentation.story,null,{timeout:budget(600000)});await settled(page);
