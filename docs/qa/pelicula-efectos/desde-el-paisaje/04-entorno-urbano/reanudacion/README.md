@@ -44,7 +44,14 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 | Película | Punto | Fotogramas válidos | Siguiente | Vídeo (sha256) | Informe (sha256) |
 |---|---|---|---|---|---|
 | B | 1 | 0–94 | 95 | `B-f0000-f0094-sin-perdida.mkv` (`4d821978e94595cad359231c27206f1fd6ca2392acf3faaa51906a1d625e9671`) | `B-rodaje-report-f0000-f0094.json` (`60c99bebfc80017703163b3d40c668b7013c7c40d1cb7164d464356eea42902d`) |
+| B | 2 | 95–136 (acumulado 0–136) | **137** | `B-f0095-f0136-sin-perdida.mkv` (`11163ed631418ee12f28e6d49ded8effa974931081b7daa778eb8acecf3c94fe`) | `B-rodaje-report-f0136.json` (`7360b97995fdf49039ce28806f2c47b53098e22e686fb0cd5ca9f8addd9e3f37`) |
 | A | — | ninguno | 0 | — | — |
+
+**Recepción por la otra cuenta.**
+- Todos los insumos se entregan a Juanma como adjuntos de esta sesión: los dos ZIP, la cámara, cada MKV y su informe. Esta sesión no puede enviarlos directamente a otra cuenta; la otra cuenta los recibe de Juanma.
+- Al recibirlos, con todos en una misma carpeta, se comprueban con [`SHA256SUMS`](SHA256SUMS): `sha256sum -c SHA256SUMS`.
+- Se ensayó con copias recibidas en una carpeta nueva: los 7 archivos dan `OK`.
+- Además, `reanudar.sh` vuelve a comprobar el ZIP y la cámara antes de empezar.
 
 **Canal privado.** Archivos enviados a Juanma en la sesión de Claude Code de este corte (tarjetas de archivo). La carpeta privada de su Google Drive «RUBIK · Paisaje urbano · reanudación A-B (privado, emplazamiento real)» guarda la cámara.
 - El conector de Drive solo admite archivos de hasta unos 7 MB, así que los ZIP y los vídeos van como archivos adjuntos de la sesión.
@@ -52,8 +59,10 @@ Cada punto es un vídeo **sin pérdida** (`libx264rgb -qp 0`) más el informe de
 
 ## Comando para continuar
 
+Desde la carpeta donde están los archivos recibidos; la carpeta de trabajo puede no existir:
+
 ```bash
-BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json
+BLENDER=/ruta/a/blender sh reanudar.sh B urbano.zip camara-B.json trabajo-B B-f0000-f0094-sin-perdida.mkv 0 B-rodaje-report-f0000-f0094.json B-f0095-f0136-sin-perdida.mkv 95 B-rodaje-report-f0136.json
 ```
 
 ```bash
@@ -69,7 +78,14 @@ BLENDER=/ruta/a/blender sh reanudar.sh A actual.zip camara-B.json trabajo-A
 
 Si hay varios puntos se pasan en orden (`vídeo inicio informe`, repetido).
 
-Se ensayó aquí con el rodaje simulado. Resultado:
+Las rutas del ZIP, la cámara, los vídeos y los informes pueden ser relativas: se resuelven antes de entrar en la carpeta de trabajo. Si falta un archivo, el script lo nombra y termina con código 2.
+
+La primera versión fallaba con rutas relativas, porque entraba en la carpeta de trabajo antes de descomprimir. Está corregido y ensayado:
+- **B** desde una carpeta nueva con el comando de arriba (dos tramos): 137 fotogramas restaurados, 0 diferencias de píxel, siguiente fotograma 137, MP4 de prueba decodificado entero.
+- **A** sin tramos: huellas `OK`, preparación `PASS` y orden de rodaje correcta. Con el rodaje simulado no hay fotogramas que codificar, como era de esperar.
+- **Archivo inexistente:** mensaje «No existe: …» y código 2.
+
+Primer ensayo con rutas absolutas y el rodaje simulado. Resultado:
 - preparación `PASS` (1508/1508 objetos);
 - 95 fotogramas restaurados sin una sola diferencia de píxel;
 - orden de rodaje correcta;

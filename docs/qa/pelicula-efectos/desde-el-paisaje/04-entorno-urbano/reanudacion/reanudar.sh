@@ -8,7 +8,13 @@
 # Requisitos: Blender 5.2.1 LTS (o bpy 5.2.1 con Python 3.13, envuelto como en BLENDER), ffmpeg, python3 con Pillow.
 # BLENDER puede apuntar a un envoltorio; por defecto «blender».
 set -eu
-PELI=$1; ZIP=$2; CAM=$3; W=$4; shift 4
+[ $# -ge 4 ] || { echo "Uso: sh reanudar.sh B|A paquete.zip camara-B.json trabajo/ [punto.mkv inicio informe.json]..."; exit 2; }
+# Rutas absolutas ANTES de entrar en la carpeta de trabajo: el comando documentado usa rutas relativas al ZIP, la cámara,
+# los vídeos y los informes, y la carpeta de trabajo puede ser nueva.
+abs() { [ -e "$1" ] || { echo "No existe: $1" >&2; exit 2; }; (cd "$(dirname "$1")" && printf '%s/%s\n' "$(pwd)" "$(basename "$1")"); }
+PELI=$1; ZIP=$(abs "$2"); CAM=$(abs "$3"); W=$4; shift 4
+[ $(( $# % 3 )) -eq 0 ] || { echo "Cada punto son tres argumentos: vídeo inicio informe"; exit 2; }
+n=$#; while [ $n -gt 0 ]; do a=$(abs "$1"); b=$2; c=$(abs "$3"); shift 3; set -- "$@" "$a" "$b" "$c"; n=$((n - 3)); done
 BLENDER=${BLENDER:-blender}
 case "$PELI" in
   B) ZSHA=681e71f213beb4a4e7084bf251964c8e21b4d29fe88fe036f2b1a5cc3c2823c7 ;;
@@ -17,7 +23,6 @@ case "$PELI" in
 esac
 CSHA=b804a9617065d108237a33165ac0f05344c3729ccac16428a0c1fe4c75085d20
 echo "$ZSHA  $ZIP" | sha256sum -c - ; echo "$CSHA  $CAM" | sha256sum -c -
-CAM=$(cd "$(dirname "$CAM")" && pwd)/$(basename "$CAM")
 mkdir -p "$W"; cd "$W"; [ -f manifest.json ] || unzip -q "$ZIP"
 OUT=resultados/pelicula; mkdir -p $OUT/frames
 # 1) Escena preparada (determinista a partir del ZIP).
