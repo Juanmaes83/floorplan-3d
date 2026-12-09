@@ -39,7 +39,7 @@ test(`AE · índice, catálogo y Home dicen lo mismo de cada capacidad (${lang})
  const {context,page,errors}=await boot({width:1440,height:900},false,lang);t.after(()=>context.close());const T=L[lang];
  const ix=await cards(page);
  // AE-1 · accesos: P12 «Elegir efecto», P11 «Abrir presentación con gestos», P13 en herramientas, R1 en el índice con sus dos destinos.
- assert.deepEqual(ix.P12.go.map(g=>g.r),['pelicula-efectos']);assert.equal(ix.P12.go[0].t,T.p12);
+ assert.deepEqual(ix.P12.go.map(g=>g.r),['pelicula-efectos','pelicula-example'],'P12: elegir efecto y, debajo, el ejemplo');assert.equal(ix.P12.go[0].t,T.p12);
  assert.deepEqual(ix.P11.go.map(g=>g.r),['gesture-presentation']);assert.equal(ix.P11.go[0].t,T.p11);
  assert.equal(ix.P13.group,'tools','Villa Linde es un ejemplo de trabajo, no una salida');assert.equal(ix.P13.go[0].r,'villa-linde');assert.equal(ix.P13.go[0].t,T.p13);
  assert.equal(ix.R1.title,T.r1);assert.equal(ix.R1.group,'experience');assert.deepEqual(ix.R1.go.map(g=>g.r),['render-flow','render-facade']);assert.deepEqual(ix.R1.go.map(g=>g.t),[T.view,T.facade]);

@@ -267,7 +267,7 @@
  const Q=(es,en)=>[es,en,en];
  PRIMARY.P12=/^(Elegir efecto|Choose effect)$/;PRIMARY.R1=/^(Render por vista|Render by view)$/;PRIMARY.P5=/^(Ver material board|View material board)$/;
  // Fichas con varias acciones a la vista (cada una es el control real de la ficha, por su ruta).
- const MULTI={P5:['moodboard','moodboard-palette'],R1:['render-flow','render-facade'],P7:['client-view','client-file','client-link']};
+ const MULTI={P12:['pelicula-efectos','pelicula-example'],P5:['moodboard','moodboard-palette'],R1:['render-flow','render-facade'],P7:['client-view','client-file','client-link']};
  // Estados comunes: Listo · Se prepara · Requiere · Ejemplo · En ensayo (y Simulación, rotulada como en la Home).
  const WORD={ok:Q('Listo','Ready'),pend:Q('Se prepara','Prepared on demand'),req:Q('Requiere','Requires'),example:Q('Ejemplo','Example'),trial:Q('En ensayo','In trial'),simulation:Q('Simulación','Simulation')};
  const FIXED={P11:'trial',P12:'example',P13:'example'};
