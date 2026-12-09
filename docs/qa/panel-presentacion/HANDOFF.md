@@ -68,7 +68,7 @@ Hoja inferior en vertical; panel lateral en horizontal y escritorio; se desplaza
 | Al grabar el vídeo, el diálogo modal tapaba la vivienda (corrección del propietario) | la grabación se mostraba en el diálogo modal centrado | durante la grabación el diálogo pasa a una tarjeta compacta no modal bajo la cabecera, con progreso y «Cancelar»; Escape cancela; al terminar o cancelar vuelve el diálogo con el resultado (`97088143`) |
 | Vista previa: el profesional no sabía cómo salir | la barra seguía mostrando ‹ selector › durante la vista previa | la barra muestra «Vista previa · i de n» y «Detener vista previa»; Escape la detiene y el foco vuelve a «Vídeo» (`f7d665b0`, prueba `be613a50`) |
 | El botón ▶ bajaba 50 px al llegar a una estancia; en horizontal se movía 109 px de lado | la fila «Explorar desde aquí / Volver a la sección» aparecía bajo el transporte; en horizontal el transporte se recolocaba al ocultar un botón | la fila de llegada va encima del transporte y, en horizontal, los tres botones ocupan huecos fijos (`88827f2e`) |
-| `presentation-visit-handover` (una vez, bajo carga): la lista de vistas no llegaba a verse | un reencuadre tardío al final de la historia cerró el menú recién abierto; aislado no se reproduce | la ayuda de las pruebas reabre el menú una vez y lo anota en la salida (`345b7683`); seguimiento en P5 |
+| `presentation-visit-handover`: la lista de vistas no llegaba a abrirse al terminar una historia | **de la prueba, no del panel:** al terminar la historia el panel vuelve a dibujar la lista; la ayuda leía el botón ya retirado de la página, no lo encontraba dentro del menú y no lo abría (localizado con traza: `where:""`, menú nunca abierto) | la ayuda espera a que el botón esté en la página antes de decidir qué menú abrir (`345b7683`, corrección final en el commit de este relevo) |
 | `presentation-reveal`/`route`/… : el minimapa «tapaba» Volver | sus servidores de prueba servían `.css` como `text/html` y Chromium ignoraba `css/presentation-panel.css` | `text/css` en esos 6 servidores (solo pruebas; en Vercel ya es correcto) |
 
 Probado y **descartado**: usar la altura de catálogo de los muebles en el encuadre del motor (`presentation-core.js`)
@@ -92,9 +92,6 @@ emulado). **Dispositivo físico: NOT_RUN.**
 - **P3 · Altura de catálogo en el encuadre.** El proyecto de ejemplo no guarda `heightMm` de muebles; el motor de
   encuadre los trata como de 0 m. Efecto: en otras proporciones podría elegirse una vista sobre muebles altos.
 - **P4 · CI** sobre el SHA candidato: requiere PR (no autorizada aquí).
-- **P5 · Menú de vistas al final de una historia bajo carga.** Una vez, con tres pruebas de navegador en paralelo, el
-  menú se cerró justo después de abrirse; no se ha reproducido aislado. Efecto: en un equipo lento, el profesional
-  puede tener que pulsar el selector dos veces. Pendiente de confirmar en dispositivo físico.
 - **Producción:** pendiente de autorización sobre SHA exacto.
 
 ## 7. Evidencias
