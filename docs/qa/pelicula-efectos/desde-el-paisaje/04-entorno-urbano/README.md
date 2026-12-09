@@ -73,6 +73,19 @@ El producto actúa como debe: no acepta una página de error como datos y ofrece
 
 El ZIP de la Preview y el ZIP rodado tienen la misma escena, texturas, ortofoto, terreno y kit. Solo difieren en la identificación de la captura, las fechas de obtención y el texto de privacidad del manifiesto.
 
+**Segunda pasada, con el kit corregido.** Se repitió el recorrido sobre la Preview de `1e0f03c40de437818a03ae93f9975eae2fe5467e` (`dpl_CzVtRRgpJaXv1oX21R264ynpddmg`); el `blender-entorno.py` servido coincide byte a byte con el commit.
+
+| Paso | Resultado |
+|---|---|
+| Parcela · ortofoto · terreno | 16 ms · 314 ms · 567 ms |
+| OpenStreetMap en línea | Mismo error externo, a los 4,2 s |
+| Archivo `.osm` | Cargado en 634 ms |
+| ZIP con entorno | 15.541.966 B en 4,2 s; descarga idéntica, sha256 `681e71f2…2823c7` |
+| ZIP fondo actual | 14.934.895 B en 2,3 s; descarga idéntica, sha256 `93822c35…f3e70` |
+| Errores de página | 0 |
+
+Los dos rodajes A/B se hicieron con **estos dos ZIP descargados de la Preview**, sin modificarlos.
+
 ## Rodajes A/B
 
 <!-- PENDIENTE: se completa al terminar los dos rodajes de 600 fotogramas -->
@@ -114,6 +127,9 @@ Los únicos consumidores de `x-urban-context` son `pelicula-efectos-ui.js`, `sce
 - **Idioma.** En EN, la atribución OSM y la distancia de acceso aparecían en español (el respaldo de `t()` trataba la cadena vacía como ausente); corregido.
 - **Decimales.** La longitud en P12 usaba punto en ES; ahora usa coma.
 - **Vista previa.** El recorte sigue la proporción del panel y llena el recuadro (`slice`): sin bandas oscuras.
+- **Rodaje: proyecto y entorno.** En los primeros 407 fotogramas del rodaje B aparecieron dos defectos; el rodaje se detuvo, se corrigió el kit (`blender-entorno.py`) y se rodó de nuevo desde cero.
+  - Los vecinos tenían el mismo blanco cálido que la vivienda y desde el aire no se distinguía cuál era el proyecto. Ahora van en gris de maqueta: el contexto en gris y el proyecto en su color.
+  - El terreno atravesaba la cinta de la calzada y dejaba manchas de ortofoto sobre el asfalto. Ahora la cinta se remuestrea cada metro y cada sección queda por encima de cinco muestras a lo ancho.
 - **Sentido de llegada.** «Llegar desde el otro extremo» muestra su estado pulsado (`aria-pressed`) de forma visible también en móvil.
 
 ## Pruebas
