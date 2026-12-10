@@ -31,9 +31,10 @@ Sin el retraso, las dos pruebas dan 9/9 y 6/6 sin finales naturales. En la base,
 
 ## Archivos modificados
 
-- `js/presentation-ui.js`: observador de las barras fuera de la entrega de ResizeObserver.
-- `tests/client-review.browser.test.cjs`, `tests/share-image.browser.test.cjs`, `tests/tour-recorder.browser.test.cjs`: ruta visible del panel.
-- `tests/presentacion-panel.browser.test.cjs`, `tests/presentacion-video-render.browser.test.cjs`: transiciones de la vista previa por su estado real.
+- `js/presentation-ui.js`: observador de las barras fuera de la entrega de ResizeObserver; una medida que llega al destino de la transición de la lente en curso no la reinicia (`lensGoal`).
+- `tests/client-review.browser.test.cjs`, `tests/share-image.browser.test.cjs`, `tests/tour-recorder.browser.test.cjs`: ruta visible del panel; `tour-recorder` espera al evento `close` del diálogo antes de comprobar el foco.
+- `tests/presentacion-panel.browser.test.cjs`, `tests/presentacion-video-render.browser.test.cjs`: transiciones de la vista previa por su estado real, leídas y detenidas dentro de un fotograma; el toque va a las coordenadas medidas en ese fotograma.
+- `tests/presentacion-panel-estancia.browser.test.cjs`: `libre()` mide con la imagen quieta.
 - Este README.
 
 ## Cómo repetir
@@ -48,21 +49,55 @@ Para el runner lento simulado, añadir `VISTA_PREVIA_RETRASO_MS=60000` a las dos
 
 ## Estado a 10/12/2026 y punto de reanudación
 
-**CI sobre `9da3a572`:**
-- [Consolidation 48504711767](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504711767): rojo.
-- [8C-D 48504717178](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504717178): verde.
-- [ENT-09/13 48504720801](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504720801): verde.
+### Historial de la CI
 
-Fallos de esa Consolidation y su corrección en el commit siguiente (pendiente de verificación en CI):
+| SHA | Consolidation | `contract` | Shards en rojo | 8C-D | ENT-09/13 |
+|---|---|---|---|---|---|
+| `9da3a572` | [48504711767](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504711767) rojo | 271/272 (`tour-recorder` nº 259) | `presentacion-panel` 4/9, `presentacion-panel-estancia` 11/12, `gesture-lab` 18/19 | [verde](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504717178) | [verde](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504720801) |
+| `8178ecbc` | [48516015886](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48516015886) verde | verde | `movil-revision`: `presentacion-panel` 6/9, `presentacion-video-render` 5/6 | [verde](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48516020462) | [verde](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48516024915) |
+| `602166cd` | [48535861838](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48535861838) verde | verde (53 min) | `movil-revision`: `presentacion-panel` 8/9 (horizontal · es · toque) | [verde](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48535865403) | [verde](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48535868696) |
+| **`e8f4f4a3`** | [**48545885708**](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545885708) **verde** | **verde (45 min)** | `movil-revision` **verde** (9/9 y 6/6). Rojos ajenos: `editor` (`opening-contextual` nº 3) y `gesture-labs-v2` (`gesture-lab` nº 19). Reintento: ver abajo. | [**verde**](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545889924) | [**verde**](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545894683) |
 
-| Job / prueba | Fallo en CI | Causa | Corrección |
-|---|---|---|---|
-| `contract` · `tour-recorder` nº 259 (271/272) | El foco quedaba en `tourVideoClose`. | El diálogo devuelve el foco en su evento `close`, que llega en una tarea posterior; la prueba leía el foco antes. | La prueba espera al evento `close` antes de comprobar el foco. La aserción no cambia. Local: 4/4. |
-| `presentacion-panel-estancia` nº 3 y `presentacion-panel` nº 3–4 | «Vistas» o «Capas» tapan el 8,7 % o el 16 % de la maqueta. | Con la medida un fotograma más tarde (corrección del ResizeObserver), la nueva medida reiniciaba la transición de la lente hacia el mismo destino; con fotogramas lentos, `libre()` medía a los 500 ms fijos con la lente aún en movimiento. | Producto (`js/presentation-ui.js`): una medida que llega al destino de la transición en curso no la reinicia (`lensGoal`). Pruebas: `libre()` mide con la imagen quieta (lente, maqueta y panel iguales durante tres fotogramas seguidos). El umbral del 4 % no cambia. |
-| `presentacion-panel` nº 1, 5 y 6 | «la vista previa terminó sola cuatro veces» | La vista previa va al reloj real: con fotogramas muy lentos pasa de 0 % al final sin pasos intermedios, y la condición «avance > 0» nunca se cumplía con la vista previa en marcha. | La barra se compara con el avance del último evento, sea 0 % o más. El toque de «Detener vista previa» es real e inmediato (`tap({force:true})` justo tras comprobar que sigue en marcha). El mensaje de fallo incluye el avance de cada pasada. |
-| `gesture-labs-v2` · `gesture-lab` nº 10 (18/19) | «el modelo cargado tarde no se instancia 1 !== 0» | No guarda relación con este parche (P11, `gesture-lab/gesture-ui.js`, sin cambios). La prueba pulsa «Volver» tras ver «starting»; si pasan más de 2 s (retraso del modelo simulado) en un runner cargado, el modelo ya se ha creado. Estaba verde en las 8 Consolidation anteriores. | Ninguna: es intermitente. Confirmar en la siguiente Consolidation. |
+En `9da3a572` y `8178ecbc` también estaban en verde `presentacion-panel-estancia` (12/12), `details` (con `share-image`) y el resto de shards.
 
-**Siguiente paso:**
-1. Repetir en local: `presentacion-panel` (9/9), `presentacion-panel-estancia` (12/12), `a0-browser-residuals` (21/21) y `gesture-lab` (19/19). `tour-recorder` ya dio 4/4 en local.
-2. Lanzar de nuevo Consolidation, 8C-D y ENT-09/13 sobre el SHA nuevo.
-3. Actualizar este cuadro con los resultados.
+### Fallos posteriores a `8178ecbc` y su corrección
+
+| Prueba (CI) | Fallo | Causa | Corrección | Resultado |
+|---|---|---|---|---|
+| `presentacion-panel` nº 1–2 (escritorio, ratón y teclado) y `presentacion-video-render` nº 1 (escritorio), CI de `8178ecbc` | «la vista previa terminó sola cuatro veces antes de poder detenerla», con un avance visto de 0,43 → 0,77 → 1; «terminó sola antes de poder leerla». | En el runner sin GPU cada fotograma de la vista previa tarda segundos y ocupa el hilo principal. Las evaluaciones sueltas de la prueba (leer el estado y, después, pulsar «Detener») no entraban hasta que la vista previa había terminado sola. Los callbacks de fotograma sí se ejecutan. | Solo pruebas (`602166cd`), con las mismas aserciones. La lectura se **arma antes** de lanzar la vista previa y se hace **dentro de un fotograma** (`waitForFunction` con `polling:'raf'`), en la misma tarea en que se comprueba que sigue en marcha. Con ratón el botón y con teclado Esc se pulsan en ese mismo fotograma. Si es final natural o detención lo decide lo que hace el producto: si vuelve o no el diálogo del vídeo. | CI de `602166cd`: escritorio en verde sin ningún final natural; `presentacion-video-render` 6/6. |
+| `presentacion-panel` nº 5 (horizontal · es · toque), CI de `8178ecbc` y `602166cd` | `finalNatural` agota 90 s; después, cuatro vistas previas completas (unos 16 fotogramas cada una) sin que llegue el toque. | 1) Un toque tardío caía sobre el diálogo del vídeo que vuelve al terminar. 2) `locator.tap()` consulta antes la página para localizar el botón, y esas consultas esperan como cualquier evaluación. | Solo prueba. 1) `602166cd`: una guarda descarta el toque que llega cuando la vista previa ya terminó, y esa pasada cuenta como final natural. 2) `e8f4f4a3`: el toque real se envía con `touchscreen.tap` a las coordenadas del centro del botón medidas en el fotograma de la lectura. | CI de `e8f4f4a3`: **9/9**. En local, los cuatro casos táctiles se detienen al primer intento. |
+| `editor` · `opening-contextual` nº 3 (844×390), CI de `e8f4f4a3` | «false !== true» en la línea 124: tocar una puerta en el plano no abre su panel. | Ajeno al parche: entre `602166cd` (verde) y `e8f4f4a3` solo cambian `presentacion-panel` y `presentacion-video-render`. En verde en las Consolidation de `e49b5fb8`, `8178ecbc` y `602166cd`. | Ninguna: es intermitente. | Ver «Reintento». |
+| `gesture-labs-v2` · `gesture-lab` nº 19, CI de `e8f4f4a3` | `waitForFunction` agota 60 s (movimiento reducido, vuelta al editor en 3D). | Ajeno al parche: P11, `gesture-lab/` sin cambios. En `9da3a572` falló el nº 10 y en `8178ecbc` y `602166cd` pasó entero. | Ninguna: es intermitente. | Ver «Reintento». |
+
+**Ralentizar la CPU no reproduce la CI.** Con la CPU de la página seis veces más lenta (`Emulation.setCPUThrottlingRate`), la versión de `8178ecbc` de `presentacion-video-render` pasa 6/6 en local. El cuello de botella del runner está en el dibujo por software (SwiftShader), no en el JavaScript de la página. Por eso no se deja ese gancho en las pruebas. `VISTA_PREVIA_RETRASO_MS` sigue disponible para forzar y comprobar el final natural.
+
+### Resultados locales sobre `e8f4f4a3`
+
+Mismo entorno que el job `contract` (Chromium 1243, `THREE_LOCAL_DIR`, `--test-concurrency=1`):
+
+| Suite | Resultado |
+|---|---|
+| `a0-browser-residuals` | 21/21 |
+| `client-review` | 5/5 |
+| `share-image` | 3/3 |
+| `tour-recorder` | 4/4 |
+| `presentacion-panel` | 9/9. Con `VISTA_PREVIA_RETRASO_MS=60000`: 9/9, y cada caso comprueba un final natural antes de detenerla. |
+| `presentacion-video-render` | 6/6. Con `VISTA_PREVIA_RETRASO_MS=60000`: 6/6, con un final natural por dispositivo. |
+| `presentacion-panel-estancia` | 12/12 |
+| `gesture-lab` | 19/19 |
+
+Las suites del parche que no cambian entre `8178ecbc` y `e8f4f4a3` (`a0-browser-residuals`, `client-review`, `share-image`, `tour-recorder`, `presentacion-panel-estancia` y `gesture-lab`) se ejecutaron sobre `8178ecbc`. El código del producto es el mismo.
+
+### Reintento de los dos rojos ajenos
+
+En curso: reintento de los jobs fallidos de [48545885708](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545885708) (intento 2). Este punto se actualiza al terminar.
+
+### Convivencia con Entregar y Paisaje urbano
+
+8C-D (terreno y Paisaje urbano) y ENT-09/13 (piezas de Entregar) en verde sobre `e8f4f4a3`. `js/presentation-ui.js` es el único archivo de producto del parche.
+
+### Siguiente paso
+
+1. Codex revisa `e8f4f4a3` (código) y el commit de este README, y los incorpora a `codex/integracion-entregar-paisaje-g7`.
+2. Codex y Juanma deciden la fusión y Producción. No hay PR, fusión ni despliegue.
+3. Si al integrarlo reaparece un rojo en `movil-revision`, descargar el TAP del artefacto `historical-movil-revision-<SHA>`. El texto del fallo incluye el avance de cada pasada.
