@@ -33,6 +33,10 @@ const sinLente=p=>p.waitForFunction(()=>View3D.presentationLens===null);
 async function pulsar(p,sel,{touch,keyboard}={}){const l=p.locator(sel).first();if(touch)await l.tap();else if(keyboard){await l.focus();await p.keyboard.press('Enter');}else await l.click();}
 // Fracción del rectángulo proyectado de la maqueta (con la lente) que tapa el panel, tras la transición (220 ms) y la del panel.
 const libre=(p,sel)=>p.evaluate(async sel=>{await new Promise(r=>setTimeout(r,500));await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{})));
+  // Y la imagen quieta: la lente, el rectángulo de la maqueta y el panel iguales durante tres fotogramas seguidos. La
+  // transición de la lente (220 ms, a fotogramas) dura varios fotogramas en un runner lento: se mide con ella terminada.
+  {const frame=()=>new Promise(r=>requestAnimationFrame(()=>r())),sample=()=>JSON.stringify([View3D.presentationLens,View3D.presentationModelRect,document.querySelector(sel).getBoundingClientRect()]);
+   for(let last=sample(),same=0,t0=performance.now();same<3&&performance.now()-t0<15000;){await frame();const s=sample();same=s===last?same+1:0;last=s;}}
   const st=document.getElementById('stage').getBoundingClientRect(),m=View3D.presentationModelRect,pn=document.querySelector(sel).getBoundingClientRect();if(!m)return {error:'sin maqueta'};
   const x0=st.left+m[0]*st.width,x1=st.left+m[2]*st.width,y0=st.top+m[1]*st.height,y1=st.top+m[3]*st.height;
   const ow=Math.max(0,Math.min(x1,pn.right)-Math.max(x0,pn.left)),oh=Math.max(0,Math.min(y1,pn.bottom)-Math.max(y0,pn.top));

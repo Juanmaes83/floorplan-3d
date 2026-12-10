@@ -125,7 +125,7 @@
  // and scaled (View3D.setPresentationLens) into the free part beside or above the open panel, and goes back to the usual
  // framing when it closes. The camera pose, the captures and the saved view do not change (the engine renders them
  // without the lens).
- let lens=null,lensFrame=0;
+ let lens=null,lensFrame=0,lensGoal=null;
  const openPanels=()=>[menu==='stops'&&stopMenu,menu==='more'&&body,overlay.dataset.layers==='open'&&layersPanel()].filter(Boolean);
  function lensTarget(){
   if(!active||overlay.dataset.video)return null;
@@ -165,18 +165,22 @@
   return [cx0-cx1/k,cy0-cy1/k,1/k,1/k];
  }
  function updateLens(settle=0){
-  const V=window.View3D;cancelAnimationFrame(lensFrame);
-  if(!V?.setPresentationLens)return;
+  const V=window.View3D;
+  if(!V?.setPresentationLens){cancelAnimationFrame(lensFrame);lensGoal=null;return;}
   const target=lensTarget(),from=lens||[0,0,1,1],to=target||[0,0,1,1];
+  // A new measurement that lands on the destination of the transition in progress (the panel's own size notification,
+  // measured one frame later) lets it finish: starting it again would only delay the house reaching its place.
+  if(lensGoal&&to.every((v,i)=>Math.abs(v-lensGoal[i])<1e-4))return;
+  cancelAnimationFrame(lensFrame);lensGoal=null;
   const apply=v=>{lens=v;try{V.setPresentationLens(v);}catch{}};
   // Once in place, the framing is checked again with the house as it is now drawn (the panel or the camera may still have
   // been settling when the target was chosen), at most twice.
   const settled=()=>{if(settle>=2)return;lensFrame=requestAnimationFrame(()=>{const again=lensTarget(),a=again||[0,0,1,1],b=target||[0,0,1,1];
    if(a.some((v,i)=>Math.abs(v-b[i])>.01))updateLens(settle+1);});};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||from.every((v,i)=>Math.abs(v-to[i])<1e-4)){apply(target);settled();return;}
-  const t0=performance.now();
+  const t0=performance.now();lensGoal=to;
   const step=now=>{const k=Math.min(1,(now-t0)/220),e=1-Math.pow(1-k,3);
-   if(k<1){apply(from.map((v,i)=>v+(to[i]-v)*e));lensFrame=requestAnimationFrame(step);}else{apply(target);settled();}};
+   if(k<1){apply(from.map((v,i)=>v+(to[i]-v)*e));lensFrame=requestAnimationFrame(step);}else{lensGoal=null;apply(target);settled();}};
   lensFrame=requestAnimationFrame(step);
  }
  addEventListener('pointerdown',e=>{if(!active)return;const t=e.target;
@@ -1443,7 +1447,7 @@
   if(leaving)await leaving;
   if(walking){walking=null;walkBar.hidden=true;delete overlay.dataset.walking;window.View3D?.presentationWalkEnd?.();}
   cancelBatch();closeStory();disposeStory();setMenu(null,{focus:false});toggleLayers(false,{focus:false});video={state:'',fraction:0,stop:null};drawVideo();
-  cancelAnimationFrame(lensFrame);lens=null;try{window.View3D?.setPresentationLens?.(null);}catch{}
+  cancelAnimationFrame(lensFrame);lens=null;lensGoal=null;try{window.View3D?.setPresentationLens?.(null);}catch{}
   ++epoch;
   captureButton.disabled=true;
   // A building presentation leaves the editor on the level it started from, before the camera and the entry return.

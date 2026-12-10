@@ -45,3 +45,24 @@ node --test --test-concurrency=1 tests/a0-browser-residuals.browser.test.cjs tes
 ```
 
 Para el runner lento simulado, añadir `VISTA_PREVIA_RETRASO_MS=60000` a las dos últimas.
+
+## Estado a 10/12/2026 y punto de reanudación
+
+**CI sobre `9da3a572`:**
+- [Consolidation 48504711767](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504711767): rojo.
+- [8C-D 48504717178](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504717178): verde.
+- [ENT-09/13 48504720801](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48504720801): verde.
+
+Fallos de esa Consolidation y su corrección en el commit siguiente (pendiente de verificación en CI):
+
+| Job / prueba | Fallo en CI | Causa | Corrección |
+|---|---|---|---|
+| `contract` · `tour-recorder` nº 259 (271/272) | El foco quedaba en `tourVideoClose`. | El diálogo devuelve el foco en su evento `close`, que llega en una tarea posterior; la prueba leía el foco antes. | La prueba espera al evento `close` antes de comprobar el foco. La aserción no cambia. Local: 4/4. |
+| `presentacion-panel-estancia` nº 3 y `presentacion-panel` nº 3–4 | «Vistas» o «Capas» tapan el 8,7 % o el 16 % de la maqueta. | Con la medida un fotograma más tarde (corrección del ResizeObserver), la nueva medida reiniciaba la transición de la lente hacia el mismo destino; con fotogramas lentos, `libre()` medía a los 500 ms fijos con la lente aún en movimiento. | Producto (`js/presentation-ui.js`): una medida que llega al destino de la transición en curso no la reinicia (`lensGoal`). Pruebas: `libre()` mide con la imagen quieta (lente, maqueta y panel iguales durante tres fotogramas seguidos). El umbral del 4 % no cambia. |
+| `presentacion-panel` nº 1, 5 y 6 | «la vista previa terminó sola cuatro veces» | La vista previa va al reloj real: con fotogramas muy lentos pasa de 0 % al final sin pasos intermedios, y la condición «avance > 0» nunca se cumplía con la vista previa en marcha. | La barra se compara con el avance del último evento, sea 0 % o más. El toque de «Detener vista previa» es real e inmediato (`tap({force:true})` justo tras comprobar que sigue en marcha). El mensaje de fallo incluye el avance de cada pasada. |
+| `gesture-labs-v2` · `gesture-lab` nº 10 (18/19) | «el modelo cargado tarde no se instancia 1 !== 0» | No guarda relación con este parche (P11, `gesture-lab/gesture-ui.js`, sin cambios). La prueba pulsa «Volver» tras ver «starting»; si pasan más de 2 s (retraso del modelo simulado) en un runner cargado, el modelo ya se ha creado. Estaba verde en las 8 Consolidation anteriores. | Ninguna: es intermitente. Confirmar en la siguiente Consolidation. |
+
+**Siguiente paso:**
+1. Repetir en local: `presentacion-panel` (9/9), `presentacion-panel-estancia` (12/12), `a0-browser-residuals` (21/21) y `gesture-lab` (19/19). `tour-recorder` ya dio 4/4 en local.
+2. Lanzar de nuevo Consolidation, 8C-D y ENT-09/13 sobre el SHA nuevo.
+3. Actualizar este cuadro con los resultados.

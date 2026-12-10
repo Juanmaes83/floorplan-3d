@@ -99,7 +99,10 @@ test('V1 records the presentation stops into one playable video of the 3D scene 
  assert.ok((await fs.stat(secondFile)).size>20_000,'the second video file is not empty');assert.match(second.suggestedFilename(),/\.(mp4|webm)$/);
  if(ffprobe.status==='passed'){const out=await run('ffprobe',['-v','error','-show_entries','stream=width,height','-of','json',secondFile]);const st=JSON.parse(out.stdout).streams[0];assert.deepEqual([st.width,st.height],[1280,720]);}
  assert.equal(await page.locator('#tourVideoGo').isEnabled(),true,'«Grabar de nuevo» stays available');
- await page.locator('#tourVideoClose').click();await page.waitForFunction(()=>!document.querySelector('#tourVideoDialog').open);
+ // The dialog returns the focus in its «close» event, which the browser delivers in a later task than the closing itself:
+ // the test waits for that event and then checks where the focus is.
+ await page.evaluate(()=>{const d=document.querySelector('#tourVideoDialog');window.__tvClosed=false;d.addEventListener('close',()=>setTimeout(()=>{window.__tvClosed=true;}),{once:true});});
+ await page.locator('#tourVideoClose').click();await page.waitForFunction(()=>!document.querySelector('#tourVideoDialog').open&&window.__tvClosed);
  assert.equal(await page.evaluate(()=>document.activeElement?.id),'presentationVideo','the focus returns to «Vídeo»');
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true);assert.equal(await page.evaluate(()=>FloorPlanTourRecorder.busy),false);
  await page.screenshot({path:path.join(OUT,'presentation-after.png')});assert.deepEqual(errors,[]);
