@@ -20,6 +20,8 @@ let env;test.before(async()=>{env=await K.start({authority:true});});test.after(
 async function abrir(viewport,touch,lang='es'){
   const ctx=await env.browser.newContext({viewport,isMobile:!!touch,hasTouch:!!touch});const p=await ctx.newPage();p.setDefaultTimeout(90000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  // PRESENTACION_CPU_LENTA=<n> (opcional) reproduce en local el runner lento de la CI: la página va n veces más lenta.
+  if(Number(process.env.PRESENTACION_CPU_LENTA)>1)await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.PRESENTACION_CPU_LENTA)});
   await p.route('https://cdn.jsdelivr.net/**',async r=>{if(!process.env.THREE_LOCAL_DIR)return r.continue();try{await r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:await three(r.request().url(),()=>Promise.reject(Error('sin three local')))});}catch{await r.abort();}});
   await p.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
   await p.goto(env.base);await p.locator('#welcomeExample').click();await p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true'&&window.FloorPlanTourVideo&&window.RubikRenderFlow);
@@ -33,48 +35,50 @@ async function iniciar(p,lang='es'){
   await p.locator('#presentationConfig').getByRole('button',{name:lang==='en'?'Start presentation':'Iniciar presentación',exact:true}).click();
   await p.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false');
 }
-const estado=p=>p.evaluate(()=>{const b=document.getElementById('presentationVideo'),d=document.getElementById('presentationVideoAvailability'),r=b.getBoundingClientRect();
+const leerEstado=()=>{const b=document.getElementById('presentationVideo'),d=document.getElementById('presentationVideoAvailability'),r=b.getBoundingClientRect();
   // Panel nuevo: durante la vista previa, «Detener vista previa» es la acción principal de la barra inferior; la cabecera sigue diciendo «Vídeo».
   const stopB=document.getElementById('presentationPreviewStop'),stopShown=!!stopB&&!stopB.hidden&&stopB.getClientRects().length>0;
   return {label:stopShown?stopB.textContent:b.textContent,header:b.textContent,state:b.dataset.state,disabled:b.getAttribute('aria-disabled'),detail:d.textContent,busy:!!FloorPlanPresentationFilm.busy,
     previewing:FloorPlanTourVideo.previewing,dialog:!!document.querySelector('#tourVideoDialog[open]'),render:!!document.querySelector('#renderFlowDialog[open]'),
     stop:FloorPlanPresentation.current?.id||null,inside:r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&r.width>=44&&r.height>=34,
-    hscroll:document.documentElement.scrollWidth>innerWidth+1,cjk:/[\u3400-\u9fff\uf900-\ufaff]/.test(document.body.innerText)};});
-// La vista previa del ejemplo dura pocos segundos y una captura en escritorio puede tardar: si ya terminó sola, se relanza
-// desde el diálogo y se pulsa enseguida (sin carrera con el final natural).
-// Pulsar SIN carrera: en la misma tarea de la página se comprueba que la vista previa sigue en marcha, que el centro del
-// botón es suyo (alcanzable con el dedo o el ratón, nada encima) y se pulsa. Si terminó sola, se relanza y se repite.
-async function pulsarDuranteVistaPrevia(p,sel,touch){
-  for(let i=0;i<4;i++){
-    const r=await p.evaluate(sel=>{if(!FloorPlanTourVideo.previewing)return 'terminada';const b=document.querySelector(sel);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const q=b.getBoundingClientRect();
-      const hit=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(!b.contains(hit))return 'tapado';b.click();return 'ok';},sel);
-    if(r==='ok')return;assert.equal(r,'terminada',`${sel} alcanzable durante la vista previa`);
-    await p.locator('#tourVideoDialog[open]').waitFor();await press(p,'#tourVideoWatch',touch);await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
-  }
-  assert.fail('la vista previa terminó antes de poder pulsar '+sel);
-}
-// Lectura del estado DURANTE la vista previa: si ya terminó sola (runner lento), se comprueba el final natural (vuelve el
-// diálogo con «Grabar recorrido» enfocado) y se relanza; la lectura se hace en la misma tarea que comprueba que sigue.
+    preparar:document.getElementById('presentationPrepareDelivery').getClientRects().length>0,
+    hscroll:document.documentElement.scrollWidth>innerWidth+1,cjk:/[\u3400-\u9fff\uf900-\ufaff]/.test(document.body.innerText)};};
+const estado=p=>p.evaluate(leerEstado);
+// La vista previa del ejemplo dura pocos segundos y va al reloj real. En un runner sin GPU cada fotograma tarda segundos y
+// ocupa el hilo principal: una evaluación suelta (leer o pulsar) puede no entrar hasta que la vista previa ya terminó.
+// Por eso la lectura y la pulsación se ARMAN antes de lanzarla y se hacen dentro de un fotograma (polling 'raf'), en la
+// misma tarea en que se comprueba que sigue en marcha y que el centro del control es suyo (nada encima). Si terminó sola
+// (runner lento), se comprueba el final natural (vuelve el diálogo con «Grabar recorrido» enfocado) y se relanza.
+// VISTA_PREVIA_RETRASO_MS reproduce un runner lento: la primera vista previa de la página se deja terminar sola.
 const RETRASO=Number(process.env.VISTA_PREVIA_RETRASO_MS)||0,retrasadas=new WeakSet();
-async function durante(p,leer,touch){ // leer: lectura de una sola tarea de la página; null si la vista previa ya no sigue
-  // VISTA_PREVIA_RETRASO_MS reproduce un runner lento: la primera lectura llega cuando la vista previa ya terminó sola.
-  if(RETRASO&&!retrasadas.has(p)){retrasadas.add(p);await p.waitForTimeout(RETRASO);}
+// pulsa: selector que se pulsa en ese fotograma, 'esc' (teclado) o null (solo lectura). Devuelve el estado leído.
+async function durante(p,touch,pulsa){
+  await p.evaluate(`window.__leerEstado=${leerEstado}`);
   for(let i=0;i<4;i++){
-    const v=await leer();if(v!==null)return v;
+    await p.evaluate(()=>{window.__vpVista=false;});
+    const retrasar=RETRASO&&!retrasadas.has(p);if(retrasar)retrasadas.add(p);
+    const lectura=retrasar?null:p.waitForFunction(pulsa=>{
+      if(!(FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy))return window.__vpVista?{terminada:true}:false;
+      window.__vpVista=true;const e=window.__leerEstado();
+      if(pulsa==='esc')document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+      else if(pulsa){const b=document.querySelector(pulsa);b.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const q=b.getBoundingClientRect();
+        const hit=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(!b.contains(hit))return {...e,tapado:pulsa};b.click();}
+      return e;},pulsa,{polling:'raf'});
+    await press(p,'#tourVideoWatch',touch);
+    let v;if(lectura)v=await (await lectura).jsonValue();else{await p.waitForFunction(()=>FloorPlanTourVideo.previewing);await p.waitForTimeout(RETRASO);v={terminada:true};}
+    if(!v.terminada){assert.equal(v.tapado,undefined,`${pulsa} alcanzable durante la vista previa`);return v;}
     await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy&&document.querySelector('#tourVideoDialog[open]'));
     await p.waitForFunction(()=>document.activeElement?.id==='tourVideoGo');durante.naturales=(durante.naturales||0)+1;
-    await press(p,'#tourVideoWatch',touch);await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
   }
   assert.fail('la vista previa terminó sola antes de poder leerla');
 }
+// Abre el diálogo del vídeo en Cinematográfico, listo para «Ver antes el recorrido (no graba)».
 async function verRecorrido(p,touch){
   await press(p,'#presentationVideo',touch);await p.locator('#tourVideoDialog[open]').waitFor();
   const cine=p.locator('#tourVideoDialog input[name=tourVideoMode][value=cine]');
   if(!await cine.isEnabled())return false;
   await cine.check();
   assert.equal((await p.locator('#tourVideoWatch').textContent()).trim(),'Ver antes el recorrido (no graba)');
-  await press(p,'#tourVideoWatch',touch);
-  await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
   return true;
 }
 
@@ -83,13 +87,14 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   const {ctx,p,errors}=await abrir(dev.viewport,dev.touch);t.after(()=>ctx.close());
   await iniciar(p);const parada=(await estado(p)).stop;
   if(!await verRecorrido(p,dev.touch)){t.diagnostic('OMITIDO sin H.264 (WebCodecs): Cinematográfico no disponible');return;}
-  let s=await durante(p,async()=>{const e=await estado(p);return e.previewing?e:null;},dev.touch);await shot(p,`${dev.id}-1-viendo.png`);
+  let s=await durante(p,dev.touch,shots?null:'#presentationVideo');
   assert.equal(s.label,'Detener vista previa','el botón no dice «Grabando vídeo…» durante la vista previa');
   assert.equal(s.state,'viendo');assert.equal(s.disabled,'false','se puede pulsar para detenerla');
   assert.match(s.detail,/Viendo el recorrido \(vista previa\): no se graba nada/);
   assert.ok(s.inside,'botón visible y dentro de la ventana');assert.equal(s.hscroll,false);assert.equal(s.cjk,false);
-  // 1) Detener con el propio botón (toque en el móvil): vuelve el diálogo con «Grabar recorrido» y la misma parada.
-  await pulsarDuranteVistaPrevia(p,'#presentationVideo',dev.touch);
+  // 1) Detener con el propio botón «Vídeo» (en el fotograma de la lectura): vuelve el diálogo con «Grabar recorrido» y
+  //    la misma parada. Con capturas (PRESENTACION_SHOTS) se fotografía antes y se pulsa después.
+  if(shots){await shot(p,`${dev.id}-1-viendo.png`);await p.evaluate(()=>{if(FloorPlanTourVideo.previewing)document.getElementById('presentationVideo').click();});}
   await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy&&document.querySelector('#tourVideoDialog[open]'));
   assert.equal(await p.evaluate(()=>document.activeElement?.id),'tourVideoGo');
   s=await estado(p);assert.equal(s.stop,parada,'la vista vuelve a la parada en la que estaba');assert.notEqual(s.state,'grabando');
@@ -97,10 +102,8 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   // 2) Esc también la detiene (teclado, escritorio), como «Detener vista previa» de la barra: vuelve a la presentación con
   //    la exploración y el foco en «Vídeo», sin reabrir el diálogo.
   if(!dev.touch){
-    await p.locator('#tourVideoWatch').click();await p.waitForFunction(()=>FloorPlanTourVideo.previewing);
-    // Esc: se pulsa en la misma tarea en que se comprueba que sigue en marcha.
-    for(let i=0;i<4&&!await p.evaluate(()=>{if(!FloorPlanTourVideo.previewing)return false;document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));return true;});i++){
-      {if(!await p.locator('#tourVideoDialog[open]').count())await p.locator('#presentationVideo').click();await p.locator('#tourVideoDialog[open]').waitFor();await p.locator('#tourVideoWatch').click();await p.waitForFunction(()=>FloorPlanTourVideo.previewing);}}
+    // Esc: se pulsa en el fotograma en que se comprueba que sigue en marcha.
+    await durante(p,false,'esc');
     await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy&&FloorPlanPresentation.active);
     assert.equal(await p.locator('#tourVideoDialog[open]').count(),0,'Esc no reabre el diálogo');
     assert.equal(await p.evaluate(()=>document.activeElement?.id),'presentationVideo');
@@ -108,9 +111,7 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   }
   // 3) Panel nuevo: durante la vista previa la barra ofrece su progreso y «Detener vista previa» en lugar de «Preparar esta
   //    vista». Detenerla desde la barra vuelve a la presentación (sin reabrir el diálogo) y Render abre la misma parada.
-  await press(p,'#tourVideoWatch',dev.touch);await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
-  assert.equal(await durante(p,()=>p.evaluate(()=>FloorPlanTourVideo.previewing?document.getElementById('presentationPrepareDelivery').getClientRects().length>0:null),dev.touch),false,'durante la vista previa la barra ofrece detenerla, no Render');
-  await pulsarDuranteVistaPrevia(p,'#presentationPreviewStop',dev.touch);
+  assert.equal((await durante(p,dev.touch,'#presentationPreviewStop')).preparar,false,'durante la vista previa la barra ofrece detenerla, no Render');
   await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy);
   assert.equal(await p.locator('#tourVideoDialog[open]').count(),0,'detenida desde la barra, no reabre el diálogo del vídeo');
   await press(p,'#presentationPrepareDelivery',dev.touch);

@@ -28,6 +28,8 @@ let env;test.before(async()=>{env=await K.start({authority:true});});test.after(
 async function abrir(dev,lang){
   const ctx=await env.browser.newContext({viewport:dev.viewport,isMobile:!!dev.touch,hasTouch:!!dev.touch,acceptDownloads:true});const p=await ctx.newPage();p.setDefaultTimeout(90000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
+  // PRESENTACION_CPU_LENTA=<n> (opcional) reproduce en local el runner lento de la CI: la página va n veces más lenta.
+  if(Number(process.env.PRESENTACION_CPU_LENTA)>1)await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.PRESENTACION_CPU_LENTA)});
   await p.route('https://cdn.jsdelivr.net/**',async r=>{if(!process.env.THREE_LOCAL_DIR)return r.continue();try{await r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:await three(r.request().url(),()=>Promise.reject(Error('sin three local')))});}catch{await r.abort();}});
   await p.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
   await p.goto(env.base);await p.locator('#welcomeExample').click();
@@ -65,49 +67,67 @@ const sinLente=p=>p.waitForFunction(()=>View3D.presentationLens===null);
 // Vista previa del vídeo, transición a transición por su estado REAL (también con un runner lento). Un registro en la
 // página sigue los eventos «floorplan-tour-video-state»: cada vista previa es una «pasada» con su avance máximo. Así se
 // distingue la finalización natural (avance 1: el diálogo vuelve con «Grabar recorrido» enfocado) de la detención con el
-// botón de la barra o con Esc (avance < 1: vuelve la exploración, sin diálogo, foco en «Vídeo»). Si la vista previa
-// termina sola antes de poder detenerla, se comprueba ese final natural y se relanza desde el diálogo. La vista previa va
-// al reloj real: en un runner con fotogramas muy lentos puede pasar de 0 % al final sin pasos intermedios, así que la
-// barra se comprueba contra el avance del último evento (sea cual sea), no contra un avance mayor que cero.
+// botón de la barra o con Esc (vuelve la exploración, sin diálogo, foco en «Vídeo»). Si la vista previa termina sola
+// antes de poder detenerla, se comprueba ese final natural y se relanza desde el diálogo. La vista previa va al reloj
+// real: en un runner con fotogramas muy lentos puede pasar de 0 % al final sin pasos intermedios, así que la barra se
+// comprueba contra el avance del último evento (sea cual sea), no contra un avance mayor que cero.
+// En un runner sin GPU cada fotograma de la vista previa tarda segundos y ocupa el hilo principal: una evaluación suelta
+// (leer o pulsar) puede no entrar hasta que la vista previa ya terminó. Por eso la lectura se ARMA antes de lanzarla y se
+// hace dentro de un fotograma (polling 'raf'); con ratón o teclado, la detención se hace en ese mismo fotograma.
 const RETRASO=Number(process.env.VISTA_PREVIA_RETRASO_MS)||0;
-const registrarVistaPrevia=p=>p.evaluate(()=>{if(window.__vp)return;window.__vp={runs:[]};
+const registrarVistaPrevia=p=>p.evaluate(()=>{if(window.__vp)return;window.__vp={runs:[],guarda:false};
   addEventListener('floorplan-tour-video-state',e=>{const d=e.detail||{},runs=window.__vp.runs;let r=runs.at(-1);
     if(d.state==='preview'){if(!r||r.done){r={max:0,done:false,avance:[]};runs.push(r);}const f=Number(d.fraction)||0;r.max=Math.max(r.max,f);r.avance.push(+f.toFixed(3));}
-    else if(r&&!r.done)r.done=true;});});
+    else if(r&&!r.done)r.done=true;});
+  // El toque es real (entrada táctil del navegador) y no puede salir en el mismo fotograma: si llega cuando la vista
+  // previa ya terminó sola, caería sobre lo que ocupe ahora ese sitio (el diálogo del vídeo, que vuelve al terminar).
+  // Con la guarda puesta, ese toque tardío no llega a la página y la pasada cuenta como final natural.
+  for(const type of ['touchstart','touchend','pointerdown','pointerup','mousedown','mouseup','click'])
+    addEventListener(type,e=>{if(window.__vp.guarda&&!FloorPlanTourVideo.previewing){e.preventDefault();e.stopImmediatePropagation();}},{capture:true,passive:false});});
 async function finalNatural(p){
   await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!document.getElementById('presentationOverlay').dataset.video&&document.querySelector('#tourVideoDialog[open]'));
   assert.equal(await p.evaluate(()=>window.__vp.runs.at(-1).max),1,'final natural: la vista previa llegó al final');
   await p.waitForFunction(()=>document.activeElement?.id==='tourVideoGo');
 }
+// Lectura de la barra durante la vista previa, dentro de un fotograma y en la misma tarea en que se comprueba que sigue
+// en marcha. «accion»: 'click' (botón, ratón) o 'esc' (teclado) detienen en ese mismo fotograma; 'guarda' prepara el
+// toque; null solo lee (para la captura opcional).
+const leerVistaPrevia=(p,n,re,min,accion)=>p.waitForFunction(([n,re,min,accion])=>{const runs=window.__vp.runs;if(runs.length<=n)return false;const run=runs.at(-1);
+  if(!FloorPlanTourVideo.previewing)return {terminada:true};if(run.max>=1)return false; // llegó al final: se espera a que termine
+  const o=document.getElementById('presentationOverlay'),text=document.getElementById('presentationPreviewText').textContent;const fill=document.querySelector('#presentationPreviewInfo i')?.style.width||'',avance=run.avance.at(-1)??0;
+  // la barra muestra el avance del último evento de la vista previa
+  if(o.dataset.video!=='preview'||!new RegExp(re).test(text)||fill!==Math.round(Math.min(1,Math.max(0,avance))*100)+'%')return false;
+  const b=document.getElementById('presentationPreviewStop'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+  const vp={text,stop:b.textContent,video:document.getElementById('presentationVideo').textContent,fill,accion,
+    nav:['presentationPrev','presentationStopPicker','presentationNext','presentationPrepareDelivery'].map(id=>document.getElementById(id).getClientRects().length),
+    stopVisible:r.width>=min&&r.height>=min&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&b.contains(hit)};
+  if(vp.stopVisible){if(accion==='click')b.click();else if(accion==='esc')document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));else if(accion==='guarda')window.__vp.guarda=true;}
+  return vp;},[n,re,min,accion],{polling:'raf'});
 async function vistaPreviaDetenida(p,T,{touch,keyboard,min,shot}){
   await registrarVistaPrevia(p);let naturales=0;
   for(let intento=0;intento<4;intento++){
     const n=await p.evaluate(()=>window.__vp.runs.length);
-    await pulsar(p,'#tourVideoWatch',{touch,keyboard});
-    await p.waitForFunction(n=>window.__vp.runs.length>n,n);
     // VISTA_PREVIA_RETRASO_MS reproduce un runner lento: el primer intento espera a que la vista previa termine sola.
-    if(intento===0&&RETRASO){await p.waitForTimeout(RETRASO);}
-    // En la misma tarea en que se comprueba que sigue en marcha, se lee la barra (o se constata que ya terminó).
-    const vp=await (await p.waitForFunction(([re,min])=>{if(!FloorPlanTourVideo.previewing)return {terminada:true};
-      const o=document.getElementById('presentationOverlay'),text=document.getElementById('presentationPreviewText').textContent;const fill=document.querySelector('#presentationPreviewInfo i')?.style.width||'',avance=window.__vp.runs.at(-1).avance.at(-1)??0;
-      // la barra muestra el avance del último evento de la vista previa
-      if(o.dataset.video!=='preview'||!new RegExp(re).test(text)||fill!==Math.round(Math.min(1,Math.max(0,avance))*100)+'%')return false;
-      const b=document.getElementById('presentationPreviewStop'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-      return {text,stop:b.textContent,video:document.getElementById('presentationVideo').textContent,fill,
-        nav:['presentationPrev','presentationStopPicker','presentationNext','presentationPrepareDelivery'].map(id=>document.getElementById(id).getClientRects().length),
-        stopVisible:r.width>=min&&r.height>=min&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&b.contains(hit)};},[T.preview.source,min])).jsonValue();
+    if(intento===0&&RETRASO){await pulsar(p,'#tourVideoWatch',{touch,keyboard});await p.waitForFunction(n=>window.__vp.runs.length>n,n);await p.waitForTimeout(RETRASO);
+      await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&window.__vp.runs.at(-1).done);await finalNatural(p);naturales++;continue;}
+    // Con capturas (PANEL_SHOTS), el primer intento solo lee: la barra se fotografía antes de detenerla.
+    const accion=shots&&intento===0?null:touch?'guarda':keyboard?'esc':'click';
+    const lectura=leerVistaPrevia(p,n,T.preview.source,min,accion);
+    await pulsar(p,'#tourVideoWatch',{touch,keyboard});
+    const vp=await (await lectura).jsonValue();
     if(vp.terminada){await finalNatural(p);naturales++;continue;}
-    if(intento===0)await shot();
+    if(accion===null)await shot();
     assert.equal(vp.stop,T.stop);assert.equal(vp.video,T.video,'«Vídeo» no dice «Grabando» durante la vista previa');assert.deepEqual(vp.nav,[0,0,0,0],'la barra de exploración da paso a la vista previa');
     assert.ok(vp.stopVisible,'«Detener vista previa» visible, entero y pulsable');assert.match(vp.fill,/^\d+%$/,'la barra muestra el avance');
-    // Detener: toque en el móvil; en el escritorio, el botón (ratón) o Esc (teclado), pulsados en la misma tarea en que
-    // se comprueba que sigue en marcha. El toque es real (entrada táctil del navegador) y sale justo tras comprobar que
-    // sigue en marcha, sin la espera de estabilidad de Playwright (dos fotogramas, segundos en un runner lento): su
-    // visibilidad y su posición ya se han comprobado arriba.
-    if(touch){if(await p.evaluate(()=>FloorPlanTourVideo.previewing))await p.locator('#presentationPreviewStop').tap({force:true,timeout:5000}).catch(()=>{});}
-    else await p.evaluate(kb=>{if(!FloorPlanTourVideo.previewing)return;if(kb)document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));else document.getElementById('presentationPreviewStop').click();},keyboard);
+    // Detener: con ratón o teclado ya se hizo en el fotograma de la lectura. Con el dedo, toque real enseguida, sin la
+    // espera de estabilidad de Playwright (dos fotogramas, segundos en un runner lento): su visibilidad y su posición ya
+    // se han comprobado arriba.
+    if(accion===null&&!touch)await p.evaluate(kb=>{if(!FloorPlanTourVideo.previewing)return;if(kb)document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));else document.getElementById('presentationPreviewStop').click();},keyboard);
+    if(touch){if(accion===null)await p.evaluate(()=>{window.__vp.guarda=true;});await p.locator('#presentationPreviewStop').tap({force:true,timeout:5000}).catch(()=>{});}
     await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!document.getElementById('presentationOverlay').dataset.video&&window.__vp.runs.at(-1).done);
-    if(await p.evaluate(()=>window.__vp.runs.at(-1).max>=1)){await finalNatural(p);naturales++;continue;}
+    await p.evaluate(()=>{window.__vp.guarda=false;});
+    // Si terminó sola antes de que llegara la orden, el diálogo vuelve: se comprueba ese final natural y se relanza.
+    if(await p.evaluate(()=>!!document.querySelector('#tourVideoDialog[open]'))){await finalNatural(p);naturales++;continue;}
     // Detenida por la persona: vuelve la exploración, sin diálogo, y el foco va a «Vídeo».
     await quieto(p);await p.waitForFunction(()=>document.activeElement?.id==='presentationVideo');
     return naturales;
