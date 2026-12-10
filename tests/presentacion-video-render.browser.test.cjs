@@ -20,8 +20,6 @@ let env;test.before(async()=>{env=await K.start({authority:true});});test.after(
 async function abrir(viewport,touch,lang='es'){
   const ctx=await env.browser.newContext({viewport,isMobile:!!touch,hasTouch:!!touch});const p=await ctx.newPage();p.setDefaultTimeout(90000);
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
-  // PRESENTACION_CPU_LENTA=<n> (opcional) reproduce en local el runner lento de la CI: la página va n veces más lenta.
-  if(Number(process.env.PRESENTACION_CPU_LENTA)>1)await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.PRESENTACION_CPU_LENTA)});
   await p.route('https://cdn.jsdelivr.net/**',async r=>{if(!process.env.THREE_LOCAL_DIR)return r.continue();try{await r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:await three(r.request().url(),()=>Promise.reject(Error('sin three local')))});}catch{await r.abort();}});
   await p.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
   await p.goto(env.base);await p.locator('#welcomeExample').click();await p.waitForFunction(()=>document.documentElement.dataset.editorReady==='true'&&window.FloorPlanTourVideo&&window.RubikRenderFlow);
