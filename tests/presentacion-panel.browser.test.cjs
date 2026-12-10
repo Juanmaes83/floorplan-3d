@@ -58,6 +58,52 @@ const libre=(p,sel)=>p.evaluate(async sel=>{await new Promise(r=>setTimeout(r,50
   return {cover:+(ow*oh/((x1-x0)*(y1-y0))).toFixed(3),lens:View3D.presentationLens,size:+Math.max((x1-x0)/st.width,(y1-y0)/st.height).toFixed(3)};},sel);
 const sinLente=p=>p.waitForFunction(()=>View3D.presentationLens===null);
 
+// Vista previa del vídeo, transición a transición por su estado REAL (también con un runner lento). Un registro en la
+// página sigue los eventos «floorplan-tour-video-state»: cada vista previa es una «pasada» con su avance máximo. Así se
+// distingue la finalización natural (avance 1: el diálogo vuelve con «Grabar recorrido» enfocado) de la detención con el
+// botón de la barra o con Esc (avance < 1: vuelve la exploración, sin diálogo, foco en «Vídeo»). Si la vista previa
+// termina sola antes de poder detenerla, se comprueba ese final natural y se relanza desde el diálogo.
+const RETRASO=Number(process.env.VISTA_PREVIA_RETRASO_MS)||0;
+const registrarVistaPrevia=p=>p.evaluate(()=>{if(window.__vp)return;window.__vp={runs:[]};
+  addEventListener('floorplan-tour-video-state',e=>{const d=e.detail||{},runs=window.__vp.runs;let r=runs.at(-1);
+    if(d.state==='preview'){if(!r||r.done){r={max:0,done:false};runs.push(r);}r.max=Math.max(r.max,Number(d.fraction)||0);}else if(r&&!r.done)r.done=true;});});
+async function finalNatural(p){
+  await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!document.getElementById('presentationOverlay').dataset.video&&document.querySelector('#tourVideoDialog[open]'));
+  assert.equal(await p.evaluate(()=>window.__vp.runs.at(-1).max),1,'final natural: la vista previa llegó al final');
+  await p.waitForFunction(()=>document.activeElement?.id==='tourVideoGo');
+}
+async function vistaPreviaDetenida(p,T,{touch,keyboard,min,shot}){
+  await registrarVistaPrevia(p);let naturales=0;
+  for(let intento=0;intento<4;intento++){
+    const n=await p.evaluate(()=>window.__vp.runs.length);
+    await pulsar(p,'#tourVideoWatch',{touch,keyboard});
+    await p.waitForFunction(n=>window.__vp.runs.length>n,n);
+    // VISTA_PREVIA_RETRASO_MS reproduce un runner lento: el primer intento espera a que la vista previa termine sola.
+    if(intento===0&&RETRASO){await p.waitForTimeout(RETRASO);}
+    // En la misma tarea en que se comprueba que sigue en marcha, se lee la barra (o se constata que ya terminó).
+    const vp=await (await p.waitForFunction(([re,min])=>{if(!FloorPlanTourVideo.previewing)return {terminada:true};
+      const o=document.getElementById('presentationOverlay'),text=document.getElementById('presentationPreviewText').textContent;const fill=document.querySelector('#presentationPreviewInfo i')?.style.width||'';if(o.dataset.video!=='preview'||!new RegExp(re).test(text)||!(parseFloat(fill)>0))return false; // el avance se mueve
+      const b=document.getElementById('presentationPreviewStop'),r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return {text,stop:b.textContent,video:document.getElementById('presentationVideo').textContent,fill,
+        nav:['presentationPrev','presentationStopPicker','presentationNext','presentationPrepareDelivery'].map(id=>document.getElementById(id).getClientRects().length),
+        stopVisible:r.width>=min&&r.height>=min&&r.left>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&b.contains(hit)};},[T.preview.source,min])).jsonValue();
+    if(vp.terminada){await finalNatural(p);naturales++;continue;}
+    if(intento===0)await shot();
+    assert.equal(vp.stop,T.stop);assert.equal(vp.video,T.video,'«Vídeo» no dice «Grabando» durante la vista previa');assert.deepEqual(vp.nav,[0,0,0,0],'la barra de exploración da paso a la vista previa');
+    assert.ok(vp.stopVisible,'«Detener vista previa» visible, entero y pulsable');assert.match(vp.fill,/^\d+%$/,'la barra muestra el avance');
+    // Detener: toque en el móvil; en el escritorio, el botón (ratón) o Esc (teclado), pulsados en la misma tarea en que
+    // se comprueba que sigue en marcha.
+    if(touch)await p.locator('#presentationPreviewStop').tap({timeout:3000}).catch(()=>{});
+    else await p.evaluate(kb=>{if(!FloorPlanTourVideo.previewing)return;if(kb)document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));else document.getElementById('presentationPreviewStop').click();},keyboard);
+    await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!document.getElementById('presentationOverlay').dataset.video&&window.__vp.runs.at(-1).done);
+    if(await p.evaluate(()=>window.__vp.runs.at(-1).max>=1)){await finalNatural(p);naturales++;continue;}
+    // Detenida por la persona: vuelve la exploración, sin diálogo, y el foco va a «Vídeo».
+    await quieto(p);await p.waitForFunction(()=>document.activeElement?.id==='presentationVideo');
+    return naturales;
+  }
+  assert.fail('la vista previa terminó sola cuatro veces antes de poder detenerla');
+}
+
 const CASES=[['escritorio','es','raton'],['escritorio','en','teclado'],['vertical','es','toque'],['vertical','en','toque'],['horizontal','es','toque'],['horizontal','en','toque']];
 for(const [devId,lang,modo] of CASES)
 test(`Panel de Presentación 3D · ${devId} · ${lang} · ${modo}`,{timeout:420000},async t=>{
@@ -145,18 +191,9 @@ test(`Panel de Presentación 3D · ${devId} · ${lang} · ${modo}`,{timeout:4200
   if(!await cine.isEnabled()){t.diagnostic('OMITIDO sin H.264 (WebCodecs): vista previa no disponible');assert.deepEqual(errors,[]);return;}
   await cine.check();assert.equal(await p.locator('#tourVideoMaqueta').isDisabled(),false,'«De los dibujos a la maqueta» se puede elegir en una planta');
   assert.equal((await p.locator('#tourVideoWatch').innerText()).trim(),T.watch);
-  await pulsar(p,'#tourVideoWatch',{touch,keyboard});
-  await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&document.getElementById('presentationOverlay').dataset.video==='preview');
-  await p.waitForFunction(re=>new RegExp(re).test(document.getElementById('presentationPreviewText').textContent),T.preview.source);
-  const vp=await p.evaluate(()=>({text:document.getElementById('presentationPreviewText').textContent,stop:document.getElementById('presentationPreviewStop').textContent,video:document.getElementById('presentationVideo').textContent,
-    nav:['presentationPrev','presentationStopPicker','presentationNext','presentationPrepareDelivery'].map(id=>document.getElementById(id).getClientRects().length)}));
-  await shot(p,`${tag}-7-vista-previa.png`);
-  assert.equal(vp.stop,T.stop);assert.equal(vp.video,T.video,'«Vídeo» no dice «Grabando» durante la vista previa');assert.deepEqual(vp.nav,[0,0,0,0],'la barra de exploración da paso a la vista previa');
-  assert.equal(await visible(p,'#presentationPreviewStop',min),'ok');
-  // Detener: con el botón (toque o ratón) o con Esc (teclado). Se pulsa en la misma tarea en que se comprueba que sigue en marcha.
-  const parar=()=>p.evaluate(kb=>{if(!FloorPlanTourVideo.previewing)return false;if(kb)document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));else document.getElementById('presentationPreviewStop').click();return true;},keyboard);
-  if(touch&&await p.evaluate(()=>FloorPlanTourVideo.previewing))await p.locator('#presentationPreviewStop').tap().catch(()=>{});else await parar();
-  await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!document.getElementById('presentationOverlay').dataset.video);await quieto(p);
+  const naturales=await vistaPreviaDetenida(p,T,{touch,keyboard,min,shot:()=>shot(p,`${tag}-7-vista-previa.png`)});
+  t.diagnostic(`vista previa detenida por ${keyboard?'Esc':touch?'toque':'botón'} tras ${naturales} final(es) natural(es) comprobado(s)`);
+  if(RETRASO)assert.ok(naturales>=1,'con VISTA_PREVIA_RETRASO_MS el final natural se comprueba antes de detenerla');
   assert.equal(await p.locator('#tourVideoDialog[open]').count(),0,'detenerla devuelve la barra de exploración, sin diálogo encima');
   for(const s of ['#presentationPrev','#presentationStopPicker','#presentationNext','#presentationPrepareDelivery'])assert.equal(await visible(p,s,min),'ok');
   assert.deepEqual((await disposicion(p)).counters.length,1);

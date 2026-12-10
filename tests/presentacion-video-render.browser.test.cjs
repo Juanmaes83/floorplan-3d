@@ -53,6 +53,20 @@ async function pulsarDuranteVistaPrevia(p,sel,touch){
   }
   assert.fail('la vista previa terminó antes de poder pulsar '+sel);
 }
+// Lectura del estado DURANTE la vista previa: si ya terminó sola (runner lento), se comprueba el final natural (vuelve el
+// diálogo con «Grabar recorrido» enfocado) y se relanza; la lectura se hace en la misma tarea que comprueba que sigue.
+const RETRASO=Number(process.env.VISTA_PREVIA_RETRASO_MS)||0,retrasadas=new WeakSet();
+async function durante(p,leer,touch){ // leer: lectura de una sola tarea de la página; null si la vista previa ya no sigue
+  // VISTA_PREVIA_RETRASO_MS reproduce un runner lento: la primera lectura llega cuando la vista previa ya terminó sola.
+  if(RETRASO&&!retrasadas.has(p)){retrasadas.add(p);await p.waitForTimeout(RETRASO);}
+  for(let i=0;i<4;i++){
+    const v=await leer();if(v!==null)return v;
+    await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy&&document.querySelector('#tourVideoDialog[open]'));
+    await p.waitForFunction(()=>document.activeElement?.id==='tourVideoGo');durante.naturales=(durante.naturales||0)+1;
+    await press(p,'#tourVideoWatch',touch);await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
+  }
+  assert.fail('la vista previa terminó sola antes de poder leerla');
+}
 async function verRecorrido(p,touch){
   await press(p,'#presentationVideo',touch);await p.locator('#tourVideoDialog[open]').waitFor();
   const cine=p.locator('#tourVideoDialog input[name=tourVideoMode][value=cine]');
@@ -69,7 +83,7 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   const {ctx,p,errors}=await abrir(dev.viewport,dev.touch);t.after(()=>ctx.close());
   await iniciar(p);const parada=(await estado(p)).stop;
   if(!await verRecorrido(p,dev.touch)){t.diagnostic('OMITIDO sin H.264 (WebCodecs): Cinematográfico no disponible');return;}
-  let s=await estado(p);await shot(p,`${dev.id}-1-viendo.png`);
+  let s=await durante(p,async()=>{const e=await estado(p);return e.previewing?e:null;},dev.touch);await shot(p,`${dev.id}-1-viendo.png`);
   assert.equal(s.label,'Detener vista previa','el botón no dice «Grabando vídeo…» durante la vista previa');
   assert.equal(s.state,'viendo');assert.equal(s.disabled,'false','se puede pulsar para detenerla');
   assert.match(s.detail,/Viendo el recorrido \(vista previa\): no se graba nada/);
@@ -95,7 +109,7 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   // 3) Panel nuevo: durante la vista previa la barra ofrece su progreso y «Detener vista previa» en lugar de «Preparar esta
   //    vista». Detenerla desde la barra vuelve a la presentación (sin reabrir el diálogo) y Render abre la misma parada.
   await press(p,'#tourVideoWatch',dev.touch);await p.waitForFunction(()=>FloorPlanTourVideo.previewing&&FloorPlanPresentationFilm.busy);
-  assert.equal(await p.locator('#presentationPrepareDelivery').isVisible(),false,'durante la vista previa la barra ofrece detenerla, no Render');
+  assert.equal(await durante(p,()=>p.evaluate(()=>FloorPlanTourVideo.previewing?document.getElementById('presentationPrepareDelivery').getClientRects().length>0:null),dev.touch),false,'durante la vista previa la barra ofrece detenerla, no Render');
   await pulsarDuranteVistaPrevia(p,'#presentationPreviewStop',dev.touch);
   await p.waitForFunction(()=>!FloorPlanTourVideo.previewing&&!FloorPlanPresentationFilm.busy);
   assert.equal(await p.locator('#tourVideoDialog[open]').count(),0,'detenida desde la barra, no reabre el diálogo del vídeo');
@@ -110,6 +124,7 @@ test(`Vista previa ≠ grabación, se detiene con el botón y Render la detiene 
   await p.waitForFunction(()=>!document.querySelector('#renderFlowDialog[open]')&&FloorPlanPresentation.active);
   await p.waitForFunction(id=>FloorPlanPresentation.current?.id===id&&document.activeElement?.id==='presentationPrepareDelivery',parada);
   s=await estado(p);assert.equal(s.state==='viendo'||s.state==='grabando',false);assert.equal(s.cjk,false);
+  t.diagnostic(`finales naturales comprobados durante la prueba: ${durante.naturales||0}`);if(RETRASO)assert.ok(durante.naturales>=1,'con VISTA_PREVIA_RETRASO_MS se comprueba el final natural');durante.naturales=0;
   assert.deepEqual(errors,[]);
 });
 
