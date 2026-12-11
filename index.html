@@ -3379,7 +3379,7 @@ function init(){
   // 在父元素上用捕获阶段监听，赶在 OrbitControls 之前关掉它，避免同时旋转镜头
   let fdrag = null;
   host.addEventListener('pointerdown', e => {
-    if (e.target !== cv || !e.isPrimary || anim || opt.mode !== 'orbit' || ui.sel?.kind !== 'furn') return;
+    if (window.FloorPlanPresentation?.guidedReadOnly || e.target !== cv || !e.isPrimary || anim || opt.mode !== 'orbit' || ui.sel?.kind !== 'furn') return;
     const h = pick(e), f = h?.fid === ui.sel.id && getF(h.fid), g = f && groundAt(e.clientX, e.clientY);
     if (!g) return;
     fdrag = {id:f.id, pid:e.pointerId, sx:e.clientX, sy:e.clientY, ox:g.x - f.cx, oy:g.y - f.cy, before:snap(), moved:false};
@@ -3423,7 +3423,7 @@ function init(){
       if (tap){ const h = pick(e); if (h?.door && h.dist < 3.5) toggleDoor(h.door); }   // 漫游时点门开关
       return;
     }
-    if (anim || opt.mode !== 'orbit' || !tap) return;
+    if (window.FloorPlanPresentation?.guidedReadOnly || anim || opt.mode !== 'orbit' || !tap) return;
     const h = pick(e);
     if (h?.door) toggleDoor(h.door);
     else if (h?.fid) window.select({kind:'furn', id:h.fid});
@@ -6168,7 +6168,7 @@ function presentationStoryBegin(stop,view={},kind='plan-reveal'){
   }else{
     const end=presentationStopPose(stop,aspect,view.region),b=stop.bounds;
     const corners=[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]].map(([x,y])=>[wx(x),wz(y)]);
-    narrative=window.FloorPlanPresentationStory.create('plan-reveal',{corners,wallTop,start:planStart,end:{position:end.p.toArray(),target:end.t.toArray(),fov:camera.fov},aspect,region:view.region,startRegion:view.startRegion,base:{near:camera.near,far:camera.far}});
+    narrative=window.FloorPlanPresentationStory.create('plan-reveal',{corners,wallTop,start:view.fitPlan?null:planStart,end:{position:end.p.toArray(),target:end.t.toArray(),fov:camera.fov},aspect,region:view.region,startRegion:view.startRegion,base:{near:camera.near,far:camera.far}});
   }
   storyRun={kind,stopId:stop.id,stop,saved,narrative,state:null,arch:null,sectionCut,section,elevation,axon,visit,living};
   orbit.enabled=false;
