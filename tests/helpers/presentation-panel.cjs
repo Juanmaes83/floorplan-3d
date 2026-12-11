@@ -25,4 +25,10 @@ async function tap(page,target){const loc=await reveal(page,target);await loc.ta
 const stop=(page,i)=>click(page,page.locator('.presentation-stops button').nth(i));
 // Cierra «Más» o la lista si están abiertos (Escape, como el teclado del profesional).
 async function closeMenus(page){if(await page.locator('#presentationOverlay[data-menu="more"],#presentationOverlay[data-menu="stops"]').count())await page.keyboard.press('Escape');}
-module.exports={reveal,click,tap,stop,closeMenus};
+// Keep the full evidence image, and measure only the 3D scene without overlay pixels.
+async function sceneScreenshot(page,path){
+  const canvas=page.locator('#view3d canvas');
+  await canvas.screenshot({path});
+  return canvas.screenshot({style:'#presentationOverlay, #presentationOverlay * {visibility:hidden!important}'});
+}
+module.exports={reveal,click,tap,stop,closeMenus,sceneScreenshot};

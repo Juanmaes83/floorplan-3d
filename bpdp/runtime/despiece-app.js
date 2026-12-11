@@ -223,5 +223,5 @@ export function mountDespiece(shell, S, { onBack }) {
   shell.watch(legend); const offLayout = shell.onLayout(fitUI); fitUI();
   return { get state() { return { scope: st.scope ? st.scope.roomId : null, intent: st.intent, A: st.A, playing: st.playing, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, rate: st.rate, dir: st.dir, selected: st.selected, sys: st.sys, freeCam: st.freeCam, style: st.style }; },
     setIntent, makeVideo, makeSheet, buildSheet, buildVideo, filmApply, animateTo, setScope: roomId => AL.set(roomId), get rooms() { return AL.rooms; }, get scope() { return st.scope; }, DUR, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
-    unmount() { offLayout(); stopFilm(); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); legend.remove(); } };
+    unmount() { AL.dispose(); offLayout(); stopFilm(); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); legend.remove(); } };
 }

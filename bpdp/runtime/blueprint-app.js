@@ -372,6 +372,6 @@ export function mountBlueprint(shell, S, { onBack }) {
   const offLayout = shell.onLayout(fitUI); fitUI();
   const api = { get state() { return { ...st, film: st.film ? { t: st.film.t, playing: st.film.playing } : null, annotations: shell.state.annotations || 0 }; }, setIntent, makeVideo, makeSheet, buildSheet, buildVideo, dims: dimsFor, bp, filmApply, FILM, TOTAL, get firma() { return FIRMA; }, get heroBoxes() { return titles.last; },
     setView(v, o = {}) { Object.assign(st, o); st.view = v; applyView(false); }, setScope: roomId => AL.set(roomId), get rooms() { return AL.rooms; }, select(key) { st.selected = key; S.setSelected(key); openPanel('inspect'); },
-    unmount() { offLayout(); stopFilm(false); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); catcher.remove(); } };
+    unmount() { AL.dispose(); offLayout(); stopFilm(false); titles.remove(); window.removeEventListener('keydown', onKey, true); shell.app.removeEventListener('click', onClick); shell.app.removeEventListener('input', onInput); catcher.remove(); } };
   return api;
 }

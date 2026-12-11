@@ -41,7 +41,9 @@ export function montarAlcance(shell, S, { onChange } = {}) {
   const place = () => { const acts = shell.top.querySelector('.acts'); const target = phone.matches && acts ? acts : shell.dock;
     if (wrap.parentElement !== target) { const f = document.activeElement === sel; target.prepend(wrap); if (f) sel.focus({ preventScroll: true }); } };
   const sel = wrap.querySelector('select');
-  place(); phone.addEventListener?.('change', place);
+  const listeners = new AbortController();
+  place();
+  phone.addEventListener?.('change', place, { signal: listeners.signal });
   let actual = null;
   function set(roomId) {
     const x = rooms.find(y => y.r.id === roomId);
@@ -50,8 +52,9 @@ export function montarAlcance(shell, S, { onChange } = {}) {
     wrap.dataset.scope = actual ? 'room' : 'project';
     onChange?.(actual); return actual;
   }
-  sel.addEventListener('change', () => set(sel.value || null));
-  return { el: wrap, select: sel, set, get actual() { return actual; }, rooms: rooms.map(x => ({ id: x.r.id, nombre: x.nombre, levelId: x.planta })) };
+  sel.addEventListener('change', () => set(sel.value || null), { signal: listeners.signal });
+  const dispose = () => { listeners.abort(); wrap.remove(); };
+  return { el: wrap, select: sel, set, dispose, get actual() { return actual; }, rooms: rooms.map(x => ({ id: x.r.id, nombre: x.nombre, levelId: x.planta })) };
 }
 
 /** Sufijo legible para títulos, rótulos y nombres de archivo. */
