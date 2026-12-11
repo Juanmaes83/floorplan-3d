@@ -1,0 +1,58 @@
+TAP version 13
+# [diag C2-F +0s] paso: abrir el proyecto de ejemplo
+# [diag C2-F +1s] paso: vista 3D y Render
+# [diag C2-F +24s] paso: 1 · Dormitorio principal y captura
+# [diag C2-F +27s] paso: 1 · abrir Imagen con IA
+# [diag C2-F +27s] paso: 1 · cambiar la revisión y confirmar el envío
+# [diag C2-F +28s] paso: actualizar la vista a la revisión vigente
+# [diag C2-F +30s] muestra: {"s":30,"paso":"actualizar la vista a la revisión vigente","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":true,"busy":true,"restoring":false,"mode":"editor","origin":"viewer","selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.","resultados":0},"dialogos":["renderFlowDialog"]}
+# [diag C2-F +38s] paso: 2 · Dormitorio principal y captura
+# [diag C2-F +42s] paso: 2 · abrir Imagen con IA
+# [diag C2-F +42s] paso: 2 · envío con respuesta retenida
+# [diag C2-F +42s] paso: 2 · cambiar la revisión y soltar la respuesta
+# [diag C2-F +43s] paso: actualizar la vista a la revisión vigente
+# [diag C2-F +53s] paso: 3 · Dormitorio principal y captura
+# [diag C2-F +56s] paso: 3 · abrir Imagen con IA
+# [diag C2-F +56s] paso: 3 · copiar el proyecto y confirmar el envío
+# [diag C2-F +57s] paso: 3 · volver y cerrar Render
+# [diag C2-F +60s] muestra: {"s":60,"paso":"3 · volver y cerrar Render","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.","resultados":0},"dialogos":[]}
+# RFLOG [[6749,"renderFlowDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at open (http://127.0.0.1:39229/js/render-flow-ui.js:144:190)"],[27178,"renderFlowDialog","close",true,"viewer","    at go.onclick (http://127.0.0.1:39229/js/render-flow-ui.js:367:59)"],[27188,"aiRenderDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at Object.open (http://127.0.0.1:39229/js/ai-render-ui.js:78:213)"],[27200,"renderFlowDialog","EVENT close",false,"viewer","false"],[27776,"aiRenderDialog","close",true,"viewer","    at close.onclick (http://127.0.0.1:39229/js/ai-render-ui.js:81:135)"],[27787,"aiRenderDialog","EVENT close",false,"viewer","false"],[27787,"renderFlowDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at ai.addEventListener.once (http://127.0.0.1:39229/js/render-flow-ui.js:445:78)"],[41943,"renderFlowDialog","close",true,"viewer","    at go.onclick (http://127.0.0.1:39229/js/render-flow-ui.js:367:59)"],[41957,"aiRenderDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at Object.open (http://127.0.0.1:39229/js/ai-render-ui.js:78:213)"],[41967,"renderFlowDialog","EVENT close",false,"viewer","false"],[42591,"aiRenderDialog","close",true,"viewer","    at close.onclick (http://127.0.0.1:39229/js/ai-render-ui.js:81:135)"],[42601,"aiRenderDialog","EVENT close",false,"viewer","false"],[42602,"renderFlowDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at ai.addEventListener.once (http://127.0.0.1:39229/js/render-flow-ui.js:445:78)"],[55910,"renderFlowDialog","close",true,"viewer","    at go.onclick (http://127.0.0.1:39229/js/render-flow-ui.js:367:59)"],[55923,"aiRenderDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at Object.open (http://127.0.0.1:39229/js/ai-render-ui.js:78:213)"],[55934,"renderFlowDialog","EVENT close",false,"viewer","false"],[56577,"aiRenderDialog","close",true,"viewer","    at close.onclick (http://127.0.0.1:39229/js/ai-render-ui.js:81:135)"],[56589,"aiRenderDialog","EVENT close",false,"viewer","false"],[56590,"renderFlowDialog","showModal",false,"viewer","    at HTMLDialogElement.<computed> [as showModal] (http://127.0.0.1:39229/js/perla-return.js:19:134) |     at ai.addEventListener.once (http://127.0.0.1:39229/js/render-flow-ui.js:445:78)"],[56655,"renderFlowDialog","EVENT close",false,"viewer","true"],[56656,"restored","{\\"moved\\":true}"]]
+# Subtest: C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+not ok 1 - C2-F · Imagen con IA: abrir no pide nada; la vigencia se comprueba al confirmar el envío y al recibir la respuesta (revisión y proyecto)
+  ---
+  duration_ms: 77326.16762
+  type: 'test'
+  location: '<repo>/tests/zz-debug-c2f.browser.test.cjs:320:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + 'TIMEOUT'
+    - {
+    -   moved: true
+    - }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    moved: true
+  actual: 'TIMEOUT'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (<repo>/tests/zz-debug-c2f.browser.test.cjs:355:226)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# diag C2-F · último paso: 3 · volver y cerrar Render · 77 s
+# diag C2-F · estado final: {"s":77,"paso":"3 · volver y cerrar Render","visible":"visible","video":{"abierto":false,"estado":"","grabando":false,"inicio":false,"reproductor":false,"filmOcupado":false,"resultado":null},"render":{"open":false,"busy":false,"restoring":false,"mode":null,"origin":null,"selected":"Dormitorio principal","stale":false},"ia":{"abierto":false,"estado":"La vista ya no corresponde al proyecto abierto (cambió la revisión, la planta o el proyecto, o hay una captura más reciente): no se ha enviado nada. Vuelve a capturar la vista en Render.","resultados":0},"dialogos":[]}
+# diag C2-F · errores de página 0 · errores de consola 0
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82489.468441

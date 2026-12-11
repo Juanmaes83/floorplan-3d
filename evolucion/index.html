@@ -275,7 +275,7 @@ document.addEventListener('DOMContentLoaded',()=>document.getElementById('demoHe
         <div class="actions"><button type="button" class="btn primary" id="videoDownload" hidden>Descargar vídeo</button>
           <button type="button" class="btn" id="docDownload" hidden>Descargar presentación (.html)</button><button type="button" class="btn pro-only" id="manifestDownload" hidden>Descargar manifiesto (.json)</button></div>
         <p class="meta-line" id="docMeta"></p>
-        <iframe id="clientPreview" title="Vista previa de la presentación para el cliente" sandbox="" hidden></iframe>
+        <iframe id="clientPreview" title="Vista previa de la presentación para el cliente" sandbox="allow-scripts" hidden></iframe>
         <details class="more" id="resultMore"><summary>Compartir e historial</summary>
         <p class="hint">Producto 1: el vídeo descargado se envía por correo o mensajería, sin servicios externos. Producto 2: una presentación de solo lectura (vídeo, fases, fechas, presupuesto autorizado y advertencias). La URL de esta Preview no es un enlace para clientes.</p>
         <p class="hint">Entregas generadas en esta sesión (no se borran al cambiar de proyecto; los archivos descargados no cambian):</p><ol class="history" id="deliveryHistory" aria-label="Historial de entregas"></ol>

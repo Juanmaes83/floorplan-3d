@@ -1,0 +1,157 @@
+== node --test tests/construction-delivery-core.test.cjs
+TAP version 13
+# Subtest: cost policy: costs only when project, plan and budget agree; null stays unknown; never "spent"
+ok 1 - cost policy: costs only when project, plan and budget agree; null stays unknown; never "spent"
+  ---
+  duration_ms: 38.473625
+  type: 'test'
+  ...
+# Subtest: cost policy blocks a foreign plan, a foreign budget, a building and double counting
+ok 2 - cost policy blocks a foreign plan, a foreign budget, a building and double counting
+  ---
+  duration_ms: 24.891474
+  type: 'test'
+  ...
+# Subtest: storyboard: opening, timeline over whole plan days, closing; deterministic and bounded
+ok 3 - storyboard: opening, timeline over whole plan days, closing; deterministic and bounded
+  ---
+  duration_ms: 6.418465
+  type: 'test'
+  ...
+# Subtest: overlay texts come from the plan and the cost policy
+ok 4 - overlay texts come from the plan and the cost policy
+  ---
+  duration_ms: 7.105667
+  type: 'test'
+  ...
+# Subtest: brand: FloorPlanBrand snapshot, re-validated, contact filtered to the fields explicitly included
+ok 5 - brand: FloorPlanBrand snapshot, re-validated, contact filtered to the fields explicitly included
+  ---
+  duration_ms: 1.495861
+  type: 'test'
+  ...
+# Subtest: manifest is frozen; later brand or project changes never alter an existing delivery
+ok 6 - manifest is frozen; later brand or project changes never alter an existing delivery
+  ---
+  duration_ms: 18.38993
+  type: 'test'
+  ...
+# Subtest: client document: read-only, api/view-compatible, no editable project, honest notices
+ok 7 - client document: read-only, api/view-compatible, no editable project, honest notices
+  ---
+  duration_ms: 8.28814
+  type: 'test'
+  ...
+# Subtest: publish errors map the real api/share responses; endpoints are absolute
+ok 8 - publish errors map the real api/share responses; endpoints are absolute
+  ---
+  duration_ms: 0.218618
+  type: 'test'
+  ...
+# Subtest: client milestones point at the indexed storyboard, are static without a video, and run under a fixed CSP hash
+ok 9 - client milestones point at the indexed storyboard, are static without a video, and run under a fixed CSP hash
+  ---
+  duration_ms: 7.391392
+  type: 'test'
+  ...
+# Subtest: milestones · each mark lands on the FIRST verifiable frame of its date at 25 and 30 fps
+ok 10 - milestones · each mark lands on the FIRST verifiable frame of its date at 25 and 30 fps
+  ---
+  duration_ms: 5.426873
+  type: 'test'
+  ...
+# Subtest: milestones · simultaneous phases are ONE milestone naming them; idle interval keeps the previous milestone
+ok 11 - milestones · simultaneous phases are ONE milestone naming them; idle interval keeps the previous milestone
+  ---
+  duration_ms: 8.026738
+  type: 'test'
+  ...
+# Subtest: milestones · one-day plan and short plans show only the milestones that exist; the last is the planned completion
+ok 12 - milestones · one-day plan and short plans show only the milestones that exist; the last is the planned completion
+  ---
+  duration_ms: 4.662906
+  type: 'test'
+  ...
+# Subtest: milestones · output without a syncable video keeps the readable timeline and the plan; partial sync links only verified marks
+ok 13 - milestones · output without a syncable video keeps the readable timeline and the plan; partial sync links only verified marks
+  ---
+  duration_ms: 7.053303
+  type: 'test'
+  ...
+# Subtest: MP4 muxer writes an indexed file whose declared duration equals its sample table
+ok 14 - MP4 muxer writes an indexed file whose declared duration equals its sample table
+  ---
+  duration_ms: 1.696257
+  type: 'test'
+  ...
+# Subtest: S1 manifest 0.2.0: carries the dossier identity and only the territory text its export policy allows
+ok 15 - S1 manifest 0.2.0: carries the dossier identity and only the territory text its export policy allows
+  ---
+  duration_ms: 49.36466
+  type: 'test'
+  ...
+# Subtest: every amount shown to the client says «sin IVA» (allocations are net C1-C4 amounts)
+ok 16 - every amount shown to the client says «sin IVA» (allocations are net C1-C4 amounts)
+  ---
+  duration_ms: 5.495221
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 267.078093
+rc=0
+
+== node --test tests/ft3d-8-delivery.browser.test.cjs (QA_SHOTS)
+TAP version 13
+# Subtest: desktop · brand, real video, download, playback of the downloaded file, client document
+ok 1 - desktop · brand, real video, download, playback of the downloaded file, client document
+  ---
+  duration_ms: 180390.907519
+  type: 'test'
+  ...
+# Subtest: cancel, frozen delivery after a brand change, foreign plan and over-limit video
+ok 2 - cancel, frozen delivery after a brand change, foreign plan and over-limit video
+  ---
+  duration_ms: 4917.774833
+  type: 'test'
+  ...
+# Subtest: publication through the existing /api/share contract (mocked): consent, errors, routes, CSP, no token leak
+ok 3 - publication through the existing /api/share contract (mocked): consent, errors, routes, CSP, no token leak
+  ---
+  duration_ms: 2181.903312
+  type: 'test'
+  ...
+# Subtest: second project with a different geometry (B): video without costs, plays back
+ok 4 - second project with a different geometry (B): video without costs, plays back
+  ---
+  duration_ms: 150649.161914
+  type: 'test'
+  ...
+# Subtest: mobile 390x844 · delivery steps usable without horizontal scroll
+ok 5 - mobile 390x844 · delivery steps usable without horizontal scroll
+  ---
+  duration_ms: 1780.25185
+  type: 'test'
+  ...
+# Subtest: fallback without WebCodecs H.264 is announced honestly (real-time MediaRecorder, may not be seekable)
+ok 6 - fallback without WebCodecs H.264 is announced honestly (real-time MediaRecorder, may not be seekable)
+  ---
+  duration_ms: 42828.299042
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 383002.793957
+rc=0

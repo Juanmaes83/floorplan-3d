@@ -1,0 +1,33 @@
+TAP version 13
+# ANTES captura1 cap1-mx9o7scw captura2 cap2-mx9o7ul1 casillas marcadas 7 aprobar deshabilitado false
+# Subtest: G7-3 antes · recaptura
+not ok 1 - G7-3 antes · recaptura
+  ---
+  duration_ms: 16619.836569
+  type: 'test'
+  location: 'tests/zz-g7-3-antes.browser.test.cjs:45:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    recapturar debe dejar pendientes las comprobaciones
+    
+    7 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 7
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (tests/zz-g7-3-antes.browser.test.cjs:53:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16923.881021

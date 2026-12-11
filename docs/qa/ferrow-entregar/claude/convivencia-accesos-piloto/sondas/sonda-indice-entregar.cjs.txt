@@ -1,0 +1,22 @@
+// Sonda de convivencia: índice de Entregar en el árbol combinado (Ferrow + accesos piloto). Uso: node sonda.cjs RAIZ SALIDA
+const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
+const root=path.resolve(process.argv[2]),OUT=path.resolve(process.argv[3]);
+const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.mp4':'video/mp4','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+const CJK=/[\u3400-\u9fff\uf900-\ufaff]/;
+(async()=>{await fs.mkdir(OUT,{recursive:true});
+ const server=createServer(async(req,res)=>{try{const p=decodeURIComponent(new URL(req.url,'http://l').pathname),f=path.resolve(root,'.'+(p==='/'?'/index.html':p));if(!f.startsWith(root+path.sep))throw 0;res.setHeader('Content-Type',types[path.extname(f)]||'application/octet-stream');res.end(await fs.readFile(f));}catch{res.statusCode=404;res.end();}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;
+ const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--no-sandbox','--enable-unsafe-swiftshader']});const out=[];
+ for(const vp of [{width:1440,height:900},{width:390,height:844}])for(const lang of ['es','en']){
+  const m=vp.width<1100,ctx=await browser.newContext({viewport:vp,isMobile:m,hasTouch:m}),page=await ctx.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',r=>{const u=r.request().url();return u.startsWith(url)||u.startsWith('blob:')||u.startsWith('data:')?r.continue():r.abort();});
+  await page.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
+  await page.goto(url);if(lang==='en')await page.evaluate(()=>window.setLang?.('en'));
+  await page.locator('#welcomeExample').click();await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');
+  await page.locator('#workArea-deliver').click();await page.waitForTimeout(1500);
+  const r=await page.evaluate(()=>{const ws=document.querySelector('#professionalWorkspace');const cards=[...ws.querySelectorAll('[data-entrega-code]')].map(c=>({code:c.dataset.entregaCode,module:c.dataset.module||null,title:(c.querySelector('h3,h4,.perla-card-title,strong')?.textContent||'').trim().slice(0,60)}));
+   return {cards,pelicula:!!document.querySelector('#peliculaEfectosCard'),villa:!!document.querySelector('[data-route="villa-linde"]'),gestos:!!ws.querySelector('[data-entrega-code="P11"]'),cjk:/[\u3400-\u9fff\uf900-\ufaff]/.test(document.body.innerText),hScroll:document.documentElement.scrollWidth>innerWidth+1};});
+  const shot=path.join(OUT,`indice-entregar-${vp.width}-${lang}.png`);await page.screenshot({path:shot,fullPage:true});
+  out.push({viewport:`${vp.width}x${vp.height}`,lang,...r,errors});await ctx.close();}
+ await browser.close();server.close();console.log(JSON.stringify(out,null,1));})().catch(e=>{console.error(e);process.exit(1);});

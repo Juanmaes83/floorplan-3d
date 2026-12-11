@@ -1,0 +1,22 @@
+[
+ {
+  "viewport": 1440,
+  "fichas": [
+   "P12 Ejemplo Películas del proyecto Ver del mapa al 3D Ver detalles Desde el paisaje · del mapa al 3D, Maqueta abierta y Pieza a pieza. Revis",
+   "P11 Presentación con gestos Preparar la presentación Ver detalles Tu cliente despliega el plano con un gesto y pasa al 3D de la misma vivien",
+   "P13 Ejemplo Chalet de ejemplo · Villa Linde Abrir copia del chalet Ver detalles Villa Linde · prepara la entrega de un chalet de dos plantas"
+  ],
+  "cjk": false,
+  "errors": []
+ },
+ {
+  "viewport": 390,
+  "fichas": [
+   "P12 Ejemplo Películas del proyecto Ver del mapa al 3D Ver detalles Revisión activa: Proyecto de ejemplo · 1 planta(s)",
+   "P11 Presentación con gestos Preparar la presentación Ver detalles Gesture Labs V2 · En ensayo",
+   "P13 Ejemplo Chalet de ejemplo · Villa Linde Abrir copia del chalet Ver detalles Proyecto de ejemplo · 2 plantas"
+  ],
+  "cjk": false,
+  "errors": []
+ }
+]

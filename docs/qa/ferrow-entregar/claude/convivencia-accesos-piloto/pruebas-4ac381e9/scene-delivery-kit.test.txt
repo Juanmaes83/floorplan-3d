@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: M03 · rooms file: geometry, floor colour and the VISIBLE name only (never the stored raw name)
+ok 1 - M03 · rooms file: geometry, floor colour and the VISIBLE name only (never the stored raw name)
+  ---
+  duration_ms: 2.094183
+  type: 'test'
+  ...
+# Subtest: M03 · complete kit: every file fingerprinted, launchers and review path declared, ES/EN/ZH instructions
+ok 2 - M03 · complete kit: every file fingerprinted, launchers and review path declared, ES/EN/ZH instructions
+  ---
+  duration_ms: 8.732702
+  type: 'test'
+  ...
+# Subtest: M03 · an incomplete kit is never shipped half: no kit files, the README says so, the scene still works
+ok 3 - M03 · an incomplete kit is never shipped half: no kit files, the README says so, the scene still works
+  ---
+  duration_ms: 1.202365
+  type: 'test'
+  ...
+# Subtest: M03 · the kit sources are the repository files and keep their recognisable headers
+ok 4 - M03 · the kit sources are the repository files and keep their recognisable headers
+  ---
+  duration_ms: 0.885359
+  type: 'test'
+  ...
+# Subtest: M03 · the Windows launchers use CRLF line endings (cmd.exe labels and goto need them)
+ok 5 - M03 · the Windows launchers use CRLF line endings (cmd.exe labels and goto need them)
+  ---
+  duration_ms: 0.264949
+  type: 'test'
+  ...
+# Subtest: M03 · licence (owner decision): only the three bpy scripts are GPL-3.0-or-later, with notice and full text; launchers and data are not
+ok 6 - M03 · licence (owner decision): only the three bpy scripts are GPL-3.0-or-later, with notice and full text; launchers and data are not
+  ---
+  duration_ms: 0.372011
+  type: 'test'
+  ...
+# Subtest: 1.3.0 · entrada del modelo: el ejemplo de RUBIK marca opn_door-5; centro en el hueco y sentido hacia el lado sin estancia
+ok 7 - 1.3.0 · entrada del modelo: el ejemplo de RUBIK marca opn_door-5; centro en el hueco y sentido hacia el lado sin estancia
+  ---
+  duration_ms: 0.822031
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.93741

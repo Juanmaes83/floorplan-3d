@@ -19,22 +19,67 @@
  const globalControls=['welcomeBtn','projectsBtn','langBtn','fullscreen'];for(const id of globalControls)document.getElementById(id)?.classList.add('professional-global-control');
  // The editor behind a work area is inert and its 3D view stops drawing until the area closes.
  function setInert(value){for(const n of document.querySelectorAll('.app>aside,#stage,#guideBar,.mobile-bar,#fab'))n.inert=value;window.View3D?.setSuspended?.(value);}
- function finish(){if(area==='deliver')section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));section.hidden=true;setInert(false);document.body.classList.remove('professional-area');area='design';for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k==='design'?'page':'false');}
+ function finish(){leaveContext();if(area==='deliver')section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));section.hidden=true;setInert(false);document.body.classList.remove('professional-area');area='design';for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k==='design'?'page':'false');}
  function close(){if(window.FloorPlanProjectViews?.status()==='busy'){toast(tx('Espera a que terminen de prepararse las vistas: se está usando la vista 3D.','Wait until the views are prepared: the 3D view is in use.','请等待视图准备完成：三维视图正在使用中。'),4000);return;}finish();(returnTo?.isConnected?returnTo:buttons.design).focus();}
  async function run(fn){try{await fn();}catch(e){toast(e.message,6000);}}
  // Existing dialogs stay the only implementation. Their native close returns to this area and its initiating card.
  // Restaura la posición de Entregar tras repintar: las fichas que se montan de forma asíncrona hacen la página más corta
  // durante unos fotogramas y el navegador recortaría el desplazamiento. Se insiste hasta ~1 s y se cede en cuanto la persona
  // desplaza, toca o pulsa una tecla.
- function restoreScroll(y){let n=0,stop=false;const quit=()=>{stop=true;};for(const e of ['wheel','touchstart','keydown','pointerdown'])section.addEventListener(e,quit,{once:true,passive:true});
-  const step=()=>{if(stop||section.hidden||++n>60)return;if(Math.abs(section.scrollTop-y)>2&&section.scrollHeight-section.clientHeight>=y-2)section.scrollTop=y;if(Math.abs(section.scrollTop-y)>2||n<6)requestAnimationFrame(step);};section.scrollTop=y;requestAnimationFrame(step);}
- async function launch(fn){const focus=document.activeElement,y=section.scrollTop;const wasOpen=new Set(document.querySelectorAll('dialog[open]'));await run(fn);const dialog=[...document.querySelectorAll('dialog[open]')].find(d=>!wasOpen.has(d));if(dialog)dialog.addEventListener('close',()=>{if(!section.hidden){if(imagesScreen)renderImages(false);else render(false);
+ // Destino de la última vuelta de una ficha: si se reabre enseguida (mientras aún se restaura), launch() lo usa como posición de
+ // retorno en lugar de la intermedia. Sólo vale para la MISMA ruta, en la MISMA visita al área y en el MISMO proyecto: cambiar de
+ // área (o salir del espacio de trabajo) o de proyecto lo invalida y detiene la restauración en curso. También se olvida si la
+ // persona desplaza la página (rueda, arrastre o teclas de desplazamiento).
+ let lastReturn=null,visit=0;
+ const here=route=>({route,area,visit,entry:app.entryId,project:app.project?.id});
+ const sameContext=(a,b)=>!!a&&!!b&&a.route===b.route&&a.area===b.area&&a.visit===b.visit&&a.entry===b.entry&&a.project===b.project;
+ const leftContext=c=>c.visit!==visit||c.area!==area||c.entry!==app.entryId||c.project!==app.project?.id;
+ function leaveContext(){visit++;lastReturn=null;}
+ const atScroll=y=>Math.abs(section.scrollTop-y)<=2;
+ const canRestore=y=>section.scrollHeight-section.clientHeight>=y-2;
+ function returnScroll(ctx){const mark=lastReturn;
+  if(!mark||performance.now()-mark.t>=2500||!sameContext(mark.ctx,ctx))return section.scrollTop;
+  // Una barra de desplazamiento nativa puede mover el área sin emitir rueda, toque ni tecla.
+  const reopeningP11=ctx.route==='gesture-presentation'&&window.RubikGestureLab?.restoring;
+  return reopeningP11||!mark.reached||!canRestore(mark.y)?mark.y:section.scrollTop;
+ }
+ function restoreScroll(y,ctx){const mark={y,t:performance.now(),ctx,reached:false};lastReturn=mark;const forget=e=>{if(e.type!=='keydown'||/^(Page|Arrow|Home$|End$| $)/.test(e.key)){if(lastReturn===mark)lastReturn=null;}};
+  for(const e of ['wheel','touchmove','keydown'])section.addEventListener(e,forget,{passive:true});setTimeout(()=>{for(const e of ['wheel','touchmove','keydown'])section.removeEventListener(e,forget);},2600);
+  let n=0,stop=false;const quit=()=>{stop=true;};for(const e of ['wheel','touchstart','keydown','pointerdown'])section.addEventListener(e,quit,{once:true,passive:true});
+  const step=()=>{
+   if(stop||section.hidden||lastReturn!==mark||leftContext(ctx)||++n>60)return;
+   if(!atScroll(y)&&canRestore(y)){
+    section.scrollTop=y;
+   }
+   mark.reached=atScroll(y);
+   if(!mark.reached||n<6)requestAnimationFrame(step);
+  };
+  section.scrollTop=y;mark.reached=atScroll(y);requestAnimationFrame(step);
+ }
+ async function launch(fn,id){const ctx=here(id),y=returnScroll(ctx);const wasOpen=new Set(document.querySelectorAll('dialog[open]'));await run(fn);const dialog=[...document.querySelectorAll('dialog[open]')].find(d=>!wasOpen.has(d));if(dialog)dialog.addEventListener('close',()=>{if(!section.hidden){if(imagesScreen)renderImages(false);else render(false);
    // Volver a Entregar con la MISMA posición: se repinta, se restaura el desplazamiento y el foco vuelve sin mover la vista.
-   restoreScroll(y);const sel='[data-route="'+focus.dataset.route+'"]',next=section.querySelector(sel);if(next){next.focus({preventScroll:true});restoreScroll(y);return;}
+   // Si mientras tanto cambió el contexto (otra área u otro proyecto), esa posición ya no corresponde: sólo vuelve el foco.
+   const keep=!leftContext(ctx);if(keep)restoreScroll(y,ctx);const sel='[data-route="'+id+'"]',next=section.querySelector(sel);if(next){next.focus({preventScroll:!keep});if(keep)restoreScroll(y,ctx);return;}
    // D-08: some routes (Plan de obra, Evolución) are added by cards that render asynchronously: focus returns to them as soon as they exist.
    const title=document.querySelector('#professionalTitle');title?.focus();const mo=new MutationObserver(()=>{const n=section.querySelector(sel);if(n){mo.disconnect();if(document.activeElement===title||document.activeElement===document.body)n.focus();}});
    mo.observe(section,{childList:true,subtree:true});setTimeout(()=>mo.disconnect(),2000);}},{once:true});}
- const route=(parent,label,id,fn,primary=false)=>{const b=button(label,parent,()=>launch(fn),primary);b.dataset.route=id;return b;};
+ const route=(parent,label,id,fn,primary=false)=>{const b=button(label,parent,()=>launch(fn,id),primary);b.dataset.route=id;return b;};
+ let openingVilla=false;
+ async function openVillaExample(){
+  if(openingVilla)return;
+  openingVilla=true;
+  const ctx=here('villa-linde'),operation=app.beginFileImport();
+  try{
+   const response=await fetch('assets/delivery/examples/villa-linde.json');
+   if(!response.ok)throw new Error('Villa Linde');
+   const data=await response.blob();
+   if(leftContext(ctx)||!app.fileImportCurrent(operation))return;
+   const file=new File([data],'villa-linde.json',{type:'application/json'});
+   if(await app.importProjectFile(file,{transaction:operation}))open('deliver');
+  }catch{
+   toast(tx('No se pudo abrir la copia de Villa Linde. Vuelve a pulsar para reintentar.','The Villa Linde copy could not open. Select it again to retry.','无法打开 Villa Linde 副本，请重试。'),6000);
+  }finally{openingVilla=false;}
+ }
  const site=()=>window.FloorPlanBuildingUI?.site||app.project.site||{};
  const sources=()=>window.FloorPlanBuildingUI?.presentationSources?.();
  const metrics=()=>{const s=sources();return FloorPlanSurfaceMetrics.home(s?{levels:s.levels.map(l=>({id:l.levelId,name:l.name,order:l.order,project:l.project}))}:app.project);};
@@ -84,7 +129,7 @@
     Entregar: firma → lo que recibirá tu cliente → índice (con códigos y recuentos) → Recorrido de obra → cinco fases.
     Mi estudio: identidad → más ajustes → personalización HERO → cinco fases («Tu marca en RUBIK»). */
  const INDICE=()=>[['documentation',null,[['surface-sheet','D1'],['sheet','D2'],['dossier','D3'],['economic-dossier','D4'],['e3-entregas','D5']]],
-  ['experience',null,[['presentation','P1'],['images','P2'],['client-3d','P3'],['construction-delivery','P4'],['moodboard','P5'],['studio-hero-acceso','P6'],['client-file','P7'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['story-layers','P10']]],
+  ['experience',null,[['presentation','P1'],['pelicula-efectos','P12'],['gesture-presentation','P11'],['villa-linde','P13'],['images','P2'],['client-3d','P3'],['construction-delivery','P4'],['moodboard','P5'],['studio-hero-acceso','P6'],['client-file','P7'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['story-layers','P10']]],
   ['coordination',null,[['budget','S1'],['review','S2']]],
   ['tools',tx('Herramientas de trabajo (no son para el cliente)','Working tools (not for the client)','工作工具（不交给客户）'),[['blender-scene','T1'],['compare','T2']]]];
  const moduleOf=c=>c.dataset.compareState!==undefined?'compare':c.dataset.module;
@@ -102,7 +147,9 @@
   if(!g){g=el('section',undefined,parent,cls);g.dataset.group=key;const h=el('h2',title,g);h.id='delivery-group-'+key;g.setAttribute('aria-labelledby',h.id);el('div',undefined,g,'professional-group-items');}
   return g;}
  // Encadres y orden de la maqueta PERLA V3, c96888ac. Los estados y acciones viven en las fichas del producto.
- const perlaCovers={"D1":{"images":["d1-ficha.jpg"],"document":true,"sample":false},"D2":{"images":["d2-lamina.jpg"],"document":true,"sample":false},"D3":{"images":["d3-dossier.jpg"],"document":true,"sample":false},"D4":{"images":[],"document":false,"sample":false},"D5":{"images":["d5-entregables.jpg"],"document":true,"sample":false},"P1":{"images":["vista-general.jpg"],"document":false,"sample":false},"P2":{"images":["vista-salon.jpg","vista-dormitorio-principal.jpg","vista-dormitorio-infantil.jpg"],"document":false,"sample":false},"P3":{"images":["fase-recorrer.jpg"],"document":false,"sample":false},"P4":{"images":["demo-evolucion.jpg"],"document":false,"sample":true},"P5":{"images":["p5-material-board.jpg"],"document":true,"sample":false},"P6":{"images":["fase-hero.jpg"],"document":false,"sample":true},"P7":{"images":["p7-archivo-cliente.jpg"],"document":true,"sample":false},"P10":{"images":["p10-historia.jpg"],"document":false,"sample":false},"S1":{"images":["s1-presupuesto.jpg"],"document":true,"sample":false},"S2":{"images":["s2-observaciones.jpg"],"document":true,"sample":false},"T1":{"images":["t1-render-cycles.jpg"],"document":false,"sample":false},"T2":{"images":["vista-general.jpg"],"document":false,"sample":false}};
+ const perlaCovers={"D1":{"images":["d1-ficha.jpg"],"document":true,"sample":false},"D2":{"images":["d2-lamina.jpg"],"document":true,"sample":false},"D3":{"images":["d3-dossier.jpg"],"document":true,"sample":false},"D4":{"images":[],"document":false,"sample":false},"D5":{"images":["d5-entregables.jpg"],"document":true,"sample":false},"P1":{"images":["vista-general.jpg"],"document":false,"sample":false},"P2":{"images":["vista-salon.jpg","vista-dormitorio-principal.jpg","vista-dormitorio-infantil.jpg"],"document":false,"sample":false},"P3":{"images":["fase-recorrer.jpg"],"document":false,"sample":false},"P4":{"images":["demo-evolucion.jpg"],"document":false,"sample":true},"P5":{"images":["p5-material-board.jpg"],"document":true,"sample":false},"P6":{"images":["fase-hero.jpg"],"document":false,"sample":true},"P7":{"images":["p7-archivo-cliente.jpg"],"document":true,"sample":false},"P10":{"images":["p10-historia.jpg"],"document":false,"sample":false},"P11":{"images":["p11-gestos.jpg"],"document":false,"sample":false},"S1":{"images":["s1-presupuesto.jpg"],"document":true,"sample":false},"S2":{"images":["s2-observaciones.jpg"],"document":true,"sample":false},"T1":{"images":["t1-render-cycles.jpg"],"document":false,"sample":false},"T2":{"images":["vista-general.jpg"],"document":false,"sample":false}};
+ perlaCovers.P12={images:['p12-paisaje.jpg'],sample:true};
+ perlaCovers.P13={images:['p13-villa-linde.jpg'],sample:true};
  function perlaImage(parent,file){
   const img=el('img',undefined,parent);
   img.src='assets/delivery/perla/'+file;img.alt='';img.loading='lazy';
@@ -449,11 +496,14 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
    if(R)route(x,R.done(app.project)?tx('Desmarcar revisión','Unmark review','取消检查标记'):tx('Marcar revisión completada','Mark review completed','标记检查完成'),'exterior-review',()=>{R.set(app.project,!R.done(app.project));render(false);});}
  }else if(area==='budget')budget(grid);
  else if(area==='deliver'){
+  window.RubikPeliculaEfectos?.mountDeliveryCard(grid,launch);
   const c=card(grid,tx('Ficha de superficies','Area schedule','面积明细表'),areaText(m));detail(c,tx(`${m.levels.flatMap(l=>l.rooms).filter(r=>r.counted).length} estancias incluidas · ${m.excluded.length} zonas fuera del cómputo`,`${m.levels.flatMap(l=>l.rooms).filter(r=>r.counted).length} rooms included · ${m.excluded.length} excluded`,`${m.levels.flatMap(l=>l.rooms).filter(r=>r.counted).length} 个计入房间 · ${m.excluded.length} 个排除区域`));route(c,tx('Ver ficha','View schedule','查看明细'),'surface-sheet',()=>FloorPlanSurfaceSheet.open());
   const sheet=card(grid,tx('Lámina profesional','Professional sheet','专业图纸'),tx('Preparar escala y firma al abrir','Prepare scale and signature when opening','打开后准备比例与签名'));detail(sheet,tx('Elige ajustar a hoja o una escala de impresión compatible.','Choose fit-to-page or a supported print scale.','选择适合页面或支持的打印比例。'));route(sheet,tx('Abrir lámina','Open sheet','打开图纸'),'sheet',()=>FloorPlanSheet.open());
   const p=card(grid,tx('Presentación 3D','3D presentation','三维展示'),(sources()?tx('Edificio de dos plantas','Two-level building','两层建筑'):tx('Planta única','Single level','单层'))+' · '+app.project.rooms.length+' '+tx('estancias en la planta activa','rooms on the active level','个当前楼层房间'));detail(p,FloorPlanBuildingUI?.status?.().state==='pending'?tx('Hay avisos de distribución que revisar antes de presentar.','Layout warnings need review before presenting.','展示前需要检查布局警告。'):tx('Prepara las vistas y su orden; exterior según geometría y contexto disponible.','Prepare views and order; exterior depends on available geometry and context.','准备视图及顺序；外部取决于可用几何与环境。'));if(window.FloorPlanTourVideo&&window.FloorPlanTourRecorder?.pickType())detail(p,tx('Vídeo del recorrido: inicia la presentación y pulsa «Grabar vídeo» para revisarlo y descargarlo.','Tour video: start the presentation and press «Record video» to check and download it.','路线视频：开始展示后点击“录制视频”即可检查并下载。'));route(p,tx('Preparar presentación','Prepare presentation','准备展示'),'presentation',()=>FloorPlanPresentation.open());
   const b=card(grid,tx('Presupuesto','Budget','预算'),tx('Edición de presupuesto todavía no disponible','Budget editing is not yet available','预算编辑尚不可用'));detail(b,tx('Consulta disponibilidad y cómo distinguir cantidades y precios.','Check availability and understand quantities and prices.','检查可用性并理解数量与价格。'));route(b,tx('Revisar presupuesto','Review budget','检查预算'),'budget',()=>open('budget'));
   const images=card(grid,tx('Imágenes','Images','图片'),tx('Plano 2D · Vista 3D · Exterior','2D plan · 3D view · Exterior','二维平面 · 三维视图 · 外部'));route(images,tx('Generar imágenes','Generate images','生成图片'),'images',()=>{renderImages();});
+  // Corte 2 · Render: el MISMO flujo que el Visor 3D (vista → ajuste → comparar → descargar), con la vista original al volver.
+  if(window.RubikRenderFlow){const rf=card(grid,tx('Render','Render','渲染'),tx('Vista · estilo · captura, Blender o IA','View · style · capture, Blender or AI','视图 · 风格 · 截图、Blender 或 AI'));detail(rf,tx('Elige una vista del proyecto, ajusta el ambiente y el estilo, y compara la captura del modelo, la escena para Blender y la imagen con IA desde la misma cámara.','Choose a project view, adjust the ambience and style, and compare the model capture, the Blender scene and the AI image from the same camera.','选择项目视图，调整氛围和风格，并从同一相机比较模型截图、Blender 场景和 AI 图片。'));route(rf,tx('Abrir render','Open render','打开渲染'),'render-flow',()=>RubikRenderFlow.open({origin:'deliver'}));}
   if(window.FloorPlanMoodboardUI){const mb=FloorPlanMoodboard.derive(app.project,{catalog:window.FloorPlanSurfaces}),board=card(grid,tx('Material board','Material board','材料板'),mb.empty?tx('Sin acabados ni mobiliario todavía','No finishes or furniture yet','尚无材料或家具'):tx(`${mb.floors.length} suelos · ${mb.walls.length} paredes · ${mb.palette.length} colores`,`${mb.floors.length} floors · ${mb.walls.length} walls · ${mb.palette.length} colours`,`${mb.floors.length} 地面 · ${mb.walls.length} 墙面 · ${mb.palette.length} 颜色`));detail(board,tx('Acabados y mobiliario que ya usa el proyecto, en una imagen para el cliente.','Finishes and furniture the project already uses, in one image for the client.','项目已用的材料和家具，汇成一张图片。'));route(board,tx('Ver material board','View material board','查看材料板'),'moodboard',()=>FloorPlanMoodboardUI.open());}
   // E2.1 · Comparativas profesionales: el comparador existente (comparar/, ENT-04) abierto desde Entregar. Solo lectura.
   {const t=app.compareTargets?.()||{state:'no-library',pairs:[]};
@@ -466,6 +516,18 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
     'not-eligible':tx('Solo se compara un original con sus variantes del mismo grupo. Abre el original o una de sus variantes.','Only an original and its variants in the same group are compared. Open the original or one of its variants.','只能比较同一组中的原始方案及其变体。请打开原始方案或其变体。')}[t.state]);
    if(t.state==='ready')for(const [i,pr] of t.pairs.entries()){const b=route(cmp,(t.pairs.length===1?tx('Comparar','Compare','比较'):tx(`Comparar «${localName(pr.name)}»`,`Compare «${localName(pr.name)}»`,`比较「${localName(pr.name)}」`)),'compare-'+i,()=>app.persistence.openComparison(pr.href));b?.setAttribute?.('data-compare-variant',pr.id);}
    else if(t.state==='no-variant'||t.state==='no-library')route(cmp,tx('Abrir proyectos','Open projects','打开项目'),'compare-projects',()=>document.getElementById('projectsBtn')?.click());}
+  const gp=card(grid,tx('Presentación con gestos','Gesture presentation','手势演示'),tx('Gesture Labs V2 · En ensayo','Gesture Labs V2 · Trial','Gesture Labs V2 · 试验中'));
+  gp.dataset.module='gesture-presentation';
+  detail(gp,tx('En una revisión guardada, despliega la planta y pasa a una maqueta que gira. Usa toque, ratón o teclado. Puedes activar la cámara durante la presentación.','On a saved revision, unroll the plan and reveal a rotating model. Use touch, mouse or keyboard. You can turn on the camera during the presentation.','展开已保存版本的平面图并查看旋转模型。支持触摸、鼠标和键盘，也可在演示时开启摄像头。'));
+  route(gp,tx('Preparar la presentación','Prepare the presentation','准备演示'),'gesture-presentation',async()=>{
+   const ctx=here('gesture-presentation');
+   const lab=await window.RubikLoadGestureLab().catch(()=>{throw new Error(tx('No se pudo cargar la presentación. Vuelve a pulsar para reintentar.','The presentation could not load. Select it again to retry.','演示加载失败，请重试。'));});
+   if(!leftContext(ctx)&&!document.querySelector('dialog[open]'))await lab.open({origin:'P11'});
+  });
+  const villa=card(grid,tx('Chalet de ejemplo · Villa Linde','Example house · Villa Linde','独栋住宅示例 · Villa Linde'),tx('Proyecto de ejemplo · 2 plantas','Example project · 2 floors','示例项目 · 两层'));
+  villa.dataset.module='villa-linde';
+  detail(villa,tx('Abre una copia local para preparar sus vistas, planos y entregables. Tu proyecto actual se conserva.','Open a local copy to prepare its views, drawings and deliverables. Your current project is preserved.','打开本地副本，准备视图、图纸和交付物。当前项目会保留。'));
+  route(villa,tx('Abrir copia del chalet','Open a copy of the house','打开住宅副本'),'villa-linde',openVillaExample);
   // StoryLayersV1 (P10) · «Historia del cambio» (§7.2): tres pasos visibles y la acción principal según el estado del par.
   if(window.FloorPlanStoryLayersUI){const m=FloorPlanStoryLayersUI.cardModel();
    const sl=card(grid,tx('Historia del cambio','Story of the change','变更说明'),m.status);sl.dataset.module='story-layers';sl.dataset.storyState=m.state;sl.dataset.storyStep=String(m.step);
@@ -491,7 +553,7 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
    detail(views,V.source==='presentation'?tx('Estancias: las que elegiste para la presentación.','Rooms: the ones you chose for the presentation.','房间：您为展示选择的房间。'):tx('Estancias: las principales del cómputo. Puedes elegirlas en «Preparar presentación».','Rooms: the main ones in the total. You can choose them in «Prepare presentation».','房间：计入面积的主要房间，可在“准备展示”中选择。'));
    viewsAction(views);}
   const c=card(grid,tx('Plano 2D','2D plan','二维平面'),tx('PNG del plano existente','PNG of the existing plan','现有平面图 PNG'));route(c,tx('Generar PNG 2D','Generate 2D PNG','生成二维 PNG'),'image-2d',async()=>{finish();if(app.viewMode!=='2d')await setView('2d');document.querySelector('#exportPng').click();},true);const d=card(grid,tx('Vista 3D y exterior','3D view and exterior','三维视图与外部'),tx('La captura conserva la política de licencia y atribución existente.','Capture keeps the existing license and attribution policy.','截图保留现有许可与署名政策。'));route(d,tx('Preparar vista 3D','Prepare 3D view','准备三维视图'),'image-3d',()=>view3d());route(d,tx('Preparar exterior','Prepare exterior','准备外部'),'image-exterior',()=>view3d(true));detail(d,tx('En la vista 3D, usa Archivo → Captura 3D para elegir tamaño y descargar.','In 3D, use File → 3D capture to choose size and download.','在三维视图中使用文件 → 三维截图选择尺寸并下载。'));if(focus)title.focus();else section.querySelector('[data-route="prepare-views"]')?.focus();}
- function open(key){if(key==='design'){close();return;}if(!titles()[key])return;if(section.hidden||nav.contains(document.activeElement)||document.activeElement?.id?.startsWith('workArea-'))returnTo=document.activeElement;if(area==='deliver'&&key!==area)section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));area=key;section.hidden=false;document.body.classList.add('professional-area');setInert(true);section.scrollTop=0;for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k===key?'page':'false');render();}
+ function open(key){if(key==='design'){close();return;}if(!titles()[key])return;if(section.hidden||nav.contains(document.activeElement)||document.activeElement?.id?.startsWith('workArea-'))returnTo=document.activeElement;if(area==='deliver'&&key!==area)section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));leaveContext();area=key;section.hidden=false;document.body.classList.add('professional-area');setInert(true);section.scrollTop=0;for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k===key?'page':'false');render();}
  section.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('evolution-open')){e.preventDefault();close();}});
  let suspendedForPresentation=false;
  new MutationObserver(()=>{const presenting=document.body.classList.contains('presenting');if(presenting&&!section.hidden&&!suspendedForPresentation){suspendedForPresentation=true;setInert(false);section.inert=true;}else if(!presenting&&suspendedForPresentation){suspendedForPresentation=false;section.inert=false;if(!section.hidden){setInert(true);render();}}}).observe(document.body,{attributes:true,attributeFilter:['class']});

@@ -1,0 +1,42 @@
+TAP version 13
+# Subtest: G7-1b · alta interrumpida por otro proyecto → cancelada con aviso; dos altas cercanas → ambas piezas
+not ok 1 - G7-1b · alta interrumpida por otro proyecto → cancelada con aviso; dos altas cercanas → ambas piezas
+  ---
+  duration_ms: 1911.414376
+  type: 'test'
+  location: 'tests/zz-g7-close.browser.test.cjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    las dos altas cercanas se conservan
+    + actual - expected
+    
+      [
+    -   'Paleta B1',
+        'Paleta B2',
+        'Paleta de B'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'Paleta B1'
+    1: 'Paleta B2'
+    2: 'Paleta de B'
+  actual:
+    0: 'Paleta B2'
+    1: 'Paleta de B'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (tests/zz-g7-close.browser.test.cjs:38:9)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2192.951706

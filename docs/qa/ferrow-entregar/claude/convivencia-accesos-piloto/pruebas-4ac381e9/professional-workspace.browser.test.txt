@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: Point9 human tasks A–E, real routes and keyboard 1440x900
+ok 1 - Point9 human tasks A–E, real routes and keyboard 1440x900
+  ---
+  duration_ms: 5043.006259
+  type: 'test'
+  ...
+# Subtest: Point9 human tasks A–E, real routes and keyboard 1280x800
+ok 2 - Point9 human tasks A–E, real routes and keyboard 1280x800
+  ---
+  duration_ms: 4500.916565
+  type: 'test'
+  ...
+# Subtest: Point9 human tasks A–E, real routes and keyboard 390x844
+ok 3 - Point9 human tasks A–E, real routes and keyboard 390x844
+  ---
+  duration_ms: 5915.111935
+  type: 'test'
+  ...
+# Subtest: Point9 human tasks A–E, real routes and keyboard 844x390
+ok 4 - Point9 human tasks A–E, real routes and keyboard 844x390
+  ---
+  duration_ms: 5107.267023
+  type: 'test'
+  ...
+# Subtest: Point9 human review 2: context, layers, hierarchy and preserved flow 1440x900
+ok 5 - Point9 human review 2: context, layers, hierarchy and preserved flow 1440x900
+  ---
+  duration_ms: 19998.104969
+  type: 'test'
+  ...
+# Subtest: Point9 human review 2: context, layers, hierarchy and preserved flow 1280x800
+ok 6 - Point9 human review 2: context, layers, hierarchy and preserved flow 1280x800
+  ---
+  duration_ms: 14193.879813
+  type: 'test'
+  ...
+# Subtest: Point9 human review 2: context, layers, hierarchy and preserved flow 390x844
+ok 7 - Point9 human review 2: context, layers, hierarchy and preserved flow 390x844
+  ---
+  duration_ms: 13749.80973
+  type: 'test'
+  ...
+# Subtest: Point9 human review 2: context, layers, hierarchy and preserved flow 844x390
+ok 8 - Point9 human review 2: context, layers, hierarchy and preserved flow 844x390
+  ---
+  duration_ms: 12918.071155
+  type: 'test'
+  ...
+# Subtest: Point9 global controls remain interactive and editor context returns 1440x900
+ok 9 - Point9 global controls remain interactive and editor context returns 1440x900
+  ---
+  duration_ms: 11605.482875
+  type: 'test'
+  ...
+# Subtest: Point9 global controls remain interactive and editor context returns 1280x800
+ok 10 - Point9 global controls remain interactive and editor context returns 1280x800
+  ---
+  duration_ms: 10672.17787
+  type: 'test'
+  ...
+# Subtest: Point9 global controls remain interactive and editor context returns 390x844
+ok 11 - Point9 global controls remain interactive and editor context returns 390x844
+  ---
+  duration_ms: 10212.144545
+  type: 'test'
+  ...
+# Subtest: Point9 global controls remain interactive and editor context returns 844x390
+ok 12 - Point9 global controls remain interactive and editor context returns 844x390
+  ---
+  duration_ms: 9698.942649
+  type: 'test'
+  ...
+# Subtest: Point9 visual layer: honest project context, contrast and reduced motion 1440x900
+ok 13 - Point9 visual layer: honest project context, contrast and reduced motion 1440x900
+  ---
+  duration_ms: 2314.049057
+  type: 'test'
+  ...
+# Subtest: Point9 visual layer: honest project context, contrast and reduced motion 1280x800
+ok 14 - Point9 visual layer: honest project context, contrast and reduced motion 1280x800
+  ---
+  duration_ms: 1784.16103
+  type: 'test'
+  ...
+# Subtest: Point9 visual layer: honest project context, contrast and reduced motion 390x844
+ok 15 - Point9 visual layer: honest project context, contrast and reduced motion 390x844
+  ---
+  duration_ms: 2622.049579
+  type: 'test'
+  ...
+# Subtest: Point9 visual layer: honest project context, contrast and reduced motion 844x390
+ok 16 - Point9 visual layer: honest project context, contrast and reduced motion 844x390
+  ---
+  duration_ms: 1904.357172
+  type: 'test'
+  ...
+# Subtest: Point9 saved studio identity, legacy shortcuts, guide delivery and exterior route
+ok 17 - Point9 saved studio identity, legacy shortcuts, guide delivery and exterior route
+  ---
+  duration_ms: 13618.559348
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146109.503133

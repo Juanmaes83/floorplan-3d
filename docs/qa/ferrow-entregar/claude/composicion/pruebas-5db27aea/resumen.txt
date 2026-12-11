@@ -1,0 +1,10 @@
+HEAD 5db27aea056dc6e98afe5e69bbf7585a53d902d5 · árbol ad2c25d4cee4045e4a56dac1868aba81e5c47e5e · inicio 2026-12-04T19:09:37Z · CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome · node v22.23.5
+tests/presentation-maqueta-core.test.cjs rc=0 0s # pass 6 # fail 0 # skipped 0
+tests/tour-video.browser.test.cjs rc=0 462s # pass 6 # fail 0 # skipped 0
+tests/c1-home-video-capitulos.browser.test.cjs rc=0 47s # pass 3 # fail 0 # skipped 0
+tests/story-proposal.browser.test.cjs rc=0 16s # pass 4 # fail 0 # skipped 0
+tests/proposal-options.browser.test.cjs rc=0 25s # pass 1 # fail 0 # skipped 0
+tests/ft3d-8-delivery.browser.test.cjs rc=0 427s # pass 6 # fail 0 # skipped 0
+tests/c1-video-cinematografico.browser.test.cjs rc=0 816s # pass 4 # fail 0 # skipped 0
+tests/no-chinese-display.browser.test.cjs rc=0 37s # pass 7 # fail 0 # skipped 0
+FIN 2026-12-04T19:40:07Z

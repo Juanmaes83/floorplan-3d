@@ -19,6 +19,7 @@
   "tests/story-flow.browser.test.cjs",
   "tests/story-layers.browser.test.cjs",
   "tests/story-proposal.browser.test.cjs",
+  "tests/proposal-options.browser.test.cjs",
  "tests/asistente-memoria.browser.test.cjs",
   "tests/render-ia-resolucion.browser.test.cjs",
   "tests/c1-home-video-capitulos.browser.test.cjs",
@@ -150,10 +151,34 @@
   ],
   "video-cine": [
    "tests/c1-video-cinematografico.browser.test.cjs"
+  ],
+  "gesture-labs-v2": [
+   "tests/gesture-lab.browser.test.cjs"
+  ],
+  "pelicula-efectos": [
+   "tests/pelicula-efectos.browser.test.cjs",
+   "tests/pelicula-efectos-zip.browser.test.cjs"
+  ],
+  "render-estancia": [
+   "tests/c2-render-estancia.browser.test.cjs"
+  ],
+  "render-cruzado": [
+   "tests/c2-render-cruzado.browser.test.cjs"
+  ],
+  "ferrow-render-capitulos": [
+   "tests/ferrow-render-capitulos.browser.test.cjs"
+  ],
+  "ferrow-apertura": [
+   "tests/ferrow-apertura.browser.test.cjs",
+   "tests/ferrow-encuadre-salida.browser.test.cjs"
   ]
  },
  "classification": {
   "tests/c1-video-cinematografico.browser.test.cjs": "Corte 1 (#340): MP4 cinematográfico real (≈830 fotogramas con SwiftShader). Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
+  "tests/pelicula-efectos.browser.test.cjs": "Rodaje P12: comprobar la entrada de Home y Entregar en escritorio y móvil, en español e inglés.",
+  "tests/pelicula-efectos-zip.browser.test.cjs": "Rodaje P12: ZIP de la revisión elegida, cancelación, cambio de proyecto y aislamiento de Render por estancia.",
+  "tests/c2-render-estancia.browser.test.cjs": "Corte 2 · Render por estancia (C2-A…G). C2-C graba un MP4 cinematográfico real con SwiftShader. Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
+  "tests/c2-render-cruzado.browser.test.cjs": "Corte 2 · Render por estancia, recorridos cruzados (X0…X5: sin 3D, Presentación → estancia, capítulo de un vídeo real, sin H.264, móvil EN táctil, IA simulada con revisión cambiada). En CI corre con Chromium (RENDER_ENGINE por defecto); Firefox y WebKit se ejecutan con RENDER_ENGINE=firefox|webkit según docs/qa/c2-render/README.md. Shard propio: X2 graba un MP4 cinematográfico real.",
   "tests/roll-plan.browser.test.cjs": "Plan de rollo: cálculo, límites de stock y anchura, guardado y exportación. Verificar el shard en esta candidata.",
   "tests/finish-takeoff.browser.test.cjs": "Acabados: guardado, geometría, recetas y presupuesto. Shard propio; verificar este resultado antes de aceptar la candidata.",
   "tests/pdf-inspection.browser.test.cjs": "Mesa PDF: citas, capas, símbolos y registro de recortes. Verificar el shard en esta candidata.",
@@ -177,6 +202,9 @@
   "tests/nav3d-waypoint.browser.test.cjs": "NAV-3D Waypoint sobre C-05: shard propio por duración, sin ampliar el tiempo de contract; comprobar el resultado del shard en el gate de la candidata.",
   "tests/visita-3d-controles.browser.test.cjs": "§5.1 (aprobado sobre 8136afe0), integrada en C-05 (#331): verde en local (2026-12-01, 5/5). Mismo shard y mismo motivo que c05-visita-movil.",
   "tests/journey-orientation.browser.test.cjs": "Six individually verified on #241 (2026-11-16, selective 6/6): T1/T9/T10 1440x900, 390x844 and 844x390 each failed because the historical background-color probe counted off-flow smart-furnishing buttons; assertion now scopes the guide, and each full case passes. T8 had the same obsolete probe and passes. T11 was a real mobile layout defect (176 px vs 170 px); compact padding reduced by 6 px and the full case passes. T13 expected the superseded stage label Distribuir; the current five-stage guide uses Diseñar and still offers Ver conflictos; updated assertion passes. Full journey suite was not rerun and remains historical.",
-  "tests/nav3d-empezar-aqui.browser.test.cjs": "NAV-3D · Empezar aquí (Vista aérea de la visita del cliente): nueva y verde en local (2026-12-03, 4/4). Shard propio, mismo criterio que nav3d-waypoint: no amplía el tiempo de contract."
+  "tests/nav3d-empezar-aqui.browser.test.cjs": "NAV-3D · Empezar aquí (Vista aérea de la visita del cliente): nueva y verde en local (2026-12-03, 4/4). Shard propio, mismo criterio que nav3d-waypoint: no amplía el tiempo de contract.",
+  "tests/ferrow-render-capitulos.browser.test.cjs": "Ferrow · composición de la apertura «De los dibujos a la maqueta» con el Corte 2: graba un MP4 cinematográfico real con la apertura (≈947 fotogramas con SwiftShader) y recorre sus capítulos hasta Render y de vuelta. Shard propio para no compartir el límite por archivo con C2-C (en #342 C2-C consumió 2319 s de 3300). Sin H.264 queda omitida (skip); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
+  "tests/ferrow-apertura.browser.test.cjs": "Ferrow A · apertura «De los dibujos a la maqueta»: opción y motivo, fotogramas del guion, registro A/B contra la maqueta real, cuatro etapas, cancelar, movimiento reducido, sin H.264 y edificio. Exportación corta (640×360, 4 fps); el MP4 completo solo con SCULPT_FULL_FILM=1. Shard propio, separado de C1-C.",
+  "tests/ferrow-encuadre-salida.browser.test.cjs": "Ferrow · encuadre de salida del vídeo cinematográfico: guion, fotograma y exportación corta (640×360, 4 fps) habitual y con apertura en escritorio y móvil, con la pose y el lienzo de vuelta; móvil y escritorio dan el mismo guion. Los cuatro MP4 completos solo con SCULPT_FULL_FILM=1. Mismo shard que ferrow-apertura."
  }
 }
