@@ -6,6 +6,15 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Estado vigente · 11 de diciembre de 2026
+
+- **Integrado en master.** `cf214e76` incluye Ferrow y los accesos piloto ([#345](https://github.com/Juanmaes83/floorplan-3d/pull/345)), además de Paleta y Fachada ([#344](https://github.com/Juanmaes83/floorplan-3d/pull/344)).
+- **Candidata G7.** Entregar AE, el panel de Presentación, la selección de estancia en Blueprint y Despiece y Paisaje urbano se revisan juntos en la [PR #346](https://github.com/Juanmaes83/floorplan-3d/pull/346), cabeza `ccaf381e75a193f928af49f7b1a6a7e0446f97cb`, árbol `56db26321d7438fbb69222e4d065ce6b0b6f7552`. El código probado en `e8f4f4a3` tiene [Consolidation 29/29 tras el reintento](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545885708), [8C-D](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545889924) y [ENT-09/13](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545894683) en verde. La CI de la PR y la autorización por SHA son necesarias para integrar en master.
+- **Paisaje urbano y pavimento.** Los dos MP4 A/B, la comparativa y el dossier ya constan en el [relevo del rodaje](https://github.com/Juanmaes83/floorplan-3d/blob/2d3e3a4b2bd502b9f6e73e2fa309b1f3d8de52df/docs/qa/pelicula-efectos/desde-el-paisaje/04-entorno-urbano/README.md). El [corte del suelo PBR](https://github.com/Juanmaes83/floorplan-3d/blob/459e6de9f678313ac0d0f0ca8d34e73744aeb8b6/docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/README.md) sigue en su rama hasta revisar los pares reales f60, f200 y f263 con el kit corregido.
+- **Película desde RUBIK.** El encargo y su base de arranque están en [§5](#generar-y-entregar-la-película-desde-rubik). Sigue en cola hasta que Codex fije el árbol de trabajo tras la validación de la base integrada.
+- **Despliegue.** [Preview G7](https://floorplan-3d-2wdr5yqx8-juanma-espinosas-projects.vercel.app). A fecha de este corte Vercel identifica `dacb5d39` en los dominios públicos demo y alpha. La promoción a Producción se autoriza por separado.
+
+
 ## 0. Cómo usar el Documento Maestro
 
 Aquí se registra cada pendiente con **la rama, PR, SHA, expediente o contrato de partida**, **la ruta que se ha comprobado o que debe conectarse** y **el resultado que permitirá cerrarlo**. Las rutas descritas como objetivo están por ejecutar. Los expedientes y capturas enlazados sirven como evidencia de su propia fecha y alcance.
