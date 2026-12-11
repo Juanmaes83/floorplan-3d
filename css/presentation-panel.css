@@ -223,3 +223,11 @@ html body.presenting #toast.show{transform:translate(-50%,0)}
     «Continuar presentación». */
  #presentationOverlay[data-story="end"] .presentation-controls{display:none}
 }
+
+/* Opt-in story · the player already has transport and a single progress label. */
+#presentationOverlay .presentation-controls.guided-single,
+#presentationOverlay .guided-rooms .presentation-nav > :not(#presentationStopPicker),
+#presentationOverlay .guided-rooms .presentation-picker-count{display:none}
+#presentationOverlay .guided-rooms .presentation-nav{display:flex;width:auto}
+#presentationOverlay .guided-home .presentation-story-caption{height:auto;min-height:1.35em}
+#presentationOverlay .guided-home .presentation-story-counter{color:var(--pres-main);font-weight:600}

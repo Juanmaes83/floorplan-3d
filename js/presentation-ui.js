@@ -969,6 +969,11 @@
  function drawStory(){
   if(!storyUi)return;
   const u=storyUi,on=!!story;
+  // A guided story owns its transport. Keep a view selector only when
+  // there is a second room to switch to. No competing 1/2 and 1/3 counters.
+  controls.classList.toggle('guided-single',!!story?.guided&&plan.stops.length===2);
+  controls.classList.toggle('guided-rooms',!!story?.guided&&plan.stops.length>2);
+  u.panel.classList.toggle('guided-home',!!story?.guided);
   u.replay.textContent=tx('Volver al plano','Back to the plan','回到平面图');
   u.replay.hidden=!storyEnabled||on||!plan||plan.stops[index]?.kind!=='overview';
   u.replay.disabled=batchActive||overlay.dataset.moving==='true'||window.View3D?.presentationRouteInfo?.status==='running';
@@ -1225,6 +1230,10 @@
   pickerLevel.hidden=!isBuildingPlan();pickerLevel.textContent=isBuildingPlan()?stop.levelName||'':'';
   pickerName.textContent=title.textContent;pickerCount.textContent=tx(`${index+1} de ${plan.stops.length}`,`${index+1} of ${plan.stops.length}`);
   picker.setAttribute('aria-label',tx(`Elegir vista: ${title.textContent}, ${index+1} de ${plan.stops.length}${isBuildingPlan()?` · ${stop.levelName}`:''}`,`Choose view: ${title.textContent}, ${index+1} of ${plan.stops.length}${isBuildingPlan()?` · ${stop.levelName}`:''}`));picker.disabled=batchActive;
+  if(story?.guided){
+   pickerName.textContent=tx('Cambiar de vista','Switch view','切换视图');
+   picker.setAttribute('aria-label',pickerName.textContent);
+  }
   progress.textContent=tx(`Recorrido: ${visited.size} de ${plan.stops.length} vistas visitadas`,`Tour: ${visited.size} of ${plan.stops.length} views visited`,`参观：已访问 ${visited.size} / ${plan.stops.length} 个视图`);
   const framed=stop.kind==='room'?window.View3D?.presentationFrameInfo:null,section=framed?.roomId===stop.roomId&&framed.section;
   info.textContent=stop.kind==='room'?tx(`Superficie aproximada ${stop.areaM2.toFixed(2)} m² · medidas orientativas`,`Approximate area ${stop.areaM2.toFixed(2)} m² · indicative dimensions`,`约 ${stop.areaM2.toFixed(2)} 平方米 · 仅供参考`):
@@ -1371,7 +1380,7 @@
   roomList.replaceChildren();
   let overviewOnly;
   if(homeLab){
-   overviewOnly=button(tx('Ver solo la vista general','Overview only','仅查看总览'),roomList,()=>start(true));
+   overviewOnly=button(tx('Ver solo la vista general','Overview only','仅查看总览'),roomList,()=>{pendingStart=start(true);pendingStart.finally(()=>{pendingStart=null;});});
    overviewOnly.hidden=!!selectedRooms.length;
   }
   const names=new Map(app.geometry.rooms.map(r=>[r.id,roomName(r.id)]));
