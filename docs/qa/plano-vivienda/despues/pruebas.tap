@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: 1440-normal
+ok 1 - 1440-normal
+  ---
+  duration_ms: 42874.669863
+  type: 'test'
+  ...
+# Subtest: 390-reduce
+ok 2 - 390-reduce
+  ---
+  duration_ms: 21583.855781
+  type: 'test'
+  ...
+# Subtest: 844-normal
+ok 3 - 844-normal
+  ---
+  duration_ms: 30925.156254
+  type: 'test'
+  ...
+# Subtest: 1440-reduce
+ok 4 - 1440-reduce
+  ---
+  duration_ms: 59867.769759
+  type: 'test'
+  ...
+# Subtest: planta vacía · salida segura
+ok 5 - planta vacía · salida segura
+  ---
+  duration_ms: 1631.658973
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 157546.797093

@@ -1,0 +1,1833 @@
+{
+  "1440-normal-01-plano": {
+    "story": {
+      "p": 0,
+      "local": 0,
+      "P": 0,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        1.0645812361359762e-16,
+        279.99739204445694,
+        1.738593097825723
+      ],
+      "quaternion": [
+        -0.7064894449438369,
+        2.1667785390647976e-17,
+        2.1630000934546492e-17,
+        0.7077235789366842
+      ],
+      "target": [
+        7.653437245898022e-17,
+        -0.0021814912636439754,
+        1.2499011553742096
+      ],
+      "fov": 3.667545081041606,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "plan",
+    "caption": "Plano · Distribución de las estancias",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-02-cambio": {
+    "story": {
+      "p": 0.347,
+      "local": 0.5494166666666667,
+      "P": 0.347,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        11.199724299742408,
+        89.97559438009534,
+        24.39940095586877
+      ],
+      "quaternion": [
+        -0.5891233104337631,
+        0.1698462674412683,
+        0.12836612582281623,
+        0.7794922118155344
+      ],
+      "target": [
+        0.5289229477758165,
+        -0.4389007853864588,
+        1.0756698817338446
+      ],
+      "fov": 12.55033454705691,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "lens",
+    "caption": "La vista se abre en 3D",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-03-maqueta": {
+    "story": {
+      "p": 0.631578947368421,
+      "local": 0,
+      "P": 0.631578947368421,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        13.321585580750043,
+        23.539998516032096,
+        10.784140708226227
+      ],
+      "quaternion": [
+        -0.43236837173891723,
+        0.37795928773333753,
+        0.2062708473879086,
+        0.7922478813186059
+      ],
+      "target": [
+        1.0974331488784141,
+        -0.9083063477111608,
+        0.8883982633777645
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "overview",
+    "caption": "Maqueta · Volumen de la vivienda",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-04-estancia": {
+    "story": {
+      "p": 1,
+      "local": 1,
+      "P": 1,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        6.333306026120625,
+        5.223569599338189,
+        -3.595
+      ],
+      "quaternion": [
+        -0.32101976096010304,
+        0.6300367553350504,
+        0.32101976096010304,
+        0.6300367553350505
+      ],
+      "target": [
+        2.766195457631886,
+        0.3138631045486395,
+        -3.595
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "room",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-05-retroceso": {
+    "story": {
+      "p": 0.631578947368421,
+      "local": 0,
+      "P": 0.631578947368421,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        13.321585580750043,
+        23.539998516032096,
+        10.784140708226227
+      ],
+      "quaternion": [
+        -0.43236837173891723,
+        0.37795928773333753,
+        0.2062708473879086,
+        0.7922478813186059
+      ],
+      "target": [
+        1.0974331488784141,
+        -0.9083063477111608,
+        0.8883982633777645
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "overview",
+    "caption": "Maqueta · Volumen de la vivienda",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-06-reinicio": {
+    "story": {
+      "p": 0,
+      "local": 0,
+      "P": 0,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        1.0645812361359762e-16,
+        279.99739204445694,
+        1.738593097825723
+      ],
+      "quaternion": [
+        -0.7064894449438369,
+        2.1667785390647976e-17,
+        2.1630000934546492e-17,
+        0.7077235789366842
+      ],
+      "target": [
+        7.653437245898022e-17,
+        -0.0021814912636439754,
+        1.2499011553742096
+      ],
+      "fov": 3.667545081041606,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "plan",
+    "caption": "Plano · Distribución de las estancias",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-07-salto": {
+    "story": {
+      "p": 1,
+      "local": 1,
+      "P": 1,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        6.333306026120625,
+        5.223569599338189,
+        -3.595
+      ],
+      "quaternion": [
+        -0.32101976096010304,
+        0.6300367553350504,
+        0.32101976096010304,
+        0.6300367553350505
+      ],
+      "target": [
+        2.766195457631886,
+        0.3138631045486395,
+        -3.595
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "phase": "room",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-08-control": {
+    "story": null,
+    "pose": {
+      "position": [
+        6.333306026120626,
+        5.223569599338189,
+        -3.595
+      ],
+      "quaternion": [
+        -0.32101976096010304,
+        0.6300367553350505,
+        0.321019760960103,
+        0.6300367553350505
+      ],
+      "target": [
+        2.766195457631886,
+        0.3138631045486395,
+        -3.595
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-09-orbita": {
+    "story": null,
+    "pose": {
+      "position": [
+        6.333306026120626,
+        5.223569599338189,
+        -3.595
+      ],
+      "quaternion": [
+        -0.32101976096010304,
+        0.6300367553350505,
+        0.321019760960103,
+        0.6300367553350505
+      ],
+      "target": [
+        2.766195457631886,
+        0.3138631045486395,
+        -3.595
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    },
+    "room": "rom_master",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "1440-normal-10-editor": {
+    "story": null,
+    "pose": null,
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-01-plano": {
+    "story": {
+      "p": 0,
+      "local": 0,
+      "P": 0,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        1.6947515904389568e-16,
+        279.9955958435104,
+        2.767739386766713
+      ],
+      "quaternion": [
+        -0.7064894449438369,
+        2.1667785390647995e-17,
+        2.163000093454651e-17,
+        0.7077235789366842
+      ],
+      "target": [
+        1.3955140788927827e-16,
+        -0.003977692210161408,
+        2.2790474443152
+      ],
+      "fov": 6.267121444893944,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "phase": "plan",
+    "caption": "Plano · Distribución de las estancias",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-03-maqueta": {
+    "story": {
+      "p": 0.631578947368421,
+      "local": 0,
+      "P": 0.631578947368421,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        26.32301564780919,
+        46.142962554615416,
+        21.309107905369345
+      ],
+      "quaternion": [
+        -0.4323683717389173,
+        0.37795928773333753,
+        0.20627084738790868,
+        0.7922478813186059
+      ],
+      "target": [
+        2.2998021770507684,
+        -1.903464386901426,
+        1.8617446195172889
+      ],
+      "fov": 45,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "phase": "overview",
+    "caption": "Maqueta · Volumen de la vivienda",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-04-estancia": {
+    "story": {
+      "p": 1,
+      "local": 1,
+      "P": 1,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        7.91225546975299,
+        6.715453565561614,
+        -3.595
+      ],
+      "quaternion": [
+        -0.3210197609601031,
+        0.6300367553350504,
+        0.3210197609601031,
+        0.6300367553350504
+      ],
+      "target": [
+        3.090198301302182,
+        0.07846125942749804,
+        -3.595
+      ],
+      "fov": 45,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "phase": "room",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-05-retroceso": {
+    "story": {
+      "p": 0.631578947368421,
+      "local": 0,
+      "P": 0.631578947368421,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        26.32301564780919,
+        46.142962554615416,
+        21.309107905369345
+      ],
+      "quaternion": [
+        -0.4323683717389173,
+        0.37795928773333753,
+        0.20627084738790868,
+        0.7922478813186059
+      ],
+      "target": [
+        2.2998021770507684,
+        -1.903464386901426,
+        1.8617446195172889
+      ],
+      "fov": 45,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "phase": "overview",
+    "caption": "Maqueta · Volumen de la vivienda",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-06-reinicio": {
+    "story": {
+      "p": 0,
+      "local": 0,
+      "P": 0,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        1.6947515904389568e-16,
+        279.9955958435104,
+        2.767739386766713
+      ],
+      "quaternion": [
+        -0.7064894449438369,
+        2.1667785390647995e-17,
+        2.163000093454651e-17,
+        0.7077235789366842
+      ],
+      "target": [
+        1.3955140788927827e-16,
+        -0.003977692210161408,
+        2.2790474443152
+      ],
+      "fov": 6.267121444893944,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "phase": "plan",
+    "caption": "Plano · Distribución de las estancias",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-07-salto": {
+    "story": {
+      "p": 1,
+      "local": 1,
+      "P": 1,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        7.91225546975299,
+        6.715453565561614,
+        -3.595
+      ],
+      "quaternion": [
+        -0.3210197609601031,
+        0.6300367553350504,
+        0.3210197609601031,
+        0.6300367553350504
+      ],
+      "target": [
+        3.090198301302182,
+        0.07846125942749804,
+        -3.595
+      ],
+      "fov": 45,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "phase": "room",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-08-control": {
+    "story": null,
+    "pose": {
+      "position": [
+        7.912255469752992,
+        6.715453565561614,
+        -3.5949999999999993
+      ],
+      "quaternion": [
+        -0.3210197609601031,
+        0.6300367553350504,
+        0.3210197609601031,
+        0.6300367553350505
+      ],
+      "target": [
+        3.0901983013021814,
+        0.07846125942749804,
+        -3.5949999999999998
+      ],
+      "fov": 45,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-09-orbita": {
+    "story": null,
+    "pose": {
+      "position": [
+        7.912255469752992,
+        6.715453565561614,
+        -3.5949999999999993
+      ],
+      "quaternion": [
+        -0.3210197609601031,
+        0.6300367553350504,
+        0.3210197609601031,
+        0.6300367553350505
+      ],
+      "target": [
+        3.0901983013021814,
+        0.07846125942749804,
+        -3.5949999999999998
+      ],
+      "fov": 45,
+      "aspect": 0.46208530805687204
+    },
+    "room": "rom_master",
+    "caption": "Dormitorio principal · Acabados del proyecto",
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  },
+  "390-reduce-10-editor": {
+    "story": null,
+    "pose": null,
+    "cjk": false,
+    "overflow": false,
+    "source": {
+      "project": "prj_reference-home",
+      "level": null,
+      "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+      "model": "174baf15c4e6fe194135aba6a160954106eba0aaa9a0fb80f1c203c77af580c3",
+      "materials": "1c614f49c3e84263167cc9280bd1dd4745434f8d566f734e3a3c7651479023e7",
+      "areas": [
+        [
+          "rom_master",
+          12.3679
+        ],
+        [
+          "rom_mbath",
+          3.2032
+        ],
+        [
+          "rom_kid",
+          9.3012
+        ],
+        [
+          "rom_gbath",
+          2.8944
+        ],
+        [
+          "rom_laundry",
+          2.9212
+        ],
+        [
+          "rom_child",
+          10.89372
+        ],
+        [
+          "rom_kitchen",
+          6.0386
+        ],
+        [
+          "rom_dining",
+          7.03296
+        ],
+        [
+          "rom_hall",
+          5.70912
+        ],
+        [
+          "rom_living",
+          21.5275
+        ],
+        [
+          "rom_balcony",
+          5.293
+        ],
+        [
+          "rom_bay1",
+          1.4148
+        ],
+        [
+          "rom_bay2",
+          1.1742
+        ]
+      ],
+      "selection": null
+    }
+  }
+}
