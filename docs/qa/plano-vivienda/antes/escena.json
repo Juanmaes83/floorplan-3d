@@ -1,0 +1,179 @@
+{
+  "01-plano": {
+    "id": "prj_reference-home",
+    "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+    "stops": [
+      {
+        "roomId": null,
+        "kind": "overview"
+      },
+      {
+        "roomId": "rom_master",
+        "kind": "room"
+      }
+    ],
+    "story": {
+      "p": 0,
+      "local": 0,
+      "P": 0,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 1,
+      "kinds": [
+        "plan-reveal"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        2.4414062502992377e-07,
+        279.9995735357206,
+        0.4886919424515132
+      ],
+      "quaternion": [
+        -0.7064894449438369,
+        2.1667797734919044e-17,
+        2.163001325729152e-17,
+        0.7077235789366842
+      ],
+      "fov": 2.872372352627114,
+      "aspect": 1.6
+    }
+  },
+  "02-cambio": {
+    "id": "prj_reference-home",
+    "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+    "stops": [
+      {
+        "roomId": null,
+        "kind": "overview"
+      },
+      {
+        "roomId": "rom_master",
+        "kind": "room"
+      }
+    ],
+    "story": {
+      "p": 0.55,
+      "local": 0.55,
+      "P": 0.55,
+      "playing": false,
+      "kind": "plan-reveal",
+      "scene": 0,
+      "scenes": 1,
+      "kinds": [
+        "plan-reveal"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        10.613495782036985,
+        87.95239632019715,
+        22.906127141270527
+      ],
+      "quaternion": [
+        -0.5888457306918576,
+        0.1702274891949864,
+        0.12857852195785108,
+        0.7795837806544448
+      ],
+      "fov": 11.097751899120563,
+      "aspect": 1.6
+    }
+  },
+  "03-estancia": {
+    "id": "prj_reference-home",
+    "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+    "stops": [
+      {
+        "roomId": null,
+        "kind": "overview"
+      },
+      {
+        "roomId": "rom_master",
+        "kind": "room"
+      }
+    ],
+    "story": {
+      "p": 1,
+      "local": 1,
+      "P": 1,
+      "playing": false,
+      "kind": "room-descent",
+      "scene": 1,
+      "scenes": 2,
+      "kinds": [
+        "plan-reveal",
+        "room-descent"
+      ],
+      "busy": false
+    },
+    "pose": {
+      "position": [
+        6.333306026120625,
+        5.223569599338189,
+        -3.595
+      ],
+      "quaternion": [
+        -0.32101976096010304,
+        0.6300367553350504,
+        0.32101976096010304,
+        0.6300367553350505
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    }
+  },
+  "04-control": {
+    "id": "prj_reference-home",
+    "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+    "stops": [
+      {
+        "roomId": null,
+        "kind": "overview"
+      },
+      {
+        "roomId": "rom_master",
+        "kind": "room"
+      }
+    ],
+    "story": null,
+    "pose": {
+      "position": [
+        6.333306026120626,
+        5.223569599338189,
+        -3.595
+      ],
+      "quaternion": [
+        -0.32101976096010304,
+        0.6300367553350505,
+        0.321019760960103,
+        0.6300367553350505
+      ],
+      "fov": 45,
+      "aspect": 1.6
+    }
+  },
+  "05-editor": {
+    "id": "prj_reference-home",
+    "revision": "2e1ab999bd411104eca66e6c8d2bc185cece9b2eeb1c132458b76190b41d3497",
+    "story": null,
+    "pose": {
+      "position": [
+        -4.8828125e-07,
+        27.607241535138176,
+        0.00010048915564981286
+      ],
+      "quaternion": [
+        -0.7071055005196553,
+        0,
+        0,
+        0.7071080618511204
+      ],
+      "fov": 45,
+      "aspect": 1.16622691292876
+    }
+  }
+}

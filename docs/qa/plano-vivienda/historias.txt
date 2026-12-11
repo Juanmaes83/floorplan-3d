@@ -1,0 +1,37 @@
+✔ HV2-C3 the living drawing opens on the overview, visits every room in order and ends in the last one (21.396175ms)
+✔ HV2-C3 the camera leaves each room before it is complete (leaving phase inside the room, not after it) (0.91063ms)
+✔ HV2-C3 the path is continuous in position and speed (no jump at any key) and stays above the furniture (8.841654ms)
+✔ HV2-C3 seek and reverse give the same state; reduced motion holds each room and never travels inside it (1.120196ms)
+✔ HV2-C3 the free region of the card shifts the aim, never the camera position; phones lift the camera (0.945332ms)
+✔ HV2-C3 without an overview pose or rooms the narrative refuses instead of inventing a view (0.461374ms)
+✔ HV2-C3 projected with a real camera, the room lands in the free region of the screen (never under the card) (2.81132ms)
+✔ HV2-C3 the camera never stands right behind a tall dark piece; long glides between rooms rise above the drawing (0.400593ms)
+✔ p = 1 is exactly the overview pose, lens and the view near/far (no jump into the presentation) (2.43219ms)
+✔ p = 0 is the plan: seen from above with a narrow, derived lens and flattened walls (0.972073ms)
+✔ checkpoints 0, .25, .5, .75, 1 are monotonic: walls rise, lens opens, camera approaches (0.903449ms)
+✔ reversible and deterministic: 0→1, 1→0 and 0→1→0 visit identical states; a new narrative gives the same (6.57983ms)
+✔ derived from the project, not from the example: other sizes, aspect and a card region (0.695106ms)
+✔ rejects missing facts with a readable error and keeps the input untouched; unknown narratives fail (4.007951ms)
+✔ play time is proportional to the distance in p; reduced motion is immediate (0.178318ms)
+✔ room descent: p = 0 is the overview, p = 1 is exactly the room stop pose with the walls at its section (0.633603ms)
+✔ room descent: the camera descends along one arc (as the editor flights), walls go down monotonically, reversible (1.054727ms)
+✔ room descent: play time follows the travel within bounds; missing poses fail readably (0.446692ms)
+✔ from the 2D editor view: p = 0 keeps its centre and framed height; the view turns once, smoothly, to the overview (0.821727ms)
+✔ sequence: P ↔ (scene, local p) are pure and inverse; boundaries go to the next scene; shares follow the weights (2.217687ms)
+✔ elevation-open: registered narrative with its duration (1.398705ms)
+✔ elevation-open: p = 0 and p = 1 are exactly the overview pose, lens and near/far, nothing enhanced (1.301599ms)
+✔ elevation-open: frontal hold looks along −normal, horizontal, with the narrow 4° lens, and holds still (0.437899ms)
+✔ elevation-open: the façade fits the free region in the frontal hold (0.322214ms)
+✔ elevation-open: oblique exterior perspective from outward + clockwise tangent × .35 + up × .18 (0.229775ms)
+✔ elevation-open: continuous, reversible and deterministic (no jump, 0→1 and 1→0 visit identical states) (7.73618ms)
+✔ elevation-open: enhancements are pure functions of p (solar only when chosen, context off in the frontal phase, levels rise and fold) (0.355054ms)
+✔ elevation-open: reduced motion holds front, light and exterior; the sequence places the scene after the section (0.250207ms)
+✔ elevation-open: missing facts fail readably (0.269385ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 152.42195

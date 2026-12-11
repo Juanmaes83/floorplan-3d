@@ -711,13 +711,20 @@
   suggest.id='presentationSuggestedScenes';
   const note=el('p','',head,'presentation-scenes-note');note.id='presentationSuggestedNote';note.setAttribute('role','status');
  }
- function storyOption(parent){
+ // Opt-in SCULPT lab. Keep the existing room ordering, player and stop authority.
+ const homeLab=new URLSearchParams(location.search).get('historia')==='vivienda';
+ function storyOption(parent,lab=false){
   storyChosen=false;
   const box=el('div',undefined,parent,'presentation-story-option');
   const label=el('label',undefined,box);const input=el('input',undefined,label);input.type='checkbox';input.id='presentationStoryOption';input.checked=false;
   el('span',tx('Empezar desde el plano','Start from the plan','从平面图开始'),label);
   const hint=el('p',tx('Opcional: la presentación abre con el plano y los muros se levantan hasta la vista general 3D. No cambia el proyecto.','Optional: the presentation opens on the plan and the walls rise to the 3D overview. The project does not change.','可选：展示从平面图开始，墙体升起到 3D 总览。项目不变。'),box,'presentation-story-hint');hint.id='presentationStoryHint';
   input.setAttribute('aria-describedby',hint.id);
+  if(lab){
+   input.checked=storyChosen=true;
+   label.lastElementChild.textContent=tx('Del plano a la vivienda','From plan to home','从平面到住宅');
+   hint.textContent=tx('Avanza a tu ritmo del plano a la maqueta y entra en la primera estancia marcada.','Step from plan to model, then enter the first selected room.','从平面图到模型，再进入首个选中的房间。');
+  }
   input.onchange=()=>{storyChosen=input.checked;};
  }
  // FT3D-3: the option, enabled only when some level has a supported section; unsupported levels say why.
@@ -856,13 +863,15 @@
   // Single scene: back to its start (the plan, or the overview for a descent, which then hands over to that stop).
   // Several scenes: the start of this scene, or of the previous one when already there.
   const planButton=button('',row,()=>{const run=story;if(!run)return;const target=run.scenes.length>1?previousStart(run):0;
+   if(run.guided){seekStory(target);return;}
    playStory(target).then(done=>{if(done&&run===story&&target<=0&&(run.scenes[0].kind==='room-descent'||(run.scenes.length===1&&['section-open','elevation-open',...AXON_KINDS].includes(run.scenes[0].kind))))finishStory(0);});});planButton.id='presentationStoryPlan';
   const play=button('',row,()=>{if(story?.playing)pauseStory();else if(story?.P>=1)finishStory();
+   else if(story?.guided)playStory(nextStart(story));
    // Reduced motion with a section or a façade: one explicit step at a time (the open section; the frontal façade, then
    // its exterior perspective), so each state is seen before going on.
    else if(reducedMotion()&&hasHeldScene(story)){const run=story,single=run.scenes.length===1,hold=nextHold(run);if(single&&hold===null)finishStory();else playStory(hold!==null?run.seq.at(run.i,hold):nextStart(run));}
    else{const run=story;playStory(1).then(done=>{if(done&&!endsInVisit(run)&&!heroHold())finishStory();});}});play.id='presentationStoryPlay';play.classList.add('primary');
-  const nextButton=button('',row,()=>{const run=story;if(!run)return;playStory(nextStart(run));});nextButton.id='presentationStoryNext';nextButton.hidden=true;
+  const nextButton=button('',row,()=>{const run=story;if(!run)return;if(run.guided)seekStory(nextStart(run));else playStory(nextStart(run));});nextButton.id='presentationStoryNext';nextButton.hidden=true;
   // Section → Spatial Visit V1: on arrival, hand over to «Recorrer» at the same pose, or go back to the section.
   // Arrival actions get their own row under the transport, so they never reflow it.
   // Above the transport row, and reserved (empty, invisible) from the start of any story that ends in a visit: the bar
@@ -960,6 +969,11 @@
  function drawStory(){
   if(!storyUi)return;
   const u=storyUi,on=!!story;
+  // A guided story owns its transport. Keep a view selector only when
+  // there is a second room to switch to. No competing 1/2 and 1/3 counters.
+  controls.classList.toggle('guided-single',!!story?.guided&&plan.stops.length===2);
+  controls.classList.toggle('guided-rooms',!!story?.guided&&plan.stops.length>2);
+  u.panel.classList.toggle('guided-home',!!story?.guided);
   u.replay.textContent=tx('Volver al plano','Back to the plan','回到平面图');
   u.replay.hidden=!storyEnabled||on||!plan||plan.stops[index]?.kind!=='overview';
   u.replay.disabled=batchActive||overlay.dataset.moving==='true'||window.View3D?.presentationRouteInfo?.status==='running';
@@ -1047,6 +1061,19 @@
    u.nextButton.textContent=tx('Escena siguiente →','Next scene →','下一幕 →');u.nextButton.disabled=story.playing||story.busy||story.P>=1;
    u.play.textContent=story.playing?tx('Pausa','Pause','暂停'):story.P>=1?tx('Continuar presentación','Continue presentation','继续展示'):story.P<=0?tx('Reproducir historia','Play the story','播放故事'):tx('Seguir','Resume','继续');}
   else{u.slider.max='100';u.slider.value=String(Math.round(p*100));}
+  if(story.guided){
+   const room=plan.stops[story.scenes[1].stop],name=roomName(room.roomId,room.levelId);
+   const step=story.P>=1?3:story.i+1;
+   u.counter.textContent=tx(`Del plano a la vivienda · ${step} de 3`,`From plan to home · ${step} of 3`,`从平面到住宅 · ${step}/3`);
+   if(story.P===0)caption=tx('Plano · Distribución de las estancias','Plan · Room layout','平面图 · 房间布局');
+   else if(story.i===1&&p===0)caption=tx('Maqueta · Volumen de la vivienda','Model · Shape of the home','模型 · 住宅体量');
+   else if(step===3)caption=tx(`${name} · Acabados del proyecto`,`${name} · Project finishes`,`${name} · 项目饰面`);
+   u.caption.textContent=caption;
+   u.planButton.textContent=tx('← Anterior','← Previous','← 上一步');
+   u.nextButton.textContent=tx('Saltar →','Skip →','跳过 →');
+   u.play.textContent=story.playing?tx('Pausa','Pause','暂停'):step===3?tx('Explorar','Explore','探索'):step===1?tx('Ver maqueta','See model','查看模型'):tx('Entrar','Enter','进入');
+   u.play.disabled=story.busy;
+  }else u.play.disabled=false;
   // Narrow screens show ◀ ▷ as arrows (css/presentation-panel.css): their names stay as the tooltip.
   u.planButton.title=u.nextButton.hidden?'':u.planButton.textContent;u.nextButton.title=u.nextButton.hidden?'':u.nextButton.textContent;
   u.slider.setAttribute('aria-valuetext',`${Math.round(story.P*100)} % · ${caption}`);
@@ -1067,9 +1094,13 @@
   index=sceneHome(sc);story=saved;story.i=i;draw();const startRegion=viewRegion();
   // Poses inside a scene (the frontal façade) play with the player in the bottom bar: framed in the band left above it.
   if(storyUi){storyUi.panel.hidden=false;if(!('story' in overlay.dataset))overlay.dataset.story='paused';}
+  // The guided checkpoints must always fit the paused dock, even when arriving
+  // backwards from the end or while the animated transition hides navigation.
+  if(run.guided)overlay.dataset.story='paused';
   const sceneRegion=viewRegion()||region;
+  const framing=run.guided?{fitPlan:true,startRegion:sceneRegion,...(sc.kind==='plan-reveal'?{region:sceneRegion}:{fromRegion:sceneRegion})}:{};
   if(run.failed?.has(i)){View3D.presentationStoryEnd?.({keepPose:true});await View3D.presentationGo(plan.stops[index],true,{region:viewRegion()});return story===run;}
-  try{View3D.presentationStoryBegin(plan.stops[sc.stop],{region,startRegion,...((sc.kind==='room-descent'||sc.kind==='room-visit')&&(run.scenes.length>1||sc.kind==='room-visit')?{fromStop:plan.stops[sc.from],fromRegion}:{}),...(sc.kind==='section-open'&&sectionAxis?{sectionAxis}:{}),...(sc.kind==='elevation-open'?{elevation:elevationView(),sceneRegion}:{}),...(isAxonKind(sc.kind)?{axon:axonView(sc.kind)}:{}),...(sc.kind==='living-drawing'?{living:livingView(sc.stop)}:{})},sc.kind);}
+  try{View3D.presentationStoryBegin(plan.stops[sc.stop],{region,startRegion,...((sc.kind==='room-descent'||sc.kind==='room-visit')&&(run.scenes.length>1||sc.kind==='room-visit')?{fromStop:plan.stops[sc.from],fromRegion}:{}),...(sc.kind==='section-open'&&sectionAxis?{sectionAxis}:{}),...(sc.kind==='elevation-open'?{elevation:elevationView(),sceneRegion}:{}),...(isAxonKind(sc.kind)?{axon:axonView(sc.kind)}:{}),...(sc.kind==='living-drawing'?{living:livingView(sc.stop)}:{}),...framing},sc.kind);}
   catch(error){if(!frozenTemplate)throw error;return templateSceneFailure(run,sc,error);}
   sc.ms=View3D.presentationStoryInfo?.info?.playMs||FloorPlanPresentationStory.SCENE_MS[sc.kind];
   return true;
@@ -1117,7 +1148,7 @@
  }
  // HERO FINAL (corte C): el epílogo del dibujo vivo se sostiene al final; se sale con «Continuar presentación».
  const heroHold=()=>!!window.RubikFinalDibujoUI?.ultimo?.hero?.fin;
- async function openStory(token,scenes,{from=0,to=null}={}){
+ async function openStory(token,scenes,{from=0,to=null,guided=false}={}){
   if(!active||batchActive||token!==epoch||plan.stops[index]?.kind!=='overview'||!scenes?.length)return;
   if(scenes.some(sc=>plan.stops[sc.stop]?.kind!==(sc.kind==='room-descent'||sc.kind==='room-visit'?'room':'overview')||(sc.kind==='section-open'&&!sectionAt(plan.stops[sc.stop]))||(sc.kind==='elevation-open'&&!elevationAt(plan.stops[sc.stop]))||(isAxonKind(sc.kind)&&(!axonEnabled||sc.kind!==axonKind()||!axonAt(plan.stops[sc.stop])))))return;
   closeStory();
@@ -1128,7 +1159,7 @@
   try{await showLevel(plan.stops[scenes[start.i].stop].levelId);}catch(error){status.textContent=error.message;return;}
   if(!active||token!==epoch)return;
   storyControls();overlay.dataset.moving='false';
-  const run={scenes:scenes.map(sc=>({...sc})),seq,i:-1,p:from,P:from,playing:false,raf:0,resolve:null,busy:false};story=run;
+  const run={guided,scenes:scenes.map(sc=>({...sc})),seq,i:-1,p:from,P:from,playing:false,raf:0,resolve:null,busy:false};story=run;
   try{if(!await enterScene(run,start.i)||story!==run)return;run.p=start.p;run.P=Math.min(1,Math.max(0,from));if(!applyStory(run,run.p))return;drawStory();}
   catch(error){if(frozenTemplate){templateSceneFailure(run,run.scenes[start.i],error);return;}story=null;drawStory();toast(error.message||String(error),6000);await go(index,token);return;}
   draw();updateCapture();
@@ -1199,6 +1230,10 @@
   pickerLevel.hidden=!isBuildingPlan();pickerLevel.textContent=isBuildingPlan()?stop.levelName||'':'';
   pickerName.textContent=title.textContent;pickerCount.textContent=tx(`${index+1} de ${plan.stops.length}`,`${index+1} of ${plan.stops.length}`);
   picker.setAttribute('aria-label',tx(`Elegir vista: ${title.textContent}, ${index+1} de ${plan.stops.length}${isBuildingPlan()?` · ${stop.levelName}`:''}`,`Choose view: ${title.textContent}, ${index+1} of ${plan.stops.length}${isBuildingPlan()?` · ${stop.levelName}`:''}`));picker.disabled=batchActive;
+  if(story?.guided){
+   pickerName.textContent=tx('Cambiar de vista','Switch view','切换视图');
+   picker.setAttribute('aria-label',pickerName.textContent);
+  }
   progress.textContent=tx(`Recorrido: ${visited.size} de ${plan.stops.length} vistas visitadas`,`Tour: ${visited.size} of ${plan.stops.length} views visited`,`参观：已访问 ${visited.size} / ${plan.stops.length} 个视图`);
   const framed=stop.kind==='room'?window.View3D?.presentationFrameInfo:null,section=framed?.roomId===stop.roomId&&framed.section;
   info.textContent=stop.kind==='room'?tx(`Superficie aproximada ${stop.areaM2.toFixed(2)} m² · medidas orientativas`,`Approximate area ${stop.areaM2.toFixed(2)} m² · indicative dimensions`,`约 ${stop.areaM2.toFixed(2)} 平方米 · 仅供参考`):
@@ -1272,8 +1307,9 @@
    else configMessage.textContent=tx('Selecciona y ordena las estancias. La vista general va primero.','Select and order rooms. Overview comes first.','选择并排序房间。总览始终在前。');
    roomList=el('div',undefined,config,'presentation-room-list');roomList.setAttribute('role','group');roomList.setAttribute('aria-label',tx('Estancias','Rooms','房间'));
    scenesHeader(config);
+   if(homeLab)storyOption(config,true);
    livingDrawingOption(config);
-   storyOption(config);
+   if(!homeLab)storyOption(config);
    sectionOption(config,[{levelId:activeLevelId(),name:app.project.name,project:app.project,geometry:app.geometry}]);
    elevationOption(config,[{levelId:activeLevelId(),project:app.project,geometry:app.geometry}]);
    axonOption(config,[{levelId:activeLevelId(),name:app.project.name,project:app.project,geometry:app.geometry}]);
@@ -1342,11 +1378,18 @@
   if(!roomList)return;
   if(buildingConfig){renderBuildingConfig();return;}
   roomList.replaceChildren();
+  let overviewOnly;
+  if(homeLab){
+   overviewOnly=button(tx('Ver solo la vista general','Overview only','仅查看总览'),roomList,()=>{pendingStart=start(true);pendingStart.finally(()=>{pendingStart=null;});});
+   overviewOnly.hidden=!!selectedRooms.length;
+  }
   const names=new Map(app.geometry.rooms.map(r=>[r.id,roomName(r.id)]));
   roomOrder.forEach((id,i)=>{
    const row=el('div',undefined,roomList,'presentation-room-row');
    const label=el('label',undefined,row);const input=el('input',undefined,label);input.type='checkbox';input.value=id;input.checked=selectedRooms.includes(id);
-   input.onchange=()=>{selectedRooms=input.checked?[...selectedRooms,id]:selectedRooms.filter(x=>x!==id);startButton.disabled=!selectedRooms.length;notifyTemplateRooms();};
+   input.onchange=()=>{selectedRooms=input.checked?[...selectedRooms,id]:selectedRooms.filter(x=>x!==id);startButton.disabled=!selectedRooms.length;
+    if(homeLab)overviewOnly.hidden=!!selectedRooms.length;
+    notifyTemplateRooms();};
    el('span',names.get(id)||id,label);
    const up=button('↑',row,()=>{reorder(i,-1);notifyTemplateRooms();}),down=button('↓',row,()=>{reorder(i,1);notifyTemplateRooms();});
    up.setAttribute('aria-label',tx(`Subir ${names.get(id)}`,`Move ${names.get(id)} up`,`上移 ${names.get(id)}`));
@@ -1356,7 +1399,7 @@
   startButton.disabled=!selectedRooms.length;
  }
  function reorder(i,delta){const j=i+delta;if(j<0||j>=roomOrder.length)return;[roomOrder[i],roomOrder[j]]=[roomOrder[j],roomOrder[i]];renderConfig();roomList.querySelectorAll('.presentation-room-row')[j]?.querySelector(delta<0?'button:first-of-type':'button:last-of-type')?.focus();}
- async function start(){
+ async function start(overviewOnly=false){
   if(templateMode()){
    if(!Templates.sameKey(templateSnapshot.key,templateKey())){toast(tx('El proyecto cambió. Vuelve a abrir la configuración.','The project changed. Reopen configuration.','项目已更改，请重新打开配置。'),6000);return;}
    templateUi.recompute();if(!templateUi.resolved?.execution.available||!templateUi.materialized?.available)return;
@@ -1379,9 +1422,10 @@
    catch{toast(tx('No se pudo guardar la configuración local de presentación.','Could not save the local presentation configuration.','无法保存本地展示配置。'),5000);}
   }else{
   const selected=roomOrder.filter(id=>selectedRooms.includes(id));
-  plan=Core.create(app.project,app.geometry,app.entryId,FloorPlanGuide.revision(app.project),selected);
+  plan=Core.create(app.project,app.geometry,app.entryId,FloorPlanGuide.revision(app.project),overviewOnly?undefined:selected);
+  if(overviewOnly&&plan){plan.stops=plan.stops.slice(0,1);storyChosen=livingChosen=false;}
   if(!plan){config.close();return;}
-  try{localStorage.setItem(Core.key(plan.entryId,plan.projectId),JSON.stringify(Core.sidecar(plan.projectId,plan.entryId,plan.revision,selected)));}
+  if(!overviewOnly)try{localStorage.setItem(Core.key(plan.entryId,plan.projectId),JSON.stringify(Core.sidecar(plan.projectId,plan.entryId,plan.revision,selected)));}
   catch{toast(tx('No se pudo guardar la configuración local de presentación.','Could not save the local presentation configuration.','无法保存本地展示配置。'),5000);}
   }
   config.close();overlay.hidden=false;overlay.dataset.moving='true';mapOpen=matchMedia('(min-width: 700px) and (min-height: 501px)').matches;map.hidden=true;document.body.classList.add('presenting');
@@ -1415,6 +1459,9 @@
    if(frozenTemplate||sectionEnabled||elevationEnabled||axonEnabled||livingEnabled)storyControls();
    if(frozenTemplate&&fullStory().length)await openStory(token,fullStory(),{from:0,to:reducedMotion()?null:1});
    else if(livingEnabled&&livingAt(plan.stops[0]))await openStory(token,[{kind:'living-drawing',stop:0}],{from:0,to:reducedMotion()?null:1});
+   else if(homeLab&&storyEnabled&&!buildingConfig&&nextRoomIndex()!==null){
+    await openStory(token,[{kind:'plan-reveal',stop:0},{kind:'room-descent',from:0,stop:1}],{guided:true});
+   }
    else if(storyEnabled&&plan.stops[0]?.kind==='overview')await openStory(token,[{kind:'plan-reveal',stop:0}],{from:0,to:reducedMotion()?null:1});else await go(0,token);
    // The focus goes to «Volver a editar» only if the person has not already taken it: a list of views, «Más» or «Capas»
    // opened during the opening transition stays open (moving the focus out of it would close it), and so does a
@@ -1518,7 +1565,10 @@
   if(active&&e.target?.matches?.('input,select,textarea'))return;
   if(active&&map.contains(e.target)&&(e.key==='Enter'||e.key===' '))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
-   e.preventDefault();e.stopImmediatePropagation();if(!batchActive)go(index+(e.key==='ArrowRight'?1:-1));return;
+   e.preventDefault();e.stopImmediatePropagation();if(story?.guided){
+    if(!story.busy){pauseStory();seekStory(e.key==='ArrowRight'?nextStart(story):previousStart(story));}
+   }else if(!batchActive)go(index+(e.key==='ArrowRight'?1:-1));
+   return;
   }
   if(e.key!=='Tab')e.stopImmediatePropagation();
  }
@@ -1551,5 +1601,5 @@
  // The header entry is a global control: it follows the language from any entry point (header or Home button). An open
  // presentation redraws its own texts; a closed one only relabels the entry.
  document.addEventListener('rubik:languagechange',()=>{headerButton.textContent=tx('Presentar mi vivienda','Present my home','展示我的住宅');overlay.setAttribute('aria-label',tx('Presentación de la vivienda','Home presentation','住宅展示'));if(!overlay.hidden)draw();});
- window.FloorPlanPresentation={open,stop,invalidate,onProjectChange,contextLost,get active(){return active||stopping;},get plan(){return plan;},get current(){return active&&plan?plan.stops[index]||null:null;},get templates(){return structuredClone({snapshot:templateSnapshot,session:templateUi?.session||null,resolved:templateUi?.resolved||null,frozen:frozenTemplate,failures:templateFailures});},get story(){return story?{p:story.scenes.length>1?story.P:story.p,local:story.p,P:story.P,playing:story.playing,kind:story.scenes[story.i]?.kind,scene:story.i,scenes:story.scenes.length,kinds:story.scenes.map(sc=>sc.kind),busy:story.busy}:null;},get storyEnabled(){return storyEnabled;},get section(){return {chosen:sectionChosen,enabled:sectionEnabled,axis:sectionAxis,levels:[...sectionLevels.entries()].map(([levelId,d])=>({levelId,supported:d.supported,reason:d.reason,message:d.message,axis:d.axis,fraction:d.fraction??null}))};}};
+ window.FloorPlanPresentation={open,stop,invalidate,onProjectChange,contextLost,get active(){return active||stopping;},get guidedReadOnly(){return homeLab&&active&&!buildingConfig;},get plan(){return plan;},get current(){return active&&plan?plan.stops[index]||null:null;},get templates(){return structuredClone({snapshot:templateSnapshot,session:templateUi?.session||null,resolved:templateUi?.resolved||null,frozen:frozenTemplate,failures:templateFailures});},get story(){return story?{p:story.scenes.length>1?story.P:story.p,local:story.p,P:story.P,playing:story.playing,kind:story.scenes[story.i]?.kind,scene:story.i,scenes:story.scenes.length,kinds:story.scenes.map(sc=>sc.kind),busy:story.busy}:null;},get storyEnabled(){return storyEnabled;},get section(){return {chosen:sectionChosen,enabled:sectionEnabled,axis:sectionAxis,levels:[...sectionLevels.entries()].map(([levelId,d])=>({levelId,supported:d.supported,reason:d.reason,message:d.message,axis:d.axis,fraction:d.fraction??null}))};}};
 })();
