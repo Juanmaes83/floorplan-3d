@@ -2,17 +2,18 @@
 
 **Versión 1.0.30 · 5 de diciembre de 2026.** Registro único de capacidades, rutas de producto, pendientes y criterios de cierre. Producto comprobado en `master@133c3a092af04a69e9b01a1f54c5224fe3e66707`, árbol `5c3bef4e5530108b1d4504eea1399bf0c431b25e`. La revisión documental se lleva en [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339).
 
-[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Auditoría de Entregar](#auditoría-de-visibilidad-en-entregar) · [Película desde RUBIK](#generar-y-entregar-la-película-desde-rubik) · [Panel de Presentación 3D](#panel-de-presentación-3d) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
+[Orden de cierre](#orden-de-integración-y-cierre-del-mvp) · [Qué existe y dónde se abre](#2-producto-integrado-y-despliegue) · [Listo para integrar](#cola-de-entrega-y-comprobación) · [Recuperar y completar](#5-fase-2--recuperar-completar-y-conectar) · [Auditoría de Entregar](#auditoría-de-visibilidad-en-entregar) · [Película desde RUBIK](#generar-y-entregar-la-película-desde-rubik) · [Cola SCULPT](#cola-sculpt-de-presentación-render-y-bim) · [Panel de Presentación 3D](#panel-de-presentación-3d) · [Visita geoespacial](#visita-geoespacial-de-emplazamiento--sculpt) · [Entorno urbano con Blosm](#desde-el-paisaje--entorno-urbano-con-blosm) · [Sin desarrollar o condicionado](#6-fase-3--desarrollos-previstos-pero-no-disponibles-como-producto-terminado) · [Olas y cortes](#7-olas-05-cortes-k-y-fases-de-comercialización) · [Examen del piloto](#10-criterios-de-validación-transversal-antes-de-un-piloto-profesional)
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
 ### Estado vigente · 11 de diciembre de 2026
 
 - **Integrado en master.** `cf214e76` incluye Ferrow y los accesos piloto ([#345](https://github.com/Juanmaes83/floorplan-3d/pull/345)), además de Paleta y Fachada ([#344](https://github.com/Juanmaes83/floorplan-3d/pull/344)).
-- **Candidata G7.** Entregar AE, el panel de Presentación, la selección de estancia en Blueprint y Despiece y Paisaje urbano se revisan juntos en la [PR #346](https://github.com/Juanmaes83/floorplan-3d/pull/346), cabeza `ccaf381e75a193f928af49f7b1a6a7e0446f97cb`, árbol `56db26321d7438fbb69222e4d065ce6b0b6f7552`. El código probado en `e8f4f4a3` tiene [Consolidation 29/29 tras el reintento](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545885708), [8C-D](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545889924) y [ENT-09/13](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48545894683) en verde. La CI de la PR y la autorización por SHA son necesarias para integrar en master.
+- **G7 integrado.** La [PR #346](https://github.com/Juanmaes83/floorplan-3d/pull/346) fusionó Entregar AE, el panel de Presentación, la selección de estancia en Blueprint y Despiece y Paisaje urbano. La cabeza `0f29678e7c06ab7a9bf675b9dd85fa5e8ba721c3` cerró con [128 comprobaciones correctas, cero fallos y una omitida por diseño](https://github.com/Juanmaes83/floorplan-3d/pull/346/checks). La fusión `426bbeccf33149e922164e43323ff12b64bc6da5` conserva el árbol `8b1c63f39eb751e972ef9bc19596c026f4262e15` y los 11 flujos posfusión terminaron en verde.
 - **Paisaje urbano y pavimento.** Los dos MP4 A/B, la comparativa y el dossier ya constan en el [relevo del rodaje](https://github.com/Juanmaes83/floorplan-3d/blob/2d3e3a4b2bd502b9f6e73e2fa309b1f3d8de52df/docs/qa/pelicula-efectos/desde-el-paisaje/04-entorno-urbano/README.md). El [corte del suelo PBR](https://github.com/Juanmaes83/floorplan-3d/blob/459e6de9f678313ac0d0f0ca8d34e73744aeb8b6/docs/qa/pelicula-efectos/desde-el-paisaje/05-calidad-suelo/README.md) sigue en su rama hasta revisar los pares reales f60, f200 y f263 con el kit corregido.
 - **Película desde RUBIK.** El encargo y su base de arranque están en [§5](#generar-y-entregar-la-película-desde-rubik). Sigue en cola hasta que Codex fije el árbol de trabajo tras la validación de la base integrada.
-- **Despliegue.** [Preview G7](https://floorplan-3d-2wdr5yqx8-juanma-espinosas-projects.vercel.app). A fecha de este corte Vercel identifica `dacb5d39` en los dominios públicos demo y alpha. La promoción a Producción se autoriza por separado.
+- **Producción.** El [dominio público verificado](https://floorplan-3d-juanma-espinosas-projects.vercel.app) sirve la compilación promovida de `426bbecc`. Se cotejaron archivos con el commit y se repitió Entregar desde el dominio público. [Despliegue activo](https://vercel.com/juanma-espinosas-projects/floorplan-3d/CPtkhXBaVtfqA6a1gR9Br55EeuTL) y [versión de retorno `dacb5d39`](https://vercel.com/juanma-espinosas-projects/floorplan-3d/AtRK5FP79yQSdQjRNWbXxtt13eYd).
+- **Auditoría SCULPT.** Añadidos a la [cola de §5](#cola-sculpt-de-presentación-render-y-bim) los resultados de ocho donantes. El expediente fija el corte de código, las piezas y las pruebas de aceptación. Los prototipos quedan por ejecutar.
 
 
 ## 0. Cómo usar el Documento Maestro
@@ -356,6 +357,29 @@ El cliente abre el enlace en móvil u ordenador **sin cuenta de Vercel**.
 
 **Reparto.** La cuenta de A/B entrega la referencia visual. Claude Code 1 publica el candidato de este flujo. Las imágenes del emplazamiento real siguen privadas y las atribuciones se conservan.
 
+### Cola SCULPT de Presentación, Render y BIM
+
+**11 de diciembre de 2026 · Auditoría completada. Cortes propuestos para la cola.** El profesional necesita explicar la vivienda y entregar una comparación donde el cliente pueda elegir un acabado con confianza. Cada resultado conserva proyecto, revisión, planta, estancia y cámara. El [expediente técnico SCULPT](auditorias/AUDITORIA-SCULPT-OCHO-DONANTES-2026-12-11.md) contiene las ocho fichas con SHA donante, archivos de origen y destino, oráculos, pruebas y límites. Está en GitHub para que Claude Code pueda abrirlo desde su checkout.
+
+La base consultada es `426bbeccf33149e922164e43323ff12b64bc6da5`, árbol `8b1c63f39eb751e972ef9bc19596c026f4262e15`. La revisión de los donantes es estática. Aplicar [SCULPT](product/sculpt-metodologia-y-cartera-2026-11-10.md) y conciliar los cortes con la matriz y las ramas activas antes de transferir código o recursos.
+
+| Donante | Pieza seleccionada y destino | Decisión de cola |
+|---|---|---|
+| **Three.js** | Adaptador moderno aislado para **Render → Captura**. Intercambio por escena serializada y pose. | Probar cuando el corte de imagen fija lo necesite. El editor usa su render actual. |
+| **3D Viz Pro Max** | Guion y revisión de fotogramas para **Presentación 3D**. Tres momentos: plano, maqueta y estancia. | Primer laboratorio propuesto, sobre el motor existente de RUBIK. |
+| **Linegel** | Evidencia por afirmación, transferencia de cámara y alternativa sin WebGPU. | Usar como pauta de QA de Presentación y Render. |
+| **TSL Textures** | Madera procedural como recurso opcional para **Material board → Render**, con escala y procedencia. | Después de certificar que dos acabados existentes llegan a la salida. |
+| **three-gpu-pathtracer** | Render progresivo de **imagen fija**, con la misma escena, cámara y acabados. | Piloto posterior al contrato de materiales. Medir ganancia, latencia y recursos liberados. |
+| **openPlan3D** | Validación previa del GLB y ciclo de vida del visor. Reutilizar la escena observada de **OP-10** y las utilidades DXF ya incorporadas. | Revisar en el laboratorio de materiales y Render. |
+| **Aedifex** | Contratos de propuestas acotadas con validación para **Asistente → Diseñar**. | Condicionado a un caso que amplíe aportación verificable sobre el Asistente existente. |
+| **That Open** | Consulta por planta, selección y procedencia del IFC original en **Imaginar → Subir plano → Revisión IFC**. | Condicionado a una necesidad BIM y al contraste con el importador `web-ifc` de RUBIK. |
+
+**Orden técnico dentro de esta cola.** Primero reproducir Presentación con la vivienda de ejemplo y fijar revisión, vista general y estancia. Después probar roble y nogal en la misma cámara desde Material board. El GLB auditado conserva factores de material y marcas de presencia de mapas. Los UV y los recursos de textura requieren su propia prueba de transporte. Solo con esa fidelidad acreditada comparar un render progresivo con la captura actual. El salón 360° con dos acabados queda como salida posterior del encargo inmersivo. Necesita su propia prueba de continuidad, comparación, móvil y entrega P7.
+
+**Coordinación.** Las tareas asignadas, el rodaje A/B, la revisión del suelo y **Generar y entregar la película desde RUBIK** conservan su orden. Claude Code puede consultar el expediente y, cuando se le asigne el corte, reproducir la línea base de Presentación en un laboratorio aislado. Usar una única rama y un responsable por corte. Codex verifica base, contratos, QA, Preview y relevo. Juanma decide la aceptación de la experiencia y las autorizaciones por SHA. Si otro agente ya cubre ese alcance, continuar desde su evidencia y su relevo.
+
+**Qué debe publicar Claude Code.** Ruta y fixture exactos, SHA y árbol, procedencia de las piezas reutilizadas, comparativas con cámara fija, resultados de las pruebas, Preview y el siguiente paso reproducible. El primer recorrido debe permitir volver al editor con la misma revisión y selección. Para materiales, comprobar huellas, escala de repetición y correspondencia A/B. Para render, comprobar tiempo, cancelación, pérdida de contexto y la alternativa de captura. Seguir los criterios y comandos del expediente técnico.
+
 ## 6. Fase 3 · desarrollos previstos pero no disponibles como producto terminado
 
 | Propuesta documentada | Qué queda por hacer y dónde iría |
@@ -493,6 +517,8 @@ Las referencias de cada fila apuntan al material de recuperación o a las prueba
 **9 de diciembre · Auditoría de visibilidad en Entregar.** Se contrastaron la Preview, sus catálogos y los recorridos integrados. §5 registra dónde faltan accesos, cómo presentarlos al profesional y qué recibe el cliente.
 
 **9 de diciembre · Generar y entregar la película desde RUBIK.** Se añadió a §5 el encargo de generar, revisar, descargar y enviar el MP4 «Desde el paisaje» sin Blender. Queda en cola tras el relevo de Entregar y la comparativa de calidad de Paisaje urbano, con Claude Code 1 como responsable y rama propia. Precisión del mismo día: arranca sobre una base con Entregar y Paisaje urbano validados por Codex o, si siguen pendientes de fusión, sobre la candidata integrada que fije Codex.
+
+**11 de diciembre · Auditoría SCULPT de ocho donantes.** Se añadió a §5 el orden propuesto para Presentación, materiales y Render, con Asistente e IFC sujetos a casos concretos. El expediente complementario identifica los donantes y los criterios para retomar el trabajo. El estado vigente recoge la fusión y promoción de G7.
 
 ### Al cerrar una fila
 
