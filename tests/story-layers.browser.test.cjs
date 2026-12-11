@@ -134,3 +134,30 @@ test(`P10 · ${lang} ${viewport.width}x${viewport.height}: teclado, sin desborde
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#storyLayersDialog[open]'));assert.deepEqual(w.errors,[]);
  }finally{await ctx.close();}
 });
+
+test('P10 · guardar el entorno urbano de P12 (contexto de presentación) y recargar no deja obsoleta la historia; una historia heredada se evalúa con su huella',{timeout:300000},async()=>{
+ const {storage,group}=seed();const {ctx,page,w}=await open(storage);try{
+  await launch(page);await page.locator('[data-sl="save"]').click();
+  const saved=JSON.parse(await page.evaluate(()=>localStorage.getItem('rubik-story-layers-v1')));
+  const st=Object.values(saved.stories||saved).find(x=>x?.revisions)||null;
+  assert.equal(st?.revisions?.after?.method,'revision-v2','las historias nuevas guardan el método de su huella: '+JSON.stringify(st?.revisions?.after));
+  await page.keyboard.press('Escape');
+  // El profesional guarda la calle de acceso en la revisión activa («después»), como hace «Calles y edificios vecinos».
+  const r=await page.evaluate(()=>{const U=FloorPlanUrbanContext,parcel={sourceGeometry:{polygons:[{rings:[[[0,0],[10,0],[10,10],[0,10],[0,0]]]}]}};
+   const ext=U.toExtension({parcel,radiusM:150,extent:null,sources:{},counts:null,access:{streetName:'Calle Mayor',reverse:false}});
+   return FloorPlanApp.applyExtension(p=>{const had=p.extensions&&typeof p.extensions==='object';p.extensions={...(had?p.extensions:{}),[U.KEY]:had?ext:{...ext,createdContainer:true}};return {ok:true,project:p};});});
+  assert.equal(r.ok,true);await page.evaluate(async()=>{await FloorPlanApp.persistence?.requireSaved?.();});
+  const reopen=async()=>{await page.reload();await page.waitForFunction(()=>document.documentElement.dataset.editorReady==='true');if(await page.locator('#welcomeDialog').evaluate(d=>d.open).catch(()=>false)){await page.keyboard.press('Escape');}
+   await page.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));await page.waitForSelector('#professionalWorkspace [data-route="story-layers"]',{state:'attached'});await launch(page);};
+  await reopen();
+  assert.equal(await page.evaluate(()=>!!FloorPlanApp.project.extensions?.['x-urban-context']),true,'el entorno sigue guardado tras recargar');
+  assert.notEqual(await page.locator('[data-sl="state"]').getAttribute('data-state'),'OBSOLETE','el entorno urbano no deja obsoleta la historia');
+  assert.doesNotMatch(await page.locator('[data-sl="state"]').innerText(),/Obsoleta/);
+  await page.keyboard.press('Escape');
+  // Historia heredada (guardada antes de revision-v2, sin método): se compara con la huella con la que se guardó → obsoleta, como antes.
+  await page.evaluate(()=>{const k='rubik-story-layers-v1',v=JSON.parse(localStorage.getItem(k));const walk=o=>{if(o&&typeof o==='object'){if(o.side&&o.fingerprint){delete o.method;o.fingerprint='0'.repeat(64);}Object.values(o).forEach(walk);}};walk(v);localStorage.setItem(k,JSON.stringify(v));});
+  await reopen();
+  assert.equal(await page.locator('[data-sl="state"]').getAttribute('data-state'),'OBSOLETE','una historia heredada cuya huella no coincide sigue obsoleta');
+  assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);assert.deepEqual(w.errors,[]);
+ }finally{await ctx.close();}
+});

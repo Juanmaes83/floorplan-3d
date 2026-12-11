@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for CPU-rendered CI (see the helper)
 /* Section → Spatial Visit V1 on the real app (reference home of «Probar el ejemplo»):
    - the sub-option is off by default and only available with the section; OFF keeps the base story (no room-visit);
@@ -78,7 +79,7 @@ test('ON: section → validated visit → eye level; reversible; hand-over to Re
 });
 // From the room stop: replay the story to the arrival, walk, then «Volver a la sección» lands on the section start.
 async function seekBackToSectionFromWalk(page){
- await page.locator('.presentation-stops button').nth(0).click();await settled(page);
+ await PP.click(page,page.locator('.presentation-stops button').nth(0));await settled(page);
  await page.evaluate(()=>document.querySelector('#presentationStoryFull').click());await page.waitForFunction(()=>FloorPlanPresentation.story?.scenes>1&&!FloorPlanPresentation.story.busy,null,{timeout:budget(120000)});
  await seek(page,1);await page.locator('#presentationVisitWalk').click();await page.waitForFunction(()=>View3D.walking());
  await page.locator('#presentationWalkSection').click();await page.waitForFunction(()=>!View3D.walking()&&FloorPlanPresentation.story?.kind==='section-open'&&!FloorPlanPresentation.story.busy,null,{timeout:budget(180000)});
@@ -102,7 +103,7 @@ test('fallback: a chosen room without an interior route keeps the base descent a
 test('Escape while walking returns to the presentation; five cycles keep resources stable',{timeout:budget(1500000)},async t=>{
  const {page,errors}=await open(t);await start(page,{visit:true});const mem=[];
  for(let i=0;i<5;i++){
-  if(i)await page.locator('.presentation-stops button').nth(0).click(),await settled(page);
+  if(i)await PP.click(page,page.locator('.presentation-stops button').nth(0)),await settled(page);
   await toArrival(page);await page.locator('#presentationVisitWalk').click();await page.waitForFunction(()=>View3D.walking());
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!View3D.walking());await settled(page);
   assert.equal(await page.evaluate(()=>FloorPlanPresentation.active),true,'Escape left the walk, not the presentation');

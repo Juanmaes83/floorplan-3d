@@ -168,6 +168,9 @@
  function pick(request){
   if(!request)return null;
   if(request==='apertura'||request==='overview')return cards.find(c=>c.kind==='overview')||null;
+  // AE-1 · «Fachada y acceso» desde Entregar: la fachada propuesta (o la primera); en un edificio, la vista 3D actual, donde el
+  // profesional la marca como exterior (ENT-13).
+  if(request==='facade')return cards.find(c=>c.kind==='facade'&&c.isDefault)||cards.find(c=>c.kind==='facade')||cards.find(c=>c.kind==='current')||null;
   return cards.find(c=>c.stopId===request||c.key===request)||null;}
  async function restore(){
   if(!saved)return;const s=saved;saved=null;epoch++;
@@ -435,7 +438,9 @@
    add.disabled=true;msg.textContent=tx('Añadiendo a la entrega…','Adding to the delivery…','\u6b63\u5728\u52a0\u5165…');
    try{const images=[{blob:cap.clean,role:'model-capture',width:cap.width,height:cap.height}];if(r2)images.push({dataUrl:r2.image,role:'render-provider',model:r2.model||'',style:r2.style||'',generatedAt:r2.generatedAt||'',scene:r2.scene||null});
     const piece=await FloorPlanDeliveryPiecesUI.add({kind:'facade',title:(ti.value||auto()).trim(),caption:ci.value.trim(),framing:st.framing,view:{key:sel.key,label:sel.label,stopId:sel.stopId},checks:{...checks},source:{captureId:cap.id,resultId:resultId(r2)},show:r2?st.show:'model',priority:st.priority,images});
-    box.dataset.lastPiece=piece.id;msg.textContent=tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Fachada y acceso».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Façade and access».','\u5df2\u52a0\u5165');window.toast?.(tx('Fachada añadida a la entrega.','Façade added to the delivery.','\u5df2\u52a0\u5165'),3000);}
+    box.dataset.lastPiece=piece.id;msg.textContent=tx('Añadida a la entrega. La verás en D3 → Cliente → Revisar el dossier, en «Fachada y acceso».','Added to the delivery. You will find it in D3 → Client → Review the dossier, under «Façade and access».','\u5df2\u52a0\u5165');window.toast?.(tx('Fachada añadida a la entrega.','Façade added to the delivery.','\u5df2\u52a0\u5165'),3000);
+    // AE-2 · el siguiente paso a la vista: el dossier (D3) y la entrega al cliente (P7), con el mismo control de su ficha.
+    for(const [id,label,route] of [['renderFlowNextD3',tx('Revisar el dossier (D3)','Review the dossier (D3)','\u5ba1\u9605\u6863\u6848 (D3)'),'dossier'],['renderFlowNextP7',tx('Ver como cliente (P7)','View as client (P7)','\u4ee5\u5ba2\u6237\u8eab\u4efd\u67e5\u770b (P7)'),'client-view']])if(!row.querySelector('#'+id))btn(label,row,id).onclick=()=>window.FloorPlanProfessionalUI?.ir?.(route);}
    catch(e){msg.textContent=ERR(e);add.disabled=false;}};}
  // La clave identifica la CAPTURA efectiva (cada captura, también tras reencuadrar, tiene su propio id y su antes/después).
  const aiKey=cap=>`render|${cap.identity.entryId}|${cap.levelId||'-'}|${cap.identity.stopId||'current'}|${cap.identity.revision}|${cap.id}`;
@@ -470,11 +475,16 @@
  // ---------- accesos ----------
  function mountViewer(){const grp=document.getElementById('env3d')?.closest('.grp');if(!grp||document.getElementById('renderFlowOpen3d'))return;
   const b=btn(tx('Render…','Render…','渲染…'),grp,'renderFlowOpen3d');b.title=tx('Elegir vista y preparar captura, escena para Blender o imagen con IA','Choose a view and prepare a capture, Blender scene or AI image','选择视图并准备截图、Blender 场景或 AI 图片');b.onclick=()=>open({origin:'viewer'});}
- // Presentación editable: una sola acción en el grupo de herramientas existente, con la parada actual ya elegida.
- function mountPresentation(){const tools=document.getElementById('presentationTools');if(!tools)return;let b=document.getElementById('presentationPrepareDelivery');
-  if(!b){b=btn('',tools,'presentationPrepareDelivery');b.onclick=()=>{const cur=window.FloorPlanPresentation?.current,ov=document.getElementById('presentationOverlay');if(!cur||ov?.dataset.moving==='true'||ov?.dataset.batch==='true')return;open({origin:'presentation',stopId:cur.id,returnFocus:b});};}
+ // Presentación 3D: la acción principal de la barra inferior («Preparar esta vista»), con la vista, planta y revisión activas.
+ function mountPresentation(){const slot=document.getElementById('presentationDockPrimary')||document.getElementById('presentationTools');if(!slot)return;let b=document.getElementById('presentationPrepareDelivery');
+  if(!b){b=btn('',null,'presentationPrepareDelivery');slot.prepend(b);b.classList.add('primary');b.onclick=async()=>{
+   // MV-2 · si se está viendo el recorrido (vista previa del vídeo), primero se detiene y la vista vuelve a su parada:
+   // Render nunca se abre con la cámara del recorrido en marcha ni el diálogo del vídeo reaparece encima.
+   const TV=window.FloorPlanTourVideo,ov=document.getElementById('presentationOverlay');
+   if(TV?.previewing){b.disabled=true;try{await TV.stopPreview({reopen:false});for(let i=0;i<60&&ov?.dataset.moving==='true';i++)await new Promise(r=>setTimeout(r,50));}finally{b.disabled=false;}}
+   const cur=window.FloorPlanPresentation?.current;if(!cur||ov?.dataset.moving==='true'||ov?.dataset.batch==='true'||!window.FloorPlanPresentation?.active)return;open({origin:'presentation',stopId:cur.id,returnFocus:b});};}
   const cur=window.FloorPlanPresentation?.current,ov=document.getElementById('presentationOverlay');
-  const label=cur?.kind==='room'?tx('Preparar entrega de esta estancia','Prepare delivery of this room','准备此房间的交付'):tx('Preparar entrega de esta vista','Prepare delivery of this view','准备此视图的交付');
+  const label=tx('Preparar esta vista','Prepare this view');b.title=cur?.kind==='room'?tx('Abre Render con esta estancia: captura, escena para Blender o imagen con IA','Opens Render with this room: capture, Blender scene or AI image'):tx('Abre Render con esta vista: captura, escena para Blender o imagen con IA','Opens Render with this view: capture, Blender scene or AI image');
   if(b.textContent!==label)b.textContent=label;b.disabled=!cur||ov?.dataset.moving==='true'||ov?.dataset.batch==='true';}
  mountViewer();mountPresentation();
  {const ov=document.getElementById('presentationOverlay');if(ov)new MutationObserver(mountPresentation).observe(ov,{attributes:true,attributeFilter:['hidden','data-moving','data-batch']});}

@@ -83,6 +83,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   // ── materiales por estilo (los mismos objetos geométricos; solo cambia la apariencia) ──
   const mats = { cache: new Map() };
   const mat = (k, f) => { if (!mats.cache.has(k)) mats.cache.set(k, f()); return mats.cache.get(k); };
+  let scope = null; // alcance por estancia: { keys:Set, box:Box3, ... } o null = proyecto completo
   let state = { style: null, visible: Object.fromEntries(model.systems.map(s => [s.id, true])), hidden: new Set(), isolate: null, selected: null, highlight: new Set(), A: 1, growth: 1, poche: false };
   function applyStyle(st) {
     state.style = st; const bp = st === 'blueprint';
@@ -114,27 +115,50 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
     'elev-s': { kind: 'ortho', dir: [0, 0, 1], up: [0, 1, 0] }, 'elev-n': { kind: 'ortho', dir: [0, 0, -1], up: [0, 1, 0] },
     'elev-e': { kind: 'ortho', dir: [1, 0, 0], up: [0, 1, 0] }, 'elev-w': { kind: 'ortho', dir: [-1, 0, 0], up: [0, 1, 0] },
     hero: { kind: 'persp', dir: [1.05, .72, 1.25], up: [0, 1, 0] } };
-  /** Semialtura del encuadre ortográfico para que la caja (con margen) quepa en el lienzo. */
-  function fitHalf(dir, box = bbox, margin = 1.12) {
+  /** Extensión (semiancho, semialto) de la caja vista desde `dir`, en unidades del modelo. */
+  function extent(dir, box = bbox) {
     const b = box, corners = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) corners.push(new THREE.Vector3(x, y, z));
-    const d = new THREE.Vector3(...dir).normalize(), up = Math.abs(d.y) > .99 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+    const d = new THREE.Vector3(...(Array.isArray(dir) ? dir : dir.toArray())).normalize(), up = Math.abs(d.y) > .99 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
     const right = new THREE.Vector3().crossVectors(up, d).normalize(), u = new THREE.Vector3().crossVectors(d, right).normalize(), c = b.getCenter(new THREE.Vector3());
     let w = 0, h = 0; for (const p of corners) { const q = p.clone().sub(c); w = Math.max(w, Math.abs(q.dot(right))); h = Math.max(h, Math.abs(q.dot(u))); }
-    return Math.max(h, w / aspect()) * margin;
+    return { w, h };
   }
+  /** Semialtura del encuadre ortográfico para que la caja (con margen) quepa en el lienzo. */
+  function fitHalf(dir, box = bbox, margin = 1.12) { const { w, h } = extent(dir, box); return Math.max(h, w / aspect()) * margin; }
   const aspect = () => { const r = canvas.getBoundingClientRect(); return (r.width || 16) / (r.height || 9); };
-  // Reservas de interfaz (px): barra superior y dock inferior. El encuadre deja la arquitectura en la zona libre.
-  let pad = { top: 64, bottom: 150 };
-  function poseFor(name, { box = bbox, margin, ui = true } = {}) {
-    const v = VIEWS[name]; const c = box.getCenter(new THREE.Vector3()), H = canvas.getBoundingClientRect().height || 900;
-    const free = ui ? Math.max(.5, (H - pad.top - pad.bottom) / H) : 1, shiftPx = ui ? (pad.bottom - pad.top) / 2 : 0;
-    const dir = new THREE.Vector3(...v.dir).normalize(), up = new THREE.Vector3(...v.up);
+  // Reservas de interfaz (px) en los cuatro bordes del lienzo: barra superior, dock, cajón y leyenda. BD-03/04: las MIDE el
+  // marco (shell.reserves) y las aplicaciones las pasan con setPadding; el valor inicial solo vale hasta la primera medida.
+  // El encuadre deja la arquitectura en el rectángulo libre: alto (fy) y ANCHO (fx) libres y desplazamiento a su centro.
+  // Con ui:false (lámina, vídeo, película) no hay reservas y el encuadre es el de siempre.
+  let pad = { top: 64, bottom: 150, left: 0, right: 0 };
+  // Si las reservas traen alternativas (pad.alt: p. ej. la leyenda en columna, a su derecha o por debajo), se usa la que deja
+  // el modelo mayor en pantalla.
+  function fitPose(p, opts = {}) {
+    if (opts.ui === false || !pad.alt?.length) return fitWith(pad, p, opts);
+    const all = [pad, ...pad.alt].map(P => fitWith(P, p, opts)); return all.reduce((x, y) => ((y.half ?? y.dist) < (x.half ?? x.dist) ? y : x)); }
+  function fitWith(pad, p, { box = scope?.box || bbox, margin, ui = true } = {}) {
+    const R = canvas.getBoundingClientRect(), H = R.height || 900, W = R.width || 1600, a = aspect(), m = margin || 1.12;
+    const fy = ui ? Math.max(.2, (H - pad.top - pad.bottom) / H) : 1, fx = ui ? Math.max(.2, (W - pad.left - pad.right) / W) : 1;
+    const dy = ui ? (pad.bottom - pad.top) / 2 : 0, dx = ui ? (pad.right - pad.left) / 2 : 0;
+    const dir = p.dir.clone().normalize(), up = p.up.clone(), c = box.getCenter(new THREE.Vector3());
     const right = new THREE.Vector3().crossVectors(up, dir).normalize(), upS = new THREE.Vector3().crossVectors(dir, right).normalize();
-    if (v.kind === 'ortho') { const half = fitHalf(v.dir, box, margin) / free; return { kind: 'ortho', dir, up, target: c.clone().addScaledVector(upS, -shiftPx * (2 * half / H)), half }; }
-    const s = box.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z) * .62, dist = r / Math.tan(THREE.MathUtils.degToRad(32) / 2) * (margin || 1.12) / free;
-    const halfAt = dist * Math.tan(THREE.MathUtils.degToRad(16));
-    return { kind: 'persp', dir, up: new THREE.Vector3(0, 1, 0), target: c.clone().addScaledVector(upS, -shiftPx * (2 * halfAt / H)), dist, fov: 32 };
+    if (p.kind === 'ortho') { const { w, h } = extent(dir, box), half = Math.max(h / fy, w / (a * fx)) * m, k = 2 * half / H;
+      return { kind: 'ortho', dir, up, target: c.clone().addScaledVector(upS, -dy * k).addScaledVector(right, dx * k), half }; }
+    const s = box.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z) * .62, t = Math.tan(THREE.MathUtils.degToRad(16));
+    // Con interfaz, encuadre exacto de las 8 esquinas de la caja en el rectángulo libre (alto Y ancho; antes, una esfera que
+    // solo miraba el alto: en vertical el modelo se salía por los lados y una vivienda plana quedaba diminuta en horizontal).
+    // Sin interfaz (película, vídeo, lámina), el de siempre.
+    let dist = r / t * m;
+    if (ui) { dist = 0; const b = box; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+      const q = new THREE.Vector3(x, y, z).sub(c), zd = q.dot(dir);
+      dist = Math.max(dist, zd + m * Math.abs(q.dot(upS)) / (t * fy), zd + m * Math.abs(q.dot(right)) / (t * a * fx)); } }
+    const k = 2 * dist * t / H;
+    return { kind: 'persp', dir, up: new THREE.Vector3(0, 1, 0), target: c.clone().addScaledVector(upS, -dy * k).addScaledVector(right, dx * k), dist, fov: 32 };
   }
+  function poseFor(name, opts = {}) { const v = VIEWS[name]; return fitPose({ kind: v.kind, dir: new THREE.Vector3(...v.dir), up: new THREE.Vector3(...v.up) }, opts); }
+  /** Reencuadra la vista actual (misma dirección, también tras orbitar) con las reservas vigentes; si hay una transición
+   *  en curso, la reencuadra a su destino. Sin animación: el modelo no pasa por debajo de un panel. */
+  function refit(opts = {}) { if (anim) { anim.to = fitPose(anim.to, opts); return; } applyPose(fitPose(currentPose(), opts)); }
   /** Aplica una pose (ortho/persp) exactamente: usado por las vistas, la película y la exportación. */
   function applyPose(p) {
     if (p.kind === 'ortho') { camera = ortho; const a = aspect(); Object.assign(ortho, { left: -p.half * a, right: p.half * a, top: p.half, bottom: -p.half, zoom: 1 }); ortho.position.copy(p.target).addScaledVector(p.dir, 200); ortho.up.copy(p.up); ortho.lookAt(p.target); ortho.updateProjectionMatrix(); }
@@ -169,7 +193,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   function refreshVisibility() {
     for (const c of model.components) { const g = groups.get(c.key);
       const iso = state.isolate; const inIso = !iso || (iso.type === 'system' ? c.system === iso.id : iso.type === 'level' ? c.level === iso.id : c.key === iso.id);
-      g.visible = state.visible[c.system] !== false && !state.hidden.has(c.key) && inIso;
+      g.visible = state.visible[c.system] !== false && !state.hidden.has(c.key) && inIso && (!scope || scope.keys.has(c.key));
       const sel = state.selected === c.key, hl = state.highlight.has(c.key);
       for (const ch of g.children) { if (ch.isLineSegments) { ch.material = sel || hl ? selMat() : SOFT.has(c.system) ? softEdge(state.style) : edgeMat(state.style); }
         else if (ch.userData.poche) ch.visible = state.poche; } }
@@ -228,9 +252,17 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
   return {
     model, assembly, pkg, canvas, renderer, bbox, center, size, VIEWS, STYLE_TOKENS,
     get camera() { return camera; }, get state() { return state; },
-    applyStyle, poseFor, setPadding(p) { pad = { ...pad, ...p }; }, applyPose, currentPose, blendPose, goTo, setAssembly, setGrowth, setClip, pickAt, project, projectTo, request, renderAt, fitHalf,
+    applyStyle, poseFor, fitPose, refit, setPadding(p) { pad = { ...pad, alt: undefined, ...p }; }, getPadding: () => ({ ...pad }), applyPose, currentPose, blendPose, goTo, setAssembly, setGrowth, setClip, pickAt, project, projectTo, request, renderAt, fitHalf,
     setSystemVisible(id, on) { state.visible[id] = !!on; refreshVisibility(); },
     setIsolate(iso) { state.isolate = iso; refreshVisibility(); },
+    /** Alcance de presentación: una estancia (resultado de BpdpModel.scopeForRoom) o null = proyecto completo. Solo cambia qué
+     *  piezas se ven y la caja que encuadran las vistas; la geometría y la revisión no cambian. */
+    setScope(sc) { if (!sc) scope = null; else { const b = new THREE.Box3(new THREE.Vector3(...sc.box.min), new THREE.Vector3(...sc.box.max)); scope = { ...sc, keys: new Set(sc.keys), box: b.isEmpty() ? bbox : b }; }
+      state.selected = state.selected && scope && !scope.keys.has(state.selected) ? null : state.selected; refreshVisibility(); },
+    get scope() { return scope ? { ...scope, keys: [...scope.keys] } : null; },
+    /** Caja de lo que se presenta: la de la estancia elegida o la del proyecto completo. */
+    get activeBox() { return scope?.box || bbox; },
+    inScope: key => !scope || scope.keys.has(key),
     setSelected(key) { state.selected = key; refreshVisibility(); },
     setHighlight(keys) { state.highlight = new Set(keys || []); refreshVisibility(); },
     groupOf: key => groups.get(key), controls,

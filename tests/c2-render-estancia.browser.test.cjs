@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 // Corte 2 · Render y estilos · «Preparar una entrega desde una vista» (encargo ENTREGABLES-POR-ESTANCIA, 5bda9361).
 // UNA galería: tarjetas con miniatura real, nombre, alcance y planta → ajustar (salida; estilos sólo con Imagen con IA)
 // → revisar y entregar (PNG real, ZIP de Blender con la cámara y la identidad de la vista, IA simulada con antes/después).
@@ -193,7 +194,7 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
  d.paso('iniciar la presentación');await page.locator('#presentationConfig').getByRole('button',{name:'Iniciar presentación',exact:true}).click();
  const settled=()=>page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:180000});await settled();
  // Presentación editable: una acción junto a las existentes, con la parada actual ya elegida.
- const prep=page.locator('#presentationTools #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar entrega de esta vista');
+ const prep=page.locator('#presentationDockPrimary #presentationPrepareDelivery');assert.equal(await prep.innerText(),'Preparar esta vista');
  const pose0=await page.evaluate(()=>View3D.presentationPose().position);
  d.paso('Render desde la presentación');await prep.click();await page.locator('#renderFlowCamera').waitFor();let s=await state(page);
  assert.equal(s.mode,'presentation');assert.equal(s.selected.label,'Vista general');assert.deepEqual(s.cards.map(c=>c.label),['Vista general','Dormitorio principal','Salón','Fachada B','Fachada A','Fachada C','Fachada D','Vista 3D actual'],'las paradas de la Presentación y las fachadas del modelo (ENT-13)');
@@ -202,8 +203,8 @@ test('C2-C · Presentación y capítulo activo: Dormitorio elegido y visible →
  assert.deepEqual(await page.evaluate(()=>({active:FloorPlanPresentation.active,cur:FloorPlanPresentation.current?.id,focus:document.activeElement?.id})),{active:true,cur:'overview',focus:'presentationPrepareDelivery'});
  assert.ok(near(await page.evaluate(()=>View3D.presentationPose().position),pose0),'vuelve a la misma pose de la Presentación');
  // En una estancia, la acción lo dice.
- d.paso('paradas de la presentación');await page.locator('.presentation-stops button').nth(1).click();await settled();assert.equal(await prep.innerText(),'Preparar entrega de esta estancia');
- await page.locator('.presentation-stops button').nth(0).click();await settled();
+ d.paso('paradas de la presentación');await PP.click(page,page.locator('.presentation-stops button').nth(1));await settled();assert.equal(await prep.innerText(),'Preparar esta vista');
+ await PP.click(page,page.locator('.presentation-stops button').nth(0));await settled();
  // Vídeo cinematográfico real; el capítulo activo abre Render con su tarjeta elegida y visible.
  if(!await page.evaluate(()=>FloorPlanPresentationFilm.disponible())){t.diagnostic('sin H.264: no hay capítulos que probar');return;}
  d.paso('abrir el diálogo de vídeo');await page.locator('#presentationVideo').click();const dlg=page.locator('#tourVideoDialog');await dlg.waitFor();await dlg.locator('input[name=tourVideoMode][value=cine]').check();

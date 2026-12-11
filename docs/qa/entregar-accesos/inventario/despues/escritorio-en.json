@@ -1,0 +1,1231 @@
+{
+ "dev": "escritorio",
+ "lang": "en",
+ "errors": [],
+ "home": [
+  {
+   "id": "import",
+   "cat": "imaginar",
+   "name": "Upload and calibrate your plan",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "variants",
+   "cat": "disenar",
+   "name": "Compare proposals",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "building",
+   "cat": "disenar",
+   "name": "Two-storey homes",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "furnish",
+   "cat": "disenar",
+   "name": "Furnish and choose finishes",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "room-type",
+   "cat": "disenar",
+   "name": "Suggest the room type and swap uses",
+   "state": "In validation",
+   "action": "Not accessible yet"
+  },
+  {
+   "id": "catalogs",
+   "cat": "disenar",
+   "name": "My catalogues",
+   "state": "Pilot",
+   "action": "Open"
+  },
+  {
+   "id": "analyze",
+   "cat": "construir",
+   "name": "Orientation, sun and site",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "budget",
+   "cat": "construir",
+   "name": "Quantities and budget",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "construction-plan",
+   "cat": "construir",
+   "name": "Works plan and Gantt",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "evolution-4d",
+   "cat": "construir",
+   "name": "Works evolution in 3D (4D)",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "catalog-budget",
+   "cat": "construir",
+   "name": "Your sheets in Budget",
+   "state": "Pilot",
+   "action": "Open"
+  },
+  {
+   "id": "presentation",
+   "cat": "presentar",
+   "name": "Guided 3D presentation",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "render-ai",
+   "cat": "presentar",
+   "name": "Photorealistic AI render",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "sheet",
+   "cat": "presentar",
+   "name": "Scaled sheet with your brand",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "client-file",
+   "cat": "presentar",
+   "name": "Client delivery",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "deliver-films",
+   "cat": "presentar",
+   "name": "Project films",
+   "state": "Example",
+   "action": "Open"
+  },
+  {
+   "id": "deliver-gestures",
+   "cat": "presentar",
+   "name": "Gesture presentation",
+   "state": "In trial",
+   "action": "Open"
+  },
+  {
+   "id": "deliver-blueprint",
+   "cat": "presentar",
+   "name": "Blueprint 3D",
+   "state": "In validation",
+   "action": "Open"
+  },
+  {
+   "id": "deliver-exploded",
+   "cat": "presentar",
+   "name": "Exploded 3D",
+   "state": "In validation",
+   "action": "Open"
+  },
+  {
+   "id": "walk3d",
+   "cat": "recorrer",
+   "name": "3D walk-through inside",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "brand",
+   "cat": "estudio",
+   "name": "Your brand on every delivery",
+   "state": "Available",
+   "action": "Open"
+  },
+  {
+   "id": "assistant",
+   "cat": "ia",
+   "name": "RUBIK Assistant · guided query",
+   "state": "Pilot",
+   "action": "Open"
+  },
+  {
+   "id": "visual-studio",
+   "cat": "ia",
+   "name": "Image studio",
+   "state": "Simulation",
+   "action": "Open"
+  },
+  {
+   "id": "photo-reform",
+   "cat": "ia",
+   "name": "Renovate from a photo",
+   "state": "Simulation",
+   "action": "Open"
+  },
+  {
+   "id": "assistant-llm",
+   "cat": "ia",
+   "name": "Conversational AI assistant",
+   "state": "In preparation",
+   "action": "Not accessible yet"
+  },
+  {
+   "id": "photo-real",
+   "cat": "ia",
+   "name": "Real images from your photo",
+   "state": "In preparation",
+   "action": "Not accessible yet"
+  },
+  {
+   "id": "assistant-catalogs",
+   "cat": "ia",
+   "name": "The Assistant looks up your catalogues",
+   "state": "Pilot",
+   "action": "Open"
+  },
+  {
+   "id": "deliver-villa",
+   "cat": "ejemplos",
+   "name": "Villa Linde · example project",
+   "state": "Example",
+   "action": "Open"
+  }
+ ],
+ "homeDeliverables": [
+  {
+   "code": "D2",
+   "name": "Professional sheet",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P1",
+   "name": "3D presentation",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P3",
+   "name": "Interactive 3D visit",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P7",
+   "name": "File or link for your client",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "S1",
+   "name": "Quantities and budget",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "D1",
+   "name": "Area schedule",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "D2",
+   "name": "Professional sheet",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "D3",
+   "name": "Project dossier",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "D4",
+   "name": "Budget dossier",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P1",
+   "name": "3D presentation",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P2",
+   "name": "Images",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P5",
+   "name": "Material board",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P6",
+   "name": "HERO FINAL personalisation",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P3",
+   "name": "Interactive 3D visit",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P7",
+   "name": "File or link for your client",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "S2",
+   "name": "Client comments",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "S1",
+   "name": "Quantities and budget",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "P4",
+   "name": "Construction evolution",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "D5",
+   "name": "Professional deliverables",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "T1",
+   "name": "Scene for Blender",
+   "action": "Open in Deliver"
+  },
+  {
+   "code": "T2",
+   "name": "Compare with the original",
+   "action": "Open in Deliver"
+  }
+ ],
+ "index": [
+  {
+   "code": "D1",
+   "module": "surface-sheet",
+   "group": "documentation",
+   "title": "Area schedule",
+   "pill": "87.18 m² · Estimated",
+   "tone": "ok",
+   "desc": "Usable area per room, ready to print.",
+   "primary": "View schedule",
+   "primaryRoute": "surface-sheet",
+   "actions": [
+    "View schedule →surface-sheet"
+   ]
+  },
+  {
+   "code": "D2",
+   "module": "sheet",
+   "group": "documentation",
+   "title": "Professional sheet",
+   "pill": "Ready to review · fit to sheet",
+   "tone": "ok",
+   "desc": "Layout plan with finishes, dimensions and your title block.",
+   "primary": "Open sheet",
+   "primaryRoute": "sheet",
+   "actions": [
+    "Open sheet →sheet"
+   ]
+  },
+  {
+   "code": "D3",
+   "module": "dossier",
+   "group": "documentation",
+   "title": "Project dossier",
+   "pill": "5 of 8 sections with real content",
+   "tone": "pend",
+   "desc": "Cover, plan, areas, orientation and exterior in one document.",
+   "primary": "Prepare dossier",
+   "primaryRoute": "dossier",
+   "actions": [
+    "Prepare dossier →dossier"
+   ]
+  },
+  {
+   "code": "D4",
+   "module": "economic-dossier",
+   "group": "documentation",
+   "title": "Economic dossier",
+   "pill": "No budget prepared",
+   "tone": "req",
+   "desc": "The budget in a client version.",
+   "primary": "Prepare economic dossier",
+   "primaryRoute": "economic-dossier",
+   "actions": [
+    "Prepare economic dossier →economic-dossier",
+    "Prices are reviewed in S1 · Budget →economic-review"
+   ]
+  },
+  {
+   "code": "D5",
+   "module": "e3-entregas",
+   "group": "documentation",
+   "title": "Professional deliverables",
+   "pill": "14 deliverables available",
+   "tone": "ok",
+   "desc": "Step-by-step package: choose, preview and prepare.",
+   "primary": "Prepare deliverables",
+   "primaryRoute": "e3-entregas",
+   "actions": [
+    "Prepare deliverables →e3-entregas"
+   ]
+  },
+  {
+   "code": "P1",
+   "module": "presentation",
+   "group": "experience",
+   "title": "3D presentation",
+   "pill": "Single level · 13 rooms on the active level",
+   "tone": "ok",
+   "desc": "Guided tour with «Record video». Scenes: Living drawing (experimental) and section. Video opening: From drawings to model.",
+   "primary": "Prepare presentation",
+   "primaryRoute": "presentation",
+   "actions": [
+    "Prepare presentation →presentation"
+   ]
+  },
+  {
+   "code": "P12",
+   "module": "pelicula-efectos",
+   "group": "experience",
+   "title": "Project films",
+   "pill": "Active revision: Example project · 1 level(s)",
+   "tone": "pend",
+   "desc": "Choose what to explain: From the landscape, Open model or Piece by piece.",
+   "primary": "Choose effect",
+   "primaryRoute": "pelicula-efectos",
+   "actions": [
+    "Choose effect →pelicula-efectos",
+    "Watch map to 3D →pelicula-example"
+   ]
+  },
+  {
+   "code": "P11",
+   "module": "gesture-presentation",
+   "group": "experience",
+   "title": "Gesture presentation",
+   "pill": "Gesture Labs V2 · Trial",
+   "tone": "pend",
+   "desc": "Unroll the plan and turn the model with touch, keyboard or an optional camera.",
+   "primary": "Open gesture presentation",
+   "primaryRoute": "gesture-presentation",
+   "actions": [
+    "Open gesture presentation →gesture-presentation"
+   ]
+  },
+  {
+   "code": "P2",
+   "module": "images",
+   "group": "experience",
+   "title": "Images",
+   "pill": "2D plan · 3D view · Exterior",
+   "tone": "pend",
+   "desc": "Overview and rooms in colour, clean or with your signature.",
+   "primary": "Prepare 5 project views",
+   "primaryRoute": "prepare-views",
+   "actions": [
+    "Generate images →images",
+    "Prepare 5 project views →prepare-views"
+   ]
+  },
+  {
+   "code": "R1",
+   "module": "render-flow",
+   "group": "experience",
+   "title": "Prepare images for the client",
+   "pill": "Render by view · Façade and access",
+   "tone": "pend",
+   "desc": "Render by view and Façade and access, from the same project camera.",
+   "primary": "Render by view",
+   "primaryRoute": "render-flow",
+   "actions": [
+    "Render by view →render-flow",
+    "Façade and access →render-facade"
+   ]
+  },
+  {
+   "code": "P3",
+   "module": "client-3d",
+   "group": "experience",
+   "title": "Interactive 3D visit · private test",
+   "pill": "Private test · not published",
+   "tone": "pend",
+   "desc": "Your client walks the home at eye level.",
+   "primary": "Review as a client",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "P4",
+   "module": "construction-delivery",
+   "group": "experience",
+   "title": "Construction evolution",
+   "pill": "Needs a construction plan",
+   "tone": "req",
+   "desc": "The works by phase on its plan, as a video and a presentation with milestones.",
+   "primary": "Create construction plan",
+   "primaryRoute": "construction-plan-from-deliver",
+   "actions": [
+    "Create construction plan →construction-plan-from-deliver"
+   ]
+  },
+  {
+   "code": "P5",
+   "module": "moodboard",
+   "group": "experience",
+   "title": "Materials and finishes · Material board",
+   "pill": "6 floors · 0 walls · 8 colours",
+   "tone": "ok",
+   "desc": "Material board with the project finishes, or a palette proposed from a reference.",
+   "primary": "View material board",
+   "primaryRoute": "moodboard",
+   "actions": [
+    "View material board →moodboard",
+    "Create a palette from a reference →moodboard-palette"
+   ]
+  },
+  {
+   "code": "P6",
+   "module": "studio-hero-acceso",
+   "group": "experience",
+   "title": "HERO FINAL personalisation",
+   "pill": "No signature chosen",
+   "tone": "req",
+   "desc": "How your presentation ends, with your signature.",
+   "primary": "Customise the closing in My studio",
+   "primaryRoute": "studio-hero",
+   "actions": [
+    "Customise the closing in My studio →studio-hero"
+   ]
+  },
+  {
+   "code": "P7",
+   "module": "client-file",
+   "group": "experience",
+   "title": "Client delivery",
+   "pill": "Ready to send · no server",
+   "tone": "ok",
+   "desc": "File for your client (offline HTML), published link and client view, together.",
+   "primary": "View as client",
+   "primaryRoute": "client-view",
+   "actions": [
+    "View as client →client-view",
+    "Download file for the client →client-file",
+    "Publish link for the client →client-link"
+   ]
+  },
+  {
+   "code": "P8",
+   "module": "bpdp-blueprint",
+   "group": "experience",
+   "title": "Blueprint 3D · planta, cotas, alzados y secciones",
+   "pill": "Requires the 3D view open",
+   "tone": "req",
+   "desc": "Plan, dimensions, elevations and sections on the project 3D.",
+   "primary": "Abrir la vista 3D",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "P9",
+   "module": "bpdp-despiece",
+   "group": "experience",
+   "title": "Despiece 3D · cómo se separa y se monta",
+   "pill": "Requires the 3D view open",
+   "tone": "req",
+   "desc": "Assembly by families: how the home comes apart and goes together by system.",
+   "primary": "Abrir la vista 3D",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "P10",
+   "module": "story-layers",
+   "group": "experience",
+   "title": "Story of the change",
+   "pill": "First step: create a variant",
+   "tone": "pend",
+   "desc": "Proposal with options: what changes between the original and a variant, with extras, images and price.",
+   "primary": "Create variant",
+   "primaryRoute": "story-layers",
+   "actions": [
+    "Create variant →story-layers"
+   ]
+  },
+  {
+   "code": "S1",
+   "module": "budget",
+   "group": "coordination",
+   "title": "Budget",
+   "pill": "No budget prepared",
+   "tone": "req",
+   "desc": "Items from the project quantities, with your prices.",
+   "primary": "Review budget",
+   "primaryRoute": "budget",
+   "actions": [
+    "Review budget →budget"
+   ]
+  },
+  {
+   "code": "S2",
+   "module": "review",
+   "group": "coordination",
+   "title": "Client observations",
+   "pill": "No pending observations",
+   "tone": "pend",
+   "desc": "What your client sends back, pinned to the plan.",
+   "primary": "Manage observations",
+   "primaryRoute": "review",
+   "actions": [
+    "Manage observations →review"
+   ]
+  },
+  {
+   "code": "T1",
+   "module": "blender-scene",
+   "group": "tools",
+   "title": "Scene for Blender",
+   "pill": "Requires the 3D view open",
+   "tone": "req",
+   "desc": "Download scene → Render in Blender → Review the render in RUBIK. Technical ZIP package; it is not a video.",
+   "primary": "Prepare scene…",
+   "primaryRoute": null,
+   "actions": []
+  },
+  {
+   "code": "T2",
+   "module": "compare-projects",
+   "group": "tools",
+   "title": "Compare with the original",
+   "pill": "No variants to compare",
+   "tone": "req",
+   "desc": "Before and after, real changes and the budget of each revision.",
+   "primary": "Open projects",
+   "primaryRoute": "compare-projects",
+   "actions": [
+    "Open projects →compare-projects"
+   ]
+  },
+  {
+   "code": "P13",
+   "module": "villa-linde",
+   "group": "tools",
+   "title": "Example project · two-storey house",
+   "pill": "Example project · 2 floors",
+   "tone": "ok",
+   "desc": "Villa Linde: explore a two-storey house and prepare its deliverables.",
+   "primary": "Open a copy of the house",
+   "primaryRoute": "villa-linde",
+   "actions": [
+    "Open a copy of the house →villa-linde"
+   ]
+  }
+ ],
+ "outsideIndex": [
+  {
+   "module": "studio",
+   "title": "Delivery identity",
+   "actions": [
+    "Configure my studio"
+   ]
+  },
+  {
+   "title": "Editable project",
+   "actions": [
+    "Export JSON / ZIP project",
+    "Export active floor as DXF"
+   ]
+  }
+ ],
+ "catalogCount": "31 outputs · 8 tools and access points",
+ "catalog": [
+  {
+   "id": "superficies",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Area schedule",
+   "state": "87.18 m² · Estimated",
+   "tone": "ok",
+   "format": "PDF",
+   "req": null,
+   "need": null,
+   "action": "View schedule",
+   "disabled": false
+  },
+  {
+   "id": "lamina",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Professional sheet",
+   "state": "Ready to review · fit to sheet",
+   "tone": "ok",
+   "format": "SVG",
+   "req": null,
+   "need": null,
+   "action": "Open sheet",
+   "disabled": false
+  },
+  {
+   "id": "dossier",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Project dossier",
+   "state": "5 of 8 sections with real content",
+   "tone": "pend",
+   "format": "PDF (print)",
+   "req": null,
+   "need": null,
+   "action": "Prepare dossier",
+   "disabled": false
+  },
+  {
+   "id": "economico",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Economic dossier",
+   "state": "No budget prepared",
+   "tone": "req",
+   "format": "PDF · CSV · JSON · BC3",
+   "req": null,
+   "need": null,
+   "action": "Prepare economic dossier",
+   "disabled": false
+  },
+  {
+   "id": "orientacion",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Orientation and site report",
+   "state": "Available",
+   "tone": "ok",
+   "format": "PDF (print)",
+   "req": null,
+   "need": null,
+   "action": "View report",
+   "disabled": false
+  },
+  {
+   "id": "bp-lamina",
+   "kind": "salida",
+   "group": "docs",
+   "name": "Blueprint 3D sheet",
+   "state": "Needs the 3D view",
+   "tone": "req",
+   "format": "PNG A3 · 200 ppi",
+   "req": "Requirement: The active project in 3D. The 1:100 paper scale will be stated after measuring the print.",
+   "need": null,
+   "action": "Preview sheet",
+   "disabled": false
+  },
+  {
+   "id": "dp-lamina",
+   "kind": "salida",
+   "group": "docs",
+   "name": "3D exploded view sheet",
+   "state": "Needs the 3D view",
+   "tone": "req",
+   "format": "PNG A3 · 200 ppi",
+   "req": "Requirement: The active project in 3D.",
+   "need": null,
+   "action": "Preview sheet",
+   "disabled": false
+  },
+  {
+   "id": "plano-png",
+   "kind": "salida",
+   "group": "img",
+   "name": "2D plan",
+   "state": "Prepared on click",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Download PNG",
+   "disabled": false
+  },
+  {
+   "id": "vistas",
+   "kind": "salida",
+   "group": "img",
+   "name": "Real project views",
+   "state": "2D plan · 3D view · Exterior",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Prepare views",
+   "disabled": false
+  },
+  {
+   "id": "imagenes",
+   "kind": "salida",
+   "group": "img",
+   "name": "Prepare images for the client · Render by view",
+   "state": "Render by view · Façade and access",
+   "tone": "pend",
+   "format": "PNG · ZIP · IA",
+   "req": null,
+   "need": null,
+   "action": "Render by view",
+   "disabled": false
+  },
+  {
+   "id": "fachada",
+   "kind": "salida",
+   "group": "img",
+   "name": "Façade and access",
+   "state": "Render by view · Façade and access",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Prepare façade",
+   "disabled": false
+  },
+  {
+   "id": "render-ia",
+   "kind": "salida",
+   "group": "img",
+   "name": "AI render",
+   "state": "With conditions",
+   "tone": "req",
+   "format": "PNG",
+   "req": "Requirement: A prepared project view; service and credits, confirmed before generating.",
+   "need": "Needs the Render AI code",
+   "action": "Open AI render",
+   "disabled": true
+  },
+  {
+   "id": "foto",
+   "kind": "salida",
+   "group": "img",
+   "name": "Try on a photo · Simulation",
+   "state": "Labelled simulation",
+   "tone": "pend",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Renovate from a photo",
+   "disabled": false
+  },
+  {
+   "id": "moodboard",
+   "kind": "salida",
+   "group": "img",
+   "name": "Materials and finishes · Material board",
+   "state": "6 floors · 0 walls · 8 colours",
+   "tone": "ok",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "View material board",
+   "disabled": false
+  },
+  {
+   "id": "paleta",
+   "kind": "salida",
+   "group": "img",
+   "name": "Palette from a reference",
+   "state": "6 floors · 0 walls · 8 colours",
+   "tone": "ok",
+   "format": "PNG",
+   "req": null,
+   "need": null,
+   "action": "Create a palette from a reference",
+   "disabled": false
+  },
+  {
+   "id": "presentacion",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Guided 3D presentation",
+   "state": "Single level · 13 rooms on the active level",
+   "tone": "ok",
+   "format": "Interactive 3D",
+   "req": null,
+   "need": null,
+   "action": "Prepare presentation",
+   "disabled": false
+  },
+  {
+   "id": "video",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Tour video",
+   "state": "From the presentation",
+   "tone": "pend",
+   "format": "WebM · MP4",
+   "req": null,
+   "need": null,
+   "action": "Record video",
+   "disabled": false
+  },
+  {
+   "id": "peliculas",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Project films",
+   "state": "Example available · your film is shot in Blender",
+   "tone": "ok",
+   "format": "ZIP for Blender → MP4",
+   "req": null,
+   "need": null,
+   "action": "Choose effect",
+   "disabled": false
+  },
+  {
+   "id": "gestos",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Gesture presentation",
+   "state": "In trial",
+   "tone": "pend",
+   "format": "Interactive session",
+   "req": null,
+   "need": null,
+   "action": "Open gesture presentation",
+   "disabled": false
+  },
+  {
+   "id": "bp-visor",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Blueprint 3D",
+   "state": "Needs the 3D view",
+   "tone": "req",
+   "format": "Interactive 3D",
+   "req": "Requirement: The active project in 3D.",
+   "need": null,
+   "action": "Open Blueprint",
+   "disabled": false
+  },
+  {
+   "id": "dp-visor",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Exploded view 3D",
+   "state": "Needs the 3D view",
+   "tone": "req",
+   "format": "Interactive 3D",
+   "req": "Requirement: The active project in 3D.",
+   "need": null,
+   "action": "Open exploded view",
+   "disabled": false
+  },
+  {
+   "id": "bp-video",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Blueprint 3D video",
+   "state": "Needs the 3D view",
+   "tone": "req",
+   "format": "MP4 1920 × 1080",
+   "req": "Requirement: 3D view and H.264 encoding in this browser.",
+   "need": null,
+   "action": "Prepare video",
+   "disabled": false
+  },
+  {
+   "id": "dp-video",
+   "kind": "salida",
+   "group": "anim",
+   "name": "3D exploded view video",
+   "state": "Needs the 3D view",
+   "tone": "req",
+   "format": "MP4 1920 × 1080",
+   "req": "Requirement: 3D view and H.264 encoding in this browser.",
+   "need": null,
+   "action": "Prepare video",
+   "disabled": false
+  },
+  {
+   "id": "evolucion",
+   "kind": "salida",
+   "group": "anim",
+   "name": "Construction evolution and handover · video, presentation and milestones",
+   "state": "Needs a construction plan",
+   "tone": "req",
+   "format": "MP4 · HTML",
+   "req": null,
+   "need": null,
+   "action": "Create construction plan",
+   "disabled": false
+  },
+  {
+   "id": "archivo-cliente",
+   "kind": "salida",
+   "group": "cli",
+   "name": "File for your client",
+   "state": "Ready to send · no server",
+   "tone": "ok",
+   "format": "HTML",
+   "req": null,
+   "need": null,
+   "action": "Download file",
+   "disabled": false
+  },
+  {
+   "id": "enlace",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Link for your client",
+   "state": "Requires confirmation",
+   "tone": "req",
+   "format": "URL",
+   "req": null,
+   "need": "Needs your permission and the publishing code",
+   "action": "Publish link…",
+   "disabled": false
+  },
+  {
+   "id": "visita",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Interactive 3D visit",
+   "state": "Private preview",
+   "tone": "pend",
+   "format": "Interactive 3D (private preview)",
+   "req": null,
+   "need": null,
+   "action": "Review as client",
+   "disabled": false
+  },
+  {
+   "id": "historia",
+   "kind": "salida",
+   "group": "cli",
+   "name": "Story of the change · proposal with options",
+   "state": "First step: create a variant",
+   "tone": "pend",
+   "format": "Interactive HTML (proposal ZIP)",
+   "req": null,
+   "need": null,
+   "action": "Create variant",
+   "disabled": false
+  },
+  {
+   "id": "proyecto",
+   "kind": "salida",
+   "group": "work",
+   "name": "Editable project",
+   "state": "Ready",
+   "tone": "ok",
+   "format": "JSON",
+   "req": null,
+   "need": null,
+   "action": "Export project",
+   "disabled": false
+  },
+  {
+   "id": "dxf",
+   "kind": "salida",
+   "group": "work",
+   "name": "Active floor DXF",
+   "state": "Prepared on click",
+   "tone": "pend",
+   "format": "DXF",
+   "req": null,
+   "need": null,
+   "action": "Export DXF",
+   "disabled": false
+  },
+  {
+   "id": "blender",
+   "kind": "salida",
+   "group": "work",
+   "name": "Scene for Blender",
+   "state": "Working tool",
+   "tone": "pend",
+   "format": "ZIP · GLB",
+   "req": null,
+   "need": null,
+   "action": "Prepare scene…",
+   "disabled": false
+  },
+  {
+   "id": "villa",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Example project · two-storey house (Villa Linde)",
+   "state": "Example · 2 floors",
+   "tone": "ok",
+   "format": "Example project",
+   "req": null,
+   "need": null,
+   "action": "Open a copy of the house",
+   "disabled": false
+  },
+  {
+   "id": "e3",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Prepare deliverables",
+   "state": "Access",
+   "tone": "pend",
+   "format": "Depends on the choice",
+   "req": null,
+   "need": null,
+   "action": "Prepare deliverables",
+   "disabled": false
+  },
+  {
+   "id": "presupuesto",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Budget",
+   "state": "No budget prepared",
+   "tone": "req",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Review budget",
+   "disabled": false
+  },
+  {
+   "id": "observaciones",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Client comments",
+   "state": "No pending observations",
+   "tone": "pend",
+   "format": "JSON",
+   "req": null,
+   "need": null,
+   "action": "Manage comments",
+   "disabled": false
+  },
+  {
+   "id": "revision-render",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Render review",
+   "state": "Working tool",
+   "tone": "pend",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Review render…",
+   "disabled": false
+  },
+  {
+   "id": "comparar",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Compare with the original",
+   "state": "No variants to compare",
+   "tone": "req",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Open projects",
+   "disabled": false
+  },
+  {
+   "id": "hero",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "HERO FINAL customisation",
+   "state": "No signature chosen",
+   "tone": "req",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Customise in My studio",
+   "disabled": false
+  },
+  {
+   "id": "identidad",
+   "kind": "acceso",
+   "group": "tools",
+   "name": "Delivery identity",
+   "state": "No brand selected",
+   "tone": "pend",
+   "format": "—",
+   "req": null,
+   "need": null,
+   "action": "Set up My studio",
+   "disabled": false
+  }
+ ],
+ "d5": [
+  {
+   "id": "vistas",
+   "name": "Real project views",
+   "available": true
+  },
+  {
+   "id": "render-ia",
+   "name": "AI render",
+   "available": true
+  },
+  {
+   "id": "blender",
+   "name": "Scene for Blender (OP-10)",
+   "available": true
+  },
+  {
+   "id": "lamina",
+   "name": "Scaled sheet",
+   "available": true
+  },
+  {
+   "id": "superficies",
+   "name": "Area schedule",
+   "available": true
+  },
+  {
+   "id": "dossier",
+   "name": "Project dossier",
+   "available": true
+  },
+  {
+   "id": "video",
+   "name": "Tour video",
+   "available": true
+  },
+  {
+   "id": "presentacion",
+   "name": "Guided 3D presentation",
+   "available": true
+  },
+  {
+   "id": "blueprint-lamina",
+   "name": "Blueprint 3D sheet",
+   "available": true
+  },
+  {
+   "id": "despiece-lamina",
+   "name": "3D exploded view sheet",
+   "available": true
+  },
+  {
+   "id": "blueprint-video",
+   "name": "Blueprint 3D video",
+   "available": true
+  },
+  {
+   "id": "despiece-video",
+   "name": "3D exploded view video",
+   "available": true
+  },
+  {
+   "id": "archivo-cliente",
+   "name": "File for your client",
+   "available": true
+  },
+  {
+   "id": "enlace",
+   "name": "Link for your client",
+   "available": true
+  }
+ ]
+}

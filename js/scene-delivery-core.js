@@ -113,9 +113,10 @@
       ...(film ? { film: { file: FILM, effect: film.effect, seconds: film.seconds, frames: film.frames, profile: film.profile || null } } : {}),
       // Entorno (terreno MDT05 + ortofoto PNOA) SOLO si el proyecto tiene emplazamiento: sin él, el manifiesto es el de siempre.
       ...(site && site.status === 'ready' ? { site: { status: 'ready', files: [SITE, ORTHO], attributions: site.doc.attributions, parcel: 'not exported (restricted licence; used in RUBIK to check the site)',
-        layers: site.doc.layers } } : site && site.status === 'incomplete' ? { site: { status: 'incomplete', missing: site.missing } } : {}),
+        layers: site.doc.layers, ...(site.doc.urban ? { version: site.doc.version, urban: { buildings: site.doc.urban.counts.buildings, roads: site.doc.urban.counts.roads, barriers: site.doc.urban.counts.barriers, heights: site.doc.urban.counts.heights,
+          access: site.doc.access ? { streetName: site.doc.access.streetName, lengthM: site.doc.access.lengthM } : null } } : {}) } } : site && site.status === 'incomplete' ? { site: { status: 'incomplete', missing: site.missing } } : {}),
         privacy: site && site.status === 'ready'
-          ? 'includes a terrain mesh in project coordinates and an orthophoto that may identify the location; the cadastral reference, parcel boundaries and absolute coordinates are excluded'
+          ? 'includes a terrain mesh in project coordinates and an orthophoto that may identify the location' + (site.doc.urban ? ', plus OpenStreetMap street names, neighbouring building outlines and the chosen access street' : '') + '; the cadastral reference, parcel boundaries and absolute coordinates are excluded'
           : kit ? 'no photos, textures, URLs or free text from the project are included; geometry, colours, IDs, the displayed room names and one reference image of the 3D view (referencia-rubik.png)'
             : 'no images, photos, textures, URLs or free text from the project are included; geometry, colours and IDs only',
       limitations: ['Visual observation of the 3D view: procedural furniture is the viewer representation, not manufacturer geometry.',

@@ -776,11 +776,11 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
   </form>
 </dialog>
 <dialog id="traceDistance" aria-labelledby="traceDistanceTitle"><h2 id="traceDistanceTitle">Distancia conocida</h2><p id="tracePoints"></p><label>Distancia real en milímetros <input id="traceKnown" type="number" min="1" max="100000" step="1" required></label><p>Medidas orientativas. La segunda cota usa un aviso provisional del 2 %.</p><button id="traceDistanceSave" class="btn primary">Guardar cota</button><button id="traceDistanceCancel" class="btn">Cancelar</button><p id="traceDistanceError" role="alert"></p></dialog>
-<dialog id="projectsDialog" aria-labelledby="projectsTitle"><h2 id="projectsTitle" data-es="Proyectos locales" data-en="Local projects" data-zh="本地项目">Proyectos locales</h2>
+<dialog id="projectsDialog" aria-labelledby="projectsTitle" closedby="any"><div class="dlg-head"><button type="button" id="projectClose" class="btn dlg-back" data-es="Volver" data-en="Back" data-zh="返回">Volver</button><h2 id="projectsTitle" data-es="Proyectos locales" data-en="Local projects" data-zh="本地项目">Proyectos locales</h2></div>
 <p data-es="Se guardan en este navegador. Exporta el JSON para conservar una copia." data-en="They are saved in this browser. Export the JSON to keep a copy." data-zh="项目保存在此浏览器中。导出 JSON 可保留副本。">Se guardan en este navegador. Exporta el JSON para conservar una copia.</p>
 <label><span data-es="Proyecto" data-en="Project" data-zh="项目">Proyecto</span> <select id="projectList"></select></label>
 <label><span data-es="Nombre" data-en="Name" data-zh="名称">Nombre</span> <input id="projectName" maxlength="120"></label>
-<div class="actions"><button id="projectOpen" class="btn" data-es="Abrir" data-en="Open" data-zh="打开">Abrir</button><button id="projectCreate" class="btn" data-es="Crear plantilla de referencia" data-en="Create reference template" data-zh="创建参考模板">Crear plantilla de referencia</button><button id="projectRename" class="btn" data-es="Renombrar" data-en="Rename" data-zh="重命名">Renombrar</button><button id="projectDuplicate" class="btn" data-es="Duplicar" data-en="Duplicate" data-zh="复制">Duplicar</button><button id="projectDelete" class="btn danger" data-es="Eliminar" data-en="Delete" data-zh="删除">Eliminar</button><button id="projectClose" class="btn" data-es="Cerrar" data-en="Close" data-zh="关闭">Cerrar</button></div><p id="projectError" role="alert"></p>
+<div class="actions"><button id="projectOpen" class="btn" data-es="Abrir" data-en="Open" data-zh="打开">Abrir</button><button id="projectCreate" class="btn" data-es="Crear plantilla de referencia" data-en="Create reference template" data-zh="创建参考模板">Crear plantilla de referencia</button><button id="projectRename" class="btn" data-es="Renombrar" data-en="Rename" data-zh="重命名">Renombrar</button><button id="projectDuplicate" class="btn" data-es="Duplicar" data-en="Duplicate" data-zh="复制">Duplicar</button><button id="projectDelete" class="btn danger" data-es="Eliminar" data-en="Delete" data-zh="删除">Eliminar</button></div><p id="projectError" role="alert"></p>
 <section id="projectVariants" aria-labelledby="projectVariantsTitle"><h3 id="projectVariantsTitle" data-es="Variantes" data-en="Variants" data-zh="变体">Variantes</h3>
 <p data-es="Crea una copia independiente del proyecto abierto, tal como lo ves ahora, para probar otra distribución sin tocar el original (hasta 2 variantes por original). El vínculo entre original y variantes se guarda solo en este navegador: al exportar el JSON se exporta un proyecto normal, sin ese vínculo." data-en="Create an independent copy of the open project, as you see it now, to try another layout without touching the original (up to 2 variants per original). The link between original and variants is stored only in this browser: exporting the JSON exports a normal project, without that link." data-zh="创建当前打开项目的独立副本（保持你现在看到的样子），用于尝试另一种布局而不改动原项目（每个原项目最多 2 个变体）。原项目与变体之间的关联仅保存在此浏览器中：导出 JSON 时导出的是普通项目，不含该关联。">Crea una copia independiente del proyecto abierto, tal como lo ves ahora, para probar otra distribución sin tocar el original (hasta 2 variantes por original). El vínculo entre original y variantes se guarda solo en este navegador: al exportar el JSON se exporta un proyecto normal, sin ese vínculo.</p>
 <div class="actions"><button id="projectVariant" class="btn" data-es="Crear variante del proyecto abierto" data-en="Create a variant of the open project" data-zh="创建当前项目的变体">Crear variante del proyecto abierto</button><button id="projectCompare" class="btn" data-es="Comparar distribuciones" data-en="Compare layouts" data-zh="比较布局">Comparar distribuciones</button></div></section></dialog>
@@ -811,6 +811,8 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <script src="js/parcel-site-adapter.js"></script>
 <script src="js/orthophoto-site-adapter.js"></script>
 <script src="js/terrain-site-adapter.js"></script>
+<script src="js/urban-context-core.js"></script>
+<script src="js/osm-urban-provider.js"></script>
 <script src="js/wall-geometry-core.js"></script>
 <script src="js/project-core.js"></script>
 <script src="js/exterior-core.js"></script>
@@ -3247,6 +3249,7 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
 <script src="js/solar-ui.js"></script>
 <script src="js/territory-ui.js"></script>
 <script src="js/territory-placement-ui.js"></script>
+<script src="js/urban-context-ui.js"></script>
 <script type="module">
 /* ============================================================
  *  3D 场景（three.js）—— 与 2D 共用 state / ui，切换时带过渡动画：
@@ -5491,6 +5494,7 @@ function shot(opts = {}){
   syncRoofVisibility();
   if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Captura 3D')) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
   const name = tr('户型装修方案', 'floor-plan-design') + '-3D.png', size = shotSize(opts);
+  const lensWas=suspendPresentationLens();
   const territoryCapture=territoryRenderer?.capture();renderer.render(scene,camera);
   let url;
   try{
@@ -5512,7 +5516,7 @@ function shot(opts = {}){
       renderer.render(scene, camera);
     }
   }
-  }finally{territoryCapture?.restore();renderer.render(scene,camera);if(livingDrawing)requestFrame();}
+  }finally{territoryCapture?.restore();resumePresentationLens(lensWas);renderer.render(scene,camera);if(livingDrawing)requestFrame();}
   if(opts.download!==false){const a = document.createElement('a'); a.download = name; a.href = url; a.click();}
   return {width:size.width, height:size.height, mode:size.mode, reduced:!!size.reduced,attribution:territoryCapture?.attribution||[],...(opts.download===false?{dataUrl:url}:{})};
 }
@@ -5528,7 +5532,7 @@ function deliveryShot({width, height, margin = .03, frame = true} = {}){
   const box = new THREE.Box3();
   for (const g of [archFloor, archUp, furnG, levelsG, roofG, exteriorG]) if (g?.visible) box.expandByObject(g);
   const contextBox=territoryRenderer?.group;if(contextBox)for(const o of contextBox.children)if(o.visible&&(o.userData.territoryPolicies||[]).every(p=>p.canExport))box.expandByObject(o);
-  const cam = camera.clone();
+  const cam = camera.clone(); cam.clearViewOffset();
   if (!frame || box.isEmpty()){
     // A room stop keeps its own camera: same «contain» rule as shot(), nothing visible in the view is cropped.
     const work = camera.aspect; cam.aspect = w/h; if (cam.aspect < work) cam.fov = 2*Math.atan(Math.tan(camera.fov*Math.PI/360)*work/cam.aspect)*180/Math.PI; cam.updateProjectionMatrix();
@@ -5603,7 +5607,17 @@ function showRoomOutline(roomId){
 }
 // sync() compares the built signature, so a cut restored without a rebuild (route cancel) is rebuilt here.
 function setPresentationCut(cut){if(cut!=null)opt.cut=cut;sync();}
+/* A room is framed in a free region no wider than ROOM_REGION_MAX_ASPECT:1 (as the side cards of the presentation
+   always left it). In a very wide band (a phone in landscape, between the header and the bottom bar) the room stays
+   centred with its neighbours around it, instead of a low view across the next room's furniture. */
+const ROOM_REGION_MAX_ASPECT=1.5;
+function roomRegion(region,aspect){
+  if(!region)return region;const w=region[2]-region[0],h=region[3]-region[1];
+  if(!(h>0)||w*aspect/h<=ROOM_REGION_MAX_ASPECT)return region;
+  const w2=ROOM_REGION_MAX_ASPECT*h/aspect,c=(region[0]+region[2])/2;return [c-w2/2,region[1],c+w2/2,region[3]];
+}
 function presentationFrame(roomId,aspect,region){
+  region=roomRegion(region,aspect);
   const fullTop=presentationBaseCut===2.8?Math.max(project.defaults.wallHeightMm,...project.walls.map(w=>w.heightMm))/1000:presentationBaseCut;
   const key=[roomId,aspect.toFixed(3),(region||[0,0,1,1]).map(v=>v.toFixed(3)).join(','),fullTop].join('|');
   let cache=frameCache.get(geometry);if(!cache){cache=new Map();frameCache.set(geometry,cache);}
@@ -5640,6 +5654,21 @@ function presentationStopPose(stop,aspect,region){
   return overviewPose(b,target,direction,radius,aspect,region);
 }
 function restoreTerritorialViewLimits(){if(territorialViewLimits){orbit.maxDistance=territorialViewLimits.maxDistance;camera.far=territorialViewLimits.far;camera.updateProjectionMatrix();territorialViewLimits=null;}}
+// Presentation lens: while a panel of the presentation is open over the canvas, the image is shifted and scaled (camera
+// view offset, in fractions of the canvas) so the model stays in the part left free. The camera pose does not change, and
+// every capture renders without it (shot, deliveryShot, mirrors): it only affects what is seen on screen.
+let presentationLens=null;
+function setPresentationLens(lens){
+  presentationLens=Array.isArray(lens)&&lens.length===4&&lens.every(Number.isFinite)&&lens[2]>0&&lens[3]>0?lens.slice():null;
+  if(!camera)return;
+  if(presentationLens)applyPresentationLens();
+  else if(camera.view?.enabled)camera.clearViewOffset();
+  requestFrame();
+}
+// setViewOffset() also sets camera.aspect = fullWidth/fullHeight: the full image is given at the camera's own aspect.
+function applyPresentationLens(){const a=camera.aspect,[x,y,w,h]=presentationLens;camera.setViewOffset(a,1,x*a,y,w*a,h);}
+function suspendPresentationLens(){if(!camera?.view?.enabled)return false;camera.clearViewOffset();return true;}
+function resumePresentationLens(was){if(was&&presentationLens)applyPresentationLens();}
 function presentationGo(stop,reduced=false,view={}){
   if(!active||anim||!stop?.bounds)throw Error('Presentación no disponible.');
   endPresentationStory();releaseHeldEntry();
@@ -5767,6 +5796,7 @@ function presentationRoute(roomId,reduced=false,view={}){
   });
 }
 function presentationRestore(state){
+  setPresentationLens(null);
   endPresentationStory();releaseHeldEntry();storyPlanStart=null;
   restoreTerritorialViewLimits();
   territorialPresentation=false;territorialBaseLevelView=null;if(state?.levelView)levelView=state.levelView;
@@ -5830,6 +5860,14 @@ function viewportSettled(timeoutMs=3000){
     };
     check();
   });
+}
+// Screen rectangle of the model (fractions of the canvas, lens included): what the client sees of the house, for checks.
+function presentationModelRect(){
+  if(!active||!camera)return null;const box=new THREE.Box3();
+  for(const g of [archFloor,archUp,furnG,levelsG,roofG])if(g?.visible)box.expandByObject(g);
+  if(box.isEmpty())return null;camera.updateMatrixWorld();let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const p=new THREE.Vector3(x,y,z).project(camera);x0=Math.min(x0,(p.x+1)/2);x1=Math.max(x1,(p.x+1)/2);y0=Math.min(y0,(1-p.y)/2);y1=Math.max(y1,(1-p.y)/2);}
+  return [x0,y0,x1,y1];
 }
 function presentationInspect(){return active?{
   position:camera.position.toArray(),quaternion:camera.quaternion.toArray(),target:orbit.target.toArray(),
@@ -6101,7 +6139,7 @@ function presentationStoryBegin(stop,view={},kind='plan-reveal'){
     // box from the same descriptor (walls of every level, never furniture), the overview it starts and ends on.
     elevation=beginElevation(view.elevation);
     const end=presentationStopPose(stop,aspect,view.region);
-    narrative=window.FloorPlanPresentationStory.create('elevation-open',{facade:elevation.facade,corners:elevation.corners,end:{position:end.p.toArray(),target:end.t.toArray(),fov:camera.fov},aspect,region:view.region,base:{near:camera.near,far:camera.far},solar:!!elevation.solar});
+    narrative=window.FloorPlanPresentationStory.create('elevation-open',{facade:elevation.facade,corners:elevation.corners,end:{position:end.p.toArray(),target:end.t.toArray(),fov:camera.fov},aspect,region:view.sceneRegion??view.region,base:{near:camera.near,far:camera.far},solar:!!elevation.solar});
   }else if(kind==='section-open'){
     // FT3D-3: the vertical cut derived from this level's own walls and rooms (descriptor computed once, here).
     const d=window.FloorPlanPresentationSection.derive({project,geometry},{overviewDirection:OVERVIEW_DIRECTION,axis:view.sectionAxis,levelId:levelContext?.activeLevelId??null});
@@ -6438,7 +6476,7 @@ window.View3D = {
     if(renderSuspended) resetWalkInput();
     if(renderSuspended&&!anim&&!fly)renderScheduler.cancel();else requestFrame();
   },get suspended(){return renderSuspended;},
-  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationOutput,get presentationOutputSize(){return presentationOutputSize&&{...presentationOutputSize};},presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
+  shotSize,setEnvironment3D,get environment3D(){return env3d;},presentationCapture,presentationGo,setPresentationLens,get presentationLens(){return presentationLens&&presentationLens.slice();},get presentationModelRect(){return presentationModelRect();},presentationRestore,presentationInspect,presentationPose,presentationRestorePose,presentationDrone,presentationOutput,get presentationOutputSize(){return presentationOutputSize&&{...presentationOutputSize};},presentationViewState,presentationRestoreView,setPresentationLightPreset,get presentationLight(){return {preset:lightPreset,status:lightStatus,error:lightError,bytes:lightBytes,source:presentationHdr.path,estimatedSourceGpuBytes:presentationHdr.width*presentationHdr.height*8,estimatedPmremGpuBytes:lightTarget?Math.ceil(256*256*6*8*4/3):0,environment:scene?.environment===lightTarget?.texture&&!!lightTarget?'hdr':scene?.environment===baseEnvTex?'synthetic':'editor',hemiColor:hemi?.color.getHex(),hemiGround:hemi?.groundColor.getHex(),hemiIntensity:hemi?.intensity,sunColor:sun?.color.getHex(),sunIntensity:sun?.intensity,background:scene?.background?.getHex?.(),exposure:renderer?.toneMappingExposure,envK};},get contextAvailable(){return !contextLost;},get surfaceQuality(){return opt.surfaceQuality;},setSurfaceQuality:quality=>{if(!active||contextLost)throw Error('Vista 3D no disponible');surfaceRenderer.setQuality(quality);if(opt.surfaceQuality!==quality){opt.surfaceQuality=quality;sigArch=null;sync();}},get renderedFrames(){return renderedFrames;},get lifecycleMetrics(){return {loopActive:renderScheduler.pending,animating:!!anim,flying:!!fly,pendingAssets:assetRequests.size};},get cameraState(){return camera && {position:camera.position.toArray(), quaternion:camera.quaternion.toArray(), fov:camera.fov, aspect:camera.aspect};}, get canvasState(){return renderer && {width:renderer.domElement.width, height:renderer.domElement.height, style:renderer.domElement.style.cssText, pixelRatio:renderer.getPixelRatio()};}, refreshSurfaces:()=>{sigArch=null;sync();},get surfaceMetrics(){return surfaceRenderer.metrics();},get surfaceDisposals(){return surfaceRenderer.history;},get rendererMemory(){return inited?{...renderer.info.memory}:null;},get sceneGeometries(){if(!inited)return null;const ids=new Set();scene.traverse(o=>{if(o.geometry)ids.add(o.geometry.id);});return ids.size;},refreshAssets:()=>{sigFurn=null;sync();},assetStatus:id=>assetStates.get(id),get assetObjects(){return furnG?.children.filter(g=>g.userData.authorizedAsset).map(g=>({id:g.userData.fid,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}))||[];},get assetMetrics(){return [...assetStates.entries()].map(([id,value])=>({id,...value}));},get source(){return geometry.source;},get renderedSource(){return renderedSource;},get renderedGeometry(){return renderedGeometry;},get wallMeshes(){return archUp?.children.filter(o=>o.userData.wallId).map(o=>({id:o.userData.wallId,dimensions:o.geometry.parameters,position:o.position.toArray(),angle:o.rotation.y}));},enter, exit, relang, sync:() => sync(), shot, deliveryShot, groundAt, flyToRoom:id => active && !anim && flyToRoom(id), walking:() => active && opt.mode === 'walk',walkPose,setWalkPose,walkToRoom,
   // Doors the walk can open (read-only): open state, current and target angles, hinge (plan mm) and leaf length.
   // What the cross points at in the walk (read-only): the first hit, its kind and distance; the door the next E toggles.
   get walkAim(){if(!active)return null;ptr.set(0,0);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true).find(h=>h.object.material!==glassMat&&!h.object.isLine&&!h.object.isPoints);if(!h)return null;const o=h.object;return {door:o.userData.door?.id||null,wall:o.userData.wallId||null,name:o.name||o.type,dist:+h.distance.toFixed(2),mesh:o.geometry?.type};},
@@ -6626,7 +6664,7 @@ window.View3D.measureMirrorPilot=id=>{
   if(!facing||!visible||!unoccluded)return {status:'not-visible',facing,visible,unoccluded,first:first&&{type:first.object.geometry?.type,id:first.object.parent?.userData?.fid,wall:first.object.userData?.wallId,distance:first.distance},textures:renderer.info.memory.textures};
   const reflect=v=>v.clone().addScaledVector(normal,-2*v.clone().sub(point).dot(normal));
   const virtual=camera.clone(),look=camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()));
-  virtual.position.copy(reflect(camera.position));virtual.up.copy(camera.up.clone().reflect(normal));virtual.lookAt(reflect(look));virtual.aspect=1;virtual.updateProjectionMatrix();
+  virtual.position.copy(reflect(camera.position));virtual.up.copy(camera.up.clone().reflect(normal));virtual.lookAt(reflect(look));virtual.clearViewOffset();virtual.aspect=1;virtual.updateProjectionMatrix();
   const texturesBefore=renderer.info.memory.textures,target=new THREE.WebGLRenderTarget(256,256,{depthBuffer:true}),previousTarget=renderer.getRenderTarget(),previousMaterial=face.material,previousVisible=face.visible;
   let material,preview,reflection,calls=0,triangles=0,renderMs=0;
   try{
@@ -6778,5 +6816,9 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/r03-cabinet-editor-ui.js"></script><script src="js/r03-cabinet-geometry.js"></script><script src="js/r03-cabinet-three.js"></script>
 <script src="js/r03-cabinet-bridge.js"></script><script src="js/r03-cabinet-clearance.js"></script><script src="js/r03-cabinet-rubik-ui.js"></script>
 </template>
+<!-- Revisión móvil (08/12/2026): una sola fila de herramientas y lienzo despejado en el teléfono; va la última. -->
+<link rel="stylesheet" href="css/movil-ux.css">
+<!-- Panel de Presentación 3D (08/12/2026): cabecera y barra inferior como Blueprint y Despiece; va tras movil-ux. -->
+<link rel="stylesheet" href="css/presentation-panel.css">
 </body>
 </html>

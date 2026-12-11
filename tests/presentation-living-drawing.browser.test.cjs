@@ -9,6 +9,7 @@
    - five open/close cycles keep renderer geometries and textures constant;
    - without the drawing module the presentation continues with the usual view (fallback), without errors;
    - phone 390×844 (DPR 2): drawing on, line step 2, no horizontal overflow. */
+const PP=require('./helpers/presentation-panel.cjs');
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),os=require('node:os'),path=require('node:path'),{createServer}=require('node:http');
 const {execFile}=require('node:child_process'),{promisify}=require('node:util'),run=promisify(execFile),{chromium}=require('playwright');
@@ -42,9 +43,9 @@ const livingOpen=page=>page.waitForFunction(()=>FloorPlanPresentation.story?.kin
 async function seek(page,P){await page.evaluate(v=>{const s=document.querySelector('#presentationStorySlider');s.value=String(Math.round(v*Number(s.max)));s.dispatchEvent(new Event('input',{bubbles:true}));},P);await frames(page);await frames(page);}
 async function close(page){await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').hidden,null,{timeout:120000});
  await page.waitForFunction(()=>!document.body.classList.contains('presentation-exiting'),null,{timeout:60000});}
-/* Pixel reading of the 3D canvas in a region free of the card and minimap: light paper, dark ink, coloured pixels
+/* Pixel reading of the 3D canvas in a region of the 3D scene: light paper, dark ink, coloured pixels
    (chroma > 10: the example's own materials are pale — sage, linen, light oak — and graphite on paper is neutral). */
-async function read(page,name,region){const png=await page.locator('#view3d canvas').screenshot();await fs.writeFile(path.join(QA,name+'.png'),png);
+async function read(page,name,region){const png=await PP.sceneScreenshot(page,path.join(QA,name+'.png'));
  return page.evaluate(async([b64,r])=>{const img=new Image();img.src='data:image/png;base64,'+b64;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);
   const x0=Math.round(img.width*r[0]),y0=Math.round(img.height*r[1]),w=Math.round(img.width*(r[2]-r[0])),h=Math.round(img.height*(r[3]-r[1]));const d=x.getImageData(x0,y0,w,h).data;let paper=0,dark=0,colour=0,n=0;const sig=[];
   for(let i=0;i<d.length;i+=4){const R=d[i],G=d[i+1],B=d[i+2],l=(.2126*R+.7152*G+.0722*B)/255;n++;if(l>.82)paper++;if(l<.45)dark++;if(Math.max(R,G,B)-Math.min(R,G,B)>10)colour++;if(i%4096===0)sig.push(R,G,B);}
@@ -65,7 +66,7 @@ test('HV2 ON: drawing → stains with drawing still on screen → exact reverse 
  const s0=await story(page);assert.equal(s0.info.living.rooms[0],'rom_living','opens on the living room');assert.ok(s0.info.living.rooms.length>=4);
  const d0=await info(page);assert.equal(d0.active,true);assert.equal(d0.restored,true);assert.ok(d0.landing.seeds>=8,`seeds prepared ${JSON.stringify(d0.landing)}`);
  assert.ok(d0.landing.map.every(n=>n>=1&&n<=2048),'bounded room mask '+d0.landing.map);assert.ok(d0.landing.done.length>=4&&d0.landing.done.every(r=>r.done<r.end),'every room complete before its end '+JSON.stringify(d0.landing.done));
- const drawn=await read(page,'on-1440-p000',[.05,.2,.55,.95]);assert.ok(drawn.paper>.4&&drawn.dark>.004&&drawn.colour<.012,`graphite on paper at p = 0 ${JSON.stringify({...drawn,sig:0})}`);
+ const drawn=await read(page,'on-1440-p000',[.27,.3,.73,.68]);assert.ok(drawn.paper>.4&&drawn.dark>.004&&drawn.colour<.012,`graphite on paper at p = 0 ${JSON.stringify({...drawn,sig:0})}`);
  // a moment inside the first room, after its first stains and before it is complete
  const r0=s0.info.living,first=(4.5+2.4)/r0.total;await seek(page,first);
  const mid=await read(page,'on-1440-first-room',[.2,.15,.75,.95]),st=await story(page);
@@ -144,8 +145,8 @@ test('HV2 phone 390×844 (DPR 2): the story draws, line step 2, no horizontal ov
  const {page,errors}=await open(t,{width:390,height:844},{dpr:2});
  await configure(page,{living:true});await livingOpen(page);
  const i=await info(page);assert.equal(i.active,true);assert.equal(i.lineStep,2,'one CSS pixel of line at DPR 2');
- const v=await read(page,'on-390-p000',[.05,.05,.95,.45]);assert.ok(v.dark>.003&&v.colour<.01,`phone drawing ${JSON.stringify({...v,sig:0})}`);
- const total=(await story(page)).info.living.total;await seek(page,(4.5+2.6)/total);const m=await read(page,'on-390-first-room',[.05,.05,.95,.45]);assert.ok(m.colour>.02,`phone: realism lands (${m.colour})`);
+ const v=await read(page,'on-390-p000',[.05,.12,.95,.78]);assert.ok(v.dark>.003&&v.colour<.01,`phone drawing ${JSON.stringify({...v,sig:0})}`);
+ const total=(await story(page)).info.living.total;await seek(page,(4.5+2.6)/total);const m=await read(page,'on-390-first-room',[.05,.12,.95,.78]);assert.ok(m.colour>.02,`phone: realism lands (${m.colour})`);
  assert.equal(await page.evaluate(()=>document.scrollingElement.scrollWidth<=innerWidth+1),true);
  await close(page);assert.equal((await info(page)).active,false);assert.deepEqual(errors,[]);
 });

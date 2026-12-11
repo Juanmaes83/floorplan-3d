@@ -16,3 +16,8 @@
 .pelicula-preview{width:100%;height:auto;border-radius:10px;background:#f4f1ea;display:block}
 .pelicula-cap,.pelicula-est,.pelicula-rev{font-size:.92em;color:#444}
 .pelicula-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:10px}
+.pelicula-urban{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#ddd5c8);border-radius:8px;background:var(--surface-2,#faf7f1)}
+.pelicula-urban label{display:flex;align-items:flex-start;gap:10px;font-weight:600;text-align:left;cursor:pointer}
+.pelicula-urban input[type=checkbox]{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0}
+.pelicula-urban small{display:block;margin:6px 0 0 32px;color:var(--ink-muted,#5f5a52)}
+.pelicula-urban[data-urban=absent] label,.pelicula-urban[data-urban=not-loaded] label{color:var(--ink-muted,#5f5a52)}

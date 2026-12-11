@@ -94,3 +94,86 @@ assert check(workflow, base, variant, present) is None
 `;
   assert.doesNotThrow(() => execFileSync('python', ['-B', '-c', script, path.join(__dirname, 'prove-workflows.py')]));
 });
+
+
+test('the Consolidation proof certifies only the 45-to-75 minute blocking timeout change', () => {
+  const script = String.raw`
+import copy
+import runpy
+import sys
+
+proof = runpy.run_path(sys.argv[1])
+check = proof['certified_contract_timeout']
+workflow = proof['CONSOLIDATION_WORKFLOW']
+base = {'on': {'pull_request': {}, 'workflow_dispatch': {}},
+        'jobs': {'contract': {'timeout-minutes': '45', 'steps': [{'run': 'node --test'}]},
+                 'historical': {'timeout-minutes': '60'}}}
+head = copy.deepcopy(base)
+head['jobs']['contract']['timeout-minutes'] = '75'
+assert check(workflow, base, head) == {'job': 'contract', 'fromMinutes': 45, 'toMinutes': 75}
+assert check('.github/workflows/other.yml', base, head) is None
+for limit in ('44', '45', '76'):
+    variant = copy.deepcopy(head)
+    variant['jobs']['contract']['timeout-minutes'] = limit
+    assert check(workflow, base, variant) is None
+for key, value in (('continue-on-error', 'true'), ('steps', []), ('if', 'false')):
+    variant = copy.deepcopy(head)
+    variant['jobs']['contract'][key] = value
+    assert check(workflow, base, variant) is None
+variant = copy.deepcopy(head)
+variant['on'].pop('pull_request')
+assert check(workflow, base, variant) is None
+variant = copy.deepcopy(head)
+variant['jobs']['historical']['timeout-minutes'] = '90'
+assert check(workflow, base, variant) is None
+`;
+  assert.doesNotThrow(() => execFileSync('python', ['-B', '-c', script, path.join(__dirname, 'prove-workflows.py')]));
+});
+
+test('the urban terrain proof preserves the original gates and adds only the named checks and paths', () => {
+  const script = String.raw`
+import copy
+import runpy
+import sys
+
+proof = runpy.run_path(sys.argv[1])
+check = proof['certified_urban_terrain_coverage']
+workflow = proof['TERRAIN_WORKFLOW']
+syntax = proof['URBAN_SYNTAX']
+unit_tests = proof['URBAN_UNIT_TESTS']
+browser_test = proof['URBAN_BROWSER_TEST']
+tests = (*unit_tests, browser_test)
+base = {'on': {'pull_request': {'branches': ['master'], 'paths': ['index.html', workflow]}, 'workflow_dispatch': {}},
+        'jobs': {'terrain': {'timeout-minutes': '20', 'steps': [
+            {'name': proof['TERRAIN_UNIT_STEP'], 'run': 'node --check js/territory-placement-ui.js\nnode --test tests/territory-integration.test.cjs\npython tests/terrain_schema.test.py\n'},
+            {'name': proof['TERRAIN_BROWSER_STEP'], 'run': proof['NODE_TEST'] + ' tests/terrain.browser.test.cjs'},
+        ]}}}
+head = copy.deepcopy(base)
+head['on']['pull_request']['paths'][1:1] = proof['URBAN_PATHS']
+head['jobs']['terrain']['steps'][0]['run'] = (
+    'node --check js/territory-placement-ui.js\n' +
+    ''.join(f'node --check {path}\n' for path in syntax) +
+    'node --test tests/territory-integration.test.cjs\n' +
+    'node --test ' + ' '.join(unit_tests) + '\npython tests/terrain_schema.test.py\n'
+)
+head['jobs']['terrain']['steps'][1]['run'] += ' ' + browser_test
+present = lambda path: path in tests
+assert check(workflow, base, head, present)['newInvocations'] == tests
+assert check('.github/workflows/other.yml', base, head, present) is None
+assert check(workflow, base, head, lambda path: path in unit_tests) is None
+for key in ('workflow_dispatch', 'pull_request'):
+    variant = copy.deepcopy(head)
+    variant['on'].pop(key)
+    assert check(workflow, base, variant, present) is None
+variant = copy.deepcopy(head)
+variant['on']['pull_request']['paths'].remove('index.html')
+assert check(workflow, base, variant, present) is None
+variant = copy.deepcopy(head)
+variant['jobs']['terrain']['steps'][1]['run'] = proof['NODE_TEST'] + ' ' + browser_test
+assert check(workflow, base, variant, present) is None
+variant = copy.deepcopy(head)
+variant['jobs']['terrain']['steps'][0]['run'] += 'exit 0\n'
+assert check(workflow, base, variant, present) is None
+`;
+  assert.doesNotThrow(() => execFileSync('python', ['-B', '-c', script, path.join(__dirname, 'prove-workflows.py')]));
+});

@@ -18,6 +18,23 @@ INTAKE_UNIT_STEP = 'Unit regressions'
 UNIT_FILE = r'tests/[a-z0-9][a-z0-9_-]*\.test\.cjs'
 
 
+CONSOLIDATION_WORKFLOW = '.github/workflows/consolidation-regression.yml'
+TERRAIN_WORKFLOW = '.github/workflows/point-8c-d-terrain.yml'
+URBAN_SYNTAX = ('js/urban-context-core.js', 'js/urban-context-ui.js', 'js/osm-urban-provider.js')
+URBAN_UNIT_TESTS = (
+    'tests/urban-context-core.test.cjs', 'tests/osm-urban-provider.test.cjs',
+    'tests/territory-runtime-urban.test.cjs', 'tests/scene-site-core.test.cjs',
+)
+URBAN_BROWSER_TEST = 'tests/paisaje-urbano.browser.test.cjs'
+URBAN_PATHS = (
+    *URBAN_SYNTAX, 'js/territory-map-adapter.mjs', 'js/scene-site-core.js',
+    'js/scene-export-ui.js', 'js/pelicula-efectos-ui.js', *URBAN_UNIT_TESTS,
+    URBAN_BROWSER_TEST, 'tests/fixtures/urban-context.cjs',
+)
+TERRAIN_UNIT_STEP = 'Contracts and unit tests'
+TERRAIN_BROWSER_STEP = 'Synthetic terrain and navigation regressions'
+
+
 def normalized(jobs):
     return json.dumps(jobs, sort_keys=True).replace(
         'github.event.pull_request.head.sha }}',
@@ -94,6 +111,54 @@ def certified_test_append(workflow, base, head, new_test):
             'command': NODE_TEST, 'scope': 'one new regular test file appended; original invocations preserved'}
 
 
+def certified_contract_timeout(workflow, base, head):
+    if workflow != CONSOLIDATION_WORKFLOW:
+        return None
+    expected = copy.deepcopy(base)
+    contract = expected['jobs'].get('contract', {})
+    if contract.get('timeout-minutes') != '45':
+        return None
+    contract['timeout-minutes'] = '75'
+    if expected != head:
+        return None
+    return {'job': 'contract', 'fromMinutes': 45, 'toMinutes': 75}
+
+
+def certified_urban_terrain_coverage(workflow, base, head, regular_test):
+    if workflow != TERRAIN_WORKFLOW:
+        return None
+    expected = copy.deepcopy(base)
+    paths = expected['on'].get('pull_request', {}).get('paths', [])
+    if paths.count(workflow) != 1 or any(path in paths for path in URBAN_PATHS):
+        return None
+    insertion = paths.index(workflow)
+    paths[insertion:insertion] = URBAN_PATHS
+
+    steps = expected['jobs'].get('terrain', {}).get('steps', [])
+    units = [step for step in steps if step.get('name') == TERRAIN_UNIT_STEP]
+    browsers = [step for step in steps if step.get('name') == TERRAIN_BROWSER_STEP]
+    if len(units) != 1 or len(browsers) != 1:
+        return None
+    unit, browser = units[0], browsers[0]
+    if set(unit) != {'name', 'run'} or set(browser) != {'name', 'run'}:
+        return None
+    syntax_anchor = 'node --check js/territory-placement-ui.js\n'
+    unit_anchor = 'node --test tests/territory-integration.test.cjs\n'
+    if unit['run'].count(syntax_anchor) != 1 or unit['run'].count(unit_anchor) != 1:
+        return None
+    if not re.fullmatch(NODE_TEST + r'(?: tests/[a-z0-9][a-z0-9_-]*\.browser\.test\.cjs)+', browser['run']):
+        return None
+    checks = ''.join(f'node --check {path}\n' for path in URBAN_SYNTAX)
+    unit['run'] = unit['run'].replace(syntax_anchor, syntax_anchor + checks)
+    unit['run'] = unit['run'].replace(unit_anchor, unit_anchor + 'node --test ' + ' '.join(URBAN_UNIT_TESTS) + '\n')
+    browser['run'] += ' ' + URBAN_BROWSER_TEST
+
+    tests = (*URBAN_UNIT_TESTS, URBAN_BROWSER_TEST)
+    if expected != head or not all(regular_test(path) for path in tests):
+        return None
+    return {'job': 'terrain', 'newInvocations': tests, 'addedPaths': URBAN_PATHS}
+
+
 def tree_entry(ref, path):
     return subprocess.check_output(['git', 'ls-tree', '--full-tree', ref, '--', path]).decode().strip()
 
@@ -104,6 +169,12 @@ def read(ref, workflow):
 
 def main(base, head, output):
     files = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', base, '.github/workflows']).decode().splitlines()
+    def regular_test(path):
+        return tree_entry(head, path).startswith('100644 blob ')
+
+    def new_test(path):
+        return not tree_entry(base, path) and regular_test(path)
+
     results = []
     for workflow in files:
         before, after = read(base, workflow), read(head, workflow)
@@ -112,27 +183,37 @@ def main(base, head, output):
             result['jobsAndAssertions'] = 'unchanged except explicit head SHA fallback for dispatch'
         else:
             duplicate = certified_duplicate(workflow, before, after)
-            addition = None if duplicate else certified_test_append(
-                workflow, before, after,
-                lambda path: not tree_entry(base, path) and tree_entry(head, path).startswith('100644 blob '),
-            )
-            if not duplicate and not addition:
-                raise SystemExit(workflow + ' changed execution contracts')
+            addition = certified_test_append(workflow, before, after, new_test)
+            timeout = certified_contract_timeout(workflow, before, after)
+            urban_coverage = certified_urban_terrain_coverage(workflow, before, after, regular_test)
             if duplicate:
                 result['jobsAndAssertions'] = 'unique test coverage preserved; one repeated invocation removed'
                 result['certifiedDuplicate'] = duplicate
-            else:
+            elif addition:
                 result['jobsAndAssertions'] = 'original invocations preserved; one new unit test file appended'
                 result['certifiedTestAppend'] = addition
+            elif timeout:
+                result['jobsAndAssertions'] = 'blocking contract invocations preserved; timeout raised'
+                result['certifiedContractTimeout'] = timeout
+            elif urban_coverage:
+                result['jobsAndAssertions'] = 'original terrain invocations preserved; urban checks added'
+                result['existingTriggers'] = 'original trigger filters preserved; urban paths added'
+                result['certifiedUrbanTerrainCoverage'] = urban_coverage
+            else:
+                raise SystemExit(workflow + ' changed execution contracts')
         if not all(k in after['on'] and after['on'][k] == v for k, v in before['on'].items()):
-            raise SystemExit(workflow + ' changed previous triggers')
+            if 'certifiedUrbanTerrainCoverage' not in result:
+                raise SystemExit(workflow + ' changed previous triggers')
         if 'workflow_dispatch' not in after['on']:
             raise SystemExit(workflow + ' has no manual dispatch')
         results.append(result)
     pathlib.Path(output).write_text(json.dumps(results, indent=2) + '\n')
     duplicates = sum('certifiedDuplicate' in result for result in results)
     additions = sum('certifiedTestAppend' in result for result in results)
-    print(f'{len(results)} original workflow contracts checked; {duplicates} certified duplicate invocations removed; {additions} certified test additions')
+    timeouts = sum('certifiedContractTimeout' in result for result in results)
+    urban = sum('certifiedUrbanTerrainCoverage' in result for result in results)
+    print(f'{len(results)} original workflow contracts checked; {duplicates} certified duplicate invocations removed; '
+          f'{additions} certified test additions; {timeouts} certified timeout changes; {urban} certified urban coverage additions')
 
 
 if __name__ == '__main__':

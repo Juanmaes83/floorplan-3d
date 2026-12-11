@@ -1,0 +1,136 @@
+TAP version 13
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844
+ok 1 - encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844
+  ---
+  duration_ms: 33301.896689
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844
+ok 2 - encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844
+  ---
+  duration_ms: 21102.084683
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390
+ok 3 - encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390
+  ---
+  duration_ms: 29301.910123
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390
+ok 4 - encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390
+  ---
+  duration_ms: 20518.288278
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180
+ok 5 - encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180
+  ---
+  duration_ms: 28412.056344
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180
+ok 6 - encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180
+  ---
+  duration_ms: 22064.598325
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900
+ok 7 - encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900
+  ---
+  duration_ms: 26744.078309
+  type: 'test'
+  ...
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# <string>:6: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900
+ok 8 - encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900
+  ---
+  duration_ms: 23663.772947
+  type: 'test'
+  ...
+# Subtest: sintetica identificada · blueprint · movil-vertical-390x844
+ok 9 - sintetica identificada · blueprint · movil-vertical-390x844 # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.285466
+  type: 'test'
+  ...
+# Subtest: sintetica identificada · despiece · movil-vertical-390x844
+ok 10 - sintetica identificada · despiece · movil-vertical-390x844 # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.271989
+  type: 'test'
+  ...
+# Subtest: revision comun PNG y MP4 · despiece
+ok 11 - revision comun PNG y MP4 · despiece # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.069716
+  type: 'test'
+  ...
+# Subtest: revision comun PNG y MP4 · blueprint
+ok 12 - revision comun PNG y MP4 · blueprint # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.134092
+  type: 'test'
+  ...
+# Subtest: matriz sin filas en FAIL
+ok 13 - matriz sin filas en FAIL # SKIP
+  ---
+  duration_ms: 0.072942
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 5
+# todo 0
+# duration_ms 205501.854817

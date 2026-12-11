@@ -109,3 +109,101 @@ a.btn{text-decoration:none;color:inherit}
 .vigencia .vig{display:inline-block;font:600 12px/1.4 var(--mono);padding:4px 8px;border-radius:8px}.vig.ok{background:rgb(31 122 77 / .12);color:#1f6b45}.vig.obs{background:rgb(160 40 40 / .12);color:#8a2626}
 /* V09 (#324): ningún botón de la barra de intenciones es más estrecho que su etiqueta. */
 .seg .btn{flex:0 0 auto;min-width:max-content;overflow:visible}
+/* BD-01 (móvil horizontal y tableta): la barra superior pasa a otra fila cuando no cabe, también por encima de 720 px, sin
+   desplazamiento ni alto fijo. Dentro de RUBIK, la regla táctil de la cabecera del editor (index.html, hasta 1100 px:
+   header{flex-wrap:nowrap;overflow-x:auto;height:58px}) alcanzaba a esta <header> y dejaba «Volver», «Vídeo» y «Lámina» fuera
+   de la ventana. El cajón y los títulos se colocan con --top-h, medido, así que siguen debajo de la barra. */
+.top{flex-wrap:wrap;overflow:visible;height:auto;max-width:none}
+/* BD-02 (pantallas bajas, p. ej. 844 × 390): con el cajón abierto, el dock deja solo las intenciones. El cajón cabe entre la
+   barra y el dock con su cabecera (✕) y las capas; «Volver» sigue en la barra, fuera del cajón. Al cerrarlo vuelve todo. */
+/* En esas pantallas bajas el nombre del proyecto sale de la marca, como ya hace la vista vertical (≤720 px): la barra de Blueprint
+   cabe en una fila y no resta alto a la maqueta. El nombre sigue en la lámina y en el vídeo. */
+@media (max-height:500px){.app:has(.drawer:not([hidden])) .dock .ctx{display:none}.mark small{display:none}}
+/* BD-03/04 · El modelo sigue visible y manipulable con Capas abierto en móvil vertical y horizontal.
+   El dock ocupa todo el ancho (antes, con left:50% su ancho disponible era la mitad de la pantalla y en vertical cada pestaña
+   iba en su propia fila: 386 px de dock) y deja pasar los gestos fuera de sus paneles. El encuadre usa las reservas medidas
+   por el marco (shell.reserves): barra, dock, cajón y leyenda. */
+.dock{left:12px;right:12px;transform:none;max-width:none;pointer-events:none}
+.dock>*{pointer-events:auto}
+@media (max-width:720px),(max-height:500px){
+.dock{gap:6px}
+.dock .btn{padding:0 10px;font-size:13px}
+.ctx{gap:4px;padding:4px 6px}
+.ctx label{font-size:0;gap:0}
+.ctx input[type=range]{width:min(140px,32vw)}
+.drawer header{padding:6px 8px 4px 14px}
+.drawer .body{padding:4px 12px 8px}
+.layer{grid-template-columns:auto minmax(0,1fr) auto auto;padding:0}
+.layer label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer .btn{min-height:36px;padding:0 8px}
+.app:has(.drawer:not([hidden])) .dock .ctx{display:none}
+.app:has(.drawer:not([hidden])) .legend{visibility:hidden}
+}
+/* Vertical: el cajón es una hoja baja (deja arriba sitio al modelo) y la leyenda, una franja de una fila bajo la barra. */
+@media (max-width:720px){
+.drawer{height:min(34vh,300px,calc(100% - var(--top-h,64px) - var(--dock-h,150px) - 16px))}
+.legend{top:calc(var(--top-h,64px) + 4px);right:max(16px,env(safe-area-inset-right));flex-direction:row;overflow-x:auto;max-height:none;scrollbar-width:none}
+.legend .it{flex:0 0 auto;white-space:nowrap}
+}
+/* Horizontal (pantallas bajas): los paneles del dock van uno junto a otro y el cajón es un panel lateral. */
+@media (max-height:500px){
+.dock{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end}
+}
+/* Hasta 1100 px (tableta) la leyenda tampoco convive con el cajón abierto: juntos dejaban al modelo una franja de ~170 px. */
+@media (max-width:1100px){.app:has(.drawer:not([hidden])) .legend{visibility:hidden}
+}
+/* Revisión móvil (08/12/2026) · EL LIENZO PRIMERO. Va después de BD-01…04 y solo cambia el teléfono vertical (≤720 px):
+   la barra de BD-01 sigue pasando a otra fila en horizontal y tableta, y el cajón/leyenda de BD-03/04 se conservan. En escritorio el grupo de acciones no existe para la maquetación
+   (display:contents). En el teléfono: título + sello en la primera fila; las acciones en UNA fila deslizable; la barra de la
+   demostración en una línea compacta; el dock a todo el ancho con sus filas deslizables (nunca en columnas que tapan el
+   plano); la leyenda del despiece como tira horizontal. «Volver al inicio» de la demo se retira en el teléfono: «Volver»
+   ya lleva a la portada desde el primer paso (mismo destino, un solo botón). */
+.top .acts{display:contents}
+@media (max-width:720px){
+ .top{gap:6px;padding:8px 8px 0}
+ .top>.mark{padding:6px 10px;font-size:12px;letter-spacing:.06em}
+ .top>.badge{font-size:9.5px;padding:5px 6px;letter-spacing:.03em}
+ .top>.spacer{display:none}
+ .top .acts{display:flex;flex:1 0 100%;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 10px;margin:0 -8px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 10px,#000 calc(100% - 18px),transparent 100%)}
+ .top .acts::-webkit-scrollbar{display:none}
+ .top .acts>.btn{min-height:34px;padding:0 11px;font-size:13px}
+ .top .acts>[data-a="back"]{order:-1}
+ .top .acts>[data-a="back"]::before{content:"←" / "";font-size:15px;line-height:1}
+ .demo-bar{gap:6px;padding:6px 8px;justify-content:flex-start;flex-wrap:wrap}
+ .demo-bar .demo-tag{flex:1 0 100%;font-size:10.5px;letter-spacing:.03em;padding:0 2px}
+ .demo-bar .btn{min-height:34px;padding:0 10px;font-size:13px}
+ .demo-bar #bpdpDemoHome{display:none}
+ .dock{left:8px;right:8px;transform:none;max-width:none;bottom:max(8px,env(safe-area-inset-bottom));gap:6px;align-items:stretch}
+ .dock .ctx,.dock .seg{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding:4px 6px;gap:4px}
+ .dock .ctx::-webkit-scrollbar,.dock .seg::-webkit-scrollbar{display:none}
+ .dock .ctx>*,.dock .seg>*{flex:0 0 auto}
+ .dock .btn{min-height:34px;padding:0 11px;font-size:13px}
+ .legend{top:var(--top-h,64px);left:0;right:0;flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding:4px 8px;scrollbar-width:none}
+ .legend .it{flex:0 0 auto;min-height:32px;padding:4px 9px;font-size:12px}
+}
+/* Revisión móvil · horizontal (pantallas bajas, p. ej. 844 × 390). La barra superior se quedaba con 166–194 px de 390: la
+   barra de la demostración ocupaba dos filas con «Volver al inicio» y, en el Despiece, «Volver» bajaba solo a una segunda fila.
+   Aquí la barra es compacta (marca, sello y botones de 34 px) y la demostración va en UNA fila: el rótulo se recorta con «…»
+   y conserva su texto completo para lectores de pantalla; «Volver al inicio» se retira como en vertical («Volver» lleva al
+   mismo sitio). El sello SINTÉTICA / DATOS REALES no se recorta nunca. Si aun así no cabe, BD-01 sigue pasando a otra fila. */
+@media (max-height:500px){
+ .top{gap:6px;padding:6px max(10px,env(safe-area-inset-left)) 0}
+ .top>.mark{padding:6px 10px;font-size:12px;letter-spacing:.06em}
+ .top>.badge{font-size:10px;padding:5px 6px;letter-spacing:.03em}
+ .top .btn{min-height:34px;padding:0 10px;font-size:13px}
+ .demo-bar{flex-wrap:nowrap;gap:6px;padding:4px 6px;justify-content:flex-start;min-width:0;max-width:100%}
+ .demo-bar .demo-tag{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:.03em;padding:0 4px}
+ .demo-bar .btn{flex:0 0 auto;min-height:34px;padding:0 10px;font-size:13px}
+ .demo-bar #bpdpDemoHome{display:none}
+ .dock .btn,.dock .seg .btn{min-height:34px}
+}
+/* Alcance: «Proyecto completo» o una estancia (selector nativo, teclado y toque). */
+.scope{display:flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;background:rgb(251 251 253 / .96);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font:600 12px/1 var(--sans,system-ui);color:var(--ink-2,#3b4256);max-width:100%}
+.scope select{min-height:34px;max-width:min(62vw,260px);font:500 14px/1.2 var(--sans,system-ui);color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:0 6px}
+.scope[data-scope="room"]{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18),var(--shadow)}
+.scope select:focus-visible{outline:2px solid #3a4fc8;outline-offset:1px}
+/* Teléfono vertical: el selector va en la fila de acciones (deslizable); sin rótulo visible (lo lleva aria-label). */
+@media (max-width:720px){.top .acts>.scope{flex:0 0 auto;padding:0;border:0;box-shadow:none;background:none}.top .acts>.scope .scope-k{display:none}.top .acts>.scope select{max-width:46vw;font-size:13px}.top .acts>.scope[data-scope="room"] select{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18)}}
+/* Horizontal: compacto para ir en línea con las filas del dock. */
+@media (max-height:500px){.dock>.scope{order:9;padding:2px 3px 2px 8px}.dock>.scope select{max-width:170px;font-size:13px}}

@@ -1,0 +1,2404 @@
+[
+  {
+    "caso": "antes-forzado",
+    "producto": "7651252250851814b46ff01a51f859ea41831d76",
+    "modulo": "blueprint",
+    "ventana": "844x390",
+    "chromium": "151.0.7922.34",
+    "errores": [],
+    "intentos": [
+      {
+        "n": 1,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 0,
+          "scroll": [
+            0,
+            2929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2929,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 0,
+          "scroll": [
+            0,
+            2929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2929,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 0,
+          "scroll": [
+            0,
+            2929,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2929,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "caso": "antes-natural",
+    "producto": "7651252250851814b46ff01a51f859ea41831d76",
+    "modulo": "blueprint",
+    "ventana": "844x390",
+    "chromium": "151.0.7922.34",
+    "errores": [],
+    "intentos": [
+      {
+        "n": 1,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "caso": "despues-forzado",
+    "producto": "ee918e0697536019173f588ea14a03dd4af897b0",
+    "modulo": "blueprint",
+    "ventana": "844x390",
+    "chromium": "151.0.7922.34",
+    "errores": [],
+    "intentos": [
+      {
+        "n": 1,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "caso": "despues-natural",
+    "producto": "ee918e0697536019173f588ea14a03dd4af897b0",
+    "modulo": "blueprint",
+    "ventana": "844x390",
+    "chromium": "151.0.7922.34",
+    "errores": [],
+    "intentos": [
+      {
+        "n": 1,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 4,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 5,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 6,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 7,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 8,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 9,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 10,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 11,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 12,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 13,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 14,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 15,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 16,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 17,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 18,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 19,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 20,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-blueprint",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "caso": "despiece-forzado",
+    "producto": "ee918e0697536019173f588ea14a03dd4af897b0",
+    "modulo": "despiece",
+    "ventana": "844x390",
+    "chromium": "151.0.7922.34",
+    "errores": [],
+    "intentos": [
+      {
+        "n": 1,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-despiece",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-despiece",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 2,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-despiece",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-despiece",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      },
+      {
+        "n": 3,
+        "antes": {
+          "area": "deliver",
+          "focus": "bpdpOpen-despiece",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "despues": {
+          "area": "deliver",
+          "focus": "bpdpOpen-despiece",
+          "top": 189,
+          "scroll": [
+            0,
+            2740,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "open": false
+        },
+        "escriturasEnEntregar": [
+          {
+            "antes": 2740,
+            "despues": 2740,
+            "escritor": "at restaurarOrigen"
+          }
+        ]
+      }
+    ]
+  }
+]

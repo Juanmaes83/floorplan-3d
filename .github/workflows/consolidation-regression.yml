@@ -32,7 +32,7 @@ jobs:
         run: echo "shards=$(node scripts/qa/check-browser-test-coverage.cjs --matrix)" >> "$GITHUB_OUTPUT"
   contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:

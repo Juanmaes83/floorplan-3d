@@ -4,6 +4,7 @@ const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for 
 // views and manifest of the presentation ZIP. Covers validation (empty name, bad phone, javascript: link, SVG logo),
 // several profiles, the per-project choice, snapshots (editing a profile does not alter a file already made), removal,
 // that neither the project JSON nor the editable package carries brand data, and old projects without brand data.
+const PP=require('./helpers/presentation-panel.cjs');
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{chromium}=require('playwright');
 const Package=require('../js/project-package.js');
@@ -82,12 +83,12 @@ test(`professional brand ${viewport.width}x${viewport.height}`,{timeout:budget(4
   await page.waitForFunction(()=>FloorPlanPresentation.active&&document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(90000)});
   const card=await page.evaluate(()=>({brand:document.querySelector('.presentation-brand')?.innerText,intro:document.querySelector('.presentation-intro')?.textContent}));
   assert.match(card.brand,/Inmobiliaria Sol y Mar[\s\S]*Ático en Chamberí/);assert.match(card.intro,/reunión del jueves/);await shot('05-presentation-overview');
-  const stops=await page.evaluate(()=>FloorPlanPresentation.plan.stops.length);await page.evaluate(n=>FloorPlanPresentation.go?FloorPlanPresentation.go(n-1):null,stops);
-  for(let i=1;i<stops&&!(await page.locator('.presentation-next').count());i++){await page.locator('.presentation-controls button',{hasText:'Siguiente'}).click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(60000)});}
+  const stops=await page.evaluate(()=>FloorPlanPresentation.plan.stops.length);
+  for(let i=1;i<stops&&!(await page.locator('.presentation-next').count());i++){await page.locator('#presentationNext').click();await page.waitForFunction(()=>document.querySelector('#presentationOverlay').dataset.moving==='false',null,{timeout:budget(60000)});}
   assert.match(await page.locator('.presentation-next').textContent(),/Siguiente paso: contacta con Inmobiliaria Sol y Mar · Lucía Martín/);await shot('06-presentation-last');
   if(!mobile){
    await page.waitForFunction(()=>!document.querySelector('#presentationBatch').disabled,null,{timeout:budget(60000)});
-   const dl=page.waitForEvent('download',{timeout:budget(120000)});await page.locator('#presentationBatch').click({timeout:budget(120000)});const zip=await fs.readFile(await (await dl).path()),files=entries(zip),manifest=JSON.parse(files.get('presentation.json').toString());
+   const dl=page.waitForEvent('download',{timeout:budget(120000)});await PP.click(page,'#presentationBatch',{timeout:budget(120000)});const zip=await fs.readFile(await (await dl).path()),files=entries(zip),manifest=JSON.parse(files.get('presentation.json').toString());
    assert.deepEqual(Object.keys(manifest).sort(),['center','entryId','format','portableProject','projectId','resources','revision','viewRepresentation','version','views'].sort(),'manifest keys unchanged (no contract change)');
    assert.ok(!/Inmobiliaria|brd_/.test(files.get('presentation.json').toString()+files.get('editable-project.zip').toString('latin1')),'no brand data in the manifest or the editable project');
    const strip=await page.evaluate(async b64=>{const img=new Image();img.src='data:image/png;base64,'+b64;await img.decode();const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);const band=Math.max(44,Math.round(img.height*.075)),p=x.getImageData(img.width-4,img.height-Math.round(band/2),1,1).data,line=x.getImageData(Math.round(img.width/2),img.height-band,1,1).data;return {w:img.width,h:img.height,bg:[p[0],p[1],p[2]],line:[line[0],line[1],line[2]]};},files.get('views/view-001.png').toString('base64'));

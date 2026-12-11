@@ -53,9 +53,9 @@ const startSampler=page=>page.evaluate(()=>{const S=window.__ux={samples:[],on:t
  const tick=()=>{if(!S.on)return;const card=q('#presentationOverlay .presentation-card'),s=FloorPlanPresentation.story;
   const buttons=[...card.querySelectorAll('button')].filter(b=>b.getClientRects().length&&!b.closest('[hidden]')&&getComputedStyle(b).visibility!=='hidden');
   S.samples.push({story:s?{kind:s.kind,P:s.P,local:s.local,playing:!!s.playing}:null,ui:q('#presentationOverlay').dataset.story||null,title:card.querySelector('h2').textContent,
-   card:rect(card),head:rect(card.querySelector('.presentation-card-top')),play:rect(q('#presentationStoryPlay')),slider:rect(q('#presentationStorySlider')),caption:rect(q('#presentationStoryCaption')),
-   videoDisabled:q("#presentationVideo")?.getAttribute("aria-disabled")==="true",cardScroll:card.scrollHeight>card.clientHeight+1||card.scrollTop>0,docScroll:scrollX||scrollY,ids:buttons.map(b=>b.id||b.closest('.presentation-stops')&&'stop'||b.textContent.trim()),
-   out:buttons.filter(b=>{if(b.closest('.presentation-card-body'))return false;const r=b.getBoundingClientRect(),c=card.getBoundingClientRect();return r.left<c.left-1||r.right>c.right+1||r.top<c.top-1||r.bottom>c.bottom+1;}).map(b=>b.id)});
+   card:rect(q('#presentationDock')),head:rect(card.querySelector('.presentation-card-top')),play:rect(q('#presentationStoryPlay')),slider:rect(q('#presentationStorySlider')),caption:rect(q('#presentationStoryCaption')),
+   videoDisabled:q("#presentationVideo")?.getAttribute("aria-disabled")==="true",cardScroll:[card,q('#presentationDock')].some(e=>e.scrollHeight>e.clientHeight+1||e.scrollTop>0),docScroll:scrollX||scrollY,ids:buttons.map(b=>b.id||b.closest('.presentation-stops')&&'stop'||b.textContent.trim()),
+   out:buttons.filter(b=>{if(b.closest('.presentation-card-body,#presentationStopMenu'))return false;const r=b.getBoundingClientRect(),inside=c=>r.left>=c.left-1&&r.right<=c.right+1&&r.top>=c.top-1&&r.bottom<=c.bottom+1;return !inside(q('#presentationHeader').getBoundingClientRect())&&!inside(q('#presentationDock').getBoundingClientRect());}).map(b=>b.id)});
   requestAnimationFrame(tick);};requestAnimationFrame(tick);});
 // A person's prompt pause: the page itself clicks «Pausa» on the first frame where the «Dibujo vivo» scene is past
 // `atP`, in its own animation loop. Driving that click from the test process instead raced the 30 s scene on slow CI
@@ -67,33 +67,38 @@ const stopSampler=page=>page.evaluate(()=>{window.__ux.on=false;return window.__
 const spanOf=(xs,f)=>{const v=xs.map(f).filter(x=>x!=null);if(!v.length)return 0;return Math.max(...v)-Math.min(...v);};
 function assertStable(samples,label){
  const s=samples.filter(x=>x.story);assert.ok(s.length>=10,`${label}: frames sampled (${s.length})`);
- for(const [k,name] of [['card','card'],['head','header'],['play','play button'],['slider','slider'],['caption','caption box']])
+ for(const [k,name] of [['head','header'],['play','play button'],['slider','slider'],['caption','caption box']])
   for(const i of [0,1,2,3]){const span=spanOf(s,x=>x[k]?.[i]);assert.ok(span<=TOL,`${label}: ${name} ${['left','top','width','height'][i]} moves ${span}px (≤${TOL})`);}
- assert.equal(s.filter(x=>x.cardScroll).length,0,`${label}: the card itself never scrolls (only its body)`);
+ // The bottom bar grows or shrinks upwards (the navigation gives way to the player while it plays): its bottom edge and
+ // its centre never move.
+ {const span=spanOf(s,x=>x.card&&x.card[1]+x.card[3]);assert.ok(span<=TOL,`${label}: bottom bar bottom edge moves ${span}px (≤${TOL})`);}
+ {const span=spanOf(s,x=>x.card&&x.card[0]+x.card[2]/2);assert.ok(span<=TOL,`${label}: bottom bar centre moves ${span}px (≤${TOL})`);}
+ assert.equal(s.filter(x=>x.cardScroll).length,0,`${label}: the panel and its bottom bar never scroll (only «Más»)`);
  assert.equal(s.filter(x=>x.docScroll).length,0,`${label}: the page never scrolls`);
- assert.deepEqual([...new Set(s.flatMap(x=>x.out))],[],`${label}: header and player controls stay inside the card`);
+ assert.deepEqual([...new Set(s.flatMap(x=>x.out))],[],`${label}: header and player controls stay inside the header and the bottom bar`);
  // The header names the view on screen: a section, façade or axonometry under way is not «Vista general».
  const names={'section-open':'Sección visual','elevation-open':'Fachada visual','axon-open':'Axonometría'};
  for(const [kind,name] of Object.entries(names)){const t=[...new Set(s.filter(x=>x.story.kind===kind&&x.story.local>.05).map(x=>x.title))];if(t.length)assert.deepEqual(t,[name],`${label}: header during ${kind}`);}
  const playing=s.filter(x=>x.story.playing);
  assert.ok(playing.filter(x=>x.ids.includes('presentationVideo')).every(x=>x.videoDisabled),`${label}: recording is unavailable during playback`);
- const extra=[...new Set(playing.flatMap(x=>x.ids))].filter(id=>!['presentationClose','presentationStoryPlan','presentationStoryPlay','presentationStoryNext','presentationVideo'].includes(id));
+ const extra=[...new Set(playing.flatMap(x=>x.ids))].filter(id=>!['presentationClose','presentationLayersBtn','presentationMoreBtn','presentationStoryPlan','presentationStoryPlay','presentationStoryNext','presentationVideo'].includes(id));
  assert.deepEqual(extra,[],`${label}: while playing only the player is shown`);
  for(const x of s)assert.equal(x.ui,x.story.playing?'playing':x.story.P>=1?'end':'paused',`${label}: UI state follows the story`);
  return s;}
+// The panel is a transparent frame: what must stay apart from the minimap and «Capas de contexto» are its two bars.
 const overlaps=page=>page.evaluate(()=>{const r=e=>e&&e.getClientRects().length&&!e.closest('[hidden]')?e.getBoundingClientRect():null,hit=(a,b)=>!!a&&!!b&&a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
- const card=r(document.querySelector('#presentationOverlay .presentation-card'));
- return {minimap:hit(card,r(document.querySelector('#presentationMinimap'))),layers:hit(card,r(document.querySelector('#territoryLayers'))),
-  card:card&&[card.left,card.top,card.right,card.bottom].map(Math.round),viewport:[innerWidth,innerHeight]};});
-const cardRect=page=>page.evaluate(()=>{const r=document.querySelector('#presentationOverlay .presentation-card').getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10);});
+ const bars=['#presentationHeader','#presentationDock'].map(q=>r(document.querySelector(q))).filter(Boolean),m=r(document.querySelector('#presentationMinimap')),l=r(document.querySelector('#territoryLayers'));
+ const box=[Math.min(...bars.map(b=>b.left)),Math.min(...bars.map(b=>b.top)),Math.max(...bars.map(b=>b.right)),Math.max(...bars.map(b=>b.bottom))];
+ return {minimap:bars.some(b=>hit(b,m)),layers:bars.some(b=>hit(b,l)),card:box.map(Math.round),viewport:[innerWidth,innerHeight]};});
+const cardRect=page=>page.evaluate(()=>{const r=document.querySelector('#presentationHeader').getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(v=>Math.round(v*10)/10);});
 
 for(const {viewport,reduced} of [{viewport:{width:1440,height:900}},{viewport:{width:1280,height:800}},{viewport:{width:390,height:844}},{viewport:{width:844,height:390}},{viewport:{width:1280,height:800},reduced:true},{viewport:{width:390,height:844},reduced:true}])
 test(`stable card through a whole story ${viewport.width}x${viewport.height}${reduced?' reduced motion':''}`,{timeout:3600000},async t=>{
  const size=`${viewport.width}x${viewport.height}${reduced?'-rm':''}`,{page,errors,external}=await open(t,{viewport,reduced});
  const project=await page.evaluate(()=>JSON.stringify(FloorPlanApp.project));
  await configure(page);const browse=await cardRect(page);let o=await overlaps(page);
- assert.equal(o.minimap,false,`${size}: card and minimap apart`);assert.equal(o.layers,false,`${size}: card and «Capas de contexto» apart`);
- assert.ok(o.card[0]>=0&&o.card[1]>=0&&o.card[2]<=o.viewport[0]&&o.card[3]<=o.viewport[1],`${size}: card inside the viewport ${o.card}`);
+ assert.equal(o.minimap,false,`${size}: bars and minimap apart`);assert.equal(o.layers,false,`${size}: bars and «Capas de contexto» apart`);
+ assert.ok(o.card[0]>=0&&o.card[1]>=0&&o.card[2]<=o.viewport[0]&&o.card[3]<=o.viewport[1],`${size}: bars inside the viewport ${o.card}`);
  await page.screenshot({path:path.join(QA,`${size}-1-overview.png`)});
  await startSampler(page);
  await page.evaluate(()=>document.querySelector('#presentationStoryFull').click());
@@ -102,7 +107,7 @@ test(`stable card through a whole story ${viewport.width}x${viewport.height}${re
   await page.waitForFunction(()=>(FloorPlanPresentation.story?.P||0)>0.3,null,{timeout:900000});await page.screenshot({path:path.join(QA,`${size}-2-playing.png`)});
   await page.evaluate(()=>document.querySelector('#presentationStoryPlay').click());await page.waitForFunction(()=>!FloorPlanPresentation.story?.playing);
   await page.waitForTimeout(800);await page.screenshot({path:path.join(QA,`${size}-3-paused.png`)});
-  assert.ok(await page.locator('#presentationOverlay .presentation-stops button').first().isVisible(),`${size}: paused, the stops are back`);
+  assert.ok(await page.locator('#presentationStopPicker').isVisible(),`${size}: paused, the view selector is back`);
   await page.evaluate(()=>document.querySelector('#presentationStoryPlay').click());
   await page.waitForFunction(()=>{const s=FloorPlanPresentation.story;return !s||(s.P>=1&&!s.playing&&!s.busy);},null,{timeout:900000});
  }else{
@@ -112,23 +117,23 @@ test(`stable card through a whole story ${viewport.width}x${viewport.height}${re
  }
  await page.waitForTimeout(500);await page.screenshot({path:path.join(QA,`${size}-4-arrival.png`)});
  const samples=assertStable(await stopSampler(page),size);
- const storyRect=samples.at(-1).card;
- if(viewport.width>=700)for(const i of [0,1,2,3])assert.ok(Math.abs(storyRect[i]-browse[i])<=TOL,`${size}: the same card in stops and story (${browse} vs ${storyRect})`);
+ const storyRect=samples.at(-1).head;
+ if(viewport.width>=700)for(const i of [0,1,2,3])assert.ok(Math.abs(storyRect[i]-browse[i])<=TOL,`${size}: the same header in stops and story (${browse} vs ${storyRect})`);
  // Arrival: the hand-over buttons, inside the card, apart from each other and from the transport row; the header
  // names the room.
  const arrival=await page.evaluate(()=>{const s=FloorPlanPresentation.story,r=id=>{const e=document.getElementById(id);return e&&e.getClientRects().length&&!e.closest('[hidden]')?e.getBoundingClientRect():null;};
-  const c=document.querySelector('#presentationOverlay .presentation-card').getBoundingClientRect(),w=r('presentationVisitWalk'),b=r('presentationVisitSection'),p=r('presentationStoryPlay');
+  const c=document.querySelector('#presentationDock').getBoundingClientRect(),w=r('presentationVisitWalk'),b=r('presentationVisitSection'),p=r('presentationStoryPlay');
   const inside=x=>!!x&&x.left>=c.left-1&&x.right<=c.right+1&&x.top>=c.top-1&&x.bottom<=c.bottom+1,hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
   return {kind:s?.kind,P:s?.P,walk:!!w,section:!!b,inside:inside(w)&&inside(b),overlap:!!w&&!!b&&(hit(w,b)||hit(w,p)||hit(b,p)),title:document.querySelector('#presentationOverlay .presentation-card h2').textContent,room:FloorPlanPresentation.plan.stops.find(x=>x.kind==='room')?.roomId};});
  assert.equal(arrival.kind,'room-visit',size);assert.equal(arrival.P,1,size);assert.ok(arrival.walk&&arrival.section,`${size}: «Explorar desde aquí» and «Volver a la sección»`);
- assert.ok(arrival.inside,`${size}: arrival buttons inside the card`);assert.equal(arrival.overlap,false,`${size}: arrival buttons do not overlap`);
+ assert.ok(arrival.inside,`${size}: arrival buttons inside the bottom bar`);assert.equal(arrival.overlap,false,`${size}: arrival buttons do not overlap`);
  assert.notEqual(arrival.title,'Vista general',`${size}: the header names the room at the arrival`);
- o=await overlaps(page);assert.equal(o.minimap,false,`${size}: arrival, card and minimap apart`);assert.equal(o.layers,false,`${size}: arrival, card and «Capas de contexto» apart`);
+ o=await overlaps(page);assert.equal(o.minimap,false,`${size}: arrival, bars and minimap apart`);assert.equal(o.layers,false,`${size}: arrival, bars and «Capas de contexto» apart`);
  // «Explorar desde aquí» and back: Section → visit keeps working with the new card.
  await page.locator('#presentationVisitWalk').click();await page.waitForFunction(()=>View3D.walking());assert.equal(await page.locator('#presentationWalkBar').isVisible(),true);
  await page.locator('#presentationWalkBack').click();await page.waitForFunction(()=>!View3D.walking());await settled(page);
  assert.ok(!await page.evaluate(()=>'story' in document.querySelector('#presentationOverlay').dataset),`${size}: no story state left after the story`);
- if(viewport.width>=700){const back=await cardRect(page);for(const i of [0,1,2,3])assert.ok(Math.abs(back[i]-browse[i])<=TOL,`${size}: the same card back at the stops`);}
+ if(viewport.width>=700){const back=await cardRect(page);for(const i of [0,1,2,3])assert.ok(Math.abs(back[i]-browse[i])<=TOL,`${size}: the same header back at the stops`);}
  await page.locator('#presentationClose').click();await page.waitForFunction(()=>!FloorPlanPresentation.active);
  assert.equal(await page.evaluate(()=>JSON.stringify(FloorPlanApp.project)),project,`${size}: the project never changes`);
  assert.deepEqual(errors,[],size);assert.deepEqual(external,[],`${size}: no requests outside the app`);
@@ -183,7 +188,7 @@ test(`«Dibujo vivo» in the new panel ${viewport.width}x${viewport.height}${amb
  // overview again, «Ver dibujo vivo» available to repeat it, no ambience left.
  await settled(page);await page.screenshot({path:path.join(QA,`${size}-3-end.png`)});
  const samples=await stopSampler(page);assertStable(samples,size);
- if(viewport.width>=700){const last=samples.filter(x=>x.story).at(-1).card;for(const i of [0,1,2,3])assert.ok(Math.abs(last[i]-browse[i])<=TOL,`${size}: the same card in stops and story`);}
+ if(viewport.width>=700){const last=samples.filter(x=>x.story).at(-1).head;for(const i of [0,1,2,3])assert.ok(Math.abs(last[i]-browse[i])<=TOL,`${size}: the same header in stops and story`);}
  assert.equal(await page.evaluate(()=>FloorPlanPresentation.current?.kind),'overview',`${size}: back on the overview`);
  assert.equal(await page.evaluate(()=>!!View3D.presentationAmbienceInfo?.active),false,`${size}: no ambience left`);
  // Repeat: «Ver dibujo vivo» plays it again from the drawing; pause and resume to its end.

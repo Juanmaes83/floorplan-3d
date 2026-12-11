@@ -91,7 +91,11 @@
  function panel(host,onChange){host.replaceChildren();host.id='dcPieces';host.classList.add('dc-pieces');
   const st=state(),c=ctx();el('h3',tx('Piezas preparadas para el cliente','Pieces prepared for the client'),host);
   if(unsaved&&unsaved.entryId===app.entryId)el('p',tx('Sin guardar: este navegador no ha permitido guardar las piezas. Siguen aquí mientras no recargues.','Not saved: this browser did not allow the pieces to be saved. They stay here until you reload.'),host,'dc-save-state').setAttribute('role','alert');
-  if(!st.pieces.length){el('p',tx('Aún no hay piezas. Prepara una paleta en P5 · Material board o una fachada en Render y pulsa «Añadir a la entrega».','No pieces yet. Prepare a palette in P5 · Material board or a façade in Render and press «Add to the delivery».'),host,'dc-hint');return;}
+  if(!st.pieces.length){el('p',tx('Aún no hay piezas. Prepara una paleta en P5 · Materiales y acabados o una fachada en «Preparar imágenes para el cliente» y pulsa «Añadir a la entrega».','No pieces yet. Prepare a palette in P5 · Materials and finishes or a façade in «Prepare images for the client» and press «Add to the delivery».'),host,'dc-hint');
+   // AE-2 · desde el estado vacío, las dos preparaciones a un toque (el mismo control de su ficha en Entregar).
+   const go=el('div',undefined,host,'dc-prepare');for(const [id,label,route] of [['dcPreparePalette',tx('Crear paleta desde una referencia','Create a palette from a reference'),'moodboard-palette'],['dcPrepareFacade',tx('Preparar fachada y acceso','Prepare façade and access'),'render-facade']]){
+    const b=el('button',label,go,'btn');b.type='button';b.id=id;b.onclick=()=>window.FloorPlanProfessionalUI?.ir?.(route);}
+   return;}
   if(st.pieces.some(p=>p.images.some(i=>!cache.has(i.ref)&&!missing.has(i.ref))))ready().then(()=>{if(host.isConnected)panel(host,onChange);});
   const ul=el('ul',undefined,host,'dc-piece-list');
   for(const p of st.pieces){const s=P.status(p,c),li=el('li',undefined,ul,'dc-piece is-'+s);li.dataset.pieceId=p.id;li.dataset.status=s;

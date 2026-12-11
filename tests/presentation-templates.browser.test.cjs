@@ -1,3 +1,4 @@
+const PP=require('./helpers/presentation-panel.cjs'); // abre el menú (lista de vistas o «Más») que contiene el control
 /* FT3D-6: real Chromium, real domain descriptors and the existing reversible player. No hosted writes. */
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),http=require('node:http'),{chromium}=require('playwright');
@@ -115,7 +116,7 @@ test('FT6 historical explicit sidecar >6 survives profile/reset and is never rew
 });
 for(const reading of ['compact','exploded'])test(`FT6 ${reading}: p0/p1 equal real overview, five reversible cycles, no rebuild per Apply`,async t=>{
  const {page,errors}=await open(t,{zip:duplex});await config(page);await page.locator('#presentationTemplate').selectOption('architecture');await page.locator('.presentation-template-options').first().locator('summary').click();await page.locator('#presentationTemplateBuildingReading').selectOption(reading);await start(page);
- await page.locator('.presentation-stops button').first().click();await page.waitForFunction(()=>!FloorPlanPresentation.story&&document.querySelector('#presentationOverlay').dataset.moving==='false');
+ await PP.click(page,page.locator('.presentation-stops button').first());await page.waitForFunction(()=>!FloorPlanPresentation.story&&document.querySelector('#presentationOverlay').dataset.moving==='false');
  const pose=()=>page.evaluate(()=>View3D.presentationPose()),overview=await pose();
  const same=(actual)=>{for(const key of ['position','target'])actual[key].forEach((v,i)=>assert.ok(Math.abs(v-overview[key][i])<1e-6,key+' overview endpoint'));assert.ok(Math.abs(actual.fov-overview.fov)<1e-6);};
  for(let cycle=0;cycle<5;cycle++){
@@ -140,9 +141,11 @@ test('The assistant stays reachable without blocking presentation stops in a mul
   await start(page);
   await scrub(page,0);
   const last=page.locator('.presentation-stops button').last();
-  await last.click({timeout:7000});
+  await PP.click(page,last);
   await page.waitForFunction(()=>!FloorPlanPresentation.story&&document.querySelector('#presentationOverlay').dataset.moving==='false');
   const access=page.locator('#presentationCardBody rubik-assistant-access');
+  // El Asistente se ofrece desde «Más»: su acceso se monta al abrirlo.
+  await page.locator('#presentationMoreBtn').click();
   await access.click();
   assert.equal(await page.locator('#assistantPanel').isVisible(),true);
   await page.locator('#assistantClose').click();

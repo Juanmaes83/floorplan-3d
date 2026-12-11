@@ -26,3 +26,12 @@
 .home-demo-actions .btn{min-height:44px;padding:0 14px;border:1px solid var(--line)}
 .home-demo-actions .btn.primary{background:var(--action);color:var(--action-ink,#fff);border-color:var(--action)}
 @media (max-width:600px){.home-demo-bar{top:64px;flex-wrap:nowrap;padding:4px;gap:6px}.home-demo-tag{display:none}.home-demo-bar .btn{min-height:34px;padding:0 10px;font-size:12.5px}}
+/* Demostración «Dibujo vivo» · elegir estancias: chips conmutables (aria-pressed) y ambientación opcional. */
+.home-demo-rooms{display:flex;flex-wrap:wrap;gap:6px;max-height:min(40vh,320px);overflow:auto;margin:8px 0;padding:2px}
+.home-demo-rooms .btn{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-panel,#fff)}
+.home-demo-rooms .btn[aria-pressed="true"]{background:var(--action);border-color:var(--action);color:var(--action-ink,#fff)}
+.home-demo-rooms .btn[aria-pressed="true"]::before{content:"✓ " / "";}
+.home-demo-ambience{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.35;margin:6px 0 0}
+.home-demo-ambience input{width:20px;height:20px;flex:none;margin:0}
+.home-demo-choice{font-size:13px;color:var(--muted,#5c544a)}
+.home-demo-actions .btn:disabled{opacity:.5;cursor:not-allowed}

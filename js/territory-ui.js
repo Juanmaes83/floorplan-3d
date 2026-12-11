@@ -218,6 +218,7 @@
   save.textContent=saved?t('Parcela guardada','Parcel saved','地块已保存'):t('Guardar parcela','Save parcel','保存地块');
   save.classList.toggle('primary',!!pending&&!busy);remove.textContent=t('Eliminar parcela','Remove parcel','删除地块');
   save.disabled=!pending||busy;remove.disabled=!site()?.parcel||busy;importButton.disabled=lookupButton.disabled=busy;
+  window.FloorPlanUrbanContextUI?.render?.();/* «Desde el paisaje»: calles y edificios vecinos (urban-context-ui.js) */
  }
  function message(result){return ({'multiple-parcels-require-selection':t('El GML contiene varias parcelas: indica una referencia.','The GML contains several parcels: enter a reference.','文件含多个地块，请输入参考号。'),'unsupported-source-crs':t('CRS de fuente no soportado.','Source CRS is not supported.','不支持来源坐标系。'),'invalid-source-geometry':t('La geometría de fuente no es válida.','Source geometry is invalid.','来源几何无效。'),'invalid-source-document':t('El GML no es válido o no contiene una parcela INSPIRE CP.','The GML is invalid or has no INSPIRE CP parcel.','GML 无效或缺少 INSPIRE CP 地块。'),
   // FT3D-8 M2 (S3): plain language for the official lookup by reference (no technical codes on screen).

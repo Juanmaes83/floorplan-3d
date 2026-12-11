@@ -25,8 +25,28 @@
   const enc = new TextEncoder();
   function sortKeys(x) { if (Array.isArray(x)) return x.map(sortKeys); if (x && typeof x === 'object') return Object.fromEntries(Object.keys(x).sort().map(k => [k, sortKeys(x[k])])); return x; }
   const canonical = x => JSON.stringify(sortKeys(x));
-  /** Huella de una revisión: SHA-256 del proyecto canónico (lo que se guardó). `digest(bytes) → Promise<hex>`. */
+  /** Huella heredada: SHA-256 del proyecto canónico tal como se guardó (incluye `updatedAt`). Las historias guardadas
+   *  antes de `revision-v2` se siguen evaluando con ella, sin cambios. `digest(bytes) → Promise<hex>`. */
   const fingerprint = (project, digest) => digest(enc.encode(canonical(project)));
+  /** Lo que cuenta como revisión: el proyecto sin la marca de guardado (`updatedAt`, cambia en cada guardado aunque nada
+   *  cambie) ni las extensiones que se declaran `revisionNeutral` (contexto de presentación, p. ej. el entorno urbano de
+   *  P12 › Desde el paisaje). Si una de ellas creó el contenedor `extensions` (`createdContainer`) y no queda nada más,
+   *  se retira: la vista es exactamente la del proyecto antes de añadirla. */
+  function revisionView(project) {
+    if (!project || typeof project !== 'object') return project;
+    const view = { ...project }; delete view.updatedAt;
+    const ext = project.extensions;
+    if (!ext || typeof ext !== 'object' || Array.isArray(ext)) return view;
+    const neutral = Object.keys(ext).filter(k => ext[k] && typeof ext[k] === 'object' && ext[k].revisionNeutral === true);
+    if (!neutral.length) return view;
+    const rest = { ...ext }; let created = false;
+    for (const k of neutral) { if (ext[k].createdContainer === true) created = true; delete rest[k]; }
+    if (created && !Object.keys(rest).length) delete view.extensions; else view.extensions = rest;
+    return view;
+  }
+  const REVISION_METHOD = 'revision-v2';
+  /** Huella de la revisión (método `revision-v2`): cambia si cambia el proyecto, no por guardarlo ni por su contexto de presentación. */
+  const revisionFingerprint = (project, digest) => digest(enc.encode(canonical(revisionView(project))));
   const r2 = x => Math.round(x * 100) / 100;
   const centroid = poly => { let a = 0, cx = 0, cy = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], f = p.x * q.y - q.x * p.y; a += f; cx += (p.x + q.x) * f; cy += (p.y + q.y) * f; }
     return a ? { x: Math.round(cx / (3 * a)), y: Math.round(cy / (3 * a)) } : { x: poly[0].x, y: poly[0].y }; };
@@ -47,7 +67,7 @@
   function build({ before, after, refs, relation = 'library-variant', name = r => r.id, material = m => m.id, lang = 'es', labels = {} }) {
     if (!before || !after || !refs?.before?.fingerprint || !refs?.after?.fingerprint) throw Error('build: before, after and both revision fingerprints are required');
     const t = T[lang] || T.es, cmp = Compare.compare(before, after, { relation, beforeLabel: labels.before || 'Antes', afterLabel: labels.after || 'Después' });
-    const rev = side => ({ side, entryId: refs[side].entryId ?? null, fingerprint: refs[side].fingerprint, updatedAt: (side === 'before' ? before : after).updatedAt ?? null });
+    const rev = side => ({ side, entryId: refs[side].entryId ?? null, fingerprint: refs[side].fingerprint, ...(refs[side].method ? { method: refs[side].method } : {}), updatedAt: (side === 'before' ? before : after).updatedAt ?? null });
     const datum = (id, label, value, unit, field, side, anchor = null) => ({ id, label, value: value ?? null, unit, state: value === null || value === undefined ? 'absent' : 'calculated',
       source: { module: 'FloorPlanRevisionCompare', schema: cmp.schema + '@' + cmp.version, field }, revision: rev(side), anchor });
     const chapters = [];
@@ -157,5 +177,5 @@
         data: ch.data.map(d => ({ id: d.id, label: d.label, value: d.value, unit: d.unit, state: d.state, source: d.source, revision: { side: d.revision.side, fingerprint: d.revision.fingerprint } })),
         image: images.find(x => x.chapterId === ch.id) || null })) };
   }
-  return Object.freeze({ SCHEMA, VERSION, SEVERITY, STATE, canonical, fingerprint, build, edit, readiness, manifest, ordered, textOf });
+  return Object.freeze({ SCHEMA, VERSION, SEVERITY, STATE, canonical, revisionView, fingerprint, revisionFingerprint, REVISION_METHOD, build, edit, readiness, manifest, ordered, textOf });
 });

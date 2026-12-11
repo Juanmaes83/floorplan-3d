@@ -1,0 +1,225 @@
+/* Panel de Presentación 3D (Documento Maestro v1.0.30, «Panel de Presentación 3D», 08/12/2026).
+   La maqueta ocupa el centro. Como Blueprint y Despiece: una cabecera (Volver a editar · Presentación 3D · Capas · Vídeo ·
+   Más) y una barra inferior (‹ · vista activa con un único contador · › · Preparar esta vista). La lista de vistas y «Más»
+   se abren sobre el lienzo, con su propio desplazamiento. js/presentation-ui.js mide las dos barras (--pres-head,
+   --pres-dock) y encuadra la cámara entre ellas. Se carga el último: sustituye a la tarjeta lateral (index.html) y a su
+   compactación móvil. */
+#presentationOverlay{--pres-surface:rgba(255,253,249,.97);--pres-panel:#fffdf9;--pres-shadow:0 10px 30px rgb(43 40 36 / .16);
+ --pres-dark:#20262b;--pres-main:var(--teal,#2f5d62);padding:0;display:block}
+#presentationOverlay[hidden]{display:none}
+#presentationOverlay [hidden]{display:none!important}
+/* El marco: transparente y sin eventos; solo sus barras y menús los reciben. */
+#presentationOverlay .presentation-card{position:absolute;inset:0;display:block;width:auto;height:auto;max-width:none;max-height:none;margin:0;padding:0;
+ background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;pointer-events:none}
+#presentationOverlay .presentation-card>*{pointer-events:auto}
+#presentationOverlay .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);
+ border-radius:8px;background:#fff;color:var(--ink);font-size:14px;line-height:1.2;white-space:nowrap;cursor:pointer}
+#presentationOverlay .btn:hover:not(:disabled){border-color:#b9b1a4}
+#presentationOverlay .btn:focus-visible{outline:2px solid var(--pres-main);outline-offset:2px}
+#presentationOverlay .btn:disabled{opacity:.45;cursor:default}
+#presentationOverlay .btn.primary{background:var(--pres-main);border-color:var(--pres-main);color:#fff;font-weight:600}
+#presentationOverlay .btn[aria-expanded="true"],#presentationOverlay .btn[aria-pressed="true"]{background:var(--pres-dark);border-color:var(--pres-dark);color:#fff}
+
+/* ---------- Cabecera ---------- */
+#presentationOverlay .presentation-card-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex!important;flex-wrap:nowrap;align-items:center;gap:10px;
+ margin:0;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--pres-surface);border-bottom:1px solid var(--line);
+ box-shadow:0 2px 14px rgb(43 40 36 / .08);box-sizing:border-box}
+#presentationClose{flex:none}
+#presentationClose::before{content:"←" / "";font-size:16px;line-height:1}
+#presentationOverlay .presentation-mark{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+#presentationOverlay .presentation-kicker{flex:none;padding:8px 12px;border-radius:2px;background:var(--pres-dark);color:#fff;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#presentationOverlay .presentation-card h2{flex:0 1 auto;min-width:0;max-width:none;margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#presentationOverlay .presentation-level{flex:0 1 auto;order:0;min-width:0;margin:0;padding:3px 8px;border-radius:999px;background:#e6f0ef;color:#184e52;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#presentationOverlay .presentation-brand{flex:0 1 auto;min-width:0;max-width:220px;overflow:hidden}
+#presentationOverlay .presentation-head-actions{display:flex;align-items:center;gap:8px;flex:none}
+#presentationLayersBtn{order:1}
+#presentationOverlay .presentation-video-access{order:2;position:relative;display:flex;flex:none;min-height:0;gap:0}
+#presentationMoreBtn{order:3}
+#presentationMoreBtn::before{content:"⋯" / "";font-size:18px;line-height:1}
+#presentationOverlay #presentationVideo{min-height:44px;border:1px solid var(--line);font-weight:600}
+/* El motivo de «Vídeo» (no disponible, vídeo listo) lo leen los lectores de pantalla; a la vista solo cuando se pulsa. */
+#presentationOverlay #presentationVideoAvailability{position:absolute;top:calc(100% + 10px);right:0;width:max-content;max-width:min(300px,80vw);margin:0;padding:8px 10px;
+ border:1px solid var(--line);border-radius:8px;background:var(--pres-panel);box-shadow:var(--pres-shadow);font-size:12px;line-height:1.35;white-space:normal;
+ clip-path:inset(50%);height:1px;overflow:hidden;opacity:0;pointer-events:none}
+#presentationOverlay #presentationVideoAvailability:is(.is-flash,:focus):not(:empty){clip-path:none;height:auto;overflow:visible;opacity:1;pointer-events:auto}
+
+/* ---------- Lienzo: el plano pequeño se pliega desde su botón ---------- */
+#presentationOverlay .presentation-minimap{top:calc(var(--pres-head,60px) + 10px);left:12px;z-index:3;width:min(220px,calc(100% - 24px));padding:6px}
+#presentationOverlay .presentation-minimap:has(.presentation-minimap-panel[hidden]){width:auto}
+#presentationOverlay .presentation-minimap .btn{width:100%;min-height:40px;justify-content:space-between}
+#presentationMinimapToggle::after{content:"▾" / "";font-size:12px}
+#presentationOverlay #presentationMinimapToggle[aria-expanded="true"]{background:#fff;color:var(--ink);border-color:var(--line)}
+#presentationMinimapToggle[aria-expanded="true"]::after{content:"▴" / ""}
+
+/* ---------- Barra inferior ---------- */
+#presentationOverlay .presentation-dock{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;
+ align-items:center;gap:8px;width:max-content;max-width:calc(100% - 24px)}
+#presentationOverlay .presentation-dock-notes{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:min(620px,100%)}
+#presentationOverlay .presentation-dock-notes:not(:has(>:not([hidden]):not(:empty))){display:none}
+#presentationOverlay .presentation-dock-notes>*{margin:0;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--pres-surface);font-size:12px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+#presentationOverlay .presentation-dock-notes>:empty{display:none}
+#presentationOverlay .presentation-dock-notes>.presentation-warning{border-radius:8px;background:#fff1d2;color:#5b3b00}
+#presentationOverlay .presentation-dock-notes>.presentation-section{border-radius:8px;background:#e6f0ef;color:#184e52}
+#presentationOverlay .presentation-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#presentationOverlay .presentation-controls{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+#presentationOverlay .presentation-actions{display:flex;flex-direction:row;justify-content:center;border:0;padding:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#presentationOverlay .presentation-actions:not(:has(.presentation-scenes>button:not([hidden]))){display:none}
+#presentationOverlay .presentation-scenes{display:flex;flex-wrap:nowrap;gap:6px;border:0;padding:4px;background:var(--pres-surface);border:1px solid var(--line);border-radius:12px}
+#presentationOverlay .presentation-scenes .btn{border-color:var(--accent);color:var(--accent);font-weight:600}
+#presentationOverlay .presentation-nav{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px;background:var(--pres-surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pres-shadow)}
+#presentationOverlay .presentation-arrow{width:44px;min-width:44px;padding:0;font-size:22px;line-height:1}
+#presentationStopPicker{min-width:240px;max-width:min(360px,60vw);justify-content:space-between}
+#presentationStopPicker::after{content:"▾" / "";font-size:12px;color:var(--muted)}
+#presentationStopPicker[aria-expanded="true"]::after{content:"▴" / "";color:#fff}
+#presentationOverlay .presentation-picker-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;font-weight:600}
+#presentationOverlay .presentation-picker-count{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+#presentationOverlay .presentation-picker-count::before{content:"· " / ""}
+#presentationStopPicker[aria-expanded="true"] .presentation-picker-count{color:#fff}
+#presentationOverlay .presentation-picker-level{display:none}
+#presentationOverlay .presentation-dock-primary{display:flex;gap:6px;margin-left:4px}
+#presentationOverlay .presentation-preview-info{display:flex;align-items:center;gap:12px;min-width:240px;padding:0 10px;min-height:44px}
+#presentationOverlay .presentation-preview-text{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#presentationOverlay .presentation-preview-bar{flex:1 1 auto;min-width:80px;height:6px;border-radius:99px;background:#e7e2da;overflow:hidden}
+#presentationOverlay .presentation-preview-bar>i{display:block;height:100%;width:0;background:var(--pres-main);transition:width .2s linear}
+#presentationOverlay[data-video="recording"] .presentation-preview-bar>i{background:#c0392b}
+#presentationOverlay[data-video] :is(.presentation-arrow,#presentationStopPicker,#presentationPrepareDelivery){display:none}
+#presentationOverlay[data-video="preview"] .presentation-nav{border-color:var(--pres-main)}
+/* La historia (si se eligió) ocupa la barra mientras se reproduce; en pausa vuelve la navegación. */
+#presentationOverlay .presentation-story{width:min(560px,calc(100vw - 24px));padding:8px 10px;background:var(--pres-surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pres-shadow);margin:0}
+#presentationOverlay[data-story="playing"] .presentation-controls{display:none}
+/* An open menu (views or «Más») takes the notes' room for the model: only a warning or a batch/route status stays. */
+#presentationOverlay:is([data-menu="more"],[data-menu="stops"]) .presentation-dock-notes>:not(.presentation-warning):not(.presentation-status){display:none}
+#presentationOverlay:is([data-menu="more"],[data-menu="stops"]) .presentation-dock-notes:not(:has(>:is(.presentation-warning,.presentation-status):not([hidden]):not(:empty))){display:none}
+#presentationOverlay[data-story] .presentation-dock-notes>:is(.presentation-info,.presentation-section,.presentation-intro,.presentation-next){display:none}
+#presentationOverlay[data-route="true"] .presentation-controls{display:none}
+
+/* ---------- Lista de vistas (selector) ---------- */
+#presentationOverlay .presentation-stop-menu{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--pres-dock,72px) + max(12px,env(safe-area-inset-bottom)) + 8px);z-index:6;
+ width:min(380px,calc(100% - 24px));max-height:max(140px,calc(100% - var(--pres-head,60px) - var(--pres-dock,72px) - 44px));overflow-y:auto;overscroll-behavior:contain;
+ padding:6px;background:var(--pres-panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pres-shadow);box-sizing:border-box}
+#presentationOverlay .presentation-stops{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;margin:0;overflow:visible}
+#presentationOverlay .presentation-stops .btn{justify-content:flex-start;width:100%;max-width:none;border-color:transparent;background:transparent;text-align:left;white-space:normal}
+#presentationOverlay .presentation-stops .btn:hover:not(:disabled){background:#f2efe9}
+#presentationOverlay .presentation-stops .btn.on{background:var(--pres-main);border-color:var(--pres-main);color:#fff;font-weight:600}
+#presentationOverlay .presentation-stops-level{flex:none;margin:6px 0 0;padding:6px 10px 2px;border:0;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#presentationOverlay .presentation-stops-level:first-child{margin-top:0}
+
+/* ---------- «Más» ---------- */
+#presentationOverlay .presentation-card-body.presentation-more{position:absolute;top:calc(var(--pres-head,60px) + 8px);right:max(12px,env(safe-area-inset-right));z-index:6;flex:none;
+ width:min(340px,calc(100% - 24px));max-height:max(160px,calc(100% - var(--pres-head,60px) - var(--pres-dock,72px) - 40px));margin:0;padding:12px;overflow-y:auto;overscroll-behavior:contain;
+ background:var(--pres-panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--pres-shadow);box-sizing:border-box}
+/* Paneles desplazables sobre el lienzo 3D: el recorte (con margen para la sombra) evita que el compositor deje sin pintar
+   el lienzo junto al panel (zona vacía del color del escenario observada en Chromium con el panel desplazable). */
+#presentationOverlay .presentation-card-body.presentation-more,#presentationOverlay .presentation-stop-menu,#stage[data-presenting][data-presentation-layers] #territoryLayers{clip-path:inset(-40px round 12px)}
+#presentationOverlay .presentation-more-title{margin:0 0 4px;font-size:14px}
+#presentationOverlay .presentation-more-head{margin:12px 0 6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* Compacto, en dos columnas: el panel ocupa poco lienzo y la maqueta se reencuadra al lado (js: updateLens). */
+#presentationOverlay .presentation-more-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0;padding:0;border:0;overflow:visible}
+#presentationOverlay .presentation-more-group .btn{width:100%;min-width:0;justify-content:center;text-align:center;white-space:normal;line-height:1.2}
+#presentationOverlay .presentation-more-group>.btn:last-child:nth-child(odd),#presentationOverlay #presentationWork{grid-template-columns:minmax(0,1fr)}
+#presentationOverlay .presentation-more-group>.btn:last-child:nth-child(odd){grid-column:1/-1}
+#presentationOverlay .presentation-more-group:not(:has(>.btn:not([hidden]))){display:none}
+#presentationOverlay .presentation-more-head:has(+.presentation-more-group:not(:has(>.btn:not([hidden])))){display:none}
+#presentationOverlay .presentation-more #presentationWork .btn{border-style:dashed}
+#presentationOverlay .presentation-more>:last-child{margin-bottom:0}
+
+/* ---------- «Capas»: las capas de contexto existentes, bajo la cabecera ---------- */
+#stage[data-presenting] #territoryLayers{display:none!important}
+#stage[data-presenting][data-presentation-layers] #territoryLayers{display:block!important;top:calc(var(--pres-head,60px) + 8px)!important;right:max(12px,env(safe-area-inset-right))!important;
+ z-index:16!important;max-height:calc(100% - var(--pres-head,60px) - 120px)!important;box-shadow:var(--pres-shadow,0 10px 30px rgb(43 40 36 / .16))}
+#stage[data-presenting] #territoryLayers>summary{display:none}
+/* «Ocultar capas»: arriba a la derecha del panel, siempre a mano; fuera de la presentación no existe para el usuario. */
+#territoryLayers>#presentationLayersClose{display:none}
+#stage[data-presenting][data-presentation-layers] #territoryLayers>#presentationLayersClose{display:inline-flex;float:right;align-items:center;gap:6px;min-height:44px;margin:0 0 0 8px;padding:0 12px}
+#stage[data-presenting][data-presentation-layers] #territoryLayers>.btn:not(#presentationLayersClose){margin:0;min-height:44px}
+#stage[data-presenting][data-presentation-layers] #territoryLayers>#presentationLayersClose::before{content:'\00D7';font-size:20px;line-height:1}
+
+/* ---------- Móvil vertical: barra inferior en dos filas (navegación arriba, «Preparar esta vista» a todo el ancho) ---------- */
+@media (max-width:600px) and (min-height:501px){
+ #presentationOverlay .presentation-card-top{gap:6px;padding:6px 8px}
+ #presentationOverlay .presentation-kicker,#presentationOverlay .presentation-card h2,#presentationOverlay .presentation-brand{display:none}
+ #presentationOverlay .presentation-mark{flex:1 1 0}
+ /* La planta no cabe en la cabecera vertical: se anuncia (aria-live) y se muestra bajo la vista en el selector. */
+ #presentationOverlay .presentation-level{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+ #presentationStopPicker:has(.presentation-picker-level:not([hidden])){flex-wrap:wrap;row-gap:0;align-content:center;padding-top:4px;padding-bottom:4px}
+ #presentationOverlay .presentation-picker-level:not([hidden]){display:block;order:1;flex:1 0 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:11px;line-height:1.2;color:var(--muted)}
+ #presentationStopPicker[aria-expanded="true"] .presentation-picker-level{color:#e6f0ef}
+ #presentationOverlay .presentation-head-actions{gap:6px}
+ #presentationOverlay .presentation-card-top .btn{padding:0 10px;font-size:13px}
+ #presentationOverlay #presentationVideo::before{display:none}
+ #presentationOverlay .presentation-dock{left:8px;right:8px;width:auto;max-width:none;transform:none;bottom:max(8px,env(safe-area-inset-bottom))}
+ #presentationOverlay .presentation-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;width:100%;box-sizing:border-box}
+ #presentationStopPicker{min-width:0;max-width:none;width:100%}
+ #presentationOverlay .presentation-dock-primary{grid-column:1/-1;margin:0}
+ #presentationOverlay .presentation-dock-primary>.btn{flex:1 1 auto;width:100%}
+ #presentationOverlay .presentation-preview-info{grid-column:1/-1;min-width:0;padding:0 6px}
+ #presentationOverlay .presentation-story{width:100%;box-sizing:border-box}
+ #presentationOverlay .presentation-minimap{top:calc(var(--pres-head,56px) + 8px);left:8px;width:150px}
+ #presentationOverlay .presentation-minimap svg{height:100px}
+ #presentationOverlay .presentation-stop-menu{width:calc(100% - 16px);bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px)}
+ /* «Más» en vertical: hoja sobre la barra inferior; la maqueta queda arriba, entre la cabecera y la hoja. */
+ #presentationOverlay .presentation-card-body.presentation-more{top:auto;right:8px;left:8px;width:auto;
+  bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px);max-height:min(52vh,calc(100% - var(--pres-head,56px) - var(--pres-dock,110px) - 170px))}
+ /* «Capas» en vertical: la misma hoja sobre la barra inferior; la estancia o la maqueta quedan arriba, a buen tamaño. */
+ #stage[data-presenting][data-presentation-layers] #territoryLayers{top:auto!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;
+  bottom:calc(var(--pres-dock,110px) + max(8px,env(safe-area-inset-bottom)) + 8px)!important;max-height:min(46vh,calc(100% - var(--pres-head,56px) - var(--pres-dock,110px) - 170px))!important;box-sizing:border-box;background:var(--pres-panel,#fffdf9)!important}
+ /* Hoja baja: las capas en dos columnas, con su estado bajo el nombre; cada fila conserva su altura táctil. */
+ #stage[data-presenting][data-presentation-layers] #territoryLayers label{display:inline-grid!important;width:calc(50% - 4px);box-sizing:border-box;vertical-align:top;grid-template-columns:18px minmax(0,1fr);column-gap:6px;align-items:center}
+ #stage[data-presenting][data-presentation-layers] #territoryLayers label input{grid-row:1/span 2}
+ #stage[data-presenting][data-presentation-layers] #territoryLayers .territory-layer-state{grid-column:2;grid-row:2;font-size:11px;line-height:1.2}
+}
+@media (max-width:360px) and (min-height:501px){
+ #presentationOverlay .presentation-card-top .btn{padding:0 8px;font-size:12px}
+ #presentationClose::before{display:none}
+}
+/* ---------- Móvil horizontal: una sola fila, barras finas ---------- */
+@media (max-height:500px){
+ #presentationOverlay .presentation-card-top{gap:6px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
+ #presentationOverlay .presentation-kicker{padding:6px 8px;font-size:11px}
+ #presentationOverlay .presentation-brand{display:none}
+ #presentationOverlay .btn{min-height:40px;padding:0 10px;font-size:13px}
+ #presentationOverlay .presentation-arrow{width:40px;min-width:40px}
+ #presentationOverlay .presentation-dock{bottom:max(6px,env(safe-area-inset-bottom));gap:4px}
+ #presentationOverlay .presentation-dock-notes>*{padding:2px 10px;font-size:11px}
+ #presentationOverlay .presentation-nav{padding:4px;gap:4px}
+ #presentationStopPicker{min-width:200px}
+ #presentationOverlay .presentation-minimap{top:calc(var(--pres-head,48px) + 6px);left:8px;width:150px}
+ #presentationOverlay .presentation-minimap svg{height:90px}
+ /* Compact player: caption on one line, then the slider and the transport in a single row (the façade, the section
+    or the descent keep the height of the screen). */
+ #presentationOverlay .presentation-story{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:4px;padding:6px 10px}
+ #presentationOverlay .presentation-story>:not(.presentation-story-slider):not(.presentation-story-actions){grid-column:1/-1}
+ #presentationOverlay .presentation-story-caption{height:auto;max-height:1.35em;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #presentationOverlay .presentation-story-slider{grid-column:1;min-width:0}
+ /* Three fixed slots (◀ · ▶/❚❚ · ▷): a hidden one keeps its place and a longer label never moves the play button. */
+ #presentationOverlay .presentation-story-actions{grid-column:2;display:grid;grid-template-columns:repeat(3,112px);min-height:0;gap:6px}
+ #presentationOverlay .presentation-story-actions .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+ #presentationOverlay .presentation-story-actions>.btn[hidden]{display:block;visibility:hidden}
+}
+@media (pointer:coarse){#presentationOverlay .btn{min-height:44px}#presentationOverlay .presentation-arrow{width:44px;min-width:44px}}
+
+/* Notifications during the presentation: centred just under the header, never over the header or the bottom bar. */
+html body.presenting #toast{top:calc(var(--pres-head,60px) + 8px);bottom:auto;left:50%;max-width:min(560px,calc(100vw - 24px));transform:translate(-50%,-8px)}
+html body.presenting #toast.show{transform:translate(-50%,0)}
+/* «Recorrer» desde la visita: el panel (cabecera y barra) y el plano pequeño se apartan para la barra compacta del paseo. */
+#presentationOverlay[data-walking="true"] :is(.presentation-card,.presentation-minimap){display:none}
+
+/* The arrival row is reserved while a story that ends in a visit plays: an invisible placeholder keeps its height. */
+#presentationOverlay .presentation-story-arrival-ghost{visibility:hidden;pointer-events:none}
+#presentationOverlay .presentation-story-arrival:not(.is-reserved) .presentation-story-arrival-ghost{display:none}
+@media (max-width:600px) and (min-height:501px){
+ /* Narrow player: «Escena anterior» and «Escena siguiente» become arrows (their names stay for assistive technology and
+    as a tooltip), so the main action keeps the room between them and no label spills over its neighbour. */
+ #presentationOverlay .presentation-story-actions{grid-template-columns:48px minmax(0,1fr) 48px}
+ #presentationOverlay .presentation-story-actions:has(>#presentationStoryNext[hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+ #presentationOverlay .presentation-story-actions .btn{white-space:normal;overflow-wrap:anywhere}
+ #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) :is(#presentationStoryPlan,#presentationStoryNext){font-size:0;padding:0;justify-content:center}
+ #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) #presentationStoryPlan::before{content:'\2039';font-size:26px;line-height:1}
+ #presentationOverlay .presentation-story-actions:not(:has(>#presentationStoryNext[hidden])) #presentationStoryNext::before{content:'\203A';font-size:26px;line-height:1}
+}
+@media (max-width:600px) and (min-height:501px){
+ /* At the end of a story (the arrival inside the room) the player offers every way on («Explorar desde aquí», «Volver a
+    la sección», «Continuar presentación»): the views bar steps aside so the room stays in view, and comes back with
+    «Continuar presentación». */
+ #presentationOverlay[data-story="end"] .presentation-controls{display:none}
+}

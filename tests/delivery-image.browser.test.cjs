@@ -3,6 +3,7 @@ const budget=require('./helpers/render-budget.cjs'); // time budgets scaled for 
 // (overview reframed to the whole home), the project data and the brand sit in their own band, and the preview is the
 // very same bytes as the download. Example (one level) at 1440×900 and 390×844, the two-level fixture building with a
 // brand, landscape and portrait, contact only when the professional asks for it. Pixels are inspected, not the DOM.
+const PP=require('./helpers/presentation-panel.cjs');
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),{execFile}=require('node:child_process'),{chromium}=require('playwright');
 const B=require('../js/building-core.js'),P=require('../js/project-package.js'),T=require('../js/tracing-core.js'),F=require('./fixtures/building-fixture.cjs');
@@ -43,7 +44,7 @@ const close=page=>page.locator('#shareDialog .share-actions button',{hasText:'Ce
 
 for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`delivery image: the home fills the picture, the preview is the file ${viewport.width}x${viewport.height}`,{timeout:budget(600000)},async t=>{
  const {page,errors}=await open(t,viewport);await page.locator('#welcomeExample').click();await present(page);
- await page.locator('#presentationShare').click();await page.locator('#shareDialog[open]').waitFor();
+ await PP.click(page,'#presentationShare');await page.locator('#shareDialog[open]').waitFor();
  assert.equal(await page.locator('#shareContact').count(),0,'no brand: no contact option');
  const land=await take(page,`${viewport.width}-overview-landscape`);
  assert.deepEqual([land.width,land.height,land.name],[1600,1000,'rubik-sota-vivienda-horizontal.png']);
@@ -58,7 +59,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`del
 test('delivery image with a brand: name and data in their band, contact only when asked',{timeout:budget(900000)},async t=>{
  const {page,errors}=await open(t,{width:1440,height:900});await page.locator('#welcomeExample').click();
  await present(page,{brand:'Estudio Norte Arquitectura y Promoción Inmobiliaria del Mediterráneo',title:'Ático con terraza, bloque B, escalera 2 — vivienda tipo C de cuatro dormitorios'});
- await page.locator('#presentationShare').click();await page.locator('#shareDialog[open]').waitFor();
+ await PP.click(page,'#presentationShare');await page.locator('#shareDialog[open]').waitFor();
  const plain=await take(page,'brand-landscape');assert.equal(plain.contact,'hidden','contact is off by default');
  await page.locator('#shareContact').check();const withContact=await take(page,'brand-portrait-contact','portrait');assert.equal(withContact.contact,'shown');
  await close(page);assert.deepEqual(errors,[]);
@@ -69,7 +70,7 @@ test('delivery image of a two-level building names the level it shows',{timeout:
  await require('./editor-fixture.cjs')(page);const fx=F.build(),{entries}=await B.packageEntries(fx.building,im=>fx.bytesFor(im.id),T.imageInfo);
  await page.locator('#uploadIn').setInputFiles({name:'edificio.zip',mimeType:'application/zip',buffer:Buffer.from(await P.zip(entries,{check:B.packagePath}).arrayBuffer())});
  await page.waitForFunction(()=>FloorPlanBuildingUI.context?.levels===2,null,{timeout:budget(60000)});
- await present(page);await page.locator('#presentationShare').click();await page.locator('#shareDialog[open]').waitFor();
+ await present(page);await PP.click(page,'#presentationShare');await page.locator('#shareDialog[open]').waitFor();
  const levelLabel=await page.evaluate(()=>FloorPlanPresentation.plan.stops[0].levelName);assert.ok(levelLabel,'the overview belongs to a level');
  const two=await take(page,'two-levels-landscape');assert.ok(two.fy>=.8,`two-level overview fills the height (${two.fy})`);
  await close(page);assert.deepEqual(errors,[]);

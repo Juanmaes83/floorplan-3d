@@ -1,0 +1,49 @@
+TAP version 13
+# chromium 151.0.7922.34
+# Home: blueprint
+# Home: despiece
+# Preparar: blueprint-lamina
+# PREP blueprint-lamina 1.1 s
+# Entregar: blueprint-lamina 909498
+# Preparar: despiece-lamina
+# PREP despiece-lamina 0.9 s
+# Entregar: despiece-lamina 859324
+# Preparar: blueprint-video
+# PREP blueprint-video 10.6 s
+# MP4 descargado y decodificado: blueprint-video
+# Entregar: blueprint-video 14158615
+# Preparar: despiece-video
+# PREP despiece-video 7.4 s
+# MP4 descargado y decodificado: despiece-video
+# Entregar: despiece-video 14380119
+# Subtest: Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real
+ok 1 - Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real
+  ---
+  duration_ms: 31539.1339
+  type: 'test'
+  ...
+# Edificio: blueprint {
+#   meshes: 94,
+#   renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+#   fps: 59.6
+# }
+# Edificio: despiece {
+#   meshes: 94,
+#   renderer: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002C05) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+#   fps: 42.8
+# }
+# Subtest: Entregar · edificio de dos plantas con escalera y cierre reversible
+ok 2 - Entregar · edificio de dos plantas con escalera y cierre reversible
+  ---
+  duration_ms: 11569.2798
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 43307.5977

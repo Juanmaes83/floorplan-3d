@@ -62,12 +62,16 @@ function montar(host, data, modulo, onBack) {
 }
 
 // ── origen: dónde estaba el profesional al entrar ──
+// Se captura de forma síncrona al pulsar. Si el nodo ya no está en el documento (la tarjeta se repintó), se toma el vivo
+// por su id: un nodo desconectado mide top = 0 y no tiene contenedores, y la vuelta llevaría el botón al borde superior.
 function capturarOrigen(el) {
+  if (el && !el.isConnected && el.id) el = document.getElementById(el.id) || el;
+  const vivo = !!el?.isConnected;
   const scrolls = []; for (let n = el?.parentElement; n; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 || n.scrollWidth > n.clientWidth + 1) scrolls.push([n, n.scrollTop, n.scrollLeft]);
   const se = document.scrollingElement; scrolls.push([se, se.scrollTop, se.scrollLeft]);
   const scope = el?.closest('#professionalWorkspace,dialog,section') || document;
   const controles = [...scope.querySelectorAll('input,select,textarea')].map(c => [c, c.type === 'checkbox' || c.type === 'radio' ? c.checked : c.value]);
-  return { el, id: el?.id || null, y: el?.getBoundingClientRect?.().top ?? null, tarjeta: el?.closest('[data-module]')?.dataset.module || null, area: window.FloorPlanProfessionalUI?.area || null, scrolls, controles };
+  return { el, id: el?.id || null, y: vivo ? el.getBoundingClientRect().top : null, tarjeta: el?.closest('[data-module]')?.dataset.module || null, area: window.FloorPlanProfessionalUI?.area || null, scrolls, controles };
 }
 function restaurarOrigen(o) {
   if (o.area && window.FloorPlanProfessionalUI && window.FloorPlanProfessionalUI.area !== o.area) window.FloorPlanProfessionalUI.open(o.area);
@@ -86,7 +90,8 @@ export async function abrir(modulo, { origen = document.activeElement, accion = 
   if (!MOD[modulo]) throw Error('Módulo desconocido: ' + modulo);
   if (abierta) return abierta.promesa;
   if (!es3d()) throw Object.assign(Error('Necesitas la vista 3D abierta: la escena se toma de lo que se ve allí.'), { code: 'NO3D' });
-  css(); await deps(); const o = capturarOrigen(origen), t0 = performance.now();
+  // El origen se fija ANTES de cualquier espera: durante la carga una tarjeta repintada dejaría el botón desconectado.
+  const o = capturarOrigen(origen); css(); await deps(); const t0 = performance.now();
   const data = await conVisor(() => livePackage());
   const host = document.createElement('dialog'); host.className = 'bpdp-host'; host.setAttribute('aria-label', MOD[modulo].titulo); host.innerHTML = MARKUP;
   document.body.appendChild(host); host.showModal();

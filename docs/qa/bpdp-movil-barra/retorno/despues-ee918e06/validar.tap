@@ -1,0 +1,89 @@
+TAP version 13
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844
+ok 1 - encuadre, paneles, capas, real y retorno · blueprint · movil-vertical-390x844
+  ---
+  duration_ms: 48042.250398
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844
+ok 2 - encuadre, paneles, capas, real y retorno · despiece · movil-vertical-390x844
+  ---
+  duration_ms: 38524.782403
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390
+ok 3 - encuadre, paneles, capas, real y retorno · blueprint · movil-horizontal-844x390
+  ---
+  duration_ms: 41421.546761
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390
+ok 4 - encuadre, paneles, capas, real y retorno · despiece · movil-horizontal-844x390
+  ---
+  duration_ms: 36935.513712
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180
+ok 5 - encuadre, paneles, capas, real y retorno · blueprint · tableta-820x1180
+  ---
+  duration_ms: 43209.025501
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180
+ok 6 - encuadre, paneles, capas, real y retorno · despiece · tableta-820x1180
+  ---
+  duration_ms: 39117.716434
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900
+ok 7 - encuadre, paneles, capas, real y retorno · blueprint · escritorio-1440x900
+  ---
+  duration_ms: 42142.544117
+  type: 'test'
+  ...
+# Subtest: encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900
+ok 8 - encuadre, paneles, capas, real y retorno · despiece · escritorio-1440x900
+  ---
+  duration_ms: 39913.59946
+  type: 'test'
+  ...
+# Subtest: sintetica identificada · blueprint · movil-vertical-390x844
+ok 9 - sintetica identificada · blueprint · movil-vertical-390x844 # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.273273
+  type: 'test'
+  ...
+# Subtest: sintetica identificada · despiece · movil-vertical-390x844
+ok 10 - sintetica identificada · despiece · movil-vertical-390x844 # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.180434
+  type: 'test'
+  ...
+# Subtest: revision comun PNG y MP4 · despiece
+ok 11 - revision comun PNG y MP4 · despiece # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.045527
+  type: 'test'
+  ...
+# Subtest: revision comun PNG y MP4 · blueprint
+ok 12 - revision comun PNG y MP4 · blueprint # SKIP BPDP_VAL_SOLO
+  ---
+  duration_ms: 0.029189
+  type: 'test'
+  ...
+# Subtest: matriz sin filas en FAIL
+ok 13 - matriz sin filas en FAIL
+  ---
+  duration_ms: 0.803981
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 329673.724057
+EXIT=0

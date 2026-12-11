@@ -158,6 +158,8 @@
   const g=readGuide(),closed=!guide||(guide.hidden&&!document.body.classList.contains('perla-guide-open'));
   step.innerHTML=g.stepN?`<b>${tx(`Paso ${g.stepN} de ${g.stepT}`,`Step ${g.stepN} of ${g.stepT}`,`第 ${g.stepN}/${g.stepT} 步`)}</b> · ${g.stepName}<small>${g.done?tx(`${g.done}/${g.total} tareas necesarias`,`${g.done}/${g.total} required tasks`,`${g.done}/${g.total} 项必要任务`):''}</small>`:`<b>${tx('Proyecto','Project','项目')}</b>`;
   bar.setAttribute('aria-valuenow',String(g.pct));bar.querySelector('i').style.width=g.pct+'%';bar.setAttribute('aria-label',tx('Progreso del recorrido','Journey progress','进度'));
+  // Teléfono: la fila de herramientas es una sola línea; el paso de la guía viaja como insignia «4/5» del botón de tareas.
+  if(g.stepN)tasks.dataset.step=`${g.stepN}/${g.stepT}`;else delete tasks.dataset.step;
   tasks.innerHTML=`${svg('list',16)}<span>${tx('Tareas del proyecto','Project tasks','项目任务')}</span>${svg('chev',14)}`;
   // Acción principal = la acción real de la tarea actual (`guidePrimary`): mismo texto, mismo estado, mismo efecto.
   const gp=$('#guidePrimary');primary.hidden=!gp||!gp.textContent.trim()||gp.hidden;if(gp){const t=gp.textContent.trim(),is3d=/^(Abrir 3D|Open 3D|打开 3D|Revisar en 3D|Review in 3D|在 3D 中检查)$/.test(t);primary.textContent=is3d?tx('Revisar en 3D','Review in 3D','在 3D 中检查'):t;primary.dataset.task3d=is3d?'1':'';primary.disabled=gp.disabled;primary.title=is3d?tx('Abre la misma escena 3D y marca como hecho el paso «Revisa la distribución en 3D». «Escena 3D» solo cambia la vista, sin marcar el paso.','Opens the same 3D scene and marks the step «Review the layout in 3D» as done. «3D scene» only switches the view, without marking the step.','打开同一 3D 场景并将“在 3D 中检查布局”标记为完成。“3D 场景”仅切换视图。'):(gp.title||'');}

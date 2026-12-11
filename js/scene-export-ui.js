@@ -113,7 +113,7 @@
    // Material Tokens 1.0.0: vista derivada del proyecto (identidad pedida por superficie y objeto); si el núcleo no cargó, el ZIP sigue como antes.
    let materials=null;try{materials=window.RubikMaterialTokens?window.RubikMaterialTokens.materialsDoc({project}):null;}catch{materials=null;}
    const film=dlg.open&&!opts.selection?filmScript():null;
-   const site=film?.effect==='desde-el-paisaje'?await sceneSite(project):null;ensureCurrent();
+   const site=film?.effect==='desde-el-paisaje'?await sceneSite(project,!!film.environment?.urban):null;ensureCurrent();
    if(film?.effect==='desde-el-paisaje'&&site?.status!=='ready'){
     error=tx('El entorno ya no está disponible para exportar. Completa el emplazamiento y vuelve a preparar la película.','The site is no longer available for export. Complete it and prepare the film again.');set('error');primary.focus();return;
    }
@@ -135,16 +135,20 @@
   if(l.entryId!==(app?.entryId||null)||l.projectId!==(app?.project?.id||null)){P._last=null;filmDropped='project';return null;}
   // El proyecto se editó tras elegir el efecto: el guion describiría otra revisión. Se descarta y se dice.
   if(l.fingerprint&&D.canonical(app.project)!==l.fingerprint){P._last=null;filmDropped='edited';return null;}
-  filmTaken={...l.script,profile:l.profile,revision:{...(l.script.revision||{}),entryId:l.entryId}};return filmTaken;}
+  filmTaken={...l.script,profile:l.profile,revision:{...(l.script.revision||{}),entryId:l.entryId},...(l.effect==='desde-el-paisaje'?{environment:{urban:!!l.urban}}:{})};return filmTaken;}
  function filmTake(){if(window.RubikPeliculaEfectos)window.RubikPeliculaEfectos._last=null;const f=filmTaken;filmTaken=null;return f;}
- async function sceneSite(project){const S=window.FloorPlanSceneSite,R=window.FloorPlanTerritorySession;if(!S||!project?.site?.parcel)return null;
+ async function sceneSite(project,withUrban=false){const S=window.FloorPlanSceneSite,R=window.FloorPlanTerritorySession;if(!S||!project?.site?.parcel)return null;
   try{R?.sync?.(window.FloorPlanApp.entryId,project.site);}catch{}const t=R?.get?.('terrain'),o=R?.get?.('orthophoto');
   const session={terrain:t?.grid?{grid:t.grid}:null,orthophoto:o?.blob?{bytes:new Uint8Array(await o.blob.arrayBuffer())}:null};
-  try{return S.build({site:project.site,session});}catch(e){return {status:'incomplete',missing:['error:'+(e.reason||e.message)]};}}
+  // Entorno urbano elegido en Entregar › Películas: ortofoto y terreno AMPLIADOS + edificios vecinos, calles y acceso (sesión).
+  let urban=null;if(withUrban){const u=R?.get?.('urban');if(!u)return {status:'incomplete',missing:['urban.session']};
+   urban={model:u.model,access:u.access,source:u.source,orthophoto:{...u.orthophoto,bytes:new Uint8Array(await u.orthophoto.blob.arrayBuffer())},terrain:u.terrain};}
+  try{return S.build({site:project.site,session,urban});}catch(e){return {status:'incomplete',missing:['error:'+(e.reason||e.message)]};}}
  const SITE_MISSING={parcel:['la parcela','the parcel'],'buildingPlacement.horizontal':['la colocación de la vivienda en la parcela','the building placement on the parcel'],'buildingPlacement.vertical':['la cota cero del modelo','the model zero elevation'],
-  northOffsetDeg:['la orientación al norte','the north orientation'],terrain:['el terreno','the terrain'],'terrain.session':['cargar el terreno en esta sesión','loading the terrain in this session'],orthophoto:['la ortofoto','the orthophoto'],'orthophoto.session':['cargar la ortofoto en esta sesión','loading the orthophoto in this session']};
+  northOffsetDeg:['la orientación al norte','the north orientation'],terrain:['el terreno','the terrain'],'terrain.session':['cargar el terreno en esta sesión','loading the terrain in this session'],orthophoto:['la ortofoto','the orthophoto'],'orthophoto.session':['cargar la ortofoto en esta sesión','loading the orthophoto in this session'],
+  'urban.session':['cargar las calles y edificios vecinos en esta sesión','loading the streets and neighbouring buildings in this session'],'urban.terrain':['el terreno del entorno urbano','the urban context terrain'],'urban.orthophoto':['la ortofoto del entorno urbano','the urban context orthophoto'],'urban.model':['las calles y edificios vecinos','the streets and neighbouring buildings']};
  function siteNote(site){if(!site){document.getElementById('sceneExportSite')?.remove();return;}const en=typeof LANG==='string'&&LANG==='en';let n=document.getElementById('sceneExportSite');if(!n){n=el('p',{id:'sceneExportSite',role:'status'},status.parentNode);status.after(n);}
-  if(site.status==='ready'){n.textContent=(en?'Includes the site: terrain and orthophoto aligned with the project · ':'Incluye el entorno: terreno y ortofoto alineados con el proyecto · ')+site.doc.attributions.join(' · ')+(en?'. The cadastral parcel stays in RUBIK.':'. La parcela catastral se queda en RUBIK.');n.dataset.site='ready';return;}
+  if(site.status==='ready'){const u=site.doc.urban,a=site.doc.access,US=window.FloorPlanUrbanContextUI;n.textContent=(u?(en?'Includes the urban context: access street'+(a?' ('+(US?US.streetLabel(a.streetName):a.streetName)+')':'')+', '+u.counts.buildings+' neighbouring buildings, wider terrain and orthophoto aligned with the project · ':'Incluye el entorno urbano: calle de acceso'+(a?' ('+(US?US.streetLabel(a.streetName):a.streetName)+')':'')+', '+u.counts.buildings+' edificios vecinos, terreno y ortofoto ampliados y alineados con el proyecto · '):(en?'Includes the site: terrain and orthophoto aligned with the project · ':'Incluye el entorno: terreno y ortofoto alineados con el proyecto · '))+site.doc.attributions.join(' · ')+(en?'. The cadastral parcel stays in RUBIK.':'. La parcela catastral se queda en RUBIK.');n.dataset.site='ready';n.dataset.urban=u?'included':'none';return;}
   const list=(site.missing||[]).map(k=>{const v=SITE_MISSING[k];return v?(en?v[1]:v[0]):k.startsWith('terrain.licence')||k.startsWith('orthophoto.licence')?(en?'a layer whose licence does not allow export':'una capa cuya licencia no permite exportarla'):k;});
   n.textContent=(en?'Site not included. Missing: ':'Entorno no incluido. Falta: ')+list.join(', ')+(en?'. Complete it in Analyze › Territorial context.':'. Complétalo en Analizar › Contexto territorial.');n.dataset.site='incomplete';}
  function download(){

@@ -160,3 +160,9 @@
 .ai-render-form .share-link-ttl label{display:inline-flex;flex-direction:row;font-weight:500}
 .ai-render-form .share-link-ttl input[type=radio]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}
 .share-link-ttl label span{white-space:nowrap}
+/* MV-3 · código de Render IA: qué código es y, si se rechaza, el error junto al campo con dos salidas. */
+.ai-render-token-hint{font-size:12px;font-weight:400;color:var(--ink-muted,#5a5356);line-height:1.3}
+.ai-render-form input[aria-invalid=true]{border-color:#a3332d;box-shadow:0 0 0 2px rgb(163 51 45 / .18)}
+.ai-render-token-error{grid-column:1/-1;margin:-2px 0 2px;padding:8px 10px;border-left:4px solid #a3332d;background:#fbeceb;color:#4a1714;border-radius:4px;font-size:13px}
+.ai-render-token-error p{margin:0 0 8px;font-weight:600}
+.ai-render-token-actions{display:flex;flex-wrap:wrap;gap:8px}.ai-render-token-actions .btn{min-height:44px}

@@ -12,6 +12,7 @@
  // SIMULATOR B: recorrido cinematográfico (guion por tiempo, exportación determinista). «Paradas» es la grabación de siempre.
  const Film=window.FloorPlanPresentationFilm,Presentation=window.FloorPlanPresentation;
  let byStopsType=null,mode=null,maqueta=false,cineOK=false,checking=false,recorderError=false,filmError=false;
+ let previewDone=null,previewReopen=true;
  let result=null,url='',controller=null,previewController=null,returnFocus=null,operation=null,leaving=false,handing=false;
  const slug=s=>String(s||'').normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'proyecto';
  const projectName=()=>typeof nm==='function'?nm(app.project.name):app.project.name;
@@ -30,10 +31,12 @@
   return out;}
  const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 
- const overlay=document.querySelector('#presentationOverlay'),header=overlay.querySelector('.presentation-card-top');
+ // Panel de Presentación 3D: «Vídeo» va en la cabecera, entre «Capas» y «Más» (js/presentation-ui.js).
+ const overlay=document.querySelector('#presentationOverlay'),header=overlay.querySelector('.presentation-head-actions')||overlay.querySelector('.presentation-card-top');
  const walkBar=overlay.querySelector('#presentationWalkBar');
  const access=el('div',undefined,header,'presentation-video-access');
- const open=btn(tx('Grabar vídeo','Record video','录制视频'),access);open.id='presentationVideo';
+ {const more=header.querySelector('#presentationMoreBtn');if(more)header.insertBefore(access,more);} // orden del teclado = orden visible
+ const open=btn(tx('Vídeo','Video'),access);open.id='presentationVideo';
  const detail=el('span','',access,'presentation-video-detail');detail.id='presentationVideoAvailability';
  detail.setAttribute('role','status');open.setAttribute('aria-describedby',detail.id);
  // Corte 1 · B: se PROPONE Cinematográfico cuando el navegador confirma WebCodecs H.264; si la persona eligió otro modo
@@ -60,14 +63,19 @@
   if(moving==='true')return tx('Espera a que la cámara se detenga.','Wait for the camera to stop.','请等待相机停止。');
   return '';
  }
+ let lastPhase='';
+ const emit=detail=>window.dispatchEvent(new CustomEvent('floorplan-tour-video-state',{detail}));
  function sync(){
   const slot=overlay.dataset.walking==='true'?walkBar:header;
   if(access.parentElement!==slot){
-   const focused=document.activeElement===open;slot.append(access);if(focused)open.focus({preventScroll:true});
+   const focused=document.activeElement===open;const more=slot===header&&header.querySelector('#presentationMoreBtn');if(more)header.insertBefore(access,more);else slot.append(access); /* en la cabecera, antes de «Más»: el orden del teclado es el que se ve (Capas, Vídeo, Más) */if(focused)open.focus({preventScroll:true});
   }
   const playingStory=overlay.dataset.story==='playing'&&slot===header;
   const focusTarget=document.activeElement;
-  const reason=unavailable();
+  // MV-2 · la vista previa NO es una grabación: el botón pasa a «Detener vista previa» (activo, también táctil) y el
+  // detalle dice que no se graba nada. Al detenerla vuelve el diálogo del vídeo; Render la detiene antes de abrirse.
+  const previewing=!!previewController;
+  const reason=previewing?'':unavailable();
   open.setAttribute('aria-disabled',String(!!reason));
   // Siempre a la vista en su sitio (cabecera del panel). Si aún no se puede grabar (historia en curso, cámara en
   // movimiento…) queda desactivado con el motivo al lado, en lugar de aparecer y desaparecer.
@@ -75,10 +83,13 @@
   if(playingStory)detail.tabIndex=0;
   else detail.removeAttribute('tabindex');
   // Estado visible del botón: bloqueado (con motivo), listo, grabando o vídeo listo. Nunca parece activo si no lo está.
-  const busy=!!(controller||Recorder?.busy||Film?.busy),state=busy?'grabando':reason?'bloqueado':result?'hecho':'listo';
-  open.dataset.state=state;const label=busy?tx('Grabando vídeo…','Recording video…','正在录制视频…'):tx('Grabar vídeo','Record video','录制视频');if(open.textContent!==label)open.textContent=label;
-  const message=reason||(result?tx('Vídeo listo para revisar o descargar.','Video ready to review or download.','视频已就绪，可以预览或下载。'):'');
+  const busy=!previewing&&!!(controller||Recorder?.busy||Film?.busy),state=previewing?'viendo':busy?'grabando':reason?'bloqueado':result?'hecho':'listo';
+  open.dataset.state=state;const label=busy?tx('Grabando vídeo…','Recording video…'):tx('Vídeo','Video');if(open.textContent!==label)open.textContent=label;
+  const message=previewing?tx('Viendo el recorrido (vista previa): no se graba nada. Detenlo aquí o con Esc para grabar o preparar el render.','Watching the tour (preview): nothing is recorded. Stop it here or with Esc to record or prepare the render.','\u6b63\u5728\u9884\u89c8\u8def\u7ebf\uff1a\u4e0d\u4f1a\u5f55\u5236\u3002')
+   :reason||(result?tx('Vídeo listo para revisar o descargar.','Video ready to review or download.','\u89c6\u9891\u5df2\u5c31\u7eea\uff0c\u53ef\u4ee5\u9884\u89c8\u6216\u4e0b\u8f7d\u3002'):'');
   if(detail.textContent!==message)detail.textContent=message;
+  // La barra de la Presentación distingue a primera vista la vista previa de la grabación real (y su avance).
+  const phase=previewing?'preview':busy?'recording':'';if(phase!==lastPhase){lastPhase=phase;emit({state:phase,fraction:phase?0:null,stop:null});}
   if(playingStory&&focusTarget===open)detail.focus({preventScroll:true});
   else if(!playingStory&&focusTarget===detail)open.focus({preventScroll:true});
  }
@@ -91,7 +102,7 @@
   finally{checking=false;sync();}
  }
  new MutationObserver(sync).observe(overlay,{attributes:true,attributeFilter:['hidden','data-moving','data-story','data-walking','data-route','data-batch']});
- open.onclick=()=>{if(dialog.open){sync();return;}
+ open.onclick=()=>{if(previewController){stopPreview();return;}if(dialog.open){sync();return;}
   // Bloqueado: no abre nada, pero lo dice (el motivo destaca un momento junto al botón).
   if(unavailable()){sync();detail.classList.remove('is-flash');void detail.offsetWidth;detail.classList.add('is-flash');return;}returnFocus=open;draw();dialog.showModal();dialog.querySelector('#tourVideoDownload,#tourVideoGo')?.focus();};
  dialog.addEventListener('cancel',e=>{if(controller){e.preventDefault();controller.abort();}});
@@ -145,13 +156,14 @@
     el('b',tx('Apertura: de los dibujos a la maqueta','Opening: from drawings to model','片头：从图纸到模型'),label);
     const note=el('small',motivo||tx('Planta, alzado visual y sección del proyecto aparecen antes del recorrido.','See the project plan, visual elevation and section before the tour.','漫游前显示项目平面、立面和剖面。'),label);note.id='tourVideoMaquetaNota';
     if(motivo)option.setAttribute('aria-describedby',note.id);
+    ejemploApertura(modo,!!motivo);
    }
-   if(['cine','drone'].includes(selectedMode())&&state!=='done'){const ver=btn(tx('Ver el recorrido en la presentación','Watch the tour in the presentation','在展示中观看路线'),modo,'btn');ver.id='tourVideoWatch';
-    ver.onclick=()=>begin(async()=>{if(unavailable())return;dialog.close();previewController=new AbortController();sync();let problem='';
-     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&!Film.maquetaMotivo()});}
+   if(['cine','drone'].includes(selectedMode())&&state!=='done'){const ver=btn(tx('Ver antes el recorrido (no graba)','Preview the tour first (does not record)','\u5148\u9884\u89c8\u8def\u7ebf\uff08\u4e0d\u5f55\u5236\uff09'),modo,'btn');ver.id='tourVideoWatch';
+    ver.onclick=()=>begin(async()=>{if(unavailable())return;dialog.close();previewController=new AbortController();previewReopen=true;let ended;previewDone=new Promise(r=>{ended=r;});sync();let problem='';
+     try{await Film.previsualizar({signal:previewController.signal,drone:selectedMode()==='drone',maqueta:selectedMode()==='cine'&&maqueta&&!Film.maquetaMotivo(),onProgress:(k,l,stop)=>{if(previewController)emit({state:'preview',fraction:k,stop:stop||null});}});}
      catch(e){if(e?.name!=='AbortError')problem=e.message;}
-     finally{previewController=null;sync();}
-     if(leaving||!Presentation.active)return;
+     finally{previewController=null;sync();ended();}
+     if(leaving||!Presentation.active||!previewReopen)return;
      returnFocus=open;draw('intro',problem);dialog.showModal();dialog.querySelector('#tourVideoGo')?.focus();});}}
   const status=el('p',message,dialog,'ai-render-status');status.id='tourVideoStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   // Actions go after the preview: first the video and what it is, then what to do with it.
@@ -185,15 +197,19 @@
   const cine=(drone||selectedMode()==='cine')&&cineOK;
   const opening=cine&&!drone&&maqueta&&!Film.maquetaMotivo();
   controller=new AbortController();
-  draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');sync();
+  draw('recording',cine?tx('Preparando la exportación…','Preparing the export…','正在准备导出…'):'');
+  // Mientras se graba, el diálogo deja de ser modal y se pliega en una tarjeta pequeña bajo la cabecera (avance y
+  // «Cancelar grabación»): la vivienda sigue a la vista; la barra inferior muestra «Grabando vídeo…» con su avance.
+  dialog.classList.add('is-recording');if(dialog.open){handing=true;dialog.close();}dialog.show();sync();
   dialog.querySelector('#tourVideoCancel')?.focus();
-  const avance=(k,l)=>{const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`正在导出 ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
+  const unfold=()=>{if(!dialog.classList.contains('is-recording'))return;dialog.classList.remove('is-recording');if(dialog.open){handing=true;dialog.close();}if(!leaving)dialog.showModal();};
+  const avance=(k,l,stop)=>{emit({state:'recording',fraction:k,stop:stop||null});const s=dialog.querySelector('#tourVideoStatus');if(s)s.textContent=(p=>tx(`Exportando ${p} %`,`Exporting ${p} %`,`\u6b63\u5728\u5bfc\u51fa ${p} %`))(k<.01?(k*100).toFixed(1):Math.round(k*100))+(l?' · '+l:'');};
    try{const r=cine?await Film.exportar({signal:controller.signal,onProgress:avance,drone,maqueta:opening,maxBytes:window.FloorPlanShareLink?.videoLimitBytes}):await Recorder.record({holdMs:HOLD_MS,signal:controller.signal});
    if(leaving)return;
    if(!r.blob.size)throw Error(tx('El navegador no generó ningún fotograma. Vuelve a intentarlo.','The browser produced no frames. Try again.','浏览器未生成任何帧，请重试。'));
-   clear();result=Object.assign(r,{entryId:app.entryId,revision:window.FloorPlanGuide?.revision?.(app.project)??null})/* §8.2: el vídeo sabe de qué entrada y revisión es */;url=URL.createObjectURL(r.blob);controller=null;draw('done');dialog.querySelector('#tourVideoDownload')?.focus();}
-  catch(error){const aborted=error?.name==='AbortError';controller=null;if(!leaving){draw(result?'done':'intro',aborted?tx('Grabación cancelada. No se ha guardado nada.','Recording cancelled. Nothing was kept.','录制已取消，未保留任何内容。'):error.message);dialog.querySelector('#tourVideoGo')?.focus();}}
-  finally{controller=null;sync();}
+   clear();result=Object.assign(r,{entryId:app.entryId,revision:window.FloorPlanGuide?.revision?.(app.project)??null})/* §8.2: el vídeo sabe de qué entrada y revisión es */;url=URL.createObjectURL(r.blob);controller=null;draw('done');unfold();dialog.querySelector('#tourVideoDownload')?.focus();}
+  catch(error){const aborted=error?.name==='AbortError';controller=null;if(!leaving){unfold();draw(result?'done':'intro',aborted?tx('Grabación cancelada. No se ha guardado nada.','Recording cancelled. Nothing was kept.','录制已取消，未保留任何内容。'):error.message);dialog.querySelector('#tourVideoGo')?.focus();}}
+  finally{controller=null;if(leaving)dialog.classList.remove('is-recording');sync();}
  }
  (()=>{const st=document.createElement('style');st.textContent=`
   .presentation-video-access{display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;flex:1 1 100%}
@@ -205,10 +221,16 @@
   #presentationVideo[data-state=listo]{border-color:#1F5A66!important;color:#1F5A66;background:#fff}
   #presentationVideo[data-state=listo]::before{background:#c0392b}
   #presentationVideo[data-state=bloqueado]{border-style:dashed!important;background:#f4f2f3;opacity:.8}
+  #presentationVideo[data-state=viendo]{background:#fff!important;border-color:#1F5A66!important;color:#1F5A66!important;box-shadow:inset 0 0 0 1px #1F5A66}
+  #presentationVideo[data-state=viendo]::before{background:#1F5A66;border-radius:2px}
   #presentationVideo[data-state=grabando]{background:#783B4B!important;border-color:#783B4B!important;color:#fff!important}
   #presentationVideo[data-state=grabando]::before{background:#fff;animation:recPulse 1s ease-in-out infinite}
   #presentationVideo[data-state=hecho]::before{content:'✓';width:auto;height:auto;background:none;color:#2f6e4a;font-size:14px}
   @keyframes recPulse{50%{opacity:.25}}
+  #tourVideoDialog.is-recording{position:fixed;inset:calc(var(--pres-head,60px) + 8px) max(12px,env(safe-area-inset-right)) auto auto;margin:0;width:min(340px,calc(100vw - 24px));max-height:none;padding:10px 12px;z-index:30;box-shadow:0 10px 30px rgb(43 40 36 / .18)}
+  #tourVideoDialog.is-recording :is(#tourVideoNote,#tourVideoFormat,#tourVideoClose){display:none}
+  #tourVideoDialog.is-recording .ai-render-head h2{font-size:14px;margin:0}
+  #tourVideoDialog.is-recording #tourVideoStatus{margin:6px 0}
   @media (prefers-reduced-motion:reduce){#presentationVideo[data-state=grabando]::before{animation:none}}
   .presentation-video-detail.is-flash{color:#783B4B;font-weight:600;animation:recFlash 1.2s ease-out}
   @keyframes recFlash{0%{background:#F4E8EC}100%{background:transparent}}
@@ -217,7 +239,10 @@
   .tour-video-mode{border:0;padding:0;margin:8px 0;display:grid;gap:6px}.tour-video-mode legend{font-weight:700;margin-bottom:4px}
   .tour-video-mode-opt{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid rgba(0,0,0,.12);border-radius:10px;cursor:pointer;min-height:44px}
   .tour-video-mode-opt input{width:20px;height:20px;margin-top:2px}.tour-video-mode-opt span{display:flex;flex-direction:column}
-  .tour-video-mode-opt small{opacity:.8}.tour-video-mode .btn{justify-self:start;min-height:44px}
+  .tour-video-mode-opt small{opacity:.8}
+  .tour-video-example{margin:0 0 2px;border:1px dashed rgba(0,0,0,.18);border-radius:10px;padding:6px 8px}.tour-video-example summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:600;font-size:13px}
+  .tour-video-example-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.tour-video-example-strip figure{margin:0}.tour-video-example-strip img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid rgba(0,0,0,.1);background:#efede8}
+  .tour-video-example-strip figcaption{font-size:11.5px;line-height:1.25;margin-top:3px;color:var(--ink-muted,#5a5356)}.tour-video-example-note{margin:6px 0 0;font-size:12.5px}.tour-video-mode .btn{justify-self:start;min-height:44px}
   .tour-video-chapters ol{list-style:none;margin:8px 0;padding:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity}
   .tour-video-chapters li{flex:none;scroll-snap-align:start}
   .tour-video-chapter{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border:1px solid var(--line,#c9c4c6);border-radius:999px;background:#fff;font:600 13px/1.2 inherit;cursor:pointer;white-space:nowrap}
@@ -255,6 +280,16 @@
    returnFocus=open;draw('done');dialog.showModal();const v=dialog.querySelector('#tourVideoPreview'),seek=()=>{v.currentTime=at;};
    if(v){v.readyState>=1?seek():v.addEventListener('loadedmetadata',seek,{once:true});}dialog.querySelector('#tourVideoPrepare')?.focus({preventScroll:true});}});}
  function download(){if(!result)return;const a=document.createElement('a');a.href=url;a.download=filename(result);document.body.append(a);a.click();a.remove();}
+ /** MV-2 · fotogramas reales de «De los dibujos a la maqueta» (proyecto de ejemplo de una planta). En un edificio se
+  *  abre solo: muestra la apertura que no puede usar y deja claro cuál sí usa. */
+ function ejemploApertura(parent,edificio){
+  const lang=typeof LANG==='string'&&LANG==='en'?'en':'es',d=el('details',undefined,parent,'tour-video-example');d.id='tourVideoMaquetaEjemplo';d.open=edificio;
+  el('summary',edificio?tx('Ejemplo de «De los dibujos a la maqueta» (proyecto de una planta)','Example of “From drawings to model” (single-level project)','\u793a\u4f8b'):tx('Ver un ejemplo de la apertura','See an example of the opening','\u793a\u4f8b'),d);
+  const strip=el('div',undefined,d,'tour-video-example-strip');
+  [tx('Planta, alzado y sección','Plan, elevation and section','1'),tx('Los dibujos se pliegan','The drawings fold','2'),tx('La maqueta','The model','3')].forEach((cap,i)=>{const f=el('figure',undefined,strip);const im=el('img',undefined,f);im.src=`assets/presentation/apertura-maqueta-${lang}-${i+1}.jpg`;im.alt=cap;im.width=480;im.height=270;im.loading='lazy';im.decoding='async';el('figcaption',(i+1)+' · '+cap,f);});
+  if(edificio)el('p',tx('En este proyecto el vídeo usa «Del plano a la vivienda»: la planta que presentas se levanta desde su plano. La apertura del ejemplo necesita una sola planta.','In this project the video uses “From plan to home”: the level you present rises from its plan. The example opening needs a single level.','\u6b64\u9879\u76ee\u4f7f\u7528\u201c\u4ece\u5e73\u9762\u56fe\u5230\u4f4f\u5b85\u201d\u3002'),d,'tour-video-example-note').id='tourVideoAperturaUsada';
+  return d;}
+ function stopPreview({reopen=true}={}){if(!previewController)return Promise.resolve(false);previewReopen=reopen;const done=previewDone;previewController.abort();return (done||Promise.resolve()).then(()=>true);}
  function leavePresentation(){
   leaving=true;previewController?.abort();controller?.abort();
   if(dialog.open)dialog.close();
@@ -262,5 +297,11 @@
  }
  window.addEventListener('floorplan-project-switched',()=>{leavePresentation();clear();});
  window.FloorPlanTourVideo={open:()=>open.click(),get result(){return result;},get current(){return current()?result:null;},chapters:()=>chapters(result),identity,filename:()=>result?filename(result):null,
-  cancelPreview(){if(!previewController)return false;previewController.abort();return true;},leavePresentation};
+  cancelPreview(){if(!previewController)return false;previewController.abort();return true;},leavePresentation,
+  /** Cancela la grabación en curso (Esc en la Presentación). */
+  cancelRecording(){if(!controller)return false;controller.abort();return true;},
+  get recording(){return !!controller;},
+  get previewing(){return !!previewController;},
+  /** Detiene la vista previa y espera a que la vista vuelva. reopen:false no reabre el diálogo (Render toma el relevo). */
+  stopPreview(opts){return stopPreview(opts);}};
 })();

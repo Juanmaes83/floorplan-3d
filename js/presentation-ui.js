@@ -18,47 +18,205 @@
  const mapToggle=button('',map,()=>{mapOpen=!mapOpen;renderMinimap();});mapToggle.id='presentationMinimapToggle';
  const mapPanel=el('div',undefined,map,'presentation-minimap-panel');mapPanel.id='presentationMinimapPanel';
  const mapSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');mapSvg.setAttribute('role','group');mapPanel.append(mapSvg);
- // The card is one stable, anchored panel (index.html, «Presentation card»): a fixed header, the story player (only while
- // a story is open) and ONE scrollable body for everything that changes with the stop or the state (texts, navigation,
- // tools, stops). Its size never depends on what the body shows, so the header, the player and the region left free for
- // the camera (viewRegion) do not move between play, pause, scenes and stops.
- const card=el('div',undefined,overlay,'presentation-card');
- const top=el('div',undefined,card,'presentation-card-top');
- const body=el('div',undefined,card,'presentation-card-body');body.id='presentationCardBody';body.dataset.assistantHost=''; // el acceso al asistente va al final de esta tarjeta, nunca flotando sobre sus controles
- const title=quiet(el('h2',undefined,top)),closeButton=button('',top,()=>stop());closeButton.id='presentationClose';
- const status=el('p',undefined,body,'presentation-status');status.setAttribute('role','status');
- // In the card header (sticky on short screens), so the level of the view stays visible when the card scrolls.
- const levelLine=el('p',undefined,top,'presentation-level');levelLine.id='presentationLevel';levelLine.hidden=true;levelLine.setAttribute('aria-live','polite');
- const progress=el('p',undefined,body,'presentation-progress');progress.setAttribute('aria-live','polite');
- const info=el('p',undefined,body,'presentation-info');
- const sectionNote=el('p',undefined,body,'presentation-section');sectionNote.id='presentationSection';sectionNote.hidden=true;
- const warning=el('p',undefined,body,'presentation-warning');warning.setAttribute('role','alert');warning.hidden=true;
- const controls=el('div',undefined,body,'presentation-controls');
- // The client's navigation first; the professional's tools (image, light, batch…) in their own group. On a phone the
- // group is one scrollable row, so each tool added later does not make the card cover more of the home.
- const nav=el('div',undefined,controls,'presentation-nav'),tools=el('div',undefined,controls,'presentation-tools');tools.id='presentationTools';tools.setAttribute('role','group');
+ // Panel de Presentación 3D (Documento Maestro v1.0.30, «Panel de Presentación 3D»): la maqueta ocupa el centro, como en
+ // Blueprint y Despiece. Una CABECERA (Volver a editar · Presentación 3D · Capas · Vídeo · Más) y una BARRA INFERIOR
+ // (‹ · vista activa con un único contador · › · Preparar esta vista). Lo secundario vive en «Más» (Ajustar vista, imagen,
+ // observación, ZIP de trabajo, Asistente) y la lista de vistas en el selector, agrupada por planta. «.presentation-card» es
+ // ahora el marco transparente que contiene las dos barras y sus paneles; viewRegion() encuadra la cámara entre ambas.
+ const card=el('div',undefined,overlay,'presentation-card');card.dataset.assistantMenu='';
+ const top=el('div',undefined,card,'presentation-card-top');top.id='presentationHeader';
+ const closeButton=button('',top,()=>stop());closeButton.id='presentationClose';
+ const mark=el('div',undefined,top,'presentation-mark');
+ const kicker=el('span',undefined,mark,'presentation-kicker');
+ const title=quiet(el('h2',undefined,mark));
+ // Building: the level of the view stays visible in the header.
+ const levelLine=el('p',undefined,mark,'presentation-level');levelLine.id='presentationLevel';levelLine.hidden=true;levelLine.setAttribute('aria-live','polite');
+ const headActions=el('div',undefined,top,'presentation-head-actions');headActions.id='presentationHeadActions';
+ const layersButton=button('',headActions,()=>toggleLayers());layersButton.id='presentationLayersBtn';layersButton.setAttribute('aria-expanded','false');layersButton.setAttribute('aria-controls','territoryLayers');
+ const moreButton=button('',headActions,()=>toggleMenu('more'));moreButton.id='presentationMoreBtn';moreButton.setAttribute('aria-expanded','false');moreButton.setAttribute('aria-controls','presentationCardBody');
+ // «Más»: a panel opened on request under the header (the body of the former card). The Assistant's access goes at its end.
+ const body=el('div',undefined,card,'presentation-card-body presentation-more');body.id='presentationCardBody';body.dataset.assistantHost='';body.hidden=true;body.setAttribute('role','group');
+ const moreTitle=el('h3',undefined,body,'presentation-more-title');moreTitle.id='presentationMoreTitle';body.setAttribute('aria-labelledby',moreTitle.id);
+ const adjustHead=el('h4',undefined,body,'presentation-more-head');adjustHead.id='presentationAdjustTitle';
+ const adjust=el('div',undefined,body,'presentation-more-group');adjust.id='presentationAdjust';adjust.setAttribute('role','group');adjust.setAttribute('aria-labelledby',adjustHead.id);
+ const imageHead=el('h4',undefined,body,'presentation-more-head');imageHead.id='presentationImageTitle';
+ // The image and observation actions of the ACTIVE view (other modules add theirs here: «Añadir observación»).
+ const tools=el('div',undefined,body,'presentation-tools presentation-more-group');tools.id='presentationTools';tools.setAttribute('role','group');tools.setAttribute('aria-labelledby',imageHead.id);
+ const workHead=el('h4',undefined,body,'presentation-more-head');workHead.id='presentationWorkTitle';
+ const work=el('div',undefined,body,'presentation-more-group');work.id='presentationWork';work.setAttribute('role','group');work.setAttribute('aria-labelledby',workHead.id);
+ // Bottom bar: the notes of the view (area, section, warnings, batch and route), the scenes chosen, the story player
+ // (while a story is open) and the navigation row. One counter only: the selector «Vista general · 1 de 2».
+ const dock=el('div',undefined,card,'presentation-dock');dock.id='presentationDock';
+ const status=el('p',undefined,dock,'presentation-status presentation-sr');status.setAttribute('role','status'); // first .presentation-status of the panel: the view announcer (batch/route lines follow, in the notes)
+ const notes=el('div',undefined,dock,'presentation-dock-notes');notes.id='presentationNotes';
+ const progress=el('p',undefined,dock,'presentation-progress');progress.hidden=true;
+ const info=el('p',undefined,notes,'presentation-info');
+ const sectionNote=el('p',undefined,notes,'presentation-section');sectionNote.id='presentationSection';sectionNote.hidden=true;
+ const warning=el('p',undefined,notes,'presentation-warning');warning.setAttribute('role','alert');warning.hidden=true;
+ const controls=el('div',undefined,dock,'presentation-controls');
  // The scenes the professional chose (the whole story, «Dibujo vivo», the section, the façade…) are a group of their
- // own, right after the navigation: they are what the presentation tells, not technical tools, and they appear only
- // where they can play (an overview), so a presentation without scenes is unchanged.
- // Scenes and tools share one row container: stacked on a desktop card; on a phone a single scrollable row, as the
- // tools were alone, so choosing scenes never makes the card taller (nor the camera's free region smaller).
+ // own, above the navigation: they are what the presentation tells, and they appear only where they can play.
  const scenesGroup=el('div',undefined,null,'presentation-scenes');scenesGroup.id='presentationScenes';scenesGroup.setAttribute('role','group');
- const actionsRow=el('div',undefined,controls,'presentation-actions');actionsRow.append(scenesGroup,tools);
- const previous=button('',nav,()=>go(index-1)),next=button('',nav,()=>go(index+1));
+ const actionsRow=el('div',undefined,controls,'presentation-actions');actionsRow.append(scenesGroup);
+ const nav=el('div',undefined,controls,'presentation-nav');
+ const previous=button('',nav,()=>go(index-1));previous.id='presentationPrev';previous.classList.add('presentation-arrow');
+ const picker=button('',nav,()=>toggleMenu('stops'));picker.id='presentationStopPicker';picker.setAttribute('aria-expanded','false');picker.setAttribute('aria-controls','presentationStopMenu');
+ const pickerName=el('span',undefined,picker,'presentation-picker-name'),pickerCount=el('span',undefined,picker,'presentation-picker-count'),pickerLevel=el('span',undefined,picker,'presentation-picker-level');quiet(pickerName);quiet(pickerCount);quiet(pickerLevel);pickerLevel.hidden=true;
+ const next=button('',nav,()=>go(index+1));next.id='presentationNext';next.classList.add('presentation-arrow');
+ // Preview of the video (FloorPlanTourVideo): the exploration row gives way to «Vista previa · 1 de 2» and its progress.
+ const previewInfo=el('div',undefined,nav,'presentation-preview-info');previewInfo.id='presentationPreviewInfo';previewInfo.hidden=true;
+ const previewText=quiet(el('span',undefined,previewInfo,'presentation-preview-text'));previewText.id='presentationPreviewText';previewText.setAttribute('aria-live','polite');
+ const previewBar=el('span',undefined,previewInfo,'presentation-preview-bar');previewBar.setAttribute('aria-hidden','true');const previewFill=el('i',undefined,previewBar);
+ // The main action: «Preparar esta vista» (js/render-flow-ui.js mounts it here); «Detener vista previa» while previewing.
+ const primary=el('div',undefined,nav,'presentation-dock-primary');primary.id='presentationDockPrimary';
+ const previewStop=button('',primary,()=>stopVideoPreview());previewStop.id='presentationPreviewStop';previewStop.classList.add('primary');previewStop.hidden=true;
+ // The list of views, grouped by level, opened from the selector.
+ const stopMenu=el('div',undefined,card,'presentation-stop-menu');stopMenu.id='presentationStopMenu';stopMenu.hidden=true;stopMenu.setAttribute('role','group');
+ const territoryButton=button('Contexto exterior',adjust,async()=>{try{await View3D.presentationGo({kind:'territorial-context',bounds:{...app.geometry.envelope}},true,{region:viewRegion()});title.textContent='Contexto exterior';status.textContent='Colocación contextual del edificio';}catch(error){toast(error.message,6000);}});territoryButton.id='presentationTerritory';
+ const lightButton=button('',adjust,()=>{changeLighting();});lightButton.id='presentationLightPreset';
+ const contactButton=button('',adjust,()=>{changeContactShadows();});contactButton.id='presentationContactShadows';
+ const materialButton=button('',adjust,()=>{View3D.setSurfaceQuality(View3D.surfaceQuality==='enhanced'?'base':'enhanced');draw();});materialButton.id='presentationMaterialQuality';
+ const revealButton=button('',adjust,()=>{revealCurrent();});revealButton.id='presentationReveal';
+ const routeButton=button('',adjust,()=>{routeCurrent();});routeButton.id='presentationRoute';
  const captureButton=button('',tools,()=>capture());captureButton.id='presentationCapture';
  const shareButton=button('',tools,()=>share());shareButton.id='presentationShare';
- const territoryButton=button('Contexto exterior',tools,async()=>{try{await View3D.presentationGo({kind:'territorial-context',bounds:{...app.geometry.envelope}},true,{region:viewRegion()});title.textContent='Contexto exterior';status.textContent='Colocación contextual del edificio';}catch(error){toast(error.message,6000);}});territoryButton.id='presentationTerritory';
- const materialButton=button('',tools,()=>{View3D.setSurfaceQuality(View3D.surfaceQuality==='enhanced'?'base':'enhanced');draw();});materialButton.id='presentationMaterialQuality';
- const lightButton=button('',tools,()=>{changeLighting();});lightButton.id='presentationLightPreset';
- const revealButton=button('',tools,()=>{revealCurrent();});revealButton.id='presentationReveal';
- const contactButton=button('',tools,()=>{changeContactShadows();});contactButton.id='presentationContactShadows';
- const routeButton=button('',tools,()=>{routeCurrent();});routeButton.id='presentationRoute';
- const batchButton=button('',tools,()=>startBatch());batchButton.id='presentationBatch';
- const cancelBatchButton=button('',tools,()=>cancelBatch());cancelBatchButton.id='presentationBatchCancel';cancelBatchButton.hidden=true;
- const batchStatus=el('p',undefined,body,'presentation-status');batchStatus.id='presentationBatchStatus';batchStatus.setAttribute('role','status');batchStatus.setAttribute('aria-live','polite');batchStatus.hidden=true;
- const routeStatus=el('p',undefined,body,'presentation-status');routeStatus.id='presentationRouteStatus';routeStatus.setAttribute('role','status');routeStatus.setAttribute('aria-live','polite');routeStatus.hidden=true;
+ const batchButton=button('',work,()=>startBatch());batchButton.id='presentationBatch';
+ const cancelBatchButton=button('',work,()=>cancelBatch());cancelBatchButton.id='presentationBatchCancel';cancelBatchButton.hidden=true;
+ const batchStatus=el('p',undefined,notes,'presentation-status');batchStatus.id='presentationBatchStatus';batchStatus.setAttribute('role','status');batchStatus.setAttribute('aria-live','polite');batchStatus.hidden=true;
+ const routeStatus=el('p',undefined,notes,'presentation-status');routeStatus.id='presentationRouteStatus';routeStatus.setAttribute('role','status');routeStatus.setAttribute('aria-live','polite');routeStatus.hidden=true;
  const captureOptions={size:'1280',aspect:'view'};
- const stops=el('div',undefined,body,'presentation-stops');
+ const stops=el('div',undefined,stopMenu,'presentation-stops');
+ // ---- Menus of the bar: the list of views (selector) and «Más». One open at a time; Escape, a choice or a tap outside
+ // closes it and the focus goes back to the button that opened it.
+ // A list opened before its views are drawn (during the opening transition) takes the focus as soon as they are.
+ let menu=null,menuFocusPending=false;
+ function setMenu(which,{focus=true}={}){
+  const was=menu;menu=which||null;if(menu!=='stops')menuFocusPending=false;
+  stopMenu.hidden=menu!=='stops';body.hidden=menu!=='more';overlay.dataset.menu=menu||'';
+  picker.setAttribute('aria-expanded',String(menu==='stops'));moreButton.setAttribute('aria-expanded',String(menu==='more'));
+  if(menu&&menu!==was){
+   if(menu==='stops'){const current=stops.querySelector('button[aria-current="step"]')||stops.querySelector('button');current?.scrollIntoView({block:'nearest',inline:'nearest'});if(focus){if(current)current.focus({preventScroll:true});else menuFocusPending=true;}}
+   else{body.scrollTop=0;if(focus)body.querySelector('button:not([hidden]):not(:disabled)')?.focus({preventScroll:true});}
+  }
+  if(!menu&&was&&focus)(was==='stops'?picker:moreButton).focus({preventScroll:true});
+  if(menu!==was)updateLens();
+ }
+ function toggleMenu(which){if(overlay.dataset.layers==='open')toggleLayers(false,{focus:false});setMenu(menu===which?null:which);}
+ // «Capas»: the context layers that already exist (js/territory-placement-ui.js, #territoryLayers), shown under the header
+ // while the presentation is open; their own «Capas de contexto» button stays for the 3D view.
+ const layersPanel=()=>document.getElementById('territoryLayers');
+ function toggleLayers(force,{focus=true}={}){
+  const l=layersPanel();const open=!!l&&(force??overlay.dataset.layers!=='open');
+  if(open)setMenu(null,{focus:false});
+  // «Ocultar capas» inside the panel: one tap gives the canvas back (as do a tap outside, Escape and «Capas» itself);
+  // «Capas» opens them again when the person wants to adjust more.
+  if(l&&!l.querySelector('#presentationLayersClose')){const b=document.createElement('button');b.type='button';b.id='presentationLayersClose';b.className='btn presentation-layers-close';
+   b.onclick=()=>toggleLayers(false);(l.querySelector('summary')||l.firstChild)?.after?.(b);if(!b.isConnected)l.prepend(b);}
+  if(l)l.querySelector('#presentationLayersClose').textContent=tx('Ocultar capas','Hide layers');
+  overlay.dataset.layers=open?'open':'';document.querySelector('#stage')?.toggleAttribute('data-presentation-layers',open);
+  if(l)l.open=open;layersButton.setAttribute('aria-expanded',String(open));
+  if(open&&focus)(l.querySelector('input:not([disabled]):not([hidden])')||l.querySelector('summary'))?.focus({preventScroll:true});
+  else if(!open&&focus)layersButton.focus({preventScroll:true});
+
+  if(l&&!l.dataset.presentationObserved){l.dataset.presentationObserved='';sizes.observe(l);}
+  updateLens();
+ }
+ // ---- Panels over the canvas (the list of views, «Más», «Capas») never leave the house underneath: the image is shifted
+ // and scaled (View3D.setPresentationLens) into the free part beside or above the open panel, and goes back to the usual
+ // framing when it closes. The camera pose, the captures and the saved view do not change (the engine renders them
+ // without the lens).
+ let lens=null,lensFrame=0,lensGoal=null;
+ const openPanels=()=>[menu==='stops'&&stopMenu,menu==='more'&&body,overlay.dataset.layers==='open'&&layersPanel()].filter(Boolean);
+ function lensTarget(){
+  if(!active||overlay.dataset.video)return null;
+  const stage=document.querySelector('#stage')?.getBoundingClientRect(),r0=viewRegion();
+  if(!stage?.width||!stage.height||!r0)return null;
+  // What has to stay visible: the house on screen without the lens (a room view fills the band: then the band itself).
+  let src=r0;const m=window.View3D?.presentationModelRect,L=lens||[0,0,1,1];
+  if(m){const u=[L[0]+m[0]*L[2],L[1]+m[1]*L[3],L[0]+m[2]*L[2],L[1]+m[3]*L[3]],c=[Math.max(u[0],r0[0]),Math.max(u[1],r0[1]),Math.min(u[2],r0[2]),Math.min(u[3],r0[3])];
+   if(c[2]-c[0]>.05&&c[3]-c[1]>.05)src=c;}
+  const scale=k=>Math.min((k[2]-k[0])/(src[2]-src[0]),(k[3]-k[1])/(src[3]-src[1]));
+  const meets=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+  let r=r0.slice(),hit=false;
+  for(const panel of openPanels()){
+   const q=panel.getBoundingClientRect();if(!q.width||!q.height)continue;
+   const gx=10/stage.width,gy=10/stage.height;
+   const box=[(q.left-stage.left)/stage.width-gx,(q.top-stage.top)/stage.height-gy,(q.right-stage.left)/stage.width+gx,(q.bottom-stage.top)/stage.height+gy];
+   if(!meets(box,r))continue;hit=hit||meets(box,src);
+   // Of the four free sides, the one where the house can be drawn largest.
+   r=[[r[0],r[1],Math.max(r[0],box[0]),r[3]],[Math.min(r[2],box[2]),r[1],r[2],r[3]],[r[0],r[1],r[2],Math.max(r[1],box[1])],[r[0],Math.min(r[3],box[3]),r[2],r[3]]].reduce((a,b)=>scale(b)>scale(a)?b:a);
+  }
+  if(!hit)return null;
+  const px=(r[2]-r[0])*.03,py=(r[3]-r[1])*.03;r=[r[0]+px,r[1]+py,r[2]-px,r[3]-py];
+  let k=Math.min(1,scale(r));if(!(k>.05))return null;
+  const cx0=(src[0]+src[2])/2,cy0=(src[1]+src[3])/2,cx1=(r[0]+r[2])/2,cy1=(r[1]+r[3])/2;
+  // The open panels never cover more than 3 % of the house. Zooming out shrinks the whole house (a room view only shows
+  // part of it), so a tall panel can end up over more of it than without the lens: then the house is drawn larger, up to
+  // its usual size; if even then the panels cover too much of it (a small phone), it is drawn smaller, until it clears
+  // them (at most 1 % under them).
+  if(m){const house=[L[0]+m[0]*L[2],L[1]+m[1]*L[3],L[0]+m[2]*L[2],L[1]+m[3]*L[3]],boxes=openPanels().map(panel=>{const q=panel.getBoundingClientRect();
+    return [(q.left-stage.left)/stage.width,(q.top-stage.top)/stage.height,(q.right-stage.left)/stage.width,(q.bottom-stage.top)/stage.height];}).filter(b=>b[2]>b[0]&&b[3]>b[1]);
+   const covered=k=>{const ox=cx0-cx1/k,oy=cy0-cy1/k,h=[(house[0]-ox)*k,(house[1]-oy)*k,(house[2]-ox)*k,(house[3]-oy)*k],area=(h[2]-h[0])*(h[3]-h[1]);
+    return area>0?boxes.reduce((s,b)=>s+Math.max(0,Math.min(h[2],b[2])-Math.max(h[0],b[0]))*Math.max(0,Math.min(h[3],b[3])-Math.max(h[1],b[1])),0)/area:0;};
+   let best=k,least=covered(k);
+   for(let q=k+.02;least>.03&&q<1.02;q+=.02){const v=covered(Math.min(1,q));if(v<least||v<=.03){least=v;best=Math.min(1,q);}}
+   for(let q=k-.02;least>.01&&q>=.1;q-=.02){const v=covered(q);if(v<least||v<=.01){least=v;best=q;}}
+   k=best;}
+  return [cx0-cx1/k,cy0-cy1/k,1/k,1/k];
+ }
+ function updateLens(settle=0){
+  const V=window.View3D;
+  if(!V?.setPresentationLens){cancelAnimationFrame(lensFrame);lensGoal=null;return;}
+  const target=lensTarget(),from=lens||[0,0,1,1],to=target||[0,0,1,1];
+  // A new measurement that lands on the destination of the transition in progress (the panel's own size notification,
+  // measured one frame later) lets it finish: starting it again would only delay the house reaching its place.
+  if(lensGoal&&to.every((v,i)=>Math.abs(v-lensGoal[i])<1e-4))return;
+  cancelAnimationFrame(lensFrame);lensGoal=null;
+  const apply=v=>{lens=v;try{V.setPresentationLens(v);}catch{}};
+  // Once in place, the framing is checked again with the house as it is now drawn (the panel or the camera may still have
+  // been settling when the target was chosen), at most twice.
+  const settled=()=>{if(settle>=2)return;lensFrame=requestAnimationFrame(()=>{const again=lensTarget(),a=again||[0,0,1,1],b=target||[0,0,1,1];
+   if(a.some((v,i)=>Math.abs(v-b[i])>.01))updateLens(settle+1);});};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||from.every((v,i)=>Math.abs(v-to[i])<1e-4)){apply(target);settled();return;}
+  const t0=performance.now();lensGoal=to;
+  const step=now=>{const k=Math.min(1,(now-t0)/220),e=1-Math.pow(1-k,3);
+   if(k<1){apply(from.map((v,i)=>v+(to[i]-v)*e));lensFrame=requestAnimationFrame(step);}else{lensGoal=null;apply(target);settled();}};
+  lensFrame=requestAnimationFrame(step);
+ }
+ addEventListener('pointerdown',e=>{if(!active)return;const t=e.target;
+  if(menu&&!stopMenu.contains(t)&&!body.contains(t)&&!picker.contains(t)&&!moreButton.contains(t)&&!t?.closest?.('dialog,#assistantPanel,.assistant-panel'))setMenu(null,{focus:false});
+  if(overlay.dataset.layers==='open'&&!layersPanel()?.contains(t)&&!layersButton.contains(t))toggleLayers(false,{focus:false});},true);
+ // Keyboard: moving the focus out of an open menu (Tab to the bar, the header…) closes it, as a tap outside does.
+ addEventListener('focusin',e=>{if(!active)return;const t=e.target;if(t?.closest?.('dialog,#assistantPanel,.assistant-panel'))return;
+  if(menu&&!stopMenu.contains(t)&&!body.contains(t)&&!picker.contains(t)&&!moreButton.contains(t))setMenu(null,{focus:false});
+  if(overlay.dataset.layers==='open'&&!layersPanel()?.contains(t)&&!layersButton.contains(t))toggleLayers(false,{focus:false});});
+ // ---- Video (js/tour-video-ui.js): preview and recording are told apart at a glance in the bar.
+ let video={state:'',fraction:0,stop:null};
+ function stopVideoPreview(){const TV=window.FloorPlanTourVideo;if(!TV?.previewing)return;previewStop.disabled=true;
+  Promise.resolve(TV.stopPreview?.({reopen:false})).finally(()=>{previewStop.disabled=false;const v=document.getElementById('presentationVideo');(shown(v)?v:picker).focus({preventScroll:true});});}
+ function drawVideo(){
+  const state=video.state==='preview'||video.state==='recording'?video.state:'';
+  if(state)setMenu(null,{focus:false});
+  if((overlay.dataset.video||'')!==state){if(state)overlay.dataset.video=state;else delete overlay.dataset.video;}
+  previewInfo.hidden=!state;previewStop.hidden=state!=='preview';
+  const n=plan?.stops.length||0,i=Math.max(0,plan?.stops.findIndex(s=>s.id===video.stop)??-1),pct=Math.round(Math.min(1,Math.max(0,video.fraction||0))*100);
+  previewText.textContent=state==='preview'?tx(`Vista previa · ${i+1} de ${n}`,`Preview · ${i+1} of ${n}`):state==='recording'?(video.fraction>0?tx(`Grabando vídeo… ${pct} %`,`Recording video… ${pct} %`):tx('Grabando vídeo…','Recording video…')):'';
+  previewFill.style.width=pct+'%';previewStop.textContent=tx('Detener vista previa','Stop preview');
+  const returning=!state&&primary.contains(document.activeElement)&&document.activeElement===previewStop;if(returning)picker.focus({preventScroll:true});
+ }
+ addEventListener('floorplan-tour-video-state',e=>{video={...video,...(e.detail||{})};if(!video.state)video={state:'',fraction:0,stop:null};drawVideo();});
+ // The bar's height decides the free region of the camera and where the menus open: measured, never assumed.
+ // The ResizeObserver callback only SCHEDULES the measurement for the next frame (one per frame), as in js/app-shell.js
+ // (A0 residual #273): writing the variables inside the delivery resizes observed elements in the same frame, which
+ // WebKit reports as «ResizeObserver loop completed with undelivered notifications». A value that has not changed is
+ // not written again, so the frame that applies it does not trigger another delivery.
+ const root=document.documentElement;let sizesFrame=0;
+ const setVar=(name,value)=>{if(overlay.style.getPropertyValue(name)!==value)overlay.style.setProperty(name,value);if(root.style.getPropertyValue(name)!==value)root.style.setProperty(name,value);};
+ function measureBars(){sizesFrame=0;setVar('--pres-head',Math.round(top.getBoundingClientRect().height)+'px');/* the notification (#toast) sits under the header */
+  setVar('--pres-dock',Math.round(dock.getBoundingClientRect().height)+'px');/* «Capas» (#territoryLayers) sits above the bar */
+  if(lens||openPanels().length)updateLens();}
+ const sizes=new ResizeObserver(()=>{if(!sizesFrame)sizesFrame=requestAnimationFrame(measureBars);});
+ sizes.observe(top);sizes.observe(dock);sizes.observe(body);sizes.observe(stopMenu);
  let plan=null,entry=null,sceneState=null,index=0,epoch=0,movement=0,resizeSettle=null,active=false,pendingStart=null,returnFocus=null,stopping=false,visited=new Set();
  // Focus goes back to the control that opened the presentation; if the guide has since moved the entry (one
  // presentation entry at a time), to the presentation entry that is visible now, never to an unrelated control.
@@ -152,7 +310,7 @@
  const clearFacadeMarks=()=>mapSvg.querySelectorAll('.presentation-minimap-facade,.presentation-minimap-facade-look').forEach(n=>n.remove());
  function renderMinimap(){
   map.hidden=!active||!sourceCurrent();if(map.hidden){clearFacadeMarks();return;}
-  mapToggle.textContent=tx(mapOpen?'Ocultar plano':'Mostrar plano',mapOpen?'Hide map':'Show map',mapOpen?'隐藏平面图':'显示平面图');
+  mapToggle.textContent=tx('Plano','Plan');mapToggle.setAttribute('aria-label',tx(mapOpen?'Plegar el plano':'Desplegar el plano',mapOpen?'Fold the plan':'Unfold the plan'));
   mapToggle.setAttribute('aria-expanded',String(mapOpen));mapPanel.hidden=!mapOpen;
   if(!mapOpen)return;
   // Section → Spatial Visit V1: during the visit the map names its destination (not the overview it started from).
@@ -196,12 +354,16 @@
    svgEl('path',mapSvg,{d:`M ${x-dx*length/2} ${y-dy*length/2} L ${x+dx*length/2} ${y+dy*length/2} M ${x+dx*length/2} ${y+dy*length/2} L ${x+dx*length/2-dx*half-dy*half} ${y+dy*length/2-dy*half+dx*half} M ${x+dx*length/2} ${y+dy*length/2} L ${x+dx*length/2-dx*half+dy*half} ${y+dy*length/2-dy*half-dx*half}`,class:'presentation-minimap-heading','data-heading-x':dx,'data-heading-y':dy});
   }
  }
- // Screen area not covered by the card, as stage fractions; room stops are framed inside it.
+ // Screen area left free between the header and the bottom bar, as stage fractions; the stops are framed inside it.
  function viewRegion(){
-  const stage=document.querySelector('#stage')?.getBoundingClientRect(),box=card.getBoundingClientRect();
-  if(!stage?.width||!stage.height||!box.width||!box.height)return null;
-  const l=(box.left-stage.left)/stage.width,r=(box.right-stage.left)/stage.width,t=(box.top-stage.top)/stage.height,b=(box.bottom-stage.top)/stage.height;
-  return [[0,0,l,1],[r,0,1,1],[0,0,1,t],[0,b,1,1]].map(x=>x.map(v=>Math.min(1,Math.max(0,v)))).sort((x,y)=>(y[2]-y[0])*(y[3]-y[1])-(x[2]-x[0])*(x[3]-x[1]))[0];
+  const stage=document.querySelector('#stage')?.getBoundingClientRect();
+  if(!stage?.width||!stage.height)return null;
+  const h=top.getBoundingClientRect(),d=dock.getBoundingClientRect(),clamp=v=>Math.min(1,Math.max(0,v));
+  // The row of chosen scenes («Ver sección dinámica», «Dibujo vivo»…) does not move the framing: turning a scene on
+  // leaves the same view (§14.38); its compact chips sit over the lower margin of the framed region.
+  const a=actionsRow.getBoundingClientRect(),n=nav.getBoundingClientRect(),scenes=a.height&&n.height?Math.max(0,n.top-a.top):0;
+  const t=h.height?clamp((h.bottom-stage.top)/stage.height):0,b=d.height?clamp((d.top+scenes-stage.top)/stage.height):1;
+  return b-t>.2?[0,t,1,b]:null;
  }
  function sourceCurrent(){
   if(!plan)return false;
@@ -261,7 +423,7 @@
   shareButton.disabled=!captureReady();shareButton.textContent=tx('Compartir imagen','Share image','分享图片');
   const busy=window.View3D?.lifecycleMetrics;
   batchButton.disabled=!captureReady()||!!busy?.pendingAssets||!!busy?.animating||!!busy?.flying;
-  batchButton.textContent=tx('Vistas + proyecto ZIP','Views + project ZIP','视图 + 项目 ZIP');
+  batchButton.textContent=tx('Descargar vistas y proyecto editable (ZIP)','Download views and editable project (ZIP)');
   batchButton.title=tx('PNG estáticos de las vistas y proyecto editable para reimportar; no es una escena 3D interactiva.','Static PNG views and an editable project to reimport; this is not an interactive 3D scene.','静态 PNG 视图及可重新导入的可编辑项目；不是交互式 3D 场景。');
   cancelBatchButton.textContent=tx('Cancelar lote','Cancel batch','取消批量');
   if(!active)return;
@@ -520,6 +682,8 @@
   const token=epoch,roomId=plan.stops[index].roomId;
   // The card collapses to title, exit and route status while walking, so the walk is framed for (almost) the
   // whole stage instead of turning toward the strip beside a full card. It expands again when the route ends.
+  // «Más» (where the route starts) closes: the walk is seen whole; its status stays in the bar.
+  setMenu(null);
   overlay.dataset.route='true';routeStatus.hidden=false;routeStatus.textContent='';
   const stageBox=document.querySelector('#stage')?.getBoundingClientRect(),cardBox=card.getBoundingClientRect(),corner=stageBox?.width&&cardBox.width*cardBox.height<.2*stageBox.width*stageBox.height;
   try{const pending=View3D.presentationRoute(roomId,matchMedia('(prefers-reduced-motion: reduce)').matches,{region:corner?null:viewRegion()});const info=View3D.presentationRouteInfo;
@@ -682,7 +846,7 @@
  // starts from (descent)}. Entering a scene ends the previous narrative and begins the next on the same scene graph.
  function storyControls(){
   if(storyUi)return storyUi;
-  const panel=el('div',undefined,null,'presentation-story');panel.id='presentationStory';panel.setAttribute('role','group');panel.hidden=true;card.insertBefore(panel,body);
+  const panel=el('div',undefined,null,'presentation-story');panel.id='presentationStory';panel.setAttribute('role','group');panel.hidden=true;dock.append(panel); // last in the bar, anchored to the bottom: the navigation hiding while it plays never moves it
   const counter=el('p',undefined,panel,'presentation-story-counter');counter.id='presentationStoryCounter';counter.hidden=true;
   const caption=el('p',undefined,panel,'presentation-story-caption');caption.id='presentationStoryCaption';caption.setAttribute('aria-live','polite');
   const slider=el('input',undefined,panel,'presentation-story-slider');slider.type='range';slider.min='0';slider.max='100';slider.step='1';slider.id='presentationStorySlider';
@@ -701,7 +865,10 @@
   const nextButton=button('',row,()=>{const run=story;if(!run)return;playStory(nextStart(run));});nextButton.id='presentationStoryNext';nextButton.hidden=true;
   // Section → Spatial Visit V1: on arrival, hand over to «Recorrer» at the same pose, or go back to the section.
   // Arrival actions get their own row under the transport, so they never reflow it.
-  const arrival=el('div',undefined,panel,'presentation-story-arrival');arrival.id='presentationStoryArrival';arrival.hidden=true;
+  // Above the transport row, and reserved (empty, invisible) from the start of any story that ends in a visit: the bar
+  // keeps its height when the buttons appear, so neither ◀ ▶ ▷ nor the slider and the caption move at the arrival.
+  const arrival=el('div',undefined,null,'presentation-story-arrival');arrival.id='presentationStoryArrival';arrival.hidden=true;panel.insertBefore(arrival,row);
+  const ghost=el('span',undefined,arrival,'btn presentation-story-arrival-ghost');ghost.setAttribute('aria-hidden','true');ghost.textContent='\u00a0';
   const visitWalk=button('',arrival,()=>walkFromVisit());visitWalk.id='presentationVisitWalk';visitWalk.hidden=true;visitWalk.classList.add('primary');
   const visitSection=button('',arrival,()=>backToSection());visitSection.id='presentationVisitSection';visitSection.hidden=true;
   const replay=button('',scenesGroup,()=>{openStory(epoch,[{kind:'plan-reveal',stop:index}],{from:1,to:0});});replay.id='presentationStoryReplay';replay.hidden=true;
@@ -717,7 +884,7 @@
   // Hybrid V2: replay «Dibujo vivo» from an overview of the presentation.
   let living=null;if(livingEnabled){living=button('',scenesGroup,()=>{if(livingAt(plan?.stops[index]))openStory(epoch,[{kind:'living-drawing',stop:index}],{from:0,to:reducedMotion()?null:1});});living.id='presentationLivingPlay';living.hidden=true;scenesGroup.prepend(living);}
   // While the story plays the body keeps only this line: the stops and tools come back on pause, in the same place.
-  const hint=el('p',undefined,null,'presentation-playing-hint');hint.id='presentationPlayingHint';body.prepend(hint);
+  const hint=el('p',undefined,null,'presentation-playing-hint');hint.id='presentationPlayingHint';notes.prepend(hint);
   [panel,counter,caption,slider,planButton,play,nextButton,replay,enter,full,section,elevation,axon,visitWalk,visitSection,living,hint].forEach(quiet);
   storyUi={panel,counter,caption,slider,planButton,play,nextButton,replay,enter,full,section,elevation,axon,visitWalk,visitSection,arrival,living,hint};return storyUi;
  }
@@ -817,7 +984,7 @@
   // bring the stops and tools back in the body, below the player, without moving it.
   const ui=story.playing?'playing':story.P>=1?'end':'paused';if(overlay.dataset.story!==ui)overlay.dataset.story=ui;
   u.hint.textContent=tx('Pausa la historia para ver las vistas y las herramientas.','Pause the story to see the views and tools.','暂停故事以查看视图和工具。');
-  u.arrival.hidden=u.visitWalk.hidden&&u.visitSection.hidden;
+  {const empty=u.visitWalk.hidden&&u.visitSection.hidden,reserve=story.scenes.some(x=>x.kind==='room-visit');u.arrival.hidden=empty&&!reserve;u.arrival.classList.toggle('is-reserved',empty&&reserve);}
   // The header names what is on screen: the room once a descent or a visit has entered it (it used to keep saying
   // «Vista general» inside the room).
   storyTitle();
@@ -880,6 +1047,8 @@
    u.nextButton.textContent=tx('Escena siguiente →','Next scene →','下一幕 →');u.nextButton.disabled=story.playing||story.busy||story.P>=1;
    u.play.textContent=story.playing?tx('Pausa','Pause','暂停'):story.P>=1?tx('Continuar presentación','Continue presentation','继续展示'):story.P<=0?tx('Reproducir historia','Play the story','播放故事'):tx('Seguir','Resume','继续');}
   else{u.slider.max='100';u.slider.value=String(Math.round(p*100));}
+  // Narrow screens show ◀ ▷ as arrows (css/presentation-panel.css): their names stay as the tooltip.
+  u.planButton.title=u.nextButton.hidden?'':u.planButton.textContent;u.nextButton.title=u.nextButton.hidden?'':u.nextButton.textContent;
   u.slider.setAttribute('aria-valuetext',`${Math.round(story.P*100)} % · ${caption}`);
   u.panel.dataset.scene=sc.kind;
   if(sc.kind==='section-open'||sc.kind==='elevation-open'||sc.kind==='room-visit'||u.panel.dataset.sectionMap)renderMinimap();
@@ -891,11 +1060,16 @@
   if(activeLevelId()!==levelId){window.View3D?.presentationStoryEnd?.({keepPose:true});await showLevel(levelId);}
   if(story!==run||!active)return false;
   const saved=story;story=null;
+  // Start and end poses are presentation stops: they are framed in the same region as the stops (player hidden), so
+  // p = 0 / p = 1 are exactly those stops.
   index=sceneEnd(sc);draw();const region=viewRegion();
   let fromRegion=null;if(sc.kind==='room-descent'||sc.kind==='room-visit'){index=sc.from;draw();fromRegion=viewRegion();}
-  index=sceneHome(sc);story=saved;story.i=i;draw();
+  index=sceneHome(sc);story=saved;story.i=i;draw();const startRegion=viewRegion();
+  // Poses inside a scene (the frontal façade) play with the player in the bottom bar: framed in the band left above it.
+  if(storyUi){storyUi.panel.hidden=false;if(!('story' in overlay.dataset))overlay.dataset.story='paused';}
+  const sceneRegion=viewRegion()||region;
   if(run.failed?.has(i)){View3D.presentationStoryEnd?.({keepPose:true});await View3D.presentationGo(plan.stops[index],true,{region:viewRegion()});return story===run;}
-  try{View3D.presentationStoryBegin(plan.stops[sc.stop],{region,startRegion:viewRegion(),...((sc.kind==='room-descent'||sc.kind==='room-visit')&&(run.scenes.length>1||sc.kind==='room-visit')?{fromStop:plan.stops[sc.from],fromRegion}:{}),...(sc.kind==='section-open'&&sectionAxis?{sectionAxis}:{}),...(sc.kind==='elevation-open'?{elevation:elevationView()}:{}),...(isAxonKind(sc.kind)?{axon:axonView(sc.kind)}:{}),...(sc.kind==='living-drawing'?{living:livingView(sc.stop)}:{})},sc.kind);}
+  try{View3D.presentationStoryBegin(plan.stops[sc.stop],{region,startRegion,...((sc.kind==='room-descent'||sc.kind==='room-visit')&&(run.scenes.length>1||sc.kind==='room-visit')?{fromStop:plan.stops[sc.from],fromRegion}:{}),...(sc.kind==='section-open'&&sectionAxis?{sectionAxis}:{}),...(sc.kind==='elevation-open'?{elevation:elevationView(),sceneRegion}:{}),...(isAxonKind(sc.kind)?{axon:axonView(sc.kind)}:{}),...(sc.kind==='living-drawing'?{living:livingView(sc.stop)}:{})},sc.kind);}
   catch(error){if(!frozenTemplate)throw error;return templateSceneFailure(run,sc,error);}
   sc.ms=View3D.presentationStoryInfo?.info?.playMs||FloorPlanPresentationStory.SCENE_MS[sc.kind];
   return true;
@@ -908,7 +1082,7 @@
   const target=sc.target||{levelId:plan.stops[sc.stop]?.levelId??null};
   if(!templateFailures.some(f=>f.capability===capability&&f.target?.levelId===target.levelId))templateFailures.push({capability,target,reason:'adapter-failed'});
   const result=Templates.runtimeFailure(frozenTemplate,templateFailures);(run.failed||(run.failed=new Set())).add(run.i);
-  if(!templateRuntimeNote){templateRuntimeNote=el('p',undefined,body,'presentation-warning');templateRuntimeNote.id='presentationTemplateRuntimeWarning';templateRuntimeNote.setAttribute('role','alert');}
+  if(!templateRuntimeNote){templateRuntimeNote=el('p',undefined,notes,'presentation-warning');templateRuntimeNote.id='presentationTemplateRuntimeWarning';templateRuntimeNote.setAttribute('role','alert');}
   templateRuntimeNote.textContent=result.warnings.map(w=>FloorPlanPresentationTemplatesUI.warningText(w,templateSnapshot)).join(' ');
   if(result.action==='close'){pauseStory();toast(templateRuntimeNote.textContent,6000);setTimeout(()=>stop(),0);return false;}
   const home=plan.stops.findIndex(s=>s.kind==='overview'&&(s.levelId??null)===activeLevelId());
@@ -984,8 +1158,14 @@
  function draw(){
   territoryButton.hidden=!(window.FloorPlanBuildingUI?.site||app.project.site)?.buildingPlacement;
   headerButton.textContent=tx('Presentar mi vivienda','Present my home','展示我的住宅');
-  closeButton.textContent=tx('Volver a editar','Return to editor','返回编辑');
-  tools.setAttribute('aria-label',tx('Herramientas de la presentación','Presentation tools','演示工具'));scenesGroup.setAttribute('aria-label',tx('Escenas de la presentación','Presentation scenes','展示场景'));previous.textContent=tx('← Anterior','← Previous','← 上一个');next.textContent=tx('Siguiente →','Next →','下一个 →');
+  closeButton.textContent=tx('Volver a editar','Return to editor');
+  kicker.textContent=tx('Presentación 3D','3D presentation');layersButton.textContent=tx('Capas','Layers');moreButton.textContent=tx('Más','More');
+  layersButton.hidden=!layersPanel();moreTitle.textContent=tx('Más opciones de esta vista','More options for this view');
+  adjustHead.textContent=tx('Ajustar vista','Adjust view');imageHead.textContent=tx('Imagen y observación de esta vista','Image and observation of this view');workHead.textContent=tx('Material de trabajo','Working files');
+  tools.setAttribute('aria-label',tx('Herramientas de la presentación','Presentation tools'));scenesGroup.setAttribute('aria-label',tx('Escenas de la presentación','Presentation scenes'));
+  previous.textContent='‹';next.textContent='›';previous.setAttribute('aria-label',tx('Vista anterior','Previous view'));next.setAttribute('aria-label',tx('Vista siguiente','Next view'));
+  stopMenu.setAttribute('aria-label',tx('Vistas de la presentación','Presentation views'));dock.setAttribute('aria-label',tx('Barra de la presentación','Presentation bar'));
+  document.querySelector('#stage')?.toggleAttribute('data-presenting',active&&!overlay.hidden);drawVideo();
   materialButton.textContent=window.View3D?.surfaceQuality==='enhanced'?tx('Material: detalle','Material: detail','材质：细节'):tx('Material: básico','Material: basic','材质：基础');
   materialButton.setAttribute('aria-pressed',String(window.View3D?.surfaceQuality==='enhanced'));
   materialButton.disabled=batchActive||window.View3D?.presentationRouteInfo?.status==='running';
@@ -1014,6 +1194,11 @@
    levelLine.classList.toggle('changed',changed);levelLine.dataset.level=stop.levelId;
   }
   status.textContent=tx(`Vista ${index+1} de ${plan.stops.length}`,`View ${index+1} of ${plan.stops.length}`,`视图 ${index+1} / ${plan.stops.length}`);
+  // The selector: the active view and ONE counter; the list names the level in a building.
+  // In portrait the header has no room for the level: the selector names it under the view (css/presentation-panel.css).
+  pickerLevel.hidden=!isBuildingPlan();pickerLevel.textContent=isBuildingPlan()?stop.levelName||'':'';
+  pickerName.textContent=title.textContent;pickerCount.textContent=tx(`${index+1} de ${plan.stops.length}`,`${index+1} of ${plan.stops.length}`);
+  picker.setAttribute('aria-label',tx(`Elegir vista: ${title.textContent}, ${index+1} de ${plan.stops.length}${isBuildingPlan()?` · ${stop.levelName}`:''}`,`Choose view: ${title.textContent}, ${index+1} of ${plan.stops.length}${isBuildingPlan()?` · ${stop.levelName}`:''}`));picker.disabled=batchActive;
   progress.textContent=tx(`Recorrido: ${visited.size} de ${plan.stops.length} vistas visitadas`,`Tour: ${visited.size} of ${plan.stops.length} views visited`,`参观：已访问 ${visited.size} / ${plan.stops.length} 个视图`);
   const framed=stop.kind==='room'?window.View3D?.presentationFrameInfo:null,section=framed?.roomId===stop.roomId&&framed.section;
   info.textContent=stop.kind==='room'?tx(`Superficie aproximada ${stop.areaM2.toFixed(2)} m² · medidas orientativas`,`Approximate area ${stop.areaM2.toFixed(2)} m² · indicative dimensions`,`约 ${stop.areaM2.toFixed(2)} 平方米 · 仅供参考`):
@@ -1029,29 +1214,19 @@
    // Building: a level heading before the first view of each level; equal room names stay apart by level.
    if(isBuildingPlan()&&(i===0||plan.stops[i-1].levelId!==item.levelId)){const head=el('span',item.levelName,stops,'presentation-stops-level');head.dataset.level=item.levelId;}
    const text=item.kind==='room'?roomName(item.roomId,item.levelId):tx('Vista general','Overview','总览');
-   const b=button(text,stops,()=>go(i));b.classList.toggle('on',i===index);b.disabled=batchActive;b.setAttribute('aria-current',i===index?'step':'false');
+   const b=button(text,stops,()=>{setMenu(null);go(i);});b.classList.toggle('on',i===index);b.disabled=batchActive;b.setAttribute('aria-current',i===index?'step':'false');
    if(isBuildingPlan()){b.dataset.level=item.levelId;b.setAttribute('aria-label',`${text} · ${item.levelName}`);}
   });
-  // At the last (first) view «Siguiente» («Anterior») is disabled and the stop buttons are new: the focus goes to the
-  // other arrow or to the active stop, never to the page, so the keyboard keeps its place in the presentation.
-  // During a batch every control is disabled on purpose and the batch owns the focus: nothing moves then.
+  // At the last (first) view «›» («‹») is disabled: the focus goes to the other arrow or to the selector, never to the
+  // page, so the keyboard keeps its place in the presentation. During a batch every control is disabled on purpose and
+  // the batch owns the focus: nothing moves then.
   if(!batchActive&&((focused===next&&next.disabled)||(focused===previous&&previous.disabled)||(focusOnStop&&!stops.contains(document.activeElement)))){
    const other=focused===next?previous:focused===previous?next:null,active=stops.querySelectorAll('button')[index];
-   (other&&!other.disabled?other:active&&!active.disabled?active:closeButton).focus({preventScroll:true});
+   (other&&!other.disabled?other:menu==='stops'&&active&&!active.disabled?active:picker.disabled?closeButton:picker).focus({preventScroll:true});
   }
-  // Single-row stops scroll sideways to the active one; scrollIntoView would also scroll the card vertically
-  // and push its close button out of the viewport.
-  const current=stops.querySelectorAll('button')[index];
-  if(current&&matchMedia('(max-height: 500px), (max-width: 600px)').matches){
-   if(stops.scrollWidth>stops.clientWidth){const left=current.getBoundingClientRect().left-stops.getBoundingClientRect().left+stops.scrollLeft,right=left+current.offsetWidth;if(left<stops.scrollLeft)stops.scrollLeft=left;else if(right>stops.scrollLeft+stops.clientWidth)stops.scrollLeft=right-stops.clientWidth;}
-   // A short card scrolls its body (the header never moves): bring the stops row into it.
-   // Kept in view as the body content changes, but never during a batch, whose controls must stay put.
-   if(!batchActive&&matchMedia('(max-height: 500px)').matches&&body.scrollHeight>body.clientHeight){const c=body.getBoundingClientRect(),r=stops.getBoundingClientRect();if(r.bottom>c.bottom)body.scrollTop+=r.bottom-c.bottom+4;}
-  }else if(current&&!batchActive&&body.scrollHeight>body.clientHeight){
-   // Desktop card: the professional's tools stack above the stops and can make the body taller than the card.
-   // The active stop stays in view by scrolling the body only (the header and «Volver a editar» never move).
-   const c=body.getBoundingClientRect(),r=current.getBoundingClientRect();if(r.bottom>c.bottom)body.scrollTop+=r.bottom-c.bottom+4;else if(r.top<c.top)body.scrollTop-=c.top-r.top+4;
-  }
+  if(menuFocusPending&&menu==='stops'&&!batchActive){const a=stops.querySelectorAll('button')[index],f=document.activeElement;
+   if(a&&!a.disabled){if(!f||f===document.body||f===picker)a.focus({preventScroll:true});menuFocusPending=false;}}
+  if(menu==='stops')stops.querySelectorAll('button')[index]?.scrollIntoView({block:'nearest',inline:'nearest'});
   if(active&&overlay.dataset.moving!=='true')renderMinimap();
  }
  // «Del plano a la vivienda»: what came from the plan, what was drawn in Rubik and what the client will see, read from
@@ -1240,7 +1415,11 @@
    if(frozenTemplate||sectionEnabled||elevationEnabled||axonEnabled||livingEnabled)storyControls();
    if(frozenTemplate&&fullStory().length)await openStory(token,fullStory(),{from:0,to:reducedMotion()?null:1});
    else if(livingEnabled&&livingAt(plan.stops[0]))await openStory(token,[{kind:'living-drawing',stop:0}],{from:0,to:reducedMotion()?null:1});
-   else if(storyEnabled&&plan.stops[0]?.kind==='overview')await openStory(token,[{kind:'plan-reveal',stop:0}],{from:0,to:reducedMotion()?null:1});else await go(0,token);closeButton.focus();
+   else if(storyEnabled&&plan.stops[0]?.kind==='overview')await openStory(token,[{kind:'plan-reveal',stop:0}],{from:0,to:reducedMotion()?null:1});else await go(0,token);
+   // The focus goes to «Volver a editar» only if the person has not already taken it: a list of views, «Más» or «Capas»
+   // opened during the opening transition stays open (moving the focus out of it would close it), and so does a
+   // control already focused in the presentation.
+   if(token===epoch&&!menu&&overlay.dataset.layers!=='open'&&!overlay.contains(document.activeElement))closeButton.focus();
   }catch(error){
    if(token===epoch){status.textContent=error.message;info.textContent=tx('El plano permanece disponible.','Your plan remains available.','平面图仍可用。');
     toast(error.message,6000);
@@ -1264,10 +1443,11 @@
  async function stop(fromPop=false){
   if(stopping||(!entry&&!active&&!pendingStart))return;
   stopping=true;
-  const video=window.FloorPlanTourVideo?.leavePresentation?.();
-  if(video)await video;
+  const leaving=window.FloorPlanTourVideo?.leavePresentation?.();
+  if(leaving)await leaving;
   if(walking){walking=null;walkBar.hidden=true;delete overlay.dataset.walking;window.View3D?.presentationWalkEnd?.();}
-  cancelBatch();closeStory();disposeStory();
+  cancelBatch();closeStory();disposeStory();setMenu(null,{focus:false});toggleLayers(false,{focus:false});video={state:'',fraction:0,stop:null};drawVideo();
+  cancelAnimationFrame(lensFrame);lens=null;lensGoal=null;try{window.View3D?.setPresentationLens?.(null);}catch{}
   ++epoch;
   captureButton.disabled=true;
   // A building presentation leaves the editor on the level it started from, before the camera and the entry return.
@@ -1280,7 +1460,7 @@
   active=false;entry=null;sceneState=null;plan=null;visited=new Set();warning.hidden=true;
   document.body.classList.remove('presenting');document.body.classList.add('presentation-exiting');
   if(saved)await app.restorePresentationEntry(saved,three);
-  overlay.hidden=true;map.hidden=true;document.body.classList.remove('presentation-exiting');
+  overlay.hidden=true;map.hidden=true;document.body.classList.remove('presentation-exiting');document.querySelector('#stage')?.removeAttribute('data-presenting');
   // The presentation reports itself closed only once the editor's 3D view has its real size and the camera matches it
   // (the layout rebuild passes through a 0 px stage); then the roof, hidden while presenting, is synced again.
   if(saved?.viewMode==='3d')await window.View3D?.viewportSettled?.();
@@ -1320,7 +1500,21 @@
   if(active&&modalOpen())return;
   // Walking from the visit: the keys belong to the walk (arrows move); Escape first returns to the presentation.
   if(active&&walking){if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();leaveWalk('stop');}return;}
-  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(!window.FloorPlanTourVideo?.cancelPreview?.())stop();return;}
+  // Escape closes what is open first (a menu, the layers), then stops the preview (the exploration bar comes back) and
+  // only then ends the presentation. While the views are being exported, Escape cancels at once (nothing partial is
+  // downloaded), whatever is open; so does a running route (no late camera move).
+  if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();
+   if(batchActive||window.View3D?.presentationRouteInfo?.status==='running'){stop();return;}
+   if(menu){setMenu(null);return;}
+   if(overlay.dataset.layers==='open'){toggleLayers(false);return;}
+   // Recording (its compact card under the header is not modal): Escape cancels it; nothing is kept.
+   if(window.FloorPlanTourVideo?.recording){window.FloorPlanTourVideo.cancelRecording();return;}
+   if(window.FloorPlanTourVideo?.previewing){stopVideoPreview();return;}
+   stop();return;}
+  // The list of views: ↑ ↓ move between its entries (Home/End to the ends); Enter or Space chooses.
+  if(menu==='stops'&&stops.contains(e.target)&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+   e.preventDefault();e.stopImmediatePropagation();const list=[...stops.querySelectorAll('button:not(:disabled)')],k=list.indexOf(e.target);
+   (e.key==='Home'?list[0]:e.key==='End'?list.at(-1):list[Math.min(list.length-1,Math.max(0,k+(e.key==='ArrowDown'?1:-1)))])?.focus({preventScroll:true});return;}
   if(active&&e.target?.matches?.('input,select,textarea'))return;
   if(active&&map.contains(e.target)&&(e.key==='Enter'||e.key===' '))return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
@@ -1335,6 +1529,7 @@
   if(active&&opener?.isConnected&&!opener.disabled&&(!a||a===document.body))opener.focus();},0);},true);
  addEventListener('popstate',()=>{if(entry&&(active||pendingStart))stop(true);});
  addEventListener('resize',()=>{
+  if(active&&(lens||openPanels().length))requestAnimationFrame(()=>updateLens());
   if(!active||!sourceCurrent())return;
   if(batchActive){batchResized=true;cancelBatch();}
   if(story){restartStory();return;}
