@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 21:21 CET
+
+[PR #355](https://github.com/Juanmaes83/floorplan-3d/pull/355) en 06feca8a79aaa9802cbcb78ae69f0a41ee7804b0, árbol 73a77183b2a990698be00d020344f445365dc112. 35/35 flujos correctos. Verificación paginada de 124 comprobaciones correctas, incluido el histórico táctil, y una omitida por diseño (full-regression de ci-impact solo programada o manual). Vercel SUCCESS. PR borrador sin conflictos sobre master 523982e2. Pendiente autorización de SHA para fusión. No incluye el laboratorio P7 ni modifica Producción.
+
+[P7 recuperación en Chrome](https://github.com/Juanmaes83/floorplan-3d/commit/6dfb44b8ffc127fbda436358c804f32ddd01ba5c), codex/p7-original-1212, árbol d186ad0b355167bd1ee577d71f4149100cd74e9c sobre 029ad086. Se interrumpió la quinta confirmación, se cerró la página y se recuperó la subida en otra a 390 px con la misma identidad. Archivo equivocado rechazado. 12 partes sin duplicados, vídeo idéntico y 43/43 en local. Ver labs/salon360/README.md. Siguiente paso independiente, probar la página de descarga del cliente en navegador móvil, integridad y retirada. Servidor en memoria y sesiones de prueba, sin activar servicios ni modificar P7 público.
+
 ### Continuidad · 12/12/2026 · 20:51 CET
 
 #355 en 06feca8a, 32/35 flujos correctos y tres en curso. El trabajo individual historical (nav3d-empezar-aqui) ya pasó. Esperar al resto sin duplicar. #354 fusionada y master 523982e2 sin cambios.
