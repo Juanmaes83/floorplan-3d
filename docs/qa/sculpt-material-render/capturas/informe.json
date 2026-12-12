@@ -1,0 +1,106 @@
+{
+  "revision": "89c46e592a0b06bce2e446de2103ff667a32167fadc47463563a190003ce103f",
+  "color100": "#ffffff",
+  "camera": {
+    "position": [
+      5.120963,
+      13.997299,
+      8.36424
+    ],
+    "quaternion": [
+      -0.444307,
+      0.240617,
+      0.125211,
+      0.853825
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "fovDeg": 45,
+    "aspect": 1.236364,
+    "source": "viewer"
+  },
+  "light": {
+    "mode": "day",
+    "hour": 10,
+    "exposure": 1.05,
+    "sun": {
+      "direction": [
+        0.300367,
+        0.951793,
+        -0.0622
+      ],
+      "color": "#faf4ed",
+      "intensity": 2.785641
+    },
+    "hemi": {
+      "sky": "#fff8ee",
+      "ground": "#b9a88f",
+      "intensity": 1.1
+    },
+    "background": "#f1f2f2",
+    "lamps": {
+      "on": false,
+      "intensity": 0,
+      "distance": 7,
+      "color": "#ffd9a8"
+    }
+  },
+  "living": "room:rom_living:9",
+  "tileMetres": [
+    1.8,
+    0.36
+  ],
+  "roble": {
+    "glbSha256": "4315993730c6d95833f79c97b2551b35c67c8a2afb2b181af10b56358b020d3d",
+    "glbBytes": 13662696,
+    "mapSha256": "b4c2f64259e0137f7c35eef2726c854d330f9aab00674391a0b646f4abbc3f4c",
+    "render": {
+      "pixels": 22567,
+      "lum": 204.33433661540394,
+      "std": 7.793387877912349,
+      "rgb": [
+        221,
+        203,
+        171
+      ]
+    },
+    "renderSinMapa": {
+      "pixels": 22567,
+      "lum": 231.12822073822528,
+      "std": 0.10375576902153597,
+      "rgb": [
+        232,
+        231,
+        229
+      ]
+    }
+  },
+  "nogal": {
+    "glbSha256": "e761bd9435208a3503c59d99b0cc18c055c81bdbce4632eee5123f00a622d1d3",
+    "glbBytes": 13662696,
+    "mapSha256": "5f927ef6580763788f152249eb4c96b4319dce4e771c243f64a0a521f597235c",
+    "render": {
+      "pixels": 22567,
+      "lum": 148.19833844109016,
+      "std": 7.79208869667097,
+      "rgb": [
+        189,
+        141,
+        97
+      ]
+    },
+    "renderSinMapa": {
+      "pixels": 22567,
+      "lum": 231.12638772542,
+      "std": 0.10541236235048335,
+      "rgb": [
+        232,
+        231,
+        229
+      ]
+    }
+  }
+}
