@@ -1,0 +1,374 @@
+{
+ "format": "rubik-sota.medidas-acceso",
+ "version": "1.0.0",
+ "fecha": "2026-12-09",
+ "banco": "SINTÉTICO (sintetico-urbano.zip del banco de §9; cámara banco/camara-sintetica.json)",
+ "perfil": "revision",
+ "resolucion": [
+  1280,
+  720
+ ],
+ "muestras": 16,
+ "equipo": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "logicalCpus": 4,
+  "ramGb": 15.7,
+  "blender": "5.2.1 LTS",
+  "os": "Linux-6.18.44-fc-v1422-x86_64-with-glibc2.39"
+ },
+ "kit": {
+  "rodajeSha256": "6dcfd94a7d49a94e3efe0870bcc3083728be651d718834dace6182892d998ede",
+  "entornoSha256": "4f0679aa7e88e4c34de9a62b11e30739b38aebd25daf2a8509b803aa2f0dbee0"
+ },
+ "fotogramas": {
+  "60": {
+   "antes": {
+    "segundos": 23.0,
+    "sha256": "f6b1443d2af7d38f1dd1a53bed6a333ae86a5ac4381b16c8a2f4bcea19ae0ee8"
+   },
+   "despues": {
+    "segundos": 33.0,
+    "sha256": "1d11addb8f971573ec4431c43cd3802641ca7b410fd37003331cd0573590095b"
+   },
+   "sobrecosteDespuesPct": 43,
+   "antesFrenteACorte2": {
+    "pxMas8Pct": 0.0,
+    "max": 0
+   },
+   "despuesFrenteACorte2_todo": {
+    "pxMas8Pct": 9.3473,
+    "max": 209
+   },
+   "despuesFrenteACorte2_fueraDeRotulos_y0a450": {
+    "pxMas8Pct": 0.0,
+    "max": 8
+   },
+   "despuesRepetibilidad_primeraFrenteAFinal": {
+    "pxMas8Pct": 0.0,
+    "max": 0
+   }
+  },
+  "200": {
+   "antes": {
+    "segundos": 16.7,
+    "sha256": "606d04baca4ecff388b05e6220e4fbde24c8bae6ab9cd6c8a6c4254c758bff8a"
+   },
+   "despues": {
+    "segundos": 22.4,
+    "sha256": "69099f86cc2521d7ff929a44af218d62080c33b08585f9cc5004550970ecc117"
+   },
+   "sobrecosteDespuesPct": 34,
+   "antesFrenteACorte2": {
+    "pxMas8Pct": 0.0,
+    "max": 0
+   },
+   "despuesFrenteACorte2_todo": {
+    "pxMas8Pct": 9.2663,
+    "max": 218
+   },
+   "despuesFrenteACorte2_fueraDeRotulos_y0a450": {
+    "pxMas8Pct": 0.0,
+    "max": 3
+   },
+   "despuesRepetibilidad_primeraFrenteAFinal": {
+    "pxMas8Pct": 0.0,
+    "max": 0
+   }
+  },
+  "263": {
+   "antes": {
+    "segundos": 23.7,
+    "sha256": "21ce4868611199412eacabf010f5bae28d664fba149d1ed3d54b7c2350187714"
+   },
+   "despues": {
+    "segundos": 29.8,
+    "sha256": "454adf745a827fb5e9f7495217e4ebcf009a00d9e62af9bbb56d23971e238be7"
+   },
+   "sobrecosteDespuesPct": 26,
+   "antesFrenteACorte2": {
+    "pxMas8Pct": 0.0,
+    "max": 0
+   },
+   "despuesFrenteACorte2_todo": {
+    "pxMas8Pct": 9.3123,
+    "max": 210
+   },
+   "despuesFrenteACorte2_fueraDeRotulos_y0a450": {
+    "pxMas8Pct": 0.0,
+    "max": 1
+   },
+   "despuesRepetibilidad_primeraFrenteAFinal": {
+    "pxMas8Pct": 0.0,
+    "max": 0
+   }
+  }
+ },
+ "vistaAcceso": {
+  "estado": "renderizada",
+  "archivo": "revision-acceso.png",
+  "seconds": 31.6,
+  "sha256": "634ef7db8c16fe6e184b20ae6379ad4e855fe6d2087f91ad562fea7865132ed8",
+  "camara": {
+   "loc": [
+    -34.151,
+    4.731,
+    33.194
+   ],
+   "look": [
+    -5.983,
+    12.279,
+    -1.56
+   ],
+   "lens": 24.0,
+   "inclinacion": 50,
+   "giro": 60,
+   "intentos": 6
+  },
+  "visibles": {
+   "puerta": true,
+   "quiebro": true,
+   "acera": true
+  },
+  "puertaZ": 1.0,
+  "muestra": "puerta, senda propuesta, rebaje y 8 m de la acera de la calle elegida; sin rótulos"
+ },
+ "accesoPropuesto": {
+  "estado": "propuesta",
+  "naturaleza": "propuesta visual de RUBIK (inferida, no documentada)",
+  "calle": "Calle Mayor",
+  "motivo": null,
+  "causa": null,
+  "descartes": {
+   "candidatos": 527,
+   "edificio": 526,
+   "cerramiento": 0,
+   "calzada": 0,
+   "sin_acera": 0,
+   "solo_cerramiento": 0
+  },
+  "puerta": [
+   -1.225,
+   -3.475
+  ],
+  "longitud": 29.08,
+  "ancho": 1.2,
+  "rellano": 5.7,
+  "holgura": 0.15,
+  "desplazamiento": 0.2,
+  "acera": [
+   0,
+   -1
+  ],
+  "eje": [
+   [
+    -1.275,
+    -3.675
+   ],
+   [
+    -6.925,
+    -3.675
+   ],
+   [
+    -6.925,
+    19.706
+   ]
+  ],
+  "rebaje": {
+   "punto": [
+    -6.925,
+    21.656
+   ],
+   "ancho": 1.8,
+   "secciones": 3,
+   "cotaBordillo": 0.02
+  }
+ },
+ "variantesKitNuevo": [
+  {
+   "variante": "valido",
+   "objetos": [
+    "RUBIK_vecinos",
+    "RUBIK_calles",
+    "RUBIK_aceras",
+    "RUBIK_senda_acceso"
+   ],
+   "muros": 0,
+   "senda": {
+    "estado": "propuesta",
+    "causa": null,
+    "motivo": null,
+    "longitud": 29.08,
+    "acera": [
+     0,
+     -1
+    ],
+    "rebaje": {
+     "punto": [
+      -6.925,
+      21.656
+     ],
+     "ancho": 1.8,
+     "secciones": 3,
+     "cotaBordillo": 0.02
+    },
+    "eje": [
+     [
+      -1.275,
+      -3.675
+     ],
+     [
+      -6.925,
+      -3.675
+     ],
+     [
+      -6.925,
+      19.706
+     ]
+    ]
+   },
+   "textoInforme": null
+  },
+  {
+   "variante": "sin-acera-junto-a-otra",
+   "objetos": [
+    "RUBIK_vecinos",
+    "RUBIK_calles",
+    "RUBIK_aceras"
+   ],
+   "muros": 0,
+   "senda": {
+    "estado": "omitida",
+    "causa": "calle-sin-acera",
+    "motivo": "la calle elegida («Calle Mayor») no lleva acera en el modelo de RUBIK (clase service); no se dibuja una senda hacia la acera de otra calle",
+    "longitud": null,
+    "acera": null,
+    "rebaje": null,
+    "eje": null
+   },
+   "textoInforme": null
+  },
+  {
+   "variante": "muro",
+   "objetos": [
+    "RUBIK_vecinos",
+    "RUBIK_calles",
+    "RUBIK_aceras",
+    "RUBIK_muros_parcela"
+   ],
+   "muros": 1,
+   "senda": {
+    "estado": "omitida",
+    "causa": "cerramiento",
+    "motivo": "el único recorrido hasta la acera de la calle elegida cruza un muro o valla de parcela sin paso (OpenStreetMap no trae cancelas)",
+    "longitud": null,
+    "acera": null,
+    "rebaje": null,
+    "eje": null
+   },
+   "textoInforme": null
+  }
+ ],
+ "variantesKitBe442d9c": [
+  {
+   "variante": "valido",
+   "objetos": [
+    "RUBIK_vecinos",
+    "RUBIK_calles",
+    "RUBIK_aceras",
+    "RUBIK_senda_acceso"
+   ],
+   "muros": 0,
+   "senda": {
+    "informe": "senda declarada sin estado (kit anterior)",
+    "longitud": 29.08,
+    "vadoDeclarado": [
+     -6.925,
+     21.656
+    ],
+    "eje": [
+     [
+      -1.275,
+      -3.675
+     ],
+     [
+      -6.925,
+      -3.675
+     ],
+     [
+      -6.925,
+      19.706
+     ]
+    ]
+   },
+   "textoInforme": "senda de acceso de 29.1 m y 1.2 m de ancho de la acera a la puerta con vado en el bordillo (trazado inferido de la puerta del modelo y la calle de acceso; no hay dato del camino real) y detalle de césped/grava/hormigón sobre la ortofoto sin cambiar su color medio (tono 0.88 sat., 0.93 valor); vecinos en gris de maqueta"
+  },
+  {
+   "variante": "sin-acera-junto-a-otra",
+   "objetos": [
+    "RUBIK_vecinos",
+    "RUBIK_calles",
+    "RUBIK_aceras",
+    "RUBIK_senda_acceso"
+   ],
+   "muros": 0,
+   "senda": {
+    "informe": "senda declarada sin estado (kit anterior)",
+    "longitud": 29.08,
+    "vadoDeclarado": [
+     -6.925,
+     21.656
+    ],
+    "eje": [
+     [
+      -1.275,
+      -3.675
+     ],
+     [
+      -6.925,
+      -3.675
+     ],
+     [
+      -6.925,
+      19.706
+     ]
+    ]
+   },
+   "textoInforme": "senda de acceso de 29.1 m y 1.2 m de ancho de la acera a la puerta con vado en el bordillo (trazado inferido de la puerta del modelo y la calle de acceso; no hay dato del camino real) y detalle de césped/grava/hormigón sobre la ortofoto sin cambiar su color medio (tono 0.88 sat., 0.93 valor); vecinos en gris de maqueta"
+  },
+  {
+   "variante": "muro",
+   "objetos": [
+    "RUBIK_vecinos",
+    "RUBIK_calles",
+    "RUBIK_aceras",
+    "RUBIK_senda_acceso",
+    "RUBIK_muros_parcela"
+   ],
+   "muros": 1,
+   "senda": {
+    "informe": "senda declarada sin estado (kit anterior)",
+    "longitud": 29.08,
+    "vadoDeclarado": [
+     -6.925,
+     21.656
+    ],
+    "eje": [
+     [
+      -1.275,
+      -3.675
+     ],
+     [
+      -6.925,
+      -3.675
+     ],
+     [
+      -6.925,
+      19.706
+     ]
+    ]
+   },
+   "textoInforme": "senda de acceso de 29.1 m y 1.2 m de ancho de la acera a la puerta con vado en el bordillo (trazado inferido de la puerta del modelo y la calle de acceso; no hay dato del camino real) y detalle de césped/grava/hormigón sobre la ortofoto sin cambiar su color medio (tono 0.88 sat., 0.93 valor); vecinos en gris de maqueta"
+  }
+ ],
+ "nota": "Tiempos de render de Cycles por fotograma (rodaje-report.json › frames › seconds), sin la carga de la escena. Los pares del emplazamiento real están pendientes (§6d)."
+}
