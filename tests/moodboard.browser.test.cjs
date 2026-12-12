@@ -151,3 +151,40 @@ test('360 · proyecto abierto, dos materiales y misma revisión',{timeout:120000
  await p.evaluate(()=>document.getElementById('undo').click());
  assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),initial);
 });
+
+test('360 · coste de la estancia con dos precios revisados, merma y sin IVA',{timeout:90000},async t=>{
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ t.after(()=>p.close());await p.goto(url);await p.click('#welcomeExample');
+ const data=await p.evaluate(()=>{
+   const ui=FloorPlanBudgetUI,B=FloorPlanBudget,{budget}=ui.current();
+   const floors=budget.items.filter(i=>i.id.startsWith('floor:')).slice(0,2);
+   const ids=floors.map(i=>i.quantity.source.ref.materialId);
+   const room='rom_living';
+   const empty=ui.compareFloorCosts(room,ids);
+   floors.forEach((f,i)=>{
+     const item=B.setManualPrice({...f,wastePercent:i?10:5},{unitPrice:i?40:30});
+     budget.items[budget.items.indexOf(f)]=i?item:B.markReviewed(item,{reviewedAt:new Date().toISOString()});
+   });
+   ui.commit(budget);
+   const partial=ui.compareFloorCosts(room,ids);
+   const j=budget.items.findIndex(i=>i.id===floors[1].id);
+   budget.items[j]=B.markReviewed(budget.items[j],{reviewedAt:new Date().toISOString()});
+   ui.commit(budget);
+   const before=JSON.stringify([FloorPlanApp.project,ui.current().budget]);
+   const quote=ui.compareFloorCosts(room,ids);
+   return {ids,empty,partial,quote,area:FloorPlanQuantities.room(FloorPlanApp.project,room).floor.areaM2,
+     same:before===JSON.stringify([FloorPlanApp.project,ui.current().budget])};
+ });
+ assert.equal(data.empty.delta,null);assert.equal(data.partial.delta,null);
+ assert.equal(data.partial.lines[1],null);assert.ok(data.same);
+ const round=v=>Math.round(v*100)/100;
+ assert.equal(data.quote.lines[0].net,round(data.area*1.05*30));
+ assert.equal(data.quote.lines[1].net,round(data.area*1.10*40));
+ assert.equal(data.quote.delta,round(data.quote.lines[1].net-data.quote.lines[0].net));
+ await p.click('#workArea-deliver');await p.click('#professionalWorkspace [data-route=moodboard]');
+ const panel=p.locator('#moodboardDialog details').first();await panel.locator('summary').click();
+ for(const [i,id] of ['rom_living',...data.ids].entries())await panel.locator('select').nth(i).selectOption(id);
+ const costs=panel.locator('[data-floor-costs]');
+ assert.match(await costs.innerText(),/Diferencia B/);
+ assert.equal(await costs.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
+});

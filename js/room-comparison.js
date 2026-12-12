@@ -37,6 +37,27 @@ window.mountRoom360=function(parent){
       if(materials.some(([id])=>id===current))a.value=current;
       b.value=materials.find(([id])=>id==='mat_walnut'&&id!==a.value)?.[0]||materials.find(([id])=>id!==a.value)?.[0]||'';
     };room.onchange();
+    const costs=el('div','');costs.dataset.floorCosts='';costs.role='status';
+    const currency=new Intl.NumberFormat(es?'es-ES':'en-GB',{style:'currency',currency:'EUR'});
+    function pricePreview(){
+      costs.replaceChildren();
+      let quote;
+      try{quote=window.FloorPlanBudgetUI?.compareFloorCosts(room.value,[a.value,b.value])}
+      catch{quote=null}
+      if(!quote){costs.textContent=text('Estimación no disponible','Estimate unavailable');return ''}
+      const {area,status,lines,delta}=quote;
+      const surface=area.toLocaleString(es?'es-ES':'en-GB',{maximumFractionDigits:2})+' m²';
+      el('strong',(status==='estimated'?'≈ ':'')+surface+text(' · Pavimento sin IVA',' · Flooring excl. VAT'),costs);
+      lines.forEach((line,i)=>{
+        const desc=line?currency.format(line.net)+' · '+currency.format(line.unitPrice)+'/m² · '+line.waste+text(' % merma','% waste'):text('Sin precio revisado','No reviewed price');
+        el('div',(i?'B':'A')+' · '+desc,costs);
+      });
+      if(delta!==null)el('strong',text('Diferencia B − A','Difference B − A')+' · '+(delta>0?'+':'')+currency.format(delta),costs);
+      else el('small',text('Revisa los precios por m² en Presupuestar para calcular la diferencia.','Review prices per m² in Budget to compare.'),costs);
+      return JSON.stringify(quote);
+    }
+    for(const choice of [room,a,b])choice.addEventListener('change',pricePreview);
+    pricePreview();
     const button=el('button',text('Generar vistas 360°','Generate 360° views'));
     button.className='btn primary';button.type='button';button.disabled=!room.value||materials.length<2;
     const msg=el('p',text('Vista orientativa de la planta activa. Se conserva el proyecto.','Illustrative view of the active level. Your project stays unchanged.'));
@@ -70,12 +91,13 @@ window.mountRoom360=function(parent){
         const label=k=>materials.find(([key])=>key===k)?.[1]||'—';
         result.textContent=room.selectedOptions[0].text+' · '+label(current)+' → '+label(ids[side]);
         if(current===ids[side]){result.textContent+=text(' · Ya aplicado',' · Already applied');return}
-        proposal={snapshot,entry,id,material:ids[side]};
+        proposal={snapshot,entry,id,material:ids[side],quote:pricePreview()};
         apply.hidden=false;
       }catch{result.textContent=outdated}
     };
     apply.onclick=()=>{
       const next=proposal;clear();
+      if(next&&next.quote!==pricePreview()){result.textContent=text('El presupuesto ha cambiado. Comprueba la elección de nuevo.','Budget changed. Check the choice again.');return}
       if(!next||!app.applyReviewedFloor360(next)){result.textContent=outdated;return}
       panel.closest('dialog')?.close();
     };
