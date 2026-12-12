@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 20:51 CET
+
+#355 en 06feca8a, 32/35 flujos correctos y tres en curso. El trabajo individual historical (nav3d-empezar-aqui) ya pasó. Esperar al resto sin duplicar. #354 fusionada y master 523982e2 sin cambios.
+
+[P7 subida HTTP](https://github.com/Juanmaes83/floorplan-3d/commit/029ad0862a5aebace357387839efd7e2e22efc18) en codex/p7-original-1212, árbol 963a117eace7a4d50edba5e0ce483b164bec48a8 sobre d8bed955. 43/43 en local. Se retomó el giro 1440p tras enviar 5 de 12 partes. El destinatario solo pudo descargar después de verificar la huella. Original idéntico y decodificado por completo. Ver labs/salon360/README.md. Sigue siendo un banco en memoria y la reserva se crea internamente. Siguiente paso, interrumpir y recuperar desde navegador en el laboratorio, sin activar servicios ni modificar P7 público.
+
 ### Continuidad · 12/12/2026 · 20:20 CET
 
 #354 ya fusionada. En #355 el SHA 651f2f39 terminó 35/35 flujos con una excepción interna no bloqueante de nav3d-empezar-aqui. Los históricos de render pasaron. Avance directo de [#355](https://github.com/Juanmaes83/floorplan-3d/pull/355) a 06feca8a79aaa9802cbcb78ae69f0a41ee7804b0 con la corrección del toque, coste y recuperación. Revisar la CI nueva en curso, incluido el trabajo individual de navegación aunque el flujo figure correcto. No duplicar, fusionar ni promover.
