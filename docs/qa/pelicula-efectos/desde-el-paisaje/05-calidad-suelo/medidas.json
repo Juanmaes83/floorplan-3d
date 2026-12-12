@@ -1,0 +1,94 @@
+{
+ "format": "rubik-sota.medidas-calidad-suelo",
+ "version": "1.0.0",
+ "fecha": "2026-12-09",
+ "maquina": {
+  "cpu": "Intel Xeon 2.10 GHz",
+  "vCPU": 4,
+  "gpu": null,
+  "motor": "bpy 5.2.1 LTS (Cycles CPU, OIDN)"
+ },
+ "escena": {
+  "emplazamiento": "sintético (tests/fixtures/urban-context.cjs + ortofoto pintada, semilla 1729)",
+  "zip": "sintetico-urbano.zip",
+  "zipSha256": "a291c390ad95b3eb0f7486ece9482214a3dd768b2dda936f536f4ab39af527e2",
+  "camara": "banco/camara-sintetica.json",
+  "camaraSha256": "66707c3f98ca9cfaa6a6a66014cee74f5b9598a36f353d49d204280f65538227",
+  "guion": "pelicula, luz día, --con-guion"
+ },
+ "nota": "segundos de render = Cycles del fotograma (lo que cuesta cada fotograma de una película, con la escena ya cargada); pared = proceso completo de un fotograma suelto (carga, materiales, entorno y render)",
+ "fotogramas": {
+  "revision": {
+   "res": "1280x720",
+   "samples": 16,
+   "60": {
+    "plano": "aéreo",
+    "antes": {
+     "render": 20.5,
+     "pared": 72.4
+    },
+    "despues": {
+     "render": 31.7,
+     "pared": 88.5
+    }
+   },
+   "200": {
+    "plano": "descenso",
+    "antes": {
+     "render": 16.4,
+     "pared": 68.5
+    },
+    "despues": {
+     "render": 22.1,
+     "pared": 73.2
+    }
+   },
+   "263": {
+    "plano": "llegada",
+    "antes": {
+     "render": 26.9,
+     "pared": 83.0
+    },
+    "despues": {
+     "render": 29.3,
+     "pared": 84.8
+    }
+   }
+  },
+  "entrega1440": {
+   "res": "2560x1440",
+   "samples": 32,
+   "200": {
+    "plano": "descenso",
+    "antes": {
+     "render": 106.0,
+     "pared": 164.5
+    },
+    "despues": {
+     "render": 147.1,
+     "pared": 198.3
+    }
+   }
+  },
+  "entrega4k": {
+   "res": "3840x2160",
+   "samples": 24,
+   "200": {
+    "plano": "descenso",
+    "antes": {
+     "render": 192.2,
+     "pared": 245.5
+    },
+    "despues": {
+     "render": 231.9,
+     "pared": 286.4
+    }
+   }
+  }
+ },
+ "recursos": {
+  "nuevos": 5,
+  "bytes": 52482228,
+  "totalManifiesto": 134173393
+ }
+}

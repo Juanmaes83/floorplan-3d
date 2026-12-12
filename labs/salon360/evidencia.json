@@ -1,0 +1,12 @@
+{
+  "state": "done",
+  "inputs": [
+    "f6d8dbee6184f72d6e548b907be9cff680e77379e79326b8a21a4a933746cef6",
+    "d30b3587600b7974b26acffe380235c9364da16da6a9dcdb82eb1ef99e9038fe"
+  ],
+  "outputs": {
+    "Salon360.html": "f2fe37e0d0791814b3bf4f9aa49ed0baa7ac6d33968a8568e24d1b87fef0d7f0",
+    "salon.mp4": "6957d1d2466e7a5b596fc20a24470b4ef2228e8276b75eecd0472d3a021dfd9c",
+    "salon-preview.mp4": "3070482bec79add31a3fb278d72e7bfd85807924f16b84b06d6e056e2a4b1c85"
+  }
+}

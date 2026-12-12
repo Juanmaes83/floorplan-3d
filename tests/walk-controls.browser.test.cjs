@@ -24,7 +24,7 @@ async function open(t,viewport,project,input,{controlledClock=false}={}){
  const tap=async s=>{const l=page.locator(s);if(mobile)await l.tap();else await l.click();};
  if(mobile&&!(await page.locator('[data-view="3d"]').isVisible())){}
  await tap('[data-view="3d"]');
- await page.waitForFunction(()=>window.View3D?.cameraState&&!View3D.lifecycleMetrics.animating&&!View3D.lifecycleMetrics.flying,null,{timeout:200000});await page.waitForTimeout(800);
+ await page.waitForFunction(()=>!document.body.classList.contains("busy")&&window.View3D?.cameraState&&!View3D.lifecycleMetrics.animating&&!View3D.lifecycleMetrics.flying,null,{timeout:200000});
  if(!(await page.locator('[data-mode="walk"]').isVisible())&&await page.locator('#guideClose').isVisible())await tap('#guideClose');
  const where=()=>page.evaluate(()=>{const s=View3D.cameraState,[x,,z]=s.position,[qx,qy,qz,qw]=s.quaternion,p=[x*1000+geometry.center.x,z*1000+geometry.center.y];
   const inside=(q,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;};
@@ -50,7 +50,11 @@ const along=(a,b,v)=>((b[0]-a[0])*v[0]+(b[1]-a[1])*v[1])/Math.hypot(v[0],v[1]);
 
 test('desktop controls: keys, Shift, mouse, Esc, resume, focus, leave and return 1440x900',{timeout:900000,skip},async t=>{
  const vp='1440x900',{page,errors,where,hold,turnTo,shot,tap}=await open(t,{width:1440,height:900},undefined,undefined,{controlledClock:true});
- await tap('[data-mode="walk"]');const start=await where();const startPose=await page.evaluate(()=>View3D.presentationPose());await page.locator('#walkOverlay').click();
+ await tap('[data-mode="walk"]');
+ // Entering walk can trigger another camera transition after the initial 3D wait.
+ await page.locator('#walkOverlay').waitFor({state:'visible'});
+ await page.waitForFunction(()=>View3D.cameraState&&!View3D.lifecycleMetrics.animating&&!View3D.lifecycleMetrics.flying,null,{timeout:15000});
+ const start=await where();const startPose=await page.evaluate(()=>View3D.presentationPose());await page.locator('#walkOverlay').click();
  assert.ok(record(vp,'Clic en «Pulsa para empezar»','captura el ratón y muestra la cruz',JSON.stringify({locked:(await where()).locked}),(await where()).locked,await shot('locked')));
  // Face the longest free direction of the living room (towards the hall) so every key has room to act.
  await turnTo([start.p[0],start.p[1]-3000]);

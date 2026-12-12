@@ -159,6 +159,40 @@ def certified_urban_terrain_coverage(workflow, base, head, regular_test):
     return {'job': 'terrain', 'newInvocations': tests, 'addedPaths': URBAN_PATHS}
 
 
+def certified_base_resolution(workflow, base, head):
+    # Validate the entire workflow including triggers, permissions and every step.
+    target = {
+        '.github/workflows/nav3d-pro-v1.yml': 'walk-controls-vs-master',
+        '.github/workflows/presentation-ux-stability.yml': 'presentation-regressions-base',
+    }.get(workflow)
+    if not target or 'resolve-base' in base['jobs'] or target not in base['jobs']:
+        return None
+    expected = copy.deepcopy(base)
+    job = expected['jobs'][target]
+    old = '${{ github.event.pull_request.base.sha }}'
+    new = '${{ needs.resolve-base.outputs.sha }}'
+    checkouts = [step['with'] for step in job.get('steps', [])
+                 if step.get('uses') == 'actions/checkout@v4' and step.get('with', {}).get('ref') == old]
+    if len(checkouts) != 1 or 'needs' in job:
+        return None
+    if target == 'presentation-regressions-base':
+        if job.get('env', {}).get('BASE_SHA') != old:
+            return None
+        job['env']['BASE_SHA'] = new
+    checkouts[0]['ref'] = new
+    job['needs'] = 'resolve-base'
+    expected['jobs']['resolve-base'] = {
+        'runs-on': 'ubuntu-latest',
+        'outputs': {'sha': '${{ steps.base.outputs.sha }}'},
+        'steps': [
+            {'uses': 'actions/checkout@v4', 'with': {
+                'ref': '${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}'}},
+            {'id': 'base', 'run': 'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"'},
+        ],
+    }
+    return {'job': target} if head == expected else None
+
+
 def tree_entry(ref, path):
     return subprocess.check_output(['git', 'ls-tree', '--full-tree', ref, '--', path]).decode().strip()
 
@@ -186,7 +220,11 @@ def main(base, head, output):
             addition = certified_test_append(workflow, before, after, new_test)
             timeout = certified_contract_timeout(workflow, before, after)
             urban_coverage = certified_urban_terrain_coverage(workflow, before, after, regular_test)
-            if duplicate:
+            baseline = certified_base_resolution(workflow, before, after)
+            if baseline:
+                result['jobsAndAssertions'] = 'pinned PR base or default branch SHA for manual comparisons'
+                result['certifiedBaseResolution'] = baseline
+            elif duplicate:
                 result['jobsAndAssertions'] = 'unique test coverage preserved; one repeated invocation removed'
                 result['certifiedDuplicate'] = duplicate
             elif addition:

@@ -1,0 +1,23 @@
+name: N1 - Paisaje y accesos PBR
+on:
+  pull_request:
+    paths:
+      - 'scripts/interop/**'
+      - 'tests/paisaje-*'
+      - 'docs/qa/pelicula-efectos/desde-el-paisaje/**'
+      - '.github/workflows/n1-paisaje.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  suelo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/paisaje-suelo.test.cjs tests/paisaje-suelo-descarga.test.cjs tests/paisaje-esquinas.test.cjs tests/paisaje-acceso.test.cjs tests/paisaje-comparar.test.cjs

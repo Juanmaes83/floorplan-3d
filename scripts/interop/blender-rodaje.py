@@ -6,6 +6,8 @@
 
 python blender-rodaje.py -- PREP-DIR PACKAGE-DIR OUT-DIR --profile revision|entrega1440|entrega4k [--realismo on|off] [--tex DIR] --shot aereo|interior
     [--room ROOM_ID] [--light dia|tarde] [--seconds 2] [--fps 24] [--res WxH] [--samples N] [--frames a-b] [--still]
+    [--suelo pbr|modelo]  («Desde el paisaje»: suelo cercano con asfalto, aceras y bordillos PBR, o de maqueta)
+    [--vista-acceso]  («Desde el paisaje»: solo la imagen de revisión de puerta, senda propuesta, rebaje y acera, sin rótulos)
 
 - Reutiliza la escena, la cámara del visor y las estancias del paquete; NO toca geometría ni materiales importados. Lo
   añadido (cámara animada, focos, cielo de tarde) vive en RUBIK_derived y se declara en rodaje-report.json.
@@ -28,6 +30,7 @@ HERE = Path(__file__).resolve()
 _spec = importlib.util.spec_from_file_location("rubik_render", next(p for p in (HERE.with_name("blender-scene-render.py"), HERE.with_name("rubik_blender_render.py")) if p.exists()))
 R = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(R)
 PKG = [None]  # carpeta del ZIP (la usa «Desde el paisaje» para el entorno)
+ACCESO = [None]  # «Desde el paisaje»: senda y rebaje propuestos por RUBIK (blender-entorno.py › informe_senda) para el informe y la vista de revisión
 CAMARA = {"fija": None, "guardar": None}  # «Desde el paisaje»: reproducir/guardar la cámara exacta por fotograma (comparación A/B)
 PROFILES = {"revision": {"res": "1280x720", "samples": 16}, "entrega1440": {"res": "2560x1440", "samples": 32}, "entrega4k": {"res": "3840x2160", "samples": 24}}
 
@@ -487,12 +490,24 @@ def acabados(project, by_use, ok, img, mean_lin, pbr):
         res.append("piezas SIN acabado identificado (se conserva el color plano del visor), por tipo: " + json.dumps(sin, ensure_ascii=False))
     return res
 
-def descargar(man, tex):
-    """Kit en el ordenador del profesional: descarga los recursos CC0 del manifiesto y verifica cada huella SHA-256. Sin red
-    o con una huella distinta, ese recurso no se usa (la superficie conserva su color plano y el informe lo dice)."""
+SUELO_EXT = [False]  # lo fija main(): True solo si el rodaje es «Desde el paisaje» con --suelo pbr (usa los recursos ext-*)
+
+def usa_suelo_ext(efecto, suelo):
+    """Los recursos ext-* (suelo cercano PBR, ~52,5 MB) solo los usa «Desde el paisaje» con --suelo pbr (valor por defecto)."""
+    return efecto == "desde-el-paisaje" and (suelo or "pbr") == "pbr"
+
+def recursos_a_descargar(man, con_suelo_ext):
+    """Recursos del manifiesto que este rodaje necesita: los ext-* solo con el suelo PBR de «Desde el paisaje»."""
+    return [a for a in man["assets"] if con_suelo_ext or not str(a.get("use", "")).startswith("ext-")]
+
+def descargar(man, tex, con_suelo_ext=False):
+    """Kit en el ordenador del profesional: descarga los recursos CC0 que usa este rodaje y verifica cada huella SHA-256. Sin red
+    o con una huella distinta, ese recurso no se usa (la superficie conserva su color plano y el informe lo dice). Los recursos
+    ext-* del suelo cercano solo se descargan si el rodaje es «Desde el paisaje» con --suelo pbr."""
     import urllib.request
     tex.mkdir(parents=True, exist_ok=True); got = bad = 0
-    for a in man["assets"]:
+    lista = recursos_a_descargar(man, con_suelo_ext); omit = len(man["assets"]) - len(lista)
+    for a in lista:
         for f in a["files"].values():
             dst = tex / f["file"]
             if dst.exists() and hashlib.sha256(dst.read_bytes()).hexdigest() == f["sha256"]:
@@ -505,13 +520,20 @@ def descargar(man, tex):
                 bad += 1; continue
             tmp = dst.with_suffix(".part"); tmp.write_bytes(b); os.replace(tmp, dst); got += 1
     (tex / "rodaje-recursos.json").write_text(json.dumps(man, ensure_ascii=False, indent=1))
-    return f"recursos: {got} descargados y verificados; {bad} no disponibles (sin red o huella distinta: color plano declarado)"
+    return (f"recursos: {got} descargados y verificados; {bad} no disponibles (sin red o huella distinta: color plano declarado)"
+            + (f"; {omit} de suelo exterior (ext-*) no descargados: este rodaje no usa el suelo PBR de «Desde el paisaje»" if omit else ""))
+
+def manifiesto_recursos(tex, here):
+    """Manda el manifiesto del kit (junto a este script): la copia que deja --fetch en la carpeta de texturas puede ser de un kit
+    anterior sin los recursos nuevos (p. ej. los ext-* del suelo cercano) y, si se leyera primero, los ocultaría. Esa copia solo
+    se usa si el kit no trae manifiesto."""
+    return next((q for q in (here.with_name("rubik_rodaje_recursos.json"), here.with_name("rodaje-recursos.json"), tex / "rodaje-recursos.json") if q.exists()), None)
 
 def realismo(project, labels, light, sun, tex):
     import numpy as np
-    out = []; man_p = next((p for p in (tex / "rodaje-recursos.json", HERE.with_name("rubik_rodaje_recursos.json"), HERE.with_name("rodaje-recursos.json")) if p.exists()), tex / "rodaje-recursos.json")
+    out = []; man_p = manifiesto_recursos(tex, HERE) or tex / "rodaje-recursos.json"
     if man_p.exists() and flag("--fetch"):
-        out.append(descargar(json.loads(man_p.read_text()), tex))
+        out.append(descargar(json.loads(man_p.read_text()), tex, SUELO_EXT[0]))
     if not man_p.exists():
         return ["realismo: no hay rodaje-recursos.json en " + str(tex) + "; se conservan los colores planos (sustitución declarada)"]
     man = json.loads(man_p.read_text()); by_use = {a["use"]: a for a in man["assets"]}
@@ -1081,7 +1103,19 @@ def pelicula(sc, cd, cam, derived, project, labels, origin, h, TL, declared, nfr
     declared.append("Pieza a pieza: piezas reales del ZIP caen (huecos 0,9 m, muebles 1,2 m) y encajan sobre su huella; órbita alta continua; sin entrada al interior (techo y luminarias fuera)") if PIEZA else declared.append(f"estancia final «{labels.get(room['id'], room['id'])}» (reconocible en la planta): descenso dentro de ella y giro lento a 1,4 m")
     return lambda f: (at(f, 1), at(f, 2))
 
-def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real", calle=None, urbano=False):
+def es_sintetico(src):
+    """Fuente de terreno u ortofoto de banco de pruebas: nunca se rotula como entorno real."""
+    nombre = str((src or {}).get("sourceName", "")).lower(); prov = str((src or {}).get("providerId", "")).lower()
+    return any(t in nombre for t in ("sintétic", "sintetic", "synthetic", "fixture")) or prov.endswith("sintetico") or prov.startswith("fixture") or "synthetic" in prov
+
+
+def rotulo_propuesta(senda):
+    """Línea del rótulo para el cliente cuando RUBIK propone la senda (y el rebaje) de acceso: lo inferido no se confunde con el
+    entorno documentado (terreno, ortofoto y OpenStreetMap, con su atribución en la línea de abajo). None si no hay propuesta."""
+    if not senda or senda.get("estado") != "propuesta": return None
+    return ("Senda de acceso y rebaje del bordillo" if senda.get("rebaje") else "Senda de acceso") + ": propuesta visual de RUBIK, no documentada"
+
+def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real", calle=None, urbano=False, propuesta=None):
     """«Desde el paisaje»: rótulo fijo en pantalla durante todo el vídeo que identifica la vivienda como FICTICIA sobre su entorno
     (real o sintético, según la fuente del ZIP) y lleva la atribución obligatoria del terreno y la ortofoto.
     C3.3 (04/12): el rótulo iba a 1 m delante de la cámara y, junto a una entrada en rincón, el muro lateral (a 0,55 m) tapaba
@@ -1110,7 +1144,7 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"
     atr = " · ".join(attributions)                                           # sin repetir «Terreno y ortofoto» si la fuente ya lo dice
     if urbano: atr = ("Terreno, ortofoto, calles y edificios vecinos: " + atr) if atr else ""   # incluye © colaboradores de OpenStreetMap
     else: atr = (atr if atr.lower().startswith("terreno y ortofoto") else "Terreno y ortofoto: " + atr) if atr else ""
-    lineas = [(atr, .019), (lema, .024)] + ([(f"Llegada por {calle}", .024)] if calle else [])
+    lineas = [(atr, .019)] + ([(propuesta, .019)] if propuesta else []) + [(lema, .024)] + ([(f"Llegada por {calle}", .024)] if calle else [])
     medidas = []
     for body, size in lineas:
         if not body: continue
@@ -1125,8 +1159,35 @@ def rotulos_paisaje(sc, cam, nframes, at, attributions, declared, entorno="real"
         col.objects.link(pl); pl.parent = hold; pl.data.materials.append(fondo); no_rays(pl)
         pl.location = (X0 + (x0 + x1) / 2, Y + PAD + ht / 2, -.001); pl.scale = (wt + 2 * PAD, ht + 2 * PAD, 1)
         medidas.append((round(wt, 4), round(ht, 4))); Y += ht + 2 * PAD + HUECO   # ancho × alto en fracciones del ancho del fotograma
+    if propuesta:
+        # Despejar el acceso sin ocultar las atribuciones ni alterar la cámara.
+        for item in hold.children:
+            # Cambio de banda al terminar el descenso. Sin barrido sobre la fachada.
+            cambio = max(1, round(nframes * .4))
+            item.keyframe_insert("location", index=1, frame=cambio - 1)
+            item.location.y += .28125 - .024 - (Y - HUECO)
+            item.keyframe_insert("location", index=1, frame=cambio)
+    if propuesta: declared.append(f"rótulo fijo en pantalla para el cliente: «{propuesta}» (encima de la atribución, que no cambia)")
     declared.append(f"rótulo fijo en pantalla, a {DIST} m de la cámara: «{lema}» y la atribución del terreno y la ortofoto"
                     f" (cuerpo de la atribución {round(.019 * 1280)} px a 1280 de ancho; cajas medidas {medidas})")
+
+def suelo_cercano(EN, declared):
+    """«Desde el paisaje» · suelo cercano: --suelo pbr (por defecto) usa los recursos ext-* de rodaje-recursos.json si están todos
+    y con su huella SHA-256 (--fetch los descarga con el resto); --suelo modelo deja el suelo de maqueta (escena «antes»)."""
+    modo = arg("--suelo", "pbr")
+    if modo not in ("pbr", "modelo"): raise SystemExit("--suelo: pbr o modelo")
+    if modo == "modelo":
+        return None
+    tex = Path(arg("--tex", str(HERE.with_name("rodaje-texturas")))).resolve()
+    man_p = manifiesto_recursos(tex, HERE)
+    by_use = {a["use"]: a for a in json.loads(man_p.read_text())["assets"]} if man_p else {}
+    usos = getattr(EN, "SUELO_USOS", ())
+    listos = {u: by_use[u] for u in usos if u in by_use and all((tex / f["file"]).exists() and hashlib.sha256((tex / f["file"]).read_bytes()).hexdigest() == f["sha256"]
+                                                           for f in by_use[u]["files"].values())}
+    if usos and len(listos) == len(usos):
+        return {"dir": str(tex), "assets": listos}
+    declared.append("suelo cercano: faltan recursos verificados (" + ", ".join(sorted(set(usos) - set(listos))) + ") en " + str(tex) + " → suelo de maqueta, declarado")
+    return None
 
 def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     """«Desde el paisaje»: la vivienda en su terreno (malla de terreno y ortofoto del ZIP, p. ej. MDT05 + PNOA), acercamiento a escala comprensible,
@@ -1138,7 +1199,9 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     if not (pkg / "rubik-entorno.json").exists() or not src:
         raise SystemExit("«Desde el paisaje» necesita el entorno del ZIP (rubik-entorno.json): complétalo en RUBIK › Analizar › Contexto territorial.")
     sp = iu.spec_from_file_location("rubik_entorno", src); EN = iu.module_from_spec(sp); sp.loader.exec_module(EN)
-    info = EN.importar(pkg, origin)
+    info = EN.importar(pkg, origin, suelo=suelo_cercano(EN, declared))
+    if (info.get("urban") or {}).get("suelo"): declared.append(info["urban"]["suelo"])
+    ACCESO[0] = (info.get("urban") or {}).get("senda")
     # Vista exterior: el techo del visor es de una cara (transparente desde arriba) y la vivienda se veía abierta. Aquí se ve
     # cerrado por fuera: copia del material con las dos caras visibles (cubierta plana del color del techo, declarado).
     roof = {}
@@ -1424,10 +1487,9 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
         Path(CAMARA["guardar"]).write_text(json.dumps({"format": "rubik-sota.camara-rodaje", "version": "1.0.0", "frames": [
             {"loc": [round(c, 5) for c in at(f, 1)], "look": [round(c, 5) for c in at(f, 2)], "lens": round(at(f, 3), 5)} for f in range(nframes)]}))
     fuente = lambda k: (json.loads(terr.get(k) or "null") or {}) if terr else {}
-    sint = any("sintétic" in str(fuente(k).get("sourceName", "")).lower() or str(fuente(k).get("providerId", "")).endswith("sintetico")
-               for k in ("rubik_source_terrain", "rubik_source_orthophoto"))
+    sint = any(es_sintetico(fuente(k)) for k in ("rubik_source_terrain", "rubik_source_orthophoto"))
     rotulos_paisaje(sc, sc.camera, nframes, at, info.get("attributions", []), declared, "sintético" if sint else "real",
-                    calle=(CALLE or {}).get("calle") if CALLE else None, urbano=bool(info.get("urban")))
+                    calle=(CALLE or {}).get("calle") if CALLE else None, urbano=bool(info.get("urban")), propuesta=rotulo_propuesta(ACCESO[0]))
     alt = [(f, TAB[1][f].z - g) for f in range(nframes) for g in [ground(TAB[1][f])] if g is not None and fuera_huella(TAB[1][f])]
     bajo = [f for f, a in alt if a < 0.4]; elevados = [f for f in range(nframes) if eleva[f] > 1e-4]
     sc.render.use_persistent_data = True
@@ -1452,13 +1514,62 @@ def paisaje(sc, cd, derived, origin, h, TL, declared, nframes):
     declared.append("la parcela catastral no está en el ZIP (licencia restringida) y no aparece en el vídeo")
     return lambda f: (at(f, 1), at(f, 2))
 
+def vista_acceso(sc, out, res):
+    """--vista-acceso: UNA imagen de revisión para el profesional (revision-acceso.png, sin rótulos) en la que se ven juntos la puerta,
+    la senda propuesta, el rebaje y la acera de la calle elegida. Cámara elevada delante de la puerta y hacia la calle, con el
+    objetivo justo para que quepan con margen; se prueban rumbos (±20°, ±40°, ±60°) e inclinaciones (50°, 40°, 30°) hasta que un
+    rayo desde la cámara llega sin obstáculo a la puerta, al quiebro de la senda y a la acera (una puerta en rincón queda oculta
+    desde muchos rumbos). Los rótulos de la película pueden tapar el suelo cercano en la llegada; aquí no."""
+    import math
+    from mathutils import Vector as V
+    s = ACCESO[0]
+    if not s or s.get("estado") != "propuesta":
+        return {"estado": "sin senda propuesta", "motivo": (s or {}).get("motivo") or "sin entorno urbano o con suelo de maqueta"}
+    ob = bpy.data.objects.get("RUBIK_senda_acceso")
+    zc = sum((ob.matrix_world @ v.co).z for v in ob.data.vertices) / len(ob.data.vertices) if ob else 0.0
+    eje = [V((x, y, zc)) for x, y in s["eje"]]; E, R = eje[-1], eje[-2]
+    n = (E - R).normalized(); t = V((-n.y, n.x, 0)); o = (eje[1] - eje[0]).normalized()
+    pts = eje + [E + t * 4, E - t * 4, E + n * 2.2]                               # acera de la calle elegida, 4 m a cada lado, y su bordillo
+    c = sum(pts, V((0, 0, 0))) / len(pts); r = max((p - c).length for p in pts) + 1.0
+    lens = 24.0; vfov = 2 * math.atan(18.0 * res[1] / res[0] / lens); d = r / math.sin(vfov / 2)
+    pu = V((s["puerta"][0], s["puerta"][1], 1.0)) + o * .25                       # puerta: 1 m sobre la cota cero del modelo (su umbral), delante
+    dianas = {"puerta": pu, "quiebro": R + V((0, 0, .3)), "acera": E + n * 1.0 + V((0, 0, .3))}
+    deps = bpy.context.evaluated_depsgraph_get(); base = (o + n).normalized() if (o + n).length > .2 else n
+    def ve(loc, p):
+        dv = p - loc; hit = sc.ray_cast(deps, loc, dv.normalized(), distance=dv.length - .2)[0]; return not hit
+    elegida = None; intentos = 0
+    for incl in (50, 40, 30):
+        for giro in (0, 20, -20, 40, -40, 60, -60):
+            g = math.radians(giro); h = V((base.x * math.cos(g) - base.y * math.sin(g), base.x * math.sin(g) + base.y * math.cos(g), 0))
+            loc = c + h * d * math.cos(math.radians(incl)) + V((0, 0, d * math.sin(math.radians(incl)))); intentos += 1
+            vis = {k: ve(loc, p) for k, p in dianas.items()}
+            if all(vis.values()): elegida = (loc, incl, giro, vis); break
+        if elegida: break
+    if not elegida:
+        loc = c + base * d * math.cos(math.radians(50)) + V((0, 0, d * math.sin(math.radians(50)))); elegida = (loc, 50, 0, {k: ve(loc, p) for k, p in dianas.items()})
+    loc, incl, giro, vis = elegida
+    cd = bpy.data.cameras.new("RUBIK_vista_acceso"); cd.lens = lens; cd.clip_start = .1; cd.clip_end = d * 20
+    cam = bpy.data.objects.new("RUBIK_vista_acceso", cd); sc.collection.objects.link(cam)
+    cam.location = loc; cam.rotation_euler = (c - loc).to_track_quat("-Z", "Y").to_euler()
+    rot = bpy.data.collections.get("RUBIK_rotulos_paisaje")
+    if rot: rot.hide_render = True
+    prev = sc.camera; sc.camera = cam; p = out / "revision-acceso.png"; sc.render.filepath = str(p)
+    t0 = time.monotonic(); bpy.ops.render.render(write_still=True); dt = round(time.monotonic() - t0, 1)
+    sc.camera = prev
+    if rot: rot.hide_render = False
+    return {"estado": "renderizada", "archivo": p.name, "seconds": dt, "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+            "camara": {"loc": [round(v, 3) for v in loc], "look": [round(v, 3) for v in c], "lens": lens, "inclinacion": incl, "giro": giro, "intentos": intentos},
+            "visibles": vis, "puertaZ": round(pu.z, 3),
+            "muestra": "puerta, senda propuesta, rebaje y 8 m de la acera de la calle elegida; sin rótulos"
+                       + ("" if all(vis.values()) else " · AVISO: desde ningún rumbo probado se ven a la vez " + ", ".join(k for k, v in vis.items() if not v))}
+
 def main():
     pos = [a for a in sys.argv[sys.argv.index("--") + 1:] if not a.startswith("--")]
     # posicionales = los tres primeros que no son valor de una opción
     a = sys.argv[sys.argv.index("--") + 1:]; pos = []; i = 0
     while i < len(a):
         if a[i].startswith("--"):
-            i += 1 if a[i] in ("--still", "--preflight", "--fetch", "--sin-materiales", "--con-guion", "--muestra") else 2; continue
+            i += 1 if a[i] in ("--still", "--preflight", "--fetch", "--sin-materiales", "--con-guion", "--muestra", "--vista-acceso") else 2; continue
         pos.append(a[i]); i += 1
     prep, pkg, out = (Path(p).resolve() for p in pos[:3]); PKG[0] = str(pkg)
     if arg("--camara"):
@@ -1485,6 +1596,7 @@ def main():
     elif shot == "pelicula":  # §11 «Película del proyecto» · formato «Del plano a la vivienda»: la cronología manda
         tlp = Path(arg("--timeline")).resolve(); TL = json.loads(tlp.read_bytes()); TL["_sha256"] = hashlib.sha256(tlp.read_bytes()).hexdigest()
         fps = int(TL["output"]["fps"]); nframes = int(TL["output"]["frames"])
+    SUELO_EXT[0] = shot == "pelicula" and usa_suelo_ext(((TL or {}).get("guion") or {}).get("effect"), arg("--suelo", "pbr"))
     fr = arg("--frames"); f0, f1 = (int(x) for x in fr.split("-")) if fr else (0, nframes - 1)
     MUESTRA = flag("--muestra")  # muestra para el profesional: solo el tramo «sample» del guion, continuo, mismos fotogramas
     if MUESTRA:
@@ -1725,6 +1837,10 @@ def main():
                                  "planos": [{k: x.get(k) for k in ("id", "seconds", "frames", "camera")} for x in TL["shots"]], "omisiones": TL.get("omissions", []),
                                  "conciliacion": TL.get("reconcile"), "audio": None}} if TL else {}),
                 "script": {"sha256": hashlib.sha256(HERE.read_bytes()).hexdigest()}})
+    if ACCESO[0] is not None: rep["accesoPropuesto"] = ACCESO[0]   # senda y rebaje: propuesta visual de RUBIK (o motivo de su omisión)
+    if flag("--vista-acceso"):
+        rep["vistaAcceso"] = vista_acceso(sc, out, res); rep_path.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+        print(json.dumps({"vistaAcceso": rep["vistaAcceso"]}, ensure_ascii=False), flush=True); return
     paso = max(1, int(arg("--paso", "1")))  # previa ligera: un fotograma de cada «paso» (mismo guion, misma cámara)
     for f in range(f0, f1 + 1, paso):
         p = fdir / f"f{f:04d}.png"

@@ -291,6 +291,8 @@
   // 2 · Ajustar el resultado
   const s2=step(2,tx('Ajusta el resultado','Adjust the result','调整结果'),dlg);
   radios(s2,'output',tx('Salida','Output','输出'),OUTPUTS(),output,k=>{output=k;draw();});
+  const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),s2,'btn');
+  compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
   const set=el('div',undefined,s2,'render-flow-settings');set.id='renderFlowSettings';
   if(output==='ai'){el('h4',tx('Estilo de la imagen IA','AI image style','AI 图片风格'),set);
    radios(set,'style',tx('Estilo de la imagen IA','AI image style','AI 图片风格'),STYLES().map(s=>[s.id,tx(s.es,s.en,s.zh)]),styleId,k=>{styleId=k;draw();});

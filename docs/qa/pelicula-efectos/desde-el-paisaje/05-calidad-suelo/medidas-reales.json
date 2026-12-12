@@ -1,0 +1,66 @@
+{
+ "format": "rubik-sota.calidad-suelo-real",
+ "version": "1.0.0",
+ "privado": "imágenes, ZIP y datos del lugar solo por el canal privado; aquí solo medidas y huellas",
+ "insumos": {
+  "urbano.zip": "681e71f213beb4a4e7084bf251964c8e21b4d29fe88fe036f2b1a5cc3c2823c7",
+  "camara-B.json": "b804a9617065d108237a33165ac0f05344c3729ccac16428a0c1fe4c75085d20",
+  "verificados_con": "04-entorno-urbano/reanudacion/SHA256SUMS en 5ab375ce0a7369dbf2a38f117715c1e96cd35ba8"
+ },
+ "kit": "704b6822247b4d7c87fb88c78cf57fa07011d040 (blender-rodaje.py, blender-entorno.py y rodaje-recursos.json de la rama, instalados en una copia del ZIP)",
+ "parametros": "--profile revision (1280x720, 16 muestras) --shot pelicula --light dia --tex rodaje-texturas --con-guion --camara camara-B.json --suelo modelo|pbr --frames N-N",
+ "maquina": "4 vCPU Intel Xeon 2,1 GHz, sin GPU, bpy 5.2.1 (Cycles CPU, OIDN); rodaje A/B en pausa (SIGSTOP) durante cada medida",
+ "suelo_aplicado": "3316 tramos de acera de 1,8 m con bordillo de 14 cm en 24 calzadas con tráfico; 63 edificios vecinos y 34 calles, igual en los dos lados",
+ "pares": {
+  "60": {
+   "plano": "aéreo",
+   "antes": {
+    "render_s": 14.2,
+    "pared_s": 57.0,
+    "sha256": "ce47b79c794b0d5bec5ad7af3e14bd39c8188d06af5c4542f98ac296a0b58087"
+   },
+   "despues": {
+    "render_s": 21.8,
+    "pared_s": 66.7,
+    "sha256": "f4d6ca8e179352ca7cc6d9e7df315756564fb2f37d0d73aa42dcf4ee3071c429"
+   },
+   "antes_vs_rodaje_B_pct_px_dif_gt8": 0.0041
+  },
+  "200": {
+   "plano": "descenso a la calle",
+   "antes": {
+    "render_s": 13.5,
+    "pared_s": 56.1,
+    "sha256": "19997fe64234c65165f4df6a72ec751986e18ef1e09f2206e3aa1ce35f35f6b3"
+   },
+   "despues": {
+    "render_s": 17.2,
+    "pared_s": 58.8,
+    "sha256": "b49cb85fe6f595a3e1da6940196b5e1d8d56a958c4c1d1ebe665b53666dd9680"
+   },
+   "antes_vs_rodaje_B_pct_px_dif_gt8": 0.0034
+  },
+  "263": {
+   "plano": "llegada al acceso",
+   "antes": {
+    "render_s": 16.3,
+    "pared_s": 62.2,
+    "sha256": "95678666fa2ed0c84e478fb5a6b9cb779a7e51ce3e09548b16072f7be41dae0e"
+   },
+   "despues": {
+    "render_s": 20.3,
+    "pared_s": 66.5,
+    "sha256": "4dbd27eab4f8c73318c6c8218905b0560443479a0c4585fe7bb9fba84cd71763"
+   },
+   "antes_vs_rodaje_B_pct_px_dif_gt8": 0.009
+  }
+ },
+ "laminas_privadas_sha256": {
+  "real-0060-aereo-antes-despues.png": "086a3978978e486a63cde004256097dc9848e131415c470bcf82dc6dbfbc6586",
+  "real-0060-aereo-detalle.png": "8651f90c30f6574a442c6dff05579b172b4b497e6417da55bd594db3107e417d",
+  "real-0200-descenso-antes-despues.png": "e96f9b805c9ac29a2780e953a710d1f0c99014feeaca5e7ed0956055ee556bd5",
+  "real-0200-descenso-detalle.png": "a3c4976b11656ec04677625dee3a5a9ac3c610d31bbb72fd59ebcdcb61ef8143",
+  "real-0263-llegada-antes-despues.png": "cc7c0851e6fe69b2a52cd467c5dc263382a3ade9de16f3ea2d43a5c47e9b53b4",
+  "real-0263-llegada-detalle.png": "30c784d50d09e23e7195affb2707cb01321aa37d8ab8dba6eaded0d4bc674e1d"
+ }
+}
