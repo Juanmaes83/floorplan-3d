@@ -1,9 +1,9 @@
 """One trusted RUBIK comparison per private output folder. Loopback pilot."""
-import signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
+import io, signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie, CookieError
-from pilot_files import claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT
+from pilot_files import claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT, check_blender_log
 
 HERE = Path(__file__).resolve().parent
 FILES = ("Salon360.html", "salon.mp4", "salon-preview.mp4")
@@ -39,9 +39,13 @@ def verified():
             if not isinstance(expected, str):
                 return False
             checked_bytes(root/name, OUTPUT_LIMIT, expected)
+        # Before per-render logs, Blender wrote diagnostics into the worker log.
+        legacy = root / ".worker.log"
+        if legacy.exists() and legacy.stat().st_size:
+            check_blender_log(io.BytesIO(checked_bytes(legacy, 4 * 1024**2)))
         verified_outputs = dict(job["outputs"])
         return True
-    except (ValueError, KeyError, TypeError, OSError):
+    except (ValueError, KeyError, TypeError, OSError, RuntimeError):
         return False
 
 # Retain compatibility with verified flat jobs. New attempts never overwrite results.
@@ -120,7 +124,7 @@ def stage():
     if state!="running":
         return ""
     for name,label in [("salon-preview.mp4","Verificando"),("salon.mp4","Preparando copia"),
-                       ("nogal.jpg","Montando vÃ­deo"),("roble.jpg","Renderizando nogal")]:
+                       ("nogal.jpg","Montando vídeo"),("roble.jpg","Renderizando nogal")]:
         if (root/name).exists():
             return label
     return "Renderizando roble"

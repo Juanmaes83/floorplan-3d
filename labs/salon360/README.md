@@ -89,3 +89,25 @@ El ensayo crea una carpeta nueva, arranca el servicio local en puerto efímero, 
 |salon-preview.mp4 · 1280 × 720|3260495|6806ec8bb27e07fcd0d22da9b26196cb3925bfcc7c22071c0767bab4f420161e|
 
 [V] Alcance limitado a caída del proceso HTTP con trabajador vivo. No demuestra recuperación ante reinicio del equipo o pérdida del propio trabajador. Mientras está ocupado se deniega el segundo servicio. Falta dar estado de recuperación al profesional durante la espera, limitar recursos y controlar descendientes si muere el trabajador. Se conserva la restricción a los dos GLB de ejemplo. Sin proveedor externo ni cambios de Producción.
+
+### P12 · límites y control de imagen del piloto · 12/12/2026
+
+[E] Con un límite de 8 GiB Blender llegó a guardar imágenes tras indicar un fallo de asignación de memoria. El original de 6 038 453 bytes se decodificaba, pero quedaba negro desde 13,75 hasta 24,958 s. Se descartó junto con su copia. Se comprueba ahora el registro de Blender de cada acabado antes del montaje y se decodifican ambos MP4 con FFmpeg y blackdetect (d=0.1, pix_th=0.07) antes de dar el trabajo por terminado. Este umbral solo corresponde al salón sin fundidos. Al recuperar resultados anteriores también se buscan señales de falta de memoria en el registro del trabajador si existe. No hay análisis retroactivo de vídeo al descargar.
+
+En Windows de 64 bits, el trabajador se asigna a un [grupo de procesos](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects) antes de lanzar Blender. Si Windows deniega la asignación, se interrumpe el intento. El trabajador mantiene el único identificador del grupo. Su cierre termina los descendientes. El servicio HTTP queda fuera. Se admiten [32 procesos activos](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information) y se limita la [memoria comprometida conjunta](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information) a 16 GiB. Cada subproceso dispone de hasta 900 s y se descuenta el tiempo consumido de un presupuesto de 1800 s. Sigue pendiente limitar disco y GPU. Solo se admiten los dos GLB aprobados.
+
+[E] Con 16 GiB y Blender real, check_recovery.py recuperó un único intento tras la caída HTTP en 97,8 s. Pico de memoria comprometida del grupo de 8 976 572 416 bytes. Después del ensayo se ejecutó el nuevo verificador de vídeo por separado sobre los cuatro MP4. Rechazó los dos del ensayo de 8 GiB y aceptó ambos del de 16 GiB.
+
+|Archivo recuperado|Bytes|SHA-256|
+|---|---:|---|
+|Salon360.html|2022322|17883e58b5a24d27b67b395563a13793609efe2b8247fada48e51eeffc778114|
+|salon.mp4 · 2560 × 1440|12242954|ec4ea62ae31a123acf34c2c5309ccd966d4191f8d694c6a3db7196ecc78ff3b7|
+|salon-preview.mp4 · 1280 × 720|3244024|387c3401fcaf55942ba340ae8e3278da26c6d01afd71daff8921f0f16dd103bd|
+
+[E] Desde la raíz, test_worker_job.py comprueba el rechazo del sistema y la salida de los descendientes sin cerrar un proceso ajeno (2/2). test_isolation.py 12/12 y test_servicio.py correcto. Los dos últimos comandos requieren la pareja aprobada en una carpeta privada y el ejecutable de Blender. Se confirmó la salida de Blender al interrumpir su trabajador y se probaron dos cancelaciones con reinicio y reintento.
+
+    python -B labs/salon360/test_worker_job.py
+    python -B labs/salon360/test_isolation.py
+    python -B labs/salon360/test_servicio.py
+    python -B labs/salon360/test_worker_job.py --blender ENTRADA_GLB BLENDER_EXE
+    python -B labs/salon360/check_blender.py ENTRADA_GLB BLENDER_EXE

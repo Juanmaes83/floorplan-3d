@@ -57,3 +57,23 @@ def claim_folder(folder):
         handle.close()
         raise SystemExit("Output folder already in use or unavailable")
     return handle
+
+
+def check_blender_log(stream):
+    # Blender may save an image and exit successfully despite an allocation error.
+    markers = (b"calloc returns null", b"malloc returns null", b"out of memory")
+    for line in stream:
+        lower = line.lower()
+        if any(marker in lower for marker in markers):
+            raise RuntimeError("Blender reported a memory allocation failure")
+
+
+def verify_video(path, timeout=900):
+    """The sample is a continuous interior, without black cuts or fades."""
+    import subprocess
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-v", "info", "-xerror", "-i", path,
+         "-vf", "blackdetect=d=0.1:pix_th=0.07", "-an", "-f", "null", "-"],
+        stderr=subprocess.PIPE, check=True, timeout=timeout)
+    if b"black_start:" in result.stderr:
+        raise ValueError("Unexpected black segment in sample movie")

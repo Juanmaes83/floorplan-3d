@@ -171,6 +171,36 @@ with claim_folder(Path.cwd()):
         self.assertIn(b'not approved', result.stderr)
         self.assertFalse((out/'job.json').exists())
 
+    def test_recovery_rejects_legacy_report_with_allocation_error(self):
+        old = self.launch("old")
+        self.children[old].terminate()
+        self.children[old].wait(5)
+        (self.root/"old"/".worker.log").write_bytes(b"Calloc returns null: len=301989888")
+        result = subprocess.run([sys.executable, "-B", "servicio.py", ".", "old", "--port", "0"],
+                                cwd=self.root, timeout=5, capture_output=True)
+        self.assertIn(b"Choose an empty directory or a verified job", result.stderr)
+
+    def test_failed_allocation_despite_saved_image(self):
+        from io import BytesIO
+        from pilot_files import check_blender_log
+        check_blender_log(BytesIO(b"Saved render"))
+        with self.assertRaises(RuntimeError):
+            check_blender_log(BytesIO(b"Calloc returns null: len=301989888\nSaved render"))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "Requires FFmpeg")
+    def test_decodable_black_section_rejected(self):
+        from pilot_files import verify_video
+        video = self.root / "sample.mp4"
+        for black in (False, True):
+            subprocess.run(["ffmpeg","-v","error","-y","-f","lavfi","-i","color=white:s=128x72:d=1",
+                            "-vf","drawbox=color=black:t=fill:enable=gte(t\\,0.5)" if black else "null",
+                            "-c:v","mpeg4",video],check=True,timeout=10)
+            if black:
+                with self.assertRaisesRegex(ValueError, "black segment"):
+                    verify_video(video, timeout=10)
+            else:
+                verify_video(video, timeout=10)
+
     def test_bounded_file(self):
         f = self.root/'large.glb'
         with f.open('wb') as stream:
