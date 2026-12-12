@@ -41,3 +41,13 @@ Cada intento nuevo usa una carpeta attempt- independiente. La pantalla muestra f
 - python labs/salon360/test_servicio.py prueba rechazo de otro origen, petición duplicada, progreso, cancelación, reintento y fallo con un proceso desechable.
 - Chrome local abrió la acción de la ficha y descargó el salón ya terminado con SHA-256 4f2f0c7b89c0ae850d33db454989a124ba680fb0d12c50b09bc88ab615e7dc38. No se repitió el rodaje.
 - Pendiente integración del proveedor para proyectos del profesional, ejecución aislada, cuotas y entrega privada revocable. No abrir el servidor local a la red.
+
+## P12 · Aislamiento de entradas y archivos de salida · 12/12
+
+Responsable Codex. Base 06feca8a79aaa9802cbcb78ae69f0a41ee7804b0 de #355. Rama independiente de P7. [I] El servicio ya verificaba dos GLB al arrancar, pero el proceso de rodaje volvía a leer los originales sin verificar su identidad. También podía cambiar un archivo después de verificar el informe y antes de descargarlo.
+
+Ahora el proceso comprueba de nuevo las dos huellas de evidencia.json y crea copias propias en approved dentro de cada intento antes de invocar Blender. Límite por GLB de 32 MiB, por salida de 64 MiB y por informe de 64 KiB. Se rechazan archivos vacíos, no regulares y enlaces en las hojas. Al descargar se verifica el contenido que se va a enviar frente a la huella retenida al completar el trabajo. Si cambia, se devuelve 409. Se mantiene la ruta local Entregar → P12 → Blender local en el puerto 8741. El parámetro --port 0 permite probar varias instancias en puertos separados con carpetas diferentes.
+
+[E] Desde la raíz ejecutar python -B labs/salon360/test_isolation.py y python -B labs/salon360/test_servicio.py. Cuatro casos correctos de aislamiento, incluido rechazo de GLB alterado antes de Blender, y protocolo de envío único, cancelación y reintento correcto con trabajador simulado. Comprobada por separado la copia de los dos GLB aprobados de 13 557 880 bytes cada uno en carpeta temporal. Sin nuevo render ni material privado en GitHub.
+
+[V] Solo banco de confianza local. Estos controles no aíslan el proceso a nivel de sistema operativo ni autentican a distintos usuarios. No ejecutar dos instancias con la misma carpeta. El directorio y los informes existentes deben estar bajo control del operador. Siguiente paso, impedir la doble ejecución sobre una misma carpeta y restringir estado, generación, cancelación y descargas a la sesión autorizada. Mantener la lista cerrada de entradas hasta disponer de aislamiento para trabajos inéditos. Sin cambios en Producción ni gasto.

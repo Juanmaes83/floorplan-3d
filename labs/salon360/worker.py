@@ -1,6 +1,7 @@
 """Local proof for RUBIK's demo living room only. Run in a clean output directory."""
 import argparse, hashlib, json, os, shutil, subprocess
 from pathlib import Path
+from pilot_files import reviewed, WOODS
 
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
@@ -16,10 +17,10 @@ def run(*cmd):
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
-files = [args.inputs / f"salon-{wood}.glb" for wood in ("roble", "nogal")]
-report = {"state":"rendering", "inputs":[sha(p) for p in files], "outputs":{}}
-if len(set(report["inputs"])) != 2:
-    parser.error("Expected two different materials")
+# Validate both files again at job time. Blender reads only the attempt's copies.
+private = Path.cwd() / "approved"
+pair = reviewed(args.inputs, private)
+report = {"state":"rendering", "inputs":pair, "outputs":{}}
 
 def save():
     Path("job.tmp").write_text(json.dumps(report, indent=2))
@@ -27,7 +28,8 @@ def save():
 
 save()
 try:
-    for wood, src in zip(("roble","nogal"), files):
+    for wood in WOODS:
+        src = private / f"salon-{wood}.glb"
         run(args.blender, "-b", "--factory-startup", "--disable-autoexec",
             "--python-exit-code","1","-P",here/"salon.py","--",src,wood+".png")
         run("ffmpeg","-v","error","-i",wood+".png","-q:v","1",wood+".jpg")

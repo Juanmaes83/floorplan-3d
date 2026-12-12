@@ -1,7 +1,8 @@
 """One trusted RUBIK comparison per private output folder. Loopback pilot."""
-import signal, tempfile, argparse, hashlib, json, os, secrets, subprocess, sys, threading
+import signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from pilot_files import checked_bytes, reviewed, OUTPUT_LIMIT
 
 HERE = Path(__file__).resolve().parent
 FILES = ("Salon360.html", "salon.mp4", "salon-preview.mp4")
@@ -9,16 +10,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument("inputs", type=Path)
 parser.add_argument("folder", type=Path)
 parser.add_argument("--blender", default="blender")
+parser.add_argument("--port", type=int, default=8741)
 args = parser.parse_args()
 inputs = args.inputs.resolve()
 root = args.folder.resolve()
 root.mkdir(parents=True, exist_ok=True)
-def digest(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
-
-pair = [digest(inputs / ("salon-"+k+".glb")) for k in ("roble","nogal")]
-if pair != json.loads((HERE/"evidencia.json").read_text())["inputs"]:
-    sys.exit("This pilot only accepts the reviewed sample GLBs")
+pair = reviewed(inputs)
+verified_outputs = {}
 lock = threading.Lock()
 ticket = secrets.token_urlsafe(24)
 state = "idle"
@@ -26,11 +24,19 @@ state = "idle"
 base = root
 process = None
 def verified():
+    global verified_outputs
     try:
-        job = json.loads((root/"job.json").read_text())
-        return (job["state"]=="done" and job["inputs"]==pair and
-                all(job["outputs"][name]==digest(root/name) for name in FILES))
-    except (ValueError, KeyError, OSError):
+        job = json.loads(checked_bytes(root/"job.json", 65536))
+        if job["state"]!="done" or job["inputs"]!=pair:
+            return False
+        for name in FILES:
+            expected = job["outputs"][name]
+            if not isinstance(expected, str):
+                return False
+            checked_bytes(root/name, OUTPUT_LIMIT, expected)
+        verified_outputs = dict(job["outputs"])
+        return True
+    except (ValueError, KeyError, TypeError, OSError):
         return False
 
 # Retain compatibility with verified flat jobs. New attempts never overwrite results.
@@ -111,7 +117,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(dict(state=state,stage=stage())).encode(),"application/json")
         name=self.path[1:]
         if state=="done" and name in FILES:
-            return self.send((root/name).read_bytes(),"application/octet-stream",name)
+            try:
+                data = checked_bytes(root/name, OUTPUT_LIMIT, verified_outputs[name])
+            except (OSError, ValueError):
+                return self.send_error(409, "Output changed")
+            return self.send(data,"application/octet-stream",name)
         return self.send_error(404)
 
     def do_POST(self):
@@ -132,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
                 threading.Thread(target=render,args=(root,)).start()
         self.send(b"{}","application/json")
 
-host="127.0.0.1:8741"
-server=ThreadingHTTPServer(("127.0.0.1",8741),Handler)
+server=ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
+host="127.0.0.1:"+str(server.server_port)
 print("http://"+host,flush=True)
 server.serve_forever()

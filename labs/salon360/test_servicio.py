@@ -4,7 +4,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
-url = 'http://127.0.0.1:8741'
+url = None
 def read(path, headers=None):
     req=Request(url+path,headers=headers or {},method='POST' if headers else 'GET')
     with urlopen(req, timeout=5) as r:
@@ -19,7 +19,7 @@ def wait_for(expected):
 
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp)
-    for name in ['servicio.py','servicio.html']:
+    for name in ['servicio.py','servicio.html','pilot_files.py']:
         shutil.copy(Path(__file__).with_name(name),root)
     for name in ['roble','nogal']:
         (root/f'salon-{name}.glb').write_bytes(name.encode())
@@ -32,9 +32,10 @@ if len(list(Path('..').glob('attempt-*')))>1:sys.exit(1)
 Path('roble.jpg').touch()
 time.sleep(20)
 """)
-    p=subprocess.Popen([sys.executable,'servicio.py','.','out'],cwd=root,stdout=subprocess.PIPE)
+    p=subprocess.Popen([sys.executable,'servicio.py','.','out','--port','0'],cwd=root,stdout=subprocess.PIPE)
     try:
-        assert p.stdout.readline().strip()==url.encode()
+        url=p.stdout.readline().decode().strip()
+        assert url.startswith('http://127.0.0.1:')
         headers={'Origin':url,'X-Rubik':re.search(rb"'X-Rubik':'([^']+)'",read('/')).group(1).decode()}
         try:
             read('/generate',dict(headers,Origin='https://invalid.example'))
