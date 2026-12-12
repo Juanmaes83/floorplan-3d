@@ -73,11 +73,16 @@ test('360 · panorámicas propias, entrega autónoma y respuesta vinculada',{tim
  await p.getByText('Oscuro',{exact:true}).click();
  await p.click('#deliver');
  assert.equal(await p.locator('#links').isVisible(),false);
+ await p.route('**/salon360/index.html',async route=>{
+  const response=await route.fetch();
+  await route.fulfill({response,body:await response.text()+'<script src="https://example.invalid/feedback.js"></script>'});
+ });
  const pend=p.waitForEvent('download');await p.click('#offline');
  const offline=await pend;
  const q=await context.newPage();await context.setOffline(true);
  const filename=(await offline.path())+'.html';
  await offline.saveAs(filename);
+ assert.doesNotMatch(await fs.readFile(filename,'utf8'),/example\.invalid/);
  t.after(()=>fs.rm(filename,{force:true}));
  await q.goto(require('node:url').pathToFileURL(filename).href);
  await q.waitForSelector('body[data-ready=ok]');

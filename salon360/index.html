@@ -174,8 +174,12 @@ $('offline').onclick=async()=>{
     const markup=await fetch('./index.html').then(r=>{if(!r.ok)throw Error();return r.text()});
     const info=pair||{title:'Salón de ejemplo',labels:['Roble','Nogal'],images:await Promise.all(['roble','nogal'].map(async name=>(await readPanorama(await (await fetch(name+'.jpg')).blob())).url))};
     const safe=JSON.stringify(info).replaceAll('<','\\u003c');
-    const page=markup.replace('id="payload">null',()=> 'id="payload">'+safe);
-    if(page===markup)throw Error();
+    // No transportar scripts añadidos por el alojamiento después del visor.
+    const end=markup.lastIndexOf('</html>');
+    if(end<0)throw Error();
+    const template=markup.slice(0,end+7);
+    const page=template.replace('id="payload">null',()=> 'id="payload">'+safe);
+    if(page===template)throw Error();
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
     link.download='RUBIK-comparacion-360.html';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
