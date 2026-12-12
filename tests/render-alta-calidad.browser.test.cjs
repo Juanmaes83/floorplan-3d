@@ -120,3 +120,26 @@ test('5 · móvil 390 × 844: la página se lee sin desbordes', { timeout: 12000
   assert.deepEqual(errors, []); await shot(page, 'movil-390x844.png');
   if (SHOTS) fs.writeFileSync(path.join(SHOTS, 'informe.json'), JSON.stringify(report, null, 2));
 });
+
+test('6 · abrir el GLB desde el selector conserva la iluminación OP-10 sin pasar view por separado', async t => {
+  const { page, errors } = await open(t, {});
+  const bytes = await page.evaluate(() => Array.from(new Uint8Array(RubikRenderLab.Prueba.glb().bytes)));
+  await page.locator('#glb').setInputFiles({ name: 'op10.glb', mimeType: 'model/gltf-binary', buffer: Buffer.from(bytes) });
+  await page.locator('#captura').click();
+  await page.waitForFunction(() => document.querySelector('#imgCaptura').src.startsWith('data:image/'));
+  const m = await page.evaluate(async () => {
+    const { Lab, Prueba } = RubikRenderLab, g = Prueba.glb();
+    const differences = (a,b) => a.reduce((n,x,i) => n + (x !== b[i] ? 1 : 0), 0);
+    const manual = RubikRenderLab.bench.capture().pixels;
+    const ref = async view => {
+      const b = Lab.createBench({ width: 640, height: 360, view });
+      try { await b.load(g.bytes); return b.capture().pixels; } finally { b.dispose(); }
+    };
+    try {
+      return [differences(manual, await ref(g.view)), differences(manual, await ref({}))];
+    } finally { RubikRenderLab.dispose(); }
+  });
+  assert.equal(m[0], 0, 'la luz del GLB debe coincidir con la vista explícita');
+  assert.ok(m[1] > 0, 'el control con luz neutra debe distinguirse');
+  assert.deepEqual(errors, []);
+});

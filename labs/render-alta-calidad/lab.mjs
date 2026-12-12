@@ -40,6 +40,26 @@ export async function openScene(bytes) {
 /** Luz del visor (C7 de OP-10) si el GLB la declara; si no, una luz neutra fija. LA MISMA para la captura y el trazador:
  *  un entorno cielo/suelo (equirectangular, colores del hemisférico del visor) y el sol direccional. El trazador no admite
  *  HemisphereLight, así que el hemisférico se convierte en entorno para los dos. */
+// OP-10 serializes rubik_view as JSON in scene extras. Only consume validated lighting.
+function embeddedLighting(extras) {
+  let v = extras?.rubik_view;
+  if (typeof v === 'string') {
+    try { v = JSON.parse(v); } catch { return null; }
+  }
+  const l = v?.light;
+  if (!l || typeof l !== 'object' || Array.isArray(l)) return null;
+  const color = x => typeof x === 'string' && /^#[0-9a-f]{6}$/i.test(x) ? x : undefined;
+  const strength = x => Number.isFinite(x) && x >= 0 ? x : undefined;
+  const d = l.sun?.direction;
+  const direction = Array.isArray(d) && d.length === 3 && d.every(Number.isFinite) && Math.hypot(...d) > 0 ? d : undefined;
+  return { light: {
+    exposure: strength(l.exposure), background: color(l.background),
+    hemi: { sky: color(l.hemi?.sky), ground: color(l.hemi?.ground), intensity: strength(l.hemi?.intensity) },
+    sun: { color: color(l.sun?.color), intensity: strength(l.sun?.intensity), direction }
+  } };
+}
+
+
 function lights(scene, view) {
   const L = view?.light, sky = new THREE.Color(L?.hemi?.sky || '#eef3f8'), ground = new THREE.Color(L?.hemi?.ground || '#cbbfae'), k = L?.hemi?.intensity ?? 1;
   const w = 64, h = 32, data = new Float32Array(w * h * 4);
@@ -68,8 +88,11 @@ export function createBench({ width = 480, height = 270, view = null } = {}) {
   function pixels() { const g = renderer.getContext(), px = new Uint8Array(width * height * 4); g.readPixels(0, 0, width, height, g.RGBA, g.UNSIGNED_BYTE, px); return px; }
   async function load(bytes) {
     if (disposed) throw err('LIBERADO', 'El banco ya se ha liberado.');
-    const s = await openScene(bytes); scene = new THREE.Scene(); scene.background = new THREE.Color(view?.light?.background || '#f2f2f0');
-    scene.add(s.scene); owned.add(lights(scene, view)); own(scene);
+    const s = await openScene(bytes);
+    const effective = view ?? embeddedLighting(s.extras);
+    renderer.toneMappingExposure = effective?.light?.exposure ?? 1;
+    scene = new THREE.Scene(); scene.background = new THREE.Color(effective?.light?.background || '#f2f2f0');
+    scene.add(s.scene); owned.add(lights(scene, effective)); own(scene);
     camera = s.camera; if (camera.isPerspectiveCamera) { camera.aspect = width / height; camera.updateProjectionMatrix(); }
     return { meshes: countMeshes(scene), extras: s.extras };
   }
