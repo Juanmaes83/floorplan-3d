@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 19:51 CET
+
+[Laboratorio P7](https://github.com/Juanmaes83/floorplan-3d/commit/4b37adb9de9f5213672a1a4a797c130fe7b7007f) en codex/p7-original-1212, árbol 5afa552f2dba63c1ae65cc5c8727e950c922352a, base 06feca8a. Prueba aislada del original 1440p de 11 676 382 bytes en 12 partes. Recuperación idéntica y decodificación completa, denegación a tercero y retirada con identidades simuladas. 38/38 pruebas locales. Evidencia y límites en labs/salon360/README.md. Sin interfaz, red, autenticación efectiva ni persistencia. El P7 público conserva su límite de 4 MiB.
+
+#354 fusionada y master sigue en 523982e2. #355 continúa en 651f2f39 con los dos históricos de render en curso y la incidencia NAV3D indicada debajo. No duplicar CI. Al concluir, aplicar la secuencia del relevo de las 19:47 usando 06feca8a para #355. Conservar 4b37adb aparte hasta verificar el siguiente paso de P7, vincular cada original con una publicación autorizada y probar en HTTP local con dos destinatarios aislados, sin activar almacenamiento externo.
+
 ### Continuidad · 12/12/2026 · 19:47 CET
 
 [Archivo profesional y retorno a Render](https://github.com/Juanmaes83/floorplan-3d/commit/06feca8a79aaa9802cbcb78ae69f0a41ee7804b0), árbol 73a77183b2a990698be00d020344f445365dc112 en codex/archivo-360-1212. Incluye por ascendencia 867255a, aa762ed y 9e5e920. [Preview comprobada](https://floorplan-3d-bdjt6stj6-juanma-espinosas-projects.vercel.app). Chrome a 1440 px desde Render y 390 px desde Material board. Al volver se mantiene abierto el selector. El archivo privado .rubik360 permite recuperar ambos JPEG, cámara y referencias en la misma revisión. En ambos casos HTML idéntico tras recuperar y proyecto intacto. 88/88 pruebas locales de presupuesto y Material board. En 867255a se descargó y decodificó entero el giro del salón abierto tras recuperar, H.264 de 2560 × 1440 a 24 fps, 600 fotogramas, 25 s y 11 676 382 bytes. Evidencia en docs/qa/sculpt-estancia-360/README.md. Es vídeo del navegador, falta el servicio Blender, el teléfono físico y la entrega privada P7.
