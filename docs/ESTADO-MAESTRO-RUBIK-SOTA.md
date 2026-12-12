@@ -6,6 +6,15 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Relevo de integración · 12/12/2026 · 14:00 CET
+
+[Inventario de cierre de 98 capacidades, prioridades, recorridos y evidencias](product/CIERRE-RUBIK-20261212.md). Conservar los estados históricos como referencia y contrastar el alcance de diciembre antes de programar.
+
+- [#354](https://github.com/Juanmaes83/floorplan-3d/pull/354) combina #352 y #353. SHA `63fd0dcb8cf33b61a33c27946a2b9629b133b8b3`, árbol esperado `bbe2354e9b44363fbb831df057c42c15ec4db312`. Lanzados los 50 flujos, sin duplicar los automáticos. En curso al corte. [Preview](https://floorplan-3d-jemzyk3eh-juanma-espinosas-projects.vercel.app) probada en Chrome a 1440 y 390 px con la muestra de Material board.
+- Desarrollo separado [estancia 360°](https://github.com/Juanmaes83/floorplan-3d/commit/b4fd56b257d89b818d76c59b13f3de28e9731786) sobre #354, rama codex/sculpt-estancia-1212. Elige habitación y dos suelos del visor, genera dos panorámicas WebGL de 3072 × 1536 desde la misma cámara. Pruebas locales 29/29. [Preview de estancia](https://floorplan-3d-8uglmlkdw-juanma-espinosas-projects.vercel.app) con descarga HTML desde Render en escritorio y Material board en móvil emulado y proyecto idéntico al volver. No incluido en el SHA de #354.
+- Pendiente probar teléfono real, acabados propios y recepción de la decisión por revisión con aprobación profesional. P12 simulado y piloto Blender local siguen separados. Para compartir originales grandes hace falta almacenamiento privado autorizado. Evitar cualquier coste o exposición de datos reales.
+- Conservar master 609bf03d y producción b7ed3e42. Comprobar de nuevo ramas, trabajos individuales y versiones antes de proponer fusión. Juanma autoriza SHA y promoción por separado.
+
 ### Relevo para Codex · 12/12/2026 · 13:44 CET
 
 Leer primero este apartado, el estado del 12 de diciembre, el protocolo de coordinación y las secciones de cierre, inventario, cola SCULPT y criterios de piloto. Las entradas antiguas son históricas. Contrastar cada afirmación con master y las ramas actuales. Este documento vive en #339, la copia de master es anterior.
