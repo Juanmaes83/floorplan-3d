@@ -1,6 +1,7 @@
 """Two disposable loopback jobs. Never start Blender or write production data."""
 import hashlib
 import json
+import time
 import shutil
 import subprocess
 import sys
@@ -89,6 +90,54 @@ class Isolation(unittest.TestCase):
         self.assertEqual(error.exception.code,403)
         with urlopen(Request(new+'/salon.mp4',headers={'Cookie':self.cookies[new]}),timeout=5) as response:
             self.assertEqual(response.read(),b'saved')
+
+    def test_worker_can_log_after_http_process_dies(self):
+        # The pipe used for the operator URL must never be the worker console.
+        (self.root/'servicio.html').write_text("__TICKET__")
+        (self.root/'worker.py').write_text('''
+import sys, time
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent))
+from pilot_files import claim_folder
+with claim_folder(Path.cwd()):
+    Path("started").touch()
+    for _ in range(500):
+        if Path("continue").exists():
+            print("worker finished", flush=True)
+            Path("done").touch()
+            break
+        time.sleep(.02)
+''')
+        url = self.restart('console')
+        headers = {'Cookie':self.cookies[url], 'Origin':url}
+        with urlopen(Request(url+'/',headers=headers),timeout=5) as r:
+            headers['X-Rubik'] = r.read().decode()
+        with urlopen(Request(url+'/generate',method='POST',headers=headers),timeout=5):
+            pass
+        attempt, = (self.root/'console').glob('attempt-*')
+        def wait(name):
+            for _ in range(200):
+                if (attempt/name).exists():
+                    return
+                time.sleep(.02)
+            self.fail(name)
+        try:
+            wait('started')
+            child = self.children[url]
+            child.kill()
+            child.wait(5)
+            child.stdout.close()
+        finally:
+            (attempt/'continue').touch()
+        wait('done')
+        self.assertIn('worker finished',(attempt/'.worker.log').read_text())
+        for _ in range(200):
+            try:
+                claim_folder(attempt).close()
+                return
+            except SystemExit:
+                time.sleep(.02)
+        self.fail('worker still holds lock')
 
     def test_restart_with_surviving_worker(self):
         attempt=self.root/'busy'/'attempt-one'

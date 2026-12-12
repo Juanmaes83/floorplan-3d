@@ -69,3 +69,23 @@ Responsable Codex. Base 8292c695. Al lanzar un intento desde el servicio, el tra
 [E] Windows, Python 3.11.9, Blender 5.2. Ejecutar python -B labs/salon360/check_blender.py CARPETA_GLB EJECUTABLE_BLENDER con la pareja aprobada. El ensayo usa una carpeta temporal y dos puertos locales efímeros. Reprodujo un 503 al cancelar con el límite anterior de 10 segundos. Ahora se esperan hasta 20 segundos al finalizar el árbol de procesos y, si el comando falla, se comprueba si el trabajador ya salió. El ensayo final detectó Blender en ejecución y verificó dos cancelaciones con salida del proceso hijo. Entre ambas reinició el servicio, recuperó el estado cancelado y lanzó un nuevo intento. test_isolation.py 8/8 y test_servicio.py correcto.
 
 [V] Se probó cancelar y luego reiniciar. La caída abrupta con trabajador superviviente solo se simuló en las pruebas de bloqueo. No se generó una nueva película completa. Falta ensayar esa caída con Blender real, controlar procesos huérfanos y validar límites de recursos antes de ampliar entradas. La clave y la carpeta de trabajo son privadas.
+
+### P12 · Caída del servicio con Blender en marcha · 12/12
+
+Responsable Codex. Base 08edeca4967fd5f19f76a0008bc9e3a552459396 de #357. La pestaña y la ruta de uso siguen siendo las del piloto local. El trabajador ahora lee de un canal vacío y escribe en .worker.log privado de su intento. Así puede seguir trabajando cuando desaparece la consola del servicio HTTP. El registro queda fuera de las tres descargas admitidas. No compartirlo ni publicarlo.
+
+**Reproducción.** Windows, Blender 5.2, pareja de GLB aprobada, Python 3.11, FFmpeg y Node con Playwright y CHROME. Desde la raíz, ejecutar en un directorio padre privado ya existente con espacio para un rodaje completo:
+
+    python -B labs/salon360/check_recovery.py ENTRADA_GLB BLENDER_EXE PADRE_PRIVADO
+
+El ensayo crea una carpeta nueva, arranca el servicio local en puerto efímero, se autentica y solicita una película. Interrumpe únicamente ese servicio HTTP mientras Blender trabaja. Comprueba que Blender sigue vivo y que otra instancia no puede abrir la carpeta ocupada. Espera al cierre del intento y abre de nuevo el servicio con una sesión nueva. Descarga los tres archivos y compara SHA-256 con job.json. Un segundo POST de generación debe conservar un único intento. El directorio queda en privado. Si se agota la espera de 30 minutos, comprobar primero el estado del trabajador. No lanzar otro rodaje a ciegas.
+
+[E] Recuperación completa en 95,8 s incluido arranque y comprobación, con una sola ejecución de la pareja. Windows, Chrome en escritorio, un ensayo. Test sintético adicional de escritura tras perder la consola. test_isolation.py 9/9 y test_servicio.py correcto. Los dos MP4 H.264 tienen 600 fotogramas, 24 fps y 25 s. FFprobe y decodificación completa con FFmpeg -xerror correctos. Revisión visual de cinco muestras del original.
+
+|Archivo|Bytes|SHA-256 de la muestra|
+|---|---:|---|
+|Salon360.html|2022306|3a15e054ca21754b154eada854d7b63be767066ba0ccbbec32d26ce6855896a4|
+|salon.mp4 · 2560 × 1440|12249736|44996cf9f827462e8365e9718e3ef84f4bcd9d944a32824f6f237732cae56131|
+|salon-preview.mp4 · 1280 × 720|3260495|6806ec8bb27e07fcd0d22da9b26196cb3925bfcc7c22071c0767bab4f420161e|
+
+[V] Alcance limitado a caída del proceso HTTP con trabajador vivo. No demuestra recuperación ante reinicio del equipo o pérdida del propio trabajador. Mientras está ocupado se deniega el segundo servicio. Falta dar estado de recuperación al profesional durante la espera, limitar recursos y controlar descendientes si muere el trabajador. Se conserva la restricción a los dos GLB de ejemplo. Sin proveedor externo ni cambios de Producción.

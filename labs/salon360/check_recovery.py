@@ -1,0 +1,98 @@
+"""Opt-in Windows recovery test. Only kills its own service. Keeps results private."""
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from check_blender import HERE, child
+from pilot_files import claim_folder, reviewed
+
+
+def run(inputs, blender, parent):
+    reviewed(inputs)
+    folder = Path(tempfile.mkdtemp(prefix="p12-recovery-", dir=parent))
+    print("New private test directory:", folder.name)
+    cmd = [sys.executable, "-B", HERE/"servicio.py", inputs, folder,
+           "--port", "0", "--blender", blender]
+
+    def connect(proc):
+        url = proc.stdout.readline().decode().strip()
+        assert url.startswith("http://127.0.0.1:")
+        key = proc.stdout.readline().strip().split()[-1]
+        with urlopen(Request(url+"/login", data=key, headers={"Origin":url}), timeout=5) as reply:
+            headers = {"Cookie":reply.headers["Set-Cookie"].split(";")[0], "Origin":url}
+
+        def request(path, method="GET"):
+            with urlopen(Request(url+path, method=method, headers=headers), timeout=30) as reply:
+                return reply.read()
+
+        headers["X-Rubik"] = re.search(rb"'X-Rubik':'([^']+)'", request("/")).group(1).decode()
+        return request
+
+    start = time.monotonic()
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as service:
+        try:
+            request = connect(service)
+            request("/generate", "POST")
+            for _ in range(12):
+                worker = child(service.pid, "python.exe")
+                if worker and child(worker, "blender.exe"):
+                    break
+                time.sleep(.25)
+            else:
+                raise RuntimeError("Blender not started")
+            assert json.loads(request("/status"))["state"] == "running"
+        finally:
+            service.kill()
+            service.wait(timeout=10)
+    assert child(worker, "blender.exe")
+    print("PASS abrupt HTTP shutdown while Blender is alive")
+    duplicate = subprocess.run(cmd, capture_output=True, timeout=10)
+    assert duplicate.returncode and b"already in use" in duplicate.stderr
+    print("PASS simultaneous restart refused")
+    attempt, = folder.glob("attempt-*")
+    deadline = start+1800
+    while time.monotonic()<deadline:
+        try:
+            claim_folder(attempt).close()
+            break
+        except SystemExit:
+            time.sleep(2)
+    else:
+        raise TimeoutError("Check the private attempt before retrying")
+    report = json.loads((attempt/"job.json").read_text())
+    if report["state"] != "done":
+        raise RuntimeError("Worker did not finish. Check private .worker.log")
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as replacement:
+        try:
+            request = connect(replacement)
+            assert json.loads(request("/status"))["state"] == "done"
+            request("/generate", "POST")
+            assert list(folder.glob("attempt-*")) == [attempt]
+            try:
+                request("/.worker.log")
+            except HTTPError as e:
+                assert e.code == 404
+            else:
+                raise AssertionError("Private log exposed")
+            for name in ("Salon360.html", "salon.mp4", "salon-preview.mp4"):
+                data = request("/"+name)
+                digest = hashlib.sha256(data).hexdigest()
+                assert report["outputs"][name] == digest
+                print(name, len(data), digest)
+        finally:
+            replacement.terminate()
+            replacement.wait(timeout=10)
+    print("PASS recovered without duplicate render", round(time.monotonic()-start,1), "seconds")
+
+
+if __name__ == "__main__":
+    if sys.platform != "win32" or len(sys.argv)!=4:
+        sys.exit("Windows only: check_recovery.py INPUTS BLENDER_EXE PRIVATE_PARENT")
+    run(*(Path(arg).resolve() for arg in sys.argv[1:]))

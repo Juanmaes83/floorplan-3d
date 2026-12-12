@@ -25,7 +25,7 @@ if args.reserved:
         Path(".launch-p12").unlink()
     except FileNotFoundError:
         parser.error("Expired launch")
-    if any(p != Path(attempt_lock.name) for p in Path.cwd().iterdir()):
+    if any(p.name not in (".worker.log", ".rubik-p12.lock") for p in Path.cwd().iterdir()):
         parser.error("Reserved attempt is not empty")
 # Validate both files again at job time. Blender reads only the attempt's copies.
 private = Path.cwd() / "approved"

@@ -73,8 +73,13 @@ def render(attempt):
             if state != "running" or root != attempt:
                 return
             (attempt / ".launch-p12").touch(exist_ok=False)
-            process = subprocess.Popen([sys.executable,"-B",HERE/"worker.py",inputs,"--reserved","--blender",args.blender],
-                                       cwd=root,start_new_session=os.name!="nt")
+            # Keep the worker independent of the HTTP console's pipes. The
+            # attempt is private, and this log is never a downloadable artifact.
+            with (attempt / ".worker.log").open("xb") as log:
+                process = subprocess.Popen(
+                    [sys.executable,"-B",HERE/"worker.py",inputs,"--reserved","--blender",args.blender],
+                    cwd=attempt, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                    start_new_session=os.name!="nt")
             current = process
         rc = current.wait()
         with lock:
@@ -115,7 +120,7 @@ def stage():
     if state!="running":
         return ""
     for name,label in [("salon-preview.mp4","Verificando"),("salon.mp4","Preparando copia"),
-                       ("nogal.jpg","Montando vídeo"),("roble.jpg","Renderizando nogal")]:
+                       ("nogal.jpg","Montando vÃ­deo"),("roble.jpg","Renderizando nogal")]:
         if (root/name).exists():
             return label
     return "Renderizando roble"
