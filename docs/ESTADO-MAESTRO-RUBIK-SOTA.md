@@ -6,6 +6,34 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Estado operativo · 12/12/2026 · Integración #354
+
+Esta entrada reemplaza las instrucciones de fusión anteriores. Leer [matriz de 98 capacidades](product/CIERRE-RUBIK-20261212.md), §§5–10 y el protocolo de coordinación. Antes de programar comprobar las ramas actuales. La matriz conserva referencias históricas, no contabiliza 98 tareas abiertas.
+
+**Versión.** [#354 fusionada](https://github.com/Juanmaes83/floorplan-3d/pull/354) en master `523982e2271bfe07dae2879ae729b0651cd68a1a`. Padres 609bf03d y `eb4964f03f62cc549279040885259a5e53d1047a`. Árbol idéntico al candidato `3756292e4b15d6cc5dc3f181df12c3971df51685`. [50 flujos de 50 correctos](https://github.com/Juanmaes83/floorplan-3d/actions?query=sha%3Aeb4964f03f62cc549279040885259a5e53d1047a), [Consolidation 30/30](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49000337885). [Preview](https://floorplan-3d-oru5es6nz-juanma-espinosas-projects.vercel.app) en Chrome 1440 y 390 emulado. #352 y #353 figuran fusionadas. #346 ya contiene AE y entorno urbano. #344 y #345 ya aportaron Paleta 09, Fachada 13, Ferrow y accesos P11–13. No repetir esos trabajos. Producción comprobada en b7ed3e42. Retorno anterior de master 609bf03d. A las 19:10 CET, cinco de siete flujos posfusión correctos. Consultar en GitHub los dos restantes de piezas de entrega y Project-First.
+
+**Incidencia resuelta.** 03084d13 falló la preservación de contratos de CI. eb4964f0 verifica la transformación exacta de solo dos flujos, sin suprimir pruebas. 37/37 locales y 49 contratos heredados. No reutilizar la autorización de fusión para PR posteriores.
+
+**Siguiente rama.** [#355 en borrador](https://github.com/Juanmaes83/floorplan-3d/pull/355), codex/sculpt-eleccion-1212, SHA `651f2f391ff4b7779df94b40e47575cc9fd7383b`, árbol `6c05caadc0b2b595e89f538c0386c7cabe2eb215`. Incluye los dos cambios funcionales de 33933ed2 sobre la base de #354. No volver a aplicarlos. [Evidencia](https://github.com/Juanmaes83/floorplan-3d/tree/651f2f391ff4b7779df94b40e47575cc9fd7383b/docs/qa/sculpt-estancia-360). 5/5 de Material board en local. Respuesta manual por texto, comprobación de planta, estancia y acabados, confirmación y Deshacer. El código de comparación no acredita identidad. El piloto local de P12 solo admite los dos modelos de ejemplo. Ninguna de estas ampliaciones de #355 está aún en master.
+
+#### Orden de ejecución y cómo comprobar el cierre
+
+|Orden|Motor o corte|Prueba de aceptación y bloqueo|
+|---|---|---|
+|1|PAN-02, E4/K11, K12 y ENT-05|Validar CI y Preview de #355. Guardar y recuperar el par, cámara, referencias y revisión. Mostrar m² y diferencia económica con quantity-core y budget-core cuando haya precios compatibles. Si faltan, indicar sin precio y nunca usar cero. Probar respuesta caducada, confirmación, deshacer y teléfono físico.|
+|2|F0.2c, F0.3 y A0|Contrastar #274 y #276–279 antes de portar. Probar diario, copia íntegra, restauración, cuota, caída, pestañas concurrentes y siete días de uso autorizado. Sin migrar datos reales en el laboratorio.|
+|3|K5 y K6, GOV-06a, GOV-08, P7 S4/S5|Aislar cuentas y proyectos. Límite actual de 4 MiB. Probar primero almacenamiento privado local con original mayor, hash, caducidad, revocación y rechazo cruzado. Recepción de elección vinculada a la entrega. Activación externa pendiente de proveedor, coste y autorización.|
+|4|P12 y A-07|Conectar el contrato existente a cola de trabajos aislados. Probar un interior amueblado y Desde el paisaje de proyectos distintos, progreso, recuperación, cancelación, verificación del MP4 y envío por P7. Evitar ejecutar scripts del usuario y no reanudar rodajes privados para pruebas unitarias.|
+|5|N1, N3, N4, P-01, OP-05|Revisar transición f239/240 y senda inferida con evidencias privadas. Vincular SKU y escala al GLB y validar materiales propios. Medir GPU y memoria en HD/2K/4K antes de exponer Render avanzado. Probar biblioteca privada y permisos.|
+|6|K8, K16, Asistente, CAT-IA, RG-01/02|Libro de gasto y coste previsto por operación. Probar cancelación y liquidación una sola vez. Mantener visible la simulación. Prueba C acotada, propuesta revisable y casos reales solo con permisos. Luego 02 Boceto y 08 Luz difusa.|
+|7|K14, K15, obra e interoperabilidad|Abrir MSPDI en Project y GanttProject y DXF en CAD. Conservar cotas, costes y dependencias. Completar R01, IFC por planta, G-08 y pruebas independientes de escala. No crear un segundo motor de mediciones.|
+|8|K7 y K3|Cinco proyectos, recorridos del §10, accesibilidad y móvil físico. Revisión legal, piloto con cinco profesionales, precios y autorización independiente de Producción.|
+|9|Ampliaciones condicionadas de §§5–7|E5 PDF, E6 lotes, E7 portal, edición avanzada, exteriores, GEN-01, personas, fotogrametría y vídeo generativo. Separar investigación, derechos y pruebas de valor del cierre comercial.|
+
+Al bloquearse un punto anotar SHA, entorno, causa, prueba para desbloquear y siguiente punto independiente. No esperar a un proveedor si queda trabajo local. Las decisiones HOLD del Maestro siguen vigentes.
+
+**Nueva propuesta de Juanma.** [Del plano a la visita ilustrada](product/SCULPT-VISITA-ILUSTRADA.md). Cuatro guías contrastadas con el código. Primer experimento recomendado con posición real y estancia sincronizadas en el MP4. Después estilos de papel, bloques y textil. Pendiente, sin activar proveedor.
+
 ### Cierre de validación técnica · 12/12/2026 · 15:19 CET
 
 [Inventario y prioridades](product/CIERRE-RUBIK-20261212.md) · [#354](https://github.com/Juanmaes83/floorplan-3d/pull/354) · [Prueba del salón](https://github.com/Juanmaes83/floorplan-3d/tree/33933ed2e2c4bc3d3a15de74174fa3d1211fce4e/docs/qa/sculpt-estancia-360)
