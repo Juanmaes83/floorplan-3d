@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUBIK · Vídeo de tu proyecto</title>
+<style>
+body{margin:8vh auto;padding:0 20px;max-width:30rem;color:#153637;background:#f8f8f5;font:1rem/1.5 system-ui}
+small{font-weight:bold;letter-spacing:.08em}h1{font-size:1.55rem}
+button{width:100%;margin:12px 0;font:inherit;min-height:48px;color:white;background:#125459;border:none;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+</style>
+<main>
+<small>RUBIK · ENTREGA DE VÍDEO</small>
+<h1>Vídeo de tu proyecto</h1>
+<p id="info"></p>
+<button disabled>Descargar MP4 original</button>
+<p role="status">Comprobando el acceso…</p>
+</main>
+<script>
+const statusLine=document.querySelector('[role=status]'),button=document.querySelector('button');
+let meta;
+async function request(path){
+ const r=await fetch(path,{cache:'no-store',redirect:'error'});
+ if(!r.ok)throw Error(String(r.status));
+ return r;
+}
+async function run(){
+ button.disabled=true;
+ try{
+  if(!meta){
+   const value=await (await request('info')).json();
+   const size=(value.bytes/1e6).toLocaleString('es-ES',{maximumFractionDigits:1});
+   const date=new Date(value.expiresAt).toLocaleString('es-ES',{dateStyle:'long',timeStyle:'short'});
+   document.querySelector('#info').textContent='MP4 · '+size+' MB · Disponible hasta el '+date+' (hora local).';
+   meta=value;
+   statusLine.textContent='Comprobaremos el archivo antes de guardarlo.';
+   button.textContent='Descargar MP4 original';
+  }else{
+   statusLine.textContent='Descargando y verificando…';
+   const response=await request(location.pathname.replace(/\/client$/,''));
+   const bytes=await response.arrayBuffer();
+   const digest=await crypto.subtle.digest('SHA-256',bytes);
+   const hex=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+   if(bytes.byteLength!==meta.bytes||hex!==meta.sha256)throw Error('integrity');
+   const a=document.createElement('a');
+   a.download='RUBIK.mp4';a.href=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   button.textContent='Descargar MP4 original';
+   statusLine.textContent='Archivo verificado. Consulta las descargas de tu dispositivo.';
+  }
+ }catch(e){
+  if(e.message==='404'){
+   document.querySelector('#info').textContent='';
+   statusLine.textContent='Entrega no disponible. Solicita un nuevo enlace al profesional.';
+   return;
+  }
+  statusLine.textContent=e.message==='integrity'?'El archivo no coincide con el original. No se ha guardado.':'No se pudo completar la conexión.';
+  button.textContent='Volver a intentar';
+ }
+ button.disabled=false;
+}
+button.onclick=run;
+run();
+</script></html>

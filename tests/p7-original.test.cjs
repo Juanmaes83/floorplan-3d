@@ -1,0 +1,56 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const expiry=require('../js/share-expiry-core.js');
+const {original,CHUNK,hash}=require('../labs/salon360/original.cjs');
+const bytes=Buffer.alloc(5*CHUNK+37,8);
+bytes.write('ftyp',4);
+const info={bytes:bytes.length,sha256:hash(bytes)};
+function fixture(){
+ let time=Date.now();
+ const pub={id:'a'.repeat(24),expiresAt:expiry.expiresFrom(time,7)};
+ const store=original({publication:expiry.header(pub),owner:'studio',recipient:'buyer',now:()=>time});
+ store.begin('studio',info);
+ return {store,expire:()=>{time=pub.expiresAt}};
+}
+function send(store){
+ for(let i=0;i*CHUNK<bytes.length;i++)store.append('studio',i,bytes.subarray(i*CHUNK,(i+1)*CHUNK));
+ return store.finish('studio');
+}
+test('P7 original: owner upload, isolated recipient, immutable download, revocation',()=>{
+ const {store}=fixture();
+ assert.throws(()=>store.download('buyer'),/unavailable/);
+ assert.throws(()=>store.append('buyer',0,bytes.subarray(0,CHUNK)),/unavailable/);
+ const meta=send(store);
+ assert.equal(meta,store.finish('studio'));
+ assert.throws(()=>store.download('other'),/unavailable/);
+ const file=store.download('buyer');
+ assert.equal(hash(file.bytes),info.sha256);
+ file.bytes.fill(0);
+ assert.ok(store.download('buyer').bytes.equals(bytes));
+ assert.throws(()=>store.revoke('buyer'),/unavailable/);
+ store.revoke('studio');
+ assert.throws(()=>store.download('buyer'),/unavailable/);
+ assert.throws(()=>store.begin('studio',info),/unavailable/);
+});
+test('P7 original: exact expiry and withdrawal during upload',()=>{
+ const {store,expire}=fixture();send(store);expire();
+ assert.throws(()=>store.download('buyer'),/unavailable/);
+ const other=fixture().store;other.revoke('studio');
+ assert.throws(()=>send(other),/unavailable/);
+});
+test('P7 original: reject gaps, oversize, partial and corrupted data, allow identical retries',()=>{
+ const {store}=fixture();
+ assert.throws(()=>store.append('studio',1,bytes.subarray(0,CHUNK)),/part/);
+ assert.throws(()=>store.append('studio',0,bytes),/part/);
+ assert.equal(store.append('studio',0,bytes.subarray(0,CHUNK)),1);
+ assert.throws(()=>store.append('studio',0,Buffer.alloc(CHUNK)),/conflict/);
+ assert.throws(()=>store.finish('studio'),/incomplete/);
+ send(store);
+ const bad=fixture().store;
+ bad.append('studio',0,Buffer.alloc(CHUNK));
+ for(let i=1;i*CHUNK<bytes.length;i++)bad.append('studio',i,bytes.subarray(i*CHUNK,(i+1)*CHUNK));
+ assert.throws(()=>bad.finish('studio'),/integrity/);
+ assert.throws(()=>bad.download('buyer'),/unavailable/);
+ bad.begin('studio',info);send(bad);
+});
