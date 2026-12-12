@@ -1,0 +1,3 @@
+# N1 · Validación de los dos remates
+
+Sobre master 609bf03d, se incorpora el corte 459e6de9 y se comprueban dos encuadres con Blender 5.2.1 en copia privada, misma cámara. En f60 se elimina la cuña oscura al tomar la menor altura de las calles en la intersección de los bordes. Se descartó extender la superficie hasta el centro porque desplazaba la marca. Se añade una prueba de cruce en pendiente. En f263 se ve la puerta y la senda. El bloque de atribución con propuesta cambia de banda al 40 % sin barrido. Comprobar la transición al revisar la película completa. La senda sigue siendo inferida. 40/40 en las suites paisaje locales. Ningún dato del emplazamiento se publica.
