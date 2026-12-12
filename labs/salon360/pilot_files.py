@@ -1,13 +1,24 @@
 """Bounded file operations for the two reviewed sample assets, not an upload API."""
+import errno
 import hashlib
 import json
 import stat
+import shutil
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WOODS = ("roble", "nogal")
 GLB_LIMIT = 32 * 1024**2
 OUTPUT_LIMIT = 64 * 1024**2
+
+
+# Sample admission threshold, not a reservation or quota.
+MIN_FREE_MIB = 512
+
+
+def check_capacity(folder):
+    if shutil.disk_usage(folder).free < MIN_FREE_MIB * 1024**2:
+        raise OSError(errno.ENOSPC, "Insufficient space for P12 sample")
 
 
 def checked_bytes(path, limit, expected=None):

@@ -201,6 +201,56 @@ with claim_folder(Path.cwd()):
             else:
                 verify_video(video, timeout=10)
 
+    def test_disk_threshold(self):
+        from unittest.mock import patch
+        from pilot_files import MIN_FREE_MIB, check_capacity
+        with patch("pilot_files.shutil.disk_usage") as usage:
+            usage.return_value.free = MIN_FREE_MIB * 1024**2
+            check_capacity(self.root)
+            usage.assert_called_once_with(self.root)
+            usage.return_value.free -= 1
+            with self.assertRaises(OSError):
+                check_capacity(self.root)
+
+    def test_disk_refusal_and_retry(self):
+        # Only change the synthetic server's local copy. Never fill a real disk.
+        with (self.root/'pilot_files.py').open("a") as out:
+            out.write("""
+def check_capacity(folder):
+    flag = folder.parent / 'refuse'
+    if flag.exists():
+        raise OSError(int(flag.read_text()), 'private path')
+""")
+        (self.root/'servicio.html').write_text("__TICKET__")
+        (self.root/'worker.py').write_text("raise SystemExit(1)")
+        import errno
+        flag = self.root/'refuse'
+        url = self.restart('space')
+        headers = {'Cookie':self.cookies[url], 'Origin':url}
+        with urlopen(Request(url+'/',headers=headers),timeout=5) as r:
+            headers['X-Rubik'] = r.read().decode()
+        def submit():
+            with urlopen(Request(url+'/generate',method='POST',headers=headers),timeout=5):
+                pass
+        for reason, code in [(errno.ENOSPC,507),(errno.EACCES,503)]:
+            flag.write_text(str(reason))
+            with self.assertRaises(HTTPError) as error:
+                submit()
+            self.assertEqual(error.exception.code,code)
+            self.assertEqual(json.load(error.exception), {"minimumMiB":512} if code==507 else {})
+            self.assertFalse(list((self.root/'space').glob('attempt-*')))
+            with urlopen(Request(url+'/status',headers=headers), timeout=5) as response:
+                self.assertEqual(json.load(response)['state'],'idle')
+        flag.unlink()
+        submit()
+        self.assertEqual(len(list((self.root/'space').glob('attempt-*'))),1)
+        for _ in range(100):
+            with urlopen(Request(url+'/status',headers=headers),timeout=5) as response:
+                if json.load(response)['state']=='failed':
+                    return
+            time.sleep(.02)
+        self.fail('synthetic worker did not exit')
+
     def test_bounded_file(self):
         f = self.root/'large.glb'
         with f.open('wb') as stream:

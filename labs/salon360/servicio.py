@@ -1,9 +1,9 @@
 """One trusted RUBIK comparison per private output folder. Loopback pilot."""
-import io, signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
+import errno, io, signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie, CookieError
-from pilot_files import claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT, check_blender_log
+from pilot_files import MIN_FREE_MIB, check_capacity, claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT, check_blender_log
 
 HERE = Path(__file__).resolve().parent
 FILES = ("Salon360.html", "salon.mp4", "salon-preview.mp4")
@@ -130,8 +130,8 @@ def stage():
     return "Renderizando roble"
 
 class Handler(BaseHTTPRequestHandler):
-    def send(self, body, mime="text/html; charset=utf-8", filename=None):
-        self.send_response(200)
+    def send(self, body, mime="text/html; charset=utf-8", filename=None, code=200):
+        self.send_response(code)
         self.send_header("Content-Type",mime)
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Frame-Options","DENY")
@@ -204,7 +204,14 @@ document.querySelector('button').onclick=async()=>{
                 except (OSError,subprocess.SubprocessError):
                     return self.send_error(503)
             elif state in ("idle","failed","cancelled"):
-                root = Path(tempfile.mkdtemp(prefix="attempt-",dir=base))
+                try:
+                    check_capacity(base)
+                    root = Path(tempfile.mkdtemp(prefix="attempt-",dir=base))
+                except OSError as error:
+                    if error.errno == errno.ENOSPC:
+                        return self.send(json.dumps({"minimumMiB": MIN_FREE_MIB}).encode(),
+                                         "application/json", code=507)
+                    return self.send(b"{}", "application/json", code=503)
                 process = None
                 state="running"
                 threading.Thread(target=render,args=(root,)).start()

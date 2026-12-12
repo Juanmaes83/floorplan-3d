@@ -111,3 +111,11 @@ En Windows de 64 bits, el trabajador se asigna a un [grupo de procesos](https://
     python -B labs/salon360/test_servicio.py
     python -B labs/salon360/test_worker_job.py --blender ENTRADA_GLB BLENDER_EXE
     python -B labs/salon360/check_blender.py ENTRADA_GLB BLENDER_EXE
+
+### P12 · comprobar el disco antes del rodaje · 13/12/2026
+
+[I] En el piloto local, al pulsar «Generar película con Blender» se comprueba el volumen de destino antes de crear cada intento. Se exigen 512 MiB libres como margen provisional para la pareja de ejemplo, imágenes intermedias, registros, HTML y dos MP4. El trabajador vuelve a comprobarlo antes de copiar los GLB, también si se invoca directamente. El primer control rechaza la falta de espacio con HTTP 507 y la imposibilidad de abrir el destino con 503. Se explica cómo corregirlo y se permite reintentar sin recargar. «Cancelar rodaje» permanece oculto mientras no hay rodaje. Las descargas de trabajos verificados no dependen de este mínimo.
+
+[E] test_isolation.py 14/14, incluidos el límite exacto y un byte menos, falta de espacio y error de acceso simulados con servidor HTTP real. Se confirmó que ambos rechazos dejan cero intentos y que el reintento crea uno. test_worker_job.py 2/2 y test_servicio.py correcto. Interfaz probada en Chrome a 360 y 1280 px con respuestas simuladas de 507 y 503, reintento, cancelación y ausencia de desbordamiento horizontal. Sin render nuevo.
+
+[V] El control inicial no reserva disco ni limita la cuota. Otras aplicaciones pueden consumir el espacio mientras se trabaja. Si el segundo control falla, el servicio registra el intento como fallido. No se eliminan trabajos ni se cubren discos temporales externos. Pendientes el seguimiento de un trabajador superviviente y pruebas con otros proyectos antes de ampliar el piloto.

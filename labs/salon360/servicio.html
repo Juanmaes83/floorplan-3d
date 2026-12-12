@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RUBIK · Producción local</title>
-<style>body{background:#f3f1ea;color:#193134;font:16px/1.5 system-ui;max-width:620px;margin:8vh auto;padding:18px}button,a{display:inline-block;background:#175b58;color:white;padding:13px;border:0;border-radius:10px;font:inherit;text-decoration:none;margin:4px}output{display:block;margin:20px 0}</style>
+<style>[hidden]{display:none}body{background:#f3f1ea;color:#193134;font:16px/1.5 system-ui;max-width:620px;margin:8vh auto;padding:18px}button,a{display:inline-block;background:#175b58;color:white;padding:13px;border:0;border-radius:10px;font:inherit;text-decoration:none;margin:4px}output{display:block;margin:20px 0}</style>
 <b>RUBIK / PRODUCCIÓN LOCAL</b><h1>Salón 360°</h1>
 <p>Vivienda de ejemplo · Roble y nogal. Blender calcula dos panorámicas y RUBIK monta un giro de 25 segundos. Puedes cerrar esta pestaña y volver mientras el proceso sigue en marcha.</p>
 <button id="start" disabled>Generar película con Blender</button>
@@ -14,7 +14,17 @@ async function request(path){
  clearTimeout(timer);
  start.disabled=cancel.disabled=true;
  try{
-  if(path && !(await fetch(path,{method:'POST',headers:{'X-Rubik':'__TICKET__'}})).ok)throw Error();
+  if(path){
+   const response=await fetch(path,{method:'POST',headers:{'X-Rubik':'__TICKET__'}});
+   if(path==='/generate' && [507,503].includes(response.status)){
+    statusLine.textContent=response.status===507
+     ? 'No se inició el rodaje. Deja al menos '+(await response.json()).minimumMiB+' MiB libres en el disco de destino y vuelve a intentarlo.'
+     : 'No se inició el rodaje. Comprueba el acceso a la carpeta de destino y vuelve a intentarlo.';
+    start.disabled=false;
+    return;
+   }
+   if(!response.ok)throw Error();
+  }
   const {state,stage}=await (await fetch('/status')).json();
   statusLine.textContent=stage||({idle:'Preparado',stopping:'Deteniendo…',cancelled:'Cancelado',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
   start.disabled=!['idle','failed','cancelled'].includes(state);

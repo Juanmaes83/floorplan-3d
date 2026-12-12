@@ -1,7 +1,7 @@
 """Local proof for RUBIK's demo living room only. Run in a clean output directory."""
 import argparse, hashlib, json, os, shutil, subprocess, time
 from pathlib import Path
-from pilot_files import reviewed, WOODS, claim_folder, check_blender_log, verify_video
+from pilot_files import reviewed, WOODS, claim_folder, check_capacity, check_blender_log, verify_video
 
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
@@ -45,6 +45,7 @@ if args.reserved:
     if any(p.name not in (".worker.log", ".rubik-p12.lock") for p in Path.cwd().iterdir()):
         parser.error("Reserved attempt is not empty")
 # Validate both files again at job time. Blender reads only the attempt's copies.
+check_capacity(Path.cwd())
 private = Path.cwd() / "approved"
 pair = reviewed(args.inputs, private)
 if os.name == "nt":
