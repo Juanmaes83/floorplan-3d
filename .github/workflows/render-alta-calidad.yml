@@ -1,0 +1,49 @@
+# Render de alta calidad (laboratorio AISLADO, labs/render-alta-calidad). Trazado de trayectorias (three-gpu-pathtracer 0.0.23,
+# vendorizado con licencia y sha256) frente a la captura rápida del visor, con la cámara y la escena de un GLB de OP-10:
+# encuadre idéntico, tiempo hasta imagen útil, cancelación y liberación, fallback sin WebGPU y sin WebGL2, móvil.
+# No toca la aplicación: solo corre cuando cambia el laboratorio, su prueba, el núcleo de captura o el three vendorizado.
+name: Render alta calidad (lab)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'labs/render-alta-calidad/**'
+      - 'js/scene-capture-core.js'
+      - 'vendor/three/**'
+      - 'tests/render-alta-calidad*'
+      - '.github/workflows/render-alta-calidad.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  render-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - name: Vendored engine matches its declared sha256
+        run: cd labs/render-alta-calidad/vendor && sha256sum -c SHA256SUMS
+      - name: Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Tracer vs capture, cancel, fallbacks, mobile
+        env:
+          QA_SHOTS: qa-results/render-alta-calidad
+        run: node --test --test-concurrency=1 tests/render-alta-calidad.browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: render-alta-calidad-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            qa-results/render-alta-calidad/*.png
+            qa-results/render-alta-calidad/informe.json
+          if-no-files-found: ignore

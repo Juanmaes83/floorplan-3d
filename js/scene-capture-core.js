@@ -22,6 +22,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const SCHEMA = 'rubik-sota.observed-scene', VERSION = '1.0.0';
+  // SCULPT «Material board → Render» (laboratorio, opcional): con `textures: true` se capturan UV (con la matriz de la textura) y
+  // se describen los mapas de color; toGLTF/toGLB con `textures: true` + `images` los escribe (TEXCOORD_0, PNG incrustado).
+  // Sin esa opción, la captura y el GLB son byte a byte los de 1.0.0 (prueba con la fijación de la versión anterior).
+  const TEXTURES_VERSION = '1.1.0-lab';
   // Perfil RUBIK medido en el laboratorio (docs/04): el del donante (300 k) rechaza el ejemplo con 46 muebles.
   const LIMITS = Object.freeze({ meshes: 20000, vertices: 1500000, faces: 1500000, instances: 50000, bytes: 128 * 1024 * 1024, coordinateMetres: 10000 });
 
@@ -106,11 +110,43 @@
     };
   }
 
+  /** Tamaño en metros de una repetición del mapa en cada eje [u, v]: |∂P/∂u| y |∂P/∂v| por triángulo, ponderados por área.
+   *  No depende de la forma de la malla (un tablón de 1,8 × 0,36 m da [1.8, 0.36] en cualquier estancia). */
+  function tileMetres(vertices, uvs, faces) {
+    let su = 0, sv = 0, w = 0;
+    for (const f of faces.slice(0, 512)) {
+      const p0 = vertices[f[0]], p1 = vertices[f[1]], p2 = vertices[f[2]], t0 = uvs[f[0]], t1 = uvs[f[1]], t2 = uvs[f[2]];
+      const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]];
+      const du1 = t1[0] - t0[0], dv1 = t1[1] - t0[1], du2 = t2[0] - t0[0], dv2 = t2[1] - t0[1], det = du1 * dv2 - du2 * dv1;
+      const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], area = Math.hypot(...n) / 2;
+      if (Math.abs(det) < 1e-12 || area < 1e-9) continue;
+      const T = [0, 1, 2].map(k => (e1[k] * dv2 - e2[k] * dv1) / det), B = [0, 1, 2].map(k => (e2[k] * du1 - e1[k] * du2) / det);
+      su += Math.hypot(...T) * area; sv += Math.hypot(...B) * area; w += area;
+    }
+    return w > 0 ? [Math.round(su / w * 1e4) / 1e4, Math.round(sv / w * 1e4) / 1e4] : null;
+  }
+
   /** Captura la escena visible. `root` es la escena (o un subárbol). No muta nada. */
   function capture(root, options) {
     const o = options || {};
     if (typeof o.unitsToMetres !== 'number' || !(o.unitsToMetres > 0)) fail('UNITS', 'unitsToMetres is required and must be positive (RUBIK viewer: 1).');
-    const k = o.unitsToMetres, limits = Object.assign({}, LIMITS, o.limits || {}), withNormals = o.normals !== false;
+    const k = o.unitsToMetres, limits = Object.assign({}, LIMITS, o.limits || {}), withNormals = o.normals !== false, withTextures = o.textures === true;
+    const textures = [], texIndex = new Map(); // textura (objeto) → índice estable por orden de aparición
+    function textureOf(t) {
+      if (texIndex.has(t)) return texIndex.get(t);
+      const img = t.image || {}, w = img.width || (img.data && t.image.width) || null, h = img.height || null;
+      const row = { id: 'tex' + textures.length, name: typeof t.name === 'string' && t.name ? t.name.slice(0, 80) : null, width: Number.isInteger(w) ? w : null, height: Number.isInteger(h) ? h : null,
+        flipY: t.flipY !== false, colorSpace: t.colorSpace === 'srgb' ? 'srgb' : (t.colorSpace || 'unknown'), wrap: [t.wrapS === 1000 ? 'repeat' : t.wrapS === 1002 ? 'mirror' : 'clamp', t.wrapT === 1000 ? 'repeat' : t.wrapT === 1002 ? 'mirror' : 'clamp'],
+        repeat: [round(t.repeat ? t.repeat.x : 1), round(t.repeat ? t.repeat.y : 1)], offset: [round(t.offset ? t.offset.x : 0), round(t.offset ? t.offset.y : 0)], rotation: round(t.rotation || 0) };
+      Object.defineProperty(row, 'source', { value: t, enumerable: false }); // para codificar la imagen fuera del núcleo; no se serializa
+      textures.push(row); texIndex.set(t, textures.length - 1); return textures.length - 1;
+    }
+    // Matriz UV de three (Matrix3.setUvTransform): u' = a·u + b·v + c ; v' = d·u + e·v + f.
+    function uvTransform(t) {
+      const sx = t.repeat ? t.repeat.x : 1, sy = t.repeat ? t.repeat.y : 1, tx = t.offset ? t.offset.x : 0, ty = t.offset ? t.offset.y : 0, r = t.rotation || 0, cx = t.center ? t.center.x : 0, cy = t.center ? t.center.y : 0;
+      const c = Math.cos(r), s = Math.sin(r);
+      return [sx * c, sx * s, -sx * (c * cx + s * cy) + cx + tx, -sy * s, sy * c, -sy * (-s * cx + c * cy) + cy + ty];
+    }
     const excludeUser = o.includeTerritory ? EXCLUDE_USERDATA.filter(([key]) => key !== 'territorialContext') : EXCLUDE_USERDATA;
     const meshes = [], excluded = {}, skipped = {};
     let vertexTotal = 0, faceTotal = 0, instanceTotal = 0;
@@ -131,6 +167,8 @@
       if (meshes.length >= limits.meshes || faceTotal + (end - start) / 3 > limits.faces) fail('FACE_BUDGET', 'Scene exceeds the geometry budget.');
       const nm = normal && normal.itemSize === 3 ? normalMatrix(matrix) : null;
       const vertices = [], normals = nm ? [] : null, faces = [], remap = new Map();
+      const map = withTextures && groupMaterial && groupMaterial.map ? groupMaterial.map : null, uvAttr = map && geometry.getAttribute ? geometry.getAttribute('uv') : null;
+      const uvm = uvAttr && uvAttr.itemSize === 2 ? uvTransform(map) : null, uvs = uvm ? [] : null;
       for (let offset = start; offset < end; offset += 3) {
         const face = [];
         for (let corner = 0; corner < 3; corner++) {
@@ -145,6 +183,9 @@
             for (let a = 0; a < 3; a++) { if (value[a] < lo[a]) lo[a] = value[a]; if (value[a] > hi[a]) hi[a] = value[a]; }
             target = vertices.length; vertices.push(value); remap.set(source, target);
             if (normals) normals.push(applyNormal(nm, normal.getX(source), normal.getY(source), normal.getZ(source)) || [0, 1, 0]);
+            if (uvs) { const u = uvAttr.getX(source), v = uvAttr.getY(source), U = uvm[0] * u + uvm[1] * v + uvm[2], V = uvm[3] * u + uvm[4] * v + uvm[5];
+              if (!Number.isFinite(U) || !Number.isFinite(V)) fail('UV', 'A mesh has invalid texture coordinates.');
+              uvs.push([round(U), round(map.flipY !== false ? 1 - V : V)]); } // glTF: origen arriba a la izquierda
           }
           face.push(target);
         }
@@ -163,6 +204,11 @@
         material: mat, vertices, faces, bounds,
       };
       if (normals) row.normals = normals;
+      if (withTextures && map) {
+        const t = textureOf(map), info = { texture: textures[t].id, uv: !!uvs, colorSpace: textures[t].colorSpace };
+        if (uvs) { info.tileMetres = tileMetres(vertices, uvs, faces); row.uvs = uvs; } else info.omitted = 'sin-uv';
+        row.material = { ...row.material, map: info };
+      }
       meshes.push(row);
     }
 
@@ -217,6 +263,7 @@
       stats: { meshes: meshes.length, vertices: vertexTotal, faces: faceTotal, instancesExpanded: instanceTotal, roles, entities: entities.length,
         unlinked: roles.unlinked || 0, bounds: { min: lo.map(round), max: hi.map(round) } },
       excluded, skipped, entities, meshes,
+      ...(withTextures ? { texturesTransport: { version: TEXTURES_VERSION, uv: 'TEXCOORD_0 = uv × matriz de la textura; v invertida si flipY', color: 'baseColor sRGB', textures } } : {}),
     };
   }
 
@@ -255,6 +302,16 @@
     const o = options || {};
     if (!doc || doc.schema !== SCHEMA || doc.units !== 'metres' || doc.axes !== 'three-y-up') fail('SCENE', 'Not an observed RUBIK scene in metres, Y up.');
     const chunks = [], views = [], accessors = [], materials = [], matIndex = new Map(), nodes = [], meshes = [];
+    const withTextures = o.textures === true, images = o.images instanceof Map ? o.images : new Map();
+    const gImages = [], gTextures = [], texOut = new Map(), omitted = {};
+    function textureIndex(id) {
+      if (texOut.has(id)) return texOut.get(id);
+      const png = images.get(id); let idx = null;
+      if (png instanceof Uint8Array && png.length > 8 && png[0] === 0x89 && png[1] === 0x50 && png[2] === 0x4e && png[3] === 0x47) {
+        const iv = view(png); gImages.push({ bufferView: iv, mimeType: 'image/png', name: id }); idx = gTextures.push({ sampler: 0, source: gImages.length - 1, name: id }) - 1;
+      }
+      texOut.set(id, idx); return idx;
+    }
     let byteLength = 0;
     function view(typed, target) {
       const bytes = new Uint8Array(typed.buffer, typed.byteOffset, typed.byteLength), pad = (4 - (byteLength % 4)) % 4;
@@ -262,15 +319,20 @@
       views.push({ buffer: 0, byteOffset: byteLength, byteLength: bytes.length, target });
       chunks.push(bytes); byteLength += bytes.length; return views.length - 1;
     }
-    function material(m) {
+    function material(m, uvOk) {
       const kind = m.kind || 'surface', color = m.color || null, rough = m.roughness == null ? 0.8 : m.roughness, metal = m.metalness == null ? 0 : m.metalness;
       const opacity = kind === 'glass' ? Math.min(m.opacity == null ? 0.3 : m.opacity, 1) : 1, double = kind === 'glass' || m.side === 'double' || m.side === 'back';
-      const key = [kind, color, rough, metal, opacity, m.emissive || '', double ? 'double' : 'front'].join('|');
+      let tex = null, why = null;
+      // baseColorTexture es sRGB en glTF: un mapa lineal (o sin espacio declarado) no se mezcla; se omite con la razón «espacio-color».
+      if (withTextures && m.map) { why = m.map.omitted || (!uvOk ? 'sin-uv' : m.map.colorSpace !== 'srgb' ? 'espacio-color' : null); if (!why) { tex = textureIndex(m.map.texture); if (tex == null) why = 'sin-imagen'; } if (why) omitted[why] = (omitted[why] || 0) + 1; }
+      const key = [kind, color, rough, metal, opacity, m.emissive || '', double ? 'double' : 'front'].join('|') + (withTextures && m.map ? '|' + (tex == null ? 'omit:' + why : 'tex:' + tex + ':' + JSON.stringify(m.map.tileMetres)) : '');
       if (matIndex.has(key)) return matIndex.get(key);
       const [r, g, b] = linearOf(color), def = { name: `rubik:${kind}:${color || 'none'}:${matIndex.size}`,
         pbrMetallicRoughness: { baseColorFactor: [r, g, b, opacity], metallicFactor: metal, roughnessFactor: rough },
         extras: { rubik_kind: kind, rubik_color: color, rubik_has_map: !!m.hasMap, rubik_viewer_type: m.type || null } };
       if (m.emissive) { def.emissiveFactor = linearOf(m.emissive); def.extras.rubik_emissive = m.emissive; }
+      if (tex != null) { def.pbrMetallicRoughness.baseColorTexture = { index: tex, texCoord: 0 }; def.extras.rubik_map = m.map.texture; def.extras.rubik_map_tile_m = m.map.tileMetres; }
+      else if (why) def.extras.rubik_map_omitted = why; // se conserva solo el color, con la razón
       if (opacity < 1) def.alphaMode = 'BLEND';
       if (double) def.doubleSided = true; // si no, una cara (glTF por defecto), como en el visor
       materials.push(def); matIndex.set(key, materials.length - 1); return materials.length - 1;
@@ -299,10 +361,12 @@
         const nrm = new Float32Array(m.normals.flat());
         attributes.NORMAL = accessors.push({ bufferView: view(nrm, 34962), componentType: 5126, count: m.normals.length, type: 'VEC3' }) - 1;
       }
+      const uvOk = withTextures && Array.isArray(m.uvs) && m.uvs.length === m.vertices.length;
+      if (uvOk) attributes.TEXCOORD_0 = accessors.push({ bufferView: view(new Float32Array(m.uvs.flat()), 34962), componentType: 5126, count: m.uvs.length, type: 'VEC2' }) - 1;
       const small = m.vertices.length < 65536, idx = small ? new Uint16Array(m.faces.length * 3) : new Uint32Array(m.faces.length * 3);
       m.faces.forEach((f, i) => { idx[i * 3] = f[0]; idx[i * 3 + 1] = f[1]; idx[i * 3 + 2] = f[2]; });
       const indices = accessors.push({ bufferView: view(idx, 34963), componentType: small ? 5123 : 5125, count: idx.length, type: 'SCALAR' }) - 1;
-      meshes.push({ name: m.name, primitives: [{ attributes, indices, material: material(m.material || {}), mode: 4 }] });
+      meshes.push({ name: m.name, primitives: [{ attributes, indices, material: material(m.material || {}, uvOk), mode: 4 }] });
       const parent = parentOf(m), local = parent ? c.map((v, a) => round(v - parent.t[a])) : c;
       // La posición local se escribe respecto al centro de la malla (float32 preciso); la traslación del nodo la recoloca.
       const ni = nodes.push({ name: m.name, mesh: meshes.length - 1, translation: local,
@@ -329,6 +393,10 @@
       nodes, meshes, materials, accessors, bufferViews: views, buffers: [{ byteLength }],
     };
     if (cameras.length) gltf.cameras = cameras;
+    if (withTextures) {
+      if (gTextures.length) { gltf.samplers = [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }]; gltf.textures = gTextures; gltf.images = gImages; }
+      gltf.scenes[0].extras.rubik_textures = JSON.stringify({ version: TEXTURES_VERSION, written: gTextures.length, omitted });
+    }
     if (gltf.asset.copyright === undefined) delete gltf.asset.copyright;
     const bin = new Uint8Array(byteLength); let at = 0; for (const ch of chunks) { bin.set(ch, at); at += ch.length; }
     return { gltf, bin };
@@ -348,6 +416,24 @@
     const max = (options && options.limits && options.limits.bytes) || LIMITS.bytes;
     if (out.length > max) fail('BYTES', 'Scene exceeds the byte budget.');
     return out;
+  }
+
+  /** Lector del transporte de mapas en un GLB de OP-10 (1.0.0 o 1.1.0-lab). No decodifica imágenes: devuelve sus bytes.
+   *  Un GLB de la versión anterior se lee igual: `transport: null` y cada mapa queda como «solo color» (rubik_has_map). */
+  function describeTextures(glb) {
+    const b = glb instanceof Uint8Array ? glb : new Uint8Array(glb), dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    if (b.length < 28 || dv.getUint32(0, true) !== 0x46546c67 || dv.getUint32(4, true) !== 2) fail('GLB', 'Not a glTF 2.0 binary.');
+    const jl = dv.getUint32(12, true), gltf = JSON.parse(new TextDecoder().decode(b.subarray(20, 20 + jl))), bin = b.subarray(28 + jl);
+    const viewBytes = i => { const v = gltf.bufferViews[i]; return bin.subarray(v.byteOffset || 0, (v.byteOffset || 0) + v.byteLength); };
+    const ext = gltf.scenes && gltf.scenes[0] && gltf.scenes[0].extras || {}, transport = ext.rubik_textures ? JSON.parse(ext.rubik_textures) : null;
+    const images = (gltf.images || []).map(im => ({ name: im.name || null, mimeType: im.mimeType, bytes: viewBytes(im.bufferView) }));
+    const meshes = (gltf.meshes || []).map(m => {
+      const p = m.primitives[0], mat = gltf.materials[p.material] || {}, x = mat.extras || {}, tex = mat.pbrMetallicRoughness && mat.pbrMetallicRoughness.baseColorTexture;
+      return { name: m.name, color: x.rubik_color || null, hasMap: !!x.rubik_has_map, uv: p.attributes.TEXCOORD_0 !== undefined,
+        map: tex ? { image: gltf.textures[tex.index].source, texture: x.rubik_map, tileMetres: x.rubik_map_tile_m || null } : null,
+        omitted: tex ? null : x.rubik_has_map ? (x.rubik_map_omitted || (transport ? 'sin-mapa' : 'version-anterior')) : null };
+    });
+    return { generator: gltf.asset && gltf.asset.generator || null, transport, images, meshes };
   }
 
   /** C3 · caras coplanarias superpuestas entre mallas distintas (z-fighting en el visor, manchas en trazado de rayos).
@@ -415,6 +501,6 @@
       meshes: doc.meshes.filter(m => m.material.kind !== 'glass').map((m, i) => ({ name: `${kind(m)}-${i}`, material: kind(m), vertices: m.vertices, faces: m.faces })) };
   }
 
-  return Object.freeze({ SCHEMA, VERSION, LIMITS, capture, toJSON, toGLTF, toGLB, pack, coincidentFaces, toOpenPlan3D, sanitizeView,
+  return Object.freeze({ TEXTURES_VERSION, tileMetres, describeTextures, SCHEMA, VERSION, LIMITS, capture, toJSON, toGLTF, toGLB, pack, coincidentFaces, toOpenPlan3D, sanitizeView,
     _internal: { multiply, det3, apply, entityOf, normalMatrix } });
 });

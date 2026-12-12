@@ -1,0 +1,38 @@
+{
+  "sinWebGPU": {
+    "captureMs": 394,
+    "setupMs": 109,
+    "primeraMuestraMs": 25892,
+    "imagenUtil8Ms": 27055,
+    "total16Ms": 28389,
+    "msPorMuestraTrasCompilar": 166,
+    "encuadre": {
+      "iou": 0.991456482521529,
+      "shiftPx": 0.1373701067641414,
+      "foregroundA": 29150,
+      "foregroundB": 29357
+    },
+    "ruido8": 25.708,
+    "ruido16": 14.217,
+    "memoriaAntes": {
+      "geometries": 20,
+      "textures": 25,
+      "programs": 11
+    },
+    "memoriaDespues": {
+      "geometries": 0,
+      "textures": 1,
+      "programs": 3
+    },
+    "resolucion": "320x180"
+  },
+  "cancelacion": {
+    "latenciaPaginaMs": 3,
+    "latenciaConArnesMs": 6996,
+    "memoriaTrasCancelar": {
+      "geometries": 19,
+      "textures": 3,
+      "programs": 6
+    }
+  }
+}

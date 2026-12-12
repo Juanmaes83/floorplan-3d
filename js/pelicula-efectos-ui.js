@@ -69,6 +69,7 @@
       () => launch(() => open('desde-el-paisaje', 'example'), 'pelicula-example'));
     example.dataset.route = 'pelicula-example';
     const r = revision(); st.textContent = r ? tx('Revisión activa: ', 'Active revision: ') + (r.name || r.projectId) + ' · ' + r.levels + tx(' planta(s)', ' level(s)') : '';
+    window.RubikPeliculaGenerar?.mountCard?.(card); // «Generar película» (solo con proveedor de rodaje)
   }
   let dlg = null;
   // Salida de P12 → T1 (Escena para Blender). La API abre el diálogo aunque la tarjeta T1 aún no esté montada (Entregar la
@@ -134,6 +135,7 @@
     const acts = el('div', 'pelicula-acts', dlg);
     btn('peliculaPreviewPlay', tx('Ver vista previa', 'Watch preview'), acts, () => play(canvas, s, project), false);
     const go = btn('peliculaConfirm', tx('Preparar el render en Blender…', 'Prepare the Blender render…'), acts, () => confirm(s, sel.value, !!urbanToggle?.checked), true); go.disabled = !req.ready;
+    window.RubikPeliculaGenerar?.mountActions?.({ dlg, acts, go, script: s, profile: () => sel.value, urban: () => !!urbanToggle?.checked, ready: req.ready, effect: selected });
     if (!req.ready) el('p', 'pelicula-why', dlg, tx('Completa lo que falta para preparar este efecto.', 'Complete what is missing to prepare this effect.')).id = 'peliculaWhy';
     drawPlan(canvas.getContext('2d'), project, 0, s.shots[0].id);
   }

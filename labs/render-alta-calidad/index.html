@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Render de alta calidad · laboratorio</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ink: #1d1b19; --muted: #6b655e; --line: #ddd6cc; --bg: #faf7f3; --accent: #1f5c57; --warn: #8a4b10; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { margin: 0 0 16px; color: var(--muted); }
+  .note { border: 1px solid #e6c99b; background: #fdf3e2; color: var(--warn); padding: 8px 12px; border-radius: 8px; margin: 0 0 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .marco { background: #eee; border-radius: 6px; aspect-ratio: 16 / 9; overflow: hidden; }
+  .marco img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .marco img:not([src]) { display: none; } /* sin imagen todavía: solo el hueco gris, nunca el icono de imagen rota */
+  .archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .archivo { position: relative; display: inline-block; font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .archivo:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  progress { width: 220px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; margin: 16px 0 0; }
+  dt { color: var(--muted); }
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"../../vendor/three/build/three.module.js",
+  "three/addons/":"../../vendor/three/examples/jsm/",
+  "three/examples/jsm/postprocessing/Pass.js":"./vendor/three-0.160.0-Pass.js",
+  "three-mesh-bvh":"./vendor/three-mesh-bvh-0.8.3.module.js",
+  "three-gpu-pathtracer":"./vendor/three-gpu-pathtracer-0.0.23.module.js"
+}}
+</script>
+<script src="../../js/scene-capture-core.js"></script>
+</head>
+<body>
+<main>
+  <h1>Render de alta calidad · laboratorio</h1>
+  <p class="lead">Compara la captura rápida del visor con un render por trazado de trayectorias, con la misma cámara y la misma escena (GLB de «Escena para Blender»).</p>
+  <p class="note" id="aviso">Laboratorio aislado: no forma parte de la aplicación y no cambia ningún proyecto.</p>
+  <div class="row">
+    <label class="archivo"><input type="file" id="glb" accept=".glb,model/gltf-binary">Abrir una escena (.glb)</label>
+    <button id="ejemplo">Usar la escena de prueba</button>
+  </div>
+  <div class="row">
+    <button id="captura" disabled>Captura rápida</button>
+    <button id="trazar" class="primary" disabled>Render de alta calidad</button>
+    <button id="cancelar" disabled>Cancelar</button>
+    <progress id="progreso" max="1" value="0" hidden></progress>
+    <span id="estado" role="status" aria-live="polite"></span>
+  </div>
+  <div class="grid">
+    <figure><div class="marco"><img id="imgCaptura" alt="Captura rápida del visor"></div><figcaption>Captura rápida (rasterizado del visor)</figcaption></figure>
+    <figure><div class="marco"><img id="imgTrazado" alt="Render por trazado de trayectorias"></div><figcaption id="capTrazado">Render de alta calidad</figcaption></figure>
+  </div>
+  <dl id="datos"></dl>
+</main>
+<script type="module" src="./ui.mjs"></script>
+</body>
+</html>

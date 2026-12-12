@@ -21,3 +21,11 @@
 .pelicula-urban input[type=checkbox]{width:22px;height:22px;min-height:0;flex:0 0 auto;margin:0}
 .pelicula-urban small{display:block;margin:6px 0 0 32px;color:var(--ink-muted,#5f5a52)}
 .pelicula-urban[data-urban=absent] label,.pelicula-urban[data-urban=not-loaded] label{color:var(--ink-muted,#5f5a52)}
+/* «Generar y entregar la película desde RUBIK»: aviso del proveedor simulado, estado del trabajo y progreso. */
+.pelicula-sim{margin:8px 0;padding:8px 12px;border-radius:8px;background:#fff4d6;color:#5a3d00;font-size:.92em;border:1px solid #e6c46b}
+.pelicula-job-state{font-weight:700;margin:8px 0 4px}
+.pelicula-job-state[data-state=listo]{color:#1d5e2f}
+.pelicula-job-state[data-state=interrumpido],.pelicula-job-state[data-state=requiere]{color:#8a1f11}
+.pelicula-progress{width:100%;height:10px;margin:4px 0 8px}
+.pelicula-job-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pelicula-job-line[hidden]{display:none}
