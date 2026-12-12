@@ -33,7 +33,11 @@
  const fmtDate=d=>{try{return new Date(d).toLocaleString(typeof LANG==='string'&&LANG==='en'?'en-GB':'es-ES',{dateStyle:'short',timeStyle:'short'});}catch{return String(d);}};
  const name=()=>typeof nm==='function'?nm(app.project.name):app.project.name;
  // Corte 1 · C: solo el vídeo de ESTA entrada y revisión (otro proyecto o una revisión anterior no se publican).
- const video=()=>{const r=window.FloorPlanTourVideo?.current;return r&&r.blob.size<=LIMIT?r:null;};
+ // Película desde RUBIK (P12): si el profesional la añadió a la entrega de ESTA entrada y revisión, sustituye al vídeo del
+ // recorrido. Solo cabe por este enlace si pesa ≤ 4 MiB; si no, se dice y se publica sin ella (requiere subida directa).
+ const film=()=>window.RubikPeliculaGenerar?.forDelivery?.()||null;
+ const video=()=>{const f=film();if(f)return f.check.ok?{extension:'mp4',blob:null,getBlob:f.getBlob,type:'video/mp4',revision:f.revision,film:f}:null;
+  const r=window.FloorPlanTourVideo?.current;return r&&r.blob.size<=LIMIT?r:null;};
  // GOV-08 S3: `pub` carries the TTL of a new publication ({ttl}) or the header of the one already started ({header}).
  async function upload(kind,body,code,pub){
   const expiry=pub.header?{'x-rubik-share-publication':pub.header}:{'x-rubik-share-ttl':String(pub.ttl)};
@@ -52,7 +56,7 @@
   try{
    if(!EXPIRY||!EXPIRY.TTL_DAYS.includes(ttl))throw Error(ERRORS().ttl);
    const v=withVideo?video():null;
-   if(v){const url=await upload(v.extension,v.blob,code,pub).catch(e=>{if(e.stored)stored.push(e.stored);throw e;});stored.push(url);tour={url,host:new URL(url).hostname,type:v.blob.type,chapters:window.FloorPlanTourVideo?.chapters?.()||[],revision:v.revision!=null?FloorPlanReviewNotes.versionCode(v.revision):null};}
+   if(v){const blob=v.blob||await v.getBlob();if(blob.size>LIMIT)throw Error(ERRORS().size);const url=await upload(v.extension,blob,code,pub).catch(e=>{if(e.stored)stored.push(e.stored);throw e;});stored.push(url);tour={url,host:new URL(url).hostname,type:blob.type||v.type||'video/mp4',chapters:v.film?[]:window.FloorPlanTourVideo?.chapters?.()||[],revision:v.revision!=null?FloorPlanReviewNotes.versionCode(v.revision):null};}
    if(with3d){
     const snap=window.FloorPlanDeliveryPreview?.snapshot();if(!snap)throw Error('Visita 3D no disponible');
     const body=JSON.stringify(snap);if(new Blob([body]).size>LIMIT)throw Error(ERRORS().size);
@@ -114,7 +118,10 @@
    el('span',d===EXPIRY.DEFAULT_TTL?tx(`${d} días (recomendado)`,`${d} days (recommended)`,`${d} 天（推荐）`):tx(`${d} días`,`${d} days`,`${d} 天`),l);}
   el('small',tx('Pasada la fecha, el enlace deja de abrirse. Puedes retirarlo antes en «Mis publicaciones».','After the date, the link no longer opens. You can withdraw it earlier in «My publications».','到期后链接将无法打开。可提前在「我的发布」中撤回。'),fs);
   const v=window.FloorPlanTourVideo?.current,stale=!v&&!!window.FloorPlanTourVideo?.result,vl=el('label',undefined,form,'ai-render-consent');const vc=el('input',undefined,vl);vc.type='checkbox';vc.id='shareLinkVideo';
-  if(v&&v.blob.size<=LIMIT){vc.checked=true;el('span',tx(`Incluir el vídeo del recorrido (${v.extension.toUpperCase()}, ${(v.blob.size/1048576).toFixed(1).replace('.',',')} MB)`,`Include the tour video (${v.extension.toUpperCase()}, ${(v.blob.size/1048576).toFixed(1)} MB)`,'包含漫游视频'),vl);}
+  const f=film();if(f){vl.dataset.film=f.check.ok?'enlace':f.check.reason;const size=(f.bytes/1048576).toFixed(1).replace('.',',');
+   if(f.check.ok){vc.checked=true;el('span',tx(`Incluir la película «${f.name}» (MP4, ${size} MB)`+(f.simulated?' · proveedor simulado':''),`Include the film «${f.name}» (MP4, ${size.replace(',','.')} MB)`+(f.simulated?' · simulated provider':''),'包含影片'),vl);}
+   else{vc.disabled=true;const sp=el('span',tx(`La película «${f.name}» pesa ${size} MB: este enlace admite hasta 4 MB por archivo y requiere la subida directa al almacén (pendiente de autorización). Se publica sin película; descárgala y envíala.`,`The film «${f.name}» weighs ${size.replace(',','.')} MB: this link accepts up to 4 MB per file and needs the direct upload to storage (pending authorisation). It is published without the film; download it and send it.`,'影片超过 4 MB。'),vl);sp.id='shareLinkFilmLimit';}}
+  else if(v&&v.blob.size<=LIMIT){vc.checked=true;el('span',tx(`Incluir el vídeo del recorrido (${v.extension.toUpperCase()}, ${(v.blob.size/1048576).toFixed(1).replace('.',',')} MB)`,`Include the tour video (${v.extension.toUpperCase()}, ${(v.blob.size/1048576).toFixed(1)} MB)`,'包含漫游视频'),vl);}
   else{vc.disabled=true;el('span',stale?tx('El vídeo grabado es de otra revisión o de otro proyecto: grábalo de nuevo para incluirlo.','The recorded video belongs to another revision or project: record it again to include it.','已录制的视频属于其他版本或项目：请重新录制后再包含。'):v?tx('El vídeo supera 4 MB: se publica sin vídeo.','The video is over 4 MB: published without video.','视频超过 4 MB，将不含视频发布。'):tx('Sin vídeo: grábalo en la presentación («Grabar vídeo») si quieres incluirlo.','No video: record it in the presentation («Record video») to include it.','无视频：可在展示中录制。'),vl);}
   const dl=el('label',undefined,form,'ai-render-consent'),dc=el('input',undefined,dl);dc.type='checkbox';dc.id='shareLink3d';
   dc.disabled=!window.FloorPlanDeliveryPreview?.eligible?.();
