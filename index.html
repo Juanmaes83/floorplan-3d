@@ -6472,14 +6472,14 @@ async function compareRoom360(id, ids){
     if(JSON.stringify(project)!==original)throw Error('Ha cambiado el proyecto. Vuelve a abrir la comparación.');
     const {makePair}=await import('./js/room-panorama.mjs');
     if(JSON.stringify(project)!==original||!active)throw Error('Vuelve a abrir la comparación.');
-    const images=makePair(THREE,{floor,scene,renderer,materials:ids.map(floorMat),room,
+    const {images,camera:eye360}=makePair(THREE,{floor,scene,renderer,materials:ids.map(floorMat),room,
       inside:(x,z)=>roomOf(x*1000+OX,z*1000+OY)?.id===id,furnG,height:H});
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(original));
     const rev=Array.from(new Uint8Array(hash).slice(0,6),n=>n.toString(16).padStart(2,'0')).join('');
     if(JSON.stringify(project)!==original)throw Error('Vuelve a abrir la comparación.');
     const codes=await roomChoiceCodes(original,entry,id,ids);
     if(JSON.stringify(project)!==original||window.FloorPlanApp.entryId!==entry)throw Error('Vuelve a abrir la comparación.');
-    return {codes,revision:rev,title:[nm(project.name),nm(project.rooms.find(r=>r.id===id)?.name),rev].filter(Boolean).join(' · '),
+    return {camera:eye360,codes,revision:rev,title:[nm(project.name),nm(project.rooms.find(r=>r.id===id)?.name),rev].filter(Boolean).join(' · '),
       labels:ids.map(k=>nm(MATS[k].name)),images};
   }finally{if(!wasActive&&active)await setView('2d');if(paused&&window.FloorPlanProfessionalUI?.area===area)window.View3D.setSuspended(true)}
 }

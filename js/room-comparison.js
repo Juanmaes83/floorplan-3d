@@ -101,15 +101,36 @@ window.mountRoom360=function(parent){
       if(!next||!app.applyReviewedFloor360(next)){result.textContent=outdated;return}
       panel.closest('dialog')?.close();
     };
-    button.onclick=async()=>{
-      button.disabled=true;
-      msg.textContent=text('Preparando la escena 3D…','Preparing the scene…');
-      try{
-        const data=await api.compareRoom360(room.value,[a.value,b.value]);
+    const restoreLabel=el('label',text('Recuperar comparación guardada · solo profesional','Restore saved comparison · professional only'));
+    const restore=el('input','',restoreLabel);
+    restore.type='file';restore.accept='.rubik360';restore.style.cssText='display:block;width:100%;margin:8px 0';
+    const invalid=text('Archivo 360° dañado o incompatible.','Damaged or incompatible 360° file.');
+    const stale=text('Abre el proyecto y la revisión originales para recuperar esta comparación.','Open the original project and revision to restore this comparison.');
+    const format='rubik360-v1',limit=32*1024*1024;
+    async function checksum(payload){
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(payload)));
+      return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+    }
+    function showPair({images,labels,codes,title,revision,camera},refs){
+        if(!panel.isConnected)return;
+        const data={images,labels,codes,title,revision};
         const modal=document.createElement('dialog');
         modal.setAttribute('data-assistant-inline','');
         modal.style.cssText='display:flex;flex-direction:column;padding:0;border:0;width:96vw;height:92dvh;background:#102829;color:white';
-        const close=el('button',text('Volver al proyecto','Back to project'),modal);
+        const bar=el('div','',modal);
+        bar.style.cssText='display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between';
+        const close=el('button',text('Volver al proyecto','Back to project'),bar);
+        const save=el('button',text('Guardar archivo de trabajo','Save working file'),bar);
+        save.type='button';save.className='btn';
+        save.title=text('Archivo privado del profesional. Para el cliente usa la entrega HTML.','Private working copy. Use the HTML delivery for clients.');
+        save.onclick=async()=>{
+          const payload={...data,camera,room:refs.room,ids:refs.ids};
+          const blob=new Blob([JSON.stringify({format,payload,checksum:await checksum(payload)})],{type:'application/octet-stream'});
+          if(blob.size>limit){save.textContent=invalid;return}
+          const link=document.createElement('a');
+          link.download='comparacion-'+revision+'.rubik360';link.href=URL.createObjectURL(blob);
+          link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+        };
         close.className='btn';close.type='button';close.onclick=()=>modal.close();
         const frame=el('iframe','',modal);
         frame.style.cssText='width:100%;flex:1;min-height:0;border:0';
@@ -123,8 +144,45 @@ window.mountRoom360=function(parent){
         window.addEventListener('message',ready);
         modal.onclose=()=>{window.removeEventListener('message',ready);modal.remove();button.focus()};
         document.body.append(modal);modal.showModal();msg.textContent=data.title;
-      }catch(e){msg.textContent=e.message}
-      finally{button.disabled=false}
+    }
+    async function run(task){
+      button.disabled=restore.disabled=true;
+      msg.textContent=text('Preparando la comparación…','Preparing comparison…');
+      try{await task()}catch(e){msg.textContent=e.message}
+      finally{restore.disabled=false;button.disabled=!room.value||materials.length<2}
+    }
+    button.onclick=()=>run(async()=>{
+      const refs={room:room.value,ids:[a.value,b.value]};
+      showPair(await api.compareRoom360(refs.room,refs.ids),refs);
+    });
+    restore.onchange=()=>{
+      const file=restore.files[0];restore.value='';
+      if(!file)return;
+      run(async()=>{
+        const snapshot=JSON.stringify(app.project),entry=app.entryId;
+        let archive;
+        if(file.size>limit)throw Error(invalid);
+        try{archive=JSON.parse(await file.text())}catch{throw Error(invalid)}
+        const x=archive?.payload;
+        const pair=v=>Array.isArray(v)&&v.length===2&&v.every(i=>typeof i==='string');
+        if(archive?.format!==format||!x||!pair(x.images)||!pair(x.ids)||!pair(x.labels)||!pair(x.codes)||
+          x.ids[0]===x.ids[1]||x.images[0]===x.images[1]||typeof x.title!=='string'||
+          typeof x.revision!=='string'||!/^[a-f0-9]{12}$/.test(x.revision)||
+          !Array.isArray(x.camera)||x.camera.length!==3||!x.camera.every(Number.isFinite)||
+          archive.checksum!==await checksum(x))throw Error(invalid);
+        const expected=await roomChoiceCodes(snapshot,entry,x.room,x.ids);
+        if(!rooms.some(([id])=>id===x.room)||!x.ids.every(k=>materials.some(([id])=>k===id))||
+          expected.some((code,i)=>code!==x.codes[i]))throw Error(stale);
+        for(const src of x.images){
+          if(!src.startsWith('data:image/jpeg;base64,/9j/')||/[^a-zA-Z0-9+/=]/.test(src.slice(23)))throw Error(invalid);
+          const img=new Image();img.src=src;
+          try{await img.decode()}catch{throw Error(invalid)}
+          if(img.naturalWidth!==3072||img.naturalHeight!==1536)throw Error(invalid);
+        }
+        if(entry!==app.entryId||JSON.stringify(app.project)!==snapshot)throw Error(stale);
+        clear();input.value='';room.value=x.room;[a.value,b.value]=x.ids;pricePreview();
+        showPair(x,x);
+      });
     };
   };
 };

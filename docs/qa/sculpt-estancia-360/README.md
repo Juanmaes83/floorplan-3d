@@ -27,3 +27,11 @@ La escritura usa la validación del editor, guardado obligatorio e historial. La
 La vista del profesional en Material board y Render calcula el área con FloorPlanQuantities.room y usa FloorPlanBudget.calculateItem para cada alternativa. Se admite solo una línea de suelo por m² revisada del presupuesto guardado del proyecto, con medición completa. Se muestra importe neto, precio por m², merma y diferencia B menos A. Una referencia ausente o sin revisar no se sustituye por cero. Si cambia la estimación durante la confirmación, se pide comprobar de nuevo la elección.
 
 Ejecutar node --test --test-concurrency=1 tests/budget*.test.cjs tests/moodboard.browser.test.cjs con Playwright, Chrome y THREE_LOCAL_DIR. Resultado local 87/87. El ensayo a 390 px comprueba dos precios manuales revisados con distinta merma, un precio sin revisar y un presupuesto vacío. La lectura no cambia proyecto ni presupuesto. La estimación no se envía en el HTML ni sustituye al presupuesto formal. Un material sin partida en la vivienda requiere una futura oferta explícita de catálogo.
+
+### Recuperación del archivo de trabajo · 12/12
+
+En Material board o Render, generar la comparación y pulsar «Guardar archivo de trabajo». El profesional conserva el fichero .rubik360 en privado. Para retomarlo, abrir la misma revisión de la vivienda y elegir «Recuperar comparación guardada». Se restauran la estancia, los dos materiales y las imágenes sin volver a renderizar. Los precios se consultan de nuevo en el presupuesto actual. Para el cliente descargar el HTML desde la vista de entrega.
+
+El formato rubik360-v1 guarda dos JPEG de 3072 × 1536, la posición de captura, títulos, códigos, revisión y referencias. Límite de 32 MiB. El SHA-256 del contenido detecta daños accidentales. No acredita al remitente ni cifra el archivo. Usar copias propias. El HTML excluye la cámara, los identificadores internos y los precios. Sin sincronización en P7.
+
+La prueba «proyecto abierto» verifica descarga, rechazo de checksum incorrecto y de otra revisión, recuperación del selector y HTML idéntico byte a byte. Presupuesto y Material board pasan 87/87 en Chrome local.

@@ -47,7 +47,7 @@ export function makePair(T,{floor,scene,renderer,materials,inside,furnG,height})
       return cv.toDataURL('image/jpeg',.95);
     });
     if(out[0]===out[1])throw Error('No se distingue el suelo. Revisa la estancia y los materiales.');
-    return out;
+    return {images:out,camera:best.toArray()};
   }finally{
     floor.material=old;renderer.setRenderTarget(prev);
     cube.dispose();rt.dispose();quad.geometry.dispose();quad.material.dispose();
