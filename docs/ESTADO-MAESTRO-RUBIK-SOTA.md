@@ -6,6 +6,16 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Cierre de validación técnica · 12/12/2026 · 15:19 CET
+
+[Inventario y prioridades](product/CIERRE-RUBIK-20261212.md) · [#354](https://github.com/Juanmaes83/floorplan-3d/pull/354) · [Prueba del salón](https://github.com/Juanmaes83/floorplan-3d/tree/33933ed2e2c4bc3d3a15de74174fa3d1211fce4e/docs/qa/sculpt-estancia-360)
+
+1. #352 y #353 completaron respectivamente 9 y 12 ejecuciones automáticas correctas. Consolidation 30/30 en cada uno. En los tres PR se omite el lanzador full-regression en el evento PR.
+2. #354, 63fd0dcb, tiene 50 ejecuciones correctas de 51 para 50 definiciones distintas. [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48976118940) 30/30. NAV3D pasó al repetir el trabajo. En [Presentación manual](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48976441882) pasaron 24 trabajos. Los 11 de referencia fallaron antes de ejecutar pruebas porque el evento manual carece de pull_request.base.sha.
+3. Propuesta de integración pendiente de autorización expresa de Juanma, rama codex/ci-base-354, SHA `03084d13d527db0f15851d1b8ac9a42392e61472`, árbol `0c272c38c3116696a9321169781bee41162d46d1`. Descendiente directo de #354, solo dos flujos y la prueba walk-controls. Mismo producto. Esta rama fija una única referencia de master para las comparaciones manuales y espera a que termine el cambio de vista antes de caminar. Local de desarrollo 8/8. [Presentación](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48981324397) 36/36 y [NAV3D](https://github.com/Juanmaes83/floorplan-3d/actions/runs/48981326799) 5/5 sobre el SHA corregido. El resto de la regresión corresponde al padre. Si se autoriza, avanzar #354 por fast-forward, verificar el resto de controles sobre esa cabeza antes de fusionar y detenerse ante cualquier cambio o fallo. No integrar #352 y #353 de nuevo.
+4. Desarrollo posterior fuera de esta autorización, rama codex/sculpt-estancia-1212, SHA `33933ed2e2c4bc3d3a15de74174fa3d1211fce4e`, árbol `e67f6a4fd4b358215a74326572a9c4446a2821db`. También contiene el ajuste del test de paseo. Al combinar ramas evitar repetirlo. La prueba de b4fd56b descargó un giro de salón de 11,9 MB y decodificó sus 600 fotogramas. La respuesta del cliente sin conexión incluye estancia y huella. a21285b permite abrir el piloto Blender desde P12 solo en laboratorio local y recuperar la descarga real verificada. 14/14 de P12 y accesos. Cancelación y reintento con trabajador de prueba. Falta CI conjunta de este desarrollo.
+5. Siguiente entrega comercial pendiente de almacenamiento privado autorizado, proveedor aislado para proyectos arbitrarios y paisaje, enlace revocable y respuesta vinculada con confirmación profesional. Verificar teléfono físico y referencias propias. Conservar master 609bf03d y Producción b7ed3e42. Sin fusión ni promoción.
+
 ### Relevo de integración · 12/12/2026 · 14:00 CET
 
 [Inventario de cierre de 98 capacidades, prioridades, recorridos y evidencias](product/CIERRE-RUBIK-20261212.md). Conservar los estados históricos como referencia y contrastar el alcance de diciembre antes de programar.
