@@ -1,0 +1,195 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUBIK · Salón 360°</title>
+<style>*{box-sizing:border-box}body{height:100dvh;margin:0;background:#112627;color:#fff;font:15px system-ui}canvas{width:100%;height:100%;position:fixed;touch-action:none;cursor:grab}header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#102829ee;padding:12px 16px;border-radius:16px;text-align:center;width:max-content;max-width:96vw}header{top:12px;pointer-events:none}footer{bottom:16px}small{display:block;color:#ceded9;margin-top:5px}button{padding:10px 15px;border:none;border-radius:10px;background:transparent;color:inherit;font:inherit;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#faf4e5;color:#142e2c}input{width:100%;accent-color:#e7c39e}</style>
+<canvas tabindex="0" aria-label="Gira con las flechas o arrastra"></canvas><header><b>RUBIK &nbsp; / &nbsp; Salón 360°</b><small>Vivienda de ejemplo · Luz de prueba</small></header>
+<footer><button aria-pressed="false">Roble</button><button aria-pressed="true">Comparar</button><button aria-pressed="false">Nogal</button><br><input type=range aria-label="Porcentaje de roble" value=50><button id="reply" hidden>Comunicar elección</button><textarea hidden readonly id="answer"></textarea><small id="help">Arrastra para girar · Desliza para comparar</small></footer>
+<style>
+[hidden]{display:none!important}header,footer{max-width:96vw}footer{min-width:min(94vw,340px)}button{padding:9px 11px}button:hover{background:#466665;color:white}
+dialog{background:#fffaf0;color:#163336;border:none;border-radius:20px;padding:20px;width:min(440px,94vw);max-height:88dvh;box-sizing:border-box}
+dialog::backdrop{background:#102829aa}dialog h2{margin:0}dialog button,dialog a,#deliver,#reply{display:inline-block;background:#17635f;color:white;text-decoration:none;padding:12px;border-radius:10px;margin:4px 0}
+dialog button:disabled{opacity:.55}dialog p{line-height:1.45}video,textarea{width:100%}textarea{font:inherit}#answer{height:80px}#back{float:right}#status{display:block;margin:10px 0}#deliver{position:fixed;right:12px;top:10px}#reply{padding:7px 10px}
+@media(max-width:680px){header{left:10px;transform:none;font-size:12px;padding:10px}header small{max-width:135px}#deliver{font-size:13px;max-width:42vw}footer{bottom:8px}button{padding:8px}}
+@media(max-height:500px){footer{padding:3px}#help,header small{display:none}}
+</style>
+<button id="deliver">Vídeo y entrega</button>
+<dialog id="delivery" aria-labelledby="heading"><button id="back">Cerrar</button><h2 id="heading">Entregar</h2>
+<p><span id="label">Salón de ejemplo</span><br>Giro de 25 s a partir de dos panorámicas. Se genera en este dispositivo.</p>
+<button id="make">Generar película · 1440p</button> <button id="cancel" hidden>Cancelar</button>
+<output id="status"></output><video controls playsinline hidden id="player"></video>
+<a hidden id="result">Descargar MP4 original</a> <button id="share" hidden>Compartir original</button>
+<hr><button id="offline">Descargar comparación HTML</button><div id="links"><p>El cliente puede girar y comunicar su elección desde el móvil. El enlace necesita acceso a esta página.</p>
+<button id="copy">Copiar enlace 360°</button> <a id="send" target="_blank" rel="noopener">Ver como cliente</a>
+<textarea id="address" hidden readonly></textarea></div></dialog>
+<style>#own{position:fixed;top:76px;right:12px;background:#102829;color:white}header small{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#form input{display:block;font:inherit;width:100%;margin-bottom:9px;padding:7px}footer{max-height:46dvh;overflow:auto}#links[hidden]{display:none}#label{overflow-wrap:anywhere}</style>
+<button id="own">Mis panorámicas</button>
+<dialog id="custom"><button id="closeOwn" style="float:right">Cerrar</button><h2>Comparar acabados</h2>
+<p>Usa dos panorámicas 360° en formato 2:1 tomadas desde la misma posición y orientación. Las imágenes se procesan en este dispositivo. Descarga la entrega antes de cerrar.</p>
+<form id="form"><label>Proyecto · Estancia · Revisión<input required id="title" maxlength="64" placeholder="Vivienda · Salón · v2"></label>
+<label>Acabado A<input id="first" required maxlength="18" value="Roble"><input type="file" id="a" required accept="image/jpeg,image/png"></label>
+<label>Acabado B<input id="second" required maxlength="18" value="Nogal"><input type="file" id="b" required accept="image/jpeg,image/png"></label>
+<output id="notice"></output><button id="load">Comparar en 360°</button></form></dialog>
+<script type="application/json" id="payload">null</script>
+<script type=module>
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2'),range=document.querySelector('input'),buttons=[...document.querySelectorAll('button[aria-pressed]')];
+if(!gl)throw Error(document.querySelector('header').textContent='Este visor necesita WebGL 2');
+const program=gl.createProgram();
+function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}
+shader(gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}');
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+uniform sampler2D oak,walnut;
+uniform vec2 size,angle;
+uniform float split;
+out vec4 pixel;
+void main(){
+vec2 p=(gl_FragCoord.xy*2.-size)/size.y;
+vec3 d=normalize(vec3(p,1.3));
+float c=cos(angle.y),s=sin(angle.y);
+d.yz=mat2(c,-s,s,c)*d.yz;
+vec2 uv=vec2(0.5+(atan(d.x,d.z)+angle.x)/6.2831853,0.5-asin(clamp(d.y,-1.,1.))/3.14159265);
+float x=gl_FragCoord.x/size.x;
+pixel= x<split?texture(oak,uv):texture(walnut,uv);
+if(split>0.&&split<1.&&abs(x-split)<1./size.x)pixel=vec4(1.);
+}`);
+gl.linkProgram(program);gl.useProgram(program);
+const loc=n=>gl.getUniformLocation(program,n);
+let textures=[];
+async function upload(images){
+const next=[];
+for(const [i,name] of ['oak','walnut'].entries()){
+const img=new Image();img.src=images[i];await img.decode();
+gl.activeTexture(gl.TEXTURE0+i);const texture=gl.createTexture();next.push(texture);gl.bindTexture(gl.TEXTURE_2D,texture);
+const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+const tex=img.width>limit?await createImageBitmap(img,{resizeWidth:limit,resizeHeight:limit/2}):img;
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+if(tex!==img)tex.close();
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform1i(loc(name),i)}
+for(const t of textures)gl.deleteTexture(t);textures=next;}
+await upload(JSON.parse(document.getElementById('payload').textContent)?.images||['roble.jpg','nogal.jpg']);
+let yaw=1.75,pitch=-.36,mode=1,last;
+function draw(){gl.uniform2f(loc('angle'),yaw,pitch);gl.uniform1f(loc('split'),[1,range.value/100,0][mode]);gl.drawArrays(gl.TRIANGLES,0,3)}
+function resize(w,h){canvas.width=w;canvas.height=h;gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(loc('size'),canvas.width,canvas.height);draw()};window.onresize=()=>resize(innerWidth,innerHeight);window.onresize();
+range.oninput=draw;buttons.forEach((b,i)=>b.onclick=()=>{mode=i;document.getElementById("reply").hidden=i===1;document.getElementById("answer").hidden=true;buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));range.hidden=i!==1;draw()});
+function move(x,y){yaw+=x;pitch=Math.max(-1.56,Math.min(1.56,pitch+y));draw()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};
+canvas.onlostpointercapture=()=>last=null;
+canvas.onpointermove=e=>{if(last){move((last.clientX-e.clientX)*.005,(e.clientY-last.clientY)*.005);last=e}};
+canvas.onkeydown=e=>move(({ArrowLeft:-.1,ArrowRight:.1})[e.key]||0,({ArrowUp:.1,ArrowDown:-.1})[e.key]||0);
+function pose(i){yaw=1.75+2*Math.PI*i/600;pitch=-.36;mode=1;range.value=100*Math.max(0,Math.min(1,(330-i)/60));draw()}
+window.frame360=i=>{pose(i);return canvas.toDataURL('image/jpeg',.96)};
+const $=id=>document.getElementById(id);
+const result=$('result'),panel=$('delivery'),status=$('status');
+let movie,job;
+function restore(){buttons[mode].click();window.onresize()}
+function choose(){
+  const choice=buttons[mode].textContent;
+  const text='RUBIK · '+$('label').textContent+' · 360°. Prefiero '+choice+'. Por favor, confirma el acabado antes de aplicarlo.';
+  $('answer').value=text;
+  $('answer').hidden=false;
+  return text;
+}
+$('reply').onclick=async()=>{
+  const text=choose();
+  try{
+    if(navigator.share)await navigator.share({text});
+    else {await navigator.clipboard.writeText(text);$('help').textContent='Elección copiada. Envíala al profesional.'}
+  }catch(e){if(e.name!=='AbortError')$('answer').select()}
+};
+$('deliver').onclick=()=>panel.showModal();
+$('back').onclick=()=>panel.close();
+$('cancel').onclick=()=>job?.abort();
+panel.onclose=()=>job?.abort();
+$('make').onclick=async()=>{
+  const saved=[yaw,pitch,mode,range.value];
+  job=new AbortController();
+  $('make').disabled=true;$('cancel').hidden=false;
+  status.textContent='Preparando el giro…';
+  try{
+    const {encode}=await import('./movie.js');
+    const file=await encode(canvas,(i,w,h)=>{
+      if(canvas.width!==w||canvas.height!==h)resize(w,h);
+      pose(i);
+    },i=>status.textContent='Generando · '+Math.floor(i/6)+' %',job.signal);
+    if(movie)URL.revokeObjectURL(result.href);
+    movie=file;
+    result.download=file.name;result.href=URL.createObjectURL(file);result.hidden=false;
+    $('player').src=result.href;$('player').hidden=false;
+    $('share').hidden=!navigator.canShare?.({files:[movie]});
+    status.textContent='Original listo · '+(file.size/1e6).toFixed(1)+' MB';
+  }catch(e){status.textContent=e.message}
+  finally{
+    job=null;[yaw,pitch,mode,range.value]=saved;
+    restore();$('make').disabled=false;$('cancel').hidden=true;
+  }
+};
+$('share').onclick=async()=>{
+  try{await navigator.share({files:[movie]})}catch(e){if(e.name!=='AbortError')status.textContent='Descarga el MP4 para adjuntarlo.'}
+};
+const custom=document.getElementById('custom');
+const embedded=JSON.parse(document.getElementById('payload').textContent);
+let pair=embedded;
+function identify(){
+  const title=pair?.title||'Salón de ejemplo';
+  document.querySelector('header small').textContent=title;
+  $('label').textContent=title;
+  buttons[0].textContent=pair?.labels[0]||'Roble';
+  buttons[2].textContent=pair?.labels[1]||'Nogal';
+  $('links').hidden=!!pair;
+  if(pair){$('help').textContent='Arrastra para girar · Elige un acabado';}
+}
+async function readPanorama(file){
+  if(!file || !['image/png','image/jpeg'].includes(file.type)||file.size>32*1024*1024)throw Error('Selecciona dos JPG o PNG de hasta 32 MB cada uno.');
+  const bitmap=await createImageBitmap(file);
+  try{
+    if(bitmap.width!==2*bitmap.height||bitmap.width<1024||bitmap.width>8192)throw Error('Usa panoramas esféricos 2:1 entre 1024 y 8192 píxeles de ancho.');
+    const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;
+    c.getContext('2d').drawImage(bitmap,0,0);
+    return {width:c.width,url:c.toDataURL('image/jpeg',.94)};
+  }finally{bitmap.close()}
+}
+$('own').onclick=()=>custom.showModal();
+$('closeOwn').onclick=()=>custom.close();
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  $('load').disabled=true;
+  $('notice').textContent='Preparando las vistas…';
+  try{
+    const labels=[$('first').value.trim(),$('second').value.trim()];
+    const title=$('title').value.trim();
+    if(!title||!labels.every(Boolean)||labels[0]===labels[1])throw Error('Indica la estancia y dos acabados distintos.');
+    const a=await readPanorama($('a').files[0]),b=await readPanorama($('b').files[0]);
+    if(a.width!==b.width||a.url===b.url)throw Error('Se necesitan vistas distintas con las mismas dimensiones.');
+    await upload([a.url,b.url]);
+    pair={labels,title,images:[a.url,b.url]};
+    if(movie)URL.revokeObjectURL(result.href);
+    movie=null;
+    for(const id of ['player','result','share','address'])$(id).hidden=true;
+    $('player').removeAttribute('src');$('player').load();
+    result.removeAttribute('href');$('answer').value='';status.textContent='';
+    identify();range.value=50;buttons[1].click();$('notice').textContent='';custom.close();
+  }catch(err){$('notice').textContent=err.message}
+  finally{$('load').disabled=false}
+};
+$('offline').onclick=async()=>{
+  try{
+    const markup=await fetch('./index.html').then(r=>{if(!r.ok)throw Error();return r.text()});
+    const info=pair||{title:'Salón de ejemplo',labels:['Roble','Nogal'],images:await Promise.all(['roble','nogal'].map(async name=>(await readPanorama(await (await fetch(name+'.jpg')).blob())).url))};
+    const safe=JSON.stringify(info).replaceAll('<','\\u003c');
+    const page=markup.replace('id="payload">null',()=> 'id="payload">'+safe);
+    if(page===markup)throw Error();
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
+    link.download='RUBIK-comparacion-360.html';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    status.textContent='Adjunta el HTML al cliente. Incluye ambas vistas. Abrir en un navegador con WebGL 2.';
+  }catch{status.textContent='No se pudo preparar la entrega. Comprueba la conexión.'}
+};
+identify();
+if(location.protocol==='file:'||embedded||new URLSearchParams(location.search).has('cliente')){$('deliver').hidden=true;$('own').hidden=true;}
+else{
+  $('send').href=new URL('?cliente',location.href).href;
+  $('copy').onclick=async()=>{
+    try{await navigator.clipboard.writeText($('send').href);status.textContent='Enlace copiado. Comprueba el acceso del cliente.'}
+    catch{$('address').value=$('send').href;$('address').hidden=false;$('address').select()}
+  };
+}
+document.body.dataset.ready=gl.getError()===0?'ok':'error';
+</script></html>
