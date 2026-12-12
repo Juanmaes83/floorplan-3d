@@ -3371,7 +3371,7 @@ function init(){
     // botón principal elige; el recorrido máximo del gesto se guarda (un arrastre que vuelve al origen sigue siendo arrastre),
     // y la cámara del momento del toque queda fijada: con la inercia de la vista aérea (enableDamping) la cámara aún se
     // desliza tras un pellizco o un arrastre, y el punto elegido debe ser el que había bajo el dedo al tocar.
-    if (!downPtrs.size){ multiTouch = false; downMax = 0; } downPtrs.add(e.pointerId); if (downPtrs.size > 1) multiTouch = true; downT = performance.now();
+    if (!downPtrs.size){ multiTouch = false; downMax = 0; } downPtrs.add(e.pointerId); if (downPtrs.size > 1) multiTouch = true; downT = e.timeStamp; // Measure contact, not time spent waiting for the render thread.
     downBtn = e.button; downAt = [e.clientX, e.clientY]; window.closeDrawers();
     if (floorPicker && opt.mode === 'orbit' && downPtrs.size === 1){ pickCam = camera.clone(); startPickLog('down', e, {camera:pickCam}); }
     if (touchWalk && !look){ look = {id:e.pointerId, x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); }
@@ -3419,7 +3419,7 @@ function init(){
     // moviendo la vista aérea (OrbitControls no se toca).
     if (floorPicker && opt.mode === 'orbit' && !look){
       downMax = Math.max(downMax, downAt ? Math.hypot(e.clientX-downAt[0], e.clientY-downAt[1]) : Infinity);
-      const why = !e.isPrimary || wasMulti ? 'multi' : e.button !== 0 || downBtn !== 0 ? 'button' : !tap || downMax > TAP ? 'drag' : performance.now() - downT >= 700 ? 'long' : anim ? 'busy' : !pickCam ? 'no-down' : null;
+      const why = !e.isPrimary || wasMulti ? 'multi' : e.button !== 0 || downBtn !== 0 ? 'button' : !tap || downMax > TAP ? 'drag' : e.timeStamp - downT >= 700 ? 'long' : anim ? 'busy' : !pickCam ? 'no-down' : null;
       startPickLog('up', e, {camera, decision: why || 'pick', moved: Math.round(downMax)});
       if (!why) floorPicker(e.clientX, e.clientY, {camera: pickCam});
       pickCam = null;
