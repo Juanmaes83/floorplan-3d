@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 00:32 CET
+
+[CI #357 · gesto al salir](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49037788150/job/150836856724) · 46336580 tiene tres flujos correctos y dos en curso. El TAP de gesture-labs-v2 muestra el fallo del caso 10 en la línea 324. La prueba daba dos segundos para cerrar antes de servir el modelo de manos. Si el clic llegaba tarde, se creaba una instancia y la prueba ya no representaba salir durante la carga. Los cambios de #357 hasta ese momento solo afectaban a labs/salon360.
+
+[Corrección aislada](https://github.com/Juanmaes83/floorplan-3d/commit/2feef93013619af033b130eb916aa7684c0410c6) · codex/p12-recuperacion-1212, árbol eef714cd2460a5b6e1876967b980ce5b52bb9300 sobre 46336580. Solo tests/gesture-lab.browser.test.cjs. Se espera la solicitud de hands.js, se comprueba la pista viva, se retiene la respuesta hasta cerrar y se espera el evento de aborto del modelo. Se mantienen los controles de cero instancias, pista finalizada, detector parado y recorrido tras denegar permisos. En Chrome local el caso pasa. Al demorar el clic tres segundos en memoria se reprodujo el mismo fallo en la base y pasó con la corrección. Pendiente suite completa y CI. Sin cambios de producto, fusión o producción.
+
+Siguiente ciclo revisar todas las incidencias de la ejecución vigente. Al finalizar, si #357 sigue en 46336580 y no hay más fallos pendientes de investigar, avanzar codex/p12-aislamiento-1212 por fast-forward desde la rama de recuperación y comprobar la CI nueva. No duplicar ejecuciones. Mientras tanto retomar P12 y la consulta de estado al recuperar un trabajador vivo según el relevo de las 00:03. #355 y #356 siguen sin fallos y pendientes de autorización.
+
 ### Turno nocturno · 13/12/2026 · 00:03 CET
 
 [PR #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) · Los cinco flujos de 08edeca4 terminaron en verde. Tras comprobar la ascendencia, las ramas codex/p12-aislamiento-1212 y codex/p12-recuperacion-1212 avanzaron juntas hasta [463365802d78f27f7973ea62c87e24177046e4f7](https://github.com/Juanmaes83/floorplan-3d/commit/463365802d78f27f7973ea62c87e24177046e4f7), árbol 7e4794b1c72ec142dfb68d3140e14c87e5c3b8a2 sobre 8267bb8c. Incluye la recuperación de be387ca2 y los controles de 8267bb8c. Una sola tanda nueva de cinco flujos en curso, incluido [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49037788150). Master sigue en 523982e2. #355 y #356 sin fallos, pendientes de autorización. No fusionar #356 ni #357 sobre su base de comparación #355.
