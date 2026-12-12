@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 12/12/2026 · 22:56 CET
+
+#355 en 06feca8a continúa 35/35. #356 en 976f5aff terminó 7/7 flujos y 30/30 trabajos de Consolidation. Pilotaje local únicamente. Ninguna fusión autorizada.
+
+[P12 · borrador #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) codex/p12-aislamiento-1212 en 08edeca4967fd5f19f76a0008bc9e3a552459396, árbol 942e0100097298431cfbb8b00fb22f0d5fb6fca7. Base de comparación 06feca8a como #356. No fusionar dentro de #355. Conservar ambos finales del README al integrar. Permiso de arranque de un solo uso, estado cancelado recuperable y corrección del 503 de Windows. 8/8 aislamiento, protocolo simulado y dos cancelaciones con Blender 5.2 real, reinicio y reintento correctos. No fue una película completa.
+
+Continúa un único ciclo cada 30 minutos. Revisar CI de #357, corregir fallos y ensayar caída abrupta del servicio con el trabajador real todavía vivo en entorno temporal, cuidando procesos huérfanos y límites. No matar procesos ajenos. Ver labs/salon360/README.md. Mantener la lista cerrada de GLB, sin gasto ni despliegue. Si hay bloqueo pasar a la siguiente prioridad independiente de la matriz.
+
 ### Continuidad · 12/12/2026 · 22:32 CET
 
 Relevo asumido. Un único ciclo activo. #354 fusionada. #355 sigue con 35/35, pendiente autorización exacta. #356 tiene 6/7 y solo queda contract en [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49024719749). Revisar al terminar sin duplicar.
