@@ -1,0 +1,50 @@
+# SCULPT «Material board → Render» (laboratorio). Transporte opcional de UV y mapas en OP-10 (scene-capture-core 1.1.0-lab):
+# unitarias (byte a byte igual a 1.0.0 sin la opción, ZIP de la versión anterior, regresiones de mapa/escala/espacio de color)
+# y el banco en la app real (salón del ejemplo, roble frente a nogal, GLB reabierto y renderizado, huella del proyecto).
+name: SCULPT material render
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'js/scene-capture-core.js'
+      - 'js/project-package.js'
+      - 'tests/sculpt-material-render*'
+      - 'tests/fixtures/sculpt-material/**'
+      - '.github/workflows/sculpt-material-render.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  material-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - name: Core (UV and maps transport, previous version, regressions)
+        run: node --test tests/sculpt-material-render.test.mjs tests/scene-capture-core.test.mjs tests/moodboard.test.cjs
+      - name: Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          echo "THREE_LOCAL_DIR=$GITHUB_WORKSPACE/vendor/three" >> "$GITHUB_ENV"
+      - name: Living room, oak vs walnut, reopened GLB render
+        env:
+          QA_SHOTS: qa-results/sculpt-material-render
+        run: node --test --test-concurrency=1 tests/sculpt-material-render.browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sculpt-material-render-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            qa-results/sculpt-material-render/*.png
+            qa-results/sculpt-material-render/informe.json
+          if-no-files-found: ignore
