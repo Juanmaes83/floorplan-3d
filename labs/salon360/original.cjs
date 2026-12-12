@@ -45,6 +45,11 @@ function original({publication,owner,recipient,now=Date.now}){
    }
    data=bytes;parts=[];state='ready';return meta;
   },
+  describe(actor){
+   check(actor);
+   if(state!=='ready')throw Error('unavailable');
+   return meta;
+  },
   download(actor){
    check(actor);
    if(state!=='ready')throw Error('unavailable');

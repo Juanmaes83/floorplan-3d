@@ -77,3 +77,11 @@ Responsable Codex. Base 029ad0862a5aebace357387839efd7e2e22efc18. El laboratorio
 Resultado con el giro de ejemplo de 867255a, 12 solicitudes PUT para 12 partes sin repeticiones. Archivo recuperado idéntico de 11 676 382 bytes. El contexto del destinatario usa peticiones HTTP de Playwright. No puede abrir la página del profesional ni descargar antes de verificar o después de retirar. Regresión local P7 y GOV-08 de 43/43.
 
 [V] Falta el recorrido visual del destinatario en navegador móvil, incluida la descarga y su comprobación. La página del profesional solo vive en el banco local, las sesiones las prepara el ensayo y el servidor debe permanecer activo. No hay datos reales, publicación en P7 ni almacenamiento contratado.
+
+### P7 · Descarga del cliente en Chrome móvil emulado · 12/12
+
+Responsable Codex. Base 6dfb44b8ffc127fbda436358c804f32ddd01ba5c. Acceso exclusivo del banco local en GET /original/{id}/client con sesión de prueba autorizada. El cliente ve el tamaño y la fecha local de caducidad. Al pulsar «Descargar MP4 original» se comprueban tamaño y SHA-256 contra los metadatos de la entrega antes de iniciar la descarga. El cliente puede reintentar tras un fallo de integridad. Una entrega retirada o caducada pide solicitar otro enlace. La retirada no borra archivos ya guardados.
+
+[E] Repetir reanudar.cjs con el ejemplo de 867255a. Chrome emulado a 390 px con interacción táctil y sin desbordamiento horizontal. La respuesta alterada del mismo tamaño no produjo descarga. Tras reintentar, una única descarga RUBIK.mp4 de 11 676 382 bytes idéntica al original. Una nueva pulsación tras la retirada queda bloqueada. El visitante sin sesión no obtuvo página, metadatos ni vídeo. Regresión local P7 y GOV-08 de 44/44, incluida la caducidad exacta.
+
+[V] Sigue fuera del producto. Prueba en Chrome de escritorio con emulación, sin teléfono físico ni Safari. El cálculo usa el fichero completo en memoria hasta el límite del banco de 64 MiB. No activar almacenamiento ni compartir datos de clientes. Quedan la autenticación real, la persistencia, la integración visual con Entregar y las pruebas físicas.

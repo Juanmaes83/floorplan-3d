@@ -90,3 +90,23 @@ test('P7 HTTP: revoke during upload',async t=>{
  assert.equal((await call('finish','POST')).status,404);
  assert.equal((await request(file,buyer)).status,404);
 });
+test('P7 HTTP: client page and metadata respect recipient and expiry',async t=>{
+ let time=Date.now();
+ const lab=await startLab({now:()=>time});t.after(()=>lab.close());
+ const owner=lab.session(),buyer=lab.session(),other=lab.session();
+ const file=lab.prepare(owner,buyer,sample(9));
+ const get=(part,token)=>fetch(file.url+'/'+part,{headers:{authorization:token}});
+ for(const part of ['info','client']){
+  assert.equal((await get(part,other)).status,404);
+  const r=await get(part,buyer);
+  assert.equal(r.status,200);
+  assert.match(r.headers.get('cache-control'),/no-store/);
+  if(part==='info')assert.deepEqual(await r.json(),file.meta);
+  else assert.ok(!(await r.text()).includes(buyer));
+ }
+ time=file.meta.expiresAt;
+ const page=await get('client',buyer);
+ assert.equal(page.status,404);
+ assert.match(await page.text(),/Solicita un nuevo enlace/);
+ assert.equal((await get('info',buyer)).status,404);
+});
