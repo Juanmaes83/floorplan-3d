@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 22:32 CET
+
+Relevo asumido. Un único ciclo activo. #354 fusionada. #355 sigue con 35/35, pendiente autorización exacta. #356 tiene 6/7 y solo queda contract en [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49024719749). Revisar al terminar sin duplicar.
+
+[P12 · sesión y exclusión](https://github.com/Juanmaes83/floorplan-3d/commit/8292c6954ad35159bfb5d39519cea1885c22acd8) rama codex/p12-aislamiento-1212, árbol 3540e44a4bddcd6d01f651fcf1b813b40c766f9d sobre d1e90539. Bloqueos de carpeta e intento, sesión local para estado, archivos y operaciones. 7/7 aislamiento, protocolo simulado correcto y prueba Chrome de acceso con GLB aprobados. Evidencia en labs/salon360/README.md. Solo banco de confianza local. Próximo paso cerrar el intervalo de arranque del trabajador y ensayar interrupción con Blender real en directorio temporal con la pareja aprobada. Revisar #356 y abrir borrador P12 sobre 06feca8a sin fusionarlo en #355. Sin gasto ni producción.
+
 ### Relevo entre cuentas de Codex · 12/12/2026 · 22:26 CET
 
 **Punto de partida.** El ciclo de la cuenta saliente está pausado. Comprobar GitHub de nuevo antes de escribir. La fuente documental es la cabeza de [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339), rama `codex/consolidacion-documental-mvp-20261203`. Leer este relevo, la [matriz de cierre](product/CIERRE-RUBIK-20261212.md), la cola SCULPT y los registros inferiores. Consultar AGENTS.md, el protocolo de coordinación y el handoff de integración en la rama de trabajo. Los documentos y el código están en ramas distintas. Si la copia local está desfasada, obtener explícitamente las referencias remotas. No sobrescribir avances de otra cuenta.
