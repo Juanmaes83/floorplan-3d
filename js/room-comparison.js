@@ -13,6 +13,7 @@ window.mountRoom360=function(parent){
   const text=(a,b)=>es?a:b;
   const panel=document.createElement('details');
   panel.style.cssText='max-width:100%;width:100%;padding:10px 0';
+  panel.dataset.roomComparison='';
   parent.append(panel);
   const el=(tag,content,target=panel)=>{
     const node=document.createElement(tag);node.textContent=content;target.append(node);return node;
@@ -24,6 +25,11 @@ window.mountRoom360=function(parent){
     const api=window.View3D;if(!api)return;
     built=true;
     const {rooms,materials}=api.options360();
+    // Render rebuilds its settings as asynchronous thumbnails arrive.
+    const entryAtOpen=app.entryId,langAtOpen=document.documentElement.lang;
+    const projectAtOpen=JSON.stringify(app.project);
+    panel.canReuse360=()=>panel.open&&app.entryId===entryAtOpen&&
+      document.documentElement.lang===langAtOpen&&JSON.stringify(app.project)===projectAtOpen;
     function select(label,values){
       const wrap=el('label',label);wrap.style.display='block';
       const box=el('select','',wrap);box.style.cssText='width:100%;min-height:44px;margin:4px 0 8px';

@@ -92,6 +92,21 @@ test('360 · panorámicas propias, entrega autónoma y respuesta vinculada',{tim
  const reply=await q.evaluate(()=>window.choice);
  assert.ok(reply.includes(title)&&reply.includes('Prefiero Oscuro'));
 });
+test('360 · Render conserva la selección al reconstruir los ajustes',{timeout:90000},async t=>{
+ const p=await browser.newPage({viewport:{width:1440,height:900}});
+ t.after(()=>p.close());
+ await p.goto(url);await p.click('#welcomeExample');
+ await p.waitForFunction(()=>window.View3D?.options360);
+ await p.click('#workArea-deliver');await p.click('#professionalWorkspace [data-route=render-flow]');
+ const panel=p.locator('#renderFlowDialog [data-room-comparison]');
+ await panel.locator('summary').first().click();
+ await panel.locator('select').first().selectOption('rom_living');
+ await panel.locator('select').nth(1).selectOption('mat_walnut');
+ await p.locator('#renderFlowDialog .render-flow-choices-output button').nth(1).click();
+ assert.ok(await panel.evaluate(d=>d.open));
+ assert.equal(await panel.locator('select').first().inputValue(),'rom_living');
+ assert.equal(await panel.locator('select').nth(1).inputValue(),'mat_walnut');
+});
 test('360 · proyecto abierto, dos materiales y misma revisión',{timeout:120000},async t=>{
  const p=await browser.newPage({viewport:{width:390,height:844}});
  t.after(()=>p.close());p.on('pageerror',console.error);

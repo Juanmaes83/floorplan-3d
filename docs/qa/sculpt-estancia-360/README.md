@@ -35,3 +35,9 @@ En Material board o Render, generar la comparación y pulsar «Guardar archivo d
 El formato rubik360-v1 guarda dos JPEG de 3072 × 1536, la posición de captura, títulos, códigos, revisión y referencias. Límite de 32 MiB. El SHA-256 del contenido detecta daños accidentales. No acredita al remitente ni cifra el archivo. Usar copias propias. El HTML excluye la cámara, los identificadores internos y los precios. Sin sincronización en P7.
 
 La prueba «proyecto abierto» verifica descarga, rechazo de checksum incorrecto y de otra revisión, recuperación del selector y HTML idéntico byte a byte. Presupuesto y Material board pasan 87/87 en Chrome local.
+
+### Ensayo del giro y retorno a Render · 12/12
+
+En la Preview de 867255a, Chrome de escritorio a 1440 px en Render y 390 px en Material board. Se recuperó la pareja de la estancia Salón del ejemplo abierto. En ambos casos se comprobó la igualdad del HTML antes y después y la integridad del proyecto. En Material board se descargó el giro generado desde la pareja recuperada. FFprobe informó de H.264, 2560 × 1440, 24 fps, 600 fotogramas, 25 s y 11 676 382 bytes. FFmpeg con -xerror decodificó todo sin errores. SHA-256 de esta muestra fb421447dfecce74e8642d6d57435f8c34ae973656b0efcfd141f5c6cd7acfdb. El vídeo se genera en el navegador. No demuestra el servicio Blender, P7 ni rendimiento en teléfono físico.
+
+Durante el ensayo Render recompuso sus ajustes y plegó el selector. Este cambio conserva el panel abierto al redibujar los ajustes en la misma entrada, idioma y revisión. La prueba cambia la salida y comprueba la estancia y el acabado. Regresión local de presupuesto y Material board con la prueba añadida, 88/88.
