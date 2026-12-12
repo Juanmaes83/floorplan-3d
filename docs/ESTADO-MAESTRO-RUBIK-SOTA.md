@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 12/12/2026 · 23:37 CET
+
+[P12 · control de imagen y procesos](https://github.com/Juanmaes83/floorplan-3d/commit/8267bb8c1cf87e726eab9c490ff3af4ce7471bab) en codex/p12-recuperacion-1212, árbol a79f95e44d39072fae2a5548911d2e804c761e6f sobre be387ca2. #357 en 08edeca4 tiene 4/5 flujos en verde y Consolidation en curso. Los dos últimos avances quedan en rama separada hasta que termine esa CI. Sin fusión ni cambios de Producción.
+
+Con 8 GiB de límite el MP4 se podía reproducir pero tenía 11,2 s en negro. Ahora se comprueban errores de memoria de Blender y segmentos negros en los dos vídeos de este ejemplo sin fundidos. El control de vídeo, aplicado por separado, rechazó ambas salidas dañadas y aceptó ambas del nuevo ensayo con 16 GiB. Recuperación tras caída HTTP en 97,8 s, un intento, 8,36 GiB de pico comprometido del grupo. En Windows se comprobó también que Blender termina si muere el trabajador y al cancelar dos veces con reinicio. Procesos 2/2, aislamiento 12/12 y protocolo correcto. Medidas y límites en labs/salon360/README.md. Solo GLB aprobados.
+
+Siguiente ciclo revisar trabajos de #357. Si terminan en verde, verificar ramas y avanzar codex/p12-aislamiento-1212 desde 08edeca4 hasta 8267bb8c por fast-forward sin forzar y comprobar la nueva CI. Si aún están ejecutándose, conservar la rama y avanzar con previsión de espacio en disco antes de iniciar otro intento y estado de recuperación para el profesional. Evitar nuevos rodajes sin causa. #355 y #356 esperan autorización específica.
+
 ### Turno nocturno · 12/12/2026 · 23:03 CET
 
 [P12 · recuperación tras caída HTTP](https://github.com/Juanmaes83/floorplan-3d/commit/be387ca2cca97a726ace6edaf5bcf6a558a7e8cb) en codex/p12-recuperacion-1212, árbol f29b50b04031e14aeac68da329eabdbb38ebe416 sobre 08edeca4. Rama separada para no cancelar la CI en curso de #357, 2/5 correctos, tres en marcha al comprobar. #355 y #356 siguen pendientes de autorización. Sin fusión ni activación.
