@@ -31,3 +31,13 @@ El proceso local demuestra la generación sin proveedor de pago. La interfaz de 
 ## N1 independiente
 
 Kit 459e6de9, 7/7 renders privados. f60 muestra cuatro esquinas cerradas y una franja negra junto a la curva superior derecha. Revisar la unión del relleno de asfalto con la calzada y las cotas antes de atribuir causa. f200 mejora la lectura de la acera. f263 oculta el acceso bajo los rótulos. Reencuadrar o reservar banda sin perder atribución ni aviso de senda inferida. Contrastar la senda con el profesional. Repetir solo las vistas afectadas tras la corrección. Sin aprobación para rodaje completo.
+
+## 12/12 · Piloto P12 de operador
+
+Iniciar servicio.py con los GLB ya aprobados como se indica arriba. Servir la aplicación de desarrollo en 127.0.0.1 y abrir /?pelicula-proveedor=laboratorio. Entrar en Entregar y abrir la ficha P12. «Blender local · Solo salón de ejemplo» abre el servicio en otra pestaña. Este acceso solo existe en el entorno local indicado. No envía el proyecto ni registra esta película de ejemplo como entrega del proyecto.
+
+Cada intento nuevo usa una carpeta attempt- independiente. La pantalla muestra fases según los archivos disponibles, permite cancelar el proceso y volver a intentar. Volver a abrir la pestaña consulta el proceso activo. Si se detiene el servidor, un trabajo terminado se reconoce por sus huellas al arrancar. Un intento incompleto se reinicia desde cero. No ejecutar dos servidores en la misma carpeta.
+
+- python labs/salon360/test_servicio.py prueba rechazo de otro origen, petición duplicada, progreso, cancelación, reintento y fallo con un proceso desechable.
+- Chrome local abrió la acción de la ficha y descargó el salón ya terminado con SHA-256 4f2f0c7b89c0ae850d33db454989a124ba680fb0d12c50b09bc88ab615e7dc38. No se repitió el rodaje.
+- Pendiente integración del proveedor para proyectos del profesional, ejecución aislada, cuotas y entrega privada revocable. No abrir el servidor local a la red.
