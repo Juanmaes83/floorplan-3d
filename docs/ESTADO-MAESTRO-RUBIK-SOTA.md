@@ -6,7 +6,17 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
-### Estado vigente · 11 de diciembre de 2026
+### Estado vigente · 12 de diciembre de 2026
+
+**Integración confirmada.** [#351](https://github.com/Juanmaes83/floorplan-3d/pull/351) fusionada en master `609bf03df61f66fba271c0e3f25b5b3b2d681a79`, árbol `e154d87abff3e44c6987a7b68dce8dca3859ff87`. Misma instantánea que la candidata 9258f661, [49 flujos correctos](https://github.com/Juanmaes83/floorplan-3d/blob/e2d3b4ee9bbc3b4f62ad1fbabddcb731a8ca9ddf/labs/salon360/CI-351.md). Abarca #348, #349, #350 y d6ab5609. La película de P12 sigue simulada, el transporte GLB de texturas es opcional y el render avanzado está aislado. No se promovió el dominio público en este corte.
+
+**Revisión N1.** [#352](https://github.com/Juanmaes83/floorplan-3d/pull/352) en 5ace9ca2. En la copia privada del emplazamiento se corrigieron la franja de f60 y el solape de f263. 40 pruebas locales correctas. Revisar la transición del rótulo al 40 % y la plausibilidad del acceso inferido antes de aprobar el rodaje. Mantener el emplazamiento fuera del repositorio.
+
+**SCULPT prioritario.** [#353](https://github.com/Juanmaes83/floorplan-3d/pull/353) en 1d920e7a. [Guía del comparador](https://github.com/Juanmaes83/floorplan-3d/blob/1d920e7a6ec762c7c576444bf1b4454c86e6fb4e/docs/qa/SCULPT-360.md). Material board y Render abren el mismo comparador. El profesional usa dos panorámicas propias o el ejemplo de roble y nogal, exporta un giro MP4 1440p y entrega el HTML. El cliente compara desde el móvil y envía su preferencia mediante el sistema o texto copiado. No se modifica el proyecto. El proceso de Blender en loopback se ensayó con los GLB de muestra. El original descargado se verificó por SHA-256.
+
+**Siguiente corte.** Validar ambos PR por separado, después juntos. Verificar en teléfono físico. Para automatizar un proyecto real, fijar estancia, posición de cámara y revisión compartidas en dos capturas sin mutar el proyecto. Añadir cola autenticada, aislamiento, recuperación y cancelación, y asociar la elección del cliente a P7 con confirmación profesional. Conservar archivo original y copia ligera, con descarga revocable y verificación de permisos. La entrega por archivo funciona independientemente del límite de 4 MiB del enlace. No activar servicios externos, almacenamiento o gastos sin autorización.
+
+### Histórico · 11 de diciembre de 2026
 
 - **Integrado en master.** `cf214e76` incluye Ferrow y los accesos piloto ([#345](https://github.com/Juanmaes83/floorplan-3d/pull/345)), además de Paleta y Fachada ([#344](https://github.com/Juanmaes83/floorplan-3d/pull/344)).
 - **G7 integrado.** La [PR #346](https://github.com/Juanmaes83/floorplan-3d/pull/346) fusionó Entregar AE, el panel de Presentación, la selección de estancia en Blueprint y Despiece y Paisaje urbano. La cabeza `0f29678e7c06ab7a9bf675b9dd85fa5e8ba721c3` cerró con [128 comprobaciones correctas, cero fallos y una omitida por diseño](https://github.com/Juanmaes83/floorplan-3d/pull/346/checks). La fusión `426bbeccf33149e922164e43323ff12b64bc6da5` conserva el árbol `8b1c63f39eb751e972ef9bc19596c026f4262e15` y los 11 flujos posfusión terminaron en verde.
