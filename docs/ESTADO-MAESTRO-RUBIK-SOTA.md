@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 22:21 CET
+
+#354 fusionada, master 523982e2. #355 espera autorización del SHA exacto. #356 tiene seis flujos correctos y [Consolidation en marcha](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49024719749). No duplicar. P7 y P12 añaden notas al final del mismo README en ramas independientes. Conservar ambas al integrar.
+
+[P12 · entradas y salidas](https://github.com/Juanmaes83/floorplan-3d/commit/d1e90539e51706864d9b9fb0ae32b870cd11a7c9) en codex/p12-aislamiento-1212, árbol 0d7d031a5083bf6d8abebe9d4be29ef6e583d5df sobre 06feca8a. El trabajador ahora verifica y copia los dos GLB autorizados por intento. Se rechazan descargas alteradas tras verificar el informe. 4/4 casos de aislamiento y protocolo simulado correctos. Copias de ambos GLB de referencia verificadas. Sin nuevo render. Ver labs/salon360/README.md. Próximo paso en esta rama, impedir dos instancias sobre la misma carpeta y limitar las operaciones a la sesión del profesional. Mantener el acceso local de P12 y la lista cerrada de entradas. Revisar CI de #356 antes de abrir el borrador P12 sobre la misma base.
+
 ### Continuidad · 12/12/2026 · 21:51 CET
 
 [P7 laboratorio · PR borrador #356](https://github.com/Juanmaes83/floorplan-3d/pull/356) en 976f5aff6aa47d2a75a6f7ee2fd5b2935717ca67, árbol f36bfc8fc3d0abff66d4d256f96c80c2279c7660. Base de comparación 06feca8a de #355 para aislar ocho archivos. No fusionar en #355. Revisar la base tras integrar #355, todavía pendiente de autorización. Chrome táctil emulado a 390 px, original alterado bloqueado y descarga correcta de 11 676 382 bytes al reintentar. Retirada comprobada, 44/44 locales. Ver labs/salon360/README.md. Siguen pendientes teléfono físico, autenticación, persistencia y conexión a Entregar. Sin activaciones ni datos reales.
