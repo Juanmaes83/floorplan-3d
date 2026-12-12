@@ -6449,7 +6449,39 @@ function presentationStoryInfo(){
     saved:{fov:storyRun.saved.fov,near:storyRun.saved.near,far:storyRun.saved.far,maxDistance:storyRun.saved.maxDistance,orbitEnabled:storyRun.saved.orbitEnabled}};
 }
 
+// Use a single live scene, swapping only the active floor for the duration
+// of each synchronous cube capture. Never write into project or history.
+async function compareRoom360(id, ids){
+  const original=JSON.stringify(project), wasActive=active,paused=renderSuspended,area=window.FloorPlanProfessionalUI?.area;
+  try{
+    if(paused)window.View3D.setSuspended(false);
+    if(!wasActive)await setView('3d');
+    if(renderSuspended)window.View3D.setSuspended(false);
+    if(!active||contextLost||levelView==='all'||opt.mode==='walk')throw Error('Abre una planta en 3D y sal del paseo.');
+    await window.View3D.captureScene({stableFrames:4,timeoutMs:45000});
+    const room=geometry.rooms.find(r=>r.id===id);
+    const floor=archFloor.children.find(o=>o.userData.room===id);
+    if(!floor||!room||ids.length!==2||ids[0]===ids[1]||ids.some(k=>!MATS[k]))throw Error('Elige una estancia y dos materiales distintos.');
+    if(JSON.stringify(project)!==original)throw Error('Ha cambiado el proyecto. Vuelve a abrir la comparación.');
+    const {makePair}=await import('./js/room-panorama.mjs');
+    if(JSON.stringify(project)!==original||!active)throw Error('Vuelve a abrir la comparación.');
+    const images=makePair(THREE,{floor,scene,renderer,materials:ids.map(floorMat),room,
+      inside:(x,z)=>roomOf(x*1000+OX,z*1000+OY)?.id===id,furnG,height:H});
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(original));
+    const rev=Array.from(new Uint8Array(hash).slice(0,6),n=>n.toString(16).padStart(2,'0')).join('');
+    if(JSON.stringify(project)!==original)throw Error('Vuelve a abrir la comparación.');
+    return {revision:rev,title:[nm(project.name),nm(project.rooms.find(r=>r.id===id)?.name),rev].filter(Boolean).join(' · '),
+      labels:ids.map(k=>nm(MATS[k].name)),images};
+  }finally{if(!wasActive&&active)await setView('2d');if(paused&&window.FloorPlanProfessionalUI?.area===area)window.View3D.setSuspended(true)}
+}
+
 window.View3D = {
+  compareRoom360,
+  options360(){return {
+    rooms:project.rooms.filter(r=>r.counted!==false).map(r=>[r.id,nm(r.name)]),
+    materials:Object.entries(MATS).filter(([,m])=>!m.preset?.startsWith('surface-')).map(([id,m])=>[id,nm(m.name)])
+  }},
+
   invalidate:requestFrame,
   // OP-07 · S4: what the wall meshes are (test and QA inspection; read-only).
   wallsInspect(){const out=[];for(const o of archUp?.children||[]){if(!o.isMesh||!o.userData.wallId)continue;o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;out.push({wallId:o.userData.wallId,sloped:!!o.userData.slopedPiece,minY:b.min.y+o.position.y,maxY:b.max.y+o.position.y});}return out;},
@@ -6718,6 +6750,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/moodboard-core.js"></script>
 <script src="js/delivery-pieces-core.js"></script>
 <script src="js/delivery-pieces-ui.js"></script>
+<script src="js/room-comparison.js"></script>
 <script src="js/moodboard-ui.js"></script>
 <script src="js/palette-reference-ui.js"></script>
 <script src="js/quantity-core.js"></script><script src="js/finish-takeoff-core.js"></script><script src="js/roll-plan-core.js"></script><script src="js/wall-move-core.js"></script><script src="js/wall-move-ui.js"></script>
