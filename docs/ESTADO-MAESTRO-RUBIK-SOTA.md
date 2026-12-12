@@ -10,7 +10,7 @@
 
 [Empezar aquí en móvil horizontal](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49006960222/job/150737154266) falló en 651f2f39. Al soltar tras un pellizco se recibió long en lugar de pick. El editor medía el tiempo entre ejecuciones de los controladores, sensible a bloqueos de renderizado. [Corrección aislada](https://github.com/Juanmaes83/floorplan-3d/commit/9e5e920b6c18563697af45da9528fd082477b3a7) en codex/nav3d-reloj-1212, árbol 81af4cde5a5f4cddd58fd14aa67a19588468adcd. Se conserva el umbral de 700 ms y se mide desde las marcas temporales de los eventos. Reproducido en local el caso inverso con la versión anterior. Ahora 4/4 en Chrome con dos casos adicionales dentro de las pruebas móviles, contacto de 850 ms entregado de golpe y toque de 150 ms cuya liberación se entrega 800 ms tarde. El pellizco original se conserva.
 
-Esperar a que terminen las ejecuciones de #355 antes de avanzar su rama a 9e5e920b si sigue en 651f2f39. Revisar otros fallos y validar en CI antes de proponer fusión. #354 ya está fusionada. Seguían activos dos trabajos posfusión. Próximo corte independiente en el orden de la tabla inferior, coste de acabados con mediciones existentes.
+Esperar a que terminen las ejecuciones de #355 antes de avanzar su rama a 9e5e920b si sigue en 651f2f39. Revisar otros fallos y validar en CI antes de proponer fusión. #354 ya está fusionada. [Los siete flujos posteriores a la fusión terminaron en verde](https://github.com/Juanmaes83/floorplan-3d/actions?query=sha%3A523982e2271bfe07dae2879ae729b0651cd68a1a) a las 19:18 CET. Master confirmado en 523982e2. Próximo corte independiente en el orden de la tabla inferior, coste de acabados con mediciones existentes.
 
 ### Estado operativo · 12/12/2026 · Integración #354
 
