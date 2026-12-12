@@ -2,7 +2,8 @@
 import signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from pilot_files import checked_bytes, reviewed, OUTPUT_LIMIT
+from http.cookies import SimpleCookie, CookieError
+from pilot_files import claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT
 
 HERE = Path(__file__).resolve().parent
 FILES = ("Salon360.html", "salon.mp4", "salon-preview.mp4")
@@ -16,6 +17,10 @@ inputs = args.inputs.resolve()
 root = args.folder.resolve()
 root.mkdir(parents=True, exist_ok=True)
 pair = reviewed(inputs)
+folder_lock = claim_folder(root)
+operator_key = secrets.token_urlsafe(24)
+session_key = secrets.token_urlsafe(32)
+cookie_name = "rubik_" + secrets.token_hex(8)
 verified_outputs = {}
 lock = threading.Lock()
 ticket = secrets.token_urlsafe(24)
@@ -40,12 +45,15 @@ def verified():
         return False
 
 # Retain compatibility with verified flat jobs. New attempts never overwrite results.
+entries = [p for p in base.iterdir() if p != Path(folder_lock.name)]
 if verified():
     state = "done"
-elif any(base.iterdir()):
-    entries = list(base.iterdir())
+elif entries:
     if not all(p.is_dir() and not p.is_symlink() and p.name.startswith("attempt-") for p in entries):
         sys.exit("Choose an empty directory or a verified job")
+    # A worker may still be rendering after its HTTP parent exited.
+    for folder in entries:
+        claim_folder(folder).close()
     state = "failed"
     for folder in sorted(entries, key=lambda p:p.stat().st_mtime, reverse=True):
         root = folder
@@ -108,9 +116,31 @@ class Handler(BaseHTTPRequestHandler):
     def valid_host(self):
         return self.headers.get("Host")==host
 
+    def authorized(self):
+        try:
+            cookie = SimpleCookie(self.headers.get("Cookie", "")).get(cookie_name)
+            return cookie and secrets.compare_digest(cookie.value.encode(), session_key.encode())
+        except CookieError:
+            return False
+
     def do_GET(self):
         if not self.valid_host():
             return self.send_error(403)
+        if not self.authorized():
+            if self.path!="/":
+                return self.send_error(403)
+            return self.send(b"""<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUBIK P12</title><h1>Blender local</h1>
+<label>Clave de esta sesi&oacute;n en la consola del servicio <input type="password" autocomplete="off"></label>
+<button>Entrar</button><p role="status"></p><script>
+document.querySelector('button').onclick=async()=>{
+ const input=document.querySelector('input');
+ const res=await fetch('/login',{method:'POST',body:input.value.trim()});
+ input.value='';
+ if(res.ok)location.reload();else document.querySelector('p').textContent='Comprueba la clave de la consola.';
+};
+</script></html>""")
         if self.path=="/":
             return self.send((HERE/"servicio.html").read_bytes().replace(b"__TICKET__",ticket.encode()))
         if self.path=="/status":
@@ -126,7 +156,17 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         global state, root, process
-        if not (self.valid_host() and self.headers.get("Origin")=="http://"+host and
+        if not self.valid_host() or self.headers.get("Origin")!="http://"+host:
+            return self.send_error(403)
+        if self.path=="/login":
+            if self.headers.get("Content-Length")!=str(len(operator_key)) or not secrets.compare_digest(
+                    self.rfile.read(len(operator_key)), operator_key.encode()):
+                return self.send_error(403)
+            self.send_response(204)
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Set-Cookie",cookie_name+"="+session_key+"; HttpOnly; SameSite=Strict; Path=/")
+            return self.end_headers()
+        if not (self.authorized() and
                 self.path in ("/generate","/cancel") and self.headers.get("X-Rubik")==ticket):
             return self.send_error(403)
         with lock:
@@ -145,4 +185,5 @@ class Handler(BaseHTTPRequestHandler):
 server=ThreadingHTTPServer(("127.0.0.1",args.port),Handler)
 host="127.0.0.1:"+str(server.server_port)
 print("http://"+host,flush=True)
+print("Clave local: "+operator_key,flush=True)
 server.serve_forever()

@@ -1,7 +1,7 @@
 """Local proof for RUBIK's demo living room only. Run in a clean output directory."""
 import argparse, hashlib, json, os, shutil, subprocess
 from pathlib import Path
-from pilot_files import reviewed, WOODS
+from pilot_files import reviewed, WOODS, claim_folder
 
 here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
@@ -17,6 +17,7 @@ def run(*cmd):
 def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+attempt_lock = claim_folder(Path.cwd())
 # Validate both files again at job time. Blender reads only the attempt's copies.
 private = Path.cwd() / "approved"
 pair = reviewed(args.inputs, private)

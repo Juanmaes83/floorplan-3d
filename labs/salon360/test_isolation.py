@@ -8,8 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from urllib.error import HTTPError
-from urllib.request import urlopen
-from pilot_files import GLB_LIMIT, checked_bytes, reviewed
+from urllib.request import Request, urlopen
+from pilot_files import GLB_LIMIT, checked_bytes, reviewed, claim_folder
 
 
 def digest(b):
@@ -20,6 +20,8 @@ class Isolation(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
+        self.cookies = {}
+        self.children = {}
         self.root = Path(tmp.name)
         for name in ('servicio.py', 'worker.py', 'pilot_files.py'):
             shutil.copy(Path(__file__).with_name(name), self.root)
@@ -36,6 +38,9 @@ class Isolation(unittest.TestCase):
             (folder / file).write_bytes(name.encode())
             outputs[file] = digest(name.encode())
         (folder / 'job.json').write_text(json.dumps(dict(inputs=self.pair, outputs=outputs, state='done')))
+        return self.restart(name)
+
+    def restart(self,name):
         child = subprocess.Popen([sys.executable, '-B', 'servicio.py', '.', name, '--port', '0'],
                                  cwd=self.root, stdout=subprocess.PIPE)
         self.addCleanup(child.stdout.close)
@@ -43,13 +48,17 @@ class Isolation(unittest.TestCase):
         self.addCleanup(child.terminate)
         url = child.stdout.readline().decode().strip()
         self.assertTrue(url.startswith('http://127.0.0.1:'))
+        key=child.stdout.readline().strip().split()[-1]
+        with urlopen(Request(url+'/login',data=key,headers={'Origin':url}),timeout=5) as response:
+            self.cookies[url]=response.headers['Set-Cookie'].split(';')[0]
+        self.children[url]=child
         return url
 
     def test_distinct_outputs_and_post_verification_change(self):
         a,b = self.launch('alpha'), self.launch('bravo')
         self.assertNotEqual(a,b)
         def get(url):
-            with urlopen(url+'/salon.mp4',timeout=5) as response:
+            with urlopen(Request(url+'/salon.mp4',headers={'Cookie':self.cookies[url]}),timeout=5) as response:
                 return response.read()
         self.assertEqual(get(a), b'alpha')
         self.assertEqual(get(b), b'bravo')
@@ -58,6 +67,39 @@ class Isolation(unittest.TestCase):
             get(a)
         self.assertEqual(error.exception.code, 409)
         self.assertEqual(get(b), b'bravo')
+
+    def test_sessions_and_folder_exclusion(self):
+        a,b = self.launch('first'), self.launch('second')
+        for path in ('/status','/salon.mp4','/Salon360.html','/salon-preview.mp4'):
+            with self.assertRaises(HTTPError) as error:
+                urlopen(Request(a+path,headers={'Cookie':self.cookies[b]}),timeout=5)
+            self.assertEqual(error.exception.code,403)
+        second=subprocess.run([sys.executable,'-B','servicio.py','.','first','--port','0'],
+                              cwd=self.root,timeout=5,capture_output=True)
+        self.assertNotEqual(second.returncode,0)
+        self.assertIn(b'already in use',second.stderr)
+
+    def test_restart_recovers_output_but_invalidates_session(self):
+        old=self.launch('saved')
+        self.children[old].terminate()
+        self.children[old].wait(5)
+        new=self.restart('saved')
+        with self.assertRaises(HTTPError) as error:
+            urlopen(Request(new+'/status',headers={'Cookie':self.cookies[old]}),timeout=5)
+        self.assertEqual(error.exception.code,403)
+        with urlopen(Request(new+'/salon.mp4',headers={'Cookie':self.cookies[new]}),timeout=5) as response:
+            self.assertEqual(response.read(),b'saved')
+
+    def test_restart_with_surviving_worker(self):
+        attempt=self.root/'busy'/'attempt-one'
+        attempt.mkdir(parents=True)
+        with claim_folder(attempt):
+            result=subprocess.run([sys.executable,'-B','servicio.py','.','busy','--port','0'],
+                                  cwd=self.root,timeout=5,capture_output=True)
+            self.assertIn(b'already in use',result.stderr)
+        url=self.restart('busy')
+        with urlopen(Request(url+'/status',headers={'Cookie':self.cookies[url]}),timeout=5) as response:
+            self.assertEqual(json.load(response)['state'],'failed')
 
     def test_worker_refuses_changed_pair_before_launch(self):
         out = self.root / 'attempt'

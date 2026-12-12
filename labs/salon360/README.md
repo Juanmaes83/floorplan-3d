@@ -51,3 +51,13 @@ Ahora el proceso comprueba de nuevo las dos huellas de evidencia.json y crea cop
 [E] Desde la raíz ejecutar python -B labs/salon360/test_isolation.py y python -B labs/salon360/test_servicio.py. Cuatro casos correctos de aislamiento, incluido rechazo de GLB alterado antes de Blender, y protocolo de envío único, cancelación y reintento correcto con trabajador simulado. Comprobada por separado la copia de los dos GLB aprobados de 13 557 880 bytes cada uno en carpeta temporal. Sin nuevo render ni material privado en GitHub.
 
 [V] Solo banco de confianza local. Estos controles no aíslan el proceso a nivel de sistema operativo ni autentican a distintos usuarios. No ejecutar dos instancias con la misma carpeta. El directorio y los informes existentes deben estar bajo control del operador. Siguiente paso, impedir la doble ejecución sobre una misma carpeta y restringir estado, generación, cancelación y descargas a la sesión autorizada. Mantener la lista cerrada de entradas hasta disponer de aislamiento para trabajos inéditos. Sin cambios en Producción ni gasto.
+
+### P12 · Exclusión y sesión del operador · 12/12
+
+Base d1e90539. El servicio local imprime la dirección y una clave temporal en la consola privada del operador. En Entregar → P12 → Blender local, introducir esa clave en la pestaña del laboratorio. No incluir la consola en evidencias. Al reiniciar, usar la clave nueva. La sesión se conserva en una cookie HttpOnly SameSite Strict. Se exige para estado, archivos y operaciones. Generar y cancelar también requieren el origen y el identificador de la página.
+
+La carpeta base queda reservada por el proceso HTTP y cada intento por su trabajador. Los archivos .rubik-p12.lock permanecen en disco. No borrarlos. El sistema operativo libera el bloqueo al salir. Un nuevo servicio rechaza una carpeta con un intento aún bloqueado. Si el servicio se cerró y el trabajador sigue vivo, esperar a que termine antes de reiniciar. Se recupera el último resultado completo verificado.
+
+[E] Windows, Python 3.11.9, test_isolation.py 7/7 y test_servicio.py correcto. Dos instancias, carpeta ocupada, trabajador superviviente simulado, recuperación de un resultado sintético, sesión anterior invalidada y operaciones sin sesión denegadas. Chrome a 390 px con la pareja aprobada, clave errónea rechazada, acceso correcto y estado denegado en otro contexto.
+
+[V] Solo para equipo local de confianza. Las cookies no aíslan servicios de diferentes puertos del mismo host. No representa identidad multiusuario. Falta probar interrupción con Blender real y el intervalo entre lanzamiento y adquisición del bloqueo del trabajador. No se autorizan entradas arbitrarias. Sin cambios en Producción.
