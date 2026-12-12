@@ -83,7 +83,7 @@ let movie,job;
 function restore(){buttons[mode].click();window.onresize()}
 function choose(){
   const choice=buttons[mode].textContent;
-  const text='RUBIK · '+$('label').textContent+' · 360°. Prefiero '+choice+'. Por favor, confirma el acabado antes de aplicarlo.';
+  const text='RUBIK · '+$('label').textContent+' · 360°. Prefiero '+choice+'. Por favor, confirma el acabado antes de aplicarlo.'+(pair?.codes?' '+pair.codes[mode===0?0:1]:'');
   $('answer').value=text;
   $('answer').hidden=false;
   return text;

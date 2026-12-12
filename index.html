@@ -3082,6 +3082,13 @@ const documentStorage={
   get length(){return originalStorage.length;}
 };
 window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelFileImport,fileImportCompleted,
+  applyReviewedFloor360({snapshot,entry,id,material}){
+    if(entry!==this.entryId||snap()!==snapshot||!project.rooms.some(r=>r.id===id)||
+       !project.materials.some(m=>m.id===material)||state.rooms[id].mat===material)return false;
+    state.rooms[id].mat=material;
+    const saved=commit(snapshot,{requireSave:true});
+    renderAll();return saved;
+  },
   applyRoomPlanJoin(next,operation){
     if(!fileImportCurrent(operation)||next.id!==project.id)return false;
     const before=snap(),oldUndo=undoStack.slice(),oldRedo=redoStack.slice();
@@ -6452,7 +6459,7 @@ function presentationStoryInfo(){
 // Use a single live scene, swapping only the active floor for the duration
 // of each synchronous cube capture. Never write into project or history.
 async function compareRoom360(id, ids){
-  const original=JSON.stringify(project), wasActive=active,paused=renderSuspended,area=window.FloorPlanProfessionalUI?.area;
+  const original=JSON.stringify(project), entry=window.FloorPlanApp.entryId, wasActive=active,paused=renderSuspended,area=window.FloorPlanProfessionalUI?.area;
   try{
     if(paused)window.View3D.setSuspended(false);
     if(!wasActive)await setView('3d');
@@ -6470,7 +6477,9 @@ async function compareRoom360(id, ids){
     const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(original));
     const rev=Array.from(new Uint8Array(hash).slice(0,6),n=>n.toString(16).padStart(2,'0')).join('');
     if(JSON.stringify(project)!==original)throw Error('Vuelve a abrir la comparación.');
-    return {revision:rev,title:[nm(project.name),nm(project.rooms.find(r=>r.id===id)?.name),rev].filter(Boolean).join(' · '),
+    const codes=await roomChoiceCodes(original,entry,id,ids);
+    if(JSON.stringify(project)!==original||window.FloorPlanApp.entryId!==entry)throw Error('Vuelve a abrir la comparación.');
+    return {codes,revision:rev,title:[nm(project.name),nm(project.rooms.find(r=>r.id===id)?.name),rev].filter(Boolean).join(' · '),
       labels:ids.map(k=>nm(MATS[k].name)),images};
   }finally{if(!wasActive&&active)await setView('2d');if(paused&&window.FloorPlanProfessionalUI?.area===area)window.View3D.setSuspended(true)}
 }

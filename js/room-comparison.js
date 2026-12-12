@@ -1,3 +1,12 @@
+// A receipt binds the preference to one pair and one snapshot. It is not proof of identity.
+async function roomChoiceCodes(snapshot,entry,room,ids){
+  const key=JSON.stringify([entry,room,ids,snapshot]);
+  return Promise.all(['A','B'].map(async side=>{
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key+side));
+    const tag=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('').slice(0,32);
+    return 'R360-'+tag+'-'+side;
+  }));
+}
 window.mountRoom360=function(parent){
   const app=window.FloorPlanApp;
   const es=document.documentElement.lang!=='en';
@@ -32,6 +41,44 @@ window.mountRoom360=function(parent){
     button.className='btn primary';button.type='button';button.disabled=!room.value||materials.length<2;
     const msg=el('p',text('Vista orientativa de la planta activa. Se conserva el proyecto.','Illustrative view of the active level. Your project stays unchanged.'));
     msg.role='status';
+    const review=el('details','');
+    el('summary',text('Revisar respuesta del cliente','Review client reply'),review);
+    el('p',text('Selecciona la misma estancia y los dos suelos en el orden enviado. Pega la respuesta y verifica el remitente. El código solo comprueba la comparación.','Select the same room and floors in the original order. Paste the reply and check the sender. The code only checks the comparison.'),review);
+    const input=el('textarea','',review);
+    input.setAttribute('aria-label',text('Respuesta del cliente','Client reply'));
+    input.style.cssText='width:100%;min-height:80px';input.maxLength=4096;
+    const inspect=el('button',text('Comprobar elección','Check choice'),review);
+    inspect.type='button';inspect.className='btn';
+    const result=el('p','',review);result.role='status';
+    const apply=el('button',text('Confirmar y aplicar suelo','Confirm and apply floor'),review);
+    apply.type='button';apply.className='btn primary';apply.hidden=true;
+    let version=0,proposal;
+    function clear(){version++;proposal=null;apply.hidden=true;result.textContent=''}
+    for(const item of [room,a,b,input])item.addEventListener('input',clear);
+    const outdated=text('La respuesta no corresponde a esta comparación. Comprueba proyecto, revisión, estancia y acabados.','Reply does not match. Check project, revision, room and floors.');
+    inspect.onclick=async()=>{
+      clear();const v=version;
+      const snapshot=JSON.stringify(app.project),entry=app.entryId,id=room.value,ids=[a.value,b.value];
+      const codes=input.value.match(/R360-[a-f0-9]{32}-[AB]\b/g)||[];
+      if(codes.length!==1||ids[0]===ids[1]){result.textContent=outdated;return}
+      try{
+        const expected=await roomChoiceCodes(snapshot,entry,id,ids);
+        if(version!==v)return;
+        const side=expected.indexOf(codes[0]);
+        if(side<0||app.entryId!==entry||JSON.stringify(app.project)!==snapshot){result.textContent=outdated;return}
+        const current=app.project.rooms.find(r=>r.id===id)?.floorMaterialId;
+        const label=k=>materials.find(([key])=>key===k)?.[1]||'—';
+        result.textContent=room.selectedOptions[0].text+' · '+label(current)+' → '+label(ids[side]);
+        if(current===ids[side]){result.textContent+=text(' · Ya aplicado',' · Already applied');return}
+        proposal={snapshot,entry,id,material:ids[side]};
+        apply.hidden=false;
+      }catch{result.textContent=outdated}
+    };
+    apply.onclick=()=>{
+      const next=proposal;clear();
+      if(!next||!app.applyReviewedFloor360(next)){result.textContent=outdated;return}
+      panel.closest('dialog')?.close();
+    };
     button.onclick=async()=>{
       button.disabled=true;
       msg.textContent=text('Preparando la escena 3D…','Preparing the scene…');
