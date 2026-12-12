@@ -151,13 +151,13 @@
       el('p', 'pelicula-cap', d, tx('Puedes seguir trabajando o cerrar esta ventana: la película se prepara en segundo plano y aparece en este proyecto al terminar.', 'You can keep working or close this window: the film is prepared in the background and appears in this project when finished.')).id = 'peliculaSegundoPlano';
       btn('peliculaCancelar', tx('Cancelar rodaje', 'Cancel render'), acts, () => cancel(j));
       btn('peliculaSeguir', tx('Seguir trabajando', 'Keep working'), acts, () => d.close(), true);
-      return;
+      d.append(acts); return;
     }
     if (j.state === 'interrumpido' || j.state === 'requiere') {
       el('p', 'pelicula-cap', d, j.state === 'requiere' ? tx('El archivo recibido no se entrega así. Vuelve a generarla; si se repite, avisa al servicio de rodaje.', 'The file received is not delivered like this. Generate it again; if it happens again, contact the rendering service.')
         : tx('Nada se ha entregado. Puedes volver a generarla con la revisión actual.', 'Nothing was delivered. You can generate it again with the current revision.')).id = 'peliculaComoSeguir';
       if (current && provider()) btn('peliculaReintentar', tx('Volver a generar', 'Generate again'), acts, () => retry(j), true);
-      return;
+      d.append(acts); return;
     }
     // listo
     const video = keepVideo || el('video', 'pelicula-preview');
@@ -173,6 +173,7 @@
         : c.ok ? tx('Añadida. Se publicará con el enlace de P7 cuando lo confirmes (Entregar → Archivo para tu cliente → Publicar enlace).', 'Added. It will be published with the P7 link when you confirm it (Deliver → Client file → Publish link).')
         : tx('Añadida, pero pesa ', 'Added, but it weighs ') + mb(j.output.bytes) + tx(': el enlace actual admite hasta 4 MB por archivo. Requiere la subida directa al almacén (pendiente de autorización). Mientras tanto, descárgala y envíala.', ': the current link accepts up to 4 MB per file. It needs the direct upload to storage (pending authorisation). Meanwhile, download it and send it.');
     }
+    d.append(acts); // las acciones, al final: primero el estado y lo que significa
   }
   async function download(j, b) {
     b.disabled = true; const old = b.textContent; b.textContent = tx('Preparando…', 'Preparing…');

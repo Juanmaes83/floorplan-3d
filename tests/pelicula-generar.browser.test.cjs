@@ -112,8 +112,12 @@ test('recorrido completo · escritorio · ES: generar, seguir trabajando, recarg
   if (!(await page.locator('#professionalWorkspace').isVisible())) await page.locator('#workArea-deliver').click();
   await page.waitForFunction(() => document.querySelector('#peliculaGenerarCard')?.dataset.state === 'listo', null, { timeout: 60000 });
   j = await jobState(page); assert.equal(j.state, 'listo'); assert.equal(j.bytes, simBytes.length); assert.equal(j.project, origen.project);
+  // Entregar (PERLA): la ficha P12 muestra en su panel el estado y «Ver película».
+  await abrirFicha(page, 'P12');
+  await page.waitForFunction(() => /Película · Desde el paisaje · Listo · película comprobada/.test(document.querySelector('#professionalWorkspace .perla-panel-open')?.textContent || ''));
+  await shot(page, '03a-ficha-p12-listo-escritorio-es');
   // Ver película.
-  await page.locator('#peliculaGenerarCardVer').click();
+  await (await accion(page, '#peliculaGenerarCardVer')).click();
   await page.waitForFunction(() => document.querySelector('#peliculaEfectosDialog')?.dataset.jobState === 'listo');
   assert.equal(await page.locator('#peliculaJobEstado').innerText(), 'Listo · película comprobada');
   assert.equal(await page.locator('#peliculaFicha').innerText(), 'MP4 · H.264 High · 2560 × 1440 · 25 s · 24 fps · 1,8 MB');
@@ -181,7 +185,7 @@ test('cambio de proyecto durante el rodaje, película de más de 4 MiB, interrup
   await page.waitForFunction(e => FloorPlanApp.entryId === e, origen.entry);
   if (!(await page.locator('#professionalWorkspace').isVisible())) await page.locator('#workArea-deliver').click();
   await page.waitForFunction(() => document.querySelector('#peliculaGenerarCard')?.dataset.state === 'listo');
-  await page.locator('#peliculaGenerarCardVer').click();
+  await (await accion(page, '#peliculaGenerarCardVer')).click();
   await page.waitForFunction(() => document.querySelector('#peliculaEfectosDialog')?.dataset.jobState === 'listo');
   assert.equal(await page.locator('#peliculaOtraRevision').count(), 0);
   assert.match(await page.locator('#peliculaFicha').innerText(), /2560 × 1440 · 25 s · 24 fps · 4,8 MB$/);
