@@ -177,3 +177,39 @@ assert check(workflow, base, variant, present) is None
 `;
   assert.doesNotThrow(() => execFileSync('python', ['-B', '-c', script, path.join(__dirname, 'prove-workflows.py')]));
 });
+
+test('manual baseline resolution preserves the PR base, comparisons and assertions', () => {
+  const script = String.raw`
+import copy, pathlib, runpy, sys, yaml
+proof = runpy.run_path(sys.argv[1])
+check = proof['certified_base_resolution']
+for name, target in [('nav3d-pro-v1', 'walk-controls-vs-master'),
+                     ('presentation-ux-stability', 'presentation-regressions-base')]:
+    path = '.github/workflows/' + name + '.yml'
+    head = yaml.load((pathlib.Path(sys.argv[1]).parents[2] / path).read_bytes(), Loader=yaml.BaseLoader)
+    base = copy.deepcopy(head)
+    del base['jobs']['resolve-base']
+    job = base['jobs'][target]
+    del job['needs']
+    prev = '$' + '{{ github.event.pull_request.base.sha }}'
+    refs = [s['with'] for s in job['steps'] if s.get('with', {}).get('ref') == '$' + '{{ needs.resolve-base.outputs.sha }}']
+    assert len(refs) == 1
+    refs[0]['ref'] = prev
+    if name.startswith('presentation'):
+        job['env']['BASE_SHA'] = prev
+    assert check(path, base, head)['job'] == target
+    assert not check('other.yml', base, head)
+    for job_id in (target, 'resolve-base'):
+        for drift in ({'if': 'false'}, {'continue-on-error': 'true'}, {'steps': []}):
+            changed = copy.deepcopy(head)
+            changed['jobs'][job_id].update(drift)
+            assert not check(path, base, changed)
+    changed = copy.deepcopy(head)
+    changed['jobs']['resolve-base']['steps'][0]['with']['ref'] = 'master'
+    assert not check(path, base, changed)
+    changed = copy.deepcopy(head)
+    changed['jobs'][target]['steps'][-1]['run'] = 'exit 0'
+    assert not check(path, base, changed)
+`;
+  execFileSync('python', ['-B', '-c', script, path.join(__dirname, 'prove-workflows.py')]);
+});
