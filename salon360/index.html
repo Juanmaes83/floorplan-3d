@@ -1,6 +1,6 @@
-<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUBIK · Salón 360°</title>
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUBIK · Acabados 360°</title>
 <style>*{box-sizing:border-box}body{height:100dvh;margin:0;background:#112627;color:#fff;font:15px system-ui}canvas{width:100%;height:100%;position:fixed;touch-action:none;cursor:grab}header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#102829ee;padding:12px 16px;border-radius:16px;text-align:center;width:max-content;max-width:96vw}header{top:12px;pointer-events:none}footer{bottom:16px}small{display:block;color:#ceded9;margin-top:5px}button{padding:10px 15px;border:none;border-radius:10px;background:transparent;color:inherit;font:inherit;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#faf4e5;color:#142e2c}input{width:100%;accent-color:#e7c39e}</style>
-<canvas tabindex="0" aria-label="Gira con las flechas o arrastra"></canvas><header><b>RUBIK &nbsp; / &nbsp; Salón 360°</b><small>Vivienda de ejemplo · Luz de prueba</small></header>
+<canvas tabindex="0" aria-label="Gira con las flechas o arrastra"></canvas><header><b>RUBIK &nbsp; / &nbsp; Acabados 360°</b><small>Vivienda de ejemplo · Luz de prueba</small></header>
 <footer><button aria-pressed="false">Roble</button><button aria-pressed="true">Comparar</button><button aria-pressed="false">Nogal</button><br><input type=range aria-label="Porcentaje de roble" value=50><button id="reply" hidden>Comunicar elección</button><textarea hidden readonly id="answer"></textarea><small id="help">Arrastra para girar · Desliza para comparar</small></footer>
 <style>
 [hidden]{display:none!important}header,footer{max-width:96vw}footer{min-width:min(94vw,340px)}button{padding:9px 11px}button:hover{background:#466665;color:white}
@@ -19,7 +19,8 @@ dialog button:disabled{opacity:.55}dialog p{line-height:1.45}video,textarea{widt
 <hr><button id="offline">Descargar comparación HTML</button><div id="links"><p>El cliente puede girar y comunicar su elección desde el móvil. El enlace necesita acceso a esta página.</p>
 <button id="copy">Copiar enlace 360°</button> <a id="send" target="_blank" rel="noopener">Ver como cliente</a>
 <textarea id="address" hidden readonly></textarea></div></dialog>
-<style>#own{position:fixed;top:76px;right:12px;background:#102829;color:white}header small{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#form input{display:block;font:inherit;width:100%;margin-bottom:9px;padding:7px}footer{max-height:46dvh;overflow:auto}#links[hidden]{display:none}#label{overflow-wrap:anywhere}</style>
+<style>#own{position:fixed;top:76px;right:12px;background:#102829;color:white}header small{max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#form input{display:block;font:inherit;width:100%;margin-bottom:9px;padding:7px}footer{max-height:46dvh;overflow:auto}#links[hidden]{display:none}#label{overflow-wrap:anywhere}@media(max-width:480px){footer button[aria-pressed]{padding:4px;max-width:34%;font-size:12px;overflow-wrap:anywhere}footer{min-width:96vw;padding:6px}header{font-size:10px;padding:7px}}
+</style>
 <button id="own">Mis panorámicas</button>
 <dialog id="custom"><button id="closeOwn" style="float:right">Cerrar</button><h2>Comparar acabados</h2>
 <p>Usa dos panorámicas 360° en formato 2:1 tomadas desde la misma posición y orientación. Las imágenes se procesan en este dispositivo. Descarga la entrega antes de cerrar.</p>
@@ -127,6 +128,19 @@ $('share').onclick=async()=>{
 const custom=document.getElementById('custom');
 const embedded=JSON.parse(document.getElementById('payload').textContent);
 let pair=embedded;
+if(new URLSearchParams(location.search).has('proyecto')&&parent!==window){
+  document.body.style.visibility='hidden';
+  pair=await new Promise(resolve=>{
+    function receive(e){
+      if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='pair')return;
+      window.removeEventListener('message',receive);resolve(e.data.data)
+    }
+    window.addEventListener('message',receive);
+    parent.postMessage('pair-ready',location.origin);
+  });
+  await upload(pair.images);
+  yaw=-1.42;pitch=-.67;draw();document.body.style.visibility='visible';
+}
 function identify(){
   const title=pair?.title||'Salón de ejemplo';
   document.querySelector('header small').textContent=title;
@@ -187,6 +201,7 @@ $('offline').onclick=async()=>{
   }catch{status.textContent='No se pudo preparar la entrega. Comprueba la conexión.'}
 };
 identify();
+if(embedded?.revision){yaw=-1.42;pitch=-.67;draw()}
 if(location.protocol==='file:'||embedded||new URLSearchParams(location.search).has('cliente')){$('deliver').hidden=true;$('own').hidden=true;}
 else{
   $('send').href=new URL('?cliente',location.href).href;
