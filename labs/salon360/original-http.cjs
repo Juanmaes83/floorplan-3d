@@ -14,27 +14,53 @@ async function startLab({now=Date.now}={}){
   sessions.set('Bearer '+token,randomBytes(16).toString('hex'));
   return 'Bearer '+token;
  }
- function prepare(owner,recipient,bytes,ttl=7){
+ function reserve(owner,recipient,info,ttl=7){
   const days=expiry.ttl(ttl);
   if(!days)throw Error('ttl');
   const pub={id:randomBytes(12).toString('hex'),expiresAt:expiry.expiresFrom(now(),days)};
   const studio=sessions.get(owner);
   const store=original({publication:expiry.header(pub),owner:studio,recipient:sessions.get(recipient),now});
-  store.begin(studio,{bytes:bytes.length,sha256:hash(bytes)});
+  store.begin(studio,info);
+  publications.set(pub.id,store);
+  return {url:base+'/original/'+pub.id,id:pub.id};
+ }
+ function prepare(owner,recipient,bytes,ttl=7){
+  const {url,id}=reserve(owner,recipient,{bytes:bytes.length,sha256:hash(bytes)},ttl);
+  const store=publications.get(id),studio=sessions.get(owner);
   for(let i=0;i*CHUNK<bytes.length;i++)store.append(studio,i,bytes.subarray(i*CHUNK,(i+1)*CHUNK));
   const meta=store.finish(studio);
-  publications.set(pub.id,store);
-  return {url:base+'/original/'+pub.id,meta};
+  return {url,meta};
  }
- const server=http.createServer((req,res)=>{
+ const server=http.createServer({requestTimeout:30000},async(req,res)=>{
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   const deny=()=>{res.writeHead(404);res.end()};
-  const path=/^\/original\/([a-f0-9]{24})$/.exec(req.url);
+  const path=/^\/original\/([a-f0-9]{24})(?:\/(progress|finish|0|[1-9][0-9]?))?$/.exec(req.url);
   const actor=sessions.get(req.headers.authorization);
   const store=path&&publications.get(path[1]);
   if(!actor||!store||req.headers.host!==host||req.headers.origin&&req.headers.origin!==base)return deny();
   try{
+   if(path[2]){
+    const progress=store.progress(actor);
+    const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))};
+    if(path[2]==='progress'&&req.method==='GET')return json(progress);
+    if(path[2]==='finish'&&req.method==='POST')return json(store.finish(actor));
+    if(req.method!=='PUT'||!/^\d+$/.test(path[2]))return deny();
+    const length=Number(req.headers['content-length']);
+    if(!Number.isInteger(length)||length<1||length>CHUNK){
+     res.writeHead(413,{'Connection':'close'});return res.end();
+    }
+    const chunks=[];let total=0;
+    for await(const piece of req){
+     total+=piece.length;
+     if(total>length){res.writeHead(413);return res.end()}
+     chunks.push(piece);
+    }
+    if(!req.complete||total!==length){res.writeHead(400);return res.end()}
+    // append rechecks the owner, expiry and revocation after reading the body.
+    store.append(actor,Number(path[2]),Buffer.concat(chunks));
+    return json(store.progress(actor));
+   }
    if(req.method==='DELETE'){
     store.revoke(actor);
     publications.delete(path[1]);
@@ -45,12 +71,17 @@ async function startLab({now=Date.now}={}){
    res.writeHead(200,{'Content-Type':'video/mp4','Content-Disposition':'attachment; filename="RUBIK.mp4"',
     'Content-Length':meta.bytes,'Content-Digest':'sha-256=:'+Buffer.from(meta.sha256,'hex').toString('base64')+':'});
    res.end(bytes);
-  }catch(e){if(e.message==='unavailable')return deny();res.writeHead(500);res.end()}
+  }catch(e){
+   if(res.destroyed)return;
+   if(e.message==='unavailable')return deny();
+   res.writeHead(e.message==='integrity'?422:['conflict','part','incomplete'].includes(e.message)?409:500);
+   res.end();
+  }
  });
  server.listen(0,'127.0.0.1');
  await once(server,'listening');
  const host='127.0.0.1:'+server.address().port,base='http://'+host;
- return {session,prepare,close:async()=>{
+ return {session,reserve,prepare,close:async()=>{
   sessions.clear();publications.clear();
   const closed=once(server,'close');server.close();server.closeAllConnections();await closed;
  }};

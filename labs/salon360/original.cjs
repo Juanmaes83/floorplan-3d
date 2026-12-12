@@ -23,6 +23,10 @@ function original({publication,owner,recipient,now=Date.now}){
    meta=Object.freeze({publicationId:pub.id,expiresAt:pub.expiresAt,bytes,sha256});
    state='uploading';
   },
+  progress(actor){
+   check(actor,true);
+   return {state,next:state==='ready'?Math.ceil(meta.bytes/CHUNK):parts.length,chunkSize:CHUNK};
+  },
   append(actor,index,chunk){
    check(actor,true);
    if(state!=='uploading'||!Number.isSafeInteger(index)||index<0||index>parts.length||
