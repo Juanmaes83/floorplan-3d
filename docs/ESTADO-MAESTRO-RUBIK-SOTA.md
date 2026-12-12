@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 00:03 CET
+
+[PR #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) · Los cinco flujos de 08edeca4 terminaron en verde. Tras comprobar la ascendencia, las ramas codex/p12-aislamiento-1212 y codex/p12-recuperacion-1212 avanzaron juntas hasta [463365802d78f27f7973ea62c87e24177046e4f7](https://github.com/Juanmaes83/floorplan-3d/commit/463365802d78f27f7973ea62c87e24177046e4f7), árbol 7e4794b1c72ec142dfb68d3140e14c87e5c3b8a2 sobre 8267bb8c. Incluye la recuperación de be387ca2 y los controles de 8267bb8c. Una sola tanda nueva de cinco flujos en curso, incluido [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49037788150). Master sigue en 523982e2. #355 y #356 sin fallos, pendientes de autorización. No fusionar #356 ni #357 sobre su base de comparación #355.
+
+P12 · El profesional puede liberar espacio y reintentar sin recargar. Mínimo provisional de 512 MiB en destino antes de crear cada intento y segunda comprobación antes de copiar los dos GLB aprobados. Se conservan las descargas existentes. Aislamiento 14/14, procesos 2/2 y protocolo correcto. Chrome a 360 y 1280 px con respuestas simuladas de falta de espacio y error de acceso. Sin nuevo rodaje. No reserva espacio ni cubre discos temporales. Ver labs/salon360/README.md.
+
+Siguiente ciclo consultar CI de 46336580. Si sigue en curso, trabajar en codex/p12-recuperacion-1212 sin mover #357. Prioridad al estado del rodaje al reabrir el servicio con un trabajador superviviente. Conservar autenticación, exclusión de carpeta y permiso de lanzamiento. Comprobar que no hay dos propietarios ni segundo rodaje y que se recupera el resultado. No ampliar entradas ni activar servicios externos.
+
 ### Turno nocturno · 12/12/2026 · 23:37 CET
 
 [P12 · control de imagen y procesos](https://github.com/Juanmaes83/floorplan-3d/commit/8267bb8c1cf87e726eab9c490ff3af4ce7471bab) en codex/p12-recuperacion-1212, árbol a79f95e44d39072fae2a5548911d2e804c761e6f sobre be387ca2. #357 en 08edeca4 tiene 4/5 flujos en verde y Consolidation en curso. Los dos últimos avances quedan en rama separada hasta que termine esa CI. Sin fusión ni cambios de Producción.
