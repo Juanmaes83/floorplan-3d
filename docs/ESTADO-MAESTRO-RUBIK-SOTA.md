@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 19:33 CET
+
+Corte de comparación económica publicado en [codex/coste-360-1212](https://github.com/Juanmaes83/floorplan-3d/commit/aa762ed6666d789f1d5ad1b0f52eecd7ee316688), árbol 26fd70eab46572ef452989baaaf455fc1c64f39b. Desciende de 9e5e920b y ya incluye la corrección del toque. No aplicarla dos veces. [Preview](https://floorplan-3d-iywnrip9v-juanma-espinosas-projects.vercel.app) en Chrome a 390 px con datos de prueba del salón, unos 21,53 m². Con 30 €/m² y 5 % de merma frente a 40 €/m² y 10 %, el visor mostró 678,12 y 947,21 € netos, diferencia de 269,09 €. Se usa la superficie completa antes de redondear. 87/87 pruebas locales de presupuesto y Material board. Faltan partida cuando el material solo está en catálogo, recepción automática en P7 y móvil físico.
+
+**Siguiente ejecución.** #355 en 651f2f39 tenía 33 de 35 flujos correctos y dos activos. No interrumpir. Cuando terminen, comprobar fallos y avanzar por fast-forward la rama codex/sculpt-eleccion-1212 de #355 a aa762ed6666d789f1d5ad1b0f52eecd7ee316688 si continúa en esa base. Este paso sustituye al avance a 9e5e920b previsto abajo. Validar nueva CI y Preview sin fusionar. Mientras tanto avanzar en el guardado y recuperación local del par A/B con su revisión y referencias. Para los bloqueos técnicos y comerciales seguir el orden del apartado Estado operativo.
+
 ### Seguimiento #355 · 12/12/2026 · 19:16 CET
 
 [Empezar aquí en móvil horizontal](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49006960222/job/150737154266) falló en 651f2f39. Al soltar tras un pellizco se recibió long en lugar de pick. El editor medía el tiempo entre ejecuciones de los controladores, sensible a bloqueos de renderizado. [Corrección aislada](https://github.com/Juanmaes83/floorplan-3d/commit/9e5e920b6c18563697af45da9528fd082477b3a7) en codex/nav3d-reloj-1212, árbol 81af4cde5a5f4cddd58fd14aa67a19588468adcd. Se conserva el umbral de 700 ms y se mide desde las marcas temporales de los eventos. Reproducido en local el caso inverso con la versión anterior. Ahora 4/4 en Chrome con dos casos adicionales dentro de las pruebas móviles, contacto de 850 ms entregado de golpe y toque de 150 ms cuya liberación se entrega 800 ms tarde. El pellizco original se conserva.
