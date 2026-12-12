@@ -168,6 +168,7 @@ test('C2-B · Entregar → Render en móvil 390 EN táctil: Salón, captura y vu
  const ctx=await context({width:390,height:844},'en',true);t.after(()=>ctx.close());const page=await ctx.newPage(),g=await guard(page);page.setDefaultTimeout(120000);
  await page.goto(url);await page.locator('#welcomeExample').tap();await page.waitForFunction(()=>window.RubikRenderFlow&&window.View3D&&FloorPlanApp.project);
  const m0=await model(page);await press(page,'#workArea-deliver',true);await press(page,'[data-route="render-flow"]',true);await page.locator('#renderFlowCamera').waitFor();await idle(page);
+ assert.equal(await page.locator('#renderFlowDialog [data-compare360]').getAttribute('href'),'salon360/index.html');
  let s=await state(page);assert.equal(s.origin,'deliver');assert.deepEqual(s.cards.slice(0,3).map(c=>c.label),['Overview','Living Room','Master Bedroom']);
  assert.ok(await page.locator('#renderFlowDialog').evaluate(d=>d.scrollWidth<=d.clientWidth+1),'sin desbordamiento horizontal');
  await press(page,'#renderFlowCard-'+await cardIndex(page,/^Living Room$/),true);s=await state(page);assert.equal(s.selected.label,'Living Room');
