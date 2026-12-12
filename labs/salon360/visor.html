@@ -1,0 +1,48 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUBIK · Salón 360°</title>
+<style>*{box-sizing:border-box}body{height:100dvh;margin:0;background:#112627;color:#fff;font:15px system-ui}canvas{width:100%;height:100%;position:fixed;touch-action:none;cursor:grab}header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#102829ee;padding:12px 16px;border-radius:16px;text-align:center;width:max-content;max-width:96vw}header{top:12px;pointer-events:none}footer{bottom:16px}small{display:block;color:#ceded9;margin-top:5px}button{padding:10px 15px;border:none;border-radius:10px;background:transparent;color:inherit;font:inherit;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#faf4e5;color:#142e2c}input{width:100%;accent-color:#e7c39e}</style>
+<canvas tabindex="0" aria-label="Gira con las flechas o arrastra"></canvas><header><b>RUBIK &nbsp; / &nbsp; Salón 360°</b><small>Vivienda de ejemplo · Luz de prueba</small></header>
+<footer><button aria-pressed="false">Roble</button><button aria-pressed="true">Comparar</button><button aria-pressed="false">Nogal</button><br><input type=range aria-label="Porcentaje de roble" value=50><small>Arrastra para girar · Desliza para comparar</small></footer>
+<script type=module>
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl2'),range=document.querySelector('input'),buttons=[...document.querySelectorAll('button')];
+if(!gl)throw Error(document.querySelector('header').textContent='Este visor necesita WebGL 2');
+const program=gl.createProgram();
+function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,'#version 300 es\n'+src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(program,sh)}
+shader(gl.VERTEX_SHADER,'void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}');
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+uniform sampler2D oak,walnut;
+uniform vec2 size,angle;
+uniform float split;
+out vec4 pixel;
+void main(){
+vec2 p=(gl_FragCoord.xy*2.-size)/size.y;
+vec3 d=normalize(vec3(p,1.3));
+float c=cos(angle.y),s=sin(angle.y);
+d.yz=mat2(c,-s,s,c)*d.yz;
+vec2 uv=vec2(0.5+(atan(d.x,d.z)+angle.x)/6.2831853,0.5-asin(clamp(d.y,-1.,1.))/3.14159265);
+float x=gl_FragCoord.x/size.x;
+pixel= x<split?texture(oak,uv):texture(walnut,uv);
+if(split>0.&&split<1.&&abs(x-split)<1./size.x)pixel=vec4(1.);
+}`);
+gl.linkProgram(program);gl.useProgram(program);
+const loc=n=>gl.getUniformLocation(program,n);
+for(const [i,name] of ['oak','walnut'].entries()){
+const img=new Image();img.src=i?'nogal.jpg':'roble.jpg';await img.decode();
+gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+const tex=img.width>limit?await createImageBitmap(img,{resizeWidth:limit,resizeHeight:limit/2}):img;
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tex);
+if(tex!==img)tex.close();
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform1i(loc(name),i)}
+let yaw=1.75,pitch=-.36,mode=1,last;
+function draw(){gl.uniform2f(loc('angle'),yaw,pitch);gl.uniform1f(loc('split'),[1,range.value/100,0][mode]);gl.drawArrays(gl.TRIANGLES,0,3)}
+window.onresize=()=>{canvas.width=innerWidth;canvas.height=innerHeight;gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(loc('size'),canvas.width,canvas.height);draw()};window.onresize();
+range.oninput=draw;buttons.forEach((b,i)=>b.onclick=()=>{mode=i;buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));range.hidden=i!==1;draw()});
+function move(x,y){yaw+=x;pitch=Math.max(-1.56,Math.min(1.56,pitch+y));draw()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};
+canvas.onlostpointercapture=()=>last=null;
+canvas.onpointermove=e=>{if(last){move((last.clientX-e.clientX)*.005,(e.clientY-last.clientY)*.005);last=e}};
+canvas.onkeydown=e=>move(({ArrowLeft:-.1,ArrowRight:.1})[e.key]||0,({ArrowUp:.1,ArrowDown:-.1})[e.key]||0);
+window.frame360=i=>{yaw=1.75+2*Math.PI*i/600;pitch=-.36;mode=1;range.value=100*Math.max(0,Math.min(1,(330-i)/60));draw();return canvas.toDataURL('image/jpeg',.96)};
+document.body.dataset.ready=gl.getError()===0?'ok':'error';
+</script></html>
