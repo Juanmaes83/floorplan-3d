@@ -69,6 +69,11 @@
       () => launch(() => open('desde-el-paisaje', 'example'), 'pelicula-example'));
     example.dataset.route = 'pelicula-example';
     const r = revision(); st.textContent = r ? tx('Revisión activa: ', 'Active revision: ') + (r.name || r.projectId) + ' · ' + r.levels + tx(' planta(s)', ' level(s)') : '';
+    // Local pilot kept distinct from project jobs and their revision history.
+    if(location.hostname==='127.0.0.1' && new URLSearchParams(location.search).get('pelicula-proveedor')==='laboratorio'){
+      const pilot=btn('peliculaBlenderLab',tx('Blender local · Solo salón de ejemplo','Local Blender · Sample room only'),card,()=>window.open('http://127.0.0.1:8741/','_blank','noopener,noreferrer'));
+      pilot.dataset.route='pelicula-lab';
+    }
     window.RubikPeliculaGenerar?.mountCard?.(card); // «Generar película» (solo con proveedor de rodaje)
   }
   let dlg = null;

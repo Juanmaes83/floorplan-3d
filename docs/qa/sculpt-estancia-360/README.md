@@ -11,3 +11,7 @@ Ejecutar node --test tests/moodboard.browser.test.cjs con Playwright y Chrome di
 ## Límites
 
 El selector usa los materiales del visor. Queda validar los productos personalizados del profesional. Una imagen por acabado permite girar en un punto fijo. El MP4 de giro y la respuesta compartida por el cliente aún requieren verificación de extremo a extremo con este origen. Faltan teléfono físico, persistencia de la elección en P7 y aprobación explícita para aplicar cambios. Nunca se aplican automáticamente.
+
+### Preview b4fd56b · 12/12
+
+Chrome de escritorio desde Render y móvil emulado desde Material board descargaron la comparación del salón de ejemplo. El HTML se abrió sin conexión y permitió preparar la respuesta con nombre de proyecto, estancia, huella corta y preferencia por nogal. No se envió el mensaje. La exportación en escritorio produjo H.264, 2560 × 1440, 25 segundos, 600 fotogramas, 11,9 MB. FFmpeg decodificó todo el archivo con -xerror sin errores. SHA-256 de la muestra 8fc36487ab18b293a44ab9eb7d56d964972fa1c15e2f9b36fa5b85dec2a39491. Esta prueba cubre la exportación local. No acredita carga a P7.
