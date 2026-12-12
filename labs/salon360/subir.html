@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RUBIK · Enviar original</title>
+<style>
+body{margin:8vh auto;padding:0 20px;max-width:30rem;color:#153637;background:#f8f8f5;font:1rem/1.5 system-ui}
+small{font-weight:bold;letter-spacing:.08em}h1{font-size:1.55rem}
+input,button,progress{display:block;width:100%;margin:12px 0}
+input,button{font:inherit;min-height:44px}
+button{color:white;background:#125459;border:none;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+</style>
+<main>
+<small>RUBIK · LABORATORIO P7</small>
+<h1>Enviar el vídeo original</h1>
+<p>El cliente podrá descargarlo cuando se verifique el archivo completo.</p>
+<label>Vídeo MP4 de esta entrega<input type="file" accept="video/mp4"></label>
+<progress aria-label="Partes recibidas" max="1" value="0"></progress>
+<p role="status">Comprobando la entrega…</p>
+<button disabled>Subir original</button>
+</main>
+<script>
+const input=document.querySelector('input'),bar=document.querySelector('progress');
+const statusLine=document.querySelector('[role=status]'),button=document.querySelector('button');
+async function ask(path,method='GET',body){
+ const res=await fetch(path,{method,body,cache:'no-store'});
+ if(!res.ok)throw Error(String(res.status));
+ return res.json();
+}
+function update(info){
+ bar.max=Math.ceil(info.bytes/info.chunkSize);
+ bar.value=info.next;
+ statusLine.textContent=info.next+' de '+bar.max+' partes recibidas.';
+}
+async function run(send){
+ button.disabled=input.disabled=true;
+ try{
+  const info=await ask('progress');
+  if(info.state==='empty')throw Error('422');
+  update(info);
+  if(info.state!=='ready'){
+   button.textContent=info.next?'Reanudar subida':'Subir original';
+   if(!send){
+    statusLine.textContent+=' Selecciona el MP4 original para continuar.';
+    input.disabled=false;return;
+   }
+   const file=input.files[0];
+   if(file.size!==info.bytes||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')!==info.sha256){
+    statusLine.textContent='Este archivo no coincide. Selecciona el original de esta entrega.';
+    input.value='';input.disabled=false;return;
+   }
+   for(let i=info.next;i<bar.max;i++){
+    update(await ask(String(i),'PUT',file.slice(i*info.chunkSize,(i+1)*info.chunkSize)));
+   }
+   await ask('finish','POST');
+  }
+  statusLine.textContent='Original verificado y disponible para el cliente.';
+  button.textContent='Envío completado';
+ }catch(e){
+  if(e.message==='404')statusLine.textContent='Entrega no disponible. Comprueba el acceso y la caducidad.';
+  else if(e.message==='422')statusLine.textContent='No se pudo verificar el vídeo. Prepara otra entrega.';
+  else{
+   statusLine.textContent='Subida interrumpida. Reanuda para comprobar las partes recibidas.';
+   button.textContent='Reanudar subida';input.disabled=false;button.disabled=!input.files.length;
+  }
+ }
+}
+input.onchange=()=>{button.disabled=!input.files.length};
+button.onclick=()=>run(true);
+run(false);
+</script></html>

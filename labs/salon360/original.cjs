@@ -25,7 +25,7 @@ function original({publication,owner,recipient,now=Date.now}){
   },
   progress(actor){
    check(actor,true);
-   return {state,next:state==='ready'?Math.ceil(meta.bytes/CHUNK):parts.length,chunkSize:CHUNK};
+   return {state,bytes:meta?.bytes,sha256:meta?.sha256,next:state==='ready'?Math.ceil(meta.bytes/CHUNK):parts.length,chunkSize:CHUNK};
   },
   append(actor,index,chunk){
    check(actor,true);

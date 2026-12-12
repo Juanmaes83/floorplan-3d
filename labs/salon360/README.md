@@ -67,3 +67,13 @@ Base d8bed9555821931cf1aada7b8ff94713a8224d64. El banco reserva la publicación 
 [E] Repetir el comando del apartado HTTP anterior. 43/43 en local. Se cubren huecos, repeticiones, reanudación, parte alterada, confirmación repetida, exceso de tamaño, retirada y acceso prematuro. Con el giro 1440p de 867255a se enviaron cinco partes, se consultó el avance y se enviaron las siete restantes. Antes de confirmar se obtuvo 404 incluso con las doce partes recibidas. Tras confirmar, igualdad exacta de los 11 676 382 bytes y decodificación completa en FFmpeg.
 
 [V] Solo se conserva el avance mientras vive el proceso local. La reserva sigue siendo interna. Siguiente paso, probar una interrupción real del cliente y reanudación desde navegador en el laboratorio. La autorización del usuario de RUBIK, almacenamiento externo y activación pública siguen pendientes.
+
+### P7 · Recuperación en Chrome · 12/12
+
+Responsable Codex. Base 029ad0862a5aebace357387839efd7e2e22efc18. El laboratorio ofrece al profesional GET /original/{id}/upload con su sesión de prueba. El selector comprueba el SHA-256 completo antes de enviar partes y consulta el progreso del servidor. Tras cerrar la pestaña se vuelve a seleccionar el archivo. La selección de un MP4 distinto no sobrescribe la carga. No se guarda el archivo ni la sesión en almacenamiento del navegador.
+
+[E] Con Playwright disponible y CHROME apuntando al ejecutable, ejecutar desde la raíz `node labs/salon360/reanudar.cjs ruta/al/ejemplo.mp4` con un MP4 sintético de más de 5 MiB y hasta 64 MiB. El ensayo intercepta la respuesta a la quinta parte una vez recibida en el servidor, corta la comunicación y cierra la página de 1440 px. Abre otra sesión de navegador a 390 px con la misma identidad de prueba, rechaza un fichero alterado del mismo tamaño y reanuda desde la sexta parte. Se valida el ancho del documento en ambos tamaños.
+
+Resultado con el giro de ejemplo de 867255a, 12 solicitudes PUT para 12 partes sin repeticiones. Archivo recuperado idéntico de 11 676 382 bytes. El contexto del destinatario usa peticiones HTTP de Playwright. No puede abrir la página del profesional ni descargar antes de verificar o después de retirar. Regresión local P7 y GOV-08 de 43/43.
+
+[V] Falta el recorrido visual del destinatario en navegador móvil, incluida la descarga y su comprobación. La página del profesional solo vive en el banco local, las sesiones las prepara el ensayo y el servidor debe permanecer activo. No hay datos reales, publicación en P7 ni almacenamiento contratado.

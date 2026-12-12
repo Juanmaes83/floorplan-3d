@@ -8,6 +8,7 @@ const expiry=require('../../js/share-expiry-core.js');
 const {original,CHUNK,hash}=require('./original.cjs');
 
 async function startLab({now=Date.now}={}){
+ const page=require('node:fs').readFileSync(require('node:path').join(__dirname,'subir.html'));
  const sessions=new Map(),publications=new Map();
  function session(){
   const token=randomBytes(32).toString('hex');
@@ -35,13 +36,17 @@ async function startLab({now=Date.now}={}){
   res.setHeader('Cache-Control','private, no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   const deny=()=>{res.writeHead(404);res.end()};
-  const path=/^\/original\/([a-f0-9]{24})(?:\/(progress|finish|0|[1-9][0-9]?))?$/.exec(req.url);
+  const path=/^\/original\/([a-f0-9]{24})(?:\/(upload|progress|finish|0|[1-9][0-9]?))?$/.exec(req.url);
   const actor=sessions.get(req.headers.authorization);
   const store=path&&publications.get(path[1]);
   if(!actor||!store||req.headers.host!==host||req.headers.origin&&req.headers.origin!==base)return deny();
   try{
    if(path[2]){
     const progress=store.progress(actor);
+    if(path[2]==='upload'&&req.method==='GET'){
+     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"});
+     return res.end(page);
+    }
     const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))};
     if(path[2]==='progress'&&req.method==='GET')return json(progress);
     if(path[2]==='finish'&&req.method==='POST')return json(store.finish(actor));
