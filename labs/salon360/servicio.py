@@ -53,9 +53,14 @@ elif entries:
         sys.exit("Choose an empty directory or a verified job")
     # A worker may still be rendering after its HTTP parent exited.
     for folder in entries:
-        claim_folder(folder).close()
-    state = "failed"
-    for folder in sorted(entries, key=lambda p:p.stat().st_mtime, reverse=True):
+        with claim_folder(folder):
+            # Invalidate starts still pending when the previous service exited.
+            (folder / ".launch-p12").unlink(missing_ok=True)
+    latest = max(entries, key=lambda p:p.stat().st_mtime_ns)
+    state = "cancelled" if (latest/".cancelled").is_file() else "failed"
+    for folder in sorted(entries, key=lambda p:p.stat().st_mtime_ns, reverse=True):
+        if (folder/".cancelled").is_file():
+            continue
         root = folder
         if verified():
             state = "done"
@@ -67,12 +72,17 @@ def render(attempt):
         with lock:
             if state != "running" or root != attempt:
                 return
-            process = subprocess.Popen([sys.executable,HERE/"worker.py",inputs,"--blender",args.blender],
+            (attempt / ".launch-p12").touch(exist_ok=False)
+            process = subprocess.Popen([sys.executable,"-B",HERE/"worker.py",inputs,"--reserved","--blender",args.blender],
                                        cwd=root,start_new_session=os.name!="nt")
             current = process
         rc = current.wait()
         with lock:
-            state = "cancelled" if state=="stopping" else ("done" if rc==0 and verified() else "failed")
+            if state=="stopping":
+                (attempt/".cancelled").touch()
+                state = "cancelled"
+            else:
+                state = "done" if rc==0 and verified() else "failed"
     except Exception:
         with lock:
             state = "failed"
@@ -82,12 +92,21 @@ def cancel():
     if state!="running":
         return
     if process is None:
+        (root/".cancelled").touch()
         state = "cancelled"
         return
     if process.poll() is not None:
         return
     if os.name=="nt":
-        subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],check=True,timeout=10)
+        try:
+            subprocess.run(["taskkill","/PID",str(process.pid),"/T","/F"],check=True,timeout=20)
+        except subprocess.SubprocessError:
+            # The worker may have exited while Windows enumerated child processes.
+            # Do not signal the PID a second time or report a live job as cancelled.
+            if process.poll() is None:
+                raise
+            if process.returncode == 0:
+                return
     else:
         os.killpg(process.pid,signal.SIGKILL)
     state = "stopping"

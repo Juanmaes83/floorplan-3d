@@ -7,8 +7,9 @@ here = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser()
 parser.add_argument("inputs", type=Path)
 parser.add_argument("--blender", default="blender")
+parser.add_argument("--reserved", action="store_true")
 args = parser.parse_args()
-if any(Path.cwd().iterdir()):
+if not args.reserved and any(Path.cwd().iterdir()):
     parser.error("Use an empty output directory")
 
 def run(*cmd):
@@ -18,6 +19,14 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 attempt_lock = claim_folder(Path.cwd())
+if args.reserved:
+    # A restarted service can withdraw the permit only under this same lock.
+    try:
+        Path(".launch-p12").unlink()
+    except FileNotFoundError:
+        parser.error("Expired launch")
+    if any(p != Path(attempt_lock.name) for p in Path.cwd().iterdir()):
+        parser.error("Reserved attempt is not empty")
 # Validate both files again at job time. Blender reads only the attempt's copies.
 private = Path.cwd() / "approved"
 pair = reviewed(args.inputs, private)

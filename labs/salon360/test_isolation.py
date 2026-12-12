@@ -101,6 +101,17 @@ class Isolation(unittest.TestCase):
         with urlopen(Request(url+'/status',headers={'Cookie':self.cookies[url]}),timeout=5) as response:
             self.assertEqual(json.load(response)['state'],'failed')
 
+    def test_restart_with_delayed_worker(self):
+        attempt = self.root/'pending'/'attempt-one'
+        attempt.mkdir(parents=True)
+        (attempt/'.launch-p12').touch()
+        self.restart('pending')
+        late = subprocess.run([sys.executable,'-B',self.root/'worker.py',self.root,
+                               '--reserved','--blender','must-not-start'],
+                              cwd=attempt, timeout=5, capture_output=True)
+        self.assertIn(b'Expired launch',late.stderr)
+        self.assertFalse((attempt/'job.json').exists())
+
     def test_worker_refuses_changed_pair_before_launch(self):
         out = self.root / 'attempt'
         out.mkdir()

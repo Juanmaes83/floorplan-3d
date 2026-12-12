@@ -61,3 +61,11 @@ La carpeta base queda reservada por el proceso HTTP y cada intento por su trabaj
 [E] Windows, Python 3.11.9, test_isolation.py 7/7 y test_servicio.py correcto. Dos instancias, carpeta ocupada, trabajador superviviente simulado, recuperación de un resultado sintético, sesión anterior invalidada y operaciones sin sesión denegadas. Chrome a 390 px con la pareja aprobada, clave errónea rechazada, acceso correcto y estado denegado en otro contexto.
 
 [V] Solo para equipo local de confianza. Las cookies no aíslan servicios de diferentes puertos del mismo host. No representa identidad multiusuario. Falta probar interrupción con Blender real y el intervalo entre lanzamiento y adquisición del bloqueo del trabajador. No se autorizan entradas arbitrarias. Sin cambios en Producción.
+
+### P12 · Arranque tardío, cancelación y reintento · 12/12
+
+Responsable Codex. Base 8292c695. Al lanzar un intento desde el servicio, el trabajador debe tomar el bloqueo y consumir un permiso de un solo uso. Al recuperar una carpeta, el servicio retira permisos pendientes bajo el mismo bloqueo. Si el trabajador sigue activo, no se permite el segundo servicio. Una cancelación confirmada se conserva al volver a abrir la carpeta. El reintento crea otro directorio.
+
+[E] Windows, Python 3.11.9, Blender 5.2. Ejecutar python -B labs/salon360/check_blender.py CARPETA_GLB EJECUTABLE_BLENDER con la pareja aprobada. El ensayo usa una carpeta temporal y dos puertos locales efímeros. Reprodujo un 503 al cancelar con el límite anterior de 10 segundos. Ahora se esperan hasta 20 segundos al finalizar el árbol de procesos y, si el comando falla, se comprueba si el trabajador ya salió. El ensayo final detectó Blender en ejecución y verificó dos cancelaciones con salida del proceso hijo. Entre ambas reinició el servicio, recuperó el estado cancelado y lanzó un nuevo intento. test_isolation.py 8/8 y test_servicio.py correcto.
+
+[V] Se probó cancelar y luego reiniciar. La caída abrupta con trabajador superviviente solo se simuló en las pruebas de bloqueo. No se generó una nueva película completa. Falta ensayar esa caída con Blender real, controlar procesos huérfanos y validar límites de recursos antes de ampliar entradas. La clave y la carpeta de trabajo son privadas.
