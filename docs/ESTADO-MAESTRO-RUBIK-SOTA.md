@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 21:51 CET
+
+[P7 laboratorio · PR borrador #356](https://github.com/Juanmaes83/floorplan-3d/pull/356) en 976f5aff6aa47d2a75a6f7ee2fd5b2935717ca67, árbol f36bfc8fc3d0abff66d4d256f96c80c2279c7660. Base de comparación 06feca8a de #355 para aislar ocho archivos. No fusionar en #355. Revisar la base tras integrar #355, todavía pendiente de autorización. Chrome táctil emulado a 390 px, original alterado bloqueado y descarga correcta de 11 676 382 bytes al reintentar. Retirada comprobada, 44/44 locales. Ver labs/salon360/README.md. Siguen pendientes teléfono físico, autenticación, persistencia y conexión a Entregar. Sin activaciones ni datos reales.
+
+Primero revisar CI de #356 sin duplicarla. Próximo corte independiente P12 sobre 06feca8a en rama propia. Revisar el piloto existente y aislar trabajos Blender, límites y permisos antes de ensayar dos proyectos sintéticos inéditos. No abrir la ejecución a archivos arbitrarios ni contratar proveedor.
+
 ### Continuidad · 12/12/2026 · 21:21 CET
 
 [PR #355](https://github.com/Juanmaes83/floorplan-3d/pull/355) en 06feca8a79aaa9802cbcb78ae69f0a41ee7804b0, árbol 73a77183b2a990698be00d020344f445365dc112. 35/35 flujos correctos. Verificación paginada de 124 comprobaciones correctas, incluido el histórico táctil, y una omitida por diseño (full-regression de ci-impact solo programada o manual). Vercel SUCCESS. PR borrador sin conflictos sobre master 523982e2. Pendiente autorización de SHA para fusión. No incluye el laboratorio P7 ni modifica Producción.
