@@ -21,6 +21,16 @@ on:
 permissions:
   contents: read
 jobs:
+  resolve-base:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.base.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.event.repository.default_branch }}
+      - id: base
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
   ux-stability-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -120,6 +130,7 @@ jobs:
   # The same suites on the PR's BASE (master), in the same runner type: a failure that also happens here is not this
   # PR's. These suites never ran in CI before this PR, so this is their first CI baseline.
   presentation-regressions-base:
+    needs: resolve-base
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -138,12 +149,12 @@ jobs:
           - brand
           - material-detail
     env:
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      BASE_SHA: ${{ needs.resolve-base.outputs.sha }}
       RENDER_TIME_SCALE: '3'   # same time budgets as the head job (no effect on a base without the helper)
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ needs.resolve-base.outputs.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22.13.0'
