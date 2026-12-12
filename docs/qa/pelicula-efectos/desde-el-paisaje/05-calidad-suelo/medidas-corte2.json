@@ -1,0 +1,93 @@
+{
+ "format": "rubik-sota.medidas-calidad-suelo",
+ "version": "1.0.0",
+ "fecha": "2026-12-09",
+ "corte": 2,
+ "maquina": {
+  "cpu": "Intel Xeon 2.10 GHz",
+  "vCPU": 4,
+  "gpu": null,
+  "motor": "bpy 5.2.1 LTS (Cycles CPU, OIDN)"
+ },
+ "escena": {
+  "emplazamiento": "sintético (igual que medidas.json)",
+  "zipSha256": "a291c390ad95b3eb0f7486ece9482214a3dd768b2dda936f536f4ab39af527e2",
+  "camara": "banco/camara-sintetica.json",
+  "camaraSha256": "66707c3f98ca9cfaa6a6a66014cee74f5b9598a36f353d49d204280f65538227",
+  "perfil": "revision",
+  "guion": "pelicula, luz día, --con-guion"
+ },
+ "nota": "segundos de render = Cycles del fotograma; pared = proceso completo de un fotograma suelto. Corte 1 = medidas.json (kit 3bb7d41e).",
+ "fotogramas": {
+  "60": {
+   "plano": "aéreo",
+   "antes": {
+    "render": 20.5,
+    "pared": 70.9,
+    "sha256": "1f89dd1326193cb42dc508ebc19f24fbc4f40318e58424612994fbb1329a7ca9"
+   },
+   "despues": {
+    "render": 31.6,
+    "pared": 85.5,
+    "sha256": "1a0654ec34ee75286eb975e6e9ad6577e7c10fb92ba5c86eabe9c4a23e7f66b8"
+   },
+   "despuesCorte1Render": 31.7
+  },
+  "200": {
+   "plano": "descenso",
+   "antes": {
+    "render": 15.6,
+    "pared": 69.2,
+    "sha256": "7c6e64243d3bc5f7ce4ece162cdc507adb1778c12d910664c894ae0e78f83d2e"
+   },
+   "despues": {
+    "render": 21.1,
+    "pared": 74.6,
+    "sha256": "8b0f67462b5ec6c5f4debc1005fa96c5e4cb33616844792c3375dc5be0e4cb22"
+   },
+   "despuesCorte1Render": 22.1
+  },
+  "263": {
+   "plano": "llegada",
+   "antes": {
+    "render": 24.4,
+    "pared": 75.8,
+    "sha256": "44f0887047b58d939bfa40b02e4e3ec8cf6a6960af8470735165403ff1e0e31e"
+   },
+   "despues": {
+    "render": 27.1,
+    "pared": 77.4,
+    "sha256": "2b00e08f7632ec1ea8d770755ac1a93c10cc10fc627cc0599094511b67b647d8"
+   },
+   "despuesCorte1Render": 29.3
+  }
+ },
+ "antesIgualQueCorte1": "0 % de píxeles con diferencia > 8 niveles en los tres fotogramas (--suelo modelo no cambia)",
+ "senda": {
+  "longitudM": 29.08,
+  "anchoM": 1.2,
+  "rellanoM": 5.7,
+  "desplazamientoM": 0.2,
+  "holguraM": 0.15,
+  "vadoSemilargoM": 0.9,
+  "transicionM": 0.9,
+  "trazado": "inferido: puerta del modelo (rubik-estancias.json › entrance) + calle de acceso (rubik-entorno.json › access); sin dato del camino real"
+ },
+ "esquinasBanco": "0: las cuatro calles del banco sintético son paralelas (sin cruces); las esquinas se validan con paisaje-esquinas.test.cjs y laminas-corte2/esquinas-en-planta.png",
+ "tono": {
+  "ALBEDO": {
+   "ext-acera": [
+    0.26,
+    0.19
+   ],
+   "ext-bordillo": [
+    0.36,
+    0.27
+   ]
+  },
+  "SATURACION": {
+   "ext-acera": 0.35,
+   "ext-bordillo": 0.35
+  }
+ }
+}

@@ -374,6 +374,167 @@
      "bytes": 1897687
     }
    }
+  },
+  {
+   "id": "asphalt_02",
+   "use": "ext-asfalto",
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "dimensionsMm": [
+    3000.000238418579,
+    3000
+   ],
+   "page": "https://polyhaven.com/a/asphalt_02",
+   "files": {
+    "diff": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
+     "file": "asphalt_02_diff_2k.jpg",
+     "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c",
+     "bytes": 3075676
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_rough_2k.jpg",
+     "file": "asphalt_02_rough_2k.jpg",
+     "sha256": "b9a516b61b7040a9245ac206642d5f767ad9589a0169c4a1668221429e8a998c",
+     "bytes": 2230457
+    },
+    "nor": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+     "file": "asphalt_02_nor_2k.jpg",
+     "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21",
+     "bytes": 4943950
+    }
+   }
+  },
+  {
+   "id": "concrete_pavers",
+   "use": "ext-acera",
+   "authors": {
+    "Amal Kumar": "All"
+   },
+   "dimensionsMm": [
+    1920.0000762939453,
+    1920.0000762939453
+   ],
+   "page": "https://polyhaven.com/a/concrete_pavers",
+   "files": {
+    "diff": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavers/concrete_pavers_diff_2k.jpg",
+     "file": "concrete_pavers_diff_2k.jpg",
+     "sha256": "ac772172824543ce53a9ad60e0b7a00c02fcaf875ec6a65ae49806f6ae25539a",
+     "bytes": 3086820
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavers/concrete_pavers_rough_2k.jpg",
+     "file": "concrete_pavers_rough_2k.jpg",
+     "sha256": "b885c369528efb5c999577a49f60aeaa4c48b57f4a727c47d22fe3253f828f8d",
+     "bytes": 1324873
+    },
+    "nor": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_pavers/concrete_pavers_nor_gl_2k.jpg",
+     "file": "concrete_pavers_nor_2k.jpg",
+     "sha256": "e2c582e8cfbd1fd05a344fecba7d8cade8590ab2ebf24088118618a721c66149",
+     "bytes": 3724095
+    }
+   }
+  },
+  {
+   "id": "concrete_floor_01",
+   "use": "ext-bordillo",
+   "authors": {
+    "Rob Tuytel": "All"
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "page": "https://polyhaven.com/a/concrete_floor_01",
+   "files": {
+    "diff": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_01/concrete_floor_01_diff_2k.jpg",
+     "file": "concrete_floor_01_diff_2k.jpg",
+     "sha256": "ca24c52dabae67ef49093f91d8f9b9e5328a3b9fcb1327742ff6181ee542e017",
+     "bytes": 2967720
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_01/concrete_floor_01_rough_2k.jpg",
+     "file": "concrete_floor_01_rough_2k.jpg",
+     "sha256": "e66fa941d6daa33ba334c853bf126c85f1d77e7b72778073237e4ef8c7c97774",
+     "bytes": 1488360
+    },
+    "nor": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_01/concrete_floor_01_nor_gl_2k.jpg",
+     "file": "concrete_floor_01_nor_2k.jpg",
+     "sha256": "796b010208e346bbeec4c468f286c3892852a454f77cb516d6f4a6e7c240de01",
+     "bytes": 3261423
+    }
+   }
+  },
+  {
+   "id": "leafy_grass",
+   "use": "ext-cesped",
+   "authors": {
+    "Charlotte Baglioni": "All"
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "page": "https://polyhaven.com/a/leafy_grass",
+   "files": {
+    "diff": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+     "file": "leafy_grass_diff_2k.jpg",
+     "sha256": "8e1c6d21365d4b89bc5a35ab664da98a78dbc3ab9ba6100474881c8619a5b113",
+     "bytes": 4766204
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_rough_2k.jpg",
+     "file": "leafy_grass_rough_2k.jpg",
+     "sha256": "34e1733bf4064b6950a575ff57e78c8b7ff71b63749eb48a49221bd65de6fb4f",
+     "bytes": 2274652
+    },
+    "nor": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+     "file": "leafy_grass_nor_2k.jpg",
+     "sha256": "df0cf0ce96e653f033e5b934d5b12995464bda027aa53bd12e329be889aa9f45",
+     "bytes": 6047262
+    }
+   }
+  },
+  {
+   "id": "gravel_floor_02",
+   "use": "ext-grava",
+   "authors": {
+    "Jenelle van Heerden": "Processing",
+    "Dimitrios Savva": "Photography"
+   },
+   "dimensionsMm": [
+    2000,
+    2000
+   ],
+   "page": "https://polyhaven.com/a/gravel_floor_02",
+   "files": {
+    "diff": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_diff_2k.jpg",
+     "file": "gravel_floor_02_diff_2k.jpg",
+     "sha256": "27c8953655dd2f289106106bb2c2c4845f77152bf1621b3d7091bd43b5083ffc",
+     "bytes": 4698557
+    },
+    "rough": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_rough_2k.jpg",
+     "file": "gravel_floor_02_rough_2k.jpg",
+     "sha256": "76f84ef27c72cffb1b1906c6a5b06cb06db664d2d6cb6c0ba2ee996c04e2607d",
+     "bytes": 2698006
+    },
+    "nor": {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/gravel_floor_02/gravel_floor_02_nor_gl_2k.jpg",
+     "file": "gravel_floor_02_nor_2k.jpg",
+     "sha256": "90f2f22016142f5ad725f8fc5540d8c9ad347db233b7540e2ab33f25ba9298e4",
+     "bytes": 5894173
+    }
+   }
   }
  ]
 }
