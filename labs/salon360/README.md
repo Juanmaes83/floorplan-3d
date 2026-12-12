@@ -41,3 +41,13 @@ Cada intento nuevo usa una carpeta attempt- independiente. La pantalla muestra f
 - python labs/salon360/test_servicio.py prueba rechazo de otro origen, petición duplicada, progreso, cancelación, reintento y fallo con un proceso desechable.
 - Chrome local abrió la acción de la ficha y descargó el salón ya terminado con SHA-256 4f2f0c7b89c0ae850d33db454989a124ba680fb0d12c50b09bc88ab615e7dc38. No se repitió el rodaje.
 - Pendiente integración del proveedor para proyectos del profesional, ejecución aislada, cuotas y entrega privada revocable. No abrir el servidor local a la red.
+
+## P7 · Original de la película · laboratorio aislado del 12/12
+
+Base 06feca8a79aaa9802cbcb78ae69f0a41ee7804b0. [I] api/share.js tiene un límite de 4 MiB y publica en Blob. Se mantiene intacto. Este ensayo en memoria reutiliza js/share-expiry-core.js y no registra rutas, almacenamiento ni permisos en Producción. No hay acceso en la interfaz. Destino previsto en Entregar → Añadir original → enlace privado y Mis publicaciones → Retirar.
+
+[E] Desde la raíz ejecutar `node --test tests/p7-original.test.cjs tests/share-api.test.cjs tests/unshare-api.test.cjs tests/gov08-s3-expiry.test.cjs`. 38/38. El profesional inicia una entrega de hasta 64 MiB. Se aceptan partes consecutivas de 1 MiB y reintentos idénticos. Solo se puede recuperar el archivo completo tras comprobar su longitud, firma inicial ftyp y SHA-256. El destinatario no puede publicar ni retirar. Se probaron huecos, partes dañadas, caducidad y revocación durante y después de la carga.
+
+[E] Ensayo adicional con el giro del ejemplo de 867255a en lugar del archivo simulado. 12 partes, 11 676 382 bytes. Comparación Buffer.equals correcta, SHA-256 fb421447dfecce74e8642d6d57435f8c34ae973656b0efcfd141f5c6cd7acfdb. FFmpeg -xerror decodificó la descarga entera. Se denegó la lectura a otro identificador y al destinatario después de retirar. No se publica el binario.
+
+[V] Solo contrato de proceso local. Identidades simuladas, una instancia por publicación y sin autenticación de red. El encabezado de publicación no autoriza a nadie. ftyp no acredita un MP4 válido. La memoria se pierde al reiniciar y la expiración se comprueba al acceder. Falta integrar una sesión verificada, autorización por entrega, validación multimedia, cuotas, persistencia privada con limpieza, pruebas HTTP y móvil. Una descarga previa no se puede retirar. Mantener el límite vigente en P7 hasta validar el circuito completo y disponer de autorización para almacenamiento y coste.
