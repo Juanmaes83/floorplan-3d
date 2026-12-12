@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Continuidad · 12/12/2026 · 20:20 CET
+
+#354 ya fusionada. En #355 el SHA 651f2f39 terminó 35/35 flujos con una excepción interna no bloqueante de nav3d-empezar-aqui. Los históricos de render pasaron. Avance directo de [#355](https://github.com/Juanmaes83/floorplan-3d/pull/355) a 06feca8a79aaa9802cbcb78ae69f0a41ee7804b0 con la corrección del toque, coste y recuperación. Revisar la CI nueva en curso, incluido el trabajo individual de navegación aunque el flujo figure correcto. No duplicar, fusionar ni promover.
+
+[P7 HTTP local](https://github.com/Juanmaes83/floorplan-3d/commit/d8bed9555821931cf1aada7b8ff94713a8224d64) en codex/p7-original-1212, árbol a6e777b1a2d87c948a51e6ab8abe5081af293748, base 4b37adb9. 40/40 pruebas locales. Dos destinatarios aislados, descarga de 11 676 382 bytes idéntica y decodificada, denegación a terceros y tras retirar. Solo bucle local con sesiones de prueba. Ver labs/salon360/README.md. Siguiente corte independiente en esa rama, subida HTTP por partes reanudable con límites y original oculto hasta verificar integridad. Sin almacenamiento externo, cambios de P7 público ni gasto.
+
 ### Continuidad · 12/12/2026 · 19:51 CET
 
 [Laboratorio P7](https://github.com/Juanmaes83/floorplan-3d/commit/4b37adb9de9f5213672a1a4a797c130fe7b7007f) en codex/p7-original-1212, árbol 5afa552f2dba63c1ae65cc5c8727e950c922352a, base 06feca8a. Prueba aislada del original 1440p de 11 676 382 bytes en 12 partes. Recuperación idéntica y decodificación completa, denegación a tercero y retirada con identidades simuladas. 38/38 pruebas locales. Evidencia y límites en labs/salon360/README.md. Sin interfaz, red, autenticación efectiva ni persistencia. El P7 público conserva su límite de 4 MiB.
