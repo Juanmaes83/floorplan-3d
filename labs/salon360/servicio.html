@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RUBIK · Producción local</title>
+<style>body{background:#f3f1ea;color:#193134;font:16px/1.5 system-ui;max-width:620px;margin:8vh auto;padding:18px}button,a{display:inline-block;background:#175b58;color:white;padding:13px;border:0;border-radius:10px;font:inherit;text-decoration:none;margin:4px}output{display:block;margin:20px 0}</style>
+<b>RUBIK / PRODUCCIÓN LOCAL</b><h1>Salón 360°</h1>
+<p>Vivienda de ejemplo · Roble y nogal. Blender calcula dos panorámicas y RUBIK monta un giro de 25 segundos. Puedes cerrar esta pestaña y volver mientras el proceso sigue en marcha.</p>
+<button id="start" disabled>Generar película con Blender</button>
+<output id="status"></output>
+<section hidden id="files"><a href="/Salon360.html">Comparación para el cliente</a><a href="/salon.mp4">Original 1440p</a><a href="/salon-preview.mp4">Copia 720p</a>
+<p>Adjunta el archivo descargado. Esta dirección local solo funciona en el equipo de producción.</p></section>
+<script>
+const start=document.querySelector('#start');
+async function refresh(){
+ try{
+ const {state}=await (await fetch('/status')).json();
+ document.querySelector('#status').textContent=({idle:'Preparado',running:'Generando…',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
+ start.disabled=state!=='idle';
+ document.querySelector('#files').hidden=state!=='done';
+ if(state==='running')setTimeout(refresh,2000)
+ }catch{document.querySelector('#status').textContent='Servicio desconectado. Recarga para comprobar.'}
+}
+start.onclick=async()=>{start.disabled=true;try{await fetch('/generate',{method:'POST',headers:{'X-Rubik':'__TICKET__'}})}finally{refresh()}};
+refresh()
+</script></html>
