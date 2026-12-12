@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Seguimiento #355 · 12/12/2026 · 19:16 CET
+
+[Empezar aquí en móvil horizontal](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49006960222/job/150737154266) falló en 651f2f39. Al soltar tras un pellizco se recibió long en lugar de pick. El editor medía el tiempo entre ejecuciones de los controladores, sensible a bloqueos de renderizado. [Corrección aislada](https://github.com/Juanmaes83/floorplan-3d/commit/9e5e920b6c18563697af45da9528fd082477b3a7) en codex/nav3d-reloj-1212, árbol 81af4cde5a5f4cddd58fd14aa67a19588468adcd. Se conserva el umbral de 700 ms y se mide desde las marcas temporales de los eventos. Reproducido en local el caso inverso con la versión anterior. Ahora 4/4 en Chrome con dos casos adicionales dentro de las pruebas móviles, contacto de 850 ms entregado de golpe y toque de 150 ms cuya liberación se entrega 800 ms tarde. El pellizco original se conserva.
+
+Esperar a que terminen las ejecuciones de #355 antes de avanzar su rama a 9e5e920b si sigue en 651f2f39. Revisar otros fallos y validar en CI antes de proponer fusión. #354 ya está fusionada. Seguían activos dos trabajos posfusión. Próximo corte independiente en el orden de la tabla inferior, coste de acabados con mediciones existentes.
+
 ### Estado operativo · 12/12/2026 · Integración #354
 
 Esta entrada reemplaza las instrucciones de fusión anteriores. Leer [matriz de 98 capacidades](product/CIERRE-RUBIK-20261212.md), §§5–10 y el protocolo de coordinación. Antes de programar comprobar las ramas actuales. La matriz conserva referencias históricas, no contabiliza 98 tareas abiertas.
