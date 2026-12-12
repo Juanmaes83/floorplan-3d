@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 12/12/2026 · 23:03 CET
+
+[P12 · recuperación tras caída HTTP](https://github.com/Juanmaes83/floorplan-3d/commit/be387ca2cca97a726ace6edaf5bcf6a558a7e8cb) en codex/p12-recuperacion-1212, árbol f29b50b04031e14aeac68da329eabdbb38ebe416 sobre 08edeca4. Rama separada para no cancelar la CI en curso de #357, 2/5 correctos, tres en marcha al comprobar. #355 y #356 siguen pendientes de autorización. Sin fusión ni activación.
+
+Se cerró abruptamente el servicio HTTP con Blender real en marcha. El trabajador sobrevivió, se rechazó otra instancia y al reabrir se recuperaron el HTML, el original 1440p de 12 249 736 bytes y la copia 720p de 3 260 495 bytes con huellas exactas. Una sola ejecución, 95,8 s, 600 fotogramas por vídeo y decodificación completa. 9/9 aislamiento y protocolo correcto. Ver labs/salon360/README.md. Solo la pareja de ejemplo aprobada. No equivale a recuperación si muere el trabajador o se apaga el equipo.
+
+Siguiente ciclo revisar trabajos individuales de #357. Si siguen en marcha, conservar la nueva rama y avanzar con control de descendientes al caer el trabajador y límites sin afectar procesos ajenos. Cuando termine la CI sin incidencia y la cabeza siga en 08edeca4, avanzar la rama propia de #357 por fast-forward verificado y comprobar nueva CI. No repetir el rodaje sin causa ni abrir entradas arbitrarias.
+
 ### Turno nocturno · 12/12/2026 · 22:56 CET
 
 #355 en 06feca8a continúa 35/35. #356 en 976f5aff terminó 7/7 flujos y 30/30 trabajos de Consolidation. Pilotaje local únicamente. Ninguna fusión autorizada.
