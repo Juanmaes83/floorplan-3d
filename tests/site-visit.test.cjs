@@ -98,3 +98,18 @@ test('Inventory · legacy radiator, other description, exterior and source revis
   assert.equal(item.kind,'window');assert.equal(item.zone,'outside');
   for(const s of ['inventario del estado actual','solicitud de oferta','site inventory'])assert.equal(guide.resolve(s)[0].id,'siteVisit');
 });
+test('Private handoff · revision, identity, tampering, original bytes and notes-only floor',async()=>{
+  const window={RubikSiteVisitCore:C};
+  const source=require('node:fs').readFileSync(require.resolve('../js/site-visit-store.js'),'utf8');
+  require('node:vm').runInNewContext(source,{window,crypto:require('node:crypto').webcrypto,Blob,TextDecoder,TextEncoder,atob,btoa});
+  const {backup,restore}=window.RubikSiteVisitStore;
+  const empty=C.read(undefined,key),note={id:'voice',zone:'inside',room:'QA',roomId:null,author:'QA',at:'2026-01-19T13:00:00Z',revision:'a',text:'',highlight:false,files:{audio:{id:'audio',blob:new Blob(['test'],{type:'audio/webm'})}}};
+  const record=C.addNote(empty,note),{blob,code}=await backup(record,'a');
+  const moved=await restore(blob,code,C.read(undefined,C.scope('new','floor')),'a');
+  assert.equal(await moved.notes[0].files.audio.blob.text(),'test');
+  await assert.rejects(restore(blob,code,empty,'b'),/packet/);
+  await assert.rejects(restore(blob,code,C.read(undefined,C.scope('new','other')),'a'),/packet/);
+  await assert.rejects(restore(blob,code,record,'a'),/packet/);
+  const bytes=new Uint8Array(await blob.arrayBuffer());bytes[14]^=1;
+  await assert.rejects(restore(new Blob([bytes]),code,empty,'a'),/packet/);
+});

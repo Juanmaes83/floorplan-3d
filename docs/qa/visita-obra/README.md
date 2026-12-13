@@ -144,3 +144,21 @@ No fusionado. Sin activaciones externas, envío a clientes, gasto ni intervenci�
 3. Presupuestar. Recibir ofertas reales con proveedor, fecha, unidad, alcance e impuestos. Someter la incorporación de cada partida al profesional. No sumar dos veces un componente incluido en otro.
 4. Decisión, compra, Evolución del proyecto y Entregar. Separar opción propuesta, elegida, comprada y ejecutada. Cada avance requiere su evidencia. Una imagen de diseño no acredita una compra ni la ejecución de obra.
 5. IA asistida al final, solo para proponer campos con referencia al documento, con revisión humana. El motor Blender continúa por su línea separada. Esta rama no modifica P12, P7 ni las propuestas RX.
+
+## Bloque A · Inventario y solicitud de oferta · 13/12/2026
+
+Rama `codex/visita-inventario-a` desde [#361](https://github.com/Juanmaes83/floorplan-3d/pull/361) en `8abf17fd7f8ea40ab3ab96aa9071057878e218c7`. Código `8db851da6a8726eb13f1deaa0074cda9b223b4a7`, árbol `078fb60131faa3c8ce5afbc1c3888db8826b26f6`. Este apartado actualiza la limitación anterior a radiadores y la falta de traslado. Mantener el histórico.
+
+### Prueba de aceptación
+
+1. Inicio → Reformas → Visita de obra. Usar proyecto o iniciar sin plano. Elegir radiador, ventana, puerta, mueble, equipamiento u otro con descripción. Indicar interior o exterior si consta. Registrar estancia o zona, responsable, fecha y referencia del elemento. Cada ficha corresponde a una unidad. Los registros antiguos se leen como radiadores y conservan la ubicación sin especificar.
+2. Introducir medidas en cm sin redondear las originales. Elegir la fuente de cada cota y contrastarla antes de marcarla. «Sin hueco» solo si se confirma su ausencia. La plantilla común admite envolvente y hueco rectangulares. Una medida desconocida queda pendiente. Cambiar una cota verificada requiere motivo. Las versiones nuevas conservan los adjuntos anteriores. No se pueden recuperar archivos que ya faltaban en copias antiguas.
+3. Revisar el inventario de la planta. Analizar permite retomar la visita. En Entregar → Informe de visita descargar el PDF. Los alzados de hueco y pieza son independientes, con ancho y alto comprobados, sin deducir ubicación ni escala constructiva. Las imágenes se incluyen bajo elección expresa. Notas y audio se comparten por separado.
+4. Presupuestar → Revisar visita para pedir oferta. Marcar «Solicitar oferta al instalador», escribir el alcance y elegir solo fichas comprobadas. Descargar la solicitud. Cada página indica ficha, revisión, responsable, dimensiones y preguntas para el proveedor. Sin precio supuesto, envío automático ni modificación del presupuesto. Si cambia el plano, revisar antes de emitir.
+5. Trasladar visita → Preparar copia privada. Descargar el archivo y custodiar la clave por separado. Ambos son necesarios. No enviar la copia privada al instalador. Incluye notas, historial y originales con sus metadatos. En el destino abrir la misma planta y revisión, sin visita previa, y usar Restaurar visita en la pantalla inicial. La copia no contiene el proyecto. El archivo cifra con AES-GCM y clave aleatoria de 256 bits. Se comprueba identidad de planta y revisión aunque cambie la entrada del navegador. Se rechazan errores sin sustituir el registro existente. Límites de 10 MiB por adjunto, 48 MiB de originales únicos y 1 MiB de manifiesto.
+
+### Evidencia y límites
+
+Ejecutar `node --test tests/site-visit.test.cjs` (9/9) y `node --test tests/site-visit.browser.test.cjs` con VISIT_ENGINE en chromium (12/12), firefox (11/11) y webkit (11/11). Caso nuevo de puerta exterior en móvil, segunda ficha incompleta, PDF de una sola página revisado visualmente, rechazo de clave incorrecta, recuperación y descarga de la imagen histórica idéntica. La prueba pura incluye audio sin ficha, cambio de entrada, planta o revisión incorrecta, copia alterada y visita existente. No confundir la prueba de restauración en navegador con traslado físico entre dos equipos.
+
+Faltan el ensayo físico entre dispositivos, la asociación inequívoca de fichas a elementos del plano, las plantillas específicas por oficio y la comparación de respuestas reales de proveedores. Un croquis no prueba la compatibilidad técnica de una sustitución. La solicitud es una salida de consulta, sin adjudicación, compra ni confirmación de entrega.
