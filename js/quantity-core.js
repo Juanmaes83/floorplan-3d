@@ -140,7 +140,7 @@
    const gross=sloped?intervals.reduce((t,[a,b])=>t+(b-a)*(hAt(a)+hAt(b))/2,0):lengthMm*w.heightMm,host=sloped?{...w,heightMm:Math.max(w.heightMm,Walls.endHeight(w))}:w;
    const r=openingRectangles(project,host,intervals),invalid=sloped?[...r.invalid,...project.openings.filter(o=>o.wallId===w.id&&Walls.validateOpening(w,o).length).map(o=>o.id)]:r.invalid,rectangles=r.rectangles;
    const opening=invalid.length?null:rectangleUnionAreaMm2(rectangles),net=opening===null?null:Math.max(0,gross-opening);
-   if(onStraightFace&&!sloped&&opening!==null)onStraightFace(w,g.face,lengthMm,rectangles);
+   if(onStraightFace&&!sloped&&opening!==null)onStraightFace(w,g.face,lengthMm,rectangles,intervals);
    grossMm2+=gross;if(opening===null)openingsComplete=false;else openingMm2+=opening;
    segments.push({wallId:w.id,face:g.face,lengthM:lengthMm/1000,grossAreaM2:gross/1e6,openingAreaM2:opening===null?null:opening/1e6,netAreaM2:net===null?null:net/1e6,materialId:w.surfaceMaterialId??null,lifecycleStatus:w.status??null,status:scaleStatus,complete:opening!==null});
   }
@@ -153,21 +153,105 @@
   return {status:scaleStatus,complete,associationComplete,openingsComplete,...(pendingCurvedWalls.length?{pendingCurvedWalls}:{}),grossAreaM2:grossMm2/1e6,openingAreaM2:openingsComplete?openingMm2/1e6:null,netAreaM2:openingsComplete?(grossMm2-openingMm2)/1e6:null,matchedBoundaryM:matchedBoundaryMm/1000,missingBoundaryM:missingBoundaryMm/1000,segments,
    ...(!associationComplete?{reason:'partial-room-wall-association'}:!wallGeometryComplete?{reason:'invalid-wall-geometry'}:!openingsComplete?{reason:'invalid-opening-geometry'}:{})};
  }
- // Full room-side width, clipped to both the room intervals and the requested vertical band.
+ // Optional horizontal range measured from the first point of one contiguous face.
  // No changes to the existing room takeoff or inferred heights on shaped hosts.
- function roomBand(project,roomId,wallId,face,lowMm,highMm){
+ function roomBand(project,roomId,wallId,face,lowMm,highMm,span){
   assertProject(project);
   if(!finite(lowMm)||!finite(highMm)||lowMm<0||highMm<=lowMm||![1,-1].includes(face))return null;
   const rooms=project.rooms.filter(r=>r.id===roomId);
   if(rooms.length!==1||project.walls.filter(w=>w.id===wallId).length!==1)return null;
   let band;
-  const faces=roomWallFaces(project,rooms[0],(w,side,length,openings)=>{
+  const faces=roomWallFaces(project,rooms[0],(w,side,length,openings,intervals)=>{
    if(w.id!==wallId||side!==face||w.status==='demolished'||highMm>w.heightMm)return;
-   const cuts=openings.map(o=>({...o,y0:Math.max(lowMm,o.y0),y1:Math.min(highMm,o.y1)})).filter(o=>o.y1>o.y0);
-   const gross=length*(highMm-lowMm),deduction=rectangleUnionAreaMm2(cuts);
-   band={lengthM:length/1000,grossAreaM2:gross/1e6,openingAreaM2:deduction/1e6,netAreaM2:Math.max(0,gross-deduction)/1e6};
+   // A proposal partitions one face. Other notes may be alternatives, never sum them.
+   const partial=span!==undefined;
+   if(partial&&(intervals.length!==1||!Array.isArray(span)||span.length!==2||!span.every(finite)||span[0]<0||span[1]<=span[0]||span[1]>length))return;
+   const [start,end]=partial?span:[0,length],origin=intervals[0][0];
+   const slice=(fromMm,toMm,left=0,right=length)=>{
+    const cuts=left===right?[]:openings.map(o=>({...o,x0:partial?Math.max(o.x0,origin+left):o.x0,x1:partial?Math.min(o.x1,origin+right):o.x1,y0:Math.max(fromMm,o.y0),y1:Math.min(toMm,o.y1)})).filter(o=>o.y1>o.y0&&o.x1>o.x0);
+    const gross=(right-left)*(toMm-fromMm),deduction=rectangleUnionAreaMm2(cuts);
+    return {fromMm,toMm,grossAreaM2:gross/1e6,openingAreaM2:deduction/1e6,netAreaM2:Math.max(0,gross-deduction)/1e6};
+   };
+   band={lengthM:length/1000,...slice(lowMm,highMm,start,end),before:slice(lowMm,highMm,0,start),after:slice(lowMm,highMm,end,length),below:slice(0,lowMm),above:slice(highMm,w.heightMm)};
   });
-  return faces.complete&&faces.status==='measured'&&band&&Number.isFinite(band.netAreaM2)?band:null;
+  if(!faces.complete||faces.status!=='measured'||!band)return null;
+  const matches=faces.segments.filter(s=>s.wallId===wallId&&s.face===face);
+  if(matches.length!==1)return null;
+  const total=matches[0];
+  for(const field of ['grossAreaM2','openingAreaM2','netAreaM2']){
+   const sum=band.before[field]+band.after[field]+band.below[field]+band[field]+band.above[field];
+   if(!finite(sum)||!finite(total[field])||Math.abs(sum-total[field])>1e-8)return null;
+  }
+  return {...band,faceNetM2:total.netAreaM2,remainingNetM2:band.before.netAreaM2+band.after.netAreaM2+band.below.netAreaM2+band.above.netAreaM2};
+ }
+ // Only compare explicitly selected zones on one verified face. An overlap
+ // entirely inside an opening does not consume any material.
+ function roomBandSet(project,roomId,wallId,face,zones){
+  if(!Array.isArray(zones)||!zones.length)return null;
+  let assigned=0,total,union;
+  const rects=[];
+  for(const z of zones){
+   if(!z)return null;
+   const band=roomBand(project,roomId,wallId,face,z.low,z.high,z.span);
+   if(!band)return null;
+   total=band.faceNetM2;assigned+=band.netAreaM2;
+  }
+  roomWallFaces(project,project.rooms.find(r=>r.id===roomId),(wall,side,length,openings,intervals)=>{
+   if(wall.id!==wallId||side!==face)return;
+   for(const z of zones){
+    const ranges=z.span?[[intervals[0][0]+z.span[0],intervals[0][0]+z.span[1]]]:intervals;
+    for(const [x0,x1] of ranges)rects.push({x0,x1,y0:z.low,y1:z.high});
+   }
+   union=(rectangleUnionAreaMm2([...rects,...openings])-rectangleUnionAreaMm2(openings))/1e6;
+  });
+  if(!finite(union)||union< -1e-8||union>total+1e-8||union>assigned+1e-8)return null;
+  if(assigned-union>1e-8)return {status:'overlap',assignedM2:null,remainingM2:null};
+  return {status:'ok',assignedM2:Math.max(0,union),remainingM2:Math.max(0,total-union)};
+ }
+ // Proposed axis-aligned floor rectangles in mm from the top left of the plan bounds.
+ // Keep the measured floor as authority. An edge entering the open rectangle
+ // disqualifies even a concave notch missed by a four-corner test.
+ function floorZones(project,roomId,zones){
+  assertProject(project);
+  const rooms=project.rooms.filter(r=>r.id===roomId);
+  if(rooms.length!==1||!Array.isArray(zones)||!zones.length||!rooms[0].polygon?.every?.(point))return null;
+  const ring=coreOf().roomRing(project,rooms[0]),pts=ring.points;
+  if(ring.faces.length||pts.length<3||rooms[0].holes?.length)return null;
+  const floor=Surface.level(project).rooms.find(r=>r.id===roomId);
+  if(floor?.status!=='measured'||!(floor.areaM2>0))return null;
+  const left=Math.min(...pts.map(p=>p.x)),top=Math.min(...pts.map(p=>p.y));
+  const edges=pts.map((p,i)=>[p,pts[(i+1)%pts.length]]);
+  const side=(a,b,c)=>Math.sign((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x));
+  for(let i=0;i<edges.length;i++){
+   const [a,b]=edges[i],c=edges[(i+1)%edges.length][1];
+   if(!distanceMm(a,b)||(!side(a,b,c)&&(a.x-b.x)*(c.x-b.x)+(a.y-b.y)*(c.y-b.y)>0))return null;
+   for(let j=i+2;j<edges.length;j++){
+    if(i===0&&j===edges.length-1)continue;
+    const [u,v]=edges[j];
+    if(['x','y'].some(k=>Math.max(a[k],b[k])<Math.min(u[k],v[k])||Math.min(a[k],b[k])>Math.max(u[k],v[k])))continue;
+    if(side(a,b,u)*side(a,b,v)<=0&&side(u,v,a)*side(u,v,b)<=0)return null;
+   }
+  }
+  let sum=0;
+  const rects=[];
+  for(const z of zones){
+   if(!z||![z.x0,z.y0,z.x1,z.y1].every(finite)||z.x0<0||z.y0<0||z.x1<=z.x0||z.y1<=z.y0)return null;
+   const x0=left+z.x0,x1=left+z.x1,y0=top+z.y0,y1=top+z.y1,x=(x0+x1)/2,y=(y0+y1)/2;
+   let inside=false;
+   for(const [a,b] of edges){
+    const dx=b.x-a.x,dy=b.y-a.y;
+    if((a.y>y)!==(b.y>y)&&x<a.x+dx*(y-a.y)/dy)inside=!inside;
+    if(Math.max(a.x,b.x)<=x0||Math.min(a.x,b.x)>=x1||Math.max(a.y,b.y)<=y0||Math.min(a.y,b.y)>=y1)continue;
+    const tx=dx?[(x0-a.x)/dx,(x1-a.x)/dx]:[0,1],ty=dy?[(y0-a.y)/dy,(y1-a.y)/dy]:[0,1];
+    if(Math.max(0,Math.min(...tx),Math.min(...ty))<Math.min(1,Math.max(...tx),Math.max(...ty)))return null;
+   }
+   if(!inside)return null;
+   rects.push({x0,x1,y0,y1});sum+=(x1-x0)*(y1-y0);
+  }
+  const union=rectangleUnionAreaMm2(rects);
+  if(!finite(union)||union<=0||union/1e6>floor.areaM2+1e-9)return null;
+  if(sum-union>1e-5)return {status:'overlap',assignedM2:null,remainingM2:null};
+  return {status:'ok',assignedM2:union/1e6,remainingM2:Math.max(0,floor.areaM2-union/1e6),rects};
  }
  function room(project,roomOrId){
   assertProject(project);const r=typeof roomOrId==='string'?project.rooms.find(x=>x.id===roomOrId):roomOrId;if(!r)throw new RangeError('FloorPlanQuantities: room not found.');
@@ -208,6 +292,6 @@
   const isBuilding=Array.isArray(source.levels)&&source.levels.every(l=>l?.project),levels=isBuilding?[...source.levels].sort((a,b)=>(a.order??0)-(b.order??0)).map(l=>level(l.project,{levelId:l.id,name:l.name})):[level(assertProject(source))],surface=Surface.home(source),walls=combineLevelWalls(levels),rooms=combineLevelRooms(levels),byStatus=Object.fromEntries(['existing','new','demolished'].map(s=>[s,aggregateWalls(walls.filter(w=>w.lifecycleStatus===s))]));
   return {levels,status:surface.status,quantities:{floor:{areaM2:surface.areaM2,status:surface.status,complete:surface.complete,missing:surface.missing,excluded:surface.excluded,source:'FloorPlanSurfaceMetrics'},roomPerimeter:aggregateRoomPerimeter(rooms),walls:aggregateWalls(walls),wallsByStatus:byStatus,openings:{total:levels.reduce((s,l)=>s+l.quantities.openings.total,0),byKind:Object.fromEntries(KINDS.map(k=>[k,levels.reduce((s,l)=>s+l.quantities.openings.byKind[k],0)])),unit:'unit'},floorMaterials:floorMaterials(rooms)}};
  }
- const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,level,home};
+ const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,roomBandSet,floorZones,level,home};
  if(typeof module==='object')module.exports=api;else root.FloorPlanQuantities=api;
 })(globalThis);

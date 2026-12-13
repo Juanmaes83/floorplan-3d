@@ -3,7 +3,7 @@
 'use strict';
 window.RubikVisitNotes=function({
   app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
-  getRecord,revision,dirty,discard,back,save,fresh
+  getRecord,revision,dirty,discard,back,save,saveBands,fresh
 }){
   const limit=10*1024*1024;
   const extensions={'audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3',
@@ -28,31 +28,62 @@ window.RubikVisitNotes=function({
   const S=window.RubikVisitSurfaces;
   const targets=id=>S.targets(app.project,id,window.FloorPlanQuantities);
   function surfaceLabel(ref,choices){
+    if(ref?.kind==='floorZone')return (ref.use==='shower'?t('Ducha','Shower'):t('Zona de suelo','Floor zone'))+' · X '+ref.leftCm+'–'+ref.rightCm+' cm · Y '+ref.topCm+'–'+ref.bottomCm+' cm';
     if(ref?.kind==='floor')return t('Pavimento','Floor finish');
     if(ref?.kind==='detail')return display(ref.description);
     const target=S.resolve(choices,ref);
     if(!target)return t('Pared por revisar','Wall to review');
     const wall=t('Pared ','Wall ')+choices.indexOf(target)+(target.curved?t(' · curva',' · curved'):'');
-    return ref.kind==='band'?wall+t(' · Franja propuesta ',' · Proposed band ')+ref.lowCm+'–'+ref.highCm+t(' cm desde el suelo',' cm above floor'):wall;
+    return ref.kind==='band'?wall+t(' · Franja propuesta ',' · Proposed band ')+ref.lowCm+'–'+ref.highCm+t(' cm desde el suelo',' cm above floor')+(ref.startCm? t(' · Tramo ',' · Span ')+ref.startCm+'–'+ref.endCm+' cm':''):wall;
   }
   function measure(roomId,ref){
     const range=S.bounds(ref.lowCm,ref.highCm);
     if(!range)return null;
-    try{return window.FloorPlanQuantities.roomBand(app.project,roomId,ref.wallId,ref.face,...range);}
+    try{return window.FloorPlanQuantities.roomBand(app.project,roomId,ref.wallId,ref.face,...range,ref.startCm===undefined&&ref.endCm===undefined?undefined:S.bounds(ref.startCm,ref.endCm));}
+    catch{return null;}
+  }
+  function floorMeasure(roomId,refs){
+    try{return window.FloorPlanQuantities.floorZones(app.project,roomId,refs.map(S.floorRect));}
     catch{return null;}
   }
   function mark(parent,room,target,ref){
     if(!target)return;
     const label=target.wall?t('Muro de referencia · eje completo','Reference wall · entire axis'):t('Planta de la estancia','Room outline');
     const plot=el(parent,'div',null,'sv-surface');
+    if(ref?.kind==='floorZone'){
+      const m=floorMeasure(room?.id,[ref]);
+      if(!m){el(parent,'p',t('Zona sin confirmar. Comprueba los cuatro límites, la escala y el contorno recto.','Unconfirmed zone. Check all four limits, scale and straight boundaries.'));return;}
+      S.diagram(plot,room,target,label,m.rects[0]);
+      const fmt=v=>v.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²';
+      el(parent,'p',(ref.use==='shower'?t('Ducha propuesta','Proposed shower'):t('Zona propuesta','Proposed zone'))+' · '+fmt(m.assignedM2));
+      el(parent,'p',t('Resto del suelo','Remaining floor')+' · '+fmt(m.remainingM2));
+      return;
+    }
     S.diagram(plot,room,target,label);
     if(plot.childElementCount)el(plot,'small',label);
     if(ref?.kind==='band'){
       const m=room&&measure(room.id,ref);
-      if(!m){el(parent,'p',t('Franja sin confirmar. Revisa las alturas, la escala y los huecos o elige una descripción.','Band unconfirmed. Check heights, scale and openings or describe the area instead.'));return;}
+      if(!m){el(parent,'p',t('Franja sin confirmar. Revisa el tramo, las alturas, la escala y los huecos o elige una descripción.','Band unconfirmed. Check span, heights, scale and openings or describe the area instead.'));return;}
       const fmt=v=>v.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6});
       el(parent,'p',t('Franja neta propuesta','Proposed net band')+' · '+fmt(m.netAreaM2)+' m²');
       el(parent,'small',t('Ancho de cara','Face width')+' '+fmt(m.lengthM)+' m · '+t('Bruta','Gross')+' '+fmt(m.grossAreaM2)+'\u00a0m² − '+t('huecos','openings')+' '+fmt(m.openingAreaM2)+'\u00a0m²');
+      const breakdown=el(parent,'details',null,'sv-balance');
+      el(breakdown,'summary',t('Ver reparto de esta pared','View wall breakdown'));
+      const line=(name,value)=>{
+        const row=el(breakdown,'p');
+        el(row,'span',name);el(row,'strong',fmt(value)+'\u00a0m²');
+      };
+      line(t('Cara neta','Net face'),m.faceNetM2);
+      line(t('Franja','Band'),m.netAreaM2);
+      line(t('Fuera de la franja','Outside the band'),m.remainingNetM2);
+      if(ref.startCm){
+        line(t('Antes del tramo','Before span'),m.before.netAreaM2);
+        line(t('Después del tramo','After span'),m.after.netAreaM2);
+      }
+      for(const [part,title] of [[m.below,t('Debajo','Below')],[m.above,t('Encima','Above')]]){
+        if(part.toMm>part.fromMm)line(title+' · '+fmt(part.fromMm/10)+'–'+fmt(part.toMm/10)+' cm',part.netAreaM2);
+      }
+      el(breakdown,'small',t('Áreas netas de esta propuesta. No se suman otras notas de la misma pared.','Net areas for this proposal. Other notes on this wall are not added.'));
       return;
     }
     el(parent,'p',target.area===null?t('Superficie sin confirmar','Area unconfirmed'):
@@ -80,17 +111,32 @@ window.RubikVisitNotes=function({
     const detail=input(card,t('Zona concreta o elemento','Specific area or element'),'detail','','text',100);
     detail.placeholder=t('Ej. franja sobre el lavabo','E.g. band above the basin');
     const band=el(card,'fieldset');
-    el(band,'legend',t('Franja en todo el ancho de la cara','Full-width wall band'));
+    el(band,'legend',t('Franja de pared','Wall band'));
     el(band,'small',t('Alturas propuestas desde el suelo. No modifican el proyecto ni el presupuesto.','Proposed heights above floor. The project and budget stay unchanged.'));
     const low=input(band,t('Desde (cm)','From (cm)'),'lowCm','','text',8);
     const high=input(band,t('Hasta (cm)','To (cm)'),'highCm','','text',8);
-    low.inputMode=high.inputMode='decimal';
+    el(band,'small',t('Tramo opcional desde el inicio de la cara, en el sentido del punto hacia el otro extremo. Deja ambos campos vacíos para usar todo el ancho.','Optional span from the face start, going from the dot towards the opposite end. Leave both blank for full width.'));
+    const start=input(band,t('Inicio del tramo (cm)','Span start (cm)'),'startCm','','text',8);
+    const end=input(band,t('Fin del tramo (cm)','Span end (cm)'),'endCm','','text',8);
+    start.inputMode=end.inputMode=low.inputMode=high.inputMode='decimal';
+    const floorBox=el(card,'fieldset');
+    el(floorBox,'legend',t('Zona rectangular de suelo','Rectangular floor zone'));
+    const use=select(floorBox,t('Uso','Use'),'floorUse');
+    el(use,'option',t('Otra zona','Other zone')).value='other';
+    el(use,'option',t('Ducha','Shower')).value='shower';
+    el(floorBox,'small',t('Desde la esquina superior izquierda del marco de la estancia. X hacia la derecha, Y hacia abajo. Límites propuestos en cm.','From the top left of the room bounds. X increases rightwards and Y downwards. Proposed limits in cm.'));
+    const fields=[['leftCm',t('X inicial','Start X')],['rightCm',t('X final','End X')],['topCm',t('Y inicial','Start Y')],['bottomCm',t('Y final','End Y')]].map(([name,label])=>{
+      const field=input(floorBox,label+' (cm)',name,'','text',8);field.inputMode='decimal';field.required=true;return field;
+    });
+    function clearFloor(){for(const f of fields)f.value='';use.value='other';}
+    floorBox.oninput=surfaceChanged;
     const preview=el(card,'div');preview.setAttribute('aria-live','polite');
     let choices=[];
     const selection=()=>choices.find(c=>c.key===surface.value);
     function selectedRef(){
       const choice=selection();
-      return choice?.band?{...choice.ref,kind:'band',lowCm:low.value.trim(),highCm:high.value.trim()}:choice?.ref;
+      if(choice?.key==='floorZone')return {kind:'floorZone',use:use.value,...Object.fromEntries(fields.map(f=>[f.name,f.value.trim()]))};
+      return choice?.band?{...choice.ref,kind:'band',lowCm:low.value.trim(),highCm:high.value.trim(),...(start.value.trim()||end.value.trim()?{startCm:start.value.trim(),endCm:end.value.trim()}:{})}:choice?.ref;
     }
     function surfaceChanged(){
       preview.replaceChildren();
@@ -98,16 +144,19 @@ window.RubikVisitNotes=function({
       detail.required=!detail.disabled;
       detail.pattern='.*\\S.*';
       const target=selection();
+      floorBox.hidden=floorBox.disabled=target?.key!=='floorZone';
+      fields[0].setCustomValidity('');
       band.hidden=band.disabled=!target?.band;
       low.required=high.required=!band.hidden;
       high.setCustomValidity('');
       if(target)mark(preview,rooms.find(r=>r.id===existing.value),target,selectedRef());
       if(!detail.disabled)el(preview,'p',t('Descripción sin medición. No se asignará la superficie completa.','Description only. The full area will not be assigned.'));
     }
-    low.oninput=high.oninput=surfaceChanged;
-    surface.onchange=()=>{low.value=high.value='';surfaceChanged();};
+    start.oninput=end.oninput=low.oninput=high.oninput=surfaceChanged;
+    surface.onchange=()=>{clearFloor();start.value=end.value=low.value=high.value='';surfaceChanged();};
     function roomChanged(){
-      low.value=high.value=detail.value='';
+      clearFloor();
+      start.value=end.value=low.value=high.value=detail.value='';
       surface.replaceChildren();
       el(surface,'option',t('Zona en general','Whole area')).value='';
       choices=targets(existing.value).map((o,i)=>({...o,key:o.ref.kind==='floor'?'floor':'wall-'+i}));
@@ -117,6 +166,11 @@ window.RubikVisitNotes=function({
         const key='band-'+o.key;
         el(surface,'option',t('Franja · ','Band · ')+surfaceLabel(o.ref,choices)).value=key;
         choices.push({...o,key,band:true});
+      }
+      const base=choices.find(o=>o.key==='floor');
+      if(base&&base.area!==null){
+        el(surface,'option',t('Zona de suelo o ducha','Floor zone or shower')).value='floorZone';
+        choices.push({...base,key:'floorZone'});
       }
       el(surface,'option',t('Describir un detalle sin medir','Describe an unmeasured detail')).value='detail';
       surfaceChanged();
@@ -221,13 +275,67 @@ window.RubikVisitNotes=function({
       const room=rooms.find(r=>r.id===existing.value);
       if(!text.value.trim()&&!blob){notice.textContent=t('Escribe una nota o añade audio.','Enter a note or add audio.');return;}
       const ref=surface.value==='detail'?{kind:'detail',description:detail.value.trim()}:selectedRef();
+      if(ref?.kind==='floorZone'&&!floorMeasure(room?.id,[ref])){
+        fields[0].setCustomValidity(t('Revisa los límites de la zona dentro del plano.','Check zone limits within the plan.'));fields[0].reportValidity();return;
+      }
       if(ref?.kind==='band'&&!measure(room?.id,ref)){
-        high.setCustomValidity(t('Indica dos alturas crecientes dentro del muro, en cm.','Enter two increasing heights within the wall in cm.'));high.reportValidity();return;
+        high.setCustomValidity(t('Comprueba las alturas y los dos límites del tramo en la cara del muro.','Check heights and both span limits on the wall face.'));high.reportValidity();return;
       }
       run(()=>save({id:crypto.randomUUID(),...(ref?{surface:ref}:{}),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
         author:author.value.trim(),text:text.value.trim(),highlight:highlight.checked,revision:revision(),
         at:new Date().toISOString(),files:blob?{audio:{id:crypto.randomUUID(),blob}}:{}},e));
     };
+  }
+  function compareBands(parent,n){
+    const floor=n.surface.kind==='floorZone';
+    const refs=(getRecord().notes||[]).filter(o=>o.id!==n.id&&o.roomId===n.roomId&&o.revision===n.revision&&
+      o.surface?.kind===n.surface.kind&&o.surface.wallId===n.surface.wallId&&o.surface.face===n.surface.face);
+    if(!refs.length)return;
+    const panel=el(parent,'fieldset',null,'sv-compare');
+    el(panel,'legend',floor?t('Comprobar zonas de suelo','Check floor zones'):t('Comprobar franjas juntas','Check bands together'));
+    el(panel,'small',floor?t('Agrupa solo zonas distintas de la misma propuesta.','Group only distinct zones of the same proposal.'):t('Selecciona solo las que van con esta franja. Guarda el grupo en la visita sin cambiar el presupuesto.','Select only bands that go with this one. Save the group in this visit without changing the budget.'));
+    const label=el(panel,'label',floor?t('Grupo de suelo','Floor group'):t('Grupo de esta pared','Wall group'),'sv-field');
+    const slot=el(label,'select');slot.name='bandGroup';
+    const group=value=>getRecord().bandGroups?.find(g=>g.slot===value&&g.ids.some(id=>id===n.id||refs.some(r=>r.id===id)));
+    for(const v of ['A','B','C'])el(slot,'option',v+(group(v)?t(' · Guardado',' · Saved'):'')).value=v;
+    const checks=refs.map((o,i)=>toggle(panel,(i+1)+' · '+surfaceLabel(o.surface,targets(n.roomId))));
+    const result=el(panel,'p');result.setAttribute('aria-live','polite');
+    const persist=button(panel,'',e=>run(async()=>{
+      if(!update())return;
+      const ids=[n.id,...refs.filter((_,i)=>checks[i].checked).map(o=>o.id)];
+      if(group(slot.value)&&!confirm(t('¿Sustituir el grupo guardado?','Replace the saved group?')))return;
+      await saveBands(slot.value,ids,e);
+    }),'sv-subtle');
+    function restore(){
+      const saved=group(slot.value);
+      checks.forEach((c,i)=>c.checked=!!saved?.ids.includes(n.id)&&saved.ids.includes(refs[i].id));
+      update();
+    }
+    function update(){
+      persist.disabled=true;
+      const saved=group(slot.value);
+      persist.textContent=(saved?t('Sustituir grupo ','Replace group '):t('Guardar grupo ','Save group '))+slot.value;
+      const selected=refs.filter((_,i)=>checks[i].checked);
+      result.textContent='';
+      if(!selected.length){
+        if(saved)result.textContent=t('Ya existe un grupo guardado.','A saved group already exists.');
+        return false;
+      }
+      const zones=floor?[]:[n,...selected].map(({surface:s})=>{
+        const heights=S.bounds(s.lowCm,s.highCm);
+        return heights&&{low:heights[0],high:heights[1],span:s.startCm===undefined&&s.endCm===undefined?undefined:S.bounds(s.startCm,s.endCm)};
+      });
+      const m=n.revision===revision()&&(floor?floorMeasure(n.roomId,[n,...selected].map(o=>o.surface)):
+        window.FloorPlanQuantities.roomBandSet(app.project,n.roomId,n.surface.wallId,n.surface.face,zones));
+      const area=v=>v.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²';
+      result.textContent=!m?t('Revisa la geometría y la revisión del plano.','Check geometry and plan revision.'):
+        m.status==='overlap'?t('Las zonas se solapan. Revisa la selección antes de sumar.','Zones overlap. Review the selection before adding.'):
+        t('Asignado','Assigned')+' '+area(m.assignedM2)+' · '+t('Resto','Remaining')+' '+area(m.remainingM2);
+      persist.disabled=m?.status!=='ok'||!!(saved&&saved.ids.length===selected.length+1&&saved.ids.includes(n.id)&&selected.every(o=>saved.ids.includes(o.id)));
+      return !persist.disabled;
+    }
+    panel.onchange=e=>e.target===slot?restore():update();
+    restore();
   }
   function context(card,n){
     const d=el(card,'details');
@@ -238,7 +346,7 @@ window.RubikVisitNotes=function({
       const room=n.roomId&&app.project.rooms.find(r=>r.id===n.roomId);
       const options=targets(n.roomId),target=S.resolve(options,n.surface);
       const useFloor=!n.surface||n.surface.kind==='floor';
-      const materialId=useFloor?room?.floorMaterialId:n.surface?.kind==='band'?null:target?.materialId;
+      const materialId=useFloor?room?.floorMaterialId:['band','floorZone'].includes(n.surface?.kind)?null:target?.materialId;
       const material=materialId&&app.project.materials?.find(m=>m.id===materialId);
       let floor,budget,story,cost;
       try{if(room)floor=window.FloorPlanQuantities?.room(app.project,room)?.floor;}catch{}
@@ -251,6 +359,7 @@ window.RubikVisitNotes=function({
       if(n.surface)el(d,'strong',surfaceLabel(n.surface,options));
       if(target)mark(d,room,target,n.surface);
       else if(n.surface)el(d,'p',t('Superficie sin confirmar','Area unconfirmed'));
+      if(['band','floorZone'].includes(n.surface?.kind)&&target)compareBands(d,n);
       if(['wall','band'].includes(n.surface?.kind)&&!target){
         el(d,'p',t('El muro ya no se puede identificar. Revisa el plano.','Wall could not be identified. Review the plan.'));return;
       }
@@ -336,6 +445,10 @@ window.RubikVisitNotes=function({
       let surfaceText='';
       if(area?.checked){
         surfaceText=surfaceLabel(n.surface,targets(n.roomId));
+        if(n.surface.kind==='floorZone'){
+          const m=floorMeasure(n.roomId,[n.surface]);
+          surfaceText+=' · '+(m?t('Área propuesta','Proposed area')+' '+m.assignedM2.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));
+        }
         if(n.surface.kind==='band'){
           const m=measure(n.roomId,n.surface);
           surfaceText+=' · '+(m?t('Área neta propuesta','Proposed net area')+' '+m.netAreaM2.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));

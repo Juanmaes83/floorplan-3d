@@ -125,3 +125,37 @@ test('Inventory · missing, transcribed and stale dimensions are excluded and ce
   assert.throws(()=>store(sample(),linked),/reason/);
   assert.equal(store({...sample(),reason:'unlink'},linked).items[0].history[0].connections,'QA');
 });
+
+test('Partial wall selection keeps both limits or neither and never accepts a price',()=>{
+ const ref={kind:'band',wallId:'wall',face:1,lowCm:'0',highCm:'120'};
+ assert.equal(surfaces.valid(ref,'room'),true);
+ for(const fields of [{startCm:'2'},{endCm:'12'},{startCm:'12',endCm:'2'},{startCm:'2',endCm:'12',price:5}]){
+   assert.equal(surfaces.valid({...ref,...fields},'room'),false);
+ }
+ assert.equal(surfaces.valid({...ref,startCm:'2,5',endCm:'12'},'room'),true);
+});
+
+test('Wall groups retain separate slots across private transfer and reject mixed revisions',async()=>{
+ const empty=C.read(undefined,key);
+ let r=empty;
+ for(const [i,id] of ['a','b','c','old','other'].entries()){
+  r=C.addNote(r,{id,zone:'outside',room:'QA',roomId:'room',author:'QA',at:'2026-01-19T13:00:00Z',
+    revision:id==='old'?'v0':'v1',text:'QA',highlight:false,files:{},
+    surface:{kind:'band',wallId:'wall',face:id==='other'?-1:1,lowCm:String(i*10),highCm:String(i*10+10)}});
+ }
+ const a=C.saveBands(r,'A',['a','b']);
+ const b=C.saveBands(a,'B',['b','c']);
+ const replaced=C.saveBands(b,'A',['a','c']);
+ assert.deepEqual(replaced.bandGroups,[{slot:'B',ids:['b','c']},{slot:'A',ids:['a','c']}]);
+ assert.equal(a.bandGroups.length,1);
+ for(const id of ['a','old','other','missing'])assert.throws(()=>C.saveBands(r,'A',['a',id]),/invalid/);
+ assert.throws(()=>C.saveBands(r,'D',['a','b']),/invalid/);
+ assert.throws(()=>C.read({...a,bandGroups:a.bandGroups.concat(a.bandGroups)},key),/invalid/);
+ const window={RubikSiteVisitCore:C};
+ require('node:vm').runInNewContext(require('node:fs').readFileSync(require.resolve('../js/site-visit-store.js'),'utf8'),
+  {window,crypto:require('node:crypto').webcrypto,Blob,TextDecoder,TextEncoder,atob,btoa});
+ const {backup,restore}=window.RubikSiteVisitStore;
+ const {blob,code}=await backup(replaced,'v1');
+ const moved=await restore(blob,code,empty,'v1');
+ assert.deepEqual(JSON.parse(JSON.stringify(moved.bandGroups)),replaced.bandGroups);
+});

@@ -95,3 +95,8 @@ dialog#siteVisitDialog {
 .sv .sv-order .sv-field{margin-block:12px}
 .sv .sv-card summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
 .sv .sv-card a[download]:not([hidden]){display:inline-block;padding-block:12px}
+.sv .sv-balance{margin-block:12px;padding:0 12px;border:1px solid var(--line);border-radius:10px}
+.sv .sv-balance[open]{padding-bottom:12px}
+.sv .sv-balance p{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0}
+.sv .sv-balance p:nth-of-type(3){border-top:1px solid var(--line);padding-top:8px}
+.sv .sv-balance p:nth-of-type(n+4){font-size:.875em;color:var(--ink-muted)}

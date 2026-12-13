@@ -10,6 +10,10 @@
     const a=parse(low),b=parse(high);
     return a!==null&&b!==null&&a<b?[a,b]:null;
   }
+  function floorRect(ref){
+    const x=bounds(ref.leftCm,ref.rightCm),y=bounds(ref.topCm,ref.bottomCm);
+    return x&&y?{x0:x[0],x1:x[1],y0:y[0],y1:y[1]}:null;
+  }
   function valid(ref,roomId){
     if(ref===undefined)return true; // notes made before surface selection
     if(!ref||typeof ref!=='object'||Array.isArray(ref))return false;
@@ -17,8 +21,10 @@
     if(ref.kind==='detail')return only(['kind','description'])&&typeof ref.description==='string'&&
       !!ref.description.trim()&&ref.description.length<=100;
     if(!roomId)return false;
+    if(ref.kind==='floorZone')return only(['kind','leftCm','rightCm','topCm','bottomCm','use'])&&['shower','other'].includes(ref.use)&&!!floorRect(ref);
     if(ref.kind==='floor')return only(['kind']);
-    const band=ref.kind==='band'&&only(['kind','wallId','face','lowCm','highCm'])&&bounds(ref.lowCm,ref.highCm);
+    const band=ref.kind==='band'&&only(['kind','wallId','face','lowCm','highCm','startCm','endCm'])&&bounds(ref.lowCm,ref.highCm)&&
+      ((!('startCm' in ref)&&!('endCm' in ref))||bounds(ref.startCm,ref.endCm));
     return !!(band||ref.kind==='wall'&&only(['kind','wallId','face']))&&typeof ref.wallId==='string'&&
       !!ref.wallId.trim()&&[1,-1].includes(ref.face);
   }
@@ -43,11 +49,11 @@
     return result;
   }
   function resolve(options,ref){
-    return options.find(o=>o.ref.kind===(ref?.kind==='band'?'wall':ref?.kind)&&o.ref.wallId===ref.wallId&&o.ref.face===ref.face);
+    return options.find(o=>o.ref.kind===(ref?.kind==='band'?'wall':ref?.kind==='floorZone'?'floor':ref?.kind)&&o.ref.wallId===ref.wallId&&o.ref.face===ref.face);
   }
   // Show the actual host wall axis for identification only. Do not depict a
   // curved wall as a straight chord or derive area from this diagram.
-  function diagram(parent,room,target,label){
+  function diagram(parent,room,target,label,rect){
     const points=room?.polygon;
     if(!points?.length||target?.curved||!target)return;
     const host=target.wall?[target.wall.start,target.wall.end]:[];
@@ -67,7 +73,12 @@
     const list=ps=>ps.map(p=>p.x+','+p.y).join(' ');
     node('polygon',{points:list(points),fill:host.length?'var(--surface-hover)':'var(--action)',
       'fill-opacity':host.length?1:.2,stroke:'var(--ink-muted)','stroke-width':m/6},svg);
+    if(rect){
+      node('rect',{x:rect.x0,y:rect.y0,width:rect.x1-rect.x0,height:rect.y1-rect.y0,fill:'var(--action)','fill-opacity':.8},svg);
+      node('circle',{cx:x,cy:y,r:m*.5,fill:'var(--ink-muted)'},svg);
+    }
+    if(host.length)node('circle',{cx:host[0].x,cy:host[0].y,r:m*.55,fill:'var(--action)'},svg);
     if(host.length)node('polyline',{points:list(host),fill:'none',stroke:'var(--action)','stroke-linecap':'round','stroke-width':m/2},svg);
   }
-  return {valid,targets,resolve,diagram,bounds};
+  return {valid,targets,resolve,diagram,bounds,floorRect};
 });

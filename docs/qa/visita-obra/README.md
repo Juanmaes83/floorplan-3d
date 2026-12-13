@@ -197,3 +197,54 @@ Banco sintético únicamente. El propietario ha dejado el ensayo real pendiente.
 B sigue separado. La franja del #364 es una propuesta medible sobre cara completa. El comparador actual de dos pavimentos no cubre alternativas A/B/C, conjuntos de componentes, ofertas trazables o la representación de todas las zonas interiores y exteriores. No asignar a esas zonas el precio del suelo.
 
 [Pendientes del banco de pruebas móvil](inventario-pendientes-qa.png). Validación del código local con 80/80 en cabecera, guía, idioma, cantidades y visita en Chromium, más 13/13 en Firefox y 13/13 en WebKit de visita. El navegador WebKit del banco no dispone de MediaRecorder. Se verificaron archivo adjunto y texto.
+
+## B1 Reparto de pared
+
+13/12/2026 · codex/b1-balance-franjas sobre #365 b5aca030. En Nota de visita → Ver reparto de esta pared, cotejar el neto de la franja y el resto con la cara medida. quantity-core comprueba también bruto y huecos. Una sola propuesta de ancho completo. No sumar otras notas. [Prueba móvil sintética](balance-b1.png).
+
+En local pasan 75 pruebas de cantidad, BCCA y catálogo y 40 de visita en Chromium, Firefox y WebKit. Falta CI. El ensayo real de A sigue aplazado. Próximo paso B1, delimitar superficies parciales, resolver solapes y validar suelo seco y ducha, además de terraza. Sin geometría acreditada se conserva la descripción sin importe ni área.
+
+### Continuidad económica
+
+Antes de programar B2–B8 revisar las dos pestañas del plan SCULPT, #339, matriz, PR y consumidores del cálculo. Verificar sobre el SHA de trabajo qué está disponible y qué falta. Mantener el piloto Blender separado.
+
+- Precios de referencia reutiliza reference-prices-ui, cost-provider-bcca-es y cost-catalog-core para BC3 local aportado por el profesional. Previsualizar, identificar columna y unidad y confirmar. Sin descarga gestionada.
+- Mis catálogos identifica la variante con estudio, catálogo, producto y variante. catalog-placement-core y catalog-budget-core conectan las unidades. Los m² y longitudes exigen medición propia.
+- Conservar cost-provider → budget-cost-bridge → budget-core. Distinguir estimación, tarifa y oferta vigente. Si la partida incluye material, exigir desglose antes de reemplazarlo. Si la cobertura es dudosa, mostrar subtotal y pendientes. El precio desconocido permanece nulo.
+- B5–B8 conservan A/B/C, comparación equivalente, salidas por revisión y respuesta privada del cliente. B9 opcional, sin activar servicios.
+
+## B1 Tramo parcial · 13/12/2026
+
+PR #366, continuación sobre 43510ed7. Nota de visita → Franja de pared → Inicio y fin del tramo. Ambos vacíos conservan el ancho completo. La distancia parte del inicio de la cara de la estancia en la dirección del eje marcado, no del extremo exterior del muro. Solo se admite tramo parcial sobre una cara recta continua con medición acreditada y altura constante. El esquema identifica el eje completo. [Reparto en móvil](tramo-b1.png).
+
+El cálculo recorta cada hueco en dos dimensiones, une intersecciones y verifica área bruta, descontada y neta de las cinco partes frente a la cara. La prueba divide una ventana entre dos tramos contiguos en interior y terraza. No se combinan notas independientes ni se aplica precio. En local, 40/40 en quantity-core y site-visit, 14/14 Chromium, 13/13 Firefox y 13/13 WebKit. En WebKit sin MediaRecorder se verificó la alternativa por adjunto y texto. Queda la CI del nuevo SHA. En la base #365 revisar historical (presentation-a), instalación de dependencias. El caso local de presentación axonométrica agotó la espera conjunta y pasó aislado en Chrome.
+
+Blender #362 ad62ab5 · check_editor_local --reuse --visit verificó otra vez en local el original ya generado, la copia recibida en P7, la retirada y el rechazo de revisión obsoleta. Sin alojamiento externo. CI observada 37 correctas y una omitida.
+
+Continuar B1 con zonas simultáneas de la misma alternativa y detección de solapes, después superficies horizontales y separación de ducha y suelo seco. Verificar modificación aislada y recarga antes de B2. Google Docs devolvió 404 al intentar recuperar el plan. Sincronizar cuando se recupere el acceso.
+
+## B1 Comprobar franjas juntas
+
+13/12/2026. Sobre ed681c76, PR #366. Revisar visita → Datos y vistas del proyecto → Comprobar franjas juntas. Elegir explícitamente otras franjas de la misma estancia, cara y revisión. La selección temporal se pierde al cerrar, sin modificar precios ni compartir la selección. [Dos contiguas](contiguas.png) y [aviso de solape](solape.png).
+
+roomBandSet contrasta la suma individual con el área de la unión menos los huecos. Si dos acabados ocupan pared común no se ofrece total. Compartir solo un hueco es válido. En local 41/41 pruebas de cantidad y visita, 14 Chromium, 13 Firefox y 13 WebKit. En el piloto #362 ad62ab5d se revalidó la película previa con check_editor_local --reuse --visit, incluida la retirada del original. Pendientes el guardado de agrupaciones por alternativa, zonas horizontales, separación de ducha y resto y la integración alojada de Blender. Volver a consultar CI por SHA, incluida la instalación de dependencias de presentation-a en #365.
+
+## B1 Grupos guardados
+
+13/12/2026. PR #366 sobre 857b5212. Revisar visita → Datos y vistas del proyecto → Comprobar franjas juntas. Elegir A, B o C, marcar franjas compatibles y guardar. Abrir la visita desde una nota del grupo y seleccionar su letra para recuperar el reparto. Sustituir exige confirmación. Se guardan referencias a las notas de una misma revisión, estancia, pared y cara. El área se vuelve a calcular y un solape impide guardar. Las notas independientes siguen privadas. El grupo viaja en la copia cifrada de la visita, no modifica el presupuesto ni constituye una alternativa completa de B5.
+
+Pruebas locales 42/42 cantidad y visita, con traslado cifrado y rechazo de referencias incompatibles. Chromium 14/14, Firefox y WebKit 13/13 cada uno. Repetición Chromium a 1440 × 900. [Móvil](grupo-movil.png) y [vista amplia](grupo-amplio.png). Pendiente la CI del nuevo SHA y la validación de suelo seco y ducha, exterior y solapes horizontales. El ensayo real de A continúa aplazado.
+
+Blender #362, 97961778 sobre ad62ab5d. Corregida la indicación para originales que superan 64 MiB en laboratorio. Pasaron 10 pruebas P7 y la repetición del piloto local con el vídeo existente. Quedan persistencia tras reinicio y alojamiento. No habilitar servicios externos.
+
+## B1 Zonas de suelo
+
+13/12 · #366 sobre 3df57dcf. En Visita de obra → Nota de visita, elige una estancia y «Zona de suelo o ducha». Introduce en cm los límites iniciales y finales de X e Y desde el origen marcado en el esquema. Son propuestas del profesional. La superficie de referencia procede del plano calibrado. El profesional puede comprobar la superficie asignada y el resto antes de guardar.
+
+En Revisar visita, selecciona las zonas de una misma propuesta y guarda el grupo A, B o C. Al reabrir, comprueba los miembros y el saldo. Las zonas contiguas son válidas. Las superpuestas bloquean el guardado del grupo. Cada grupo es independiente de las franjas de pared y de las alternativas completas previstas en B5. El cálculo deja intactos el modelo, su material y el presupuesto. Si falta precio o referencia comercial, quedan pendientes.
+
+Alcance del piloto: rectángulos paralelos a los ejes en recintos poligonales simples medidos. Se comprueba que ningún borde invada la zona, incluso en entrantes. Sin escala confirmada, con huecos interiores, curvas o geometría inválida no se certifica el reparto. Baño y terraza excluida del cómputo global se ensayan con datos sintéticos. El ensayo real de A sigue pendiente.
+
+Prueba reproducible: `node --test tests/quantity-core.test.cjs tests/site-visit.test.cjs` (43/43). Ejecutar `node --test tests/site-visit.browser.test.cjs` con VISIT_ENGINE en chromium, firefox y webkit. En Chromium se detectó una reapertura antes de la retirada del diálogo anterior. El ensayo espera ahora la retirada efectiva del nodo, sin pausa fija.
+
+Resultado local final: Chromium 15/15, Firefox 14/14 y WebKit 14/14. En WebKit sin MediaRecorder se comprobó la alternativa con archivo y texto. Evidencias sintéticas de [ducha en móvil](ducha-movil.png) y [grupo reabierto en escritorio](grupo-suelo.png). Pendientes CI y revisión de Preview sobre esta versión. Después, B2 enlazará las referencias comerciales de Mis catálogos por superficie, sin atribuirles precios de la BCCA.
