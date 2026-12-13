@@ -136,3 +136,9 @@ Rama `codex/blender-compartir-original` sobre [#361](https://github.com/Juanmaes
 **Puente P7 ensayado en local.** En el editor temporal, «Probar entrega del original» toma exclusivamente salon.mp4 del proceso autenticado. Valida de nuevo la revisión, sube por partes de 1 MiB y reanuda desde el progreso de esa sesión. Límite del laboratorio de 64 MiB, en memoria. Una ventana de cliente de 390 px con credenciales distintas descarga el original. La prueba anterior coteja sus bytes con los guardados por el operador, verifica el rechazo sin credencial y retira la entrega. «Retirar entrega» impide nuevas descargas. Cerrar el proceso pierde la publicación. No elimina descargas previas.
 
 **Siguiente corte.** Verificar recuperación tras reiniciar el proceso, almacenamiento privado y sesiones de usuario reales antes de conectar la web alojada. Resolver límites de tamaño y autorización de servicio y coste con Juanma. No exponer el proceso de desarrollo a Internet.
+
+### 13/12/2026 — Original por encima del límite de P7
+
+En ad62ab5d el panel recibía MAX indefinido y ofrecía reintentar un original demasiado grande. Se comparte ahora el límite con el almacén, se comprueba la longitud declarada y se verifica también el tamaño recibido. La salida «large» indica descargar directamente. El máximo sigue en 64 MiB. No se ha implementado almacenamiento persistente.
+
+La regresión con respuesta simulada falló antes con «retry» y pasa con y sin longitud declarada. Ejecutar node --test tests/p7-original.test.cjs tests/p7-original-http.test.cjs (10/10). El ensayo local de Villa Linde con --reuse --visit volvió a pasar, incluido el destinatario separado, igualdad del original y retirada. No se produjo un nuevo rodaje ni se publicó vídeo.

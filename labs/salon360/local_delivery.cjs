@@ -39,6 +39,7 @@ async function localDelivery(browser,production,url,current){
       let bytes;
       try{
         if(response.status()!==200||!response.headers()['content-disposition']?.includes('salon.mp4'))return 'blocked';
+        if(Number(response.headers()['content-length'])>MAX)return 'large';
         bytes=await response.body();
       }finally{await response.dispose();}
       if(bytes.length>MAX)return 'large';

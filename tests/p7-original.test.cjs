@@ -54,3 +54,21 @@ test('P7 original: reject gaps, oversize, partial and corrupted data, allow iden
  assert.throws(()=>bad.download('buyer'),/unavailable/);
  bad.begin('studio',info);send(bad);
 });
+
+test('The delivery panel reports oversized originals without reserving or retrying',async()=>{
+ const {localDelivery}=require('../labs/salon360/local_delivery.cjs');
+ const url='http://127.0.0.1:1234',frame={url:()=>url+'/'};
+ let prepare,disposed=0,read=0,declared=true;
+ const production={mainFrame:()=>frame,exposeBinding:async(_,fn)=>{prepare=fn;},
+   request:{get:async()=>({status:()=>200,headers:()=>({'content-disposition':'attachment; filename=salon.mp4',
+     'content-length':declared?String(64*CHUNK+1):undefined}),
+     body:async()=>{read++;return {length:64*CHUNK+1};},dispose:async()=>{disposed++;}})}};
+ const session=await localDelivery(null,production,url,async()=>true);
+ try{
+  assert.equal(await prepare({frame},'prepare'),'large');
+  assert.equal(read,0);
+  declared=false;
+  assert.equal(await prepare({frame},'prepare'),'large');
+  assert.equal(read,1);assert.equal(disposed,2);assert.equal(session.client(),undefined);
+ }finally{await session.close();}
+});
