@@ -3,7 +3,7 @@
 'use strict';
 window.RubikVisitNotes=function({
   app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
-  getRecord,revision,dirty,discard,back,save,fresh
+  getRecord,revision,dirty,discard,back,save,saveBands,fresh
 }){
   const limit=10*1024*1024;
   const extensions={'audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3',
@@ -255,13 +255,34 @@ window.RubikVisitNotes=function({
     if(!refs.length)return;
     const panel=el(parent,'fieldset',null,'sv-compare');
     el(panel,'legend',t('Comprobar franjas juntas','Check bands together'));
-    el(panel,'small',t('Selecciona solo las que van con esta franja. Comprobación temporal sin cambios de presupuesto.','Select only bands that go with this one. Temporary check without budget changes.'));
+    el(panel,'small',t('Selecciona solo las que van con esta franja. Guarda el grupo en la visita sin cambiar el presupuesto.','Select only bands that go with this one. Save the group in this visit without changing the budget.'));
+    const label=el(panel,'label',t('Grupo de esta pared','Wall group'),'sv-field');
+    const slot=el(label,'select');slot.name='bandGroup';
+    const group=value=>getRecord().bandGroups?.find(g=>g.slot===value&&g.ids.some(id=>id===n.id||refs.some(r=>r.id===id)));
+    for(const v of ['A','B','C'])el(slot,'option',v+(group(v)?t(' · Guardado',' · Saved'):'')).value=v;
     const checks=refs.map((o,i)=>toggle(panel,(i+1)+' · '+surfaceLabel(o.surface,targets(n.roomId))));
     const result=el(panel,'p');result.setAttribute('aria-live','polite');
-    panel.onchange=()=>{
+    const persist=button(panel,'',e=>run(async()=>{
+      if(!update())return;
+      const ids=[n.id,...refs.filter((_,i)=>checks[i].checked).map(o=>o.id)];
+      if(group(slot.value)&&!confirm(t('¿Sustituir el grupo de esta pared?','Replace the group for this wall?')))return;
+      await saveBands(slot.value,ids,e);
+    }),'sv-subtle');
+    function restore(){
+      const saved=group(slot.value);
+      checks.forEach((c,i)=>c.checked=!!saved?.ids.includes(n.id)&&saved.ids.includes(refs[i].id));
+      update();
+    }
+    function update(){
+      persist.disabled=true;
+      const saved=group(slot.value);
+      persist.textContent=(saved?t('Sustituir grupo ','Replace group '):t('Guardar grupo ','Save group '))+slot.value;
       const selected=refs.filter((_,i)=>checks[i].checked);
       result.textContent='';
-      if(!selected.length)return;
+      if(!selected.length){
+        if(saved)result.textContent=t('Ya existe un grupo para esta pared.','A group already exists for this wall.');
+        return false;
+      }
       const zones=[n,...selected].map(({surface:s})=>{
         const heights=S.bounds(s.lowCm,s.highCm);
         return heights&&{low:heights[0],high:heights[1],span:s.startCm===undefined&&s.endCm===undefined?undefined:S.bounds(s.startCm,s.endCm)};
@@ -271,7 +292,11 @@ window.RubikVisitNotes=function({
       result.textContent=!m?t('Revisa la geometría y la revisión del plano.','Check geometry and plan revision.'):
         m.status==='overlap'?t('Las franjas se solapan. Revisa la selección antes de sumar.','Bands overlap. Review the selection before adding.'):
         t('Asignado','Assigned')+' '+area(m.assignedM2)+' · '+t('Resto','Remaining')+' '+area(m.remainingM2);
-    };
+      persist.disabled=m?.status!=='ok'||!!(saved&&saved.ids.length===selected.length+1&&saved.ids.includes(n.id)&&selected.every(o=>saved.ids.includes(o.id)));
+      return !persist.disabled;
+    }
+    panel.onchange=e=>e.target===slot?restore():update();
+    restore();
   }
   function context(card,n){
     const d=el(card,'details');

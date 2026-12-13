@@ -590,6 +590,33 @@ test('Visit · a proposed band stays separate from the room and its price',async
     assert.match(await compare.locator('p').innerText(),x===12?/Asignado.*Resto/:/se solapan/);
     await compare.scrollIntoViewIfNeeded();
     await shot(p,'17-group-'+x);
+    const saveGroup=compare.locator('button');
+    assert.equal(await saveGroup.isDisabled(),x!==12);
+    if(x===12){
+      const slot=compare.locator('select');
+      await slot.selectOption('B');
+      assert.equal(await check.isChecked(),false);
+      await check.check();
+      await saveGroup.tap();
+      await compare.waitFor({state:'hidden'});
+      await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));
+      await note.locator('summary').first().tap();
+      assert.equal(await check.isChecked(),false);
+      await slot.selectOption('B');
+      assert.equal(await check.isChecked(),true);
+      assert.equal(await saveGroup.isDisabled(),true);
+      assert.match(await compare.locator('p').innerText(),/Asignado.*Resto/);
+      await compare.scrollIntoViewIfNeeded();
+      await shot(p,'18-saved-group');
+      if(engine==='chromium'){
+        const mobile=p.viewportSize();
+        await p.setViewportSize({width:1440,height:900});
+        await compare.scrollIntoViewIfNeeded();
+        await shot(p,'19-group-wide');
+        await p.setViewportSize(mobile);
+      }
+      await slot.selectOption('A');
+    }
     await check.uncheck();
     assert.equal(await compare.locator('p').innerText(),'');
   }

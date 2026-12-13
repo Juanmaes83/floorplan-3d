@@ -1,6 +1,6 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
-> **13/12/2026 · B1 parcial sobre #365.** [Reparto de pared y reglas económicas](qa/visita-obra/README.md#b1-reparto-de-pared). En #366 se comprobó el tramo parcial vertical. Se detectan solapes en la selección temporal de franjas. Faltan grupos persistentes y superficies horizontales. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.
+> **13/12/2026 · B1 parcial sobre #365.** [Reparto de pared y reglas económicas](qa/visita-obra/README.md#b1-reparto-de-pared). En #366 se comprobó el tramo parcial vertical. Se detectan solapes y se guardan grupos de franjas por cara en la visita. Faltan zonas horizontales. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.
 
 **Versión:** 1.0  
 **Fecha de corte:** 30 de noviembre de 2026  

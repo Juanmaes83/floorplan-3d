@@ -548,6 +548,12 @@
         record=await store.write(C.addNote(record,n),record,active);
         if(active())review();
       },
+      async saveBands(slot,ids,e){
+        await app.persistence.requireSaved(e);
+        await notesUIFresh();
+        record=await store.write(C.saveBands(record,slot,ids),record,active);
+        if(active())review();
+      },
       fresh:notesUIFresh
     });
     window.addEventListener('floorplan-project-switched',switched);

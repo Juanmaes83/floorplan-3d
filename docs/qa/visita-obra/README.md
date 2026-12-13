@@ -228,3 +228,11 @@ Continuar B1 con zonas simultáneas de la misma alternativa y detección de sola
 13/12/2026. Sobre ed681c76, PR #366. Revisar visita → Datos y vistas del proyecto → Comprobar franjas juntas. Elegir explícitamente otras franjas de la misma estancia, cara y revisión. La selección temporal se pierde al cerrar, sin modificar precios ni compartir la selección. [Dos contiguas](contiguas.png) y [aviso de solape](solape.png).
 
 roomBandSet contrasta la suma individual con el área de la unión menos los huecos. Si dos acabados ocupan pared común no se ofrece total. Compartir solo un hueco es válido. En local 41/41 pruebas de cantidad y visita, 14 Chromium, 13 Firefox y 13 WebKit. En el piloto #362 ad62ab5d se revalidó la película previa con check_editor_local --reuse --visit, incluida la retirada del original. Pendientes el guardado de agrupaciones por alternativa, zonas horizontales, separación de ducha y resto y la integración alojada de Blender. Volver a consultar CI por SHA, incluida la instalación de dependencias de presentation-a en #365.
+
+## B1 Grupos guardados
+
+13/12/2026. PR #366 sobre 857b5212. Revisar visita → Datos y vistas del proyecto → Comprobar franjas juntas. Elegir A, B o C, marcar franjas compatibles y guardar. Abrir la visita desde una nota del grupo y seleccionar su letra para recuperar el reparto. Sustituir exige confirmación. Se guardan referencias a las notas de una misma revisión, estancia, pared y cara. El área se vuelve a calcular y un solape impide guardar. Las notas independientes siguen privadas. El grupo viaja en la copia cifrada de la visita, no modifica el presupuesto ni constituye una alternativa completa de B5.
+
+Pruebas locales 42/42 cantidad y visita, con traslado cifrado y rechazo de referencias incompatibles. Chromium 14/14, Firefox y WebKit 13/13 cada uno. Repetición Chromium a 1440 × 900. [Móvil](grupo-movil.png) y [vista amplia](grupo-amplio.png). Pendiente la CI del nuevo SHA y la validación de suelo seco y ducha, exterior y solapes horizontales. El ensayo real de A continúa aplazado.
+
+Blender #362, 97961778 sobre ad62ab5d. Corregida la indicación para originales que superan 64 MiB en laboratorio. Pasaron 10 pruebas P7 y la repetición del piloto local con el vídeo existente. Quedan persistencia tras reinicio y alojamiento. No habilitar servicios externos.
