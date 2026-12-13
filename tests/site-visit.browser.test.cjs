@@ -63,7 +63,12 @@ async function fill(p,room='Cocina') {
 const scope=p=>p.evaluate(()=>[FloorPlanApp.entryId,FloorPlanApp.project.id]);
 const shotProject=p=>p.evaluate(()=>JSON.stringify(FloorPlanApp.project));
 const stored=p=>p.evaluate(()=>RubikSiteVisitStore.read(RubikSiteVisitCore.scope(FloorPlanApp.entryId,FloorPlanApp.project.id)));
-const close=p=>p.locator('#siteVisitDialog .sv-head button').click();
+async function close(p){
+  const dialog=p.locator('#siteVisitDialog');
+  await dialog.locator('.sv-head button').click();
+  // open() guards against duplicate dialogs until the async close event removes the old one.
+  await dialog.waitFor({state:'detached'});
+}
 const wait=p=>p.locator('#svReport').waitFor();
 test('SC · Home → blank project → two radiators → resume → PDF → project isolation',async t=>{
   const p=await open(t),original=await scope(p);
@@ -663,4 +668,50 @@ test('Inventory · linked wall, missing field shortcut, private details and conf
   await p.locator('#perlaProjectMenu > summary').tap();
   await p.locator('#pmInventory').tap();
   await wait(p);assert.equal(await p.locator('.sv-row').count(),1);
+});
+
+test('B1 · separate shower and floor, keep prices absent, save adjacent zones and block overlap',async t=>{
+ const p=await open(t,true);await begin(p);
+ const id=await p.evaluate(()=>{
+   const model=FloorPlanApp.project;
+   model.scale.confidence='real';
+   return model.rooms.find(r=>FloorPlanQuantities.floorZones(model,r.id,[{x0:0,y0:0,x1:1200,y1:800}])?.status==='ok')?.id;
+ });
+ assert.ok(id);
+ await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));
+ const before=await shotProject(p);
+ const f=p.locator('#svNoteForm'),note=p.locator('.sv-note').first();
+ for(const [x,right,use] of [[0,80,'shower'],[80,120,'other'],[75,110,'other']]){
+   await p.locator('#svNote').tap();
+   await f.locator('[name=roomId]').selectOption(id);
+   await f.locator('[name=surface]').selectOption('floorZone');
+   await f.locator('[name=floorUse]').selectOption(use);
+   await f.locator('[name=author]').fill('QA');
+   await f.locator('textarea').fill('QA '+x);
+   for(const [key,value] of Object.entries({leftCm:x,rightCm:right,topCm:0,bottomCm:80}))await f.locator('[name='+key+']').fill(String(value));
+   assert.match(await f.innerText(),/Resto del suelo/);
+   if(x===0){
+     assert.match(await f.innerText(),/Ducha propuesta · 0,64 m²/);
+     await f.locator('svg').scrollIntoViewIfNeeded();await shot(p,'20-shower');
+   }
+   await p.locator('#svSaveNote').tap();
+   await note.locator('summary').first().tap();
+   await note.getByText('Resto del suelo',{exact:false}).waitFor();
+   assert.doesNotMatch(await note.innerText(),/€|Partida revisada/);
+   if(!x)continue;
+   const panel=note.locator('.sv-compare');
+   await panel.locator('input').first().check();
+   assert.match(await panel.innerText(),x===80?/Asignado 0,96 m²/:/se solapan/);
+   assert.equal(await panel.locator('button').isDisabled(),x!==80);
+   if(x===80){
+    await panel.locator('button').tap();await panel.waitFor({state:'hidden'});
+    await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));
+    await note.locator('summary').first().tap();
+    assert.equal(await panel.locator('input').first().isChecked(),true);
+    if(engine==='chromium')await p.setViewportSize({width:1440,height:900});
+    await panel.scrollIntoViewIfNeeded();await shot(p,'21-floor-group');
+    if(engine==='chromium')await p.setViewportSize({width:390,height:844});
+   }
+ }
+ assert.equal(await shotProject(p),before);
 });

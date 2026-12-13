@@ -90,20 +90,20 @@
       check(g&&Object.keys(g).every(k=>['slot','ids'].includes(k))&&['A','B','C'].includes(g.slot)&&
         Array.isArray(g.ids)&&g.ids.length>=2&&new Set(g.ids).size===g.ids.length,'invalid');
       const first=byId.get(g.ids[0]);
-      check(first?.surface?.kind==='band','invalid');
+      check(['band','floorZone'].includes(first?.surface?.kind),'invalid');
       const key=bandKey(first,g.slot);
       check(!slots.has(key)&&g.ids.every(id=>{
         const n=byId.get(id);
-        return n?.surface?.kind==='band'&&bandKey(n,g.slot)===key;
+        return n?.surface?.kind===first.surface.kind&&bandKey(n,g.slot)===key;
       }),'invalid');
       slots.add(key);
     }
     return record;
   }
-  function bandKey(n,slot){return JSON.stringify([n.revision,n.roomId,n.surface.wallId,n.surface.face,slot]);}
+  function bandKey(n,slot){return JSON.stringify([n.revision,n.roomId,n.surface.kind,n.surface.wallId,n.surface.face,slot]);}
   function saveBands(record,slot,ids){
     const first=record.notes?.find(n=>n.id===ids?.[0]);
-    check(first?.surface?.kind==='band','invalid');
+    check(['band','floorZone'].includes(first?.surface?.kind),'invalid');
     const groups=(record.bandGroups||[]).filter(g=>bandKey(record.notes.find(n=>n.id===g.ids[0]),g.slot)!==bandKey(first,slot));
     return read({...record,sequence:record.sequence+1,bandGroups:[...groups,{slot,ids:[...ids]}]},record.key);
   }

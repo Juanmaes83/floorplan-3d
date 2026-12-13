@@ -177,3 +177,26 @@ test('Explicit bands reject overlap on solid wall but permit touching and shared
  close(set({low:0,high:900},{low:900,high:2800}).remainingM2,0);
  p.scale.confidence='unknown';assert.equal(set(a,b),null);
 });
+
+test('B1 · interior and excluded terrace keep net area, adjoining zones and void boundaries',()=>{
+ const p=project(),id='rom_main',r=p.rooms[0],z={x0:0,y0:0,x1:800,y1:800};
+ const check=(...zones)=>Q.floorZones(p,id,zones);
+ for(const family of ['bathroom','terrace']){
+  r.family=family;r.countsTowardArea=family!=='terrace';
+  const base=JSON.stringify(p);
+  close(check(z).assignedM2,.64);close(check(z).remainingM2,10);
+  close(check(z,{...z,x0:800,x1:3800}).assignedM2,3.04);
+  close(check({x0:0,y0:0,x1:3800,y1:2800}).remainingM2,0);
+  assert.equal(check(z,{...z,x0:799}).status,'overlap');
+  for(const bad of [{x0:-1},{x1:0},{y1:2801},{x1:Infinity}])assert.equal(check({...z,...bad}),null);
+  assert.equal(JSON.stringify(p),base);
+ }
+ p.scale.confidence='pending';assert.equal(check(z),null);p.scale.confidence='real';
+ r.polygon=[[0,0],[1000,0],[1000,1000],[600,1000],[600,300],[400,300],[400,1000],[0,1000]].map(([x,y])=>({x,y}));
+ assert.equal(check(z),null);
+ assert.equal(check({...z,x1:400}).status,'ok');
+ assert.equal(check({...z,x0:410,x1:590,y0:350}),null);
+ r.polygon.reverse();assert.equal(check(z),null);
+ r.polygon=[[0,0],[2000,1500],[1000,0],[0,1800]].map(([x,y])=>({x,y}));
+ assert.equal(check(z),null);
+});

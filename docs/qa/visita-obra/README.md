@@ -236,3 +236,15 @@ roomBandSet contrasta la suma individual con el área de la unión menos los hue
 Pruebas locales 42/42 cantidad y visita, con traslado cifrado y rechazo de referencias incompatibles. Chromium 14/14, Firefox y WebKit 13/13 cada uno. Repetición Chromium a 1440 × 900. [Móvil](grupo-movil.png) y [vista amplia](grupo-amplio.png). Pendiente la CI del nuevo SHA y la validación de suelo seco y ducha, exterior y solapes horizontales. El ensayo real de A continúa aplazado.
 
 Blender #362, 97961778 sobre ad62ab5d. Corregida la indicación para originales que superan 64 MiB en laboratorio. Pasaron 10 pruebas P7 y la repetición del piloto local con el vídeo existente. Quedan persistencia tras reinicio y alojamiento. No habilitar servicios externos.
+
+## B1 Zonas de suelo
+
+13/12 · #366 sobre 3df57dcf. En Visita de obra → Nota de visita, elige una estancia y «Zona de suelo o ducha». Introduce en cm los límites iniciales y finales de X e Y desde el origen marcado en el esquema. Son propuestas del profesional. La superficie de referencia procede del plano calibrado. El profesional puede comprobar la superficie asignada y el resto antes de guardar.
+
+En Revisar visita, selecciona las zonas de una misma propuesta y guarda el grupo A, B o C. Al reabrir, comprueba los miembros y el saldo. Las zonas contiguas son válidas. Las superpuestas bloquean el guardado del grupo. Cada grupo es independiente de las franjas de pared y de las alternativas completas previstas en B5. El cálculo deja intactos el modelo, su material y el presupuesto. Si falta precio o referencia comercial, quedan pendientes.
+
+Alcance del piloto: rectángulos paralelos a los ejes en recintos poligonales simples medidos. Se comprueba que ningún borde invada la zona, incluso en entrantes. Sin escala confirmada, con huecos interiores, curvas o geometría inválida no se certifica el reparto. Baño y terraza excluida del cómputo global se ensayan con datos sintéticos. El ensayo real de A sigue pendiente.
+
+Prueba reproducible: `node --test tests/quantity-core.test.cjs tests/site-visit.test.cjs` (43/43). Ejecutar `node --test tests/site-visit.browser.test.cjs` con VISIT_ENGINE en chromium, firefox y webkit. En Chromium se detectó una reapertura antes de la retirada del diálogo anterior. El ensayo espera ahora la retirada efectiva del nodo, sin pausa fija.
+
+Resultado local final: Chromium 15/15, Firefox 14/14 y WebKit 14/14. En WebKit sin MediaRecorder se comprobó la alternativa con archivo y texto. Evidencias sintéticas de [ducha en móvil](ducha-movil.png) y [grupo reabierto en escritorio](grupo-suelo.png). Pendientes CI y revisión de Preview sobre esta versión. Después, B2 enlazará las referencias comerciales de Mis catálogos por superficie, sin atribuirles precios de la BCCA.
