@@ -537,7 +537,15 @@ window.RubikVisitNotes=function({
         let cost;
         try{if(floor)cost=window.FloorPlanBudgetUI?.visitFloorCost?.(n.roomId);}catch{}
         const valid=cost&&Number.isFinite(cost.net)&&Number.isFinite(measured)&&Math.abs(cost.area-measured)<1e-6;
+        el(rows,'p',Number.isFinite(measured)?
+          t('Cantidad medida','Measured quantity')+' · '+measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':
+          t('Cantidad pendiente','Quantity pending'));
         el(rows,'strong',valid?t('Estimación del presupuesto guardado','Saved budget estimate'):t('Precio pendiente','Price pending'));
+        if(valid&&cost.source){
+          const origin=cost.source;
+          const kind=origin.kind==='reference'?t('Referencia de precios','Price reference'):t('Precio introducido en el presupuesto','Entered budget price');
+          el(rows,'p',[kind,origin.label&&display(origin.label),origin.code&&display(origin.code),origin.asOf].filter(Boolean).join(' · '));
+        }
         if(valid)el(rows,'p',new Intl.NumberFormat(t('es-ES','en-GB'),{style:'currency',currency:'EUR'}).format(cost.net)+t(' sin IVA · suelo completo',' excl. VAT · whole floor'));
         else el(rows,'p',floor?t('Revisa la medición y el precio en Presupuestar.','Check measurement and price in Budget.'):t('La zona necesita su propia partida. No se aplica el precio del suelo completo.','This area needs its own item. Whole floor pricing does not apply.'));
         el(rows,'p',t('Comprueba qué incluye la partida antes de sumar materiales o mano de obra.','Check coverage before adding supplies or labour.'));

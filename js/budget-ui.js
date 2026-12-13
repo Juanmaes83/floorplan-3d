@@ -262,7 +262,12 @@
    const q=item.quantity,ref=q.source?.ref;
    if(q.unit!=='m2'||!q.complete||ref?.scope!=='floorMaterial'||ref.materialId!==id)return null;
    const {subtotalNet}=B.calculateItem({...item,quantity:{...q,value:area}});
-   return {net:subtotalNet,unitPrice:item.unitPrice,waste:item.wastePercent};
+   return {
+    net:subtotalNet,unitPrice:item.unitPrice,waste:item.wastePercent,
+    source:item.priceSource?.type==='provider-reference'
+      ? {kind:'reference',label:item.priceReference?.source?.label,code:item.priceReference?.code}
+      : {kind:'manual',label:item.priceSource?.label,asOf:item.priceSource?.asOf}
+   };
   });
   const [a,b]=result.lines;
   if(a&&b)result.delta=B.roundMoney(b.net-a.net);
