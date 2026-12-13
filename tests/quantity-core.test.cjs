@@ -151,3 +151,17 @@ test('Band and both remainders conserve net and opening areas, including an exte
  close(b.below.openingAreaM2,.06);close(b.openingAreaM2,.42);close(b.above.openingAreaM2,.96);
  close(Q.roomBand(p,id,host,s.face,0,2800).remainingNetM2,0);
 });
+
+test('Partial spans share a window exactly once and reject invalid bounds',()=>{
+ const p=project(),id='rom_main',host='wal_top',face=Q.room(p,id).wallFaces.segments.find(v=>v.wallId===host).face;
+ const span=x=>Q.roomBand(p,id,host,face,800,1500,x);
+ for(const family of ['bedroom','terrace']){
+  p.rooms[0].family=family;
+  const left=span([0,1900]),right=span([1900,3800]);
+  close(left.openingAreaM2,.36);close(right.openingAreaM2,.36);
+  close(left.netAreaM2+right.netAreaM2,span().netAreaM2);
+  close(left.netAreaM2+left.remainingNetM2,left.faceNetM2);
+  close(left.after.netAreaM2,right.netAreaM2);
+  for(const x of [null,[],[0],[1,1],[0,3801],[-1,500],[0,NaN]])assert.equal(span(x),null);
+ }
+});

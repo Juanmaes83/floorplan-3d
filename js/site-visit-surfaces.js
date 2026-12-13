@@ -18,7 +18,8 @@
       !!ref.description.trim()&&ref.description.length<=100;
     if(!roomId)return false;
     if(ref.kind==='floor')return only(['kind']);
-    const band=ref.kind==='band'&&only(['kind','wallId','face','lowCm','highCm'])&&bounds(ref.lowCm,ref.highCm);
+    const band=ref.kind==='band'&&only(['kind','wallId','face','lowCm','highCm','startCm','endCm'])&&bounds(ref.lowCm,ref.highCm)&&
+      ((!('startCm' in ref)&&!('endCm' in ref))||bounds(ref.startCm,ref.endCm));
     return !!(band||ref.kind==='wall'&&only(['kind','wallId','face']))&&typeof ref.wallId==='string'&&
       !!ref.wallId.trim()&&[1,-1].includes(ref.face);
   }
@@ -67,6 +68,7 @@
     const list=ps=>ps.map(p=>p.x+','+p.y).join(' ');
     node('polygon',{points:list(points),fill:host.length?'var(--surface-hover)':'var(--action)',
       'fill-opacity':host.length?1:.2,stroke:'var(--ink-muted)','stroke-width':m/6},svg);
+    if(host.length)node('circle',{cx:host[0].x,cy:host[0].y,r:m*.55,fill:'var(--action)'},svg);
     if(host.length)node('polyline',{points:list(host),fill:'none',stroke:'var(--action)','stroke-linecap':'round','stroke-width':m/2},svg);
   }
   return {valid,targets,resolve,diagram,bounds};

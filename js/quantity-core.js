@@ -140,7 +140,7 @@
    const gross=sloped?intervals.reduce((t,[a,b])=>t+(b-a)*(hAt(a)+hAt(b))/2,0):lengthMm*w.heightMm,host=sloped?{...w,heightMm:Math.max(w.heightMm,Walls.endHeight(w))}:w;
    const r=openingRectangles(project,host,intervals),invalid=sloped?[...r.invalid,...project.openings.filter(o=>o.wallId===w.id&&Walls.validateOpening(w,o).length).map(o=>o.id)]:r.invalid,rectangles=r.rectangles;
    const opening=invalid.length?null:rectangleUnionAreaMm2(rectangles),net=opening===null?null:Math.max(0,gross-opening);
-   if(onStraightFace&&!sloped&&opening!==null)onStraightFace(w,g.face,lengthMm,rectangles);
+   if(onStraightFace&&!sloped&&opening!==null)onStraightFace(w,g.face,lengthMm,rectangles,intervals);
    grossMm2+=gross;if(opening===null)openingsComplete=false;else openingMm2+=opening;
    segments.push({wallId:w.id,face:g.face,lengthM:lengthMm/1000,grossAreaM2:gross/1e6,openingAreaM2:opening===null?null:opening/1e6,netAreaM2:net===null?null:net/1e6,materialId:w.surfaceMaterialId??null,lifecycleStatus:w.status??null,status:scaleStatus,complete:opening!==null});
   }
@@ -153,33 +153,36 @@
   return {status:scaleStatus,complete,associationComplete,openingsComplete,...(pendingCurvedWalls.length?{pendingCurvedWalls}:{}),grossAreaM2:grossMm2/1e6,openingAreaM2:openingsComplete?openingMm2/1e6:null,netAreaM2:openingsComplete?(grossMm2-openingMm2)/1e6:null,matchedBoundaryM:matchedBoundaryMm/1000,missingBoundaryM:missingBoundaryMm/1000,segments,
    ...(!associationComplete?{reason:'partial-room-wall-association'}:!wallGeometryComplete?{reason:'invalid-wall-geometry'}:!openingsComplete?{reason:'invalid-opening-geometry'}:{})};
  }
- // Full room-side width, clipped to both the room intervals and the requested vertical band.
+ // Optional horizontal range measured from the first point of one contiguous face.
  // No changes to the existing room takeoff or inferred heights on shaped hosts.
- function roomBand(project,roomId,wallId,face,lowMm,highMm){
+ function roomBand(project,roomId,wallId,face,lowMm,highMm,span){
   assertProject(project);
   if(!finite(lowMm)||!finite(highMm)||lowMm<0||highMm<=lowMm||![1,-1].includes(face))return null;
   const rooms=project.rooms.filter(r=>r.id===roomId);
   if(rooms.length!==1||project.walls.filter(w=>w.id===wallId).length!==1)return null;
   let band;
-  const faces=roomWallFaces(project,rooms[0],(w,side,length,openings)=>{
+  const faces=roomWallFaces(project,rooms[0],(w,side,length,openings,intervals)=>{
    if(w.id!==wallId||side!==face||w.status==='demolished'||highMm>w.heightMm)return;
    // A proposal partitions one face. Other notes may be alternatives, never sum them.
-   const slice=(fromMm,toMm)=>{
-    const cuts=openings.map(o=>({...o,y0:Math.max(fromMm,o.y0),y1:Math.min(toMm,o.y1)})).filter(o=>o.y1>o.y0);
-    const gross=length*(toMm-fromMm),deduction=rectangleUnionAreaMm2(cuts);
+   const partial=span!==undefined;
+   if(partial&&(intervals.length!==1||!Array.isArray(span)||span.length!==2||!span.every(finite)||span[0]<0||span[1]<=span[0]||span[1]>length))return;
+   const [start,end]=partial?span:[0,length],origin=intervals[0][0];
+   const slice=(fromMm,toMm,left=0,right=length)=>{
+    const cuts=left===right?[]:openings.map(o=>({...o,x0:partial?Math.max(o.x0,origin+left):o.x0,x1:partial?Math.min(o.x1,origin+right):o.x1,y0:Math.max(fromMm,o.y0),y1:Math.min(toMm,o.y1)})).filter(o=>o.y1>o.y0&&o.x1>o.x0);
+    const gross=(right-left)*(toMm-fromMm),deduction=rectangleUnionAreaMm2(cuts);
     return {fromMm,toMm,grossAreaM2:gross/1e6,openingAreaM2:deduction/1e6,netAreaM2:Math.max(0,gross-deduction)/1e6};
    };
-   band={lengthM:length/1000,...slice(lowMm,highMm),below:slice(0,lowMm),above:slice(highMm,w.heightMm)};
+   band={lengthM:length/1000,...slice(lowMm,highMm,start,end),before:slice(lowMm,highMm,0,start),after:slice(lowMm,highMm,end,length),below:slice(0,lowMm),above:slice(highMm,w.heightMm)};
   });
   if(!faces.complete||faces.status!=='measured'||!band)return null;
   const matches=faces.segments.filter(s=>s.wallId===wallId&&s.face===face);
   if(matches.length!==1)return null;
   const total=matches[0];
   for(const field of ['grossAreaM2','openingAreaM2','netAreaM2']){
-   const sum=band.below[field]+band[field]+band.above[field];
+   const sum=band.before[field]+band.after[field]+band.below[field]+band[field]+band.above[field];
    if(!finite(sum)||!finite(total[field])||Math.abs(sum-total[field])>1e-8)return null;
   }
-  return {...band,faceNetM2:total.netAreaM2,remainingNetM2:band.below.netAreaM2+band.above.netAreaM2};
+  return {...band,faceNetM2:total.netAreaM2,remainingNetM2:band.before.netAreaM2+band.after.netAreaM2+band.below.netAreaM2+band.above.netAreaM2};
  }
  function room(project,roomOrId){
   assertProject(project);const r=typeof roomOrId==='string'?project.rooms.find(x=>x.id===roomOrId):roomOrId;if(!r)throw new RangeError('FloorPlanQuantities: room not found.');

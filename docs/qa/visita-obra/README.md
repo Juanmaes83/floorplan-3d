@@ -212,3 +212,13 @@ Antes de programar B2–B8 revisar las dos pestañas del plan SCULPT, #339, matr
 - Mis catálogos identifica la variante con estudio, catálogo, producto y variante. catalog-placement-core y catalog-budget-core conectan las unidades. Los m² y longitudes exigen medición propia.
 - Conservar cost-provider → budget-cost-bridge → budget-core. Distinguir estimación, tarifa y oferta vigente. Si la partida incluye material, exigir desglose antes de reemplazarlo. Si la cobertura es dudosa, mostrar subtotal y pendientes. El precio desconocido permanece nulo.
 - B5–B8 conservan A/B/C, comparación equivalente, salidas por revisión y respuesta privada del cliente. B9 opcional, sin activar servicios.
+
+## B1 Tramo parcial · 13/12/2026
+
+PR #366, continuación sobre 43510ed7. Nota de visita → Franja de pared → Inicio y fin del tramo. Ambos vacíos conservan el ancho completo. La distancia parte del inicio de la cara de la estancia en la dirección del eje marcado, no del extremo exterior del muro. Solo se admite tramo parcial sobre una cara recta continua con medición acreditada y altura constante. El esquema identifica el eje completo. [Reparto en móvil](tramo-b1.png).
+
+El cálculo recorta cada hueco en dos dimensiones, une intersecciones y verifica área bruta, descontada y neta de las cinco partes frente a la cara. La prueba divide una ventana entre dos tramos contiguos en interior y terraza. No se combinan notas independientes ni se aplica precio. En local, 40/40 en quantity-core y site-visit, 14/14 Chromium, 13/13 Firefox y 13/13 WebKit. En WebKit sin MediaRecorder se verificó la alternativa por adjunto y texto. Queda la CI del nuevo SHA. En la base #365 revisar historical (presentation-a), instalación de dependencias. El caso local de presentación axonométrica agotó la espera conjunta y pasó aislado en Chrome.
+
+Blender #362 ad62ab5 · check_editor_local --reuse --visit verificó otra vez en local el original ya generado, la copia recibida en P7, la retirada y el rechazo de revisión obsoleta. Sin alojamiento externo. CI observada 37 correctas y una omitida.
+
+Continuar B1 con zonas simultáneas de la misma alternativa y detección de solapes, después superficies horizontales y separación de ducha y suelo seco. Verificar modificación aislada y recarga antes de B2. Google Docs devolvió 404 al intentar recuperar el plan. Sincronizar cuando se recupere el acceso.

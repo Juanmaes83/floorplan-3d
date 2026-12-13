@@ -125,3 +125,12 @@ test('Inventory · missing, transcribed and stale dimensions are excluded and ce
   assert.throws(()=>store(sample(),linked),/reason/);
   assert.equal(store({...sample(),reason:'unlink'},linked).items[0].history[0].connections,'QA');
 });
+
+test('Partial wall selection keeps both limits or neither and never accepts a price',()=>{
+ const ref={kind:'band',wallId:'wall',face:1,lowCm:'0',highCm:'120'};
+ assert.equal(surfaces.valid(ref,'room'),true);
+ for(const fields of [{startCm:'2'},{endCm:'12'},{startCm:'12',endCm:'2'},{startCm:'2',endCm:'12',price:5}]){
+   assert.equal(surfaces.valid({...ref,...fields},'room'),false);
+ }
+ assert.equal(surfaces.valid({...ref,startCm:'2,5',endCm:'12'},'room'),true);
+});

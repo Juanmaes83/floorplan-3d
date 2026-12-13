@@ -33,12 +33,12 @@ window.RubikVisitNotes=function({
     const target=S.resolve(choices,ref);
     if(!target)return t('Pared por revisar','Wall to review');
     const wall=t('Pared ','Wall ')+choices.indexOf(target)+(target.curved?t(' · curva',' · curved'):'');
-    return ref.kind==='band'?wall+t(' · Franja propuesta ',' · Proposed band ')+ref.lowCm+'–'+ref.highCm+t(' cm desde el suelo',' cm above floor'):wall;
+    return ref.kind==='band'?wall+t(' · Franja propuesta ',' · Proposed band ')+ref.lowCm+'–'+ref.highCm+t(' cm desde el suelo',' cm above floor')+(ref.startCm? t(' · Tramo ',' · Span ')+ref.startCm+'–'+ref.endCm+' cm':''):wall;
   }
   function measure(roomId,ref){
     const range=S.bounds(ref.lowCm,ref.highCm);
     if(!range)return null;
-    try{return window.FloorPlanQuantities.roomBand(app.project,roomId,ref.wallId,ref.face,...range);}
+    try{return window.FloorPlanQuantities.roomBand(app.project,roomId,ref.wallId,ref.face,...range,ref.startCm===undefined&&ref.endCm===undefined?undefined:S.bounds(ref.startCm,ref.endCm));}
     catch{return null;}
   }
   function mark(parent,room,target,ref){
@@ -49,7 +49,7 @@ window.RubikVisitNotes=function({
     if(plot.childElementCount)el(plot,'small',label);
     if(ref?.kind==='band'){
       const m=room&&measure(room.id,ref);
-      if(!m){el(parent,'p',t('Franja sin confirmar. Revisa las alturas, la escala y los huecos o elige una descripción.','Band unconfirmed. Check heights, scale and openings or describe the area instead.'));return;}
+      if(!m){el(parent,'p',t('Franja sin confirmar. Revisa el tramo, las alturas, la escala y los huecos o elige una descripción.','Band unconfirmed. Check span, heights, scale and openings or describe the area instead.'));return;}
       const fmt=v=>v.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6});
       el(parent,'p',t('Franja neta propuesta','Proposed net band')+' · '+fmt(m.netAreaM2)+' m²');
       el(parent,'small',t('Ancho de cara','Face width')+' '+fmt(m.lengthM)+' m · '+t('Bruta','Gross')+' '+fmt(m.grossAreaM2)+'\u00a0m² − '+t('huecos','openings')+' '+fmt(m.openingAreaM2)+'\u00a0m²');
@@ -62,6 +62,10 @@ window.RubikVisitNotes=function({
       line(t('Cara neta','Net face'),m.faceNetM2);
       line(t('Franja','Band'),m.netAreaM2);
       line(t('Fuera de la franja','Outside the band'),m.remainingNetM2);
+      if(ref.startCm){
+        line(t('Antes del tramo','Before span'),m.before.netAreaM2);
+        line(t('Después del tramo','After span'),m.after.netAreaM2);
+      }
       for(const [part,title] of [[m.below,t('Debajo','Below')],[m.above,t('Encima','Above')]]){
         if(part.toMm>part.fromMm)line(title+' · '+fmt(part.fromMm/10)+'–'+fmt(part.toMm/10)+' cm',part.netAreaM2);
       }
@@ -93,17 +97,20 @@ window.RubikVisitNotes=function({
     const detail=input(card,t('Zona concreta o elemento','Specific area or element'),'detail','','text',100);
     detail.placeholder=t('Ej. franja sobre el lavabo','E.g. band above the basin');
     const band=el(card,'fieldset');
-    el(band,'legend',t('Franja en todo el ancho de la cara','Full-width wall band'));
+    el(band,'legend',t('Franja de pared','Wall band'));
     el(band,'small',t('Alturas propuestas desde el suelo. No modifican el proyecto ni el presupuesto.','Proposed heights above floor. The project and budget stay unchanged.'));
     const low=input(band,t('Desde (cm)','From (cm)'),'lowCm','','text',8);
     const high=input(band,t('Hasta (cm)','To (cm)'),'highCm','','text',8);
-    low.inputMode=high.inputMode='decimal';
+    el(band,'small',t('Tramo opcional desde el inicio de la cara, en el sentido del punto hacia el otro extremo. Deja ambos campos vacíos para usar todo el ancho.','Optional span from the face start, going from the dot towards the opposite end. Leave both blank for full width.'));
+    const start=input(band,t('Inicio del tramo (cm)','Span start (cm)'),'startCm','','text',8);
+    const end=input(band,t('Fin del tramo (cm)','Span end (cm)'),'endCm','','text',8);
+    start.inputMode=end.inputMode=low.inputMode=high.inputMode='decimal';
     const preview=el(card,'div');preview.setAttribute('aria-live','polite');
     let choices=[];
     const selection=()=>choices.find(c=>c.key===surface.value);
     function selectedRef(){
       const choice=selection();
-      return choice?.band?{...choice.ref,kind:'band',lowCm:low.value.trim(),highCm:high.value.trim()}:choice?.ref;
+      return choice?.band?{...choice.ref,kind:'band',lowCm:low.value.trim(),highCm:high.value.trim(),...(start.value.trim()||end.value.trim()?{startCm:start.value.trim(),endCm:end.value.trim()}:{})}:choice?.ref;
     }
     function surfaceChanged(){
       preview.replaceChildren();
@@ -117,10 +124,10 @@ window.RubikVisitNotes=function({
       if(target)mark(preview,rooms.find(r=>r.id===existing.value),target,selectedRef());
       if(!detail.disabled)el(preview,'p',t('Descripción sin medición. No se asignará la superficie completa.','Description only. The full area will not be assigned.'));
     }
-    low.oninput=high.oninput=surfaceChanged;
-    surface.onchange=()=>{low.value=high.value='';surfaceChanged();};
+    start.oninput=end.oninput=low.oninput=high.oninput=surfaceChanged;
+    surface.onchange=()=>{start.value=end.value=low.value=high.value='';surfaceChanged();};
     function roomChanged(){
-      low.value=high.value=detail.value='';
+      start.value=end.value=low.value=high.value=detail.value='';
       surface.replaceChildren();
       el(surface,'option',t('Zona en general','Whole area')).value='';
       choices=targets(existing.value).map((o,i)=>({...o,key:o.ref.kind==='floor'?'floor':'wall-'+i}));
@@ -235,7 +242,7 @@ window.RubikVisitNotes=function({
       if(!text.value.trim()&&!blob){notice.textContent=t('Escribe una nota o añade audio.','Enter a note or add audio.');return;}
       const ref=surface.value==='detail'?{kind:'detail',description:detail.value.trim()}:selectedRef();
       if(ref?.kind==='band'&&!measure(room?.id,ref)){
-        high.setCustomValidity(t('Indica dos alturas crecientes dentro del muro, en cm.','Enter two increasing heights within the wall in cm.'));high.reportValidity();return;
+        high.setCustomValidity(t('Comprueba las alturas y los dos límites del tramo en la cara del muro.','Check heights and both span limits on the wall face.'));high.reportValidity();return;
       }
       run(()=>save({id:crypto.randomUUID(),...(ref?{surface:ref}:{}),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
         author:author.value.trim(),text:text.value.trim(),highlight:highlight.checked,revision:revision(),
