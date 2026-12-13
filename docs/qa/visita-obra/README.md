@@ -1,0 +1,93 @@
+# Visita de obra · Radiadores e informe de medidas
+
+**13 de diciembre de 2026 · Primer recorrido de SC-01 y SC-02 · Candidata en revisión.**
+
+Un reformista puede volver de la visita con varias fichas de radiadores, comprobar las medidas una a una y preparar un PDF para consultar al instalador. Puede empezar en el móvil sin disponer de un plano. El cliente y el instalador distinguen los datos que el profesional ha comprobado de los que quedan pendientes.
+
+[Documento Maestro #339](https://github.com/Juanmaes83/floorplan-3d/pull/339) · [Protocolo de coordinación](../../agents/PROTOCOLO-COORDINACION-MULTIAGENTE.md) · [Rama codex/visita-obra-sc01](https://github.com/Juanmaes83/floorplan-3d/tree/codex/visita-obra-sc01)
+
+| Referencia | Identificación |
+| --- | --- |
+| Base de master tras #358 | [c2022843125b214342ed2de804e12cfa228970d1](https://github.com/Juanmaes83/floorplan-3d/commit/c2022843125b214342ed2de804e12cfa228970d1) |
+| Código y pruebas | [483887bca969d742c3eb63f1b1a8c5af8ba6d36e](https://github.com/Juanmaes83/floorplan-3d/commit/483887bca969d742c3eb63f1b1a8c5af8ba6d36e) |
+| Árbol del código | `4464cc3b9b7c525f043195416c77bf96ca245592` |
+| Entorno acreditado aquí | Chromium local, datos de prueba. Consultar la PR para el SHA documental y los resultados remotos. |
+
+## 1. Capacidad y límite
+
+La unidad de trabajo es una visita local por proyecto y planta, con una ficha por radiador. Puede haber dos en la misma estancia. Cada ficha conserva el responsable que se declara, la fecha, la estancia, seis cotas, su origen, el estado de cada comprobación y el historial de medidas. El PDF refleja la versión seleccionada al generarlo. La declaración del profesional no supone una certificación independiente.
+
+## 2. Dónde encontrarlo
+
+| Área | Acción | Qué se obtiene |
+| --- | --- | --- |
+| Inicio → ¿En qué trabajas? → Reformas | Iniciar visita de obra o Continuar visita | Elegir el proyecto activo o crear otro vacío. Sigue disponible la carga de plano. |
+| Inicio → Soluciones o recorrido de Reformas | Visita de obra | Mismo inicio. La búsqueda reconoce «radiador», «visita de obra» y «site visit». «Visita 3D» mantiene su destino. |
+| Analizar → Medidas y superficies | Revisar visita de obra | Fichas y cotas por comprobar. Si no existen, permite crear la primera. |
+| Presupuestar → Presupuesto | Revisar visita para pedir oferta | Disponible al abrir el área con una visita guardada. Permite consultar el PDF. Conserva cantidades, partidas y precios. |
+| Entregar → Catálogo → Documentos | Informe de visita de obra → Revisar informe | Revisión de fuentes y privacidad antes de descargar el PDF. |
+
+## 3. Recorrido de aceptación
+
+1. Desde Reformas, comenzar sin plano. Nombrar el proyecto y comprobar que el anterior sigue en la colección.
+2. Introducir estancia, responsable y fecha. Adjuntar, si procede, fotografía, croquis o nota de voz. Registrar en cm las medidas tomadas. Para cada valor, elegir medición directa, croquis o foto acotada. Las dos últimas opciones exigen el archivo correspondiente.
+3. Marcar solo las cotas comprobadas. Guardar, añadir un segundo radiador en la misma estancia y dejar una medida vacía. Si el muro carece de hueco, marcarlo expresamente. Recargar y volver por Analizar.
+4. Corregir una medida comprobada. La confirmación previa se retira, se exige un motivo y la versión anterior sigue visible. Si se edita el plano, la descarga queda bloqueada hasta revisar las fichas afectadas.
+5. Consultar por Presupuestar. Revisar la copia en Entregar y elegir qué imágenes incluir. Descargar el PDF. Verificar los dos radiadores, el estado de borrador, el origen de las medidas y la ausencia de notas privadas.
+6. Volver al proyecto original. No debe mostrar la visita del nuevo proyecto. Si se elimina la visita, confirmar que no quedan sus fichas. Para la prueba de borrado usar exclusivamente un proyecto desechable.
+
+## 4. Visibilidad
+
+Función visible en la candidata. El único tipo admitido en este recorrido es radiador. No hay reconocimiento de fotos, creación de geometría, sugerencias de potencia, solicitudes de oferta automáticas ni comunicación con proveedores. Las imágenes de este directorio y el [PDF de dos páginas](visita-qa.pdf) son ensayos sintéticos y nunca se cargan como datos del usuario.
+
+## 5. Componentes y datos
+
+- `index.html` crea una entrada vacía en la colección mediante la importación existente. Guarda antes de cambiar de proyecto. El cambio de entrada cierra la ficha y al borrar una entrada se intenta limpiar su visita y sus adjuntos.
+- `js/site-visit-core.js` conserva la expresión decimal del profesional y la convierte a mm. Vacío, no aplicable, introducido y comprobado se distinguen. Cero, valores negativos y formatos ambiguos se rechazan. Las correcciones guardan valor anterior, responsable, fecha y motivo.
+- `js/site-visit-store.js` guarda por identificador de entrada y de planta en IndexedDB local. El registro y sus archivos se confirman juntos. Se comprueba la barrera A0 y se compara la versión anterior y la identidad de la primera ficha para evitar sobrescribir otra pestaña.
+- `js/site-visit-ui.js` compara la huella SHA-256 de `FloorPlanGuide.revision` al guardar y exportar. El nombre de la estancia es texto, con sugerencias del plano. Falta vincularlo a una entidad geométrica estable. Una etiqueta traducida no debe sustituir el valor original.
+- `js/site-visit-pdf.js` usa el codificador de PDF de mediciones. Incluye versión, ficha, referencia del plano, medidas y procedencia. Los alzados separados requieren ancho y alto comprobados. No se deduce la posición del radiador en el hueco.
+- `guide-core`, `guide-ui`, `professional-workspace-ui` y `perla-entregar-ui` comparten la misma visita. No hay una segunda copia en Presupuestar.
+
+## 6. Interacción y recuperación
+
+El diálogo conserva los controles visibles al desplazarse, deja sitio al Asistente y usa una acción principal por paso. Una ficha incompleta se guarda y el PDF indica «Borrador parcial». Corregir la medida o aportar el archivo si falta una fuente. Si otra pestaña guarda primero, la versión persistida se mantiene y la edición en conflicto sigue en pantalla para copiarla antes de volver a abrir. El cierre con cambios pide confirmación.
+
+## 7. Condiciones de uso y privacidad
+
+Se necesita un origen seguro o localhost, almacenamiento local disponible y un navegador compatible. Una foto y un croquis en JPG, PNG o WebP y un audio compatible por radiador, hasta 10 MiB por archivo y 48 MiB de adjuntos por visita. El audio se adjunta como archivo. La versión anterior conserva las cotas y las referencias de origen, pero no archiva los binarios sustituidos.
+
+Las imágenes del PDF requieren selección expresa en cada revisión y se vuelven a dibujar sin los metadatos de los archivos originales. Las notas internas y audios se excluyen. La copia incluye proyecto y responsable. Revisar también el contenido visible de las fotos. No hay sincronización, recuperación en otro equipo ni inclusión en el ZIP. Descargar el informe antes de borrar datos locales. El PDF no restaura el expediente editable. El borrado de la entrada y el de su almacenamiento auxiliar no son atómicos. Si falla la limpieza, se avisa.
+
+## 8. Verificación reproducible
+
+Con Node y Playwright disponibles, ejecutar desde la raíz con Chromium configurado como en Consolidation. La variable opcional `VISIT_OUT` permite conservar las capturas y el PDF.
+
+```sh
+node --test tests/site-visit.test.cjs tests/site-visit.browser.test.cjs
+node scripts/qa/check-browser-test-coverage.cjs
+node --test --test-concurrency=2 tests/site-visit.test.cjs tests/site-visit.browser.test.cjs tests/guide.test.cjs tests/home-ux312.browser.test.cjs tests/home-catalogo.browser.test.cjs tests/entregar-accesos.browser.test.cjs tests/guide.browser.test.cjs tests/a0-writer-fence.browser.test.cjs tests/no-chinese-display.browser.test.cjs tests/perla-return.browser.test.cjs tests/presupuestar-analizar-corte2.browser.test.cjs tests/browser-test-coverage.test.cjs tests/presupuestar-analizar-estados.browser.test.cjs tests/presupuestar-analizar-estandar.browser.test.cjs tests/professional-workspace.browser.test.cjs tests/project-identity.test.cjs tests/project-identity.browser.test.cjs tests/perla-dialog-assistant.browser.test.cjs tests/perla-semaforo.browser.test.cjs tests/perla-done.browser.test.cjs tests/cabecera-proyectos.browser.test.cjs tests/language-home-navigation.browser.test.cjs
+```
+
+- **10/10 propias**. Cinco pruebas puras y cinco recorridos de navegador. Incluyen dos pestañas reales, cierre de acceso al PDF por cambio de plano, borrado del proyecto, confirmaciones, archivo inválido, origen obligatorio, comprobación del presupuesto intacto y barrera A0. La prueba de navegador queda como bloqueante en el manifiesto.
+- **125/125 en la selección conjunta de 22 archivos**, incluidas las propias. Home, idioma, teclado, cambio de área, retorno, asistentes, identidad, Perla, Entregar, Presupuestar y Analizar. Cobertura de navegador comprobada sobre 254 archivos, ninguno sin asignar.
+- **Prueba general en Windows**. De 1.882 casos puros, 1.851 pasaron, 22 fallaron y 9 se omitieron. Cinco fallos eran comparaciones de archivos o invocación de Python. Una repetición con el contenido del índice de Git en LF, Python 3 y Git Bash dio 78/78, incluidas las cinco comprobaciones, seis casos de Blender simulado omitidos inicialmente y las pruebas propias. Estas tandas se solapan. Las 17 pruebas de cuota y gasto dependen de Redis con socket Unix. Verificar en Linux. Las tres omisiones restantes requieren Blender/bpy y la verificación externa MSPDI/MPXJ. No declarar verde global con estas cifras.
+- Sin ensayo en dispositivo físico, lector de pantalla, Safari, Firefox, ni una visita profesional con datos privados. Las revisiones de privacidad cubren el flujo aquí descrito, sin auditoría externa.
+
+## 9. Evidencia local
+
+[Inicio en Reformas](00-home-390.png) · [Captura móvil](03-mobile.png) · [Revisión de dos radiadores](01-review.png) · [Informe en inglés](04-english.png) · [Móvil horizontal](05-landscape.png) · [Revisión a 320 px](06-narrow.png) · [Informe a 320 px](07-narrow-report.png)
+
+El [informe de ejemplo](visita-qa.pdf) se descargó de la aplicación y se revisaron las dos páginas A4. SHA-256 `0432530140333f04906f8ce64b16d4d4c1da63b05c8a683bfc75f7d0643ca002`. Las fechas e identificadores de nuevas ejecuciones cambian.
+
+## 10. Revisión e integración
+
+No fusionado. Sin activaciones externas, envío a clientes, gasto ni intervención en Producción. La validación remota y la decisión de integración corresponden a la PR y al propietario, respectivamente.
+
+## Continuidad del plan de Reformas
+
+1. Completar la prueba de campo en móvil y acordar conservación y traslado seguro de los originales. Resolver el enlace estable entre la estancia y la revisión del proyecto sin perder fichas cuando se importe un plano.
+2. Diseño y Material board. Probar baño por zonas, con tres alternativas documentadas y comparación de dos opciones bajo el mismo encuadre. Mantener el origen del acabado y una revisión inmutable de la opción elegida.
+3. Presupuestar. Recibir ofertas reales con proveedor, fecha, unidad, alcance e impuestos. Someter la incorporación de cada partida al profesional. No sumar dos veces un componente incluido en otro.
+4. Decisión, compra, Evolución del proyecto y Entregar. Separar opción propuesta, elegida, comprada y ejecutada. Cada avance requiere su evidencia. Una imagen de diseño no acredita una compra ni la ejecución de obra.
+5. IA asistida al final, solo para proponer campos con referencia al documento, con revisión humana. El motor Blender continúa por su línea separada. Esta rama no modifica P12, P7 ni las propuestas RX.
