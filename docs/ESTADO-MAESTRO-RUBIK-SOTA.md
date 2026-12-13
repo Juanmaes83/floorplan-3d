@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Cierre nocturno · 13/12/2026 · 08:01 CET
+
+Master 523982e2 sin cambios. PR borrador #355 (06feca8a), #356 (976f5aff) y #357 (ac76d700) con 124, 38 y 38 comprobaciones correctas, respectivamente. En cada PR Vercel correcto y full-regression omitida. Sin fallos pendientes en los controles consultados. [Consolidation de #357](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49048810375) 30/30. Se corrigió la prueba de gestos. P12 recuperó el trabajo tras cerrar el servicio HTTP con Blender vivo en el ejemplo autorizado. Sigue pendiente el servicio general.
+
+[Banco y evidencias](https://github.com/Juanmaes83/floorplan-3d/tree/a997351d8feb65ea9e9defe4684acf58cd45e109/labs/salon360) fuera de esas CI. Tres viviendas sintéticas, cámara, suelos y muestras propias en laboratorio. El HTML local permite comparar y preparar la elección sin conexión. Se verificaron cancelación y copia simuladas en tres formatos y cinco regresiones 360. Sin envío real.
+
+Siguiente decisión de Juanma. Revisar 4347ce7 aislado para una futura candidata basada en #355, comprobar las pruebas del visor y repetir la CI correspondiente antes de aceptar. No fusionar #356 ni #357 contra la rama de comparación de #355. Revalidarlas contra la base aprobada. Pendientes dispositivo físico, lector de pantalla, P7 y P12 con condiciones de servicio y decisiones de despliegue. RX-1 a RX-4 sin autorización. Sin fusión ni activación.
+
 ### Turno nocturno · 13/12/2026 · 07:33 CET
 
 [Corrección del visor](https://github.com/Juanmaes83/floorplan-3d/commit/4347ce705aaffc22f463d5061a90d361a56bfb22) aislada en salon360/index.html, árbol f595497cce0b63c5298d38657e33c28a976b11fa. El divisor anuncia el acabado correcto. Cambiar de opción invalida el aviso de copia y los resultados tardíos. Cancelación visible también en horizontal. [Relevo y pruebas](https://github.com/Juanmaes83/floorplan-3d/commit/a997351d8feb65ea9e9defe4684acf58cd45e109) en codex/p12-recuperacion-1212, árbol de8a469f9b165ec28d9542ac688bb5be2ebc05cd. Local 3/3 formatos sin red con dobles de compartir, 5/5 regresiones 360. Sin envío ni publicación de datos privados. Las CI de #355–357 no incluyen esta corrección.
