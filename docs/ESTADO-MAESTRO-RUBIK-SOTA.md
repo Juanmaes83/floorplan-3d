@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 04:03 CET
+
+[Continuidad de giro y puerta](https://github.com/Juanmaes83/floorplan-3d/commit/4765316adb893e90983904521530f25a353396e9) en codex/p12-recuperacion-1212, árbol b59b4712a62d32b1a73b8fdf1b827f1b0ae5e4fe sobre e8d2afae. Blender confirmó que todos los rayos sin impacto (13 y 6) atraviesan la puerta de entrada de cada apartamento. Chrome 6/6, dos apartamentos en escritorio y táctil emulado vertical y horizontal. Giro completo sin salto apreciable, comparación alineada y mismo encuadre tras cambiar el acabado. Tres capturas revisadas en labs/salon360/furnished-qa. Sin modificar el visor. #355–357 sin fallos y sin fusionar.
+
+Siguiente ciclo medir la visibilidad del suelo por encima de los controles en la vista inicial de cliente y tras el giro. Al mirar al sofá en la unión casi no se ve el suelo en vertical. Contrastar en ambos apartamentos y los tres tamaños, proponer o probar un encuadre de comparación sin mover la cámara al cambiar de acabado. Mantener el banco independiente, sin repetir rodajes ni CI anteriores.
+
 ### Turno nocturno · 13/12/2026 · 03:33 CET
 
 [Dos apartamentos amueblados y cuatro panorámicas](https://github.com/Juanmaes83/floorplan-3d/commit/e8d2afaeb36f724d16daf240dd1fc23b722895f9) en codex/p12-recuperacion-1212, árbol 5b1fb5452c7cd99cacbfbffa9ff701e43a5180e2 sobre 48b6e578. Ensayo local con Chrome y Blender 5.2.1, dos proyectos sintéticos de 5,76 y 7,36 m de ancho, captura OP-10 con roble y nogal. Misma cámara y distancias por pareja, texturas distintas y captura sin mutar el proyecto. Revisión visual de cuatro imágenes de control, exportador 19/19 y regresión del salón aprobado correctos. Evidencias en labs/salon360/furnished-qa. Sin modificar el servicio ni abrir entradas. #355–357 sin fallos, el banco no está incluido en sus CI.
