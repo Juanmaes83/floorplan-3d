@@ -768,7 +768,17 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  const sheet=selected.locator('.sv-sheet');await sheet.locator('dl').waitFor({timeout:3000});
  assert.match(await sheet.innerText(),/1600 mm/);
  assert.match(await sheet.innerText(),/Tarifa sintética QA/);
- await sheet.scrollIntoViewIfNeeded();await shot(p,'25-catalogue');
+ await sheet.locator('summary').evaluate(node=>node.scrollIntoView({block:'start'}));
+ const plot=zones.locator('.sv-axon');
+ const visibleZone=async()=>assert.ok(await plot.evaluate(node=>{
+  const r=node.getBoundingClientRect(),b=node.closest('.sv-body').getBoundingClientRect();
+  return r.top>=b.top-1&&r.bottom<=b.bottom+1;
+ }));
+ await visibleZone();await shot(p,'25-catalogue');
+ await zones.getByText('Reducir vista').tap();
+ assert.equal(await selected.locator('select').inputValue(),walnut);
+ await zones.getByText('Ampliar vista').tap();
+ assert.equal(await list.evaluate(n=>n.selectedIndex),1);
  await list.selectOption({index:0});
  assert.equal(await selected.locator('select').inputValue(),'');
  await list.selectOption({index:1});

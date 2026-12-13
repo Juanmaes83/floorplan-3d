@@ -107,6 +107,29 @@ dialog#siteVisitDialog {
 .sv .sv-product button+button{margin-inline-start:8px}
 
 .sv .sv-zones{overflow-wrap:anywhere}
+.sv .sv-product[open]>summary{font-size:14px}
+.sv .sv-zones:has(.sv-inspector){grid-template-areas:"room" "actions" "plot" "info";gap:8px}
+.sv .sv-zones>.sv-field{grid-area:room}
+.sv .sv-zones>.sv-note-tools{grid-area:actions;align-items:center;margin:0}
+.sv .sv-zones>.sv-note-tools small{flex:1 1 200px}
+.sv .sv-inspector{grid-area:info}
+.sv .sv-inspector>div>p:first-child{font-weight:600;margin:8px 3px}
+.sv .sv-axon{grid-area:plot;background:white;align-self:start;z-index:1}
+.sv .sv-axon:has(svg)::after{content:attr(data-zone);display:block;padding:5px 10px;color:white;background:var(--action);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0 0 8px 8px}
+.sv .sv-zones .sv-axon svg{margin:0;border-radius:8px 8px 0 0;height:clamp(100px,21dvh,230px)}
+.sv .sv-zones.sv-compact .sv-axon svg{height:90px}
+@media(min-height:600px){
+ .sv .sv-axon{position:sticky;top:-12px;padding:12px 0 8px}
+ .sv .sv-body:has(.sv-inspector){padding-top:12px}
+ .sv .sv-body:has(.sv-inspector){scroll-padding-top:calc(21dvh + 42px)}
+}
+@media(min-width:900px){
+ dialog#siteVisitDialog:has(.sv-inspector){width:min(1140px,94vw)}
+ .sv .sv-zones:has(.sv-inspector){grid-template-areas:"room info" "actions info" "plot info";grid-template-columns:55fr 45fr;grid-template-rows:auto auto 1fr;column-gap:20px}
+ .sv .sv-inspector{border-left:1px solid var(--line);padding-left:20px}
+ .sv .sv-zones .sv-axon svg{height:clamp(120px,37dvh,410px)}
+ .sv .sv-body:has(.sv-inspector){scroll-padding-top:0}
+}
 .sv .sv-zones .sv-field{display:block;min-width:0;overflow:clip;padding:3px}
 .sv .sv-zones select{display:block;min-width:0;max-width:100%;margin-top:5px}
 .sv .sv-axon svg{display:block;width:100%;height:clamp(145px,26vh,280px);background:var(--surface-hover);border-radius:8px;margin:12px 0}

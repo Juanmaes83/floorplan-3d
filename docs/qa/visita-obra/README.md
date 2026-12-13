@@ -268,3 +268,9 @@ En Material board → Productos por zona · 3D, elegir estancia y tocar la cara 
 La axonometría interactiva proyecta las caras interiores medidas en milímetros. Descuenta huecos y permite girar. Las zonas superpuestas se distinguen en la lista. Las caras curvas o sin geometría verificable se consultan en la lista. Es un selector de superficies dentro del Material board, sin repintar el visor principal ni modificar el PNG del tablero. Los datos comerciales proceden de CatalogProduct.sheet y se separan de los costes de obra. Las alternativas independientes pertenecen a B5.
 
 QA local sintética · 57 pruebas de núcleo, 7 de Material board y 360°, y Visita en Chromium 17, Firefox 16 y WebKit 16. Comprobar referencia antes y después de reabrir, cambio de revisión, giro, acceso sin visita, alta desde suelo y conservación de medidas. [Baño](b2-bano.png) · [Ficha de prueba](b2-ficha.png) · [Zonas](b2-zonas.png). Pendiente de CI remota y Preview del nuevo SHA.
+
+### B2 · revisión visual de la lámina 02
+
+[Escritorio](b2-inspector.png) · [Móvil](b2-inspector-movil.png). Material board → Productos por zona → seleccionar zona → Ficha comercial. En escritorio desde 900 px se separan el lienzo y el inspector. Con 600 px o más de altura la zona permanece visible al desplazar la ficha. Por debajo, el desplazamiento es libre para dejar espacio al teclado. Reducir y ampliar mantienen la zona y variante. El resumen conserva el identificador guardado mientras el selector permite comparar otra variante. Los metadatos ya no repiten la descripción completa.
+
+Pruebas con catálogo sintético. Visita 17/17 Chromium y 16/16 en Firefox y WebKit. Tras ajustar el margen fijo se repitieron los dos casos de B2 en cada motor, 6/6. La axonometría señala el área medida, no previsualiza todavía el acabado. Quedan la CI y la Preview de esta revisión.
