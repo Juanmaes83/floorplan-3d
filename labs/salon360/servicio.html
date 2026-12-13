@@ -5,11 +5,57 @@
 <button id="start" disabled>Generar película con Blender</button>
 <button id="cancel" hidden>Cancelar rodaje</button><output id="status"></output>
 <section hidden id="files"><a href="/Salon360.html">Comparación para el cliente</a><a href="/salon.mp4">Original 1440p</a><a href="/salon-preview.mp4">Copia 720p</a>
-<p>Adjunta el archivo descargado. Esta dirección local solo funciona en el equipo de producción.</p></section>
+<h2>Compartir película</h2>
+<p>Elige la calidad y revisa el vídeo. Solo se compartirá el MP4 que elijas. La dirección local no funciona fuera de este equipo.</p>
+<button data-file="salon.mp4">Preparar original 1440p</button>
+<button data-file="salon-preview.mp4">Preparar copia 720p</button>
+<video hidden controls playsinline style="width:100%;margin-top:12px"></video>
+<output id="shareStatus" aria-live="polite"></output>
+<button id="share" hidden>Compartir archivo</button>
+<button id="clear" hidden>Cerrar revisión</button></section>
 <script>
 const start=document.querySelector('#start');
 const cancel=document.querySelector('#cancel'),statusLine=document.querySelector('#status');
 let timer;
+const preview=document.querySelector('video'),share=document.querySelector('#share');
+const message=document.querySelector('#shareStatus'),clear=document.querySelector('#clear');
+const choices=[...document.querySelectorAll('[data-file]')];
+let file,objectUrl;
+function resetReview(){
+ preview.pause();preview.removeAttribute('src');preview.load();preview.hidden=true;
+ if(objectUrl)URL.revokeObjectURL(objectUrl);
+ objectUrl=file=null;message.textContent='';share.hidden=clear.hidden=true;
+}
+clear.onclick=resetReview;
+for(const choice of choices)choice.onclick=async()=>{
+ resetReview();
+ choices.forEach(b=>b.disabled=true);
+ message.textContent='Comprobando archivo…';
+ try{
+  const path=choice.dataset.file;
+  const res=await fetch('/'+path,{cache:'no-store',redirect:'error'});
+  if(!res.ok||!res.headers.get('Content-Disposition')?.includes(path))throw Error();
+  const blob=await res.blob();
+  if(!blob.size||blob.size!==Number(res.headers.get('Content-Length')))throw Error();
+  const quality=path==='salon.mp4'?'1440p':'720p';
+  file=new File([blob],'RUBIK-'+quality+'.mp4',{type:'video/mp4'});
+  preview.src=objectUrl=URL.createObjectURL(file);preview.hidden=false;clear.hidden=false;
+  message.textContent=file.name+' · '+file.size.toLocaleString('es-ES')+' bytes';
+  if(navigator.share&&navigator.canShare?.({files:[file]}))share.hidden=false;
+  else message.textContent+=' · Descarga la versión '+quality+' y adjúntala desde tu dispositivo.';
+ }catch{resetReview();message.textContent='No se pudo verificar el archivo. Revisa el rodaje antes de compartir.';}
+ finally{choices.forEach(b=>b.disabled=false);}
+};
+share.onclick=async()=>{
+ if(!file||share.disabled)return;
+ share.disabled=clear.disabled=true;choices.forEach(b=>b.disabled=true);
+ try{
+  await navigator.share({files:[file]});
+  message.textContent=file.name+' · Comprueba el envío en la aplicación elegida.';
+ }catch(e){
+  message.textContent=file.name+(e.name==='AbortError'?' · Acción cancelada.':' · Descarga esta versión y adjúntala manualmente.');
+ }finally{share.disabled=clear.disabled=false;choices.forEach(b=>b.disabled=false);}
+};
 async function request(path){
  clearTimeout(timer);
  start.disabled=cancel.disabled=true;

@@ -82,6 +82,35 @@ const [file,out,blender,room,mode]=process.argv.slice(2);
         await new Promise(resolve=>setTimeout(resolve,100));
       }
       console.log('PASS saved original');
+      await prod.evaluate(()=>{
+        Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});
+      });
+      await prod.click('[data-file="salon-preview.mp4"]');
+      await prod.waitForSelector('video');
+      assert(await prod.isHidden('#share'));
+      assert.match(await prod.innerText('#shareStatus'),/Descarga la versión 720p/);
+      await prod.click('#clear');
+      await prod.evaluate(()=>{
+        Object.defineProperty(navigator,'canShare',{value:({files})=>files.length===1});
+        Object.defineProperty(navigator,'share',{value:async data=>{
+          window.shared=data;
+          throw new DOMException('Test','AbortError');
+        }});
+      });
+      await prod.click('[data-file="salon.mp4"]');
+      await prod.waitForSelector('#share');
+      await prod.waitForFunction(()=>document.querySelector('video').videoHeight===1440);
+      assert.equal(await prod.evaluate(()=>window.shared),undefined);
+      await prod.click('#share');
+      const result=await prod.evaluate(async()=>{
+        const f=shared.files[0];
+        return [Object.keys(shared),f.name,f.type,Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer())))];
+      });
+      assert.deepEqual(result,[['files'],'RUBIK-1440p.mp4','video/mp4',Array.from(require('node:crypto').createHash('sha256').update(fs.readFileSync(temp)).digest())]);
+      assert.match(await prod.innerText('#shareStatus'),/cancelada/);
+      await prod.click('#clear');
+      assert(await prod.isHidden('#share'));
+      console.log('PASS MP4 review, 720p fallback, original SHA-256, simulated share cancellation');
     }
     if(mode==='--render'){
       await prod.click('#start');

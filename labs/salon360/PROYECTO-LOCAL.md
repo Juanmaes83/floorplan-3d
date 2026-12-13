@@ -122,3 +122,16 @@ El ensayo crea una nota sintética en el editor efímero, elige el suelo del sal
 Los dos MP4 se decodificaron con 600 fotogramas, H.264, 24 fps y 25 segundos. Revisión visual de los fotogramas 0, 150, 300 y 450. Se ve el cambio de suelo y el televisor orientado sobre el mueble. El giro mantiene un punto de vista fijo. Pruebas de captura 6/6, trabajador y aislamiento 25/25, regresión local ampliada 226/226. El rodaje se realizó antes del último aviso para exteriores. La descarga y el rechazo de terraza se repitieron con el código final.
 
 Las notas, incluida la voz, siguen en el navegador de origen. El editor local de pruebas no recupera los datos de la web alojada. Solo acepta proyectos de confianza y la sesión es temporal. No usarlo para recoger datos de campo. No se ha conectado un servicio remoto, una subida de originales a P7 ni un envío al cliente. Queda validar un caso autorizado de cliente, el flujo de permisos y conservación, y un perfil exterior con geometría y entorno acreditados. No reutilizar la iluminación de interior ni simular un techo para que pase el control.
+
+## Compartir el MP4 desde la revisión local · 13/12/2026
+
+Rama `codex/blender-compartir-original` sobre [#361](https://github.com/Juanmaes83/floorplan-3d/pull/361) en `8abf17fd7f8ea40ab3ab96aa9071057878e218c7`. Independiente del inventario de obra. Comparar solo el delta del laboratorio.
+
+1. Reanudar la sesión del proyecto de prueba verificado. Elegir Preparar original 1440p o Preparar copia 720p. Se descarga bajo demanda desde la sesión autenticada. El servidor comprueba la huella registrada antes de servir los bytes.
+2. Revisar la película y su peso. Pulsar Compartir archivo abre el selector del sistema si admite ese MP4. El contenido es un único archivo, sin URL, clave, plano, notas ni dirección local. Cancelar permite volver a intentarlo. Cerrar revisión libera la URL temporal.
+3. Si el dispositivo no admite archivos, descargar la calidad indicada y adjuntarla manualmente. El original y la copia siguen accesibles. La aplicación no confirma recepción.
+
+**Reproducción.** Con la carpeta del ensayo de Villa Linde anterior, ejecutar `node "$lab/check_editor_local.cjs" "$d/villa-b.json" "$d/film" $bl rom_linde-b-12 --reuse --visit`. En Chrome se recuperó la película ya renderizada, se leyó altura 1440, se contrastó el SHA-256 del archivo preparado con la descarga y se rechazó una revisión modificada. Se simularon falta de soporte y cancelación, sin enviar a terceros. Pasaron 16 pruebas de aislamiento. Falta prueba en dispositivo físico y con destinatario autorizado.
+
+**Siguiente corte.** Conectar el resultado verificado con la subida reanudable de P7 en una prueba aislada. Separar permisos de operador y destinatario, verificar que revocar impide nuevas descargas y que ninguna copia ligera sustituye el original. Sigue sin servicio alojado. No exponer el proceso de desarrollo a Internet.
+
