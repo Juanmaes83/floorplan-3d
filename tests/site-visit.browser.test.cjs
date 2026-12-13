@@ -783,7 +783,13 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  assert.equal(await selected.locator('select').inputValue(),'');
  await list.selectOption({index:1});
  assert.equal(await selected.locator('select').inputValue(),walnut);
+ const colour=zones.locator('.sv-colour input');
+ await colour.fill('#ba7051');
  await zones.getByText('Girar 3D').tap();
+ assert.equal(await zones.locator('polygon.selected').first().evaluate(n=>n.style.fill),'rgb(186, 112, 81)');
+ await zones.locator('.sv-colour').scrollIntoViewIfNeeded();await shot(p,'27-colour');assert.equal(await zones.locator('svg circle').count(),1);
+ await zones.getByText('Quitar prueba').tap();
+ assert.equal(await selected.locator('select').inputValue(),walnut);
  await zones.locator('svg').scrollIntoViewIfNeeded();await shot(p,'24-axon');
  await list.selectOption({index:2});
  await selected.locator('select').selectOption(walnut);

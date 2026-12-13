@@ -107,6 +107,11 @@ dialog#siteVisitDialog {
 .sv .sv-product button+button{margin-inline-start:8px}
 
 .sv .sv-zones{overflow-wrap:anywhere}
+.sv .sv-colour{display:grid;gap:6px;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.sv .sv-colour label{display:flex;align-items:center;justify-content:space-between;color:var(--action);font-weight:600}
+.sv .sv-colour input[type=color]{height:44px;width:112px;cursor:pointer}
+.sv .sv-zones .sv-axon polygon[data-index]{fill:#ede9e2;fill-opacity:.55}
+.sv .sv-zones .sv-axon polygon.selected{stroke:var(--action);stroke-width:3}
 .sv .sv-product[open]>summary{font-size:14px}
 .sv .sv-zones:has(.sv-inspector){grid-template-areas:"room" "actions" "plot" "info";gap:8px}
 .sv .sv-zones>.sv-field{grid-area:room}
