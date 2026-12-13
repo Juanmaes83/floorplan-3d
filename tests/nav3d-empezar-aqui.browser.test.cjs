@@ -177,6 +177,26 @@ test(`Empezar aquí · móvil ${vp.width}×${vp.height}: toque elige, arrastre y
   // se queda 150 ms. La inercia de la vista aérea (enableDamping) sigue moviendo la cámara entre tocar y levantar. El punto
   // elegido tiene que ser el primer impacto con la cámara DEL TOQUE (lo que había bajo el dedo), no el del levantar.
   const P=(await grid(pop,20))['ok:rom_living'],T=P[Math.floor(P.length/2)];
+  // The browser can deliver both events of a real long press together after a slow frame.
+  const finger=await pop.context().newCDPSession(pop);
+  try{
+   const end=Date.now()/1000;
+   await finger.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:T[0],y:T[1],id:5}],timestamp:end-.85});
+   await finger.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:end});
+  }finally{await finger.detach()}
+  assert.equal((await lastUp(pop)).decision,'long','850 ms de contacto aunque el navegador entregue ambos eventos juntos');
+  assert.equal((await st(pop)).state,'picking');
+  // Simulate the release of a short tap reaching the handler after a stalled frame.
+  const delayed=await pop.context().newCDPSession(pop);
+  try{
+   const start=Date.now()/1000;
+   await delayed.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:T[0],y:T[1],id:6}],timestamp:start});
+   await delay(800);
+   await delayed.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:start+.15});
+  }finally{await delayed.detach()}
+  assert.equal((await lastUp(pop)).decision,'pick','150 ms de contacto aunque la entrega se retrase 800 ms');
+  await pop.locator('#nav3dStartCancel').tap();
+  await pop.locator('#nav3dStartHere').tap();
   await cdpTouch(pop,[['touchStart',[[A[0],A[1],1]]],['touchStart',[[A[0],A[1],1],[B[0],B[1],2]]],['touchMove',[[A[0]-30,A[1]-8,1],[B[0]+30,B[1]+8,2]]],['touchMove',[[A[0]-70,A[1]-18,1],[B[0]+70,B[1]+18,2]]],
    ['touchEnd',[[B[0]+70,B[1]+18,2]]],['touchEnd',[]],'gap',['tap',[[T[0],T[1],3]]]],{gap:30,hold:150});
   await pop.waitForFunction(()=>RubikNav3DStart.state!=='picking',null,{timeout:5000}).catch(()=>{});

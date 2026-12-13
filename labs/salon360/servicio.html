@@ -3,20 +3,27 @@
 <b>RUBIK / PRODUCCIÓN LOCAL</b><h1>Salón 360°</h1>
 <p>Vivienda de ejemplo · Roble y nogal. Blender calcula dos panorámicas y RUBIK monta un giro de 25 segundos. Puedes cerrar esta pestaña y volver mientras el proceso sigue en marcha.</p>
 <button id="start" disabled>Generar película con Blender</button>
-<output id="status"></output>
+<button id="cancel" hidden>Cancelar rodaje</button><output id="status"></output>
 <section hidden id="files"><a href="/Salon360.html">Comparación para el cliente</a><a href="/salon.mp4">Original 1440p</a><a href="/salon-preview.mp4">Copia 720p</a>
 <p>Adjunta el archivo descargado. Esta dirección local solo funciona en el equipo de producción.</p></section>
 <script>
 const start=document.querySelector('#start');
-async function refresh(){
+const cancel=document.querySelector('#cancel'),statusLine=document.querySelector('#status');
+let timer;
+async function request(path){
+ clearTimeout(timer);
+ start.disabled=cancel.disabled=true;
  try{
- const {state}=await (await fetch('/status')).json();
- document.querySelector('#status').textContent=({idle:'Preparado',running:'Generando…',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
- start.disabled=state!=='idle';
- document.querySelector('#files').hidden=state!=='done';
- if(state==='running')setTimeout(refresh,2000)
- }catch{document.querySelector('#status').textContent='Servicio desconectado. Recarga para comprobar.'}
+  if(path && !(await fetch(path,{method:'POST',headers:{'X-Rubik':'__TICKET__'}})).ok)throw Error();
+  const {state,stage}=await (await fetch('/status')).json();
+  statusLine.textContent=stage||({idle:'Preparado',stopping:'Deteniendo…',cancelled:'Cancelado',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
+  start.disabled=!['idle','failed','cancelled'].includes(state);
+  cancel.hidden=state!=='running';cancel.disabled=false;
+  document.querySelector('#files').hidden=state!=='done';
+  if(['running','stopping'].includes(state))timer=setTimeout(()=>request(),2000)
+ }catch{statusLine.textContent='Operación no confirmada. Recarga para comprobar.'}
 }
-start.onclick=async()=>{start.disabled=true;try{await fetch('/generate',{method:'POST',headers:{'X-Rubik':'__TICKET__'}})}finally{refresh()}};
-refresh()
+start.onclick=()=>request('/generate');
+cancel.onclick=()=>request('/cancel');
+request()
 </script></html>
