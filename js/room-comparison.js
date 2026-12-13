@@ -7,7 +7,7 @@ async function roomChoiceCodes(snapshot,entry,room,ids){
     return 'R360-'+tag+'-'+side;
   }));
 }
-window.mountRoom360=function(parent){
+window.mountRoom360=function(parent,visitRoomId){
   const app=window.FloorPlanApp;
   const es=document.documentElement.lang!=='en';
   const text=(a,b)=>es?a:b;
@@ -19,6 +19,7 @@ window.mountRoom360=function(parent){
     const node=document.createElement(tag);node.textContent=content;target.append(node);return node;
   };
   el('summary',text('Comparar dos suelos de mi proyecto · 360°','Compare two floors in my project · 360°')).style.cursor='pointer';
+  const fromVisit=typeof visitRoomId==='string'&&visitRoomId.length>0;
   let built=false;
   panel.ontoggle=()=>{
     if(!panel.open||built)return;
@@ -36,17 +37,32 @@ window.mountRoom360=function(parent){
       for(const [id,title] of values)box.add(new Option(title,id));
       return box;
     }
+    if(fromVisit&&!rooms.some(([id])=>id===visitRoomId)){
+      el('p',text('Esta zona no tiene vista 360° disponible.','No 360° view is available for this area.'));
+      return;
+    }
     const room=select(text('Estancia','Room'),rooms);
+    if(fromVisit)room.value=visitRoomId;
     const a=select(text('Suelo A','Floor A'),materials),b=select(text('Suelo B','Floor B'),materials);
     room.onchange=()=>{
       const current=app.project.rooms.find(r=>r.id===room.value)?.floorMaterialId;
       if(materials.some(([id])=>id===current))a.value=current;
+      if(fromVisit){a.value=materials.some(([id])=>id===current)?current:'';b.value='';return;}
       b.value=materials.find(([id])=>id==='mat_walnut'&&id!==a.value)?.[0]||materials.find(([id])=>id!==a.value)?.[0]||'';
     };room.onchange();
+    // A project finish missing from the viewer must not silently become the first option.
+    if(fromVisit){
+      const chosen=a.value;
+      a.add(new Option(text('Elegir suelo A','Choose floor A'),''),0);a.value=chosen;
+      b.add(new Option(text('Elegir alternativa','Choose alternative'),''),0);b.value='';
+    }
     const costs=el('div','');costs.dataset.floorCosts='';costs.role='status';
     const currency=new Intl.NumberFormat(es?'es-ES':'en-GB',{style:'currency',currency:'EUR'});
     function pricePreview(){
       costs.replaceChildren();
+      if(fromVisit&&(!a.value||!b.value||a.value===b.value)){
+        costs.textContent=text('Selecciona dos acabados distintos para comparar.','Choose two different finishes to compare.');return '';
+      }
       let quote;
       try{quote=window.FloorPlanBudgetUI?.compareFloorCosts(room.value,[a.value,b.value])}
       catch{quote=null}
@@ -66,6 +82,11 @@ window.mountRoom360=function(parent){
     pricePreview();
     const button=el('button',text('Generar vistas 360°','Generate 360° views'));
     button.className='btn primary';button.type='button';button.disabled=!room.value||materials.length<2;
+    const update=()=>{button.disabled=!room.value||materials.length<2||(fromVisit&&(!a.value||!b.value||a.value===b.value));};
+    if(fromVisit){
+      for(const field of [room,a,b])field.addEventListener('change',update);
+      update();
+    }
     const msg=el('p',text('Vista orientativa de la planta activa. Se conserva el proyecto.','Illustrative view of the active level. Your project stays unchanged.'));
     msg.role='status';
     const review=el('details','');
@@ -155,7 +176,7 @@ window.mountRoom360=function(parent){
       button.disabled=restore.disabled=true;
       msg.textContent=text('Preparando la comparación…','Preparing comparison…');
       try{await task()}catch(e){msg.textContent=e.message}
-      finally{restore.disabled=false;button.disabled=!room.value||materials.length<2}
+      finally{restore.disabled=false;update()}
     }
     button.onclick=()=>run(async()=>{
       const refs={room:room.value,ids:[a.value,b.value]};
@@ -191,4 +212,5 @@ window.mountRoom360=function(parent){
       });
     };
   };
+  if(fromVisit)panel.open=true;
 };

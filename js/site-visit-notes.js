@@ -151,21 +151,38 @@ window.RubikVisitNotes=function({
       d.replaceChildren(d.firstElementChild);
       const room=n.roomId&&app.project.rooms.find(r=>r.id===n.roomId);
       const material=room?.floorMaterialId&&app.project.materials?.find(m=>m.id===room.floorMaterialId);
-      let floor,budget,story;
+      let floor,budget,story,cost;
       try{if(room)floor=window.FloorPlanQuantities?.room(app.project,room)?.floor;}catch{}
-      try{budget=window.FloorPlanBudgetUI?.current?.();}catch{}
+      try{
+        budget=window.FloorPlanBudgetUI?.current?.();
+        if(room&&material&&budget?.saved)cost=window.FloorPlanBudgetUI?.visitFloorCost?.(room.id);
+      }catch{}
       try{story=app.storyTargets?.();}catch{}
       el(d,'p',room?t('Estancia vinculada','Linked room')+' · '+display(room.name):t('Zona sin vincular al plano','No linked room on plan'));
       el(d,'p',t('Suelo','Floor')+' · '+(material?.name?display(material.name):t('Sin material vinculado','No linked material')));
       el(d,'p',floor?.status==='measured'&&Number.isFinite(floor.areaM2)?
         t('Superficie del plano','Area on plan')+' · '+floor.areaM2+' m²':
         t('Superficie sin confirmar','Area unconfirmed'));
-      el(d,'p',budget?.saved?t('Presupuesto guardado para el proyecto. Sin precio vinculado a esta nota.','Saved project budget. No price linked to this note.'):
+      if(cost&&cost.materialId===material?.id&&Number.isFinite(cost.net)&&Number.isFinite(cost.unitPrice)){
+        const eur=new Intl.NumberFormat(t('es-ES','en-GB'),{style:'currency',currency:'EUR'});
+        el(d,'p',t('Suelo de la estancia · sin IVA','Room flooring · excl. VAT')+' · '+eur.format(cost.net)+' · '+eur.format(cost.unitPrice)+'/m² · '+cost.waste+t(' % merma','% waste'));
+        el(d,'small',t('Partida revisada en Presupuestar. No valora la intervención descrita en la nota.','Reviewed flooring item in Budget. Excludes the work described in the note.'));
+      }else el(d,'p',budget?.saved?t('Presupuesto guardado para el proyecto. Sin precio vinculado a esta nota.','Saved project budget. No price linked to this note.'):
         t('Sin presupuesto guardado disponible. Precio pendiente.','No saved budget available. Price pending.'));
+      const evolution=el(d,'p',t('Consultando el plan de obra…','Checking construction plan…'));
+      (async()=>{
+        try{
+          const snap=await window.FloorPlanConstructionContext?.snapshot();
+          if(!snap||snap.entry.id!==app.entryId||snap.recordError||snap.duplicate)throw Error();
+          const state=window.FloorPlanConstructionUI.planState(snap);
+          evolution.textContent=state.result==='match'?t('Plan de obra vigente. Ejecución sin acreditar por esta nota.','Current construction plan. Note does not prove execution.'):
+            state.result==='absent'?t('Sin plan de obra.','No construction plan.'):t('Plan por revisar.','Plan needs review.');
+        }catch{evolution.textContent=t('Plan de obra sin verificar.','Construction plan unverified.');}
+      })();
       const tools=el(d,'div',null,'sv-note-tools');
       const open=(label,fn)=>button(tools,label,()=>run(async()=>{await fresh();await fn();}));
       if(app.project.rooms.length||app.project.walls?.length){
-        if(window.FloorPlanMoodboardUI)open(t('Material board del proyecto','Project material board'),()=>window.FloorPlanMoodboardUI.open());
+        if(window.FloorPlanMoodboardUI)open(t('Material board del proyecto','Project material board'),()=>window.FloorPlanMoodboardUI.open({visitRoomId:room?.id}));
         if(window.RubikRenderFlow)open(t('Render · preparar vista para IA','Render · prepare view for AI'),
           ()=>window.RubikRenderFlow.open({origin:'visit',visitRoomId:room?.id}));
         if(!room)el(d,'p',t('Vistas generales. Elige la cámara en Render.','Project views. Choose a camera in Render.'));

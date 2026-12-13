@@ -178,6 +178,13 @@ test('SC · English keyboard search and Entregar catalogue open the same local r
   await p.locator('#workArea-deliver').click();await p.locator('#perlaCatToggle').click();
   await p.locator('#perlaCatalog [data-cat-id="site-visit"] .perla-cat-action').click();
   await p.locator('#svDownload').waitFor();assert.equal(await p.locator('#svTitle').innerText(),'Site visit report');
+  await close(p);
+  await p.locator('#perlaCatToggle').click();
+  await p.locator('[data-route=evolution-site-visit]').first().waitFor({state:'attached'});
+  await p.locator('[data-entrega-code="P4"] .perla-card-selector').first().click();
+  await p.locator('[data-perla-mirror=evolution-site-visit]:visible').first().click();
+  await p.locator('#svReport').waitFor();
+  assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanBudgetUI.summary())),before);
   await shot(p,'04-english');
 });
 test('SC · landscape phone, privacy defaults, attachment rejection and deletion',async t=>{
@@ -370,6 +377,11 @@ if(engine==='chromium')test('SC · visit opens Material board and real Render at
   await p.locator('#svSaveNote').click();
   await p.locator('.sv-note summary').click();
   await p.getByText('Material board del proyecto',{exact:true}).click();
+  const area=p.locator('#moodboardDialog [data-room-comparison] select');
+  await area.first().waitFor();
+  assert.equal(await area.first().inputValue(),id);
+  assert.equal(await area.nth(2).inputValue(),'');
+  assert.equal(await p.locator('#moodboardDialog [data-room-comparison] button.primary').first().isDisabled(),true);
   await p.locator('#moodboardClose').click();
   await p.getByText('Render · preparar vista para IA',{exact:true}).click();
   await p.waitForFunction(()=>RubikRenderFlow.state.selected&&!RubikRenderFlow.state.busy,null,{timeout:90000});
@@ -377,6 +389,32 @@ if(engine==='chromium')test('SC · visit opens Material board and real Render at
   assert.equal(result.origin,'visit');
   assert.equal(result.cards.find(c=>c.key===result.selected.key).roomId,id);
   assert.equal(result.output,'capture');
+  assert.equal(await p.locator('#renderFlowDialog [data-room-comparison] select').first().inputValue(),id);
   await p.locator('#renderFlowClose').click();
   await p.locator('.sv-note summary').waitFor();
+});
+test('SC · visit price uses the saved, reviewed project material only',async t=>{
+  const p=await open(t);
+  await p.locator('#welcomeExample').click();
+  const result=await p.evaluate(()=>{
+    const api=FloorPlanBudgetUI,B=FloorPlanBudget,room=FloorPlanApp.project.rooms.find(r=>r.id==='rom_living');
+    const before=api.visitFloorCost(room.id);
+    const {budget}=api.current(),items=budget.items;
+    const index=items.findIndex(i=>i.id==='floor:'+room.floorMaterialId);
+    items[index]=B.setManualPrice({...items[index],wastePercent:5},{unitPrice:30});
+    api.commit(budget);const pending=api.visitFloorCost(room.id);
+    items[index]=B.markReviewed(items[index],{reviewedAt:new Date().toISOString()});
+    api.commit(budget);
+    const saved=JSON.stringify(api.current().budget);
+    const reviewed=api.visitFloorCost(room.id),unknown=api.visitFloorCost('unknown');
+    return {before,pending,reviewed,unknown,source:room.floorMaterialId,status:FloorPlanQuantities.room(FloorPlanApp.project,room).floor.status,
+      unchanged:saved===JSON.stringify(api.current().budget)};
+  });
+  assert.equal(result.before,null);assert.equal(result.pending,null);assert.equal(result.unknown,null);
+  assert.ok(result.unchanged);
+  if(result.status==='measured'){
+    assert.equal(result.reviewed.materialId,result.source);
+    assert.equal(result.reviewed.unitPrice,30);
+    assert.equal(result.reviewed.net,Math.round(result.reviewed.area*1.05*30*100)/100);
+  }else assert.equal(result.reviewed,null);
 });

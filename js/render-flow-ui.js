@@ -157,7 +157,7 @@
    sel=pick(saved.request)||cards[0];
    if(opts.origin==='visit'){
     const match=opts.visitRoomId&&cards.find(c=>c.kind==='room'&&c.projectId===app.project.id&&c.roomId===opts.visitRoomId&&c.levelId===activeLevel());
-    if(match)sel=match;
+    if(match){sel=match;saved.visitRoomId=match.roomId;}
     else message=tx('Esta zona no tiene una cámara vinculada. Elige una vista del proyecto.','This area has no linked camera. Choose a project view.','');
    }
    if(saved.request&&!pick(saved.request))message=tx('Este tramo no tiene una vista asociada que se pueda comprobar: elige una vista.','This part has no view that can be verified: choose a view.','此片段没有可验证的视图：请选择视图。');
@@ -298,7 +298,7 @@
   const s2=step(2,tx('Ajusta el resultado','Adjust the result','调整结果'),dlg);
   radios(s2,'output',tx('Salida','Output','输出'),OUTPUTS(),output,k=>{output=k;draw();});
   if(previous360?.canReuse360?.())s2.append(previous360);
-  else window.mountRoom360?.(s2);
+  else window.mountRoom360?.(s2,saved?.visitRoomId);
   const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),s2,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
   const set=el('div',undefined,s2,'render-flow-settings');set.id='renderFlowSettings';

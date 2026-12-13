@@ -238,11 +238,22 @@
  function refresh(){if(!dialog.open)return;const keep=dialog.scrollTop;pendingImport=null;state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.scrollTop=keep;}
  // Preview the selected room alone. Never save a variant, edit the budget or use unreviewed tariffs.
  function compareFloorCosts(roomId,ids){
+  if(ids.length!==2)return null;
+  return floorCosts(roomId,ids);
+ }
+ // The visit reads only the installed design selection, never an inferred substitute.
+ function visitFloorCost(roomId){
+  const id=app.project.rooms.find(r=>r.id===roomId)?.floorMaterialId;
+  if(!id||!app.project.materials?.some(m=>m.id===id))return null;
+  const quote=floorCosts(roomId,[id]);
+  return quote?.status==='measured'&&quote.lines[0]?{...quote.lines[0],materialId:id,area:quote.area}:null;
+ }
+ function floorCosts(roomId,ids){
   const room=window.FloorPlanQuantities.room(app.project,roomId);
   const area=room.floor.areaM2;
   if(!room.counted||!Number.isFinite(area)||area<=0||room.floor.status==='unavailable')return null;
-  const result={area,status:room.floor.status,lines:[null,null],delta:null};
-  if(identityUnsafe()||ids.length!==2)return result;
+  const result={area,status:room.floor.status,lines:ids.map(()=>null),delta:null};
+  if(identityUnsafe())return result;
   const {budget,catalogError,savedBefore}=load();
   if(!savedBefore||catalogError||budget.subject.id!==app.project.id||budget.currency!=='EUR')return result;
   result.lines=ids.map(id=>{
@@ -257,5 +268,5 @@
   if(a&&b)result.delta=B.roundMoney(b.net-a.net);
   return result;
  }
- window.FloorPlanBudgetUI={open,summary,current,commit,refresh,compareFloorCosts,get budget(){return state?.budget||null;}};
+ window.FloorPlanBudgetUI={open,summary,current,commit,refresh,compareFloorCosts,visitFloorCost,get budget(){return state?.budget||null;}};
 })();
