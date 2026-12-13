@@ -19,7 +19,7 @@ const FAKE_HANDS = `window.Hands=class{constructor(){window.__fakeMade=(window._
  if(m==='hang')return new Promise((_,rej)=>{(window.__pending=window.__pending||[]).push(rej);});
  const lm=window.__fakeLm;if(this.cb)this.cb({multiHandLandmarks:lm?[lm]:[],multiHandedness:lm?[{score:.95}]:[]});}close(){window.__fakeClosed=(window.__fakeClosed||0)+1;return Promise.resolve();}};`;
 
-async function boot(vp, { camera = 'granted', delay = 0, model = null, modelDelay = 0, threeGate = false, noWebGL = false } = {}) {
+async function boot(vp, { camera = 'granted', delay = 0, model = null, modelGate = false, threeGate = false, noWebGL = false } = {}) {
   const ctx = await env.browser.newContext({ viewport: { width: vp.width, height: vp.height }, ...(vp.reduced ? { reducedMotion: 'reduce' } : {}), ...(vp.touch ? { isMobile: true, hasTouch: true } : {}), ...(REC && vp.rec ? { recordVideo: { dir: REC, size: { width: vp.width, height: vp.height } } } : {}) });
   await ctx.addInitScript(([cam, delay, model, noWebGL]) => {
     if (!model) window.__glNoModel = true; window.__gum = 0; window.__glTracks = [];
@@ -37,12 +37,14 @@ async function boot(vp, { camera = 'granted', delay = 0, model = null, modelDela
   // El visor 3D (módulo de three.js) llega tarde: se retiene hasta que la prueba lo libera (release), así la presentación se
   // abre SIEMPRE antes de que exista window.View3D, como en la máquina de Codex.
   let release = () => { }; if (threeGate) { const gate = new Promise(r => { release = r; }); await ctx.route('**/three.module.js', async r => { await gate; await r.continue(); }); }
-  if (model) await ctx.route(HANDS_URL, async r => { if (modelDelay) await new Promise(res => setTimeout(res, modelDelay)); await r.fulfill({ contentType: 'application/javascript', body: FAKE_HANDS }); });
+  let releaseModel;
+  const pendingModel = modelGate && new Promise(resolve => { releaseModel = resolve; });
+  if (model) await ctx.route(HANDS_URL, async r => { if (pendingModel) await pendingModel; await r.fulfill({ contentType: 'application/javascript', body: FAKE_HANDS }); });
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
   // Con el 3D retenido, el evento «load» puede esperar al módulo: basta con el DOM y, después, con el editor listo.
   await page.goto(env.base + '?gesture-lab=1', threeGate ? { waitUntil: 'domcontentloaded' } : undefined); await page.waitForFunction(() => document.documentElement.dataset.editorReady === 'true' && !!window.RubikGestureLab);
   if (await page.locator('#welcomeDialog').evaluate(d => d.open).catch(() => false)) await page.keyboard.press('Escape');
-  return { ctx, page, errors, release };
+  return { ctx, page, errors, release, releaseModel };
 }
 const pause = (p, ms = 900) => REC ? p.waitForTimeout(ms) : null;
 test('Entregar · P11 visible y abre desde la URL normal sin activar la cámara', { timeout: 120000 }, async t => {
@@ -317,10 +319,16 @@ test('cámara · modelo de manos: los gestos llegan por la cámara; «Apagar» c
 
 test('cámara · salir mientras carga el modelo: nada se reactiva; permiso denegado: el recorrido sigue sin cámara', { timeout: 240000 }, async () => {
   {
-    const { ctx, page, errors } = await boot({ width: 1280, height: 800 }, { model: 'fake', modelDelay: 2000 });
+    const { ctx, page, errors, releaseModel } = await boot({ width: 1280, height: 800 }, { model: 'fake', modelGate: true });
     await page.evaluate(() => RubikGestureLab.open({ origin: 'P11' }));
-    await page.click('#glCam'); await page.waitForFunction(() => window.__glTracks.length === 1); assert.equal(await lab(page, 'camera').then(c => c.state), 'starting');
-    await page.click('#glBack'); await closed(page); await page.waitForTimeout(3000);
+    // Retener la respuesta hasta salir, incluso si el navegador tarda en procesar el clic.
+    try {
+      await Promise.all([page.waitForRequest(HANDS_URL), page.click('#glCam')]);
+      assert.equal(await lab(page, 'camera').then(c => c.state), 'starting');
+      assert.deepEqual(await tracks(page), ['live']);
+      await page.click('#glBack'); await closed(page);
+    } finally { releaseModel(); }
+    await page.waitForFunction(() => window.Hands && RubikGestureLab.log.some(e => e.type === 'camera-abort' && e.at === 'model'));
     const cam = await lab(page, 'camera'); assert.equal(cam.state, 'off'); assert.equal(cam.handsCreated, 0, 'el modelo cargado tarde no se instancia'); assert.equal(cam.running, false);
     assert.deepEqual(await tracks(page), ['ended']); assert.ok((await lab(page, 'log')).some(e => e.type === 'camera-abort' && e.at === 'model'));
     assert.deepEqual(errors, []); await ctx.close();
