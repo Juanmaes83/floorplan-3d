@@ -14,12 +14,16 @@ from check_blender import HERE, child
 from pilot_files import reviewed
 
 
-def run(inputs, blender, parent):
-    reviewed(inputs)
+def run(inputs, blender, parent, room=None):
+    if not room:
+        reviewed(inputs)
     folder = Path(tempfile.mkdtemp(prefix="p12-recovery-", dir=parent))
     print("New private test directory:", folder.name)
     cmd = [sys.executable, "-B", HERE/"servicio.py", inputs, folder,
            "--port", "0", "--blender", blender]
+
+    if room:
+        cmd.extend(['--room',room])
 
     def connect(proc):
         url = proc.stdout.readline().decode().strip()
@@ -40,7 +44,7 @@ def run(inputs, blender, parent):
         try:
             request = connect(service)
             request("/generate", "POST")
-            for _ in range(12):
+            for _ in range(40 if room else 12):
                 worker = child(service.pid, "python.exe")
                 if worker and child(worker, "blender.exe"):
                     break
@@ -73,8 +77,8 @@ def run(inputs, blender, parent):
                     raise TimeoutError("Check private attempt before retrying")
                 time.sleep(2)
             assert json.loads(request("/status"))["state"] == "done"
-            report = json.loads((attempt/"job.json").read_text())
-            assert report["state"] == "done"
+            report = json.loads(((attempt/"delivery" if room else attempt)/"job.json").read_text())
+            assert report["state"] == ("verified" if room else "done")
             request("/generate", "POST")
             assert list(folder.glob("attempt-*")) == [attempt]
             try:
@@ -95,6 +99,6 @@ def run(inputs, blender, parent):
 
 
 if __name__ == "__main__":
-    if sys.platform != "win32" or len(sys.argv)!=4:
-        sys.exit("Windows only: check_recovery.py INPUTS BLENDER_EXE PRIVATE_PARENT")
-    run(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    if sys.platform != "win32" or len(sys.argv) not in (4,5):
+        sys.exit("Windows only: check_recovery.py INPUTS BLENDER_EXE PRIVATE_PARENT [ROOM]")
+    run(*(Path(arg).resolve() for arg in sys.argv[1:4]),room=sys.argv[4] if len(sys.argv)==5 else None)
