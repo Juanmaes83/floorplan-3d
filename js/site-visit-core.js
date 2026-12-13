@@ -1,0 +1,79 @@
+/* SC-01/02 · A site visit belongs to one library entry and one floor.
+   It is never a geometry writer or a source of automatically priced quantities. */
+(function(root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.RubikSiteVisitCore = api;
+})(globalThis, function() {
+  'use strict';
+  const fields = ['openingWidth','openingHeight','reveal','width','height','depth'];
+  const sources = ['manual','sketch','photo'];
+  function check(condition, code) { if (!condition) throw Error(code); }
+  function parseCm(value) {
+    const raw = String(value ?? '').trim();
+    if (!raw) return null;
+    check(/^\d{1,5}(?:[.,]\d{1,2})?$/.test(raw), 'measure');
+    const [whole, fraction=''] = raw.split(/[.,]/);
+    const hundredths = Number(whole)*100 + Number(fraction.padEnd(2,'0'));
+    check(hundredths>0, 'measure');
+    return {raw, unit:'cm', mm:hundredths/10};
+  }
+  function scope(entryId, projectId) {
+    check([entryId,projectId].every(v=>typeof v==='string' && v.length>0), 'identity');
+    return JSON.stringify([entryId, projectId]);
+  }
+  function read(record, key) {
+    if (record === undefined) return {version:1,key,sequence:0,items:[]};
+    check(record?.version===1 && record.key===key && Number.isSafeInteger(record.sequence)
+      && record.sequence>0 && Array.isArray(record.items) && record.items.length>0, 'invalid');
+    const seen = new Set();
+    for (const item of record.items) {
+      check(item?.id && !seen.has(item.id) && item.revision && item.room && item.date && item.author && item.files && item.values && Array.isArray(item.history), 'invalid');
+      seen.add(item.id);
+      for (const name of fields) {
+        const f = item.values[name];
+        if (item.noOpening && fields.indexOf(name)<3) check(f?.status==='na', 'invalid');
+        else if (f?.status==='pending') check(f.raw==='' && f.mm===undefined, 'invalid');
+        else check(['entered','verified'].includes(f?.status) && f.unit==='cm'
+          && parseCm(f.raw)?.mm===f.mm && sources.includes(f.source) && f.by && f.at
+          && (f.source==='manual' || (f.evidenceId && f.evidenceId===item.files[f.source]?.id)), 'invalid');
+      }
+    }
+    return record;
+  }
+  function state(item, revision) {
+    if (item.revision!==revision) return 'stale';
+    return fields.every(name=>['na','verified'].includes(item.values[name].status)) ? 'verified' : 'draft';
+  }
+  // Corrections of confirmed values must be attributable and cannot silently inherit approval.
+  function save(record, form, revision, now) {
+    const old = record.items.find(item=>item.id===form.id);
+    const author = form.author.trim(), room = form.room.trim();
+    check(form.id && revision && room && form.date && author, 'required');
+    check(/^\d{4}-\d{2}-\d{2}$/.test(form.date) && Number.isFinite(Date.parse(form.date))
+      && new Date(form.date).toISOString().slice(0,10)===form.date,'date');
+    const values = {};
+    let correction = !!old && (old.revision!==revision || old.room!==room || old.date!==form.date || old.noOpening!==form.noOpening);
+    for (const [i,name] of fields.entries()) {
+      const field = form.values[name], before = old?.values[name];
+      const na = i<3 && form.noOpening;
+      const measure = na ? null : parseCm(field.raw);
+      if (measure) check(sources.includes(field.source) && (field.source==='manual' || form.files[field.source]), 'source');
+      const same = old && before.raw===measure?.raw && before.source===field.source &&
+        old.revision===revision && old.room===room && old.date===form.date &&
+        (field.source==='manual' || old.files[field.source]?.id===form.files[field.source]?.id);
+      if (before?.status==='verified' && (!same || !field.checked)) correction=true;
+      values[name] = na ? {status:'na'} : !measure ? {raw:'', status:'pending'} :
+        same && before.status==='verified' && field.checked ? before :
+        {...measure,source:field.source, evidenceId:form.files[field.source]?.id, status:field.checked?'verified':'entered', by:author, at:now};
+    }
+    check(!correction || form.reason.trim(), 'reason');
+    const history = old ? [...old.history, {at:old.at, by:old.author, room:old.room, date:old.date,
+      revision:old.revision, values:old.values, reason:form.reason.trim(), changedBy:author, changedAt:now}] : [];
+    const item = {id:form.id, room, author, date:form.date, notes:form.notes.trim(),
+      files:form.files, noOpening:!!form.noOpening, revision, values, history, at:now};
+    return {...record, sequence:record.sequence+1, current:item.id,
+      items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
+  }
+  return {fields, sources, parseCm, scope, read, save, state};
+});

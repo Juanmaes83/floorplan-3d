@@ -1,0 +1,82 @@
+/* Site visit · use Perla's accessible controls and keep the modal above the editor. */
+dialog#siteVisitDialog {
+  width:min(744px,94vw); max-width:none; max-height:92dvh; padding:0; border:1px solid var(--line);
+  border-radius:18px; background:var(--surface-sunken);color:var(--ink);box-shadow:var(--shadow);
+  font:15px/1.45 var(--font-sans); overflow:hidden; margin:auto; overflow-wrap:anywhere;
+}
+#siteVisitDialog[open]{display:flex;flex-direction:column}
+#siteVisitDialog::backdrop{background:rgba(25,34,37,.45)}
+.sv :where(*, *::before,*::after){box-sizing:border-box;min-width:0}
+.sv .sv-head,.sv .sv-foot,.sv-context,.sv-media,.sv button.sv-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sv .sv-head,.sv .sv-foot{background:white;padding:16px 24px;flex-shrink:0}
+.sv .sv-head{border-bottom:1px solid var(--line)}
+.sv .sv-head button,.sv .sv-state{flex-shrink:0;white-space:nowrap}
+.sv .sv-foot{border-top:1px solid var(--line)}
+.sv .sv-foot:empty,.sv-notice:empty,.sv [hidden]{display:none}
+.sv .sv-body{overflow:auto;overscroll-behavior:contain;padding:22px 24px;min-height:0}
+.sv h2,.sv h3,.sv p{margin:0;line-height:1.35}
+.sv h2{font-size:23px;letter-spacing:-.02em}
+.sv h3{font-size:18px}
+.sv .sv-kicker{font-size:11px;letter-spacing:.13em;color:var(--action);font-weight:750;margin-bottom:4px}
+.sv p,.sv small,.sv-context{color:var(--ink-muted);font-size:14px}
+.sv small{display:block;font-weight:400;margin-top:3px}
+.sv .sv-intro,.sv-context strong{font-size:17px;font-weight:600;color:var(--ink)}
+.sv .sv-card,.sv fieldset{margin:0;min-inline-size:0}
+.sv .sv-card{padding:18px;background:white;border-radius:13px;border:1px solid var(--line);display:grid;gap:12px;margin:12px 0}
+.sv .sv-details,.sv .sv-tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sv fieldset{border:0;padding:0}
+.sv legend{font-weight:700;font-size:16px;padding:0;color:var(--action)}
+.sv .sv-line{display:grid;align-items:end;grid-template-columns:1fr 1.2fr 1fr;gap:12px;margin:7px 0}
+.sv .sv-field,.sv .sv-check{margin:0;padding:0;min-height:0;color:var(--ink);font-weight:550;font-size:13px}
+.sv .sv-field{display:grid;gap:5px}
+.sv .sv-check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.sv .sv-check input{width:19px;height:19px;margin:0;accent-color:var(--select);flex-shrink:0}
+.sv button,.sv .sv-field input,.sv select{padding:9px 13px;border-radius:9px;min-height:44px;border:1px solid var(--line-strong);font:inherit;background:white;color:var(--ink)}
+.sv .sv-field input,.sv select{width:100%;font-size:16px;font-weight:400}
+.sv button{cursor:pointer;font-weight:600;white-space:normal}
+.sv button:hover{background:var(--surface-hover)}
+.sv button.sv-main{color:white;background:#783b4b;border-color:#783b4b}
+.sv button.sv-main:hover{background:#622b3a}
+.sv button:disabled{opacity:.55;cursor:not-allowed}
+.sv .sv-card>button{justify-self:start}
+.sv button.sv-row{width:100%;text-align:left;padding:14px}
+.sv button.sv-subtle,.sv a{color:var(--action);border:0;background:transparent;font-size:14px;text-decoration:underline}
+.sv .sv-state{background:var(--warn-soft);color:var(--warn);padding:5px 10px;border-radius:7px;font-size:13px}
+.sv [data-state=verified] .sv-state,.sv .sv-notice{background:var(--action-soft);color:var(--action)}
+.sv .sv-notice{flex-shrink:0;padding:9px 24px;font-size:14px}
+.sv .sv-error{background:var(--danger-soft);color:var(--danger)}
+.sv .sv-alert{background:var(--warn-soft);color:var(--warn);padding:12px;border-radius:8px;margin:10px 0}
+.sv .sv-help{font-size:13px;margin-top:14px}
+.sv .sv-data{display:grid;grid-template-columns:1.25fr .75fr 1.4fr;gap:8px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.sv .sv-tray button,.sv audio,.sv img{width:100%}
+.sv .sv-tray{text-align:center}
+.sv img{display:block;height:120px;object-fit:contain;margin:8px 0}
+.sv .sv-media img{width:40%}
+.sv summary{cursor:pointer;color:var(--action)}
+#siteVisitDialog #assistantAccess{position:static!important;flex:0 0 auto;margin:0!important;padding:4px 14px!important;align-self:stretch}
+#siteVisitDialog .sv-line{height:auto;min-height:0}
+#siteVisitDialog .sv-line label{margin:0}
+#siteVisitDialog .sv-body form{margin:0}
+@media(max-width:620px){
+  dialog#siteVisitDialog{width:100vw;margin:auto auto 0;border-radius:16px 16px 0 0;max-height:96dvh}
+  .sv .sv-head,.sv .sv-foot,.sv .sv-body{padding:12px 14px}
+  .sv .sv-foot{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .sv h2{font-size:20px}
+  .sv .sv-card{padding:13px}
+  .sv .sv-details,.sv .sv-tray{grid-template-columns:1fr}
+  .sv .sv-line{grid-template-columns:1fr 1.22fr;gap:2px 10px;border-bottom:1px solid var(--line)}
+  .sv .sv-line .sv-check{grid-column:span 2}
+  .sv .sv-context{align-items:flex-start;flex-direction:column;gap:2px}
+  .sv .sv-data{grid-template-columns:1fr auto}
+  .sv .sv-data span:last-child{grid-column:span 2;color:var(--ink-muted)}
+  .sv .sv-tray img{height:150px}
+}
+@media(max-width:410px){
+  .sv button.sv-row{flex-direction:column;align-items:flex-start;gap:7px}
+  .sv .sv-foot{gap:7px}
+  .sv .sv-foot button{padding-inline:10px}
+}
+@media(max-height:460px){
+  .sv .sv-head,.sv .sv-foot{padding:5px 12px}
+  .sv .sv-head .sv-kicker{display:none}
+}

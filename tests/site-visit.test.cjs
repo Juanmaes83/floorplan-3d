@@ -1,0 +1,52 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const C=require('../js/site-visit-core.js'),guide=require('../js/guide-core.js');
+const key=C.scope('entry','floor');
+const sample=()=>({id:'f',room:'Cocina',date:'2026-01-19',author:'QA',files:{},notes:'',reason:'',noOpening:false,
+  values:Object.fromEntries(C.fields.map(name=>[name,{raw:'13,5',checked:true,source:'manual'}]))});
+const store=(form,record=C.read(undefined,key),rev='a')=>C.save(record,form,rev,'2026-01-19T13:00:00Z');
+test('SC · search keeps the physical survey distinct from virtual visits',()=>{
+  for(const s of ['visita de obra','radiador','site visit report','radiators'])assert.equal(guide.resolve(s)[0].id,'siteVisit');
+  assert.ok(!guide.resolve('visita 3D').some(i=>i.id==='siteVisit'));
+});
+test('SC · records, drafts and project identities are independent',()=>{
+  assert.notEqual(C.scope('a|b','c'),C.scope('a','b|c'));
+  const r=store(sample()),copy=structuredClone(r),next=store({...sample(),id:'g'},r);
+  assert.deepEqual(copy,r);assert.equal(next.items.length,2);
+  assert.throws(()=>C.read(next,'another'));assert.throws(()=>C.read({...next,version:99},key));
+  assert.equal(C.read(next,key).current,'g');
+  assert.equal(C.state(next.items[0],'a'),'verified');assert.equal(C.state(next.items[0],'b'),'stale');
+});
+test('SC · decimal comma, unit and missing values',()=>{
+  assert.deepEqual(C.parseCm('13,5'),{raw:'13,5',unit:'cm',mm:135});
+  assert.equal(C.parseCm('0.01').mm,0.1);
+  assert.equal(C.parseCm(''),null);
+  for(const x of ['0','00,00','-2','1e3','1.2.3','2 cm','0.001','—'])assert.throws(()=>C.parseCm(x));
+  const f=sample();f.values.depth.raw='';
+  const item=store(f).items[0];assert.equal(C.state(item,'a'),'draft');
+  assert.deepEqual(item.values.depth,{raw:'',status:'pending'});
+  f.noOpening=true;assert.equal(store(f).items[0].values.reveal.status,'na');
+});
+test('SC · revalidation requires a reason and keeps the previous source',()=>{
+  const f=sample(),r=store(f);
+  f.values.width.raw='14';f.values.width.checked=false;
+  assert.throws(()=>store(f,r),/reason/);
+  f.reason='Rectificación';const after=store(f,r).items[0];
+  assert.equal(after.history[0].values.width.raw,'13,5');assert.equal(after.history[0].reason,f.reason);
+  assert.equal(after.values.width.status,'entered');
+  f.values.width.source='sketch';assert.throws(()=>store(f,r),/source/);
+  f.files.sketch={id:'a'};
+  const evidence=store(f,r);
+  assert.equal(C.read(evidence,key).items[0].values.width.source,'sketch');
+  assert.equal(evidence.items[0].values.width.evidenceId,'a');
+  evidence.items[0].files.sketch={id:'b'};
+  assert.throws(()=>C.read(evidence,key),/invalid/);
+});
+test('SC · rejects invalid dates, ambiguous records and unverified replacements',()=>{
+  assert.throws(()=>store({...sample(),date:'2026-02-31'}),/date/);
+  assert.throws(()=>store({...sample(),author:' '}),/required/);
+  const r=store(sample());assert.throws(()=>store(sample(),r,'b'),/reason/);
+  const bad=structuredClone(r);bad.items[0].values.width.mm=0;
+  assert.throws(()=>C.read(bad,key),/invalid/);
+});

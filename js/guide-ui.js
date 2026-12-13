@@ -22,7 +22,7 @@
   architecture:['Sube el plano (PDF, imagen, DXF o IFC), comprueba la escala y entrega a tu cliente una vivienda editable en 2D y 3D.','Upload the plan (PDF, image, DXF or IFC), check its scale and give your client an editable home in 2D and 3D.','上传平面图（PDF、图片、DXF 或 IFC），检查比例，并向客户交付可编辑的 2D 和 3D 住宅。'],
   'real-estate':['Convierte el plano del inmueble en una vivienda amueblada que el comprador puede recorrer en 3D, con tu marca.','Turn the property plan into a furnished home the buyer can walk through in 3D, with your brand.','将房源平面图变成买家可在 3D 中浏览的带家具住宅，并附上你的品牌。'],
   developer:['Prepara cada tipología, también de dos plantas, y preséntala con la misma identidad de marca.','Prepare each unit type, two-storey ones included, and present it with the same brand identity.','准备每种户型（包括两层），并以统一的品牌形象展示。'],
-  renovation:['Parte del plano actual, ajusta estancias y huecos y enseña al cliente la propuesta en 3D.','Start from the current plan, adjust rooms and openings and show the client the proposal in 3D.','从现有平面图开始，调整房间和门窗，并在 3D 中向客户展示方案。'],
+  renovation:['Registra radiadores con fotos y medidas, incluso sin plano. Con el plano podrás comparar la reforma en 3D.','Record radiators with photos and measurements, even without a plan. With a plan you can compare proposals in 3D.','从现有平面图开始，调整房间和门窗，并在 3D 中向客户展示方案。'],
   interior:['Amuebla, elige acabados y presenta cada ambiente en 3D a tu cliente.','Furnish, choose finishes and present each room in 3D to your client.','布置家具、选择饰面，并在 3D 中向客户展示每个空间。'],
   construction:['Mide y presupuesta, organiza el plan de obra con su Gantt y enseña al cliente la evolución prevista en 3D.','Measure and budget, organise the works plan with its Gantt chart and show the client the planned evolution in 3D.','计量与预算，用甘特图编排施工计划，并以 3D 向客户展示计划中的施工进展。']
  };
@@ -254,7 +254,11 @@
    el('figcaption',tx('Ilustración','Illustration','插画'),fig);
    const text=el('div',undefined,purpose,'welcome-audience-purpose-text');
    el('p',label(audiencePurpose[audience]),text);const row=el('div',undefined,text,'welcome-audience-actions');
-   btn('welcomeAudienceStart',tx('Empezar: subir un plano','Start: upload a plan','开始：上传平面图'),()=>document.getElementById('welcomeUpload').click(),row,true);
+   if(audience==='renovation'){
+    const visit=btn('welcomeVisit',tx('Iniciar visita de obra','Start site visit','开始现场勘查'),()=>window.RubikSiteVisit.open(),row,true);
+    window.RubikSiteVisit.label(visit);
+   }
+   btn('welcomeAudienceStart',tx('Empezar: subir un plano','Start: upload a plan','开始：上传平面图'),()=>document.getElementById('welcomeUpload').click(),row,audience!=='renovation');
    // §2 · «Hablar con el Asesor» junto al retrato: abre el Asesor (demo simulada) con esta profesión ya elegida.
    // No inicia ninguna conversación: allí empieza solo si la persona pulsa «Iniciar conversación». La consulta guiada sigue en su entrada.
    const advisorUrl='asesor/?perfil='+encodeURIComponent(audience)+'&desde=home';
@@ -363,6 +367,7 @@
    const head=el('button',undefined,card,'solutions-head');head.type='button';head.setAttribute('aria-expanded','false');const body=el('div',undefined,card,'solutions-body');body.id='solutionsBody-'+id;head.setAttribute('aria-controls',body.id);
    icon(ic,head,'icon card-icon');const t=el('span',undefined,head,'solutions-head-text');el('strong',label(audiences.find(a=>a[0]===id)[1]),t);el('span',label(problem),t);
    const inner=el('div',undefined,body,'solutions-inner');el('p',tx('Entregas a tu cliente','What your client receives','客户收到'),inner,'solutions-label');const ul=el('ul',undefined,inner);for(const g of gives)el('li',label(deliver[g]),ul);
+   if(id==='renovation')btn('welcomeSolutionVisit',label(G.actions.siteVisit.title),()=>window.RubikSiteVisit.open(),inner).classList.add('guide-link');
    // One state for what is seen and what is announced: open = pinned (click, tap, keyboard) or mouse over it.
    let pinned=false,hovered=false;const sync=()=>{const open=pinned||hovered;head.setAttribute('aria-expanded',String(open));card.classList.toggle('open',open);};
    card._pin=v=>{pinned=v;sync();};
@@ -377,6 +382,7 @@
    renovation:[[['Plano actual','Current plan','现状平面图'],['Súbelo y calíbralo.','Upload and calibrate it.','上传并校准。'],()=>document.getElementById('welcomeUpload').click()],[['Alternativas','Alternatives','方案'],['Una variante sin tocar el original.','A variant without touching the original.','不改动原方案的变体。'],()=>{closeWelcome();document.getElementById('projectsBtn')?.click();}],[['Mediciones y presupuesto','Quantities and budget','工程量与预算'],['Partidas medidas; precios que revisas tú.','Measured items; prices you review.','已计量条目，价格由你审核。'],()=>safe(()=>exampleThen('budget'))],[['Compara','Compare','比较'],['Original frente a variante (T2).','Original against variant (T2).','原方案与变体（T2）。'],()=>openDeliver('T2')],[['Presenta la reforma','Present the renovation','展示改造'],['En 3D, por estancias (P1).','In 3D, by room (P1).','按房间 3D 展示（P1）。'],()=>openDeliver('P1')]],
    interior:[[['Amuebla y elige acabados','Furnish and choose finishes','布置家具与饰面'],['Materiales y mobiliario reales.','Real materials and furniture.','真实材料与家具。'],()=>document.getElementById('welcomeExample').click()],[['Material board','Material board','材料板'],['Acabados y mobiliario en una imagen (P5).','Finishes and furniture in one image (P5).','饰面与家具汇总（P5）。'],()=>openDeliver('P5')],[['Imágenes','Images','图像'],['Vistas y Render IA orientativo (P2).','Views and indicative AI render (P2).','视图与参考 AI 渲染（P2）。'],()=>openDeliver('P2')],[['Presentación','Presentation','展示'],['Cada ambiente, guiado (P1).','Each room, guided (P1).','逐个空间引导（P1）。'],()=>openDeliver('P1')],[['Visita 3D','3D visit','3D 参观'],['Tu cliente recorre el proyecto.','Your client walks through it.','客户漫游项目。'],()=>safe(walkExample)]],
    construction:[[['Mediciones y presupuesto','Quantities and budget','工程量与预算'],['Partidas medidas sobre el proyecto (S1).','Items measured on the project (S1).','基于项目计量的条目（S1）。'],()=>safe(()=>exampleThen('budget'))],[['Plan de obra','Works plan','施工计划'],['Tareas, fechas y dependencias.','Tasks, dates and dependencies.','任务、日期与依赖。'],()=>safe(()=>exampleThen('budget',()=>window.FloorPlanConstructionPlanUI?.open?.()))],[['Gantt','Gantt','甘特图'],['La obra, día a día.','The works, day by day.','逐日施工。'],()=>safe(()=>exampleThen('budget',()=>window.FloorPlanConstructionPlanUI?.open?.()))],[['Obra prevista en 3D','Planned works in 3D','3D 计划施工'],['La vivienda se construye según el plan. Datos de ejemplo.','The home is built following the plan. Example data.','住宅按计划建造。示例数据。'],()=>{location.href='evolucion/?demo=obra';}],[['Entrega de obra','Works handover','施工交付'],['Vídeo MP4 y presentación HTML (P4).','MP4 video and HTML presentation (P4).','MP4 视频与 HTML 演示（P4）。'],()=>openDeliver('P4')]]};
+  PATH.renovation.unshift([G.actions.siteVisit.title,G.actions.siteVisit.description,()=>window.RubikSiteVisit.open()]);
   const pathList=el('ol',undefined,guideCol,'welcome-work-path');pathList.hidden=true;
   function renderPath(){const steps=PATH[audience],who=audiences.find(x=>x[0]===audience);phases.hidden=!!steps;pathList.hidden=!steps;pathList.replaceChildren();
    guideLead.textContent=steps?tx('Recorrido para ','Path for ','路径：')+label(who[1])+' · '+tx('cada paso abre su destino real.','each step opens its real destination.','每一步都打开真实位置。'):tx('Las fases de cualquier proyecto. Elige tu profesión para ver tu recorrido.','The phases of any project. Choose your profession to see your path.','任何项目的阶段。选择你的职业以查看你的路径。');
@@ -552,6 +558,7 @@
  function setGoal(goal,{targetType,targetRoomId}={}){const s=state();s.goal=goal;s.manualTask=false;delete s.targetType;delete s.targetRoomId;if(targetType)s.targetType=targetType;if(targetRoomId)s.targetRoomId=targetRoomId;s.closed=false;const p=progress();s.current=(p.pending[0]||p.current).id;store();render();announce(tx('Objetivo actualizado. Las tareas se adaptan a lo que quieres conseguir.','Goal updated. Tasks adapt to what you want to achieve.','目标已更新。任务会根据目标调整。'));}
  function openGoal(){goalDialog.replaceChildren();heading(goalDialog,tx('Elige tu objetivo','Choose your goal','选择目标'));el('p',tx('Puedes cambiarlo en cualquier momento. Las tareas necesarias se adaptan y conservamos los resultados comprobables.','You can change it at any time. Required tasks adapt and verified results are retained.','可以随时更改。必要任务会调整，已验证结果会保留。'),goalDialog);const l=el('label',tx('Quiero…','I want to…','我想…'),goalDialog),sel=el('select',undefined,l);sel.id='guideGoalSelect';for(const [id,title]of Object.entries(G.goals)){const o=el('option',label(title),sel);o.value=id;}sel.value=state().goal;btn('guideGoalApply',tx('Aplicar objetivo','Apply goal','应用目标'),()=>{setGoal(sel.value);goalDialog.close();},goalDialog,true);show(goalDialog);}
  async function execute(a,fromWelcome=false){
+  if(a.id==='siteVisit')return window.RubikSiteVisit.open();
   if(a.id==='upload')return beginUpload();if(a.id==='blank')return createOwn('create');if(a.id==='example')return example();
   if(fromWelcome)closeWelcome();
   if(a.id==='joinScan')return window.FloorPlanUpload?.pickJoin();

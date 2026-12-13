@@ -2978,8 +2978,14 @@ if(libraryError)toast(L3('No se pudo abrir la colección local: ','The local col
  else if(n)toast(say3(`已将 ${n} 个共用标识的本地项目分离：每个项目现在拥有自己的预算副本。`,`${n} local project(s) that shared an identity are now independent: each keeps its own copy of the budget.`,`${n} proyecto(s) local(es) que compartían identidad ya son independientes: cada uno conserva su propia copia del presupuesto.`),9000);}
 if(loadedProject.message)toast(loadedProject.message,6000);
 function switchProject(next){window.FloorPlanTerritorySession?.clear();window.FloorPlanPresentation?.invalidate();project=next;++importSequence;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;window.FloorPlanBuildingUI?.entryChanged();refreshProject();renderAll();fitView();window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project?.id||null}}));}
+function removeSiteVisitFiles(id){
+  window.RubikSiteVisitStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de los adjuntos locales de la visita.','Could not confirm removal of local visit files.','无法确认本地附件已删除。'),9000));
+}
 function confirmRemoveProject(id){const e=library.list().find(x=>x.id===id),variants=e.variantOf?0:library.group(id).length-1;
-  return confirm(variants?`¿Eliminar el proyecto local «${e.name}»? Sus ${variants} variante(s) se conservarán como proyectos independientes. Esta acción no se puede deshacer.`:'¿Eliminar este proyecto local? Esta acción no se puede deshacer.');}
+  const warning=L3('También se borrarán sus fichas de visita y adjuntos locales. Esta acción no se puede deshacer.','Local visit records and attachments will also be removed. This cannot be undone.','相关现场记录和附件也将被删除。此操作无法撤销。');
+  const prompt=L3('¿Eliminar el proyecto local «'+nm(e.name)+'»?','Delete local project “'+nm(e.name)+'”?','删除本地项目？');
+  const keep=variants?L3('Se conservarán sus variantes como proyectos independientes.','Variants will be kept as separate projects.','变体将独立保留。'):'';
+  return confirm([prompt,keep,warning].filter(Boolean).join(' '));}
 function listProjects(){
   const list=$('#projectList');list.replaceChildren();const names=Object.fromEntries(library.list().map(e=>[e.id,e.name]));
   for(const e of library.list()){const option=document.createElement('option');option.value=e.id;option.textContent=(e.variantOf?`${nm(e.name)} — ${L3('variante de «'+nm(names[e.variantOf])+'»','variant of "'+nm(names[e.variantOf])+'"','「'+nm(names[e.variantOf])+'」的变体')}`:nm(e.name))+(e.kind==='building'?` — ${L3(`edificio, ${e.levels} plantas`,`building, ${e.levels} levels`,`建筑，${e.levels} 层`)}`:'');list.append(option);}
@@ -2999,7 +3005,7 @@ for(const [button,action]of [['Open','open'],['Create','create'],['Rename','rena
       switchProject(action==='create'?library.create(name):action==='duplicate'?library.duplicate(id,name):action==='rename'?library.rename(id,name):library[action](id));
       listProjects();$('#projectError').textContent='';
       if(action==='open')$('#projectsDialog').close();
-      if(action==='remove')window.FloorPlanTraceUI?.cleanup();
+      if(action==='remove'){removeSiteVisitFiles(id);window.FloorPlanTraceUI?.cleanup();}
     }catch(e){$('#projectError').textContent=e.message;}
   };
 }
@@ -3058,8 +3064,8 @@ function renderVariants(){
     if(g.variantOf&&window.FloorPlanVariantsCompare){const cmp=document.createElement('button');cmp.className='btn';cmp.dataset.action='compare';cmp.textContent='Comparar con el original';
       cmp.onclick=()=>persistence.openComparison('comparar/?'+FloorPlanVariantsCompare.handoff({beforeId:group[0].id,afterId:g.id})+'&anchor='+encodeURIComponent(library.activeId()));actions.append(cmp);}
     if(g.variantOf){const del=document.createElement('button');del.className='btn danger';del.dataset.action='remove';del.textContent='Eliminar variante';del.onclick=()=>{
-      const original=nm(group[0].name),variant=nm(g.name);if(!confirm(L3(`¿Eliminar la variante «${variant}»? Se borra solo esta copia local; el original «${original}» no cambia. No se puede deshacer.`,`Delete the variant "${variant}"? Only this local copy is removed; the original "${original}" does not change. This cannot be undone.`,`删除变体「${variant}」？仅删除此本地副本；原项目「${original}」不变。此操作无法撤销。`)))return;
-      try{const wasActive=g.id===library.activeId(),next=library.remove(g.id);if(wasActive)switchProject(next);window.FloorPlanTraceUI?.cleanup();renderVariants();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(del);}
+      const original=nm(group[0].name),variant=nm(g.name);if(!confirm(L3(`¿Eliminar la variante «${variant}»? Se borran esta copia local y sus fichas y adjuntos de visita, el original «${original}» no cambia. No se puede deshacer.`,`Delete the variant "${variant}"? This local copy and its visit records and attachments will be removed, the original "${original}" does not change. This cannot be undone.`,`删除变体「${variant}」？仅删除此本地副本；原项目「${original}」不变。此操作无法撤销。`)))return;
+      try{const wasActive=g.id===library.activeId(),next=library.remove(g.id);removeSiteVisitFiles(g.id);if(wasActive)switchProject(next);window.FloorPlanTraceUI?.cleanup();renderVariants();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(del);}
     card.append(role,h,variantPlan(comparison.scenes[index],comparison.viewBox,g.name),dl,actions);box.append(card);
   }
   if(group.length===1){const p=document.createElement('p');p.id='variantsEmpty';p.style.gridColumn='1 / -1';p.textContent='Este proyecto aún no tiene variantes. Usa «Crear variante del proyecto abierto» en «Proyectos».';box.append(p);}
@@ -3141,6 +3147,14 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
     const e=library.list().find(x=>x.id===library.activeId()),name=L3(`${e?.name||project.name} · copia`,`${e?.name||project.name} · copy`,`${e?.name||project.name} · 副本`);
     switchProject(library.duplicate(library.activeId(),name));await persistence.requireSaved(userEvent);
     const c=library.list().find(x=>x.id===library.activeId());toast(L3(`Copia creada: «${nm(c.name)}». El original no cambia.`,`Copy created: «${nm(c.name)}». The original is unchanged.`,`已创建副本。原项目不变。`),5000);return {id:c.id,name:c.name};
+  },
+  async startSiteVisitProject(name,userEvent){
+    const from=this.entryId,source=project;
+    await persistence.requireSaved(userEvent);
+    if(!library||from!==this.entryId||source!==project)throw Error('changed');
+    // Keep the visible original, even if it is an active level in a building.
+    switchProject(library.importProject(project,FloorPlanRoomLayout.blank(name),name));
+    await persistence.requireSaved(userEvent);
   },
   async createVariant(userEvent){
     if(!library)throw Error(L3('Colección local no disponible; exporta tu proyecto.','Local collection not available; export your project.','本地项目库不可用；请导出你的项目。'));
@@ -3226,6 +3240,11 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
 <script src="js/asset-ui.js"></script>
 <script src="js/journey-core.js"></script>
 <script src="js/capability-registry.js"></script>
+<link rel="stylesheet" href="css/site-visit.css">
+<script src="js/site-visit-core.js"></script>
+<script src="js/site-visit-store.js"></script>
+<script src="js/site-visit-pdf.js"></script>
+<script src="js/site-visit-ui.js"></script>
 <script src="js/guide-ui.js"></script>
 <script src="js/presentation-route.js"></script>
 <script src="js/presentation-section-core.js"></script>
