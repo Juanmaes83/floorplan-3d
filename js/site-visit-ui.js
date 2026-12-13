@@ -83,7 +83,7 @@
     }
     function warn(e) {notice.textContent=e.name==='SchemaEpochError'?e.message:message(e.message);notice.className='sv-notice sv-error';}
     function reset(name) {
-      release();dirty=false;title.textContent=name;title.tabIndex=-1;
+      notesUI.stop();release();dirty=false;title.textContent=name;title.tabIndex=-1;
       body.replaceChildren();foot.replaceChildren();notice.textContent='';notice.className='sv-notice';
       body.scrollTop=0;title.focus({preventScroll:true});
     }
@@ -92,7 +92,7 @@
     const unloading=e=>{if(dirty){e.preventDefault();e.returnValue='';}};
     dialog.oncancel=e=>{e.preventDefault();leave();};
     dialog.onclose=()=>{
-      release();dialog.remove();
+      notesUI.stop();release();dialog.remove();
       window.removeEventListener('floorplan-project-switched',switched);
       window.removeEventListener('beforeunload',unloading);
       window.dispatchEvent(new Event('rubik:visit-close'));
@@ -109,17 +109,19 @@
       const row=el(body,'div',null,'sv-context');
       el(row,'strong',name());el(row,'span',t('Solo en este navegador','Only in this browser'));
     }
+    const hasData=()=>!!(record.items.length||record.notes?.length);
     async function load(target) {
       key=identity();
       [record,rev]=await Promise.all([store.read(key),revision()]);
       if(!active())return;
       if(target==='start')start();
+      else if(!record.items.length && record.notes?.length)review();
       else if(!record.items.length && target!=='edit'){
         reset(t('Visita de obra','Site visit'));summary();
         const card=el(body,'section',null,'sv-card');
         el(card,'h3',t('Aún no hay radiadores registrados','No radiators recorded yet'));
         el(card,'p',t('Añade la primera ficha de esta planta para preparar el informe. Puedes completar las medidas más tarde.','Add the first record for this floor to prepare a report. You can finish the measurements later.'));
-        privacy();
+        notesUI.action(card);privacy();
         button(foot,t('Añadir radiador','Add radiator'),()=>edit(),'sv-main').id='svAdd';
       }
       else if(!record.items.length)edit();
@@ -133,14 +135,16 @@
       el(current,'span',t('PROYECTO ABIERTO','OPEN PROJECT'),'sv-kicker');
       el(current,'h3',name());
       if(record.items.length)el(current,'p',record.items.length+t(' radiadores registrados',' recorded radiators'));
-      button(current,record.items.length?t('Continuar visita','Resume visit'):t('Usar este proyecto','Use this project'),
-        ()=>record.items.length?review():edit(),record.items.length?'sv-main':'').id='svUseCurrent';
+      if(record.notes?.length)el(current,'p',record.notes.length+t(' notas de visita',' visit notes'));
+      notesUI.action(current);
+      button(current,hasData()?t('Continuar visita','Resume visit'):t('Usar este proyecto','Use this project'),
+        ()=>hasData()?review():edit(),hasData()?'sv-main':'').id='svUseCurrent';
       const next=el(body,'form',null,'sv-card');
       el(next,'h3',t('Empezar sin plano','Start without a plan'));
       const field=input(next,t('Nombre del nuevo proyecto','New project name'),'projectName');
       field.required=true;field.pattern='.*\\S.*';
       el(next,'p',t('Se creará un proyecto vacío. El anterior se conserva en tu colección.','Creates a blank project and keeps the previous one in your collection.'));
-      const create=el(next,'button',t('Crear proyecto y empezar','Create project and start'),record.items.length?'':'sv-main');
+      const create=el(next,'button',t('Crear proyecto y empezar','Create project and start'),hasData()?'':'sv-main');
       create.type='submit';create.id='svCreate';
       next.onsubmit=e=>{
         e.preventDefault();
@@ -160,7 +164,7 @@
       el(body,'p',t('Revisa el proyecto activo antes de volver a crear una ficha.','Check your active project before creating another record.'));
     }
     function privacy() {
-      el(body,'p',t('Archivo local independiente. Las fichas y los adjuntos no viajan en el ZIP del proyecto. Descarga el informe antes de borrar los datos del navegador.','Separate local storage. Records and attachments are not part of the project ZIP. Download the report before clearing browser data.'),'sv-help');
+      el(body,'p',t('Archivo local independiente. Las fichas y los adjuntos no viajan en el ZIP del proyecto. Descarga las notas y el informe por separado antes de borrar los datos del navegador.','Separate local storage. Records and attachments are not part of the project ZIP. Download notes and report separately before clearing browser data.'),'sv-help');
     }
     async function checkCurrent() {
       const hash=await revision();
@@ -168,7 +172,9 @@
     }
     function review() {
       reset(t('Revisar visita','Review visit'));summary();
+      notesUI.list();
       const list=el(body,'section',null,'sv-card');
+      list.hidden=!record.items.length;
       const pending=record.items.filter(i=>C.state(i,rev)!=='verified').length;
       el(list,'h3',t('Radiadores','Radiators')+' · '+record.items.length);
       el(list,'p',pending?t('Pendientes de revisión','Awaiting review')+' · '+pending:t('Todas las fichas comprobadas','All records checked'));
@@ -179,6 +185,7 @@
         el(text,'strong',String(index+1).padStart(2,'0')+'   '+display(item.room));
         el(text,'small',item.date+' · '+display(item.author));
         el(row,'span',status()[state]+'  ›','sv-state');
+        if(item.notes||item.files.audio)notesUI.shareButton(list,{...item,text:item.notes});
       }
       privacy();
       button(body,t('Eliminar visita y sus adjuntos','Delete visit and attachments'),()=>{
@@ -186,11 +193,12 @@
         run(async()=>{await checkCurrent();await store.remove(record,active);await load('start');});
       },'sv-subtle');
       button(foot,t('Añadir radiador','Add radiator'),()=>edit()).id='svAdd';
-      button(foot,t('Revisar informe','Review report'),report,'sv-main').id='svReport';
+      if(record.items.length)button(foot,t('Revisar informe','Review report'),report,'sv-main').id='svReport';
     }
     function edit(item) {
       reset(item?t('Revisar radiador','Review radiator'):t('Añadir radiador','Add radiator'));
       summary();
+      if(!item)notesUI.action(body);
       const last=record.items.find(i=>i.id===record.current);
       const form=el(body,'form');form.id='svForm';
       const changed=()=>{dirty=true;notice.textContent=t('Cambios sin guardar','Unsaved changes');notice.className='sv-notice';};
@@ -289,7 +297,7 @@
       privacy();
       button(foot,t('Volver','Back'),()=>{
         if(dirty&&!confirm(t('¿Descartar los cambios sin guardar?','Discard unsaved changes?')))return;
-        if(record.items.length)review();else start();
+        if(hasData())review();else start();
       });
       const commit=el(foot,'button',t('Guardar y revisar','Save and review'),'sv-main');
       commit.id='svSave';commit.type='submit';commit.setAttribute('form',form.id);
@@ -320,6 +328,7 @@
     }
     function report() {
       reset(t('Informe de visita de obra','Site visit report'));summary();
+      if(record.notes?.length||record.items.some(i=>i.notes||i.files.audio))button(body,t('Ver y compartir notas','View and share notes'),review);
       const stale=record.items.some(item=>item.revision!==rev);
       const partial=record.items.some(item=>C.state(item,rev)!=='verified');
       el(body,'p',stale?t('Ha cambiado el plano. Revisa las fichas antes de emitir el informe.','Plan changed. Review records before issuing the report.'):
@@ -357,6 +366,22 @@
       }),'sv-main');
       download.id='svDownload';download.disabled=stale;
     }
+    const notesUI=window.RubikVisitNotes({
+      app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
+      getRecord:()=>record,revision:()=>rev,dirty:()=>{dirty=true;},
+      discard:()=>!dirty||confirm(t('¿Descartar cambios sin guardar?','Discard unsaved changes?')),
+      back:()=>hasData()?review():start(),
+      async save(n,e){
+        await app.persistence.requireSaved(e);
+        await checkCurrent();
+        record=await store.write(C.addNote(record,n),record,active);
+        if(active())review();
+      },
+      async fresh(){
+        await checkCurrent();
+        if(!store.matches(await store.read(key),record)||!active())throw Error('conflict');
+      }
+    });
     window.addEventListener('floorplan-project-switched',switched);
     window.addEventListener('beforeunload',unloading);
     dialog.showModal();

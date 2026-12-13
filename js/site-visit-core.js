@@ -25,7 +25,8 @@
   function read(record, key) {
     if (record === undefined) return {version:1,key,sequence:0,items:[]};
     check(record?.version===1 && record.key===key && Number.isSafeInteger(record.sequence)
-      && record.sequence>0 && Array.isArray(record.items) && record.items.length>0, 'invalid');
+      && record.sequence>0 && Array.isArray(record.items) && (record.items.length>0 || record.notes?.length>0), 'invalid');
+    check(record.notes===undefined || Array.isArray(record.notes),'invalid');
     const seen = new Set();
     for (const item of record.items) {
       check(item?.id && !seen.has(item.id) && item.revision && item.room && item.date && item.author && item.files && item.values && Array.isArray(item.history), 'invalid');
@@ -39,7 +40,24 @@
           && (f.source==='manual' || (f.evidenceId && f.evidenceId===item.files[f.source]?.id)), 'invalid');
       }
     }
+    for(const n of record.notes||[]) {
+      check(n && [n.id,n.room,n.revision,n.author,n.at].every(v=>typeof v==='string'&&v.trim())
+        && !seen.has(n.id) && Number.isFinite(Date.parse(n.at)) && typeof n.highlight==='boolean'
+        && (n.roomId===null || (typeof n.roomId==='string'&&n.roomId.trim()))
+        && ['inside','outside'].includes(n.zone) && typeof n.text==='string' && n.text.length<=1000
+        && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>k==='audio'), 'invalid');
+      if(n.files.audio){
+        const f=n.files.audio;
+        const size=f.blob instanceof Blob?f.blob.size:f.bytes instanceof ArrayBuffer?f.bytes.byteLength:0;
+        check(f.id&&size>0&&size<=10*1024*1024&&/^audio\//.test(f.blob?.type||f.type),'invalid');
+      }
+      seen.add(n.id);
+    }
     return record;
+  }
+  function addNote(record, input) {
+    const next={...record,sequence:record.sequence+1,notes:[...(record.notes||[]),input]};
+    return read(next,record.key);
   }
   function state(item, revision) {
     if (item.revision!==revision) return 'stale';
@@ -75,5 +93,5 @@
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {fields, sources, parseCm, scope, read, save, state};
+  return {fields, sources, parseCm, scope, read, save, state, addNote};
 });

@@ -50,3 +50,17 @@ test('SC · rejects invalid dates, ambiguous records and unverified replacements
   const bad=structuredClone(r);bad.items[0].values.width.mm=0;
   assert.throws(()=>C.read(bad,key),/invalid/);
 });
+test('SC · private observations are optional, scoped, validated and independent of measurements',()=>{
+  const base=C.read(undefined,key);
+  const note={id:'n',zone:'outside',room:'Patio',roomId:null,author:'QA',at:'2026-01-19T13:00:00Z',revision:'a',text:'Note',highlight:true,files:{}};
+  const next=C.addNote(base,note);
+  assert.equal(next.sequence,1);
+  assert.deepEqual(next.items,[]);
+  assert.equal(base.notes,undefined);
+  assert.deepEqual(store(sample(),next).notes,[note]);
+  for(const change of [{zone:''},{text:' '},{author:' '},{roomId:7},{at:'bad'},{files:{photo:{}}},{files:{audio:{}}}])
+    assert.throws(()=>C.addNote(base,{...note,...change}),/invalid/);
+  assert.throws(()=>C.addNote(next,note),/invalid/);
+  assert.throws(()=>C.addNote(store(sample()),{...note,id:'f'}),/invalid/);
+  assert.throws(()=>C.read(next,C.scope('other','floor')),/invalid/);
+});

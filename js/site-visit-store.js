@@ -23,15 +23,16 @@
     });
   }
   // A deleted and re-created visit may again be at v1. Its first record has a different UUID.
-  function matches(a,b) { return a.key===b.key && a.sequence===b.sequence && a.items[0]?.id===b.items[0]?.id; }
+  function matches(a,b) { return a.key===b.key && a.sequence===b.sequence && a.items[0]?.id===b.items[0]?.id && a.notes?.[0]?.id===b.notes?.[0]?.id; }
   // Some WebKit sessions reject a Blob in IndexedDB. Read bytes before the
   // transaction starts so waiting for a file cannot auto-commit the transaction.
   function attachments(record,convert) {
-    return {...record,items:record.items.map(item=>({...item,files:Object.fromEntries(
-      Object.entries(item.files).map(([kind,file])=>[kind,convert(file)]))}))};
+    const convertItem=item=>({...item,files:Object.fromEntries(
+      Object.entries(item.files).map(([kind,file])=>[kind,convert(file)]))});
+    return {...record,items:record.items.map(convertItem),...(record.notes?{notes:record.notes.map(convertItem)}:{})};
   }
   async function encode(record) {
-    const files=record.items.flatMap(i=>Object.values(i.files));
+    const files=[...record.items,...(record.notes||[])].flatMap(i=>Object.values(i.files));
     if(files.reduce((n,f)=>n+f.blob.size,0)>48*1024*1024)throw Error('capacity');
     const data=new Map();
     for(const f of files)data.set(f,{id:f.id,type:f.blob.type,bytes:await f.blob.arrayBuffer()});

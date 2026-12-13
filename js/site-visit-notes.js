@@ -1,0 +1,261 @@
+/* Visit notes are private, independent observations. A room link always uses its
+   project id. A typed place name never implies a material, cost or camera. */
+'use strict';
+window.RubikVisitNotes=function({
+  app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
+  getRecord,revision,dirty,discard,back,save,fresh
+}){
+  const limit=10*1024*1024;
+  const extensions={'audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3',
+    'audio/ogg':'ogg','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/aac':'aac','audio/flac':'flac','audio/3gpp':'3gp'};
+  const ext=b=>extensions[b.type.split(';')[0].trim().toLowerCase()];
+  const place=z=>z==='outside'?t('Exterior','Outdoors'):t('Interior','Indoors');
+  let session;
+  const stop=()=>{session?.dispose();session=null;};
+  function play(card,blob) {
+    const a=el(card,'audio');
+    a.controls=true;a.preload='metadata';a.src=link(blob);
+    a.setAttribute('aria-label',t('Escuchar nota','Play voice note'));
+    a.onerror=()=>{if(a.isConnected)el(card,'small',t('No se puede reproducir aquí. Revisa el original antes de compartir.','Playback unavailable here. Review the original before sharing.'));};
+    return a;
+  }
+  function action(card){
+    button(card,t('Añadir nota de voz o texto','Add voice or text note'),()=>{if(discard())create();}).id='svNote';
+  }
+  function select(card,title,name){
+    const s=el(el(card,'label',title,'sv-field'),'select');s.name=name;return s;
+  }
+  function create(previous){
+    reset(t('Nota de visita','Visit note'));summary();
+    const card=el(body,'form',null,'sv-card');card.id='svNoteForm';
+    const group=el(card,'div',null,'sv-note-area');
+    const rooms=app.project.rooms.filter(r=>r.id&&r.name);
+    const zone=select(group,t('Ámbito','Location'),'zone');
+    for(const z of ['inside','outside'])el(zone,'option',place(z)).value=z;
+    zone.value=previous?.zone||'inside';
+    const existing=select(group,t('Vincular al plano','Link to plan'),'roomId');
+    el(existing,'option',t('Escribir zona','Type an area')).value='';
+    for(const r of rooms)el(existing,'option',display(r.name)).value=r.id;
+    existing.value=rooms.some(r=>r.id===previous?.roomId)?previous.roomId:'';
+    existing.parentElement.hidden=!rooms.length;
+    const manual=input(group,t('Estancia o zona','Room or area'),'room',display(previous?.room||''));
+    const author=input(group,t('Responsable','Author'),'author');
+    manual.placeholder=t('Ej. jardín, cubierta, cocina','E.g. garden, roof, kitchen');
+    const hint=el(card,'p');
+    function roomChanged(){
+      const room=rooms.find(r=>r.id===existing.value);
+      manual.parentElement.hidden=manual.disabled=!!room;
+      manual.required=!room;
+      if(room&&['terrace','balcony'].includes(room.family))zone.value='outside';
+      hint.textContent=room?t('Vínculo con la estancia del plano actual.','Linked to the room on this plan.'):
+        t('Sin vínculo al plano. No se asignarán medidas ni precios.','Unlinked area. No dimensions or prices will be assigned.');
+    }
+    existing.onchange=roomChanged;roomChanged();
+    author.required=true;manual.pattern=author.pattern='.*\\S.*';
+    const text=el(el(card,'label',t('Anotación','Written note'),'sv-field'),'textarea');
+    text.name='text';text.maxLength=1000;text.rows=3;text.value=previous?.text||'';
+    const highlight=toggle(card,t('Destacar en la visita','Highlight in visit'),previous?.highlight);highlight.name='highlight';
+    const tray=el(card,'div',null,'sv-note-tools');
+    const audio=el(card,'input');audio.type='file';audio.accept='audio/*';audio.name='audio';audio.hidden=true;
+    const listen=el(card,'div');
+    const mic=button(tray,t('Grabar voz','Record voice'),record);mic.id='svRecord';
+    const attach=button(tray,t('Adjuntar audio','Attach audio'),()=>audio.click());
+    const canRecord=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+    mic.hidden=!canRecord;
+    if(!canRecord)el(card,'p',t('Grabación no disponible. Adjunta un audio o escribe.','Recording unavailable. Attach audio or type.'));
+    el(card,'p',t('Texto, audio o ambos. Hasta 10 MB. Guardar no envía nada.','Text, audio or both. Up to 10 MB. Saving does not share.'));
+    button(foot,t('Volver','Back'),()=>{if(discard())back();});
+    const commit=el(foot,'button',t('Guardar nota','Save note'),'sv-main');
+    commit.type='submit';commit.id='svSaveNote';commit.setAttribute('form',card.id);
+    let blob=previous?.files.audio?.blob,stream,rec;
+    function release(){stream?.getTracks().forEach(track=>track.stop());stream=null;}
+    const current=session={dispose(){if(rec?.state==='recording')rec.stop();release();}};
+    const here=()=>dialog.open&&current===session;
+    function paint(){
+      listen.replaceChildren();
+      if(!blob)return;
+      play(listen,blob);
+      button(listen,t('Quitar audio','Remove audio'),()=>{blob=null;dirty();paint();},'sv-subtle');
+    }
+    paint();card.oninput=dirty;
+    // Some mobile engines cannot play a blob URL. Only allow the fixed, uncompressed
+    // PCM layout in that case, checking lengths, format and sample alignment.
+    async function pcm(file){
+      if(ext(file)!=='wav'||file.size<=44)return false;
+      const v=new DataView(await file.slice(0,44).arrayBuffer()),u=i=>v.getUint32(i,true),w=i=>v.getUint16(i,true);
+      return v.getUint32(0)===0x52494646&&v.getUint32(8)===0x57415645&&v.getUint32(12)===0x666d7420
+        &&v.getUint32(36)===0x64617461&&u(4)===file.size-8&&u(16)===16&&w(20)===1
+        &&[1,2].includes(w(22))&&[8,16,24,32].includes(w(34))&&w(32)===w(22)*w(34)/8
+        &&u(24)>0&&u(28)===u(24)*w(32)&&u(40)===file.size-44&&u(40)%w(32)===0;
+    }
+    async function accept(file){
+      if(!file?.size||file.size>limit||!ext(file))throw Error('file');
+      if(await pcm(file)){if(here()){blob=file;dirty();paint();notice.textContent='';}return;}
+      const probe=new Audio(),url=URL.createObjectURL(file);
+      try {
+        await new Promise((ok,fail)=>{
+          const timer=setTimeout(()=>fail(Error('file')),8000);
+          probe.onloadedmetadata=()=>{clearTimeout(timer);ok();};
+          probe.onerror=()=>{clearTimeout(timer);fail(Error('file'));};
+          probe.src=url;probe.load();
+        });
+      } finally {URL.revokeObjectURL(url);}
+      if(here()){blob=file;dirty();paint();notice.textContent='';}
+    }
+    audio.onchange=()=>{const file=audio.files[0];audio.value='';if(file)run(()=>accept(file));};
+    function ready(){
+      rec=null;release();mic.disabled=attach.disabled=commit.disabled=false;
+      mic.textContent=t('Grabar voz','Record voice');
+    }
+    async function record(){
+      if(rec){mic.disabled=true;if(rec.state==='recording')rec.stop();return;}
+      dirty();mic.disabled=attach.disabled=commit.disabled=true;
+      notice.textContent=t('Esperando permiso de micrófono…','Waiting for microphone permission…');
+      const failed=()=>{ready();notice.textContent=t('No se pudo grabar. Adjunta un audio o escribe.','Cannot record. Attach audio or type.');};
+      try{
+        stream=await navigator.mediaDevices.getUserMedia({audio:true});
+        if(!here()){release();return;}
+        rec=new MediaRecorder(stream);
+        const chunks=[];let size=0,broken=false;
+        rec.ondataavailable=e=>{
+          size+=e.data.size;
+          if(size<=limit)chunks.push(e.data);
+          else if(rec.state==='recording')rec.stop();
+        };
+        rec.onerror=()=>{broken=true;if(here())failed();else release();};
+        rec.onstop=()=>{
+          if(broken||!here())return;
+          const file=new Blob(chunks,{type:rec.mimeType||chunks[0]?.type});
+          ready();notice.textContent='';
+          run(()=>accept(size>limit?null:file));
+        };
+        rec.start(500);mic.disabled=false;mic.textContent=t('Detener','Stop');
+        notice.textContent=t('Grabando voz…','Recording voice…');
+      }catch{if(here())failed();else release();}
+    }
+    card.onsubmit=e=>{
+      e.preventDefault();
+      if(commit.disabled)return;
+      const room=rooms.find(r=>r.id===existing.value);
+      if(!text.value.trim()&&!blob){notice.textContent=t('Escribe una nota o añade audio.','Enter a note or add audio.');return;}
+      run(()=>save({id:crypto.randomUUID(),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
+        author:author.value.trim(),text:text.value.trim(),highlight:highlight.checked,revision:revision(),
+        at:new Date().toISOString(),files:blob?{audio:{id:crypto.randomUUID(),blob}}:{}},e));
+    };
+  }
+  function context(card,n){
+    const d=el(card,'details');
+    el(d,'summary',t('Datos y vistas del proyecto','Project data and views'));
+    d.ontoggle=()=>{
+      if(!d.open)return;
+      d.replaceChildren(d.firstElementChild);
+      const room=n.roomId&&app.project.rooms.find(r=>r.id===n.roomId);
+      const material=room?.floorMaterialId&&app.project.materials?.find(m=>m.id===room.floorMaterialId);
+      let floor,budget,story;
+      try{if(room)floor=window.FloorPlanQuantities?.room(app.project,room)?.floor;}catch{}
+      try{budget=window.FloorPlanBudgetUI?.current?.();}catch{}
+      try{story=app.storyTargets?.();}catch{}
+      el(d,'p',room?t('Estancia vinculada','Linked room')+' · '+display(room.name):t('Zona sin vincular al plano','No linked room on plan'));
+      el(d,'p',t('Suelo','Floor')+' · '+(material?.name?display(material.name):t('Sin material vinculado','No linked material')));
+      el(d,'p',floor?.status==='measured'&&Number.isFinite(floor.areaM2)?
+        t('Superficie del plano','Area on plan')+' · '+floor.areaM2+' m²':
+        t('Superficie sin confirmar','Area unconfirmed'));
+      el(d,'p',budget?.saved?t('Presupuesto guardado para el proyecto. Sin precio vinculado a esta nota.','Saved project budget. No price linked to this note.'):
+        t('Sin presupuesto guardado disponible. Precio pendiente.','No saved budget available. Price pending.'));
+      const tools=el(d,'div',null,'sv-note-tools');
+      const open=(label,fn)=>button(tools,label,()=>run(async()=>{await fresh();await fn();}));
+      if(app.project.rooms.length||app.project.walls?.length){
+        if(window.FloorPlanMoodboardUI)open(t('Material board del proyecto','Project material board'),()=>window.FloorPlanMoodboardUI.open());
+        if(window.RubikRenderFlow)open(t('Render · preparar vista para IA','Render · prepare view for AI'),
+          ()=>window.RubikRenderFlow.open({origin:'visit',visitRoomId:room?.id}));
+        if(!room)el(d,'p',t('Vistas generales. Elige la cámara en Render.','Project views. Choose a camera in Render.'));
+      }else el(d,'p',t('Falta el plano para preparar vistas.','Add a plan to prepare views.'));
+      if(story?.state==='ready'&&story.pairs?.length&&window.FloorPlanStoryLayersUI){
+        const variants=select(d,t('Variante del proyecto','Project variant'),'variant');
+        for(const p of story.pairs)el(variants,'option',display(p.after.name)).value=p.after.id;
+        const b=open(t('Antes y después','Before and after'),()=>window.FloorPlanStoryLayersUI.open({after:variants.value}));
+        d.append(b);
+      }else el(d,'p',t('Antes y después requiere un original y una variante comparables.','Before and after requires a comparable original and variant.'));
+    };
+  }
+  function list(){
+    const notes=[...(getRecord().notes||[])].reverse().sort((a,b)=>Number(b.highlight)-Number(a.highlight));
+    action(body);
+    for(const n of notes){
+      const card=el(body,'section',null,'sv-card sv-note');
+      if(n.highlight)el(card,'span',t('DESTACADA','HIGHLIGHTED'),'sv-kicker');
+      el(card,'h3',place(n.zone)+' · '+display(n.room));
+      el(card,'small',display(n.author)+' · '+new Date(n.at).toLocaleString(t('es-ES','en-GB')));
+      if(n.text)el(card,'p',display(n.text),'sv-note-text');
+      if(n.files.audio)play(card,n.files.audio.blob);
+      shareButton(card,n);
+      if(n.revision===revision())context(card,n);
+    }
+  }
+  function shareButton(parent,n){
+    if(n.revision!==revision()){
+      el(parent,'p',t('El plano ha cambiado. Revisa esta nota antes de compartir.','Plan changed. Check this note before sharing.'),'sv-alert');
+      if(n.zone)button(parent,t('Revisar como nota nueva','Review as new note'),()=>create(n));
+      return;
+    }
+    button(parent,t('Compartir nota','Share note'),()=>run(async()=>{await fresh();prepare(n);}), 'sv-share');
+  }
+  function prepare(n){
+    reset(t('Preparar envío','Prepare to share'));
+    const card=el(body,'section',null,'sv-card');
+    el(card,'h3',display(n.room));
+    el(card,'p',t('Elige qué incluir. Comprueba el contenido y los metadatos del audio original. Las fotos y el proyecto quedan fuera.',
+      'Choose what to include. Check the original audio and its metadata. Photos and project are excluded.'));
+    function check(title,name){const c=toggle(card,title);c.name=name;c.onchange=update;return c;}
+    const where=check(t('Nombre de la zona','Area name'),'includeRoom');
+    const words=n.text&&check(t('Anotación','Written note'),'includeText');
+    if(words)el(card,'p',display(n.text),'sv-note-text');
+    const audio=n.files.audio?.blob;
+    const voice=audio&&check(t('Audio original','Original audio'),'includeAudio');
+    if(voice)play(card,audio);
+    const preview=el(card,'p','','sv-alert sv-note-text');
+    const saveFile=button(card,t('Descargar selección','Download selection'),()=>run(download));
+    button(foot,t('Volver','Back'),review);
+    const share=button(foot,t('Compartir…','Share…'),()=>run(send),'sv-main');share.id='svShare';
+    function selection(){
+      const payload={};
+      const text=[where.checked&&display(n.room),words?.checked&&display(n.text)].filter(Boolean).join('\n');
+      if(text)payload.text=text;
+      if(voice?.checked)payload.files=[new File([audio],'RUBIK-audio.'+(ext(audio)||'bin'),{type:audio.type})];
+      return payload;
+    }
+    function update(){
+      const data=selection(),ok=words?.checked||voice?.checked;
+      saveFile.disabled=!ok;share.disabled=true;
+      notice.textContent='';
+      preview.textContent=ok?[data.text,data.files?.[0].name].filter(Boolean).join('\n'):t('Selecciona texto o audio.','Select text or audio.');
+      if(!ok)return;
+      try{share.disabled=!navigator.share||!(navigator.canShare?navigator.canShare(data):!data.files);}catch{}
+      if(share.disabled)notice.textContent=t('Descarga la selección para adjuntarla en tu aplicación.','Download your selection and attach it in your app.');
+    }
+    async function send(){
+      const data=selection();
+      await fresh();
+      try{
+        await navigator.share(data);
+        notice.textContent=t('Selección compartida con la aplicación. Recepción sin confirmar.','Shared with the app. Receipt unconfirmed.');
+      }catch(e){
+        notice.textContent=e.name==='AbortError'?t('Envío cancelado','Sharing cancelled'):t('No se pudo compartir. Descarga la selección.','Sharing failed. Download the selection.');
+      }
+    }
+    async function download(){
+      const {files,text}=selection(),file=files?.[0];
+      const bytes=text&&new TextEncoder().encode(text);
+      let blob=file||new Blob([bytes],{type:'text/plain;charset=utf-8'}),name=file?.name||'RUBIK-nota.txt';
+      if(bytes&&file){
+        const entries=new Map([['RUBIK-nota.txt',bytes],[file.name,await file.arrayBuffer()]]);
+        blob=window.FloorPlanPackage.zip(entries,{check:key=>{if(!entries.has(key))throw Error('file');}});
+        name='RUBIK-nota.zip';
+      }
+      await fresh();
+      const a=el(body,'a');a.href=link(blob);a.download=name;a.click();a.remove();
+    }
+    update();
+  }
+  return {action,list,stop,shareButton};
+};

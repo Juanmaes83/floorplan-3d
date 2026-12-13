@@ -80,3 +80,11 @@ dialog#siteVisitDialog {
   .sv .sv-head,.sv .sv-foot{padding:5px 12px}
   .sv .sv-head .sv-kicker{display:none}
 }
+.sv .sv-note-area{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:12px}
+.sv .sv-note-tools{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.sv .sv-field textarea{line-height:1.45;font-family:inherit;font-size:16px;font-weight:400;border-radius:9px;border:1px solid var(--line-strong);padding:10px;resize:vertical;color:var(--ink);background:white}
+.sv .sv-note-text{overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink)}
+.sv .sv-note summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--action);font-weight:600}
+.sv .sv-note details>*+*{margin:8px 0}
+.sv audio{width:100%;max-width:100%}
+.sv button:disabled{opacity:.55;cursor:default}

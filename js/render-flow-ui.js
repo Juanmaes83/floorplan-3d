@@ -155,6 +155,11 @@
    cards.push(...facadeCards());
    cards.push({key:'current',stopId:null,kind:'current',levelId:activeLevel(),levelName:(app.levelContext?.levels||1)>1?app.levelContext.levelName:'',roomId:null,label:tx('Vista 3D actual','Current 3D view','当前三维视图'),scope:'free',revision:levelRev(activeLevel()),projectId:app.project.id,pose,thumb:thumb.dataUrl,thumbRev:levelRev(activeLevel())});
    sel=pick(saved.request)||cards[0];
+   if(opts.origin==='visit'){
+    const match=opts.visitRoomId&&cards.find(c=>c.kind==='room'&&c.projectId===app.project.id&&c.roomId===opts.visitRoomId&&c.levelId===activeLevel());
+    if(match)sel=match;
+    else message=tx('Esta zona no tiene una cámara vinculada. Elige una vista del proyecto.','This area has no linked camera. Choose a project view.','');
+   }
    if(saved.request&&!pick(saved.request))message=tx('Este tramo no tiene una vista asociada que se pueda comprobar: elige una vista.','This part has no view that can be verified: choose a view.','此片段没有可验证的视图：请选择视图。');
   }catch(e){if(my!==epoch)return false;draw(e.cancelled?'':ERR(e));return false;}
   if(my!==epoch)return false;
