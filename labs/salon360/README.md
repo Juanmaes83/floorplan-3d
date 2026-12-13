@@ -167,3 +167,13 @@ El primer comando crea dos habitaciones sintéticas con Three.js y las exporta c
 Con Blender 5.2.1 los cuatro GLB recuperaron el centro esperado. Al colocar una mesa de 80 × 80 × 70 cm en el centro, la cámara se desplazó 83,3 cm en la habitación estrecha y 84,4 cm en la ancha. Ambas variantes de color conservaron exactamente la misma posición en cada habitación. Se rechazó el identificador inexistente, el suelo ocupado por completo y la obstrucción superior. Al subir las habitaciones 3 m se conservó la altura de los ojos sobre el suelo.
 
 [V] Solo banco de geometría, sin cambios en salon.py ni en el servicio. Las cajas de los obstáculos pueden descartar posiciones libres y cinco rayos no garantizan apoyo continuo sobre suelos irregulares. El siguiente paso es probar dos proyectos exportados desde RUBIK con muebles y suelos texturados. No pasar a rodaje si la posición no está validada.
+
+### P12 · control del salón amueblado de referencia · 13/12/2026
+
+[E] Antes de preparar otros proyectos, se probó la regla de cámara del banco con los dos GLB texturados del salón de demostración en Blender 5.2.1. Desde la raíz, indicar el directorio privado que contiene la pareja aprobada.
+
+    blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P labs/salon360/check_sample_camera.py -- ENTRADA_GLB
+
+El ensayo parte de copias temporales verificadas con las huellas existentes. El suelo y el techo comparten rom_living, por lo que se exige además el rol room para identificar el suelo. Se comprueban altura de 1,52 m, UV, texturas incrustadas distintas y la misma posición en ambos acabados. Los 360 rayos horizontales por variante dan el mismo resultado. En cada una, 346 encontraron geometría, a 0,833 m como mínimo. Los otros 14 quedan pendientes de contrastar con huecos y encuadre antes de aceptar la vista.
+
+[V] Es el ejemplo de referencia. Los dos proyectos nuevos siguen pendientes. No se generaron vídeos ni se cambió la cámara de producción. La prueba de rayos no sustituye a la revisión visual de un panorama.
