@@ -3,7 +3,7 @@
 'use strict';
 window.RubikVisitNotes=function({
   app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
-  getRecord,revision,dirty,discard,back,save,saveBands,fresh
+  getRecord,revision,dirty,discard,back,save,saveBands,linkProduct,fresh
 }){
   const limit=10*1024*1024;
   const extensions={'audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3',
@@ -337,6 +337,43 @@ window.RubikVisitNotes=function({
     panel.onchange=e=>e.target===slot?restore():update();
     restore();
   }
+  function productPicker(parent,n){
+    const read=()=>{
+      const C=window.RubikCatalogProduct;
+      try{
+        return C.loadCatalogs(localStorage,window.RubikCatalogUI?.studioId||'local').flatMap(c=>c.products.map(p=>({
+          ref:{studioId:c.studioId,catalogId:c.catalogId,revision:c.revision,hash:c.revisionHash,productId:p.productId,variantId:p.variantId??null},
+          p,name:c.name
+        })));
+      }catch{return [];}
+    };
+    const same=(a,b)=>!!b&&Object.keys(a).every(k=>a[k]===b[k]);
+    const options=read(),saved=options.find(o=>same(o.ref,n.catalogRef));
+    const box=el(parent,'details',null,'sv-product');
+    const label=o=>[o.p.sku,o.p.variantId,o.p.displayName,o.name].filter(Boolean).map(s=>display(s)).join(' · ');
+    el(box,'summary',saved?t('Producto vinculado','Linked product')+' · '+label(saved):n.catalogRef?
+      t('Revisar referencia de catálogo','Review catalogue reference'):t('Vincular producto de Mis catálogos','Link a product from My catalogues'));
+    if(n.catalogRef&&!saved)el(box,'p',t('La versión guardada no está disponible en este estudio. Revisa la variante.','The saved version is unavailable in this studio. Check the variant.'));
+    if(!options.length)el(box,'p',t('Sin productos disponibles en Mis catálogos.','No products available in My catalogues.'));
+    const field=el(box,'label',t('Producto y variante','Product and variant'),'sv-field');
+    const select=el(field,'select');
+    el(select,'option',t('Seleccionar…','Select…')).value='';
+    options.forEach((o,i)=>{const opt=el(select,'option',label(o));opt.value=String(i);opt.selected=o===saved;});
+    const info=el(box,'p');info.setAttribute('aria-live','polite');
+    const saveSelection=button(box,t('Guardar referencia','Save reference'),e=>run(async()=>{
+      const o=options[select.value];
+      if(o)await linkProduct(n.id,o.ref,()=>read().some(x=>same(x.ref,o.ref)),e);
+    }));
+    if(n.catalogRef)button(box,t('Desvincular','Unlink'),e=>run(()=>linkProduct(n.id,null,()=>true,e)));
+    select.onchange=()=>{
+      const o=options[select.value];
+      saveSelection.disabled=!o||o===saved;
+      info.textContent=o?[label(o),o.p.manufacturer,o.p.collection,o.p.commercial?.unit,'v'+o.ref.revision].filter(Boolean).map(v=>display(v)).join(' · '):'';
+    };
+    field.hidden=saveSelection.hidden=!options.length;
+    select.onchange();
+    el(box,'small',t('Solo esta nota. No cambia el modelo ni el presupuesto.','This note only. Does not change the model or budget.'));
+  }
   function context(card,n){
     const d=el(card,'details');
     el(d,'summary',t('Datos y vistas del proyecto','Project data and views'));
@@ -364,6 +401,7 @@ window.RubikVisitNotes=function({
         el(d,'p',t('El muro ya no se puede identificar. Revisa el plano.','Wall could not be identified. Review the plan.'));return;
       }
       el(d,'p',(useFloor?t('Suelo','Floor'):t('Acabado','Finish'))+' · '+(material?.name?display(material.name):t('Sin material vinculado','No linked material')));
+      if(target&&n.surface&&n.revision===revision())productPicker(d,n);
       if(!n.surface)el(d,'p',floor?.status==='measured'&&Number.isFinite(floor.areaM2)?
         t('Superficie del plano','Area on plan')+' · '+floor.areaM2+' m²':
         t('Superficie sin confirmar','Area unconfirmed'));

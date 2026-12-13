@@ -554,6 +554,13 @@
         record=await store.write(C.saveBands(record,slot,ids),record,active);
         if(active())review();
       },
+      async linkProduct(id,ref,valid,e){
+        await app.persistence.requireSaved(e);
+        await notesUIFresh();
+        if(!valid())throw Error('changed');
+        record=await store.write(C.linkProduct(record,id,ref,rev),record,active);
+        if(active())review();
+      },
       fresh:notesUIFresh
     });
     window.addEventListener('floorplan-project-switched',switched);

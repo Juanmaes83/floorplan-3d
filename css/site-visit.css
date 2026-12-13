@@ -100,3 +100,8 @@ dialog#siteVisitDialog {
 .sv .sv-balance p{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0}
 .sv .sv-balance p:nth-of-type(3){border-top:1px solid var(--line);padding-top:8px}
 .sv .sv-balance p:nth-of-type(n+4){font-size:.875em;color:var(--ink-muted)}
+
+.sv .sv-product{min-width:0;overflow-wrap:anywhere}
+.sv .sv-product .sv-field{display:block;min-width:0;overflow:clip;padding:3px}
+.sv .sv-product select{display:block;margin-top:5px;min-width:0;max-width:100%;text-overflow:ellipsis}
+.sv .sv-product button+button{margin-inline-start:8px}

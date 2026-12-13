@@ -248,3 +248,13 @@ Alcance del piloto: rectángulos paralelos a los ejes en recintos poligonales si
 Prueba reproducible: `node --test tests/quantity-core.test.cjs tests/site-visit.test.cjs` (43/43). Ejecutar `node --test tests/site-visit.browser.test.cjs` con VISIT_ENGINE en chromium, firefox y webkit. En Chromium se detectó una reapertura antes de la retirada del diálogo anterior. El ensayo espera ahora la retirada efectiva del nodo, sin pausa fija.
 
 Resultado local final: Chromium 15/15, Firefox 14/14 y WebKit 14/14. En WebKit sin MediaRecorder se comprobó la alternativa con archivo y texto. Evidencias sintéticas de [ducha en móvil](ducha-movil.png) y [grupo reabierto en escritorio](grupo-suelo.png). Pendientes CI y revisión de Preview sobre esta versión. Después, B2 enlazará las referencias comerciales de Mis catálogos por superficie, sin atribuirles precios de la BCCA.
+
+## B2 Referencia por zona
+
+13/12/2026 · Primer corte sobre #366 f6033e44. Su Preview sirvió los cuatro módulos de B1 y superó 2/2 recorridos de franja y ducha. La geometría de terraza con hueco, el aseo y las zonas contiguas tienen ensayos sintéticos. El cambio de acabado visual por alternativa completa sigue pendiente.
+
+En Revisar visita → Datos y vistas del proyecto → Vincular producto de Mis catálogos, elige la variante y guarda. La referencia privada pertenece a la nota de superficie. Identidad exacta por estudio, catálogo, revisión, huella, producto y variante. Si cambia el catálogo, revisar o desvincular. Nunca sustituir por coincidencia de nombre, SKU o posición. Se conserva la referencia sin precio ni copia de la ficha. La selección no repinta el 3D ni modifica las mediciones, los grupos o el presupuesto. Los grupos que compartan una nota consultan la misma referencia.
+
+Pruebas con el catálogo sintético QA de dos variantes del mismo producto para comprobar identidad, sin prescribir el uso de ese producto como revestimiento. 57/57 de cantidad, visita y catálogo. Navegador en tests/site-visit.browser.test.cjs con VISIT_ENGINE en Chromium 16/16, Firefox 15/15 y WebKit 15/15. Se corrigió el desbordamiento de la etiqueta al elegir una referencia larga en WebKit. [Móvil](b2-variante-movil.png) · [Escritorio](b2-variante-escritorio.png).
+
+Siguiente corte de B2: entrada equivalente desde Material board y selección 3D, mostrar ficha, dimensiones, procedencia y estado de muestra cuando consten. Conservar diferencia entre producto, acabado aplicado y simulación. FastNoise #367 queda en laboratorio y Blender #362 en piloto local. El ensayo de A con ficha real sigue pendiente.

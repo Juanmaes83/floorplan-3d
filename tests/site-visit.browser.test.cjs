@@ -715,3 +715,57 @@ test('B1 · separate shower and floor, keep prices absent, save adjacent zones a
  }
  assert.equal(await shotProject(p),before);
 });
+
+test('B2 · exact catalogue variant stays on one proposed zone, stale references never remap',async t=>{
+ const p=await open(t,true);await begin(p);
+ const id=await p.evaluate(()=>{
+   const model=FloorPlanApp.project;
+   model.scale.confidence='real';
+   return model.rooms.find(r=>FloorPlanQuantities.floorZones(model,r.id,[{x0:0,y0:0,x1:1200,y1:800}])?.status==='ok')?.id;
+ });
+ const fixture=JSON.parse(await fs.readFile(path.join(__dirname,'../assets/cat-ia/fixtures/pilot-collection.json'),'utf8'));
+ const seed=async data=>p.evaluate(raw=>{
+   const C=RubikCatalogProduct,studioId=window.RubikCatalogUI?.studioId||'local';
+   const c=C.importCollection(C.createCatalog({catalogId:'piloto-sintetico-qa',studioId}),raw,{today:'2026-11-14'}).catalog;
+   C.saveCatalog(localStorage,c);
+ },data);
+ await seed(fixture);
+ const reopen=async()=>{await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));};
+ await reopen();
+ const before=await shotProject(p);
+ for(const left of [0,60]){
+   await p.locator('#svNote').tap();
+   const f=p.locator('#svNoteForm');
+   await f.locator('[name=roomId]').selectOption(id);
+   await f.locator('[name=surface]').selectOption('floorZone');
+   await f.locator('[name=author]').fill('QA');
+   await f.locator('textarea').fill('QA '+left);
+   for(const [key,value] of Object.entries({leftCm:left,rightCm:left+60,topCm:0,bottomCm:80}))await f.locator('[name='+key+']').fill(String(value));
+   await p.locator('#svSaveNote').tap();await p.locator('#svNote').waitFor();
+ }
+ const notes=p.locator('.sv-note'),box=notes.first().locator('.sv-product');
+ const show=async()=>{await notes.first().locator('summary').first().tap();await box.locator('summary').tap();};
+ await show();
+ const select=box.locator('select');
+ const walnut=await select.locator('option').filter({hasText:'QA-LUMEN-160-NG'}).getAttribute('value');
+ await select.selectOption(walnut);
+ await box.getByText('Guardar referencia').tap();await box.waitFor({state:'hidden'});
+ await reopen();await show();
+ assert.match(await box.locator('summary').innerText(),/QA-LUMEN-160-NG/);
+ assert.equal(await select.inputValue(),walnut);
+ assert.doesNotMatch(await box.innerText(),/690|€/);
+ await box.scrollIntoViewIfNeeded();await shot(p,'22-product');
+ if(engine==='chromium'){
+  await p.setViewportSize({width:1440,height:900});
+  await box.scrollIntoViewIfNeeded();await shot(p,'23-product-desktop');
+ }
+ await notes.nth(1).locator('summary').first().tap();
+ assert.match(await notes.nth(1).locator('.sv-product summary').innerText(),/Vincular producto/);
+ fixture.products[1].displayName='QA variante modificada';
+ await seed(fixture);await reopen();await show();
+ assert.equal(await select.inputValue(),'');
+ assert.match(await box.innerText(),/versión guardada/);
+ await box.getByText('Desvincular').tap();await box.waitFor({state:'hidden'});
+ await reopen();await show();assert.match(await box.innerText(),/Vincular producto/);
+ assert.equal(await shotProject(p),before);
+});
