@@ -16,6 +16,10 @@ async function request(path){
  try{
   if(path){
    const response=await fetch(path,{method:'POST',headers:{'X-Rubik':'__TICKET__'}});
+   if(response.status===412){
+    statusLine.textContent='Ha cambiado el proyecto. Pide al operador que abra la revisión correcta.';
+    return;
+   }
    if(path==='/generate' && [507,503].includes(response.status)){
     statusLine.textContent=response.status===507
      ? 'No se inició el rodaje. Deja al menos '+(await response.json()).minimumMiB+' MiB libres en el disco de destino y vuelve a intentarlo.'

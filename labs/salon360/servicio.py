@@ -11,12 +11,21 @@ parser = argparse.ArgumentParser()
 parser.add_argument("inputs", type=Path)
 parser.add_argument("folder", type=Path)
 parser.add_argument("--blender", default="blender")
+parser.add_argument("--expected-project-sha")
+parser.add_argument("--room", help="Opt in to a trusted native project selected by the local operator")
 parser.add_argument("--port", type=int, default=8741)
 args = parser.parse_args()
 inputs = args.inputs.resolve()
 root = args.folder.resolve()
+if args.room is not None:
+    from project_worker import LIMIT, digest, validate_paths
+    validate_paths(args.inputs, args.room, args.folder)
+    if os.name!="nt":
+        sys.exit("Windows operator only")
+    pair=[digest(checked_bytes(inputs,LIMIT,args.expected_project_sha)),args.room]
+else:
+    pair=reviewed(inputs)
 root.mkdir(parents=True, exist_ok=True)
-pair = reviewed(inputs)
 folder_lock = claim_folder(root)
 operator_key = secrets.token_urlsafe(24)
 session_key = secrets.token_urlsafe(32)
@@ -28,17 +37,27 @@ state = "idle"
 
 base = root
 process = None
+def result_folder():
+    return root/"delivery" if args.room else root
+
+
 def verified():
     global verified_outputs
     try:
-        job = json.loads(checked_bytes(root/"job.json", 65536))
-        if job["state"]!="done" or job["inputs"]!=pair:
+        folder=result_folder()
+        if folder.is_symlink() or (args.room and folder.resolve().parent!=root.resolve()):
+            return False
+        job = json.loads(checked_bytes(folder/"job.json", 65536))
+        if args.room:
+            if job["state"]!="verified" or [job["revision"],job["room"]]!=pair:
+                return False
+        elif job["state"]!="done" or job["inputs"]!=pair:
             return False
         for name in FILES:
             expected = job["outputs"][name]
             if not isinstance(expected, str):
                 return False
-            checked_bytes(root/name, OUTPUT_LIMIT, expected)
+            checked_bytes(result_folder()/name, OUTPUT_LIMIT, expected)
         # Before per-render logs, Blender wrote diagnostics into the worker log.
         legacy = root / ".worker.log"
         if legacy.exists() and legacy.stat().st_size:
@@ -86,7 +105,7 @@ def inspect_attempts():
 
 # Retain compatibility with verified flat jobs. New attempts never overwrite results.
 entries = [p for p in base.iterdir() if p != Path(folder_lock.name)]
-if verified():
+if not args.room and verified():
     state = "done"
 elif entries:
     if not all(p.is_dir() and not p.is_symlink() and p.name.startswith("attempt-") for p in entries):
@@ -103,8 +122,12 @@ def render(attempt):
             # Keep the worker independent of the HTTP console's pipes. The
             # attempt is private, and this log is never a downloadable artifact.
             with (attempt / ".worker.log").open("xb") as log:
+                command=[HERE/"worker.py",inputs,"--reserved","--blender",args.blender]
+                if args.room:
+                    command=[HERE/"project_worker.py",inputs,args.room,attempt/"delivery",
+                             "--reserved-sha",pair[0],"--blender",args.blender]
                 process = subprocess.Popen(
-                    [sys.executable,"-B",HERE/"worker.py",inputs,"--reserved","--blender",args.blender],
+                    [sys.executable,"-B",*command],
                     cwd=attempt, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                     start_new_session=os.name!="nt")
             current = process
@@ -146,6 +169,11 @@ def cancel():
 def stage():
     if state!="running":
         return ""
+    if args.room:
+        for i,label in enumerate(("Verificando archivos","Montando película","Renderizando panorámicas"),1):
+            if (root/f".stage-{i}").exists():
+                return label
+        return "Preparando la estancia"
     for name,label in [("salon-preview.mp4","Verificando"),("salon.mp4","Preparando copia"),
                        ("nogal.jpg","Montando vídeo"),("roble.jpg","Renderizando nogal")]:
         if (root/name).exists():
@@ -194,7 +222,11 @@ document.querySelector('button').onclick=async()=>{
 };
 </script></html>""")
         if self.path=="/":
-            return self.send((HERE/"servicio.html").read_bytes().replace(b"__TICKET__",ticket.encode()))
+            view=(HERE/"servicio.html").read_text(encoding="utf-8")
+            if args.room:
+                view=view.replace("Salón 360°","Estancia 360°").replace(
+                    "Vivienda de ejemplo",f"Proyecto local · revisión {pair[0][:8]}")
+            return self.send(view.replace("__TICKET__",ticket).encode())
         if self.path=="/status":
             with lock:
                 if state in RECOVERY_STATES:
@@ -204,7 +236,7 @@ document.querySelector('button').onclick=async()=>{
         name=self.path[1:]
         if state=="done" and name in FILES:
             try:
-                data = checked_bytes(root/name, OUTPUT_LIMIT, verified_outputs[name])
+                data = checked_bytes(result_folder()/name, OUTPUT_LIMIT, verified_outputs[name])
             except (OSError, ValueError):
                 return self.send_error(409, "Output changed")
             return self.send(data,"application/octet-stream",name)
@@ -234,6 +266,11 @@ document.querySelector('button').onclick=async()=>{
                 except (OSError,subprocess.SubprocessError):
                     return self.send_error(503)
             elif state in ("idle","failed","cancelled"):
+                if args.room:
+                    try:
+                        checked_bytes(inputs,LIMIT,pair[0])
+                    except (ValueError,OSError):
+                        return self.send_error(412,"Project changed")
                 try:
                     check_capacity(base)
                     root = Path(tempfile.mkdtemp(prefix="attempt-",dir=base))
