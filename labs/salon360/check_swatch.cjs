@@ -20,6 +20,8 @@ async function run(env,width,height){
     await page.locator('#'+id).setInputFiles(path.join(__dirname,'furnished-qa','prj_swatch-mat_'+key+'.png'));
   await click('load');
   await page.locator('#custom').waitFor({state:'hidden'});
+  const divider=()=>page.getByRole('slider',{name:'Porcentaje de Arcilla',exact:true}).count();
+  assert.equal(await divider(),1,'divider after import');
   await click('deliver');
   const pending=page.waitForEvent('download');
   await click('offline');
@@ -36,9 +38,52 @@ async function run(env,width,height){
     await page.getByRole('button',{name,exact:true})[mobile?'tap':'click']();
     return page.locator('canvas').evaluate(c=>{window.onresize();return c.toDataURL()});
   };
+  assert.equal(await divider(),1,'offline divider');
+  await page.evaluate(()=>{
+    window.mock={calls:[],kind:'copy'};
+    Object.defineProperties(navigator,{
+      share:{get:()=>mock.kind==='cancel'?async data=>{
+        mock.calls.push(['cancel',data.text]);
+        throw new DOMException('Cancel','AbortError');
+      }:undefined},
+      clipboard:{value:{writeText:async text=>{
+        mock.calls.push([mock.kind,text]);
+        if(mock.kind==='denied')throw new Error('Denied');
+        if(mock.kind==='pending')await new Promise(resolve=>mock.release=resolve);
+      }}}
+    });
+  });
+  const help=()=>page.locator('#help').innerText();
+  const expected=name=>'RUBIK · Estudio · 360°. Prefiero '+name+'. Por favor, confirma el acabado antes de aplicarlo.';
   const clay=await choose('Arcilla');
+  await click('reply');
+  assert.match(await help(),/copiada/);
   assert.equal(await choose('Jade')===clay,false);
+  assert.doesNotMatch(await help(),/copiada/);
+  assert(await page.locator('#answer').isHidden());
+  await page.evaluate(()=>mock.kind='cancel');
+  await click('reply');
+  assert.match(await help(),/cancelado/i);
+  assert(await page.locator('#help').evaluate(el=>{
+    const r=el.getBoundingClientRect(),f=el.parentElement.getBoundingClientRect();
+    return r.height>0&&r.top>=f.top&&r.bottom<=f.bottom&&r.bottom<=innerHeight;
+  }),'status clipped');
+  if(process.env.P12_SWATCH_SHOTS)await page.screenshot({path:path.join(process.env.P12_SWATCH_SHOTS,'cancel-'+width+'.png')});
+  assert.equal(await page.locator('#answer').inputValue(),expected('Jade'));
   assert.equal(await choose('Arcilla')===clay,true);
+  await page.evaluate(()=>mock.kind='denied');
+  await click('reply');
+  assert.match(await help(),/manual/i);
+  assert.equal(await page.locator('#answer').inputValue(),expected('Arcilla'));
+  await page.evaluate(()=>mock.kind='pending');
+  await click('reply');
+  await choose('Jade');
+  await page.evaluate(()=>mock.release());
+  assert.doesNotMatch(await help(),/copiada/);
+  assert.deepEqual(await page.evaluate(()=>mock.calls),[
+    ['copy',expected('Arcilla')],['cancel',expected('Jade')],
+    ['denied',expected('Arcilla')],['pending',expected('Arcilla')]
+  ]);
   await choose('Comparar');
   await page.locator('canvas').press('ArrowDown');
   for(let i=0;i<8;i++)await page.locator('canvas').press('ArrowDown');
