@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 04:34 CET
+
+[Encuadre de acabados](https://github.com/Juanmaes83/floorplan-3d/commit/96b6aed52916892a829ef7f52d78ee33e6fc36b1) en codex/p12-recuperacion-1212, árbol ea40150b43bcc36a86c3e3e46cd22ed00cc51854 sobre 4765316a. Banco sintético, sin cambios de producto. Encuadre 6/6 y costura 6/6 en Chrome, escritorio y dos orientaciones móviles emuladas. El mínimo de contraste entre acabados en la mitad menos visible del compacto horizontal pasa del 15,41 % al 24,81 % al inclinar la cámara del proyecto. Es una aproximación visual. Capturas y tabla en labs/salon360/README.md. PR #355–357 sin fallos observados.
+
+Siguiente ciclo en laboratorio. Probar «Ver suelo» con retorno a la vista anterior sin alterar gestos, cambios de acabado ni película.
+
 ### Turno nocturno · 13/12/2026 · 04:03 CET
 
 [Continuidad de giro y puerta](https://github.com/Juanmaes83/floorplan-3d/commit/4765316adb893e90983904521530f25a353396e9) en codex/p12-recuperacion-1212, árbol b59b4712a62d32b1a73b8fdf1b827f1b0ae5e4fe sobre e8d2afae. Blender confirmó que todos los rayos sin impacto (13 y 6) atraviesan la puerta de entrada de cada apartamento. Chrome 6/6, dos apartamentos en escritorio y táctil emulado vertical y horizontal. Giro completo sin salto apreciable, comparación alineada y mismo encuadre tras cambiar el acabado. Tres capturas revisadas en labs/salon360/furnished-qa. Sin modificar el visor. #355–357 sin fallos y sin fusionar.
