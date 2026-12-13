@@ -289,3 +289,5 @@ Pruebas con catálogo sintético. Visita 17/17 Chromium y 16/16 en Firefox y Web
 La propuesta de color se guarda en este navegador para el proyecto, revisión, estancia y zona específicos. El ensayo se puede quitar del lienzo y recuperar desde «Ver color guardado». El guardado conserva un color por zona. Las alternativas completas y la decisión del cliente corresponden a B5 y B8.
 
 Validación local de dos casos en cada uno de Chromium, Firefox y WebKit. En Chromium se forzó además la comprobación de la textura de pared y un GLB autorizado, con un proyecto de prueba. Se corrigió una carrera de WebKit al medir la vista mientras cambiaba el SVG. Pendientes CI y Preview del commit.
+### B3 · revisar partida desde la zona
+Primer tramo de solo lectura. Abrir Revisar partida en Productos por zona. Solo el suelo completo con medición coincidente puede mostrar la estimación de visitFloorCost. Las zonas parciales quedan pendientes aunque exista tarifa. Pruebas B2 ampliadas con control de ausencia de euros en zona parcial, 6/6. Pendientes prueba positiva del inspector, origen BCCA u oferta, desglose de cobertura y duplicidades.

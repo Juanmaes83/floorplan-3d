@@ -527,8 +527,24 @@ window.RubikVisitNotes=function({
       }
       input.oninput=()=>{if(!/^#[0-9a-f]{6}$/i.test(input.value))return;trials.set(entry,input.value);update();draw();};
       update();card.hidden=!entry.shapes.length;
+      const review=el(detail,'details',null,'sv-review');
+      el(review,'summary',t('Revisar partida','Review budget item'));
+      const rows=el(review,'div');
+      review.ontoggle=()=>{
+        if(!review.open)return;
+        rows.replaceChildren();
+        const floor=n.surface.kind==='floor';
+        let cost;
+        try{if(floor)cost=window.FloorPlanBudgetUI?.visitFloorCost?.(n.roomId);}catch{}
+        const valid=cost&&Number.isFinite(cost.net)&&Number.isFinite(measured)&&Math.abs(cost.area-measured)<1e-6;
+        el(rows,'strong',valid?t('Estimación del presupuesto guardado','Saved budget estimate'):t('Precio pendiente','Price pending'));
+        if(valid)el(rows,'p',new Intl.NumberFormat(t('es-ES','en-GB'),{style:'currency',currency:'EUR'}).format(cost.net)+t(' sin IVA · suelo completo',' excl. VAT · whole floor'));
+        else el(rows,'p',floor?t('Revisa la medición y el precio en Presupuestar.','Check measurement and price in Budget.'):t('La zona necesita su propia partida. No se aplica el precio del suelo completo.','This area needs its own item. Whole floor pricing does not apply.'));
+        el(rows,'p',t('Comprueba qué incluye la partida antes de sumar materiales o mano de obra.','Check coverage before adding supplies or labour.'));
+        el(rows,'small',t('La tarifa del catálogo se consulta aparte.','Catalogue prices are shown separately.'));
+      };
       productPicker(detail,n);
-      detail.querySelector('details').open=true;
+      detail.querySelector('.sv-product').open=true;
     }
     function refresh(){
       pick.replaceChildren();

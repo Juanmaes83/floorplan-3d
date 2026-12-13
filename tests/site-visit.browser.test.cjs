@@ -783,6 +783,11 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  assert.equal(await selected.locator('select').inputValue(),'');
  await list.selectOption({index:1});
  assert.equal(await selected.locator('select').inputValue(),walnut);
+ const review=zones.locator('.sv-review');
+ await review.locator('summary').tap();
+ await review.getByText('Precio pendiente').waitFor({timeout:3000});
+ assert.doesNotMatch(await review.innerText(),/€/);
+ await review.locator('summary').tap();
  const colour=zones.locator('.sv-colour input');
  await colour.fill('#ba7051');
  await zones.getByText('Girar 3D').tap();
