@@ -64,3 +64,25 @@ test('SC · private observations are optional, scoped, validated and independent
   assert.throws(()=>C.addNote(store(sample()),{...note,id:'f'}),/invalid/);
   assert.throws(()=>C.read(next,C.scope('other','floor')),/invalid/);
 });
+const surfaces=require('../js/site-visit-surfaces.js');
+test('SC · a wall is identified by its room, host and side. Unknowns never borrow the floor area',()=>{
+  const project={rooms:[{id:'room',floorMaterialId:'wood'}],walls:[{id:'wall',status:'existing'}]};
+  const segment={status:'measured',wallId:'wall',face:-1,materialId:'tile',netAreaM2:4.7,complete:true};
+  const faces={complete:true,associationComplete:true,openingsComplete:true,segments:[segment]};
+  const q={room:()=>({wallFaces:faces,floor:{areaM2:8,status:'estimated'}})};
+  const options=surfaces.targets(project,'room',q);
+  assert.equal(options[0].area,null);
+  assert.equal(options[1].area,4.7);assert.equal(options[1].materialId,'tile');
+  assert.equal(surfaces.resolve(options,{kind:'wall',wallId:'wall',face:1}),undefined);
+  assert.equal(surfaces.resolve(options,{kind:'detail',description:'Bath'}),undefined);
+  assert.deepEqual(surfaces.targets(project,null,q),[]);
+  assert.equal(surfaces.valid(options[1].ref,null),false);
+  assert.equal(surfaces.valid({...options[1].ref,price:15},'room'),false);
+  assert.equal(surfaces.valid({kind:'detail',description:' '},'room'),false);
+  faces.openingsComplete=false;
+  assert.equal(surfaces.targets(project,'room',q)[1].area,null);
+  faces.segments.push(segment);
+  assert.equal(surfaces.targets(project,'room',q).length,1);
+  faces.segments.pop();project.walls[0].status='demolished';
+  assert.equal(surfaces.targets(project,'room',q).length,1);
+});

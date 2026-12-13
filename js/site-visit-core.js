@@ -1,10 +1,10 @@
 /* SC-01/02 · A site visit belongs to one library entry and one floor.
    It is never a geometry writer or a source of automatically priced quantities. */
 (function(root, factory) {
-  const api = factory();
+  const api = factory(typeof module==='object'&&module.exports?require('./site-visit-surfaces.js'):root.RubikVisitSurfaces);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.RubikSiteVisitCore = api;
-})(globalThis, function() {
+})(globalThis, function(surfaces) {
   'use strict';
   const fields = ['openingWidth','openingHeight','reveal','width','height','depth'];
   const sources = ['manual','sketch','photo'];
@@ -46,6 +46,7 @@
         && (n.roomId===null || (typeof n.roomId==='string'&&n.roomId.trim()))
         && ['inside','outside'].includes(n.zone) && typeof n.text==='string' && n.text.length<=1000
         && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>k==='audio'), 'invalid');
+      check(surfaces.valid(n.surface,n.roomId),'invalid');
       if(n.files.audio){
         const f=n.files.audio;
         const size=f.blob instanceof Blob?f.blob.size:f.bytes instanceof ArrayBuffer?f.bytes.byteLength:0;

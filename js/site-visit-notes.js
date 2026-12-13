@@ -25,6 +25,25 @@ window.RubikVisitNotes=function({
   function select(card,title,name){
     const s=el(el(card,'label',title,'sv-field'),'select');s.name=name;return s;
   }
+  const S=window.RubikVisitSurfaces;
+  const targets=id=>S.targets(app.project,id,window.FloorPlanQuantities);
+  function surfaceLabel(ref,choices){
+    if(ref?.kind==='floor')return t('Pavimento','Floor finish');
+    if(ref?.kind==='detail')return display(ref.description);
+    const target=S.resolve(choices,ref);
+    if(!target)return t('Pared por revisar','Wall to review');
+    return t('Pared ','Wall ')+choices.indexOf(target)+(target.curved?t(' · curva',' · curved'):'');
+  }
+  function mark(parent,room,target){
+    if(!target)return;
+    const label=target.wall?t('Muro de referencia · eje completo','Reference wall · entire axis'):t('Planta de la estancia','Room outline');
+    const plot=el(parent,'div',null,'sv-surface');
+    S.diagram(plot,room,target,label);
+    if(plot.childElementCount)el(plot,'small',label);
+    el(parent,'p',target.area===null?t('Superficie sin confirmar','Area unconfirmed'):
+      (target.wall?t('Cara neta de esta estancia','Net face in this room'):t('Superficie del plano','Area on plan'))+
+      ' · '+target.area.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:4})+' m²');
+  }
   function create(previous){
     reset(t('Nota de visita','Visit note'));summary();
     const card=el(body,'form',null,'sv-card');card.id='svNoteForm';
@@ -42,7 +61,30 @@ window.RubikVisitNotes=function({
     const author=input(group,t('Responsable','Author'),'author');
     manual.placeholder=t('Ej. jardín, cubierta, cocina','E.g. garden, roof, kitchen');
     const hint=el(card,'p');
+    const surface=select(card,t('¿Qué quieres señalar?','What are you flagging?'),'surface');
+    const detail=input(card,t('Zona concreta o elemento','Specific area or element'),'detail','','text',100);
+    detail.placeholder=t('Ej. franja sobre el lavabo','E.g. band above the basin');
+    const preview=el(card,'div');
+    let choices=[];
+    const selection=()=>choices.find(c=>c.key===surface.value);
+    function surfaceChanged(){
+      preview.replaceChildren();
+      detail.parentElement.hidden=detail.disabled=surface.value!=='detail';
+      detail.required=!detail.disabled;
+      detail.pattern='.*\\S.*';
+      const target=selection();
+      if(target)mark(preview,rooms.find(r=>r.id===existing.value),target);
+      if(!detail.disabled)el(preview,'p',t('Descripción sin medición. No se asignará la superficie completa.','Description only. The full area will not be assigned.'));
+    }
+    surface.onchange=surfaceChanged;
     function roomChanged(){
+      detail.value='';
+      surface.replaceChildren();
+      el(surface,'option',t('Zona en general','Whole area')).value='';
+      choices=targets(existing.value).map((o,i)=>({...o,key:o.ref.kind==='floor'?'floor':'wall-'+i}));
+      for(const o of choices)el(surface,'option',surfaceLabel(o.ref,choices)).value=o.key;
+      el(surface,'option',t('Franja o elemento concreto','Band or specific element')).value='detail';
+      surfaceChanged();
       const room=rooms.find(r=>r.id===existing.value);
       manual.parentElement.hidden=manual.disabled=!!room;
       manual.required=!room;
@@ -51,6 +93,11 @@ window.RubikVisitNotes=function({
         t('Sin vínculo al plano. No se asignarán medidas ni precios.','Unlinked area. No dimensions or prices will be assigned.');
     }
     existing.onchange=roomChanged;roomChanged();
+    if(previous?.surface){
+      if(previous.surface.kind==='detail'){surface.value='detail';detail.value=display(previous.surface.description);}
+      else notice.textContent=t('Confirma de nuevo la superficie del plano.','Select the plan surface again.');
+      surfaceChanged();
+    }
     author.required=true;manual.pattern=author.pattern='.*\\S.*';
     const text=el(el(card,'label',t('Anotación','Written note'),'sv-field'),'textarea');
     text.name='text';text.maxLength=1000;text.rows=3;text.value=previous?.text||'';
@@ -138,7 +185,8 @@ window.RubikVisitNotes=function({
       if(commit.disabled)return;
       const room=rooms.find(r=>r.id===existing.value);
       if(!text.value.trim()&&!blob){notice.textContent=t('Escribe una nota o añade audio.','Enter a note or add audio.');return;}
-      run(()=>save({id:crypto.randomUUID(),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
+      const ref=surface.value==='detail'?{kind:'detail',description:detail.value.trim()}:selection()?.ref;
+      run(()=>save({id:crypto.randomUUID(),...(ref?{surface:ref}:{}),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
         author:author.value.trim(),text:text.value.trim(),highlight:highlight.checked,revision:revision(),
         at:new Date().toISOString(),files:blob?{audio:{id:crypto.randomUUID(),blob}}:{}},e));
     };
@@ -150,17 +198,26 @@ window.RubikVisitNotes=function({
       if(!d.open)return;
       d.replaceChildren(d.firstElementChild);
       const room=n.roomId&&app.project.rooms.find(r=>r.id===n.roomId);
-      const material=room?.floorMaterialId&&app.project.materials?.find(m=>m.id===room.floorMaterialId);
+      const options=targets(n.roomId),target=S.resolve(options,n.surface);
+      const useFloor=!n.surface||n.surface.kind==='floor';
+      const materialId=useFloor?room?.floorMaterialId:target?.materialId;
+      const material=materialId&&app.project.materials?.find(m=>m.id===materialId);
       let floor,budget,story,cost;
       try{if(room)floor=window.FloorPlanQuantities?.room(app.project,room)?.floor;}catch{}
       try{
         budget=window.FloorPlanBudgetUI?.current?.();
-        if(room&&material&&budget?.saved)cost=window.FloorPlanBudgetUI?.visitFloorCost?.(room.id);
+        if(useFloor&&room&&material&&budget?.saved)cost=window.FloorPlanBudgetUI?.visitFloorCost?.(room.id);
       }catch{}
       try{story=app.storyTargets?.();}catch{}
       el(d,'p',room?t('Estancia vinculada','Linked room')+' · '+display(room.name):t('Zona sin vincular al plano','No linked room on plan'));
-      el(d,'p',t('Suelo','Floor')+' · '+(material?.name?display(material.name):t('Sin material vinculado','No linked material')));
-      el(d,'p',floor?.status==='measured'&&Number.isFinite(floor.areaM2)?
+      if(n.surface)el(d,'strong',surfaceLabel(n.surface,options));
+      if(target)mark(d,room,target);
+      else if(n.surface)el(d,'p',t('Superficie sin confirmar','Area unconfirmed'));
+      if(n.surface?.kind==='wall'&&!target){
+        el(d,'p',t('El muro ya no se puede identificar. Revisa el plano.','Wall could not be identified. Review the plan.'));return;
+      }
+      el(d,'p',(useFloor?t('Suelo','Floor'):t('Acabado','Finish'))+' · '+(material?.name?display(material.name):t('Sin material vinculado','No linked material')));
+      if(!n.surface)el(d,'p',floor?.status==='measured'&&Number.isFinite(floor.areaM2)?
         t('Superficie del plano','Area on plan')+' · '+floor.areaM2+' m²':
         t('Superficie sin confirmar','Area unconfirmed'));
       if(cost&&cost.materialId===material?.id&&Number.isFinite(cost.net)&&Number.isFinite(cost.unitPrice)){
@@ -203,6 +260,7 @@ window.RubikVisitNotes=function({
       if(n.highlight)el(card,'span',t('DESTACADA','HIGHLIGHTED'),'sv-kicker');
       el(card,'h3',place(n.zone)+' · '+display(n.room));
       el(card,'small',display(n.author)+' · '+new Date(n.at).toLocaleString(t('es-ES','en-GB')));
+      if(n.surface)el(card,'strong',n.revision===revision()?surfaceLabel(n.surface,targets(n.roomId)):t('Superficie por revisar','Surface to review'));
       if(n.text)el(card,'p',display(n.text),'sv-note-text');
       if(n.files.audio)play(card,n.files.audio.blob);
       shareButton(card,n);
@@ -225,6 +283,7 @@ window.RubikVisitNotes=function({
       'Choose what to include. Check the original audio and its metadata. Photos and project are excluded.'));
     function check(title,name){const c=toggle(card,title);c.name=name;c.onchange=update;return c;}
     const where=check(t('Nombre de la zona','Area name'),'includeRoom');
+    const area=n.surface&&check(t('Superficie o detalle','Surface or detail'),'includeSurface');
     const words=n.text&&check(t('Anotación','Written note'),'includeText');
     if(words)el(card,'p',display(n.text),'sv-note-text');
     const audio=n.files.audio?.blob;
@@ -236,7 +295,7 @@ window.RubikVisitNotes=function({
     const share=button(foot,t('Compartir…','Share…'),()=>run(send),'sv-main');share.id='svShare';
     function selection(){
       const payload={};
-      const text=[where.checked&&display(n.room),words?.checked&&display(n.text)].filter(Boolean).join('\n');
+      const text=[where.checked&&display(n.room),area?.checked&&surfaceLabel(n.surface,targets(n.roomId)),words?.checked&&display(n.text)].filter(Boolean).join('\n');
       if(text)payload.text=text;
       if(voice?.checked)payload.files=[new File([audio],'RUBIK-audio.'+(ext(audio)||'bin'),{type:audio.type})];
       return payload;
