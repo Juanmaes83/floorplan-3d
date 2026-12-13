@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 06:33 CET
+
+[Inclinación PAN-02 por visibilidad real de suelo](https://github.com/Juanmaes83/floorplan-3d/commit/17fa659b32d853f66eef2cc238cdecc5ba201bd4) en codex/p12-recuperacion-1212, árbol 062527903d92fd1b0ac0e04eda80d990dffaa02d. Seis GLB en Blender sin rodaje, perfiles idénticos entre acabados, 9/9 encuadres y 9/9 activaciones con retorno. Solo banco de laboratorio, umbral calibrado en tres viviendas sintéticas. PR #355–357 sin fallos observados.
+
+Siguiente ciclo PAN-02. Verificar el recorrido de textura propia con una muestra local sintética sin datos de cliente. Comprobar si la exportación conserva imagen y escala, documentar límites sin activar servicios. Móvil físico pendiente.
+
 ### Turno nocturno · 13/12/2026 · 06:04 CET
 
 [Estudio estrecho PAN-02](https://github.com/Juanmaes83/floorplan-3d/commit/5db10a7aef0854f3855a4b48f8ea88c523ec249b) en codex/p12-recuperacion-1212, árbol 3a7e083d10cae8dece35890abeaa156f42442db7. Blender confirmó dos acabados, escala UV, techo, luminaria y puerta en 2,64 × 5,76 m. El encuadre anterior fallaba. Con inclinación específica de laboratorio pasan 9/9 verificaciones y 18/18 de regresión. Evidencias en labs/salon360/README.md. Sin cambios en producto ni en las PR #355–357.
