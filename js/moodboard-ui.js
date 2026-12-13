@@ -65,6 +65,7 @@
   try{last=await compose();const img=el('img',undefined,dialog,'moodboard-preview');img.id='moodboardPreview';img.alt=tx('Material board del proyecto','Project material board','项目材料板');img.src=last.canvas.toDataURL('image/png');
    const d=last.data;status.textContent=d.empty?tx('El proyecto no tiene acabados ni mobiliario con color todavía.','The project has no finishes or coloured furniture yet.','项目尚无材料或带颜色的家具。'):tx(`${d.floors.length} suelos · ${d.walls.length} acabados de pared · ${d.palette.length} colores de mobiliario`,`${d.floors.length} floors · ${d.walls.length} wall finishes · ${d.palette.length} furniture colours`,`${d.floors.length} 种地面 · ${d.walls.length} 种墙面 · ${d.palette.length} 种家具颜色`);
    const row=el('div',undefined,dialog,'tour-video-actions');const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=download;dl.focus();
+  window.mountRoom360?.(dialog);
   const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
    window.FloorPlanPaletteReferenceUI?.mount?.(dialog);} // ENT-09: paleta propuesta desde una referencia

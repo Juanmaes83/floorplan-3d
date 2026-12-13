@@ -236,5 +236,26 @@
   const all=read(BUDGETS);all[app.project.id]=JSON.parse(B.serializeBudget(b));if(!write(BUDGETS,all))throw Error(tx('No se pudo guardar el presupuesto en este navegador.','The budget could not be saved in this browser.','无法保存预算。'));if(state)state.budget=b;return b;}
  // CAT-04: redraw the open dialog from the saved document (after «Precios de referencia» or a catalogue action).
  function refresh(){if(!dialog.open)return;const keep=dialog.scrollTop;pendingImport=null;state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.scrollTop=keep;}
- window.FloorPlanBudgetUI={open,summary,current,commit,refresh,get budget(){return state?.budget||null;}};
+ // Preview the selected room alone. Never save a variant, edit the budget or use unreviewed tariffs.
+ function compareFloorCosts(roomId,ids){
+  const room=window.FloorPlanQuantities.room(app.project,roomId);
+  const area=room.floor.areaM2;
+  if(!room.counted||!Number.isFinite(area)||area<=0||room.floor.status==='unavailable')return null;
+  const result={area,status:room.floor.status,lines:[null,null],delta:null};
+  if(identityUnsafe()||ids.length!==2)return result;
+  const {budget,catalogError,savedBefore}=load();
+  if(!savedBefore||catalogError||budget.subject.id!==app.project.id||budget.currency!=='EUR')return result;
+  result.lines=ids.map(id=>{
+   const item=budget.items.find(i=>i.id==='floor:'+id);
+   if(!item||item.unitPrice===null||item.review.status!=='reviewed')return null;
+   const q=item.quantity,ref=q.source?.ref;
+   if(q.unit!=='m2'||!q.complete||ref?.scope!=='floorMaterial'||ref.materialId!==id)return null;
+   const {subtotalNet}=B.calculateItem({...item,quantity:{...q,value:area}});
+   return {net:subtotalNet,unitPrice:item.unitPrice,waste:item.wastePercent};
+  });
+  const [a,b]=result.lines;
+  if(a&&b)result.delta=B.roundMoney(b.net-a.net);
+  return result;
+ }
+ window.FloorPlanBudgetUI={open,summary,current,commit,refresh,compareFloorCosts,get budget(){return state?.budget||null;}};
 })();

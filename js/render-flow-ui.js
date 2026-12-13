@@ -260,6 +260,7 @@
  function choose(c){if(c===sel)return;sel=c;draw();focusSelected(true);}
  function draw(msg=''){
   const keep=document.activeElement&&dlg.contains(document.activeElement)?document.activeElement.id:null,row=dlg.querySelector('.render-flow-cards'),sx=row?.scrollLeft||0;
+  const previous360=dlg.querySelector('[data-room-comparison]');
   dlg.replaceChildren();const map=saved?revisions():null;
   const head=el('div',undefined,dlg,'render-flow-head');const h=el('h2',tx('Render · prepara una entrega desde una vista','Render · prepare a delivery from a view','渲染 · 从视图准备交付'),head);h.id='renderFlowTitle';
   btn(tx('Volver','Back','返回'),head,'renderFlowClose').onclick=()=>dlg.close();
@@ -291,6 +292,8 @@
   // 2 · Ajustar el resultado
   const s2=step(2,tx('Ajusta el resultado','Adjust the result','调整结果'),dlg);
   radios(s2,'output',tx('Salida','Output','输出'),OUTPUTS(),output,k=>{output=k;draw();});
+  if(previous360?.canReuse360?.())s2.append(previous360);
+  else window.mountRoom360?.(s2);
   const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),s2,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
   const set=el('div',undefined,s2,'render-flow-settings');set.id='renderFlowSettings';
