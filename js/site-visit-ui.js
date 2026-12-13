@@ -64,7 +64,7 @@
     const bytes=new TextEncoder().encode(window.FloorPlanGuide.revision(window.FloorPlanApp.project));
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function open(mode='start') {
+  function open(mode='start',preferredRoom) {
     if(document.getElementById('siteVisitDialog'))return;
     const app=window.FloorPlanApp;
     const dialog=el(document.body,'dialog',null,'sv');
@@ -118,7 +118,8 @@
       key=identity();
       [record,rev]=await Promise.all([store.read(key),revision()]);
       if(!active())return;
-      if(target==='start')start();
+      if(target==='products')showProducts(preferredRoom);
+      else if(target==='start')start();
       else if(!record.items.length && record.notes?.length)review();
       else if(!record.items.length && target!=='edit'){
         reset(t('Visita de obra','Site visit'));summary();
@@ -249,6 +250,12 @@
       })).id='svCsv';
       el(list,'small',t('CSV por estancia. Solo cotas comprobadas y vigentes. Sin notas ni archivos.','CSV by room. Current checked dimensions only. Excludes notes and files.'));
     }
+    function showProducts(id){
+      reset(t('Productos por zona','Products by zone'));summary();
+      notesUI.products(id);
+      button(foot,t('Revisar visita','Review visit'),review);
+    }
+    dialog.addEventListener('rubik-products',e=>{if(!busy&&!dirty)run(async()=>{await notesUIFresh();showProducts(e.detail);});});
     function review() {
       reset(t('Revisar visita','Review visit'));summary();
       notesUI.list();
@@ -542,9 +549,10 @@
       getRecord:()=>record,revision:()=>rev,dirty:()=>{dirty=true;},
       discard:()=>!dirty||confirm(t('¿Descartar cambios sin guardar?','Discard unsaved changes?')),
       back:()=>hasData()?review():start(),
-      async save(n,e){
+      async save(n,e,valid){
         await app.persistence.requireSaved(e);
         await checkCurrent();
+        if(valid&&!valid())throw Error('changed');
         record=await store.write(C.addNote(record,n),record,active);
         if(active())review();
       },
@@ -552,6 +560,13 @@
         await app.persistence.requireSaved(e);
         await notesUIFresh();
         record=await store.write(C.saveBands(record,slot,ids),record,active);
+        if(active())review();
+      },
+      async linkProduct(id,ref,valid,e){
+        await app.persistence.requireSaved(e);
+        await notesUIFresh();
+        if(!valid())throw Error('changed');
+        record=await store.write(C.linkProduct(record,id,ref,rev),record,active);
         if(active())review();
       },
       fresh:notesUIFresh
@@ -575,5 +590,10 @@
       if(await store.has(key) && node.isConnected && key===identity())draw();
     }catch{ /* Survey entry remains available under Analyze. */ }
   }
-  window.RubikSiteVisit={open,label,whenRecorded};
+  function products(roomId){
+    const existing=document.getElementById('siteVisitDialog');
+    if(existing)existing.dispatchEvent(new CustomEvent('rubik-products',{detail:roomId}));
+    else return open('products',roomId);
+  }
+  window.RubikSiteVisit={open,label,whenRecorded,products};
 })();

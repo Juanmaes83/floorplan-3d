@@ -248,3 +248,44 @@ Alcance del piloto: rectángulos paralelos a los ejes en recintos poligonales si
 Prueba reproducible: `node --test tests/quantity-core.test.cjs tests/site-visit.test.cjs` (43/43). Ejecutar `node --test tests/site-visit.browser.test.cjs` con VISIT_ENGINE en chromium, firefox y webkit. En Chromium se detectó una reapertura antes de la retirada del diálogo anterior. El ensayo espera ahora la retirada efectiva del nodo, sin pausa fija.
 
 Resultado local final: Chromium 15/15, Firefox 14/14 y WebKit 14/14. En WebKit sin MediaRecorder se comprobó la alternativa con archivo y texto. Evidencias sintéticas de [ducha en móvil](ducha-movil.png) y [grupo reabierto en escritorio](grupo-suelo.png). Pendientes CI y revisión de Preview sobre esta versión. Después, B2 enlazará las referencias comerciales de Mis catálogos por superficie, sin atribuirles precios de la BCCA.
+
+## B2 Referencia por zona
+
+13/12/2026 · Primer corte sobre #366 f6033e44. Su Preview sirvió los cuatro módulos de B1 y superó 2/2 recorridos de franja y ducha. La geometría de terraza con hueco, el aseo y las zonas contiguas tienen ensayos sintéticos. El cambio de acabado visual por alternativa completa sigue pendiente.
+
+En Revisar visita → Datos y vistas del proyecto → Vincular producto de Mis catálogos, elige la variante y guarda. La referencia privada pertenece a la nota de superficie. Identidad exacta por estudio, catálogo, revisión, huella, producto y variante. Si cambia el catálogo, revisar o desvincular. Nunca sustituir por coincidencia de nombre, SKU o posición. Se conserva la referencia sin precio ni copia de la ficha. La selección no repinta el 3D ni modifica las mediciones, los grupos o el presupuesto. Los grupos que compartan una nota consultan la misma referencia.
+
+Pruebas con el catálogo sintético QA de dos variantes del mismo producto para comprobar identidad, sin prescribir el uso de ese producto como revestimiento. 57/57 de cantidad, visita y catálogo. Navegador en tests/site-visit.browser.test.cjs con VISIT_ENGINE en Chromium 16/16, Firefox 15/15 y WebKit 15/15. Se corrigió el desbordamiento de la etiqueta al elegir una referencia larga en WebKit. [Móvil](b2-variante-movil.png) · [Escritorio](b2-variante-escritorio.png).
+
+Siguiente corte de B2: entrada equivalente desde Material board y selección 3D, mostrar ficha, dimensiones, procedencia y estado de muestra cuando consten. Conservar diferencia entre producto, acabado aplicado y simulación. FastNoise #367 queda en laboratorio y Blender #362 en piloto local. El ensayo de A con ficha real sigue pendiente.
+
+## B2 Material board y selección 3D
+
+13/12/2026 · B1 #366 cerrado técnicamente en f6033e44. [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49161574690) superado. 49 comprobaciones correctas, 1 omitida. No implica fusión.
+
+En Material board → Productos por zona · 3D, elegir estancia y tocar la cara o la zona, o seleccionarla en la lista. Ambas vías abren el mismo selector y la misma ficha de Mis catálogos. Funciona sin visita previa. Crear una nota conserva la superficie y la variante seleccionadas. La referencia se guarda solo al completar el autor y el texto o audio. Se puede consultar la ficha sin guardar. Si el catálogo cambia se exige revisión. La muestra por sí sola no acredita una referencia.
+
+La axonometría interactiva proyecta las caras interiores medidas en milímetros. Descuenta huecos y permite girar. Las zonas superpuestas se distinguen en la lista. Las caras curvas o sin geometría verificable se consultan en la lista. Es un selector de superficies dentro del Material board, sin repintar el visor principal ni modificar el PNG del tablero. Los datos comerciales proceden de CatalogProduct.sheet y se separan de los costes de obra. Las alternativas independientes pertenecen a B5.
+
+QA local sintética · 57 pruebas de núcleo, 7 de Material board y 360°, y Visita en Chromium 17, Firefox 16 y WebKit 16. Comprobar referencia antes y después de reabrir, cambio de revisión, giro, acceso sin visita, alta desde suelo y conservación de medidas. [Baño](b2-bano.png) · [Ficha de prueba](b2-ficha.png) · [Zonas](b2-zonas.png). Pendiente de CI remota y Preview del nuevo SHA.
+
+### B2 · revisión visual de la lámina 02
+
+[Escritorio](b2-inspector.png) · [Móvil](b2-inspector-movil.png). Material board → Productos por zona → seleccionar zona → Ficha comercial. En escritorio desde 900 px se separan el lienzo y el inspector. Con 600 px o más de altura la zona permanece visible al desplazar la ficha. Por debajo, el desplazamiento es libre para dejar espacio al teclado. Reducir y ampliar mantienen la zona y variante. El resumen conserva el identificador guardado mientras el selector permite comparar otra variante. Los metadatos ya no repiten la descripción completa.
+
+Pruebas con catálogo sintético. Visita 17/17 Chromium y 16/16 en Firefox y WebKit. Tras ajustar el margen fijo se repitieron los dos casos de B2 en cada motor, 6/6. La axonometría señala el área medida, no previsualiza todavía el acabado. Quedan la CI y la Preview de esta revisión.
+
+### B2 · intervención cromática
+[Escritorio](color-pc.png) · [Móvil](color-movil.png). La vista anterior 0806afa pasó 4/4 en Preview. Ahora el contorno señala la superficie y el punto marca el centro si cae dentro del polígono. Se lee el color válido del material completo. Una franja o zona sin referencia propia queda sin color documentado. Probar color permite visualizar y quitar un ensayo temporal que se pierde al salir o cambiar de estancia. No asigna productos ni envía una propuesta. Prueba sintética con giro y retirada, 6/6 en tres motores. Pendientes CI y Preview de este cambio.
+
+### B2 · axonometría amueblada y planta
+
+[Axonometría en escritorio](b2-estancia-3d.png) · [Planta en móvil](b2-estancia-planta.png). La vista desde Material board usa los modelos de mobiliario incorporados en RUBIK, el pavimento asignado y las caras interiores medidas con sus huecos. En 3D se apartan las paredes cercanas y la vista en planta permite comprobar la distribución. El contorno de selección se conserva al girar y cambiar de vista. El ensayo cromático sigue siendo temporal y se muestra sobre la zona en el lienzo. Los modelos externos, las texturas de pared y la comparación de revisiones guardadas requieren su propia comprobación. Sin WebGL o en recintos con huecos interiores se mantiene el selector esquemático. Las capturas usan la vivienda de ejemplo.
+
+### B2 · paredes, modelos externos y propuesta de color
+
+[Escritorio con yeso y GLB de prueba](b2-pared-modelo.png) · [Móvil](b2-pared-movil.png). El lienzo toma el acabado de la cara interior y utiliza el mapa verificado del catálogo con UV en metros. El cargador de modelos aplica el permiso y las dimensiones del objeto. Si un modelo no se puede abrir, la vista lo omite y muestra un aviso. El motor conserva el selector esquemático cuando WebGL no está disponible.
+
+La propuesta de color se guarda en este navegador para el proyecto, revisión, estancia y zona específicos. El ensayo se puede quitar del lienzo y recuperar desde «Ver color guardado». El guardado conserva un color por zona. Las alternativas completas y la decisión del cliente corresponden a B5 y B8.
+
+Validación local de dos casos en cada uno de Chromium, Firefox y WebKit. En Chromium se forzó además la comprobación de la textura de pared y un GLB autorizado, con un proyecto de prueba. Se corrigió una carrera de WebKit al medir la vista mientras cambiaba el SVG. Pendientes CI y Preview del commit.

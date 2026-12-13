@@ -76,6 +76,13 @@
         && ['inside','outside'].includes(n.zone) && typeof n.text==='string' && n.text.length<=1000
         && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>k==='audio'), 'invalid');
       check(surfaces.valid(n.surface,n.roomId),'invalid');
+      if(n.catalogRef!==undefined){
+        const r=n.catalogRef;
+        check(n.surface&&n.roomId&&r&&Object.keys(r).length===6&&
+          ['studioId','catalogId','productId'].every(k=>typeof r[k]==='string'&&r[k].trim())&&
+          (r.variantId===null||typeof r.variantId==='string'&&r.variantId.trim())&&
+          Number.isSafeInteger(r.revision)&&r.revision>0&&typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash),'invalid');
+      }
       if(n.files.audio){
         const f=n.files.audio;
         const size=f.blob instanceof Blob?f.blob.size:f.bytes instanceof ArrayBuffer?f.bytes.byteLength:0;
@@ -106,6 +113,14 @@
     check(['band','floorZone'].includes(first?.surface?.kind),'invalid');
     const groups=(record.bandGroups||[]).filter(g=>bandKey(record.notes.find(n=>n.id===g.ids[0]),g.slot)!==bandKey(first,slot));
     return read({...record,sequence:record.sequence+1,bandGroups:[...groups,{slot,ids:[...ids]}]},record.key);
+  }
+  function linkProduct(record,id,ref,revision){
+    const note=record.notes?.find(n=>n.id===id);
+    check(note?.surface&&note.revision===revision,'changed');
+    const next={...note};
+    if(ref===null)delete next.catalogRef;
+    else next.catalogRef={...ref};
+    return read({...record,sequence:record.sequence+1,notes:record.notes.map(n=>n===note?next:n)},record.key);
   }
   function addNote(record, input) {
     const next={...record,sequence:record.sequence+1,notes:[...(record.notes||[]),input]};
@@ -146,5 +161,5 @@
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands};
+  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct};
 });

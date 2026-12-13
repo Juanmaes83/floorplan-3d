@@ -159,3 +159,25 @@ test('Wall groups retain separate slots across private transfer and reject mixed
  const moved=await restore(blob,code,empty,'v1');
  assert.deepEqual(JSON.parse(JSON.stringify(moved.bandGroups)),replaced.bandGroups);
 });
+
+test('B2 · a terrace finish reference only belongs to the selected note and excludes costs',()=>{
+ let r=C.read(undefined,key);
+ for(const [i,id] of ['panel','next','wc'].entries()){
+  r=C.addNote(r,{id,zone:i===2?'inside':'outside',room:i===2?'WC':'Terraza',roomId:i===2?'wc':'terrace',author:'QA',at:'2026-01-19T13:00:00Z',
+    revision:'v1',text:'QA',highlight:false,files:{},
+    surface:{kind:'band',wallId:'wall',face:i===2?-1:1,lowCm:String(i*10),highCm:String(i*10+10)}});
+ }
+ r=C.saveBands(r,'A',['panel','next']);
+ r=C.saveBands(r,'B',['next','panel']);
+ const ref={studioId:'studio',catalogId:'catalog',revision:1,hash:'a'.repeat(64),productId:'panel',variantId:'a'};
+ const linked=C.read(JSON.parse(JSON.stringify(C.linkProduct(r,'panel',ref,'v1'))),key);
+ assert.deepEqual(linked.bandGroups,r.bandGroups);
+ for(const n of linked.notes){
+   if(n.id==='panel')assert.deepEqual(n.catalogRef,ref);
+   else assert.deepEqual(n,r.notes.find(o=>o.id===n.id));
+ }
+ assert.throws(()=>C.linkProduct(r,'panel',ref,'v2'),/changed/);
+ for(const fields of [{price:10},{variantId:''},{revision:0},{hash:'invalid'}])
+  assert.throws(()=>C.linkProduct(r,'panel',{...ref,...fields},'v1'),/invalid/);
+ assert.deepEqual(C.linkProduct(linked,'panel',null,'v1').notes,r.notes);
+});

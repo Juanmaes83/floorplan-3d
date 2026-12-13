@@ -715,3 +715,172 @@ test('B1 · separate shower and floor, keep prices absent, save adjacent zones a
  }
  assert.equal(await shotProject(p),before);
 });
+
+test('B2 · exact catalogue variant stays on one proposed zone, stale references never remap',async t=>{
+ const p=await open(t,true);await begin(p);
+ const id=await p.evaluate(()=>{
+   const model=FloorPlanApp.project;
+   model.scale.confidence='real';
+   return model.rooms.find(r=>FloorPlanQuantities.floorZones(model,r.id,[{x0:0,y0:0,x1:1200,y1:800}])?.status==='ok')?.id;
+ });
+ const fixture=JSON.parse(await fs.readFile(path.join(__dirname,'../assets/cat-ia/fixtures/pilot-collection.json'),'utf8'));
+ const seed=async data=>p.evaluate(raw=>{
+   const C=RubikCatalogProduct,studioId=window.RubikCatalogUI?.studioId||'local';
+   const c=C.importCollection(C.createCatalog({catalogId:'piloto-sintetico-qa',studioId}),raw,{today:'2026-11-14'}).catalog;
+   C.saveCatalog(localStorage,c);
+ },data);
+ await seed(fixture);
+ const reopen=async()=>{await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));};
+ await reopen();
+ const before=await shotProject(p);
+ for(const left of [0,60]){
+   await p.locator('#svNote').tap();
+   const f=p.locator('#svNoteForm');
+   await f.locator('[name=roomId]').selectOption(id);
+   await f.locator('[name=surface]').selectOption('floorZone');
+   await f.locator('[name=author]').fill('QA');
+   await f.locator('textarea').fill('QA '+left);
+   for(const [key,value] of Object.entries({leftCm:left,rightCm:left+60,topCm:0,bottomCm:80}))await f.locator('[name='+key+']').fill(String(value));
+   await p.locator('#svSaveNote').tap();await p.locator('#svNote').waitFor();
+ }
+ const notes=p.locator('.sv-note'),box=notes.first().locator('.sv-product');
+ const show=async()=>{await notes.first().locator('summary').first().tap();await box.locator(':scope > summary').tap();};
+ await show();
+ const select=box.locator('select');
+ const walnut=await select.locator('option').filter({hasText:'QA-LUMEN-160-NG'}).getAttribute('value');
+ await select.selectOption(walnut);
+ await box.getByText('Guardar referencia').tap();await box.waitFor({state:'hidden'});
+ await reopen();await show();
+ assert.match(await box.locator(':scope > summary').innerText(),/QA-LUMEN-160-NG/);
+ assert.equal(await select.inputValue(),walnut);
+ assert.doesNotMatch(await box.innerText(),/690|€/);
+ await box.scrollIntoViewIfNeeded();await shot(p,'22-product');
+ if(engine==='chromium'){
+  await p.setViewportSize({width:1440,height:900});
+  await box.scrollIntoViewIfNeeded();await shot(p,'23-product-desktop');
+ }
+ await notes.first().getByText('Material board del proyecto',{exact:true}).tap();
+ await p.locator('#mbZoneProducts').tap();
+ const zones=p.locator('.sv-zones'),list=zones.locator('select').nth(1),selected=zones.locator('.sv-product');
+ await zones.locator('polygon[data-index="1"]').tap();
+ assert.match(await selected.locator('summary').first().innerText(),/QA-LUMEN-160-NG/);
+ await selected.locator('.sv-sheet summary').tap();
+ const sheet=selected.locator('.sv-sheet');await sheet.locator('dl').waitFor({timeout:3000});
+ assert.match(await sheet.innerText(),/1600 mm/);
+ assert.match(await sheet.innerText(),/Tarifa sintética QA/);
+ await sheet.locator('summary').evaluate(node=>node.scrollIntoView({block:'start'}));
+ const plot=zones.locator('.sv-axon');
+ const visibleZone=async()=>assert.ok(await plot.evaluate(node=>{
+  const r=node.getBoundingClientRect(),b=node.closest('.sv-body').getBoundingClientRect();
+  return r.top>=b.top-1&&r.bottom<=b.bottom+1;
+ }));
+ await visibleZone();await shot(p,'25-catalogue');
+ await zones.getByText('Reducir vista').tap();
+ assert.equal(await selected.locator('select').inputValue(),walnut);
+ await zones.getByText('Ampliar vista').tap();
+ assert.equal(await list.evaluate(n=>n.selectedIndex),1);
+ await list.selectOption({index:0});
+ assert.equal(await selected.locator('select').inputValue(),'');
+ await list.selectOption({index:1});
+ assert.equal(await selected.locator('select').inputValue(),walnut);
+ const colour=zones.locator('.sv-colour input');
+ await colour.fill('#ba7051');
+ await zones.getByText('Girar 3D').tap();
+ assert.equal(await zones.locator('polygon.selected').first().evaluate(n=>n.style.fill),'rgb(186, 112, 81)');
+ await zones.locator('.sv-colour').scrollIntoViewIfNeeded();await shot(p,'27-colour');assert.equal(await zones.locator('svg circle').count(),1);
+ await zones.getByText('Guardar propuesta de color').tap();
+ await zones.getByText('Propuesta local guardada', {exact:false}).waitFor();
+ await zones.getByText('Quitar prueba').tap();
+ await list.selectOption({index:0});
+ await list.selectOption({index:1});
+ await zones.getByText('Ver color guardado').tap();
+ assert.equal(await zones.locator('.sv-colour input').inputValue(),'#ba7051');
+ await zones.getByText('Quitar prueba').tap();
+ assert.equal(await selected.locator('select').inputValue(),walnut);
+ await zones.locator('svg').scrollIntoViewIfNeeded();await shot(p,'24-axon');
+ await list.selectOption({index:2});
+ await selected.locator('select').selectOption(walnut);
+ await selected.getByText('Crear nota para esta superficie').tap();
+ const form=p.locator('#svNoteForm');
+ assert.equal(await form.locator('[name=surface]').inputValue(),'floor');
+ await form.locator('[name=author]').fill('QA');
+ await form.locator('textarea').fill('QA vista 3D');
+ await p.locator('#svSaveNote').tap();
+ await p.locator('#svNote').waitFor();
+ const latest=(await stored(p)).notes.at(-1);
+ assert.equal(latest.catalogRef.variantId,'nogal');
+ assert.equal(latest.surface.kind,'floor');
+ await show();
+ await notes.nth(2).locator('summary').first().tap();
+ assert.match(await notes.nth(2).locator('.sv-product > summary').innerText(),/Vincular producto/);
+ fixture.products[1].displayName='QA variante modificada';
+ await seed(fixture);await reopen();await show();
+ assert.equal(await select.inputValue(),'');
+ assert.match(await box.innerText(),/versión guardada/);
+ await box.getByText('Desvincular').tap();await box.waitFor({state:'hidden'});
+ await reopen();await show();assert.match(await box.innerText(),/Vincular producto/);
+ assert.equal(await shotProject(p),before);
+});
+
+test('B2 · standalone Material board opens a measured room before any visit',async t=>{
+ const p=await open(t,true);await begin(p);await close(p);
+ const id=await p.evaluate(()=>{
+   const model=FloorPlanApp.project;
+   model.scale.confidence='real';
+   const room=model.rooms.find(r=>RubikVisitSurfaces.targets(model,r.id,FloorPlanQuantities)
+     .some(o=>o.wall&&!o.curved&&o.area>0&&o.wall.heightEndMm===undefined));
+   if(room){
+    const materialId='qa-b2-plaster';
+    model.materials.push({id:materialId,name:'Yeso QA',category:'wall',appearance:{color:'#ece5d7',preset:'surface-white-plaster-02'}});
+    for(const target of RubikVisitSurfaces.targets(model,room.id,FloorPlanQuantities))if(target.wall)target.wall.surfaceMaterialId=materialId;
+   }
+   return room?.id;
+ });
+ assert.ok(id);
+ if(process.env.VISIT_DETAIL){
+  await p.waitForFunction(()=>window.FloorPlanAssetUI?.ready);
+  await p.evaluate(id=>{
+   const model=FloorPlanApp.project;
+   const room=model.rooms.find(r=>r.id===id);
+   const item=FloorPlanAssetUI.entries.find(e=>e.catalog==='rubik-sota-local'&&e.dimensionsMm&&e.type);
+   if(!item)throw Error('Missing local asset fixture');
+   const [point]=room.polygon;
+   model.objects.push({id:'qa-external',type:item.type,name:item.name,roomId:id,position:{x:point.x+450,y:point.y+450},size:{widthMm:item.dimensionsMm.width,depthMm:item.dimensionsMm.depth,heightMm:item.dimensionsMm.height},rotationDeg:0,assetRef:{catalog:item.catalog,assetId:item.id,catalogRevision:item.revision}});
+  },id);
+ }
+ const before=await shotProject(p);
+ await p.evaluate(id=>FloorPlanMoodboardUI.open({visitRoomId:id}),id);
+ await p.locator('#mbZoneProducts').tap();
+ const zones=p.locator('.sv-zones'),room=zones.locator('select').first();
+ await room.waitFor();
+ assert.equal(await room.inputValue(),id);
+ const index=Number(await zones.locator('polygon[data-index]:not([data-index="0"])').first().getAttribute('data-index'));
+ const wall=zones.locator('polygon[data-index="'+index+'"]').first();
+ const first=await wall.getAttribute('points');
+ await zones.locator('select').nth(1).selectOption({index});
+ await zones.getByText('Girar 3D').tap();
+ assert.notEqual(await wall.getAttribute('points'),first);
+ assert.equal(await wall.evaluate(n=>n.classList.contains('selected')),true);
+ await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
+ await zones.locator('.sv-axon').scrollIntoViewIfNeeded();
+ await shot(p,'26-wall');
+ await zones.getByText('Ver en planta',{exact:true}).tap();
+ assert.equal(await zones.locator('select').nth(1).evaluate(n=>n.selectedIndex),index);
+ await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
+ await shot(p,'29-plan');
+ await zones.getByText('Ver en 3D',{exact:true}).tap();
+ await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
+ if(engine==='chromium'){
+  const img=zones.locator('.sv-axon image');
+  if(process.env.VISIT_DETAIL||await img.count()){
+   assert.ok(Number(await img.getAttribute('data-furniture',{timeout:2000}))>0);
+   assert.equal(await img.getAttribute('data-texture'),'true');
+   assert.ok(Number(await img.getAttribute('data-wall-textures'))>0);
+   if(process.env.VISIT_DETAIL)assert.equal(await img.getAttribute('data-external'),'1');
+   await p.setViewportSize({width:1440,height:960});
+   await shot(p,'28-room');
+  }
+ }
+ assert.equal(await shotProject(p),before);
+ assert.equal((await stored(p)).sequence,0);
+});
