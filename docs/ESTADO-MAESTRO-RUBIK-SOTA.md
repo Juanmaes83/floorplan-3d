@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 02:03 CET
+
+[PR #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) · Tras 7/7 flujos correctos en 2feef930 y revisión individual de Consolidation, avance sin forzar a ac76d700419cae7f561d2cec3d1885e0d4c786c9, árbol 980793dfec5050bfa7667eb5c4ab6b40b6797751. Descripción actualizada. Nueva tanda de siete flujos, [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49048810375) pendiente. #355 y #356 sin fallos. Master 523982e2. Sin fusión ni activación.
+
+[Banco de cámara OP-10](https://github.com/Juanmaes83/floorplan-3d/commit/e7893aee83e6d3e8f1d3ff45ceaa617046882a0b) · codex/p12-recuperacion-1212, árbol bc80633005ff4aafaf3df156860bfb1d9e64761b sobre ac76d700. La cámara fija del piloto queda fuera de ambas salas sintéticas. Blender 5.2.1 comprobó los cuatro GLB de OP-10 con centros conocidos y seis distancias por caso. Mismos vértices y cambio limitado al color difuso del suelo en cada pareja. Exportador 19/19. Ver labs/salon360/README.md. Estos son casos geométricos, aún faltan dos proyectos completos y paisaje.
+
+Siguiente ciclo revisar trabajos de #357 sin duplicar CI. Mantener el banco en su rama mientras se prueba la elección automática de cámara desde la geometría importada. Comprobar centros, obstáculos y ausencia de posición válida antes de rodar. No admitir GLB arbitrarios en el servicio ni cambiar la cámara del salón aprobado.
+
 ### Turno nocturno · 13/12/2026 · 01:32 CET
 
 [Espera y acceso en P12](https://github.com/Juanmaes83/floorplan-3d/commit/ac76d700419cae7f561d2cec3d1885e0d4c786c9) · codex/p12-recuperacion-1212, árbol 980793dfec5050bfa7667eb5c4ab6b40b6797751 sobre f530b1c2. El operador distingue carpeta de intento inaccesible y bloqueo prolongado. La sesión mantiene el seguimiento cada diez segundos sin generar, cancelar ni descargar hasta verificar. Los 30 minutos se miden desde el reinicio del servicio. No se diagnostica automáticamente un bloqueo del proceso. Pruebas de aislamiento 16/16, procesos 2/2 y protocolo correcto. Cuatro comprobaciones de interfaz con estados simulados en Chrome a 360 y 1280 px. Sin repetir Blender. Ver labs/salon360/README.md.
