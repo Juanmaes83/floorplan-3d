@@ -141,3 +141,21 @@ En Windows de 64 bits, el trabajador se asigna a un [grupo de procesos](https://
 [E] test_isolation.py 16/16, incluido un bloqueo inaccesible simulado en una carpeta temporal seguido de una espera con reloj adelantado, rechazo de ambas órdenes y liberación sin resultado válido. test_worker_job.py 2/2 y test_servicio.py correcto. En Chrome, cuatro casos con estados simulados a 360 y 1280 px mostraron los dos avisos y pasaron a las descargas automáticamente sin enviar órdenes ni desbordar la pantalla.
 
 [V] El tiempo mide la espera desde el reinicio del servicio. No permite conocer la edad real del proceso ni deducir si se ha bloqueado. El servicio necesita acceso a la carpeta base para arrancar. Se conserva la prueba previa con Blender, sin repetir el rodaje para estos avisos.
+
+### P12 · banco geométrico independiente · 13/12/2026
+
+[E] Antes de calcular una película, comprobar que el punto de vista está dentro de la estancia correcta. Ejecutar desde la raíz con Node disponible y Blender 5.2.1 en segundo plano. No ejecutar el script desde una escena abierta de trabajo, ya que cada importación reinicia la escena de prueba.
+
+    blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P labs/salon360/check_geometry.py
+    node --test tests/scene-capture-core.test.mjs
+
+El primer comando crea dos habitaciones sintéticas con Three.js y las exporta con capture y toGLB de js/scene-capture-core.js, el mismo exportador de OP-10. Cada estancia tiene dos colores de suelo. Los cuatro GLB se crean en un directorio temporal independiente del servicio y se reabren con Blender. Sin datos externos ni cambios en la lista autorizada.
+
+|Estancia|Ancho × fondo × altura en m|Ojo de prueba en Blender (m)|
+|---|---|---|
+|Estrecha|2,4 × 5 × 2,6|(8, −6, 1,52)|
+|Ancha|6 × 3,8 × 3,2|(−7, 4, 1,52)|
+
+[E] Los cuatro casos conservan las distancias a las seis superficies con tolerancia de 0,1 mm. Los vértices mundiales de cada pareja coinciden y solo cambia el color difuso del suelo. La cámara fija de salon.py falla el rayo vertical al suelo en ambas habitaciones. Para OP-10 en metros se comprobó la conversión (x, y, z) → (x, −z, y). Regresión del exportador 19/19.
+
+[V] Banco de geometría con centros conocidos. No acredita dos proyectos completos, materiales texturados, encuadre con muebles ni generación de vídeos. Antes de ampliar el piloto, calcular la posición desde la geometría importada, contrastarla con estos puntos de referencia y descartar posiciones ocupadas. Mantener el servicio limitado al ejemplo aprobado.
