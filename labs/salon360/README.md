@@ -56,7 +56,7 @@ Ahora el proceso comprueba de nuevo las dos huellas de evidencia.json y crea cop
 
 Base d1e90539. El servicio local imprime la dirección y una clave temporal en la consola privada del operador. En Entregar → P12 → Blender local, introducir esa clave en la pestaña del laboratorio. No incluir la consola en evidencias. Al reiniciar, usar la clave nueva. La sesión se conserva en una cookie HttpOnly SameSite Strict. Se exige para estado, archivos y operaciones. Generar y cancelar también requieren el origen y el identificador de la página.
 
-La carpeta base queda reservada por el proceso HTTP y cada intento por su trabajador. Los archivos .rubik-p12.lock permanecen en disco. No borrarlos. El sistema operativo libera el bloqueo al salir. Un nuevo servicio rechaza una carpeta con un intento aún bloqueado. Si el servicio se cerró y el trabajador sigue vivo, esperar a que termine antes de reiniciar. Se recupera el último resultado completo verificado.
+La carpeta base queda reservada por el proceso HTTP y cada intento por su trabajador. Los archivos .rubik-p12.lock permanecen en disco. No borrarlos. El sistema operativo libera el bloqueo al salir. Si se cierra el servicio y el trabajador sigue vivo, abrir el servicio en la misma carpeta e iniciar sesión con la nueva clave. Consultar el procedimiento del 13/12. Se recupera el último resultado completo verificado.
 
 [E] Windows, Python 3.11.9, test_isolation.py 7/7 y test_servicio.py correcto. Dos instancias, carpeta ocupada, trabajador superviviente simulado, recuperación de un resultado sintético, sesión anterior invalidada y operaciones sin sesión denegadas. Chrome a 390 px con la pareja aprobada, clave errónea rechazada, acceso correcto y estado denegado en otro contexto.
 
@@ -78,7 +78,7 @@ Responsable Codex. Base 08edeca4967fd5f19f76a0008bc9e3a552459396 de #357. La pes
 
     python -B labs/salon360/check_recovery.py ENTRADA_GLB BLENDER_EXE PADRE_PRIVADO
 
-El ensayo crea una carpeta nueva, arranca el servicio local en puerto efímero, se autentica y solicita una película. Interrumpe únicamente ese servicio HTTP mientras Blender trabaja. Comprueba que Blender sigue vivo y que otra instancia no puede abrir la carpeta ocupada. Espera al cierre del intento y abre de nuevo el servicio con una sesión nueva. Descarga los tres archivos y compara SHA-256 con job.json. Un segundo POST de generación debe conservar un único intento. El directorio queda en privado. Si se agota la espera de 30 minutos, comprobar primero el estado del trabajador. No lanzar otro rodaje a ciegas.
+El ensayo crea una carpeta nueva, arranca el servicio local en puerto efímero, se autentica y solicita una película. Interrumpe únicamente ese servicio HTTP mientras Blender trabaja. Abre el servicio de sustitución durante el rodaje. Comprueba que otra instancia simultánea no puede abrir la carpeta ocupada y espera al cierre del intento desde la nueva sesión. Descarga los tres archivos y compara SHA-256 con job.json. Un segundo POST de generación debe conservar un único intento. El directorio queda en privado. Si se agota la espera de 30 minutos, comprobar primero el estado del trabajador. No lanzar otro rodaje a ciegas.
 
 [E] Recuperación completa en 95,8 s incluido arranque y comprobación, con una sola ejecución de la pareja. Windows, Chrome en escritorio, un ensayo. Test sintético adicional de escritura tras perder la consola. test_isolation.py 9/9 y test_servicio.py correcto. Los dos MP4 H.264 tienen 600 fotogramas, 24 fps y 25 s. FFprobe y decodificación completa con FFmpeg -xerror correctos. Revisión visual de cinco muestras del original.
 
@@ -88,7 +88,7 @@ El ensayo crea una carpeta nueva, arranca el servicio local en puerto efímero, 
 |salon.mp4 · 2560 × 1440|12249736|44996cf9f827462e8365e9718e3ef84f4bcd9d944a32824f6f237732cae56131|
 |salon-preview.mp4 · 1280 × 720|3260495|6806ec8bb27e07fcd0d22da9b26196cb3925bfcc7c22071c0767bab4f420161e|
 
-[V] Alcance limitado a caída del proceso HTTP con trabajador vivo. No demuestra recuperación ante reinicio del equipo o pérdida del propio trabajador. Mientras está ocupado se deniega el segundo servicio. Falta dar estado de recuperación al profesional durante la espera, limitar recursos y controlar descendientes si muere el trabajador. Se conserva la restricción a los dos GLB de ejemplo. Sin proveedor externo ni cambios de Producción.
+[V] Alcance limitado a caída del proceso HTTP con trabajador vivo. No demuestra recuperación ante reinicio del equipo o pérdida del propio trabajador. La actualización del 13/12 sustituye la espera manual. Se conserva la restricción a los dos GLB de ejemplo. Sin proveedor externo ni cambios de Producción.
 
 ### P12 · límites y control de imagen del piloto · 12/12/2026
 
@@ -118,4 +118,18 @@ En Windows de 64 bits, el trabajador se asigna a un [grupo de procesos](https://
 
 [E] test_isolation.py 14/14, incluidos el límite exacto y un byte menos, falta de espacio y error de acceso simulados con servidor HTTP real. Se confirmó que ambos rechazos dejan cero intentos y que el reintento crea uno. test_worker_job.py 2/2 y test_servicio.py correcto. Interfaz probada en Chrome a 360 y 1280 px con respuestas simuladas de 507 y 503, reintento, cancelación y ausencia de desbordamiento horizontal. Sin render nuevo.
 
-[V] El control inicial no reserva disco ni limita la cuota. Otras aplicaciones pueden consumir el espacio mientras se trabaja. Si el segundo control falla, el servicio registra el intento como fallido. No se eliminan trabajos ni se cubren discos temporales externos. Pendientes el seguimiento de un trabajador superviviente y pruebas con otros proyectos antes de ampliar el piloto.
+[V] El control inicial no reserva disco ni limita la cuota. Otras aplicaciones pueden consumir el espacio mientras se trabaja. Si el segundo control falla, el servicio registra el intento como fallido. No se eliminan trabajos ni se cubren discos temporales externos. Pendientes pruebas con otros proyectos antes de ampliar el piloto.
+
+### P12 · reabrir el servicio durante el rodaje · 13/12/2026
+
+[I] Tras un cierre inesperado del servicio HTTP, relanzarlo con las mismas carpetas. Abrir la dirección de la nueva consola e introducir su clave. El operador verá «Recuperando el rodaje anterior». El navegador consulta el estado cada dos segundos. El servicio conserva la exclusividad de la carpeta base y respeta el bloqueo del trabajador. Mientras espera rechaza generar y cancelar (409) y oculta los archivos. Al liberarse el intento, verifica las huellas y muestra los tres enlaces. Sin resultado válido permite reintentar manualmente.
+
+[E] check_recovery.py con Blender real en Windows, pareja de ejemplo, un intento en 100,6 s. Se rechazó el segundo servicio simultáneo y se verificaron las descargas tras recuperar el control. Registro privado inaccesible por HTTP. Aislamiento 15/15, procesos 2/2 y protocolo correcto. Chrome a 360 y 1280 px con estado simulado pasó de espera a descargas sin enviar órdenes ni desbordar la pantalla.
+
+|Archivo|Bytes|SHA-256|
+|---|---:|---|
+|Salon360.html|2022434|58271af8108f0052952f584731d027a97d568235ef23d6941789dbd144c6f4b2|
+|salon.mp4|12246710|fb0b37bbf4ba8efaa1822abac12040ba7650062e53f180a7cc6f21c5f7604a8e|
+|salon-preview.mp4|3257025|1c2bc56f505fc56416057c9c615c5488dda66ffe5c7f8020ab372384a3867451|
+
+[V] Solo se observa el bloqueo. Si persiste, comprobar el trabajador y los permisos desde el equipo del operador. No borrar archivos de bloqueo. La sesión nueva no puede detener el proceso heredado. No se reanuda el cálculo tras apagar el equipo.

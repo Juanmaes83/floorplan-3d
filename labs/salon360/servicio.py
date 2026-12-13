@@ -3,7 +3,7 @@ import errno, io, signal, tempfile, argparse, json, os, secrets, subprocess, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie, CookieError
-from pilot_files import MIN_FREE_MIB, check_capacity, claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT, check_blender_log
+from pilot_files import FolderBusy, MIN_FREE_MIB, check_capacity, claim_folder, checked_bytes, reviewed, OUTPUT_LIMIT, check_blender_log
 
 HERE = Path(__file__).resolve().parent
 FILES = ("Salon360.html", "salon.mp4", "salon-preview.mp4")
@@ -48,6 +48,26 @@ def verified():
     except (ValueError, KeyError, TypeError, OSError, RuntimeError):
         return False
 
+def recover():
+    global root
+    # The HTTP service holds the base lock. Never start, cancel or serve a
+    # surviving attempt until its independent worker has released its lock.
+    for folder in entries:
+        try:
+            with claim_folder(folder):
+                (folder / ".launch-p12").unlink(missing_ok=True)
+        except FolderBusy:
+            return "recovering"
+    recent = sorted(entries, key=lambda p:p.stat().st_mtime_ns, reverse=True)
+    for folder in recent:
+        if (folder/".cancelled").is_file():
+            continue
+        root = folder
+        if verified():
+            return "done"
+    return "cancelled" if (recent[0]/".cancelled").is_file() else "failed"
+
+
 # Retain compatibility with verified flat jobs. New attempts never overwrite results.
 entries = [p for p in base.iterdir() if p != Path(folder_lock.name)]
 if verified():
@@ -55,20 +75,7 @@ if verified():
 elif entries:
     if not all(p.is_dir() and not p.is_symlink() and p.name.startswith("attempt-") for p in entries):
         sys.exit("Choose an empty directory or a verified job")
-    # A worker may still be rendering after its HTTP parent exited.
-    for folder in entries:
-        with claim_folder(folder):
-            # Invalidate starts still pending when the previous service exited.
-            (folder / ".launch-p12").unlink(missing_ok=True)
-    latest = max(entries, key=lambda p:p.stat().st_mtime_ns)
-    state = "cancelled" if (latest/".cancelled").is_file() else "failed"
-    for folder in sorted(entries, key=lambda p:p.stat().st_mtime_ns, reverse=True):
-        if (folder/".cancelled").is_file():
-            continue
-        root = folder
-        if verified():
-            state = "done"
-            break
+    state = recover()
 
 def render(attempt):
     global state, process
@@ -152,6 +159,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
 
     def do_GET(self):
+        global state
         if not self.valid_host():
             return self.send_error(403)
         if not self.authorized():
@@ -172,7 +180,14 @@ document.querySelector('button').onclick=async()=>{
         if self.path=="/":
             return self.send((HERE/"servicio.html").read_bytes().replace(b"__TICKET__",ticket.encode()))
         if self.path=="/status":
-            return self.send(json.dumps(dict(state=state,stage=stage())).encode(),"application/json")
+            with lock:
+                if state == "recovering":
+                    try:
+                        state = recover()
+                    except (OSError, ValueError):
+                        return self.send_error(503)
+                snapshot = dict(state=state,stage=stage())
+            return self.send(json.dumps(snapshot).encode(),"application/json")
         name=self.path[1:]
         if state=="done" and name in FILES:
             try:
@@ -198,6 +213,8 @@ document.querySelector('button').onclick=async()=>{
                 self.path in ("/generate","/cancel") and self.headers.get("X-Rubik")==ticket):
             return self.send_error(403)
         with lock:
+            if state=="recovering":
+                return self.send_error(409, "Waiting for existing worker")
             if self.path=="/cancel":
                 try:
                     cancel()

@@ -49,6 +49,10 @@ def reviewed(inputs, destination=None):
     return pair
 
 
+class FolderBusy(SystemExit):
+    pass
+
+
 def claim_folder(folder):
     """Hold an OS lock until process exit. Never unlink the shared lock inode."""
     import os
@@ -66,7 +70,7 @@ def claim_folder(folder):
             fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         handle.close()
-        raise SystemExit("Output folder already in use or unavailable")
+        raise FolderBusy("Output folder already in use or unavailable")
     return handle
 
 

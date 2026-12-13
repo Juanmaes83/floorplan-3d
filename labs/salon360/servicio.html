@@ -23,14 +23,16 @@ async function request(path){
     start.disabled=false;
     return;
    }
-   if(!response.ok)throw Error();
+   if(!response.ok && response.status!==409)throw Error();
   }
-  const {state,stage}=await (await fetch('/status')).json();
-  statusLine.textContent=stage||({idle:'Preparado',stopping:'Deteniendo…',cancelled:'Cancelado',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
+  const current=await fetch('/status');
+  if(!current.ok)throw Error();
+  const {state,stage}=await current.json();
+  statusLine.textContent=stage||({idle:'Preparado',recovering:'Recuperando el rodaje anterior. Los archivos aparecerán aquí cuando se verifiquen.',stopping:'Deteniendo…',cancelled:'Cancelado',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
   start.disabled=!['idle','failed','cancelled'].includes(state);
   cancel.hidden=state!=='running';cancel.disabled=false;
   document.querySelector('#files').hidden=state!=='done';
-  if(['running','stopping'].includes(state))timer=setTimeout(()=>request(),2000)
+  if(['running','stopping','recovering'].includes(state))timer=setTimeout(()=>request(),2000)
  }catch{statusLine.textContent='Operación no confirmada. Recarga para comprobar.'}
 }
 start.onclick=()=>request('/generate');

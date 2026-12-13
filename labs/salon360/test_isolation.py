@@ -142,13 +142,45 @@ with claim_folder(Path.cwd()):
     def test_restart_with_surviving_worker(self):
         attempt=self.root/'busy'/'attempt-one'
         attempt.mkdir(parents=True)
+        (self.root/'servicio.html').write_text("__TICKET__")
         with claim_folder(attempt):
+            url=self.restart('busy')
+            headers={'Cookie':self.cookies[url], 'Origin':url}
+            with urlopen(Request(url+'/',headers=headers),timeout=5) as r:
+                headers['X-Rubik']=r.read().decode()
+            with urlopen(Request(url+'/status',headers=headers),timeout=5) as r:
+                self.assertEqual(json.load(r)['state'],'recovering')
+            for path in ('/generate','/cancel'):
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(Request(url+path,method='POST',headers=headers),timeout=5)
+                self.assertEqual(error.exception.code,409)
             result=subprocess.run([sys.executable,'-B','servicio.py','.','busy','--port','0'],
                                   cwd=self.root,timeout=5,capture_output=True)
             self.assertIn(b'already in use',result.stderr)
-        url=self.restart('busy')
+            self.assertEqual(list(attempt.parent.glob('attempt-*')),[attempt])
         with urlopen(Request(url+'/status',headers={'Cookie':self.cookies[url]}),timeout=5) as response:
             self.assertEqual(json.load(response)['state'],'failed')
+
+    def test_recovery_waits_for_release_before_serving(self):
+        attempt=self.root/'restore'/'attempt-one'
+        attempt.mkdir(parents=True)
+        with claim_folder(attempt):
+            url=self.restart('restore')
+            headers={'Cookie':self.cookies[url]}
+            outputs={}
+            for name in ('Salon360.html','salon.mp4','salon-preview.mp4'):
+                (attempt/name).write_bytes(b'finished')
+                outputs[name]=digest(b'finished')
+            (attempt/'job.json').write_text(json.dumps(dict(state='done',inputs=self.pair,outputs=outputs)))
+            with urlopen(Request(url+'/status',headers=headers),timeout=5) as r:
+                self.assertEqual(json.load(r)['state'],'recovering')
+            with self.assertRaises(HTTPError) as error:
+                urlopen(Request(url+'/salon.mp4',headers=headers),timeout=5)
+            self.assertEqual(error.exception.code,404)
+        with urlopen(Request(url+'/status',headers=headers),timeout=5) as r:
+            self.assertEqual(json.load(r)['state'],'done')
+        with urlopen(Request(url+'/salon.mp4',headers=headers),timeout=5) as r:
+            self.assertEqual(r.read(),b'finished')
 
     def test_restart_with_delayed_worker(self):
         attempt = self.root/'pending'/'attempt-one'

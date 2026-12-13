@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from check_blender import HERE, child
-from pilot_files import claim_folder, reviewed
+from pilot_files import reviewed
 
 
 def run(inputs, blender, parent):
@@ -53,26 +53,28 @@ def run(inputs, blender, parent):
             service.wait(timeout=10)
     assert child(worker, "blender.exe")
     print("PASS abrupt HTTP shutdown while Blender is alive")
-    duplicate = subprocess.run(cmd, capture_output=True, timeout=10)
-    assert duplicate.returncode and b"already in use" in duplicate.stderr
-    print("PASS simultaneous restart refused")
     attempt, = folder.glob("attempt-*")
-    deadline = start+1800
-    while time.monotonic()<deadline:
-        try:
-            claim_folder(attempt).close()
-            break
-        except SystemExit:
-            time.sleep(2)
-    else:
-        raise TimeoutError("Check the private attempt before retrying")
-    report = json.loads((attempt/"job.json").read_text())
-    if report["state"] != "done":
-        raise RuntimeError("Worker did not finish. Check private .worker.log")
     with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as replacement:
         try:
             request = connect(replacement)
+            assert json.loads(request("/status"))["state"] == "recovering"
+            duplicate = subprocess.run(cmd, capture_output=True, timeout=10)
+            assert duplicate.returncode and b"already in use" in duplicate.stderr
+            for path in ("/generate","/cancel"):
+                try:
+                    request(path,"POST")
+                except HTTPError as error:
+                    assert error.code == 409
+                else:
+                    raise AssertionError("Recovery must be read only")
+            print("PASS read-only recovery, duplicate refused")
+            while json.loads(request("/status"))["state"] == "recovering":
+                if time.monotonic() > start+1800:
+                    raise TimeoutError("Check private attempt before retrying")
+                time.sleep(2)
             assert json.loads(request("/status"))["state"] == "done"
+            report = json.loads((attempt/"job.json").read_text())
+            assert report["state"] == "done"
             request("/generate", "POST")
             assert list(folder.glob("attempt-*")) == [attempt]
             try:
