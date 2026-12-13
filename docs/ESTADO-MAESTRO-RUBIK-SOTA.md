@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 01:04 CET
+
+[Recuperación visible de P12](https://github.com/Juanmaes83/floorplan-3d/commit/f530b1c209ac3d7acab4202f216ac436f0ab4246) en codex/p12-recuperacion-1212, árbol 564b4afab8562b87cfcc372904020b06f73a52d3 sobre 2feef930. Tras cerrar el servicio HTTP mientras Blender estaba activo, se abrió una sesión nueva en la misma carpeta. Se impidió abrir un segundo servicio, generar o cancelar durante la espera. Recuperación automática de los tres archivos verificados en un solo intento de 100,6 s. Original 1440p de 12 246 710 bytes, copia 720p de 3 257 025 bytes. Solo el salón aprobado. Sin recuperación tras apagar el equipo ni cancelación del trabajador heredado. Pruebas 15/15 y 2/2, protocolo correcto y Chrome con respuestas simuladas a 360 y 1280 px. Detalle en labs/salon360/README.md.
+
+Los cinco flujos de 46336580 finalizaron con éxito global pero el trabajo individual gesture-labs-v2 falló. Tras comprobar el resto, se avanzó #357 a 2feef930 con la corrección del caso 10. Siete flujos nuevos, [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49043344410) en curso. #355 y #356 esperan autorización. Sin fusión ni cambios de producción.
+
+Siguiente ciclo comprobar los trabajos individuales, incluido gesture-labs-v2. Esperar al cierre sin incidencias antes de avanzar #357 desde 2feef930 a la revisión probada. Mientras tanto revisar el bloqueo prolongado y la distinción entre trabajador ocupado y error de acceso. Continuar con el banco sintético de dos proyectos nuevos sin abrir la entrada a GLB arbitrarios.
+
 ### Turno nocturno · 13/12/2026 · 00:32 CET
 
 [CI #357 · gesto al salir](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49037788150/job/150836856724) · 46336580 tiene tres flujos correctos y dos en curso. El TAP de gesture-labs-v2 muestra el fallo del caso 10 en la línea 324. La prueba daba dos segundos para cerrar antes de servir el modelo de manos. Si el clic llegaba tarde, se creaba una instancia y la prueba ya no representaba salir durante la carga. Los cambios de #357 hasta ese momento solo afectaban a labs/salon360.
