@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 07:33 CET
+
+[Corrección del visor](https://github.com/Juanmaes83/floorplan-3d/commit/4347ce705aaffc22f463d5061a90d361a56bfb22) aislada en salon360/index.html, árbol f595497cce0b63c5298d38657e33c28a976b11fa. El divisor anuncia el acabado correcto. Cambiar de opción invalida el aviso de copia y los resultados tardíos. Cancelación visible también en horizontal. [Relevo y pruebas](https://github.com/Juanmaes83/floorplan-3d/commit/a997351d8feb65ea9e9defe4684acf58cd45e109) en codex/p12-recuperacion-1212, árbol de8a469f9b165ec28d9542ac688bb5be2ebc05cd. Local 3/3 formatos sin red con dobles de compartir, 5/5 regresiones 360. Sin envío ni publicación de datos privados. Las CI de #355–357 no incluyen esta corrección.
+
+A las 08:00 consolidar el informe, revisar SHA de las PR y finalizar la automatización. Para futura integración revisar 4347ce7 por separado, sin arrastrar el laboratorio, y verificar CI, teléfono físico y lector de pantalla.
+
 ### Turno nocturno · 13/12/2026 · 07:05 CET
 
 [Arcilla y Jade en HTML local](https://github.com/Juanmaes83/floorplan-3d/commit/446835a76b57f6dd6314f3c283f6991179cf0e35) en codex/p12-recuperacion-1212, árbol 4d57abf9f027af956b39e0d5f98321456eef66ba. Corregida solo en laboratorio la escala de dos mapas sintéticos en OP-10, de 1800 × 360 a 900 × 450 mm. Blender verifica huellas, UV y geometría. El visor real carga las panorámicas y descarga HTML operativo sin red en 3/3 formatos. No hay importación general de texturas de usuario. PR #355–357 sin fallos observados.
