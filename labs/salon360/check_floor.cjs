@@ -1,5 +1,5 @@
 'use strict';
-// Local WebGL check using the four reviewed synthetic panoramas only.
+// Local WebGL check using the reviewed synthetic panoramas only.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
@@ -10,7 +10,7 @@ if(shots)fs.mkdirSync(shots);
 // Inject only in this test, after the viewer has loaded both fixtures.
 const marker="document.body.dataset.ready=gl.getError()";
 assert(template.includes(marker));
-const prototype=template.replace(marker,`
+const prototype=project=>template.replace(marker,`
   const view=document.createElement('button');
   view.id='floor-preview';
   view.style.cssText='touch-action:manipulation;position:fixed;top:12px;right:10px;background:#102829;color:white;font-size:13px';
@@ -24,7 +24,7 @@ const prototype=template.replace(marker,`
       view.textContent='Ver suelo';
     }else{
       previous=[yaw,pitch];
-      yaw=-1.42;pitch=${process.env.P12_NARROW==='1'?-1.26:-.86}; // Reviewed fixtures only.
+      yaw=-1.42;pitch=${(-.36-require('./floor_profile.cjs')(project)/10).toFixed(2)}; // Reviewed fixtures only.
       view.textContent='Volver a la vista';
     }
     draw();
@@ -42,7 +42,7 @@ async function check(browser,project,width,height){
   const img=id=>'data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'furnished-qa',project+'-mat_'+id+'.png')).toString('base64');
   const url='http://127.0.0.1/salon360/?cliente';
   await page.route(url,r=>r.fulfill({contentType:'text/html; charset=utf-8',
-    body:prototype.replace('roble.jpg',img('wood')).replace('nogal.jpg',img('walnut'))}));
+    body:prototype(project).replace('roble.jpg',img('wood')).replace('nogal.jpg',img('walnut'))}));
   await page.goto(url);
   await page.waitForSelector('body[data-ready=ok]',{timeout:8000});
   const floor=page.locator('#floor-preview'), canvas=page.locator('canvas');

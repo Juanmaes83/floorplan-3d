@@ -1,5 +1,5 @@
 'use strict';
-// Local WebGL check using the four reviewed synthetic panoramas only.
+// Local WebGL check using the reviewed synthetic panoramas only.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
@@ -57,7 +57,7 @@ async function check(browser,project,width,height){
     const embedded=down(3);
     const proposed=down(steps-3);
     return {start,tilt,seam,seamTilt,embedded,proposed};
-  },project==='prj_narrow'?9:5);
+  },require('./floor_profile.cjs')(project));
   console.log(project,width,JSON.stringify(metrics));
   for (const pair of Object.values(metrics)) assert(pair.every(Number.isFinite));
   // Fixture-only guard. Each half must show a meaningful change above controls.

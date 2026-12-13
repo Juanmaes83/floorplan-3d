@@ -253,3 +253,20 @@ Con P12_NARROW=1 en el entorno de la consola, ejecutar el mismo comando de Blend
 - En cada variante cuatro rayos verticales confirman el techo a 2,60 m y el cenital encuentra la luminaria a 2,578 m. Los seis vértices de las caras del suelo, incluidas repeticiones, respetan la escala UV de 1,80 × 0,36 m por repetición. Esto no certifica el tamaño de una lama comercial.
 - Frente a la unión, el ángulo anterior (−0,86 rad) dejaba solo un 17,25 % de contraste en la mitad menos visible en escritorio. A −1,16 aún faltaba contraste en horizontal (19,15 %). El ajuste manual de laboratorio a −1,26 supera el umbral original del 20 % en los tres tamaños, con mínimo del 21,99 % en la unión. En «Ver suelo» el mínimo es 34,94 %. [Vertical](furnished-qa/floor-prj_narrow-390.png) y [horizontal](furnished-qa/floor-prj_narrow-844.png). Se pierde contexto al mirar tan abajo. Mantener el retorno voluntario.
 - Chrome con móvil emulado, 9/9 verificaciones y 18/18 de regresión en las dos viviendas anteriores. Resolución de control 768 × 384. Falta elegir el encuadre según geometría sin identificar el caso por nombre, comprobar texturas propias y ensayar en móvil físico.
+
+### PAN-02 · Inclinación elegida por geometría · 13/12/2026
+
+El laboratorio sustituye el ángulo manual de «Ver suelo» por un cálculo común a los tres casos. El identificador localiza los datos de la escena. El selector solo recibe siete recuentos. No cambia la cámara inicial, la película ni el servicio.
+
+1. Definir P12_PROFILE_OUT con una carpeta vacía existente. Ejecutar check_furnished.py con Blender como arriba, primero con P12_NARROW=1 y después con 0. Dejar P12_BENCH_SHOTS sin definir. Se generan tres JSON sin volver a rodar.
+2. Ejecutar `node labs/salon360/floor_profile.cjs` y luego check_floor.cjs y check_framing.cjs con ambos valores de P12_NARROW. Si P12_PROFILE_OUT sigue definido, se contrasta cada perfil nuevo con el guardado en furnished-qa.
+3. En cada GLB, probar inclinaciones de −0,86 a −1,46 rad en pasos de 0,1. Se reproduce la proyección del visor y se lanzan 192 rayos por mitad en el 80 % central de la altura para cada uno de tres formatos y dos orientaciones. Contar solo primeros impactos en el suelo de la estancia. Conservar el mínimo entre mitades, formatos y orientaciones. Exigir perfiles idénticos entre acabados.
+4. Escoger la primera inclinación que alcanza un 28 % geométrico. Es un margen experimental calibrado sobre estas muestras. Si ninguna cumple, rechazar la propuesta. Mantener el control independiente de contraste visible del 20 % entre cabecera y pie en Chrome.
+
+| Salón | Inclinación | Peor recuento seleccionado | Mínimo de contraste en «Ver suelo» |
+|---|---:|---:|---:|
+| Compacto | −0,96 | 54/192 | 29,47 % |
+| Amplio | −0,86 | 66/192 | 30,19 % |
+| Estrecho | −1,26 | 55/192 | 34,94 % |
+
+Seis GLB comprobados en Blender sin render nuevo. Nueve pruebas de encuadre y nueve de activación y retorno en Chrome, más casos límite del selector. [Compacto vertical actualizado](furnished-qa/profile-prj_compact-390.png). El mínimo en la unión de las tres viviendas es 21,99 %. Pendiente generalizar con otras distribuciones y comprobar texturas de usuario, donde dos acabados parecidos pueden tener poco contraste pese a que se vea el suelo.

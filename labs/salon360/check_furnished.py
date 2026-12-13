@@ -1,6 +1,7 @@
 """Local synthetic project export and Blender checks. No external inputs."""
 import bpy
 import math
+import json
 import os
 import runpy
 import subprocess
@@ -31,6 +32,34 @@ def preview(eye, target):
     assert 'FINISHED' in bpy.ops.render.render(write_still=True)
 
 
+def floor_profile(eye, floor):
+    # Reproduce the client projection. The central 80% of the height excludes
+    # most UI, but the client pixel check below remains an independent gate.
+    scene = bpy.context.scene
+    deps = bpy.context.evaluated_depsgraph_get()
+    scores = []
+    for steps in range(5,12):
+        pitch = -.36 - steps/10
+        c,s = math.cos(pitch),math.sin(pitch)
+        coverage = []
+        for width,height in [(1280,720),(390,844),(844,390)]:
+            for yaw in (-1.42, 1.75+2*math.pi*133/600):
+                for sign in (-1,1):
+                    visible = 0
+                    for i in range(12):
+                        x = sign*(i+.5)/12*width/height
+                        for j in range(16):
+                            y = ((j+.5)/8-1)*.8
+                            f = 1.3*c-y*s
+                            direction = (x*math.cos(yaw)+f*math.sin(yaw),
+                                         f*math.cos(yaw)-x*math.sin(yaw), y*c+1.3*s)
+                            hit, _, _, _, obj, _ = scene.ray_cast(deps,eye,direction)
+                            visible += int(hit and obj==floor)
+                    coverage.append(visible)
+        scores.append(min(coverage))
+    return scores
+
+
 shots = os.getenv('P12_BENCH_SHOTS')
 if shots:
     shots = Path(shots).resolve()
@@ -42,11 +71,14 @@ with tempfile.TemporaryDirectory() as output:
     projects = [('prj_narrow',2.64)] if narrow else [('prj_compact',5.76),('prj_wide',7.36)]
     for project, width in projects:
         pair = []
+        profiles = []
         for finish in ['mat_wood','mat_walnut']:
             pair.append(sample['check'](Path(output)/f'{project}-{finish}.glb'))
             meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
             floor, = [o for o in meshes if o.get('rubik_role')=='room' and o.get('rubik_id')=='rom_living']
             left,right = sample['camera']['bounds'](floor)[0]
+            if os.getenv('P12_PROFILE_OUT'):
+                profiles.append(floor_profile(pair[-1][0],floor))
             if narrow:
                 scene = bpy.context.scene
                 deps = bpy.context.evaluated_depsgraph_get()
@@ -78,4 +110,10 @@ with tempfile.TemporaryDirectory() as output:
         crossings = [a[0].x + (south-a[0].y)*math.cos(angle)/math.sin(angle) for angle in gaps]
         print('CHECK entrance',project,min(crossings),max(crossings),east-1.9,east-1)
         assert all(east-1.9 <= x <= east-1 for x in crossings)
+        if profiles:
+            assert profiles[0]==profiles[1] and max(profiles[0])>0
+            print('CHECK profile',project,profiles[0])
+            dest = Path(os.environ['P12_PROFILE_OUT']) / (project+'.json')
+            with dest.open('x') as out:
+                json.dump(profiles[0],out)
         print('PASS',project,tuple(a[0]),'rays without hit',a[2].count(None))
