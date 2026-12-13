@@ -165,3 +165,15 @@ test('Partial spans share a window exactly once and reject invalid bounds',()=>{
   for(const x of [null,[],[0],[1,1],[0,3801],[-1,500],[0,NaN]])assert.equal(span(x),null);
  }
 });
+
+test('Explicit bands reject overlap on solid wall but permit touching and shared voids',()=>{
+ const p=project(),id='rom_main',host='wal_top',face=Q.room(p,id).wallFaces.segments.find(v=>v.wallId===host).face;
+ const set=(...zones)=>Q.roomBandSet(p,id,host,face,zones);
+ const a={low:900,high:2100,span:[0,2000]},b={...a,span:[1800,3800]};
+ close(set(a,b).assignedM2,3.8*1.2-1.44);
+ assert.equal(set({...a,low:800},{...b,low:800}).status,'overlap');
+ assert.equal(set(a,a).assignedM2,null);
+ assert.equal(set(a,{...a,span:null}),null);
+ close(set({low:0,high:900},{low:900,high:2800}).remainingM2,0);
+ p.scale.confidence='unknown';assert.equal(set(a,b),null);
+});

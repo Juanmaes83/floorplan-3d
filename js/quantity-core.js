@@ -184,6 +184,30 @@
   }
   return {...band,faceNetM2:total.netAreaM2,remainingNetM2:band.before.netAreaM2+band.after.netAreaM2+band.below.netAreaM2+band.above.netAreaM2};
  }
+ // Only compare explicitly selected zones on one verified face. An overlap
+ // entirely inside an opening does not consume any material.
+ function roomBandSet(project,roomId,wallId,face,zones){
+  if(!Array.isArray(zones)||!zones.length)return null;
+  let assigned=0,total,union;
+  const rects=[];
+  for(const z of zones){
+   if(!z)return null;
+   const band=roomBand(project,roomId,wallId,face,z.low,z.high,z.span);
+   if(!band)return null;
+   total=band.faceNetM2;assigned+=band.netAreaM2;
+  }
+  roomWallFaces(project,project.rooms.find(r=>r.id===roomId),(wall,side,length,openings,intervals)=>{
+   if(wall.id!==wallId||side!==face)return;
+   for(const z of zones){
+    const ranges=z.span?[[intervals[0][0]+z.span[0],intervals[0][0]+z.span[1]]]:intervals;
+    for(const [x0,x1] of ranges)rects.push({x0,x1,y0:z.low,y1:z.high});
+   }
+   union=(rectangleUnionAreaMm2([...rects,...openings])-rectangleUnionAreaMm2(openings))/1e6;
+  });
+  if(!finite(union)||union< -1e-8||union>total+1e-8||union>assigned+1e-8)return null;
+  if(assigned-union>1e-8)return {status:'overlap',assignedM2:null,remainingM2:null};
+  return {status:'ok',assignedM2:Math.max(0,union),remainingM2:Math.max(0,total-union)};
+ }
  function room(project,roomOrId){
   assertProject(project);const r=typeof roomOrId==='string'?project.rooms.find(x=>x.id===roomOrId):roomOrId;if(!r)throw new RangeError('FloorPlanQuantities: room not found.');
   const surface=Surface.level(project).rooms.find(x=>x.id===r.id),perimeterM=polygonPerimeterM(coreOf().roomRing(project,r).points),perimeterStatus=perimeterM===null?'unavailable':measurementStatus(project);
@@ -223,6 +247,6 @@
   const isBuilding=Array.isArray(source.levels)&&source.levels.every(l=>l?.project),levels=isBuilding?[...source.levels].sort((a,b)=>(a.order??0)-(b.order??0)).map(l=>level(l.project,{levelId:l.id,name:l.name})):[level(assertProject(source))],surface=Surface.home(source),walls=combineLevelWalls(levels),rooms=combineLevelRooms(levels),byStatus=Object.fromEntries(['existing','new','demolished'].map(s=>[s,aggregateWalls(walls.filter(w=>w.lifecycleStatus===s))]));
   return {levels,status:surface.status,quantities:{floor:{areaM2:surface.areaM2,status:surface.status,complete:surface.complete,missing:surface.missing,excluded:surface.excluded,source:'FloorPlanSurfaceMetrics'},roomPerimeter:aggregateRoomPerimeter(rooms),walls:aggregateWalls(walls),wallsByStatus:byStatus,openings:{total:levels.reduce((s,l)=>s+l.quantities.openings.total,0),byKind:Object.fromEntries(KINDS.map(k=>[k,levels.reduce((s,l)=>s+l.quantities.openings.byKind[k],0)])),unit:'unit'},floorMaterials:floorMaterials(rooms)}};
  }
- const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,level,home};
+ const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,roomBandSet,level,home};
  if(typeof module==='object')module.exports=api;else root.FloorPlanQuantities=api;
 })(globalThis);

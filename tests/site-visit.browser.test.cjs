@@ -573,6 +573,26 @@ test('Visit · a proposed band stays separate from the room and its price',async
   assert.doesNotMatch(await p.locator('.sv-alert').innerText(),/120,5|m²/);
   await p.locator('[name=includeSurface]').check();
   assert.match(await p.locator('.sv-alert').innerText(),/120,5 cm.*Área neta propuesta.*m²/);
+  await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));
+  for(const [x,y] of [[12,18],[10,15]]){
+    await p.locator('#svNote').tap();
+    await f.locator('[name=roomId]').selectOption(id);
+    await f.locator('[name=surface]').selectOption(choice);
+    await f.locator('[name=author]').fill('QA');
+    await f.locator('textarea').fill('Tramo '+x);
+    for(const [name,value] of Object.entries({lowCm:0,highCm:120,startCm:x,endCm:y}))await f.locator('[name='+name+']').fill(String(value));
+    await p.locator('#svSaveNote').tap();
+    await note.locator('summary').first().tap();
+    const compare=note.locator('.sv-compare');
+    const check=compare.locator('input').first();
+    assert.equal(await check.isChecked(),false);
+    await check.check();
+    assert.match(await compare.locator('p').innerText(),x===12?/Asignado.*Resto/:/se solapan/);
+    await compare.scrollIntoViewIfNeeded();
+    await shot(p,'17-group-'+x);
+    await check.uncheck();
+    assert.equal(await compare.locator('p').innerText(),'');
+  }
   assert.equal(await shotProject(p),original);
 });
 test('Inventory · linked wall, missing field shortcut, private details and confirmed-only CSV and PDF',async t=>{

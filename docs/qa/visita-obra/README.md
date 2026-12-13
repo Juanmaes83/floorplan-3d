@@ -222,3 +222,9 @@ El cálculo recorta cada hueco en dos dimensiones, une intersecciones y verifica
 Blender #362 ad62ab5 · check_editor_local --reuse --visit verificó otra vez en local el original ya generado, la copia recibida en P7, la retirada y el rechazo de revisión obsoleta. Sin alojamiento externo. CI observada 37 correctas y una omitida.
 
 Continuar B1 con zonas simultáneas de la misma alternativa y detección de solapes, después superficies horizontales y separación de ducha y suelo seco. Verificar modificación aislada y recarga antes de B2. Google Docs devolvió 404 al intentar recuperar el plan. Sincronizar cuando se recupere el acceso.
+
+## B1 Comprobar franjas juntas
+
+13/12/2026. Sobre ed681c76, PR #366. Revisar visita → Datos y vistas del proyecto → Comprobar franjas juntas. Elegir explícitamente otras franjas de la misma estancia, cara y revisión. La selección temporal se pierde al cerrar, sin modificar precios ni compartir la selección. [Dos contiguas](contiguas.png) y [aviso de solape](solape.png).
+
+roomBandSet contrasta la suma individual con el área de la unión menos los huecos. Si dos acabados ocupan pared común no se ofrece total. Compartir solo un hueco es válido. En local 41/41 pruebas de cantidad y visita, 14 Chromium, 13 Firefox y 13 WebKit. En el piloto #362 ad62ab5d se revalidó la película previa con check_editor_local --reuse --visit, incluida la retirada del original. Pendientes el guardado de agrupaciones por alternativa, zonas horizontales, separación de ducha y resto y la integración alojada de Blender. Volver a consultar CI por SHA, incluida la instalación de dependencias de presentation-a en #365.

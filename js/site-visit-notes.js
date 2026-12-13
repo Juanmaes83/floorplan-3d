@@ -249,6 +249,30 @@ window.RubikVisitNotes=function({
         at:new Date().toISOString(),files:blob?{audio:{id:crypto.randomUUID(),blob}}:{}},e));
     };
   }
+  function compareBands(parent,n){
+    const refs=(getRecord().notes||[]).filter(o=>o.id!==n.id&&o.roomId===n.roomId&&o.revision===n.revision&&
+      o.surface?.kind==='band'&&o.surface.wallId===n.surface.wallId&&o.surface.face===n.surface.face);
+    if(!refs.length)return;
+    const panel=el(parent,'fieldset',null,'sv-compare');
+    el(panel,'legend',t('Comprobar franjas juntas','Check bands together'));
+    el(panel,'small',t('Selecciona solo las que van con esta franja. Comprobación temporal sin cambios de presupuesto.','Select only bands that go with this one. Temporary check without budget changes.'));
+    const checks=refs.map((o,i)=>toggle(panel,(i+1)+' · '+surfaceLabel(o.surface,targets(n.roomId))));
+    const result=el(panel,'p');result.setAttribute('aria-live','polite');
+    panel.onchange=()=>{
+      const selected=refs.filter((_,i)=>checks[i].checked);
+      result.textContent='';
+      if(!selected.length)return;
+      const zones=[n,...selected].map(({surface:s})=>{
+        const heights=S.bounds(s.lowCm,s.highCm);
+        return heights&&{low:heights[0],high:heights[1],span:s.startCm===undefined&&s.endCm===undefined?undefined:S.bounds(s.startCm,s.endCm)};
+      });
+      const m=n.revision===revision()&&window.FloorPlanQuantities.roomBandSet(app.project,n.roomId,n.surface.wallId,n.surface.face,zones);
+      const area=v=>v.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²';
+      result.textContent=!m?t('Revisa la geometría y la revisión del plano.','Check geometry and plan revision.'):
+        m.status==='overlap'?t('Las franjas se solapan. Revisa la selección antes de sumar.','Bands overlap. Review the selection before adding.'):
+        t('Asignado','Assigned')+' '+area(m.assignedM2)+' · '+t('Resto','Remaining')+' '+area(m.remainingM2);
+    };
+  }
   function context(card,n){
     const d=el(card,'details');
     el(d,'summary',t('Datos y vistas del proyecto','Project data and views'));
@@ -271,6 +295,7 @@ window.RubikVisitNotes=function({
       if(n.surface)el(d,'strong',surfaceLabel(n.surface,options));
       if(target)mark(d,room,target,n.surface);
       else if(n.surface)el(d,'p',t('Superficie sin confirmar','Area unconfirmed'));
+      if(n.surface?.kind==='band'&&target)compareBands(d,n);
       if(['wall','band'].includes(n.surface?.kind)&&!target){
         el(d,'p',t('El muro ya no se puede identificar. Revisa el plano.','Wall could not be identified. Review the plan.'));return;
       }
