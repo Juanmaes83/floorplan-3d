@@ -9,9 +9,11 @@ Un reformista puede volver de la visita con varias fichas de radiadores, comprob
 | Referencia | Identificación |
 | --- | --- |
 | Base de master tras #358 | [c2022843125b214342ed2de804e12cfa228970d1](https://github.com/Juanmaes83/floorplan-3d/commit/c2022843125b214342ed2de804e12cfa228970d1) |
-| Código y pruebas | [483887bca969d742c3eb63f1b1a8c5af8ba6d36e](https://github.com/Juanmaes83/floorplan-3d/commit/483887bca969d742c3eb63f1b1a8c5af8ba6d36e) |
-| Árbol del código | `4464cc3b9b7c525f043195416c77bf96ca245592` |
-| Entorno acreditado aquí | Chromium local, datos de prueba. Consultar la PR para el SHA documental y los resultados remotos. |
+| Primera implementación | [483887bca969d742c3eb63f1b1a8c5af8ba6d36e](https://github.com/Juanmaes83/floorplan-3d/commit/483887bca969d742c3eb63f1b1a8c5af8ba6d36e) |
+| Árbol inicial | `4464cc3b9b7c525f043195416c77bf96ca245592` |
+| Corrección y prueba de integridad | [f99232498dac6b2f157a5c04dc1358921bf40d04](https://github.com/Juanmaes83/floorplan-3d/commit/f99232498dac6b2f157a5c04dc1358921bf40d04) |
+| Árbol del código corregido | `5b25bdaaf7accbe0c44b596a9a4cbe6e48c910e2` |
+| Entorno acreditado aquí | Chromium, Firefox y WebKit locales con datos de prueba. [PR #359](https://github.com/Juanmaes83/floorplan-3d/pull/359) para la Preview y los resultados del último SHA. |
 
 ## 1. Capacidad y límite
 
@@ -72,7 +74,14 @@ node --test --test-concurrency=2 tests/site-visit.test.cjs tests/site-visit.brow
 - **10/10 propias**. Cinco pruebas puras y cinco recorridos de navegador. Incluyen dos pestañas reales, cierre de acceso al PDF por cambio de plano, borrado del proyecto, confirmaciones, archivo inválido, origen obligatorio, comprobación del presupuesto intacto y barrera A0. La prueba de navegador queda como bloqueante en el manifiesto.
 - **125/125 en la selección conjunta de 22 archivos**, incluidas las propias. Home, idioma, teclado, cambio de área, retorno, asistentes, identidad, Perla, Entregar, Presupuestar y Analizar. Cobertura de navegador comprobada sobre 254 archivos, ninguno sin asignar.
 - **Prueba general en Windows**. De 1.882 casos puros, 1.851 pasaron, 22 fallaron y 9 se omitieron. Cinco fallos eran comparaciones de archivos o invocación de Python. Una repetición con el contenido del índice de Git en LF, Python 3 y Git Bash dio 78/78, incluidas las cinco comprobaciones, seis casos de Blender simulado omitidos inicialmente y las pruebas propias. Estas tandas se solapan. Las 17 pruebas de cuota y gasto dependen de Redis con socket Unix. Verificar en Linux. Las tres omisiones restantes requieren Blender/bpy y la verificación externa MSPDI/MPXJ. No declarar verde global con estas cifras.
-- Sin ensayo en dispositivo físico, lector de pantalla, Safari, Firefox, ni una visita profesional con datos privados. Las revisiones de privacidad cubren el flujo aquí descrito, sin auditoría externa.
+- En la [CI Linux inicial](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49101604623/job/151040759558) de `97c6c62d` se ejecutaron los dos grupos de Redis. Resultado global de esa batería pura de 1.882 casos — 1.879 pasaron, ninguno falló y se omitieron las tres pruebas opcionales de Blender e interoperabilidad.
+- Sin ensayo en dispositivo físico, lector de pantalla, Safari de iOS ni una visita profesional con datos privados. Las revisiones de privacidad cubren el flujo aquí descrito, sin auditoría externa.
+
+### Corrección posterior a la primera Preview
+
+La primera Preview pasó los cinco recorridos en Chromium y Firefox. En WebKit pasaron cuatro. La escritura de un croquis produjo `UnknownError` al preparar el archivo para IndexedDB. El cambio de `f9923249` guarda bytes y tipo antes de abrir la transacción, reconstituye el archivo al leer y admite el formato de la Preview anterior. Tras recargar, la nueva prueba exige que los bytes completos del croquis y su MIME coincidan. El servidor de pruebas local declara los tipos de los módulos ES y de WebAssembly.
+
+Los cinco recorridos corregidos pasaron en cada uno de los tres motores locales. Para repetir, configurar `VISIT_ENGINE` como `chromium`, `firefox` o `webkit`, con su binario de Playwright instalado. El navegador usa un contexto aislado y solo datos sintéticos. `VISIT_BASE` permite comprobar la misma suite en la Preview de la PR. No dirigir las pruebas a Producción. La batería de 125 y los primeros resultados Linux son antecedentes previos a esta corrección. La PR indica el estado de cada ejecución posterior.
 
 ## 9. Evidencia local
 
