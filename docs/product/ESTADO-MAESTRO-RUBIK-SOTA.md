@@ -1,5 +1,7 @@
 # RUBIK SOTA — Estado maestro y continuidad operativa
 
+> **Punto de entrada · 04/12/2026.** Consulta el [Documento Maestro](../ESTADO-MAESTRO-RUBIK-SOTA.md) y su [reparto actual](../ESTADO-MAESTRO-RUBIK-SOTA.md#reparto-inmediato-entre-claude-code-y-codex). Los cortes que siguen conservan la evidencia y decisiones de sus fechas.
+
 > **Corte vigente de M11 · 22/11/2026.** HERO FINAL #311 está integrado y disponible en Production. [Estado, alcance y pruebas](../integration/CONTINUIDAD-OPERATIVA-VIGENTE.md).
 
 > **Corte histórico · 22/11/2026 POST-#271.** [Estado contrastado, evidencias y gates](../integration/CORTE-OPERATIVO-POST271-2026-11-22.md): `master@4d97879b675200840eee00afeb7250667da03da9` / árbol `489dc3757d642d7199dc005960f0cfa547f1fd97`. #301 Cámara y #271 RoomPlan UX están fusionadas y verificadas en Production (CI de #271: 92 PASS + 1 SKIP; posfusión master: 7 PASS + 1 SKIP). #309 HERO continúa NO-GO en producto, aunque c7 acredita C-04 rojo 0/4 → verde 4/4 y c8 7/7 demos en laboratorio; FT3D 39/41 y C-02 en c7 4/5 siguen pendientes. #310 A0 99 PASS + 1 SKIP, pero gate WebKit/Firefox de concurrencia persistente abierto. No activar R1 ni reclamar recuperación de proyectos; fechas y contadores inferiores son históricos. Esta nota es documental, sin autorización de código, Production o migración.
@@ -74,6 +76,8 @@
 ---
 
 ## A. Estado de la versión publicada
+
+> 13/12/2026 · [PR #358](https://github.com/Juanmaes83/floorplan-3d/pull/358) fusionada por autorización de Juanma en master c2022843125b214342ed2de804e12cfa228970d1. Árbol 208740ae407a1a873278318f18f41aaac261445f idéntico al de a6a547d4. Sin promoción a producción. P7 y P12 continúan como pilotos. Ver el Documento Maestro en docs/ESTADO-MAESTRO-RUBIK-SOTA.md.
 
 | Elemento | Valor |
 |---|---|

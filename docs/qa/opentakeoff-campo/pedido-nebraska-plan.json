@@ -1,0 +1,48 @@
+{
+  "projectId": "prj_reference-home",
+  "input": {
+    "width": 152,
+    "limit": 30480,
+    "step": 30480,
+    "repeat": 0,
+    "trim": 0,
+    "pieces": [
+      {
+        "width": 152,
+        "length": 30480
+      }
+    ]
+  },
+  "result": {
+    "width": 152,
+    "limit": 30480,
+    "step": 30480,
+    "repeat": 0,
+    "trim": 0,
+    "bands": [
+      {
+        "used": 152,
+        "length": 30480,
+        "parts": [
+          {
+            "id": 1,
+            "width": 152,
+            "length": 30480,
+            "cutWidth": 152,
+            "cutLength": 30480,
+            "x": 0
+          }
+        ],
+        "start": 0,
+        "alignment": 0
+      }
+    ],
+    "cut": 30480,
+    "purchase": 30480,
+    "netArea": 4.63296,
+    "purchaseArea": 4.63296,
+    "difference": 0,
+    "direction": "locked",
+    "method": "first-fit-length"
+  }
+}

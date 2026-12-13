@@ -1,0 +1,20 @@
+ok 1 - C-05 · móvil 390×844: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 2 - C-05 · móvil 844×390: superficie inmersiva, joystick preciso (avance corto, giro, parar al soltar y al cancelar)
+ok 3 - C-05 · móvil 390×844: cruzar una puerta solo con el joystick
+ok 4 - C-05 · móvil 390×844: Atrás cierra primero la capa abierta, luego vuelve a la portada y la visita se retoma en el mismo punto
+ok 5 - C-05 · G7 · móvil 390×844: Atrás durante la apertura deja la portada limpia aunque la apertura termine después
+ok 6 - C-05 · G7 · móvil 390×844: Atrás y nueva entrada mientras la anterior se resuelve: manda la última decisión
+ok 7 - C-05 · G7 · móvil 390×844: reentrada inmediata con el dedo, tras Atrás en plena apertura y tras mirar hacia abajo
+ok 8 - C-05 · G7 · móvil 390×844: la pose se guarda con la identidad real de la entrega y no pasa a otra entrega
+ok 9 - C-05 · G7 · móvil 390×844: un toque sin click sintetizado (como Chromium en Windows) abre la visita una vez y retoma el encuadre
+ok 10 - C-05 · G7 · móvil 390×844: «Explorar la vivienda» sigue funcionando con el teclado, una sola vez
+ok 11 - Phase B1: client file opens offline, shows the project and returns importable observations
+ok 12 - Phase B1: names cannot inject markup or scripts into the client file
+ok 13 - IDENTIDAD · el mismo archivo importado dos veces: proyectos independientes; 11 € → 99 € en la copia no cambia el original; el Asistente no se mezcla; reabrir lo mantiene
+ok 14 - IDENTIDAD · «Duplicar» y «Crear variante»: identidad nueva con importes, IVA propio y revisión; después, independientes entre A/B/C y tras reabrir
+ok 15 - IDENTIDAD · migración: una colección anterior con dos entradas y un solo id se separa una vez, sin perder cifras, y no se repite
+ok 16 - IDENTIDAD · si falla la migración, presupuestar queda de solo lectura y no comparte escrituras
+ok 17 - UX-BETA-001 · §9 · descarga JSON desde Proyecto ▾ con el mismo exportador; confirma y no duplica en la cabecera
+# tests 17
+# pass 17
+# fail 0
