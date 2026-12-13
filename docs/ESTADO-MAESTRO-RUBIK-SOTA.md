@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 05:03 CET
+
+[Ver suelo y recuperar la vista](https://github.com/Juanmaes83/floorplan-3d/commit/72427486889c10251947adc7cd3b02fa0f39d5c7) en codex/p12-recuperacion-1212, árbol 30ea748ab41b46393cb12be7cb60e75dfc8ee35e. Solo prototipo de laboratorio en memoria, 6/6 combinaciones con gesto pausado, 6/6 encuadre y 6/6 costura. JPEG f90 idéntico. Evidencia y límites en labs/salon360/README.md. PR #355–357 sin fallos observados.
+
+Siguiente ciclo. Aislar el toque perdido tras arrastre rápido en Chrome emulado. Contrastar con un botón nativo, observar cancelación y evitar doble activación. Mantener el experimento fuera del producto.
+
 ### Turno nocturno · 13/12/2026 · 04:34 CET
 
 [Encuadre de acabados](https://github.com/Juanmaes83/floorplan-3d/commit/96b6aed52916892a829ef7f52d78ee33e6fc36b1) en codex/p12-recuperacion-1212, árbol ea40150b43bcc36a86c3e3e46cd22ed00cc51854 sobre 4765316a. Banco sintético, sin cambios de producto. Encuadre 6/6 y costura 6/6 en Chrome, escritorio y dos orientaciones móviles emuladas. El mínimo de contraste entre acabados en la mitad menos visible del compacto horizontal pasa del 15,41 % al 24,81 % al inclinar la cámara del proyecto. Es una aproximación visual. Capturas y tabla en labs/salon360/README.md. PR #355–357 sin fallos observados.
