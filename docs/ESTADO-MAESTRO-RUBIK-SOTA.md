@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 01:32 CET
+
+[Espera y acceso en P12](https://github.com/Juanmaes83/floorplan-3d/commit/ac76d700419cae7f561d2cec3d1885e0d4c786c9) · codex/p12-recuperacion-1212, árbol 980793dfec5050bfa7667eb5c4ab6b40b6797751 sobre f530b1c2. El operador distingue carpeta de intento inaccesible y bloqueo prolongado. La sesión mantiene el seguimiento cada diez segundos sin generar, cancelar ni descargar hasta verificar. Los 30 minutos se miden desde el reinicio del servicio. No se diagnostica automáticamente un bloqueo del proceso. Pruebas de aislamiento 16/16, procesos 2/2 y protocolo correcto. Cuatro comprobaciones de interfaz con estados simulados en Chrome a 360 y 1280 px. Sin repetir Blender. Ver labs/salon360/README.md.
+
+[CI #357](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49043344410) en 2feef930 tiene 6/7 flujos correctos. El trabajo individual gesture-labs-v2 ya pasó. Quedan cinco trabajos en curso de Consolidation sin fallo registrado. #355 y #356 esperan autorización. Sin fusión ni producción.
+
+Siguiente ciclo consultar todos los trabajos al cierre. Si no hay fallos y #357 sigue en 2feef930, avanzar la rama propia codex/p12-aislamiento-1212 hasta ac76d700 por fast-forward, actualizar la descripción y verificar CI sin relanzar. Seguir con el banco sintético de dos proyectos nuevos. Revisar la cámara, la exportación y las fuentes de geometría antes de ampliar el piloto. Conservar la lista de GLB autorizados del servicio y separar las muestras de prueba.
+
 ### Turno nocturno · 13/12/2026 · 01:04 CET
 
 [Recuperación visible de P12](https://github.com/Juanmaes83/floorplan-3d/commit/f530b1c209ac3d7acab4202f216ac436f0ab4246) en codex/p12-recuperacion-1212, árbol 564b4afab8562b87cfcc372904020b06f73a52d3 sobre 2feef930. Tras cerrar el servicio HTTP mientras Blender estaba activo, se abrió una sesión nueva en la misma carpeta. Se impidió abrir un segundo servicio, generar o cancelar durante la espera. Recuperación automática de los tres archivos verificados en un solo intento de 100,6 s. Original 1440p de 12 246 710 bytes, copia 720p de 3 257 025 bytes. Solo el salón aprobado. Sin recuperación tras apagar el equipo ni cancelación del trabajador heredado. Pruebas 15/15 y 2/2, protocolo correcto y Chrome con respuestas simuladas a 360 y 1280 px. Detalle en labs/salon360/README.md.
