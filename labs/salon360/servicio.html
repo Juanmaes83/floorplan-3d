@@ -28,11 +28,15 @@ async function request(path){
   const current=await fetch('/status');
   if(!current.ok)throw Error();
   const {state,stage}=await current.json();
-  statusLine.textContent=stage||({idle:'Preparado',recovering:'Recuperando el rodaje anterior. Los archivos aparecerán aquí cuando se verifiquen.',stopping:'Deteniendo…',cancelled:'Cancelado',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
+  statusLine.textContent=stage||({idle:'Preparado',recovering:'Recuperando el rodaje anterior. Los archivos aparecerán aquí cuando se verifiquen.',
+   recovery_delayed:'La carpeta lleva 30 minutos ocupada. Pide al operador que revise el proceso de rodaje. Seguimos comprobando el estado.',
+   recovery_unavailable:'No se puede comprobar el rodaje anterior. Revisa el acceso a la carpeta de destino. Volveremos a comprobarlo automáticamente.',
+   stopping:'Deteniendo…',cancelled:'Cancelado',done:'Archivos verificados',failed:'Rodaje interrumpido. Consulta el registro del operador.'})[state];
   start.disabled=!['idle','failed','cancelled'].includes(state);
   cancel.hidden=state!=='running';cancel.disabled=false;
   document.querySelector('#files').hidden=state!=='done';
-  if(['running','stopping','recovering'].includes(state))timer=setTimeout(()=>request(),2000)
+  if(['recovery_delayed','recovery_unavailable'].includes(state))timer=setTimeout(()=>request(),10000);
+  else if(['running','stopping','recovering'].includes(state))timer=setTimeout(()=>request(),2000)
  }catch{statusLine.textContent='Operación no confirmada. Recarga para comprobar.'}
 }
 start.onclick=()=>request('/generate');

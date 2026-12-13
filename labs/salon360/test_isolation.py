@@ -161,6 +161,35 @@ with claim_folder(Path.cwd()):
         with urlopen(Request(url+'/status',headers={'Cookie':self.cookies[url]}),timeout=5) as response:
             self.assertEqual(json.load(response)['state'],'failed')
 
+    def test_recovery_access_error_and_long_wait_never_restart(self):
+        attempt=self.root/'blocked'/'attempt-one'
+        attempt.mkdir(parents=True)
+        (self.root/'servicio.html').write_text("__TICKET__")
+        # Simulate an inaccessible lock file without changing host permissions.
+        bad_lock=attempt/'.rubik-p12.lock'
+        bad_lock.mkdir()
+        script=self.root/'servicio.py'
+        script.write_text(script.read_text(encoding="utf-8").replace(
+            "recovery_start = time.monotonic()", "recovery_start = time.monotonic() - 1801"),encoding="utf-8")
+        url=self.restart('blocked')
+        headers={'Cookie':self.cookies[url], 'Origin':url}
+        with urlopen(Request(url+'/',headers=headers),timeout=5) as r:
+            headers['X-Rubik']=r.read().decode()
+        def check_wait(expected):
+            with urlopen(Request(url+'/status',headers=headers),timeout=5) as r:
+                self.assertEqual(json.load(r),dict(state=expected,stage=""))
+            for path in ('/generate','/cancel'):
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(Request(url+path,method="POST",headers=headers),timeout=5)
+                self.assertEqual(error.exception.code,409)
+            self.assertEqual(list(attempt.parent.glob('attempt-*')),[attempt])
+        check_wait("recovery_unavailable")
+        bad_lock.rmdir()
+        with claim_folder(attempt):
+            check_wait("recovery_delayed")
+        with urlopen(Request(url+'/status',headers=headers),timeout=5) as r:
+            self.assertEqual(json.load(r)['state'],'failed')
+
     def test_recovery_waits_for_release_before_serving(self):
         attempt=self.root/'restore'/'attempt-one'
         attempt.mkdir(parents=True)

@@ -133,3 +133,11 @@ En Windows de 64 bits, el trabajador se asigna a un [grupo de procesos](https://
 |salon-preview.mp4|3257025|1c2bc56f505fc56416057c9c615c5488dda66ffe5c7f8020ab372384a3867451|
 
 [V] Solo se observa el bloqueo. Si persiste, comprobar el trabajador y los permisos desde el equipo del operador. No borrar archivos de bloqueo. La sesión nueva no puede detener el proceso heredado. No se reanuda el cálculo tras apagar el equipo.
+
+### P12 · espera prolongada o carpeta inaccesible · 13/12/2026
+
+[I] Al reabrir el servicio, si un intento mantiene el bloqueo, la sesión sigue en consulta. Tras 30 minutos desde el arranque de este servicio, se pide al operador revisar el proceso. Si falla el acceso a la carpeta del intento o a su bloqueo, se pide revisar el acceso. En ambas situaciones se consulta cada diez segundos y se mantienen bloqueadas las descargas, la generación y la cancelación. Una vez recuperado el acceso y liberado el bloqueo se verifican los resultados habituales. Ningún aviso borra archivos ni inicia un segundo rodaje.
+
+[E] test_isolation.py 16/16, incluido un bloqueo inaccesible simulado en una carpeta temporal seguido de una espera con reloj adelantado, rechazo de ambas órdenes y liberación sin resultado válido. test_worker_job.py 2/2 y test_servicio.py correcto. En Chrome, cuatro casos con estados simulados a 360 y 1280 px mostraron los dos avisos y pasaron a las descargas automáticamente sin enviar órdenes ni desbordar la pantalla.
+
+[V] El tiempo mide la espera desde el reinicio del servicio. No permite conocer la edad real del proceso ni deducir si se ha bloqueado. El servicio necesita acceso a la carpeta base para arrancar. Se conserva la prueba previa con Blender, sin repetir el rodaje para estos avisos.

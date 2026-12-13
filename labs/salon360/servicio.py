@@ -1,5 +1,5 @@
 """One trusted RUBIK comparison per private output folder. Loopback pilot."""
-import errno, io, signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
+import time, errno, io, signal, tempfile, argparse, json, os, secrets, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie, CookieError
@@ -48,16 +48,32 @@ def verified():
     except (ValueError, KeyError, TypeError, OSError, RuntimeError):
         return False
 
+RECOVERY_STATES = ("recovering", "recovery_delayed", "recovery_unavailable")
+recovery_start = time.monotonic()
+
+
 def recover():
+    # Keep the service read-only on storage errors. Never assume that the
+    # renderer stopped simply because the lock could not be inspected.
+    try:
+        return inspect_attempts()
+    except FolderBusy:
+        if time.monotonic() - recovery_start >= 1800:
+            return "recovery_delayed"
+        return "recovering"
+    except (OSError, ValueError):
+        return "recovery_unavailable"
+
+
+def inspect_attempts():
     global root
     # The HTTP service holds the base lock. Never start, cancel or serve a
     # surviving attempt until its independent worker has released its lock.
     for folder in entries:
-        try:
-            with claim_folder(folder):
-                (folder / ".launch-p12").unlink(missing_ok=True)
-        except FolderBusy:
-            return "recovering"
+        if folder.is_symlink() or not folder.is_dir():
+            raise ValueError("Invalid attempt")
+        with claim_folder(folder):
+            (folder / ".launch-p12").unlink(missing_ok=True)
     recent = sorted(entries, key=lambda p:p.stat().st_mtime_ns, reverse=True)
     for folder in recent:
         if (folder/".cancelled").is_file():
@@ -181,11 +197,8 @@ document.querySelector('button').onclick=async()=>{
             return self.send((HERE/"servicio.html").read_bytes().replace(b"__TICKET__",ticket.encode()))
         if self.path=="/status":
             with lock:
-                if state == "recovering":
-                    try:
-                        state = recover()
-                    except (OSError, ValueError):
-                        return self.send_error(503)
+                if state in RECOVERY_STATES:
+                    state = recover()
                 snapshot = dict(state=state,stage=stage())
             return self.send(json.dumps(snapshot).encode(),"application/json")
         name=self.path[1:]
@@ -213,7 +226,7 @@ document.querySelector('button').onclick=async()=>{
                 self.path in ("/generate","/cancel") and self.headers.get("X-Rubik")==ticket):
             return self.send_error(403)
         with lock:
-            if state=="recovering":
+            if state in RECOVERY_STATES:
                 return self.send_error(409, "Waiting for existing worker")
             if self.path=="/cancel":
                 try:
