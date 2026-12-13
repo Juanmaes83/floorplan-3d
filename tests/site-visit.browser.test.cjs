@@ -1,7 +1,8 @@
 'use strict';
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
-const {chromium}=require('playwright');
+const engine=process.env.VISIT_ENGINE||'chromium';
+const runner=require('playwright')[engine];
 const fs=require('node:fs/promises'),path=require('node:path');
 const {createServer}=require('node:http');
 const out=process.env.VISIT_OUT;
@@ -14,19 +15,19 @@ before(async()=>{
       const file=path.resolve(base,'.'+(p==='/'?'/index.html':p));
       if(!file.startsWith(base+path.sep))throw Error();
       const bytes=await fs.readFile(file);
-      res.setHeader('content-type',({'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png'})[path.extname(file)]||'application/octet-stream');
+      res.setHeader('content-type',({'.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.css':'text/css','.html':'text/html','.json':'application/json','.webp':'image/webp','.svg':'image/svg+xml','.png':'image/png'})[path.extname(file)]||'application/octet-stream');
       res.end(bytes);
     }catch{res.writeHead(404);res.end();}
   });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
-  url='http://127.0.0.1:'+server.address().port+'/';
-  browser=await chromium.launch({executablePath:process.env.CHROME||undefined});
+  url=process.env.VISIT_BASE?new URL('/',process.env.VISIT_BASE).href:'http://127.0.0.1:'+server.address().port+'/';
+  browser=await runner.launch({executablePath:engine==='chromium'?process.env.CHROME||undefined:undefined});
 });
 after(async()=>{await browser?.close();server.closeAllConnections();server.close();});
 async function open(t,mobile=false,lang='es'){
-  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:950},isMobile:mobile,hasTouch:mobile});
+  const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:950},isMobile:mobile&&engine!=='firefox',hasTouch:mobile});
   const p=await ctx.newPage(),errors=[];
-  p.setDefaultTimeout(6500);
+  p.setDefaultTimeout(20000);
   p.on('pageerror',e=>{errors.push(e.message);console.log(String(e));});
   await ctx.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());
   await ctx.addInitScript(l=>localStorage.setItem('rubik-sota-floorplan-lang',l),lang);
@@ -97,6 +98,12 @@ test('SC · Home → blank project → two radiators → resume → PDF → proj
   await p.locator('#workArea-analyze').click();
   await p.locator('[data-route=site-visit]:visible').first().click();await wait(p);
   assert.equal(await p.locator('.sv-row').count(),2);
+  const reopened=await p.evaluate(async()=>{
+    const r=await RubikSiteVisitStore.read(RubikSiteVisitCore.scope(FloorPlanApp.entryId,FloorPlanApp.project.id));
+    const blob=r.items[0].files.sketch.blob;
+    return [blob.type,Array.from(new Uint8Array(await blob.arrayBuffer()))];
+  });
+  assert.equal(reopened[0],'image/png');assert.deepEqual(Buffer.from(reopened[1]),Buffer.from(bytes,'base64'));
   assert.deepEqual(await p.locator('.sv-row').evaluateAll(rows=>rows.map(r=>r.dataset.state)),['verified','draft']);
   await p.locator('#svReport').click();
   assert.equal(await p.locator('.sv-media input:checked').count(),0);
@@ -144,7 +151,7 @@ test('SC · mobile, field validation, source history, unsaved edits and stale wr
   assert.equal((await stored(p)).items[0].history[0].values.width.raw,'40');
   await p.locator('.sv-row').tap();await f.locator('[name=notes]').fill('Nuevo borrador');
   const other=await p.context().newPage();
-  other.setDefaultTimeout(7500);
+  other.setDefaultTimeout(20000);
   await other.goto(url+'#editor');
   await other.locator('#workArea-analyze').click();
   await other.locator('[data-route=site-visit]:visible').first().click();await wait(other);

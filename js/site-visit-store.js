@@ -1,4 +1,4 @@
-/* Private sidecar. Metadata + original Blobs commit in one transaction. The project
+/* Private sidecar. Metadata + original file bytes commit in one transaction. The project
    image collector cannot preserve attachments outside the project image manifest. */
 (function() {
   'use strict';
@@ -24,6 +24,26 @@
   }
   // A deleted and re-created visit may again be at v1. Its first record has a different UUID.
   function matches(a,b) { return a.key===b.key && a.sequence===b.sequence && a.items[0]?.id===b.items[0]?.id; }
+  // Some WebKit sessions reject a Blob in IndexedDB. Read bytes before the
+  // transaction starts so waiting for a file cannot auto-commit the transaction.
+  function attachments(record,convert) {
+    return {...record,items:record.items.map(item=>({...item,files:Object.fromEntries(
+      Object.entries(item.files).map(([kind,file])=>[kind,convert(file)]))}))};
+  }
+  async function encode(record) {
+    const files=record.items.flatMap(i=>Object.values(i.files));
+    if(files.reduce((n,f)=>n+f.blob.size,0)>48*1024*1024)throw Error('capacity');
+    const data=new Map();
+    for(const f of files)data.set(f,{id:f.id,type:f.blob.type,bytes:await f.blob.arrayBuffer()});
+    return attachments(record,f=>data.get(f));
+  }
+  function decode(record) {
+    return attachments(record,f=>{
+      if(f.blob instanceof Blob)return f; // records from the original preview
+      if(!(f.bytes instanceof ArrayBuffer)||!f.bytes.byteLength||typeof f.type!=='string')throw Error('invalid');
+      return {id:f.id,blob:new Blob([f.bytes],{type:f.type})};
+    });
+  }
   async function access(key, change) {
     const db = await connect();
     try {
@@ -38,16 +58,13 @@
         request.onsuccess = ()=>{
           try {
             result = core.read(request.result,key);
-            if (!change) return;
+            if (!change) {result=decode(result);return;}
             window.FloorPlanSchemaEpoch.check();
             if (!change.active() || !matches(result,change.previous)) throw Error('conflict');
             if (change.remove) {store.delete(key);return;}
             result = core.read(change.next,key);
             if (result.sequence!==change.previous.sequence+1) throw Error('conflict');
-            const total = result.items.flatMap(i=>Object.values(i.files))
-              .reduce((n,f)=>n+f.blob.size,0);
-            if (total>48*1024*1024) throw Error('capacity');
-            store.put(result);
+            store.put(change.encoded);
           } catch(e) { failure=e; tx.abort(); }
         };
       });
@@ -85,7 +102,11 @@
       } finally {db.close();}
     },
     read:key=>access(key),
-    write:(next,previous,active)=>access(next.key,{next,previous,active}),
+    async write(next,previous,active){
+      window.FloorPlanSchemaEpoch.check();
+      const encoded=await encode(next);
+      return access(next.key,{next,encoded,previous,active});
+    },
     remove:(record,active)=>access(record.key,{previous:record,remove:true,active})
   };
 })();
