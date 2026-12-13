@@ -115,7 +115,7 @@
   return {...base,lengthM:len/1000,grossAreaM2:gross/1e6,openingAreaM2:ok?(gross-net)/1e6:null,netAreaM2:ok?net/1e6:null,status:scaleStatus,complete:ok,...(ok?{}:{reason:'invalid-opening-geometry'})};
  }
  const coreOf=()=>typeof module==='object'?require('./project-core.js'):root.FloorPlanCore;
- function roomWallFaces(project,room){
+ function roomWallFaces(project,room,onStraightFace){
   const ring=room?.polygon?coreOf().roomRing(project,room):{points:room?.polygon,faces:[],edgeWalls:[]},polygon=ring.points;if(!Array.isArray(polygon)||polygon.length<3||!polygon.every(point))return {status:'unavailable',complete:false,associationComplete:false,openingsComplete:false,grossAreaM2:null,openingAreaM2:null,netAreaM2:null,matchedBoundaryM:null,missingBoundaryM:null,segments:[],reason:'invalid-room-polygon'};
   const scaleStatus=measurementStatus(project),edges=[],matches=[];let perimeterMm=0,ambiguous=false;
   for(let i=0;i<polygon.length;i++){
@@ -140,6 +140,7 @@
    const gross=sloped?intervals.reduce((t,[a,b])=>t+(b-a)*(hAt(a)+hAt(b))/2,0):lengthMm*w.heightMm,host=sloped?{...w,heightMm:Math.max(w.heightMm,Walls.endHeight(w))}:w;
    const r=openingRectangles(project,host,intervals),invalid=sloped?[...r.invalid,...project.openings.filter(o=>o.wallId===w.id&&Walls.validateOpening(w,o).length).map(o=>o.id)]:r.invalid,rectangles=r.rectangles;
    const opening=invalid.length?null:rectangleUnionAreaMm2(rectangles),net=opening===null?null:Math.max(0,gross-opening);
+   if(onStraightFace&&!sloped&&opening!==null)onStraightFace(w,g.face,lengthMm,rectangles);
    grossMm2+=gross;if(opening===null)openingsComplete=false;else openingMm2+=opening;
    segments.push({wallId:w.id,face:g.face,lengthM:lengthMm/1000,grossAreaM2:gross/1e6,openingAreaM2:opening===null?null:opening/1e6,netAreaM2:net===null?null:net/1e6,materialId:w.surfaceMaterialId??null,lifecycleStatus:w.status??null,status:scaleStatus,complete:opening!==null});
   }
@@ -151,6 +152,22 @@
   const followed=new Set(ring.faces.map(f=>f.wallId)),pendingCurvedWalls=associationComplete?[]:project.walls.filter(w=>Walls.isCurved(w)&&w.status!=='demolished'&&!followed.has(w.id)&&nearPolygon(w,polygon)).map(w=>w.id);
   return {status:scaleStatus,complete,associationComplete,openingsComplete,...(pendingCurvedWalls.length?{pendingCurvedWalls}:{}),grossAreaM2:grossMm2/1e6,openingAreaM2:openingsComplete?openingMm2/1e6:null,netAreaM2:openingsComplete?(grossMm2-openingMm2)/1e6:null,matchedBoundaryM:matchedBoundaryMm/1000,missingBoundaryM:missingBoundaryMm/1000,segments,
    ...(!associationComplete?{reason:'partial-room-wall-association'}:!wallGeometryComplete?{reason:'invalid-wall-geometry'}:!openingsComplete?{reason:'invalid-opening-geometry'}:{})};
+ }
+ // Full room-side width, clipped to both the room intervals and the requested vertical band.
+ // No changes to the existing room takeoff or inferred heights on shaped hosts.
+ function roomBand(project,roomId,wallId,face,lowMm,highMm){
+  assertProject(project);
+  if(!finite(lowMm)||!finite(highMm)||lowMm<0||highMm<=lowMm||![1,-1].includes(face))return null;
+  const rooms=project.rooms.filter(r=>r.id===roomId);
+  if(rooms.length!==1||project.walls.filter(w=>w.id===wallId).length!==1)return null;
+  let band;
+  const faces=roomWallFaces(project,rooms[0],(w,side,length,openings)=>{
+   if(w.id!==wallId||side!==face||w.status==='demolished'||highMm>w.heightMm)return;
+   const cuts=openings.map(o=>({...o,y0:Math.max(lowMm,o.y0),y1:Math.min(highMm,o.y1)})).filter(o=>o.y1>o.y0);
+   const gross=length*(highMm-lowMm),deduction=rectangleUnionAreaMm2(cuts);
+   band={lengthM:length/1000,grossAreaM2:gross/1e6,openingAreaM2:deduction/1e6,netAreaM2:Math.max(0,gross-deduction)/1e6};
+  });
+  return faces.complete&&faces.status==='measured'&&band&&Number.isFinite(band.netAreaM2)?band:null;
  }
  function room(project,roomOrId){
   assertProject(project);const r=typeof roomOrId==='string'?project.rooms.find(x=>x.id===roomOrId):roomOrId;if(!r)throw new RangeError('FloorPlanQuantities: room not found.');
@@ -191,6 +208,6 @@
   const isBuilding=Array.isArray(source.levels)&&source.levels.every(l=>l?.project),levels=isBuilding?[...source.levels].sort((a,b)=>(a.order??0)-(b.order??0)).map(l=>level(l.project,{levelId:l.id,name:l.name})):[level(assertProject(source))],surface=Surface.home(source),walls=combineLevelWalls(levels),rooms=combineLevelRooms(levels),byStatus=Object.fromEntries(['existing','new','demolished'].map(s=>[s,aggregateWalls(walls.filter(w=>w.lifecycleStatus===s))]));
   return {levels,status:surface.status,quantities:{floor:{areaM2:surface.areaM2,status:surface.status,complete:surface.complete,missing:surface.missing,excluded:surface.excluded,source:'FloorPlanSurfaceMetrics'},roomPerimeter:aggregateRoomPerimeter(rooms),walls:aggregateWalls(walls),wallsByStatus:byStatus,openings:{total:levels.reduce((s,l)=>s+l.quantities.openings.total,0),byKind:Object.fromEntries(KINDS.map(k=>[k,levels.reduce((s,l)=>s+l.quantities.openings.byKind[k],0)])),unit:'unit'},floorMaterials:floorMaterials(rooms)}};
  }
- const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,level,home};
+ const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,level,home};
  if(typeof module==='object')module.exports=api;else root.FloorPlanQuantities=api;
 })(globalThis);

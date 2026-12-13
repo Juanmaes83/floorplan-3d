@@ -519,3 +519,44 @@ test('Inventory · exterior, checked request, protected handoff and original aft
   await p.locator('.sv-row').first().click();await p.locator('#svForm details summary').click();
   assert.deepEqual(await get('#svForm details a'),Buffer.from(bytes,'base64'));
 });
+test('Visit · a proposed band stays separate from the room and its price',async t=>{
+  const p=await open(t,true);
+  await begin(p);
+  const id=await p.evaluate(()=>{
+    const model=FloorPlanApp.project;
+    model.scale.confidence='real'; // synthetic test plan
+    return model.rooms.find(r=>RubikVisitSurfaces.targets(model,r.id,FloorPlanQuantities)
+      .some(o=>o.wall&&!o.curved&&o.area!==null&&o.wall.heightEndMm===undefined))?.id;
+  });
+  assert.ok(id);
+  await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));
+  const original=await shotProject(p);
+  await p.locator('#svNote').tap();
+  const f=p.locator('#svNoteForm');
+  await f.locator('[name=roomId]').selectOption(id);
+  const choice=await f.locator('option[value^="band-"]').first().getAttribute('value');
+  await f.locator('[name=surface]').selectOption(choice);
+  await f.locator('[name=author]').fill('QA');
+  await f.locator('textarea').fill('Revisar con cliente');
+  await f.locator('[name=lowCm]').fill('0');
+  await f.locator('[name=highCm]').fill('99999');
+  await p.locator('#svSaveNote').tap();
+  assert.equal((await stored(p)).sequence,0);
+  await f.locator('[name=highCm]').fill('120,5');
+  await f.getByText('Franja neta propuesta',{exact:false}).waitFor();
+  await f.locator('fieldset').first().scrollIntoViewIfNeeded();
+  await shot(p,'13-band');
+  await p.locator('#svSaveNote').tap();
+  const note=p.locator('.sv-note').first();
+  await note.locator('summary').tap();
+  await note.getByText('Franja neta propuesta',{exact:false}).waitFor();
+  assert.doesNotMatch(await note.innerText(),/€|Cara neta de esta estancia/);
+  const ref=(await stored(p)).notes[0].surface;
+  assert.equal(ref.kind,'band');assert.equal(ref.highCm,'120,5');
+  await p.locator('.sv-share').first().tap();
+  await p.locator('[name=includeText]').check();
+  assert.doesNotMatch(await p.locator('.sv-alert').innerText(),/120,5|m²/);
+  await p.locator('[name=includeSurface]').check();
+  assert.match(await p.locator('.sv-alert').innerText(),/120,5 cm.*Área neta propuesta.*m²/);
+  assert.equal(await shotProject(p),original);
+});

@@ -162,3 +162,18 @@ Rama `codex/visita-inventario-a` desde [#361](https://github.com/Juanmaes83/floo
 Ejecutar `node --test tests/site-visit.test.cjs` (9/9) y `node --test tests/site-visit.browser.test.cjs` con VISIT_ENGINE en chromium (12/12), firefox (11/11) y webkit (11/11). Caso nuevo de puerta exterior en móvil, segunda ficha incompleta, PDF de una sola página revisado visualmente, rechazo de clave incorrecta, recuperación y descarga de la imagen histórica idéntica. La prueba pura incluye audio sin ficha, cambio de entrada, planta o revisión incorrecta, copia alterada y visita existente. No confundir la prueba de restauración en navegador con traslado físico entre dos equipos.
 
 Faltan el ensayo físico entre dispositivos, la asociación inequívoca de fichas a elementos del plano, las plantillas específicas por oficio y la comparación de respuestas reales de proveedores. Un croquis no prueba la compatibilidad técnica de una sustitución. La solicitud es una salida de consulta, sin adjudicación, compra ni confirmación de entrega.
+
+## Franja propuesta en una cara de muro · 13/12/2026
+
+Codex · rama `codex/visita-franja-medida`, desde #363 en `a85fb0661196653062d70369bfd985be2a21f70f`. Alcance visible en la visita. No aplica acabados ni precios ni modifica el plano. Esta ampliación complementa el detalle libre sin medición.
+
+1. Abrir Inicio → Reformas → Visita de obra → Añadir nota de voz o texto. Elegir una estancia identificada del plano y «Franja · Pared». Las opciones requieren una cara recta de altura constante y una medición completa. Si la cara no se puede medir, elegir «Describir un detalle sin medir».
+2. Indicar en centímetros dos alturas propuestas desde el suelo. Se conserva la escritura original y se calcula en mm. Ver la referencia del muro en planta y la superficie neta. El esquema sitúa el eje completo, no representa la altura ni sustituye un alzado.
+3. Guardar y abrir «Datos y vistas del proyecto». La nota conserva la revisión, estancia, identificador y cara del muro, alturas, autor y fecha. No se asigna el material del muro a la propuesta. El enlace a un proyecto desactualizado exige nueva revisión.
+4. En Compartir nota comprobar que la selección inicial excluye la superficie. Solo al incluirla aparece la franja, sus alturas y el área propuesta. No se comparte el plano. No se ha enviado nada a terceros.
+
+La función `FloorPlanQuantities.roomBand` reutiliza los intervalos reales del lado de la estancia. Calcula el ancho efectivo por la diferencia de alturas y descuenta la unión de los huecos recortados a ambos límites. Los solapes se descuentan una sola vez. No redondear las entradas de cálculo a partir de los textos de pantalla. Ensayo sintético en tests/quantity-core.test.cjs con ventana parcialmente interceptada, solape, cara opuesta, geometría inválida y escala estimada. El recorrido móvil en tests/site-visit.browser.test.cjs ensaya rechazo de altura excesiva, coma decimal, ausencia de precio, privacidad y conservación del modelo.
+
+Pendientes las zonas parciales en horizontal, muros curvos y con pendiente, vincular productos y ofertas comprobadas y comprobar en dispositivo físico. La altura es una decisión propuesta por el autor, no una medición certificada del estado actual.
+
+[Vista móvil del banco sintético en Chromium](franja-movil-qa.png). En local pasaron 45 pruebas de medición, visita y cantidades y 37 de navegador (Chromium 13, Firefox 12 y WebKit 12). Las alturas de la captura son datos de prueba.
