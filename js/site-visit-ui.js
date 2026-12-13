@@ -10,6 +10,9 @@
   const sources=()=>({manual:t('Medición directa','On site'),sketch:t('Croquis','Sketch'),photo:t('Foto acotada','Marked photo')});
   const status=()=>({draft:t('Por comprobar','To check'),verified:t('Comprobado','Checked'),stale:t('Revisar cambios','Review changes'),
     na:t('No aplica','N/A'),pending:t('Sin medir','Not measured'),entered:t('Por comprobar','To check')});
+  const types=()=>({radiator:t('Radiador','Radiator'),window:t('Ventana','Window'),door:t('Puerta','Door'),cabinet:t('Mueble','Cabinet'),fixture:t('Equipamiento','Fixture'),other:t('Otro','Other')});
+  const kindOf=i=>types()[C.profile(i).kind];
+  const describe=i=>[kindOf(i),display(i.label||''),i.zone==='inside'?t('Interior','Indoor'):i.zone==='outside'?t('Exterior','Outdoor'):''].filter(Boolean).join(' · ');
   function el(parent,tag,text,cls) {
     const n=document.createElement(tag);
     if(text!=null)n.textContent=text;
@@ -37,6 +40,7 @@
   }
   function message(code) {
     const texts={
+      packet:t('Comprueba la copia, la clave y que sea la misma planta y revisión.','Check the backup, key and matching floor and revision.'),
       measure:t('Usa centímetros positivos con hasta dos decimales. Deja en blanco lo que falte.','Enter positive cm with up to two decimals. Leave unknown values blank.'),
       origin:t('Elige el origen de cada medida introducida.','Choose a source for every dimension entered.'),
       source:t('Adjunta la fuente seleccionada o corrige el origen de la medida.','Attach the selected evidence or correct the source.'),
@@ -119,10 +123,10 @@
       else if(!record.items.length && target!=='edit'){
         reset(t('Visita de obra','Site visit'));summary();
         const card=el(body,'section',null,'sv-card');
-        el(card,'h3',t('Aún no hay radiadores registrados','No radiators recorded yet'));
+        el(card,'h3',t('Inventario vacío','Empty inventory'));
         el(card,'p',t('Añade la primera ficha de esta planta para preparar el informe. Puedes completar las medidas más tarde.','Add the first record for this floor to prepare a report. You can finish the measurements later.'));
         notesUI.action(card);privacy();
-        button(foot,t('Añadir radiador','Add radiator'),()=>edit(),'sv-main').id='svAdd';
+        button(foot,t('Añadir elemento','Add item'),()=>edit(),'sv-main').id='svAdd';
       }
       else if(!record.items.length)edit();
       else if(target==='report')report();
@@ -134,11 +138,12 @@
       const current=el(body,'section',null,'sv-card');
       el(current,'span',t('PROYECTO ABIERTO','OPEN PROJECT'),'sv-kicker');
       el(current,'h3',name());
-      if(record.items.length)el(current,'p',record.items.length+t(' radiadores registrados',' recorded radiators'));
+      if(record.items.length)el(current,'p',record.items.length+t(' fichas de inventario',' inventory records'));
       if(record.notes?.length)el(current,'p',record.notes.length+t(' notas de visita',' visit notes'));
       notesUI.action(current);
       button(current,hasData()?t('Continuar visita','Resume visit'):t('Usar este proyecto','Use this project'),
         ()=>hasData()?review():edit(),hasData()?'sv-main':'').id='svUseCurrent';
+      if(!hasData())transfer(current);
       const next=el(body,'form',null,'sv-card');
       el(next,'h3',t('Empezar sin plano','Start without a plan'));
       const field=input(next,t('Nombre del nuevo proyecto','New project name'),'projectName');
@@ -159,6 +164,37 @@
       };
       privacy();
     }
+    function transfer(parent){
+      const section=el(parent,'details',null,'sv-card');
+      el(section,'summary',hasData()?t('Trasladar visita','Transfer visit'):t('Restaurar visita','Restore visit'));
+      el(section,'p',t('Copia privada con originales, audios e historial. Solo para una planta vacía de visitas con la misma identidad y revisión. Guarda la clave por separado.','Private backup including originals, audio and history. Requires the same floor ID and revision with no visit. Keep the key separately.'));
+      if(hasData()){
+        const code=input(section,t('Clave privada','Private key'),'transferKey');
+        code.onclick=()=>code.select();
+        code.readOnly=true;
+        const a=el(section,'a',t('Descargar copia cifrada','Download encrypted backup'));a.hidden=true;
+        button(section,t('Preparar copia privada','Prepare private backup'),()=>run(async()=>{
+          await notesUIFresh();
+          const packet=await store.backup(record,rev);
+          await notesUIFresh();
+          code.value=packet.code;section.querySelector('#svBackup').disabled=true;a.href=link(packet.blob);a.download='RUBIK-v'+record.sequence+'.rubikvisit';a.hidden=false;
+        })).id='svBackup';
+      }else{
+        const file=input(section,t('Copia cifrada','Encrypted backup'),'packet','','file');file.accept='.rubikvisit';
+        const code=input(section,t('Clave privada','Private key'),'transferKey','','password');
+        button(section,t('Restaurar en esta planta','Restore on this floor'),e=>run(async()=>{
+          if(!file.files[0])throw Error('packet');
+          const next=await store.restore(file.files[0],code.value.trim(),record,rev);
+          await app.persistence.requireSaved(e);await checkCurrent();
+          record=await store.write(next,record,active);
+          if(active())review();
+        })).id='svRestore';
+      }
+    }
+    async function notesUIFresh(){
+      await checkCurrent();
+      if(!store.matches(await store.read(key),record)||!active())throw Error('conflict');
+    }
     function startRecovery() {
       reset(t('Comprueba tu colección','Check your collection'));
       el(body,'p',t('Revisa el proyecto activo antes de volver a crear una ficha.','Check your active project before creating another record.'));
@@ -176,27 +212,29 @@
       const list=el(body,'section',null,'sv-card');
       list.hidden=!record.items.length;
       const pending=record.items.filter(i=>C.state(i,rev)!=='verified').length;
-      el(list,'h3',t('Radiadores','Radiators')+' · '+record.items.length);
+      el(list,'h3',t('Inventario del estado actual','Existing conditions inventory')+' · '+record.items.length);
       el(list,'p',pending?t('Pendientes de revisión','Awaiting review')+' · '+pending:t('Todas las fichas comprobadas','All records checked'));
       for(const [index,item] of record.items.entries()){
         const state=C.state(item,rev);
         const row=button(list,'',()=>edit(item),'sv-row');row.dataset.state=state;
         const text=el(row,'span');
         el(text,'strong',String(index+1).padStart(2,'0')+'   '+display(item.room));
+        el(text,'small',describe(item));
         el(text,'small',item.date+' · '+display(item.author));
         el(row,'span',status()[state]+'  ›','sv-state');
         if(item.notes||item.files.audio)notesUI.shareButton(list,{...item,text:item.notes});
       }
       privacy();
+      transfer(body);
       button(body,t('Eliminar visita y sus adjuntos','Delete visit and attachments'),()=>{
         if(!confirm(t('Se eliminarán todas las fichas y los archivos de esta visita en este navegador. ¿Continuar?','All visit records and attachments will be deleted from this browser. Continue?')))return;
         run(async()=>{await checkCurrent();await store.remove(record,active);await load('start');});
       },'sv-subtle');
-      button(foot,t('Añadir radiador','Add radiator'),()=>edit()).id='svAdd';
+      button(foot,t('Añadir elemento','Add item'),()=>edit()).id='svAdd';
       if(record.items.length)button(foot,t('Revisar informe','Review report'),report,'sv-main').id='svReport';
     }
     function edit(item) {
-      reset(item?t('Revisar radiador','Review radiator'):t('Añadir radiador','Add radiator'));
+      reset(item?t('Revisar ficha','Review record'):t('Añadir elemento','Add item'));
       summary();
       if(!item)notesUI.action(body);
       const last=record.items.find(i=>i.id===record.current);
@@ -205,7 +243,15 @@
       form.oninput=changed;
       if(item && item.revision!==rev)el(form,'p',t('Ha cambiado el plano. Vuelve a comprobar las medidas antes de validarlas.','The plan has changed. Check measurements again before confirming.'),'sv-alert');
       const info=el(form,'section',null,'sv-card sv-details');
-      const room=input(info,t('Estancia','Room'),'room',display(item?.room||''));
+      function choose(title,name,options,initial){
+        const select=el(el(info,'label',title,'sv-field'),'select');select.name=name;
+        for(const [k,v] of Object.entries(options))el(select,'option',v).value=k;
+        select.value=initial;return select;
+      }
+      const kind=choose(t('Tipo de elemento','Item type'),'kind',types(),item?.kind||'radiator');
+      const detail=input(info,t('Referencia o descripción','Reference or description'),'label',display(item?.label||''));
+      const zone=choose(t('Ubicación','Location'),'zone',{'':t('Sin indicar','Unspecified'),inside:t('Interior','Indoor'),outside:t('Exterior','Outdoor')},item?.zone||'');
+      const room=input(info,t('Estancia o zona','Room or area'),'room',display(item?.room||''));
       const author=input(info,t('Responsable','Surveyor'),'author',display(item?.author||last?.author||''));
       const date=input(info,t('Fecha de visita','Visit date'),'date',item?.date||localDate(),'date');
       date.max=localDate();
@@ -258,7 +304,7 @@
       for(const [i,id] of C.fields.entries()){
         if(i===0||i===3){
           group=el(measures,'fieldset');
-          el(group,'legend',i===0?t('Hueco','Recess'):t('Radiador','Radiator'));
+          el(group,'legend',i===0?t('Hueco','Recess'):types()[kind.value]);
         }
         const old=item?.values[id],row=el(group,'div',null,'sv-line');
         const value=input(row,dimensions()[i],id,old?.raw||'','text',9);
@@ -281,7 +327,14 @@
         for(const id of C.fields.slice(0,3))if(absent.checked)cols[id].checked.checked=false;
       }
       visibility();absent.onchange=visibility;
-      room.oninput=date.oninput=()=>{for(const col of Object.values(cols))col.checked.checked=false;};
+      function template(){
+        group.querySelector('legend').textContent=types()[kind.value];
+        detail.required=kind.value==='other';detail.pattern=detail.required?'.*\\S.*':'.*';
+      }
+      template();
+      room.oninput=date.oninput=kind.oninput=zone.oninput=detail.oninput=()=>{
+        template();for(const col of Object.values(cols))col.checked.checked=false;
+      };
       const notes=el(form,'section',null,'sv-card');
       const comment=input(notes,t('Nota interna · se excluye del PDF','Internal note · excluded from PDF'),'notes',display(item?.notes||''),'text',400);
       const why=item?input(notes,t('Motivo si cambias la visita o una cota comprobada','Reason for changing visit details or checked dimensions'),'reason','','text',160):null;
@@ -289,8 +342,13 @@
         const past=el(notes,'details');
         el(past,'summary',t('Versiones anteriores','Previous versions')+' · '+item.history.length);
         for(const h of item.history.slice().reverse()){
-          el(past,'p',display(h.room)+' · '+h.date+' · '+display(h.by));
+          el(past,'p',describe(h)+' · '+display(h.room)+' · '+h.date+' · '+display(h.by));
           el(past,'p',C.fields.map((id,i)=>dimensions()[i]+' '+(h.values[id].raw?h.values[id].raw+' cm':status()[h.values[id].status])).join(' · '));
+          for(const [key,f] of Object.entries(h.files||{})){
+            const a=el(past,'a',t('Descargar original','Download original')+' · '+({audio:t('Audio','Audio'),photo:t('Foto','Photo'),sketch:sources().sketch})[key]);
+            a.href=link(f.blob);a.download='RUBIK-'+key+'-'+f.id;
+            el(past,'br');
+          }
           if(h.reason)el(past,'p',display(h.changedBy)+' · '+display(h.reason));
         }
       }
@@ -314,7 +372,7 @@
           values[name]={raw:value.value,source:source.value,checked:checked.checked};
         }
         run(async()=>{
-          const next=C.save(record,{id,room:original(room,item?.room),author:original(author,item?.author||last?.author),
+          const next=C.save(record,{id,kind:kind.value,label:original(detail,item?.label),zone:zone.value,room:original(room,item?.room),author:original(author,item?.author||last?.author),
             date:date.value,notes:original(comment,item?.notes),
             noOpening:absent.checked,reason:why?.value||'',files,values},rev,new Date().toISOString());
           await app.persistence.requireSaved(e);
@@ -331,18 +389,43 @@
       if(record.notes?.length||record.items.some(i=>i.notes||i.files.audio))button(body,t('Ver y compartir notas','View and share notes'),review);
       const stale=record.items.some(item=>item.revision!==rev);
       const partial=record.items.some(item=>C.state(item,rev)!=='verified');
-      el(body,'p',stale?t('Ha cambiado el plano. Revisa las fichas antes de emitir el informe.','Plan changed. Review records before issuing the report.'):
+      const health=el(body,'p',stale?t('Ha cambiado el plano. Revisa las fichas antes de emitir el informe.','Plan changed. Review records before issuing the report.'):
         partial?t('Borrador parcial. Las cotas pendientes se identifican en cada página.','Partial draft. Unchecked dimensions are marked on each page.'):
         t('Medidas comprobadas por el profesional.','Measurements checked by the professional.'),'sv-alert');
       el(body,'p',t('Incluye el proyecto y el responsable. Las notas y los audios quedan fuera. Revisa los datos privados de cada imagen.','Includes project and surveyor. Notes and audio excluded. Check each image for private data.'));
-      const permissions=new Set();
+      const options=el(body,'section',null,'sv-card');
+      options.classList.add('sv-order');
+      const rfq=toggle(options,t('Solicitar oferta al instalador','Request a quote from the installer'));
+      rfq.id='svQuote';
+      const order=el(options,'div');order.hidden=true;
+      el(order,'p',t('Selecciona las fichas comprobadas. Se pide desglose de suministro, transporte, retirada e instalación, impuestos, plazos y vigencia.','Select checked records. Request itemised supply, delivery, removal, installation, taxes, lead time and validity.'));
+      const scope=input(order,t('Trabajo solicitado · visible en el PDF','Work requested · shown in PDF'),'scope','','text',95);
+      const chosen=new Set(),permissions=new Set(),rows=[];
+      const count=el(order,'p');
+      function update(){
+        order.hidden=!rfq.checked;
+        health.hidden=rfq.checked&&!stale;
+        title.textContent=rfq.checked?t('Solicitud de oferta','Request for quotation'):t('Informe de visita de obra','Site visit report');
+        count.textContent=t('Fichas seleccionadas','Selected records')+' · '+chosen.size+' / '+record.items.length;
+        download.disabled=stale||(rfq.checked&&(!chosen.size||!scope.value.trim()));
+        download.textContent=rfq.checked?t('Descargar solicitud','Download request'):t('Descargar PDF','Download PDF');
+        for(const [row,pick] of rows){
+          pick.parentElement.hidden=!rfq.checked;
+          for(const box of row.querySelectorAll('.sv-media input'))box.disabled=rfq.checked&&!pick.checked;
+        }
+      }
       for(const [i,item] of record.items.entries()){
         const card=el(body,'section',null,'sv-card');
         el(card,'h3',(i+1)+' · '+display(item.room)+'  /  '+status()[C.state(item,rev)]);
+        el(card,'p',describe(item));
+        const ok=C.state(item,rev)==='verified';
+        const pick=toggle(card,ok?t('Incluir en la solicitud','Include in request'):t('Completa la revisión para solicitar oferta','Finish checking before requesting a quote'));
+        pick.disabled=!ok;pick.name='quoteItem';rows.push([card,pick]);
+        pick.onchange=()=>{if(pick.checked)chosen.add(item.id);else chosen.delete(item.id);update();};
         el(card,'p',item.date+' · '+display(item.author));
         for(const [j,id] of C.fields.entries()){
           const f=item.values[id],row=el(card,'div',null,'sv-data');
-          el(row,'span',(j>=3?t('Radiador · ','Radiator · '):'')+dimensions()[j]);
+          el(row,'span',(j>=3?kindOf(item)+' · ':'')+dimensions()[j]);
           el(row,'strong',f.raw?f.raw+' cm':'—');
           el(row,'span',[status()[f.status],sources()[f.source],f.by&&display(f.by)].filter(Boolean).join(' · '));
         }
@@ -358,13 +441,16 @@
         notice.textContent=t('Preparando informe…','Preparing report…');
         const fresh=async()=>{if(!store.matches(await store.read(key),record))throw Error('conflict');await checkCurrent();};
         await fresh();
-        const pdf=await window.RubikSiteVisitPdf(record,{t,display,dimensions:dimensions(),status:status(),sources:sources(),
+        const quote=rfq.checked?display(scope.value.trim()):null;
+        const items=rfq.checked?record.items.filter(i=>chosen.has(i.id)):record.items;
+        if(rfq.checked&&(!quote||!items.length||items.some(i=>C.state(i,rev)!=='verified')))throw Error('invalid');
+        const pdf=await window.RubikSiteVisitPdf({...record,items},{quote,kindOf,describe,t,display,dimensions:dimensions(),status:status(),sources:sources(),
           name:name(),partial,permissions});
         await fresh();
-        const a=el(body,'a');a.download='RUBIK-'+t('visita','visit')+'-v'+record.sequence+'.pdf';a.href=link(pdf);a.click();a.remove();
+        const a=el(body,'a');a.download='RUBIK-'+(quote?t('solicitud','request'):t('visita','visit'))+'-v'+record.sequence+'.pdf';a.href=link(pdf);a.click();a.remove();
         notice.textContent=t('PDF preparado','PDF prepared');
       }),'sv-main');
-      download.id='svDownload';download.disabled=stale;
+      download.id='svDownload';rfq.onchange=scope.oninput=update;update();
     }
     const notesUI=window.RubikVisitNotes({
       app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
@@ -377,10 +463,7 @@
         record=await store.write(C.addNote(record,n),record,active);
         if(active())review();
       },
-      async fresh(){
-        await checkCurrent();
-        if(!store.matches(await store.read(key),record)||!active())throw Error('conflict');
-      }
+      fresh:notesUIFresh
     });
     window.addEventListener('floorplan-project-switched',switched);
     window.addEventListener('beforeunload',unloading);
