@@ -113,3 +113,15 @@ test('Private handoff · revision, identity, tampering, original bytes and notes
   const bytes=new Uint8Array(await blob.arrayBuffer());bytes[14]^=1;
   await assert.rejects(restore(new Blob([bytes]),code,empty,'a'),/packet/);
 });
+test('Inventory · missing, transcribed and stale dimensions are excluded and cells are escaped',()=>{
+  const draft=sample();draft.values.width.checked=false;
+  const item=store(draft).items[0];
+  assert.equal(C.confirmed(item,'width','a'),'');
+  assert.equal(C.confirmed(item,'height','a'),'13,5');
+  assert.equal(C.confirmed(item,'height','b'),'');
+  assert.match(C.csv([['=QA','x;"y']]),/"'=QA";"x;""y"/);
+  assert.throws(()=>store({...sample(),wall:{kind:'wall',wallId:'w',face:1}}),/profile/);
+  const linked=store({...sample(),roomId:'room',wall:{kind:'wall',wallId:'w',face:1},connections:'QA'});
+  assert.throws(()=>store(sample(),linked),/reason/);
+  assert.equal(store({...sample(),reason:'unlink'},linked).items[0].history[0].connections,'QA');
+});

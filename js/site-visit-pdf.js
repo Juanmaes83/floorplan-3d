@@ -36,15 +36,15 @@ window.RubikSiteVisitPdf=async function(record,{quote,kindOf,describe,t,display,
       text(t('Alzados pendientes','Elevations pending'),80,1102,23,wine,600,505);
       text(t('Falta comprobar ancho y alto.','Width and height need confirmation.'),80,1143,22,muted,400,510);
     }
-    const two=permissions.has(item.files.photo?.id)&&permissions.has(item.files.sketch?.id);
+    const images=['photo','detailPhoto','sketch'].filter(k=>item.files[k]&&permissions.has(item.files[k].id));
+    const col=540/Math.max(1,images.length)-20;
     let n=0;
-    for(const kind of ['photo','sketch']){
+    for(const kind of images){
       const f=item.files[kind];
-      if(!f || !permissions.has(f.id))continue;
       const image=await createImageBitmap(f.blob);
-      const col=two?246:520,ratio=Math.min(col/image.width,365/image.height);
-      const w=image.width*ratio,h=image.height*ratio,x=640+n++*270;
-      text(kind==='photo'?t('Fotografía','Photograph'):sources.sketch,x,1102,22,teal,600);
+      const ratio=Math.min(col/image.width,365/image.height);
+      const w=image.width*ratio,h=image.height*ratio,x=640+n++*(col+20);
+      text(kind==='photo'?t('Fotografía','Photograph'):kind==='detailPhoto'?t('Detalle','Detail'):sources.sketch,x,1102,22,teal,600,col);
       ctx.drawImage(image,x+(col-w)/2,1126+(365-h)/2,w,h);image.close();
     }
     if(!n)text(t('Sin imágenes seleccionadas para esta copia.','No images selected for this copy.'),640,1102,22,muted,400,515);
@@ -63,7 +63,7 @@ window.RubikSiteVisitPdf=async function(record,{quote,kindOf,describe,t,display,
     for(const [j,id] of window.RubikSiteVisitCore.fields.entries()){
       const y=587+79*j,field=item.values[id];
       text((j>=3?kindOf(item)+' · ':'')+dimensions[j],100,y,24,ink,400,310);
-      text(field.raw||'—',426,y,26,ink,700,151);
+      text(field.status==='verified'?field.raw:'—',426,y,26,ink,700,151);
       text(status[field.status],590,y,24,['entered','pending'].includes(field.status)?wine:teal,500,266);
       text(sources[field.source]||'—',870,y,22,muted,400,270);
       if(field.by)text(display(field.by)+' · '+field.at.slice(0,10)+' UTC',590,y+26,17,muted,400,545);

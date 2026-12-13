@@ -111,7 +111,7 @@
       for(const row of [...meta.items,...(meta.notes||[])]){
         for(const entry of [row,...(row.history||[])]){
           for(const [type,file] of Object.entries(entry.files||{})){
-            if(!['audio','sketch','photo'].includes(type)||!file.type.startsWith(type==='audio'?'audio/':'image/'))throw Error();
+            if(!['audio','sketch','photo','detailPhoto'].includes(type)||!file.type.startsWith(type==='audio'?'audio/':'image/'))throw Error();
           }
         }
       }
