@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 03:33 CET
+
+[Dos apartamentos amueblados y cuatro panorámicas](https://github.com/Juanmaes83/floorplan-3d/commit/e8d2afaeb36f724d16daf240dd1fc23b722895f9) en codex/p12-recuperacion-1212, árbol 5b1fb5452c7cd99cacbfbffa9ff701e43a5180e2 sobre 48b6e578. Ensayo local con Chrome y Blender 5.2.1, dos proyectos sintéticos de 5,76 y 7,36 m de ancho, captura OP-10 con roble y nogal. Misma cámara y distancias por pareja, texturas distintas y captura sin mutar el proyecto. Revisión visual de cuatro imágenes de control, exportador 19/19 y regresión del salón aprobado correctos. Evidencias en labs/salon360/furnished-qa. Sin modificar el servicio ni abrir entradas. #355–357 sin fallos, el banco no está incluido en sus CI.
+
+Siguiente ciclo comprobar el borde del sofá de la compacta en el visor interactivo, escritorio y móvil emulado, y el cambio de acabado sin salto. Investigar los rayos sin impacto (13 y 6) frente a la puerta exterior. No concluir que son defectos sin contrastar la geometría. No repetir renders sin causa ni publicar archivos privados. RX queda pendiente.
+
 ### Turno nocturno · 13/12/2026 · 03:03 CET
 
 [PR #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) en ac76d700 tiene 7/7 flujos correctos y [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49048810375) 30/30 trabajos correctos. #355 y #356 sin fallos. Ninguna fusión ni activación.
