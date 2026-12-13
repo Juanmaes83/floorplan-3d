@@ -194,3 +194,13 @@ El ensayo parte del ejemplo contractual y prepara dos proyectos de laboratorio c
 [E] Revisión de las cuatro imágenes equirectangulares Cycles de 768 × 384 a cuatro muestras. Cambia el suelo y se mantienen cama, sofá, huecos y encuadre dentro de cada pareja. El sofá de la compacta cruza el borde de la proyección. La puerta exterior muestra fondo oscuro. Regresión del exportador 19/19 y check_sample_camera.py correcto con la pareja de referencia.
 
 [V] Falta comprobar en visor interactivo la continuidad en el borde y atribuir geométricamente los rayos sin impacto a las aberturas. Ensayo de escritorio. No acredita móvil, película completa, subida de proyectos ni entrega en producción.
+
+### P12 · continuidad del giro y salida por la puerta · 13/12/2026
+
+[E] Ejecutar node labs/salon360/check_seam.cjs con Playwright y CHROME. Opcionalmente definir P12_SEAM_SHOTS con una carpeta nueva. El ensayo intercepta localmente la página de cliente con las cuatro panorámicas de control, sin modificar el visor. Ejecutar también check_furnished.py como arriba sin P12_BENCH_SHOTS para verificar geometría sin volver a renderizar.
+
+- Los 13 rayos sin impacto de la compacta cruzan el plano medio de la pared sur entre x=1,202 y 1,865 m, dentro de la puerta de 1,10 a 2,00 m. Los seis de la amplia cruzan entre 2,061 y 2,556 m dentro de la puerta de 1,90 a 2,80 m. Resultado idéntico en ambos acabados. Es coherente con la abertura prevista. No acredita el entorno exterior.
+- Chrome 1280 × 720 y táctil emulado 390 × 844 y 844 × 390, dos proyectos, 6/6. Mismo encuadre tras cambiar y recuperar el acabado antes y después de girar. Con el divisor al 50 % cada mitad corresponde exactamente a su imagen fuera de la franja del divisor. Tras 360 grados la diferencia media absoluta fue inferior a 0,00012 niveles por canal RGB. Sin desbordamiento horizontal.
+- [Compacta en escritorio](furnished-qa/prj_compact-1280.png), [compacta vertical](furnished-qa/prj_compact-390.png) y [amplia horizontal](furnished-qa/prj_wide-844.png). Se aprecia el sofá continuo en la unión. A este ángulo concreto en vertical casi no se ve el pavimento, lo que limita la comparación.
+
+[V] Capturas de control de baja resolución, sin dispositivo físico. Pendiente comprobar la vista inicial y elegir una inclinación que deje suficiente suelo visible sobre los controles al comparar en vertical. Los datos de puerta de la prueba corresponden solo a estos dos modelos.

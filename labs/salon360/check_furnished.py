@@ -51,4 +51,12 @@ with tempfile.TemporaryDirectory() as output:
             assert {'obj_bed-01','obj_sofa-01'} <= {o.get('rubik_id') for o in meshes}
         a,b = pair
         assert (a[0]-b[0]).length < 1e-4 and a[1]!=b[1] and a[2]==b[2]
+        # Both plans are centred. The south wall runs east to west at y=-2 m.
+        # Entrance starts 1 m from the outside east corner and spans 0.9 m.
+        east = width/2 + .12
+        gaps = [math.radians(i) for i,distance in enumerate(a[2]) if distance is None]
+        assert gaps and all(math.sin(angle)<0 for angle in gaps)
+        crossings = [a[0].x + (-2-a[0].y)*math.cos(angle)/math.sin(angle) for angle in gaps]
+        print('CHECK entrance',project,min(crossings),max(crossings),east-1.9,east-1)
+        assert all(east-1.9 <= x <= east-1 for x in crossings)
         print('PASS',project,tuple(a[0]),'rays without hit',a[2].count(None))
