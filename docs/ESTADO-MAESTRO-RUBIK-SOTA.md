@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 02:32 CET
+
+[Cámara automática en laboratorio](https://github.com/Juanmaes83/floorplan-3d/commit/d953a726e80d3d047fefeb41933cd6a3e98edc04) · codex/p12-recuperacion-1212, árbol 49e5b6c59ee91ef2538f6505f189fe730a664b5c sobre e7893aee. En los cuatro GLB de prueba, Blender recuperó los centros, evitó la mesa y conservó la misma posición entre acabados. Se comprobó la altura al elevar el suelo 3 m. Rechazó suelo inexistente, ocupación completa y obstáculo superior. Solo geometría sintética. Límites y reproducción en labs/salon360/README.md. Sin cambios en la cámara del servicio ni acceso a archivos ajenos.
+
+#357 permanece en ac76d700, 6/7 flujos correctos y Consolidation en curso sin fallo observado. #355 y #356 sin fallos, pendientes de autorización. Sin fusión ni producción.
+
+Siguiente ciclo verificar CI y trabajos individuales de #357. Mantener el banco separado de esa candidata. Preparar dos proyectos sintéticos amueblados distintos mediante las herramientas de RUBIK. Usar tests/sculpt-material-render.browser.test.cjs como referencia para capturar OP-10 con texturas y comprobar el identificador de suelo importado, cámara y encuadre antes de renderizar. No aceptar entradas arbitrarias.
+
 ### Turno nocturno · 13/12/2026 · 02:03 CET
 
 [PR #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) · Tras 7/7 flujos correctos en 2feef930 y revisión individual de Consolidation, avance sin forzar a ac76d700419cae7f561d2cec3d1885e0d4c786c9, árbol 980793dfec5050bfa7667eb5c4ab6b40b6797751. Descripción actualizada. Nueva tanda de siete flujos, [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49048810375) pendiente. #355 y #356 sin fallos. Master 523982e2. Sin fusión ni activación.
