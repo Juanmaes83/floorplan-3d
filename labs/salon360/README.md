@@ -177,3 +177,20 @@ Con Blender 5.2.1 los cuatro GLB recuperaron el centro esperado. Al colocar una 
 El ensayo parte de copias temporales verificadas con las huellas existentes. El suelo y el techo comparten rom_living, por lo que se exige además el rol room para identificar el suelo. Se comprueban altura de 1,52 m, UV, texturas incrustadas distintas y la misma posición en ambos acabados. Los 360 rayos horizontales por variante dan el mismo resultado. En cada una, 346 encontraron geometría, a 0,833 m como mínimo. Los otros 14 quedan pendientes de contrastar con huecos y encuadre antes de aceptar la vista.
 
 [V] Es el ejemplo de referencia. Los dos proyectos nuevos siguen pendientes. No se generaron vídeos ni se cambió la cámara de producción. La prueba de rayos no sustituye a la revisión visual de un panorama.
+
+### P12 · dos apartamentos sintéticos amueblados · 13/12/2026
+
+[E] Desde la raíz, configurar CHROME y Playwright para Node. Sin P12_BENCH_SHOTS se comprueban los cuatro GLB sin guardar imágenes. Para obtener las panorámicas, indicar en P12_BENCH_SHOTS una ruta nueva.
+
+    blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P labs/salon360/check_furnished.py
+
+El ensayo parte del ejemplo contractual y prepara dos proyectos de laboratorio con ancho y mobiliario distintos. Cada uno se abre en un contexto de Chrome independiente, con solicitudes externas bloqueadas. Se importa cada acabado en una copia de prueba, se captura la escena texturada de RUBIK y se comprueba que la captura conserva el proyecto. Blender importa las cuatro escenas temporales, confirma anchura, cama, sofá, suelo, UV, texturas incrustadas distintas y cámara idéntica por pareja. No se modifican la lista de entradas del piloto ni la cámara del servicio.
+
+|Estancia|Ancho interior|Posición del ojo en m|Rayos horizontales sin impacto|Panorámicas de control|
+|---|---:|---|---:|---|
+|Compacta|5,76 m|(0, 0, 1,52)|13/360|[Roble](furnished-qa/prj_compact-mat_wood.png) · [Nogal](furnished-qa/prj_compact-mat_walnut.png)|
+|Amplia|7,36 m|(−0,409, 0, 1,52)|6/360|[Roble](furnished-qa/prj_wide-mat_wood.png) · [Nogal](furnished-qa/prj_wide-mat_walnut.png)|
+
+[E] Revisión de las cuatro imágenes equirectangulares Cycles de 768 × 384 a cuatro muestras. Cambia el suelo y se mantienen cama, sofá, huecos y encuadre dentro de cada pareja. El sofá de la compacta cruza el borde de la proyección. La puerta exterior muestra fondo oscuro. Regresión del exportador 19/19 y check_sample_camera.py correcto con la pareja de referencia.
+
+[V] Falta comprobar en visor interactivo la continuidad en el borde y atribuir geométricamente los rayos sin impacto a las aberturas. Ensayo de escritorio. No acredita móvil, película completa, subida de proyectos ni entrega en producción.

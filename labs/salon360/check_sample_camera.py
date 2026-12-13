@@ -11,7 +11,7 @@ from mathutils import Vector
 here = Path(__file__).resolve().parent
 pilot = runpy.run_path(str(here / 'pilot_files.py'))
 camera = runpy.run_path(str(here / 'bench_camera.py'))
-source, = sys.argv[sys.argv.index('--')+1:]
+
 
 
 def check(path):
@@ -41,13 +41,15 @@ def check(path):
     return eye, textures, distances
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    private = Path(tmp)/'approved'
-    pilot['reviewed'](Path(source), private)
-    a, b = [check(private/f'salon-{wood}.glb') for wood in pilot['WOODS']]
-    assert (a[0]-b[0]).length < 1e-4
-    assert a[1] != b[1], 'The two floor texture sets are identical'
-    assert a[2] == b[2], 'Horizontal intersections changed between finishes'
-    hits = [value for value in a[2] if value is not None]
-    assert hits
-    print('PASS furnished room, same camera, different embedded textures, rays',len(hits),'nearest',min(hits))
+if __name__ == '__main__':
+    source, = sys.argv[sys.argv.index('--')+1:]
+    with tempfile.TemporaryDirectory() as tmp:
+        private = Path(tmp)/'approved'
+        pilot['reviewed'](Path(source), private)
+        a, b = [check(private/f'salon-{wood}.glb') for wood in pilot['WOODS']]
+        assert (a[0]-b[0]).length < 1e-4
+        assert a[1] != b[1], 'The two floor texture sets are identical'
+        assert a[2] == b[2], 'Horizontal intersections changed between finishes'
+        hits = [value for value in a[2] if value is not None]
+        assert hits
+        print('PASS furnished room, same camera, different embedded textures, rays',len(hits),'nearest',min(hits))

@@ -1,0 +1,54 @@
+"""Local synthetic project export and Blender checks. No external inputs."""
+import bpy
+import math
+import os
+import runpy
+import subprocess
+import tempfile
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+sample = runpy.run_path(str(here/'check_sample_camera.py'))
+def preview(eye, target):
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples = 4
+    scene.cycles.max_bounces = 3
+    scene.cycles.use_denoising = True
+    scene.world = bpy.data.worlds.new('Studio')
+    scene.world.color = (.65,.72,.82)
+    bpy.ops.object.light_add(type='AREA',location=(0,0,2.45))
+    light = bpy.context.object.data
+    light.energy, light.size = 95, 1.8
+    bpy.ops.object.camera_add(location=eye,rotation=(math.pi/2,0,0))
+    scene.camera = bpy.context.object
+    scene.camera.data.type = 'PANO'
+    scene.camera.data.panorama_type = 'EQUIRECTANGULAR'
+    scene.render.resolution_x, scene.render.resolution_y = 768,384
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.filepath = str(target)
+    assert 'FINISHED' in bpy.ops.render.render(write_still=True)
+
+
+shots = os.getenv('P12_BENCH_SHOTS')
+if shots:
+    shots = Path(shots).resolve()
+    shots.mkdir(exist_ok=False)
+
+with tempfile.TemporaryDirectory() as output:
+    subprocess.run(['node',here/'furnished.cjs'],cwd=output,check=True,timeout=150)
+    for project, width in [('prj_compact',5.76),('prj_wide',7.36)]:
+        pair = []
+        for finish in ['mat_wood','mat_walnut']:
+            pair.append(sample['check'](Path(output)/f'{project}-{finish}.glb'))
+            meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+            floor, = [o for o in meshes if o.get('rubik_role')=='room' and o.get('rubik_id')=='rom_living']
+            left,right = sample['camera']['bounds'](floor)[0]
+            if shots:
+                preview(pair[-1][0],shots/f'{project}-{finish}.png')
+            assert abs(right-left-width)<1e-4
+            assert {'obj_bed-01','obj_sofa-01'} <= {o.get('rubik_id') for o in meshes}
+        a,b = pair
+        assert (a[0]-b[0]).length < 1e-4 and a[1]!=b[1] and a[2]==b[2]
+        print('PASS',project,tuple(a[0]),'rays without hit',a[2].count(None))

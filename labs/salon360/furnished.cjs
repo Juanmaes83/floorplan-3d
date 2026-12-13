@@ -1,0 +1,85 @@
+'use strict';
+// Synthetic fixtures only. No project uploads or persistent changes.
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const kit = require('../../tests/ux07/kit.cjs');
+const source = require('../../docs/contracts/examples/floorplan-project-v1.example.json');
+
+function project(wide) {
+  const p = structuredClone(source);
+  p.id = wide ? 'prj_wide' : 'prj_compact';
+  p.name = wide ? 'Apartamento amplio' : 'Apartamento compacto';
+  p.sourceImages = [];
+  p.measurements = [];
+  p.scale = {confidence:'estimated',method:'template'};
+  delete p.objects[1].assetRef;
+  p.objects[1].position.y = 3300;
+  if (wide) {
+    // Stretch only the living area. Translate the entire bathroom with the east wall.
+    const shift = point => { if (point.x >= 4100) point.x += 1600; };
+    for (const w of p.walls) { shift(w.start); shift(w.end); }
+    for (const room of p.rooms) { room.polygon.forEach(shift); if(room.labelAt) shift(room.labelAt); }
+    for (const item of p.objects) shift(item.position);
+    p.objects[0].position.x = 4550;
+    p.objects[1].position.x = 1750;
+  }
+  return p;
+}
+
+async function exportPair(env,wide,dir) {
+  const context = await env.browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});
+  try {
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/*',r=>r.request().url().startsWith(env.base)?r.continue():r.abort());
+    await page.goto(env.base);
+    await require('../../tests/editor-fixture.cjs')(page);
+    const p = project(wide);
+    await page.evaluate(p=>{
+      for (const id of ['mat_wood','mat_walnut']) {
+        const mat = FloorPlanApp.project.materials.find(m=>m.id===id);
+        if (!mat) throw Error('Missing finish '+id);
+        p.materials.push(mat);
+      }
+      FloorPlanApp.importProject(p);
+    },p);
+    await page.waitForFunction(id=>FloorPlanApp.project.name===id,p.name,{timeout:5000});
+    await page.locator('[data-view="3d"]').click();
+    await page.waitForFunction(()=>document.querySelector('#stage').classList.contains('is3d') && !document.body.classList.contains('busy'));
+    for (const finish of ['mat_wood','mat_walnut']) {
+      const encoded = await page.evaluate(async finish=>{
+        const variant=structuredClone(FloorPlanApp.project);
+        variant.rooms.find(r=>r.id==='rom_living').floorMaterialId=finish;
+        FloorPlanApp.importProject(variant);
+        const snapshot=JSON.stringify(FloorPlanApp.project);
+        const {doc}=await View3D.captureScene({textures:true,stableFrames:20});
+        const images=new Map();
+        for(const t of doc.texturesTransport.textures){
+          const c=document.createElement('canvas');
+          c.width=t.width;c.height=t.height;
+          c.getContext('2d').drawImage(t.source.image,0,0);
+          images.set(t.id,new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()));
+        }
+        const glb=RubikSceneCapture.toGLB(doc,{textures:true,images});
+        if(JSON.stringify(FloorPlanApp.project)!==snapshot) throw Error('Capture mutated project');
+        let data='';
+        for(let i=0;i<glb.length;i+=32768)data+=String.fromCharCode(...glb.subarray(i,i+32768));
+        return btoa(data);
+      },finish);
+      const data=Buffer.from(encoded,'base64');
+      fs.writeFileSync(path.join(dir,p.id+'-'+finish+'.glb'),data,{flag:'wx'});
+      console.log(p.id,finish,data.length);
+    }
+    assert.deepEqual(errors,[]);
+  } finally { await context.close(); }
+}
+
+(async()=>{
+  const dir=process.cwd();
+  assert.equal(fs.readdirSync(dir).length,0,'Use a new empty directory');
+  const env=await kit.start();
+  try {
+    for(const wide of [false,true]) await exportPair(env,wide,dir);
+  } finally { await env.stop(); }
+})().catch(err=>{console.error(err);process.exitCode=1;});
