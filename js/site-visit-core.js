@@ -7,6 +7,13 @@
 })(globalThis, function(surfaces) {
   'use strict';
   const fields = ['openingWidth','openingHeight','reveal','width','height','depth'];
+  const kinds=['radiator','window','door','cabinet','fixture','other'];
+  function profile(item){
+    const kind=item.kind===undefined?'radiator':item.kind, zone=item.zone||'';
+    const label=(item.label??'').trim();
+    check(kinds.includes(kind)&&['','inside','outside'].includes(zone)&&label.length<=70&&(kind!=='other'||label),'profile');
+    return {kind,zone,label};
+  }
   const sources = ['manual','sketch','photo'];
   function check(condition, code) { if (!condition) throw Error(code); }
   function parseCm(value) {
@@ -30,6 +37,7 @@
     const seen = new Set();
     for (const item of record.items) {
       check(item?.id && !seen.has(item.id) && item.revision && item.room && item.date && item.author && item.files && item.values && Array.isArray(item.history), 'invalid');
+      profile(item);
       seen.add(item.id);
       for (const name of fields) {
         const f = item.values[name];
@@ -72,13 +80,14 @@
     check(/^\d{4}-\d{2}-\d{2}$/.test(form.date) && Number.isFinite(Date.parse(form.date))
       && new Date(form.date).toISOString().slice(0,10)===form.date,'date');
     const values = {};
-    let correction = !!old && (old.revision!==revision || old.room!==room || old.date!==form.date || old.noOpening!==form.noOpening);
+    const meta=profile(form), changed=!!old&&JSON.stringify(profile(old))!==JSON.stringify(meta);
+    let correction = changed || !!old && (old.revision!==revision || old.room!==room || old.date!==form.date || old.noOpening!==form.noOpening);
     for (const [i,name] of fields.entries()) {
       const field = form.values[name], before = old?.values[name];
       const na = i<3 && form.noOpening;
       const measure = na ? null : parseCm(field.raw);
       if (measure) check(sources.includes(field.source) && (field.source==='manual' || form.files[field.source]), 'source');
-      const same = old && before.raw===measure?.raw && before.source===field.source &&
+      const same = old && !changed && before.raw===measure?.raw && before.source===field.source &&
         old.revision===revision && old.room===room && old.date===form.date &&
         (field.source==='manual' || old.files[field.source]?.id===form.files[field.source]?.id);
       if (before?.status==='verified' && (!same || !field.checked)) correction=true;
@@ -87,12 +96,12 @@
         {...measure,source:field.source, evidenceId:form.files[field.source]?.id, status:field.checked?'verified':'entered', by:author, at:now};
     }
     check(!correction || form.reason.trim(), 'reason');
-    const history = old ? [...old.history, {at:old.at, by:old.author, room:old.room, date:old.date,
+    const history = old ? [...old.history, {...profile(old),files:old.files,notes:old.notes,at:old.at, by:old.author, room:old.room, date:old.date,
       revision:old.revision, values:old.values, reason:form.reason.trim(), changedBy:author, changedAt:now}] : [];
-    const item = {id:form.id, room, author, date:form.date, notes:form.notes.trim(),
+    const item = {...meta,id:form.id, room, author, date:form.date, notes:form.notes.trim(),
       files:form.files, noOpening:!!form.noOpening, revision, values, history, at:now};
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {fields, sources, parseCm, scope, read, save, state, addNote};
+  return {kinds, profile, fields, sources, parseCm, scope, read, save, state, addNote};
 });

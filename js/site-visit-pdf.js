@@ -1,7 +1,7 @@
 /* One local, fixed revision per report. Only explicitly selected image pixels
    go through the existing PDF encoder, never original files, EXIF, notes or audio. */
 'use strict';
-window.RubikSiteVisitPdf=async function(record,{t,display,dimensions,status,sources,name,partial,permissions}) {
+window.RubikSiteVisitPdf=async function(record,{quote,kindOf,describe,t,display,dimensions,status,sources,name,partial,permissions}) {
   const pages=[],canvas=document.createElement('canvas');
   canvas.width=1240;canvas.height=1754;
   const ctx=canvas.getContext('2d');
@@ -29,7 +29,7 @@ window.RubikSiteVisitPdf=async function(record,{t,display,dimensions,status,sour
     if(sketch){
       const scale=Math.min(...[[openingWidth,openingHeight],[width,height]].filter(([w,h])=>checked(w,h)).map(([w,h])=>Math.min(209/w.mm,162/h.mm)));
       elevation(80,t('Hueco','Recess'),openingWidth,openingHeight,scale);
-      elevation(checked(openingWidth,openingHeight)?350:80,t('Radiador','Radiator'),width,height,scale);
+      elevation(checked(openingWidth,openingHeight)?350:80,kindOf(item),width,height,scale);
       text(t('Alzados independientes, sin escala.','Separate elevations, not to scale.'),80,1446,22,muted,400,509);
       text(t('Posición sin medir.','Placement not measured.'),80,1479,22,muted,400,509);
     }else{
@@ -53,15 +53,16 @@ window.RubikSiteVisitPdf=async function(record,{t,display,dimensions,status,sour
     rect(0,0,1240,1754,'#fff');rect(80,76,1080,6,teal);
     text('RUBIK SOTA    /    '+t('VISITA DE OBRA','SITE VISIT'),80,138,26,teal,700);
     text('v'+record.sequence+'     ·     '+(i+1)+' / '+record.items.length,930,138,23,muted);
-    text(partial?t('Borrador parcial','Partial draft'):t('Informe de visita','Visit report'),80,221,49,partial?wine:ink,700);
+    text(quote?t('Solicitud de oferta','Request for quotation'):partial?t('Borrador parcial','Partial draft'):t('Informe de visita','Visit report'),80,221,49,!quote&&partial?wine:ink,700);
     text(name,80,278,31,ink,500);
-    text(t('Radiador','Radiator')+' '+(i+1)+'   /   '+display(item.room),80,375,37,teal,700);
+    if(quote)text(quote,80,319,25,ink,600);
+    text((i+1)+'   /   '+display(item.room)+'   /   '+describe(item),80,375,34,teal,700);
     text(item.date+'    ·    '+display(item.author),80,425,26,muted);
     rect(80,472,1080,62,'#e9f0f0');
     for(const [x,label] of [[100,t('Cota','Dimension')],[426,'cm'],[590,t('Estado','Status')],[870,t('Origen','Source')]])text(label,x,513,23,teal,700);
     for(const [j,id] of window.RubikSiteVisitCore.fields.entries()){
       const y=587+79*j,field=item.values[id];
-      text((j>=3?t('Radiador · ','Radiator · '):'')+dimensions[j],100,y,24,ink,400,310);
+      text((j>=3?kindOf(item)+' · ':'')+dimensions[j],100,y,24,ink,400,310);
       text(field.raw||'—',426,y,26,ink,700,151);
       text(status[field.status],590,y,24,['entered','pending'].includes(field.status)?wine:teal,500,266);
       text(sources[field.source]||'—',870,y,22,muted,400,270);
@@ -70,8 +71,8 @@ window.RubikSiteVisitPdf=async function(record,{t,display,dimensions,status,sour
     }
     try{await evidence(item);}catch{throw Error('pdf');}
     rect(80,1532,1080,2,'#ced8d8');
-    text(t('Estado actual. Verificar compatibilidad y potencia con el instalador.','Existing condition. Confirm compatibility and heat output with the installer.'),80,1580,24,ink);
-    text(t('Una medida pendiente no equivale a cero.','A missing measurement is not zero.'),80,1621,23,muted);
+    text(quote?t('Por ficha, desglosar suministro, transporte, retirada e instalación. Indicar exclusiones.','Itemise supply, transport, removal and installation per record. State exclusions.'):(item.kind||'radiator')!=='radiator'?t('Estado actual. Verificar compatibilidad antes del encargo.','Existing condition. Confirm compatibility before ordering.'):t('Estado actual. Verificar compatibilidad y potencia con el instalador.','Existing condition. Confirm compatibility and heat output with the installer.'),80,1580,24,ink);
+    text(quote?t('¿Qué referencia, moneda, impuestos, plazo y vigencia se ofrecen? ¿Qué falta confirmar?','Which reference, currency, taxes, lead time and validity apply? What needs checking?'):t('Una medida pendiente no equivale a cero.','A missing measurement is not zero.'),80,1621,23,muted);
     text(t('Revisión del plano','Plan revision')+'   '+item.revision.slice(0,16)+'    ·    '+t('Ficha','Record')+'   '+item.id.slice(0,8),80,1674,21,teal);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92));
     if(!blob)throw Error('pdf');
