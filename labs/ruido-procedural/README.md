@@ -28,3 +28,5 @@ Banco corregido a cuatro repeticiones de un metro en cuatro metros de suelo. Mis
 3. En Material board, 3D, Render, Antes/Después y 360° comparar el mismo encuadre. Mostrar muestra original y simulación diferenciadas. Evitar regenerar por fotograma. Render AI solo recibe la referencia elegida si el flujo lo permite. Nunca presentar el resultado como evidencia de obra.
 4. GLB, Blender y película P12 deben conservar UV, unidades, canales y espacios de color. Reabrir GLB y comparar fotogramas de prueba. P7 y láminas conservan identificación y versión. No añadir mapas al proyecto ni a la descarga por defecto. Verificar entregables existentes antes de ampliar a exteriores.
 5. Cada consumidor requiere evidencia visual favorable, regresión y salida segura al original. Pendientes acercamientos A/B, validación de producto y pruebas en dispositivos físicos. Continuar en paralelo a #366 y #362 sin tocar sus ramas desde este laboratorio.
+
+CI · El ensayo materiales pasó en f0fa7444. El inventario global rechazó el flujo porque faltaba workflow_dispatch. Se habilita la ejecución manual para incluir el banco en las rondas completas.

@@ -1,5 +1,6 @@
 name: FastNoise Lite (laboratorio)
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'labs/ruido-procedural/**'
