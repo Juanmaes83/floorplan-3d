@@ -75,7 +75,7 @@
   for(const [term,alias]of Object.entries(chinese))if(q.includes(term))q+=' '+alias;
   if(!q)return ['upload','blank','levels','furniture','presentation','3d','missing','save'].map(id=>({id,...actions[id]}));
   const words=q.split(' '),has=terms=>terms.split(' ').some(w=>words.some((t,i)=>t===w||i===words.length-1&&t.length>=3&&t.length<w.length&&w.startsWith(t)));
-  if(/\b(visita de obra|informe de visita|site visit|radiador(?:es)?|radiators?|levantamiento|inventario del estado actual|solicitud de ofertas?|site inventory|request for quote)\b/.test(q))return [{id:'siteVisit',...actions.siteVisit}];
+  if(/\b(visita de obra|informe de visita|site visit|radiador(?:es)?|radiators?|levantamiento|inventario(?: del estado actual)?|estado actual|solicitud de ofertas?|site inventory|request for quote)\b/.test(q))return [{id:'siteVisit',...actions.siteVisit}];
   if(has('cambiar modificar change edit')&&has('cocina kitchen')&&!has('pared paredes muro muebles suelo floor wall furniture'))return ['walls','furniture','floor'].map(id=>({id,...actions[id],ambiguous:true}));
   if(has('borrar vaciar eliminar clear delete remove')&&has('muebles furniture'))return [{id:'clear',...actions.clear}];
   if(has('presentar presentacion presentation tour enseñar ensenar'))return [{id:'presentation',...actions.presentation}];

@@ -12,7 +12,28 @@
     const kind=item.kind===undefined?'radiator':item.kind, zone=item.zone||'';
     const label=(item.label??'').trim();
     check(kinds.includes(kind)&&['','inside','outside'].includes(zone)&&label.length<=70&&(kind!=='other'||label),'profile');
-    return {kind,zone,label};
+    const roomId=item.roomId??null,wall=item.wall??null;
+    check(roomId===null||typeof roomId==='string'&&roomId.trim(),'profile');
+    check(wall===null||wall.kind==='wall'&&surfaces.valid(wall,roomId),'profile');
+    return {kind,zone,label,roomId,wall};
+  }
+  function details(item){
+    return Object.fromEntries(['position','connections','obstacles'].map(k=>{
+      const value=item[k]??'';
+      check(typeof value==='string'&&value.length<=160,'invalid');
+      return [k,value.trim()];
+    }));
+  }
+  function confirmed(item,id,revision){
+    const value=item.values[id];
+    return item.revision===revision&&value.status==='verified'?value.raw:'';
+  }
+  function csv(rows){
+    const cell=value=>{
+      const text=String(value??'').replace(/[\r\n\t]/g,' ');
+      return '"'+(/^\s*[=+@-]/.test(text)?"'":'')+text.replace(/"/g,'""')+'"';
+    };
+    return '\ufeff'+rows.map(row=>row.map(cell).join(';')).join('\r\n')+'\r\n';
   }
   const sources = ['manual','sketch','photo'];
   function check(condition, code) { if (!condition) throw Error(code); }
@@ -37,7 +58,7 @@
     const seen = new Set();
     for (const item of record.items) {
       check(item?.id && !seen.has(item.id) && item.revision && item.room && item.date && item.author && item.files && item.values && Array.isArray(item.history), 'invalid');
-      profile(item);
+      profile(item);details(item);
       seen.add(item.id);
       for (const name of fields) {
         const f = item.values[name];
@@ -96,12 +117,12 @@
         {...measure,source:field.source, evidenceId:form.files[field.source]?.id, status:field.checked?'verified':'entered', by:author, at:now};
     }
     check(!correction || form.reason.trim(), 'reason');
-    const history = old ? [...old.history, {...profile(old),files:old.files,notes:old.notes,at:old.at, by:old.author, room:old.room, date:old.date,
+    const history = old ? [...old.history, {...profile(old),...details(old),files:old.files,notes:old.notes,at:old.at, by:old.author, room:old.room, date:old.date,
       revision:old.revision, values:old.values, reason:form.reason.trim(), changedBy:author, changedAt:now}] : [];
-    const item = {...meta,id:form.id, room, author, date:form.date, notes:form.notes.trim(),
+    const item = {...meta,...details(form),id:form.id, room, author, date:form.date, notes:form.notes.trim(),
       files:form.files, noOpening:!!form.noOpening, revision, values, history, at:now};
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {kinds, profile, fields, sources, parseCm, scope, read, save, state, addNote};
+  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote};
 });

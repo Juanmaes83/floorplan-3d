@@ -206,6 +206,49 @@
       const hash=await revision();
       if(!active() || hash!==rev)throw Error('changed');
     }
+    const technical=()=>({position:t('Posición','Position'),connections:t('Conexiones','Connections'),obstacles:t('Obstáculos','Obstacles')});
+    function inventory(list){
+      const groups=new Map();
+      for(const [index,item] of record.items.entries()){
+        const key=JSON.stringify([item.roomId,item.room,item.zone]);
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push({index,item});
+      }
+      const pending=el(list,'details');pending.id='svPending';
+      el(pending,'summary',t('Revisar pendientes','Review outstanding checks'));
+      const table=[[t('Estancia','Room'),t('Ámbito','Location'),t('Elemento','Item'),t('Ficha','Record'),t('Fecha','Date'),t('Estado','Status'),
+        ...dimensions().map((d,i)=>(i>2?t('Elemento · ','Item · '):'')+d+' (cm)'),t('Revisión','Revision')]];
+      for(const group of groups.values()){
+        let heading=false;
+        for(const {index,item} of group){
+          const state=C.state(item,rev);
+          const missing=C.fields.filter(id=>!['verified','na'].includes(item.values[id].status));
+          const zone=item.zone==='outside'?t('Exterior','Outdoor'):item.zone==='inside'?t('Interior','Indoor'):'';
+          const area=[display(item.room),zone].filter(Boolean).join(' · ');
+          if((missing.length||state==='stale')&&!heading){el(pending,'h4',area);heading=true;}
+          const label=(index+1)+' · '+kindOf(item);
+          if(state==='stale')button(pending,label+' · '+status().stale,()=>edit(item));
+          else for(const id of missing){
+            const i=C.fields.indexOf(id);
+            const action=label+' · '+dimensions()[i]+' · '+status()[item.values[id].status];
+            button(pending,action,()=>{
+              edit(item);
+              const field=body.querySelector('[name="'+id+'"]');
+              field.focus();field.scrollIntoView({block:'center'});
+            }).dataset.pending=id;
+          }
+          table.push([display(item.room),zone,describe(item),item.id,item.date,status()[state],
+            ...C.fields.map(id=>C.confirmed(item,id,rev)),item.revision]);
+        }
+      }
+      pending.hidden=!pending.querySelector('button');
+      button(list,t('Descargar inventario CSV','Download inventory CSV'),()=>run(async()=>{
+        await notesUIFresh();
+        const a=el(list,'a');a.download='RUBIK-'+t('inventario','inventory')+'-v'+record.sequence+'.csv';
+        a.href=link(new Blob([C.csv(table)],{type:'text/csv;charset=utf-8'}));a.click();a.remove();
+      })).id='svCsv';
+      el(list,'small',t('CSV por estancia. Solo cotas comprobadas y vigentes. Sin notas ni archivos.','CSV by room. Current checked dimensions only. Excludes notes and files.'));
+    }
     function review() {
       reset(t('Revisar visita','Review visit'));summary();
       notesUI.list();
@@ -214,6 +257,7 @@
       const pending=record.items.filter(i=>C.state(i,rev)!=='verified').length;
       el(list,'h3',t('Inventario del estado actual','Existing conditions inventory')+' · '+record.items.length);
       el(list,'p',pending?t('Pendientes de revisión','Awaiting review')+' · '+pending:t('Todas las fichas comprobadas','All records checked'));
+      if(record.items.length)inventory(list);
       for(const [index,item] of record.items.entries()){
         const state=C.state(item,rev);
         const row=button(list,'',()=>edit(item),'sv-row');row.dataset.state=state;
@@ -262,11 +306,44 @@
         if(value)el(data,'option',value).value=value;
       }
       const files={...item?.files},cols={};
+      const surfaces=window.RubikVisitSurfaces;
+      const rooms=app.project.rooms.filter(r=>r.id&&r.name);
+      const planRoom=choose(t('Vincular al plano','Link to plan'),'planRoom',{'':t('Sin vincular','Unlinked')},'');
+      for(const [i,r] of rooms.entries())el(planRoom,'option',(i+1)+' · '+display(r.name)).value=r.id;
+      const host=choose(t('Pared de referencia','Reference wall'),'planWall',{},'');
+      const map=el(info,'div',null,'sv-surface');
+      let faces=[];
+      function plot(){
+        map.replaceChildren();
+        const selected=faces.find(o=>o.key===host.value);
+        if(selected)surfaces.diagram(map,rooms.find(r=>r.id===planRoom.value),selected,t('Eje del muro seleccionado','Selected wall axis'));
+        return selected?.ref||null;
+      }
+      function bind(initial){
+        const r=rooms.find(r=>r.id===planRoom.value);
+        room.readOnly=!!r;
+        if(r)room.value=display(r.name);
+        else if(!initial)room.value='';
+        host.replaceChildren();el(host,'option',t('Sin pared asignada','No wall assigned')).value='';
+        faces=surfaces.targets(app.project,r?.id,window.FloorPlanQuantities).filter(o=>o.wall&&!o.curved)
+          .map((o,i)=>({...o,key:String(i+1)}));
+        host.parentElement.hidden=!r;
+        for(const o of faces){
+          el(host,'option',t('Pared ','Wall ')+o.key).value=o.key;
+          if(initial&&item?.wall?.wallId===o.ref.wallId&&item.wall.face===o.ref.face)host.value=o.key;
+        }
+        plot();
+      }
+      if(item?.roomId&&rooms.some(r=>r.id===item.roomId))planRoom.value=item.roomId;
+      bind(true);
+      planRoom.onchange=()=>{bind(false);room.oninput();};
+      host.onchange=()=>{plot();room.oninput();};
+      if(item?.roomId&&(!planRoom.value||item.wall&&!host.value))el(info,'p',t('Vínculo anterior no disponible. Revisa la ubicación.','Previous link unavailable. Review location.'),'sv-alert');
       const attachments=el(form,'section',null,'sv-card');
       el(attachments,'h3',t('Evidencias de la visita','Visit evidence'));
       el(attachments,'p',t('Hasta 10 MB por archivo. Solo se incluyen imágenes en el PDF si lo eliges.','Up to 10 MB each. Images are included in the PDF only if selected.'));
       const tray=el(attachments,'div',null,'sv-tray');
-      for(const [kind,text] of [['photo',t('Fotografía','Photo')],['sketch',t('Croquis','Sketch')],['audio',t('Nota de voz','Voice memo')]]) {
+      for(const [kind,text] of [['photo',t('Fotografía','Photo')],['detailPhoto',t('Foto de detalle','Detail photo')],['sketch',t('Croquis','Sketch')],['audio',t('Nota de voz','Voice memo')]]) {
         const cell=el(tray,'div');
         const pick=el(cell,'input');pick.type='file';pick.hidden=true;pick.name=kind;
         pick.accept=kind==='audio'?'audio/*':'image/jpeg,image/png,image/webp';
@@ -336,6 +413,9 @@
         template();for(const col of Object.values(cols))col.checked.checked=false;
       };
       const notes=el(form,'section',null,'sv-card');
+      el(notes,'h3',t('Datos internos de la ficha','Internal record details'));
+      el(notes,'p',t('Se guardan en la copia privada. El PDF y el CSV los excluyen.','Saved in the private backup. Excluded from PDF and CSV.'));
+      const extra=Object.entries(technical()).map(([key,title])=>input(notes,title,key,display(item?.[key]||''),'text',160));
       const comment=input(notes,t('Nota interna · se excluye del PDF','Internal note · excluded from PDF'),'notes',display(item?.notes||''),'text',400);
       const why=item?input(notes,t('Motivo si cambias la visita o una cota comprobada','Reason for changing visit details or checked dimensions'),'reason','','text',160):null;
       if(item?.history.length) {
@@ -344,11 +424,13 @@
         for(const h of item.history.slice().reverse()){
           el(past,'p',describe(h)+' · '+display(h.room)+' · '+h.date+' · '+display(h.by));
           el(past,'p',C.fields.map((id,i)=>dimensions()[i]+' '+(h.values[id].raw?h.values[id].raw+' cm':status()[h.values[id].status])).join(' · '));
+          for(const [key,title] of Object.entries(technical()))if(h[key])el(past,'p',title+' · '+display(h[key]));
           for(const [key,f] of Object.entries(h.files||{})){
-            const a=el(past,'a',t('Descargar original','Download original')+' · '+({audio:t('Audio','Audio'),photo:t('Foto','Photo'),sketch:sources().sketch})[key]);
+            const a=el(past,'a',t('Descargar original','Download original')+' · '+({audio:t('Audio','Audio'),photo:t('Foto','Photo'),detailPhoto:t('Foto de detalle','Detail photo'),sketch:sources().sketch})[key]);
             a.href=link(f.blob);a.download='RUBIK-'+key+'-'+f.id;
             el(past,'br');
           }
+          if(h.notes)el(past,'p',display(h.notes));
           if(h.reason)el(past,'p',display(h.changedBy)+' · '+display(h.reason));
         }
       }
@@ -372,7 +454,10 @@
           values[name]={raw:value.value,source:source.value,checked:checked.checked};
         }
         run(async()=>{
-          const next=C.save(record,{id,kind:kind.value,label:original(detail,item?.label),zone:zone.value,room:original(room,item?.room),author:original(author,item?.author||last?.author),
+          const next=C.save(record,{id,kind:kind.value,label:original(detail,item?.label),zone:zone.value,roomId:planRoom.value||null,wall:plot(),
+            room:rooms.find(r=>r.id===planRoom.value)?.name||original(room,item?.room),
+            ...Object.fromEntries(extra.map(v=>[v.name,original(v,item?.[v.name])])),
+            author:original(author,item?.author||last?.author),
             date:date.value,notes:original(comment,item?.notes),
             noOpening:absent.checked,reason:why?.value||'',files,values},rev,new Date().toISOString());
           await app.persistence.requireSaved(e);
@@ -429,9 +514,9 @@
           el(row,'strong',f.raw?f.raw+' cm':'—');
           el(row,'span',[status()[f.status],sources()[f.source],f.by&&display(f.by)].filter(Boolean).join(' · '));
         }
-        for(const kind of ['photo','sketch'])if(item.files[kind]){
-          const row=el(card,'div',null,'sv-media'),img=el(row,'img');img.alt=sources()[kind];img.src=link(item.files[kind].blob);
-          const box=toggle(row,t('Incluir imagen en el PDF','Include image in PDF')+' · '+(kind==='photo'?t('Fotografía','Photo'):sources()[kind]));
+        for(const kind of ['photo','detailPhoto','sketch'])if(item.files[kind]){
+          const row=el(card,'div',null,'sv-media'),img=el(row,'img');img.alt=kind==='detailPhoto'?t('Foto de detalle','Detail photo'):sources()[kind];img.src=link(item.files[kind].blob);
+          const box=toggle(row,t('Incluir imagen en el PDF','Include image in PDF')+' · '+(kind==='photo'?t('Fotografía','Photo'):img.alt));
           box.onchange=()=>box.checked?permissions.add(item.files[kind].id):permissions.delete(item.files[kind].id);
         }
       }

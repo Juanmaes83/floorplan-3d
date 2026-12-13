@@ -560,3 +560,45 @@ test('Visit · a proposed band stays separate from the room and its price',async
   assert.match(await p.locator('.sv-alert').innerText(),/120,5 cm.*Área neta propuesta.*m²/);
   assert.equal(await shotProject(p),original);
 });
+test('Inventory · linked wall, missing field shortcut, private details and confirmed-only CSV and PDF',async t=>{
+  const p=await open(t,true);
+  await begin(p);await p.locator('#svUseCurrent').click();
+  const id=await p.evaluate(()=>FloorPlanApp.project.rooms.find(r=>RubikVisitSurfaces.targets(FloorPlanApp.project,r.id,FloorPlanQuantities).some(o=>o.wall&&!o.curved)).id);
+  await fill(p);const form=p.locator('#svForm');
+  await form.locator('[name=planRoom]').selectOption(id);
+  await form.locator('[name=planWall]').selectOption('1');
+  await form.locator('.sv-surface svg').waitFor();
+  await form.locator('[name=connections]').fill('QA-private');
+  await form.locator('[name=noOpening]').check();
+  for(const [key,value] of [['width','87,61'],['height','46,53']]){
+    await form.locator('[name='+key+']').fill(value);
+    await form.locator('[name='+key+'Source]').selectOption('manual');
+  }
+  await form.locator('[name=heightCheck]').check();
+  await p.locator('#svSave').tap();await wait(p);
+  const item=(await stored(p)).items[0];
+  assert.equal(item.roomId,id);assert.ok(item.wall.wallId);
+  await p.locator('#svPending summary').tap();
+  await p.locator('#svPending').scrollIntoViewIfNeeded();
+  await shot(p,'14-pending');
+  await p.locator('[data-pending=depth]').tap();
+  assert.equal(await p.evaluate(()=>document.activeElement.name),'depth');
+  assert.equal(await form.locator('[name=planWall]').inputValue(),'1');
+  await p.locator('.sv-foot button').first().tap();await wait(p);
+  const [csv]=await Promise.all([p.waitForEvent('download'),p.locator('#svCsv').tap()]);
+  const rows=await fs.readFile(await csv.path(),'utf8');
+  assert.match(rows,/46,53/);assert.doesNotMatch(rows,/87,61|QA-private/);
+  await p.locator('#svReport').tap();
+  await p.evaluate(()=>{
+    const draw=CanvasRenderingContext2D.prototype.fillText;window.drawn=[];
+    CanvasRenderingContext2D.prototype.fillText=function(...args){window.drawn.push(args[0]);return draw.apply(this,args);};
+  });
+  const [file]=await Promise.all([p.waitForEvent('download'),p.locator('#svDownload').tap()]);
+  assert.equal(await file.failure(),null);
+  const lines=await p.evaluate(()=>window.drawn.join(' '));
+  assert.match(lines,/46,53/);assert.doesNotMatch(lines,/87,61|QA-private/);
+  await close(p);await p.goto(url+'#editor');
+  await p.locator('#perlaProjectMenu > summary').tap();
+  await p.locator('#pmInventory').tap();
+  await wait(p);assert.equal(await p.locator('.sv-row').count(),1);
+});

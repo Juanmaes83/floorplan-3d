@@ -56,6 +56,7 @@
  const pmCopy=pmItem('pmCopy',()=>{if($('#guideBar')?.getAttribute('data-project-kind')==='example'&&$('#guideCopyExample'))return $('#guideCopyExample').click();return window.FloorPlanApp.duplicateActive();});
  const pmVariant=pmItem('pmVariant',ev=>window.FloorPlanStoryLayersUI?.createVariant?window.FloorPlanStoryLayersUI.createVariant(ev):window.FloorPlanApp.createVariant(ev));
  const pmJson=pmItem('pmDownloadJson',()=>{$('#exportJsonQuick').click();window.toast?.(tx('Proyecto JSON descargado','Project JSON downloaded','项目 JSON 已下载'),4000);});
+ const pmInventory=pmItem('pmInventory',()=>window.RubikSiteVisit.open('review'));
  new MutationObserver(()=>paintProjectMenu()).observe(pmJson,{attributes:true,attributeFilter:['data-perla-done']});
  el('hr',{class:'perla-pm-sep','aria-hidden':'true'},pmPop);
  const pmMore=el('div',{class:'perla-pm-more',role:'group'},pmPop);
@@ -67,8 +68,9 @@
   set(pmUpload,tx('Subir plano o proyecto…','Upload plan or project…','上传平面图或项目…'),tx('Imagen, PDF o proyecto: crea un proyecto nuevo; el abierto no cambia','Image, PDF or project: creates a new project; the open one is unchanged','图片、PDF 或项目：新建项目；当前项目不变'));
   set(pmCopy,tx('Crear copia','Create copy','创建副本'),ex?tx('Copia independiente del ejemplo para editarla','Independent copy of the example to edit','可编辑的示例独立副本'):tx('Proyecto independiente con id propio; el original no cambia','Independent project with its own id; the original is unchanged','独立项目（新 ID）；原项目不变'));
   set(pmVariant,tx('Crear variante','Create variant','创建变体'),tx('Vinculada al original para comparar y contar el cambio','Linked to the original to compare and tell the change','与原项目关联，用于比较与说明'));
+  set(pmInventory,tx('Estado actual','Existing conditions','Existing conditions'),tx('Abrir inventario y revisar pendientes de la visita','Open inventory and review outstanding checks','Open inventory'));
   if(pmJson.dataset.perlaDone==='1')set(pmJson,'✓ '+tx('Proyecto JSON descargado','Project JSON downloaded','项目 JSON 已下载'),tx('Descargar proyecto JSON de nuevo','Download project JSON again','再次下载项目 JSON'));
-  else set(pmJson,tx('Descargar proyecto JSON','Download project JSON','下载项目 JSON'),tx('Archivo editable a tu equipo','Editable file to your computer','可编辑文件下载到电脑'));
+  else set(pmJson,tx('Descargar proyecto JSON','Download project JSON','下载项目 JSON'),tx('Archivo editable sin los adjuntos privados de la visita','Editable file without private visit attachments','可编辑文件下载到电脑'));
   pmSave.textContent=tx('«Guardado local» = se guarda solo en este navegador. Para llevarlo a otro equipo, descarga el JSON.','«Saved locally» = kept only in this browser. To take it to another computer, download the JSON.','“本地保存”仅保存在此浏览器。要带到其他电脑，请下载 JSON。');
   pmSum.innerHTML=svg('chev',14);pmSum.setAttribute('aria-label',tx('Acciones del proyecto','Project actions','项目操作'));pmSum.title=pmSum.getAttribute('aria-label');projWrap.setAttribute('aria-label',tx('Proyecto','Project','项目'));};
  pmenu.addEventListener('toggle',()=>{if(pmenu.open){paintProjectMenu();pmOpen.focus({preventScroll:true});}});
