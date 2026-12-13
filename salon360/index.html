@@ -1,14 +1,14 @@
 <!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>RUBIK · Acabados 360°</title>
 <style>*{box-sizing:border-box}body{height:100dvh;margin:0;background:#112627;color:#fff;font:15px system-ui}canvas{width:100%;height:100%;position:fixed;touch-action:none;cursor:grab}header,footer{position:fixed;left:50%;transform:translateX(-50%);background:#102829ee;padding:12px 16px;border-radius:16px;text-align:center;width:max-content;max-width:96vw}header{top:12px;pointer-events:none}footer{bottom:16px}small{display:block;color:#ceded9;margin-top:5px}button{padding:10px 15px;border:none;border-radius:10px;background:transparent;color:inherit;font:inherit;min-height:44px;cursor:pointer}button[aria-pressed=true]{background:#faf4e5;color:#142e2c}input{width:100%;accent-color:#e7c39e}</style>
 <canvas tabindex="0" aria-label="Gira con las flechas o arrastra"></canvas><header><b>RUBIK &nbsp; / &nbsp; Acabados 360°</b><small>Vivienda de ejemplo · Luz de prueba</small></header>
-<footer><button aria-pressed="false">Roble</button><button aria-pressed="true">Comparar</button><button aria-pressed="false">Nogal</button><br><input type=range aria-label="Porcentaje de roble" value=50><button id="reply" hidden>Comunicar elección</button><textarea hidden readonly id="answer"></textarea><small id="help">Arrastra para girar · Desliza para comparar</small></footer>
+<footer><button aria-pressed="false">Roble</button><button aria-pressed="true">Comparar</button><button aria-pressed="false">Nogal</button><br><input type=range aria-label="Porcentaje de roble" value=50><button id="reply" hidden>Comunicar elección</button><textarea hidden readonly id="answer" aria-label="Mensaje para el profesional"></textarea><small id="help" role="status">Arrastra para girar · Desliza para comparar</small></footer>
 <style>
 [hidden]{display:none!important}header,footer{max-width:96vw}footer{min-width:min(94vw,340px)}button{padding:9px 11px}button:hover{background:#466665;color:white}
 dialog{background:#fffaf0;color:#163336;border:none;border-radius:20px;padding:20px;width:min(440px,94vw);max-height:88dvh;box-sizing:border-box}
 dialog::backdrop{background:#102829aa}dialog h2{margin:0}dialog button,dialog a,#deliver,#reply{display:inline-block;background:#17635f;color:white;text-decoration:none;padding:12px;border-radius:10px;margin:4px 0}
 dialog button:disabled{opacity:.55}dialog p{line-height:1.45}video,textarea{width:100%}textarea{font:inherit}#answer{height:80px}#back{float:right}#status{display:block;margin:10px 0}#deliver{position:fixed;right:12px;top:10px}#reply{padding:7px 10px}
 @media(max-width:680px){header{left:10px;transform:none;font-size:12px;padding:10px}header small{max-width:135px}#deliver{font-size:13px;max-width:42vw}footer{bottom:8px}button{padding:8px}}
-@media(max-height:500px){footer{padding:3px}#help,header small{display:none}}
+@media(max-height:500px){footer{padding:3px}#help,header small{display:none}#answer:not([hidden]){height:48px}#answer:not([hidden])+#help{display:block;font-size:12px;margin:2px 0}}
 </style>
 <button id="deliver">Vídeo y entrega</button>
 <dialog id="delivery" aria-labelledby="heading"><button id="back">Cerrar</button><h2 id="heading">Entregar</h2>
@@ -69,7 +69,20 @@ await upload(JSON.parse(document.getElementById('payload').textContent)?.images|
 let yaw=1.75,pitch=-.36,mode=1,last;
 function draw(){gl.uniform2f(loc('angle'),yaw,pitch);gl.uniform1f(loc('split'),[1,range.value/100,0][mode]);gl.drawArrays(gl.TRIANGLES,0,3)}
 function resize(w,h){canvas.width=w;canvas.height=h;gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(loc('size'),canvas.width,canvas.height);draw()};window.onresize=()=>resize(innerWidth,innerHeight);window.onresize();
-range.oninput=draw;buttons.forEach((b,i)=>b.onclick=()=>{mode=i;document.getElementById("reply").hidden=i===1;document.getElementById("answer").hidden=true;buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));range.hidden=i!==1;draw()});
+const initialHelp=document.getElementById('help').textContent;
+let replyVersion=0;
+range.oninput=draw;
+buttons.forEach((b,i)=>b.onclick=()=>{
+  mode=i;
+  replyVersion++;
+  $('reply').hidden=i===1;
+  $('answer').hidden=true;
+  $('answer').value='';
+  $('help').textContent=pair?'Arrastra para girar · Elige un acabado':initialHelp;
+  buttons.forEach((v,j)=>v.setAttribute('aria-pressed',j===i));
+  range.hidden=i!==1;
+  draw();
+});
 function move(x,y){yaw+=x;pitch=Math.max(-1.56,Math.min(1.56,pitch+y));draw()}
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};
 canvas.onlostpointercapture=()=>last=null;
@@ -89,11 +102,20 @@ function choose(){
   return text;
 }
 $('reply').onclick=async()=>{
+  const version=++replyVersion;
   const text=choose();
+  $('help').textContent='Mensaje preparado.';
   try{
     if(navigator.share)await navigator.share({text});
-    else {await navigator.clipboard.writeText(text);$('help').textContent='Elección copiada. Envíala al profesional.'}
-  }catch(e){if(e.name!=='AbortError')$('answer').select()}
+    else {
+      await navigator.clipboard.writeText(text);
+      if(version===replyVersion)$('help').textContent='Elección copiada. Envíala al profesional.';
+    }
+  }catch(e){
+    if(version!==replyVersion)return;
+    $('help').textContent=e.name==='AbortError'?'Envío cancelado. Puedes volver a intentarlo.':'Copia el mensaje manualmente y envíalo al profesional.';
+    if(e.name!=='AbortError')$('answer').select();
+  }
 };
 $('deliver').onclick=()=>panel.showModal();
 $('back').onclick=()=>panel.close();
@@ -147,6 +169,7 @@ function identify(){
   $('label').textContent=title;
   buttons[0].textContent=pair?.labels[0]||'Roble';
   buttons[2].textContent=pair?.labels[1]||'Nogal';
+  range.setAttribute('aria-label','Porcentaje de '+buttons[0].textContent);
   $('links').hidden=!!pair;
   if(pair){$('help').textContent='Arrastra para girar · Elige un acabado';}
 }
