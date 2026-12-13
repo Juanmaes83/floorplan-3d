@@ -418,3 +418,46 @@ test('SC · visit price uses the saved, reviewed project material only',async t=
     assert.equal(result.reviewed.net,Math.round(result.reviewed.area*1.05*30*100)/100);
   }else assert.equal(result.reviewed,null);
 });
+
+test('SC · wall and detailed area stay distinct and never use the price or area of the floor',async t=>{
+  const p=await open(t,true);
+  await begin(p);
+  const initial=await shotProject(p);
+  const roomId=await p.evaluate(()=>FloorPlanApp.project.rooms.find(r=>FloorPlanQuantities.room(FloorPlanApp.project,r).wallFaces.segments.some(s=>!s.curved)).id);
+  for(const kind of ['wall-1','detail']){
+    await p.locator('#svNote').tap();
+    const f=p.locator('#svNoteForm');
+    await f.locator('[name=roomId]').selectOption(roomId);
+    await f.locator('[name=surface]').selectOption(kind);
+    if(kind==='detail')await f.locator('[name=detail]').fill('Franja del lavabo');
+    else{
+      await f.locator('.sv-surface svg').waitFor();
+      await f.locator('.sv-surface').scrollIntoViewIfNeeded();
+      await shot(p,'12-wall');
+    }
+    await f.locator('[name=author]').fill('QA');
+    await f.locator('textarea').fill('Revisar acabado');
+    await p.locator('#svSaveNote').tap();
+    const note=p.locator('.sv-note').first();
+    await note.locator('summary').tap();
+    await note.locator('details p').first().waitFor();
+    assert.doesNotMatch(await note.innerText(),/Suelo de la estancia|€|Suelo ·/);
+    if(kind==='detail'){
+      assert.match(await note.innerText(),/Franja del lavabo/);
+      assert.match(await note.innerText(),/Superficie sin confirmar/);
+      assert.doesNotMatch(await note.innerText(),/m²/);
+    }else{
+      const ref=(await stored(p)).notes[0].surface;
+      assert.equal(ref.kind,'wall');
+      assert.ok(await p.evaluate(({roomId,ref})=>FloorPlanQuantities.room(FloorPlanApp.project,roomId).wallFaces.segments
+        .some(s=>s.wallId===ref.wallId&&s.face===ref.face),{roomId,ref}));
+    }
+  }
+  assert.equal(await shotProject(p),initial);
+  await p.locator('.sv-share').first().tap();
+  assert.equal(await p.locator('[name=includeSurface]').isChecked(),false);
+  await p.locator('[name=includeText]').check();
+  assert.doesNotMatch(await p.locator('.sv-alert').innerText(),/Franja/);
+  await p.locator('[name=includeSurface]').check();
+  assert.match(await p.locator('.sv-alert').innerText(),/Franja del lavabo/);
+});

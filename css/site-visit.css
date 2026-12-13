@@ -88,3 +88,7 @@ dialog#siteVisitDialog {
 .sv .sv-note details>*+*{margin:8px 0}
 .sv audio{width:100%;max-width:100%}
 .sv button:disabled{opacity:.55;cursor:default}
+.sv .sv-surface{text-align:center;background:var(--surface-hover);border-radius:8px;padding:8px}
+.sv .sv-surface:empty{display:none}
+.sv .sv-surface svg{display:block;width:100%;height:130px}
+.sv .sv-note strong{overflow-wrap:anywhere}

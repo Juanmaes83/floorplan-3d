@@ -1,0 +1,67 @@
+/* Observations reference the authoritative takeoff. No new geometry, measurements or tariffs. */
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  else root.RubikVisitSurfaces=api;
+})(globalThis,function(){
+  'use strict';
+  function valid(ref,roomId){
+    if(ref===undefined)return true; // notes made before surface selection
+    if(!ref||typeof ref!=='object'||Array.isArray(ref))return false;
+    const only=keys=>Object.keys(ref).every(k=>keys.includes(k));
+    if(ref.kind==='detail')return only(['kind','description'])&&typeof ref.description==='string'&&
+      !!ref.description.trim()&&ref.description.length<=100;
+    if(!roomId)return false;
+    if(ref.kind==='floor')return only(['kind']);
+    return ref.kind==='wall'&&only(['kind','wallId','face'])&&typeof ref.wallId==='string'&&
+      !!ref.wallId.trim()&&[1,-1].includes(ref.face);
+  }
+  function targets(project,roomId,quantities){
+    const room=roomId&&project.rooms.find(r=>r.id===roomId);
+    if(!room)return [];
+    let q;
+    try{q=quantities.room(project,room);}catch{} // missing or invalid geometry stays unmeasured
+    const measured=(s,n)=>s==='measured'&&Number.isFinite(n)&&n>=0?n:null;
+    const floor={ref:{kind:'floor'},area:measured(q?.floor?.status,q?.floor?.areaM2),materialId:room.floorMaterialId};
+    const faces=q?.wallFaces,segments=faces?.segments||[],result=[floor];
+    for(const segment of segments){
+      const {wallId,face,materialId}=segment,ref={kind:'wall',wallId,face};
+      if(!valid(ref,roomId)||segment.lifecycleStatus==='demolished')continue;
+      if(segments.filter(s=>s.wallId===wallId&&s.face===face).length!==1)continue;
+      const wall=project.walls.find(w=>w.id===wallId);
+      if(!wall||wall.status==='demolished')continue;
+      const exact=faces.complete&&faces.associationComplete&&faces.openingsComplete&&segment.complete;
+      result.push({ref,wall,materialId,curved:!!segment.curved,
+        area:exact?measured(segment.status,segment.netAreaM2):null});
+    }
+    return result;
+  }
+  function resolve(options,ref){
+    return options.find(o=>o.ref.kind===ref?.kind&&o.ref.wallId===ref.wallId&&o.ref.face===ref.face);
+  }
+  // Show the actual host wall axis for identification only. Do not depict a
+  // curved wall as a straight chord or derive area from this diagram.
+  function diagram(parent,room,target,label){
+    const points=room?.polygon;
+    if(!points?.length||target?.curved||!target)return;
+    const host=target.wall?[target.wall.start,target.wall.end]:[];
+    const all=[...points,...host];
+    if(all.some(p=>!Number.isFinite(p?.x)||!Number.isFinite(p?.y)))return;
+    const xs=all.map(p=>p.x),ys=all.map(p=>p.y);
+    const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+    if(!w||!h)return;
+    const ns='http://www.w3.org/2000/svg';
+    const node=(name,attrs,owner)=>{
+      const tag=document.createElementNS(ns,name);
+      for(const [k,v] of Object.entries(attrs))tag.setAttribute(k,v);
+      owner.append(tag);return tag;
+    };
+    const m=Math.max(w,h)/14;
+    const svg=node('svg',{viewBox:[x-m,y-m,w+2*m,h+2*m].join(' '),role:'img','aria-label':label},parent);
+    const list=ps=>ps.map(p=>p.x+','+p.y).join(' ');
+    node('polygon',{points:list(points),fill:host.length?'var(--surface-hover)':'var(--action)',
+      'fill-opacity':host.length?1:.2,stroke:'var(--ink-muted)','stroke-width':m/6},svg);
+    if(host.length)node('polyline',{points:list(host),fill:'none',stroke:'var(--action)','stroke-linecap':'round','stroke-width':m/2},svg);
+  }
+  return {valid,targets,resolve,diagram};
+});

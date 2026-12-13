@@ -15,6 +15,25 @@ Un reformista puede volver de la visita con varias fichas de radiadores, comprob
 | Árbol del código corregido | `5b25bdaaf7accbe0c44b596a9a4cbe6e48c910e2` |
 | Entorno acreditado aquí | Chromium, Firefox y WebKit locales con datos de prueba. [PR #359](https://github.com/Juanmaes83/floorplan-3d/pull/359) para la Preview y los resultados del último SHA. |
 
+## Superficies de la visita
+
+**SC-03 parcial · 13 de diciembre.** Codex, rama `codex/visita-zonas-sc03`. Base de [#359](https://github.com/Juanmaes83/floorplan-3d/pull/359) `ffe2bae247954d24c421f8da585363eda34ff3de`, cuya regresión local ampliada pasó 150/150 y la Preview 28/28. Cambio de código `7795e5c8b79a6a889ec28429d895f779b660dfeb`, árbol `7c84ebca315536262d39eff4fda32cf3e44fb7d1`. No consta una fusión.
+
+**Prueba manual.** En la visita, añadir una nota, seleccionar una habitación del plano y abrir «¿Qué quieres señalar?». Elegir una pared, comprobar el muro resaltado en el esquema y escribir una observación. En la misma habitación añadir otra nota para una franja o un elemento concreto. Abrir Datos y vistas. El detalle conserva la descripción y se indica que falta medir. En Preparar envío decidir expresamente si se incluye la referencia de superficie. [Captura en móvil simulado](12-wall.png).
+
+| Selección | Origen | Límite |
+| --- | --- | --- |
+| Zona general | Proyecto y planta de la visita. Estancia si se eligió en el plano | Un nombre libre no establece un vínculo geométrico. |
+| Pavimento | Identificador de la estancia y material de suelo | Importe solo con partida y precio revisados, escala medida y cantidad completa. |
+| Pared | Estancia, identificador de muro y cara de la medición existente | Solo se muestra área neta medida con asociación, geometría y huecos completos. Se omiten candidatas ambiguas o demolidas. El número visible identifica la opción en esa revisión. El dibujo muestra el eje completo del muro recto para orientarse. No se representa una curva por su cuerda. |
+| Franja o elemento | Descripción escrita por quien hace la visita | No se usa el área total de una pared, un precio de pavimento o una medida estimada. |
+
+**Continuidad técnica.** `js/site-visit-surfaces.js` consume `FloorPlanQuantities.room` de `js/quantity-core.js`. Las fichas anteriores sin `surface` siguen siendo válidas. Las nuevas guardan una referencia opcional dentro de la nota, no una copia del área ni de precios. Un cambio de revisión obliga a revisar. Las vías Material board y Render siguen partiendo de la estancia. No existe aún aplicación 3D del revestimiento a una franja. El comparador 360° continúa comparando pavimentos. No se ha modificado el proyecto, la oferta o la planificación al registrar la nota.
+
+**Pruebas locales.** 33/33 de datos y medición. Chromium 11/11, Firefox 10/10 y WebKit 10/10 en la visita. El banco incluye una pared con cara identificada y un detalle en la misma estancia, rechazo de costes cruzados, control de envío y conservación de la geometría. Ampliar a baño, cocina y exterior con la misma función. Las magnitudes sintéticas de las pruebas nunca se trasladan al proyecto.
+
+**Siguiente decisión de diseño.** Para medir una franja harán falta límites verificables en su cara y descontar únicamente los huecos que la intersectan. Conservar referencia y revisión. Si falta un extremo o se solapan franjas, resolverlo antes de presupuestar. Para seleccionar un producto habrá que registrar fuente y fecha, mantener alternativas separadas y revisar la oferta sin inventar precios.
+
 ## Notas de visita y conexiones
 
 **13 de diciembre · Ampliación de SC-01 y SC-02.** En Inicio → Reformas → Visita de obra, elegir «Añadir nota de voz o texto». También está disponible al crear un proyecto vacío. Se puede trabajar sin radiadores. Desde Analizar se vuelve a la misma visita. Se guarda una observación privada por responsable, fecha, planta y revisión. Una nota destacada aparece primero.
