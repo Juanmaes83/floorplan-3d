@@ -66,6 +66,35 @@ window.mountRoom360=function(parent){
     pricePreview();
     const button=el('button',text('Generar vistas 360°','Generate 360° views'));
     button.className='btn primary';button.type='button';button.disabled=!room.value||materials.length<2;
+    // Only the supervised local editor supplies this binding.
+    if(typeof window.rubikLocalFilm==='function'){
+      const film=el('button',text('Preparar película 360° en Blender','Prepare 360° film in Blender'));
+      film.type='button';film.className='btn';film.dataset.localFilm='';
+      const note=el('p','');note.role='status';
+      let busy=false;
+      function refreshFilm(){
+        const supported=room.value&&a.value==='mat_wood'&&b.value==='mat_walnut';
+        film.disabled=busy||!supported;
+        note.textContent=supported
+          ?text('Piloto local · 25 s · 1440p. Una estancia por sesión. Confirma en la ventana de producción.','Local pilot · 25 s · 1440p. One room per session. Confirm in the production window.')
+          :text('Para esta película elige Roble en A y Nogal en B.','For this film choose Oak for A and Walnut for B.');
+      }
+      for(const field of [room,a,b])field.addEventListener('change',refreshFilm);
+      refreshFilm();
+      film.onclick=async()=>{
+        if(busy||film.disabled)return;
+        busy=true;film.disabled=true;
+        const selection=[room.value,a.value,b.value];
+        try{
+          const opened=panel.canReuse360()&&await window.rubikLocalFilm(...selection);
+          note.textContent=opened
+            ?text('Producción local abierta. Vuelve aquí para comparar.','Local production is open. Return here to compare.')
+            :text('Comprueba la revisión de origen y los acabados originales antes de continuar.','Check the source revision and original finishes before continuing.');
+        }catch{
+          note.textContent=text('No se pudo abrir la producción local. Revisa la consola del operador.','Local production unavailable. Check the operator console.');
+        }finally{busy=false;film.disabled=false}
+      };
+    }
     const msg=el('p',text('Vista orientativa de la planta activa. Se conserva el proyecto.','Illustrative view of the active level. Your project stays unchanged.'));
     msg.role='status';
     const review=el('details','');

@@ -6,7 +6,7 @@
 
 Un operador elige un proyecto nativo de confianza y una habitación. Se obtienen dos panorámicas con Blender y un giro desde una posición fija. El profesional puede descargar el original, una copia ligera y el comparador HTML. El cliente puede girar y comparar roble y nogal sin conexión en un navegador con WebGL 2. La comunicación de la elección sigue siendo manual. El cliente no necesita Blender.
 
-El piloto requiere un equipo de producción Windows. Falta conectar la selección del editor al servicio y la entrega a P7 dentro de la plataforma. Quedan fuera el recorrido entre estancias, el vuelo exterior «Desde el paisaje», los acabados arbitrarios y el servicio multiusuario. No se ha ensayado con datos privados de clientes.
+El piloto requiere un equipo de producción Windows. El editor temporal se conecta al servicio según el apartado final. Falta conectarlo en la plataforma alojada y completar la entrega a P7. Quedan fuera el recorrido entre estancias, el vuelo exterior «Desde el paisaje», los acabados arbitrarios y el servicio multiusuario. No se ha ensayado con datos privados de clientes.
 
 ## Reproducción desde la raíz en PowerShell
 
@@ -68,3 +68,34 @@ Pruebas locales de captura 6/6, trabajador de proyecto 7/7, límites Windows 2/2
 ## Siguiente decisión
 
 Revisar el encuadre de B05 y validar una planta representativa autorizada por su titular. Antes de abrir el servicio, resolver identidad, permisos, límites por usuario, persistencia, retirada y borrado. La prueba de P7 se ejecutó por separado en local. No presupone autorización para alojamiento, coste o producción.
+
+## Desde Material board y Render · ampliación del 13/12
+
+La PR #358 ya se fusionó en c2022843125b214342ed2de804e12cfa228970d1. Lo siguiente se prueba en la rama del motor. El nuevo botón solo aparece en el editor efímero abierto por el operador. La aplicación publicada no instala el conector.
+
+Usar las variables y villa-b.json de la sección anterior. Cerrar primero la consola de prueba anterior. El fichero de planta baja contiene también el salón principal. Ejecutar desde la raíz con un destino privado nuevo.
+
+```powershell
+node "$lab/editor_local.cjs" "$d/villa-b.json" "$d/editor" $bl
+```
+
+1. Se abre Material board. Expandir **Comparar dos suelos de mi proyecto · 360°** y elegir Salón principal, roble y nogal, en ese orden. El mismo control está en Render. Para probar otra estancia abrir una nueva sesión.
+2. Pulsar **Preparar película 360° en Blender**. Comprobar el nombre en la ventana de producción. Hay que confirmar allí con **Generar película con Blender**. Volver a abrir el acceso desde Render recupera la misma ventana.
+3. Descargar el original, copia o HTML. Cada descarga del servicio queda en una subcarpeta descarga-… dentro del destino. Conservar el informe privado en la carpeta de intento. No editar en esta sesión temporal. Los cambios no se guardan y una revisión distinta se rechaza. Si se cierra el editor durante el proceso, volver a abrir con la misma entrada, carpeta y estancia para consultar el resultado.
+4. Se validan el documento abierto, la identidad de la pestaña principal, la revisión de disco y la pareja de acabados de referencia. Se fija la huella al iniciar el servicio. Falta admitir cambios de diseño guardados desde esta sesión, otras parejas y navegación multiproyecto. No exponer este piloto a usuarios externos.
+
+### Pruebas independientes
+
+```powershell
+node "$lab/check_editor_local.cjs" "$d/villa-b.json" "$d/prueba" $bl rom_linde-b-12 --render
+node "$lab/check_editor_local.cjs" "$d/villa-b.json" "$d/prueba" $bl rom_linde-b-12 --reuse
+node "$lab/check_tvstand.cjs"
+```
+
+El ensayo comprobó las dos entradas, el rechazo de la pareja inversa, el paso de confirmación, un único intento, el bloqueo de la revisión obsoleta y la descarga de la película ya terminada. La prueba visual sin red pasó en los tres tamaños. El original de 13 854 435 bytes se recuperó en 14 partes con reanudar.cjs en un ensayo P7 local separado. SHA-256 c7531829081a550cd8985b8459d8b91d97c1d611e13a99e2fe039a24ced56948. Duración del cálculo en este equipo 134,2 s.
+
+**Hallazgo visual.** El mueble de 290 × 1850 mm recibía una pantalla de 1450 mm en el lado corto. La corrección afecta al modelo genérico tvstand sin activo externo, de 250 a 500 mm de ancho y al menos 1500 mm de fondo. En 3D se representa el frente sobre el eje largo, orientado hacia el centro aproximado de la habitación, con soporte. Se conserva la huella de planta y el JSON. La orientación es una inferencia. Revisarla en habitaciones irregulares. El control OP-10 comprueba las dimensiones exportadas de pantalla y soporte.
+
+[Antes](villa-salon-antes.png) · [Después](villa-salon-despues.png) · fotogramas 0, 150, 300 y 450 de Villa Linde de demostración.
+
+Regresión local 43/43 en mobiliario, Material board, idioma y exportación de escena. Las pruebas del piloto se ejecutaron por separado. Sin activación externa ni promoción a producción.

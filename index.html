@@ -3656,6 +3656,15 @@ const plate = (g, r, x, y, z) => g.add(lathe([[0, 0], [r*.6, 0], [r*.72, .008], 
 
 /* ======================= 家具模型（局部坐标：背面朝 -z） ======================= */
 function buildFurniture(f){
+  // Narrow crosswise TV units use the long axis as their frontage. Keep the
+  // authored footprint, position and rotation intact in the project.
+  const crossTV=f.type==='tvstand'&&!f.assetRef&&f.w>=250&&f.w<=500&&f.d>=1500;
+  if(crossTV){
+    const room=project.rooms.find(r=>r.id===f.roomId);
+    const angle=f.rot*Math.PI/180;
+    const side=room?.polygon.reduce((sum,p)=>sum+(p.x-f.cx)*Math.cos(angle)+(p.y-f.cy)*Math.sin(angle),0);
+    f={...f,w:f.d,d:f.w,cx:f.cx,cy:f.cy,rot:f.rot+(side>0?-90:90)};
+  }
   const g = new THREE.Group(), w = M(f.w), d = M(f.d), c = f.color || '#ddd', bz = -d/2, R = rng(Math.round(f.w*7 + f.d*13 + f.cx + f.cy));
   const detailSeed = [...String(f.id)].reduce((seed,ch)=>Math.imul(seed^ch.charCodeAt(0),16777619)>>>0,2166136261), D = rng(detailSeed);
   const r03 = window.RubikCabinetBridge?.model3D(THREE, project, f);
@@ -3838,6 +3847,10 @@ function buildFurniture(f){
       legs(g, w, d, .1, blackMetal(), .08, .012);
       g.add(rbox(w, .4, d - .02, sm, 0, .1, -.01, .01));
       fronts(g, -w/2 + .005, .105, w - .01, .39, d/2 - .02, n, 1, sm, 'edge');
+      if(crossTV){
+        const support=mat('#252525',{roughness:.5});
+        g.add(box(.42,.018,.10,support,0,.5,bz+.06),box(.08,.46,.035,support,0,.51,bz+.03));
+      }
       g.add(rbox(1.45, .84, .025, mat('#18181a', {roughness:.4, metalness:.3}), 0, .95, bz + .03, .004), box(1.43, .81, .002, screenMat(), 0, .962, bz + .0435));
       g.add(rbox(.9, .06, .09, '#2a2a2c', 0, .5, -.02, .02), box(.86, .045, .002, fabric('#3a3a3c'), 0, .507, .026));
       vase(g, w/2 - .25, .5, 0, .06, .26, '#d8cfc2', R);

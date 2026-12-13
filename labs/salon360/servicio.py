@@ -11,6 +11,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("inputs", type=Path)
 parser.add_argument("folder", type=Path)
 parser.add_argument("--blender", default="blender")
+parser.add_argument("--expected-project-sha")
 parser.add_argument("--room", help="Opt in to a trusted native project selected by the local operator")
 parser.add_argument("--port", type=int, default=8741)
 args = parser.parse_args()
@@ -21,7 +22,7 @@ if args.room is not None:
     validate_paths(args.inputs, args.room, args.folder)
     if os.name!="nt":
         sys.exit("Windows operator only")
-    pair=[digest(checked_bytes(inputs,LIMIT)),args.room]
+    pair=[digest(checked_bytes(inputs,LIMIT,args.expected_project_sha)),args.room]
 else:
     pair=reviewed(inputs)
 root.mkdir(parents=True, exist_ok=True)

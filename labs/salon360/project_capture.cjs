@@ -26,13 +26,7 @@ function prepare(raw,room){
 }
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css',
   '.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.png':'image/png','.woff2':'font/woff2'};
-async function capture(raw,room){
-  const project=prepare(raw,room);
-  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});
-  try{
-    const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1440,height:900}});
-    const errors=[];
-    page.on('pageerror',e=>errors.push(e.message));
+async function routeEditor(page){
     await page.route('**/*',async r=>{
       const u=new URL(r.request().url()),name=u.pathname.slice(1);
       const type=mime[path.extname(name)];
@@ -40,6 +34,15 @@ async function capture(raw,room){
         ||!fs.existsSync(path.join(root,name)))return r.abort();
       return r.fulfill({path:path.join(root,name),contentType:type});
     });
+}
+async function capture(raw,room){
+  const project=prepare(raw,room);
+  const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});
+  try{
+    const page=await browser.newPage({serviceWorkers:'block',viewport:{width:1440,height:900}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await routeEditor(page);
     await page.goto('http://127.0.0.1/index.html');
     await require('../../tests/editor-fixture.cjs')(page);
     await page.evaluate(p=>FloorPlanApp.importProject(p),project);
@@ -85,5 +88,5 @@ async function capture(raw,room){
     fs.writeFileSync('pair.json',JSON.stringify(manifest),{flag:'wx'});
   }finally{await browser.close()}
 }
-module.exports={prepare};
+module.exports={prepare,routeEditor};
 if(require.main===module)capture(fs.readFileSync(0),process.argv[2]).catch(e=>{console.error(e.message);process.exitCode=1});
