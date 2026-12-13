@@ -25,7 +25,7 @@ def preview(eye, target):
     scene.camera = bpy.context.object
     scene.camera.data.type = 'PANO'
     scene.camera.data.panorama_type = 'EQUIRECTANGULAR'
-    scene.render.resolution_x, scene.render.resolution_y = 768,384
+    scene.render.resolution_x, scene.render.resolution_y = (1536,768) if swatch else (768,384)
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = 'PNG'
     scene.render.filepath = str(target)
@@ -69,11 +69,19 @@ with tempfile.TemporaryDirectory() as output:
     subprocess.run(['node',here/'furnished.cjs'],cwd=output,check=True,timeout=150)
     narrow = os.getenv('P12_NARROW') == '1'
     projects = [('prj_narrow',2.64)] if narrow else [('prj_compact',5.76),('prj_wide',7.36)]
+    swatch = os.getenv('P12_SWATCH')=='1'
+    if swatch:
+        assert narrow
+        projects = [('prj_swatch',2.64)]
     for project, width in projects:
         pair = []
         profiles = []
         for finish in ['mat_wood','mat_walnut']:
             pair.append(sample['check'](Path(output)/f'{project}-{finish}.glb'))
+            if swatch:
+                digest = (Path(output)/f'{project}-{finish}.sha256').read_text()
+                assert digest in pair[-1][1]
+                print('CHECK texture',digest)
             meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
             floor, = [o for o in meshes if o.get('rubik_role')=='room' and o.get('rubik_id')=='rom_living']
             left,right = sample['camera']['bounds'](floor)[0]
@@ -93,7 +101,8 @@ with tempfile.TemporaryDirectory() as output:
                 for loop in floor.data.loops:
                     v = floor.matrix_world @ floor.data.vertices[loop.vertex_index].co
                     uv = floor.data.uv_layers.active.data[loop.index].uv
-                    assert abs(v.x-uv.x*1.80)<1e-4 and abs(v.y-uv.y*.36)<1e-4
+                    dx,dy = (.90,.45) if swatch else (1.80,.36)
+                    assert abs(v.x-uv.x*dx)<1e-4 and abs(v.y-uv.y*dy)<1e-4
                 print('CHECK UVS',len(floor.data.loops))
             if shots:
                 preview(pair[-1][0],shots/f'{project}-{finish}.png')
