@@ -159,3 +159,11 @@ El primer comando crea dos habitaciones sintéticas con Three.js y las exporta c
 [E] Los cuatro casos conservan las distancias a las seis superficies con tolerancia de 0,1 mm. Los vértices mundiales de cada pareja coinciden y solo cambia el color difuso del suelo. La cámara fija de salon.py falla el rayo vertical al suelo en ambas habitaciones. Para OP-10 en metros se comprobó la conversión (x, y, z) → (x, −z, y). Regresión del exportador 19/19.
 
 [V] Banco de geometría con centros conocidos. No acredita dos proyectos completos, materiales texturados, encuadre con muebles ni generación de vídeos. Antes de ampliar el piloto, calcular la posición desde la geometría importada, contrastarla con estos puntos de referencia y descartar posiciones ocupadas. Mantener el servicio limitado al ejemplo aprobado.
+
+### P12 · elegir cámara según la geometría · 13/12/2026
+
+[E] check_geometry.py llama a bench_camera.py tras importar cada GLB. La posición esperada solo se utiliza en las aserciones. Se identifica un único suelo por rol e identificador, se buscan hasta 289 puntos por distancia al centro y se coloca el ojo 1,52 m sobre el suelo. Se exige un margen horizontal de 40 cm y se comprueba el apoyo mediante cinco rayos verticales. La columna libre se comprueba hasta 40 cm por encima del ojo. Sin candidato se devuelve None. No se usa la cámara de otra vivienda.
+
+Con Blender 5.2.1 los cuatro GLB recuperaron el centro esperado. Al colocar una mesa de 80 × 80 × 70 cm en el centro, la cámara se desplazó 83,3 cm en la habitación estrecha y 84,4 cm en la ancha. Ambas variantes de color conservaron exactamente la misma posición en cada habitación. Se rechazó el identificador inexistente, el suelo ocupado por completo y la obstrucción superior. Al subir las habitaciones 3 m se conservó la altura de los ojos sobre el suelo.
+
+[V] Solo banco de geometría, sin cambios en salon.py ni en el servicio. Las cajas de los obstáculos pueden descartar posiciones libres y cinco rayos no garantizan apoyo continuo sobre suelos irregulares. El siguiente paso es probar dos proyectos exportados desde RUBIK con muebles y suelos texturados. No pasar a rodaje si la posición no está validada.
