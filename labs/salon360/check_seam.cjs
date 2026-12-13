@@ -78,7 +78,7 @@ async function check(browser,project,width,height){
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});
   try{
-    for(const project of ['prj_compact','prj_wide'])
+    for(const project of process.env.P12_NARROW==='1'?['prj_narrow']:['prj_compact','prj_wide'])
       for(const [w,h] of [[1280,720],[390,844],[844,390]])await check(browser,project,w,h);
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

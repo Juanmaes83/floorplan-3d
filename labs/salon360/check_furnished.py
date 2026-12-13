@@ -38,25 +38,44 @@ if shots:
 
 with tempfile.TemporaryDirectory() as output:
     subprocess.run(['node',here/'furnished.cjs'],cwd=output,check=True,timeout=150)
-    for project, width in [('prj_compact',5.76),('prj_wide',7.36)]:
+    narrow = os.getenv('P12_NARROW') == '1'
+    projects = [('prj_narrow',2.64)] if narrow else [('prj_compact',5.76),('prj_wide',7.36)]
+    for project, width in projects:
         pair = []
         for finish in ['mat_wood','mat_walnut']:
             pair.append(sample['check'](Path(output)/f'{project}-{finish}.glb'))
             meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
             floor, = [o for o in meshes if o.get('rubik_role')=='room' and o.get('rubik_id')=='rom_living']
             left,right = sample['camera']['bounds'](floor)[0]
+            if narrow:
+                scene = bpy.context.scene
+                deps = bpy.context.evaluated_depsgraph_get()
+                hit, pos, _, _, obj, _ = scene.ray_cast(deps,pair[-1][0],(0,0,1))
+                assert hit and obj.get('rubik_role')=='fixture' and pos.z>2.5
+                ceiling, = [o for o in meshes if o.get('rubik_role')=='ceiling' and o.get('rubik_id')=='rom_living']
+                for x in (-1.20,1.20):
+                    for y in (-2.70,2.70):
+                        hit, pos, _, _, obj, _ = scene.ray_cast(deps,(x,y,1.52),(0,0,1))
+                        print('CHECK ceiling',pos,obj and obj.get('rubik_role'))
+                        assert hit and obj==ceiling and abs(pos.z-2.6)<.01
+                for loop in floor.data.loops:
+                    v = floor.matrix_world @ floor.data.vertices[loop.vertex_index].co
+                    uv = floor.data.uv_layers.active.data[loop.index].uv
+                    assert abs(v.x-uv.x*1.80)<1e-4 and abs(v.y-uv.y*.36)<1e-4
+                print('CHECK UVS',len(floor.data.loops))
             if shots:
                 preview(pair[-1][0],shots/f'{project}-{finish}.png')
             assert abs(right-left-width)<1e-4
             assert {'obj_bed-01','obj_sofa-01'} <= {o.get('rubik_id') for o in meshes}
         a,b = pair
         assert (a[0]-b[0]).length < 1e-4 and a[1]!=b[1] and a[2]==b[2]
-        # Both plans are centred. The south wall runs east to west at y=-2 m.
+        # Both plans are centred. The south wall runs east to west.
         # Entrance starts 1 m from the outside east corner and spans 0.9 m.
         east = width/2 + .12
         gaps = [math.radians(i) for i,distance in enumerate(a[2]) if distance is None]
         assert gaps and all(math.sin(angle)<0 for angle in gaps)
-        crossings = [a[0].x + (-2-a[0].y)*math.cos(angle)/math.sin(angle) for angle in gaps]
+        south = -3 if narrow else -2
+        crossings = [a[0].x + (south-a[0].y)*math.cos(angle)/math.sin(angle) for angle in gaps]
         print('CHECK entrance',project,min(crossings),max(crossings),east-1.9,east-1)
         assert all(east-1.9 <= x <= east-1 for x in crossings)
         print('PASS',project,tuple(a[0]),'rays without hit',a[2].count(None))

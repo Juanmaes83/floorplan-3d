@@ -14,7 +14,24 @@ function project(wide) {
   p.scale = {confidence:'estimated',method:'template'};
   delete p.objects[1].assetRef;
   p.objects[1].position.y = 3300;
-  if (wide) {
+  if (process.env.P12_NARROW==='1') {
+    p.id='prj_narrow';
+    p.name='Estudio estrecho';
+    p.walls=p.walls.slice(0,4);
+    for(const w of p.walls)for(const v of [w.start,w.end]){
+      if(v.x)v.x=2880;
+      if(v.y)v.y=6000;
+    }
+    p.rooms=p.rooms.slice(0,1);
+    p.rooms[0].polygon=[{x:120,y:120},{x:2760,y:120},{x:2760,y:5880},{x:120,y:5880}];
+    p.rooms[0].labelAt={x:1440,y:3000};
+    p.openings=p.openings.slice(0,2);
+    p.openings[1].offsetMm=2400;
+    p.objects=p.objects.slice(0,2);
+    p.objects[0].position={x:1440,y:1200};
+    p.objects[1].position={x:2250,y:4050};
+    p.objects[1].rotationDeg=90;
+  } else if (wide) {
     // Stretch only the living area. Translate the entire bathroom with the east wall.
     const shift = point => { if (point.x >= 4100) point.x += 1600; };
     for (const w of p.walls) { shift(w.start); shift(w.end); }
@@ -80,6 +97,6 @@ async function exportPair(env,wide,dir) {
   assert.equal(fs.readdirSync(dir).length,0,'Use a new empty directory');
   const env=await kit.start();
   try {
-    for(const wide of [false,true]) await exportPair(env,wide,dir);
+    for(const wide of process.env.P12_NARROW==='1'?[false]:[false,true]) await exportPair(env,wide,dir);
   } finally { await env.stop(); }
 })().catch(err=>{console.error(err);process.exitCode=1;});

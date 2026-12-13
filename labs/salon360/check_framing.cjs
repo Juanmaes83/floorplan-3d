@@ -20,7 +20,7 @@ async function check(browser,project,width,height){
   await page.goto(url);
   await page.waitForSelector('body[data-ready=ok]',{timeout:8000});
   // Compare pixels in the unobstructed band of the client viewer, not the UI.
-  const metrics=await page.evaluate(()=>{
+  const metrics=await page.evaluate(steps=>{
     const canvas=document.querySelector('canvas'),ctx=document.createElement('canvas').getContext('2d');
     ctx.canvas.width=canvas.width;ctx.canvas.height=canvas.height;
     const buttons=document.querySelectorAll('button[aria-pressed]');
@@ -51,13 +51,13 @@ async function check(browser,project,width,height){
     }
     const start=measure(),tilt=down(5);
     window.frame360(133);
-    const seam=measure(),seamTilt=down(5);
+    const seam=measure(),seamTilt=down(steps);
     window.frame360(297);
     // Approximate the embedded project's yaw -1.42 and pitch -0.67 within 0.01 rad.
     const embedded=down(3);
-    const proposed=down(2);
+    const proposed=down(steps-3);
     return {start,tilt,seam,seamTilt,embedded,proposed};
-  });
+  },project==='prj_narrow'?9:5);
   console.log(project,width,JSON.stringify(metrics));
   for (const pair of Object.values(metrics)) assert(pair.every(Number.isFinite));
   // Fixture-only guard. Each half must show a meaningful change above controls.
@@ -72,7 +72,7 @@ async function check(browser,project,width,height){
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});
   try{
-    for(const project of ['prj_compact','prj_wide'])
+    for(const project of process.env.P12_NARROW==='1'?['prj_narrow']:['prj_compact','prj_wide'])
       for(const [w,h] of [[1280,720],[390,844],[844,390]])await check(browser,project,w,h);
   }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
