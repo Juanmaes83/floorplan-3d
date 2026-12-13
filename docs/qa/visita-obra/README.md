@@ -258,3 +258,13 @@ En Revisar visita → Datos y vistas del proyecto → Vincular producto de Mis c
 Pruebas con el catálogo sintético QA de dos variantes del mismo producto para comprobar identidad, sin prescribir el uso de ese producto como revestimiento. 57/57 de cantidad, visita y catálogo. Navegador en tests/site-visit.browser.test.cjs con VISIT_ENGINE en Chromium 16/16, Firefox 15/15 y WebKit 15/15. Se corrigió el desbordamiento de la etiqueta al elegir una referencia larga en WebKit. [Móvil](b2-variante-movil.png) · [Escritorio](b2-variante-escritorio.png).
 
 Siguiente corte de B2: entrada equivalente desde Material board y selección 3D, mostrar ficha, dimensiones, procedencia y estado de muestra cuando consten. Conservar diferencia entre producto, acabado aplicado y simulación. FastNoise #367 queda en laboratorio y Blender #362 en piloto local. El ensayo de A con ficha real sigue pendiente.
+
+## B2 Material board y selección 3D
+
+13/12/2026 · B1 #366 cerrado técnicamente en f6033e44. [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49161574690) superado. 49 comprobaciones correctas, 1 omitida. No implica fusión.
+
+En Material board → Productos por zona · 3D, elegir estancia y tocar la cara o la zona, o seleccionarla en la lista. Ambas vías abren el mismo selector y la misma ficha de Mis catálogos. Funciona sin visita previa. Crear una nota conserva la superficie y la variante seleccionadas. La referencia se guarda solo al completar el autor y el texto o audio. Se puede consultar la ficha sin guardar. Si el catálogo cambia se exige revisión. La muestra por sí sola no acredita una referencia.
+
+La axonometría interactiva proyecta las caras interiores medidas en milímetros. Descuenta huecos y permite girar. Las zonas superpuestas se distinguen en la lista. Las caras curvas o sin geometría verificable se consultan en la lista. Es un selector de superficies dentro del Material board, sin repintar el visor principal ni modificar el PNG del tablero. Los datos comerciales proceden de CatalogProduct.sheet y se separan de los costes de obra. Las alternativas independientes pertenecen a B5.
+
+QA local sintética · 57 pruebas de núcleo, 7 de Material board y 360°, y Visita en Chromium 17, Firefox 16 y WebKit 16. Comprobar referencia antes y después de reabrir, cambio de revisión, giro, acceso sin visita, alta desde suelo y conservación de medidas. [Baño](b2-bano.png) · [Ficha de prueba](b2-ficha.png) · [Zonas](b2-zonas.png). Pendiente de CI remota y Preview del nuevo SHA.

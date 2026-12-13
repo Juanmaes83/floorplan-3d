@@ -90,7 +90,7 @@ window.RubikVisitNotes=function({
       (target.wall?t('Cara neta de esta estancia','Net face in this room'):t('Superficie del plano','Area on plan'))+
       ' · '+target.area.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:4})+' m²');
   }
-  function create(previous){
+  function create(previous,planTarget,product){
     reset(t('Nota de visita','Visit note'));summary();
     const card=el(body,'form',null,'sv-card');card.id='svNoteForm';
     const group=el(card,'div',null,'sv-note-area');
@@ -182,7 +182,16 @@ window.RubikVisitNotes=function({
         t('Sin vínculo al plano. No se asignarán medidas ni precios.','Unlinked area. No dimensions or prices will be assigned.');
     }
     existing.onchange=roomChanged;roomChanged();
-    if(previous?.surface){
+    if(planTarget){
+      const choice=choices.find(o=>!o.band&&o.key!=='floorZone'&&o.ref.kind===planTarget.kind&&o.ref.wallId===planTarget.wallId&&o.ref.face===planTarget.face);
+      if(choice){
+        surface.value=choice.key;surfaceChanged();
+        if(product){
+          surface.disabled=existing.disabled=true;
+          el(card,'strong',product.label,'sv-note-text');
+        }
+      }else if(product){throw Error('changed');}
+    }else if(previous?.surface){
       if(previous.surface.kind==='detail'){surface.value='detail';detail.value=display(previous.surface.description);}
       else notice.textContent=t('Confirma de nuevo la superficie del plano.','Select the plan surface again.');
       surfaceChanged();
@@ -281,9 +290,9 @@ window.RubikVisitNotes=function({
       if(ref?.kind==='band'&&!measure(room?.id,ref)){
         high.setCustomValidity(t('Comprueba las alturas y los dos límites del tramo en la cara del muro.','Check heights and both span limits on the wall face.'));high.reportValidity();return;
       }
-      run(()=>save({id:crypto.randomUUID(),...(ref?{surface:ref}:{}),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
+      run(()=>save({id:crypto.randomUUID(),...(product?{catalogRef:product.ref}:{}),...(ref?{surface:ref}:{}),room:room?.name||manual.value.trim(),roomId:room?.id||null,zone:zone.value,
         author:author.value.trim(),text:text.value.trim(),highlight:highlight.checked,revision:revision(),
-        at:new Date().toISOString(),files:blob?{audio:{id:crypto.randomUUID(),blob}}:{}},e));
+        at:new Date().toISOString(),files:blob?{audio:{id:crypto.randomUUID(),blob}}:{}},e,product?.valid));
     };
   }
   function compareBands(parent,n){
@@ -337,13 +346,115 @@ window.RubikVisitNotes=function({
     panel.onchange=e=>e.target===slot?restore():update();
     restore();
   }
+  function products(preferredRoom){
+    const notes=(getRecord().notes||[]).filter(n=>n.surface&&n.revision===revision()&&S.resolve(targets(n.roomId),n.surface));
+    const area=el(body,'section',null,'sv-card sv-zones');
+    if(!app.project.rooms.some(r=>r.id&&r.name)){
+      el(area,'p',t('Para vincular un producto, añade una nota de visita y elige una superficie del plano.','To link a product, add a visit note and choose a surface on the plan.'));
+      action(area);return;
+    }
+    const rooms=app.project.rooms.filter(r=>r.id&&r.name);
+    const roomSelect=el(el(area,'label',t('Estancia','Room'),'sv-field'),'select');
+    for(const r of rooms)el(roomSelect,'option',display(r.name)).value=r.id;
+    const initial=rooms.some(r=>r.id===preferredRoom)?preferredRoom:notes[0]?.roomId;
+    if(rooms.some(r=>r.id===initial))roomSelect.value=initial;
+    const plot=el(area,'div',null,'sv-axon');
+    const actions=el(area,'div',null,'sv-note-tools');
+    const pick=el(el(area,'label',t('Superficie de la visita','Visit surface'),'sv-field'),'select');
+    const detail=el(area,'div');
+    let angle=.55;
+    const turn=button(actions,t('Girar 3D','Rotate 3D'),()=>{angle+=Math.PI/2;draw();});
+    el(actions,'small',t('Toca una zona o elígela en la lista. Las zonas sin geometría verificada solo aparecen en la lista.','Tap a zone or select it below. Unverified shapes appear only in the list.'));
+    function polygons(n){
+      const ref=n.surface;
+      try{
+        if(ref.kind==='floorZone'){
+          const r=floorMeasure(n.roomId,[ref])?.rects?.[0];
+          return r?[[[r.x0,r.y0,0],[r.x1,r.y0,0],[r.x1,r.y1,0],[r.x0,r.y1,0]]]:[];
+        }
+        if(ref.kind==='floor'){
+          const room=rooms.find(r=>r.id===n.roomId);
+          if(room.holes?.length||!(targets(n.roomId)[0]?.area>0))return [];
+          return [window.FloorPlanCore.roomRing(app.project,room).points.map(p=>[p.x,p.y,0])];
+        }
+        const band=ref.kind==='band';
+        if(band&&!measure(n.roomId,ref))return [];
+        return window.FloorPlanQuantities.facePatches(app.project,n.roomId,ref.wallId,ref.face,
+          ref.startCm?S.bounds(ref.startCm,ref.endCm):null,band?S.bounds(ref.lowCm,ref.highCm):null);
+      }catch{return [];}
+    }
+    let entries=[];
+    function draw(){
+      plot.replaceChildren();
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      const c=Math.cos(angle),s=Math.sin(angle);
+      const project=([x,y,z])=>[x*c-y*s,(x*s+y*c)*.62-z*.785];
+      const pool=[];
+      function shape(points,index){
+        const pts=points.map(project);
+        pool.push(...pts);
+        const poly=document.createElementNS(svg.namespaceURI,'polygon');
+        poly.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
+        if(index!==undefined){
+          poly.dataset.index=index;
+          poly.classList.toggle('selected',index===pick.selectedIndex);
+          poly.onclick=()=>{pick.selectedIndex=index;select();};
+        }
+        svg.append(poly);
+      }
+      const room=rooms.find(r=>r.id===roomSelect.value);
+      if(entries.some(o=>o.shapes.length)){
+        if(!room.holes?.length)shape(window.FloorPlanCore.roomRing(app.project,room).points.map(p=>[p.x,p.y,0]));
+        // Render whole surfaces first. Boundaries of smaller proposals remain selectable.
+        for(const kind of ['floor','wall','band','floorZone']){
+          const group=entries.map((item,i)=>({...item,i})).filter(o=>o.n.surface.kind===kind);
+          const depth=o=>{const points=o.shapes.flat();return points.reduce((sum,[x,y])=>sum+x*s+y*c,0)/(points.length||1);};
+          if(kind==='wall')group.sort((a,b)=>depth(a)-depth(b));
+          for(const {shapes,i} of group)for(const poly of shapes)shape(poly,i);
+        }
+      }
+      turn.hidden=!pool.length;
+      if(!pool.length)return;
+      const xs=pool.map(p=>p[0]),ys=pool.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
+      const w=Math.max(...xs)-x,h=Math.max(...ys)-y,pad=Math.max(w,h)*.07;
+      svg.setAttribute('viewBox',[x-pad,y-pad,w+2*pad,h+2*pad].join(' '));
+      svg.setAttribute('aria-label',t('Axonometría de zonas de visita','Visit zone axonometric view'));
+      plot.append(svg);
+    }
+    function select(){
+      draw();detail.replaceChildren();
+      const {n,title}=entries[pick.selectedIndex];
+      el(detail,'strong',title);
+      const measured=n.surface.kind==='floorZone'?floorMeasure(n.roomId,[n.surface])?.assignedM2:
+        n.surface.kind==='band'?measure(n.roomId,n.surface)?.netAreaM2:S.resolve(targets(n.roomId),n.surface)?.area;
+      el(detail,'p',Number.isFinite(measured)?measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));
+      if(n.text)el(detail,'p',display(n.text),'sv-note-text');
+      productPicker(detail,n);
+      detail.querySelector('details').open=true;
+    }
+    function refresh(){
+      pick.replaceChildren();
+      const roomId=roomSelect.value,available=targets(roomId);
+      const current=notes.filter(n=>n.roomId===roomId);
+      for(const {ref} of available){
+        if(!current.some(n=>n.surface.kind===ref.kind&&S.resolve(available,n.surface)?.ref===ref))current.push({roomId,surface:ref});
+      }
+      entries=current.map((n,i)=>{
+        const title=(i+1)+' · '+surfaceLabel(n.surface,targets(n.roomId));
+        el(pick,'option',title).value=n.id;
+        return {n,title,shapes:polygons(n)};
+      });
+      select();
+    }
+    roomSelect.onchange=refresh;pick.onchange=select;refresh();
+  }
   function productPicker(parent,n){
     const read=()=>{
       const C=window.RubikCatalogProduct;
       try{
         return C.loadCatalogs(localStorage,window.RubikCatalogUI?.studioId||'local').flatMap(c=>c.products.map(p=>({
           ref:{studioId:c.studioId,catalogId:c.catalogId,revision:c.revision,hash:c.revisionHash,productId:p.productId,variantId:p.variantId??null},
-          p,name:c.name
+          p,name:c.name,catalog:c
         })));
       }catch{return [];}
     };
@@ -354,25 +465,54 @@ window.RubikVisitNotes=function({
     el(box,'summary',saved?t('Producto vinculado','Linked product')+' · '+label(saved):n.catalogRef?
       t('Revisar referencia de catálogo','Review catalogue reference'):t('Vincular producto de Mis catálogos','Link a product from My catalogues'));
     if(n.catalogRef&&!saved)el(box,'p',t('La versión guardada no está disponible en este estudio. Revisa la variante.','The saved version is unavailable in this studio. Check the variant.'));
+    if(!saved&&!n.catalogRef)el(box,'small',t('Sin referencia comercial. Una muestra visual no identifica un producto.','No commercial reference. A visual sample does not identify a product.'));
     if(!options.length)el(box,'p',t('Sin productos disponibles en Mis catálogos.','No products available in My catalogues.'));
     const field=el(box,'label',t('Producto y variante','Product and variant'),'sv-field');
     const select=el(field,'select');
     el(select,'option',t('Seleccionar…','Select…')).value='';
     options.forEach((o,i)=>{const opt=el(select,'option',label(o));opt.value=String(i);opt.selected=o===saved;});
     const info=el(box,'p');info.setAttribute('aria-live','polite');
+    const sheet=el(box,'details',null,'sv-sheet');
+    el(sheet,'summary',t('Ficha comercial','Product sheet'));
+    const content=el(sheet,'div');
+    sheet.ontoggle=()=>{
+      if(!sheet.open)return;
+      content.replaceChildren();
+      const item=options[select.value],current=read().find(x=>same(x.ref,item?.ref));
+      if(!current){el(content,'p',t('Revisa la versión del catálogo.','Check catalogue version.'));return;}
+      const {p,catalog}=current;
+      const data=window.RubikCatalogProduct.sheet(catalog,p.productId,p.variantId,{lang:t('es','en')});
+      el(content,'strong',display(data.title));
+      for(const notice of data.notices)el(content,'p',display(notice));
+      el(content,'p',t('Tarifa del catálogo. No es una oferta ni una partida BCCA.','Catalogue rate. Not an offer or a BCCA item.'));
+      const dl=el(content,'dl');
+      for(const [,key,value] of data.rows){
+        el(dl,'dt',display(key));el(dl,'dd',display(String(value??''))||t('Pendiente','Pending'));
+      }
+      el(dl,'dt',t('Acabado','Finish'));el(dl,'dd',p.finish?display(p.finish):t('Sin especificar','Not specified'));
+    };
     const saveSelection=button(box,t('Guardar referencia','Save reference'),e=>run(async()=>{
       const o=options[select.value];
       if(o)await linkProduct(n.id,o.ref,()=>read().some(x=>same(x.ref,o.ref)),e);
     }));
+    if(!n.id){
+      saveSelection.hidden=true;
+      button(box,t('Crear nota para esta superficie','Create note for this surface'),()=>{
+        const o=options[select.value];
+        create({roomId:n.roomId,files:{}},n.surface,o?{ref:o.ref,label:label(o),valid:()=>read().some(x=>same(x.ref,o.ref))}:null);
+      });
+    }
     if(n.catalogRef)button(box,t('Desvincular','Unlink'),e=>run(()=>linkProduct(n.id,null,()=>true,e)));
     select.onchange=()=>{
       const o=options[select.value];
+      sheet.open=false;content.replaceChildren();sheet.hidden=!o;
       saveSelection.disabled=!o||o===saved;
       info.textContent=o?[label(o),o.p.manufacturer,o.p.collection,o.p.commercial?.unit,'v'+o.ref.revision].filter(Boolean).map(v=>display(v)).join(' · '):'';
     };
-    field.hidden=saveSelection.hidden=!options.length;
+    field.hidden=!options.length;saveSelection.hidden=!n.id||!options.length;
     select.onchange();
-    el(box,'small',t('Solo esta nota. No cambia el modelo ni el presupuesto.','This note only. Does not change the model or budget.'));
+    el(box,'small',n.id?t('Solo esta nota. No cambia el modelo ni el presupuesto.','This note only. Does not change the model or budget.'):
+      t('Consulta la ficha. Para guardar una referencia añade antes una nota de visita.','Preview the sheet. Add a visit note to save a reference.'));
   }
   function context(card,n){
     const d=el(card,'details');
@@ -530,5 +670,5 @@ window.RubikVisitNotes=function({
     }
     update();
   }
-  return {action,list,stop,shareButton};
+  return {action,list,stop,shareButton,products};
 };

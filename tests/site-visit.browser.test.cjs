@@ -744,14 +744,14 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
    await p.locator('#svSaveNote').tap();await p.locator('#svNote').waitFor();
  }
  const notes=p.locator('.sv-note'),box=notes.first().locator('.sv-product');
- const show=async()=>{await notes.first().locator('summary').first().tap();await box.locator('summary').tap();};
+ const show=async()=>{await notes.first().locator('summary').first().tap();await box.locator(':scope > summary').tap();};
  await show();
  const select=box.locator('select');
  const walnut=await select.locator('option').filter({hasText:'QA-LUMEN-160-NG'}).getAttribute('value');
  await select.selectOption(walnut);
  await box.getByText('Guardar referencia').tap();await box.waitFor({state:'hidden'});
  await reopen();await show();
- assert.match(await box.locator('summary').innerText(),/QA-LUMEN-160-NG/);
+ assert.match(await box.locator(':scope > summary').innerText(),/QA-LUMEN-160-NG/);
  assert.equal(await select.inputValue(),walnut);
  assert.doesNotMatch(await box.innerText(),/690|€/);
  await box.scrollIntoViewIfNeeded();await shot(p,'22-product');
@@ -759,8 +759,37 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
   await p.setViewportSize({width:1440,height:900});
   await box.scrollIntoViewIfNeeded();await shot(p,'23-product-desktop');
  }
- await notes.nth(1).locator('summary').first().tap();
- assert.match(await notes.nth(1).locator('.sv-product summary').innerText(),/Vincular producto/);
+ await notes.first().getByText('Material board del proyecto',{exact:true}).tap();
+ await p.locator('#mbZoneProducts').tap();
+ const zones=p.locator('.sv-zones'),list=zones.locator('select').nth(1),selected=zones.locator('.sv-product');
+ await zones.locator('polygon[data-index="1"]').tap();
+ assert.match(await selected.locator('summary').first().innerText(),/QA-LUMEN-160-NG/);
+ await selected.locator('.sv-sheet summary').tap();
+ const sheet=selected.locator('.sv-sheet');await sheet.locator('dl').waitFor({timeout:3000});
+ assert.match(await sheet.innerText(),/1600 mm/);
+ assert.match(await sheet.innerText(),/Tarifa sintética QA/);
+ await sheet.scrollIntoViewIfNeeded();await shot(p,'25-catalogue');
+ await list.selectOption({index:0});
+ assert.equal(await selected.locator('select').inputValue(),'');
+ await list.selectOption({index:1});
+ assert.equal(await selected.locator('select').inputValue(),walnut);
+ await zones.getByText('Girar 3D').tap();
+ await zones.locator('svg').scrollIntoViewIfNeeded();await shot(p,'24-axon');
+ await list.selectOption({index:2});
+ await selected.locator('select').selectOption(walnut);
+ await selected.getByText('Crear nota para esta superficie').tap();
+ const form=p.locator('#svNoteForm');
+ assert.equal(await form.locator('[name=surface]').inputValue(),'floor');
+ await form.locator('[name=author]').fill('QA');
+ await form.locator('textarea').fill('QA vista 3D');
+ await p.locator('#svSaveNote').tap();
+ await p.locator('#svNote').waitFor();
+ const latest=(await stored(p)).notes.at(-1);
+ assert.equal(latest.catalogRef.variantId,'nogal');
+ assert.equal(latest.surface.kind,'floor');
+ await show();
+ await notes.nth(2).locator('summary').first().tap();
+ assert.match(await notes.nth(2).locator('.sv-product > summary').innerText(),/Vincular producto/);
  fixture.products[1].displayName='QA variante modificada';
  await seed(fixture);await reopen();await show();
  assert.equal(await select.inputValue(),'');
@@ -768,4 +797,32 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  await box.getByText('Desvincular').tap();await box.waitFor({state:'hidden'});
  await reopen();await show();assert.match(await box.innerText(),/Vincular producto/);
  assert.equal(await shotProject(p),before);
+});
+
+test('B2 · standalone Material board opens a measured room before any visit',async t=>{
+ const p=await open(t,true);await begin(p);await close(p);
+ const id=await p.evaluate(()=>{
+   const model=FloorPlanApp.project;
+   model.scale.confidence='real';
+   return model.rooms.find(r=>RubikVisitSurfaces.targets(model,r.id,FloorPlanQuantities)
+     .some(o=>o.wall&&!o.curved&&o.area>0&&o.wall.heightEndMm===undefined))?.id;
+ });
+ assert.ok(id);
+ const before=await shotProject(p);
+ await p.evaluate(id=>FloorPlanMoodboardUI.open({visitRoomId:id}),id);
+ await p.locator('#mbZoneProducts').tap();
+ const zones=p.locator('.sv-zones'),room=zones.locator('select').first();
+ await room.waitFor();
+ assert.equal(await room.inputValue(),id);
+ const index=Number(await zones.locator('polygon[data-index]:not([data-index="0"])').first().getAttribute('data-index'));
+ const wall=zones.locator('polygon[data-index="'+index+'"]').first();
+ const first=await wall.getAttribute('points');
+ await zones.locator('select').nth(1).selectOption({index});
+ await zones.getByText('Girar 3D').tap();
+ assert.notEqual(await wall.getAttribute('points'),first);
+ assert.equal(await wall.evaluate(n=>n.classList.contains('selected')),true);
+ await zones.locator('svg').scrollIntoViewIfNeeded();
+ await shot(p,'26-wall');
+ assert.equal(await shotProject(p),before);
+ assert.equal((await stored(p)).sequence,0);
 });

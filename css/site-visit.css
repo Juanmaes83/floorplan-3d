@@ -105,3 +105,16 @@ dialog#siteVisitDialog {
 .sv .sv-product .sv-field{display:block;min-width:0;overflow:clip;padding:3px}
 .sv .sv-product select{display:block;margin-top:5px;min-width:0;max-width:100%;text-overflow:ellipsis}
 .sv .sv-product button+button{margin-inline-start:8px}
+
+.sv .sv-zones{overflow-wrap:anywhere}
+.sv .sv-zones .sv-field{display:block;min-width:0;overflow:clip;padding:3px}
+.sv .sv-zones select{display:block;min-width:0;max-width:100%;margin-top:5px}
+.sv .sv-axon svg{display:block;width:100%;height:clamp(145px,26vh,280px);background:var(--surface-hover);border-radius:8px;margin:12px 0}
+.sv .sv-axon polygon{fill:#fffdf9;stroke:var(--ink-muted);stroke-width:1;vector-effect:non-scaling-stroke}
+.sv .sv-axon polygon[data-index]{fill:var(--action);fill-opacity:.42;cursor:pointer}
+.sv .sv-axon polygon.selected{fill-opacity:.9;stroke:var(--ink);stroke-width:2}
+.sv .sv-axon polygon[data-index]:hover{stroke-width:3}
+.sv .sv-zones summary{cursor:pointer;color:var(--action);font-weight:600;min-height:44px;padding:12px 0}
+.sv .sv-sheet dl{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);gap:8px}
+.sv .sv-sheet dd{margin:0;font-weight:600}
+.sv .sv-sheet p{font-size:13px}

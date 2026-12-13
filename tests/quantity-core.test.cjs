@@ -143,6 +143,9 @@ test('Band and both remainders conserve net and opening areas, including an exte
  for(const [low,high] of [[0,2800],[0,900],[900,2100],[950.1,1300.7],[2100,2800]]){
    const b=Q.roomBand(p,id,host,s.face,low,high);
    close(b.faceNetM2,s.netAreaM2);
+   const patches=Q.facePatches(p,id,host,s.face,null,[low,high]);
+   assert.ok(patches.flat().every(([x,y])=>y===100&&x>=100&&x<=3900));
+   close(patches.reduce((area,[a,b,c])=>area+Math.hypot(a[0]-b[0],a[1]-b[1])*(c[2]-b[2])/1e6,0),b.netAreaM2);
    close(b.netAreaM2+b.remainingNetM2,s.netAreaM2);
    close(b.below.netAreaM2+b.above.netAreaM2,b.remainingNetM2);
    close(b.openingAreaM2+b.below.openingAreaM2+b.above.openingAreaM2,s.openingAreaM2);

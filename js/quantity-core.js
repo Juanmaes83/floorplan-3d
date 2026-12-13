@@ -155,6 +155,30 @@
  }
  // Optional horizontal range measured from the first point of one contiguous face.
  // No changes to the existing room takeoff or inferred heights on shaped hosts.
+ function facePatches(project,roomId,wallId,face,span,range){
+  const rooms=project.rooms.filter(r=>r.id===roomId);
+  if(rooms.length!==1)return [];
+  const patches=[];
+  const faces=roomWallFaces(project,rooms[0],(w,side,length,cuts,intervals)=>{
+   if(w.id!==wallId||side!==face||w.status==='demolished'||span&&intervals.length!==1)return;
+   const [low,high]=range||[0,w.heightMm],len=distanceMm(w.start,w.end);
+   if(!len||low<0||high>w.heightMm||!(high>low))return;
+   const ux=(w.end.x-w.start.x)/len,uy=(w.end.y-w.start.y)/len,offset=side*w.thicknessMm/2;
+   const at=(s,h)=>[w.start.x+ux*s-uy*offset,w.start.y+uy*s+ux*offset,h];
+   for(const [a,b] of intervals){
+    const l=span?a+span[0]:a,r=span?a+span[1]:b;
+    if(l<a||r>b||!(r>l))return;
+    const boundaries=(from,to,axis)=>[...new Set([from,to,...cuts.flatMap(c=>[c[axis+'0'],c[axis+'1']]).filter(v=>v>from&&v<to)])].sort((a,b)=>a-b);
+    const xs=boundaries(l,r,'x'),ys=boundaries(low,high,'y');
+    for(let i=1;i<xs.length;i++)for(let j=1;j<ys.length;j++){
+     const x=xs[i-1],u=xs[i],y=ys[j-1],v=ys[j];
+     if(cuts.some(c=>c.x0<u&&c.x1>x&&c.y0<v&&c.y1>y))continue;
+     patches.push([at(x,y),at(u,y),at(u,v),at(x,v)]);
+    }
+   }
+  });
+  return faces.complete&&faces.status==='measured'?patches:[];
+ }
  function roomBand(project,roomId,wallId,face,lowMm,highMm,span){
   assertProject(project);
   if(!finite(lowMm)||!finite(highMm)||lowMm<0||highMm<=lowMm||![1,-1].includes(face))return null;
@@ -292,6 +316,6 @@
   const isBuilding=Array.isArray(source.levels)&&source.levels.every(l=>l?.project),levels=isBuilding?[...source.levels].sort((a,b)=>(a.order??0)-(b.order??0)).map(l=>level(l.project,{levelId:l.id,name:l.name})):[level(assertProject(source))],surface=Surface.home(source),walls=combineLevelWalls(levels),rooms=combineLevelRooms(levels),byStatus=Object.fromEntries(['existing','new','demolished'].map(s=>[s,aggregateWalls(walls.filter(w=>w.lifecycleStatus===s))]));
   return {levels,status:surface.status,quantities:{floor:{areaM2:surface.areaM2,status:surface.status,complete:surface.complete,missing:surface.missing,excluded:surface.excluded,source:'FloorPlanSurfaceMetrics'},roomPerimeter:aggregateRoomPerimeter(rooms),walls:aggregateWalls(walls),wallsByStatus:byStatus,openings:{total:levels.reduce((s,l)=>s+l.quantities.openings.total,0),byKind:Object.fromEntries(KINDS.map(k=>[k,levels.reduce((s,l)=>s+l.quantities.openings.byKind[k],0)])),unit:'unit'},floorMaterials:floorMaterials(rooms)}};
  }
- const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,roomBandSet,floorZones,level,home};
+ const api={STATUS,FACE_TOLERANCE_MM,PARALLEL_SIN_TOLERANCE,COVERAGE_TOLERANCE_MM,distanceMm,polygonPerimeterM,matchEdgeToWall,openingRectangles,mergeIntervals,intervalLength,wall,room,roomBand,roomBandSet,floorZones,facePatches,level,home};
  if(typeof module==='object')module.exports=api;else root.FloorPlanQuantities=api;
 })(globalThis);
