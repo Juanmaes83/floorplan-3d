@@ -5,6 +5,13 @@
 <button id="start" disabled>Generar película con Blender</button>
 <button id="cancel" hidden>Cancelar rodaje</button><output id="status"></output>
 <section hidden id="files"><a href="/Salon360.html">Comparación para el cliente</a><a href="/salon.mp4">Original 1440p</a><a href="/salon-preview.mp4">Copia 720p</a>
+<section id="delivery" hidden>
+<h2>Entrega local · P7</h2>
+<p>Comprueba la descarga del original en una ventana de cliente de prueba. Solo en este equipo y durante esta sesión. No se envía al cliente.</p>
+<button id="prepare">Probar entrega del original</button>
+<button id="revoke" hidden>Retirar entrega</button>
+<output aria-live="polite" id="deliveryStatus"></output>
+</section>
 <h2>Compartir película</h2>
 <p>Elige la calidad y revisa el vídeo. Solo se compartirá el MP4 que elijas. La dirección local no funciona fuera de este equipo.</p>
 <button data-file="salon.mp4">Preparar original 1440p</button>
@@ -17,6 +24,24 @@
 const start=document.querySelector('#start');
 const cancel=document.querySelector('#cancel'),statusLine=document.querySelector('#status');
 let timer;
+if(typeof window.rubikLocalDelivery==='function'){
+ const prepare=document.querySelector('#prepare'),revoke=document.querySelector('#revoke');
+ const status=document.querySelector('#deliveryStatus');
+ document.querySelector('#delivery').hidden=false;
+ async function deliver(action){
+  prepare.disabled=revoke.disabled=true;
+  status.textContent='Comprobando entrega…';
+  try{
+   const result=await window.rubikLocalDelivery(action);
+   status.textContent=({ready:'Original disponible en la ventana de prueba.',revoked:'Entrega retirada. Las copias ya descargadas se conservan.',
+     large:'El original supera los 64 MiB del laboratorio. Descárgalo directamente.',blocked:'Revisa el proyecto y el original antes de continuar.',
+     retry:'No se completó la operación. Vuelve a intentarlo.'})[result];
+   if(result==='ready'||result==='retry')revoke.hidden=false;
+   if(result==='revoked')revoke.hidden=true;
+  }finally{prepare.disabled=revoke.disabled=false;}
+ }
+ prepare.onclick=()=>deliver('prepare');revoke.onclick=()=>deliver('revoke');
+}
 const preview=document.querySelector('video'),share=document.querySelector('#share');
 const message=document.querySelector('#shareStatus'),clear=document.querySelector('#clear');
 const choices=[...document.querySelectorAll('[data-file]')];

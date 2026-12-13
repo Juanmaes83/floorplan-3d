@@ -82,6 +82,16 @@ const [file,out,blender,room,mode]=process.argv.slice(2);
         await new Promise(resolve=>setTimeout(resolve,100));
       }
       console.log('PASS saved original');
+      await prod.click('#prepare');await prod.waitForSelector('#revoke');
+      const client=s.client();
+      assert(client);
+      const event=client.waitForEvent('download');
+      await client.click('button');
+      assert.deepEqual(fs.readFileSync(await (await event).path()),fs.readFileSync(temp));
+      assert.equal((await prod.request.get(client.url())).status(),404);
+      await prod.click('#revoke');await prod.waitForSelector('#revoke',{state:'hidden'});
+      await client.reload();await client.waitForSelector('text=Entrega no disponible');
+      console.log('PASS P7 transfer, isolated recipient, identical original, revocation');
       await prod.evaluate(()=>{
         Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});
       });

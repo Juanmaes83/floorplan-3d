@@ -15,7 +15,7 @@ async function launch(file,output,blender,{test=false}={}){
   const source=prepare(bytes,first);
   const core=require('../../js/project-core').initial();
   const browser=await chromium.launch({headless:test,executablePath:process.env.CHROME,args:['--enable-unsafe-swiftshader']});
-  let service, production, chosen, opening=false;
+  let delivery, service, production, chosen, opening=false;
   async function close(){
     if(service&&service.exitCode===null)service.kill();
     await browser.close();
@@ -55,7 +55,10 @@ async function launch(file,output,blender,{test=false}={}){
         const url=(await lines.next()).value;
         assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/);
         const key=(await lines.next()).value.split(' ').pop();
+        if(delivery)await delivery.close();
         production=await browser.newPage({acceptDownloads:true});
+        delivery=await require('./local_delivery.cjs').localDelivery(browser,production,url,
+          async()=>original===await snapshot()&&bytes.equals(fs.readFileSync(file)));
         production.on('download',async download=>{
           try{
             const name=download.suggestedFilename();
@@ -80,8 +83,8 @@ async function launch(file,output,blender,{test=false}={}){
       }finally{opening=false}
     });
     await page.evaluate(()=>window.FloorPlanMoodboardUI.open());
-    browser.on('disconnected',()=>{if(service&&service.exitCode===null)service.kill()});
-    return {page,close,production:()=>production};
+    browser.on('disconnected',()=>{if(delivery)void delivery.close();if(service&&service.exitCode===null)service.kill()});
+    return {page,close,production:()=>production,client:()=>delivery?.client()};
   }catch(e){await close();throw e}
 }
 module.exports={launch};
