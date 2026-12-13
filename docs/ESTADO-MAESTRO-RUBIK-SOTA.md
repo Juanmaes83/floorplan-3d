@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 05:32 CET
+
+[Toque tras giro rápido](https://github.com/Juanmaes83/floorplan-3d/commit/07c0527b6533238105b4c15e9ea0b1e770a48141) en codex/p12-recuperacion-1212, árbol fa573aecf53b142153e8800a6505040dc93b0694. En Chrome emulado el botón nativo también perdió click en tres variantes. En el laboratorio pasan 8/8 casos de activación única y 6/6 del visor con dos capturas móviles idénticas. Pendientes dispositivo físico, Safari y accesibilidad. Sin cambios en producto. PR #355–357 sin fallos observados.
+
+Siguiente ciclo PAN-02 según matriz. Ensayar una sala estrecha sintética en el banco amueblado con ambos acabados, comprobar cámara, huecos, techo y escala. Sin ampliar permisos del servicio ni repetir rodajes ya verificados.
+
 ### Turno nocturno · 13/12/2026 · 05:03 CET
 
 [Ver suelo y recuperar la vista](https://github.com/Juanmaes83/floorplan-3d/commit/72427486889c10251947adc7cd3b02fa0f39d5c7) en codex/p12-recuperacion-1212, árbol 30ea748ab41b46393cb12be7cb60e75dfc8ee35e. Solo prototipo de laboratorio en memoria, 6/6 combinaciones con gesto pausado, 6/6 encuadre y 6/6 costura. JPEG f90 idéntico. Evidencia y límites en labs/salon360/README.md. PR #355–357 sin fallos observados.
