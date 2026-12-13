@@ -5,6 +5,11 @@
   else root.RubikVisitSurfaces=api;
 })(globalThis,function(){
   'use strict';
+  function bounds(low,high){
+    const parse=v=>typeof v==='string'&&/^\d{1,5}(?:[.,]\d{1,2})?$/.test(v)?Math.round(Number(v.replace(',','.'))*100)/10:null;
+    const a=parse(low),b=parse(high);
+    return a!==null&&b!==null&&a<b?[a,b]:null;
+  }
   function valid(ref,roomId){
     if(ref===undefined)return true; // notes made before surface selection
     if(!ref||typeof ref!=='object'||Array.isArray(ref))return false;
@@ -13,7 +18,8 @@
       !!ref.description.trim()&&ref.description.length<=100;
     if(!roomId)return false;
     if(ref.kind==='floor')return only(['kind']);
-    return ref.kind==='wall'&&only(['kind','wallId','face'])&&typeof ref.wallId==='string'&&
+    const band=ref.kind==='band'&&only(['kind','wallId','face','lowCm','highCm'])&&bounds(ref.lowCm,ref.highCm);
+    return !!(band||ref.kind==='wall'&&only(['kind','wallId','face']))&&typeof ref.wallId==='string'&&
       !!ref.wallId.trim()&&[1,-1].includes(ref.face);
   }
   function targets(project,roomId,quantities){
@@ -37,7 +43,7 @@
     return result;
   }
   function resolve(options,ref){
-    return options.find(o=>o.ref.kind===ref?.kind&&o.ref.wallId===ref.wallId&&o.ref.face===ref.face);
+    return options.find(o=>o.ref.kind===(ref?.kind==='band'?'wall':ref?.kind)&&o.ref.wallId===ref.wallId&&o.ref.face===ref.face);
   }
   // Show the actual host wall axis for identification only. Do not depict a
   // curved wall as a straight chord or derive area from this diagram.
@@ -63,5 +69,5 @@
       'fill-opacity':host.length?1:.2,stroke:'var(--ink-muted)','stroke-width':m/6},svg);
     if(host.length)node('polyline',{points:list(host),fill:'none',stroke:'var(--action)','stroke-linecap':'round','stroke-width':m/2},svg);
   }
-  return {valid,targets,resolve,diagram};
+  return {valid,targets,resolve,diagram,bounds};
 });

@@ -118,3 +118,21 @@ test('quantity API keeps professional units numeric and unformatted',()=>{const 
 test('room face with missing wall height is unavailable rather than fabricated',()=>{
  const p=project();delete p.walls[0].heightMm;const r=Q.room(p,'rom_main');const seg=r.wallFaces.segments.find(s=>s.wallId==='wal_top');assert.equal(seg.status,'unavailable');assert.equal(seg.grossAreaM2,null);assert.equal(r.wallFaces.complete,false);assert.equal(r.wallFaces.netAreaM2,null);assert.equal(r.wallFaces.reason,'invalid-wall-geometry');
 });
+test('Visit band · room intervals, overlapping openings and missing or unsupported data',()=>{
+ const p=project(),id='rom_main',host='wal_top';
+ const face=Q.room(p,id).wallFaces.segments.find(s=>s.wallId===host).face;
+ const band=(a,b)=>Q.roomBand(p,id,host,face,a,b);
+ const original=JSON.stringify(p);
+ close(band(0,1200).grossAreaM2,4.56);
+ close(band(0,1200).openingAreaM2,0.36);
+ close(band(0,1200).netAreaM2,4.2);
+ close(band(0,900).openingAreaM2,0);
+ assert.equal(JSON.stringify(p),original);
+ p.openings.push({...p.openings[0],id:'overlap',offsetMm:1500});
+ close(band(0,1200).openingAreaM2,.39);
+ assert.equal(Q.roomBand(p,id,host,-face,0,1200),null);
+ for(const args of [[-1,2],[0,2801],[0,0],[2,1],[0,NaN]])assert.equal(band(...args),null);
+ p.scale.confidence='estimated';assert.equal(band(0,1200),null);
+ p.scale.confidence='real';p.walls[0].heightEndMm=2500;assert.equal(band(0,1200),null);
+ delete p.walls[0].heightEndMm;p.openings[0].widthMm=9999;assert.equal(band(0,1200),null);
+});
