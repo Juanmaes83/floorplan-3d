@@ -99,3 +99,27 @@ El ensayo comprobó las dos entradas, el rechazo de la pareja inversa, el paso d
 [Antes](villa-salon-antes.png) · [Después](villa-salon-despues.png) · fotogramas 0, 150, 300 y 450 de Villa Linde de demostración.
 
 Regresión local 43/43 en mobiliario, Material board, idioma y exportación de escena. Las pruebas del piloto se ejecutaron por separado. Sin activación externa ni promoción a producción.
+
+## De una nota de visita a una película · 13 de diciembre de 2026
+
+Codex · `codex/sc03-motor-360` sobre #360 `5f46af20`. Recupera el trabajo de `85c442c3` y resuelve el solapamiento en el comparador. Código `fd1d93fc5b997ed1af806bc1f2b28c524f62d6d8`, árbol `5d06316b07430cfca9204a32e1d4971207a5cdba`. No aplicar otra vez el cambio de la rama del motor.
+
+Desde la raíz, tras preparar la Villa de demostración y las variables de este documento, usar una carpeta de destino nueva para la primera orden. La segunda debe apuntar a la misma carpeta.
+
+```powershell
+node "$lab/check_editor_local.cjs" "$d/villa-b.json" "$d/film" $bl rom_linde-b-12 --render --visit
+node "$lab/check_editor_local.cjs" "$d/villa-b.json" "$d/film" $bl rom_linde-b-12 --reuse --visit
+```
+
+El ensayo crea una nota sintética en el editor efímero, elige el suelo del salón y abre Material board desde la ficha. Comprueba que se mantiene la estancia, que B queda pendiente y que solo la pareja roble y nogal permite iniciar esta prueba. Al entrar también desde Render se recupera la misma ventana local. La generación requiere confirmación. La prueba de reutilización comprueba la descarga byte a byte, un único intento, el rechazo de revisiones obsoletas y la exclusión de terrazas y balcones del piloto interior.
+
+| Resultado de la prueba local | Bytes | SHA-256 |
+| --- | ---: | --- |
+| Original MP4 2560 × 1440 | 13869477 | `85ba4cfcb9b9a71c67c27d1251f36b3805b5cda3dc88dc829e3634cde359abc3` |
+| Copia MP4 1280 × 720 | 3171529 | `495ef355db7e6702ae83102c11be9da28c2012f0fba883e654e948d30c2380cf` |
+| Comparador HTML | 1985240 | `e5b8f08ada28d66a769883eac9c5885e633329dec74405ee81e6d2d3a2963f59` |
+
+Los dos MP4 se decodificaron con 600 fotogramas, H.264, 24 fps y 25 segundos. Revisión visual de los fotogramas 0, 150, 300 y 450. Se ve el cambio de suelo y el televisor orientado sobre el mueble. El giro mantiene un punto de vista fijo. Pruebas de captura 6/6, trabajador y aislamiento 25/25, regresión local ampliada 226/226. El rodaje se realizó antes del último aviso para exteriores. La descarga y el rechazo de terraza se repitieron con el código final.
+
+Las notas, incluida la voz, siguen en el navegador de origen. El editor local de pruebas no recupera los datos de la web alojada. Solo acepta proyectos de confianza y la sesión es temporal. No usarlo para recoger datos de campo. No se ha conectado un servicio remoto, una subida de originales a P7 ni un envío al cliente. Queda validar un caso autorizado de cliente, el flujo de permisos y conservación, y un perfil exterior con geometría y entorno acreditados. No reutilizar la iluminación de interior ni simular un techo para que pase el control.
+
