@@ -403,10 +403,11 @@ test('SC · visit price uses the saved, reviewed project material only',async t=
   await p.locator('#welcomeExample').click();
   const result=await p.evaluate(()=>{
     const api=FloorPlanBudgetUI,B=FloorPlanBudget,room=FloorPlanApp.project.rooms.find(r=>r.id==='rom_living');
+    FloorPlanApp.project.scale.confidence='real';
     const before=api.visitFloorCost(room.id);
     const {budget}=api.current(),items=budget.items;
     const index=items.findIndex(i=>i.id==='floor:'+room.floorMaterialId);
-    items[index]=B.setManualPrice({...items[index],wastePercent:5},{unitPrice:30});
+    items[index]=B.setManualPrice({...items[index],wastePercent:5},{unitPrice:30,label:'Precio de prueba QA',asOf:'2026-12-13'});
     api.commit(budget);const pending=api.visitFloorCost(room.id);
     items[index]=B.markReviewed(items[index],{reviewedAt:new Date().toISOString()});
     api.commit(budget);
@@ -417,11 +418,20 @@ test('SC · visit price uses the saved, reviewed project material only',async t=
   });
   assert.equal(result.before,null);assert.equal(result.pending,null);assert.equal(result.unknown,null);
   assert.ok(result.unchanged);
-  if(result.status==='measured'){
+  assert.equal(result.status,'measured');
+  if(result.reviewed){
     assert.equal(result.reviewed.materialId,result.source);
     assert.equal(result.reviewed.unitPrice,30);
+    assert.deepEqual(result.reviewed.source,{kind:'manual',label:'Precio de prueba QA',asOf:'2026-12-13'});
+    await p.evaluate(()=>FloorPlanMoodboardUI.open({visitRoomId:'rom_living'}));
+    await p.locator('#mbZoneProducts').click();
+    const review=p.locator('.sv-review');
+    await review.locator('summary').click();
+    await review.getByText('Cantidad medida',{exact:false}).waitFor();
+    assert.match(await review.innerText(),/Precio de prueba QA.*2026-12-13/);
+    assert.match(await review.innerText(),/sin IVA · suelo completo/);
     assert.equal(result.reviewed.net,Math.round(result.reviewed.area*1.05*30*100)/100);
-  }else assert.equal(result.reviewed,null);
+  }else assert.fail('Expected a reviewed price for a measured floor');
 });
 
 test('SC · wall and detailed area stay distinct and never use the price or area of the floor',async t=>{
