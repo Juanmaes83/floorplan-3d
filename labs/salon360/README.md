@@ -231,3 +231,16 @@ Ejecutar `node labs/salon360/check_floor.cjs` en el mismo entorno. `P12_FLOOR_SH
 El cliente puede enfocar el suelo, comparar roble y nogal y recuperar la orientación exacta que tenía. Comprobados activación con teclado o toque, cambios de acabado sin giro, retorno tras rotación, exclusión durante arrastre y JPEG idéntico de f90 con y sin intervención previa. No se codificó una película. [Retrato](furnished-qa/floor-prj_compact-390.png) y [apaisado](furnished-qa/floor-prj_wide-844.png). Seis combinaciones correctas en dos pasadas, más 6 de encuadre y 6 de costura. Chrome con móvil emulado.
 
 Límite reproducido. Con un desplazamiento táctil de 70 px en un único evento y liberación inmediata, Chrome recibió pointerdown y pointerup del toque siguiente sin emitir click. Con cinco movimientos y pausa de 170 ms antes de levantar el dedo se verifica el retorno. La pausa pertenece al gesto de prueba. Queda probar el gesto rápido por separado, sin introducir temporizadores en el visor ni duplicar activaciones. Pendiente móvil físico.
+
+### Toque tras giro rápido · 13/12/2026
+
+Ejecutar `node labs/salon360/check_swipe.cjs` y luego `node labs/salon360/check_floor.cjs`. El primero separa una página con botón nativo, sin RUBIK ni WebGL, de la prueba de activación. En Chrome 158.0.8127.108 emulado, dos pasadas dieron los siguientes resultados para el primer toque después de desplazar 70 px.
+
+| Ancho | Un movimiento | Cinco movimientos | Con pausa de 170 ms antes de levantar |
+|---|---|---|---|
+| 390 | click | solo pointerdown y pointerup | click en ambos |
+| 844 | solo pointerdown y pointerup | solo pointerdown y pointerup | click en ambos |
+
+No hubo pointercancel en los tres toques perdidos de cada pasada. El fenómeno se reproduce sin el visor y puede depender de la cadencia del navegador. La prueba admite que otro dispositivo emita click en todos los casos.
+
+En el laboratorio, `floor_touch.cjs` activa una vez al levantar el dedo sobre el botón tras un toque primario de hasta 9 px de desplazamiento. Ignora el click táctil posterior del mismo puntero. Conserva teclado y ratón. Sin temporizadores en el control. En las ocho variantes se comprueban dos toques tras giro rápido, cancelación, salida del botón y Enter. El visor de prueba también repite el giro rápido sin pausa. 6/6 combinaciones correctas, incluidas las dos capturas móviles idénticas por SHA-256 a las anteriores. Sustituye el ensayo pausado de la sección anterior. Aún hay que validar en teléfonos físicos, Safari, tecnologías de asistencia y gestos con varios dedos antes de proponer una integración. El producto no carga este módulo.

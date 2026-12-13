@@ -16,7 +16,7 @@ const prototype=template.replace(marker,`
   view.style.cssText='touch-action:manipulation;position:fixed;top:12px;right:10px;background:#102829;color:white;font-size:13px';
   view.textContent='Ver suelo';
   let previous=null;
-  view.onclick=()=>{
+  (${require('./floor_touch.cjs')})(view,()=>{
     if(last||job||panel.open)return;
     if(previous){
       [yaw,pitch]=previous;
@@ -28,7 +28,7 @@ const prototype=template.replace(marker,`
       view.textContent='Volver a la vista';
     }
     draw();
-  };
+  });
   if(location.search==='?cliente')document.body.append(view);
   window.benchState=()=>[yaw,pitch];
   `+marker);
@@ -85,8 +85,7 @@ async function check(browser,project,width,height){
       type,touchPoints:x?[{x,y:Math.round(height/2)}]:[]
     });
     await finger('touchStart',180);
-    for(const x of [165,150,135,120,110])await finger('touchMove',x);
-    await page.waitForTimeout(170);
+    await finger('touchMove',110);
     await finger('touchEnd');
     const dragged=await state();
     assert.notDeepEqual(dragged,rotated);
