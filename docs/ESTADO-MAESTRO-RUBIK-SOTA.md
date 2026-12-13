@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 07:05 CET
+
+[Arcilla y Jade en HTML local](https://github.com/Juanmaes83/floorplan-3d/commit/446835a76b57f6dd6314f3c283f6991179cf0e35) en codex/p12-recuperacion-1212, árbol 4d57abf9f027af956b39e0d5f98321456eef66ba. Corregida solo en laboratorio la escala de dos mapas sintéticos en OP-10, de 1800 × 360 a 900 × 450 mm. Blender verifica huellas, UV y geometría. El visor real carga las panorámicas y descarga HTML operativo sin red en 3/3 formatos. No hay importación general de texturas de usuario. PR #355–357 sin fallos observados.
+
+Siguiente ciclo. Verificar el mensaje de elección, cancelación y nombre accesible del divisor al cargar acabados propios y reabrir el HTML, con dobles de compartir o portapapeles sin enviar nada. Mantener el trabajo separado de las candidatas abiertas y preparar informe de las 08:00.
+
 ### Turno nocturno · 13/12/2026 · 06:33 CET
 
 [Inclinación PAN-02 por visibilidad real de suelo](https://github.com/Juanmaes83/floorplan-3d/commit/17fa659b32d853f66eef2cc238cdecc5ba201bd4) en codex/p12-recuperacion-1212, árbol 062527903d92fd1b0ac0e04eda80d990dffaa02d. Seis GLB en Blender sin rodaje, perfiles idénticos entre acabados, 9/9 encuadres y 9/9 activaciones con retorno. Solo banco de laboratorio, umbral calibrado en tres viviendas sintéticas. PR #355–357 sin fallos observados.
