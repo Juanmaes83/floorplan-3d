@@ -2,6 +2,8 @@
 
 12 de diciembre de 2026. Candidata de referencia [#351](https://github.com/Juanmaes83/floorplan-3d/pull/351), commit 9258f661f09ffe5fd14b19cfe1dd5daa65b28c9b y árbol e154d87abff3e44c6987a7b68dce8dca3859ff87. Laboratorio posterior e independiente, excluido de Vercel. No cambia el comportamiento de P12 ni P7.
 
+[Piloto posterior con JSON de proyecto, estancia y Villa Linde](PROYECTO-LOCAL.md) · 13/12/2026.
+
 ## Objetivo y prioridad
 
 Prioridad inmediata tras el transporte de materiales. Un interiorista podrá enseñar cómo cambia el suelo en el mismo salón sin mover al cliente de posición. El cliente podrá girar, comparar la veta junto a los muebles y revisar ambas opciones desde el móvil. Los siguientes cortes de madera procedural y mejora del render fijo no son necesarios para comprobar esa decisión.
