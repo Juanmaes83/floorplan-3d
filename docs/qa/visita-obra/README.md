@@ -1,4 +1,4 @@
-# Visita de obra · Radiadores e informe de medidas
+# Visita de obra · Notas por zona e informe de medidas
 
 **13 de diciembre de 2026 · Primer recorrido de SC-01 y SC-02 · Candidata en revisión.**
 
@@ -14,6 +14,31 @@ Un reformista puede volver de la visita con varias fichas de radiadores, comprob
 | Corrección y prueba de integridad | [f99232498dac6b2f157a5c04dc1358921bf40d04](https://github.com/Juanmaes83/floorplan-3d/commit/f99232498dac6b2f157a5c04dc1358921bf40d04) |
 | Árbol del código corregido | `5b25bdaaf7accbe0c44b596a9a4cbe6e48c910e2` |
 | Entorno acreditado aquí | Chromium, Firefox y WebKit locales con datos de prueba. [PR #359](https://github.com/Juanmaes83/floorplan-3d/pull/359) para la Preview y los resultados del último SHA. |
+
+## Notas de visita y conexiones
+
+**13 de diciembre · Ampliación de SC-01 y SC-02.** En Inicio → Reformas → Visita de obra, elegir «Añadir nota de voz o texto». También está disponible al crear un proyecto vacío. Se puede trabajar sin radiadores. Desde Analizar se vuelve a la misma visita. Se guarda una observación privada por responsable, fecha, planta y revisión. Una nota destacada aparece primero.
+
+| Situación | Acción | Comprobación |
+| --- | --- | --- |
+| Interior o exterior con plano | Elegir la estancia de la planta | Se guarda su identificador. Terraza y balcón proponen exterior. |
+| Patio, jardín o estancia a mano | Escribir la zona | Se indica que falta el vínculo. Aunque coincida el nombre, no se asigna geometría. |
+| Hablar o escribir | Grabar y detener, adjuntar audio o añadir texto | Escuchar antes de compartir. Sin permiso o grabador se conserva la alternativa de texto y archivo. Cerrar libera el micrófono. |
+| Enviar al colaborador | Compartir nota → seleccionar texto, audio o ambos y, opcionalmente, nombre de la zona | Revisar el contenido y abrir el selector del dispositivo. También se ofrece TXT, audio original o ZIP de los dos. Sin registro de recepción. |
+| Notas en una ficha de radiador | Guardar la ficha y compartir su nota desde la lista | Sin fotos, cotas ni responsable añadidos al envío. El PDF continúa excluyendo todas las notas y audios. |
+| Material board o Render | Abrir Datos y vistas del proyecto | Se elige la estancia vinculada si existe la vista. En 360° el profesional elige el acabado B. Falta de cámara se comunica en Render. No se envían notas a IA. |
+| Antes y después | Elegir una variante comparable en Historia del cambio | Sin original y variante se explica el requisito. El vínculo es de proyecto. |
+| Presupuestar | Consultar la visita para pedir oferta | Superficie medida, misma partida de pavimento y material, precio revisado y presupuesto guardado en EUR. Se muestra el neto con merma y sin IVA. No es el precio de reparar la incidencia. |
+| Evolución de obra | Entregar → P4 → Ver detalles → Consultar visita de obra | El vínculo aparece cuando hay visita local. Consultar no cambia el avance. Se distingue plan ausente, por revisar, vigente o sin verificar. |
+| Entregar | Catálogo → Informe de visita de obra | Si solo hay notas se abre su revisión. Si hay fichas, se ofrece ir a notas desde el informe. |
+
+**Evidencia de prueba en móvil simulado.** [Registrar](08-note.png) · [Zona sin vincular](09-context.png) · [Selección y cancelación](10-share.png). Las pruebas usan datos sintéticos, un WAV de prueba y una fuente de audio artificial. Nunca se escribe al cliente.
+
+**Reproducción.** Ejecutar los comandos de §8. La prueba de visita del código `1e96bc65` pasó en Chromium 10/10, Firefox 9/9 y WebKit 9/9. Las pruebas puras de visita pasaron 6/6 y Material board 9/9. El recorrido 3D con cámara real del proyecto se comprueba en Chromium. WebKit de Windows carece de MediaRecorder y comprueba la alternativa sin grabación. La prueba de compartir intercepta el selector, comprueba los datos y simula cancelación. Queda usar un móvil físico, escuchar el audio y confirmar con un destinatario de prueba autorizado. No consta una entrega externa.
+
+**Código y continuidad.** `e40be676` (árbol `1956972348492c0202b6a242458fb68891606178`) añade `js/site-visit-notes.js` y la colección opcional `notes` del registro local. `1e96bc65` (árbol `a7a68cd7952bad32acad3cf11c72f013b6e28bcf`) conecta los consumidores y reutiliza el cálculo de Presupuestar. Los cambios de revisión requieren volver a comprobar. Las notas no se copian al crear una variante. La voz original puede contener datos privados y metadatos. Descargar una selección no crea una copia restaurable de la visita.
+
+**Regresión precedente.** En `75bc5b28` fallaron la comprobación del aviso de borrado y el tiempo del caso G7-3b. `3ce8956` verifica la advertencia y usa el proyecto pequeño del mismo banco para la transición de Render a 2D. La regresión local de 24 archivos con el primer corte de notas pasó 140/140. Consultar la PR para el control conjunto más reciente.
 
 ## 1. Capacidad y límite
 
@@ -40,14 +65,14 @@ La unidad de trabajo es una visita local por proyecto y planta, con una ficha po
 
 ## 4. Visibilidad
 
-Función visible en la candidata. El único tipo admitido en este recorrido es radiador. No hay reconocimiento de fotos, creación de geometría, sugerencias de potencia, solicitudes de oferta automáticas ni comunicación con proveedores. Las imágenes de este directorio y el [PDF de dos páginas](visita-qa.pdf) son ensayos sintéticos y nunca se cargan como datos del usuario.
+Función visible en la candidata. Las notas se admiten para todo tipo de zona. Las fichas dimensionales y su PDF se limitan a radiadores. No hay reconocimiento de fotos, creación de geometría, sugerencias de potencia, solicitudes de oferta automáticas ni comunicación con proveedores. Las imágenes de este directorio y el [PDF de dos páginas](visita-qa.pdf) son ensayos sintéticos y nunca se cargan como datos del usuario.
 
 ## 5. Componentes y datos
 
 - `index.html` crea una entrada vacía en la colección mediante la importación existente. Guarda antes de cambiar de proyecto. El cambio de entrada cierra la ficha y al borrar una entrada se intenta limpiar su visita y sus adjuntos.
 - `js/site-visit-core.js` conserva la expresión decimal del profesional y la convierte a mm. Vacío, no aplicable, introducido y comprobado se distinguen. Cero, valores negativos y formatos ambiguos se rechazan. Las correcciones guardan valor anterior, responsable, fecha y motivo.
 - `js/site-visit-store.js` guarda por identificador de entrada y de planta en IndexedDB local. El registro y sus archivos se confirman juntos. Se comprueba la barrera A0 y se compara la versión anterior y la identidad de la primera ficha para evitar sobrescribir otra pestaña.
-- `js/site-visit-ui.js` compara la huella SHA-256 de `FloorPlanGuide.revision` al guardar y exportar. El nombre de la estancia es texto, con sugerencias del plano. Falta vincularlo a una entidad geométrica estable. Una etiqueta traducida no debe sustituir el valor original.
+- `js/site-visit-ui.js` compara la huella SHA-256 de `FloorPlanGuide.revision` al guardar y exportar. En las fichas de radiadores el nombre de la estancia es texto, con sugerencias del plano. Falta vincularlo a una entidad geométrica estable. Una etiqueta traducida no debe sustituir el valor original.
 - `js/site-visit-pdf.js` usa el codificador de PDF de mediciones. Incluye versión, ficha, referencia del plano, medidas y procedencia. Los alzados separados requieren ancho y alto comprobados. No se deduce la posición del radiador en el hueco.
 - `guide-core`, `guide-ui`, `professional-workspace-ui` y `perla-entregar-ui` comparten la misma visita. No hay una segunda copia en Presupuestar.
 
@@ -57,9 +82,9 @@ El diálogo conserva los controles visibles al desplazarse, deja sitio al Asiste
 
 ## 7. Condiciones de uso y privacidad
 
-Se necesita un origen seguro o localhost, almacenamiento local disponible y un navegador compatible. Una foto y un croquis en JPG, PNG o WebP y un audio compatible por radiador, hasta 10 MiB por archivo y 48 MiB de adjuntos por visita. El audio se adjunta como archivo. La versión anterior conserva las cotas y las referencias de origen, pero no archiva los binarios sustituidos.
+Se necesita un origen seguro o localhost, almacenamiento local disponible y un navegador compatible. Una foto y un croquis en JPG, PNG o WebP y un audio compatible por radiador, hasta 10 MiB por archivo y 48 MiB de adjuntos por visita. La ficha de radiador admite un archivo de audio y la nota independiente también permite grabar. La versión anterior conserva las cotas y las referencias de origen, pero no archiva los binarios sustituidos.
 
-Las imágenes del PDF requieren selección expresa en cada revisión y se vuelven a dibujar sin los metadatos de los archivos originales. Las notas internas y audios se excluyen. La copia incluye proyecto y responsable. Revisar también el contenido visible de las fotos. No hay sincronización, recuperación en otro equipo ni inclusión en el ZIP. Descargar el informe antes de borrar datos locales. El PDF no restaura el expediente editable. El borrado de la entrada y el de su almacenamiento auxiliar no son atómicos. Si falla la limpieza, se avisa.
+Las imágenes del PDF requieren selección expresa en cada revisión y se vuelven a dibujar sin los metadatos de los archivos originales. Las notas internas y audios se excluyen. La copia incluye proyecto y responsable. Revisar también el contenido visible de las fotos. No hay sincronización, recuperación en otro equipo ni inclusión en el ZIP. Descargar el informe y cada nota necesaria antes de borrar datos locales. El PDF no restaura el expediente editable. El borrado de la entrada y el de su almacenamiento auxiliar no son atómicos. Si falla la limpieza, se avisa.
 
 ## 8. Verificación reproducible
 
@@ -96,7 +121,7 @@ No fusionado. Sin activaciones externas, envío a clientes, gasto ni intervenci�
 ## Continuidad del plan de Reformas
 
 1. Completar la prueba de campo en móvil y acordar conservación y traslado seguro de los originales. Resolver el enlace estable entre la estancia y la revisión del proyecto sin perder fichas cuando se importe un plano.
-2. Diseño y Material board. Probar baño por zonas, con tres alternativas documentadas y comparación de dos opciones bajo el mismo encuadre. Mantener el origen del acabado y una revisión inmutable de la opción elegida.
+2. Diseño y Material board. Probar baño por zonas, cocina y exterior, con tres alternativas documentadas y comparación de dos opciones bajo el mismo encuadre. Mantener el origen del acabado y una revisión inmutable de la opción elegida.
 3. Presupuestar. Recibir ofertas reales con proveedor, fecha, unidad, alcance e impuestos. Someter la incorporación de cada partida al profesional. No sumar dos veces un componente incluido en otro.
 4. Decisión, compra, Evolución del proyecto y Entregar. Separar opción propuesta, elegida, comprada y ejecutada. Cada avance requiere su evidencia. Una imagen de diseño no acredita una compra ni la ejecución de obra.
 5. IA asistida al final, solo para proponer campos con referencia al documento, con revisión humana. El motor Blender continúa por su línea separada. Esta rama no modifica P12, P7 ni las propuestas RX.
