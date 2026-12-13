@@ -6,6 +6,13 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### 13/12/2026 · Integrada 360°, P7 y P12 lista para decidir. Piloto de proyecto separado
+
+- [PR #358](https://github.com/Juanmaes83/floorplan-3d/pull/358) en borrador, base master 523982e2271bfe07dae2879ae729b0651cd68a1a. SHA a6a547d4cf8cff12d7d5d7f1a367586256b40104 y árbol 208740ae407a1a873278318f18f41aaac261445f. Incluye #355, #356 y #357 más la corrección del visor 4347ce7 y prueba de cancelación. No integrar las tres ramas por duplicado.
+- [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49086620847) y los 50 flujos en verde. 35 automáticos y 15 manuales en la misma revisión. Se verificaron 145 trabajos correctos y un lanzador omitido por evento. Sin fallos históricos. Visor en Preview y sin red en tres tamaños. P12 de ejemplo recuperó el proceso vivo y P7 local reanudó el original de 12 251 221 bytes desde móvil. Detalle y huellas en la PR.
+- Rama codex/motor-proyecto-local-1213, SHA 0c7a88465475f4a277dc7368a76bbb977da33da7 y árbol f96b22cf1ac5918c012696e4cf4ccb842eea6327. [Reproducción y límites del piloto](https://github.com/Juanmaes83/floorplan-3d/blob/0c7a88465475f4a277dc7368a76bbb977da33da7/labs/salon360/PROYECTO-LOCAL.md). Fuera de #358 y de su CI. Cuatro casos locales de demostración, incluido Villa Linde B05. Blender, dos acabados, giro de 25 s, original 1440p, copia 720p y HTML sin conexión. Se verificaron doce archivos y doce combinaciones de pantalla. Los archivos de entrega quedan en local.
+- Siguiente decisión de Juanma sobre el SHA exacto de #358. Sin fusión ni producción. Para el piloto falta validar una planta de uso profesional autorizada y enlazar la selección, la generación y la entrega desde RUBIK. No habilitar servicios, gasto ni RX-1 a RX-4.
+
 ### Cierre nocturno · 13/12/2026 · 08:01 CET
 
 Master 523982e2 sin cambios. PR borrador #355 (06feca8a), #356 (976f5aff) y #357 (ac76d700) con 124, 38 y 38 comprobaciones correctas, respectivamente. En cada PR Vercel correcto y full-regression omitida. Sin fallos pendientes en los controles consultados. [Consolidation de #357](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49048810375) 30/30. Se corrigió la prueba de gestos. P12 recuperó el trabajo tras cerrar el servicio HTTP con Blender vivo en el ejemplo autorizado. Sigue pendiente el servicio general.
