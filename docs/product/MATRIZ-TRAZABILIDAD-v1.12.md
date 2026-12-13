@@ -198,7 +198,7 @@ Los seis descartes X-01 a X-06 siguen fuera del recuento, sin cambios (§5).
 |---|---|---|---|---|---|---|---|---|---|---|
 | VID-01 | Animación determinista | P | `PA` | [H] [#340](https://github.com/Juanmaes83/floorplan-3d/pull/340), `0cb5c683`: MP4 cinematográfico real, rótulos, capítulos y entrega B4. [#342](https://github.com/Juanmaes83/floorplan-3d/pull/342): acceso a Render por estancia desde el capítulo. | El recorrido Cinematográfico y Por paradas, y el MP4 4D, siguen sus contratos. Los MP4 de A‑06 tienen aprobación visual y su kit está en una [candidata propia](../ESTADO-MAESTRO-RUBIK-SOTA.md#cola-de-entrega-y-comprobaci%C3%B3n). | P1 | AMP: clip independiente por estancia y vídeo desde imágenes aprobadas | ENT-05 | Vídeo desde imágenes aprobadas | C |
 | PAN-01 | Panorama conceptual | N | `ND` | [I] `index.html` solo usa equirectangulares como entorno 3D | — | P8 | NUE + DC | IMG-03 | — | D |
-| PAN-02 | 360 del modelo 3D real | N | `ND` | [I] la escena 3D propia ya existe; no hay exportación cúbica ni equirectangular | — | P8 | AMP: capturar 6 caras desde la escena y componer. Sin IA ni coste por imagen | — | Panorama del modelo real, rotulado | C |
+| PAN-02 | 360 del modelo 3D real | N | `PA` | [E] [#358](https://github.com/Juanmaes83/floorplan-3d/pull/358) c2022843, vista de proyecto, dos acabados y entrega HTML en escritorio y móvil | Integrado en master. Motor Blender por proyecto en laboratorio separado. | P8 | Validar entrega de proyecto profesional | — | Panorama del modelo real, rotulado | C |
 | VID-02 | Vídeo generativo | N | `ND` | — | — | P8 | NUE + DC | Presupuesto por segundo | — | D |
 
 ### I · Editor y experiencia 3D

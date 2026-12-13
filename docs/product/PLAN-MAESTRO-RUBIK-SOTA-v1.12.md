@@ -299,6 +299,8 @@ flowchart LR
 
 ### 6.3 Cortes propuestos
 
+> 13/12/2026 · [PR #358](https://github.com/Juanmaes83/floorplan-3d/pull/358) fusionada por autorización de Juanma en master c2022843125b214342ed2de804e12cfa228970d1. Árbol 208740ae407a1a873278318f18f41aaac261445f idéntico al de a6a547d4. Sin promoción a producción. P7 y P12 continúan como pilotos. Ver el Documento Maestro en docs/ESTADO-MAESTRO-RUBIK-SOTA.md.
+
 **Continuidad del MVP.** Consulta el [estado y el reparto actuales del Documento Maestro](../ESTADO-MAESTRO-RUBIK-SOTA.md#reparto-inmediato-entre-claude-code-y-codex). La siguiente aceptación del piloto requiere una sola candidata, las prestaciones acordadas y el examen de cinco proyectos.
 
 **Consolidación histórica del 19/11/2026.** P0 H-1 (#270) y OP-02 (#266) integrados. Consultar el [estado maestro](ESTADO-MAESTRO-RUBIK-SOTA.md) y la [matriz de trazabilidad](MATRIZ-TRAZABILIDAD-v1.12.md) para el SHA y la evidencia. Orden restante: #268 → #269 → #271 → #272. A0 (#273) depende del contrato #272 y de F0.2b #269 sobre la base consolidada con P0. La etapa 1 de F0.2c (#274) se acredita después de A0. La migración real y la activación global siguen sujetas a autorización específica.

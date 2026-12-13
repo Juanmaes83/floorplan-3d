@@ -77,6 +77,8 @@
 
 ## A. Estado de la versión publicada
 
+> 13/12/2026 · [PR #358](https://github.com/Juanmaes83/floorplan-3d/pull/358) fusionada por autorización de Juanma en master c2022843125b214342ed2de804e12cfa228970d1. Árbol 208740ae407a1a873278318f18f41aaac261445f idéntico al de a6a547d4. Sin promoción a producción. P7 y P12 continúan como pilotos. Ver el Documento Maestro en docs/ESTADO-MAESTRO-RUBIK-SOTA.md.
+
 | Elemento | Valor |
 |---|---|
 | `master` | `8525025a1470d48d52d8e365070e5a0acf116134`; evidencias funcionales conservan sus SHA originales |

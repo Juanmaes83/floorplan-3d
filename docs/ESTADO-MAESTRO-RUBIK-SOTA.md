@@ -6,6 +6,12 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### 13/12/2026 · Fusión completada y conexión del editor con Blender
+
+[PR #358](https://github.com/Juanmaes83/floorplan-3d/pull/358) fusionada por autorización de Juanma en master c2022843125b214342ed2de804e12cfa228970d1. Árbol 208740ae407a1a873278318f18f41aaac261445f idéntico al de a6a547d4. Sin promoción a producción. 50 flujos de la candidata en verde. #355, #356 y #357 quedan incluidos.
+
+[Laboratorio del editor](https://github.com/Juanmaes83/floorplan-3d/blob/85c442c3ee3fcc1454a8caf8bb8584dc96facbd5/labs/salon360/PROYECTO-LOCAL.md) en codex/motor-proyecto-local-1213, SHA 85c442c3ee3fcc1454a8caf8bb8584dc96facbd5. Material board y Render abren el mismo servicio local supervisado para una revisión fijada. Mantener separado de master. Falta validar con un proyecto profesional autorizado y conectar P7 dentro de la plataforma.
+
 ### 13/12/2026 · Integrada 360°, P7 y P12 lista para decidir. Piloto de proyecto separado
 
 - [PR #358](https://github.com/Juanmaes83/floorplan-3d/pull/358) en borrador, base master 523982e2271bfe07dae2879ae729b0651cd68a1a. SHA a6a547d4cf8cff12d7d5d7f1a367586256b40104 y árbol 208740ae407a1a873278318f18f41aaac261445f. Incluye #355, #356 y #357 más la corrección del visor 4347ce7 y prueba de cancelación. No integrar las tres ramas por duplicado.
