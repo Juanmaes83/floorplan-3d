@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acabados procedurales · laboratorio</title>
+<style>
+  :root { --ink: #1f1d1a; --muted: #6b655d; --line: #ddd6cc; --accent: #1f5f57; --warn: #8a4b0f; --bg: #faf7f2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 0 8px; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  .note { border: 1px solid #e6c99b; background: #fdf3e2; color: var(--warn); padding: 8px 12px; border-radius: 8px; margin: 0 0 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+  button, select { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  button { cursor: pointer; } button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(370px,100%), 1fr)); gap: 16px; }
+  figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .marco { background: #eee; border-radius: 6px; aspect-ratio: 16 / 9; overflow: hidden; }
+  .marco.cuadro { aspect-ratio: 1; }
+  .marco img, .marco canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .marco img:not([src]) { display: none; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; margin: 12px 0 0; }
+  dt { color: var(--muted); } dd { margin: 0; }
+  @media(max-width:600px){dl{grid-template-columns:1fr}dd{overflow-wrap:anywhere;margin-bottom:6px}select,button{min-height:44px}}
+</style>
+<script type="importmap">{"imports":{"three":"../../vendor/three/build/three.module.js"}}</script>
+</head>
+<body>
+<main>
+  <h1>Acabados procedurales · laboratorio</h1>
+  <p class="lead">Compara un acabado del catálogo tal como se ve hoy (solo color) con una receta generada con FastNoise Lite (color, relieve y rugosidad), con el mismo suelo, la misma cámara y la misma luz rasante.</p>
+  <p class="note">RUBIK · Ensayo visual. La receta simula otro acabado a partir del color medio. No reproduce un producto comercial ni modifica el proyecto.</p>
+  <div class="row">
+    <label for="familia">Acabado</label>
+    <select id="familia"></select>
+    <button id="comparar" class="primary" disabled>Comparar</button>
+    <span id="estado" role="status" aria-live="polite">Cargando…</span>
+  </div>
+  <div class="grid">
+    <figure><div class="marco"><img id="imgHoy" alt="Acabado del catálogo, solo color"></div><figcaption>Catálogo hoy: solo color</figcaption></figure>
+    <figure><div class="marco"><img id="imgMixto" alt="Catálogo con microrelieve simulado"></div><figcaption>Catálogo original · relieve y rugosidad simulados</figcaption></figure>
+    <figure><div class="marco"><img id="imgPlano" alt="Receta sin relieve"></div><figcaption>Receta · solo color</figcaption></figure>
+    <figure><div class="marco"><img id="imgRuido" alt="Receta FastNoise con relieve y rugosidad"></div><figcaption>Receta FastNoise: color, relieve y rugosidad</figcaption></figure>
+  </div>
+  <h2>Repetición de la baldosa (2 × 2)</h2>
+  <div class="grid">
+    <figure><div class="marco cuadro"><canvas id="sinMezcla" width="256" height="256"></canvas></div><figcaption id="capSin">Ruido tal cual, sin hacerlo periódico</figcaption></figure>
+    <figure><div class="marco cuadro"><canvas id="conMezcla" width="256" height="256"></canvas></div><figcaption id="capCon">Ruido periódico del laboratorio</figcaption></figure>
+  </div>
+  <dl id="datos"></dl>
+</main>
+<script type="module">
+import * as Banco from './banco.mjs';
+import { bakeNoise } from './recetas-ruido.mjs';
+const $ = s => document.querySelector(s), state = { last: null, busy: false };
+for (const f of Banco.FAMILIES) $('#familia').add(new Option(Banco.LABELS[f], f));
+function tiled(canvas, bake) {
+  const s = bake.size, half = canvas.width / 2, src = new ImageData(new Uint8ClampedArray(bake.color.buffer.slice(0)), s, s), tmp = new OffscreenCanvas(s, s);
+  tmp.getContext('2d').putImageData(src, 0, 0); const g = canvas.getContext('2d');
+  for (const x of [0, half]) for (const y of [0, half]) g.drawImage(tmp, x, y, half, half);
+}
+async function compare(family = $('#familia').value) {
+  if (state.busy) return null; state.busy = true; $('#comparar').disabled = true; $('#estado').textContent = 'Generando…';
+  let bench;
+  try {
+    bench = Banco.createBench();
+    const r = await bench.compare(family);
+    $('#imgMixto').src = r.images.hybrid; $('#imgPlano').src = r.images.flat; $('#imgHoy').src = r.images.today; $('#imgRuido').src = r.images.noise;
+    const raw = bakeNoise(family, r.mean, undefined, { size: 256, seamless: false }), per = bakeNoise(family, r.mean, undefined, { size: 256 });
+    tiled($('#sinMezcla'), raw); tiled($('#conMezcla'), per);
+    const jump = b => { const L = new Float32Array(b.size * b.size); for (let i = 0; i < L.length; i++) L[i] = (b.color[i * 4] + b.color[i * 4 + 1] + b.color[i * 4 + 2]) / 3; return Banco.seamStats(L, b.size); };
+    const sj = jump(raw), pj = jump(per);
+    $('#capSin').textContent = `Sin ajuste · salto del borde / media interior (${sj.ratio.toFixed(1)})`;
+    $('#capCon').textContent = `Ruido periódico · salto del borde / media interior (${pj.ratio.toFixed(1)})`;
+    const rows = [['Normal a 8 bits', r.peak<=.5?'Relieve bajo el umbral de cuantización':'Variación detectable'], ['Motor', Banco.ENGINE], ['Acabado del catálogo', r.catalogId], ['Generación', `${r.bakeMs} ms · ${r.size} px`], ['Mapas estimados', `${(r.gpuBytes / 1048576).toFixed(1)} MiB (color, normal, rugosidad)`],
+      ['Salto en el borde (1 = como el interior)', `color ${r.seam.color.ratio.toFixed(2)} · relieve ${r.seam.height.ratio.toFixed(2)}`], ['Respuesta a la luz', `hoy ${r.relief.today.toFixed(1)} · receta ${r.relief.noise.toFixed(1)}`]];
+    $('#datos').replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; return [dt, dd]; }));
+    $('#estado').textContent = 'Listo.'; state.last = r; return r;
+  } catch (e) { $('#estado').textContent = 'No se pudo generar: ' + e.message; throw e; }
+  finally { state.memory = bench?.dispose(); state.busy = false; $('#comparar').disabled = false; }
+}
+$('#comparar').onclick = () => compare().catch(() => {});
+window.RuidoLab = { Banco, compare, state };
+$('#comparar').disabled = false; $('#estado').textContent = 'Elige un acabado y pulsa «Comparar».';
+document.documentElement.dataset.labReady = 'true';
+</script>
+</body>
+</html>
