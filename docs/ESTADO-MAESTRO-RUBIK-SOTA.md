@@ -6,6 +6,14 @@
 
 **Corte del 9 de diciembre.** Para el acceso efectivo en la Preview de revisión y el estado de #344 y #345, consultar la [auditoría de visibilidad en Entregar](#auditoría-de-visibilidad-en-entregar). Las tablas de integración del 5 de diciembre conservan el estado de su fecha.
 
+### Turno nocturno · 13/12/2026 · 03:03 CET
+
+[PR #357](https://github.com/Juanmaes83/floorplan-3d/pull/357) en ac76d700 tiene 7/7 flujos correctos y [Consolidation](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49048810375) 30/30 trabajos correctos. #355 y #356 sin fallos. Ninguna fusión ni activación.
+
+[Prueba del salón amueblado](https://github.com/Juanmaes83/floorplan-3d/commit/48b6e57845c4a1e9cad2b832d03f146fde7b167f) en codex/p12-recuperacion-1212, árbol 46659d58df6f18888331870ddcc898944ad5b5cd sobre d953a726. Blender 5.2.1 identifica suelo y techo por rol aunque compartan id. Misma cámara, UV y texturas incrustadas distintas en la pareja aprobada. 346/360 rayos horizontales encontraron geometría, a 0,833 m como mínimo. Los 14 restantes requieren revisión de huecos y encuadre. Procedimiento en labs/salon360/README.md. Este banco no está en la CI de #357.
+
+Siguiente ciclo preparar dos proyectos amueblados sintéticos distintos mediante la exportación de RUBIK. Revisar visualmente panoramas y aberturas antes de rodar. No repetir CI de la candidata ya verificada. Mantener el servicio limitado al ejemplo autorizado. RX-1 a RX-4 pendientes de decisión.
+
 ### Turno nocturno · 13/12/2026 · 02:32 CET
 
 [Cámara automática en laboratorio](https://github.com/Juanmaes83/floorplan-3d/commit/d953a726e80d3d047fefeb41933cd6a3e98edc04) · codex/p12-recuperacion-1212, árbol 49e5b6c59ee91ef2538f6505f189fe730a664b5c sobre e7893aee. En los cuatro GLB de prueba, Blender recuperó los centros, evitó la mesa y conservó la misma posición entre acabados. Se comprobó la altura al elevar el suelo 3 m. Rechazó suelo inexistente, ocupación completa y obstáculo superior. Solo geometría sintética. Límites y reproducción en labs/salon360/README.md. Sin cambios en la cámara del servicio ni acceso a archivos ajenos.
