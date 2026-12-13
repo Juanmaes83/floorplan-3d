@@ -86,7 +86,23 @@ test('360 · panorámicas propias, entrega autónoma y respuesta vinculada',{tim
  t.after(()=>fs.rm(filename,{force:true}));
  await q.goto(require('node:url').pathToFileURL(filename).href);
  await q.waitForSelector('body[data-ready=ok]');
+ assert.equal(await q.getByRole('slider',{name:'Porcentaje de Natural',exact:true}).count(),1);
+ await q.getByText('Natural',{exact:true}).click();
+ await q.evaluate(()=>{
+  Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
+  Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}});
+ });
+ await q.click('#reply');
+ await q.locator('#help').filter({hasText:'Elección copiada'}).waitFor();
+ assert.match(await q.evaluate(()=>window.copied),/Prefiero Natural/);
  await q.getByText('Oscuro',{exact:true}).click();
+ assert.doesNotMatch(await q.locator('#help').textContent(),/copiada/);
+ assert.equal(await q.locator('#answer').inputValue(),'');
+ await q.setViewportSize({width:844,height:390});
+ await q.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async()=>{throw new DOMException('Cancel','AbortError')}}));
+ await q.click('#reply');
+ await q.locator('#help').filter({hasText:'Envío cancelado'}).waitFor();
+ assert.match(await q.locator('#answer').inputValue(),/Prefiero Oscuro/);
  await q.evaluate(()=>Object.defineProperty(navigator,'share',{value:async data=>window.choice=data.text}));
  await q.click('#reply');
  const reply=await q.evaluate(()=>window.choice);
