@@ -38,6 +38,7 @@
   <div class="row">
     <label for="familia">Acabado</label>
     <select id="familia"></select>
+    <label><input id="detalle" type="checkbox"> Vista de detalle</label>
     <button id="comparar" class="primary" disabled>Comparar</button>
     <span id="estado" role="status" aria-live="polite">Cargando…</span>
   </div>
@@ -69,7 +70,7 @@ async function compare(family = $('#familia').value) {
   let bench;
   try {
     bench = Banco.createBench();
-    const r = await bench.compare(family);
+    const r = await bench.compare(family,{detail:$('#detalle').checked});
     $('#imgMixto').src = r.images.hybrid; $('#imgPlano').src = r.images.flat; $('#imgHoy').src = r.images.today; $('#imgRuido').src = r.images.noise;
     const raw = bakeNoise(family, r.mean, undefined, { size: 256, seamless: false }), per = bakeNoise(family, r.mean, undefined, { size: 256 });
     tiled($('#sinMezcla'), raw); tiled($('#conMezcla'), per);
@@ -77,7 +78,7 @@ async function compare(family = $('#familia').value) {
     const sj = jump(raw), pj = jump(per);
     $('#capSin').textContent = `Sin ajuste · salto del borde / media interior (${sj.ratio.toFixed(1)})`;
     $('#capCon').textContent = `Ruido periódico · salto del borde / media interior (${pj.ratio.toFixed(1)})`;
-    const rows = [['Normal a 8 bits', r.peak<=.5?'Relieve bajo el umbral de cuantización':'Variación detectable'], ['Motor', Banco.ENGINE], ['Acabado del catálogo', r.catalogId], ['Generación', `${r.bakeMs} ms · ${r.size} px`], ['Mapas estimados', `${(r.gpuBytes / 1048576).toFixed(1)} MiB (color, normal, rugosidad)`],
+    const rows = [['Cambio medio RGB · normal (0–255)',r.normalDelta.toFixed(3)],['Cambio medio RGB · rugosidad (0–255)',r.roughnessDelta.toFixed(3)],['Normal a 8 bits', r.peak<=.5?'Relieve bajo el umbral de cuantización':'Variación detectable'], ['Motor', Banco.ENGINE], ['Acabado del catálogo', r.catalogId], ['Generación', `${r.bakeMs} ms · ${r.size} px`], ['Mapas estimados', `${(r.gpuBytes / 1048576).toFixed(1)} MiB (color, normal, rugosidad)`],
       ['Salto en el borde (1 = como el interior)', `color ${r.seam.color.ratio.toFixed(2)} · relieve ${r.seam.height.ratio.toFixed(2)}`], ['Respuesta a la luz', `hoy ${r.relief.today.toFixed(1)} · receta ${r.relief.noise.toFixed(1)}`]];
     $('#datos').replaceChildren(...rows.flatMap(([k, v]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = k; dd.textContent = v; return [dt, dd]; }));
     $('#estado').textContent = 'Listo.'; state.last = r; return r;

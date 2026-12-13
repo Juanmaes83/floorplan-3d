@@ -16,18 +16,20 @@ server.listen(0,'127.0.0.1',async()=>{
  await p.waitForSelector('html[data-lab-ready]',{timeout:8000});
  for(const width of [1280,390]){
   await p.setViewportSize({width,height:860});
-  for(const family of ['terrazzo','granite','marble','slate']){
+  for(const detail of [false,true])for(const family of ['terrazzo','granite','marble','slate']){
+   await p.locator('#detalle').setChecked(detail);
    await p.selectOption('#familia',family);
    await p.click('#comparar');
    await p.waitForFunction(f=>!RuidoLab.state.busy&&RuidoLab.state.last?.family===f,family,{timeout:10000});
    const r=await p.evaluate(async()=>{
     await Promise.all([...document.images].map(i=>i.decode()));
-    const {memory,last:{images,bakeMs,relief,gpuBytes}}=RuidoLab.state;
-    return {memory,bakeMs,relief,gpuBytes,distinct:new Set(Object.values(images)).size,overflow:document.documentElement.scrollWidth>innerWidth};
+    const {memory,last:{normalDelta,roughnessDelta,detail,images,bakeMs,relief,gpuBytes}}=RuidoLab.state;
+    return {normalDelta,roughnessDelta,detail,memory,bakeMs,relief,gpuBytes,distinct:new Set(Object.values(images)).size,overflow:document.documentElement.scrollWidth>innerWidth};
    });
    console.log(width,family,JSON.stringify(r));
+   assert.equal(r.detail,detail);assert.ok(r.normalDelta>=0&&r.roughnessDelta>0);
    assert.equal(r.distinct,4); assert.equal(r.overflow,false);assert.equal(r.memory.textures,0);assert.ok(r.relief.noise>r.relief.today);assert.ok(r.gpuBytes<=4194304);
-   if(process.env.LAB_OUT)await p.screenshot({path:path.join(process.env.LAB_OUT,family+'-'+width+'.png'),fullPage:true});
+   if(process.env.LAB_OUT)await p.screenshot({path:path.join(process.env.LAB_OUT,family+'-'+width+(detail?'-detail':'')+'.png'),fullPage:true});
   }
  }
  assert.deepEqual(errors,[]);

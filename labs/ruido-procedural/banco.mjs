@@ -51,7 +51,9 @@ export function createBench({ width = 480, height = 270 } = {}) {
     let s = 0, ss = 0, lo = 1, hi = 0; const n = map.length / 4; for (let i = 0; i < map.length; i += 4) { const v = map[i + 1] / 255; s += v; ss += v * v; lo = Math.min(lo, v); hi = Math.max(hi, v); }
     const mean = s / n; return { today, mean, std: Math.sqrt(Math.max(0, ss / n - mean * mean)), min: lo, max: hi };
   }
-  async function compare(family, { size = 512 } = {}) {
+  async function compare(family, { size = 512, detail = false } = {}) {
+    camera.position.set(0,detail ? .24:1.25,detail ? .32:1.35);
+    camera.lookAt(0,0,detail?0:-.35);
     const { entry, bitmap, mean } = await catalogMap(family), repeat = entry.repeatMm;
     const base = new THREE.Texture(bitmap); base.wrapS = base.wrapT = THREE.RepeatWrapping; base.repeat.set(1000 / repeat.x, 1000 / repeat.y);
     base.colorSpace = THREE.SRGBColorSpace; base.anisotropy = 4; base.needsUpdate = true;
@@ -66,9 +68,18 @@ export function createBench({ width = 480, height = 270 } = {}) {
       // Respuesta al relieve SIN el color (blanco): así solo cuentan normal y rugosidad, no el dibujo del mapa de color.
       const bare = m => { const keep = m.map; m.map = null; m.color.set('#d9d4cc'); m.needsUpdate = true; const a = shot(m, 35).px, b = shot(m, -55).px; m.map = keep; m.color.set('#ffffff'); m.needsUpdate = true; return relief(a, b); };
       const reliefToday = bare(today), reliefNoise = bare(noise);
+      // Same albedo and roughness for each pair. The sole variable is the normal map.
+      hybrid.normalMap=null;hybrid.needsUpdate=true;
+      const smooth=shot(hybrid,35).px;
+      const delta=(a,b)=>{
+        let total=0;
+        for(let i=0;i<a.length;i+=4)for(let k=0;k<3;k++)total+=Math.abs(a[i+k]-b[i+k]);
+        return total/(width*height*3);
+      };
+      const normalDelta=delta(h1.px,smooth),roughnessDelta=delta(smooth,t1.px);
       const lum = new Float32Array(bake.size * bake.size); for (let i = 0; i < lum.length; i++) lum[i] = (bake.color[i * 4] + bake.color[i * 4 + 1] + bake.color[i * 4 + 2]) / 3;
       const peak=bake.normal.reduce((m,v,i)=>i%4<2?Math.max(m,Math.abs(v-127.5)):m,0);
-      return { peak, family, label: LABELS[family], catalogId: entry.id, mean: mean.map(Math.round), size: bake.size, bakeMs: Math.round(bake.ms),
+      return { detail, normalDelta, roughnessDelta, peak, family, label: LABELS[family], catalogId: entry.id, mean: mean.map(Math.round), size: bake.size, bakeMs: Math.round(bake.ms),
         gpuBytes: 4 * (4 * bake.size * bake.size - 1), seam: { color: seamStats(lum, bake.size), height: seamStats(bake.height, bake.size) },
         relief: { today: reliefToday, noise: reliefNoise }, roughness: roughStats(bake.roughness, entry.roughness), images: { hybrid: h1.dataURL, flat: f1.dataURL, today: t1.dataURL, noise: n1.dataURL } };
     } finally { bitmap.close(); for (const r of res) { r.dispose(); owned.delete(r); } mesh.material = null; }

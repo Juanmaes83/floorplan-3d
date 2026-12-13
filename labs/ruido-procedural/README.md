@@ -30,3 +30,16 @@ Banco corregido a cuatro repeticiones de un metro en cuatro metros de suelo. Mis
 5. Cada consumidor requiere evidencia visual favorable, regresión y salida segura al original. Pendientes acercamientos A/B, validación de producto y pruebas en dispositivos físicos. Continuar en paralelo a #366 y #362 sin tocar sus ramas desde este laboratorio.
 
 CI · El ensayo materiales pasó en f0fa7444. El inventario global rechazó el flujo porque faltaba workflow_dispatch. Se habilita la ejecución manual para incluir el banco en las rondas completas.
+
+## Vista de detalle y separación de efectos
+
+13/12 · Activar «Vista de detalle» para acercar la cámara, sin cambiar UV, luz ni texturas. Se compara el color original con rugosidad uniforme y con mapa de rugosidad. Sobre este último resultado se activa la normal. La diferencia absoluta media RGB (0–255) separa los efectos para esta vista. No mide la calidad percibida. [Pizarra en detalle](slate-1280-detail.png).
+
+| Receta | Normal | Rugosidad |
+|---|---:|---:|
+| Terrazo | 0,256 | 3,036 |
+| Granito | 0,107 | 2,538 |
+| Mármol | 0,208 | 1,507 |
+| Pizarra | 0,373 | 0,945 |
+
+16 comparaciones de navegador con cuatro familias, dos distancias y dos anchos de ventana. En estas muestras la rugosidad cambia más la imagen que la normal. En granito y mármol la señal de la normal está al nivel del redondeo. La pizarra sigue oscura en esta luz. Mantener el catálogo original. Antes de integrar, contrastar contra muestra real y aislar juntas, medir GPU móvil y memoria acumulada.
