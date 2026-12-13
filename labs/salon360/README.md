@@ -204,3 +204,22 @@ El ensayo parte del ejemplo contractual y prepara dos proyectos de laboratorio c
 - [Compacta en escritorio](furnished-qa/prj_compact-1280.png), [compacta vertical](furnished-qa/prj_compact-390.png) y [amplia horizontal](furnished-qa/prj_wide-844.png). Se aprecia el sofá continuo en la unión. A este ángulo concreto en vertical casi no se ve el pavimento, lo que limita la comparación.
 
 [V] Capturas de control de baja resolución, sin dispositivo físico. Pendiente comprobar la vista inicial y elegir una inclinación que deje suficiente suelo visible sobre los controles al comparar en vertical. Los datos de puerta de la prueba corresponden solo a estos dos modelos.
+
+### Encuadrar los dos acabados · 13/12/2026
+
+Ejecutar `node labs/salon360/check_framing.cjs` con Playwright y Chrome como en la prueba de costura. Para guardar seis capturas, asignar una carpeta nueva a `P12_FRAMING_SHOTS`. El banco sustituye solo las dos imágenes en memoria, en el visor local de cliente. No cambia la aplicación.
+
+En cada mitad de la comparación al 50 % medimos qué porcentaje de píxeles cambia al alternar roble y nogal con la cámara fija. Contamos diferencias RGB absolutas sumadas ≥ 60 entre cabecera y pie, excluyendo el centro. Es una aproximación que incluye luz indirecta. La tabla indica la mitad con menos cambio, en %. Móvil emulado en Chrome.
+
+| Salón y ancho | Inicio libre | Inclinado | Sofá | Sofá inclinado | Proyecto aprox. | Propuesta |
+|---|---:|---:|---:|---:|---:|---:|
+| Compacto 1280 | 0 | 30,71 | 0,89 | 34,43 | 20,97 | 30,14 |
+| Compacto 390 | 0 | 39,92 | 0 | 33,25 | 30,93 | 47,25 |
+| Compacto 844 | 0 | 22,22 | 0,76 | 32,43 | 15,41 | 24,81 |
+| Amplio 1280 | 0,91 | 4,14 | 3,22 | 37,35 | 26,40 | 36,49 |
+| Amplio 390 | 3,13 | 17,62 | 16,90 | 56,27 | 64,17 | 82,18 |
+| Amplio 844 | 0,81 | 1,45 | 1,56 | 33,20 | 21,39 | 30,19 |
+
+El inicio libre (1,75 / −0,36 rad) deja un lado casi sin contraste. Inclinarlo 0,5 rad no basta en el amplio. El proyecto integrado ya tiene otra orientación (−1,42 / −0,67). La aproximamos con f297 y tres pulsaciones hacia abajo. Dos pulsaciones más (−0,86) mejoran el mínimo en los seis casos. Solo en estas muestras exigimos superar el 20 % a ambos lados en esa postura y frente al sofá inclinado (f133). Pasaron 6/6 encuadres y 6/6 regresiones de costura. Revisadas [vertical](furnished-qa/framing-prj_compact-390.png) y [horizontal](furnished-qa/framing-prj_wide-844.png).
+
+Siguiente prueba en laboratorio. Ofrecer «Ver suelo» con retorno a la vista anterior. Evitar reorientar al cambiar de acabado o durante un gesto o película. No generalizar estos ángulos a cualquier vivienda.
