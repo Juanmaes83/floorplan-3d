@@ -1,0 +1,56 @@
+{
+ "url": "https://tiles.mattrothenberg.com/#tile=terrazzo&metal=chrome&light=0.00&view=niche",
+ "info": {
+  "title": "Shower configurator",
+  "text": "Niche and trim\nValve and hand shower\nFloor and drain\nBack to the shower\nTile\n\n600 × 600 mm, honed, matte\n\nTerracotta\nSage\nOchre\nTerrazzo\nMetal\n\nFixtures, trim and drain\n\nBrushed brass\nMatte black\nPolished chrome\nLight\n\nClose-ups use morning light\n\nMorning\nLate afternoon\nNight\nDetails\nNiche and trim\nEdge profile\nPolished chrome, 10 mm\nOpening\n600 × 300 mm\nGrout\nCream, 2 mm\nValve and hand shower\nFinish\nPolished chrome\nValve\nThermostatic, concealed\nSlide rail\n900 mm\nFloor and drain\nMosaic\n50 × 50 mm\nGrout\nCream, 2 mm\nDrain\nLinear, 800 mm, polished chrome",
+  "buttons": [
+   "Niche and trim",
+   "Valve and hand shower",
+   "Floor and drain",
+   "Back to the shower",
+   "Terracotta",
+   "Sage",
+   "Ochre",
+   "Terrazzo",
+   "Brushed brass",
+   "Matte black",
+   "Polished chrome",
+   "0",
+   "Morning",
+   "Late afternoon",
+   "Night",
+   "Niche and trim",
+   "Valve and hand shower",
+   "Floor and drain"
+  ],
+  "canvases": [],
+  "three": null,
+  "meta": [
+   "viewport=width=device-width, initial-scale=1",
+   "description=Four tiles, three metals and a light slider, built from 72 generated photographs of one shower.",
+   "og:title=Shower configurator",
+   "og:description=Four tiles, three metals and a light slider, built from 72 generated photographs of one shower.",
+   "og:type=website",
+   "og:url=https://tiles.mattrothenberg.com/",
+   "og:image=https://tiles.mattrothenberg.com/og.jpg",
+   "og:image:width=1200",
+   "og:image:height=630",
+   "twitter:card=summary_large_image",
+   "twitter:image=https://tiles.mattrothenberg.com/og.jpg"
+  ]
+ },
+ "hosts": {
+  "tiles.mattrothenberg.com": 79,
+  "static.cloudflareinsights.com": 1
+ },
+ "failed": [
+  "static.cloudflareinsights.com net::ERR_TUNNEL_CONNECTION_FAILED"
+ ],
+ "scripts": [
+  "https://tiles.mattrothenberg.com/chunk-m7n9tw9f.js",
+  "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+  "https://tiles.mattrothenberg.com/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a690e90bef4baf01",
+  "https://tiles.mattrothenberg.com/cdn-cgi/challenge-platform/h/b/scripts/jsd/9bc446e81c12/main.js?ray=a690e90bef4baf01"
+ ],
+ "errors": []
+}

@@ -1,0 +1,119 @@
+{
+ "log": [
+  "still loading after 150s",
+  {
+   "text": "DECORDIVA\nLoading...\nTap or choose below to customize.\nBlinder\nBox Shelf\nCeiling\nCounter Back Wall\nBottom Counter\nTop Bottom\nWall Strips\nDoor\nDoor Frame\nLeft Floor\nRight Floor\nFloor Seprator\nFloor Shower Grip\nDoor Handle\nPartition Frame\nToilet Back Wall\nTowels\nBack Wall\nLeft Wall\nRight Wall\nDecordiva\nloading...\nUndo design change\nRedo design change\nReset design\nCopy share link\nReset camera\nDownload screenshot",
+   "buttons": [
+    "Blinder",
+    "Box Shelf",
+    "Ceiling",
+    "Counter Back Wall",
+    "Bottom Counter",
+    "Top Bottom",
+    "Wall Strips",
+    "Door",
+    "Door Frame",
+    "Left Floor",
+    "Right Floor",
+    "Floor Seprator",
+    "Floor Shower Grip",
+    "Door Handle",
+    "Partition Frame",
+    "Toilet Back Wall",
+    "Towels",
+    "Back Wall",
+    "Left Wall",
+    "Right Wall",
+    "Back to mesh list",
+    "Undo design change",
+    "Redo design change",
+    "Reset design",
+    "Copy share link",
+    "Reset camera",
+    "Download screenshot",
+    "Show mesh list"
+   ]
+  },
+  "visible buttons [\"Blinder\",\"Box Shelf\",\"Ceiling\",\"Counter Back Wall\",\"Bottom Counter\",\"Top Bottom\",\"Wall Strips\",\"Door\",\"Door Frame\",\"Left Floor\",\"Right Floor\",\"Floor Seprator\",\"Floor Shower Grip\",\"Door Handle\",\"Partition Frame\",\"Toilet Back Wall\",\"Towels\",\"Back Wall\",\"Left Wall\",\"Right Wall\"]",
+  "item err locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'B",
+  "item err locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'B",
+  "item err locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'C"
+ ],
+ "assets": [
+  [
+   "fetch",
+   0,
+   "https://decordiva.itssudhir.com/replaceable.glb"
+  ],
+  [
+   "fetch",
+   0,
+   "https://decordiva.itssudhir.com/wall.glb"
+  ],
+  [
+   "fetch",
+   544880,
+   "blob:https://decordiva.itssudhir.com/6646c6da-ff2f-46ed-98b3-4e2130cec51d"
+  ],
+  [
+   "fetch",
+   470680,
+   "blob:https://decordiva.itssudhir.com/c3c945cd-b638-4465-8ad9-9109402c16da"
+  ],
+  [
+   "fetch",
+   88486,
+   "https://www.gstatic.com/draco/versioned/decoders/1.5.5/draco_decoder.wasm"
+  ],
+  [
+   "fetch",
+   0,
+   "https://decordiva.itssudhir.com/assets.glb"
+  ],
+  [
+   "fetch",
+   0,
+   "https://decordiva.itssudhir.com/default1.hdr"
+  ],
+  [
+   "fetch",
+   0,
+   "https://decordiva.itssudhir.com/wall.glb"
+  ],
+  [
+   "fetch",
+   470680,
+   "blob:https://decordiva.itssudhir.com/52897028-2f9f-4386-820c-054d58f13ea5"
+  ],
+  [
+   "image",
+   566748,
+   "https://decordiva.itssudhir.com/lightMap.jpg"
+  ],
+  [
+   "image",
+   59556,
+   "https://firebasestorage.googleapis.com/v0/b/nirakar-dev.appspot.com/o/texture%2Feditor-wood-woodparquet14%2FalbedoMap%2Fwoodparquet-14-basecolor.webp?alt=media&"
+  ],
+  [
+   "image",
+   1926,
+   "https://firebasestorage.googleapis.com/v0/b/nirakar-dev.appspot.com/o/texture%2Feditor-wood-woodparquet14%2FmetalnessMap%2Fwoodparquet-14-metallic.webp?alt=medi"
+  ],
+  [
+   "image",
+   2676,
+   "https://firebasestorage.googleapis.com/v0/b/nirakar-dev.appspot.com/o/texture%2Feditor-wood-woodparquet14%2FaoMap%2Fwoodparquet-14-ambientocclusion.webp?alt=med"
+  ],
+  [
+   "image",
+   4120,
+   "https://firebasestorage.googleapis.com/v0/b/nirakar-dev.appspot.com/o/texture%2Feditor-wood-woodparquet14%2FnormalMap%2Fwoodparquet-14-normal.webp?alt=media&tok"
+  ],
+  [
+   "image",
+   19568,
+   "https://firebasestorage.googleapis.com/v0/b/nirakar-dev.appspot.com/o/texture%2Feditor-wood-woodparquet14%2FroughnessMap%2Fwoodparquet-14-roughness.webp?alt=med"
+  ]
+ ]
+}

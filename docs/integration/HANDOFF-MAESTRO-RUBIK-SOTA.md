@@ -1,5 +1,7 @@
 # RUBIK SOTA — HANDOFF MAESTRO DE EJECUCIÓN, RECUPERACIÓN Y CIERRE
 
+> **Actualización A11 · 13/12/2026.** Auditoría de referencias externas y cortes pendientes RX-1…RX-4: ver [A11](#actualización-a11--auditoría-de-referencias-externas-y-cortes-rx-1rx-4-13122026) y [CORTES-PENDIENTES](../auditorias/referencias-externas-2026-12-13/CORTES-PENDIENTES.md).
+
 > **PUNTO DE PARTIDA PARA NUEVAS SESIONES · 22/11/2026.** Leer primero [Auditoría independiente de estado real y continuidad (corte 22/11/2026)](AUDITORIA-ESTADO-REAL-CONTINUIDAD-2026-11-22.md), verificado sobre master `3d3992c27e980bec5c22fea677e53f333429e6f0`; reconfirmar GitHub, CI, PR y Production antes de decidir. #305/#311/#306/#303/#304/#299/#300/#301/#271 están fusionadas. A0 #310 y Simulator B #313 siguen con gates propios; no ejecutar migración, activar servicios ni fusionar por esta nota. Los apartados históricos inferiores conservan la fotografía de su fecha, no mandan la cola actual.
 
 
@@ -92,6 +94,23 @@ La [auditoría retrospectiva](https://github.com/Juanmaes83/floorplan-3d/blob/cb
 ## Actualización A10 — publicación obligatoria y auditoría completa
 
 Mandato permanente del propietario (20/11/2026): todas las entregas de Claude Code, Codex y ChatGPT han de quedar publicadas y localizables en su rama/laboratorio autorizado, con SHA completo, árbol, base, handoff y evidencia. Antes de ratificar una decisión, ChatGPT solicita cualquier material decisivo que no esté accesible. La autoridad de esta regla es el [protocolo §4.3](../agents/PROTOCOLO-COORDINACION-MULTIAGENTE.md#43-publicación-obligatoria-trazabilidad-y-auditoría-completa-de-entregas). Los archivos de arranque remiten al protocolo. Respetar las autorizaciones independientes y coordinar publicaciones para no disparar CI redundante. No constituye GO de ningún corte.
+
+## Actualización A11 — auditoría de referencias externas y cortes RX-1…RX-4 (13/12/2026)
+
+Por encargo del propietario se navegaron y documentaron cuatro referencias, con capturas, vídeos e inventario de red: Cabin 3D, Decordiva, Tiles y urbanpy. Todas interesan como **patrón**; no se copia código, marca ni recursos.
+
+- Auditoría: [`docs/auditorias/referencias-externas-2026-12-13/README.md`](../auditorias/referencias-externas-2026-12-13/README.md).
+- Evidencias: [`evidencias/`](../auditorias/referencias-externas-2026-12-13/evidencias/).
+- Tareas paso a paso: [`CORTES-PENDIENTES.md`](../auditorias/referencias-externas-2026-12-13/CORTES-PENDIENTES.md).
+
+| Corte | Qué | Referencia | Estado |
+|---|---|---|---|
+| RX-1 | Presentación con puntos de interés (etiqueta → viaje → tarjeta) y luz mañana / atardecer / noche | Cabin 3D | **PENDIENTE** · prioridad 1 · sin coste externo |
+| RX-2 | Material por superficie tocando el 3D, historial de diseño y enlace con el diseño versionado | Decordiva | **PENDIENTE** · prioridad 2 · amplía ENT-09 y el enlace de cliente |
+| RX-3 | Visor «Opciones» con renders por combinación y ficha técnica | Tiles | **PENDIENTE** · prioridad 3 · **requiere autorizar el gasto de render** |
+| RX-4 | «Entorno y servicios»: POI, tiempos e isócronas | urbanpy (GPL-3.0) | **PENDIENTE** · prioridad 4 · solo como servicio aparte o reimplementación propia · **requiere decisión de despliegue** |
+
+Ninguno está autorizado para implementar todavía: cada corte necesita su rama, sus pruebas y su relevo según el protocolo. Siguen vivos también G7 (`claude/g7-presentacion-regresiones` @ `8178ecbc`, pendiente de revisar el shard `movil-revision`) y PR-MP4.
 
 ## Foto original de auditoría (09:44 CET, conservada íntegra)
 

@@ -11,10 +11,16 @@ Encargo del propietario: acceder a los cuatro enlaces, navegarlos, hacer fotos y
   - inventario de peticiones de red: modelos `.glb`, mapas `.hdr` e imágenes.
 - `urbanpy` se clonó y se leyó su código.
 
-**Evidencias.**
-- Solo se publica aquí `hoja-contacto.jpg`.
-- Las capturas y los vídeos completos son material de terceros y se entregan aparte, sin subirlos al repositorio.
-- No se ha copiado código ni recursos de ningún sitio.
+**Evidencias (en este repositorio).**
+- [`evidencias/`](evidencias/), por sitio:
+  - capturas JPG de escritorio y móvil;
+  - vídeos MP4 de la navegación;
+  - inventario de red (`red-*.json`);
+  - [ficha de urbanpy](evidencias/urbanpy/ficha.md).
+- [`hoja-contacto.jpg`](hoja-contacto.jpg): resumen visual.
+- Material de terceros guardado solo como referencia interna de investigación. No se reutiliza en el producto y no se ha copiado código ni recursos de ningún sitio.
+
+**Continuación:** [CORTES-PENDIENTES.md](CORTES-PENDIENTES.md). Cortes RX-1 a RX-4, paso a paso, para que cualquier junior o IA siga desde aquí.
 
 | # | Enlace | Qué es | ¿Nos interesa? | Prioridad |
 |---|---|---|---|---|
