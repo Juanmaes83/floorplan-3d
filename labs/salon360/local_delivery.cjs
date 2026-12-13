@@ -13,6 +13,19 @@ async function localDelivery(browser,production,url,current){
     if(!res.ok)throw Error('delivery');
     return res.status===204?null:res.json();
   }
+  async function stillCurrent(){
+    if(closed)return false;
+    let valid=false;
+    try{valid=await current();}
+    finally{
+      // Only abandon a draft. An already-delivered link has its own explicit withdrawal.
+      if(!valid&&!closed&&publication&&!client){
+        await request('','DELETE');
+        publication=digest=recipient=null;
+      }
+    }
+    return valid&&!closed;
+  }
   async function view(){
     if(client&&!client.isClosed()){await client.bringToFront();return;}
     const tab=await browser.newPage({viewport:{width:390,height:844},serviceWorkers:'block',acceptDownloads:true});
@@ -34,7 +47,7 @@ async function localDelivery(browser,production,url,current){
         publication=digest=client=null;
         return 'revoked';
       }
-      if(action!=='prepare'||!await current())return 'blocked';
+      if(action!=='prepare'||!await stillCurrent())return 'blocked';
       const response=await production.request.get(url+'/salon.mp4',{maxRedirects:0});
       let bytes;
       try{
@@ -59,9 +72,10 @@ async function localDelivery(browser,production,url,current){
       for(let i=progress.next;i*CHUNK<bytes.length;i++){
         await request('/'+i,'PUT',bytes.subarray(i*CHUNK,(i+1)*CHUNK));
       }
-      if(!await current())return 'blocked';
+      if(!await stillCurrent())return 'blocked';
       const meta=await request('/finish','POST');
       if(meta.sha256!==digest||meta.bytes!==bytes.length)throw Error('integrity');
+      if(!await stillCurrent())return 'blocked';
       await view();return 'ready';
     }catch{return 'retry';}
     finally{busy=false;}
