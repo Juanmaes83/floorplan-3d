@@ -53,6 +53,19 @@ window.RubikVisitNotes=function({
       const fmt=v=>v.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6});
       el(parent,'p',t('Franja neta propuesta','Proposed net band')+' · '+fmt(m.netAreaM2)+' m²');
       el(parent,'small',t('Ancho de cara','Face width')+' '+fmt(m.lengthM)+' m · '+t('Bruta','Gross')+' '+fmt(m.grossAreaM2)+'\u00a0m² − '+t('huecos','openings')+' '+fmt(m.openingAreaM2)+'\u00a0m²');
+      const breakdown=el(parent,'details',null,'sv-balance');
+      el(breakdown,'summary',t('Ver reparto de esta pared','View wall breakdown'));
+      const line=(name,value)=>{
+        const row=el(breakdown,'p');
+        el(row,'span',name);el(row,'strong',fmt(value)+'\u00a0m²');
+      };
+      line(t('Cara neta','Net face'),m.faceNetM2);
+      line(t('Franja','Band'),m.netAreaM2);
+      line(t('Fuera de la franja','Outside the band'),m.remainingNetM2);
+      for(const [part,title] of [[m.below,t('Debajo','Below')],[m.above,t('Encima','Above')]]){
+        if(part.toMm>part.fromMm)line(title+' · '+fmt(part.fromMm/10)+'–'+fmt(part.toMm/10)+' cm',part.netAreaM2);
+      }
+      el(breakdown,'small',t('Áreas netas de esta propuesta. No se suman otras notas de la misma pared.','Net areas for this proposal. Other notes on this wall are not added.'));
       return;
     }
     el(parent,'p',target.area===null?t('Superficie sin confirmar','Area unconfirmed'):

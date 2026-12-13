@@ -197,3 +197,18 @@ Banco sintético únicamente. El propietario ha dejado el ensayo real pendiente.
 B sigue separado. La franja del #364 es una propuesta medible sobre cara completa. El comparador actual de dos pavimentos no cubre alternativas A/B/C, conjuntos de componentes, ofertas trazables o la representación de todas las zonas interiores y exteriores. No asignar a esas zonas el precio del suelo.
 
 [Pendientes del banco de pruebas móvil](inventario-pendientes-qa.png). Validación del código local con 80/80 en cabecera, guía, idioma, cantidades y visita en Chromium, más 13/13 en Firefox y 13/13 en WebKit de visita. El navegador WebKit del banco no dispone de MediaRecorder. Se verificaron archivo adjunto y texto.
+
+## B1 Reparto de pared
+
+13/12/2026 · codex/b1-balance-franjas sobre #365 b5aca030. En Nota de visita → Ver reparto de esta pared, cotejar el neto de la franja y el resto con la cara medida. quantity-core comprueba también bruto y huecos. Una sola propuesta de ancho completo. No sumar otras notas. [Prueba móvil sintética](balance-b1.png).
+
+En local pasan 75 pruebas de cantidad, BCCA y catálogo y 40 de visita en Chromium, Firefox y WebKit. Falta CI. El ensayo real de A sigue aplazado. Próximo paso B1, delimitar superficies parciales, resolver solapes y validar suelo seco y ducha, además de terraza. Sin geometría acreditada se conserva la descripción sin importe ni área.
+
+### Continuidad económica
+
+Antes de programar B2–B8 revisar las dos pestañas del plan SCULPT, #339, matriz, PR y consumidores del cálculo. Verificar sobre el SHA de trabajo qué está disponible y qué falta. Mantener el piloto Blender separado.
+
+- Precios de referencia reutiliza reference-prices-ui, cost-provider-bcca-es y cost-catalog-core para BC3 local aportado por el profesional. Previsualizar, identificar columna y unidad y confirmar. Sin descarga gestionada.
+- Mis catálogos identifica la variante con estudio, catálogo, producto y variante. catalog-placement-core y catalog-budget-core conectan las unidades. Los m² y longitudes exigen medición propia.
+- Conservar cost-provider → budget-cost-bridge → budget-core. Distinguir estimación, tarifa y oferta vigente. Si la partida incluye material, exigir desglose antes de reemplazarlo. Si la cobertura es dudosa, mostrar subtotal y pendientes. El precio desconocido permanece nulo.
+- B5–B8 conservan A/B/C, comparación equivalente, salidas por revisión y respuesta privada del cliente. B9 opcional, sin activar servicios.

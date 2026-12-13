@@ -546,6 +546,14 @@ test('Visit · a proposed band stays separate from the room and its price',async
   await f.getByText('Franja neta propuesta',{exact:false}).waitFor();
   await f.locator('fieldset').first().scrollIntoViewIfNeeded();
   await shot(p,'13-band');
+  const breakdown=f.locator('.sv-balance');
+  await breakdown.locator('summary').tap();
+  await breakdown.scrollIntoViewIfNeeded();
+  await shot(p,'15-balance');
+  assert.match(await breakdown.innerText(),/Encima · 120,5/);
+  assert.doesNotMatch(await breakdown.innerText(),/Debajo/);
+  const values=await breakdown.locator('strong').evaluateAll(nodes=>nodes.map(n=>parseFloat(n.innerText.replace(',','.'))));
+  assert.ok(Math.abs(values[0]-values[1]-values[2])<0.000002);
   await p.locator('#svSaveNote').tap();
   const note=p.locator('.sv-note').first();
   await note.locator('summary').tap();

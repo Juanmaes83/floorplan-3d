@@ -136,3 +136,18 @@ test('Visit band · room intervals, overlapping openings and missing or unsuppor
  p.scale.confidence='real';p.walls[0].heightEndMm=2500;assert.equal(band(0,1200),null);
  delete p.walls[0].heightEndMm;p.openings[0].widthMm=9999;assert.equal(band(0,1200),null);
 });
+test('Band and both remainders conserve net and opening areas, including an exterior room',()=>{
+ const p=project(),id='rom_main',host='wal_top';
+ p.rooms[0].family='terrace';p.rooms[0].countsTowardArea=false;
+ const s=Q.room(p,id).wallFaces.segments.find(v=>v.wallId===host);
+ for(const [low,high] of [[0,2800],[0,900],[900,2100],[950.1,1300.7],[2100,2800]]){
+   const b=Q.roomBand(p,id,host,s.face,low,high);
+   close(b.faceNetM2,s.netAreaM2);
+   close(b.netAreaM2+b.remainingNetM2,s.netAreaM2);
+   close(b.below.netAreaM2+b.above.netAreaM2,b.remainingNetM2);
+   close(b.openingAreaM2+b.below.openingAreaM2+b.above.openingAreaM2,s.openingAreaM2);
+ }
+ const b=Q.roomBand(p,id,host,s.face,950,1300);
+ close(b.below.openingAreaM2,.06);close(b.openingAreaM2,.42);close(b.above.openingAreaM2,.96);
+ close(Q.roomBand(p,id,host,s.face,0,2800).remainingNetM2,0);
+});

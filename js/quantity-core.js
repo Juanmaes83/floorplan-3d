@@ -163,11 +163,23 @@
   let band;
   const faces=roomWallFaces(project,rooms[0],(w,side,length,openings)=>{
    if(w.id!==wallId||side!==face||w.status==='demolished'||highMm>w.heightMm)return;
-   const cuts=openings.map(o=>({...o,y0:Math.max(lowMm,o.y0),y1:Math.min(highMm,o.y1)})).filter(o=>o.y1>o.y0);
-   const gross=length*(highMm-lowMm),deduction=rectangleUnionAreaMm2(cuts);
-   band={lengthM:length/1000,grossAreaM2:gross/1e6,openingAreaM2:deduction/1e6,netAreaM2:Math.max(0,gross-deduction)/1e6};
+   // A proposal partitions one face. Other notes may be alternatives, never sum them.
+   const slice=(fromMm,toMm)=>{
+    const cuts=openings.map(o=>({...o,y0:Math.max(fromMm,o.y0),y1:Math.min(toMm,o.y1)})).filter(o=>o.y1>o.y0);
+    const gross=length*(toMm-fromMm),deduction=rectangleUnionAreaMm2(cuts);
+    return {fromMm,toMm,grossAreaM2:gross/1e6,openingAreaM2:deduction/1e6,netAreaM2:Math.max(0,gross-deduction)/1e6};
+   };
+   band={lengthM:length/1000,...slice(lowMm,highMm),below:slice(0,lowMm),above:slice(highMm,w.heightMm)};
   });
-  return faces.complete&&faces.status==='measured'&&band&&Number.isFinite(band.netAreaM2)?band:null;
+  if(!faces.complete||faces.status!=='measured'||!band)return null;
+  const matches=faces.segments.filter(s=>s.wallId===wallId&&s.face===face);
+  if(matches.length!==1)return null;
+  const total=matches[0];
+  for(const field of ['grossAreaM2','openingAreaM2','netAreaM2']){
+   const sum=band.below[field]+band[field]+band.above[field];
+   if(!finite(sum)||!finite(total[field])||Math.abs(sum-total[field])>1e-8)return null;
+  }
+  return {...band,faceNetM2:total.netAreaM2,remainingNetM2:band.below.netAreaM2+band.above.netAreaM2};
  }
  function room(project,roomOrId){
   assertProject(project);const r=typeof roomOrId==='string'?project.rooms.find(x=>x.id===roomOrId):roomOrId;if(!r)throw new RangeError('FloorPlanQuantities: room not found.');

@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **13/12/2026 · B1 parcial sobre #365.** [Reparto de pared y reglas económicas](qa/visita-obra/README.md#b1-reparto-de-pared). Continuar con zonas parciales interiores y exteriores. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.
+
 **Versión:** 1.0  
 **Fecha de corte:** 30 de noviembre de 2026  
 **Repositorio de producto:** [Juanmaes83/floorplan-3d](https://github.com/Juanmaes83/floorplan-3d)  
