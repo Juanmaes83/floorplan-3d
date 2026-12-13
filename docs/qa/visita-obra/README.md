@@ -277,3 +277,7 @@ Pruebas con catálogo sintético. Visita 17/17 Chromium y 16/16 en Firefox y Web
 
 ### B2 · intervención cromática
 [Escritorio](color-pc.png) · [Móvil](color-movil.png). La vista anterior 0806afa pasó 4/4 en Preview. Ahora el contorno señala la superficie y el punto marca el centro si cae dentro del polígono. Se lee el color válido del material completo. Una franja o zona sin referencia propia queda sin color documentado. Probar color permite visualizar y quitar un ensayo temporal que se pierde al salir o cambiar de estancia. No asigna productos ni envía una propuesta. Prueba sintética con giro y retirada, 6/6 en tres motores. Pendientes CI y Preview de este cambio.
+
+### B2 · axonometría amueblada y planta
+
+[Axonometría en escritorio](b2-estancia-3d.png) · [Planta en móvil](b2-estancia-planta.png). La vista desde Material board usa los modelos de mobiliario incorporados en RUBIK, el pavimento asignado y las caras interiores medidas con sus huecos. En 3D se apartan las paredes cercanas y la vista en planta permite comprobar la distribución. El contorno de selección se conserva al girar y cambiar de vista. El ensayo cromático sigue siendo temporal y se muestra sobre la zona en el lienzo. Los modelos externos, las texturas de pared y la comparación de revisiones guardadas requieren su propia comprobación. Sin WebGL o en recintos con huecos interiores se mantiene el selector esquemático. Las capturas usan la vivienda de ejemplo.

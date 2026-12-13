@@ -839,6 +839,19 @@ test('B2 · standalone Material board opens a measured room before any visit',as
  assert.equal(await wall.evaluate(n=>n.classList.contains('selected')),true);
  await zones.locator('svg').scrollIntoViewIfNeeded();
  await shot(p,'26-wall');
+ await zones.getByText('Ver en planta',{exact:true}).tap();
+ assert.equal(await zones.locator('select').nth(1).evaluate(n=>n.selectedIndex),index);
+ await shot(p,'29-plan');
+ await zones.getByText('Ver en 3D',{exact:true}).tap();
+ if(engine==='chromium'){
+  const img=zones.locator('.sv-axon image');
+  if(process.env.VISIT_DETAIL||await img.count()){
+   assert.ok(Number(await img.getAttribute('data-furniture',{timeout:2000}))>0);
+   assert.equal(await img.getAttribute('data-texture'),'true');
+   await p.setViewportSize({width:1440,height:960});
+   await shot(p,'28-room');
+  }
+ }
  assert.equal(await shotProject(p),before);
  assert.equal((await stored(p)).sequence,0);
 });

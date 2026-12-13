@@ -121,18 +121,18 @@ dialog#siteVisitDialog {
 .sv .sv-inspector>div>p:first-child{font-weight:600;margin:8px 3px}
 .sv .sv-axon{grid-area:plot;background:white;align-self:start;z-index:1}
 .sv .sv-axon:has(svg)::after{content:attr(data-zone);display:block;padding:5px 10px;color:white;background:var(--action);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:0 0 8px 8px}
-.sv .sv-zones .sv-axon svg{margin:0;border-radius:8px 8px 0 0;height:clamp(100px,21dvh,230px)}
+.sv .sv-zones .sv-axon svg{margin:0;border-radius:8px 8px 0 0;height:clamp(100px,27dvh,260px)}
 .sv .sv-zones.sv-compact .sv-axon svg{height:90px}
 @media(min-height:600px){
  .sv .sv-axon{position:sticky;top:-12px;padding:12px 0 8px}
  .sv .sv-body:has(.sv-inspector){padding-top:12px}
- .sv .sv-body:has(.sv-inspector){scroll-padding-top:calc(21dvh + 42px)}
+ .sv .sv-body:has(.sv-inspector){scroll-padding-top:calc(27dvh + 42px)}
 }
 @media(min-width:900px){
  dialog#siteVisitDialog:has(.sv-inspector){width:min(1140px,94vw)}
  .sv .sv-zones:has(.sv-inspector){grid-template-areas:"room info" "actions info" "plot info";grid-template-columns:55fr 45fr;grid-template-rows:auto auto 1fr;column-gap:20px}
  .sv .sv-inspector{border-left:1px solid var(--line);padding-left:20px}
- .sv .sv-zones .sv-axon svg{height:clamp(120px,37dvh,410px)}
+ .sv .sv-zones .sv-axon svg{height:clamp(120px,48dvh,500px)}
  .sv .sv-body:has(.sv-inspector){scroll-padding-top:0}
 }
 .sv .sv-zones .sv-field{display:block;min-width:0;overflow:clip;padding:3px}

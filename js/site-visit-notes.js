@@ -363,7 +363,7 @@ window.RubikVisitNotes=function({
     const inspector=el(area,'div',null,'sv-inspector');
     const pick=el(el(inspector,'label',t('Superficie de la visita','Visit surface'),'sv-field'),'select');
     const detail=el(inspector,'div');
-    let angle=.55;
+    let angle=.55,snapshot,stamp,top=false;
     const trials=new Map();
     function finish(n){
       const id=n.surface.kind==='floor'?rooms.find(r=>r.id===n.roomId)?.floorMaterialId:
@@ -375,6 +375,11 @@ window.RubikVisitNotes=function({
     const size=button(actions,t('Reducir vista','Shrink view'),()=>{
       const small=area.classList.toggle('sv-compact');
       size.textContent=small?t('Ampliar vista','Expand view'):t('Reducir vista','Shrink view');
+    });
+    const mode=button(actions,t('Ver en planta','Plan view'),()=>{
+      top=!top;
+      mode.textContent=top?t('Ver en 3D','3D view'):t('Ver en planta','Plan view');
+      draw();
     });
     el(actions,'small',t('Toca una zona o elígela en la lista. Las zonas sin geometría verificada solo aparecen en la lista.','Tap a zone or select it below. Unverified shapes appear only in the list.'));
     function polygons(n){
@@ -400,7 +405,7 @@ window.RubikVisitNotes=function({
       plot.replaceChildren();
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       const c=Math.cos(angle),s=Math.sin(angle);
-      const project=([x,y,z])=>[x*c-y*s,(x*s+y*c)*.62-z*.785];
+      const project=([x,y,z])=>[x*c-y*s,(x*s+y*c)*(top?1:.62)-(top?0:z*Math.sqrt(1-.62*.62))];
       const pool=[];
       function shape(points,index){
         const pts=points.map(project);
@@ -427,12 +432,32 @@ window.RubikVisitNotes=function({
           for(const {shapes,i} of group)for(const poly of shapes)shape(poly,i);
         }
       }
-      size.hidden=turn.hidden=!pool.length;
+      mode.hidden=size.hidden=turn.hidden=!pool.length;
       if(!pool.length)return;
       const xs=pool.map(p=>p[0]),ys=pool.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
       const w=Math.max(...xs)-x,h=Math.max(...ys)-y,pad=Math.max(w,h)*.07;
       svg.setAttribute('viewBox',[x-pad,y-pad,w+2*pad,h+2*pad].join(' '));
       svg.setAttribute('aria-label',t('Axonometría de zonas de visita','Visit zone axonometric view'));
+      const key=JSON.stringify([room.id,angle,top,x,y,w,h]);
+      if(stamp!==key){
+        stamp=key;snapshot=null;
+        try{
+          const faces=entries.filter(e=>e.n.surface.kind==='wall').flatMap(e=>e.shapes.map(points=>({points,color:e.color})));
+          snapshot=window.View3D?.visitSnapshot?.({roomId:room.id,angle,top,bounds:[x-pad,y-pad,w+2*pad,h+2*pad],faces});
+        }catch{/* The measured SVG remains usable without WebGL. */}
+      }
+      if(snapshot){
+        const image=document.createElementNS(svg.namespaceURI,'image');
+        image.setAttribute('href',snapshot.url);image.setAttribute('x',x-pad);image.setAttribute('y',y-pad);
+        image.setAttribute('width',w+2*pad);image.setAttribute('height',h+2*pad);
+        image.dataset.furniture=snapshot.count;image.dataset.texture=snapshot.texture;
+        svg.prepend(image);
+        for(const p of svg.querySelectorAll('polygon')){
+          const trial=trials.has(entries[p.dataset.index]);
+          p.style.fillOpacity=trial?'.74':'0';
+          if(!p.classList.contains('selected')&&!trial)p.style.strokeOpacity='0';
+        }
+      }
       plot.append(svg);
       const active=svg.querySelector('polygon.selected');
       if(active){
