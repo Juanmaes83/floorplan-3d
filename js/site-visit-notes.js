@@ -363,13 +363,19 @@ window.RubikVisitNotes=function({
     const inspector=el(area,'div',null,'sv-inspector');
     const pick=el(el(inspector,'label',t('Superficie de la visita','Visit surface'),'sv-field'),'select');
     const detail=el(inspector,'div');
-    let angle=.55,snapshot,stamp,top=false;
+    let angle=.55,snapshot,stamp,top=false,pending;
+    const renderStatus=el(actions,'small');renderStatus.setAttribute('aria-live','polite');
     const trials=new Map();
-    function finish(n){
+    const proposalKey=n=>JSON.stringify(['rubik.colour-proposal.v1',app.project.id,revision(),n.roomId,n.surface]);
+    const readProposal=n=>{
+      try{const value=localStorage.getItem(proposalKey(n));return /^#[0-9a-f]{6}$/i.test(value||'')?value:null;}
+      catch{return null;}
+    };
+    function assigned(n){
       const id=n.surface.kind==='floor'?rooms.find(r=>r.id===n.roomId)?.floorMaterialId:
         n.surface.kind==='wall'?S.resolve(targets(n.roomId),n.surface)?.materialId:null;
       const m=id&&app.project.materials?.find(m=>m.id===id);
-      return /^#[0-9a-f]{6}$/i.test(m?.appearance?.color||'')?m.appearance.color:null;
+      return m||null;
     }
     const turn=button(actions,t('Girar 3D','Rotate 3D'),()=>{angle+=Math.PI/2;draw();});
     const size=button(actions,t('Reducir vista','Shrink view'),()=>{
@@ -442,15 +448,28 @@ window.RubikVisitNotes=function({
       if(stamp!==key){
         stamp=key;snapshot=null;
         try{
-          const faces=entries.filter(e=>e.n.surface.kind==='wall').flatMap(e=>e.shapes.map(points=>({points,color:e.color})));
-          snapshot=window.View3D?.visitSnapshot?.({roomId:room.id,angle,top,bounds:[x-pad,y-pad,w+2*pad,h+2*pad],faces});
+          pending?.abort();
+          const job=new AbortController();pending=job;
+          const observer=new MutationObserver(()=>{if(!dialog.open||!area.isConnected)job.abort();});
+          observer.observe(dialog,{attributes:true,attributeFilter:['open'],subtree:true,childList:true});
+          const faces=entries.filter(e=>e.n.surface.kind==='wall').flatMap(e=>e.shapes.map(points=>({
+            points,color:e.color,materialId:e.materialId,wallId:e.n.surface.wallId
+          })));
+          const task=window.View3D?.visitSnapshot?.({roomId:room.id,angle,top,bounds:[x-pad,y-pad,w+2*pad,h+2*pad],faces,signal:job.signal});
+          if(task)renderStatus.textContent=t('Preparando vista de la estancia…','Preparing room view…');
+          Promise.resolve(task).catch(()=>null).then(result=>{
+            if(job.signal.aborted||!area.isConnected)return;
+            snapshot=result;
+            renderStatus.textContent=result?(result.missing?t('Algunos modelos externos no están disponibles.','Some external models are unavailable.'):''):t('Vista esquemática','Schematic view');
+            draw();
+          }).finally(()=>observer.disconnect());
         }catch{/* The measured SVG remains usable without WebGL. */}
       }
       if(snapshot){
         const image=document.createElementNS(svg.namespaceURI,'image');
         image.setAttribute('href',snapshot.url);image.setAttribute('x',x-pad);image.setAttribute('y',y-pad);
         image.setAttribute('width',w+2*pad);image.setAttribute('height',h+2*pad);
-        image.dataset.furniture=snapshot.count;image.dataset.texture=snapshot.texture;
+        image.dataset.furniture=snapshot.count;image.dataset.texture=snapshot.texture;image.dataset.wallTextures=snapshot.wallTextures;image.dataset.external=snapshot.external;
         svg.prepend(image);
         for(const p of svg.querySelectorAll('polygon')){
           const trial=trials.has(entries[p.dataset.index]);
@@ -485,12 +504,25 @@ window.RubikVisitNotes=function({
       const label=el(card,'label',t('Probar color','Try colour'));
       const input=el(label,'input');input.type='color';
       const status=el(card,'small');status.setAttribute('aria-live','polite');
+      const save=button(card,t('Guardar propuesta de color','Save colour proposal'),()=>{
+        const colour=trials.get(entry);
+        if(!colour)return;
+        try{localStorage.setItem(proposalKey(n),colour);update();}
+        catch{status.textContent=t('No se pudo guardar en este navegador.','Could not save in this browser.');}
+      });
+      const reopen=button(card,t('Ver color guardado','Show saved colour'),()=>{
+        const colour=readProposal(n);
+        if(colour){trials.set(entry,colour);update();draw();}
+      });
       const reset=button(card,t('Quitar prueba','Clear trial'),()=>{trials.delete(entry);update();draw();});
       function update(){
         const trial=trials.get(entry);
         input.value=trial||entry.color||'#ffffff';
+        const saved=readProposal(n);
+        save.hidden=!trial||trial===saved;
+        reopen.hidden=!saved||saved===trial;
         reset.hidden=!trial;
-        status.textContent=trial?t('Ensayo visual · ','Visual trial · ')+trial+t(' · sin guardar ni vincular al producto',' · unsaved and unrelated to product'):
+        status.textContent=trial&&trial===saved?t('Propuesta local guardada · ','Saved local proposal · ')+saved:trial?t('Ensayo visual · ','Visual trial · ')+trial+t(' · sin guardar ni vincular al producto',' · unsaved and unrelated to product'):
           t('Solo en este lienzo. No cambia la ficha ni el presupuesto.','Canvas only. Sheet and budget stay unchanged.');
       }
       input.oninput=()=>{if(!/^#[0-9a-f]{6}$/i.test(input.value))return;trials.set(entry,input.value);update();draw();};
@@ -508,7 +540,9 @@ window.RubikVisitNotes=function({
       entries=current.map((n,i)=>{
         const title=(i+1)+' · '+surfaceLabel(n.surface,targets(n.roomId));
         el(pick,'option',title).value=n.id;
-        return {n,title,color:finish(n),shapes:polygons(n)};
+        const material=assigned(n);
+        const color=/^#[0-9a-f]{6}$/i.test(material?.appearance?.color||'')?material.appearance.color:null;
+        return {n,title,color,materialId:material?.id,shapes:polygons(n)};
       });
       select();
     }

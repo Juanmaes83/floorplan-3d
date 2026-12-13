@@ -788,6 +788,13 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  await zones.getByText('Girar 3D').tap();
  assert.equal(await zones.locator('polygon.selected').first().evaluate(n=>n.style.fill),'rgb(186, 112, 81)');
  await zones.locator('.sv-colour').scrollIntoViewIfNeeded();await shot(p,'27-colour');assert.equal(await zones.locator('svg circle').count(),1);
+ await zones.getByText('Guardar propuesta de color').tap();
+ await zones.getByText('Propuesta local guardada', {exact:false}).waitFor();
+ await zones.getByText('Quitar prueba').tap();
+ await list.selectOption({index:0});
+ await list.selectOption({index:1});
+ await zones.getByText('Ver color guardado').tap();
+ assert.equal(await zones.locator('.sv-colour input').inputValue(),'#ba7051');
  await zones.getByText('Quitar prueba').tap();
  assert.equal(await selected.locator('select').inputValue(),walnut);
  await zones.locator('svg').scrollIntoViewIfNeeded();await shot(p,'24-axon');
@@ -820,10 +827,27 @@ test('B2 · standalone Material board opens a measured room before any visit',as
  const id=await p.evaluate(()=>{
    const model=FloorPlanApp.project;
    model.scale.confidence='real';
-   return model.rooms.find(r=>RubikVisitSurfaces.targets(model,r.id,FloorPlanQuantities)
-     .some(o=>o.wall&&!o.curved&&o.area>0&&o.wall.heightEndMm===undefined))?.id;
+   const room=model.rooms.find(r=>RubikVisitSurfaces.targets(model,r.id,FloorPlanQuantities)
+     .some(o=>o.wall&&!o.curved&&o.area>0&&o.wall.heightEndMm===undefined));
+   if(room){
+    const materialId='qa-b2-plaster';
+    model.materials.push({id:materialId,name:'Yeso QA',category:'wall',appearance:{color:'#ece5d7',preset:'surface-white-plaster-02'}});
+    for(const target of RubikVisitSurfaces.targets(model,room.id,FloorPlanQuantities))if(target.wall)target.wall.surfaceMaterialId=materialId;
+   }
+   return room?.id;
  });
  assert.ok(id);
+ if(process.env.VISIT_DETAIL){
+  await p.waitForFunction(()=>window.FloorPlanAssetUI?.ready);
+  await p.evaluate(id=>{
+   const model=FloorPlanApp.project;
+   const room=model.rooms.find(r=>r.id===id);
+   const item=FloorPlanAssetUI.entries.find(e=>e.catalog==='rubik-sota-local'&&e.dimensionsMm&&e.type);
+   if(!item)throw Error('Missing local asset fixture');
+   const [point]=room.polygon;
+   model.objects.push({id:'qa-external',type:item.type,name:item.name,roomId:id,position:{x:point.x+450,y:point.y+450},size:{widthMm:item.dimensionsMm.width,depthMm:item.dimensionsMm.depth,heightMm:item.dimensionsMm.height},rotationDeg:0,assetRef:{catalog:item.catalog,assetId:item.id,catalogRevision:item.revision}});
+  },id);
+ }
  const before=await shotProject(p);
  await p.evaluate(id=>FloorPlanMoodboardUI.open({visitRoomId:id}),id);
  await p.locator('#mbZoneProducts').tap();
@@ -837,17 +861,22 @@ test('B2 · standalone Material board opens a measured room before any visit',as
  await zones.getByText('Girar 3D').tap();
  assert.notEqual(await wall.getAttribute('points'),first);
  assert.equal(await wall.evaluate(n=>n.classList.contains('selected')),true);
- await zones.locator('svg').scrollIntoViewIfNeeded();
+ await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
+ await zones.locator('.sv-axon').scrollIntoViewIfNeeded();
  await shot(p,'26-wall');
  await zones.getByText('Ver en planta',{exact:true}).tap();
  assert.equal(await zones.locator('select').nth(1).evaluate(n=>n.selectedIndex),index);
+ await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
  await shot(p,'29-plan');
  await zones.getByText('Ver en 3D',{exact:true}).tap();
+ await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
  if(engine==='chromium'){
   const img=zones.locator('.sv-axon image');
   if(process.env.VISIT_DETAIL||await img.count()){
    assert.ok(Number(await img.getAttribute('data-furniture',{timeout:2000}))>0);
    assert.equal(await img.getAttribute('data-texture'),'true');
+   assert.ok(Number(await img.getAttribute('data-wall-textures'))>0);
+   if(process.env.VISIT_DETAIL)assert.equal(await img.getAttribute('data-external'),'1');
    await p.setViewportSize({width:1440,height:960});
    await shot(p,'28-room');
   }

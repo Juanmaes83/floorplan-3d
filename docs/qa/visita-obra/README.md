@@ -281,3 +281,11 @@ Pruebas con catálogo sintético. Visita 17/17 Chromium y 16/16 en Firefox y Web
 ### B2 · axonometría amueblada y planta
 
 [Axonometría en escritorio](b2-estancia-3d.png) · [Planta en móvil](b2-estancia-planta.png). La vista desde Material board usa los modelos de mobiliario incorporados en RUBIK, el pavimento asignado y las caras interiores medidas con sus huecos. En 3D se apartan las paredes cercanas y la vista en planta permite comprobar la distribución. El contorno de selección se conserva al girar y cambiar de vista. El ensayo cromático sigue siendo temporal y se muestra sobre la zona en el lienzo. Los modelos externos, las texturas de pared y la comparación de revisiones guardadas requieren su propia comprobación. Sin WebGL o en recintos con huecos interiores se mantiene el selector esquemático. Las capturas usan la vivienda de ejemplo.
+
+### B2 · paredes, modelos externos y propuesta de color
+
+[Escritorio con yeso y GLB de prueba](b2-pared-modelo.png) · [Móvil](b2-pared-movil.png). El lienzo toma el acabado de la cara interior y utiliza el mapa verificado del catálogo con UV en metros. El cargador de modelos aplica el permiso y las dimensiones del objeto. Si un modelo no se puede abrir, la vista lo omite y muestra un aviso. El motor conserva el selector esquemático cuando WebGL no está disponible.
+
+La propuesta de color se guarda en este navegador para el proyecto, revisión, estancia y zona específicos. El ensayo se puede quitar del lienzo y recuperar desde «Ver color guardado». El guardado conserva un color por zona. Las alternativas completas y la decisión del cliente corresponden a B5 y B8.
+
+Validación local de dos casos en cada uno de Chromium, Firefox y WebKit. En Chromium se forzó además la comprobación de la textura de pared y un GLB autorizado, con un proyecto de prueba. Se corrigió una carrera de WebKit al medir la vista mientras cambiaba el SVG. Pendientes CI y Preview del commit.

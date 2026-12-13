@@ -117,6 +117,7 @@ dialog#siteVisitDialog {
 .sv .sv-zones>.sv-field{grid-area:room}
 .sv .sv-zones>.sv-note-tools{grid-area:actions;align-items:center;margin:0}
 .sv .sv-zones>.sv-note-tools small{flex:1 1 200px}
+.sv .sv-zones>.sv-note-tools small:empty{display:none}
 .sv .sv-inspector{grid-area:info}
 .sv .sv-inspector>div>p:first-child{font-weight:600;margin:8px 3px}
 .sv .sv-axon{grid-area:plot;background:white;align-self:start;z-index:1}
