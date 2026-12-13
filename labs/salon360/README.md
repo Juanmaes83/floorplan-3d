@@ -223,3 +223,11 @@ En cada mitad de la comparación al 50 % medimos qué porcentaje de píxeles cam
 El inicio libre (1,75 / −0,36 rad) deja un lado casi sin contraste. Inclinarlo 0,5 rad no basta en el amplio. El proyecto integrado ya tiene otra orientación (−1,42 / −0,67). La aproximamos con f297 y tres pulsaciones hacia abajo. Dos pulsaciones más (−0,86) mejoran el mínimo en los seis casos. Solo en estas muestras exigimos superar el 20 % a ambos lados en esa postura y frente al sofá inclinado (f133). Pasaron 6/6 encuadres y 6/6 regresiones de costura. Revisadas [vertical](furnished-qa/framing-prj_compact-390.png) y [horizontal](furnished-qa/framing-prj_wide-844.png).
 
 Siguiente prueba en laboratorio. Ofrecer «Ver suelo» con retorno a la vista anterior. Evitar reorientar al cambiar de acabado o durante un gesto o película. No generalizar estos ángulos a cualquier vivienda.
+
+### Ver suelo y volver a la vista · prototipo local · 13/12/2026
+
+Ejecutar `node labs/salon360/check_floor.cjs` en el mismo entorno. `P12_FLOOR_SHOTS` permite guardar seis capturas en una carpeta nueva. El ensayo inyecta el botón únicamente en la copia en memoria del visor de cliente. Usa el ángulo probado en estos dos salones sintéticos. No se distribuye con el visor.
+
+El cliente puede enfocar el suelo, comparar roble y nogal y recuperar la orientación exacta que tenía. Comprobados activación con teclado o toque, cambios de acabado sin giro, retorno tras rotación, exclusión durante arrastre y JPEG idéntico de f90 con y sin intervención previa. No se codificó una película. [Retrato](furnished-qa/floor-prj_compact-390.png) y [apaisado](furnished-qa/floor-prj_wide-844.png). Seis combinaciones correctas en dos pasadas, más 6 de encuadre y 6 de costura. Chrome con móvil emulado.
+
+Límite reproducido. Con un desplazamiento táctil de 70 px en un único evento y liberación inmediata, Chrome recibió pointerdown y pointerup del toque siguiente sin emitir click. Con cinco movimientos y pausa de 170 ms antes de levantar el dedo se verifica el retorno. La pausa pertenece al gesto de prueba. Queda probar el gesto rápido por separado, sin introducir temporizadores en el visor ni duplicar activaciones. Pendiente móvil físico.
