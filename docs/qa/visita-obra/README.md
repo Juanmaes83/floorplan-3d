@@ -177,3 +177,23 @@ La función `FloorPlanQuantities.roomBand` reutiliza los intervalos reales del l
 Pendientes las zonas parciales en horizontal, muros curvos y con pendiente, vincular productos y ofertas comprobadas y comprobar en dispositivo físico. La altura es una decisión propuesta por el autor, no una medición certificada del estado actual.
 
 [Vista móvil del banco sintético en Chromium](franja-movil-qa.png). En local pasaron 45 pruebas de medición, visita y cantidades y 37 de navegador (Chromium 13, Firefox 12 y WebKit 12). Las alturas de la captura son datos de prueba.
+
+## Revisión funcional de A · 13/12/2026
+
+Codex · `codex/cierre-inventario-a` desde [#364](https://github.com/Juanmaes83/floorplan-3d/pull/364) en `8ecbff5b73868b64bf29be7cda6665be87daf58a` (incluye #363). Implementación `8edc9f8ff43e7c8f9eacd9b50db10eb0d22d57bb` y árbol `b4c03d04d28c96b449d3f70916fa330b8611b4e7`. Sin dependencia de #362 ni intervención en ramas de Claude.
+
+### Qué probar
+
+1. Desde Diseñar → Acciones del proyecto → Estado actual, abrir el inventario de la planta. También desde Inicio → Reformas → Visita de obra o buscando «inventario». Sin plano, escribir la zona y conservar los vínculos vacíos.
+2. En la ficha, vincular explícitamente una estancia y una cara de pared recta cuando consten. Ver el eje en planta. No asignar una pared por proximidad. La referencia identifica la cara, no la coordenada del objeto. Registrar posición, conexiones y obstáculos internos. Adjuntar por separado foto de contexto, foto de detalle, croquis y audio. Al cambiar de ubicación volver a verificar las medidas y documentar el motivo.
+3. Guardar una cota por comprobar, otra confirmada y otra pendiente. Abrir «Revisar pendientes» por estancia y pulsar la cota. Debe abrirse su campo con el foco y las evidencias disponibles. Revisar la foto y el croquis antes de confirmar. Reabrir tras corregir y consultar la versión anterior.
+4. Descargar el inventario CSV por estancia. Revisar el informe PDF desde Entregar y solicitar oferta desde Presupuestar. Una cifra anotada sin verificar se sigue viendo durante la edición, pero queda en blanco en CSV y se presenta con guion y estado en el informe. Entradas pendientes y no aplicables nunca pasan a cero. Las fotos solo entran bajo selección individual. La consulta comercial exige el alcance y las fichas comprobadas. Revisar el contenido de cada imagen por separado, ya que las inscripciones visibles en ella son parte de la imagen.
+5. Conservar la copia cifrada privada y su clave por separado. El JSON del plano por sí solo no contiene la visita. Ver la prueba de traslado anterior.
+
+### Límites de aceptación
+
+Banco sintético únicamente. El propietario ha dejado el ensayo real pendiente. No copiar los datos de las referencias ni acreditar un levantamiento sin fuente. Cuando se autorice una visita real, guardar la primera versión, reabrir en otro dispositivo, cotejar originales, corregir una cota con motivo, verificar historial y regenerar inventario, alzado y solicitud. Mantener el material real fuera del repositorio. Requiere aún CI e integración autorizada antes de considerar disponible este flujo en master.
+
+B sigue separado. La franja del #364 es una propuesta medible sobre cara completa. El comparador actual de dos pavimentos no cubre alternativas A/B/C, conjuntos de componentes, ofertas trazables o la representación de todas las zonas interiores y exteriores. No asignar a esas zonas el precio del suelo.
+
+[Pendientes del banco de pruebas móvil](inventario-pendientes-qa.png). Validación del código local con 80/80 en cabecera, guía, idioma, cantidades y visita en Chromium, más 13/13 en Firefox y 13/13 en WebKit de visita. El navegador WebKit del banco no dispone de MediaRecorder. Se verificaron archivo adjunto y texto.
