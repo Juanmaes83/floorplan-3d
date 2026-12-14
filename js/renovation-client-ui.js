@@ -178,7 +178,13 @@
    if(!dialog.open)return;
    for(const row of rows)el(pick,'option',row.slot+' · '+new Date(row.at).toLocaleString()+' · '+row.revision.slice(0,8)).value=row.id;
    if(rows.some(row=>row.id===preferredId)){pick.value=preferredId;save.disabled=false;await showResponses();}
-   if(!rows.length)status.textContent=t('Guarda una revisión de una opción en Material board.','Save an option revision in Material board.');
+   if(!rows.length){
+    status.textContent=t('Guarda una revisión de una opción en Material board.','Save an option revision in Material board.');
+    pick.disabled=file.disabled=true;
+    button(dialog,t('Preparar alternativas A/B/C','Prepare alternatives A/B/C'),()=>{
+     dialog.close();window.FloorPlanMoodboardUI.open({alternativesOpen:true});
+    });
+   }
   }catch{status.textContent=t('No se pudieron leer las revisiones.','Could not read the revisions.');}
  }
  window.RubikRenovationClient=Object.freeze({open});
