@@ -147,3 +147,8 @@ dialog#siteVisitDialog {
 .sv .sv-sheet dl{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);gap:8px}
 .sv .sv-sheet dd{margin:0;font-weight:600}
 .sv .sv-sheet p{font-size:13px}
+.sv .sv-supplier{margin-top:12px;border-top:1px solid var(--line)}
+.sv .sv-supplier fieldset{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.sv .sv-supplier legend{padding:0 6px;font-weight:600}
+.sv .sv-supplier input{display:block;width:100%;margin-top:4px}
+.sv .sv-supplier [role=status]{margin-block:8px}

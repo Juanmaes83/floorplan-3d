@@ -636,6 +636,70 @@ window.RubikVisitNotes=function({
     }
     roomSelect.onchange=()=>{trials.clear();refresh();};pick.onchange=select;refresh();
   }
+  function supplierEvidence(parent,n,ref){
+    const box=el(parent,'details',null,'sv-supplier');
+    el(box,'summary',t('Ficha de fabricante y oferta','Manufacturer sheet and quote'));
+    el(box,'p',t('Registra los datos que figuran en los documentos. Los campos vacíos quedan pendientes.','Record details from the documents. Empty fields remain pending.'));
+    const key=JSON.stringify(['rubik.supplier-evidence.v1',app.project.id,n.id,revision(),
+      ref.studioId,ref.catalogId,ref.hash,ref.productId,ref.variantId]);
+    let record={};
+    try{record=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+    const fields={};
+    const field=(root,id,label,type='text')=>{
+      const control=el(el(root,'label',label,'sv-field'),'input');
+      control.type=type;
+      control.setAttribute('aria-label',label);
+      control.maxLength=id==='manufacturerUrl'?1600:240;
+      control.value=typeof record[id]==='string'?record[id]:'';
+      fields[id]=control;return control;
+    };
+    const manufacturer=el(box,'fieldset');
+    el(manufacturer,'legend',t('Ficha de fabricante','Manufacturer sheet'));
+    field(manufacturer,'manufacturer',t('Fabricante según ficha','Manufacturer on sheet'));
+    field(manufacturer,'manufacturerUrl',t('Enlace HTTPS a la ficha','HTTPS link to sheet'),'url');
+    field(manufacturer,'sheetRef',t('Referencia de la ficha','Sheet reference'));
+    const offer=el(box,'fieldset');
+    el(offer,'legend',t('Oferta del proveedor','Supplier quote'));
+    field(offer,'issuer',t('Emisor de la oferta','Quote issuer'));
+    field(offer,'offerRef',t('Documento de oferta','Quote document'));
+    field(offer,'issued',t('Fecha de emisión','Issue date'),'date');
+    field(offer,'expires',t('Válida hasta','Valid through'),'date');
+    field(offer,'quantity',t('Cantidad ofertada','Quoted quantity'));
+    field(offer,'unit',t('Unidad de la oferta','Quote unit'));
+    field(offer,'amount',t('Importe según oferta','Amount on quote'));
+    field(offer,'currency',t('Moneda según oferta','Currency on quote'));
+    field(offer,'taxes',t('Impuestos según oferta','Taxes on quote'));
+    field(offer,'discounts',t('Descuentos según oferta','Discounts on quote'));
+    field(offer,'scope',t('Alcance de la oferta','Quote scope'));
+    const status=el(box,'p');status.setAttribute('role','status');
+    if(Object.values(record).some(Boolean))status.textContent=t('Evidencia local registrada','Local evidence recorded');
+    button(box,t('Guardar evidencia comercial','Save commercial evidence'),()=>{
+      const values=Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value.trim()]));
+      if(values.manufacturerUrl){
+        try{
+          const url=new URL(values.manufacturerUrl);
+          if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS required');
+        }catch{
+          status.textContent=t('Introduce un enlace HTTPS válido.','Enter a valid HTTPS link.');
+          fields.manufacturerUrl.focus();return;
+        }
+      }
+      if(values.expires&&values.issued&&values.expires<values.issued){
+        status.textContent=t('La vigencia debe terminar en la fecha de emisión o después.','Validity must end on or after the issue date.');
+        return;
+      }
+      const hasOffer=Object.keys(values).some(id=>!['manufacturer','manufacturerUrl','sheetRef'].includes(id)&&values[id]);
+      if(hasOffer&&(!values.issuer||!values.offerRef||!values.issued)){
+        status.textContent=t('Indica emisor, documento y fecha para registrar la oferta.','Enter the issuer, document and date to record the quote.');
+        return;
+      }
+      if(!dialog.open||!box.isConnected||!getRecord().notes.some(note=>note.id===n.id&&note.revision===revision()&&note.catalogRef?.hash===ref.hash&&note.catalogRef?.productId===ref.productId&&note.catalogRef?.variantId===ref.variantId))return;
+      try{
+        localStorage.setItem(key,JSON.stringify(values));
+        status.textContent=t('Evidencia local registrada','Local evidence recorded');
+      }catch{status.textContent=t('No se pudo guardar la evidencia.','Could not save evidence.');}
+    });
+  }
   function productPicker(parent,n){
     const read=()=>{
       const C=window.RubikCatalogProduct;
@@ -678,6 +742,7 @@ window.RubikVisitNotes=function({
         el(dl,'dt',display(key));el(dl,'dd',display(String(value??''))||t('Pendiente','Pending'));
       }
       el(dl,'dt',t('Acabado','Finish'));el(dl,'dd',p.finish?display(p.finish):t('Sin especificar','Not specified'));
+      if(n.id&&same(current.ref,n.catalogRef))supplierEvidence(content,n,current.ref);
     };
     const saveSelection=button(box,t('Guardar referencia','Save reference'),e=>run(async()=>{
       const o=options[select.value];
