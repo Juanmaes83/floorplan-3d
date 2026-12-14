@@ -67,8 +67,8 @@ Soy Juanma, propietario de RUBIK SOTA. Responde siempre en español.
   - Archivos: `js/parte-expediente-core.js` y `js/parte-expediente-ui.js`.
   - Pruebas: `tests/parte-expediente-core.test.cjs` y `tests/auditoria-1214-expediente.browser.test.cjs` (shard `expediente-parte`).
 - Comentario en #378: https://github.com/Juanmaes83/floorplan-3d/pull/378#issuecomment-7709182399
+- **7.4b en candidata** (`dd53595bcf2047dd01880ae876bc0a3bb46a757a`): partidas aceptadas del expediente a Presupuestar, con revisión. Informe `CORTE-7-4B-PRESUPUESTO-DESDE-EXPEDIENTE-CLAUDE.md`, shard `expediente-presupuesto`. Corrige además los dos rojos heredados del CI: `pelicula-efectos`, expectativa al día con el corte 4, y `nota-de-voz`, foco del botón Grabar.
 - Pendiente con Juanma:
-  - llevar las partidas aceptadas del expediente a Presupuestar (propuesta en el informe de 7.2–7.6);
   - el contenido de los 6 formularios;
   - el texto del gancho de marca.
 - Pendiente de dispositivos: iPhone/Safari y Android/Chrome físicos (cámara, micrófono, umbral de luz).
