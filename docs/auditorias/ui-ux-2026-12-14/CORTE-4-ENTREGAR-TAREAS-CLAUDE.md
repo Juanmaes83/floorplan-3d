@@ -97,18 +97,20 @@ Resultados (Chromium 158, local, sobre el árbol de este commit):
 
 ## Capturas
 
-En `capturas-corte-4/`, revisadas una a una: sin chino visible y sin textos en español en las capturas EN, salvo los títulos BPDP anteriores a este corte (ver «Límites»).
+En `capturas-corte-4/`, revisadas una a una: sin chino visible y sin textos en español en las capturas EN, sin excepciones tras la decisión 2.
 - `antes-{documentation,coordination}-{es,en}-{escritorio,movil}.png`: estado del corte 3b («Documentación», «Seguimiento del proyecto»).
 - `despues-{documentation,coordination,final}-{es,en}-{escritorio,movil}.png`: las cuatro tareas con «Recibe:» y «Siguiente», B6 con su portada y la tarea final.
 - La prueba genera además capturas propias con `QA_SHOTS=<dir>` (filtro «Decisión», B6 con revisión, proyecto vacío).
 
 Script de capturas: `sondas-corte-4/capturas-antes-despues.cjs <raíz> <salida> <prefijo>`.
 
-## Decisiones abiertas para Juanma
+## Decisiones de Juanma (14/12/2026), aplicadas
 
-1. **Estado de P7.** El estado de la ficha dice siempre «Listo para enviar · sin servidor», aunque le falten piezas (por ejemplo, las vistas sin preparar), y es anterior a este corte. «Siguiente» ya lo trata como pendiente. Propuesta: que la propia ficha diga «Faltan N piezas» con el tono «Se prepara». No se ha cambiado aquí porque altera el vocabulario de estados que comprueban otras pruebas.
-2. **Títulos BPDP solo en español.** «Blueprint 3D · planta, cotas, alzados y secciones» y «Despiece 3D · cómo se separa y se monta» vienen de `bpdp/runtime/entregar.js`, que no tiene traducción. En EN se ven en español: no es chino, pero mezcla idiomas. Propuesta: traducirlos en ese módulo, en un corte aparte, porque lo cubren sus propias suites BPDP.
-3. **Orden dentro de «Presentar la propuesta».** Hay 11 fichas. Propuesta: valorar si P12, P11 y P6 (películas, gestos y cierre de marca) deberían pasar a un subgrupo plegable «Más formas de presentar».
+1. **Estado de P7: SÍ.** La ficha ya no dice «Listo para enviar» si le faltan piezas. Nombra las que faltan («Faltan: vistas, plano firmado… · se puede enviar sin ellas» / «Missing: views… · it can be sent without them») con el tono «Se prepara». Solo con vistas, plano firmado, superficies y orientación dice «Listo para enviar · sin servidor». Cambio en `js/professional-workspace-ui.js`. Prueba: `auditoria-1214-entregar`, en ES y EN, escritorio y móvil.
+2. **Fichas BPDP en inglés: SÍ.** `bpdp/runtime/entregar.js` traduce al inglés el título, la descripción, el estado y los botones (`Blueprint 3D · plan, dimensions, elevations and sections`, `Exploded 3D · how it comes apart and goes together`, `Open the 3D view`, `Preview sheet`, `Prepare video`…). El español sigue siendo el texto de siempre, byte a byte. Prueba: títulos exactos en ES y en EN, sin rastro de español en estado y botones en EN.
+3. **Subgrupo plegable en «Presentar la propuesta»: NO.** Se mantiene la lista de 11 fichas tal como está.
+
+Capturas revisadas: `capturas-corte-4/decisiones-{p7-es-escritorio,p7-en-movil,p8-es-escritorio,p8-en-escritorio}.png`.
 
 ## Tabla 1–12
 
@@ -117,13 +119,13 @@ Script de capturas: `sondas-corte-4/capturas-antes-despues.cjs <raíz> <salida> 
 | 1 · Jerarquía vino | Corte 2 (hecho) |
 | 2 · Rutas de la banda | Corte 3 (hecho) |
 | 3 · Variantes frente a A/B/C | Corte 1 y 3. Ahora además A/B/C tiene ficha propia (B6) en Entregar |
-| 4 · Blueprint/Despiece | Corte 1 (verificado). Ver decisión abierta 2 sobre el título en EN |
+| 4 · Blueprint/Despiece | Corte 1 (verificado). Ahora también en inglés (decisión 2) |
 | 5 · «Las herramientas de cada fase» | Corte 3 (hecho) |
 | 6 · Hero | Corte 2 (hecho) |
 | 7 · Visita por estado | Corte 2 (hecho) |
 | 8 · Nota de voz | Pendiente, corte 6 (necesita dispositivo físico) |
 | 9 · Salto editorial | Registrado en el histórico; no es funcionalidad |
-| 10 · P7 y rutas de Entregar | **Hecho.** Las 32 rutas del ejemplo y las 31 del proyecto vacío, verificadas una a una, sin errores. P7 distingue HTML, vista del cliente y enlace, con prueba |
+| 10 · P7 y rutas de Entregar | **Hecho.** Las 32 rutas del ejemplo y las 31 del proyecto vacío, verificadas una a una, sin errores. P7 distingue HTML, vista del cliente y enlace, con prueba, y nombra las piezas que faltan (decisión 1) |
 | 11 · Entregar por tareas | **Hecho.** Cuatro tareas con «Recibe:» y «Siguiente», ficha B6 y filtros por tarea; ES/EN, escritorio y móvil, teclado y toque; vacío, borrador y revisión lista |
 | 12 · Espacio de edición por estancia | Pendiente, corte 5 |
 

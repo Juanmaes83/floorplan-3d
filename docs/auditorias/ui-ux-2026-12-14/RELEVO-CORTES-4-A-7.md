@@ -8,6 +8,7 @@ Decisiones del corte 7 ya tomadas por Juanma: `CORTE-7-EXPEDIENTE-PARTE-BRIEF.md
 Informe: `CORTE-4-ENTREGAR-TAREAS-CLAUDE.md` (cambios, verificación ruta a ruta, pruebas, capturas, decisiones abiertas y tabla 1–12).
 Prueba: `tests/auditoria-1214-entregar.browser.test.cjs` (10 casos, shard `entregar-accesos`). Evidencias: `sondas-corte-4/` y `capturas-corte-4/`.
 Ojo al ejecutar en local: algunas suites lanzan Chromium desde `/usr/bin/chromium` si no reciben `CHROME`; en la nube, `CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`. bpdp-routes necesita el servidor de `bpdp-browser.yml` en el puerto 43987.
+Decisiones de Juanma (14/12), ya aplicadas: 1 SÍ (P7 nombra las piezas que faltan), 2 SÍ (fichas BPDP traducidas al inglés), 3 NO (sin subgrupo plegable en «Presentar la propuesta»).
 
 ## Corte 5 (punto 12) · espacio visual de edición de estancias
 Base: `js/site-visit-notes.js` `products()` (~l.349, lienzo axonométrico `.sv-axon`, inspector `.sv-inspector`) y `css/site-visit.css` (~l.109–140). Requisitos:

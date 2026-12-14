@@ -67,6 +67,15 @@ test(`Corte 4 · cuatro tareas en orden, «Recibe:», «Siguiente» y filtros ($
  assert.equal(g[2].next.code,'B6');assert.equal(g[2].next.tone,'req');assert.equal(g[3].next.code,'P7');
  // En inglés el botón no hereda el título en español del módulo BPDP.
  for(const x of g)if(x.next)assert.ok(!/planta, cotas|cómo se separa/.test(x.next.text),'«Siguiente» traducido: '+x.next.text);
+ // Decisión 1 (14/12): P7 sin vistas no dice «Listo para enviar»: nombra lo que falta y sigue pudiéndose enviar.
+ const p7=await card(page,'P7');assert.match(p7.state,lang==='es'?/^Faltan: .*vistas.* · se puede enviar sin ellas$/:/^Missing: .*views.* · it can be sent without them$/,p7.state);
+ assert.equal(p7.pill,'pend','P7 incompleto no se pinta como listo');
+ // Decisión 2 (14/12): las fichas BPDP siguen el idioma; en español el texto es el de siempre.
+ const [p8,p9]=[await card(page,'P8'),await card(page,'P9')];
+ if(lang==='es'){assert.equal(p8.title,'Blueprint 3D · planta, cotas, alzados y secciones');assert.equal(p9.title,'Despiece 3D · cómo se separa y se monta');}
+ else{assert.equal(p8.title,'Blueprint 3D · plan, dimensions, elevations and sections');assert.equal(p9.title,'Exploded 3D · how it comes apart and goes together');
+  for(const c of [p8,p9])assert.ok(!/[áéíóúñ]|Abrir|lámina|vídeo/i.test(c.state+' '+c.go.map(x=>x.t).join(' ')),'BPDP en inglés: '+c.state+' | '+c.go.map(x=>x.t));}
+ if(SHOTS){for(const c of ['P8','P7']){await page.locator(`#professionalWorkspace .professional-index [data-entrega-code="${c}"]`).scrollIntoViewIfNeeded();await shot(page,`entregar-${c.toLowerCase()}-${lang}-${view}`);}}
  // Filtros por tarea: «Decisión» deja solo la tercera tarea; «Todo» las devuelve.
  const filters=page.locator('#professionalWorkspace .professional-delivery-filters button');
  assert.deepEqual(await filters.allTextContents(),T.filters);
