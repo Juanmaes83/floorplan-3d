@@ -305,3 +305,9 @@ Dos recorridos en cada uno de Chromium, Firefox y WebKit. Se comprobó que la zo
 [Escritorio](b4-ficha-oferta-pc.png) · [Móvil](b4-ficha-oferta-movil.png). En Material board, abrir la ficha del producto ya vinculado a la nota y desplegar «Ficha de fabricante y oferta». Se separan fabricante, enlace y referencia de ficha del emisor, documento, fecha y condiciones de oferta. Para registrar una oferta se requieren emisor, referencia y fecha. Los campos opcionales se conservan tal como se documentan. Una URL HTTPS identifica el documento, y el profesional verifica su contenido. El registro queda en este navegador para la zona y variante exactas. La oferta no modifica partidas ni disponibilidad.
 
 Pruebas con datos sintéticos, dos casos en cada uno de Chromium, Firefox y WebKit. Se verifica rechazo de URL HTTP y oferta sin referencia y fecha, reapertura del documento registrado e importe vacío. Pendientes archivo adjunto, importación asistida con revisión, exportación y comprobación de vigencia.
+
+### B4 · adjuntar y recuperar los PDF originales
+
+[Escritorio](b4-pdf-pc.png) · [Móvil](b4-pdf-movil.png). La ficha y la oferta admiten un PDF por documento, hasta 10 MB por archivo. El formulario comprueba el tipo y la cabecera. Los originales y sus metadatos se guardan juntos en el archivo privado de la visita, con la variante de catálogo correspondiente. Al reabrir la ficha aparece la descarga. La copia cifrada permite recuperar los PDF y el informe público usual sigue utilizando sus campos explícitos.
+
+QA con PDF sintético. Se rechazó un archivo con tipo PDF y cabecera inválida, se reabrió el original y se verificó SHA-256 tras restaurar la copia cifrada. Dos casos en Chromium, Firefox y WebKit. Núcleo de visita 13/13. Pendientes importación asistida y uso de vigencia en B4.

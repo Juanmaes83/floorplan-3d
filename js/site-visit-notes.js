@@ -3,7 +3,7 @@
 'use strict';
 window.RubikVisitNotes=function({
   app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
-  getRecord,revision,dirty,discard,back,save,saveBands,linkProduct,fresh
+  getRecord,revision,dirty,discard,back,save,saveBands,linkProduct,saveCommercial,fresh
 }){
   const limit=10*1024*1024;
   const extensions={'audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3',
@@ -642,8 +642,22 @@ window.RubikVisitNotes=function({
     el(box,'p',t('Registra los datos que figuran en los documentos. Los campos vacíos quedan pendientes.','Record details from the documents. Empty fields remain pending.'));
     const key=JSON.stringify(['rubik.supplier-evidence.v1',app.project.id,n.id,revision(),
       ref.studioId,ref.catalogId,ref.hash,ref.productId,ref.variantId]);
-    let record={};
-    try{record=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+    const privateRecord=n.commercialEvidence;
+    const matches=privateRecord&&Object.keys(ref).every(k=>privateRecord.ref[k]===ref[k]);
+    let record=matches?privateRecord.values:{};
+    const storedFiles={};
+    if(matches)for(const id of ['manufacturerPdf','offerPdf'])if(n.files[id])storedFiles[id]=n.files[id];
+    if(!matches)try{record=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+    const uploads={};
+    function pdf(root,id,title){
+      const label=el(root,'label',title,'sv-field');
+      const picker=el(label,'input');picker.type='file';picker.accept='application/pdf';picker.setAttribute('aria-label',title);
+      if(storedFiles[id]){
+        const a=el(root,'a',t('Descargar PDF guardado','Download saved PDF'));
+        a.href=link(storedFiles[id].blob);a.download=id+'.pdf';
+      }
+      uploads[id]=picker;
+    }
     const fields={};
     const field=(root,id,label,type='text')=>{
       const control=el(el(root,'label',label,'sv-field'),'input');
@@ -658,6 +672,7 @@ window.RubikVisitNotes=function({
     field(manufacturer,'manufacturer',t('Fabricante según ficha','Manufacturer on sheet'));
     field(manufacturer,'manufacturerUrl',t('Enlace HTTPS a la ficha','HTTPS link to sheet'),'url');
     field(manufacturer,'sheetRef',t('Referencia de la ficha','Sheet reference'));
+    pdf(manufacturer,'manufacturerPdf',t('PDF de la ficha','Sheet PDF'));
     const offer=el(box,'fieldset');
     el(offer,'legend',t('Oferta del proveedor','Supplier quote'));
     field(offer,'issuer',t('Emisor de la oferta','Quote issuer'));
@@ -671,9 +686,12 @@ window.RubikVisitNotes=function({
     field(offer,'taxes',t('Impuestos según oferta','Taxes on quote'));
     field(offer,'discounts',t('Descuentos según oferta','Discounts on quote'));
     field(offer,'scope',t('Alcance de la oferta','Quote scope'));
+    pdf(offer,'offerPdf',t('PDF de la oferta','Quote PDF'));
+    const replaces=Boolean(privateRecord&&!matches);
+    if(replaces)el(box,'p',t('Esta nota conserva evidencia de otra variante. Al reemplazarla se retirarán los PDF anteriores de la nota.','This note holds evidence for another variant. Replacing it removes the prior PDFs from this note.'));
     const status=el(box,'p');status.setAttribute('role','status');
     if(Object.values(record).some(Boolean))status.textContent=t('Evidencia local registrada','Local evidence recorded');
-    button(box,t('Guardar evidencia comercial','Save commercial evidence'),()=>{
+    button(box,replaces?t('Reemplazar evidencia anterior','Replace prior evidence'):t('Guardar evidencia comercial','Save commercial evidence'),async e=>{
       const values=Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value.trim()]));
       if(values.manufacturerUrl){
         try{
@@ -688,14 +706,25 @@ window.RubikVisitNotes=function({
         status.textContent=t('La vigencia debe terminar en la fecha de emisión o después.','Validity must end on or after the issue date.');
         return;
       }
-      const hasOffer=Object.keys(values).some(id=>!['manufacturer','manufacturerUrl','sheetRef'].includes(id)&&values[id]);
+      const hasOffer=Boolean(uploads.offerPdf.files[0]||storedFiles.offerPdf)||Object.keys(values).some(id=>!['manufacturer','manufacturerUrl','sheetRef'].includes(id)&&values[id]);
       if(hasOffer&&(!values.issuer||!values.offerRef||!values.issued)){
         status.textContent=t('Indica emisor, documento y fecha para registrar la oferta.','Enter the issuer, document and date to record the quote.');
         return;
       }
       if(!dialog.open||!box.isConnected||!getRecord().notes.some(note=>note.id===n.id&&note.revision===revision()&&note.catalogRef?.hash===ref.hash&&note.catalogRef?.productId===ref.productId&&note.catalogRef?.variantId===ref.variantId))return;
       try{
-        localStorage.setItem(key,JSON.stringify(values));
+        const files={...storedFiles};
+        for(const [id,picker] of Object.entries(uploads)){
+          const file=picker.files[0];
+          if(!file)continue;
+          if(file.type!=='application/pdf'||file.size<=0||file.size>limit||await file.slice(0,5).text()!=='%PDF-'){
+            status.textContent=t('El archivo debe ser un PDF de hasta 10 MB.','Choose a PDF up to 10 MB.');return;
+          }
+          files[id]={id:crypto.randomUUID(),blob:file};
+        }
+        await saveCommercial(n.id,ref,values,files,e);
+        Object.assign(storedFiles,files);
+        try{localStorage.removeItem(key);}catch{}
         status.textContent=t('Evidencia local registrada','Local evidence recorded');
       }catch{status.textContent=t('No se pudo guardar la evidencia.','Could not save evidence.');}
     });
@@ -742,7 +771,7 @@ window.RubikVisitNotes=function({
         el(dl,'dt',display(key));el(dl,'dd',display(String(value??''))||t('Pendiente','Pending'));
       }
       el(dl,'dt',t('Acabado','Finish'));el(dl,'dd',p.finish?display(p.finish):t('Sin especificar','Not specified'));
-      if(n.id&&same(current.ref,n.catalogRef))supplierEvidence(content,n,current.ref);
+      if(n.id&&same(current.ref,n.catalogRef))supplierEvidence(content,getRecord().notes.find(note=>note.id===n.id)||n,current.ref);
     };
     const saveSelection=button(box,t('Guardar referencia','Save reference'),e=>run(async()=>{
       const o=options[select.value];

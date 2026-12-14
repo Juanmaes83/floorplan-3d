@@ -789,6 +789,11 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  assert.match(await evidence.getByRole('status').innerText(),/emisor, documento y fecha/);
  await evidence.getByLabel('Documento de oferta').fill('OF-QA-001');
  await evidence.getByLabel('Fecha de emisión').fill('2026-12-13');
+ const upload=evidence.getByLabel('PDF de la oferta');
+ await upload.setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('QA inválido')});
+ await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
+ await evidence.getByRole('status').filter({hasText:'PDF de hasta 10 MB'}).waitFor();
+ await upload.setInputFiles(require('node:path').resolve(__dirname,'../docs/qa/visita-obra/visita-qa.pdf'));
  await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
  await evidence.getByRole('status').filter({hasText:'Evidencia local registrada'}).waitFor();
  await sheet.locator(':scope > summary').tap();
@@ -796,6 +801,20 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  await evidence.locator(':scope > summary').tap();
  assert.equal(await evidence.getByLabel('Documento de oferta').inputValue(),'OF-QA-001');
  assert.equal(await evidence.getByLabel('Importe según oferta').inputValue(),'');
+ assert.equal(await evidence.getByRole('link',{name:'Descargar PDF guardado'}).getAttribute('download'),'offerPdf.pdf');
+ const copied=await p.evaluate(async()=>{
+  const C=RubikSiteVisitCore,S=RubikSiteVisitStore;
+  const key=C.scope(FloorPlanApp.entryId,FloorPlanApp.project.id);
+  const record=await S.read(key);
+  const note=record.notes.find(n=>n.files.offerPdf);
+  const packet=await S.backup(record,note.revision);
+  const restored=await S.restore(packet.blob,packet.code,C.read(undefined,key),note.revision);
+  const result=restored.notes.find(n=>n.id===note.id);
+  const digest=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).join(',');
+  return result.commercialEvidence.values.offerRef==='OF-QA-001'&&
+    await digest(result.files.offerPdf.blob)===await digest(note.files.offerPdf.blob);
+ });
+ assert.equal(copied,true);
  await evidence.getByRole('status').scrollIntoViewIfNeeded();
  await shot(p,'31-b4-evidence');
  await sheet.locator('.sv-supplier > summary').tap();

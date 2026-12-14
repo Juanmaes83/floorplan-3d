@@ -74,7 +74,7 @@
         && !seen.has(n.id) && Number.isFinite(Date.parse(n.at)) && typeof n.highlight==='boolean'
         && (n.roomId===null || (typeof n.roomId==='string'&&n.roomId.trim()))
         && ['inside','outside'].includes(n.zone) && typeof n.text==='string' && n.text.length<=1000
-        && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>k==='audio'), 'invalid');
+        && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>['audio','manufacturerPdf','offerPdf'].includes(k)), 'invalid');
       check(surfaces.valid(n.surface,n.roomId),'invalid');
       if(n.catalogRef!==undefined){
         const r=n.catalogRef;
@@ -82,6 +82,17 @@
           ['studioId','catalogId','productId'].every(k=>typeof r[k]==='string'&&r[k].trim())&&
           (r.variantId===null||typeof r.variantId==='string'&&r.variantId.trim())&&
           Number.isSafeInteger(r.revision)&&r.revision>0&&typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash),'invalid');
+      }
+      if(n.commercialEvidence!==undefined){
+        const {ref,values}=n.commercialEvidence||{};
+        check(ref&&typeof ref.hash==='string'&&/^[a-f0-9]{64}$/.test(ref.hash)&&typeof ref.productId==='string'
+          &&values&&Object.keys(values).length<=15&&Object.entries(values).every(([k,v])=>typeof v==='string'&&v.length<=(k==='manufacturerUrl'?1600:240)), 'invalid');
+      }
+      for(const field of ['manufacturerPdf','offerPdf']){
+        const f=n.files[field];
+        if(!f)continue;
+        const size=f.blob instanceof Blob?f.blob.size:f.bytes instanceof ArrayBuffer?f.bytes.byteLength:0;
+        check(n.commercialEvidence&&f.id&&size>0&&size<=10*1024*1024&&(f.blob?.type||f.type)==='application/pdf','invalid');
       }
       if(n.files.audio){
         const f=n.files.audio;
@@ -120,6 +131,13 @@
     const next={...note};
     if(ref===null)delete next.catalogRef;
     else next.catalogRef={...ref};
+    return read({...record,sequence:record.sequence+1,notes:record.notes.map(n=>n===note?next:n)},record.key);
+  }
+  function saveCommercial(record,id,ref,values,files,revision){
+    const note=record.notes?.find(n=>n.id===id);
+    check(note?.revision===revision&&note.catalogRef&&Object.keys(ref).every(k=>note.catalogRef[k]===ref[k]),'changed');
+    const next={...note,commercialEvidence:{ref:{...ref},values:{...values}},
+      files:{...(note.files.audio?{audio:note.files.audio}:{}),...files}};
     return read({...record,sequence:record.sequence+1,notes:record.notes.map(n=>n===note?next:n)},record.key);
   }
   function addNote(record, input) {
@@ -161,5 +179,5 @@
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct};
+  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct, saveCommercial};
 });
