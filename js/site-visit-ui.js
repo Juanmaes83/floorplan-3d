@@ -149,6 +149,10 @@
       button(current,hasData()?t('Continuar visita','Resume visit'):t('Usar este proyecto','Use this project'),
         ()=>hasData()?review():edit(),hasData()?'sv-main':'').id='svUseCurrent';
       if(!hasData())transfer(current);
+      // Auditoría 14/12 · corte 7.1: parte móvil de la primera visita (cinco pasos, captura dentro de RUBIK, lista antes de enviar).
+      if(window.RubikParte){const parte=el(body,'section',null,'sv-card');el(parte,'h3',t('Parte de la primera visita','First-visit report'));
+        el(parte,'p',t('Desde el móvil: dónde y qué, fotos, vídeo y audio, formulario de tu perfil, vista previa y envío. Se guarda en este navegador a cada paso.','From your phone: where and what, photos, video and audio, your profile form, preview and send. Saved in this browser at every step.'));
+        button(parte,t('Abrir parte de visita','Open visit report'),()=>window.RubikParte.open()).id='svParte';}
       const next=el(body,'form',null,'sv-card');
       el(next,'h3',t('Empezar sin plano','Start without a plan'));
       const field=input(next,t('Nombre del nuevo proyecto','New project name'),'projectName');

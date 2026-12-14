@@ -32,10 +32,11 @@ Requisitos de partida:
 - Diagnóstico por tipo de error: permiso, dispositivo, formato o grabación.
 - El cierre exige iPhone/Safari y Android/Chrome físicos. Sin dispositivo, se deja la candidata lista y la prueba pendiente documentada.
 
-## Corte 7 · expediente / parte / brief
-Construir según `CORTE-7-EXPEDIENTE-PARTE-BRIEF.md`, después de los cortes 4 a 6.
+## Corte 7 · expediente / parte / brief · 7.1 EN CURSO
+Construir según `CORTE-7-EXPEDIENTE-PARTE-BRIEF.md`. Estado y pendientes del 7.1 en `CORTE-7-1-PARTE-MOVIL-CLAUDE.md` (defecto abierto: el pie del diálogo recortado en móvil). Del 7.2 al 7.6, sin empezar.
 
-## Corte 8 · identidad de marca por defecto (pedido por Juanma el 14/12/2026)
+## Corte 8 · identidad de marca por defecto (pedido por Juanma el 14/12/2026) · EN CURSO
+Código integrado; falta la prueba de navegador, las regresiones, las capturas y el informe: `CORTE-8-MARCA-PREDETERMINADA-CLAUDE.md`.
 Petición: el profesional introduce una sola vez su logo, datos comerciales, teléfono, etc. Quedan como identidad por defecto y se aplican siempre a todos sus proyectos y entregables. Solo los toca si cambian. La Home lo explica con una frase gancho clara, en la línea de «Personaliza tu trabajo y eleva tu marca profesional ante todos tus clientes».
 Diagnóstico del código (14/12):
 - `js/brand-core.js` guarda los perfiles en `rubik-sota-brand-profiles-v1` y la elección POR PROYECTO en `rubik-sota-brand-delivery-v1`.

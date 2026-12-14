@@ -259,6 +259,8 @@
     window.RubikSiteVisit.label(visit);
    }
    btn('welcomeAudienceStart',tx('Empezar: subir un plano','Start: upload a plan','开始：上传平面图'),()=>document.getElementById('welcomeUpload').click(),row,audience!=='renovation');
+   // Auditoría 14/12 · corte 7.1: el parte de la primera visita, con el formulario de esta profesión.
+   if(window.RubikParte)btn('welcomeParte',tx('Parte de visita desde el móvil','Visit report from your phone','手机现场报告'),()=>window.RubikParte.open({profile:audience}),row);
    // §2 · «Hablar con el Asesor» junto al retrato: abre el Asesor (demo simulada) con esta profesión ya elegida.
    // No inicia ninguna conversación: allí empieza solo si la persona pulsa «Iniciar conversación». La consulta guiada sigue en su entrada.
    const advisorUrl='asesor/?perfil='+encodeURIComponent(audience)+'&desde=home';
