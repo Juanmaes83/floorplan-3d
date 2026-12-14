@@ -215,6 +215,13 @@
     const saved=await Promise.all([store.get(first.value),store.get(second.value)]);
     if(!panel.isConnected||saved.some(s=>!s||!family.alternatives.some(item=>item.id===s.entryId)))return;
     const projects=saved.map(s=>JSON.parse(s.project));
+    const zones=Promise.all(saved.map(async (s,i)=>{
+     if(!s.visit)return {project:projects[i],revision:s.revision,notes:[]};
+     const key=window.RubikSiteVisitCore.scope(s.entryId,s.projectId);
+     const empty=window.RubikSiteVisitCore.read(undefined,key);
+     const visit=await window.RubikSiteVisitStore.restore(new Blob([s.visit.bytes]),s.visit.code,empty,s.revision);
+     return {project:projects[i],revision:s.revision,notes:visit.notes||[],zoneData:s.zoneData};
+    })).then(([a,b])=>window.RubikVisitSurfaces.compareInterventions(a,b,window.FloorPlanQuantities),()=>null);
     const {viewBox,scenes}=window.FloorPlanVariants.comparisonFrame(projects);
     const plans=el('div',undefined,result,'mb-compare-plans');
     scenes.forEach((scene,i)=>{
@@ -253,6 +260,30 @@
      el('p',saved[0].slot+' '+quantity(row.before)+' · '+saved[1].slot+' '+quantity(row.after),card);
      const delta=row.delta===null?reasons[row.reason]:new Intl.NumberFormat(undefined,{style:'currency',currency:row.currency,signDisplay:'exceptZero'}).format(row.delta)+' '+tx('sin IVA, segunda menos primera','excl. VAT, second minus first','excl. VAT, second minus first');
      el('strong',delta,card);
+    }
+    const interventions=await zones;
+    if(!result.isConnected)return;
+    el('h3',tx('Intervenciones por zona','Changes by area','Changes by area'),result);
+    if(!interventions?.length)el('p',interventions?
+     tx('Estas revisiones no tienen zonas parciales registradas.','These revisions have no recorded partial areas.','These revisions have no recorded partial areas.'):
+     tx('No se pudo leer la evidencia de las zonas.','The area evidence could not be read.','The area evidence could not be read.'),result);
+    for(const row of interventions||[]){
+     const ref=row.ref,card=el('article',undefined,result,'mb-zone-comparison');
+     const zone=ref.kind==='band'?tx('Franja','Wall band','Wall band')+' '+ref.lowCm+'–'+ref.highCm+' cm'+(ref.startCm?' · '+ref.startCm+'–'+ref.endCm+' cm':''):
+      ref.kind==='floorZone'?tx('Zona de suelo','Floor area','Floor area')+' · X '+ref.leftCm+'–'+ref.rightCm+' · Y '+ref.topCm+'–'+ref.bottomCm+' cm':
+      tx('Cara de pared','Wall face','Wall face')+' '+local(ref.wallId)+' · '+ref.face;
+     el('h4',local(row.room)+' · '+zone,card);
+     for(const [index,entry] of [row.before,row.after].entries()){
+      const amount=entry?(Number.isFinite(entry.area)?String(Number(entry.area.toFixed(3)))+' m²':tx('Medición pendiente','Measurement pending','Measurement pending')):
+       tx('Zona sin registrar','Area not recorded','Area not recorded');
+      const linked=entry?.commercial?[entry.commercial.productId,entry.commercial.variantId].filter(Boolean).map(local).join(' · '):'';
+      const label=el('p',[saved[index].slot,amount,linked,entry?.colour].filter(Boolean).join(' · '),card);
+      if(entry?.colour){
+       const swatch=el('span',undefined,null,'mb-zone-swatch');
+       swatch.style.backgroundColor=entry.colour;swatch.setAttribute('aria-hidden','true');label.prepend(swatch);
+      }
+     }
+     el('small',tx('Precio de la zona pendiente de una partida propia.','Area price needs its own budget item.','Area price needs its own budget item.'),card);
     }
     note.textContent='';
    }catch{note.textContent=tx('No se pudieron comparar las revisiones.','Could not compare the revisions.','Could not compare the revisions.');}

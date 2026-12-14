@@ -258,7 +258,8 @@ test('B5 · create and open independent options from Material board '+viewport.w
   const bytes=new TextEncoder().encode(FloorPlanGuide.revision(app.project));
   const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   const n={id:'qa-b5',room:'Salón',revision,author:'QA',at:new Date().toISOString(),highlight:false,roomId:app.project.rooms[0].id,
-   zone:'inside',text:'Nota privada sintética',files:{},surface:{kind:'floor'}};
+   zone:'inside',text:'Nota privada sintética',files:{},
+   surface:{kind:'floorZone',use:'other',leftCm:'0',rightCm:'60',topCm:'0',bottomCm:'80'}};
   await S.write(C.addNote(previous,n),previous,()=>true);
   return {entry:app.entryId,project:JSON.stringify(app.project)};
  });
@@ -314,11 +315,16 @@ test('B5 · create and open independent options from Material board '+viewport.w
  await comparison.locator('summary').click();
  await comparison.getByRole('button',{name:'Comparar',exact:true}).click();
  await comparison.getByText('Pavimentos por estancia',{exact:true}).waitFor();
+ await comparison.getByText('Intervenciones por zona',{exact:true}).waitFor();
+ const partial=comparison.locator('.mb-zone-comparison');
+ await partial.getByText('Precio de la zona pendiente de una partida propia.',{exact:true}).waitFor();
+ assert.match(await partial.innerText(),/Zona de suelo/);
+ assert.match(await partial.innerText(),/Zona sin registrar/);
  const plans=comparison.locator('svg');
  assert.equal(await plans.count(),2);
  assert.equal(await plans.first().getAttribute('viewBox'),await plans.last().getAttribute('viewBox'));
  assert.doesNotMatch(await comparison.locator('.mb-compare-results').innerText(),/€/);
- if(SHOTS){await comparison.locator('h3').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b6-'+viewport.width+'.png')});}
+ if(SHOTS){await partial.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b6-'+viewport.width+'.png')});}
  await panel.getByRole('button',{name:'Estado actual',exact:true}).click();
  await p.waitForFunction(start=>FloorPlanApp.entryId===start,original.entry);
  assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),original.project);
