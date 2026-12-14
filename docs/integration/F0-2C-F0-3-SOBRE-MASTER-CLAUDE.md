@@ -69,6 +69,28 @@ Ejecutadas en local sobre 8ec78eab (Chromium, `--test-concurrency=1`):
 
 Ninguna regresión: el traslado no cambia nada de lo que carga el producto.
 
+## 4b. Registro único de capacidades (K9)
+
+La CI de 8ec78eab dio un rojo en `solar`. Era el aviso deliberado de `tests/capability-registry-k9.test.cjs`: cuando las pruebas de F0 entran en el árbol, `persistence-v2` debe salir de `PENDING` y subir de nivel con su evidencia.
+
+Se sigue el precedente de K4 (commit f607fafb):
+
+- `persistence-v2` pasa a `INTEGRATED` con la PR #379, el commit `8ec78eab7ed6f6317e848040ec169ffbc45d6df7` y el árbol `6f9635852f593f84c454ea7304b1d7ebfcf9ee80` del traslado.
+- `PENDING` queda vacío.
+- El nivel `integrated` no se anuncia en la Home ni en los servicios IA; lo comprueba la prueba.
+- El registro tenía `c0092777` como cabeza de #279. Es un antepasado de `d3bfe143`; los commits posteriores solo fusionan arreglos de A0.
+- El nivel `integrated` describe master **después** de fusionar #379. Si #379 no se fusiona, master sigue sin estos módulos y sin esta entrada.
+
+| Suite | Resultado |
+|---|---|
+| capability-registry-k9 | 8/8 |
+| capability-registry | 8/8 |
+| assistant-ai-v2 | 21/21 |
+| ast01-levels-card | 4/4 |
+| home-ux312 | 8/8 |
+| welcome-capabilities | 8/8 |
+| welcome-ai-services | 7/7 |
+
 ## 5. Límites
 
 1. **Aislado:** ningún HTML del producto carga estos módulos (lo comprueba la primera prueba de cada suite). Las suites usan una página sintética propia.
