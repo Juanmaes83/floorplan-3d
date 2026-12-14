@@ -295,3 +295,8 @@ Primer tramo de solo lectura. Abrir Revisar partida en Productos por zona. Solo 
 B3 muestra por separado la cantidad medida y la procedencia del precio guardado. Para una referencia de precios, conserva la fuente y el código registrados. Para un precio introducido, muestra la etiqueta y fecha si constan. La cobertura por componentes y la alerta de duplicidad siguen pendientes. Pruebas locales de precio de visita y selección B2, 3/3 en Chromium.
 
 B3 actualizado sobre B2 34e2a66. El recorrido positivo de Chromium abre la partida de suelo medido, muestra el precio revisado y conserva la etiqueta, fecha e indicación de IVA. El recorrido de una zona parcial mantiene el precio pendiente. Los dos recorridos de Material board pasan en Chromium, Firefox y WebKit. El estado de cobertura se indica como pendiente hasta comprobar los componentes.
+
+### B3 · cobertura y duplicidad de componentes
+[Escritorio](b3-cobertura-pc.png) · [Móvil](b3-cobertura-movil.png). Desde Revisar partida se elige Acabados o Lavabo y accesorios y se revisa el alcance por componente. Para registrar una inclusión, exclusión o componente no aplicable se exige una referencia de documento. Si la válvula está incluida en la grifería, la revisión avisa de posible duplicidad hasta marcar el componente independiente como no aplicable. La revisión local corresponde al proyecto, zona, revisión y precio consultado. El presupuesto conserva sus importes. La referencia se introduce manualmente. Cargar el documento y comprobar oferta y vigencia corresponde a B4.
+
+Dos recorridos en cada uno de Chromium, Firefox y WebKit. Se comprobó que la zona parcial conserva su precio pendiente, que se exige la referencia y que aparece la alerta con datos sintéticos. Pendientes CI y Preview.
