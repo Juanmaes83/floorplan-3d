@@ -91,6 +91,11 @@ Se sigue el precedente de K4 (commit f607fafb):
 | welcome-capabilities | 8/8 |
 | welcome-ai-services | 7/7 |
 
+### CI y Preview sobre 919d82118dc7041072612c984dbe6747bb04539f (árbol 2cbef9916487a2c903c8ca57c3a51410ecb5b634)
+
+- CI: 46 de 46 en verde. `full-regression` se omite porque solo corre con programación o a mano.
+- Vercel Preview `dpl_Dh4Ru9obwBTASMZcTZAQfAhxg9Zv` en estado READY: https://floorplan-3d-q9rnn2rzm-juanma-espinosas-projects.vercel.app
+
 ## 5. Límites
 
 1. **Aislado:** ningún HTML del producto carga estos módulos (lo comprueba la primera prueba de cada suite). Las suites usan una página sintética propia.
