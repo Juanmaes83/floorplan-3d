@@ -1,0 +1,22 @@
+# Relevo SCULPT de Reformas · 14 de diciembre de 2026
+
+Las ramas forman una cadena de candidatas de revisión. Cualquier integración debe verificar sus SHA exactos, la última CI y el alcance de cada prueba. Las capturas son de demostración. La prueba A en obra real continúa aplazada.
+
+| Corte | Evidencia y alcance entregado | Pendiente |
+| --- | --- | --- |
+| B1 · Superficies y zonas | [#366](https://github.com/Juanmaes83/floorplan-3d/pull/366), f6033e44. 49 controles correctos y 1 omitido. | Probar una visita real cuando haya datos autorizados. |
+| B2 · Material board | [#368](https://github.com/Juanmaes83/floorplan-3d/pull/368), 34e2a66. 74 controles correctos y 1 omitido, 4/4 en Preview. Selección de zona, planta, axonometría, texturas, catálogo y color local. | Validación de acabados por el estudio en un proyecto real. |
+| B3 · Partidas y cobertura | [#369](https://github.com/Juanmaes83/floorplan-3d/pull/369), e15559d. 4/4 en Preview y [Consolidation exitoso al relanzar](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49187011373). | La primera ejecución conserva un 403 al instalar Playwright. Las zonas con alcance sin documentar conservan precio pendiente. |
+| B4 · Fichas y ofertas | [#370](https://github.com/Juanmaes83/floorplan-3d/pull/370), 99b6ddf. 48 controles correctos y 1 omitido, 4/4 en Preview. Adjuntos privados, plantilla CSV/XLSX y sugerencias de PDF con texto. | PDF escaneado, hojas fuera de plantilla y ofertas no documentadas se revisan de forma manual. |
+| B5 · Opciones y revisión | [#371](https://github.com/Juanmaes83/floorplan-3d/pull/371), 578e5d6. 74 controles correctos y 1 omitido. Borradores, visita enlazada y revisión congelada. | La visita se copia solo sobre una opción vacía y con la misma revisión. Validar con la documentación de un estudio. |
+| B6 · Comparación | [#372](https://github.com/Juanmaes83/floorplan-3d/pull/372), 307d529. 44 controles correctos y 1 omitido. Plantas con escala común, mediciones de zona y diferencia económica de pavimentos donde hay partidas equivalentes. | Partidas específicas para otras superficies y vistas de render equivalentes. |
+| B7 · Salidas | [#373](https://github.com/Juanmaes83/floorplan-3d/pull/373), 2e60257. 43 controles correctos y 1 omitido. Accesos vinculados a revisión para 360°, antes/después en planta, preparación de Render IA y selector P12. | Generación real de MP4 en el servicio de Blender y validación de salidas con un proyecto real. |
+| B8 · Entrega y respuesta | [#374](https://github.com/Juanmaes83/floorplan-3d/pull/374), 14c60bf. 74 controles correctos y 1 omitido. Preview 4/4. HTML sin conexión y respuesta por JSON con texto o audio elegido. | Entrega real con un estudio. La publicación alojada sigue su flujo de autorización y coste independiente. |
+| B9 · Evaluación | [#375](https://github.com/Juanmaes83/floorplan-3d/pull/375). [Evaluación](B9-EVALUACION.md) sobre cuándo vale la pena estudiar un proveedor. | Candidatos concretos y autorización futura si el flujo local deja un cuello de botella. |
+
+La prueba profesional recomendada recorre una estancia de principio a fin. Debe conservar la revisión, las cotas comprobadas y la procedencia de precios y ofertas. En ausencia de fuentes, el proyecto conserva sus campos pendientes. Una preferencia y la autorización de compra permanecen separadas.
+
+## Líneas paralelas
+
+- [Blender #362](https://github.com/Juanmaes83/floorplan-3d/pull/362). Piloto de escritorio en bucle local. Existe prueba de render y descarga con 1440p en vivienda de demostración. El paso a servicio para profesionales requiere identidad, almacenamiento persistente, derechos de acceso, presupuesto operativo y un proyecto autorizado.
+- [FastNoise #367](https://github.com/Juanmaes83/floorplan-3d/pull/367). Laboratorio aislado contra los mapas del catálogo. La rugosidad genera la mayor diferencia visual en el banco. La mejora comercial requiere muestras físicas y tiempos de GPU móvil. Mantener el recurso original y evaluar cada consumidor por separado.
