@@ -96,17 +96,44 @@ Cada subcorte se publica con SHA, árbol, PR borrador, pruebas en ES/EN, escrito
 5. **7.5 Validación del brief por el cliente:** conforme o cambios sobre la versión exacta, con el semáforo en verde o naranja.
 6. **7.6 Calendario y línea de tiempo:** fechas por paso, `.ics` y vista del cliente.
 
-## Decisiones de Juanma
+## Decisiones de Juanma (respondidas el 14/12/2026)
 
-Hasta que Juanma responda, se diseña con la opción por defecto, sin coste.
-
-| # | Decisión | Opción por defecto |
+| # | Decisión | Respuesta de Juanma |
 |---|---|---|
-| 1 | Varios operarios en distintos móviles | Traspaso por archivo cifrado o enlace, sin servidor. La sincronización en tiempo real queda para una fase autorizada aparte, porque tiene coste y necesita cuentas |
-| 2 | Parte creado por el cliente sin cuenta | Formulario sin conexión enviado por el profesional, como en P7 |
-| 3 | Nivel de la validación del cliente | «Conforme» declarativo con nombre, fecha y versión exacta. La firma con validez legal requiere un proveedor externo |
-| 4 | Calendario | Archivo `.ics` más la línea de tiempo en la entrega. La integración con Google u Outlook requiere conexiones y permisos |
-| 5 | Audio a texto | Sin transcripción. El dictado del navegador envía la voz a terceros |
-| 6 | Vídeo | Clips cortos de 30–60 s, guardados en el dispositivo |
-| 7 | Formulario por perfil | **Reformas:** parte de avería por oficios. **Decoración:** brief de necesidades y gustos. **Arquitectura:** toma de datos y programa de necesidades. **Inmobiliaria:** estado del inmueble para la captación. **Promotora:** incidencias de posventa por vivienda. **Constructora:** parte diario de obra. Pendiente de que Juanma lo confirme o corrija perfil a perfil |
-| 8 | Orden | Después de los cortes 3–6 |
+| 1 | Varios operarios en distintos móviles | **Por archivo cifrado o enlace** (MVP y piloto). Después de aprobar el MVP y el piloto se pasa a **Supabase**, con servidor y cuentas, en una fase autorizada aparte |
+| 2 | Parte creado por el cliente sin cuenta | Cubierto por la decisión 1: el cliente recibe el formulario por archivo o enlace |
+| 3 | Validación del cliente | **«Conforme» con nombre y fecha**, sobre la versión exacta del parte y el brief. Aprobado |
+| 4 | Calendario | **Calendario visual e intuitivo**, con exportación en archivo **`.ics`**. Aprobado |
+| 5 | Audio a texto | **Incluirlo si es fácil.** Ayuda al profesional, y el texto revisado por él tiene autoridad: un documento vale más que un audio. Ver «Audio a texto» abajo |
+| 6 | Vídeo | **De 30 a 60 segundos.** Si hay poca luz, el vídeo no se acepta y se dice por qué |
+| 7 | Captura | **No se sale de la herramienta:** vídeo, fotos y audio se graban dentro de RUBIK, sin abrir la cámara ni la grabadora del sistema |
+| 8 | Formularios | **Seis formularios distintos, uno por perfil profesional.** Contenido de partida: Reformas (parte de avería por oficios), Decoración (brief de necesidades y gustos), Arquitectura (toma de datos y programa de necesidades), Inmobiliaria (estado del inmueble para la captación), Promotora (incidencias de posventa por vivienda), Constructora (parte diario de obra). El detalle de cada uno se revisa con Juanma al empezar 7.1 |
+| 9 | Orden | **Después de los cortes 3–6** |
+
+### Cómo se cumplen las decisiones 5, 6 y 7
+
+**Captura dentro de RUBIK (decisión 7).**
+- Cámara y micrófono con `getUserMedia` y grabación con `MediaRecorder`, en una pantalla propia del parte con vista previa en vivo.
+- Botones grandes: «Foto», «Grabar vídeo» y «Grabar audio».
+- Después de capturar: repetir o usar.
+- Subir del carrete sigue disponible como alternativa, pero no es el camino principal.
+- Sin permisos de cámara o micrófono, se explica cómo darlos. Nunca hay un fallo silencioso.
+
+**Vídeo de 30 a 60 segundos (decisión 6).**
+- Hay un contador visible.
+- Antes de los 30 s no se puede usar el vídeo: se indica cuánto falta.
+- A los 60 s se detiene solo.
+- **Control de luz:** durante la grabación se mide el brillo medio de los fotogramas, muestreando un lienzo reducido. Si hay poca luz, se avisa en el momento («Poca luz: enciende una luz o usa la linterna»). Si el vídeo termina oscuro, no se acepta: se dice por qué y se ofrece repetirlo.
+- El umbral se calibra con pruebas en dispositivos reales con Codex y Juanma. El mismo control se aplica a las fotos.
+
+**Audio a texto (decisión 5).** Hay tres opciones técnicas:
+1. **Reconocimiento en el dispositivo** (modelo tipo Whisper en el navegador): la voz no sale del móvil y no hay coste por uso. El modelo se descarga una vez (decenas de MB) y es más lento en móviles modestos.
+2. **Dictado del navegador** (Web Speech API): es inmediato, pero en Chrome la voz se envía a los servidores de Google. Solo con aviso y consentimiento expresos, y no en todos los navegadores.
+3. **Servicio de pago:** queda fuera sin autorización de gasto.
+
+Propuesta: la opción 1, con la 2 como alternativa con consentimiento. Se mide en un laboratorio aislado al empezar 7.1 y se elige con datos (precisión en español con ruido de obra, tiempo y tamaño).
+
+En todos los casos:
+- la transcripción es un **borrador** que el profesional corrige y confirma;
+- solo el texto confirmado pasa al parte, con autor y fecha;
+- el audio original se conserva como respaldo.
