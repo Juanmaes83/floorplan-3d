@@ -66,3 +66,5 @@ Cuatro aperturas verificadas, ambos visores a 1440 y 390 px. En 2D las fichas P8
 ## Primer corte aprobado
 
 La banda de fases lleva Blueprint y Despiece a P8 y P9, con el requisito 3D gestionado en su ficha. El recorrido Reformas abre directamente A/B/C en Material board y conserva la comparación de distribuciones como acción propia. Presupuestar ofrece Solicitar oferta desde el inicio y la visita guía la creación del inventario cuando está vacío.
+
+El primer ajuste visual aplica el vino de Perla a la acción principal de bienvenida, la visita y las demostraciones. Las tarjetas del Hero usan el mismo color al pasar el cursor, recibir foco o pulsar. La regresión dirigida pasó 5/5, con Home y solicitud de oferta en escritorio y móvil emulado y la prueba de selección B2 que distingue el marcador de superficie de los marcadores de mobiliario. La sincronización del informe con Drive queda pendiente por respuesta 404 del conector.
