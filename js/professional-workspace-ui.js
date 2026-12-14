@@ -601,9 +601,11 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
  }
  buttons.design.setAttribute('aria-current','page');// AE-2 · Ir a una acción de Entregar desde otro diálogo (D3 vacío, «Añadir a la entrega»…): se cierran los diálogos abiertos,
  // se espera a que Render devuelva la vista y se pulsa el MISMO control de su ficha (su ruta, su foco de vuelta).
- async function ir(routeId){for(const d of [...document.querySelectorAll('dialog[open]')].reverse())d.close();
+ // Auditoría 14/12 · corte 3: el área es opcional (Entregar por defecto) para que la banda de fases lleve a la ficha
+ // canónica de Analizar o Presupuestar con el mismo control.
+ async function ir(routeId,key='deliver'){if(!titles()[key])return false;for(const d of [...document.querySelectorAll('dialog[open]')].reverse())d.close();
   for(let i=0;i<120&&(window.RubikRenderFlow?.state?.restoring||document.querySelector('dialog[open]'));i++)await new Promise(r=>setTimeout(r,50));
-  if(area!=='deliver')open('deliver');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  if(area!==key)open(key);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const b=section.querySelector(`[data-route="${routeId}"]`);if(!b)return false;b.closest('.professional-card')?.scrollIntoView({block:'center'});b.click();return true;}
  window.FloorPlanProfessionalUI={open,close,ir,refreshAnalyze(){if(area==='analyze')render(false);},get area(){return area;}};
 })();

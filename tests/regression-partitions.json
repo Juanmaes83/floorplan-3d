@@ -191,10 +191,12 @@
   "entregar-accesos": [
    "tests/entregar-accesos.browser.test.cjs",
    "tests/auditoria-1214-rutas.browser.test.cjs",
-   "tests/auditoria-1214-perla.browser.test.cjs"
+   "tests/auditoria-1214-perla.browser.test.cjs",
+   "tests/auditoria-1214-fases.browser.test.cjs"
   ]
  },
  "classification": {
+  "tests/auditoria-1214-fases.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 3 (puntos 2 y 5): «Las herramientas de cada fase» es una sola banda compartida por Home y Entregar; las 37 herramientas tienen id estable y dicen dónde viven (área y código); las que tienen ficha canónica (localización, catastro, exterior, presupuesto, plan de obra, variantes) abren esa misma ficha en su área, con proyecto de ejemplo, en escritorio y móvil, ES/EN, con anillo de foco de teclado y sin chino visible.",
   "tests/plano-vivienda.browser.test.cjs": "SCULPT · Del plano a la vivienda, tres paradas, retorno y cámara en escritorio y móvil. Laboratorio optativo.",
   "tests/auditoria-1214-perla.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 2 (puntos 1, 6 y 7): la acción principal de cada contexto es vino #783B4B por color calculado, con anillo de foco de teclado, pulsado y cursor (Hero, visita de obra iniciar/continuar, P7 sin revisiones y Material board · crear A/B/C); el Hero nombra igual que la entrada que ejecuta; P7 muestra el selector de archivo en el idioma de RUBIK y el Asistente no tapa sus controles. ES/EN, escritorio y móvil, sin chino visible.",
   "tests/auditoria-1214-rutas.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 1 (puntos 2, 3, 4 y 10): cada acceso de Analizar (núcleo C-03 más visita y PDF) y de Presupuestar (cantidades, presupuesto, superficies, partidas por zona, solicitud de oferta, plan y precios) llega a su diálogo o área, con proyecto vacío y ejemplo, en escritorio y móvil; Home → banda → Blueprint/Despiece → P8/P9 → vista 3D → visor; Reformas → A/B/C y Comparar distribuciones → T2; P7 sin revisiones explica qué falta y abre A/B/C.",
