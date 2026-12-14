@@ -11,24 +11,31 @@ async function startLab({now=Date.now}={}){
  const page=require('node:fs').readFileSync(require('node:path').join(__dirname,'subir.html'));
  const clientPage=require('node:fs').readFileSync(require('node:path').join(__dirname,'descargar.html'));
  const sessions=new Map(),publications=new Map();
+ function pruneExpired(){
+  const stamp=now();
+  for(const [id,pub] of publications)if(stamp>=pub.expiresAt)publications.delete(id);
+ }
+ const pruneTimer=setInterval(pruneExpired,30000);
+ pruneTimer.unref();
  function session(){
   const token=randomBytes(32).toString('hex');
   sessions.set('Bearer '+token,randomBytes(16).toString('hex'));
   return 'Bearer '+token;
  }
  function reserve(owner,recipient,info,ttl=7){
+  pruneExpired();
   const days=expiry.ttl(ttl);
   if(!days)throw Error('ttl');
   const pub={id:randomBytes(12).toString('hex'),expiresAt:expiry.expiresFrom(now(),days)};
   const studio=sessions.get(owner);
   const store=original({publication:expiry.header(pub),owner:studio,recipient:sessions.get(recipient),now});
   store.begin(studio,info);
-  publications.set(pub.id,store);
+  publications.set(pub.id,{store,expiresAt:pub.expiresAt});
   return {url:base+'/original/'+pub.id,id:pub.id};
  }
  function prepare(owner,recipient,bytes,ttl=7){
   const {url,id}=reserve(owner,recipient,{bytes:bytes.length,sha256:hash(bytes)},ttl);
-  const store=publications.get(id),studio=sessions.get(owner);
+  const {store}=publications.get(id),studio=sessions.get(owner);
   for(let i=0;i*CHUNK<bytes.length;i++)store.append(studio,i,bytes.subarray(i*CHUNK,(i+1)*CHUNK));
   const meta=store.finish(studio);
   return {url,meta};
@@ -45,7 +52,8 @@ async function startLab({now=Date.now}={}){
   };
   const path=/^\/original\/([a-f0-9]{24})(?:\/(client|info|upload|progress|finish|0|[1-9][0-9]?))?$/.exec(req.url);
   const actor=sessions.get(req.headers.authorization);
-  const store=path&&publications.get(path[1]);
+  if(actor)pruneExpired();
+  const store=path&&publications.get(path[1])?.store;
   if(!actor||!store||req.headers.host!==host||req.headers.origin&&req.headers.origin!==base)return deny();
   try{
    if(path[2]){
@@ -94,8 +102,8 @@ async function startLab({now=Date.now}={}){
  server.listen(0,'127.0.0.1');
  await once(server,'listening');
  const host='127.0.0.1:'+server.address().port,base='http://'+host;
- return {session,reserve,prepare,close:async()=>{
-  sessions.clear();publications.clear();
+ return {session,reserve,prepare,activeReservations:()=>publications.size,close:async()=>{
+  clearInterval(pruneTimer);sessions.clear();publications.clear();
   const closed=once(server,'close');server.close();server.closeAllConnections();await closed;
  }};
 }
