@@ -55,6 +55,11 @@
     check(record?.version===1 && record.key===key && Number.isSafeInteger(record.sequence)
       && record.sequence>0 && Array.isArray(record.items) && (record.items.length>0 || record.notes?.length>0), 'invalid');
     check(record.notes===undefined || Array.isArray(record.notes),'invalid');
+    if(record.originVisit!==undefined){
+      const o=record.originVisit;
+      check(o&&typeof o.entryId==='string'&&typeof o.projectId==='string'&&
+        Number.isSafeInteger(o.sequence)&&o.sequence>0&&typeof o.revision==='string'&&/^[a-f0-9]{64}$/.test(o.revision),'invalid');
+    }
     const seen = new Set();
     for (const item of record.items) {
       check(item?.id && !seen.has(item.id) && item.revision && item.room && item.date && item.author && item.files && item.values && Array.isArray(item.history), 'invalid');

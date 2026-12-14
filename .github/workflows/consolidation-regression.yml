@@ -63,7 +63,8 @@ jobs:
           if-no-files-found: ignore
   historical:
     needs: guard
-    runs-on: ubuntu-latest
+    # Match the supported Playwright dependencies for the historical browsers.
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     continue-on-error: true
     strategy:

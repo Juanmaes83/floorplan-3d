@@ -47,6 +47,33 @@
  const get=id=>transaction('readonly',(store,record)=>{
   const request=store.get(id);request.onsuccess=()=>record(request.result);
  });
+ async function copyVisit(isCurrent){
+  const app=window.FloorPlanApp,visits=window.RubikSiteVisitStore,C=window.RubikSiteVisitCore;
+  const source=app.sculptSource?.();
+  const entry=app.entryId,projectId=app.project.id;
+  if(!source)throw Error('changed');
+  // Image, furniture and finishes are part of this comparison. Carry measurements
+  // only from the same revision of the model to which they were bound.
+  const signature=window.FloorPlanGuide.revision(app.project);
+  const same=()=>isCurrent()&&entry===app.entryId&&projectId===app.project.id&&
+   window.FloorPlanGuide.revision(app.project)===signature;
+  if(window.FloorPlanGuide.revision(source.project)!==signature)throw Error('geometry');
+  const targetKey=C.scope(entry,projectId),sourceKey=C.scope(source.id,source.project.id);
+  const [original,previous]=await Promise.all([visits.read(sourceKey),visits.read(targetKey)]);
+  if(previous.sequence)throw Error('existing');
+  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(signature))),
+   b=>b.toString(16).padStart(2,'0')).join('');
+  const items=original.items.filter(item=>item.revision===revision);
+  const notes=(original.notes||[]).filter(note=>note.revision===revision);
+  if(!items.length&&!notes.length)throw Error('none');
+  const ids=new Set(notes.map(note=>note.id));
+  const next={version:1,key:targetKey,sequence:1,items,notes,
+   bandGroups:(original.bandGroups||[]).filter(group=>group.ids.every(id=>ids.has(id))),
+   originVisit:{entryId:source.id,projectId:source.project.id,sequence:original.sequence,revision}};
+  if(!same()||!visits.matches(original,await visits.read(sourceKey)))throw Error('changed');
+  await visits.write(next,previous,same);
+  return {items:items.length,notes:notes.length};
+ }
  const removeEntry=id=>transaction('readwrite',store=>{
   const cursor=store.index('entryId').openKeyCursor(id);
   cursor.onsuccess=()=>{const item=cursor.result;if(item){store.delete(item.primaryKey);item.continue();}};
@@ -93,5 +120,5 @@
    store.add(record);done({id:record.id,at:record.at,revision:record.revision});
   });
  }
- window.RubikSculptRevisionStore=Object.freeze({save,list,get,removeEntry});
+ window.RubikSculptRevisionStore=Object.freeze({save,list,get,copyVisit,removeEntry});
 })();

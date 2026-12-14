@@ -112,6 +112,8 @@
     function summary() {
       const row=el(body,'div',null,'sv-context');
       el(row,'strong',name());el(row,'span',t('Solo en este navegador','Only in this browser'));
+      if(record?.originVisit)el(body,'p',t('Visita copiada del estado actual. Revisión de origen ','Visit copied from the existing project. Source revision ')+
+        record.originVisit.revision.slice(0,8),'sv-help');
     }
     const hasData=()=>!!(record.items.length||record.notes?.length);
     async function load(target) {

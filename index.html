@@ -3158,6 +3158,7 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
     await persistence.requireSaved(userEvent);
   },
   sculptAlternatives(){return library?.sculptAlternatives()||null;},
+  sculptSource(){return library?.matchesStorage()?library.sculptSource():null;},
   async createSculptAlternatives(userEvent){
     const from=this.entryId,source=project;
     await persistence.requireSaved(userEvent);
@@ -6906,7 +6907,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/delivery-pieces-core.js"></script>
 <script src="js/delivery-pieces-ui.js"></script>
 <script src="js/room-comparison.js"></script>
-<script src="js/sculpt-revision-store.js"></script>
+<script src="js/renovation-revision-store.js"></script>
 <script src="js/moodboard-ui.js"></script>
 <script src="js/palette-reference-ui.js"></script>
 <script src="js/quantity-core.js"></script><script src="js/finish-takeoff-core.js"></script><script src="js/roll-plan-core.js"></script><script src="js/wall-move-core.js"></script><script src="js/wall-move-ui.js"></script>

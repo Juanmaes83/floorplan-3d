@@ -105,6 +105,22 @@
    if(family.alternatives.some(item=>item.id===family.activeId)&&window.RubikSculptRevisionStore){
     const store=window.RubikSculptRevisionStore;
     const history=el('div',undefined,section,'mb-revisions');
+    const carry=btn(tx('Copiar visita del estado actual','Copy visit from the existing project','Copy visit from the existing project'),history);
+    carry.onclick=async event=>{
+     carry.disabled=true;
+     try{
+      await app.persistence.requireSaved(event);
+      await store.copyVisit(()=>dialog.open&&history.isConnected);
+      notice.textContent=tx('Visita copiada a esta opción','Visit copied to this option','Visit copied to this option');
+     }catch(error){
+      const messages={
+       existing:tx('Esta opción ya tiene una visita guardada.','This option already has a saved visit.','This option already has a saved visit.'),
+       geometry:tx('La opción tiene otra revisión de geometría o acabados. Conserva la visita original como referencia.','This option has a different model revision. Keep the original visit as a reference.','The model revision changed.'),
+       none:tx('El estado actual no tiene fichas o notas de esta revisión.','The existing project has no visit records for this revision.','No visit records for this revision.')
+      };
+      notice.textContent=messages[error.message]||tx('No se pudo copiar la visita.','The visit could not be copied.','The visit could not be copied.');
+     }finally{carry.disabled=false;}
+    };
     const capture=btn(tx('Guardar revisión de esta opción','Save revision of this option','Save revision of this option'),history);
     const list=el('div',undefined,history);
     const identity=()=>[app.entryId,JSON.stringify(app.project)];

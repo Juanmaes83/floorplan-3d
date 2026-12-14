@@ -85,6 +85,14 @@
             return item?[{id:item.id,name:item.name,slot}]:[];
           })};
       },
+      sculptSource(){
+        const active=current();
+        const original=active.sculpt&&data.entries.find(e=>e.id===active.sculpt.root);
+        if(!original)return null;
+        const project=original.kind==='building'?
+          original.building.levels.find(l=>l.order===levelOf(active).order)?.project:original.project;
+        return project?{id:original.id,project:Core.clone(project)}:null;
+      },
       createSculptAlternatives(visible){
         Core.validate(visible);
         if(storage.getItem(KEY)!==stored)throw Error('changed');

@@ -252,7 +252,16 @@ test('B5 · create and open independent options from Material board '+viewport.w
  const context=await browser.newContext({viewport});t.after(()=>context.close());
  const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').click();
  await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
- const original=await p.evaluate(()=>({entry:FloorPlanApp.entryId,project:JSON.stringify(FloorPlanApp.project)}));
+ const original=await p.evaluate(async()=>{
+  const app=FloorPlanApp,C=RubikSiteVisitCore,S=RubikSiteVisitStore;
+  const key=C.scope(app.entryId,app.project.id),previous=await S.read(key);
+  const bytes=new TextEncoder().encode(FloorPlanGuide.revision(app.project));
+  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const n={id:'qa-b5',room:'Salón',revision,author:'QA',at:new Date().toISOString(),highlight:false,roomId:app.project.rooms[0].id,
+   zone:'inside',text:'Nota privada sintética',files:{},surface:{kind:'floor'}};
+  await S.write(C.addNote(previous,n),previous,()=>true);
+  return {entry:app.entryId,project:JSON.stringify(app.project)};
+ });
  await p.evaluate(()=>FloorPlanMoodboardUI.open());
  const panel=p.locator('.mb-alternatives');
  await panel.locator('summary').click();
@@ -263,16 +272,14 @@ test('B5 · create and open independent options from Material board '+viewport.w
  await p.waitForFunction(start=>FloorPlanApp.entryId!==start,original.entry);
  await panel.locator('summary').click();
  assert.equal(await panel.getByRole('button',{name:'Opción B',exact:true}).isDisabled(),true);
- const data=await p.evaluate(async()=>{
-  const app=FloorPlanApp,C=RubikSiteVisitCore,S=RubikSiteVisitStore;
-  const key=C.scope(app.entryId,app.project.id),previous=await S.read(key);
-  const bytes=new TextEncoder().encode(FloorPlanGuide.revision(app.project));
-  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-  const n={id:'qa-b5',room:'Salón',revision,author:'QA',at:new Date().toISOString(),highlight:false,roomId:app.project.rooms[0].id,
-   zone:'inside',text:'Nota privada sintética',files:{},surface:{kind:'floor'}};
-  await S.write(C.addNote(previous,n),previous,()=>true);
+ const carry=panel.getByRole('button',{name:'Copiar visita del estado actual'});
+ await carry.click();
+ await panel.getByText('Visita copiada a esta opción',{exact:true}).waitFor();
+ await carry.click();
+ await panel.getByText('Esta opción ya tiene una visita guardada.',{exact:true}).waitFor();
+ const data=await p.evaluate(()=>{
   FloorPlanBudgetUI.commit(FloorPlanBudgetUI.current().budget);
-  return {entry:app.entryId,budget:JSON.stringify(FloorPlanBudgetUI.savedSnapshot())};
+  return {entry:FloorPlanApp.entryId,budget:JSON.stringify(FloorPlanBudgetUI.savedSnapshot())};
  });
  await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).click();
  const saved=panel.locator('.mb-revisions details');
@@ -285,7 +292,8 @@ test('B5 · create and open independent options from Material board '+viewport.w
   const row=await RubikSculptRevisionStore.get(meta.id);
   const empty=RubikSiteVisitCore.read(undefined,RubikSiteVisitCore.scope(entry,FloorPlanApp.project.id));
   const visit=await RubikSiteVisitStore.restore(new Blob([row.visit.bytes]),row.visit.code,empty,row.revision);
-  return JSON.stringify(row.budget)===budget&&visit.notes[0].text==='Nota privada sintética'&&JSON.parse(row.project).id===FloorPlanApp.project.id;
+  return JSON.stringify(row.budget)===budget&&visit.notes[0].text==='Nota privada sintética'&&
+    visit.originVisit.entryId!==entry&&JSON.parse(row.project).id===FloorPlanApp.project.id;
  },data),true);
  if(SHOTS)await p.screenshot({path:path.join(SHOTS,'b5-revision-'+viewport.width+'.png')});
  assert.equal(await p.evaluate(async entry=>{
