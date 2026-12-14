@@ -3156,6 +3156,22 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
     switchProject(library.importProject(project,FloorPlanRoomLayout.blank(name),name));
     await persistence.requireSaved(userEvent);
   },
+  sculptAlternatives(){return library?.sculptAlternatives()||null;},
+  async createSculptAlternatives(userEvent){
+    const from=this.entryId,source=project;
+    await persistence.requireSaved(userEvent);
+    if(!library||from!==this.entryId||source!==project)throw Error('changed');
+    library.createSculptAlternatives(project);
+    return library.sculptAlternatives();
+  },
+  async openSculptAlternative(id,userEvent){
+    const previous=this.entryId;
+    await persistence.requireSaved(userEvent);
+    const family=library?.sculptAlternatives();
+    if(previous!==this.entryId||!library?.matchesStorage()||
+      ![family?.original.id,...(family?.alternatives||[]).map(item=>item.id)].includes(id))throw Error('changed');
+    return this.openEntry(id);
+  },
   async createVariant(userEvent){
     if(!library)throw Error(L3('Colección local no disponible; exporta tu proyecto.','Local collection not available; export your project.','本地项目库不可用；请导出你的项目。'));
     switchProject(library.variant(project));await persistence.requireSaved(userEvent);

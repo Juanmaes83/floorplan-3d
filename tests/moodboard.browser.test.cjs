@@ -246,3 +246,24 @@ test('360 · coste de la estancia con dos precios revisados, merma y sin IVA',{t
  assert.match(await costs.innerText(),/Diferencia B/);
  assert.equal(await costs.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
 });
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test('B5 · create and open independent options from Material board '+viewport.width,async t=>{
+ const context=await browser.newContext({viewport});t.after(()=>context.close());
+ const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').click();
+ await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ const original=await p.evaluate(()=>({entry:FloorPlanApp.entryId,project:JSON.stringify(FloorPlanApp.project)}));
+ await p.evaluate(()=>FloorPlanMoodboardUI.open());
+ const panel=p.locator('.mb-alternatives');
+ await panel.locator('summary').click();
+ await panel.getByRole('button',{name:'Crear opciones A, B y C'}).click();
+ const b=panel.getByRole('button',{name:'Opción B',exact:true});await b.waitFor();
+ if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await panel.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b5-'+viewport.width+'.png')});}
+ await b.click();
+ await p.waitForFunction(start=>FloorPlanApp.entryId!==start,original.entry);
+ await panel.locator('summary').click();
+ assert.equal(await panel.getByRole('button',{name:'Opción B',exact:true}).isDisabled(),true);
+ await panel.getByRole('button',{name:'Estado actual',exact:true}).click();
+ await p.waitForFunction(start=>FloorPlanApp.entryId===start,original.entry);
+ assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),original.project);
+});

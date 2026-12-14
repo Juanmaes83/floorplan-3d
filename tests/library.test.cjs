@@ -31,3 +31,26 @@ test('identity: before the collection is ever written, the initial entry keeps t
  a.save(a.project());const c=Library.load(storage,Core.initial());assert.equal(c.activeId(),a.activeId(),'the first write keeps that identity');
  c.create('Otro');assert.notEqual(c.activeId(),a.activeId(),'new entries still get their own identity');assert.match(c.activeId(),/^prj_[0-9a-f]{32}$/);
 });
+
+test('B5 creates three independent project and budget drafts from the same existing project',()=>{
+ const {library,storage,map}=fixture(),original=library.project(),root=library.activeId();
+ const key='rubik-budget-v1',budget={id:'bud_'+original.id,subject:{type:'project',id:original.id},items:[{unitPrice:12.5}]};
+ storage.setItem(key,JSON.stringify({[original.id]:budget}));
+ library.createSculptAlternatives(original);
+ const family=library.sculptAlternatives();
+ assert.equal(family.original.id,root);assert.equal(family.activeId,root);
+ assert.deepEqual(family.alternatives.map(a=>a.slot),['A','B','C']);
+ assert.deepEqual(library.project(),original);
+ const projects=family.alternatives.map(a=>library.all().find(e=>e.id===a.id).project);
+ assert.equal(new Set([original.id,...projects.map(p=>p.id)]).size,4);
+ const saved=JSON.parse(map.get(key));
+ for(const p of projects)assert.equal(saved[p.id].subject.id,p.id);
+ library.open(family.alternatives[1].id);
+ const edited=library.project();edited.objects.pop();library.save(edited);
+ const reload=Library.load(storage,Core.initial());
+ assert.equal(reload.project().objects.length,original.objects.length-1);
+ for(const item of [family.original,family.alternatives[0],family.alternatives[2]]){
+  reload.open(item.id);assert.equal(reload.project().objects.length,original.objects.length);
+ }
+ assert.throws(()=>reload.createSculptAlternatives(reload.project()),/changed/);
+});

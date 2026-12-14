@@ -75,6 +75,42 @@
     function entry(next,id){const e=next.entries.find(e=>e.id===id);if(!e)throw Error('Proyecto no encontrado');return e;}
     return {
       matchesStorage:()=>storage.getItem(KEY)===stored,
+      sculptAlternatives(){
+        const active=current();
+        const original=active.sculpt?.root?data.entries.find(e=>e.id===active.sculpt.root):active;
+        if(!original||rootOf(data,original))return null;
+        return {original:{id:original.id,name:original.name},activeId:active.id,
+          alternatives:['A','B','C'].flatMap(slot=>{
+            const item=data.entries.find(e=>e.sculpt?.root===original.id&&e.sculpt.slot===slot);
+            return item?[{id:item.id,name:item.name,slot}]:[];
+          })};
+      },
+      createSculptAlternatives(visible){
+        Core.validate(visible);
+        if(storage.getItem(KEY)!==stored)throw Error('changed');
+        return change((next,forks)=>{
+          const original=entry(next,next.activeId);
+          if(original.sculpt||rootOf(next,original)||projectOf(original).id!==visible.id||
+            next.entries.some(e=>e.sculpt?.root===original.id))throw Error('changed');
+          store(original,visible);
+          for(const slot of ['A','B','C']){
+            const id=Core.id('prj');
+            const suffix=' · Opción '+slot;
+            const title=original.name.slice(0,NAME_MAX-suffix.length).trimEnd()+suffix;
+            const sculpt={root:original.id,slot};
+            if(original.kind==='building'){
+              const building=Building.duplicate(original.building,title),order=levelOf(original).order;
+              original.building.levels.forEach((level,i)=>forks.push({from:level.project.id,to:building.levels[i].project.id}));
+              next.entries.push({id,name:title,kind:'building',building,activeLevelId:building.levels[order].id,sculpt});
+            }else{
+              const copy=Core.clone(visible);
+              copy.id=Core.id('prj');copy.name=title;Core.validate(copy);
+              forks.push({from:visible.id,to:copy.id});
+              next.entries.push({id,name:title,project:copy,sculpt});
+            }
+          }
+        });
+      },
       // Building entries also expose `project` (their active level) for read-only callers such as the guide.
       all:()=>Core.clone(data.entries.map(view)),
       // Every 1.x project stored in the collection, including all levels of every building (image cleanup uses it).
@@ -109,7 +145,7 @@
       duplicate(id,value){const title=name(value);return change((n,forks)=>{const source=entry(n,id),newId=Core.id('prj');if(source.kind==='building'){const b=Building.duplicate(source.building,title),order=levelOf(source).order;source.building.levels.forEach((l,i)=>forks.push({from:l.project.id,to:b.levels[i].project.id}));n.entries.push({id:newId,name:title,kind:'building',building:b,activeLevelId:b.levels[order].id});}else{const project=Core.clone(source.project);project.id=Core.id('prj');forks.push({from:source.project.id,to:project.id});n.entries.push({id:newId,name:title,project});}n.activeId=newId;});},
       // Removing an original keeps its variants as independent projects (link dropped, so nothing points to a missing
       // entry). Removing the active variant reopens its original.
-      remove(id){return change(n=>{const e=entry(n,id),root=rootOf(n,e);if(n.entries.length===1)throw Error('Conserva al menos un proyecto');for(const v of variantsOf(n,id))delete v.variantOf;n.entries=n.entries.filter(x=>x.id!==id);if(n.activeId===id)n.activeId=root||n.entries[0].id;});},
+      remove(id){return change(n=>{const e=entry(n,id),root=rootOf(n,e);if(n.entries.length===1)throw Error('Conserva al menos un proyecto');for(const v of variantsOf(n,id))delete v.variantOf;for(const alternative of n.entries)if(alternative.sculpt?.root===id)delete alternative.sculpt;n.entries=n.entries.filter(x=>x.id!==id);if(n.activeId===id)n.activeId=root||n.entries[0].id;});},
       // Distributions comparable with `id`: its original first, then up to MAX_VARIANTS variants (local links only).
       // For buildings each card compares the level with the same order as the requested entry's active level.
       group(id){const e=data.entries.find(x=>x.id===id);if(!e)throw Error('Proyecto no encontrado');const root=rootOf(data,e)||e.id,order=e.kind==='building'?levelOf(e).order:0;return [root,...variantsOf(data,root).map(v=>v.id)].map(x=>{const y=data.entries.find(z=>z.id===x),level=y.kind==='building'?(y.building.levels[order]||y.building.levels[0]):null;return {id:y.id,name:y.name,variantOf:x===root?undefined:root,project:Core.clone(level?level.project:y.project),...(level?{levelName:level.name,building:Core.clone(y.building)}:{})};});},

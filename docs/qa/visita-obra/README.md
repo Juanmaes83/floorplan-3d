@@ -329,3 +329,9 @@ QA con PDF sintético, sin servicio externo. Verificados documento e importe con
 [Escritorio](b4-xlsx-pc.png) · [Móvil](b4-xlsx-movil.png). La plantilla de dos columnas se puede abrir en Excel y guardar como XLSX de una sola hoja. Se leen valores estáticos en A y B. Las fechas se escriben como texto AAAA-MM-DD. El lector conserva las sugerencias desmarcadas y el profesional copia las filas elegidas antes de guardar. Se rechazan fórmulas, varias hojas y archivos fuera del formato acotado. Si el documento tiene otra estructura, queda el registro manual desde la evidencia.
 
 Pruebas de navegador 6/6 con plantilla sintética. Se comprobó que el alcance de Excel solo aparece en el formulario al copiarlo. Núcleo de visita, edificio y expediente 48/48. Pendiente CI y Preview del commit.
+
+### B5 · tres borradores desde el estado actual
+
+[Escritorio](b5-abc-pc.png) · [Móvil](b5-abc-movil.png). En Material board → Alternativas de reforma, «Crear opciones A, B y C» crea tres copias de trabajo identificadas por proyecto. Parte del estado visible guardado y conserva activo el original. Si existe un presupuesto guardado se reutiliza el mecanismo de copia de la biblioteca. Entrar en una opción y volver al estado actual mantiene el proyecto original. La biblioteca local conserva el vínculo entre las opciones.
+
+Núcleo 8/8. Se comprobó edición de B sin cambios en A, C ni el original, y los identificadores independientes de presupuesto. Navegador 4/4 en escritorio y móvil. Este tramo crea borradores editables. Sigue pendiente capturar por alternativa la evidencia privada, las zonas y la revisión que se enviará al cliente.

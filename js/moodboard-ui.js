@@ -70,6 +70,39 @@
    products.id='mbZoneProducts';
    products.onclick=()=>{dialog.close();window.RubikSiteVisit.products(options?.visitRoomId);};
   }
+  const family=app.sculptAlternatives?.();
+  if(family){
+   const section=el('details',undefined,dialog,'mb-alternatives');
+   dialog.insertBefore(section,img);
+   el('summary',tx('Alternativas de reforma','Renovation alternatives','Renovation alternatives'),section);
+   el('p',tx('Cada opción parte del estado actual y se edita de forma independiente.','Each option starts from the existing project and can be edited independently.','Each option is edited independently.'),section,'ai-render-note');
+   const controls=el('div',undefined,section,'tour-video-actions');
+   const notice=el('p',undefined,section,'ai-render-status');notice.setAttribute('role','status');
+   const paint=current=>{
+    controls.replaceChildren();
+    if(!current.alternatives.length){
+     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls);
+     create.onclick=async event=>{
+      create.disabled=true;
+      try{paint(await app.createSculptAlternatives(event));notice.textContent=tx('Opciones creadas','Options created','Options created');}
+      catch{notice.textContent=tx('No se pudieron guardar las opciones. Revisa el proyecto y vuelve a intentarlo.','Options could not be saved. Check the project and try again.','Options could not be saved.');}
+      finally{create.disabled=false;}
+     };
+     return;
+    }
+    const items=[{id:current.original.id,label:tx('Estado actual','Existing project','Existing project')},
+     ...current.alternatives.map(item=>({id:item.id,label:tx('Opción ','Option ','Option ')+item.slot}))];
+    for(const item of items){
+     const control=btn(item.label,controls);
+     if(item.id===current.activeId){control.classList.add('primary');control.setAttribute('aria-current','true');control.disabled=true;}
+     else control.onclick=async event=>{
+      try{if(await app.openSculptAlternative(item.id,event)){dialog.close();await open(options);}}
+      catch{notice.textContent=tx('No se pudo abrir la opción.','Could not open the option.','Could not open the option.');}
+     };
+    }
+   };
+   paint(family);
+  }
   window.mountRoom360?.(dialog,options?.visitRoomId);
   const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';

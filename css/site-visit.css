@@ -154,3 +154,14 @@ dialog#siteVisitDialog {
 .sv .sv-offer-import label.sv-row{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px;border-bottom:1px solid var(--line);cursor:pointer}
 .sv .sv-offer-import label.sv-row input{width:18px;height:18px;flex:none;margin:0}
 .sv .sv-supplier [role=status]{margin-block:8px}
+
+#moodboardDialog .mb-alternatives{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-sunken)}
+#moodboardDialog .mb-alternatives summary{padding:8px 0;font-weight:650;cursor:pointer}
+#moodboardDialog .mb-alternatives .tour-video-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 0}
+#moodboardDialog .mb-alternatives .tour-video-actions button:only-child{grid-column:1/-1;justify-self:start}
+#moodboardDialog .mb-alternatives .tour-video-actions button{white-space:normal;min-height:44px}
+#moodboardDialog .mb-alternatives button[aria-current=true]{opacity:1}
+#moodboardDialog .mb-alternatives .ai-render-status:empty{display:none}
+@media(max-width:620px){
+ #moodboardDialog .mb-alternatives .tour-video-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
