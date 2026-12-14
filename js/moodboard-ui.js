@@ -343,6 +343,10 @@
    const changes=btn(tx('Antes y después en planta','Before and after in plan','Before and after in plan'),row);
    changes.onclick=()=>compare(saved.id);
   }
+  if(saved.slot!=='actual'&&window.RubikRenovationClient){
+   const deliver=btn(tx('Entregar revisión','Deliver revision','Deliver revision'),row);
+   deliver.onclick=()=>{dialog.close();window.RubikRenovationClient.open(saved.id);};
+  }
   const film=btn(tx('Preparar película','Prepare film','Prepare film'),row);
   film.onclick=()=>{
    if(!current())return stale();
