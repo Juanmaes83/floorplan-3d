@@ -985,7 +985,7 @@ test('B2 · standalone Material board opens a measured room before any visit',as
  const index=Number(await zones.locator('polygon[data-index]:not([data-index="0"])').first().getAttribute('data-index'));
  const wall=zones.locator('polygon[data-index="'+index+'"]').first();
  const first=await wall.getAttribute('points');
- await zones.locator('select').nth(1).selectOption({index});
+ await zones.locator('select').nth(1).selectOption(String(index));
  await zones.getByText('Girar 3D').tap();
  assert.notEqual(await wall.getAttribute('points'),first);
  assert.equal(await wall.evaluate(n=>n.classList.contains('selected')),true);
@@ -993,7 +993,7 @@ test('B2 · standalone Material board opens a measured room before any visit',as
  await zones.locator('.sv-axon').scrollIntoViewIfNeeded();
  await shot(p,'26-wall');
  await zones.getByText('Ver en planta',{exact:true}).tap();
- assert.equal(await zones.locator('select').nth(1).evaluate(n=>n.selectedIndex),index);
+ assert.equal(await zones.locator('select').nth(1).inputValue(),String(index));
  await zones.getByText('Preparando vista de la estancia…',{exact:true}).waitFor({state:'hidden'});
  await shot(p,'29-plan');
  await zones.getByText('Ver en 3D',{exact:true}).tap();
@@ -1011,4 +1011,23 @@ test('B2 · standalone Material board opens a measured room before any visit',as
  }
  assert.equal(await shotProject(p),before);
  assert.equal((await stored(p)).sequence,0);
+});
+
+test('B2 · the example bathroom has four wall groups and a selectable canvas before calibration', async t=>{
+  const p=await open(t);
+  await p.locator('#welcomeExample').click();
+  await p.evaluate(()=>FloorPlanMoodboardUI.open({visitRoomId:'rom_mbath'}));
+  await p.locator('#mbZoneProducts').click();
+  const zones=p.locator('.sv-zones'), list=zones.locator('.sv-inspector select').first();
+  await list.waitFor();
+  assert.equal(await list.locator('optgroup').count(),4);
+  assert.equal(await list.locator('optgroup option').count(),10);
+  const polygon=zones.locator('.sv-axon polygon[data-index="4"]').first();
+  await polygon.waitFor();
+  await polygon.evaluate(node=>node.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+  assert.equal(await list.inputValue(),'4');
+  assert.match(await zones.locator('.sv-inspector').innerText(),/Medidas sin confirmar/);
+  await zones.getByRole('button',{name:'Ver en planta',exact:true}).click();
+  assert.equal(await list.inputValue(),'4');
+  await zones.locator('.sv-plan-wall.selected').first().waitFor({state:'attached'});
 });

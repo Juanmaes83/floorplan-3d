@@ -155,7 +155,7 @@
  }
  // Optional horizontal range measured from the first point of one contiguous face.
  // No changes to the existing room takeoff or inferred heights on shaped hosts.
- function facePatches(project,roomId,wallId,face,span,range){
+ function facePatches(project,roomId,wallId,face,span,range,{allowEstimated=false}={}){
   const rooms=project.rooms.filter(r=>r.id===roomId);
   if(rooms.length!==1)return [];
   const patches=[];
@@ -177,7 +177,8 @@
     }
    }
   });
-  return faces.complete&&faces.status==='measured'?patches:[];
+  const visualEstimate=allowEstimated&&!span&&!range&&faces.status==='estimated';
+  return faces.complete&&(faces.status==='measured'||visualEstimate)?patches:[];
  }
  function roomBand(project,roomId,wallId,face,lowMm,highMm,span){
   assertProject(project);

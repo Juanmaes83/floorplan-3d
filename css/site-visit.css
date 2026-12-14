@@ -182,3 +182,6 @@ dialog#siteVisitDialog {
 #renovationDelivery label{display:grid;gap:6px;margin-block:12px}
 #renovationDelivery select,#renovationDelivery input{width:100%;min-height:44px}
 #renovationDelivery article{padding:10px;border:1px solid var(--line);border-radius:8px;margin-block:8px;overflow-wrap:anywhere}
+
+.sv .sv-axon .sv-plan-wall{pointer-events:stroke;stroke-width:10;stroke-opacity:.18}
+.sv .sv-axon .sv-plan-wall.selected{stroke-width:6;stroke-opacity:1}

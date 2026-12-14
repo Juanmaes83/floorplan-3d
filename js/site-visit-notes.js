@@ -359,9 +359,13 @@ window.RubikVisitNotes=function({
     const initial=rooms.some(r=>r.id===preferredRoom)?preferredRoom:notes[0]?.roomId;
     if(rooms.some(r=>r.id===initial))roomSelect.value=initial;
     const plot=el(area,'div',null,'sv-axon');
+    const floorStatus=id=>{
+      try{return window.FloorPlanQuantities.room(app.project,rooms.find(r=>r.id===id)).floor;}
+      catch{return {};}
+    };
     const actions=el(area,'div',null,'sv-note-tools');
     const inspector=el(area,'div',null,'sv-inspector');
-    const pick=el(el(inspector,'label',t('Superficie de la visita','Visit surface'),'sv-field'),'select');
+    const pick=el(el(inspector,'label',t('Zona de la estancia','Room surface'),'sv-field'),'select');
     const detail=el(inspector,'div');
     let angle=.55,snapshot,stamp,top=false,pending;
     const renderStatus=el(actions,'small');renderStatus.setAttribute('aria-live','polite');
@@ -387,7 +391,7 @@ window.RubikVisitNotes=function({
       mode.textContent=top?t('Ver en 3D','3D view'):t('Ver en planta','Plan view');
       draw();
     });
-    el(actions,'small',t('Toca una zona o elígela en la lista. Las zonas sin geometría verificada solo aparecen en la lista.','Tap a zone or select it below. Unverified shapes appear only in the list.'));
+    el(actions,'small',t('Toca una zona del plano o elígela en la lista. Las caras que no se pueden dibujar siguen disponibles en la lista.','Tap a zone on the plan or select it from the list. Faces that cannot be drawn remain in the list.'));
     function polygons(n){
       const ref=n.surface;
       try{
@@ -397,13 +401,14 @@ window.RubikVisitNotes=function({
         }
         if(ref.kind==='floor'){
           const room=rooms.find(r=>r.id===n.roomId);
-          if(room.holes?.length||!(targets(n.roomId)[0]?.area>0))return [];
+          const floor=floorStatus(n.roomId);
+          if(room.holes?.length||!(floor.areaM2>0)||!['measured','estimated'].includes(floor.status))return [];
           return [window.FloorPlanCore.roomRing(app.project,room).points.map(p=>[p.x,p.y,0])];
         }
         const band=ref.kind==='band';
         if(band&&!measure(n.roomId,ref))return [];
         return window.FloorPlanQuantities.facePatches(app.project,n.roomId,ref.wallId,ref.face,
-          ref.startCm?S.bounds(ref.startCm,ref.endCm):null,band?S.bounds(ref.lowCm,ref.highCm):null);
+          ref.startCm?S.bounds(ref.startCm,ref.endCm):null,band?S.bounds(ref.lowCm,ref.highCm):null,{allowEstimated:true});
       }catch{return [];}
     }
     let entries=[];
@@ -420,10 +425,11 @@ window.RubikVisitNotes=function({
         poly.setAttribute('points',pts.map(p=>p.join(',')).join(' '));
         if(index!==undefined){
           poly.dataset.index=index;
+          if(top&&entries[index].n.surface.kind==='wall')poly.classList.add('sv-plan-wall');
           const item=entries[index],color=trials.get(item)||item.color;
           if(color){poly.style.fill=color;poly.style.fillOpacity='1';}
-          poly.classList.toggle('selected',index===pick.selectedIndex);
-          poly.onclick=()=>{pick.selectedIndex=index;select();};
+          poly.classList.toggle('selected',String(index)===pick.value);
+          poly.onclick=()=>{pick.value=String(index);select();};
         }
         svg.append(poly);
       }
@@ -439,7 +445,10 @@ window.RubikVisitNotes=function({
         }
       }
       mode.hidden=size.hidden=turn.hidden=!pool.length;
-      if(!pool.length)return;
+      if(!pool.length){
+        el(plot,'p',t('No hay geometría suficiente para dibujar esta estancia. Elige una zona en la lista.','There is not enough geometry to draw this room. Select a surface from the list.'));
+        return;
+      }
       const xs=pool.map(p=>p[0]),ys=pool.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
       const w=Math.max(...xs)-x,h=Math.max(...ys)-y,pad=Math.max(w,h)*.07;
       svg.setAttribute('viewBox',[x-pad,y-pad,w+2*pad,h+2*pad].join(' '));
@@ -474,7 +483,7 @@ window.RubikVisitNotes=function({
         for(const p of svg.querySelectorAll('polygon')){
           const trial=trials.has(entries[p.dataset.index]);
           p.style.fillOpacity=trial?'.74':'0';
-          if(!p.classList.contains('selected')&&!trial)p.style.strokeOpacity='0';
+          if(!p.classList.contains('selected')&&!trial&&!p.classList.contains('sv-plan-wall'))p.style.strokeOpacity='0';
         }
       }
       plot.append(svg);
@@ -491,13 +500,14 @@ window.RubikVisitNotes=function({
     }
     function select(){
       draw();detail.replaceChildren();
-      const {n,title}=entries[pick.selectedIndex];
+      const {n,title}=entries[Number(pick.value)];
+      if(floorStatus(n.roomId).status==='estimated')el(detail,'p',t('Vista orientativa · Medidas sin confirmar','Indicative view · Dimensions unconfirmed'));
       plot.setAttribute('data-zone',title);
       const measured=n.surface.kind==='floorZone'?floorMeasure(n.roomId,[n.surface])?.assignedM2:
         n.surface.kind==='band'?measure(n.roomId,n.surface)?.netAreaM2:S.resolve(targets(n.roomId),n.surface)?.area;
       el(detail,'p',Number.isFinite(measured)?measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));
       if(n.text)el(detail,'p',display(n.text),'sv-note-text');
-      const entry=entries[pick.selectedIndex];
+      const entry=entries[Number(pick.value)];
       const card=el(detail,'div',null,'sv-colour');
       el(card,'strong',t('Intervención en la zona marcada','Change in marked area'));
       el(card,'small',entry.color?t('Proyecto · ','Project · ')+entry.color:t('Sin color documentado para esta zona','No documented colour for this zone'));
@@ -625,9 +635,22 @@ window.RubikVisitNotes=function({
       for(const {ref} of available){
         if(!current.some(n=>n.surface.kind===ref.kind&&S.resolve(available,n.surface)?.ref===ref))current.push({roomId,surface:ref});
       }
+      const wallGroups=new Map();
       entries=current.map((n,i)=>{
-        const title=(i+1)+' · '+surfaceLabel(n.surface,targets(n.roomId));
-        el(pick,'option',title).value=n.id;
+        const target=S.resolve(available,n.surface),wall=target?.wall;
+        let parent=pick,title=surfaceLabel(n.surface,available);
+        if(wall&&!target.curved){
+          const x=-(wall.end.y-wall.start.y)*n.surface.face;
+          const y=(wall.end.x-wall.start.x)*n.surface.face;
+          const side=Math.abs(x)>Math.abs(y)?(x>0?t('Izquierda','Left'):t('Derecha','Right')):(y>0?t('Arriba','Top'):t('Abajo','Bottom'));
+          if(!wallGroups.has(side)){
+            const group=el(pick,'optgroup');group.label=t('Pared en planta · ','Wall on plan · ')+side;
+            wallGroups.set(side,group);
+          }
+          parent=wallGroups.get(side);
+          title=side+' · '+title.replace(/^Pared |^Wall /,t('Tramo ','Segment '));
+        }
+        const option=el(parent,'option',title);option.value=String(i);
         const material=assigned(n);
         const color=/^#[0-9a-f]{6}$/i.test(material?.appearance?.color||'')?material.appearance.color:null;
         return {n,title,color,materialId:material?.id,shapes:polygons(n)};

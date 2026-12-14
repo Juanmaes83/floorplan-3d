@@ -375,3 +375,7 @@ Render, 360° y película requieren que el proyecto activo coincida con la revis
 P7 importa el JSON devuelto y lo vincula a la captura exacta. Si ya hay una revisión posterior, la respuesta queda marcada como anterior. Una segunda importación de la misma respuesta se identifica como duplicada. El archivo de audio recibido se mantiene en el archivo local privado y se puede descargar desde la respuesta. El identificador acredita el documento al que responde el archivo. La identidad de la persona debe verificarse por el canal del estudio.
 
 QA sintética en escritorio y móvil. Se comprobó elección, petición de cambios con WAV, importación de respuestas a una revisión anterior y rechazo del duplicado. Navegador 8/8. En esta fase la entrega es un HTML descargable con retorno por archivo. Pendiente CI, Preview y una entrega real con el estudio.
+
+### Revisión visual en la candidata integrada
+
+El baño principal de la plantilla tiene cuatro lados en planta y diez tramos de muro, incluidos los anfitriones de puerta y ventana. El selector agrupa los tramos por lado y mantiene la identidad del muro y de su cara. La planta y la axonometría muestran la geometría disponible aunque la escala siga estimada. El inspector identifica la vista orientativa, mantiene las medidas sin confirmar y conserva los requisitos de medición para franjas, mediciones y precios. La opción de lista sigue disponible para caras que el visor no puede representar.
