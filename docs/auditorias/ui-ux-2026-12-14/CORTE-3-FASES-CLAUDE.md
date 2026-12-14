@@ -83,6 +83,25 @@ Capturas añadidas:
 - `banda-alternativas-{escritorio,movil}.png`
 - `banda-revisiones-{escritorio,movil}.png`
 
+Resultados de la ampliación (Chromium, local, sobre `8634dadf`):
+
+| Prueba | Resultado |
+|---|---|
+| `auditoria-1214-fases` | 10/10 |
+| `presupuestar-analizar-estandar` | 3/3 |
+| `home-ux312` | 8/8 |
+| `welcome-capabilities` | 8/8 |
+| `auditoria-1214-rutas` | 10/10 |
+| `auditoria-1214-perla` | 10/10 |
+| `entregar-accesos` | 5/5 |
+| `guide-navigation` | 14/14 |
+| `moodboard` | 13/13 |
+| `budget-ui` | 4/4 |
+| `c03-presupuestar-bc3` | 2/2 |
+| `consolidacion-transversal` | 3/3 |
+| `perla-return` | 2/2 |
+| `no-chinese-display` | 7/7 |
+
 ## Decisiones abiertas para Juanma
 
 1. **Presupuestar conserva tarjetas propias.** El inventario lo señala; no se han fusionado con la banda porque son tarjetas de trabajo (estado, cifras), no accesos. Propuesta: mantenerlas y que la banda lleve a ellas, como ya hace.
