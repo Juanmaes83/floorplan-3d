@@ -68,8 +68,10 @@ Soy Juanma, propietario de RUBIK SOTA. Responde siempre en español.
   - Pruebas: `tests/parte-expediente-core.test.cjs` y `tests/auditoria-1214-expediente.browser.test.cjs` (shard `expediente-parte`).
 - Comentario en #378: https://github.com/Juanmaes83/floorplan-3d/pull/378#issuecomment-7709182399
 - **7.4b en candidata** (`dd53595bcf2047dd01880ae876bc0a3bb46a757a`): partidas aceptadas del expediente a Presupuestar, con revisión. Informe `CORTE-7-4B-PRESUPUESTO-DESDE-EXPEDIENTE-CLAUDE.md`, shard `expediente-presupuesto`. Corrige además los dos rojos heredados del CI: `pelicula-efectos`, expectativa al día con el corte 4, y `nota-de-voz`, foco del botón Grabar.
-- Pendiente con Juanma:
-  - el contenido de los 6 formularios;
-  - el texto del gancho de marca.
+- **Decisiones de Juanma del 14/12** (`DECISIONES-JUANMA-2026-12-14.md`):
+  - aprobados el contenido de los 6 formularios del parte y el texto del gancho de marca;
+  - aprobada la aceptación visual de Blueprint/Despiece premium;
+  - integración autorizada en este orden, con condición: primero #376 y después #378, recompuesto sobre el nuevo master, siempre con el dictamen G7 de Codex sobre el SHA exacto. Nada fusionado todavía.
+- Siguiente acción: G7 de Codex sobre #376.
 - Pendiente de dispositivos: iPhone/Safari y Android/Chrome físicos (cámara, micrófono, umbral de luz).
 - No tocar `js/expediente-core.js` (`FloorPlanExpediente`): es la persistencia F0.2, distinta del expediente del parte.

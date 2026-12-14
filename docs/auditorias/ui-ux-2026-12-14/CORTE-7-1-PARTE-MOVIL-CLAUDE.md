@@ -60,7 +60,7 @@ Revisión: sin chino visible; una sola acción vino por pantalla; el pie y sus b
 
 ## Límites
 - Cámara y micrófono reales: probados solo con dispositivos simulados de Chromium. Falta iPhone/Safari y Android/Chrome físicos, y calibrar el umbral de luz con ellos.
-- El contenido de los seis formularios es inicial: falta revisarlo con Juanma.
+- El contenido de los seis formularios: **aprobado por Juanma el 14/12/2026** (`DECISIONES-JUANMA-2026-12-14.md`).
 - En el selector de fecha nativo el formato depende del navegador.
 
 ## Tabla 1–12

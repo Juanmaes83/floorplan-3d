@@ -68,7 +68,7 @@ Revisión: sin chino visible (el selector de idioma muestra los códigos «ES ·
 
 ## Límites
 - La marca vive en este navegador (como hasta ahora). No viaja con el proyecto exportado.
-- Falta revisar con Juanma el texto del gancho de la Home.
+- Texto del gancho de la Home: **aprobado por Juanma el 14/12/2026** (`DECISIONES-JUANMA-2026-12-14.md`).
 
 ## Tabla 1–12
 
