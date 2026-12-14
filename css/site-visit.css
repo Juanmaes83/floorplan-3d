@@ -294,3 +294,21 @@ dialog#siteVisitDialog {
  .sv .sv-zones>.sv-options{row-gap:6px}
 }
 .sv .sv-zones.sv-compact .sv-axon .sv-canvas svg{height:150px}
+
+/* Auditoría UI-UX 14/12/2026 · corte 6 (punto 8): nota de voz. Estado y tiempo a la vista, acciones en una fila y error con su tipo. */
+.sv .sv-voice{display:grid;gap:8px;margin:4px 0 6px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface-panel,#fff)}
+.sv .sv-voice[data-state=idle]:not(:has(.sv-voice-state:not(:empty))):not(:has(.sv-voice-error:not([hidden]))){padding:0;border:0;background:none}
+.sv .sv-voice-state{margin:0;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.sv .sv-voice-state:empty{display:none}
+.sv .sv-voice[data-state=recording] .sv-voice-state::before{content:"";display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:50%;background:#c62828;vertical-align:baseline;animation:sv-voice-pulse 1.2s ease-in-out infinite}
+@keyframes sv-voice-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.sv .sv-voice[data-state=recording] .sv-voice-state::before{animation:none}}
+.sv .sv-voice-actions,.sv .sv-voice-after{display:flex;flex-wrap:wrap;gap:8px}
+.sv .sv-voice-actions:empty,.sv .sv-voice-after:empty,.sv .sv-voice-player:empty{display:none}
+.sv .sv-voice[data-state=recording] .sv-voice-rec{border-color:#c62828;color:#8e1b1b;font-weight:650}
+.sv .sv-voice button{width:auto;flex:0 0 auto}
+.sv .sv-voice-player audio{width:100%;max-width:420px}
+.sv .sv-voice-error{margin:0;padding:8px 10px;border-radius:9px;background:#fdecea;color:#7a1c1c;font-size:14px}
+.sv .sv-tray>.sv-voice-cell{grid-column:1/-1;display:grid;gap:8px;justify-items:start;text-align:left}
+.sv .sv-tray>.sv-voice-cell>button{width:auto}
+@media (max-width:600px){.sv .sv-voice-after button{flex:1 1 calc(50% - 8px)}}

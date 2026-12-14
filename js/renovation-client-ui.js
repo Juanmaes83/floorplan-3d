@@ -47,6 +47,11 @@
  function receiver(){
   const cfg=JSON.parse(document.getElementById('revision-data').textContent);
   const form=document.querySelector('form'),status=document.querySelector('[role=status]');
+  const input=form.elements.audio,name=form.querySelector('[data-file]'),clear=form.querySelector('[data-clear]');
+  const shown=()=>{const f=input.files[0];name.textContent=f?f.name+' · '+Math.max(1,Math.round(f.size/1024))+' KB':cfg.noFile;clear.hidden=!f;};
+  form.querySelector('[data-pick]').addEventListener('click',()=>input.click());
+  clear.addEventListener('click',()=>{input.value='';shown();});
+  input.addEventListener('change',shown);
   form.addEventListener('submit',async event=>{
    event.preventDefault();
    const kind=event.submitter?.value;
@@ -85,7 +90,9 @@
    need:t('Añade una nota o un archivo de audio para pedir cambios.','Add a note or an audio file to request changes.'),
    audioError:t('Elige un audio compatible de hasta 1 MB.','Choose a compatible audio file up to 1 MB.'),
    done:t('Respuesta descargada. Envíala al estudio por vuestro canal habitual.','Response downloaded. Send it to the studio through your usual channel.'),
-   error:t('No se pudo preparar la respuesta.','Could not prepare your response.')};
+   error:t('No se pudo preparar la respuesta.','Could not prepare your response.'),
+   // Auditoría 14/12 · corte 6: el campo nativo mostraría «Choose File / No file chosen» en el idioma del navegador.
+   noFile:t('Ningún audio elegido','No audio chosen')};
   const json=JSON.stringify(cfg).replace(/</g,'\\u003c');
   return `<!doctype html><html lang="${document.documentElement.lang==='en'?'en':'es'}"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
@@ -96,13 +103,17 @@
   label{display:grid;gap:4px;margin:12px 0;font-weight:600}textarea,input,button{box-sizing:border-box;font:inherit;min-height:44px}
   textarea,input{width:100%;padding:8px;border:1px solid #aeb8ba;border-radius:6px}button{border:1px solid #1f5a66;border-radius:6px;background:white;color:#1f5a66;padding:6px 12px}
   button[value=preference]{background:#1f5a66;color:white}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #1f5a66;outline-offset:2px}
-  .actions{display:flex;flex-wrap:wrap;gap:8px}</style></head>
+  .actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.file{margin:12px 0}.file label{margin:0 0 6px}
+  #audio{position:absolute;width:1px;height:1px;min-height:0;padding:0;opacity:0;overflow:hidden;clip-path:inset(50%)}</style></head>
   <body><main><header>Rubik Sota</header><h1>${title}</h1>
   <p>${t('Revisión guardada','Saved revision')} · ${saved.revision.slice(0,8)}</p>
   <img src="${src}" alt="${t('Material board de la opción','Option material board')}">
   <form><p>${t('Tu elección comunica una preferencia al estudio. La autorización de compra se realiza por separado.','Your choice shares a preference with the studio. Purchase authorization is separate.')}</p>
   <label>${t('Nota opcional','Optional note')}<textarea name="note" maxlength="1000" rows="3"></textarea></label>
-  <label>${t('Adjuntar audio opcional (1 MB)','Attach optional audio (1 MB)')}<input type="file" name="audio" accept="audio/webm,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/x-m4a"></label>
+  <div class="file"><label for="audio">${t('Adjuntar audio opcional (1 MB)','Attach optional audio (1 MB)')}</label>
+  <input type="file" id="audio" name="audio" tabindex="-1" accept="audio/webm,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/x-m4a">
+  <div class="actions"><button type="button" data-pick>${t('Elegir audio','Choose audio')}</button><span data-file>${t('Ningún audio elegido','No audio chosen')}</span>
+  <button type="button" data-clear hidden>${t('Quitar audio','Remove audio')}</button></div></div>
   <div class="actions"><button type="submit" value="preference">${t('Comunicar mi elección','Share my preference')}</button>
   <button type="submit" value="change">${t('Pedir cambios','Request changes')}</button></div><p role="status"></p></form></main>
   <script type="application/json" id="revision-data">${json}</script><script>${matchingAudio.toString()};(${receiver.toString()})();</script></body></html>`;

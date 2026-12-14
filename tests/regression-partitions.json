@@ -197,6 +197,9 @@
   ],
   "estancias-edicion": [
    "tests/auditoria-1214-estancias.browser.test.cjs"
+  ],
+  "nota-de-voz": [
+   "tests/auditoria-1214-voz.browser.test.cjs"
   ]
  },
  "classification": {

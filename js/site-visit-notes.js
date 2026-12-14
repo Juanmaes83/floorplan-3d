@@ -200,29 +200,17 @@ window.RubikVisitNotes=function({
     const text=el(el(card,'label',t('Anotación','Written note'),'sv-field'),'textarea');
     text.name='text';text.maxLength=1000;text.rows=3;text.value=previous?.text||'';
     const highlight=toggle(card,t('Destacar en la visita','Highlight in visit'),previous?.highlight);highlight.name='highlight';
+    // Auditoría 14/12 · corte 6: nota de voz con estado, tiempo, escuchar, repetir, guardar y compartir (RubikVoiceRecorder).
     const tray=el(card,'div',null,'sv-note-tools');
     const audio=el(card,'input');audio.type='file';audio.accept='audio/*';audio.name='audio';audio.hidden=true;
-    const listen=el(card,'div');
-    const mic=button(tray,t('Grabar voz','Record voice'),record);mic.id='svRecord';
     const attach=button(tray,t('Adjuntar audio','Attach audio'),()=>audio.click());
     const canRecord=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
-    mic.hidden=!canRecord;
     if(!canRecord)el(card,'p',t('Grabación no disponible. Adjunta un audio o escribe.','Recording unavailable. Attach audio or type.'));
     el(card,'p',t('Texto, audio o ambos. Hasta 10 MB. Guardar no envía nada.','Text, audio or both. Up to 10 MB. Saving does not share.'));
     button(foot,t('Volver','Back'),()=>{if(discard())back();});
     const commit=el(foot,'button',t('Guardar nota','Save note'),'sv-main');
     commit.type='submit';commit.id='svSaveNote';commit.setAttribute('form',card.id);
-    let blob=previous?.files.audio?.blob,stream,rec;
-    function release(){stream?.getTracks().forEach(track=>track.stop());stream=null;}
-    const current=session={dispose(){if(rec?.state==='recording')rec.stop();release();}};
-    const here=()=>dialog.open&&current===session;
-    function paint(){
-      listen.replaceChildren();
-      if(!blob)return;
-      play(listen,blob);
-      button(listen,t('Quitar audio','Remove audio'),()=>{blob=null;dirty();paint();},'sv-subtle');
-    }
-    paint();card.oninput=dirty;
+    let blob=previous?.files.audio?.blob;
     // Some mobile engines cannot play a blob URL. Only allow the fixed, uncompressed
     // PCM layout in that case, checking lengths, format and sample alignment.
     async function pcm(file){
@@ -233,9 +221,9 @@ window.RubikVisitNotes=function({
         &&[1,2].includes(w(22))&&[8,16,24,32].includes(w(34))&&w(32)===w(22)*w(34)/8
         &&u(24)>0&&u(28)===u(24)*w(32)&&u(40)===file.size-44&&u(40)%w(32)===0;
     }
-    async function accept(file){
+    async function valid(file){
       if(!file?.size||file.size>limit||!ext(file))throw Error('file');
-      if(await pcm(file)){if(here()){blob=file;dirty();paint();notice.textContent='';}return;}
+      if(await pcm(file))return;
       const probe=new Audio(),url=URL.createObjectURL(file);
       try {
         await new Promise((ok,fail)=>{
@@ -245,39 +233,21 @@ window.RubikVisitNotes=function({
           probe.src=url;probe.load();
         });
       } finally {URL.revokeObjectURL(url);}
-      if(here()){blob=file;dirty();paint();notice.textContent='';}
+    }
+    const voice=window.RubikVoiceRecorder.mount(card,{t,el,button,play,blob,recordId:'svRecord',
+      shareName:'RUBIK-'+t('nota-de-voz','voice-note'),saveHint:t('Guarda la nota con este audio.','Saves the note with this audio.'),
+      onBusy:on=>{attach.disabled=commit.disabled=on;if(on){dirty();notice.textContent='';}},
+      onBlob:async file=>{if(file)await valid(file);if(!here())return;blob=file;dirty();},
+      onSave:()=>{if(!commit.disabled)card.requestSubmit(commit);}});
+    tray.after(voice.mic.closest('.sv-voice'));
+    const current=session={dispose(){voice.dispose();}};
+    const here=()=>dialog.open&&current===session;
+    card.oninput=dirty;
+    async function accept(file){
+      await valid(file);
+      if(here()){blob=file;dirty();voice.use(file);notice.textContent='';}
     }
     audio.onchange=()=>{const file=audio.files[0];audio.value='';if(file)run(()=>accept(file));};
-    function ready(){
-      rec=null;release();mic.disabled=attach.disabled=commit.disabled=false;
-      mic.textContent=t('Grabar voz','Record voice');
-    }
-    async function record(){
-      if(rec){mic.disabled=true;if(rec.state==='recording')rec.stop();return;}
-      dirty();mic.disabled=attach.disabled=commit.disabled=true;
-      notice.textContent=t('Esperando permiso de micrófono…','Waiting for microphone permission…');
-      const failed=()=>{ready();notice.textContent=t('No se pudo grabar. Adjunta un audio o escribe.','Cannot record. Attach audio or type.');};
-      try{
-        stream=await navigator.mediaDevices.getUserMedia({audio:true});
-        if(!here()){release();return;}
-        rec=new MediaRecorder(stream);
-        const chunks=[];let size=0,broken=false;
-        rec.ondataavailable=e=>{
-          size+=e.data.size;
-          if(size<=limit)chunks.push(e.data);
-          else if(rec.state==='recording')rec.stop();
-        };
-        rec.onerror=()=>{broken=true;if(here())failed();else release();};
-        rec.onstop=()=>{
-          if(broken||!here())return;
-          const file=new Blob(chunks,{type:rec.mimeType||chunks[0]?.type});
-          ready();notice.textContent='';
-          run(()=>accept(size>limit?null:file));
-        };
-        rec.start(500);mic.disabled=false;mic.textContent=t('Detener','Stop');
-        notice.textContent=t('Grabando voz…','Recording voice…');
-      }catch{if(here())failed();else release();}
-    }
     card.onsubmit=e=>{
       e.preventDefault();
       if(commit.disabled)return;

@@ -24,7 +24,9 @@ Base: `js/site-visit-notes.js` `products()` (~l.349, lienzo axonométrico `.sv-a
 - validar baño, salón, dormitorio, pasillo, terraza y una planta incompleta, y recorrer las 13 estancias del ejemplo
 - conservar las entradas a paleta, 360° del proyecto, 360° de ejemplo, Render IA y Antes/Después
 
-## Corte 6 (punto 8) · nota de voz
+## Corte 6 (punto 8) · nota de voz · CANDIDATA CERRADA (falta la prueba en dispositivos físicos)
+Informe: `CORTE-6-NOTA-DE-VOZ-CLAUDE.md`. Componente `js/voice-note-recorder.js` (nota de visita, ficha con fotos y, en el corte 7.1, el parte). Prueba: `tests/auditoria-1214-voz.browser.test.cjs` (9 casos, shard `nota-de-voz`). Capturas: `capturas-corte-6/`. Lista para iPhone/Safari y Android/Chrome en el informe.
+Requisitos de partida:
 - Flujo: Grabar → Parar → Escuchar → Repetir, Guardar o Compartir, con estado, tiempo y confirmación al guardar.
 - Si se deniega el permiso o falla el micrófono, se conservan las fotos y el formulario.
 - Diagnóstico por tipo de error: permiso, dispositivo, formato o grabación.
