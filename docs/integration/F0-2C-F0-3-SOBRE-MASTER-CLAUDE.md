@@ -53,7 +53,21 @@ No hizo falta escribir pruebas nuevas: los criterios que el Maestro exige ya est
 
 ## 4. Regresiones de A0 y persistencia sobre master + traslado
 
-En curso en el momento de este commit; el resultado se añade en el siguiente.
+Ejecutadas en local sobre 8ec78eab (Chromium, `--test-concurrency=1`):
+
+| Suite | Resultado |
+|---|---|
+| a0-browser-residuals | 21/21 |
+| a0-writer-fence | 18/18 |
+| persistence (navegador) | 21/21 |
+| op07-s7-persistence | 1/1 |
+| p0-mue01-gc | 6/6 |
+| project-identity (navegador) | 5/5 |
+| no-chinese-display | 7/7 |
+| project-identity (unidad) | 6/6 |
+| storage-persistence (unidad) | 15/15 |
+
+Ninguna regresión: el traslado no cambia nada de lo que carga el producto.
 
 ## 5. Límites
 
