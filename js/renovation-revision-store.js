@@ -122,5 +122,20 @@
    store.add(record);done({id:record.id,at:record.at,revision:record.revision});
   });
  }
- window.RubikSculptRevisionStore=Object.freeze({save,list,get,copyVisit,removeEntry});
+ function recordResponse(entryId,revisionId,response,active){
+  return transaction('readwrite',(store,done)=>{
+   const request=store.get(revisionId);
+   request.onsuccess=()=>{
+    try{
+     const revision=request.result;
+     if(!active()||!revision||revision.entryId!==entryId||revision.revision!==response.revision||revision.slot!==response.slot)throw Error('changed');
+     const responses=revision.responses||[];
+     if(responses.some(item=>item.id===response.id)){done(false);return;}
+     store.put({...revision,responses:[...responses,{...response,receivedAt:new Date().toISOString()}]});
+     done(true);
+    }catch{request.transaction.abort();}
+   };
+  });
+ }
+ window.RubikSculptRevisionStore=Object.freeze({save,list,get,copyVisit,removeEntry,recordResponse});
 })();

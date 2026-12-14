@@ -177,3 +177,8 @@ dialog#siteVisitDialog {
 #moodboardDialog .mb-zone-comparison{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #moodboardDialog .mb-zone-comparison h4,#moodboardDialog .mb-zone-comparison p{margin:2px 0}
 #moodboardDialog .mb-zone-swatch{display:inline-block;width:14px;height:14px;border:1px solid var(--line);border-radius:3px;vertical-align:middle;margin-inline-end:6px}
+
+#renovationDelivery{width:min(580px,94vw);max-height:92dvh}
+#renovationDelivery label{display:grid;gap:6px;margin-block:12px}
+#renovationDelivery select,#renovationDelivery input{width:100%;min-height:44px}
+#renovationDelivery article{padding:10px;border:1px solid var(--line);border-radius:8px;margin-block:8px;overflow-wrap:anywhere}
