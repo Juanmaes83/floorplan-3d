@@ -73,3 +73,10 @@ Dependencias locales: playwright 1.62 en `NODE_PATH`, Chromium; en la nube, `/op
 - Solo `gh api` REST (sin GraphQL).
 - Cada corte se publica con SHA, árbol, capturas y tabla 1–12.
 - Decisiones abiertas para Juanma: en `CORTE-2…` y `CORTE-3…`.
+
+## Primer resultado de pruebas sobre b08cbe96
+professional-workspace + bpdp-routes + entregar-accesos: 22 pasan, 2 fallan, los dos de `tests/bpdp-routes.browser.test.cjs`:
+- «Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real»
+- «Entregar · edificio de dos plantas con escalera y cierre reversible»
+
+Primera tarea: ejecutar ese archivo solo, leer el AssertionError y ajustarlo al índice por tareas. Probable causa: el orden o la agrupación de las fichas, por ejemplo S1 ahora en `documentation` y P7/D5 en `final`.
