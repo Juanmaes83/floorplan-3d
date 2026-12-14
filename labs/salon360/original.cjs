@@ -58,4 +58,4 @@ function original({publication,owner,recipient,now=Date.now}){
   revoke(actor){check(actor,true);discard('revoked')}
  });
 }
-module.exports={original,CHUNK,hash};
+module.exports={original,CHUNK,MAX,hash};

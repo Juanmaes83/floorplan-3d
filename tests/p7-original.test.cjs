@@ -54,3 +54,40 @@ test('P7 original: reject gaps, oversize, partial and corrupted data, allow iden
  assert.throws(()=>bad.download('buyer'),/unavailable/);
  bad.begin('studio',info);send(bad);
 });
+
+test('The delivery panel reports oversized originals without reserving or retrying',async()=>{
+ const {localDelivery}=require('../labs/salon360/local_delivery.cjs');
+ const url='http://127.0.0.1:1234',frame={url:()=>url+'/'};
+ let prepare,disposed=0,read=0,declared=true;
+ const production={mainFrame:()=>frame,exposeBinding:async(_,fn)=>{prepare=fn;},
+   request:{get:async()=>({status:()=>200,headers:()=>({'content-disposition':'attachment; filename=salon.mp4',
+     'content-length':declared?String(64*CHUNK+1):undefined}),
+     body:async()=>{read++;return {length:64*CHUNK+1};},dispose:async()=>{disposed++;}})}};
+ const session=await localDelivery(null,production,url,async()=>true);
+ try{
+  assert.equal(await prepare({frame},'prepare'),'large');
+  assert.equal(read,0);
+  declared=false;
+  assert.equal(await prepare({frame},'prepare'),'large');
+  assert.equal(read,1);assert.equal(disposed,2);assert.equal(session.client(),undefined);
+ }finally{await session.close();}
+});
+
+test('The local Blender handoff drops an unpublished original if the revision changes at finish',async()=>{
+ const {localDelivery}=require('../labs/salon360/local_delivery.cjs');
+ const url='http://127.0.0.1:1234',frame={url:()=>url+'/'};
+ let prepare,checks=0,opened=0,content=Buffer.from(bytes);
+ const production={mainFrame:()=>frame,exposeBinding:async(_,fn)=>{prepare=fn;},
+   request:{get:async()=>({status:()=>200,headers:()=>({'content-disposition':'attachment; filename=salon.mp4'}),
+     body:async()=>content,dispose:async()=>{}})}};
+ const browser={newPage:async()=>{opened++;return {route:async()=>{},goto:async()=>{}}}};
+ const session=await localDelivery(browser,production,url,async()=>++checks!==3);
+ try{
+  assert.equal(await prepare({frame},'prepare'),'blocked');
+  assert.equal(opened,0);
+  content[content.length-1]^=1;
+  assert.equal(await prepare({frame},'prepare'),'ready');
+  assert.equal(opened,1);
+  assert.equal(await prepare({frame},'revoke'),'revoked');
+ }finally{await session.close();}
+});

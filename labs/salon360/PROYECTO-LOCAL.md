@@ -122,3 +122,27 @@ El ensayo crea una nota sintética en el editor efímero, elige el suelo del sal
 Los dos MP4 se decodificaron con 600 fotogramas, H.264, 24 fps y 25 segundos. Revisión visual de los fotogramas 0, 150, 300 y 450. Se ve el cambio de suelo y el televisor orientado sobre el mueble. El giro mantiene un punto de vista fijo. Pruebas de captura 6/6, trabajador y aislamiento 25/25, regresión local ampliada 226/226. El rodaje se realizó antes del último aviso para exteriores. La descarga y el rechazo de terraza se repitieron con el código final.
 
 Las notas, incluida la voz, siguen en el navegador de origen. El editor local de pruebas no recupera los datos de la web alojada. Solo acepta proyectos de confianza y la sesión es temporal. No usarlo para recoger datos de campo. No se ha conectado un servicio remoto, una subida de originales a P7 ni un envío al cliente. Queda validar un caso autorizado de cliente, el flujo de permisos y conservación, y un perfil exterior con geometría y entorno acreditados. No reutilizar la iluminación de interior ni simular un techo para que pase el control.
+
+## Compartir el MP4 desde la revisión local · 13/12/2026
+
+Rama `codex/blender-compartir-original` sobre [#361](https://github.com/Juanmaes83/floorplan-3d/pull/361) en `8abf17fd7f8ea40ab3ab96aa9071057878e218c7`. Independiente del inventario de obra. Comparar solo el delta del laboratorio.
+
+1. Reanudar la sesión del proyecto de prueba verificado. Elegir Preparar original 1440p o Preparar copia 720p. Se descarga bajo demanda desde la sesión autenticada. El servidor comprueba la huella registrada antes de servir los bytes.
+2. Revisar la película y su peso. Pulsar Compartir archivo abre el selector del sistema si admite ese MP4. El contenido es un único archivo, sin URL, clave, plano, notas ni dirección local. Cancelar permite volver a intentarlo. Cerrar revisión libera la URL temporal.
+3. Si el dispositivo no admite archivos, descargar la calidad indicada y adjuntarla manualmente. El original y la copia siguen accesibles. La aplicación no confirma recepción.
+
+**Reproducción.** Con la carpeta del ensayo de Villa Linde anterior, ejecutar `node "$lab/check_editor_local.cjs" "$d/villa-b.json" "$d/film" $bl rom_linde-b-12 --reuse --visit`. En Chrome se recuperó la película ya renderizada, se leyó altura 1440, se contrastó el SHA-256 del archivo preparado con la descarga y se rechazó una revisión modificada. Se simularon falta de soporte y cancelación, sin enviar a terceros. Pasaron 16 pruebas de aislamiento. Falta prueba en dispositivo físico y con destinatario autorizado.
+
+**Puente P7 ensayado en local.** En el editor temporal, «Probar entrega del original» toma exclusivamente salon.mp4 del proceso autenticado. Valida de nuevo la revisión, sube por partes de 1 MiB y reanuda desde el progreso de esa sesión. Límite del laboratorio de 64 MiB, en memoria. Una ventana de cliente de 390 px con credenciales distintas descarga el original. La prueba anterior coteja sus bytes con los guardados por el operador, verifica el rechazo sin credencial y retira la entrega. «Retirar entrega» impide nuevas descargas. Cerrar el proceso pierde la publicación. No elimina descargas previas.
+
+**Siguiente corte.** Verificar recuperación tras reiniciar el proceso, almacenamiento privado y sesiones de usuario reales antes de conectar la web alojada. Resolver límites de tamaño y autorización de servicio y coste con Juanma. No exponer el proceso de desarrollo a Internet.
+
+### 13/12/2026 — Original por encima del límite de P7
+
+En ad62ab5d el panel recibía MAX indefinido y ofrecía reintentar un original demasiado grande. Se comparte ahora el límite con el almacén, se comprueba la longitud declarada y se verifica también el tamaño recibido. La salida «large» indica descargar directamente. El máximo sigue en 64 MiB. No se ha implementado almacenamiento persistente.
+
+La regresión con respuesta simulada falló antes con «retry» y pasa con y sin longitud declarada. Ejecutar node --test tests/p7-original.test.cjs tests/p7-original-http.test.cjs (10/10). El ensayo local de Villa Linde con --reuse --visit volvió a pasar, incluido el destinatario separado, igualdad del original y retirada. No se produjo un nuevo rodaje ni se publicó vídeo.
+
+**13/12 · Revisión al finalizar la entrega.** Si el proyecto cambia durante el cierre del MP4, la comprobación anterior podía devolver ready. Se reprodujo el fallo y se añadió una verificación después de confirmar huella y número de bytes, antes de abrir la vista del cliente. El laboratorio descarta la reserva que aún no ha mostrado y permite volver a preparar el original actualizado. Un enlace ya mostrado conserva su retirada explícita. Prueba en servidor local con contenido sintético, ventana simulada y cambio en la tercera comprobación. 11/11 pruebas de p7-original y p7-original-http. Quedan la recuperación persistente tras reinicio y la sesión real. No se envió ningún archivo.
+
+**14/12 · Liberación de reservas al caducar.** El servidor local retira las reservas vencidas aunque el titular no vuelva a abrir su enlace. La limpieza se hace periódicamente y al atender nuevas reservas o peticiones autenticadas. En la prueba con reloj simulado se liberan el original y la reserva incompleta al llegar a la fecha exacta. La publicación activa de otro plazo sigue disponible. 12/12 en las pruebas P7 locales. Las reservas siguen limitadas al proceso de laboratorio.
