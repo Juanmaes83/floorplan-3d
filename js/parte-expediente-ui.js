@@ -1,4 +1,6 @@
-/* Auditoría UI-UX 14/12/2026 · cortes 7.2, 7.5 y 7.6 · Expediente del parte en una sola pantalla:
+/* Auditoría UI-UX 14/12/2026 · cortes 7.2 a 7.6 · Expediente del parte en una sola pantalla:
+   - 7.3 · «Convertir el parte en propuesta»: aceptar o descartar cada estancia y partida sugerida, con su origen.
+   - 7.4 · «Presupuesto con origen»: cada cantidad con su fuente (plano o medida en obra) o pendiente. Sin importes.
    - 7.2 · Cadena de pasos con responsable, semáforo (color + icono + texto) y «le toca a»; traspaso por archivo.
    - 7.5 · Validación del cliente: «Conforme» o «Pido cambios» con nombre y fecha sobre la versión exacta del parte.
    - 7.6 · Fecha por paso, calendario .ics y línea de tiempo para el cliente.
@@ -19,10 +21,17 @@
  const stamp=()=>new Date().toISOString().slice(0,10);
  function download(name,type,text){const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([text],{type}));document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
  let dialog=null;
+ // Estancias del plano con su superficie en m² (polígono en mm). Solo lectura: el expediente nunca cambia el plano.
+ const shoelace=P=>Math.abs(P.reduce((a,p,i)=>{const q=P[(i+1)%P.length];return a+p[0]*q[1]-q[0]*p[1];},0))/2/1e6;
+ function planRooms(){try{const app=window.FloorPlanApp,geo=app?.geometry?.rooms||[];return (app?.project?.rooms||[]).filter(r=>r.id).map(r=>{const g=geo.find(x=>x.id===r.id);
+  return {id:r.id,name:r.name||'',areaM2:g?.poly?.length>2?shoelace(g.poly):0};});}catch{return [];}}
+ const display=(n,type)=>typeof window.FloorPlanDisplayName==='function'?window.FloorPlanDisplayName(n,type):'';
+ const KIND={estancia:['Estancia','Room'],partida:['Partida','Work item']};
+ const DEC={pending:['Sin decidir','Not decided'],accepted:['Aceptada','Accepted'],discarded:['Descartada','Discarded']};
 
  function open({parte}={}){
   if(!parte?.id)return null;if(dialog?.isConnected)dialog.remove();
-  let exp=load(parte.id)||X.fromParte(parte);save(exp);
+  const rooms=planRooms();let exp=X.withSuggestions(load(parte.id)||X.fromParte(parte,{rooms}),parte,{rooms});save(exp);
   dialog=el(document.body,'dialog',null,'sv parte-dialog exp-dialog');dialog.id='expedienteDialog';dialog.setAttribute('aria-labelledby','expTitle');
   const head=el(dialog,'header',null,'sv-head parte-head');const h=el(head,'h2',tx('Expediente','Case file'));h.id='expTitle';h.tabIndex=-1;
   button(head,tx('Cerrar','Close'),()=>dialog.close()).id='expClose';
@@ -30,9 +39,13 @@
   const foot=el(dialog,'footer',null,'sv-foot parte-foot exp-foot');
   const status=el(dialog,'p',null,'parte-saved exp-status');status.setAttribute('role','status');status.id='expStatus';
   dialog.addEventListener('close',()=>{dialog?.remove();dialog=null;});
-  const commit=(next,msg)=>{exp=next;save(exp);paint();if(msg)status.textContent=msg;};
+  let propBy=null;
+  const commit=(next,msg)=>{const f=document.activeElement?.closest?.('[data-id]')?.dataset.id,cls=document.activeElement?.className;exp=next;save(exp);paint();if(msg)status.textContent=msg;
+   // El foco vuelve al mismo control de la misma propuesta tras repintar (teclado).
+   if(f){const t=[...body.querySelectorAll(`.exp-prop[data-id="${CSS.escape(f)}"] button`)].find(b=>b.className===cls)||body.querySelector(`.exp-prop[data-id="${CSS.escape(f)}"] button`);t?.focus({preventScroll:true});}};
   const EN={'Indica quién lo ha hecho.':'Say who did it.','Escribe tu nombre para validar.':'Write your name to validate.','Fecha no válida.':'Invalid date.','Paso no encontrado.':'Step not found.',
-   'El parte ha cambiado desde que se preparó el expediente: revisa la versión nueva.':'The report has changed since the case file was prepared: review the new version.'};
+   'El parte ha cambiado desde que se preparó el expediente: revisa la versión nueva.':'The report has changed since the case file was prepared: review the new version.',
+   'Indica quién decide.':'Say who decides.','Escribe una medida mayor que cero.':'Write a measurement greater than zero.','Indica quién ha medido.':'Say who measured.','Propuesta no encontrada.':'Proposal not found.'};
   const tryDo=(fn,msg)=>{try{commit(fn(),msg);}catch(e){status.textContent=lang()==='en'?EN[e.message]||e.message:e.message;status.dataset.error='1';}};
 
   function paint(){
@@ -60,6 +73,38 @@
      button(row,tx('Marcar hecho','Mark done'),()=>{if(!bi.value.trim()){status.textContent=tx('Escribe quién lo ha hecho.','Write who did it.');status.dataset.error='1';bi.focus();return;}
       tryDo(()=>X.mark(exp,s.id,'done',{by:bi.value}),tx('Paso hecho. ','Step done. ')+X.turn(X.mark(exp,s.id,'done',{by:bi.value}),L).text);},s.id===turn.stepId?'sv-main exp-done':'exp-done');}
     else button(row,tx('Reabrir','Reopen'),()=>tryDo(()=>X.mark(exp,s.id,'doing',{by:s.by}),tx('Paso reabierto.','Step reopened.')),'sv-subtle exp-reopen');}
+   // 7.3 · Del parte al proyecto: aceptar o descartar cada propuesta, con su origen. 7.4 · cada cifra con su fuente.
+   const pc=X.proposalCounts(exp),ps=el(body,'section',null,'exp-props');ps.id='expProps';ps.setAttribute('aria-labelledby','expPropsTitle');
+   el(ps,'h3',tx('Convertir el parte en propuesta','Turn the report into a proposal')).id='expPropsTitle';
+   el(ps,'p',tx('El parte sugiere estancias y partidas. Acepta o descarta cada una: nada cambia en el plano ni en el presupuesto hasta que tú lo lleves.',
+    'The report suggests rooms and work items. Accept or discard each one: nothing changes in the plan or budget until you take it there.'),'parte-lead');
+   const pcount=el(ps,'p',tx(`Aceptadas: ${pc.accepted} · Descartadas: ${pc.discarded} · Sin decidir: ${pc.pending}`,`Accepted: ${pc.accepted} · Discarded: ${pc.discarded} · Not decided: ${pc.pending}`),'exp-prop-count');pcount.id='expPropCount';
+   const wl=el(ps,'label',null,'parte-field exp-prop-by');el(wl,'span',tx('Tu nombre (quien decide y mide)','Your name (who decides and measures)'));const wi=el(wl,'input');wi.id='expPropBy';wi.type='text';wi.maxLength=X.LIMITS.who;wi.autocomplete='name';wi.value=propBy??(parte.author||'');wi.oninput=()=>{propBy=wi.value;};
+   const need=()=>{if(wi.value.trim())return wi.value;status.textContent=tx('Escribe tu nombre: queda constancia de quién decide y mide.','Write your name: it records who decides and measures.');status.dataset.error='1';wi.focus();return null;};
+   const pul=el(ps,'ul',null,'exp-prop-list');
+   if(!exp.proposals.length)el(pul,'li',tx('El parte no trae sugerencias: completa «Dónde» o los oficios.','The report has no suggestions: fill in «Where» or the trades.'),'exp-prop-empty');
+   for(const x of exp.proposals){const li=el(pul,'li',null,'exp-prop');li.dataset.id=x.id;li.dataset.decision=x.decision;
+    const kind=el(li,'p',null,'exp-prop-kind');el(kind,'span',tx(...KIND[x.kind])+(x.trade?' · '+X.role(x.trade,L):''));el(kind,'span',tx(...DEC[x.decision]),'exp-prop-dec');
+    el(li,'strong',X.proposalLabel(x,L,display),'exp-prop-text');
+    el(li,'small',X.originText(x,L)+(x.origin.quote?` · «${x.origin.quote}»`:''),'exp-prop-origin');
+    const m=el(li,'p',X.measureText(x,L),'exp-measure');m.dataset.status=x.measure.status;m.dataset.source=x.measure.source||'none';
+    const row=el(li,'div',null,'exp-prop-row');
+    const acc=button(row,x.decision==='accepted'?tx('Aceptada','Accepted'):tx('Aceptar','Accept'),()=>{const by=need();if(by!=null)tryDo(()=>X.decide(exp,x.id,x.decision==='accepted'?'pending':'accepted',{by}),tx('Propuesta aceptada.','Proposal accepted.'));},'exp-accept');
+    acc.setAttribute('aria-pressed',String(x.decision==='accepted'));
+    const dis=button(row,x.decision==='discarded'?tx('Descartada','Discarded'):tx('Descartar','Discard'),()=>{const by=need();if(by!=null)tryDo(()=>X.decide(exp,x.id,x.decision==='discarded'?'pending':'discarded',{by}),tx('Propuesta descartada.','Proposal discarded.'));},'exp-discard');
+    dis.setAttribute('aria-pressed',String(x.decision==='discarded'));
+    if(x.decision!=='discarded'&&x.measure.status!=='measured'){const ml=el(row,'label',null,'exp-mval');el(ml,'span',tx(`Medida real (${x.measure.unit==='m2'?'m²':'ud'})`,`Real measurement (${x.measure.unit==='m2'?'m²':'unit'})`));
+     const mi=el(ml,'input');mi.type='text';mi.inputMode='decimal';mi.autocomplete='off';mi.dataset.id=x.id;
+     button(row,tx('Guardar medida','Save measurement'),()=>{const by=need();if(by!=null)tryDo(()=>X.setMeasure(exp,x.id,{value:mi.value,by}),tx('Medida real guardada con su fuente.','Real measurement saved with its source.'));},'exp-mset');}
+    else if(x.measure.source==='site')button(row,tx('Volver a pendiente','Back to pending'),()=>tryDo(()=>X.setMeasure(exp,x.id,{status:'pending'}),tx('Medida otra vez pendiente.','Measurement pending again.')),'sv-subtle exp-munset');}
+   // 7.4 · Presupuesto con origen: solo lo aceptado, cada cantidad con su fuente o «pendiente». Sin importes inventados.
+   const draft=X.budgetDraft(exp,L,display),bs=el(body,'section',null,'exp-budget');bs.id='expBudget';bs.setAttribute('aria-labelledby','expBudgetTitle');
+   el(bs,'h3',tx('Presupuesto con origen','Budget with sources')).id='expBudgetTitle';
+   if(!draft.length)el(bs,'p',tx('Acepta alguna partida para verla aquí con su medida y su origen.','Accept a work item to see it here with its measurement and source.'),'parte-lead exp-budget-empty');
+   else{const meas=draft.filter(d=>d.status==='measured').length;
+    const bsum=el(bs,'p',tx(`${meas} con medida real · ${draft.length-meas} pendiente${draft.length-meas===1?'':'s'} de medir`,`${meas} with a real measurement · ${draft.length-meas} still to measure`),'exp-budget-sum');bsum.id='expBudgetSum';bsum.dataset.ready=String(meas===draft.length);
+    const bul=el(bs,'ul',null,'exp-budget-list');for(const d of draft){const li=el(bul,'li',null,'exp-bl');li.dataset.status=d.status;el(li,'strong',d.text);el(li,'span',d.measure,'exp-bl-m');el(li,'small',d.origin);}
+    el(bs,'p',tx('Los precios se ponen en Presupuestar, partida a partida. Esta lista dice de dónde sale cada cantidad.','Prices are set in Budget, item by item. This list says where each quantity comes from.'),'parte-lead');}
    // 7.5 · Validación del cliente sobre la versión exacta.
    const v=el(body,'section',null,'exp-validate');v.setAttribute('aria-labelledby','expValTitle');el(v,'h3',tx('Validación del cliente','Client validation')).id='expValTitle';
    const vs=X.validationState(exp,parte);

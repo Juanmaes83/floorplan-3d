@@ -1,5 +1,7 @@
 'use strict';
-// Auditoría UI-UX 14/12/2026 · cortes 7.2, 7.5 y 7.6: expediente del parte.
+// Auditoría UI-UX 14/12/2026 · cortes 7.2 a 7.6: expediente del parte.
+// - 7.3 · «Convertir el parte en propuesta»: estancia del plano y una partida por oficio, con su origen; aceptar o descartar.
+// - 7.4 · «Presupuesto con origen»: cada cantidad con su fuente (plano o medida en obra) o pendiente; sin importes.
 // - 7.2 · Cadena (parte → fontanero → albañil → pintor → propuesta → presupuesto → validación → entrega).
 //   Semáforo con color, icono y texto; «le toca a» con quién terminó y cuándo; «hecho» exige quién.
 //   Traspaso por archivo (descargar y abrir el recibido). Una sola acción vino por pantalla.
@@ -29,7 +31,7 @@ async function boot(t,{view,lang}){
  await page.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
  await page.goto(url);await page.locator('#welcomeDialog[open]').waitFor();t.after(()=>assert.deepEqual(errors,[]));return page;}
 async function press(page,locator){await locator.scrollIntoViewIfNeeded();if(await page.evaluate(()=>matchMedia('(pointer:coarse)').matches))await locator.tap();else await locator.click();}
-const shot=async(page,name)=>{if(SHOTS)await page.screenshot({path:path.join(SHOTS,name+'.png')});};
+const shot=async(page,name)=>{if(!SHOTS)return;await page.mouse.move(0,0).catch(()=>{});await page.screenshot({path:path.join(SHOTS,name+'.png')});};
 const primaries=page=>page.evaluate(()=>[...document.querySelectorAll('#expedienteDialog .sv-main')].filter(b=>b.getClientRects().length).map(b=>b.closest('[data-step]')?.dataset.step||b.id));
 const turnText=async page=>(await page.locator('#expTurn').innerText()).trim();
 const stepSem=page=>page.evaluate(()=>[...document.querySelectorAll('#expedienteDialog .exp-step')].map(li=>li.dataset.step+':'+li.dataset.sem));
@@ -98,4 +100,75 @@ test(`Cortes 7.2, 7.5 y 7.6 · expediente: cadena, semáforo, «le toca a», val
  await press(page,page.locator('#expClose'));await page.waitForFunction(()=>!document.querySelector('#expedienteDialog'));
  await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('rubik-parte-expediente-v1:'));const e=JSON.parse(localStorage.getItem(k));window.__p={id:e.parteId,author:'QA',what:e.title,fields:{oficios:['fontanero','albanil','pintor']}};});
  assert.equal(await page.evaluate(()=>!!RubikParteExpedienteUI.load(window.__p.id)),true);
+});
+
+const T34={es:{room:'Baño de invitados',plan:/^\d+,\d+ m² · medida real · fuente: plano \(superficie de la estancia\)$/,pendU:'Medida pendiente (ud)',pendM:'Medida pendiente (m²)',
+  origin:/^Origen: parte de QA · campo «oficios necesarios»/,need:'Escribe tu nombre: queda constancia de quién decide y mide.',sum1:'1 con medida real · 1 pendiente de medir',sum2:'2 con medida real · 0 pendientes de medir',
+  site:'1 ud · medida real · fuente: en obra, QA',empty:'Acepta alguna partida para verla aquí con su medida y su origen.',acc:'Aceptada',zero:'Escribe una medida mayor que cero.'},
+ en:{room:'Guest Bath',plan:/^\d+\.\d+ m² · real measurement · source: plan \(room floor area\)$/,pendU:'Measurement pending (unit)',pendM:'Measurement pending (m²)',
+  origin:/^Source: report by QA · field «trades needed»/,need:'Write your name: it records who decides and measures.',sum1:'1 with a real measurement · 1 still to measure',sum2:'2 with a real measurement · 0 still to measure',
+  site:'1 unit · real measurement · source: on site by QA',empty:'Accept a work item to see it here with its measurement and source.',acc:'Accepted',zero:'Write a measurement greater than zero.'}};
+async function propsWhole(page){const r=await page.evaluate(()=>{const d=document.querySelector('#expedienteDialog').getBoundingClientRect();
+  return [...document.querySelectorAll('#expedienteDialog .exp-prop-row button,#expedienteDialog .exp-mval input')].filter(b=>b.getClientRects().length).map(b=>{const q=b.getBoundingClientRect();return {ok:q.height>=44&&q.left>=d.left-0.5&&q.right<=d.right+0.5,t:b.textContent};}).filter(x=>!x.ok);});
+ assert.deepEqual(r,[],'botones de propuesta de 44 px y dentro del diálogo');}
+
+for(const [lang,view] of [['es','escritorio'],['en','movil']])
+test(`Cortes 7.3 y 7.4 · del parte a la propuesta y al presupuesto con origen (${lang}, ${view})`,{timeout:240000},async t=>{
+ const page=await boot(t,{view,lang}),L=T[lang],M=T34[lang];
+ await press(page,page.locator('#welcomeAudience-renovation'));await press(page,page.locator('#welcomeParte'));await page.locator(P+'[open]').waitFor();
+ await page.locator(P+' [name=where]').fill(lang==='es'?'Piso de arriba':'Upstairs flat');await page.locator(P+' [name=what]').fill(L.what);await page.locator(P+' [name=author]').fill('QA');
+ await page.locator(P+' select[name=roomId]').selectOption('rom_gbath');
+ await press(page,page.locator(P+' .parte-step[data-step="3"]'));
+ await page.locator(P+' select[name=falla]').selectOption('humedad');
+ for(const id of ['fontanero','albanil','pintor'])await press(page,page.locator(P+` input[name=oficios][value=${id}]`));
+ await page.locator(P+' [name=solucion]').fill(lang==='es'?'Sanear y pintar con antihumedad':'Treat and paint with anti-damp paint');
+ await press(page,page.locator(P+' .parte-step[data-step="5"]'));
+ await press(page,page.locator('#parteExpediente'));await page.locator(D+'[open]').waitFor();
+ const prop=id=>page.locator(`${D} .exp-prop[data-id="${id}"]`);
+ // 7.3 · Estado vacío de decisiones: cuatro sugerencias sin decidir, con su origen; la estancia con su nombre traducido.
+ assert.deepEqual(await page.locator(D+' .exp-prop').evaluateAll(l=>l.map(x=>x.dataset.id+':'+x.dataset.decision)),['estancia-rom_gbath:pending','partida-fontanero:pending','partida-albanil:pending','partida-pintor:pending']);
+ assert.equal((await prop('estancia-rom_gbath').locator('.exp-prop-text').innerText()).trim(),M.room);
+ assert.match(await prop('partida-fontanero').locator('.exp-prop-origin').innerText(),M.origin);
+ assert.match(await prop('partida-albanil').locator('.exp-prop-origin').innerText(),lang==='es'?/«Sanear y pintar con antihumedad»$/:/«Treat and paint with anti-damp paint»$/,'la solución propuesta, citada en el siguiente oficio');
+ assert.match((await prop('partida-pintor').locator('.exp-measure').innerText()).trim(),M.plan,'la superficie sale del plano y lo dice');
+ assert.equal(await prop('partida-pintor').locator('.exp-measure').getAttribute('data-source'),'plan');
+ assert.equal((await prop('partida-fontanero').locator('.exp-measure').innerText()).trim(),M.pendU);
+ assert.equal((await prop('partida-albanil').locator('.exp-measure').innerText()).trim(),M.pendM);
+ assert.equal((await page.locator('#expBudget .exp-budget-empty').innerText()).trim(),M.empty);
+ assert.deepEqual(await primaries(page),['parte'],'las propuestas no añaden otra acción vino');
+ await whole(page);await propsWhole(page);await page.locator('#expProps').scrollIntoViewIfNeeded();await shot(page,`expediente-4-propuesta-${lang}-${view}`);
+ // Sin nombre no se decide: se explica y el foco va al nombre.
+ await page.locator('#expPropBy').fill('');await press(page,prop('partida-fontanero').locator('.exp-accept'));
+ assert.equal(await page.locator('#expStatus').innerText(),M.need);assert.equal(await page.evaluate(()=>document.activeElement.id),'expPropBy');
+ assert.equal(await prop('partida-fontanero').getAttribute('data-decision'),'pending');
+ await page.locator('#expPropBy').fill('QA');
+ // Aceptar con teclado en escritorio (el foco sigue en el mismo botón tras repintar); con el dedo en móvil.
+ if(view==='escritorio'){await prop('partida-fontanero').locator('.exp-accept').focus();await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.closest('.exp-prop')?.dataset.id+'|'+document.activeElement.getAttribute('aria-pressed')),'partida-fontanero|true','el foco se queda en el botón pulsado');}
+ else await press(page,prop('partida-fontanero').locator('.exp-accept'));
+ assert.equal(await prop('partida-fontanero').getAttribute('data-decision'),'accepted');
+ assert.equal((await prop('partida-fontanero').locator('.exp-accept').innerText()).trim(),M.acc,'el botón pasa a pasado');
+ await press(page,prop('partida-albanil').locator('.exp-discard'));await press(page,prop('partida-pintor').locator('.exp-accept'));
+ assert.equal(await page.locator(`${D} .exp-step[data-step="propuesta"]`).getAttribute('data-sem'),'pend','la propuesta pasa a «en curso»');
+ // 7.4 · Estado parcial: una partida con medida del plano y otra pendiente; la descartada no entra.
+ assert.deepEqual(await page.locator('#expBudget .exp-bl').evaluateAll(l=>l.map(x=>x.dataset.status)),['pending','measured']);
+ assert.equal((await page.locator('#expBudgetSum').innerText()).trim(),M.sum1);assert.equal(await page.locator('#expBudgetSum').getAttribute('data-ready'),'false');
+ assert.doesNotMatch(await page.locator('#expBudget').innerText(),/€|EUR|\$/,'sin importes inventados');
+ await whole(page);await propsWhole(page);await page.locator('#expBudget').scrollIntoViewIfNeeded();await shot(page,`expediente-5-presupuesto-parcial-${lang}-${view}`);
+ // Medida en obra: cero no vale; 1 ud sí, con quién la tomó.
+ const mi=prop('partida-fontanero').locator('.exp-mval input');await mi.fill('0');await press(page,prop('partida-fontanero').locator('.exp-mset'));
+ assert.equal(await page.locator('#expStatus').innerText(),M.zero);
+ await mi.fill('1');await press(page,prop('partida-fontanero').locator('.exp-mset'));
+ assert.equal((await prop('partida-fontanero').locator('.exp-measure').innerText()).trim(),M.site);
+ assert.equal(await page.locator(`${D} .exp-step[data-step="presupuesto"]`).getAttribute('data-sem'),'pend');
+ // Estado listo: todo lo aceptado con medida real y su fuente.
+ assert.equal((await page.locator('#expBudgetSum').innerText()).trim(),M.sum2);assert.equal(await page.locator('#expBudgetSum').getAttribute('data-ready'),'true');
+ await whole(page);await propsWhole(page);await page.locator('#expBudget').scrollIntoViewIfNeeded();await shot(page,`expediente-6-presupuesto-listo-${lang}-${view}`);
+ // Las decisiones y medidas viajan en el archivo y sobreviven al cerrar.
+ const handoff=await dl(page,page.locator('#expSend'));const sent=JSON.parse(handoff.text).expediente.proposals;
+ assert.deepEqual(sent.map(x=>x.decision),['pending','accepted','discarded','accepted']);assert.equal(sent[1].measure.source,'site');
+ assert.ok(!CJK.test(await page.locator(D).innerText()));
+ // Nada cambia en el plano: la estancia conserva su material y el proyecto no cambia.
+ await press(page,page.locator('#expClose'));await page.waitForFunction(()=>!document.querySelector('#expedienteDialog'));
+ assert.equal(await page.evaluate(()=>{const k=Object.keys(localStorage).find(x=>x.startsWith('rubik-parte-expediente-v1:'));return JSON.parse(localStorage.getItem(k)).proposals.filter(x=>x.decision==='accepted').length;}),2);
 });

@@ -69,10 +69,12 @@
   dialog.oncancel=e=>{if(busy){e.preventDefault();}};
   const profileOf=()=>C.byId(parte.profile);
   function stepDone(n){const rows=C.checklist(parte).rows.filter(r=>r.step===n);return n>=4?C.checklist(parte).complete:rows.every(r=>r.done);}
-  function paintNav(){nav.replaceChildren();for(const [i,label] of STEPS.entries()){const n=i+1,b=button(nav,null,()=>go(n),'parte-step');b.dataset.step=n;
+  // Los botones de paso se crean una vez y se actualizan en su sitio: si se rehicieran al salir de un campo (evento «change»),
+  // el toque o clic que provocó ese «change» caería sobre un botón ya retirado y se perdería (hallado en la prueba de 7.3).
+  function paintNav(){for(const [i,label] of STEPS.entries()){const n=i+1;let b=nav.children[i];
+   if(!b){b=button(nav,null,()=>go(n),'parte-step');b.dataset.step=n;el(b,'span',String(n),'parte-step-n').setAttribute('aria-hidden','true');el(b,'span',L(label),'parte-step-label');}
    const done=n<=3?stepDone(n):n===5?!!parte.sentAt:C.checklist(parte).complete;b.dataset.state=done?'done':n===step?'current':'todo';
-   el(b,'span',String(n),'parte-step-n').setAttribute('aria-hidden','true');el(b,'span',L(label),'parte-step-label');
-   if(n===step)b.setAttribute('aria-current','step');
+   if(n===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
    b.setAttribute('aria-label',n+' · '+L(label)+(n<=3?' · '+(done?tx('completo','complete'):tx('falta','missing')):''));}}
   // Guardado a cada cambio (con un pequeño retardo) en este navegador.
   // data-pending: 1 mientras hay cambios sin escribir. Las evidencias (fotos, vídeo, audio) se escriben al momento.

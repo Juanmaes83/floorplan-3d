@@ -8,11 +8,13 @@
    - Traspaso entre personas por archivo (decisión 1 de Juanma: archivo o enlace en el MVP; Supabase después, aparte).
    - Validación «Conforme» con nombre y fecha sobre la versión EXACTA del parte (huella del contenido).
    - Calendario: archivo .ics con un evento por paso con fecha.
+   - 7.3 y 7.4: el parte propone estancias y partidas con su origen; el profesional las acepta o descarta; cada cifra con su
+     fuente (plano o medida en obra) o «pendiente».
    Nada de esto toca el plano ni el presupuesto: el expediente propone; el profesional decide. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.RubikParteExpediente=api;})(typeof self!=='undefined'?self:this,function(){
  'use strict';
  const FORMAT='rubik-expediente',VERSION=1,STATES=['todo','doing','done'],SEM={todo:'req',doing:'pend',done:'ok'};
- const LIMITS={who:80,note:400,steps:30,title:120};
+ const LIMITS={who:80,note:400,steps:30,title:120,proposals:40,text:160};
  // Responsables por defecto de los pasos fijos; los oficios vienen del parte (ids de parte-core).
  const ROLES={profesional:['Profesional','Professional'],cliente:['Cliente','Client'],
   fontanero:['Fontanero','Plumber'],albanil:['Albañil','Bricklayer'],electricista:['Electricista','Electrician'],carpintero:['Carpintero','Carpenter'],pintor:['Pintor','Painter'],
@@ -32,20 +34,21 @@
 
  function step(kind,owner,extra={}){return {id:extra.id||kind,kind,owner,state:'todo',by:'',at:null,date:null,note:'',...extra};}
  // Crea el expediente a partir de un parte. Los oficios salen del campo «oficios» en el orden marcado.
- function fromParte(parte,{id,now=new Date().toISOString(),title}={}){
+ function fromParte(parte,{id,now=new Date().toISOString(),title,rooms=[]}={}){
   const p=parte||{},trades=Array.isArray(p.fields?.oficios)?p.fields.oficios.filter(t=>ROLES[t]):[];
   const sent=!!p.sentAt;
   const steps=[step('parte','profesional',{state:sent?'done':'doing',by:clean(p.author,LIMITS.who),at:sent?p.sentAt:null})];
   for(const t of trades)steps.push(step('oficio',t,{id:'oficio-'+t}));
   steps.push(step('propuesta','profesional'),step('presupuesto','profesional'),step('validacion','cliente'),step('entrega','profesional'));
-  return normalize({id:id||('exp-'+(p.id||now)),title:clean(title||p.what||'',LIMITS.title),parteId:p.id||'',parteVersion:parteVersion(p),createdAt:now,updatedAt:now,steps,validation:null});
+  return normalize({id:id||('exp-'+(p.id||now)),title:clean(title||p.what||'',LIMITS.title),parteId:p.id||'',parteVersion:parteVersion(p),createdAt:now,updatedAt:now,steps,validation:null,proposals:suggest(p,{rooms})});
  }
  function normalize(input){
   const e=input||{},steps=(Array.isArray(e.steps)?e.steps:[]).slice(0,LIMITS.steps).map(s=>({id:clean(s.id,40)||clean(s.kind,20),kind:FIXED[s.kind]||s.kind==='oficio'?s.kind:'oficio',
    owner:clean(s.owner,LIMITS.who)||'profesional',state:STATES.includes(s.state)?s.state:'todo',by:clean(s.by,LIMITS.who),at:isStamp(s.at)?s.at:null,date:isDate(s.date)?s.date:null,note:clean(s.note,LIMITS.note)}));
   const v=e.validation;
   return {id:clean(e.id,80),title:clean(e.title,LIMITS.title),parteId:clean(e.parteId,80),parteVersion:clean(e.parteVersion,16),createdAt:isStamp(e.createdAt)?e.createdAt:null,updatedAt:isStamp(e.updatedAt)?e.updatedAt:null,
-   steps,validation:v&&clean(v.name,LIMITS.who)&&isStamp(v.at)?{name:clean(v.name,LIMITS.who),at:v.at,version:clean(v.version,16),verdict:v.verdict==='changes'?'changes':'conforme',note:clean(v.note,LIMITS.note)}:null};
+   steps,validation:v&&clean(v.name,LIMITS.who)&&isStamp(v.at)?{name:clean(v.name,LIMITS.who),at:v.at,version:clean(v.version,16),verdict:v.verdict==='changes'?'changes':'conforme',note:clean(v.note,LIMITS.note)}:null,
+   proposals:(Array.isArray(e.proposals)?e.proposals:[]).slice(0,LIMITS.proposals).map(normProposal).filter(Boolean)};
  }
  const label=(s,lang)=>s.kind==='oficio'?(lang==='en'?`${role(s.owner,'en')} work`:`Trabajo del ${role(s.owner,'es').toLowerCase()}`):(FIXED[s.kind]?.[lang==='en'?1:0]||s.id);
  // Cambia el estado de un paso. «done» exige quién; guarda cuándo. Devuelve un expediente nuevo (no muta).
@@ -91,5 +94,70 @@
  // Línea de tiempo para el cliente: pasos con fecha, ordenados, con su estado.
  function timeline(exp,lang='es'){return normalize(exp).steps.map((s,i)=>({id:s.id,i,label:label(s,lang),owner:role(s.owner,lang),state:s.state,sem:SEM[s.state],date:s.date,at:s.at,by:s.by}))
   .sort((a,b)=>(a.date||'9999')<(b.date||'9999')?-1:(a.date||'9999')>(b.date||'9999')?1:a.i-b.i);}
- return Object.freeze({FORMAT,VERSION,STATES,SEM,ROLES,LIMITS,role,label,fingerprint,parteVersion,fromParte,normalize,mark,setDate,setOwner,turn,counts,validate,validationState,toFile,fromFile,ics,timeline});
+ // 7.3 · Del parte al proyecto: el parte PROPONE estancias y partidas; el profesional acepta o descarta cada una.
+ // 7.4 · Cada cifra lleva su fuente y dice si la medida es real (plano o medida en obra) o está pendiente. Sin precios inventados.
+ // Nada se escribe en el plano ni en el presupuesto: llevar lo aceptado a Presupuestar es un paso aparte, a mano.
+ const DECISIONS=['pending','accepted','discarded'],UNITS=['m2','ud'],SOURCES=['plan','site'];
+ // Partida que sugiere cada oficio. «area»: la superficie de la estancia del plano es su medida real (p. ej. pintar el techo).
+ const TRADE_WORK={
+  fontanero:{unit:'ud',text:f=>f==='humedad'||f==='fontaneria'?['Localizar y reparar la fuga','Find and repair the leak']:['Revisar la instalación de fontanería','Inspect the plumbing']},
+  albanil:{unit:'m2',text:()=>['Reparar el soporte dañado','Repair the damaged substrate']},
+  electricista:{unit:'ud',text:()=>['Revisar y reparar la instalación eléctrica afectada','Inspect and repair the affected wiring']},
+  carpintero:{unit:'ud',text:()=>['Reparar o ajustar la carpintería afectada','Repair or adjust the affected joinery']},
+  pintor:{unit:'m2',area:true,text:f=>f==='humedad'?['Sanear y pintar con pintura antihumedad','Treat and paint with anti-damp paint']:['Preparar y pintar la superficie','Prepare and paint the surface']}};
+ const round2=n=>Math.round(n*100)/100;
+ function normMeasure(m,unit){const u=UNITS.includes(m?.unit)?m.unit:UNITS.includes(unit)?unit:'ud',val=Number(m?.value);
+  if(m?.status==='measured'&&Number.isFinite(val)&&val>0&&SOURCES.includes(m.source))return {unit:u,status:'measured',value:round2(val),source:m.source,by:clean(m.by,LIMITS.who),at:isStamp(m.at)?m.at:null};
+  return {unit:u,status:'pending',value:null,source:'',by:'',at:null};}
+ function normProposal(x){if(!x||!['estancia','partida'].includes(x.kind))return null;const id=clean(x.id,60);if(!id)return null;
+  const t=Array.isArray(x.text)?x.text:[x.text,x.text],o=x.origin||{};
+  return {id,kind:x.kind,trade:ROLES[x.trade]?x.trade:'',roomId:clean(x.roomId,80),roomName:clean(x.roomName,LIMITS.text),text:[clean(t[0],LIMITS.text),clean(t[1]??t[0],LIMITS.text)],
+   origin:{field:clean(o.field,40),by:clean(o.by,LIMITS.who),quote:clean(o.quote,LIMITS.note)},decision:DECISIONS.includes(x.decision)?x.decision:'pending',
+   decidedBy:clean(x.decidedBy,LIMITS.who),decidedAt:isStamp(x.decidedAt)?x.decidedAt:null,measure:normMeasure(x.measure,x.measure?.unit)};}
+ // Sugerencias a partir del parte. rooms: [{id,name,areaM2}] del plano (la superficie sale de su polígono).
+ function suggest(parte,{rooms=[]}={}){const p=parte||{},f=p.fields||{},by=clean(p.author,LIMITS.who),out=[];
+  const room=p.roomId?(rooms||[]).find(r=>r&&r.id===p.roomId):null,area=room&&Number(room.areaM2)>0?round2(Number(room.areaM2)):null;
+  const planArea=area?{unit:'m2',status:'measured',value:area,source:'plan',by:'',at:null}:{unit:'m2',status:'pending'};
+  if(room)out.push({id:'estancia-'+clean(room.id,40),kind:'estancia',roomId:room.id,roomName:room.name,text:['',''],origin:{field:'roomId',by},measure:planArea});
+  else if(clean(p.where,LIMITS.text))out.push({id:'estancia-parte',kind:'estancia',text:[p.where,p.where],origin:{field:'where',by,quote:p.where},measure:{unit:'m2',status:'pending'}});
+  const trades=p.profile==='renovation'&&Array.isArray(f.oficios)?f.oficios.filter(t=>TRADE_WORK[t]):[];
+  trades.forEach((t,i)=>{const w=TRADE_WORK[t],sol=i===1||(trades.length===1)?clean(f.solucion,LIMITS.note):'';
+   out.push({id:'partida-'+t,kind:'partida',trade:t,roomId:room?.id||'',text:w.text(f.falla),origin:{field:'oficios',by,quote:sol||clean(f.origen,LIMITS.note)},
+    measure:w.area?{...planArea}:{unit:w.unit,status:'pending'}});});
+  if(!trades.length&&clean(p.what,LIMITS.text))out.push({id:'partida-parte',kind:'partida',roomId:room?.id||'',text:[p.what,p.what],origin:{field:'what',by,quote:p.what},measure:{unit:'ud',status:'pending'}});
+  return out.map(normProposal).filter(Boolean);}
+ // Añade las sugerencias nuevas sin tocar las decisiones ni las medidas ya puestas (p. ej. al vincular una estancia después).
+ function withSuggestions(exp,parte,opts){const e=normalize(exp),have=new Set(e.proposals.map(x=>x.id));for(const x of suggest(parte,opts))if(!have.has(x.id))e.proposals.push(x);return e;}
+ const findP=(e,id)=>{const x=e.proposals.find(q=>q.id===id);if(!x)throw Error('Propuesta no encontrada.');return x;};
+ function decide(exp,id,decision,{by='',at=new Date().toISOString()}={}){if(!DECISIONS.includes(decision))throw Error('Decisión no válida.');
+  const e=normalize(exp),x=findP(e,id);if(decision!=='pending'&&!clean(by,LIMITS.who))throw Error('Indica quién decide.');
+  x.decision=decision;x.decidedBy=decision==='pending'?'':clean(by,LIMITS.who);x.decidedAt=decision==='pending'?null:at;
+  const s=e.steps.find(q=>q.kind==='propuesta');if(s&&s.state==='todo'&&decision!=='pending'){s.state='doing';s.by=x.decidedBy;}
+  e.updatedAt=at;return e;}
+ // Medida real tomada en obra (fuente «site») o vuelta a pendiente. La del plano solo la pone suggest().
+ function setMeasure(exp,id,{value,status='measured',by='',at=new Date().toISOString()}={}){const e=normalize(exp),x=findP(e,id);
+  if(status==='pending'){x.measure=normMeasure({status:'pending'},x.measure.unit);}
+  else{const v=Number(String(value??'').replace(',','.'));if(!Number.isFinite(v)||v<=0)throw Error('Escribe una medida mayor que cero.');
+   if(!clean(by,LIMITS.who))throw Error('Indica quién ha medido.');x.measure=normMeasure({unit:x.measure.unit,status:'measured',value:v,source:'site',by,at},x.measure.unit);}
+  const s=e.steps.find(q=>q.kind==='presupuesto');if(s&&s.state==='todo'){s.state='doing';s.by=clean(by,LIMITS.who);}
+  e.updatedAt=at;return e;}
+ function proposalCounts(exp){const c={pending:0,accepted:0,discarded:0,measured:0,unmeasured:0};for(const x of normalize(exp).proposals){c[x.decision]++;if(x.decision==='accepted')c[x.measure.status==='measured'?'measured':'unmeasured']++;}return c;}
+ const unit=(u,lang)=>u==='m2'?'m²':lang==='en'?'unit':'ud';
+ const FIELD={roomId:['estancia del plano','room on the plan'],where:['vivienda o planta','home or floor'],oficios:['oficios necesarios','trades needed'],what:['qué pasa','what happens']};
+ // Texto de la propuesta. display(name,'room') traduce el nombre de la estancia (nunca chino en ES/EN); sin él, un genérico.
+ function proposalLabel(x,lang='es',display){const i=lang==='en'?1:0;
+  if(x.kind==='estancia'&&x.roomId){const n=display?display(x.roomName,'room'):'';return n||(lang==='en'?'Room linked on the plan':'Estancia vinculada del plano');}
+  return x.text[i]||x.text[0];}
+ const num=(v,lang)=>lang==='en'?String(v):String(v).replace('.',',');
+ function originText(x,lang='es'){const f=FIELD[x.origin.field]?.[lang==='en'?1:0]||x.origin.field;
+  return lang==='en'?`Source: report${x.origin.by?' by '+x.origin.by:''} · field «${f}»`:`Origen: parte${x.origin.by?' de '+x.origin.by:''} · campo «${f}»`;}
+ function measureText(x,lang='es'){const m=x.measure,en=lang==='en';if(m.status!=='measured')return en?`Measurement pending (${unit(m.unit,'en')})`:`Medida pendiente (${unit(m.unit,'es')})`;
+  const v=`${num(m.value,lang)} ${unit(m.unit,lang)}`;
+  return m.source==='plan'?(en?`${v} · real measurement · source: plan (room floor area)`:`${v} · medida real · fuente: plano (superficie de la estancia)`)
+   :(en?`${v} · real measurement · source: on site${m.by?' by '+m.by:''}`:`${v} · medida real · fuente: en obra${m.by?', '+m.by:''}`);}
+ // 7.4 · Borrador de «presupuesto con origen»: solo lo aceptado; cantidades con fuente o pendientes. Sin importes.
+ function budgetDraft(exp,lang='es',display){return normalize(exp).proposals.filter(x=>x.decision==='accepted'&&x.kind==='partida')
+  .map(x=>({id:x.id,text:proposalLabel(x,lang,display),unit:unit(x.measure.unit,lang),value:x.measure.value,status:x.measure.status,source:x.measure.source,measure:measureText(x,lang),origin:originText(x,lang)}));}
+ return Object.freeze({FORMAT,VERSION,STATES,SEM,ROLES,LIMITS,DECISIONS,TRADE_WORK,role,label,fingerprint,parteVersion,fromParte,normalize,mark,setDate,setOwner,turn,counts,validate,validationState,toFile,fromFile,ics,timeline,
+  suggest,withSuggestions,decide,setMeasure,proposalCounts,proposalLabel,originText,measureText,budgetDraft});
 });
