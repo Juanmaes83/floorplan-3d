@@ -18,7 +18,8 @@ export async function catalogMap(family) {
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), v => v.toString(16).padStart(2, '0')).join('');
   if (hash !== file.sha256) throw Error('SHA-256 incorrecto: ' + file.path);
   const bitmap = await createImageBitmap(new Blob([data], { type: file.format }), { imageOrientation: 'flipY' });
-  return { entry, bitmap, mean: meanColor(bitmapPixels(bitmap)) };
+  try{return { entry, bitmap, mean: meanColor(bitmapPixels(bitmap)) };}
+  catch(error){bitmap.close();throw error;}
 }
 
 export function createBench({ width = 480, height = 270 } = {}) {
@@ -55,15 +56,19 @@ export function createBench({ width = 480, height = 270 } = {}) {
     camera.position.set(0,detail ? .24:1.25,detail ? .32:1.35);
     camera.lookAt(0,0,detail?0:-.35);
     const { entry, bitmap, mean } = await catalogMap(family), repeat = entry.repeatMm;
-    const base = new THREE.Texture(bitmap); base.wrapS = base.wrapT = THREE.RepeatWrapping; base.repeat.set(1000 / repeat.x, 1000 / repeat.y);
-    base.colorSpace = THREE.SRGBColorSpace; base.anisotropy = 4; base.needsUpdate = true;
-    const today = new THREE.MeshStandardMaterial({ map: base, roughness: entry.roughness });
-    const bake = bakeNoise(family, mean, repeat, { size }), maps = recipeTextures(THREE, bake, repeat);
-    const noise = new THREE.MeshStandardMaterial({ map: maps[0], normalMap: maps[1], roughnessMap: maps[2], roughness: 1 });
-    const flat = new THREE.MeshStandardMaterial({map:maps[0],roughness:entry.roughness});
-    const hybrid = new THREE.MeshStandardMaterial({map:base,normalMap:maps[1],roughnessMap:maps[2],roughness:1});
-    const res = [base, today, flat, noise, hybrid, ...maps]; res.forEach(r => owned.add(r));
+    const resources=[];
+    const own=resource=>{resources.push(resource);owned.add(resource);return resource;};
     try {
+      const bake = bakeNoise(family, mean, repeat, { size }), maps = recipeTextures(THREE, bake, repeat);
+      maps.forEach(own);
+      const base = own(new THREE.Texture(bitmap));
+      base.wrapS = base.wrapT = THREE.RepeatWrapping;
+      base.repeat.set(1000 / repeat.x, 1000 / repeat.y);
+      base.colorSpace = THREE.SRGBColorSpace; base.anisotropy = 4; base.needsUpdate = true;
+      const today = own(new THREE.MeshStandardMaterial({ map: base, roughness: entry.roughness }));
+      const noise = own(new THREE.MeshStandardMaterial({ map: maps[0], normalMap: maps[1], roughnessMap: maps[2], roughness: 1 }));
+      const flat = own(new THREE.MeshStandardMaterial({map:maps[0],roughness:entry.roughness}));
+      const hybrid = own(new THREE.MeshStandardMaterial({map:base,normalMap:maps[1],roughnessMap:maps[2],roughness:1}));
       const t1 = shot(today, 35), h1 = shot(hybrid, 35), f1 = shot(flat, 35), n1 = shot(noise, 35);
       // Respuesta al relieve SIN el color (blanco): así solo cuentan normal y rugosidad, no el dibujo del mapa de color.
       const bare = m => { const keep = m.map; m.map = null; m.color.set('#d9d4cc'); m.needsUpdate = true; const a = shot(m, 35).px, b = shot(m, -55).px; m.map = keep; m.color.set('#ffffff'); m.needsUpdate = true; return relief(a, b); };
@@ -82,7 +87,7 @@ export function createBench({ width = 480, height = 270 } = {}) {
       return { detail, normalDelta, roughnessDelta, peak, family, label: LABELS[family], catalogId: entry.id, mean: mean.map(Math.round), size: bake.size, bakeMs: Math.round(bake.ms),
         gpuBytes: 4 * (4 * bake.size * bake.size - 1), seam: { color: seamStats(lum, bake.size), height: seamStats(bake.height, bake.size) },
         relief: { today: reliefToday, noise: reliefNoise }, roughness: roughStats(bake.roughness, entry.roughness), images: { hybrid: h1.dataURL, flat: f1.dataURL, today: t1.dataURL, noise: n1.dataURL } };
-    } finally { bitmap.close(); for (const r of res) { r.dispose(); owned.delete(r); } mesh.material = null; }
+    } finally { bitmap.close(); for (const r of resources) { r.dispose(); owned.delete(r); } mesh.material = null; }
   }
   function memory() { return { ...renderer.info.memory, programs: renderer.info.programs?.length ?? null }; }
   function dispose() { for (const o of owned) o.dispose?.(); owned.clear(); renderer.renderLists.dispose(); renderer.dispose(); const m = memory(); renderer.forceContextLoss(); return m; }

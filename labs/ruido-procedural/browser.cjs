@@ -14,6 +14,17 @@ server.listen(0,'127.0.0.1',async()=>{
  p.on('pageerror',e=>errors.push(String(e)));
  await p.goto('http://127.0.0.1:'+server.address().port+'/labs/ruido-procedural/index.html');
  await p.waitForSelector('html[data-lab-ready]',{timeout:8000});
+ const failedBake=await p.evaluate(async()=>{
+  const {createBench}=await import('./banco.mjs'),bench=createBench();
+  const close=ImageBitmap.prototype.close;
+  let closed=0,failed=false;
+  ImageBitmap.prototype.close=function(){closed++;return close.call(this);};
+  try{
+   try{await bench.compare('terrazzo',{size:0});}catch{failed=true;}
+   return {failed,closed,textures:bench.memory().textures};
+  }finally{ImageBitmap.prototype.close=close;bench.dispose();}
+ });
+ assert.deepEqual(failedBake,{failed:true,closed:1,textures:0});
  for(const width of [1280,390]){
   await p.setViewportSize({width,height:860});
   for(const detail of [false,true])for(const family of ['terrazzo','granite','marble','slate']){

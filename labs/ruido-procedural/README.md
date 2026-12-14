@@ -43,3 +43,5 @@ CI · El ensayo materiales pasó en f0fa7444. El inventario global rechazó el f
 | Pizarra | 0,373 | 0,945 |
 
 16 comparaciones de navegador con cuatro familias, dos distancias y dos anchos de ventana. En estas muestras la rugosidad cambia más la imagen que la normal. En granito y mármol la señal de la normal está al nivel del redondeo. La pizarra sigue oscura en esta luz. Mantener el catálogo original. Antes de integrar, contrastar contra muestra real y aislar juntas, medir GPU móvil y memoria acumulada.
+
+**14/12 · Liberación tras un fallo de generación.** Una receta inválida podía fallar después de decodificar la muestra original y antes de entrar al bloque que liberaba sus recursos. La propiedad de la imagen y de los materiales se registra desde su creación. La prueba fuerza un tamaño inválido, comprueba el cierre de la imagen y verifica cero texturas retenidas. Después repite las 16 comparaciones de navegador y 17 pruebas de núcleo. La vista de 390 px en este equipo usa GPU por software. El tiempo de cocción observado en los cuatro casos de detalle fue de 113 a 137 ms. Ese intervalo no mide el rendimiento de un móvil físico.
