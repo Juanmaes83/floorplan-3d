@@ -48,3 +48,12 @@
 #welcomeDialog .welcome-brand-hook-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 #welcomeDialog .welcome-brand-hook-state{margin:0;font-weight:600;color:var(--ink)}
 #welcomeDialog .welcome-brand-hook-row button{min-height:44px}
+/* Corte 8 · en móvil la fila de cada marca no se sale: el texto ocupa la primera línea y los botones bajan, con 44 px. */
+@media (max-width:560px){
+ .brand-item{flex-wrap:wrap}
+ .brand-item-text{flex:1 1 calc(100% - 70px)}
+ .brand-item .btn{flex:1 1 auto;min-height:44px}
+}
+/* El acceso del gancho de la Home es un botón de verdad (borde), no un texto suelto. */
+#welcomeDialog .welcome-brand-hook-row button{border:1px solid #783B4B;color:#783B4B;background:#fff;border-radius:10px;padding:8px 16px;font-weight:600}
+#welcomeDialog .welcome-brand-hook-row button:focus-visible{outline:3px solid #783B4B;outline-offset:2px}

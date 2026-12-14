@@ -63,6 +63,21 @@ async function photo(page,light,L){
  await press(page,page.locator('#parteShoot'));await page.locator(D+' .parte-verdict').waitFor();
 }
 
+// El pie y sus botones se ven enteros dentro del diálogo, sin quedar debajo del aviso de guardado ni del Asistente
+// (en móvil, la regla global footer{height:24px} lo recortaba a 25 px).
+async function footWhole(page){const r=await page.evaluate(()=>{const d=document.querySelector('#parteDialog').getBoundingClientRect(),f=document.querySelector('#parteDialog .parte-foot'),fr=f.getBoundingClientRect(),
+ saved=document.querySelector('#parteDialog .parte-saved').getBoundingClientRect(),as=document.querySelector('#parteDialog>rubik-assistant-access')?.getBoundingClientRect();
+ return {foot:[fr.top,fr.bottom,d.top,d.bottom],buttons:[...f.querySelectorAll('button')].filter(b=>!b.hidden).map(b=>{const q=b.getBoundingClientRect();return {t:b.textContent,inside:q.top>=fr.top-0.5&&q.bottom<=fr.bottom+0.5&&q.bottom<=d.bottom+0.5&&q.height>=44,
+  covered:[saved.height?saved:null,as].filter(Boolean).some(o=>o.top<q.bottom-0.5&&o.bottom>q.top+0.5&&o.left<q.right&&o.right>q.left)};})};});
+ assert.ok(r.foot[0]>=r.foot[2]-0.5&&r.foot[1]<=r.foot[3]+0.5,'el pie cabe en el diálogo');assert.ok(r.buttons.length>0);
+ for(const b of r.buttons){assert.ok(b.inside,'botón entero en el pie: '+b.t);assert.equal(b.covered,false,'nada tapa el botón: '+b.t);}
+ // Tampoco se montan los bloques del cuerpo (campos del formulario) ni se corta la cabecera de la vista previa.
+ const body=await page.evaluate(()=>{const kids=[...document.querySelectorAll('#parteDialog .parte-body>*')].filter(n=>n.getClientRects().length).map(n=>{const q=n.getBoundingClientRect();return [n.className||n.tagName,q.top,q.bottom];}),over=[];
+  for(let i=1;i<kids.length;i++)if(kids[i][1]<kids[i-1][2]-0.5)over.push(kids[i-1][0]+' / '+kids[i][0]);
+  const short=[...document.querySelectorAll('#parteDialog .parte-field')].filter(f=>{const c=f.lastElementChild;return c&&c.getBoundingClientRect().bottom>f.getBoundingClientRect().bottom+0.5;}).map(f=>f.textContent.slice(0,30));
+  const h=document.querySelector('#parteDialog .parte-doc-head');return {over,short,head:h?h.scrollWidth<=h.clientWidth+1:true};});
+ assert.deepEqual(body.over,[],'los bloques del cuerpo no se solapan');assert.deepEqual(body.short,[],'cada campo cabe en su etiqueta');assert.ok(body.head,'la cabecera de la vista previa no se corta');}
+
 for(const [lang,view] of [['es','movil'],['en','escritorio']])
 test(`Corte 7.1 · parte completo: dónde y qué, foto, luz, audio, formulario, vista previa, lista y envío; recupera el borrador (${lang}, ${view})`,{timeout:240000},async t=>{
  const {page}=await boot(t,{view,lang});const L=T[lang];
@@ -72,12 +87,12 @@ test(`Corte 7.1 · parte completo: dónde y qué, foto, luz, audio, formulario, 
  await page.locator(D+' [name=what]').fill(lang==='es'?'Humedad en el techo del baño':'Damp on the bathroom ceiling');
  await page.locator(D+' [name=author]').fill('QA');
  await page.waitForFunction(()=>document.querySelector('#parteDialog .parte-step').dataset.state==='done');
- assert.deepEqual(await primary(page),['partePrimary']);
+ assert.deepEqual(await primary(page),['partePrimary']);await footWhole(page);
  await shot(page,`parte-1-donde-${lang}-${view}`);
  await press(page,page.locator('#partePrimary'));
  // Foto con buena luz: se usa. Foto oscura: no se acepta, se dice por qué y solo se puede repetir.
  await photo(page,'bright',L);assert.equal(await page.locator(D+' .parte-verdict').getAttribute('data-ok'),'true');
- await shot(page,`parte-2-foto-${lang}-${view}`);
+ await footWhole(page);await shot(page,`parte-2-foto-${lang}-${view}`);
  await press(page,page.locator('#parteUse'));await page.locator(D+' .parte-evidence[data-kind=photo]').waitFor();
  await photo(page,'dark',L);
  assert.equal(await page.locator(D+' .parte-verdict').getAttribute('data-ok'),'false');assert.match(await page.locator(D+' .parte-verdict').textContent(),L.dark);
@@ -107,20 +122,20 @@ test(`Corte 7.1 · parte completo: dónde y qué, foto, luz, audio, formulario, 
  assert.ok(await page.locator('#parteSend').isDisabled());assert.deepEqual(await primary(page),['parteSaveDraft']);
  const red=await page.evaluate(()=>[...document.querySelectorAll('#parteDialog .parte-check[data-done=false]')].map(li=>li.querySelector('.parte-check-icon').textContent+li.querySelector('.parte-check-text').textContent));
  assert.ok(red.length>=3&&red.every(r=>r.startsWith('!')),'rojo con icono y texto: '+red);
- await shot(page,`parte-5-falta-${lang}-${view}`);
+ await footWhole(page);await shot(page,`parte-5-falta-${lang}-${view}`);
  await press(page,page.locator(D+' .parte-check[data-done=false] .parte-fix').first());
  assert.deepEqual((await nav(page)).map(s=>s.endsWith('*')),[false,false,true,false,false],'«Completar» lleva al formulario');
  await page.locator(D+' [name=falla]').selectOption('humedad');
  for(const id of ['fontanero','albanil','pintor'])await press(page,page.locator(D+` input[name=oficios][value=${id}]`));
  await page.locator(D+' [name=urgencia]').selectOption('media');
  await page.locator(D+' [name=solucion]').fill(lang==='es'?'Sanear y pintar con antihumedad.':'Treat and paint with anti-damp paint.');
- await shot(page,`parte-3-formulario-${lang}-${view}`);
+ await footWhole(page);await shot(page,`parte-3-formulario-${lang}-${view}`);
  await press(page,page.locator('#partePrimary'));
  // Vista previa: lo mismo que recibirá el siguiente.
  const pv=await page.locator(D+' .parte-preview').innerText();
  assert.match(pv,lang==='es'?/Humedad en el techo del baño/:/Damp on the bathroom ceiling/);assert.ok(pv.includes(L.trades),pv);
  assert.equal(await page.locator(D+' .parte-preview figure').count(),2);
- await shot(page,`parte-4-vista-previa-${lang}-${view}`);
+ await footWhole(page);await shot(page,`parte-4-vista-previa-${lang}-${view}`);
  await press(page,page.locator('#partePrimary'));
  assert.equal(await page.locator(D+' .parte-check-title').textContent(),L.ready);assert.equal(await page.locator(D+' .parte-check[data-done=false]').count(),0);
  assert.deepEqual(await primary(page),['parteSend']);assert.deepEqual(await nav(page),['done','done','done','done','current*']);
@@ -130,7 +145,7 @@ test(`Corte 7.1 · parte completo: dónde y qué, foto, luz, audio, formulario, 
  assert.match(html,/Content-Security-Policy/);assert.match(html,/data:image\/jpeg;base64,/);assert.match(html,/data:audio\//);assert.ok(html.includes(L.trades));assert.ok(!CJK.test(html),'el archivo enviado no lleva chino');
  await page.locator('#parteResult').filter({hasText:L.sent}).waitFor();
  assert.deepEqual(await nav(page),['done','done','done','done','done*']);
- await shot(page,`parte-5-enviado-${lang}-${view}`);
+ await footWhole(page);await shot(page,`parte-5-enviado-${lang}-${view}`);
  // Abrir el archivo recibido: se ve sin conexión, con su foto.
  const viewer=await page.context().newPage();await viewer.setContent(html);assert.ok(await viewer.locator('img').evaluate(i=>i.complete&&i.naturalWidth>0));await viewer.close();
 });

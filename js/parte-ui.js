@@ -266,7 +266,7 @@
   const h=el(box,'header',null,'parte-doc-head');el(h,'p',(p?T(p.es,p.en):'')+' · '+(p?T(...p.title):''),'parte-doc-kind');el(h,'h1',parte.what||T('Sin título','Untitled'));
   const dl=el(box,'dl',null,'parte-doc-data');const row=(k,v)=>{if(!v)return;el(dl,'dt',k);el(dl,'dd',v);};
   const room=(window.FloorPlanApp?.project?.rooms||[]).find(r=>r.id===parte.roomId);
-  row(p?T(...p.where):T('Dónde','Where'),parte.where);row(T('Estancia del plano','Room on the plan'),room?display(room.name):'');row(T('Parte de','Report by'),parte.author);
+  row(p?T(...p.where):T('Dónde','Where'),parte.where);row(T('Estancia del plano','Room on the plan'),room?display(room.name):'');row(T('Hecho por','Report by'),parte.author);
   row(T('Fecha','Date'),parte.updatedAt?new Date(parte.updatedAt).toLocaleString(lang==='en'?'en-GB':'es-ES'):'');
   if(p)for(const f of p.fields)row(T(...f.label),C.valueText(f,parte.fields[f.id],lang));
   const ev=el(box,'section',null,'parte-doc-evidence');el(ev,'h2',T('Evidencias','Evidence')+' ('+parte.evidences.length+')');
