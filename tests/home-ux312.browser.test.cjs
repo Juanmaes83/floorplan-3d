@@ -19,7 +19,7 @@ test(`Home UX-312: contenido aprobado, inventarios y sin desbordes ${viewport.wi
  const {page,errors,external}=await open(t,viewport);
  assert.equal(await page.locator('#welcomeDialogTitle').textContent(),'Imaginar. Diseñar. Construir. Presentar. Recorrer.');
  assert.match(await page.locator('.welcome-intro .lead').textContent(),/^Cinco fases para llevar un proyecto desde la idea hasta la experiencia final\. Una única firma profesional\.$/);
- assert.equal(await page.locator('#welcomeHeroPrimary').textContent(),'Probar la vivienda de ejemplo');assert.equal(await page.locator('#welcomeHeroSecondary').textContent(),'Ver qué puedes entregar');
+ assert.equal(await page.locator('#welcomeHeroPrimary').textContent(),'Probar el ejemplo');assert.equal(await page.locator('#welcomeHeroSecondary').textContent(),'Ver qué puedes entregar');
  for(const id of ['welcomeUpload','welcomeBlank','welcomeExample','welcomeService','welcomeLanguage','welcomeLegal'])assert.equal(await page.locator('#'+id).count(),1,id+' se conserva');
  // Prueba del caso: 5 pasos, imágenes reales cargadas y rotuladas.
  assert.equal(await page.locator('#welcomeCase .welcome-case-step').count(),5);

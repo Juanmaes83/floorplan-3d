@@ -55,7 +55,7 @@
   ctx.fillText(tx('Generado con Rubik Sota a partir de los materiales y el mobiliario del proyecto. Colores y texturas orientativos.','Generated with Rubik Sota from the project materials and furniture. Colours and textures are orientative.','由 Rubik Sota 根据项目材料和家具生成。颜色与纹理仅供参考。'),64,H-42);
   return {canvas:c,data:d};
  }
- const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('aria-labelledby','moodboardTitle');
+ const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('data-assistant-inline','');dialog.setAttribute('aria-labelledby','moodboardTitle');
  let returnFocus=null,last=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  async function open(options){returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='moodboardClose';close.onclick=()=>dialog.close();
@@ -84,7 +84,7 @@
    const paint=current=>{
     controls.replaceChildren();
     if(!current.alternatives.length){
-     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls);
+     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls,'btn perla-wine-primary');
      create.onclick=async event=>{
       create.disabled=true;
       try{

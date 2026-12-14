@@ -110,7 +110,7 @@
  async function open(preferredId){
   if(document.getElementById('renovationDelivery'))return;
   const family=app.sculptAlternatives(),rootId=family?.original.id;
-  const dialog=el(document.body,'dialog');dialog.id='renovationDelivery';dialog.className='ai-render-dialog';
+  const dialog=el(document.body,'dialog');dialog.id='renovationDelivery';dialog.className='ai-render-dialog';dialog.setAttribute('data-assistant-inline','');
   const heading=el(dialog,'header');heading.className='ai-render-head';
   el(heading,'h2',t('Entregar una opción','Deliver an option')).id='renovationDeliveryTitle';
   dialog.setAttribute('aria-labelledby','renovationDeliveryTitle');
@@ -124,8 +124,16 @@
   const receipts=el(dialog,'div');
   const active=()=>dialog.open&&app.sculptAlternatives()?.original.id===rootId&&app.entryId===family?.activeId;
   let rows=[];
-  const file=el(el(dialog,'label',t('Importar respuesta del cliente','Import client response')),'input');
-  file.type='file';file.accept='.json,application/json';
+  // Auditoría 14/12 · corte 2: el input nativo mostraría «Choose File / No file chosen» en el idioma del navegador.
+  // Queda oculto y ligado a su etiqueta; un botón y una línea de estado lo presentan en el idioma de RUBIK.
+  const fileBox=el(dialog,'div');fileBox.className='renovation-file';fileBox.setAttribute('role','group');
+  const fileTitle=el(fileBox,'span',t('Importar respuesta del cliente','Import client response'));fileTitle.id='renovationFileTitle';
+  fileBox.setAttribute('aria-labelledby',fileTitle.id);
+  const file=el(fileBox,'input');file.type='file';file.accept='.json,application/json';file.tabIndex=-1;
+  file.setAttribute('aria-label',t('Importar respuesta del cliente','Import client response'));
+  const choose=button(fileBox,t('Elegir archivo JSON','Choose JSON file'),()=>file.click());
+  const fileName=el(fileBox,'span',t('Ningún archivo elegido','No file chosen'));fileName.className='renovation-file-name';
+  const syncFile=()=>{choose.disabled=file.disabled;};
   const save=button(dialog,t('Descargar opción para el cliente','Download option for the client'),async()=>{
    const selected=pick.value,row=rows.find(item=>item.id===selected);
    if(!row)return;
@@ -138,7 +146,7 @@
     status.textContent=t('Archivo descargado.','File downloaded.');
    }catch{status.textContent=t('No se pudo preparar la revisión seleccionada.','The selected revision could not be prepared.');}
   });
-  save.disabled=true;
+  save.disabled=true;save.classList.add('perla-wine-primary');
   async function showResponses(){
    const selected=pick.value,row=rows.find(item=>item.id===selected);
    receipts.replaceChildren();if(!row)return;
@@ -161,7 +169,8 @@
   file.onchange=async()=>{
    const [attachment]=file.files;
    if(!attachment)return;
-   file.disabled=true;
+   fileName.textContent=attachment.name;
+   file.disabled=true;syncFile();
    try{
     if(attachment.size>1405000)throw Error('invalid');
     const response=parseReceipt(await attachment.text()),row=rows.find(item=>item.id===response.capture);
@@ -170,7 +179,7 @@
     pick.value=row.id;save.disabled=false;await showResponses();
     status.textContent=added?t('Respuesta registrada en la revisión recibida.','Response recorded on the returned revision.'):t('Esta respuesta ya está registrada.','This response has already been recorded.');
    }catch{status.textContent=t('La respuesta no corresponde a una revisión disponible de este proyecto o el archivo no es válido.','The response does not match an available revision of this project or the file is invalid.');}
-   finally{file.value='';file.disabled=false;}
+   finally{file.value='';file.disabled=false;syncFile();}
   };
   dialog.showModal();
   try{
@@ -180,10 +189,12 @@
    if(rows.some(row=>row.id===preferredId)){pick.value=preferredId;save.disabled=false;await showResponses();}
    if(!rows.length){
     status.textContent=t('Guarda una revisión de una opción en Material board.','Save an option revision in Material board.');
-    pick.disabled=file.disabled=true;
+    pick.disabled=file.disabled=true;syncFile();
+    // Sin revisiones, la única acción posible es la principal: preparar A/B/C. «Descargar» queda deshabilitada y secundaria.
+    save.classList.remove('perla-wine-primary');
     button(dialog,t('Preparar alternativas A/B/C','Prepare alternatives A/B/C'),()=>{
      dialog.close();window.FloorPlanMoodboardUI.open({alternativesOpen:true});
-    });
+    }).classList.add('perla-wine-primary');
    }
   }catch{status.textContent=t('No se pudieron leer las revisiones.','Could not read the revisions.');}
  }

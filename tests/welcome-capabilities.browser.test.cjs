@@ -74,9 +74,9 @@ test('every access opens an existing place: upload, walk, work areas and Render 
   const {page,errors,press}=await open(t,vp,aud);await press('#welcomeCap-'+cap);await page.waitForFunction(a=>window.FloorPlanProfessionalUI?.area===a,area);assert.deepEqual(errors,[]);}
  // Import → the file picker of «Subir un plano»; the hero's first action too.
  {const {page,press}=await open(t,vp,'architecture');const chooser=page.waitForEvent('filechooser',{timeout:8000});await press('#welcomeCap-import');await chooser;}
- // La acción principal es neutra («Probar la vivienda de ejemplo»); la primera acción de la profesión sigue a un clic.
+ // La acción principal es neutra («Probar el ejemplo»); la primera acción de la profesión sigue a un clic.
  {const {page,press}=await open(t,vp,'renovation');assert.equal(await page.locator('#welcomeHeroPrimary').getAttribute('data-first'),'upload');const chooser=page.waitForEvent('filechooser',{timeout:8000});await press('#welcomeHeroFirst');await chooser;}
- {const {page,errors,press}=await open(t,vp,'renovation');assert.equal(await page.locator('#welcomeHeroPrimary').textContent(),'Probar la vivienda de ejemplo');await press('#welcomeHeroPrimary');await page.waitForFunction(()=>!document.querySelector('#welcomeDialog').open);assert.deepEqual(errors,[]);}
+ {const {page,errors,press}=await open(t,vp,'renovation');assert.equal(await page.locator('#welcomeHeroPrimary').textContent(),'Probar el ejemplo');await press('#welcomeHeroPrimary');await page.waitForFunction(()=>!document.querySelector('#welcomeDialog').open);assert.deepEqual(errors,[]);}
  // Walk → the welcome closes into the existing example walk.
  {const {page,errors,press}=await open(t,vp,'real-estate');assert.equal(await page.locator('#welcomeHeroPrimary').getAttribute('data-first'),'walk');await press('#welcomeCap-walk3d');await page.waitForFunction(()=>!document.querySelector('#welcomeDialog').open);assert.deepEqual(errors,[]);}
  // «Ver qué puedes entregar» lleva a «Qué recibe tu cliente» y deja el foco en su título.

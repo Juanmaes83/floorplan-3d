@@ -141,7 +141,7 @@
   const heroActions=el('div',undefined,left,'welcome-hero-actions');
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   const goDeliverables=()=>{const t=document.getElementById('welcomeDeliverables');t?.scrollIntoView({block:'start',behavior:reduced()});document.getElementById('welcomeDeliverablesTitle')?.focus({preventScroll:true});};
-  const heroPrimary=btn('welcomeHeroPrimary',tx('Probar la vivienda de ejemplo','Try the example home','试用示例住宅'),()=>document.getElementById('welcomeExample').click(),heroActions,true),heroSecondary=btn('welcomeHeroSecondary',tx('Ver qué puedes entregar','See what you can deliver','查看可以交付什么'),goDeliverables,heroActions);heroSecondary.classList.add('guide-link');
+  const heroPrimary=btn('welcomeHeroPrimary',tx('Probar el ejemplo','Try the example','试用示例'),()=>document.getElementById('welcomeExample').click(),heroActions,true),heroSecondary=btn('welcomeHeroSecondary',tx('Ver qué puedes entregar','See what you can deliver','查看可以交付什么'),goDeliverables,heroActions);heroSecondary.classList.add('guide-link');
   const FIRST={upload:[['Subir mi plano','Upload my plan','上传我的平面图'],()=>document.getElementById('welcomeUpload').click()],example:[['Probar el ejemplo','Try the example','试用示例'],()=>document.getElementById('welcomeExample').click()],walk:[['Recorrer el ejemplo en 3D','Walk through the example in 3D','在 3D 中漫游示例'],()=>safe(walkExample)]};
   function renderHero(){const c=audienceHero[audience];
    eyebrow.textContent=c?label(c.eyebrow):tx('Para inmobiliarias, promotoras y estudios','For agencies, developers and studios','面向房产中介、开发商和设计事务所');
@@ -454,7 +454,7 @@
   const faq=el('section',undefined,shell,'welcome-faq');faq.id='welcomeFaq';faq.setAttribute('aria-labelledby','welcomeFaqTitle');
   const fh=el('h2',tx('Preguntas frecuentes','Frequently asked questions','常见问题'),faq);fh.id='welcomeFaqTitle';fh.tabIndex=-1;
   const FAQS=[];for(const [id,q,a] of [
-   ['start',['¿Cómo empiezo, con plano o sin él?','How do I start, with or without a plan?','有没有平面图，如何开始？'],['Con plano, «Subir un plano». Sin plano, «Crear desde cero» o «Probar la vivienda de ejemplo», que no cambia tus proyectos.','With a plan, «Upload a floor plan». Without one, «Create from scratch» or «Try the example home», which does not change your projects.','有平面图请用“上传平面图”。没有的话，用“从零创建”或“试用示例住宅”，不会改变你的项目。']],
+   ['start',['¿Cómo empiezo, con plano o sin él?','How do I start, with or without a plan?','有没有平面图，如何开始？'],['Con plano, «Subir un plano». Sin plano, «Crear desde cero» o «Probar el ejemplo», que no cambia tus proyectos.','With a plan, «Upload a floor plan». Without one, «Create from scratch» or «Try the example», which does not change your projects.','有平面图请用“上传平面图”。没有的话，用“从零创建”或“试用示例”，不会改变你的项目。']],
    ['formats',['¿Qué formatos acepta? ¿Y DWG?','Which formats are accepted? And DWG?','支持哪些格式？DWG 呢？'],['PDF, imagen, DXF, IFC, RoomPlan y proyectos JSON/ZIP. DWG no se importa: expórtalo como DXF en tu programa CAD y conserva el original.','PDF, image, DXF, IFC, RoomPlan and JSON/ZIP projects. DWG is not imported: export it as DXF in your CAD application and keep the original.','PDF、图片、DXF、IFC、RoomPlan 以及 JSON/ZIP 项目。不导入 DWG：请在 CAD 软件中导出为 DXF，并保留原件。']],
    ['calibrate',['¿Por qué hay que calibrar?','Why calibrate?','为什么要校准？'],['Una imagen o un PDF no traen la escala. Indica una medida conocida antes de medir o presupuestar.','An image or PDF carries no scale. Enter a known length before measuring or budgeting.','图片或 PDF 不带比例。测量或预算前请输入一个已知长度。']],
    ['images',['¿Hay límites para las imágenes del plano?','Are there limits for plan images?','平面图图片有大小限制吗？'],['Hasta 15 MiB y 8000 px por lado.','Up to 15 MiB and 8000 px per side.','最大 15 MiB，每边 8000 像素。']],
@@ -482,7 +482,7 @@
   const col=(id,title)=>{const c=el('section',undefined,footer,'welcome-footer-group');c.dataset.group=id;const h=el('h2',label(title),c);h.id='welcomeFooter-'+id;c.setAttribute('aria-labelledby',h.id);return el('ul',undefined,c);};
   const link=(ul,id,text,fn)=>{const li=el('li',undefined,ul);btn(id,label(text),fn,li).classList.add('guide-link');};
   {const ul=col('about',['Quiénes somos','About us','关于我们']);el('li',tx('RUBIK SOTA es un proyecto de Juan Manuel Espinosa Galant para llevar un proyecto de vivienda del plano a la entrega al cliente.','RUBIK SOTA is a project by Juan Manuel Espinosa Galant to take a home project from the plan to the client delivery.','RUBIK SOTA 是 Juan Manuel Espinosa Galant 的项目，用于把住宅项目从平面图带到客户交付。'),ul,'welcome-footer-text');
-   const li=el('li',undefined,ul);btn('welcomeFooterExample',tx('Probar la vivienda de ejemplo','Try the example home','试用示例住宅'),()=>document.getElementById('welcomeExample').click(),li,true);}
+   const li=el('li',undefined,ul);btn('welcomeFooterExample',tx('Probar el ejemplo','Try the example','试用示例'),()=>document.getElementById('welcomeExample').click(),li,true);}
   {const ul=col('product',['Producto y precios','Product and pricing','产品与价格']);
    link(ul,'welcomeFooterTools',['Las herramientas de cada fase','The tools of each phase','各阶段的工具'],()=>goTo(document.querySelector('#welcomeDialog [data-module="studio-vision"]')||document.getElementById('welcomeCapabilities')));
    link(ul,'welcomeFooterDeliverables',['Qué recibe tu cliente','What your client receives','客户收到什么'],goDeliverables);
