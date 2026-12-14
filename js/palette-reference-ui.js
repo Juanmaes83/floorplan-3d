@@ -83,7 +83,7 @@
   const rooms=(app.project.rooms||[]).map(roomName);for(const n of ['',...rooms]){const o=el('option',n||tx('Toda la vivienda','The whole home'),roomS);o.value=n;}
   if(s.room===null)s.room=rooms.find(n=>/sal[oó]n|living/i.test(n))||'';roomS.value=s.room;roomS.onchange=()=>{s.room=roomS.value;invalidate();};
   const file=el('input',undefined,rowA);file.type='file';file.accept='image/png,image/jpeg,image/webp';file.id='paletteFile';file.hidden=true;
-  const open=btn(s.image?tx('Cambiar la imagen de referencia','Change the reference image'):tx('Abrir imagen de referencia','Open reference image'),rowA,'btn primary');open.id='paletteOpen';open.onclick=()=>file.click();
+  const open=btn(s.image?tx('Cambiar la imagen de referencia','Change the reference image'):tx('Abrir imagen de referencia','Open reference image'),rowA,'btn primary');open.id='paletteOpen';open.onclick=()=>{try{if(file.showPicker)file.showPicker();else file.click();}catch{file.click();}};
   file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;await loadReference(f);};
   if(s.image){const stage=el('div',undefined,root,'palette-stage');const cv=s.canvas;cv.id='paletteCanvas';cv.setAttribute('role','img');cv.setAttribute('aria-label',tx('Imagen de referencia: toca para tomar una muestra','Reference image: tap to take a sample'));stage.append(cv);
    cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;sample(x,y);};
@@ -124,12 +124,22 @@
   const px=x.getImageData(0,0,c.width,c.height).data;
   // Suggestions start NOT included: the professional chooses what goes in.
   Object.assign(s,{image:img,canvas:c,pixels:px,includeRef:false,board:null,samples:P.extractSwatches(px,c.width,c.height).map(sw=>({id:'s'+(s.seq++),color:sw.color,x:sw.x,y:sw.y,name:'',use:'other',note:'',include:false,origin:'suggested',product:null}))});
-  draw();setStatus(tx(`Imagen abierta. ${s.samples.length} muestras sugeridas: toca la imagen para tomar otras, nómbralas y elige cuáles incluir.`,`Image opened. ${s.samples.length} suggested samples: tap the image to take others, name them and choose which to include.`));}
+  draw();root.querySelector('#paletteCanvas')?.scrollIntoView({block:'nearest'});setStatus(tx(`Imagen abierta. ${s.samples.length} muestras sugeridas: toca la imagen para tomar otras, nómbralas y elige cuáles incluir.`,`Image opened. ${s.samples.length} suggested samples: tap the image to take others, name them and choose which to include.`));}
  function sample(x,y){const s=cur();if(s.samples.length>=P.LIMITS.samples){setStatus(tx('Has llegado al máximo de doce muestras: quita alguna para tomar otra.','You reached the maximum of twelve samples: remove one to take another.'));return;}
   const color=P.sampleAt(s.pixels,s.canvas.width,s.canvas.height,x,y,4);if(!color)return;
   s.samples.push({id:'s'+(s.seq++),color,x:x/s.canvas.width,y:y/s.canvas.height,name:'',use:'other',note:'',include:included(s).length<P.LIMITS.swatches,origin:'sampled',product:null});invalidate();draw();
   root.querySelector(`[data-sample-name="${s.samples.length-1}"]`)?.focus({preventScroll:true});}
- async function preview(){if(!check())return null;const s=cur(),origin={projectId:app.project.id,entryId:app.entryId,versionCode:vc(),composedAt:new Date().toISOString()};s.board=await compose(s);s.origin=origin;s.kept=null;draw();root.querySelector('#palettePreview')?.scrollIntoView({block:'nearest'});return s.board;}
+ async function preview(){
+  if(!check()){root.querySelector('#paletteStatus')?.scrollIntoView({block:'nearest'});return null;}
+  const panel=root,s=cur(),origin={projectId:app.project.id,entryId:app.entryId,versionCode:vc(),composedAt:new Date().toISOString()};
+  setStatus(tx('Preparando el tablero…','Preparing the board…'));
+  try{
+   const board=await compose(s);
+   if(root!==panel||!panel.isConnected||cur()!==s)return null;
+   s.board=board;s.origin=origin;s.kept=null;draw();
+   root.querySelector('#palettePreview')?.scrollIntoView({block:'nearest'});return board;
+  }catch{if(root===panel)setStatus(tx('No se pudo componer el tablero. Revisa las muestras y vuelve a intentarlo.','Could not compose the board. Review the samples and try again.'));return null;}
+ }
  async function addToDelivery(){const s=cur();if(!s.board||!check())return;const bs=boardState(s);if(bs!=='current'&&bs!=='kept'){draw();return;}
   const pieces=window.FloorPlanDeliveryPiecesUI,destination=pieces.snapshotDestination();
   const draft=s.board,reference=s.includeRef?s.image:null,room=s.room||tx('Toda la vivienda','The whole home');

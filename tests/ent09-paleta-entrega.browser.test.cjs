@@ -32,7 +32,9 @@ test('ENT-09 paleta → entrega → cliente · '+vp.tag,{timeout:300000},async()
   const g=x.createLinearGradient(0,0,640,0);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(1,'rgba(255,255,255,.12)');x.fillStyle=g;x.fillRect(0,0,640,420);return c.toDataURL('image/jpeg',.92).split(',')[1];});
  await openMoodboard(page);const d=page.locator('#moodboardDialog');
  assert.match(await d.locator('#paletteRefTitle').innerText(),T(vp.lang,/Paleta propuesta desde una referencia/,/Proposed palette from a reference/));
- await d.locator('#paletteFile').setInputFiles({name:'referencia-salon.jpg',mimeType:'image/jpeg',buffer:Buffer.from(b64,'base64')});
+ const opened=page.waitForEvent('filechooser');
+ await d.locator('#paletteOpen').click();
+ await (await opened).setFiles({name:'referencia-salon.jpg',mimeType:'image/jpeg',buffer:Buffer.from(b64,'base64')});
  await d.locator('#paletteCanvas').waitFor();
  const suggested=await d.locator('.palette-sample').count();assert.ok(suggested>=3&&suggested<=6,'sugeridas: '+suggested);
  assert.equal(await d.locator('[data-sample-include]:checked').count(),0,'las sugerencias empiezan sin incluir: elige el profesional');

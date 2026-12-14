@@ -367,7 +367,7 @@ window.RubikVisitNotes=function({
     const inspector=el(area,'div',null,'sv-inspector');
     const pick=el(el(inspector,'label',t('Zona de la estancia','Room surface'),'sv-field'),'select');
     const detail=el(inspector,'div');
-    let angle=previous?.angle??.55,snapshot,stamp,top=previous?.top??false,pending;
+    let angle=previous?.angle??.55,snapshot,stamp,top=previous?.top??false,allWalls=previous?.allWalls??false,pending;
     const renderStatus=el(actions,'small');renderStatus.setAttribute('aria-live','polite');
     const trials=new Map();
     const proposalKey=n=>JSON.stringify(['rubik.colour-proposal.v1',app.project.id,revision(),n.roomId,n.surface]);
@@ -392,6 +392,7 @@ window.RubikVisitNotes=function({
       draw();
     });
     mode.textContent=top?t('Ver en 3D','3D view'):t('Ver en planta','Plan view');
+    const wallsToggle=button(actions,t('Todas las paredes','All walls'),()=>{allWalls=!allWalls;draw();});
     el(actions,'small',t('Toca una zona del plano o elígela en la lista. Las caras que no se pueden dibujar siguen disponibles en la lista.','Tap a zone on the plan or select it from the list. Faces that cannot be drawn remain in the list.'));
     function polygons(n){
       const ref=n.surface;
@@ -413,6 +414,21 @@ window.RubikVisitNotes=function({
       }catch{return [];}
     }
     let entries=[];
+    const aliasKey=ref=>JSON.stringify(['rubik.zone-name.v1',app.project.id,roomSelect.value,ref]);
+    const alias=ref=>{try{return localStorage.getItem(aliasKey(ref));}catch{return null;}};
+    function nameControl(n,title){
+      const field=input(detail,t('Nombre en la visita','Name in the visit'),'zoneName',alias(n.surface)||'','text',80);
+      field.placeholder=title;
+      const feedback=el(detail,'small');feedback.setAttribute('role','status');
+      button(detail,t('Guardar nombre','Save name'),()=>{
+        try{
+          const name=field.value.trim();
+          if(name)localStorage.setItem(aliasKey(n.surface),name);else localStorage.removeItem(aliasKey(n.surface));
+          refresh(n);
+          detail.querySelector('[name=zoneName]')?.focus();
+        }catch{feedback.textContent=t('No se pudo guardar el nombre.','Could not save the name.');}
+      });
+    }
     function draw(){
       plot.replaceChildren();
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -446,6 +462,8 @@ window.RubikVisitNotes=function({
         }
       }
       mode.hidden=size.hidden=turn.hidden=!pool.length;
+      wallsToggle.hidden=top||!pool.length;
+      wallsToggle.setAttribute('aria-pressed',String(allWalls));
       if(!pool.length){
         el(plot,'p',t('No hay geometría suficiente para dibujar esta estancia. Elige una zona en la lista.','There is not enough geometry to draw this room. Select a surface from the list.'));
         return;
@@ -454,7 +472,7 @@ window.RubikVisitNotes=function({
       const w=Math.max(...xs)-x,h=Math.max(...ys)-y,pad=Math.max(w,h)*.07;
       svg.setAttribute('viewBox',[x-pad,y-pad,w+2*pad,h+2*pad].join(' '));
       svg.setAttribute('aria-label',t('Axonometría de zonas de visita','Visit zone axonometric view'));
-      const key=JSON.stringify([room.id,angle,top,x,y,w,h]);
+      const key=JSON.stringify([room.id,angle,top,allWalls,x,y,w,h]);
       if(stamp!==key){
         stamp=key;snapshot=null;
         try{
@@ -465,7 +483,7 @@ window.RubikVisitNotes=function({
           const faces=entries.filter(e=>e.n.surface.kind==='wall').flatMap(e=>e.shapes.map(points=>({
             points,color:e.color,materialId:e.materialId,wallId:e.n.surface.wallId
           })));
-          const task=window.View3D?.visitSnapshot?.({roomId:room.id,angle,top,bounds:[x-pad,y-pad,w+2*pad,h+2*pad],faces,signal:job.signal});
+          const task=window.View3D?.visitSnapshot?.({roomId:room.id,angle,top,allWalls,bounds:[x-pad,y-pad,w+2*pad,h+2*pad],faces,signal:job.signal});
           if(task)renderStatus.textContent=t('Preparando vista de la estancia…','Preparing room view…');
           Promise.resolve(task).catch(()=>null).then(result=>{
             if(job.signal.aborted||!area.isConnected)return;
@@ -487,6 +505,17 @@ window.RubikVisitNotes=function({
           if(!p.classList.contains('selected')&&!trial&&!p.classList.contains('sv-plan-wall'))p.style.strokeOpacity='0';
         }
       }
+      for(const [index,item] of entries.entries()){
+        if(!item.marker)continue;
+        const [cx,cy]=project(item.marker);
+        const marker=document.createElementNS(svg.namespaceURI,'circle');
+        marker.dataset.elementIndex=index;
+        marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.setAttribute('r',pad*.27);
+        marker.classList.toggle('selected',pick.value===String(index));
+        marker.onclick=()=>{pick.value=String(index);select();};
+        const label=document.createElementNS(svg.namespaceURI,'title');label.textContent=item.title;marker.append(label);
+        svg.append(marker);
+      }
       plot.append(svg);
       const active=svg.querySelector('polygon.selected');
       if(active){
@@ -507,6 +536,11 @@ window.RubikVisitNotes=function({
         el(detail,'p',t('Se muestran los tramos vinculados al plano. Los lados abiertos quedan visibles.','Linked wall segments are shown. Open sides remain visible.'));
       if(quantities.floor?.status==='estimated')el(detail,'p',t('Vista orientativa · Medidas sin confirmar','Indicative view · Dimensions unconfirmed'));
       plot.setAttribute('data-zone',title);
+      nameControl(n,title);
+      if(n.surface.kind==='element'){
+        el(detail,'p',t('Elemento del modelo · Nombre local de visita','Model element · Local visit name'));
+        return;
+      }
       const measured=n.surface.kind==='floorZone'?floorMeasure(n.roomId,[n.surface])?.assignedM2:
         n.surface.kind==='band'?measure(n.roomId,n.surface)?.netAreaM2:S.resolve(targets(n.roomId),n.surface)?.area;
       el(detail,'p',Number.isFinite(measured)?measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));
@@ -654,11 +688,33 @@ window.RubikVisitNotes=function({
           parent=wallGroups.get(side);
           title=side+' · '+title.replace(/^Pared |^Wall /,t('Tramo ','Segment '));
         }
+        title=display(alias(n.surface)||title);
         const option=el(parent,'option',title);option.value=String(i);
         const material=assigned(n);
         const color=/^#[0-9a-f]{6}$/i.test(material?.appearance?.color||'')?material.appearance.color:null;
         return {n,title,color,materialId:material?.id,shapes:polygons(n)};
       });
+      const project=app.project,room=rooms.find(r=>r.id===roomId);
+      const elements=window.FloorPlanCore.roomObjects(project,room).map(obj=>({
+        id:obj.id,title:display(obj.name||obj.type),marker:[obj.position.x,obj.position.y,0]
+      }));
+      for(const opening of project.openings){
+        const wall=available.find(target=>target.ref.wallId===opening.wallId)?.wall;
+        if(!wall)continue;
+        const dx=wall.end.x-wall.start.x,dy=wall.end.y-wall.start.y,length=Math.hypot(dx,dy);
+        if(!length)continue;
+        const at=(opening.offsetMm+opening.widthMm/2)/length;
+        elements.push({id:opening.id,title:opening.kind==='window'?t('Ventana','Window'):opening.kind==='door'?t('Puerta','Door'):t('Hueco','Opening'),
+          marker:[wall.start.x+dx*at,wall.start.y+dy*at,(opening.sillHeightMm||0)+opening.heightMm/2]});
+      }
+      if(elements.length){
+        const group=el(pick,'optgroup');group.label=t('Elementos del modelo','Model elements');
+        for(const element of elements){
+          const surface={kind:'element',id:element.id},title=display(alias(surface)||element.title);
+          el(group,'option',title).value=String(entries.length);
+          entries.push({n:{roomId,surface},title,marker:element.marker,shapes:[]});
+        }
+      }
       if(restore){
         const index=entries.findIndex(({n})=>n.id===restore.id&&JSON.stringify(n.surface)===JSON.stringify(restore.surface));
         if(index>=0)pick.value=String(index);
@@ -668,7 +724,7 @@ window.RubikVisitNotes=function({
     roomSelect.onchange=()=>{trials.clear();refresh();};pick.onchange=select;refresh(previous);
     return ()=>{
       const n=entries[Number(pick.value)]?.n;
-      return {roomId:roomSelect.value,id:n?.id,surface:n?.surface,angle,top};
+      return {roomId:roomSelect.value,id:n?.id,surface:n?.surface,angle,top,allWalls};
     };
   }
   function supplierEvidence(parent,n,ref){

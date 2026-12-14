@@ -6537,7 +6537,7 @@ async function compareRoom360(id, ids){
 }
 
 // Material board: isolated orthographic snapshot, same metre coordinates as the editor.
-async function visitSnapshot({roomId,angle,top,bounds,faces,signal}){
+async function visitSnapshot({roomId,angle,top,allWalls=false,bounds,faces,signal}){
   const room=project.rooms.find(r=>r.id===roomId);
   if(!room||room.holes?.length)return null;
   const [x,y,w,h]=bounds.map(v=>v/1000);
@@ -6576,7 +6576,7 @@ async function visitSnapshot({roomId,angle,top,bounds,faces,signal}){
       const mid=pts.reduce((a,b)=>a.add(b),new THREE.Vector3()).multiplyScalar(.25);
       const edge=pts[1].clone().sub(pts[0]);
       const normal=new THREE.Vector3(edge.z,0,-edge.x);
-      if(normal.dot(origin.clone().sub(mid))*normal.dot(cam.position.clone().sub(mid))<0)continue;
+      if(!allWalls&&normal.dot(origin.clone().sub(mid))*normal.dot(cam.position.clone().sub(mid))<0)continue;
       const geo=new THREE.BufferGeometry().setFromPoints(pts);geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
       const mat=new THREE.MeshStandardMaterial({color:color||0xeee7db,side:THREE.DoubleSide});
       wallMaterials.push(mat);

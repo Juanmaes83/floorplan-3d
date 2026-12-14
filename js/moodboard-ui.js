@@ -64,7 +64,8 @@
   dialog.showModal();
   try{last=await compose();const img=el('img',undefined,dialog,'moodboard-preview');img.id='moodboardPreview';img.alt=tx('Material board del proyecto','Project material board','项目材料板');img.src=last.canvas.toDataURL('image/png');
    const d=last.data;status.textContent=d.empty?tx('El proyecto no tiene acabados ni mobiliario con color todavía.','The project has no finishes or coloured furniture yet.','项目尚无材料或带颜色的家具。'):tx(`${d.floors.length} suelos · ${d.walls.length} acabados de pared · ${d.palette.length} colores de mobiliario`,`${d.floors.length} floors · ${d.walls.length} wall finishes · ${d.palette.length} furniture colours`,`${d.floors.length} 种地面 · ${d.walls.length} 种墙面 · ${d.palette.length} 种家具颜色`);
-   const row=el('div',undefined,dialog,'tour-video-actions');const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=download;dl.focus();
+   const row=el('div',undefined,dialog,'tour-video-actions mb-quick');dialog.insertBefore(row,img);const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=download;
+   const go=(label,target)=>{const b=btn(label,row);b.onclick=()=>{const node=target();if(!node)return;if(node.tagName==='DETAILS')node.open=true;node.tabIndex=-1;node.scrollIntoView({block:'start'});node.focus({preventScroll:true});};return b;};
   if(window.RubikSiteVisit?.products){
    const products=btn(tx('Productos por zona · 3D','Products by zone · 3D','Products by zone · 3D'),row);
    products.id='mbZoneProducts';
@@ -73,6 +74,8 @@
   const family=app.sculptAlternatives?.();
   if(family){
    const section=el('details',undefined,dialog,'mb-alternatives');
+   section.open=!!options?.alternativesOpen;
+   go(tx('Alternativas A/B/C','Alternatives A/B/C','Alternatives A/B/C'),()=>section);
    dialog.insertBefore(section,img);
    el('summary',tx('Alternativas de reforma','Renovation alternatives','Renovation alternatives'),section);
    el('p',tx('Cada opción parte del estado actual y se edita de forma independiente.','Each option starts from the existing project and can be edited independently.','Each option is edited independently.'),section,'ai-render-note');
@@ -96,10 +99,13 @@
     const items=[{id:current.original.id,label:tx('Estado actual','Existing project','Existing project')},
      ...current.alternatives.map(item=>({id:item.id,label:tx('Opción ','Option ','Option ')+item.slot}))];
     for(const item of items){
-     const control=btn(item.label,controls);
+     const control=btn('',controls,'btn mb-option');
+     el('strong',item.label,control);
+     el('small',item.id===current.activeId?tx('En edición','Editing','Editing'):tx('Abrir opción','Open option','Open option'),control);
+     control.setAttribute('aria-label',item.label);
      if(item.id===current.activeId){control.classList.add('primary');control.setAttribute('aria-current','true');control.disabled=true;}
      else control.onclick=async event=>{
-      try{if(await app.openSculptAlternative(item.id,event)){dialog.close();await open(options);}}
+      try{if(await app.openSculptAlternative(item.id,event)){dialog.close();await open({...options,alternativesOpen:true});}}
       catch{notice.textContent=tx('No se pudo abrir la opción.','Could not open the option.','Could not open the option.');}
      };
     }
@@ -181,9 +187,11 @@
    }
   }
   window.mountRoom360?.(dialog,options?.visitRoomId);
-  const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),row,'btn');
+  go(tx('Comparar mis acabados en 360°','Compare my finishes in 360°','Compare my finishes in 360°'),()=>dialog.querySelector('[data-room-comparison]'));
+  const compare360=el('a',tx('Ver ejemplo 360°','View 360° example','360° 示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
-   window.FloorPlanPaletteReferenceUI?.mount?.(dialog);} // ENT-09: paleta propuesta desde una referencia
+   window.FloorPlanPaletteReferenceUI?.mount?.(dialog);
+   go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));} // ENT-09: paleta propuesta desde una referencia
   catch(e){status.textContent=e.message||String(e);}
  }
  function mountSculptComparison(parent,family){

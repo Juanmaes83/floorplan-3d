@@ -185,3 +185,12 @@ dialog#siteVisitDialog {
 
 .sv .sv-axon .sv-plan-wall{pointer-events:stroke;stroke-width:10;stroke-opacity:.18}
 .sv .sv-axon .sv-plan-wall.selected{stroke-width:6;stroke-opacity:1}
+
+#moodboardDialog .mb-quick{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+#moodboardDialog .mb-quick .btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+#moodboardDialog .mb-quick a.btn{color:var(--action);font-weight:600}
+#moodboardDialog .mb-option{display:grid;align-content:center;gap:4px;text-align:left;padding:10px 12px;min-height:62px}
+#moodboardDialog .mb-option small{font-weight:400}
+
+.sv .sv-axon circle[data-element-index]{fill:white;stroke:var(--action);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.sv .sv-axon circle[data-element-index].selected{fill:var(--action);stroke:white;stroke-width:2.5}

@@ -1020,8 +1020,8 @@ test('B2 · the example bathroom has four wall groups and a selectable canvas be
   await p.locator('#mbZoneProducts').click();
   const zones=p.locator('.sv-zones'), list=zones.locator('.sv-inspector select').first();
   await list.waitFor();
-  assert.equal(await list.locator('optgroup').count(),4);
-  assert.equal(await list.locator('optgroup option').count(),10);
+  assert.equal(await list.locator('optgroup[label^="Pared en planta"]').count(),4);
+  assert.equal(await list.locator('optgroup[label^="Pared en planta"] option').count(),10);
   const polygon=zones.locator('.sv-axon polygon[data-index="4"]').first();
   await polygon.waitFor();
   await polygon.evaluate(node=>node.dispatchEvent(new MouseEvent('click',{bubbles:true})));
@@ -1054,4 +1054,31 @@ test('B2 · partial living room, bedroom and hall walls and return from review',
   await zones.getByRole('button',{name:'Ver en 3D',exact:true}).waitFor();
   await p.getByRole('button',{name:'Volver a Material board'}).tap();
   await p.locator('#mbZoneProducts').waitFor();
+});
+
+test('B2 · all example rooms render linked walls and model elements can be named',async t=>{
+  const p=await open(t);
+  await p.locator('#welcomeExample').click();
+  await p.evaluate(()=>FloorPlanMoodboardUI.open({visitRoomId:'rom_living'}));
+  await p.locator('#mbZoneProducts').click();
+  const zones=p.locator('.sv-zones'), room=zones.locator('select').first();
+  await room.waitFor();
+  const ids=await room.locator('option').evaluateAll(options=>options.map(o=>o.value));
+  assert.equal(ids.length,13);
+  for(const id of ids){
+    await room.selectOption(id);
+    assert.ok(await zones.locator('polygon[data-index="0"]').count(),id+' needs a floor');
+    assert.ok(await zones.locator('polygon[data-index]:not([data-index="0"])').count(),id+' needs linked walls');
+  }
+  await room.selectOption('rom_living');
+  const marker=zones.locator('[data-element-index]').first();
+  const index=await marker.getAttribute('data-element-index');
+  await marker.evaluate(node=>node.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+  assert.equal(await zones.locator('.sv-inspector select').first().inputValue(),index);
+  await zones.locator('[name=zoneName]').fill('Elemento de prueba');
+  await zones.getByRole('button',{name:'Guardar nombre',exact:true}).click();
+  assert.equal(await zones.locator('.sv-axon').getAttribute('data-zone'),'Elemento de prueba');
+  await room.selectOption('rom_hall');
+  await room.selectOption('rom_living');
+  assert.equal(await zones.locator('option').filter({hasText:'Elemento de prueba'}).count(),1);
 });

@@ -271,7 +271,7 @@ test('B5 · create and open independent options from Material board '+viewport.w
  if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await panel.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b5-'+viewport.width+'.png')});}
  await b.click();
  await p.waitForFunction(start=>FloorPlanApp.entryId!==start,original.entry);
- await panel.locator(':scope > summary').click();
+ await p.locator('.mb-alternatives[open]').waitFor();
  assert.equal(await panel.getByRole('button',{name:'Opción B',exact:true}).isDisabled(),true);
  const carry=panel.getByRole('button',{name:'Copiar visita del estado actual'});
  await carry.click();
@@ -308,7 +308,7 @@ test('B5 · create and open independent options from Material board '+viewport.w
  },data.entry),true);
  await panel.getByRole('button',{name:'Opción A',exact:true}).click();
  await p.waitForFunction(before=>FloorPlanApp.entryId!==before,data.entry);
- await panel.locator(':scope > summary').click();
+ await p.locator('.mb-alternatives[open]').waitFor();
  await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).click();
  await panel.locator('.mb-revisions details').waitFor();
  const comparison=panel.locator('.mb-compare');
@@ -342,7 +342,7 @@ test('B7 · outputs open from a bound revision and stop on edits '+viewport.widt
  await panel.getByRole('button',{name:'Guardar estado actual'}).tap();
  await panel.locator('.mb-revisions > div > details').first().waitFor();
  await panel.getByRole('button',{name:'Opción A',exact:true}).tap();
- await panel.locator(':scope > summary').tap();
+ await p.locator('.mb-alternatives[open]').waitFor();
  await panel.getByLabel('Vista para las salidas').selectOption('rom_living');
  await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).tap();
  const saved=panel.locator('.mb-revisions details').first();
@@ -380,7 +380,7 @@ test('B8 · P7 shares one frozen option and records both offline replies '+viewp
  await panel.locator(':scope > summary').tap();
  await panel.getByRole('button',{name:'Crear opciones A, B y C'}).tap();
  await panel.getByRole('button',{name:'Opción A',exact:true}).tap();
- await panel.locator(':scope > summary').tap();
+ await p.locator('.mb-alternatives[open]').waitFor();
  const save=panel.getByRole('button',{name:'Guardar revisión de esta opción'});
  await save.tap();
  await panel.locator('.mb-revisions > div > details').first().waitFor();
