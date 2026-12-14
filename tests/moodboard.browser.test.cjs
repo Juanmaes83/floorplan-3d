@@ -270,7 +270,7 @@ test('B5 · create and open independent options from Material board '+viewport.w
  if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await panel.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b5-'+viewport.width+'.png')});}
  await b.click();
  await p.waitForFunction(start=>FloorPlanApp.entryId!==start,original.entry);
- await panel.locator('summary').click();
+ await panel.locator(':scope > summary').click();
  assert.equal(await panel.getByRole('button',{name:'Opción B',exact:true}).isDisabled(),true);
  const carry=panel.getByRole('button',{name:'Copiar visita del estado actual'});
  await carry.click();
@@ -305,6 +305,20 @@ test('B5 · create and open independent options from Material board '+viewport.w
   return edited.ok&&FloorPlanApp.project.objects.length===originalCount-1&&
     old.project===after.project&&JSON.parse(after.project).objects.length===originalCount;
  },data.entry),true);
+ await panel.getByRole('button',{name:'Opción A',exact:true}).click();
+ await p.waitForFunction(before=>FloorPlanApp.entryId!==before,data.entry);
+ await panel.locator(':scope > summary').click();
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).click();
+ await panel.locator('.mb-revisions details').waitFor();
+ const comparison=panel.locator('.mb-compare');
+ await comparison.locator('summary').click();
+ await comparison.getByRole('button',{name:'Comparar',exact:true}).click();
+ await comparison.getByText('Pavimentos por estancia',{exact:true}).waitFor();
+ const plans=comparison.locator('svg');
+ assert.equal(await plans.count(),2);
+ assert.equal(await plans.first().getAttribute('viewBox'),await plans.last().getAttribute('viewBox'));
+ assert.doesNotMatch(await comparison.locator('.mb-compare-results').innerText(),/€/);
+ if(SHOTS){await comparison.locator('h3').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b6-'+viewport.width+'.png')});}
  await panel.getByRole('button',{name:'Estado actual',exact:true}).click();
  await p.waitForFunction(start=>FloorPlanApp.entryId===start,original.entry);
  assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),original.project);
