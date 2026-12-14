@@ -329,3 +329,23 @@ QA con PDF sintético, sin servicio externo. Verificados documento e importe con
 [Escritorio](b4-xlsx-pc.png) · [Móvil](b4-xlsx-movil.png). La plantilla de dos columnas se puede abrir en Excel y guardar como XLSX de una sola hoja. Se leen valores estáticos en A y B. Las fechas se escriben como texto AAAA-MM-DD. El lector conserva las sugerencias desmarcadas y el profesional copia las filas elegidas antes de guardar. Se rechazan fórmulas, varias hojas y archivos fuera del formato acotado. Si el documento tiene otra estructura, queda el registro manual desde la evidencia.
 
 Pruebas de navegador 6/6 con plantilla sintética. Se comprobó que el alcance de Excel solo aparece en el formulario al copiarlo. Núcleo de visita, edificio y expediente 48/48. Pendiente CI y Preview del commit.
+
+### B5 · tres borradores desde el estado actual
+
+[Escritorio](b5-abc-pc.png) · [Móvil](b5-abc-movil.png). En Material board → Alternativas de reforma, «Crear opciones A, B y C» crea tres copias de trabajo identificadas por proyecto. Parte del estado visible guardado y conserva activo el original. Si existe un presupuesto guardado se reutiliza el mecanismo de copia de la biblioteca. Entrar en una opción y volver al estado actual mantiene el proyecto original. La biblioteca local conserva el vínculo entre las opciones.
+
+Núcleo 8/8. Se comprobó edición de B sin cambios en A, C ni el original, y los identificadores independientes de presupuesto. Navegador 4/4 en escritorio y móvil. Este tramo crea borradores editables. Sigue pendiente capturar por alternativa la evidencia privada, las zonas y la revisión que se enviará al cliente.
+
+### B5 · conservar una revisión de una opción
+
+[Escritorio](b5-revision-pc.png) · [Móvil](b5-revision-movil.png). En una opción, «Guardar revisión de esta opción» guarda una captura local con su fecha, modelo, presupuesto guardado, acabados por zona y cobertura registrada. Conserva las fichas de productos disponibles de la revisión exacta y la copia cifrada de la visita de esa opción. Se puede volver a ver el Material board guardado. Un cambio posterior al borrador no sustituye la captura. El registro queda en este navegador. La entrega al cliente tiene su propio flujo.
+
+Con datos sintéticos se comprobó que la captura conserva el modelo previo tras editar B, que coincide el presupuesto guardado y que se recupera una nota de la visita privada. El guardado recoge la visita de la opción activa. Sigue pendiente trasladar al inicio las evidencias del estado actual con trazabilidad y decidir qué se mostrará al cliente en B8. La CI anterior de B5 hizo visible una suposición en dos pruebas de 360° que buscaban el primer desplegable. Las pruebas apuntan ahora al comparador mediante su atributo propio.
+
+### B5 · copiar la visita del estado actual
+
+[Escritorio](b5-traslado-pc.png) · [Móvil](b5-traslado-movil.png). La opción puede recibir fichas, notas, adjuntos y grupos vinculados a la misma revisión. «Copiar visita del estado actual» exige que la opción conserve la revisión de origen y que aún esté vacía. La copia registra el proyecto, revisión y secuencia de origen. Se conserva el original. Si la opción ya tiene evidencias o si cambian geometría o acabados, se indica el motivo y se evita sobrescribir o reasignar medidas.
+
+Se verificó en dos tamaños el traslado de una nota sintética con identidad de origen, el rechazo del segundo traslado y la captura privada posterior. Biblioteca, visita y auditoría R03 29/29. Material board y 360° 9/9. El control de carga R03 clasificó un almacén de Reformas como laboratorio por el nombre del archivo. Se renombró el almacén, conservando el control. Un trabajo histórico de CI recibió HTTP 403 al instalar las dependencias de navegador en Ubuntu 26.04. Estos trabajos pasan a usar Ubuntu 24.04. Pendiente comprobar la CI del commit.
+
+**Corrección de CI.** El intento de fijar Ubuntu 24.04 reprodujo el HTTP 403 del repositorio de Microsoft y cambió el contrato del workflow. Se restaura el entorno anterior. Si vuelve a fallar el aprovisionamiento se reintentará el trabajo sobre el mismo SHA. Los controles de pruebas y de preservación del flujo siguen vigentes.

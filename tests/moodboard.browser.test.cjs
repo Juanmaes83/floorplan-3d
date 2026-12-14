@@ -130,11 +130,11 @@ test('360 · proyecto abierto, dos materiales y misma revisión',{timeout:120000
  await p.waitForFunction(()=>window.View3D?.options360);
  const initial=await p.evaluate(()=>JSON.stringify(FloorPlanApp.project));
  await p.click('#workArea-deliver');await p.click('#professionalWorkspace [data-route=moodboard]');
- const panel=p.locator('#moodboardDialog details').first();
+ const panel=p.locator('#moodboardDialog [data-room-comparison]');
  await panel.locator('summary').click();
  for(const [i,id] of ['rom_living','mat_wood','mat_walnut'].entries())await panel.locator('select').nth(i).selectOption(id);
  await panel.locator('button').first().click();
- await p.waitForFunction(()=>document.querySelector('#moodboardDialog details button')?.disabled===false,null,{timeout:75000});
+ await p.waitForFunction(()=>document.querySelector('#moodboardDialog [data-room-comparison] button')?.disabled===false,null,{timeout:75000});
  assert.ok(await p.locator('dialog iframe[title]').count(),await panel.innerText());
  const frame=p.frameLocator('dialog iframe[title]');
  await frame.locator('body[data-ready=ok]').waitFor();
@@ -240,9 +240,72 @@ test('360 · coste de la estancia con dos precios revisados, merma y sin IVA',{t
  assert.equal(data.quote.lines[1].net,round(data.area*1.10*40));
  assert.equal(data.quote.delta,round(data.quote.lines[1].net-data.quote.lines[0].net));
  await p.click('#workArea-deliver');await p.click('#professionalWorkspace [data-route=moodboard]');
- const panel=p.locator('#moodboardDialog details').first();await panel.locator('summary').click();
+ const panel=p.locator('#moodboardDialog [data-room-comparison]');await panel.locator('summary').click();
  for(const [i,id] of ['rom_living',...data.ids].entries())await panel.locator('select').nth(i).selectOption(id);
  const costs=panel.locator('[data-floor-costs]');
  assert.match(await costs.innerText(),/Diferencia B/);
  assert.equal(await costs.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
+});
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test('B5 · create and open independent options from Material board '+viewport.width,async t=>{
+ const context=await browser.newContext({viewport});t.after(()=>context.close());
+ const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').click();
+ await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ const original=await p.evaluate(async()=>{
+  const app=FloorPlanApp,C=RubikSiteVisitCore,S=RubikSiteVisitStore;
+  const key=C.scope(app.entryId,app.project.id),previous=await S.read(key);
+  const bytes=new TextEncoder().encode(FloorPlanGuide.revision(app.project));
+  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const n={id:'qa-b5',room:'Salón',revision,author:'QA',at:new Date().toISOString(),highlight:false,roomId:app.project.rooms[0].id,
+   zone:'inside',text:'Nota privada sintética',files:{},surface:{kind:'floor'}};
+  await S.write(C.addNote(previous,n),previous,()=>true);
+  return {entry:app.entryId,project:JSON.stringify(app.project)};
+ });
+ await p.evaluate(()=>FloorPlanMoodboardUI.open());
+ const panel=p.locator('.mb-alternatives');
+ await panel.locator('summary').click();
+ await panel.getByRole('button',{name:'Crear opciones A, B y C'}).click();
+ const b=panel.getByRole('button',{name:'Opción B',exact:true});await b.waitFor();
+ if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await panel.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b5-'+viewport.width+'.png')});}
+ await b.click();
+ await p.waitForFunction(start=>FloorPlanApp.entryId!==start,original.entry);
+ await panel.locator('summary').click();
+ assert.equal(await panel.getByRole('button',{name:'Opción B',exact:true}).isDisabled(),true);
+ const carry=panel.getByRole('button',{name:'Copiar visita del estado actual'});
+ await carry.click();
+ await panel.getByText('Visita copiada a esta opción',{exact:true}).waitFor();
+ await carry.click();
+ await panel.getByText('Esta opción ya tiene una visita guardada.',{exact:true}).waitFor();
+ const data=await p.evaluate(()=>{
+  FloorPlanBudgetUI.commit(FloorPlanBudgetUI.current().budget);
+  return {entry:FloorPlanApp.entryId,budget:JSON.stringify(FloorPlanBudgetUI.savedSnapshot())};
+ });
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).click();
+ const saved=panel.locator('.mb-revisions details');
+ await saved.waitFor();
+ await saved.locator('summary').click();
+ await saved.getByRole('img',{name:'Material board de la revisión guardada'}).waitFor();
+ assert.match(await saved.innerText(),/Presupuesto guardado.*1 notas/);
+ assert.equal(await p.evaluate(async ({entry,budget})=>{
+  const [meta]=await RubikSculptRevisionStore.list(entry);
+  const row=await RubikSculptRevisionStore.get(meta.id);
+  const empty=RubikSiteVisitCore.read(undefined,RubikSiteVisitCore.scope(entry,FloorPlanApp.project.id));
+  const visit=await RubikSiteVisitStore.restore(new Blob([row.visit.bytes]),row.visit.code,empty,row.revision);
+  return JSON.stringify(row.budget)===budget&&visit.notes[0].text==='Nota privada sintética'&&
+    visit.originVisit.entryId!==entry&&JSON.parse(row.project).id===FloorPlanApp.project.id;
+ },data),true);
+ if(SHOTS)await p.screenshot({path:path.join(SHOTS,'b5-revision-'+viewport.width+'.png')});
+ assert.equal(await p.evaluate(async entry=>{
+  const [meta]=await RubikSculptRevisionStore.list(entry);
+  const old=await RubikSculptRevisionStore.get(meta.id);
+  const originalCount=FloorPlanApp.project.objects.length;
+  const edited=FloorPlanApp.applyOwnFurniture(project=>{project.objects.pop();return {ok:true,project};});
+  const after=await RubikSculptRevisionStore.get(meta.id);
+  return edited.ok&&FloorPlanApp.project.objects.length===originalCount-1&&
+    old.project===after.project&&JSON.parse(after.project).objects.length===originalCount;
+ },data.entry),true);
+ await panel.getByRole('button',{name:'Estado actual',exact:true}).click();
+ await p.waitForFunction(start=>FloorPlanApp.entryId===start,original.entry);
+ assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),original.project);
 });

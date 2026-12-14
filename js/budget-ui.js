@@ -230,6 +230,13 @@
  function summary(){try{const r=load();return B.calculateBudget(r.budget);}catch{return null;}}
  // C4: read-only access to the same draft summary() uses, plus whether a budget was ever prepared. Never saves.
  function current(){try{const r=load();return {budget:r.budget,saved:r.savedBefore};}catch{return null;}}
+ function savedSnapshot(){
+  const raw=read(BUDGETS)[app.project.id];
+  if(!raw)return null;
+  const budget=B.parseBudget(JSON.stringify(raw));
+  if(budget.subject.id!==app.project.id)throw Error('changed');
+  return budget;
+ }
  // M2 (FT3D-8 S4): the single write path for other Presupuestar tools (reference prices). Same storage and validation
  // as this dialog; only the open project's own budget is accepted (identity by subject id, never by name).
  function commit(budget){requireSafeIdentity();const b=B.validateBudget(budget);if(b.subject.type!=='project'||b.subject.id!==app.project.id)throw Error(tx('El presupuesto pertenece a otro proyecto: no se guarda.','The budget belongs to another project: not saved.','预算属于其他项目。'));
@@ -273,5 +280,5 @@
   if(a&&b)result.delta=B.roundMoney(b.net-a.net);
   return result;
  }
- window.FloorPlanBudgetUI={open,summary,current,commit,refresh,compareFloorCosts,visitFloorCost,get budget(){return state?.budget||null;}};
+ window.FloorPlanBudgetUI={open,summary,current,savedSnapshot,commit,refresh,compareFloorCosts,visitFloorCost,get budget(){return state?.budget||null;}};
 })();

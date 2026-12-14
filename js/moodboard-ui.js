@@ -70,6 +70,102 @@
    products.id='mbZoneProducts';
    products.onclick=()=>{dialog.close();window.RubikSiteVisit.products(options?.visitRoomId);};
   }
+  const family=app.sculptAlternatives?.();
+  if(family){
+   const section=el('details',undefined,dialog,'mb-alternatives');
+   dialog.insertBefore(section,img);
+   el('summary',tx('Alternativas de reforma','Renovation alternatives','Renovation alternatives'),section);
+   el('p',tx('Cada opción parte del estado actual y se edita de forma independiente.','Each option starts from the existing project and can be edited independently.','Each option is edited independently.'),section,'ai-render-note');
+   const controls=el('div',undefined,section,'tour-video-actions');
+   const notice=el('p',undefined,section,'ai-render-status');notice.setAttribute('role','status');
+   const paint=current=>{
+    controls.replaceChildren();
+    if(!current.alternatives.length){
+     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls);
+     create.onclick=async event=>{
+      create.disabled=true;
+      try{paint(await app.createSculptAlternatives(event));notice.textContent=tx('Opciones creadas','Options created','Options created');}
+      catch{notice.textContent=tx('No se pudieron guardar las opciones. Revisa el proyecto y vuelve a intentarlo.','Options could not be saved. Check the project and try again.','Options could not be saved.');}
+      finally{create.disabled=false;}
+     };
+     return;
+    }
+    const items=[{id:current.original.id,label:tx('Estado actual','Existing project','Existing project')},
+     ...current.alternatives.map(item=>({id:item.id,label:tx('Opción ','Option ','Option ')+item.slot}))];
+    for(const item of items){
+     const control=btn(item.label,controls);
+     if(item.id===current.activeId){control.classList.add('primary');control.setAttribute('aria-current','true');control.disabled=true;}
+     else control.onclick=async event=>{
+      try{if(await app.openSculptAlternative(item.id,event)){dialog.close();await open(options);}}
+      catch{notice.textContent=tx('No se pudo abrir la opción.','Could not open the option.','Could not open the option.');}
+     };
+    }
+   };
+   paint(family);
+   if(family.alternatives.some(item=>item.id===family.activeId)&&window.RubikSculptRevisionStore){
+    const store=window.RubikSculptRevisionStore;
+    const history=el('div',undefined,section,'mb-revisions');
+    const carry=btn(tx('Copiar visita del estado actual','Copy visit from the existing project','Copy visit from the existing project'),history);
+    carry.onclick=async event=>{
+     carry.disabled=true;
+     try{
+      await app.persistence.requireSaved(event);
+      await store.copyVisit(()=>dialog.open&&history.isConnected);
+      notice.textContent=tx('Visita copiada a esta opción','Visit copied to this option','Visit copied to this option');
+     }catch(error){
+      const messages={
+       existing:tx('Esta opción ya tiene una visita guardada.','This option already has a saved visit.','This option already has a saved visit.'),
+       geometry:tx('La opción tiene otra revisión de geometría o acabados. Conserva la visita original como referencia.','This option has a different model revision. Keep the original visit as a reference.','The model revision changed.'),
+       none:tx('El estado actual no tiene fichas o notas de esta revisión.','The existing project has no visit records for this revision.','No visit records for this revision.')
+      };
+      notice.textContent=messages[error.message]||tx('No se pudo copiar la visita.','The visit could not be copied.','The visit could not be copied.');
+     }finally{carry.disabled=false;}
+    };
+    const capture=btn(tx('Guardar revisión de esta opción','Save revision of this option','Save revision of this option'),history);
+    const list=el('div',undefined,history);
+    const identity=()=>[app.entryId,JSON.stringify(app.project)];
+    const refresh=async()=>{
+     const rows=await store.list(family.activeId);
+     if(!dialog.open||!history.isConnected||app.entryId!==family.activeId)return;
+     list.replaceChildren();
+     for(const row of rows){
+      const choice=el('details',undefined,list);
+      const date=new Date(row.at).toLocaleString(typeof LANG==='string'&&LANG==='en'?'en-GB':'es-ES');
+      el('summary',date+' · '+row.revision.slice(0,8),choice);
+      const body=el('div',undefined,choice);
+      choice.ontoggle=async()=>{
+       if(!choice.open||body.childNodes.length)return;
+       try{
+        const saved=await store.get(row.id);
+        if(!saved||!choice.isConnected||saved.entryId!==app.entryId)return;
+        const img=el('img',undefined,body,'moodboard-preview');
+        img.alt=tx('Material board de la revisión guardada','Saved revision material board','Saved revision material board');
+        const src=URL.createObjectURL(new Blob([saved.board],{type:'image/png'}));
+        img.onload=img.onerror=()=>URL.revokeObjectURL(src);img.src=src;
+        el('p',(row.budget?tx('Presupuesto guardado','Saved budget','Saved budget'):tx('Presupuesto pendiente','Budget pending','Budget pending'))+' · '+
+         row.items+' '+tx('fichas','records','records')+' · '+row.notes+' '+tx('notas','notes','notes'),body);
+       }catch{el('p',tx('No se pudo abrir la revisión.','Could not open the saved revision.','Could not open the saved revision.'),body);}
+      };
+     }
+    };
+    capture.onclick=async event=>{
+     capture.disabled=true;
+     try{
+      await app.persistence.requireSaved(event);
+      const [entryId,project]=identity();
+      const current=()=>dialog.open&&history.isConnected&&entryId===app.entryId&&project===JSON.stringify(app.project);
+      const {canvas}=await compose();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob||!current())throw Error('changed');
+      await store.save(await blob.arrayBuffer(),{isCurrent:current});
+      await refresh();
+      notice.textContent=tx('Revisión guardada en este navegador','Revision saved in this browser','Revision saved in this browser');
+     }catch{notice.textContent=tx('No se pudo guardar la revisión. Comprueba el proyecto y vuelve a intentarlo.','Could not save the revision. Check the project and try again.','Could not save the revision.');}
+     finally{capture.disabled=false;}
+    };
+    refresh().catch(()=>{if(history.isConnected)notice.textContent=tx('No se pudieron leer las revisiones locales.','Could not read local revisions.','Could not read local revisions.');});
+   }
+  }
   window.mountRoom360?.(dialog,options?.visitRoomId);
   const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
