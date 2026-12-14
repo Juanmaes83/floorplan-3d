@@ -372,3 +372,12 @@
 #professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next:disabled{background:#E8F3EC;color:#1F5A3A;border-color:#C9E3D2;opacity:1;cursor:default}
 #professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next:focus-visible{outline:3px solid #783B4B;outline-offset:2px}
 #professionalWorkspace[data-area=deliver] .professional-index .thumb .code{opacity:.78;font-weight:500}
+/* B6 · portada: el estado actual y los huecos A, B y C en 2×2, a la altura de la portada (alta en escritorio, baja en móvil). */
+#professionalWorkspace[data-area=deliver] .ilus-abc{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;width:92%;height:84%;max-width:340px;max-height:300px}
+#professionalWorkspace[data-area=deliver] .ilus-abc figure,#professionalWorkspace[data-area=deliver] .ilus-abc .vacio{aspect-ratio:auto;min-height:0}
+#professionalWorkspace[data-area=deliver] .ilus-abc figcaption{top:auto;bottom:3px;right:3px;font-size:10.5px;line-height:1.3;text-align:center}
+#professionalWorkspace[data-area=deliver] .ilus-abc .vacio{padding:0;font-size:22px;font-weight:700;color:#783B4B;border-color:#D9BCC5}
+/* Corte 4 · en pantallas estrechas, «Recibe: …» y «Siguiente» van en su propia línea bajo el título de la tarea. */
+@media(max-width:600px){#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-sub{flex:1 0 100%}
+ #professionalWorkspace[data-area=deliver] .ilus-abc figcaption{font-size:9.5px;white-space:nowrap}
+ #professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next{align-self:flex-start;max-width:100%;text-align:left}}

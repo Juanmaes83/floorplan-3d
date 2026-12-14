@@ -1,45 +1,13 @@
-# Relevo · auditoría UI-UX 14/12/2026 · cortes 4 a 7
+# Relevo · auditoría UI-UX 14/12/2026 · cortes 4 a 8
 
 Rama: `claude/auditoria-uiux-1214` · PR borrador #378 (base `master`, apilada sobre #376).
-Cortes cerrados: 1, 2, 3 y 3b (informes `CORTE-1…`, `CORTE-2-PERLA-HERO-CLAUDE.md`, `CORTE-3-FASES-CLAUDE.md`).
+Cortes cerrados: 1, 2, 3, 3b y 4 (informes `CORTE-1…`, `CORTE-2-PERLA-HERO-CLAUDE.md`, `CORTE-3-FASES-CLAUDE.md`).
 Decisiones del corte 7 ya tomadas por Juanma: `CORTE-7-EXPEDIENTE-PARTE-BRIEF.md`.
 
-## Estado del corte 4 (Entregar ordenado por tareas, puntos 10 y 11) · EN CURSO, SIN VALIDAR
-Aplicado en este commit (WIP):
-- `js/professional-workspace-ui.js`: `INDICE` por tareas. Claves internas conservadas.
-  - documentation = «Documentar el estado actual» (D1, D2, D3, S1, D4)
-  - experience = «Presentar la propuesta»
-  - coordination = «Comparar y pedir una decisión» (B6, P10, S2)
-  - nuevo grupo `final` = «Preparar la entrega final» (P7, D5)
-  - tools sin cambios
-  - filtros: Todo / Estado actual / Propuesta / Decisión / Entrega final / Herramientas
-  - nueva ficha B6 «Alternativas de reforma A/B/C», con rutas `renovation-alternatives` y `renovation-compare`
-- `js/perla-entregar-ui.js`:
-  - subtítulos «Recibe: …»
-  - botón `.perla-group-next` «Siguiente: <ficha> · código»: lleva el foco a la ficha, no ejecuta
-  - `REF`, `OUT` y `MULTI` para B6
-- `css/perla-entregar.css`: estilos del botón «Siguiente».
-- Pruebas ajustadas a los nombres nuevos:
-  - `tests/professional-workspace.browser.test.cjs`, línea ~80 (regiones)
-  - `tests/bpdp-routes.browser.test.cjs`, línea 44 (filtro «Estado actual»)
-
-Pendiente del corte 4:
-1. Ejecutar professional-workspace, bpdp-routes y entregar-accesos, y corregir lo que falle. Después, las regresiones:
-   - perla-semaforo, home-catalogo, bpdp-candidate, scene-export
-   - auditoria-1214-rutas, auditoria-1214-perla, auditoria-1214-fases
-   - anchored-comments, fot01-casos, gesture-lab, movil-revision, site-visit
-   - no-chinese-display
-   - toda prueba que use `.professional-delivery-group`, `data-group` o los títulos antiguos (`grep -rn "Seguimiento\|Para tu cliente\|data-group" tests`)
-2. Sonda ruta a ruta: `node docs/auditorias/ui-ux-2026-12-14/sondas-corte-4/rutas-entregar.cjs $PWD ejemplo` y luego `vacio`. Cada ruta debe abrir un diálogo, descargar algo o mostrar estado, sin errores de página.
-3. Nueva prueba `tests/auditoria-1214-entregar.browser.test.cjs`, registrada en `tests/regression-partitions.json` (shard `entregar-accesos` + classification); después `node scripts/qa/check-browser-test-coverage.cjs`. Debe cubrir:
-   - orden y títulos de los grupos, en ES y EN
-   - subtítulos «Recibe:»
-   - «Siguiente» enfoca la ficha sin abrir ningún diálogo
-   - filtro «Decisión»
-   - B6 vacío y con opciones (usar «Crear opciones A, B y C» del material board)
-   - P7 distingue HTML descargado, vista del cliente y enlace publicado
-   - estados: proyecto vacío, borrador y revisión lista
-4. Capturas antes/después en escritorio y móvil, ES y EN, revisadas sin chino. Informe `CORTE-4-ENTREGAR-TAREAS-CLAUDE.md` con tabla 1–12. Commit, push y comentario en #378.
+## Corte 4 (Entregar ordenado por tareas, puntos 10 y 11) · CERRADO
+Informe: `CORTE-4-ENTREGAR-TAREAS-CLAUDE.md` (cambios, verificación ruta a ruta, pruebas, capturas, decisiones abiertas y tabla 1–12).
+Prueba: `tests/auditoria-1214-entregar.browser.test.cjs` (10 casos, shard `entregar-accesos`). Evidencias: `sondas-corte-4/` y `capturas-corte-4/`.
+Ojo al ejecutar en local: algunas suites lanzan Chromium desde `/usr/bin/chromium` si no reciben `CHROME`; en la nube, `CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`. bpdp-routes necesita el servidor de `bpdp-browser.yml` en el puerto 43987.
 
 ## Corte 5 (punto 12) · espacio visual de edición de estancias
 Base: `js/site-visit-notes.js` `products()` (~l.349, lienzo axonométrico `.sv-axon`, inspector `.sv-inspector`) y `css/site-visit.css` (~l.109–140). Requisitos:
@@ -60,6 +28,18 @@ Base: `js/site-visit-notes.js` `products()` (~l.349, lienzo axonométrico `.sv-a
 
 ## Corte 7 · expediente / parte / brief
 Construir según `CORTE-7-EXPEDIENTE-PARTE-BRIEF.md`, después de los cortes 4 a 6.
+
+## Corte 8 · identidad de marca por defecto (pedido por Juanma el 14/12/2026)
+Petición: el profesional introduce una sola vez su logo, datos comerciales, teléfono, etc. Quedan como identidad por defecto y se aplican siempre a todos sus proyectos y entregables. Solo los toca si cambian. La Home lo explica con una frase gancho clara, en la línea de «Personaliza tu trabajo y eleva tu marca profesional ante todos tus clientes».
+Diagnóstico del código (14/12):
+- `js/brand-core.js` guarda los perfiles en `rubik-sota-brand-profiles-v1` y la elección POR PROYECTO en `rubik-sota-brand-delivery-v1`.
+- `js/brand-ui.js` `profileSelect()` («Firmar con») parte de «Sin marca» en cada proyecto nuevo, así que hay que volver a elegir la firma en cada trabajo.
+- No existe un perfil por defecto.
+Propuesta a validar con código y consumidores antes de aplicar:
+- Perfil «predeterminado» en la biblioteca. Un proyecto sin elección explícita usa ese perfil; «Sin marca» elegido a propósito se respeta.
+- En Mi estudio: «Usar en todos mis trabajos» y el aviso de que se aplica sola.
+- En la Home: la frase gancho y el acceso a Mi estudio.
+- Pruebas: proyecto nuevo con la marca aplicada sin tocar nada, cambio de teléfono propagado a la siguiente entrega, «Sin marca» explícito respetado, ES/EN, sin chino.
 
 ## Comando de pruebas
 Dependencias locales: playwright 1.62 en `NODE_PATH`, Chromium; en la nube, `/opt/pw-browsers`.

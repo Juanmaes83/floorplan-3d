@@ -134,11 +134,12 @@
     Mi estudio: identidad → más ajustes → personalización HERO → cinco fases («Tu marca en RUBIK»). */
  // Auditoría 14/12 · corte 4 (puntos 10 y 11): Entregar se ordena por TAREAS del profesional. Las claves internas de grupo se
  // conservan (otros módulos insertan fichas por ellas); cambian el nombre, el orden y lo que contiene cada tarea.
- // 1 · Documentar el estado actual: medición, informe de visita (B1–B4), lámina, dossier y presupuesto.
+ // 1 · Documentar el estado actual: medición e informe de visita (B1–B4), lámina, presupuesto y su dossier económico, y el
+ //     dossier del proyecto, que reúne lo anterior (va el último: si ocupa la fila entera, lo hace con su portada real).
  // 2 · Presentar la propuesta: vistas, imágenes, acabados (B5), planos 3D y películas.
  // 3 · Comparar y pedir una decisión: alternativas A/B/C y sus revisiones (B6), historia del cambio y respuesta del cliente.
  // 4 · Preparar la entrega final: archivo, vista o enlace para el cliente y revisión de reforma (B8), y el paquete E3.
- const INDICE=()=>[['documentation',null,[['surface-sheet','D1'],['sheet','D2'],['dossier','D3'],['budget','S1'],['economic-dossier','D4']]],
+ const INDICE=()=>[['documentation',null,[['surface-sheet','D1'],['sheet','D2'],['budget','S1'],['economic-dossier','D4'],['dossier','D3']]],
   ['experience',null,[['presentation','P1'],['images','P2'],['render-flow','R1'],['moodboard','P5'],['client-3d','P3'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['pelicula-efectos','P12'],['gesture-presentation','P11'],['villa-linde','P13'],['construction-delivery','P4'],['studio-hero-acceso','P6']]],
   ['coordination',null,[['renovation-alternatives','B6'],['story-layers','P10'],['review','S2']]],
   ['final',tx('Preparar la entrega final','Prepare the final delivery','准备最终交付'),[['client-file','P7'],['e3-entregas','D5']]],
@@ -164,7 +165,8 @@
  perlaCovers.P12={images:['p12-paisaje.jpg'],sample:true};
  perlaCovers.P13={images:['p13-villa-linde.jpg'],sample:true};
  perlaCovers.R1={images:['vista-dormitorio-principal.jpg','vista-general.jpg'],sample:false};
- perlaCovers.B6={images:['p5-material-board.jpg'],sample:false};
+ // B6 · portada propia (no la del Material board de P5): el estado actual real y los tres huecos de opción A, B y C.
+ perlaCovers.B6={images:['vista-general.jpg'],sample:false};
  function perlaImage(parent,file){
   const img=el('img',undefined,parent);
   img.src='assets/delivery/perla/'+file;img.alt='';img.loading='lazy';
@@ -185,6 +187,13 @@
    perlaImage(original,spec.images[0]);
    el('figcaption',tx('A · original','A · original','A · 原版'),original);
    el('div',tx('B · crea una variante','B · create a variant','B · 创建变体'),comparison,'vacio');
+  }else if(code==='B6'){
+   const illustration=el('div',undefined,thumb,'ilus');
+   const options=el('div',undefined,illustration,'ilus-ab ilus-abc');
+   const current=el('figure',undefined,options);
+   perlaImage(current,spec.images[0]);
+   el('figcaption',tx('Actual','Current','现状'),current);
+   for(const slot of ['A','B','C'])el('div',slot,options,'vacio');
   }else{
    const target=spec.images.length>1?el('div',undefined,thumb,'mosaico'):thumb;
    for(const file of spec.images)perlaImage(target,file);

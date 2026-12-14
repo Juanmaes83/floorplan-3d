@@ -397,12 +397,19 @@
  // pulsar. Lleva el foco a su acción principal sin ejecutarla. Las herramientas no son una tarea para el cliente.
  function nextOf(g){let n=g.querySelector(':scope>.perla-group-next');if(g.dataset.group==='tools'){n?.remove();return;}
   const cards=$$(':scope>.professional-group-items>.professional-card[data-entrega-code]',g);
-  const c=cards.find(x=>x.dataset.perlaPill==='req')||cards.find(x=>x.dataset.perlaPill==='pend');
+  // «Requiere la vista 3D abierta» (P8, P9, T1) es una condición del momento, no una pieza que falte: cuenta como «se prepara».
+  // Una ficha «lista» cuya lista de piezas tiene huecos (P7 sin vistas ni superficies) tampoco está lista para entregar.
+  const only3d=x=>/^(T1|P8|P9)$/.test(x.dataset.entregaCode)&&/Requiere la vista 3D|Requires the 3D/.test(x.querySelector('.perla-pill')?.textContent||'');
+  const tone=x=>{const k=x.dataset.perlaPill;if(k==='req')return only3d(x)?'pend':'req';if(k==='ok'&&x.querySelector('.dossier-checklist .is-missing'))return 'pend';return k;};
+  const c=cards.find(x=>tone(x)==='req')||cards.find(x=>tone(x)==='pend');
   if(!n){n=el('button','btn perla-group-next',null);n.type='button';(g.querySelector(':scope>.perla-group-sub')||g.querySelector('h2'))?.after(n);
    n.onclick=()=>{const t=$(`#professionalWorkspace .professional-index [data-entrega-code="${n.dataset.code}"]`);if(!t)return;t.scrollIntoView({block:'center'});
     const a=t.querySelector('.perla-go:not(:disabled)')||t.querySelector('button[data-route]:not(:disabled)')||t.querySelector('.perla-card-selector');a?.focus({preventScroll:true});};}
-  const text=c?tx('Siguiente: ','Next: ','下一步：')+(c.querySelector('h3')?.textContent||'')+' · '+c.dataset.entregaCode:tx('Todo listo en esta tarea','Everything ready in this task','此任务已全部就绪');
-  if(n.textContent!==text)n.textContent=text;n.disabled=!c;n.dataset.code=c?.dataset.entregaCode||'';n.dataset.tone=c?.dataset.perlaPill||'ok';}
+  // P8/P9 llevan el título del módulo BPDP, que solo existe en español: el botón usa su nombre corto traducido.
+  const name=c&&(NEXT_NAMES[c.dataset.entregaCode]?T(NEXT_NAMES[c.dataset.entregaCode]):c.querySelector('h3')?.textContent||'');
+  const text=c?tx('Siguiente: ','Next: ','下一步：')+name+' · '+c.dataset.entregaCode:tx('Todo listo en esta tarea','Everything ready in this task','此任务已全部就绪');
+  if(n.textContent!==text)n.textContent=text;n.disabled=!c;n.dataset.code=c?.dataset.entregaCode||'';n.dataset.tone=c?tone(c):'ok';}
+ const NEXT_NAMES={P8:Q('Blueprint 3D','Blueprint 3D'),P9:Q('Despiece 3D','Exploded 3D')};
  const HERO_NAMES={D1:['ficha','area schedule','面积表'],D2:['lámina','sheet','图纸'],P1:['presentación 3D','3D presentation','三维演示'],P5:['material board','material board','材料板'],P7:['archivo para tu cliente','client file','客户文件'],P2:['imágenes','images','图像'],D3:['dossier del proyecto','project dossier','项目档案'],S1:['precios del presupuesto','budget prices','预算价格'],P4:['plan de obra','construction plan','施工计划']};
  const joinList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+tx(' y ',' and ','和')+a[a.length-1];
  function heroList(){const ul=$('#professionalWorkspace .hero-ent .listo');if(!ul)return;const g={ok:[],pend:[],req:[]};
