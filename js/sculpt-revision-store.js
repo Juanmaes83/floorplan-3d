@@ -1,0 +1,97 @@
+/* Private snapshots for the working alternatives. The source project and its
+   budget remain editable. A captured revision cannot be overwritten by a draft. */
+(function(){
+ 'use strict';
+ const DB='rubik-sculpt-revisions';
+ const epoch=()=>window.FloorPlanSchemaEpoch.check();
+ function connect(){
+  return new Promise((resolve,reject)=>{
+   const request=indexedDB.open(DB,1);
+   request.onupgradeneeded=()=>{
+    try{
+     epoch();
+     request.result.createObjectStore('revisions',{keyPath:'id'}).createIndex('entryId','entryId');
+    }catch{request.transaction.abort();}
+   };
+   request.onerror=()=>reject(request.error);
+   request.onblocked=()=>reject(Error('reload'));
+   request.onsuccess=()=>{request.result.onversionchange=()=>request.result.close();resolve(request.result);};
+  });
+ }
+ async function transaction(mode,work){
+  epoch();
+  const db=await connect();
+  try{
+   return await new Promise((resolve,reject)=>{
+    const tx=db.transaction('revisions',mode);
+    let result,error;
+    tx.oncomplete=()=>{if(mode==='readwrite')window.FloorPlanSchemaEpoch.recordWriter();resolve(result);};
+    tx.onabort=()=>reject(error||tx.error||Error('write'));
+    const record=value=>{result=value;};
+    try{epoch();work(tx.objectStore('revisions'),record);}
+    catch(e){error=e;tx.abort();}
+   });
+  }finally{db.close();}
+ }
+ const list=entryId=>transaction('readonly',(store,record)=>{
+  const items=[];
+  const request=store.index('entryId').openCursor(entryId);
+  request.onsuccess=()=>{
+   const cursor=request.result;
+   if(!cursor){record(items.sort((a,b)=>b.at.localeCompare(a.at)));return;}
+   const {id,at,revision,visit,budget}=cursor.value;
+   items.push({id,at,revision,notes:visit?.notes||0,items:visit?.items||0,budget:!!budget});
+   cursor.continue();
+  };
+ });
+ const get=id=>transaction('readonly',(store,record)=>{
+  const request=store.get(id);request.onsuccess=()=>record(request.result);
+ });
+ const removeEntry=id=>transaction('readwrite',store=>{
+  const cursor=store.index('entryId').openKeyCursor(id);
+  cursor.onsuccess=()=>{const item=cursor.result;if(item){store.delete(item.primaryKey);item.continue();}};
+ });
+ async function save(board,{isCurrent=()=>true}={}){
+  const app=window.FloorPlanApp,visits=window.RubikSiteVisitStore,C=window.RubikSiteVisitCore;
+  const entryId=app.entryId,slot=app.sculptAlternatives()?.alternatives.find(a=>a.id===entryId)?.slot;
+  if(!slot||!(board instanceof ArrayBuffer)||!board.byteLength)throw Error('changed');
+  const project=JSON.stringify(app.project),scope=C.scope(entryId,app.project.id);
+  const budget=window.FloorPlanBudgetUI?.savedSnapshot?.()||null;
+  const budgetJson=JSON.stringify(budget);
+  const keep=()=>isCurrent()&&entryId===app.entryId&&project===JSON.stringify(app.project)&&
+    budgetJson===JSON.stringify(window.FloorPlanBudgetUI?.savedSnapshot?.()||null);
+  const serial=window.FloorPlanGuide.revision(JSON.parse(project));
+  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serial))),
+   b=>b.toString(16).padStart(2,'0')).join('');
+  const visit=await visits.read(scope);
+  const packet=visit.sequence?await visits.backup(visit,revision):null;
+  const zoneData=[];
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   try{
+    const parts=JSON.parse(key);
+    if(Array.isArray(parts)&&['rubik.colour-proposal.v1','rubik.coverage.v1'].includes(parts[0])&&
+      parts[1]===app.project.id&&parts[2]===revision)zoneData.push([key,localStorage.getItem(key)]);
+   }catch{}
+  }
+  const catalog=window.RubikCatalogProduct,studio=window.RubikCatalogUI?.studioId||'local';
+  let catalogs=[];
+  try{catalogs=catalog?.loadCatalogs(localStorage,studio)||[];}catch{/* Unavailable references stay marked as unavailable. */}
+  const catalogRefs=(visit.notes||[]).filter(n=>n.revision===revision&&n.catalogRef).map(({id,catalogRef:ref})=>{
+   const source=catalogs.find(c=>c.studioId===ref.studioId&&c.catalogId===ref.catalogId&&c.revision===ref.revision&&c.revisionHash===ref.hash);
+   const item=source?.products.find(p=>p.productId===ref.productId&&(p.variantId??null)===ref.variantId);
+   return {noteId:id,ref,item:item?{catalogue:source.name,product:item}:null};
+  });
+  const bytes=packet?await packet.blob.arrayBuffer():null;
+  if(!visits.matches(visit,await visits.read(scope))||!keep())throw Error('changed');
+  const record={
+   id:crypto.randomUUID(),entryId,projectId:app.project.id,slot,at:new Date().toISOString(),revision,
+   project,board,budget,zoneData,catalogRefs,visit:packet?{bytes,code:packet.code,notes:(visit.notes||[]).length,items:visit.items.length}:null
+  };
+  return transaction('readwrite',(store,done)=>{
+   if(!keep())throw Error('changed');
+   store.add(record);done({id:record.id,at:record.at,revision:record.revision});
+  });
+ }
+ window.RubikSculptRevisionStore=Object.freeze({save,list,get,removeEntry});
+})();

@@ -2979,6 +2979,7 @@ if(libraryError)toast(L3('No se pudo abrir la colección local: ','The local col
 if(loadedProject.message)toast(loadedProject.message,6000);
 function switchProject(next){window.FloorPlanTerritorySession?.clear();window.FloorPlanPresentation?.invalidate();project=next;++importSequence;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;window.FloorPlanBuildingUI?.entryChanged();refreshProject();renderAll();fitView();window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project?.id||null}}));}
 function removeSiteVisitFiles(id){
+  window.RubikSculptRevisionStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de las revisiones locales.','Could not confirm removal of local revisions.','Could not confirm removal of local revisions.'),9000));
   window.RubikSiteVisitStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de los adjuntos locales de la visita.','Could not confirm removal of local visit files.','无法确认本地附件已删除。'),9000));
 }
 function confirmRemoveProject(id){const e=library.list().find(x=>x.id===id),variants=e.variantOf?0:library.group(id).length-1;
@@ -6905,6 +6906,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/delivery-pieces-core.js"></script>
 <script src="js/delivery-pieces-ui.js"></script>
 <script src="js/room-comparison.js"></script>
+<script src="js/sculpt-revision-store.js"></script>
 <script src="js/moodboard-ui.js"></script>
 <script src="js/palette-reference-ui.js"></script>
 <script src="js/quantity-core.js"></script><script src="js/finish-takeoff-core.js"></script><script src="js/roll-plan-core.js"></script><script src="js/wall-move-core.js"></script><script src="js/wall-move-ui.js"></script>
