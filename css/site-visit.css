@@ -194,3 +194,103 @@ dialog#siteVisitDialog {
 
 .sv .sv-axon circle[data-element-index]{fill:white;stroke:var(--action);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
 .sv .sv-axon circle[data-element-index].selected{fill:var(--action);stroke:white;stroke-width:2.5}
+
+/* Auditoría 14/12 · corte 5 (punto 12): espacio visual de edición por estancia. El lienzo manda: va justo debajo de la estancia
+   y de las opciones, con una barra compacta; la leyenda dice qué se puede seleccionar y qué falta; el inspector empieza por la
+   selección. En móvil el lienzo queda fijo arriba al desplazar el inspector, con la selección escrita en su pie. */
+.sv .sv-zones:has(.sv-inspector){grid-template-areas:"room" "options" "ostatus" "actions" "plot" "legend" "info";row-gap:8px}
+.sv .sv-zones>.sv-options{grid-area:options}
+.sv .sv-zones>.sv-options-status{grid-area:ostatus;margin:0;font-size:13px;color:var(--action);font-weight:600}
+.sv .sv-zones>.sv-options-status:empty{display:none}
+.sv .sv-zones>.sv-selectable{grid-area:legend}
+.sv .sv-options{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.sv .sv-options[hidden]{display:none}
+.sv .sv-options-title{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted)}
+.sv .sv-options-group{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.sv .sv-options-group .sv-option{border:0;border-radius:0;min-height:40px;min-width:44px;padding:0 12px;background:var(--surface-panel);color:var(--ink);font-weight:600;cursor:pointer}
+.sv .sv-options-group .sv-option+.sv-option{border-inline-start:1px solid var(--line)}
+.sv .sv-options-group .sv-option[aria-current=true]{background:var(--action);color:var(--action-ink);cursor:default}
+.sv .sv-options-group .sv-option:focus-visible{outline:3px solid var(--action);outline-offset:-3px}
+.sv .sv-options .sv-option-save,.sv .sv-options .sv-option-create{min-height:40px}
+.sv .sv-options-note{flex:1 1 100%;color:var(--ink-muted);font-size:12px}
+.sv .sv-zones>.sv-note-tools{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.sv .sv-zones>.sv-note-tools .sv-tool{flex:none;min-height:40px;padding:0 12px;font-size:14px;white-space:nowrap}
+.sv .sv-zones>.sv-note-tools .sv-tool[aria-pressed=true]{background:var(--action-soft);border-color:var(--action);color:var(--action)}
+.sv .sv-zones>.sv-note-tools small{flex:none;align-self:center;white-space:nowrap;font-size:12px;color:var(--ink-muted)}
+.sv .sv-axon:has(svg)::after{content:attr(data-kind) " · " attr(data-zone)}
+.sv .sv-axon[data-view=detail] svg{background:#f6f3ee}
+.sv .sv-selectable{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sv .sv-selectable-title{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted);margin-inline-end:2px}
+.sv .sv-selectable .sv-chip{min-height:36px;padding:0 12px;border:1px solid var(--line-strong);border-radius:999px;background:var(--surface-panel);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}
+.sv .sv-selectable .sv-chip[aria-pressed=true]{background:var(--action);border-color:var(--action);color:var(--action-ink)}
+.sv .sv-selectable .sv-chip[data-partial]{border-style:dashed}
+.sv .sv-selectable .sv-chip:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+.sv .sv-selectable-note{flex:1 1 100%;margin:2px 0 0;font-size:12.5px;color:var(--ink-muted)}
+.sv .sv-selectable[data-partial=true] .sv-selectable-note{color:#8a5a00}
+.sv .sv-selected{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 12px;margin:4px 0 8px;border-radius:10px;background:var(--action-soft)}
+.sv .sv-selected .sv-kind{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--action)}
+.sv .sv-selected strong{font-size:16px}
+.sv .sv-selected small{flex:1 1 100%;color:var(--ink-muted)}
+.sv .sv-hint{color:#8a5a00;font-size:13px}
+.sv .sv-finish{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.sv .sv-finish p{display:flex;align-items:center;gap:8px;margin:0;font-weight:600}
+.sv .sv-finish small{color:var(--ink-muted)}
+.sv .sv-swatch{width:20px;height:20px;border-radius:5px;border:1px solid var(--line-strong);background:var(--surface-sunken);flex:none}
+.sv .sv-inspector .sv-step{margin:14px 0 2px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-muted)}
+@media(max-width:899px){
+ .sv .sv-zones .sv-axon svg{height:clamp(150px,36dvh,340px)}
+ .sv .sv-zones.sv-compact .sv-axon svg{height:110px}
+}
+@media(max-width:899px) and (min-height:600px){
+ .sv .sv-body:has(.sv-inspector){scroll-padding-top:calc(36dvh + 48px)}
+}
+@media(min-width:900px){
+ .sv .sv-zones:has(.sv-inspector){grid-template-areas:"room options info" "ostatus ostatus info" "actions actions info" "plot plot info" "legend legend info";
+  grid-template-columns:minmax(0,30fr) minmax(0,30fr) minmax(0,40fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px}
+ .sv .sv-zones>.sv-options{align-self:end;justify-content:flex-end}
+ .sv .sv-zones>.sv-options .sv-options-note{text-align:end}
+ .sv .sv-zones .sv-axon svg{height:clamp(260px,54dvh,560px)}
+ .sv .sv-zones>.sv-selectable{align-self:start}
+}
+.sv .sv-zones>.sv-field:first-child{display:flex;align-items:center;gap:10px;font-weight:600}
+.sv .sv-zones>.sv-field:first-child select{flex:1 1 auto;margin-top:0;min-height:44px}
+.sv .sv-options{flex-wrap:nowrap}
+.sv .sv-options .sv-options-note{display:none}
+@media(min-width:900px){
+ .sv .sv-zones:has(.sv-inspector){grid-template-columns:minmax(0,26fr) minmax(0,34fr) minmax(0,40fr)}
+ .sv .sv-zones>.sv-options{align-self:center}
+ .sv .sv-zones>.sv-note-tools{flex-wrap:wrap;overflow:visible}
+ .sv .sv-zones>.sv-note-tools .sv-tool{min-height:38px;padding:0 11px;font-size:13.5px}
+ .sv .sv-zones .sv-axon svg{height:clamp(240px,46dvh,540px)}
+}
+/* Barra dentro del lienzo (corte 5): flota sobre la parte alta del dibujo, que reserva ese hueco. */
+.sv .sv-zones:has(.sv-inspector){grid-template-areas:"room" "options" "ostatus" "plot" "legend" "info"}
+.sv .sv-zones>.sv-field:first-child{white-space:nowrap}
+.sv .sv-axon{position:relative}
+@media(min-height:600px){.sv .sv-axon{position:sticky}}
+.sv .sv-axon>.sv-note-tools{position:absolute;top:18px;left:6px;right:6px;z-index:2;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0;padding:0 2px}
+.sv .sv-axon>.sv-note-tools .sv-tool{flex:none;min-height:38px;padding:0 11px;font-size:13.5px;white-space:nowrap;background:rgba(255,255,255,.94);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sv .sv-axon>.sv-note-tools .sv-tool[aria-pressed=true]{background:var(--action-soft);border-color:var(--action);color:var(--action)}
+.sv .sv-axon>.sv-note-tools small{flex:none;align-self:center;white-space:nowrap;font-size:12px;color:var(--ink-muted);background:rgba(255,255,255,.9);padding:2px 6px;border-radius:6px}
+.sv .sv-axon>.sv-note-tools small:empty{display:none}
+.sv .sv-zones .sv-axon .sv-canvas svg{padding-top:46px;box-sizing:border-box}
+.sv .sv-axon .sv-canvas>p{padding:56px 12px 12px;margin:12px 0 0;background:var(--surface-hover);border-radius:8px}
+@media(min-width:900px){
+ .sv .sv-zones:has(.sv-inspector){grid-template-areas:"room options info" "ostatus ostatus info" "plot plot info" "legend legend info";grid-template-rows:auto auto auto 1fr}
+ .sv .sv-axon>.sv-note-tools{left:10px;right:10px;flex-wrap:wrap}
+ .sv .sv-zones .sv-axon .sv-canvas svg{height:clamp(260px,42dvh,520px)}
+}
+.sv .sv-options button{white-space:nowrap}
+@media(max-width:599px){
+ .sv .sv-options-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .sv .sv-options-group .sv-option{padding:0 10px}
+ .sv .sv-options .sv-option-save,.sv .sv-options .sv-option-create{padding:0 10px;font-size:14px}
+}
+.sv .sv-options{flex-wrap:wrap}
+.sv .sv-options-group{flex:none}
+.sv .sv-options-group .sv-option{flex:none}
+@media(min-width:900px){
+ .sv .sv-zones:has(.sv-inspector){grid-template-columns:minmax(0,25fr) minmax(0,35fr) minmax(0,40fr)}
+ .sv .sv-zones>.sv-options{row-gap:6px}
+}
+.sv .sv-zones.sv-compact .sv-axon .sv-canvas svg{height:150px}

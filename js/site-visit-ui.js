@@ -64,7 +64,7 @@
     const bytes=new TextEncoder().encode(window.FloorPlanGuide.revision(window.FloorPlanApp.project));
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function open(mode='start',preferredRoom,returnToBoard) {
+  function open(mode='start',preferredRoom,returnToBoard,preferredView) {
     if(document.getElementById('siteVisitDialog'))return;
     const app=window.FloorPlanApp;
     const dialog=el(document.body,'dialog',null,'sv');
@@ -121,7 +121,7 @@
       key=identity();
       [record,rev]=await Promise.all([store.read(key),revision()]);
       if(!active())return;
-      if(target==='products')showProducts(preferredRoom);
+      if(target==='products')showProducts(preferredRoom,preferredView);
       else if(target==='start')start();
       else if(!record.items.length && record.notes?.length)review();
       else if(!record.items.length && target!=='edit'){
@@ -266,6 +266,18 @@
         productView=readProductView?.();backToProducts=true;review();
       });
     }
+    // Auditoría 14/12 · corte 5: cambiar entre estado actual y A/B/C desde Productos por zona. Abrir otra opción cambia de proyecto
+    // (este diálogo se cierra con él); se vuelve a abrir en la misma estancia, selección y cámara para comparar con la misma luz.
+    dialog.addEventListener('rubik-products-option',e=>{
+      if(busy||dirty)return;
+      const {id,event,view}=e.detail||{};
+      run(async()=>{
+        if(!await app.openSculptAlternative(id,event))return;
+        const reopen=()=>open('products',view?.roomId,returnToBoard,view);
+        if(document.getElementById('siteVisitDialog')){dialog.addEventListener('close',()=>setTimeout(reopen),{once:true});if(dialog.open)dialog.close();}
+        else reopen();
+      }).catch(()=>{});
+    });
     dialog.addEventListener('rubik-products',e=>{if(!busy&&!dirty)run(async()=>{await notesUIFresh();showProducts(e.detail);});});
     function review() {
       reset(t('Revisar visita','Review visit'));summary();

@@ -10,7 +10,10 @@ Prueba: `tests/auditoria-1214-entregar.browser.test.cjs` (10 casos, shard `entre
 Ojo al ejecutar en local: algunas suites lanzan Chromium desde `/usr/bin/chromium` si no reciben `CHROME`; en la nube, `CHROME=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`. bpdp-routes necesita el servidor de `bpdp-browser.yml` en el puerto 43987.
 Decisiones de Juanma (14/12), ya aplicadas: 1 SÍ (P7 nombra las piezas que faltan), 2 SÍ (fichas BPDP traducidas al inglés), 3 NO (sin subgrupo plegable en «Presentar la propuesta»).
 
-## Corte 5 (punto 12) · espacio visual de edición de estancias
+## Corte 5 (punto 12) · espacio visual de edición de estancias · CERRADO
+Informe: `CORTE-5-ESTANCIAS-CLAUDE.md` (antes/después medido, cambios, sondas, pruebas, capturas y tabla 1–12).
+Prueba: `tests/auditoria-1214-estancias.browser.test.cjs` (11 casos, shard nuevo `estancias-edicion`). Evidencias: `sondas-corte-5/` y `capturas-corte-5/`.
+Requisitos de partida:
 Base: `js/site-visit-notes.js` `products()` (~l.349, lienzo axonométrico `.sv-axon`, inspector `.sv-inspector`) y `css/site-visit.css` (~l.109–140). Requisitos:
 - lienzo central, muestras e inspector a mano
 - planta y 3D, vista general y detalle

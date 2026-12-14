@@ -358,16 +358,20 @@ window.RubikVisitNotes=function({
     for(const r of rooms)el(roomSelect,'option',display(r.name)).value=r.id;
     const initial=rooms.some(r=>r.id===preferredRoom)?preferredRoom:notes[0]?.roomId;
     if(rooms.some(r=>r.id===initial))roomSelect.value=initial;
+    // Auditoría 14/12 · corte 5: estado actual y opciones A/B/C a mano, con la misma cámara y luz al cambiar de opción.
+    const optionsBar=el(area,'div',null,'sv-options');
     const plot=el(area,'div',null,'sv-axon');
     const roomQuantities=id=>{
       try{return window.FloorPlanQuantities.room(app.project,rooms.find(r=>r.id===id));}
       catch{return {};}
     };
-    const actions=el(area,'div',null,'sv-note-tools');
+    // La barra de herramientas va dentro del lienzo: viaja con él cuando queda fijo arriba al desplazar el inspector.
+    const actions=el(plot,'div',null,'sv-note-tools');actions.setAttribute('role','toolbar');actions.setAttribute('aria-label',t('Vista de la estancia','Room view'));
+    const canvas=el(plot,'div',null,'sv-canvas');
     const inspector=el(area,'div',null,'sv-inspector');
     const pick=el(el(inspector,'label',t('Zona de la estancia','Room surface'),'sv-field'),'select');
     const detail=el(inspector,'div');
-    let angle=previous?.angle??.55,snapshot,stamp,top=previous?.top??false,allWalls=previous?.allWalls??false,pending;
+    let angle=previous?.angle??.55,snapshot,stamp,top=previous?.top??false,allWalls=previous?.allWalls??false,pending,closeUp=previous?.detail??false;
     const renderStatus=el(actions,'small');renderStatus.setAttribute('aria-live','polite');
     const trials=new Map();
     const proposalKey=n=>JSON.stringify(['rubik.colour-proposal.v1',app.project.id,revision(),n.roomId,n.surface]);
@@ -392,8 +396,103 @@ window.RubikVisitNotes=function({
       draw();
     });
     mode.textContent=top?t('Ver en 3D','3D view'):t('Ver en planta','Plan view');
+    // Vista general o detalle de la selección: el detalle acerca la cámara a lo elegido sin volver a renderizar la estancia.
+    const zoomLabel=()=>closeUp?t('Vista general','Overview'):t('Acercar a la selección','Zoom to selection');
+    const zoom=button(actions,zoomLabel(),()=>{closeUp=!closeUp;zoom.textContent=zoomLabel();zoom.setAttribute('aria-pressed',String(closeUp));draw();});
+    zoom.setAttribute('aria-pressed',String(closeUp));
+    // El orden de los botones sigue la tarea: modo, encuadre, giro y paredes; reducir el lienzo va al final.
+    actions.append(mode,zoom,turn);
     const wallsToggle=button(actions,t('Todas las paredes','All walls'),()=>{allWalls=!allWalls;draw();});
-    el(actions,'small',t('Toca una zona del plano o elígela en la lista. Las caras que no se pueden dibujar siguen disponibles en la lista.','Tap a zone on the plan or select it from the list. Faces that cannot be drawn remain in the list.'));
+    actions.append(size,renderStatus);
+    for(const b of actions.querySelectorAll('button'))b.classList.add('sv-tool');
+    // Qué se puede seleccionar en esta estancia y qué falta: debajo del lienzo, sin tapar el dibujo.
+    const legend=el(area,'div',null,'sv-selectable');legend.setAttribute('role','group');legend.setAttribute('aria-label',t('Qué se puede seleccionar','What can be selected'));
+    area.insertBefore(legend,inspector);
+    const KIND={floor:[t('Suelo','Floor'),t('Suelo','Floor')],wall:[t('Pared','Wall'),t('Paredes','Walls')],band:[t('Franja','Band'),t('Franjas','Bands')],
+      floorZone:[t('Zona de suelo','Floor zone'),t('Zonas de suelo','Floor zones')],furniture:[t('Mueble','Furniture'),t('Muebles','Furniture')],opening:[t('Hueco','Opening'),t('Huecos','Openings')]};
+    const kindOf=entry=>entry.n.surface.kind==='element'?(entry.group==='opening'?'opening':'furniture'):KIND[entry.n.surface.kind]?entry.n.surface.kind:'floorZone';
+    // Sin ninguna superficie dibujable no hay lienzo: muebles y huecos también se eligen solo en la lista.
+    const drawable=entry=>entries.some(e=>e.shapes.length)&&!!(entry.shapes.length||entry.marker);
+    function paintLegend(){
+      legend.replaceChildren();
+      el(legend,'span',t('Se puede seleccionar','You can select'),'sv-selectable-title');
+      const groups=new Map();
+      entries.forEach((entry,i)=>{const k=kindOf(entry);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);});
+      for(const k of Object.keys(KIND)){
+        const list=groups.get(k);if(!list)continue;
+        const shown=list.filter(i=>drawable(entries[i])).length;
+        const chip=button(legend,KIND[k][1]+' · '+list.length,()=>{pick.value=String(list.find(i=>drawable(entries[i]))??list[0]);select();pick.focus({preventScroll:true});});
+        chip.className='sv-chip';chip.dataset.kind=k;chip.setAttribute('aria-pressed','false');
+        if(shown<list.length)chip.dataset.partial=shown?'some':'list';
+      }
+      // Geometría parcial: qué no se puede elegir en el lienzo y por qué. Todo sigue disponible en la lista.
+      const missing=[],room=rooms.find(r=>r.id===roomSelect.value),q=roomQuantities(roomSelect.value);
+      if(!entries.some(e=>e.shapes.length))missing.push(t('No hay geometría suficiente para el lienzo: todo se elige en la lista.','Not enough geometry for the canvas: everything is picked from the list.'));
+      const floor=entries.find(e=>e.n.surface.kind==='floor');
+      if(floor&&!floor.shapes.length)missing.push(t('El suelo no se puede dibujar (medidas sin confirmar o con huecos): elígelo en la lista.','The floor cannot be drawn (unconfirmed dimensions or holes): pick it from the list.'));
+      const walls=entries.filter(e=>e.n.surface.kind==='wall');
+      if(!walls.length)missing.push(t('Esta estancia no tiene paredes vinculadas al plano.','This room has no walls linked to the plan.'));
+      else{
+        const hidden=walls.filter(e=>!e.shapes.length).length;
+        if(hidden)missing.push(hidden+t(' caras de pared solo se pueden elegir en la lista.',' wall faces can only be picked from the list.'));
+        if(q.wallFaces?.reason==='partial-room-wall-association')missing.push(t('Solo los tramos vinculados al plano: los lados abiertos no se pueden seleccionar.','Only wall segments linked to the plan: open sides cannot be selected.'));
+      }
+      if(room&&!groups.has('opening'))missing.push(t('Sin puertas ni ventanas en esta estancia.','No doors or windows in this room.'));
+      const note=el(legend,'p',null,'sv-selectable-note');
+      note.textContent=(missing.length?missing.join(' '):t('Todo lo de esta estancia se puede elegir en el lienzo o en la lista.','Everything in this room can be picked on the canvas or from the list.'))+' '+
+        t('Toca una zona del lienzo o elígela en la lista.','Tap a zone on the canvas or pick it from the list.');
+      legend.dataset.partial=String(missing.length>0);
+    }
+    const optionStatus=el(area,'p',null,'sv-options-status');optionStatus.setAttribute('role','status');
+    area.insertBefore(optionStatus,plot);
+    function paintOptions(){
+      optionsBar.replaceChildren();
+      const family=app.sculptAlternatives?.();
+      optionsBar.hidden=!family;
+      if(!family)return;
+      el(optionsBar,'span',t('Opción','Option'),'sv-options-title');
+      const items=[{id:family.original.id,label:t('Estado actual','Current state')},...family.alternatives.map(a=>({id:a.id,label:a.slot}))];
+      const group=el(optionsBar,'div',null,'sv-options-group');group.setAttribute('role','group');group.setAttribute('aria-label',t('Estado actual y opciones A, B y C','Current state and options A, B and C'));
+      for(const item of items){
+        const b=button(group,item.label,event=>{
+          if(item.id===app.entryId)return;
+          dialog.dispatchEvent(new CustomEvent('rubik-products-option',{detail:{id:item.id,event,view:reader()}}));
+        });
+        b.className='sv-option';
+        if(item.id===app.entryId)b.setAttribute('aria-current','true');
+        if(item.label.length===1)b.setAttribute('aria-label',t('Opción ','Option ')+item.label);
+      }
+      if(!family.alternatives.length){
+        const create=button(optionsBar,t('Crear A, B y C','Create A, B and C'),async event=>{
+          create.disabled=true;
+          try{await app.createSculptAlternatives(event);paintOptions();optionStatus.textContent=t('Opciones A, B y C creadas a partir del estado actual.','Options A, B and C created from the current state.');}
+          catch{optionStatus.textContent=t('No se pudieron crear las opciones. Revisa el proyecto y vuelve a intentarlo.','Options could not be created. Check the project and try again.');}
+          finally{if(create.isConnected)create.disabled=false;}
+        });
+        create.classList.add('sv-option-create');create.setAttribute('aria-label',t('Crear opciones A, B y C','Create options A, B and C'));
+        return;
+      }
+      const current=family.activeId===family.original.id;
+      const save=button(optionsBar,current?t('Guardar estado actual','Save current state'):t('Guardar revisión de esta opción','Save revision of this option'),async event=>{
+        save.disabled=true;
+        try{
+          await app.persistence.requireSaved(event);
+          const entryId=app.entryId,project=JSON.stringify(app.project);
+          const isCurrent=()=>dialog.open&&area.isConnected&&entryId===app.entryId&&project===JSON.stringify(app.project);
+          const {canvas}=await window.FloorPlanMoodboardUI.compose();
+          const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+          if(!blob||!isCurrent())throw Error('changed');
+          await window.RubikSculptRevisionStore.save(await blob.arrayBuffer(),{isCurrent,roomId:roomSelect.value});
+          const rows=await window.RubikSculptRevisionStore.list(entryId).catch(()=>[]);
+          optionStatus.textContent=t('Revisión guardada en este navegador','Revision saved in this browser')+(rows.length?' · '+rows.length+(rows.length===1?t(' guardada en esta opción',' saved for this option'):t(' guardadas en esta opción',' saved for this option')):'');
+        }catch{optionStatus.textContent=t('No se pudo guardar la revisión. Comprueba el proyecto y vuelve a intentarlo.','Could not save the revision. Check the project and try again.');}
+        finally{if(save.isConnected)save.disabled=false;}
+      });
+      save.classList.add('sv-option-save');
+      save.hidden=!window.RubikSculptRevisionStore||!window.FloorPlanMoodboardUI?.compose;
+      el(optionsBar,'small',t('Misma cámara y luz al cambiar de opción.','Same camera and light when switching option.'),'sv-options-note');
+    }
+    paintOptions();
     function polygons(n){
       const ref=n.surface;
       try{
@@ -430,7 +529,7 @@ window.RubikVisitNotes=function({
       });
     }
     function draw(){
-      plot.replaceChildren();
+      canvas.replaceChildren();
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       const c=Math.cos(angle),s=Math.sin(angle);
       const project=([x,y,z])=>[x*c-y*s,(x*s+y*c)*(top?1:.62)-(top?0:z*Math.sqrt(1-.62*.62))];
@@ -461,16 +560,26 @@ window.RubikVisitNotes=function({
           for(const {shapes,i} of group)for(const poly of shapes)shape(poly,i);
         }
       }
-      mode.hidden=size.hidden=turn.hidden=!pool.length;
+      mode.hidden=size.hidden=turn.hidden=zoom.hidden=!pool.length;
       wallsToggle.hidden=top||!pool.length;
       wallsToggle.setAttribute('aria-pressed',String(allWalls));
       if(!pool.length){
-        el(plot,'p',t('No hay geometría suficiente para dibujar esta estancia. Elige una zona en la lista.','There is not enough geometry to draw this room. Select a surface from the list.'));
+        el(canvas,'p',t('No hay geometría suficiente para dibujar esta estancia. Elige una zona en la lista.','There is not enough geometry to draw this room. Select a surface from the list.'));
         return;
       }
       const xs=pool.map(p=>p[0]),ys=pool.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys);
       const w=Math.max(...xs)-x,h=Math.max(...ys)-y,pad=Math.max(w,h)*.07;
-      svg.setAttribute('viewBox',[x-pad,y-pad,w+2*pad,h+2*pad].join(' '));
+      // Detalle: el encuadre se ajusta a la selección (superficie o elemento) con margen; la imagen de la estancia es la misma.
+      const chosen=entries[Number(pick.value)],focus=closeUp&&chosen?(chosen.shapes.length?chosen.shapes.flat().map(project):chosen.marker?[project(chosen.marker)]:[]):[];
+      let box=[x-pad,y-pad,w+2*pad,h+2*pad];
+      if(focus.length){
+        const fx=focus.map(p=>p[0]),fy=focus.map(p=>p[1]),x0=Math.min(...fx),y0=Math.min(...fy);
+        const fw=Math.max(...fx)-x0,fh=Math.max(...fy)-y0,side=Math.max(fw,fh,Math.max(w,h)*.28),m=side*.14;
+        box=[x0+fw/2-side/2-m,y0+fh/2-side/2-m,side+2*m,side+2*m];
+      }
+      svg.setAttribute('viewBox',box.join(' '));
+      plot.dataset.view=focus.length?'detail':'overview';
+      const k=Math.max(box[2]/(w+2*pad),.45);
       svg.setAttribute('aria-label',t('Axonometría de zonas de visita','Visit zone axonometric view'));
       const key=JSON.stringify([room.id,angle,top,allWalls,x,y,w,h]);
       if(stamp!==key){
@@ -510,42 +619,59 @@ window.RubikVisitNotes=function({
         const [cx,cy]=project(item.marker);
         const marker=document.createElementNS(svg.namespaceURI,'circle');
         marker.dataset.elementIndex=index;
-        marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.setAttribute('r',pad*.27);
+        marker.setAttribute('cx',cx);marker.setAttribute('cy',cy);marker.setAttribute('r',pad*k*.27);
         marker.classList.toggle('selected',pick.value===String(index));
         marker.onclick=()=>{pick.value=String(index);select();};
         const label=document.createElementNS(svg.namespaceURI,'title');label.textContent=item.title;marker.append(label);
         svg.append(marker);
       }
-      plot.append(svg);
+      canvas.append(svg);
       const active=svg.querySelector('polygon.selected');
       if(active){
         const pts=Array.from(active.points);
         const mid=document.createElementNS(svg.namespaceURI,'circle');
         for(const axis of ['x','y'])mid.setAttribute('c'+axis,pts.reduce((a,p)=>a+p[axis],0)/pts.length);
-        mid.setAttribute('r',pad*.36);mid.setAttribute('fill','var(--action)');
-        mid.setAttribute('stroke','white');mid.setAttribute('stroke-width',pad*.12);
+        mid.setAttribute('r',pad*k*.36);mid.setAttribute('fill','var(--action)');
+        mid.setAttribute('stroke','white');mid.setAttribute('stroke-width',pad*k*.12);
         mid.setAttribute('pointer-events','none');
         if(active.isPointInFill(new DOMPoint(mid.cx.baseVal.value,mid.cy.baseVal.value)))svg.append(mid);
       }
     }
     function select(){
       draw();detail.replaceChildren();
-      const {n,title}=entries[Number(pick.value)];
+      const entry=entries[Number(pick.value)],{n,title}=entry,kind=kindOf(entry);
       const quantities=roomQuantities(n.roomId);
-      if(entries.some(entry=>entry.n.surface.kind==='wall'&&entry.shapes.length)&&quantities.wallFaces?.reason==='partial-room-wall-association')
+      plot.setAttribute('data-zone',title);plot.dataset.kind=KIND[kind][0];
+      for(const chip of legend.querySelectorAll('.sv-chip'))chip.setAttribute('aria-pressed',String(chip.dataset.kind===kind));
+      // Cabecera de la selección: qué es, cómo se llama y cuánto mide. Se mantiene a la vista mientras se edita.
+      const head=el(detail,'div',null,'sv-selected');
+      el(head,'span',KIND[kind][0],'sv-kind');el(head,'strong',title);
+      if(entries.some(item=>item.n.surface.kind==='wall'&&item.shapes.length)&&quantities.wallFaces?.reason==='partial-room-wall-association')
         el(detail,'p',t('Se muestran los tramos vinculados al plano. Los lados abiertos quedan visibles.','Linked wall segments are shown. Open sides remain visible.'));
       if(quantities.floor?.status==='estimated')el(detail,'p',t('Vista orientativa · Medidas sin confirmar','Indicative view · Dimensions unconfirmed'));
-      plot.setAttribute('data-zone',title);
-      nameControl(n,title);
+      if(!drawable(entry))el(detail,'p',t('No se puede dibujar en el lienzo: se edita desde la lista.','Cannot be drawn on the canvas: edit it from the list.'),'sv-hint');
       if(n.surface.kind==='element'){
+        el(head,'small',entry.info||t('Elemento del modelo','Model element'));
         el(detail,'p',t('Elemento del modelo · Nombre local de visita','Model element · Local visit name'));
+        nameControl(n,title);
         return;
       }
       const measured=n.surface.kind==='floorZone'?floorMeasure(n.roomId,[n.surface])?.assignedM2:
         n.surface.kind==='band'?measure(n.roomId,n.surface)?.netAreaM2:S.resolve(targets(n.roomId),n.surface)?.area;
-      el(detail,'p',Number.isFinite(measured)?measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));
+      el(head,'small',Number.isFinite(measured)?measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':t('Superficie sin confirmar','Area unconfirmed'));
+      // Acabado actual y su procedencia: lo que ya dice el plano, antes de proponer un color o vincular un producto.
+      const finish=el(detail,'div',null,'sv-finish');
+      el(finish,'strong',t('Acabado actual','Current finish'));
+      const material=assigned(n);
+      if(material){
+        const row=el(finish,'p');const sw=el(row,'span',null,'sv-swatch');
+        if(entry.color)sw.style.background=entry.color;
+        el(row,'span',display(material.name));
+        el(finish,'small',t('Procedencia: material del proyecto asignado en el plano','Source: project material assigned on the plan'));
+      }else el(finish,'small',['floorZone','band'].includes(n.surface.kind)?
+        t('Zona propuesta: no tiene acabado propio en el plano. Vincula abajo la ficha del producto.','Proposed zone: it has no finish of its own on the plan. Link the product sheet below.'):
+        t('Sin acabado asignado en el plano.','No finish assigned on the plan.'));
       if(n.text)el(detail,'p',display(n.text),'sv-note-text');
-      const entry=entries[Number(pick.value)];
       const card=el(detail,'div',null,'sv-colour');
       el(card,'strong',t('Intervención en la zona marcada','Change in marked area'));
       el(card,'small',entry.color?t('Proyecto · ','Project · ')+entry.color:t('Sin color documentado para esta zona','No documented colour for this zone'));
@@ -575,6 +701,9 @@ window.RubikVisitNotes=function({
       }
       input.oninput=()=>{if(!/^#[0-9a-f]{6}$/i.test(input.value))return;trials.set(entry,input.value);update();draw();};
       update();card.hidden=!entry.shapes.length;
+      el(detail,'h4',t('Ficha del producto y procedencia','Product sheet and source'),'sv-step');
+      productPicker(detail,n);
+      detail.querySelector('.sv-product').open=true;
       const review=el(detail,'details',null,'sv-review');
       el(review,'summary',t('Revisar partida','Review budget item'));
       const rows=el(review,'div');
@@ -663,8 +792,7 @@ window.RubikVisitNotes=function({
         coverageForm();
         el(rows,'small',t('La tarifa del catálogo se consulta aparte.','Catalogue prices are shown separately.'));
       };
-      productPicker(detail,n);
-      detail.querySelector('.sv-product').open=true;
+      nameControl(n,title);
     }
     function refresh(restore){
       pick.replaceChildren();
@@ -696,7 +824,8 @@ window.RubikVisitNotes=function({
       });
       const project=app.project,room=rooms.find(r=>r.id===roomId);
       const elements=window.FloorPlanCore.roomObjects(project,room).map(obj=>({
-        id:obj.id,title:display(obj.name||obj.type),marker:[obj.position.x,obj.position.y,0]
+        id:obj.id,title:window.FloorPlanDisplayName(obj.name||obj.type,obj.type),marker:[obj.position.x,obj.position.y,0],group:'furniture',
+        info:[t('Mueble del modelo','Model furniture'),window.FloorPlanDisplayName.typeName?.(obj.type)].filter(Boolean).join(' · ')
       }));
       for(const opening of project.openings){
         const wall=available.find(target=>target.ref.wallId===opening.wallId)?.wall;
@@ -705,16 +834,18 @@ window.RubikVisitNotes=function({
         if(!length)continue;
         const at=(opening.offsetMm+opening.widthMm/2)/length;
         elements.push({id:opening.id,title:opening.kind==='window'?t('Ventana','Window'):opening.kind==='door'?t('Puerta','Door'):t('Hueco','Opening'),
-          marker:[wall.start.x+dx*at,wall.start.y+dy*at,(opening.sillHeightMm||0)+opening.heightMm/2]});
+          marker:[wall.start.x+dx*at,wall.start.y+dy*at,(opening.sillHeightMm||0)+opening.heightMm/2],group:'opening',
+          info:t('Hueco del modelo','Model opening')+(opening.widthMm&&opening.heightMm?' · '+Math.round(opening.widthMm/10)+' × '+Math.round(opening.heightMm/10)+' cm':'')});
       }
       if(elements.length){
         const group=el(pick,'optgroup');group.label=t('Elementos del modelo','Model elements');
         for(const element of elements){
           const surface={kind:'element',id:element.id},title=display(alias(surface)||element.title);
           el(group,'option',title).value=String(entries.length);
-          entries.push({n:{roomId,surface},title,marker:element.marker,shapes:[]});
+          entries.push({n:{roomId,surface},title,marker:element.marker,shapes:[],group:element.group,info:element.info});
         }
       }
+      paintLegend();
       if(restore){
         const index=entries.findIndex(({n})=>n.id===restore.id&&JSON.stringify(n.surface)===JSON.stringify(restore.surface));
         if(index>=0)pick.value=String(index);
@@ -722,10 +853,11 @@ window.RubikVisitNotes=function({
       select();
     }
     roomSelect.onchange=()=>{trials.clear();refresh();};pick.onchange=select;refresh(previous);
-    return ()=>{
+    return reader;
+    function reader(){
       const n=entries[Number(pick.value)]?.n;
-      return {roomId:roomSelect.value,id:n?.id,surface:n?.surface,angle,top,allWalls};
-    };
+      return {roomId:roomSelect.value,id:n?.id,surface:n?.surface,angle,top,allWalls,detail:closeUp};
+    }
   }
   function supplierEvidence(parent,n,ref){
     const box=el(parent,'details',null,'sv-supplier');
