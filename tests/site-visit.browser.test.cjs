@@ -1082,3 +1082,13 @@ test('B2 · all example rooms render linked walls and model elements can be name
   await room.selectOption('rom_living');
   assert.equal(await zones.locator('option').filter({hasText:'Elemento de prueba'}).count(),1);
 });
+
+for(const mobile of [false,true])test('Auditoría 14/12 · una obra sin inventario puede iniciar la solicitud '+(mobile?'móvil':'escritorio'),async t=>{
+  const p=await open(t,mobile);
+  await p.locator('#welcomeExample').click();
+  await p.locator('#workArea-budget').click();
+  await p.getByRole('button',{name:'Solicitar oferta',exact:true}).click();
+  const visit=p.locator('#siteVisitDialog');
+  await visit.getByText('Inventario vacío',{exact:true}).waitFor();
+  await visit.getByRole('button',{name:'Añadir elemento',exact:true}).waitFor();
+});
