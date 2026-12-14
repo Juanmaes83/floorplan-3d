@@ -41,7 +41,7 @@ test('Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo r
   await page.locator('#workArea-deliver').click();
   const before = await page.evaluate(() => JSON.stringify(FloorPlanApp.project));
   const index = page.locator('.professional-index');
-  await index.getByRole('button', { name: 'Documentación', exact: true }).click();
+  await index.getByRole('button', { name: 'Estado actual', exact: true }).click();
   assert.equal(await index.locator('[data-group="experience"]').isVisible(), false);
   await index.getByRole('button', { name: 'Todo', exact: true }).click();
   await index.locator('.professional-card-details').first().click();

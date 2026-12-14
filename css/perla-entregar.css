@@ -365,3 +365,10 @@
 #perlaCatalog .perla-cat-opts{margin:0;font-size:12px;line-height:1.4;color:#5b6266}
 .dc-prepare{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .render-flow-next,.palette-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* Auditoría 14/12 · corte 4: acción siguiente de cada tarea de Entregar (lleva el foco a la ficha, no ejecuta nada). */
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next{flex:0 0 auto;align-self:center;min-height:32px;padding:4px 12px;border-radius:16px;font-size:13px;font-weight:600;background:#F4E8EC;color:#5A2B38;border:1px solid #E5CFD6}
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next[data-tone=pend]{background:#FFF4E5;color:#7A4A00;border-color:#F3D9AE}
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next:disabled{background:#E8F3EC;color:#1F5A3A;border-color:#C9E3D2;opacity:1;cursor:default}
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next:focus-visible{outline:3px solid #783B4B;outline-offset:2px}
+#professionalWorkspace[data-area=deliver] .professional-index .thumb .code{opacity:.78;font-weight:500}
