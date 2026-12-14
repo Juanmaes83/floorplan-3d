@@ -1031,3 +1031,27 @@ test('B2 · the example bathroom has four wall groups and a selectable canvas be
   assert.equal(await list.inputValue(),'4');
   await zones.locator('.sv-plan-wall.selected').first().waitFor({state:'attached'});
 });
+
+test('B2 · partial living room, bedroom and hall walls and return from review',async t=>{
+  const p=await open(t,true);
+  await p.locator('#welcomeExample').click();
+  await p.evaluate(()=>FloorPlanMoodboardUI.open({visitRoomId:'rom_living'}));
+  await p.locator('#mbZoneProducts').tap();
+  const zones=p.locator('.sv-zones'), room=zones.locator('select').first();
+  for(const id of ['rom_living','rom_child','rom_hall']){
+    await room.selectOption(id);
+    const wall=zones.locator('.sv-axon polygon[data-index="1"]').first();
+    await wall.waitFor({state:'attached'});
+    await wall.evaluate(node=>node.dispatchEvent(new MouseEvent('click',{bubbles:true})));
+    assert.equal(await zones.locator('.sv-inspector select').first().inputValue(),'1');
+    assert.match(await zones.locator('.sv-inspector').innerText(),/Superficie sin confirmar/);
+  }
+  await zones.getByRole('button',{name:'Ver en planta',exact:true}).tap();
+  await p.getByRole('button',{name:'Revisar visita',exact:true}).tap();
+  await p.getByRole('button',{name:'Volver a Productos por zona'}).tap();
+  assert.equal(await room.inputValue(),'rom_hall');
+  assert.equal(await zones.locator('.sv-inspector select').first().inputValue(),'1');
+  await zones.getByRole('button',{name:'Ver en 3D',exact:true}).waitFor();
+  await p.getByRole('button',{name:'Volver a Material board'}).tap();
+  await p.locator('#mbZoneProducts').waitFor();
+});

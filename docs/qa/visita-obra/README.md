@@ -379,3 +379,5 @@ QA sintética en escritorio y móvil. Se comprobó elección, petición de cambi
 ### Revisión visual en la candidata integrada
 
 El baño principal de la plantilla tiene cuatro lados en planta y diez tramos de muro, incluidos los anfitriones de puerta y ventana. El selector agrupa los tramos por lado y mantiene la identidad del muro y de su cara. La planta y la axonometría muestran la geometría disponible aunque la escala siga estimada. El inspector identifica la vista orientativa, mantiene las medidas sin confirmar y conserva los requisitos de medición para franjas, mediciones y precios. La opción de lista sigue disponible para caras que el visor no puede representar.
+
+La revisión visual posterior detectó que un perímetro parcialmente asociado, como el de un salón abierto o un pasillo, descartaba todo el contexto de paredes. La vista orientativa dibuja ahora los tramos rectos asociados y deja visibles los lados abiertos. Conserva los controles de medición y de huecos. Desde Revisar visita se puede volver al mismo tramo, estancia y orientación de Productos por zona. Desde el selector se puede volver a Material board.

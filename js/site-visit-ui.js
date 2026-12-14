@@ -64,7 +64,7 @@
     const bytes=new TextEncoder().encode(window.FloorPlanGuide.revision(window.FloorPlanApp.project));
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function open(mode='start',preferredRoom) {
+  function open(mode='start',preferredRoom,returnToBoard) {
     if(document.getElementById('siteVisitDialog'))return;
     const app=window.FloorPlanApp;
     const dialog=el(document.body,'dialog',null,'sv');
@@ -77,6 +77,7 @@
     notice.setAttribute('role','status');
     const foot=el(dialog,'div',null,'sv-foot');
     let key,rev,record,dirty=false,busy=false,creating=false;
+    let readProductView,productView,backToProducts;
     const urls=[];
     const link=blob=>{const url=URL.createObjectURL(blob);urls.push(url);return url;};
     const release=()=>{for(const url of urls.splice(0)) URL.revokeObjectURL(url);};
@@ -252,14 +253,23 @@
       })).id='svCsv';
       el(list,'small',t('CSV por estancia. Solo cotas comprobadas y vigentes. Sin notas ni archivos.','CSV by room. Current checked dimensions only. Excludes notes and files.'));
     }
-    function showProducts(id){
+    function showProducts(id,view){
       reset(t('Productos por zona','Products by zone'));summary();
-      notesUI.products(id);
-      button(foot,t('Revisar visita','Review visit'),review);
+      backToProducts=false;
+      readProductView=notesUI.products(id,view);
+      if(returnToBoard)button(foot,t('Volver a Material board','Back to Material board'),()=>{
+        const selected=readProductView?.();
+        dialog.addEventListener('close',()=>returnToBoard(selected?.roomId),{once:true});
+        leave();
+      });
+      button(foot,t('Revisar visita','Review visit'),()=>{
+        productView=readProductView?.();backToProducts=true;review();
+      });
     }
     dialog.addEventListener('rubik-products',e=>{if(!busy&&!dirty)run(async()=>{await notesUIFresh();showProducts(e.detail);});});
     function review() {
       reset(t('Revisar visita','Review visit'));summary();
+      if(backToProducts)button(foot,t('Volver a Productos por zona','Back to Products by zone'),()=>showProducts(productView?.roomId,productView));
       notesUI.list();
       const list=el(body,'section',null,'sv-card');
       list.hidden=!record.items.length;
@@ -597,10 +607,10 @@
       if(await store.has(key) && node.isConnected && key===identity())draw();
     }catch{ /* Survey entry remains available under Analyze. */ }
   }
-  function products(roomId){
+  function products(roomId,returnToBoard){
     const existing=document.getElementById('siteVisitDialog');
     if(existing)existing.dispatchEvent(new CustomEvent('rubik-products',{detail:roomId}));
-    else return open('products',roomId);
+    else return open('products',roomId,returnToBoard);
   }
   window.RubikSiteVisit={open,label,whenRecorded,products};
 })();

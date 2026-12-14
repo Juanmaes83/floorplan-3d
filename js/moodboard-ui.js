@@ -68,7 +68,7 @@
   if(window.RubikSiteVisit?.products){
    const products=btn(tx('Productos por zona · 3D','Products by zone · 3D','Products by zone · 3D'),row);
    products.id='mbZoneProducts';
-   products.onclick=()=>{dialog.close();window.RubikSiteVisit.products(options?.visitRoomId);};
+   products.onclick=()=>{dialog.close();window.RubikSiteVisit.products(options?.visitRoomId,roomId=>open({...options,visitRoomId:roomId}));};
   }
   const family=app.sculptAlternatives?.();
   if(family){
