@@ -636,3 +636,8 @@ La fuente exacta de #288 y sus ancestros están en remoto. OP-10 `eb0a7ee9`, E `
 5. Codex ejecuta el siguiente merge autorizado, comprueba postmerge y Production, reconcilia PR y documento. El propietario decide activación/preview y nuevos cortes. ChatGPT audita y señala bloqueos, no cambia repo ni actúa como segundo integrador.
 
 **Conclusión:** ya no estamos en una fase de acumular laboratorios. La prioridad es consolidar SMART, incorporar Blender y Simulator E/D/C/A, terminar OP-07, retomar B solo con autorización y llevar Studio/recursos privados/persistencia a sus consumidores efectivos. Las 98 mejoras y las 23 piedras están identificadas; ningún elemento cerrado se debe abandonar sin ruta de implementación, y ninguno incompleto debe presentarse como terminado. Construir sobre la misma plataforma, con evidencia, aceptación y protección de datos.
+
+
+## Actualización N5 — acabados procedurales con FastNoise Lite (laboratorio aislado, 13/12/2026)
+
+Rama `claude/ruido-procedural-lab`, base master `c2022843`. Laboratorio `labs/ruido-procedural/` con FastNoise Lite 1.1.1 (MIT, vendorizado con sha256): terrazo, granito, mármol con vetas y pizarra **sin costuras** (periodicidad por primitiva), con color, relieve y rugosidad, frente al acabado de hoy del catálogo. No cambia la aplicación. Medidas, técnica y límites en `docs/qa/ruido-procedural/README.md`. La integración en `js/surface-fidelity.mjs` / `SurfaceRenderer` es un corte posterior y necesita autorización del propietario.

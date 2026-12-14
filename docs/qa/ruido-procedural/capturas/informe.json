@@ -1,0 +1,133 @@
+{
+  "familias": {
+    "terrazzo": {
+      "catalogo": "surface-terrazzo-tiles",
+      "colorMedio": [
+        137,
+        109,
+        87
+      ],
+      "generacionMs": 314,
+      "px": 512,
+      "memoriaGPU_MB": 4,
+      "respuestaRelieve": {
+        "hoy": 0.2,
+        "receta": 0.91
+      },
+      "rugosidad": {
+        "hoyValorUnico": 0.92,
+        "recetaMedia": 0.371,
+        "recetaDesviacion": 0.118,
+        "recetaMin": 0.2,
+        "recetaMax": 0.459
+      },
+      "costura": {
+        "color": {
+          "salto": 1.2,
+          "rank": 0.785
+        },
+        "relieve": {
+          "salto": 1.28,
+          "rank": 0.949
+        }
+      }
+    },
+    "granite": {
+      "catalogo": "surface-granite-tile-02",
+      "colorMedio": [
+        98,
+        80,
+        66
+      ],
+      "generacionMs": 308,
+      "px": 512,
+      "memoriaGPU_MB": 4,
+      "respuestaRelieve": {
+        "hoy": 0,
+        "receta": 0.45
+      },
+      "rugosidad": {
+        "hoyValorUnico": 0.65,
+        "recetaMedia": 0.196,
+        "recetaDesviacion": 0.031,
+        "recetaMin": 0.18,
+        "recetaMax": 0.259
+      },
+      "costura": {
+        "color": {
+          "salto": 0.98,
+          "rank": 0.479
+        },
+        "relieve": {
+          "salto": 0.95,
+          "rank": 0.378
+        }
+      }
+    },
+    "marble": {
+      "catalogo": "surface-marble-tiles",
+      "colorMedio": [
+        140,
+        129,
+        113
+      ],
+      "generacionMs": 224,
+      "px": 512,
+      "memoriaGPU_MB": 4,
+      "respuestaRelieve": {
+        "hoy": 0,
+        "receta": 0.67
+      },
+      "rugosidad": {
+        "hoyValorUnico": 0.65,
+        "recetaMedia": 0.173,
+        "recetaDesviacion": 0.013,
+        "recetaMin": 0.169,
+        "recetaMax": 0.259
+      },
+      "costura": {
+        "color": {
+          "salto": 1.54,
+          "rank": 0.843
+        },
+        "relieve": {
+          "salto": 1.77,
+          "rank": 0.855
+        }
+      }
+    },
+    "slate": {
+      "catalogo": "surface-slate-floor",
+      "colorMedio": [
+        42,
+        30,
+        30
+      ],
+      "generacionMs": 253,
+      "px": 512,
+      "memoriaGPU_MB": 4,
+      "respuestaRelieve": {
+        "hoy": 0,
+        "receta": 1.78
+      },
+      "rugosidad": {
+        "hoyValorUnico": 0.65,
+        "recetaMedia": 0.616,
+        "recetaDesviacion": 0.045,
+        "recetaMin": 0.463,
+        "recetaMax": 0.761
+      },
+      "costura": {
+        "color": {
+          "salto": 1,
+          "rank": 0.532
+        },
+        "relieve": {
+          "salto": 0.93,
+          "rank": 0.164
+        }
+      }
+    }
+  },
+  "determinismo": "sha256 idéntico en Chromium y Node (4 recetas, 128 px)"
+}

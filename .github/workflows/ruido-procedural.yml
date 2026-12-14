@@ -1,0 +1,51 @@
+# Acabados procedurales (laboratorio AISLADO, labs/ruido-procedural). Recetas de terrazo, granito, mármol y pizarra con
+# FastNoise Lite 1.1.1 (MIT, vendorizado con licencia y sha256) frente al acabado de hoy del catálogo: costura, relieve,
+# rugosidad, memoria de GPU, determinismo Node/Chromium y móvil. No toca la aplicación.
+name: Ruido procedural (lab)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'labs/ruido-procedural/**'
+      - 'js/surface-fidelity.mjs'
+      - 'assets/materials/catalog.json'
+      - 'vendor/three/**'
+      - 'tests/ruido-procedural*'
+      - '.github/workflows/ruido-procedural.yml'
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ruido-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - name: Vendored engine matches its declared sha256
+        run: cd labs/ruido-procedural/vendor && sha256sum -c SHA256SUMS
+      - name: Recipes (unit)
+        run: node --test tests/ruido-procedural.test.mjs
+      - name: Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Recipes vs catalogue, seams, memory, mobile
+        env:
+          QA_SHOTS: qa-results/ruido-procedural
+        run: node --test --test-concurrency=1 tests/ruido-procedural.browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ruido-procedural-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            qa-results/ruido-procedural/*.png
+            qa-results/ruido-procedural/informe.json
+          if-no-files-found: ignore
