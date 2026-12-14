@@ -25,3 +25,5 @@ docs/qa/artifacts/f3-reconciliation*/** whitespace=cr-at-eol,-blank-at-eof
 vendor/** -text whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
 tests/fixtures/intake/*.pdf binary
 tests/fixtures/intake/*.dxf -text whitespace=-blank-at-eol
+# Preserve the authentic dossier bytes referenced by its integrity manifest.
+tests/fixtures/ux07-dossier-1.0.0/dossier.html text eol=lf
