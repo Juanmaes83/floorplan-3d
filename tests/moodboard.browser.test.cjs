@@ -329,3 +329,42 @@ test('B5 · create and open independent options from Material board '+viewport.w
  await p.waitForFunction(start=>FloorPlanApp.entryId===start,original.entry);
  assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),original.project);
 });
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test('B7 · outputs open from a bound revision and stop on edits '+viewport.width,async t=>{
+ const context=await browser.newContext({viewport,hasTouch:true});t.after(()=>context.close());
+ const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').tap();
+ await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ await p.evaluate(()=>FloorPlanMoodboardUI.open());
+ const panel=p.locator('.mb-alternatives');
+ await panel.locator(':scope > summary').tap();
+ await panel.getByRole('button',{name:'Crear opciones A, B y C'}).tap();
+ await panel.getByRole('button',{name:'Guardar estado actual'}).tap();
+ await panel.locator('.mb-revisions > div > details').first().waitFor();
+ await panel.getByRole('button',{name:'Opción A',exact:true}).tap();
+ await panel.locator(':scope > summary').tap();
+ await panel.getByLabel('Vista para las salidas').selectOption('rom_living');
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).tap();
+ const saved=panel.locator('.mb-revisions details').first();
+ await saved.locator(':scope > summary').tap();
+ await saved.getByRole('button',{name:'Abrir 360° de la estancia'}).tap();
+ await saved.locator('[data-room-comparison] select').first().waitFor();
+ assert.equal(await saved.locator('[data-room-comparison] select').first().inputValue(),'rom_living');
+ await saved.getByRole('button',{name:'Preparar película'}).tap();
+ await saved.getByText('La película usa el proyecto completo.',{exact:false}).waitFor();
+ await saved.getByRole('button',{name:'Antes y después en planta'}).tap();
+ const plans=panel.locator('.mb-compare-plans');
+ await plans.waitFor();
+ assert.equal(await plans.locator('svg').count(),2);
+ if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await saved.locator('.mb-revision-outputs').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b7-'+viewport.width+'.png')});}
+ await p.evaluate(()=>FloorPlanApp.applyOwnFurniture(project=>{project.objects.pop();return {ok:true,project};}));
+ await saved.getByRole('button',{name:'Preparar Render IA'}).tap();
+ await saved.getByText('La opción ha cambiado.',{exact:false}).waitFor();
+ assert.equal(await p.locator('#renderFlowOutput').count(),0);
+ await panel.getByLabel('Vista para las salidas').selectOption('');
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).tap();
+ await panel.locator('.mb-revisions > div > details').nth(1).waitFor();
+ await saved.locator(':scope > summary').tap();
+ await saved.getByRole('button',{name:'Preparar película'}).tap();
+ await p.locator('#peliculaEfectosDialog[open][data-state=choose]').waitFor();
+});

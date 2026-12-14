@@ -78,10 +78,12 @@
   const cursor=store.index('entryId').openKeyCursor(id);
   cursor.onsuccess=()=>{const item=cursor.result;if(item){store.delete(item.primaryKey);item.continue();}};
  });
- async function save(board,{isCurrent=()=>true}={}){
+ async function save(board,{isCurrent=()=>true,roomId=null}={}){
   const app=window.FloorPlanApp,visits=window.RubikSiteVisitStore,C=window.RubikSiteVisitCore;
-  const entryId=app.entryId,slot=app.sculptAlternatives()?.alternatives.find(a=>a.id===entryId)?.slot;
-  if(!slot||!(board instanceof ArrayBuffer)||!board.byteLength)throw Error('changed');
+  const entryId=app.entryId,family=app.sculptAlternatives();
+  const slot=family?.alternatives.find(a=>a.id===entryId)?.slot||(family?.alternatives.length&&family.original.id===entryId?'actual':null);
+  if(!slot||!(board instanceof ArrayBuffer)||!board.byteLength||
+    roomId!==null&&!app.project.rooms.some(room=>room.id===roomId))throw Error('changed');
   const project=JSON.stringify(app.project),scope=C.scope(entryId,app.project.id);
   const budget=window.FloorPlanBudgetUI?.savedSnapshot?.()||null;
   const budgetJson=JSON.stringify(budget);
@@ -113,7 +115,7 @@
   if(!visits.matches(visit,await visits.read(scope))||!keep())throw Error('changed');
   const record={
    id:crypto.randomUUID(),entryId,projectId:app.project.id,slot,at:new Date().toISOString(),revision,
-   project,board,budget,zoneData,catalogRefs,visit:packet?{bytes,code:packet.code,notes:(visit.notes||[]).length,items:visit.items.length}:null
+   project,board,budget,zoneData,catalogRefs,view:{roomId},visit:packet?{bytes,code:packet.code,notes:(visit.notes||[]).length,items:visit.items.length}:null
   };
   return transaction('readwrite',(store,done)=>{
    if(!keep())throw Error('changed');
