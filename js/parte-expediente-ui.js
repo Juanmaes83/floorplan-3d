@@ -29,9 +29,9 @@
  const KIND={estancia:['Estancia','Room'],partida:['Partida','Work item']};
  const DEC={pending:['Sin decidir','Not decided'],accepted:['Aceptada','Accepted'],discarded:['Descartada','Discarded']};
 
- function open({parte}={}){
+ function open({parte,entry=window.FloorPlanApp?.entryId||''}={}){
   if(!parte?.id)return null;if(dialog?.isConnected)dialog.remove();
-  const rooms=planRooms();let exp=X.withSuggestions(load(parte.id)||X.fromParte(parte,{rooms}),parte,{rooms});save(exp);
+  const rooms=planRooms();let exp=X.withSuggestions(load(parte.id)||X.fromParte(parte,{rooms,entryId:entry}),parte,{rooms});if(!exp.entryId&&entry)exp.entryId=String(entry);save(exp);
   dialog=el(document.body,'dialog',null,'sv parte-dialog exp-dialog');dialog.id='expedienteDialog';dialog.setAttribute('aria-labelledby','expTitle');
   const head=el(dialog,'header',null,'sv-head parte-head');const h=el(head,'h2',tx('Expediente','Case file'));h.id='expTitle';h.tabIndex=-1;
   button(head,tx('Cerrar','Close'),()=>dialog.close()).id='expClose';
@@ -93,9 +93,12 @@
     acc.setAttribute('aria-pressed',String(x.decision==='accepted'));
     const dis=button(row,x.decision==='discarded'?tx('Descartada','Discarded'):tx('Descartar','Discard'),()=>{const by=need();if(by!=null)tryDo(()=>X.decide(exp,x.id,x.decision==='discarded'?'pending':'discarded',{by}),tx('Propuesta descartada.','Proposal discarded.'));},'exp-discard');
     dis.setAttribute('aria-pressed',String(x.decision==='discarded'));
-    if(x.decision!=='discarded'&&x.measure.status!=='measured'){const ml=el(row,'label',null,'exp-mval');el(ml,'span',tx(`Medida real (${x.measure.unit==='m2'?'m²':'ud'})`,`Real measurement (${x.measure.unit==='m2'?'m²':'unit'})`));
+    // Pendiente → medida real; medida del plano → se puede corregir con la tomada en obra (pintar paredes no es la planta).
+    const fromPlan=x.measure.source==='plan';
+    if(x.decision!=='discarded'&&(x.measure.status!=='measured'||fromPlan)){const ml=el(row,'label',null,'exp-mval');const u=x.measure.unit==='m2'?'m²':tx('ud','unit');
+     el(ml,'span',fromPlan?tx(`Medida en obra (${u})`,`On-site measurement (${u})`):tx(`Medida real (${u})`,`Real measurement (${u})`));
      const mi=el(ml,'input');mi.type='text';mi.inputMode='decimal';mi.autocomplete='off';mi.dataset.id=x.id;
-     button(row,tx('Guardar medida','Save measurement'),()=>{const by=need();if(by!=null)tryDo(()=>X.setMeasure(exp,x.id,{value:mi.value,by}),tx('Medida real guardada con su fuente.','Real measurement saved with its source.'));},'exp-mset');}
+     button(row,fromPlan?tx('Usar medida en obra','Use on-site measurement'):tx('Guardar medida','Save measurement'),()=>{const by=need();if(by!=null)tryDo(()=>X.setMeasure(exp,x.id,{value:mi.value,by}),tx('Medida real guardada con su fuente.','Real measurement saved with its source.'));},'exp-mset');}
     else if(x.measure.source==='site')button(row,tx('Volver a pendiente','Back to pending'),()=>tryDo(()=>X.setMeasure(exp,x.id,{status:'pending'}),tx('Medida otra vez pendiente.','Measurement pending again.')),'sv-subtle exp-munset');}
    // 7.4 · Presupuesto con origen: solo lo aceptado, cada cantidad con su fuente o «pendiente». Sin importes inventados.
    const draft=X.budgetDraft(exp,L,display),bs=el(body,'section',null,'exp-budget');bs.id='expBudget';bs.setAttribute('aria-labelledby','expBudgetTitle');
@@ -104,7 +107,8 @@
    else{const meas=draft.filter(d=>d.status==='measured').length;
     const bsum=el(bs,'p',tx(`${meas} con medida real · ${draft.length-meas} pendiente${draft.length-meas===1?'':'s'} de medir`,`${meas} with a real measurement · ${draft.length-meas} still to measure`),'exp-budget-sum');bsum.id='expBudgetSum';bsum.dataset.ready=String(meas===draft.length);
     const bul=el(bs,'ul',null,'exp-budget-list');for(const d of draft){const li=el(bul,'li',null,'exp-bl');li.dataset.status=d.status;el(li,'strong',d.text);el(li,'span',d.measure,'exp-bl-m');el(li,'small',d.origin);}
-    el(bs,'p',tx('Los precios se ponen en Presupuestar, partida a partida. Esta lista dice de dónde sale cada cantidad.','Prices are set in Budget, item by item. This list says where each quantity comes from.'),'parte-lead');}
+    el(bs,'p',tx('Los precios se ponen en Presupuestar, partida a partida. Antes de añadirlas, revisas qué entra, qué cambia y qué se quita.','Prices are set in Budget, item by item. Before adding them, you review what goes in, what changes and what is removed.'),'parte-lead');
+    if(window.RubikExpedienteBudget?.openReview)button(bs,tx('Llevar a Presupuestar (con revisión)','Take to Budget (with review)'),()=>{dialog.close();window.RubikExpedienteBudget.openReview(parte.id);},'exp-to-budget').id='expToBudget';}
    // 7.5 · Validación del cliente sobre la versión exacta.
    const v=el(body,'section',null,'exp-validate');v.setAttribute('aria-labelledby','expValTitle');el(v,'h3',tx('Validación del cliente','Client validation')).id='expValTitle';
    const vs=X.validationState(exp,parte);

@@ -124,3 +124,44 @@ test('Corte 7.4 · cada cifra con su fuente: plano, medida en obra o pendiente; 
  const forged=E.normalize({...e,proposals:[{...e.proposals[1],measure:{status:'measured',value:9,unit:'ud',source:'magia'}}]});
  assert.equal(forged.proposals[0].measure.status,'pending');
 });
+
+// Llevar lo aceptado a Presupuestar, con revisión: las líneas entran por el borrador real (como «Mis catálogos»).
+test('Expediente → Presupuestar · líneas válidas para el borrador real, con fuente, sin precio y conservando el tuyo',()=>{
+ const D=require('../js/budget-draft-core.js'),B=require('../js/budget-core.js'),project=require('../js/reference-project.js');
+ const labels={title:'Presupuesto',floor:'Pavimento',skirting:'Rodapié',paint:'Pintura',newWalls:'Tabique nuevo',demolition:'Demolición',door:'Puerta',slidingDoor:'Corredera',window:'Ventana',tariff:'Tarifa',chapters:{floors:'Pavimentos',walls:'Paredes',partitions:'Tabiquería',carpentry:'Carpintería'}};
+ let e=E.fromParte(conEstancia,{rooms,entryId:'entry-1'});assert.equal(e.entryId,'entry-1');
+ e=E.decide(e,'partida-fontanero','accepted',{by:'Ana'});e=E.decide(e,'partida-albanil','discarded',{by:'Ana'});e=E.decide(e,'partida-pintor','accepted',{by:'Ana'});e=E.decide(e,'estancia-r-bano','accepted',{by:'Ana'});
+ const snap=E.budgetSnapshot(e);
+ assert.deepEqual(snap.map(l=>l.key),['exp:p1:partida-fontanero','exp:p1:partida-pintor'],'solo partidas aceptadas (ni descartadas ni estancias)');
+ const lines=snap.map(l=>E.budgetLine(l,'es'));
+ assert.deepEqual(lines[0].quantity,{value:null,unit:'unit',status:'unavailable',complete:false,source:{type:'manual',label:'Expediente · medida pendiente · parte de Ana · campo «oficios necesarios»'}});
+ assert.deepEqual(lines[1].quantity,{value:4.57,unit:'m2',status:'measured',complete:true,source:{type:'manual',label:'Expediente · medida real · fuente: plano (superficie de la estancia) · parte de Ana · campo «oficios necesarios»'}});
+ assert.equal(E.budgetLine(snap[1],'en').description,'Treat and paint with anti-damp paint');
+ const extra={extraLines:lines,extraChapters:[{id:E.BUDGET_CHAPTER,title:'Expediente del parte'}]};
+ let {budget}=D.draft(project,{labels,...extra});
+ const pin=budget.items.find(i=>i.id==='exp:p1:partida-pintor'),fon=budget.items.find(i=>i.id==='exp:p1:partida-fontanero');
+ assert.equal(pin.chapterId,'expediente');assert.equal(pin.unitPrice,null,'sin importes inventados');assert.equal(pin.review.status,'unreviewed');
+ const c=B.calculateBudget(budget);assert.ok(c.totals.unavailableQuantityItemIds.includes(fon.id),'la pendiente no suma: el total lo dice');
+ // Tu precio y tu revisión se conservan al reabrir mientras la cantidad no cambie.
+ budget.items=budget.items.map(i=>i.id===pin.id?B.markReviewed(B.setManualPrice(i,{unitPrice:12,label:'Precio propio'}),{reviewedAt:'2027-01-12T10:00:00.000Z'}):i);
+ const again=D.draft(project,{labels,previous:budget,...extra}).budget.items.find(i=>i.id===pin.id);assert.equal(again.unitPrice,12);assert.equal(again.review.status,'reviewed');
+ // Si la medida cambia (medida en obra), el precio se conserva y la revisión se retira.
+ const e2=E.setMeasure(e,'partida-pintor',{value:'6',by:'Pepe'});const l2=E.budgetSnapshot(e2).map(l=>E.budgetLine(l,'es'));
+ const r2=D.draft(project,{labels,previous:budget,extraLines:l2,extraChapters:extra.extraChapters});
+ assert.equal(r2.budget.items.find(i=>i.id===pin.id).unitPrice,12);assert.deepEqual(r2.reviewInvalidated,[pin.id]);
+});
+
+test('Expediente → Presupuestar · la revisión dice qué se añade, actualiza o quita; solo toca las líneas de ese parte',()=>{
+ let e=E.fromParte(conEstancia,{rooms});e=E.decide(e,'partida-fontanero','accepted',{by:'Ana'});e=E.decide(e,'partida-pintor','accepted',{by:'Ana'});
+ const first=E.budgetSnapshot(e);
+ assert.deepEqual(E.budgetDiff([],first,'p1'),{added:['exp:p1:partida-fontanero','exp:p1:partida-pintor'],updated:[],kept:[],removed:[]});
+ const other={...first[0],key:'exp:p9:partida-fontanero',parteId:'p9'};
+ let stored=E.budgetMerge([other],first,'p1');assert.equal(stored.length,3);
+ e=E.setMeasure(e,'partida-fontanero',{value:'1',by:'Luis'});e=E.decide(e,'partida-pintor','discarded',{by:'Ana'});
+ const next=E.budgetSnapshot(e);
+ assert.deepEqual(E.budgetDiff(stored,next,'p1'),{added:[],updated:['exp:p1:partida-fontanero'],kept:[],removed:['exp:p1:partida-pintor']});
+ stored=E.budgetMerge(stored,next,'p1');
+ assert.deepEqual(stored.map(l=>l.key),['exp:p9:partida-fontanero','exp:p1:partida-fontanero'],'las del otro parte siguen');
+ // Un almacén manipulado no cuela claves ni fuentes raras.
+ assert.equal(E.normSnap({key:'floor:mat_wood',text:['x']}),null);assert.equal(E.normSnap({key:'exp:p1:x',text:['x'],status:'measured',value:3,source:'magia',unit:'m2'}).status,'pending');
+});

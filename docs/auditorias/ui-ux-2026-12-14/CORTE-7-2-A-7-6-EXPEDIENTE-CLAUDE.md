@@ -78,8 +78,7 @@ Teclado en escritorio: tras repintar, el foco se queda en el botón pulsado. Toq
 Revisión: sin chino visible; una sola acción vino; botones enteros. El selector de fecha nativo muestra el formato del navegador (mm/dd/aaaa en el navegador de pruebas).
 
 ## Límites y siguiente paso
-- **Llevar lo aceptado a Presupuestar** queda como paso aparte, a mano. El modelo de presupuesto (`js/budget-core.js`) está versionado y validado, y meterle partidas desde fuera de su editor podría romper el proyecto madre.
-  - Propuesta: un botón en Presupuestar, «Traer partidas del expediente», que cree cada línea con `manualQuantity({value, unit, status, label})` y la fuente en la etiqueta, con revisión antes de guardar. Necesita el visto bueno de Juanma.
+- **Llevar lo aceptado a Presupuestar:** resuelto en el corte 7.4b, con revisión antes de guardar y con el visto bueno de Juanma. Ver `CORTE-7-4B-PRESUPUESTO-DESDE-EXPEDIENTE-CLAUDE.md`.
 - La superficie de la estancia es la de su planta. Para pintar paredes hay que medir en obra; la medida en obra sustituye a la del plano y dice quién la tomó.
 - Varios operarios a la vez: por archivo (decisión 1). Supabase, en una fase autorizada aparte.
 - Faltan pruebas en dispositivos físicos, como en 7.1.

@@ -256,7 +256,7 @@
    sendBtn.id='parteSend';sendBtn.disabled=!check.complete;
    if(!check.complete)sendBtn.setAttribute('aria-describedby','parteSendWhy'),el(body,'p',tx('«Enviar parte» se activa cuando no falta nada.','«Send report» turns on when nothing is missing.'),'parte-lead').id='parteSendWhy';
    // Corte 7.2 · del parte al expediente: cadena de oficios, semáforo, validación del cliente y calendario.
-   if(window.RubikParteExpedienteUI){const ex=button(body,tx('Expediente: quién sigue, validación y calendario','Case file: who is next, validation and calendar'),async()=>{await flush();const p={...parte};dialog.close();window.RubikParteExpedienteUI.open({parte:p});},'parte-exp-open');ex.id='parteExpediente';}
+   if(window.RubikParteExpedienteUI){const ex=button(body,tx('Expediente: quién sigue, validación y calendario','Case file: who is next, validation and calendar'),async()=>{await flush();const p={...parte};dialog.close();window.RubikParteExpedienteUI.open({parte:p,entry});},'parte-exp-open');ex.id='parteExpediente';}
    const fresh2=button(foot,tx('Nuevo parte','New report'),async()=>{await flush();parte=fresh();changed();go(1);},'sv-subtle');fresh2.id='parteNew';
   }
   paintNav();dialog.showModal();go(1);

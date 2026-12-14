@@ -141,3 +141,4 @@
 .exp-bl{display:grid;gap:2px;padding:8px 10px;border-radius:9px;background:#f7f8f8}
 .exp-bl-m{font-size:14px;font-weight:600}.exp-bl[data-status=measured] .exp-bl-m{color:#1e4d2e}.exp-bl[data-status=pending] .exp-bl-m{color:#7a4a00}
 .exp-bl small{color:var(--ink-muted);overflow-wrap:anywhere}
+.sv .exp-to-budget{justify-self:start;min-height:44px;border:1px solid #783B4B;color:#783B4B;background:#fff;font-weight:600}

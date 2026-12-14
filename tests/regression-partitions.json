@@ -209,9 +209,13 @@
   ],
   "expediente-parte": [
    "tests/auditoria-1214-expediente.browser.test.cjs"
+  ],
+  "expediente-presupuesto": [
+   "tests/auditoria-1214-expediente-presupuesto.browser.test.cjs"
   ]
  },
  "classification": {
+  "tests/auditoria-1214-expediente-presupuesto.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 7.4b: las partidas aceptadas del expediente llegan a Presupuestar con revisión previa (qué se añade, cambia o quita; nada se guarda hasta confirmar). Sin precio inventado, cantidad con su fuente o pendiente, el precio se conserva al cambiar la cantidad y se retira la revisión. ES/EN, escritorio con teclado y móvil táctil, sin recortes ni chino visible.",
   "tests/auditoria-1214-expediente.browser.test.cjs": "Auditoría UI-UX 14/12/2026, cortes 7.2, 7.5 y 7.6: expediente del parte. Cadena parte → oficios en orden → propuesta → presupuesto → validación → entrega, con semáforo (color, icono y texto), «le toca a» con quién terminó y cuándo, «hecho» exige quién, traspaso por archivo, validación «Conforme»/«Pido cambios» con nombre sobre la versión exacta, fechas, .ics y línea de tiempo. ES/EN, móvil (toque) y escritorio (teclado), sin chino visible.",
   "tests/auditoria-1214-marca.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 8: la marca se introduce una vez y firma todos los trabajos. La primera marca pasa a ser la predeterminada; un proyecto nuevo sale firmado sin tocar nada; un cambio de teléfono llega a la siguiente entrega; «Sin marca» explícito se respeta; «Usar en todos mis trabajos» cambia la predeterminada; gancho #welcomeBrandHook de la Home en sus dos estados. ES/EN, escritorio (teclado) y móvil (toque), sin chino visible.",
   "tests/auditoria-1214-parte.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 7.1 (EN CURSO): parte móvil de la primera visita en cinco pasos (dónde y qué, evidencias, formulario por perfil, vista previa, lista y envío). Captura en RUBIK con control de luz, vídeo de 30 a 60 s, audio con el grabador del corte 6, carrete, borrador que sobrevive a recargar y envío como HTML autónomo. ES/EN, escritorio y móvil, teclado, sin chino visible. Shard parte-movil.",

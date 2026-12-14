@@ -52,7 +52,10 @@
   const r=D.draft(app.project,{previous,tariff:read(TARIFF),name:local,
    labels:{...labels(),pdfChapter:tx('Mediciones de plano PDF','PDF plan measurements','PDF 图纸测量')},
    pdfQuantities:window.FloorPlanPdfMeasurementUI?.budgetQuantities(app.project)||[],
-   ...(catalog?{extraLines:catalog.lines,extraChapters:catalog.chapters}:{})});return {...r,savedBefore:!!previous,catalog,catalogError};}
+   // Auditoría 14/12 · corte 7.4b: partidas aceptadas del expediente del parte, llevadas con revisión (mismo canal que CAT-04).
+   ...extras(catalog)});return {...r,savedBefore:!!previous,catalog,catalogError};}
+ function extras(catalog){let exp={lines:[],chapters:[]};try{exp=window.RubikExpedienteBudget?.extra?.(app.project.id)||exp;}catch(e){console.warn('[Presupuesto] expediente:',e?.message||e);}
+  if(!catalog&&!exp.lines.length)return {};return {extraLines:[...(catalog?.lines||[]),...exp.lines],extraChapters:[...(catalog?.chapters||[]),...exp.chapters]};}
  // CON-02: names of the OTHER local projects (single projects or building levels) stored with the open project's id. Read-only.
  function sharedWith(){try{const lib=JSON.parse(app.storage.getItem('rubik-sota-project-library-v1')),pid=app.project.id,me=app.entryId;
   return (lib?.entries||[]).filter(e=>e.id!==me&&(e.kind==='building'?(e.building?.levels||[]).some(l=>l.project?.id===pid):e.project?.id===pid)).map(e=>local(String(e.name||'')).slice(0,60));}catch{return [];}}
@@ -74,7 +77,7 @@
  function setItem(id,fn){requireSafeIdentity();const i=state.budget.items.findIndex(x=>x.id===id);const next={...state.budget,items:state.budget.items.slice()};next.items[i]=fn(next.items[i]);state.budget=B.validateBudget(next);save();}
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog budget-dialog');dialog.id='budgetDialog';dialog.setAttribute('aria-labelledby','budgetTitle');
  dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
- function open(){returnFocus=document.activeElement;pendingImport=null;state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();}
+ function open(){returnFocus=document.activeElement;pendingImport=null;window.RubikExpedienteBudget?.close?.();state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();}
  function draw(focusId=null){
   const c=B.calculateBudget(state.budget),st=STATUS(),u=UNIT(),lines=new Map(c.lines.map(l=>[l.id,l])),scroll=dialog.scrollTop;dialog.replaceChildren();
   const head=el('div',undefined,dialog,'ai-render-head');const h=el('h2',tx('Presupuesto','Budget','预算'),head);h.id='budgetTitle';h.tabIndex=-1;
@@ -99,6 +102,7 @@
     if(it.priceReference&&it.priceSource?.type!=='provider-reference')el('small',`${tx('Ref.','Ref.','参考')} ${it.priceReference.code||''}: ${eur(it.priceReference.unitPrice)}/${u[it.priceReference.unit]} · ${it.priceReference.source.label}`,th,'budget-source budget-ref');
     if(base&&X&&Bridge){const rb=btn(openRef===it.id?tx('Cerrar búsqueda','Close search','关闭'):tx('Buscar referencia','Find reference','查找参考'),th,'btn budget-small');rb.dataset.field='ref';rb.onclick=()=>{openRef=openRef===it.id?null:it.id;draw(`${it.id}|${openRef?'refq':'ref'}`);};}
     const quantity=el('td',`${num(it.quantity.value)} ${u[it.quantity.unit]} · ${st[it.quantity.status]}${it.quantity.complete?'':' ⚠'}`,tr,'is-num');quantity.dataset.label=tx('Cantidad','Quantity','数量');
+    try{window.RubikExpedienteBudget?.decorateQuantity?.(quantity,it);}catch{}
     if(it.quantity.source?.pdf){const source=btn(tx('Ver medición de origen','View source measurement','查看测量来源'),quantity);
      source.dataset.pdfBudgetOrigin=it.id;source.onclick=()=>{dialog.close();window.FloorPlanPdfMeasurementUI?.open(it.id,open);};
      const pdf=window.FloorPlanPdfMeasurements;
@@ -159,6 +163,8 @@
   const imp=btn(tx('Importar presupuesto (JSON)…','Import budget (JSON)…','导入预算 (JSON)…'),row);imp.id='budgetImport';const impFile=el('input',undefined,row);impFile.type='file';impFile.id='budgetImportFile';impFile.accept='.json,application/json';impFile.hidden=true;
   imp.onclick=()=>impFile.click();impFile.onchange=()=>{const f=impFile.files[0];impFile.value='';if(f)importFile(f);};
   if(state.catalogError)imp.disabled=true;
+  try{window.RubikExpedienteBudget?.mount?.({row,dialog,canSave:()=>!identityUnsafe()&&!state.catalogError,say,
+   reload:f=>{state=load();if(!state.catalogError&&!identityUnsafe())save();draw(f);}});}catch(e){console.warn('[Presupuesto] expediente:',e?.message||e);}
   if(pendingImport)importPreview();
   if(X){const bc=btn(tx('Descargar presupuesto (BC3)','Download budget (BC3)','下载预算 (BC3)'),row);bc.id='budgetBc3Export';bc.onclick=()=>{try{const out=X.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}.bc3`);say(tx(`BC3 generado: ${out.check.concepts.length} conceptos. Las partidas sin precio van sin precio.`,`BC3 generated: ${out.check.concepts.length} concepts.`,'BC3 已生成。'));}catch(e){say(e.message);}};}
   const status=el('p','',dialog,'ai-render-status');status.id='budgetStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');

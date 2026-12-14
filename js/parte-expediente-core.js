@@ -34,19 +34,19 @@
 
  function step(kind,owner,extra={}){return {id:extra.id||kind,kind,owner,state:'todo',by:'',at:null,date:null,note:'',...extra};}
  // Crea el expediente a partir de un parte. Los oficios salen del campo «oficios» en el orden marcado.
- function fromParte(parte,{id,now=new Date().toISOString(),title,rooms=[]}={}){
+ function fromParte(parte,{id,now=new Date().toISOString(),title,rooms=[],entryId=''}={}){
   const p=parte||{},trades=Array.isArray(p.fields?.oficios)?p.fields.oficios.filter(t=>ROLES[t]):[];
   const sent=!!p.sentAt;
   const steps=[step('parte','profesional',{state:sent?'done':'doing',by:clean(p.author,LIMITS.who),at:sent?p.sentAt:null})];
   for(const t of trades)steps.push(step('oficio',t,{id:'oficio-'+t}));
   steps.push(step('propuesta','profesional'),step('presupuesto','profesional'),step('validacion','cliente'),step('entrega','profesional'));
-  return normalize({id:id||('exp-'+(p.id||now)),title:clean(title||p.what||'',LIMITS.title),parteId:p.id||'',parteVersion:parteVersion(p),createdAt:now,updatedAt:now,steps,validation:null,proposals:suggest(p,{rooms})});
+  return normalize({id:id||('exp-'+(p.id||now)),entryId,title:clean(title||p.what||'',LIMITS.title),parteId:p.id||'',parteVersion:parteVersion(p),createdAt:now,updatedAt:now,steps,validation:null,proposals:suggest(p,{rooms})});
  }
  function normalize(input){
   const e=input||{},steps=(Array.isArray(e.steps)?e.steps:[]).slice(0,LIMITS.steps).map(s=>({id:clean(s.id,40)||clean(s.kind,20),kind:FIXED[s.kind]||s.kind==='oficio'?s.kind:'oficio',
    owner:clean(s.owner,LIMITS.who)||'profesional',state:STATES.includes(s.state)?s.state:'todo',by:clean(s.by,LIMITS.who),at:isStamp(s.at)?s.at:null,date:isDate(s.date)?s.date:null,note:clean(s.note,LIMITS.note)}));
   const v=e.validation;
-  return {id:clean(e.id,80),title:clean(e.title,LIMITS.title),parteId:clean(e.parteId,80),parteVersion:clean(e.parteVersion,16),createdAt:isStamp(e.createdAt)?e.createdAt:null,updatedAt:isStamp(e.updatedAt)?e.updatedAt:null,
+  return {id:clean(e.id,80),title:clean(e.title,LIMITS.title),parteId:clean(e.parteId,80),entryId:clean(e.entryId,120),parteVersion:clean(e.parteVersion,16),createdAt:isStamp(e.createdAt)?e.createdAt:null,updatedAt:isStamp(e.updatedAt)?e.updatedAt:null,
    steps,validation:v&&clean(v.name,LIMITS.who)&&isStamp(v.at)?{name:clean(v.name,LIMITS.who),at:v.at,version:clean(v.version,16),verdict:v.verdict==='changes'?'changes':'conforme',note:clean(v.note,LIMITS.note)}:null,
    proposals:(Array.isArray(e.proposals)?e.proposals:[]).slice(0,LIMITS.proposals).map(normProposal).filter(Boolean)};
  }
@@ -158,6 +158,29 @@
  // 7.4 · Borrador de «presupuesto con origen»: solo lo aceptado; cantidades con fuente o pendientes. Sin importes.
  function budgetDraft(exp,lang='es',display){return normalize(exp).proposals.filter(x=>x.decision==='accepted'&&x.kind==='partida')
   .map(x=>({id:x.id,text:proposalLabel(x,lang,display),unit:unit(x.measure.unit,lang),value:x.measure.value,status:x.measure.status,source:x.measure.source,measure:measureText(x,lang),origin:originText(x,lang)}));}
- return Object.freeze({FORMAT,VERSION,STATES,SEM,ROLES,LIMITS,DECISIONS,TRADE_WORK,role,label,fingerprint,parteVersion,fromParte,normalize,mark,setDate,setOwner,turn,counts,validate,validationState,toFile,fromFile,ics,timeline,
+ // Llevar a Presupuestar (con revisión): instantánea neutra de idioma de las partidas ACEPTADAS y su conversión a líneas
+ // del borrador de presupuesto (misma forma que las de «Mis catálogos»: key, chapter, description, quantity, waste).
+ // Cantidad medida → «measured» con su fuente en la etiqueta; pendiente → «unavailable», sin importe hasta medirla.
+ const BUDGET_CHAPTER='expediente',BUDGET_UNIT={m2:'m2',ud:'unit'};
+ function budgetSnapshot(exp,{display}={}){const e=normalize(exp);if(!e.parteId)return [];
+  return e.proposals.filter(x=>x.kind==='partida'&&x.decision==='accepted').map(x=>({key:`exp:${e.parteId}:${x.id}`,parteId:e.parteId,proposalId:x.id,
+   text:[proposalLabel(x,'es',display),proposalLabel(x,'en',display)],unit:x.measure.unit,value:x.measure.status==='measured'?x.measure.value:null,
+   status:x.measure.status,source:x.measure.source,by:x.measure.by,originBy:x.origin.by,field:x.origin.field}));}
+ function normSnap(l){if(!l||typeof l.key!=='string'||!/^exp:[^:]{1,80}:[^:]{1,60}$/.test(l.key))return null;const t=Array.isArray(l.text)?l.text:[];const text=[clean(t[0],LIMITS.text),clean(t[1]||t[0],LIMITS.text)];if(!text[0])return null;
+  const m=normMeasure({unit:l.unit,status:l.status,value:l.value,source:l.source,by:l.by},l.unit);
+  return {key:l.key,parteId:clean(l.parteId,80),proposalId:clean(l.proposalId,60),text,unit:m.unit,value:m.value,status:m.status,source:m.source,by:m.by,originBy:clean(l.originBy,LIMITS.who),field:clean(l.field,40)};}
+ function budgetLine(l,lang='es'){const n=normSnap(l);if(!n)return null;const en=lang==='en',x={measure:{unit:n.unit,status:n.status,value:n.value,source:n.source,by:n.by},origin:{field:n.field,by:n.originBy}};
+  const label=(en?'Case file · ':'Expediente · ')+(n.status==='measured'?measureText(x,lang).replace(/^[^·]*·\s*/,''):(en?'measurement pending':'medida pendiente'))+' · '+originText(x,lang).replace(/^(Origen|Source): /,'');
+  const quantity=n.status==='measured'?{value:n.value,unit:BUDGET_UNIT[n.unit],status:'measured',complete:true,source:{type:'manual',label}}
+   :{value:null,unit:BUDGET_UNIT[n.unit],status:'unavailable',complete:false,source:{type:'manual',label}};
+  return {key:n.key,chapter:BUDGET_CHAPTER,description:n.text[en?1:0],quantity,waste:0};}
+ // Qué cambiaría al llevar `next` (instantánea elegida) sobre lo que ya hay de ESE parte en el presupuesto (`current`).
+ function budgetDiff(current,next,parteId){const cur=(current||[]).map(normSnap).filter(Boolean).filter(l=>l.parteId===parteId),nx=(next||[]).map(normSnap).filter(Boolean),old=new Map(cur.map(l=>[l.key,l]));
+  const same=(a,b)=>a.value===b.value&&a.unit===b.unit&&a.status===b.status&&a.source===b.source&&a.text[0]===b.text[0];
+  return {added:nx.filter(l=>!old.has(l.key)).map(l=>l.key),updated:nx.filter(l=>old.has(l.key)&&!same(old.get(l.key),l)).map(l=>l.key),
+   kept:nx.filter(l=>old.has(l.key)&&same(old.get(l.key),l)).map(l=>l.key),removed:cur.filter(l=>!nx.some(n=>n.key===l.key)).map(l=>l.key)};}
+ // Sustituye las líneas de ESE parte por las elegidas; las de otros partes no se tocan.
+ function budgetMerge(current,next,parteId){return [...(current||[]).map(normSnap).filter(Boolean).filter(l=>l.parteId!==parteId),...(next||[]).map(normSnap).filter(Boolean).filter(l=>l.parteId===parteId)];}
+ return Object.freeze({FORMAT,VERSION,STATES,SEM,ROLES,LIMITS,DECISIONS,TRADE_WORK,BUDGET_CHAPTER,budgetSnapshot,budgetLine,budgetDiff,budgetMerge,normSnap,role,label,fingerprint,parteVersion,fromParte,normalize,mark,setDate,setOwner,turn,counts,validate,validationState,toFile,fromFile,ics,timeline,
   suggest,withSuggestions,decide,setMeasure,proposalCounts,proposalLabel,originText,measureText,budgetDraft});
 });
