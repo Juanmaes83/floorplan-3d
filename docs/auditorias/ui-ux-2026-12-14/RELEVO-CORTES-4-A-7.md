@@ -53,3 +53,19 @@ Dependencias locales: playwright 1.62 en `NODE_PATH`, Chromium; en la nube, `/op
 - Solo `gh api` REST (sin GraphQL).
 - Cada corte se publica con SHA, árbol, capturas y tabla 1–12.
 - Decisiones abiertas para Juanma: en `CORTE-2…` y `CORTE-3…`.
+
+## Primer resultado de pruebas sobre b08cbe96
+professional-workspace + bpdp-routes + entregar-accesos: 22 pasan, 2 fallan, los dos de `tests/bpdp-routes.browser.test.cjs`:
+- «Home y Entregar · dos demos, dos visores y cuatro salidas del catálogo real»
+- «Entregar · edificio de dos plantas con escalera y cierre reversible»
+
+Primera tarea: ejecutar ese archivo solo, leer el AssertionError y ajustarlo al índice por tareas. Probable causa: el orden o la agrupación de las fichas, por ejemplo S1 ahora en `documentation` y P7/D5 en `final`.
+
+## Sonda ruta a ruta sobre b08cbe96 (Chromium local, 1440×900)
+- Modo ejemplo: 32 rutas. Modo vacío: 31 rutas.
+- Ninguna produjo errores de página ni excepciones al pulsar.
+- Dos rutas no muestran un resultado que la sonda detecte (ni diálogo, ni descarga, ni aviso, ni estado, ni cambio de área):
+  - `images` (P2)
+  - `studio-profile`
+- Revisarlas a mano. Puede que abran un panel lateral que la sonda no reconoce, o puede faltar una respuesta visible.
+- Los registros JSONL no se suben: contienen textos internos con caracteres CJK.
