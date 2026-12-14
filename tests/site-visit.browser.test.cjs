@@ -787,8 +787,23 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  await evidence.getByLabel('Emisor de la oferta').fill('Proveedor sintético QA');
  await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
  assert.match(await evidence.getByRole('status').innerText(),/emisor, documento y fecha/);
- await evidence.getByLabel('Documento de oferta').fill('OF-QA-001');
- await evidence.getByLabel('Fecha de emisión').fill('2026-12-13');
+ const csvImport=evidence.locator('.sv-offer-import');
+ await csvImport.locator(':scope > summary').tap();
+ await csvImport.locator('input[type=file]').setInputFiles({
+  name:'oferta-qa.csv',mimeType:'text/csv',
+  buffer:Buffer.from('campo;valor\nofferRef;OF-QA-001\nissued;2026-12-13\nexpires;2026-12-13\namount;19,99')
+ });
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).waitFor();
+ assert.equal(await evidence.getByLabel('Documento de oferta',{exact:true}).inputValue(),'');
+ assert.equal(await csvImport.locator('input:checked').count(),0);
+ for(const id of ['Documento de oferta','Fecha de emisión','Válida hasta']){
+  await csvImport.locator('label').filter({hasText:id+' ·'}).locator('input[type=checkbox]').check();
+ }
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).scrollIntoViewIfNeeded();
+ await shot(p,'32-b4-csv');
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).tap();
+ assert.equal(await evidence.getByLabel('Importe según oferta',{exact:true}).inputValue(),'');
+ await csvImport.locator(':scope > summary').tap();
  const upload=evidence.getByLabel('PDF de la oferta');
  await upload.setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('QA inválido')});
  await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();

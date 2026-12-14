@@ -181,3 +181,12 @@ test('B2 · a terrace finish reference only belongs to the selected note and exc
   assert.throws(()=>C.linkProduct(r,'panel',{...ref,...fields},'v1'),/invalid/);
  assert.deepEqual(C.linkProduct(linked,'panel',null,'v1').notes,r.notes);
 });
+
+test('B4 quote CSV retains documented text and rejects ambiguous rows',()=>{
+ assert.deepEqual(C.offerRows('\uFEFFcampo;valor\r\nissuer;\r\namount;"19,99"\r\nscope;"Retirada; sin transporte"'),[
+  {id:'amount',value:'19,99'},{id:'scope',value:'Retirada; sin transporte'}
+ ]);
+ for(const body of ['issued;2026-02-31','amount;1\namount;2','unknown;importe','scope;"sin cierre','amount;']){
+  assert.throws(()=>C.offerRows('campo;valor\n'+body),/invalid/);
+ }
+});

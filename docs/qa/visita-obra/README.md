@@ -311,3 +311,9 @@ Pruebas con datos sintéticos, dos casos en cada uno de Chromium, Firefox y WebK
 [Escritorio](b4-pdf-pc.png) · [Móvil](b4-pdf-movil.png). La ficha y la oferta admiten un PDF por documento, hasta 10 MB por archivo. El formulario comprueba el tipo y la cabecera. Los originales y sus metadatos se guardan juntos en el archivo privado de la visita, con la variante de catálogo correspondiente. Al reabrir la ficha aparece la descarga. La copia cifrada permite recuperar los PDF y el informe público usual sigue utilizando sus campos explícitos.
 
 QA con PDF sintético. Se rechazó un archivo con tipo PDF y cabecera inválida, se reabrió el original y se verificó SHA-256 tras restaurar la copia cifrada. Dos casos en Chromium, Firefox y WebKit. Núcleo de visita 13/13. Pendientes importación asistida y uso de vigencia en B4.
+
+### B4 · sugerencias de CSV y vigencia
+
+[Escritorio](b4-csv-pc.png) · [Móvil](b4-csv-movil.png). «Revisar datos de un CSV» ofrece una plantilla de dos columnas. Se carga localmente y cada campo llega desmarcado. «Copiar filas seleccionadas» solo completa el formulario. Guardar evidencia requiere otra acción. Se rechazan cabeceras desconocidas, campos repetidos y fechas imposibles. El importe conserva el texto de origen. Se muestra la vigencia según la fecha registrada, o que falta documentarla.
+
+Dos recorridos en cada uno de Chromium, Firefox y WebKit. En el caso sintético se copiaran documento y fechas dejando el importe sin seleccionar. Núcleo 14/14. El PDF se conserva como evidencia y la hoja de cálculo se puede usar mediante exportación a la plantilla CSV. Sigue pendiente extraer propuestas directamente de PDF o XLSX.

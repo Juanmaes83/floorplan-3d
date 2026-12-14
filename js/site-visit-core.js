@@ -133,6 +133,32 @@
     else next.catalogRef={...ref};
     return read({...record,sequence:record.sequence+1,notes:record.notes.map(n=>n===note?next:n)},record.key);
   }
+  // Two-column capture template. Keep the source text and let the reviewer choose each field.
+  const offerFields=['issuer','offerRef','issued','expires','quantity','unit','amount','currency','taxes','discounts','scope'];
+  function offerRows(text){
+    check(typeof text==='string'&&text.length<=8192,'invalid');
+    const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+    const header=lines.shift();
+    const separator=header==='campo;valor'?';':header==='campo,valor'?',':null;
+    check(separator&&lines.length>0&&lines.length<=offerFields.length,'invalid');
+    const linePattern=separator===';'?/^([A-Za-z]+);(?:"((?:[^"]|"")*)"|([^";]*))$/:/^([A-Za-z]+),(?:"((?:[^"]|"")*)"|([^",]*))$/;
+    const seen=new Set();
+    const rows=lines.flatMap(line=>{
+      const match=line.match(linePattern);
+      check(match&&offerFields.includes(match[1])&&!seen.has(match[1]),'invalid');
+      const id=match[1],value=(match[2]===undefined?match[3]:match[2].replace(/""/g,'"')).trim();
+      seen.add(id);
+      if(!value)return [];
+      check(value.length<=240&&!/[\x00-\x1F\x7F]/.test(value),'invalid');
+      if(['issued','expires'].includes(id)){
+        const date=new Date(value+'T00:00:00Z');
+        check(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value,'invalid');
+      }
+      return [{id,value}];
+    });
+    check(rows.length>0,'invalid');
+    return rows;
+  }
   function saveCommercial(record,id,ref,values,files,revision){
     const note=record.notes?.find(n=>n.id===id);
     check(note?.revision===revision&&note.catalogRef&&Object.keys(ref).every(k=>note.catalogRef[k]===ref[k]),'changed');
@@ -179,5 +205,5 @@
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct, saveCommercial};
+  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct, saveCommercial, offerRows};
 });

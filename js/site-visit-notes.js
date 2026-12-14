@@ -687,10 +687,55 @@ window.RubikVisitNotes=function({
     field(offer,'discounts',t('Descuentos según oferta','Discounts on quote'));
     field(offer,'scope',t('Alcance de la oferta','Quote scope'));
     pdf(offer,'offerPdf',t('PDF de la oferta','Quote PDF'));
+    const importBox=el(box,'details',null,'sv-offer-import');
+    el(importBox,'summary',t('Revisar datos de un CSV','Review CSV data'));
+    el(importBox,'p',t('Usa un CSV de dos columnas con la cabecera campo;valor. Revisa cada fila antes de copiarla al formulario.','Use a two-column CSV with the header campo;valor. Review each row before copying it into the form.'));
+    const template=el(importBox,'a',t('Descargar plantilla vacía','Download empty template'));
+    template.download='oferta-plantilla.csv';
+    template.href=link(new Blob([['campo;valor','issuer;','offerRef;','issued;','expires;','quantity;','unit;','amount;','currency;','taxes;','discounts;','scope;'].join('\r\n')],{type:'text/csv'}));
+    const csv=el(el(importBox,'label',t('Archivo CSV de oferta','Quote CSV file'),'sv-field'),'input');
+    csv.type='file';csv.accept='.csv,text/csv';
+    const suggestions=el(importBox,'div');
+    const importStatus=el(importBox,'small');importStatus.setAttribute('role','status');
+    let importToken=0;
+    csv.onchange=async()=>{
+      const token=++importToken;
+      suggestions.replaceChildren();importStatus.textContent='';
+      const file=csv.files[0];if(!file)return;
+      try{
+        if(file.size>8192)throw Error('capacity');
+        const rows=window.RubikSiteVisitCore.offerRows(await file.text());
+        if(token!==importToken||!box.isConnected)return;
+        const offered=rows.map(({id,value})=>{
+          const row=el(suggestions,'label',null,'sv-row');
+          const mark=el(row,'input');mark.type='checkbox';
+          el(row,'span',fields[id].getAttribute('aria-label')+' · '+display(value));
+          return {id,value,mark};
+        });
+        button(suggestions,t('Copiar filas seleccionadas','Copy selected rows'),()=>{
+          const selected=offered.filter(r=>r.mark.checked);
+          for(const row of selected)fields[row.id].value=row.value;
+          importStatus.textContent=selected.length?t('Filas copiadas. Revisa y guarda la evidencia.','Rows copied. Review and save the evidence.'):t('Selecciona al menos una fila.','Select at least one row.');
+        });
+      }catch{
+        if(token===importToken)importStatus.textContent=t('CSV inválido. Comprueba el formato de la plantilla y las fechas.','Invalid CSV. Check the template format and dates.');
+      }
+    };
     const replaces=Boolean(privateRecord&&!matches);
     if(replaces)el(box,'p',t('Esta nota conserva evidencia de otra variante. Al reemplazarla se retirarán los PDF anteriores de la nota.','This note holds evidence for another variant. Replacing it removes the prior PDFs from this note.'));
     const status=el(box,'p');status.setAttribute('role','status');
-    if(Object.values(record).some(Boolean))status.textContent=t('Evidencia local registrada','Local evidence recorded');
+    const showSaved=values=>{
+      const today=new Date();
+      const date=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      let message=t('Evidencia local registrada','Local evidence recorded');
+      if(values.offerRef){
+        if(!values.expires)message+=' · '+t('Vigencia sin documentar','Validity unspecified');
+        else if(values.expires<date)message+=' · '+t('Oferta vencida según fecha registrada','Quote expired according to recorded date');
+        else message+=' · '+t('Válida hasta','Valid through')+' '+values.expires;
+      }
+      status.textContent=message;
+    };
+    if(Object.values(record).some(Boolean))showSaved(record);
     button(box,replaces?t('Reemplazar evidencia anterior','Replace prior evidence'):t('Guardar evidencia comercial','Save commercial evidence'),async e=>{
       const values=Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value.trim()]));
       if(values.manufacturerUrl){
@@ -725,7 +770,7 @@ window.RubikVisitNotes=function({
         await saveCommercial(n.id,ref,values,files,e);
         Object.assign(storedFiles,files);
         try{localStorage.removeItem(key);}catch{}
-        status.textContent=t('Evidencia local registrada','Local evidence recorded');
+        showSaved(values);
       }catch{status.textContent=t('No se pudo guardar la evidencia.','Could not save evidence.');}
     });
   }
