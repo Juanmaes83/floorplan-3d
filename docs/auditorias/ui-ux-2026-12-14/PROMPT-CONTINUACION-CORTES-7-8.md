@@ -58,3 +58,18 @@ Soy Juanma, propietario de RUBIK SOTA. Responde siempre en español.
 
 **Idioma visible:** nunca texto en chino en ES/EN; los nombres visibles pasan por `nm()` / `FloorPlanDisplayName`.
 ---
+
+## Estado al 14/12/2026 (tras `1291c5f2e6dd7b631aaa30f54bc9c22a3ebc9f0f`)
+
+- **7.1 cerrado**: `CORTE-7-1-PARTE-MOVIL-CLAUDE.md`.
+- **8 cerrado**: `CORTE-8-MARCA-PREDETERMINADA-CLAUDE.md`. project-first, al día con el corte 4: 5/5.
+- **7.2 a 7.6 en candidata**: `CORTE-7-2-A-7-6-EXPEDIENTE-CLAUDE.md`.
+  - Archivos: `js/parte-expediente-core.js` y `js/parte-expediente-ui.js`.
+  - Pruebas: `tests/parte-expediente-core.test.cjs` y `tests/auditoria-1214-expediente.browser.test.cjs` (shard `expediente-parte`).
+- Comentario en #378: https://github.com/Juanmaes83/floorplan-3d/pull/378#issuecomment-7709182399
+- Pendiente con Juanma:
+  - llevar las partidas aceptadas del expediente a Presupuestar (propuesta en el informe de 7.2–7.6);
+  - el contenido de los 6 formularios;
+  - el texto del gancho de marca.
+- Pendiente de dispositivos: iPhone/Safari y Android/Chrome físicos (cámara, micrófono, umbral de luz).
+- No tocar `js/expediente-core.js` (`FloorPlanExpediente`): es la persistencia F0.2, distinta del expediente del parte.
