@@ -803,6 +803,27 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  await shot(p,'32-b4-csv');
  await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).tap();
  assert.equal(await evidence.getByLabel('Importe según oferta',{exact:true}).inputValue(),'');
+ const xlsx=await p.evaluate(async()=>{
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const entries=new Map([
+   ['xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Oferta" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+   ['xl/_rels/workbook.xml.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+   ['xl/worksheets/sheet1.xml','<worksheet xmlns="'+ns+'"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>campo</t></is></c><c r="B1" t="inlineStr"><is><t>valor</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>scope</t></is></c><c r="B2" t="inlineStr"><is><t>Solo suministro QA</t></is></c></row></sheetData></worksheet>']
+  ]);
+  const blob=FloorPlanPackage.zip(new Map([...entries].map(([key,value])=>[key,new TextEncoder().encode(value)])),{check:n=>n});
+  return Array.from(new Uint8Array(await blob.arrayBuffer()));
+ });
+ await csvImport.locator('input[type=file]').setInputFiles({
+  name:'oferta-qa.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(xlsx)
+ });
+ const scopeSuggestion=csvImport.getByRole('checkbox',{name:'Alcance de la oferta · Solo suministro QA'});
+ await scopeSuggestion.waitFor();
+ assert.equal(await evidence.getByLabel('Alcance de la oferta',{exact:true}).inputValue(),'');
+ await scopeSuggestion.check();
+ await shot(p,'34-b4-xlsx');
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).tap();
+ assert.equal(await evidence.getByLabel('Alcance de la oferta',{exact:true}).inputValue(),'Solo suministro QA');
  await csvImport.locator(':scope > summary').tap();
  const upload=evidence.getByLabel('PDF de la oferta');
  await upload.setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('QA inválido')});

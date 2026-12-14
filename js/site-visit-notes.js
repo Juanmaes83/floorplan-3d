@@ -688,18 +688,62 @@ window.RubikVisitNotes=function({
     field(offer,'scope',t('Alcance de la oferta','Quote scope'));
     pdf(offer,'offerPdf',t('PDF de la oferta','Quote PDF'));
     const importBox=el(box,'details',null,'sv-offer-import');
-    el(importBox,'summary',t('Revisar datos de CSV o PDF','Review CSV or PDF data'));
-    el(importBox,'p',t('Usa un CSV de dos columnas con la cabecera campo;valor. Revisa cada fila antes de copiarla al formulario.','Use a two-column CSV with the header campo;valor. Review each row before copying it into the form.'));
+    el(importBox,'summary',t('Revisar datos de CSV, Excel o PDF','Review CSV, Excel or PDF data'));
+    el(importBox,'p',t('Usa la plantilla de dos columnas en CSV o ábrela en Excel y guárdala como XLSX de una sola hoja. Escribe las fechas como texto AAAA-MM-DD.','Use the two-column CSV template or open it in Excel and save it as a single-sheet XLSX. Enter dates as YYYY-MM-DD text.'));
     const template=el(importBox,'a',t('Descargar plantilla vacía','Download empty template'));
     template.download='oferta-plantilla.csv';
     template.href=link(new Blob([['campo;valor','issuer;','offerRef;','issued;','expires;','quantity;','unit;','amount;','currency;','taxes;','discounts;','scope;'].join('\r\n')],{type:'text/csv'}));
-    const csv=el(el(importBox,'label',t('Archivo CSV de oferta','Quote CSV file'),'sv-field'),'input');
-    csv.type='file';csv.accept='.csv,text/csv';
+    const csv=el(el(importBox,'label',t('Archivo CSV o XLSX de oferta','Quote CSV or XLSX file'),'sv-field'),'input');
+    csv.type='file';csv.accept='.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     button(importBox,t('Leer texto del PDF de oferta adjunto','Read text from attached quote PDF'),()=>suggest('pdf',uploads.offerPdf.files[0]||storedFiles.offerPdf?.blob));
     const suggestions=el(importBox,'div');
     const importStatus=el(importBox,'small');importStatus.setAttribute('role','status');
     let importToken=0;
-    csv.onchange=()=>suggest('csv',csv.files[0]);
+    csv.onchange=()=>suggest(csv.files[0]?.name.toLowerCase().endsWith('.xlsx')?'xlsx':'csv',csv.files[0]);
+    async function readWorkbook(file){
+      const path=/^(?:\[Content_Types\]\.xml|_rels\/\.rels|docProps\/(?:app|core)\.xml|xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|styles\.xml|sharedStrings\.xml|theme\/theme1\.xml|worksheets\/sheet1\.xml))$/;
+      const entries=await window.FloorPlanPackage.unzip(await file.arrayBuffer(),{
+        check:name=>{if(!path.test(name))throw Error('invalid');return name;},
+        required:'xl/worksheets/sheet1.xml',entryBytes:262144,totalBytes:1048576,maxEntries:14
+      });
+      const decode=new TextDecoder('utf-8',{fatal:true});
+      const parse=name=>{
+        const text=decode.decode(entries.get(name));
+        if(!text||/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('invalid');
+        const xml=new DOMParser().parseFromString(text,'application/xml');
+        if(xml.getElementsByTagNameNS('*','parsererror').length)throw Error('invalid');
+        return xml;
+      };
+      const sheet=parse('xl/worksheets/sheet1.xml');
+      const book=parse('xl/workbook.xml');
+      const rels=parse('xl/_rels/workbook.xml.rels');
+      const tabs=Array.from(book.getElementsByTagNameNS('*','sheet'));
+      if(tabs.length!==1||sheet.getElementsByTagNameNS('*','f').length)throw Error('invalid');
+      const linkId=tabs[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+      const rel=Array.from(rels.getElementsByTagNameNS('*','Relationship')).find(node=>node.getAttribute('Id')===linkId);
+      if(!rel||rel.getAttribute('TargetMode')==='External'||!['worksheets/sheet1.xml','/xl/worksheets/sheet1.xml'].includes(rel.getAttribute('Target')))throw Error('invalid');
+      const strings=entries.has('xl/sharedStrings.xml')?Array.from(parse('xl/sharedStrings.xml').getElementsByTagNameNS('*','si'),si=>si.textContent):[];
+      const cells=new Map();
+      for(const cell of sheet.getElementsByTagNameNS('*','c')){
+        const key=cell.getAttribute('r');
+        const type=cell.getAttribute('t');
+        const raw=cell.getElementsByTagNameNS('*','v')[0]?.textContent||'';
+        const value=type==='inlineStr'?(cell.getElementsByTagNameNS('*','is')[0]?.textContent||''):
+          type==='s'?strings[Number(raw)]:[null,'n','str'].includes(type)?raw:null;
+        if(!value)continue;
+        if(!/^[AB](?:[1-9]|1[0-2])$/.test(key)||cells.has(key))throw Error('invalid');
+        cells.set(key,value);
+      }
+      if(cells.get('A1')!=='campo'||cells.get('B1')!=='valor')throw Error('invalid');
+      const rows=['campo;valor'];
+      for(let i=2;i<=12;i++){
+        const key=cells.get('A'+i),value=cells.get('B'+i);
+        if(!key&&!value)continue;
+        if(!key||!/^[A-Za-z]+$/.test(key))throw Error('invalid');
+        rows.push(key+';"'+(value||'').replace(/"/g,'""')+'"');
+      }
+      return window.RubikSiteVisitCore.offerRows(rows.join('\n'));
+    }
     async function readPdf(file){
       if(file.size<=0||file.size>limit||await file.slice(0,5).text()!=='%PDF-')throw Error('invalid');
       const lib=await import(new URL('vendor/pdfjs/pdf.min.mjs',document.baseURI).href);
@@ -730,7 +774,8 @@ window.RubikVisitNotes=function({
       }
       try{
         if(kind==='csv'&&file.size>8192)throw Error('capacity');
-        const rows=kind==='pdf'?await readPdf(file):window.RubikSiteVisitCore.offerRows(await file.text());
+        if(kind==='xlsx'&&file.size>1048576)throw Error('capacity');
+        const rows=kind==='pdf'?await readPdf(file):kind==='xlsx'?await readWorkbook(file):window.RubikSiteVisitCore.offerRows(await file.text());
         if(token!==importToken||!box.isConnected)return;
         if(!rows.length){
           importStatus.textContent=t('El PDF no contiene campos reconocibles en su capa de texto. Introduce los datos manualmente.','The PDF text layer has no recognizable fields. Enter them manually.');
@@ -745,17 +790,21 @@ window.RubikVisitNotes=function({
         button(suggestions,t('Copiar filas seleccionadas','Copy selected rows'),()=>{
           const selected=offered.filter(r=>r.mark.checked);
           for(const row of selected)fields[row.id].value=row.value;
+          if(selected.length)status.textContent=t('Hay cambios pendientes de guardar.','There are unsaved changes.');
           importStatus.textContent=selected.length?t('Filas copiadas. Revisa y guarda la evidencia.','Rows copied. Review and save the evidence.'):t('Selecciona al menos una fila.','Select at least one row.');
         });
       }catch{
         if(token===importToken)importStatus.textContent=kind==='pdf'?
           t('No se pudo leer el PDF. Usa un documento de hasta 10 páginas con texto seleccionable.','Could not read the PDF. Use a file with selectable text and up to 10 pages.'):
-          t('CSV inválido. Comprueba el formato de la plantilla y las fechas.','Invalid CSV. Check the template format and dates.');
+          t('Archivo inválido. Usa la plantilla de dos columnas y fechas como texto AAAA-MM-DD.','Invalid file. Use the two-column template and YYYY-MM-DD dates as text.');
       }
     }
     const replaces=Boolean(privateRecord&&!matches);
     if(replaces)el(box,'p',t('Esta nota conserva evidencia de otra variante. Al reemplazarla se retirarán los PDF anteriores de la nota.','This note holds evidence for another variant. Replacing it removes the prior PDFs from this note.'));
     const status=el(box,'p');status.setAttribute('role','status');
+    for(const input of [...Object.values(fields),...Object.values(uploads)]){
+      input.addEventListener('input',()=>{status.textContent=t('Hay cambios pendientes de guardar.','There are unsaved changes.');});
+    }
     const showSaved=values=>{
       const today=new Date();
       const date=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');

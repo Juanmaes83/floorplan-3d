@@ -323,3 +323,9 @@ Dos recorridos en cada uno de Chromium, Firefox y WebKit. En el caso sintético 
 [Escritorio](b4-pdf-texto-pc.png) · [Móvil](b4-pdf-texto-movil.png). Tras adjuntar la oferta, «Leer texto del PDF de oferta adjunto» busca campos con etiqueta explícita en la capa de texto, hasta diez páginas. Cada sugerencia identifica su página y requiere selección. Si una etiqueta aparece varias veces se omite para que el estudio revise el original. Para PDF escaneado, textos no reconocidos o fechas que requieren interpretación, queda la entrada manual. La lectura se hace en el navegador y no cambia el documento ni el presupuesto.
 
 QA con PDF sintético, sin servicio externo. Verificados documento e importe con página de origen y sugerencias desmarcadas. Navegador 6/6 y núcleo 15/15. Pendiente lectura directa de plantilla XLSX.
+
+### B4 · plantilla Excel con revisión por fila
+
+[Escritorio](b4-xlsx-pc.png) · [Móvil](b4-xlsx-movil.png). La plantilla de dos columnas se puede abrir en Excel y guardar como XLSX de una sola hoja. Se leen valores estáticos en A y B. Las fechas se escriben como texto AAAA-MM-DD. El lector conserva las sugerencias desmarcadas y el profesional copia las filas elegidas antes de guardar. Se rechazan fórmulas, varias hojas y archivos fuera del formato acotado. Si el documento tiene otra estructura, queda el registro manual desde la evidencia.
+
+Pruebas de navegador 6/6 con plantilla sintética. Se comprobó que el alcance de Excel solo aparece en el formulario al copiarlo. Núcleo de visita, edificio y expediente 48/48. Pendiente CI y Preview del commit.
