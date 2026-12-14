@@ -80,5 +80,43 @@
     if(host.length)node('circle',{cx:host[0].x,cy:host[0].y,r:m*.55,fill:'var(--action)'},svg);
     if(host.length)node('polyline',{points:list(host),fill:'none',stroke:'var(--action)','stroke-linecap':'round','stroke-width':m/2},svg);
   }
-  return {valid,targets,resolve,diagram,bounds,floorRect};
+  function compareInterventions(left,right,quantities){
+    function collect({project,notes,revision,zoneData=[]}){
+      const rows=new Map();
+      for(const note of notes||[]){
+        const ref=note.surface,id=note.roomId;
+        if(note.revision!==revision||!ref||!id||!valid(ref,id)||!['band','wall','floorZone'].includes(ref.kind))continue;
+        const room=project.rooms.find(r=>r.id===id);
+        if(!room)continue;
+        const coords=ref.kind==='band'?[bounds(ref.lowCm,ref.highCm),bounds(ref.startCm,ref.endCm)]:
+          ref.kind==='floorZone'?[floorRect(ref)]:[];
+        const key=JSON.stringify([id,ref.kind,ref.wallId,ref.face,...coords]);
+        if(rows.has(key))continue;
+        let area=null;
+        try{
+          if(ref.kind==='band'){
+            const q=quantities.roomBand(project,id,ref.wallId,ref.face,...coords[0],coords[1]||undefined);
+            if(q)area=q.netAreaM2;
+          }else if(ref.kind==='floorZone'){
+            const q=quantities.floorZones(project,id,coords);
+            if(q?.status==='ok')area=q.assignedM2;
+          }else area=resolve(targets(project,id,quantities),ref)?.area;
+        }catch{/* An area without a verified supported shape stays pending. */}
+        const colourKey=JSON.stringify(['rubik.colour-proposal.v1',project.id,revision,id,ref]);
+        const proposedColour=zoneData.find(([key])=>key===colourKey)?.[1];
+        rows.set(key,{
+          room:room.name,roomId:id,ref,area:Number.isFinite(area)?area:null,
+          colour:/^#[0-9a-f]{6}$/i.test(proposedColour||'')?proposedColour:null,
+          commercial:note.catalogRef?{productId:note.catalogRef.productId,variantId:note.catalogRef.variantId}:null
+        });
+      }
+      return rows;
+    }
+    const a=collect(left),b=collect(right);
+    return [...new Set([...a.keys(),...b.keys()])].map(key=>{
+      const before=a.get(key)||null,after=b.get(key)||null;
+      return {room:(after||before).room,roomId:(after||before).roomId,ref:(after||before).ref,before,after};
+    });
+  }
+  return {valid,targets,resolve,diagram,bounds,floorRect,compareInterventions};
 });

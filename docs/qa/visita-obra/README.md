@@ -349,3 +349,15 @@ Con datos sintéticos se comprobó que la captura conserva el modelo previo tras
 Se verificó en dos tamaños el traslado de una nota sintética con identidad de origen, el rechazo del segundo traslado y la captura privada posterior. Biblioteca, visita y auditoría R03 29/29. Material board y 360° 9/9. El control de carga R03 clasificó un almacén de Reformas como laboratorio por el nombre del archivo. Se renombró el almacén, conservando el control. Un trabajo histórico de CI recibió HTTP 403 al instalar las dependencias de navegador en Ubuntu 26.04. Estos trabajos pasan a usar Ubuntu 24.04. Pendiente comprobar la CI del commit.
 
 **Corrección de CI.** El intento de fijar Ubuntu 24.04 reprodujo el HTTP 403 del repositorio de Microsoft y cambió el contrato del workflow. Se restaura el entorno anterior. Si vuelve a fallar el aprovisionamiento se reintentará el trabajo sobre el mismo SHA. Los controles de pruebas y de preservación del flujo siguen vigentes.
+
+### B6 · comparar revisiones guardadas
+
+[Escritorio](b6-comparar-pc.png) · [Móvil](b6-comparar-movil.png). Material board → Alternativas de reforma → Comparar revisiones guardadas. Se eligen dos capturas y se muestran sus plantas con el mismo encuadre y escala. La tabla inicial compara pavimentos por estancia. Exige una partida por cada estancia, cantidades medidas del archivo y precios revisados. Solo calcula la diferencia sin IVA si coinciden moneda, tratamiento fiscal y cobertura documentada del precio. Si falta transporte en una alternativa o se agrupan varias estancias en una partida, explica el motivo y omite la diferencia. Sigue pendiente el resto de superficies y partidas, así como las vistas de render equivalentes.
+
+Núcleo 13/13. Se comprobó importe comparable, exclusión de transporte, falta de cobertura e IVA distinto. La prueba de huella del dossier histórico requirió usar los bytes canónicos de Git en lugar del archivo CRLF de Windows. Navegador 4/4 en escritorio y móvil. Se comprobó el mismo encuadre en planta y la ausencia de importes sin respaldo. Pendientes CI y Preview.
+
+### B6 · intervenciones por zona
+
+[Escritorio](b6-zonas-pc.png) · [Móvil](b6-zonas-movil.png). La comparación de revisiones abre sus notas privadas en el navegador y coteja las caras de pared, las franjas y las zonas de suelo con el mismo identificador y dimensiones. Muestra la medición que el motor puede acreditar, el producto vinculado y el color guardado si constan en esa captura. Una zona ausente se señala como no registrada. Los precios de zona quedan pendientes de una partida propia. Las notas de otra revisión y las repeticiones de la misma zona quedan fuera del cálculo.
+
+QA local, núcleo de visita 16/16 y navegador 4/4. Se comprobaron una zona medida de 0,09 m², la ausencia de esa zona en otra revisión y la conservación del estado pendiente sin importe heredado. B5 tuvo un fallo remoto al atravesar una puerta en móvil. El registro confirma que la puerta se abrió y el control no llegó al baño. El recorrido local pasó. Se relanzó el trabajo remoto del mismo SHA.

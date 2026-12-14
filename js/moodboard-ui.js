@@ -102,6 +102,7 @@
     }
    };
    paint(family);
+   if(family.alternatives.length)mountSculptComparison(section,family);
    if(family.alternatives.some(item=>item.id===family.activeId)&&window.RubikSculptRevisionStore){
     const store=window.RubikSculptRevisionStore;
     const history=el('div',undefined,section,'mb-revisions');
@@ -171,6 +172,123 @@
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
    window.FloorPlanPaletteReferenceUI?.mount?.(dialog);} // ENT-09: paleta propuesta desde una referencia
   catch(e){status.textContent=e.message||String(e);}
+ }
+ function mountSculptComparison(parent,family){
+  const store=window.RubikSculptRevisionStore;
+  const compare=window.FloorPlanRevisionBudget?.compareCapturedFloors;
+  if(!store||!compare||!window.FloorPlanVariants)return;
+  const panel=el('details',undefined,parent,'mb-compare');
+  el('summary',tx('Comparar revisiones guardadas','Compare saved revisions','Compare saved revisions'),panel);
+  const fields=el('div',undefined,panel,'mb-compare-fields');
+  const first=el('select',undefined,el('label',tx('Primera revisión','First revision','First revision'),fields));
+  const second=el('select',undefined,el('label',tx('Segunda revisión','Second revision','Second revision'),fields));
+  const show=btn(tx('Comparar','Compare','Compare'),panel);
+  const note=el('p',undefined,panel,'ai-render-status');note.setAttribute('role','status');
+  const result=el('div',undefined,panel);
+  let rows=[];
+  panel.ontoggle=async()=>{
+   if(!panel.open)return;
+   try{
+    const options=await Promise.all(family.alternatives.map(async item=>(await store.list(item.id)).map(row=>({...row,slot:item.slot}))));
+    if(!panel.isConnected)return;
+    const previous=[first.value,second.value];
+    rows=options.flat();
+    for(const [index,select] of [first,second].entries()){
+     select.replaceChildren();
+     for(const row of rows){
+      const date=new Intl.DateTimeFormat(undefined,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(row.at));
+      el('option',row.slot+' · '+date+' · '+row.revision.slice(0,5),select).value=row.id;
+     }
+     if(rows.some(row=>row.id===previous[index]))select.value=previous[index];
+     else if(index===1&&rows.length>1)select.selectedIndex=Math.max(1,rows.findIndex(row=>row.slot!==rows[0].slot));
+    }
+    show.disabled=rows.length<2;
+    note.textContent=rows.length<2?tx('Guarda al menos dos revisiones para comparar.','Save at least two revisions to compare.','Save at least two revisions to compare.'):'';
+   }catch{note.textContent=tx('No se pudieron leer las revisiones.','Could not read the revisions.','Could not read the revisions.');}
+  };
+  show.disabled=true;
+  show.onclick=async()=>{
+   result.replaceChildren();
+   if(first.value===second.value){note.textContent=tx('Elige dos revisiones distintas.','Choose two different revisions.','Choose two different revisions.');return;}
+   show.disabled=true;
+   try{
+    const saved=await Promise.all([store.get(first.value),store.get(second.value)]);
+    if(!panel.isConnected||saved.some(s=>!s||!family.alternatives.some(item=>item.id===s.entryId)))return;
+    const projects=saved.map(s=>JSON.parse(s.project));
+    const zones=Promise.all(saved.map(async (s,i)=>{
+     if(!s.visit)return {project:projects[i],revision:s.revision,notes:[]};
+     const key=window.RubikSiteVisitCore.scope(s.entryId,s.projectId);
+     const empty=window.RubikSiteVisitCore.read(undefined,key);
+     const visit=await window.RubikSiteVisitStore.restore(new Blob([s.visit.bytes]),s.visit.code,empty,s.revision);
+     return {project:projects[i],revision:s.revision,notes:visit.notes||[],zoneData:s.zoneData};
+    })).then(([a,b])=>window.RubikVisitSurfaces.compareInterventions(a,b,window.FloorPlanQuantities),()=>null);
+    const {viewBox,scenes}=window.FloorPlanVariants.comparisonFrame(projects);
+    const plans=el('div',undefined,result,'mb-compare-plans');
+    scenes.forEach((scene,i)=>{
+     const frame=el('figure',undefined,plans);
+     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     svg.setAttribute('viewBox',viewBox.join(' '));
+     svg.setAttribute('role','img');
+     svg.setAttribute('aria-label',tx('Planta a la misma escala','Same-scale floor plan','Same-scale floor plan'));
+     for(const [items,color] of [[scene.rooms,'#ede5d7'],[scene.walls,'#28383c'],[scene.objects,'#8eaaab']]){
+      for(const {poly} of items){
+       const polygon=document.createElementNS(svg.namespaceURI,'polygon');
+       polygon.setAttribute('points',poly.map(p=>p.join(',')).join(' '));
+       polygon.setAttribute('fill',color);svg.append(polygon);
+      }
+     }
+     frame.append(svg);el('figcaption',saved[i].slot+' · '+saved[i].revision.slice(0,8),frame);
+    });
+    const reasons={
+     'absent-room':tx('La estancia falta en una revisión','Room missing in one revision','Room missing'),
+     'missing-material':tx('Acabado pendiente','Finish pending','Finish pending'),
+     'shared-line':tx('Partida agrupada en varias estancias','Item groups several rooms','Grouped item'),
+     'missing-line':tx('Falta una partida guardada','Saved item missing','Saved item missing'),
+     quantity:tx('Cantidad o unidad sin validar','Quantity or unit unverified','Quantity or unit unverified'),
+     price:tx('Precio pendiente de revisión','Price pending review','Price pending review'),
+     scope:tx('Cobertura pendiente de documentar','Coverage undocumented','Coverage undocumented'),
+     'scope-different':tx('Coberturas distintas','Different coverage','Different coverage'),
+     tax:tx('Tratamiento fiscal distinto o pendiente','Tax treatment differs or is pending','Tax treatment differs'),
+     currency:tx('Monedas distintas','Different currencies','Different currencies')
+    };
+    el('h3',tx('Pavimentos por estancia','Floors by room','Floors by room'),result);
+    const cards=el('div',undefined,result,'mb-compare-results');
+    for(const row of compare(...saved)){
+     const card=el('article',undefined,cards);
+     el('h4',local(row.name),card);
+     const quantity=item=>Number.isFinite(item.quantity)?String(Number(item.quantity.toFixed(3)))+' m²':'—';
+     el('p',saved[0].slot+' '+quantity(row.before)+' · '+saved[1].slot+' '+quantity(row.after),card);
+     const delta=row.delta===null?reasons[row.reason]:new Intl.NumberFormat(undefined,{style:'currency',currency:row.currency,signDisplay:'exceptZero'}).format(row.delta)+' '+tx('sin IVA, segunda menos primera','excl. VAT, second minus first','excl. VAT, second minus first');
+     el('strong',delta,card);
+    }
+    const interventions=await zones;
+    if(!result.isConnected)return;
+    el('h3',tx('Intervenciones por zona','Changes by area','Changes by area'),result);
+    if(!interventions?.length)el('p',interventions?
+     tx('Estas revisiones no tienen zonas parciales registradas.','These revisions have no recorded partial areas.','These revisions have no recorded partial areas.'):
+     tx('No se pudo leer la evidencia de las zonas.','The area evidence could not be read.','The area evidence could not be read.'),result);
+    for(const row of interventions||[]){
+     const ref=row.ref,card=el('article',undefined,result,'mb-zone-comparison');
+     const zone=ref.kind==='band'?tx('Franja','Wall band','Wall band')+' '+ref.lowCm+'–'+ref.highCm+' cm'+(ref.startCm?' · '+ref.startCm+'–'+ref.endCm+' cm':''):
+      ref.kind==='floorZone'?tx('Zona de suelo','Floor area','Floor area')+' · X '+ref.leftCm+'–'+ref.rightCm+' · Y '+ref.topCm+'–'+ref.bottomCm+' cm':
+      tx('Cara de pared','Wall face','Wall face')+' '+local(ref.wallId)+' · '+ref.face;
+     el('h4',local(row.room)+' · '+zone,card);
+     for(const [index,entry] of [row.before,row.after].entries()){
+      const amount=entry?(Number.isFinite(entry.area)?String(Number(entry.area.toFixed(3)))+' m²':tx('Medición pendiente','Measurement pending','Measurement pending')):
+       tx('Zona sin registrar','Area not recorded','Area not recorded');
+      const linked=entry?.commercial?[entry.commercial.productId,entry.commercial.variantId].filter(Boolean).map(local).join(' · '):'';
+      const label=el('p',[saved[index].slot,amount,linked,entry?.colour].filter(Boolean).join(' · '),card);
+      if(entry?.colour){
+       const swatch=el('span',undefined,null,'mb-zone-swatch');
+       swatch.style.backgroundColor=entry.colour;swatch.setAttribute('aria-hidden','true');label.prepend(swatch);
+      }
+     }
+     el('small',tx('Precio de la zona pendiente de una partida propia.','Area price needs its own budget item.','Area price needs its own budget item.'),card);
+    }
+    note.textContent='';
+   }catch{note.textContent=tx('No se pudieron comparar las revisiones.','Could not compare the revisions.','Could not compare the revisions.');}
+   finally{show.disabled=false;}
+  };
  }
  function download(){if(!last)return;const a=document.createElement('a');a.href=last.canvas.toDataURL('image/png');a.download=`rubik-sota-material-board-${slug(local(app.project.name))}.png`;document.body.append(a);a.click();a.remove();}
  window.FloorPlanMoodboardUI={open,compose};

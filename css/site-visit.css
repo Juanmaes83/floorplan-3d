@@ -165,3 +165,15 @@ dialog#siteVisitDialog {
 @media(max-width:620px){
  #moodboardDialog .mb-alternatives .tour-video-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+#moodboardDialog .mb-compare{margin-block:10px;border-top:1px solid var(--line);padding-top:8px}
+#moodboardDialog .mb-compare-fields,#moodboardDialog .mb-compare-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:8px}
+#moodboardDialog .mb-compare-fields select{display:block;width:100%;margin-top:4px}
+#moodboardDialog .mb-compare-plans figure{margin:0;padding:6px;border:1px solid var(--line);border-radius:8px;background:white}
+#moodboardDialog .mb-compare-plans svg{display:block;width:100%;height:auto}
+#moodboardDialog .mb-compare-results article{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#moodboardDialog .mb-compare-results h4,#moodboardDialog .mb-compare-results p{margin:2px 0}
+
+#moodboardDialog .mb-zone-comparison{padding:9px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#moodboardDialog .mb-zone-comparison h4,#moodboardDialog .mb-zone-comparison p{margin:2px 0}
+#moodboardDialog .mb-zone-swatch{display:inline-block;width:14px;height:14px;border:1px solid var(--line);border-radius:3px;vertical-align:middle;margin-inline-end:6px}

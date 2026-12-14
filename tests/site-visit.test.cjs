@@ -200,3 +200,17 @@ test('B4 quote PDF suggests only explicit fields with an unambiguous source page
   {id:'offerRef',value:'OF-QA-001',page:2}
  ]);
 });
+
+test('B6 preserves separately measured and missing interventions against each archived revision',()=>{
+ const S=require('../js/site-visit-surfaces.js'),Q=require('../js/quantity-core.js'),Core=require('../js/project-core.js');
+ const project=Core.initial();project.scale.confidence='real';
+ const ref={kind:'floorZone',use:'other',leftCm:'0',rightCm:'30',topCm:'0',bottomCm:'30'};
+ const room=project.rooms.find(r=>Q.floorZones(project,r.id,[S.floorRect(ref)])?.status==='ok');
+ assert.ok(room);
+ const note={roomId:room.id,revision:'a',surface:ref};
+ const [one]=S.compareInterventions({project,notes:[note,{...note}],revision:'a'},{project,notes:[note],revision:'b'},Q);
+ assert.equal(one.before.area,0.09);
+ assert.equal(one.after,null);
+ const [both]=S.compareInterventions({project,notes:[note],revision:'a'},{project,notes:[{...note,revision:'b'}],revision:'b'},Q);
+ assert.equal(both.after.area,0.09);
+});
