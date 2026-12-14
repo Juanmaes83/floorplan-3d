@@ -300,3 +300,32 @@ B3 actualizado sobre B2 34e2a66. El recorrido positivo de Chromium abre la parti
 [Escritorio](b3-cobertura-pc.png) · [Móvil](b3-cobertura-movil.png). Desde Revisar partida se elige Acabados o Lavabo y accesorios y se revisa el alcance por componente. Para registrar una inclusión, exclusión o componente no aplicable se exige una referencia de documento. Si la válvula está incluida en la grifería, la revisión avisa de posible duplicidad hasta marcar el componente independiente como no aplicable. La revisión local corresponde al proyecto, zona, revisión y precio consultado. El presupuesto conserva sus importes. La referencia se introduce manualmente. Cargar el documento y comprobar oferta y vigencia corresponde a B4.
 
 Dos recorridos en cada uno de Chromium, Firefox y WebKit. Se comprobó que la zona parcial conserva su precio pendiente, que se exige la referencia y que aparece la alerta con datos sintéticos. Pendientes CI y Preview.
+
+### B4 · registrar ficha y oferta de una variante
+[Escritorio](b4-ficha-oferta-pc.png) · [Móvil](b4-ficha-oferta-movil.png). En Material board, abrir la ficha del producto ya vinculado a la nota y desplegar «Ficha de fabricante y oferta». Se separan fabricante, enlace y referencia de ficha del emisor, documento, fecha y condiciones de oferta. Para registrar una oferta se requieren emisor, referencia y fecha. Los campos opcionales se conservan tal como se documentan. Una URL HTTPS identifica el documento, y el profesional verifica su contenido. El registro queda en este navegador para la zona y variante exactas. La oferta no modifica partidas ni disponibilidad.
+
+Pruebas con datos sintéticos, dos casos en cada uno de Chromium, Firefox y WebKit. Se verifica rechazo de URL HTTP y oferta sin referencia y fecha, reapertura del documento registrado e importe vacío. Pendientes archivo adjunto, importación asistida con revisión, exportación y comprobación de vigencia.
+
+### B4 · adjuntar y recuperar los PDF originales
+
+[Escritorio](b4-pdf-pc.png) · [Móvil](b4-pdf-movil.png). La ficha y la oferta admiten un PDF por documento, hasta 10 MB por archivo. El formulario comprueba el tipo y la cabecera. Los originales y sus metadatos se guardan juntos en el archivo privado de la visita, con la variante de catálogo correspondiente. Al reabrir la ficha aparece la descarga. La copia cifrada permite recuperar los PDF y el informe público usual sigue utilizando sus campos explícitos.
+
+QA con PDF sintético. Se rechazó un archivo con tipo PDF y cabecera inválida, se reabrió el original y se verificó SHA-256 tras restaurar la copia cifrada. Dos casos en Chromium, Firefox y WebKit. Núcleo de visita 13/13. Pendientes importación asistida y uso de vigencia en B4.
+
+### B4 · sugerencias de CSV y vigencia
+
+[Escritorio](b4-csv-pc.png) · [Móvil](b4-csv-movil.png). «Revisar datos de un CSV» ofrece una plantilla de dos columnas. Se carga localmente y cada campo llega desmarcado. «Copiar filas seleccionadas» solo completa el formulario. Guardar evidencia requiere otra acción. Se rechazan cabeceras desconocidas, campos repetidos y fechas imposibles. El importe conserva el texto de origen. Se muestra la vigencia según la fecha registrada, o que falta documentarla.
+
+Dos recorridos en cada uno de Chromium, Firefox y WebKit. En el caso sintético se copiaran documento y fechas dejando el importe sin seleccionar. Núcleo 14/14. El PDF se conserva como evidencia y la hoja de cálculo se puede usar mediante exportación a la plantilla CSV. Sigue pendiente extraer propuestas directamente de PDF o XLSX.
+
+### B4 · sugerencias del texto de un PDF
+
+[Escritorio](b4-pdf-texto-pc.png) · [Móvil](b4-pdf-texto-movil.png). Tras adjuntar la oferta, «Leer texto del PDF de oferta adjunto» busca campos con etiqueta explícita en la capa de texto, hasta diez páginas. Cada sugerencia identifica su página y requiere selección. Si una etiqueta aparece varias veces se omite para que el estudio revise el original. Para PDF escaneado, textos no reconocidos o fechas que requieren interpretación, queda la entrada manual. La lectura se hace en el navegador y no cambia el documento ni el presupuesto.
+
+QA con PDF sintético, sin servicio externo. Verificados documento e importe con página de origen y sugerencias desmarcadas. Navegador 6/6 y núcleo 15/15. Pendiente lectura directa de plantilla XLSX.
+
+### B4 · plantilla Excel con revisión por fila
+
+[Escritorio](b4-xlsx-pc.png) · [Móvil](b4-xlsx-movil.png). La plantilla de dos columnas se puede abrir en Excel y guardar como XLSX de una sola hoja. Se leen valores estáticos en A y B. Las fechas se escriben como texto AAAA-MM-DD. El lector conserva las sugerencias desmarcadas y el profesional copia las filas elegidas antes de guardar. Se rechazan fórmulas, varias hojas y archivos fuera del formato acotado. Si el documento tiene otra estructura, queda el registro manual desde la evidencia.
+
+Pruebas de navegador 6/6 con plantilla sintética. Se comprobó que el alcance de Excel solo aparece en el formulario al copiarlo. Núcleo de visita, edificio y expediente 48/48. Pendiente CI y Preview del commit.

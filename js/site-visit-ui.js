@@ -569,6 +569,11 @@
         record=await store.write(C.linkProduct(record,id,ref,rev),record,active);
         if(active())review();
       },
+      async saveCommercial(id,ref,values,files,e){
+        await app.persistence.requireSaved(e);
+        await notesUIFresh();
+        record=await store.write(C.saveCommercial(record,id,ref,values,files,rev),record,active);
+      },
       fresh:notesUIFresh
     });
     window.addEventListener('floorplan-project-switched',switched);

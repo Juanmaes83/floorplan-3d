@@ -74,7 +74,7 @@
         && !seen.has(n.id) && Number.isFinite(Date.parse(n.at)) && typeof n.highlight==='boolean'
         && (n.roomId===null || (typeof n.roomId==='string'&&n.roomId.trim()))
         && ['inside','outside'].includes(n.zone) && typeof n.text==='string' && n.text.length<=1000
-        && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>k==='audio'), 'invalid');
+        && (n.text.trim()||n.files?.audio) && n.files && Object.keys(n.files).every(k=>['audio','manufacturerPdf','offerPdf'].includes(k)), 'invalid');
       check(surfaces.valid(n.surface,n.roomId),'invalid');
       if(n.catalogRef!==undefined){
         const r=n.catalogRef;
@@ -82,6 +82,17 @@
           ['studioId','catalogId','productId'].every(k=>typeof r[k]==='string'&&r[k].trim())&&
           (r.variantId===null||typeof r.variantId==='string'&&r.variantId.trim())&&
           Number.isSafeInteger(r.revision)&&r.revision>0&&typeof r.hash==='string'&&/^[a-f0-9]{64}$/.test(r.hash),'invalid');
+      }
+      if(n.commercialEvidence!==undefined){
+        const {ref,values}=n.commercialEvidence||{};
+        check(ref&&typeof ref.hash==='string'&&/^[a-f0-9]{64}$/.test(ref.hash)&&typeof ref.productId==='string'
+          &&values&&Object.keys(values).length<=15&&Object.entries(values).every(([k,v])=>typeof v==='string'&&v.length<=(k==='manufacturerUrl'?1600:240)), 'invalid');
+      }
+      for(const field of ['manufacturerPdf','offerPdf']){
+        const f=n.files[field];
+        if(!f)continue;
+        const size=f.blob instanceof Blob?f.blob.size:f.bytes instanceof ArrayBuffer?f.bytes.byteLength:0;
+        check(n.commercialEvidence&&f.id&&size>0&&size<=10*1024*1024&&(f.blob?.type||f.type)==='application/pdf','invalid');
       }
       if(n.files.audio){
         const f=n.files.audio;
@@ -120,6 +131,61 @@
     const next={...note};
     if(ref===null)delete next.catalogRef;
     else next.catalogRef={...ref};
+    return read({...record,sequence:record.sequence+1,notes:record.notes.map(n=>n===note?next:n)},record.key);
+  }
+  // Two-column capture template. Keep the source text and let the reviewer choose each field.
+  const offerFields=['issuer','offerRef','issued','expires','quantity','unit','amount','currency','taxes','discounts','scope'];
+  function offerRows(text){
+    check(typeof text==='string'&&text.length<=8192,'invalid');
+    const lines=text.replace(/^\uFEFF/,'').trim().split(/\r?\n/);
+    const header=lines.shift();
+    const separator=header==='campo;valor'?';':header==='campo,valor'?',':null;
+    check(separator&&lines.length>0&&lines.length<=offerFields.length,'invalid');
+    const linePattern=separator===';'?/^([A-Za-z]+);(?:"((?:[^"]|"")*)"|([^";]*))$/:/^([A-Za-z]+),(?:"((?:[^"]|"")*)"|([^",]*))$/;
+    const seen=new Set();
+    const rows=lines.flatMap(line=>{
+      const match=line.match(linePattern);
+      check(match&&offerFields.includes(match[1])&&!seen.has(match[1]),'invalid');
+      const id=match[1],value=(match[2]===undefined?match[3]:match[2].replace(/""/g,'"')).trim();
+      seen.add(id);
+      if(!value)return [];
+      check(value.length<=240&&!/[\x00-\x1F\x7F]/.test(value),'invalid');
+      if(['issued','expires'].includes(id)){
+        const date=new Date(value+'T00:00:00Z');
+        check(/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value,'invalid');
+      }
+      return [{id,value}];
+    });
+    check(rows.length>0,'invalid');
+    return rows;
+  }
+  function offerPdfRows(pages){
+    const labels={issuer:'emisor de la oferta',offerRef:'documento de oferta',issued:'fecha de emision',expires:'valida hasta',
+      quantity:'cantidad ofertada',unit:'unidad de la oferta',amount:'importe segun oferta',currency:'moneda segun oferta',
+      taxes:'impuestos segun oferta',discounts:'descuentos segun oferta',scope:'alcance de la oferta'};
+    const norm=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+    const rows=[];
+    for(const [index,text] of pages.entries()){
+      for(const line of text.split('\n')){
+        const match=line.match(/^\s*([^:]+):\s*(.+)$/);
+        if(!match)continue;
+        const id=offerFields.find(key=>norm(key)===norm(match[1])||labels[key]===norm(match[1]));
+        if(!id)continue;
+        try{
+          const [row]=offerRows('campo;valor\n'+id+';"'+match[2].replace(/"/g,'""')+'"');
+          rows.push({...row,page:index+1});
+        }catch{/* Leave incomplete or ambiguous evidence out of suggestions. */}
+      }
+    }
+    const counts=new Map();
+    for(const {id} of rows)counts.set(id,(counts.get(id)||0)+1);
+    return rows.filter(({id})=>counts.get(id)===1);
+  }
+  function saveCommercial(record,id,ref,values,files,revision){
+    const note=record.notes?.find(n=>n.id===id);
+    check(note?.revision===revision&&note.catalogRef&&Object.keys(ref).every(k=>note.catalogRef[k]===ref[k]),'changed');
+    const next={...note,commercialEvidence:{ref:{...ref},values:{...values}},
+      files:{...(note.files.audio?{audio:note.files.audio}:{}),...files}};
     return read({...record,sequence:record.sequence+1,notes:record.notes.map(n=>n===note?next:n)},record.key);
   }
   function addNote(record, input) {
@@ -161,5 +227,5 @@
     return {...record, sequence:record.sequence+1, current:item.id,
       items:old ? record.items.map(o=>o.id===item.id ? item : o) : [...record.items,item]};
   }
-  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct};
+  return {kinds, profile, confirmed, csv, fields, sources, parseCm, scope, read, save, state, addNote, saveBands, linkProduct, saveCommercial, offerRows, offerPdfRows};
 });

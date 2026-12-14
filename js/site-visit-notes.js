@@ -3,7 +3,7 @@
 'use strict';
 window.RubikVisitNotes=function({
   app,dialog,body,foot,notice,t,display,el,input,button,toggle,reset,summary,run,link,review,
-  getRecord,revision,dirty,discard,back,save,saveBands,linkProduct,fresh
+  getRecord,revision,dirty,discard,back,save,saveBands,linkProduct,saveCommercial,fresh
 }){
   const limit=10*1024*1024;
   const extensions={'audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','audio/mpeg':'mp3',
@@ -636,6 +636,225 @@ window.RubikVisitNotes=function({
     }
     roomSelect.onchange=()=>{trials.clear();refresh();};pick.onchange=select;refresh();
   }
+  function supplierEvidence(parent,n,ref){
+    const box=el(parent,'details',null,'sv-supplier');
+    el(box,'summary',t('Ficha de fabricante y oferta','Manufacturer sheet and quote'));
+    el(box,'p',t('Registra los datos que figuran en los documentos. Los campos vacíos quedan pendientes.','Record details from the documents. Empty fields remain pending.'));
+    const key=JSON.stringify(['rubik.supplier-evidence.v1',app.project.id,n.id,revision(),
+      ref.studioId,ref.catalogId,ref.hash,ref.productId,ref.variantId]);
+    const privateRecord=n.commercialEvidence;
+    const matches=privateRecord&&Object.keys(ref).every(k=>privateRecord.ref[k]===ref[k]);
+    let record=matches?privateRecord.values:{};
+    const storedFiles={};
+    if(matches)for(const id of ['manufacturerPdf','offerPdf'])if(n.files[id])storedFiles[id]=n.files[id];
+    if(!matches)try{record=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch{}
+    const uploads={};
+    function pdf(root,id,title){
+      const label=el(root,'label',title,'sv-field');
+      const picker=el(label,'input');picker.type='file';picker.accept='application/pdf';picker.setAttribute('aria-label',title);
+      if(storedFiles[id]){
+        const a=el(root,'a',t('Descargar PDF guardado','Download saved PDF'));
+        a.href=link(storedFiles[id].blob);a.download=id+'.pdf';
+      }
+      uploads[id]=picker;
+    }
+    const fields={};
+    const field=(root,id,label,type='text')=>{
+      const control=el(el(root,'label',label,'sv-field'),'input');
+      control.type=type;
+      control.setAttribute('aria-label',label);
+      control.maxLength=id==='manufacturerUrl'?1600:240;
+      control.value=typeof record[id]==='string'?record[id]:'';
+      fields[id]=control;return control;
+    };
+    const manufacturer=el(box,'fieldset');
+    el(manufacturer,'legend',t('Ficha de fabricante','Manufacturer sheet'));
+    field(manufacturer,'manufacturer',t('Fabricante según ficha','Manufacturer on sheet'));
+    field(manufacturer,'manufacturerUrl',t('Enlace HTTPS a la ficha','HTTPS link to sheet'),'url');
+    field(manufacturer,'sheetRef',t('Referencia de la ficha','Sheet reference'));
+    pdf(manufacturer,'manufacturerPdf',t('PDF de la ficha','Sheet PDF'));
+    const offer=el(box,'fieldset');
+    el(offer,'legend',t('Oferta del proveedor','Supplier quote'));
+    field(offer,'issuer',t('Emisor de la oferta','Quote issuer'));
+    field(offer,'offerRef',t('Documento de oferta','Quote document'));
+    field(offer,'issued',t('Fecha de emisión','Issue date'),'date');
+    field(offer,'expires',t('Válida hasta','Valid through'),'date');
+    field(offer,'quantity',t('Cantidad ofertada','Quoted quantity'));
+    field(offer,'unit',t('Unidad de la oferta','Quote unit'));
+    field(offer,'amount',t('Importe según oferta','Amount on quote'));
+    field(offer,'currency',t('Moneda según oferta','Currency on quote'));
+    field(offer,'taxes',t('Impuestos según oferta','Taxes on quote'));
+    field(offer,'discounts',t('Descuentos según oferta','Discounts on quote'));
+    field(offer,'scope',t('Alcance de la oferta','Quote scope'));
+    pdf(offer,'offerPdf',t('PDF de la oferta','Quote PDF'));
+    const importBox=el(box,'details',null,'sv-offer-import');
+    el(importBox,'summary',t('Revisar datos de CSV, Excel o PDF','Review CSV, Excel or PDF data'));
+    el(importBox,'p',t('Usa la plantilla de dos columnas en CSV o ábrela en Excel y guárdala como XLSX de una sola hoja. Escribe las fechas como texto AAAA-MM-DD.','Use the two-column CSV template or open it in Excel and save it as a single-sheet XLSX. Enter dates as YYYY-MM-DD text.'));
+    const template=el(importBox,'a',t('Descargar plantilla vacía','Download empty template'));
+    template.download='oferta-plantilla.csv';
+    template.href=link(new Blob([['campo;valor','issuer;','offerRef;','issued;','expires;','quantity;','unit;','amount;','currency;','taxes;','discounts;','scope;'].join('\r\n')],{type:'text/csv'}));
+    const csv=el(el(importBox,'label',t('Archivo CSV o XLSX de oferta','Quote CSV or XLSX file'),'sv-field'),'input');
+    csv.type='file';csv.accept='.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    button(importBox,t('Leer texto del PDF de oferta adjunto','Read text from attached quote PDF'),()=>suggest('pdf',uploads.offerPdf.files[0]||storedFiles.offerPdf?.blob));
+    const suggestions=el(importBox,'div');
+    const importStatus=el(importBox,'small');importStatus.setAttribute('role','status');
+    let importToken=0;
+    csv.onchange=()=>suggest(csv.files[0]?.name.toLowerCase().endsWith('.xlsx')?'xlsx':'csv',csv.files[0]);
+    async function readWorkbook(file){
+      const path=/^(?:\[Content_Types\]\.xml|_rels\/\.rels|docProps\/(?:app|core)\.xml|xl\/(?:workbook\.xml|_rels\/workbook\.xml\.rels|styles\.xml|sharedStrings\.xml|theme\/theme1\.xml|worksheets\/sheet1\.xml))$/;
+      const entries=await window.FloorPlanPackage.unzip(await file.arrayBuffer(),{
+        check:name=>{if(!path.test(name))throw Error('invalid');return name;},
+        required:'xl/worksheets/sheet1.xml',entryBytes:262144,totalBytes:1048576,maxEntries:14
+      });
+      const decode=new TextDecoder('utf-8',{fatal:true});
+      const parse=name=>{
+        const text=decode.decode(entries.get(name));
+        if(!text||/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('invalid');
+        const xml=new DOMParser().parseFromString(text,'application/xml');
+        if(xml.getElementsByTagNameNS('*','parsererror').length)throw Error('invalid');
+        return xml;
+      };
+      const sheet=parse('xl/worksheets/sheet1.xml');
+      const book=parse('xl/workbook.xml');
+      const rels=parse('xl/_rels/workbook.xml.rels');
+      const tabs=Array.from(book.getElementsByTagNameNS('*','sheet'));
+      if(tabs.length!==1||sheet.getElementsByTagNameNS('*','f').length)throw Error('invalid');
+      const linkId=tabs[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');
+      const rel=Array.from(rels.getElementsByTagNameNS('*','Relationship')).find(node=>node.getAttribute('Id')===linkId);
+      if(!rel||rel.getAttribute('TargetMode')==='External'||!['worksheets/sheet1.xml','/xl/worksheets/sheet1.xml'].includes(rel.getAttribute('Target')))throw Error('invalid');
+      const strings=entries.has('xl/sharedStrings.xml')?Array.from(parse('xl/sharedStrings.xml').getElementsByTagNameNS('*','si'),si=>si.textContent):[];
+      const cells=new Map();
+      for(const cell of sheet.getElementsByTagNameNS('*','c')){
+        const key=cell.getAttribute('r');
+        const type=cell.getAttribute('t');
+        const raw=cell.getElementsByTagNameNS('*','v')[0]?.textContent||'';
+        const value=type==='inlineStr'?(cell.getElementsByTagNameNS('*','is')[0]?.textContent||''):
+          type==='s'?strings[Number(raw)]:[null,'n','str'].includes(type)?raw:null;
+        if(!value)continue;
+        if(!/^[AB](?:[1-9]|1[0-2])$/.test(key)||cells.has(key))throw Error('invalid');
+        cells.set(key,value);
+      }
+      if(cells.get('A1')!=='campo'||cells.get('B1')!=='valor')throw Error('invalid');
+      const rows=['campo;valor'];
+      for(let i=2;i<=12;i++){
+        const key=cells.get('A'+i),value=cells.get('B'+i);
+        if(!key&&!value)continue;
+        if(!key||!/^[A-Za-z]+$/.test(key))throw Error('invalid');
+        rows.push(key+';"'+(value||'').replace(/"/g,'""')+'"');
+      }
+      return window.RubikSiteVisitCore.offerRows(rows.join('\n'));
+    }
+    async function readPdf(file){
+      if(file.size<=0||file.size>limit||await file.slice(0,5).text()!=='%PDF-')throw Error('invalid');
+      const lib=await import(new URL('vendor/pdfjs/pdf.min.mjs',document.baseURI).href);
+      lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',document.baseURI).href;
+      const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,enableXfa:false});
+      try{
+        const pdf=await task.promise;
+        if(pdf.numPages>10)throw Error('capacity');
+        const pages=[];
+        for(let i=1;i<=pdf.numPages;i++){
+          const page=await pdf.getPage(i),content=await page.getTextContent();
+          let text='';
+          for(const item of content.items){
+            if(typeof item.str==='string')text+=item.str+(item.hasEOL?'\n':' ');
+            if(text.length>32768)throw Error('capacity');
+          }
+          pages.push(text);
+        }
+        return window.RubikSiteVisitCore.offerPdfRows(pages);
+      }finally{await task.destroy();}
+    }
+    async function suggest(kind,file){
+      const token=++importToken;
+      suggestions.replaceChildren();importStatus.textContent='';
+      if(!file){
+        if(kind==='pdf')importStatus.textContent=t('Adjunta un PDF de oferta para leerlo.','Attach a quote PDF to read it.');
+        return;
+      }
+      try{
+        if(kind==='csv'&&file.size>8192)throw Error('capacity');
+        if(kind==='xlsx'&&file.size>1048576)throw Error('capacity');
+        const rows=kind==='pdf'?await readPdf(file):kind==='xlsx'?await readWorkbook(file):window.RubikSiteVisitCore.offerRows(await file.text());
+        if(token!==importToken||!box.isConnected)return;
+        if(!rows.length){
+          importStatus.textContent=t('El PDF no contiene campos reconocibles en su capa de texto. Introduce los datos manualmente.','The PDF text layer has no recognizable fields. Enter them manually.');
+          return;
+        }
+        const offered=rows.map(({id,value,page})=>{
+          const row=el(suggestions,'label',null,'sv-row');
+          const mark=el(row,'input');mark.type='checkbox';
+          el(row,'span',fields[id].getAttribute('aria-label')+' · '+display(value)+(page?' · '+t('página','page')+' '+page:''));
+          return {id,value,mark};
+        });
+        button(suggestions,t('Copiar filas seleccionadas','Copy selected rows'),()=>{
+          const selected=offered.filter(r=>r.mark.checked);
+          for(const row of selected)fields[row.id].value=row.value;
+          if(selected.length)status.textContent=t('Hay cambios pendientes de guardar.','There are unsaved changes.');
+          importStatus.textContent=selected.length?t('Filas copiadas. Revisa y guarda la evidencia.','Rows copied. Review and save the evidence.'):t('Selecciona al menos una fila.','Select at least one row.');
+        });
+      }catch{
+        if(token===importToken)importStatus.textContent=kind==='pdf'?
+          t('No se pudo leer el PDF. Usa un documento de hasta 10 páginas con texto seleccionable.','Could not read the PDF. Use a file with selectable text and up to 10 pages.'):
+          t('Archivo inválido. Usa la plantilla de dos columnas y fechas como texto AAAA-MM-DD.','Invalid file. Use the two-column template and YYYY-MM-DD dates as text.');
+      }
+    }
+    const replaces=Boolean(privateRecord&&!matches);
+    if(replaces)el(box,'p',t('Esta nota conserva evidencia de otra variante. Al reemplazarla se retirarán los PDF anteriores de la nota.','This note holds evidence for another variant. Replacing it removes the prior PDFs from this note.'));
+    const status=el(box,'p');status.setAttribute('role','status');
+    for(const input of [...Object.values(fields),...Object.values(uploads)]){
+      input.addEventListener('input',()=>{status.textContent=t('Hay cambios pendientes de guardar.','There are unsaved changes.');});
+    }
+    const showSaved=values=>{
+      const today=new Date();
+      const date=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+      let message=t('Evidencia local registrada','Local evidence recorded');
+      if(values.offerRef){
+        if(!values.expires)message+=' · '+t('Vigencia sin documentar','Validity unspecified');
+        else if(values.expires<date)message+=' · '+t('Oferta vencida según fecha registrada','Quote expired according to recorded date');
+        else message+=' · '+t('Válida hasta','Valid through')+' '+values.expires;
+      }
+      status.textContent=message;
+    };
+    if(Object.values(record).some(Boolean))showSaved(record);
+    button(box,replaces?t('Reemplazar evidencia anterior','Replace prior evidence'):t('Guardar evidencia comercial','Save commercial evidence'),async e=>{
+      const values=Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value.trim()]));
+      if(values.manufacturerUrl){
+        try{
+          const url=new URL(values.manufacturerUrl);
+          if(url.protocol!=='https:'||url.username||url.password)throw Error('HTTPS required');
+        }catch{
+          status.textContent=t('Introduce un enlace HTTPS válido.','Enter a valid HTTPS link.');
+          fields.manufacturerUrl.focus();return;
+        }
+      }
+      if(values.expires&&values.issued&&values.expires<values.issued){
+        status.textContent=t('La vigencia debe terminar en la fecha de emisión o después.','Validity must end on or after the issue date.');
+        return;
+      }
+      const hasOffer=Boolean(uploads.offerPdf.files[0]||storedFiles.offerPdf)||Object.keys(values).some(id=>!['manufacturer','manufacturerUrl','sheetRef'].includes(id)&&values[id]);
+      if(hasOffer&&(!values.issuer||!values.offerRef||!values.issued)){
+        status.textContent=t('Indica emisor, documento y fecha para registrar la oferta.','Enter the issuer, document and date to record the quote.');
+        return;
+      }
+      if(!dialog.open||!box.isConnected||!getRecord().notes.some(note=>note.id===n.id&&note.revision===revision()&&note.catalogRef?.hash===ref.hash&&note.catalogRef?.productId===ref.productId&&note.catalogRef?.variantId===ref.variantId))return;
+      try{
+        const files={...storedFiles};
+        for(const [id,picker] of Object.entries(uploads)){
+          const file=picker.files[0];
+          if(!file)continue;
+          if(file.type!=='application/pdf'||file.size<=0||file.size>limit||await file.slice(0,5).text()!=='%PDF-'){
+            status.textContent=t('El archivo debe ser un PDF de hasta 10 MB.','Choose a PDF up to 10 MB.');return;
+          }
+          files[id]={id:crypto.randomUUID(),blob:file};
+        }
+        await saveCommercial(n.id,ref,values,files,e);
+        Object.assign(storedFiles,files);
+        try{localStorage.removeItem(key);}catch{}
+        showSaved(values);
+      }catch{status.textContent=t('No se pudo guardar la evidencia.','Could not save evidence.');}
+    });
+  }
   function productPicker(parent,n){
     const read=()=>{
       const C=window.RubikCatalogProduct;
@@ -678,6 +897,7 @@ window.RubikVisitNotes=function({
         el(dl,'dt',display(key));el(dl,'dd',display(String(value??''))||t('Pendiente','Pending'));
       }
       el(dl,'dt',t('Acabado','Finish'));el(dl,'dd',p.finish?display(p.finish):t('Sin especificar','Not specified'));
+      if(n.id&&same(current.ref,n.catalogRef))supplierEvidence(content,getRecord().notes.find(note=>note.id===n.id)||n,current.ref);
     };
     const saveSelection=button(box,t('Guardar referencia','Save reference'),e=>run(async()=>{
       const o=options[select.value];

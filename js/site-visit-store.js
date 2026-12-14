@@ -111,7 +111,8 @@
       for(const row of [...meta.items,...(meta.notes||[])]){
         for(const entry of [row,...(row.history||[])]){
           for(const [type,file] of Object.entries(entry.files||{})){
-            if(!['audio','sketch','photo','detailPhoto'].includes(type)||!file.type.startsWith(type==='audio'?'audio/':'image/'))throw Error();
+            if(['manufacturerPdf','offerPdf'].includes(type)){if(file.type!=='application/pdf')throw Error();}
+            else if(!['audio','sketch','photo','detailPhoto'].includes(type)||!file.type.startsWith(type==='audio'?'audio/':'image/'))throw Error();
           }
         }
       }
@@ -121,7 +122,7 @@
         const {id,offset,length,type}=f;
         if(!id||typeof id!=='string'||!Number.isInteger(offset)||offset<0||!Number.isInteger(length)||length<=0||
            length>10*1024*1024||start+offset+length>raw.byteLength||typeof type!=='string'||
-           !/^(?:image\/(?:png|jpeg|webp)|audio\/[a-z0-9.+-]+(?:;[^\r\n]*)?)$/i.test(type))throw Error();
+           !/^(?:application\/pdf|image\/(?:png|jpeg|webp)|audio\/[a-z0-9.+-]+(?:;[^\r\n]*)?)$/i.test(type))throw Error();
         if(cache.has(id)){
           const saved=cache.get(id);
           if(saved.offset!==offset||saved.length!==length||saved.type!==type)throw Error();

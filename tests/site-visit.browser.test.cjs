@@ -778,7 +778,107 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  const sheet=selected.locator('.sv-sheet');await sheet.locator('dl').waitFor({timeout:3000});
  assert.match(await sheet.innerText(),/1600 mm/);
  assert.match(await sheet.innerText(),/Tarifa sintética QA/);
- await sheet.locator('summary').evaluate(node=>node.scrollIntoView({block:'start'}));
+ await sheet.locator('.sv-supplier > summary').tap();
+ const evidence=sheet.locator('.sv-supplier');
+ await evidence.getByLabel('Enlace HTTPS a la ficha').fill('http://example.test/qa');
+ await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
+ assert.match(await evidence.getByRole('status').innerText(),/enlace HTTPS válido/);
+ await evidence.getByLabel('Enlace HTTPS a la ficha').fill('https://example.test/qa');
+ await evidence.getByLabel('Emisor de la oferta').fill('Proveedor sintético QA');
+ await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
+ assert.match(await evidence.getByRole('status').innerText(),/emisor, documento y fecha/);
+ const csvImport=evidence.locator('.sv-offer-import');
+ await csvImport.locator(':scope > summary').tap();
+ await csvImport.locator('input[type=file]').setInputFiles({
+  name:'oferta-qa.csv',mimeType:'text/csv',
+  buffer:Buffer.from('campo;valor\nofferRef;OF-QA-001\nissued;2026-12-13\nexpires;2026-12-13\namount;19,99')
+ });
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).waitFor();
+ assert.equal(await evidence.getByLabel('Documento de oferta',{exact:true}).inputValue(),'');
+ assert.equal(await csvImport.locator('input:checked').count(),0);
+ for(const id of ['Documento de oferta','Fecha de emisión','Válida hasta']){
+  await csvImport.locator('label').filter({hasText:id+' ·'}).locator('input[type=checkbox]').check();
+ }
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).scrollIntoViewIfNeeded();
+ await shot(p,'32-b4-csv');
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).tap();
+ assert.equal(await evidence.getByLabel('Importe según oferta',{exact:true}).inputValue(),'');
+ const xlsx=await p.evaluate(async()=>{
+  const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const entries=new Map([
+   ['xl/workbook.xml','<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Oferta" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+   ['xl/_rels/workbook.xml.rels','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+   ['xl/worksheets/sheet1.xml','<worksheet xmlns="'+ns+'"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>campo</t></is></c><c r="B1" t="inlineStr"><is><t>valor</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>scope</t></is></c><c r="B2" t="inlineStr"><is><t>Solo suministro QA</t></is></c></row></sheetData></worksheet>']
+  ]);
+  const blob=FloorPlanPackage.zip(new Map([...entries].map(([key,value])=>[key,new TextEncoder().encode(value)])),{check:n=>n});
+  return Array.from(new Uint8Array(await blob.arrayBuffer()));
+ });
+ await csvImport.locator('input[type=file]').setInputFiles({
+  name:'oferta-qa.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(xlsx)
+ });
+ const scopeSuggestion=csvImport.getByRole('checkbox',{name:'Alcance de la oferta · Solo suministro QA'});
+ await scopeSuggestion.waitFor();
+ assert.equal(await evidence.getByLabel('Alcance de la oferta',{exact:true}).inputValue(),'');
+ await scopeSuggestion.check();
+ await shot(p,'34-b4-xlsx');
+ await csvImport.getByText('Copiar filas seleccionadas',{exact:true}).tap();
+ assert.equal(await evidence.getByLabel('Alcance de la oferta',{exact:true}).inputValue(),'Solo suministro QA');
+ await csvImport.locator(':scope > summary').tap();
+ const upload=evidence.getByLabel('PDF de la oferta');
+ await upload.setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('QA inválido')});
+ await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
+ await evidence.getByRole('status').filter({hasText:'PDF de hasta 10 MB'}).waitFor();
+ const quoteStream='BT /F1 14 Tf 50 720 Td (Documento de oferta: OF-QA-001) Tj 0 -24 Td (Importe segun oferta: 19,99) Tj ET';
+ const pdfObjects=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+quoteStream.length+' >>\nstream\n'+quoteStream+'\nendstream'
+ ];
+ let quotePdf='%PDF-1.4\n';
+ const offsets=pdfObjects.map((obj,index)=>{
+  const offset=quotePdf.length;
+  quotePdf+=(index+1)+' 0 obj\n'+obj+'\nendobj\n';return offset;
+ });
+ const startXref=quotePdf.length;
+ quotePdf+='xref\n0 6\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+
+  'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+startXref+'\n%%EOF\n';
+ await upload.setInputFiles({name:'oferta-qa.pdf',mimeType:'application/pdf',buffer:Buffer.from(quotePdf)});
+ await csvImport.locator(':scope > summary').tap();
+ await csvImport.getByText('Leer texto del PDF de oferta adjunto',{exact:true}).tap();
+ const pdfSuggestion=csvImport.getByText('Importe según oferta · 19,99 · página 1',{exact:true});
+ await pdfSuggestion.waitFor({timeout:15000});
+ assert.equal(await csvImport.locator('input:checked').count(),0);
+ await pdfSuggestion.scrollIntoViewIfNeeded();
+ await shot(p,'33-b4-pdf-text');
+ await csvImport.locator(':scope > summary').tap();
+ await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
+ await evidence.getByRole('status').filter({hasText:'Evidencia local registrada'}).waitFor();
+ await sheet.locator(':scope > summary').tap();
+ await sheet.locator(':scope > summary').tap();
+ await evidence.locator(':scope > summary').tap();
+ assert.equal(await evidence.getByLabel('Documento de oferta').inputValue(),'OF-QA-001');
+ assert.equal(await evidence.getByLabel('Importe según oferta').inputValue(),'');
+ assert.equal(await evidence.getByRole('link',{name:'Descargar PDF guardado'}).getAttribute('download'),'offerPdf.pdf');
+ const copied=await p.evaluate(async()=>{
+  const C=RubikSiteVisitCore,S=RubikSiteVisitStore;
+  const key=C.scope(FloorPlanApp.entryId,FloorPlanApp.project.id);
+  const record=await S.read(key);
+  const note=record.notes.find(n=>n.files.offerPdf);
+  const packet=await S.backup(record,note.revision);
+  const restored=await S.restore(packet.blob,packet.code,C.read(undefined,key),note.revision);
+  const result=restored.notes.find(n=>n.id===note.id);
+  const digest=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).join(',');
+  return result.commercialEvidence.values.offerRef==='OF-QA-001'&&
+    await digest(result.files.offerPdf.blob)===await digest(note.files.offerPdf.blob);
+ });
+ assert.equal(copied,true);
+ await evidence.getByRole('status').scrollIntoViewIfNeeded();
+ await shot(p,'31-b4-evidence');
+ await sheet.locator('.sv-supplier > summary').tap();
+ await sheet.locator(':scope > summary').evaluate(node=>node.scrollIntoView({block:'start'}));
  const plot=zones.locator('.sv-axon');
  const visibleZone=async()=>assert.ok(await plot.evaluate(node=>{
   const r=node.getBoundingClientRect(),b=node.closest('.sv-body').getBoundingClientRect();

@@ -13,8 +13,8 @@
   const size=central.reduce((n,b)=>n+b.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.size,true);v.setUint16(10,entries.size,true);v.setUint32(12,size,true);v.setUint32(16,offset,true);return new Blob([...locals,...central,end],{type:'application/zip'});
  }
  async function inflate(data,limit){if(typeof DecompressionStream!=='function')throw Error('Este navegador no puede leer ZIP comprimidos; usa el ZIP exportado por esta app.');const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let size=0;try{while(true){const r=await reader.read();if(r.done)break;size+=r.value.length;if(size>limit){await reader.cancel();throw Error('ZIP descomprimido supera el límite.');}parts.push(r.value);}}finally{reader.releaseLock();}const out=new Uint8Array(size);let at=0;for(const p of parts){out.set(p,at);at+=p.length;}return out;}
- async function unzip(buffer,{check=path,required='project.json',maxEntries=21,jsonNames=['project.json']}={}){const b=new Uint8Array(buffer),v=new DataView(b.buffer,b.byteOffset,b.byteLength),entries=new Map();
-  if(b.length<22||b.length>T.LIMITS.packageBytes)throw Error('ZIP vacío, corrupto o demasiado grande.');
+ async function unzip(buffer,{check=path,required='project.json',maxEntries=21,jsonNames=['project.json'],entryBytes=null,totalBytes=T.LIMITS.packageBytes}={}){const b=new Uint8Array(buffer),v=new DataView(b.buffer,b.byteOffset,b.byteLength),entries=new Map();
+  if(b.length<22||b.length>totalBytes)throw Error('ZIP vacío, corrupto o demasiado grande.');
   let end=-1;for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===b.length){end=i;break;}
   if(end<0)throw Error('ZIP sin directorio válido.');const count=v.getUint16(end+10,true),offset=v.getUint32(end+16,true),size=v.getUint32(end+12,true);
   if(v.getUint16(end+4,true)||v.getUint16(end+6,true)||v.getUint16(end+8,true)!==count||count<1||count>maxEntries||offset+size!==end)throw Error('ZIP multipartes/ZIP64 o directorio no válido.');
@@ -23,8 +23,8 @@
    if(at+46>end||v.getUint32(at,true)!==0x02014b50)throw Error('Directorio ZIP corrupto.');
    const flags=v.getUint16(at+8,true),method=v.getUint16(at+10,true),checksum=v.getUint32(at+16,true),compressed=v.getUint32(at+20,true),length=v.getUint32(at+24,true),n=v.getUint16(at+28,true),extra=v.getUint16(at+30,true),comment=v.getUint16(at+32,true),start=v.getUint32(at+42,true);
    if(at+46+n+extra+comment>end||v.getUint16(at+34,true)||flags&~0x808||![0,8].includes(method)||(v.getUint32(at+38,true)>>>16&0xf000)===0xa000)throw Error('ZIP cifrado, enlace o método no compatible.');
-   const name=check(decoder.decode(b.slice(at+46,at+46+n))),limit=jsonNames.includes(name)?T.LIMITS.jsonBytes:T.LIMITS.bytes;
-   if(entries.has(name)||length>limit||total+length>T.LIMITS.packageBytes||start+30>offset||v.getUint32(start,true)!==0x04034b50)throw Error('ZIP duplicado, corrupto o excede los límites.');
+   const name=check(decoder.decode(b.slice(at+46,at+46+n))),limit=entryBytes??(jsonNames.includes(name)?T.LIMITS.jsonBytes:T.LIMITS.bytes);
+   if(entries.has(name)||length>limit||total+length>totalBytes||start+30>offset||v.getUint32(start,true)!==0x04034b50)throw Error('ZIP duplicado, corrupto o excede los límites.');
    const ln=v.getUint16(start+26,true),le=v.getUint16(start+28,true),dataAt=start+30+ln+le,finish=dataAt+compressed;
    if(finish>offset||v.getUint16(start+6,true)!==flags||v.getUint16(start+8,true)!==method||decoder.decode(b.slice(start+30,start+30+ln))!==name)throw Error('Cabecera ZIP incoherente.');
    if(!(flags&8)&&(v.getUint32(start+14,true)!==checksum||v.getUint32(start+18,true)!==compressed||v.getUint32(start+22,true)!==length))throw Error('Longitudes ZIP incoherentes.');
