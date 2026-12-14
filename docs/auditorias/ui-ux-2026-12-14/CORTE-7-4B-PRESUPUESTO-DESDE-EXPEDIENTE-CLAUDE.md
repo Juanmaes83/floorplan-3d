@@ -68,7 +68,23 @@ Además, la prueba exige:
 - ningún desplazamiento horizontal;
 - ningún carácter chino visible.
 
-Regresiones de Presupuestar y del parte: ver el comentario en #378 con el resultado de esta ronda.
+Regresiones (Chromium, sobre el árbol de este corte), todas en verde:
+
+| Suite | Resultado |
+|---|---|
+| budget-ui | 4/4 |
+| m2-s4 (enlaces partida → plan de obra) | 14/14 |
+| cat04, cat04-f1f2, cat04-failsafe (mismo canal `extraLines`) | 4/4, 4/4, 2/2 |
+| c03-presupuestar-bc3, bc3-comparar-aplicar | 2/2, 2/2 |
+| finish-takeoff | 1/1 |
+| project-first | 5/5 |
+| no-chinese-display | 7/7 |
+| auditoria-1214-expediente, auditoria-1214-parte, auditoria-1214-fases | 4/4, 5/5, 10/10 |
+| professional-workspace | 17/17 |
+| consolidacion-transversal | 3/3 |
+| obr02-obr03-plan-preview | 10/10 |
+| economic-dossier | 2/2 |
+| Unitarias: parte-expediente-core + catalog-budget-core | 19/19 |
 
 ## Capturas (`capturas-corte-7/`, revisadas)
 `presupuesto-expediente-{1-vacio, 2-revision, 3-en-presupuesto, 4-cambios, 5-actualizado}`, cada una en `es-escritorio` y `en-movil`.
