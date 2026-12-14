@@ -190,3 +190,13 @@ test('B4 quote CSV retains documented text and rejects ambiguous rows',()=>{
   assert.throws(()=>C.offerRows('campo;valor\n'+body),/invalid/);
  }
 });
+
+test('B4 quote PDF suggests only explicit fields with an unambiguous source page',()=>{
+ assert.deepEqual(C.offerPdfRows([
+  'Importe según oferta: 19,99\nEmisor de la oferta: Proveedor QA\nFecha de emisión: 2026-02-31',
+  'Importe según oferta: 20,99\nDocumento de oferta: OF-QA-001'
+ ]),[
+  {id:'issuer',value:'Proveedor QA',page:1},
+  {id:'offerRef',value:'OF-QA-001',page:2}
+ ]);
+});

@@ -317,3 +317,9 @@ QA con PDF sintético. Se rechazó un archivo con tipo PDF y cabecera inválida,
 [Escritorio](b4-csv-pc.png) · [Móvil](b4-csv-movil.png). «Revisar datos de un CSV» ofrece una plantilla de dos columnas. Se carga localmente y cada campo llega desmarcado. «Copiar filas seleccionadas» solo completa el formulario. Guardar evidencia requiere otra acción. Se rechazan cabeceras desconocidas, campos repetidos y fechas imposibles. El importe conserva el texto de origen. Se muestra la vigencia según la fecha registrada, o que falta documentarla.
 
 Dos recorridos en cada uno de Chromium, Firefox y WebKit. En el caso sintético se copiaran documento y fechas dejando el importe sin seleccionar. Núcleo 14/14. El PDF se conserva como evidencia y la hoja de cálculo se puede usar mediante exportación a la plantilla CSV. Sigue pendiente extraer propuestas directamente de PDF o XLSX.
+
+### B4 · sugerencias del texto de un PDF
+
+[Escritorio](b4-pdf-texto-pc.png) · [Móvil](b4-pdf-texto-movil.png). Tras adjuntar la oferta, «Leer texto del PDF de oferta adjunto» busca campos con etiqueta explícita en la capa de texto, hasta diez páginas. Cada sugerencia identifica su página y requiere selección. Si una etiqueta aparece varias veces se omite para que el estudio revise el original. Para PDF escaneado, textos no reconocidos o fechas que requieren interpretación, queda la entrada manual. La lectura se hace en el navegador y no cambia el documento ni el presupuesto.
+
+QA con PDF sintético, sin servicio externo. Verificados documento e importe con página de origen y sugerencias desmarcadas. Navegador 6/6 y núcleo 15/15. Pendiente lectura directa de plantilla XLSX.

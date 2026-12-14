@@ -808,7 +808,31 @@ test('B2 · exact catalogue variant stays on one proposed zone, stale references
  await upload.setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('QA inválido')});
  await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
  await evidence.getByRole('status').filter({hasText:'PDF de hasta 10 MB'}).waitFor();
- await upload.setInputFiles(require('node:path').resolve(__dirname,'../docs/qa/visita-obra/visita-qa.pdf'));
+ const quoteStream='BT /F1 14 Tf 50 720 Td (Documento de oferta: OF-QA-001) Tj 0 -24 Td (Importe segun oferta: 19,99) Tj ET';
+ const pdfObjects=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+quoteStream.length+' >>\nstream\n'+quoteStream+'\nendstream'
+ ];
+ let quotePdf='%PDF-1.4\n';
+ const offsets=pdfObjects.map((obj,index)=>{
+  const offset=quotePdf.length;
+  quotePdf+=(index+1)+' 0 obj\n'+obj+'\nendobj\n';return offset;
+ });
+ const startXref=quotePdf.length;
+ quotePdf+='xref\n0 6\n0000000000 65535 f \n'+offsets.map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+
+  'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+startXref+'\n%%EOF\n';
+ await upload.setInputFiles({name:'oferta-qa.pdf',mimeType:'application/pdf',buffer:Buffer.from(quotePdf)});
+ await csvImport.locator(':scope > summary').tap();
+ await csvImport.getByText('Leer texto del PDF de oferta adjunto',{exact:true}).tap();
+ const pdfSuggestion=csvImport.getByText('Importe según oferta · 19,99 · página 1',{exact:true});
+ await pdfSuggestion.waitFor({timeout:15000});
+ assert.equal(await csvImport.locator('input:checked').count(),0);
+ await pdfSuggestion.scrollIntoViewIfNeeded();
+ await shot(p,'33-b4-pdf-text');
+ await csvImport.locator(':scope > summary').tap();
  await evidence.getByText('Guardar evidencia comercial',{exact:true}).tap();
  await evidence.getByRole('status').filter({hasText:'Evidencia local registrada'}).waitFor();
  await sheet.locator(':scope > summary').tap();
