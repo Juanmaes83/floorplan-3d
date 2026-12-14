@@ -55,7 +55,14 @@ Entorno: Chromium 1243 con SwiftShader y Playwright 1.62.1.
 |---|---|
 | `auditoria-1214-perla` (nueva) | 10/10 |
 | `home-ux312` | 8/8 |
-| `welcome-capabilities`, `moodboard`, `perla-dialog-assistant`, `auditoria-1214-rutas`, `ent09-paleta-entrega`, `ent-g7-correcciones`, `guide-navigation` | en curso; se anotan en el siguiente commit de este corte |
+| `welcome-capabilities` | 8/8 |
+| `moodboard` (incluye B8 con revisiones) | 13/13 |
+| `perla-dialog-assistant` | 2/2 |
+| `auditoria-1214-rutas` (corte 1) | 10/10 |
+| `ent09-paleta-entrega` | 2/2 |
+| `ent-g7-correcciones` | 6/6 |
+| `guide-navigation` | 14/14 |
+| `no-chinese-display` (guarda ES/EN) | 7/7 |
 | `check-browser-test-coverage` | 0 sin cubrir |
 
 ## Capturas
@@ -68,7 +75,7 @@ En `capturas-corte-2/`. Revisadas: sin chino visible.
 - `p7-es-movil.png`, `p7-en-escritorio.png`: P7 sin revisiones.
 - `material-board-es-escritorio.png`, `material-board-en-movil.png`: Material board.
 
-Las capturas de escritorio muestran el anillo de foco o el cursor de la última comprobación.
+Las capturas de escritorio muestran el anillo de foco o el cursor de la última comprobación. CI del primer commit del corte (`f8bb2e8f`): sin fallos en el momento de cerrar este documento.
 
 ## Decisiones abiertas para Juanma
 
