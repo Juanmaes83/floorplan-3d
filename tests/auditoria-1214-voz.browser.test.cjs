@@ -132,7 +132,12 @@ test(`Corte 6 · nota de voz: errores por tipo, grabar, escuchar, repetir, compa
 test('Corte 6 · nota de voz con teclado: Grabar, Parar y Guardar sin ratón',{timeout:120000},async t=>{
  const {page}=await boot(t,{view:'escritorio',lang:'es'});const F='#svNoteForm';
  await openNote(page);
+ // El permiso del micrófono tarda (como en un equipo lento): mientras espera, el foco sigue en el botón.
+ await page.evaluate(()=>{const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=c=>new Promise(r=>setTimeout(r,600)).then(()=>g(c));});
  await page.locator('#svRecord').focus();await page.keyboard.press('Enter');
+ await page.waitForFunction(()=>document.querySelector('#svNoteForm .sv-voice').dataset.state==='asking');await page.waitForTimeout(300);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'svRecord','esperando permiso, el foco no se pierde');
+ await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>document.querySelector('#svNoteForm .sv-voice').dataset.state),'asking','pulsar otra vez mientras espera no hace nada');
  await page.waitForFunction(()=>/0:01$/.test(document.querySelector('#svNoteForm .sv-voice-state').textContent),null,{timeout:8000});
  assert.equal(await page.evaluate(()=>document.activeElement.id),'svRecord');
  await page.keyboard.press('Space');await page.locator(F+' .sv-voice audio').waitFor();

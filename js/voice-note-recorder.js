@@ -36,7 +36,9 @@
     const problem=el(box,'p',null,'sv-voice-error');problem.setAttribute('role','alert');problem.hidden=true;
     let blob=o.blob||null,seconds=o.seconds||0,stream=null,rec=null,timer=null,started=0,disposed=false,phase='idle',audio=null;
     const can=o.allowRecord!==false&&supported();
-    const mic=button(row,t('Grabar voz','Record voice'),()=>rec?stop():start(),'sv-voice-rec');
+    const mic=button(row,t('Grabar voz','Record voice'),()=>{if(mic.getAttribute('aria-disabled')==='true')return;rec?stop():start();},'sv-voice-rec');
+    // Ocupado sin «disabled»: un botón desactivado pierde el foco y el teclado se quedaría sin sitio (Grabar → Parar).
+    const lock=on=>{if(on)mic.setAttribute('aria-disabled','true');else mic.removeAttribute('aria-disabled');};
     if(o.recordId)mic.id=o.recordId;
     mic.hidden=!can;
     function release(){stream?.getTracks().forEach(track=>{track.onended=null;track.stop();});stream=null;clearInterval(timer);timer=null;}
@@ -56,13 +58,13 @@
       problem.hidden=false;problem.dataset.kind=kind;
       problem.textContent=(detail||texts[kind])+' '+t('El texto, las fotos y el resto del formulario se conservan.','Your text, photos and the rest of the form are kept.');
       set(blob?'ready':'idle',{permission:t('Error de permiso','Permission error'),device:t('Error del micrófono','Microphone error'),format:t('Error de formato','Format error'),recording:t('Error de grabación','Recording error')}[kind]);
-      mic.disabled=false;mic.textContent=t('Grabar voz','Record voice');paint();
+      lock(false);mic.textContent=t('Grabar voz','Record voice');paint();
     }
     async function start(){
       if(disposed||rec)return;
       problem.hidden=true;problem.textContent='';
       if(!supported())return fail('format');
-      mic.disabled=true;busy(true);set('asking',t('Esperando permiso de micrófono…','Waiting for microphone permission…'));
+      lock(true);busy(true);set('asking',t('Esperando permiso de micrófono…','Waiting for microphone permission…'));
       try{stream=await navigator.mediaDevices.getUserMedia({audio:true});}
       catch(error){if(!disposed)fail(diagnose(error,'permission'));return;}
       if(disposed){release();return;}
@@ -82,16 +84,16 @@
         const file=new Blob(chunks,{type:made?.mimeType||chunks[0]?.type||type||'audio/webm'});
         Promise.resolve(o.onBlob?.(file)).then(()=>{
           if(disposed)return;
-          blob=file;seconds=ms/1000;busy(false);mic.disabled=false;mic.textContent=t('Grabar voz','Record voice');
+          blob=file;seconds=ms/1000;busy(false);lock(false);mic.textContent=t('Grabar voz','Record voice');
           set('ready',t('Grabación lista','Recording ready')+' · '+clock(ms)+' · '+t('escúchala antes de guardar','listen before saving'));paint();
         },()=>{if(!disposed)fail('format');});
       }
       try{rec.start(500);}catch(error){fail(diagnose(error,'start'));return;}
-      started=performance.now();mic.disabled=false;mic.textContent=t('Parar','Stop');paint();
+      started=performance.now();lock(false);mic.textContent=t('Parar','Stop');paint();
       const tick=()=>set('recording',t('Grabando voz…','Recording voice…')+' '+clock(performance.now()-started));
       tick();timer=setInterval(tick,250);
     }
-    function stop(){if(rec?.state==='recording'){mic.disabled=true;set('saving',t('Parando…','Stopping…'));rec.stop();}}
+    function stop(){if(rec?.state==='recording'){lock(true);set('saving',t('Parando…','Stopping…'));rec.stop();}}
     function paint(){
       player.replaceChildren();after.replaceChildren();audio=null;
       const recording=!!rec;

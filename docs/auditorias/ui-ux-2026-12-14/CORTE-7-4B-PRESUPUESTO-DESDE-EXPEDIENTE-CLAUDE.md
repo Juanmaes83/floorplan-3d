@@ -112,3 +112,11 @@ Revisión de las capturas: sin chino visible; en móvil nada se recorta, la etiq
 | 10 · P7 y rutas de Entregar | Corte 4 (hecho) |
 | 11 · Entregar por tareas | Corte 4 (hecho) |
 | 12 · Espacio de edición por estancia | Corte 5 (hecho). Las partidas citan la estancia y su superficie, o la medida tomada en obra |
+
+## CI de `c9fd1ad6`: dos fallos heredados de esta rama, corregidos
+Los dos ya fallaban en `af1242d2`, antes del 7.4b.
+- **`historical (pelicula-efectos)`, 0/4.** La prueba esperaba la ficha de películas (P12) junto a P1. El corte 4 ordenó Entregar por tareas a propósito, y P12 va en «Presentar la propuesta», con P1, detrás del Despiece (P9). Se actualiza la expectativa: mismo grupo que P1, detrás de P9. En local pasa 4/4.
+- **`historical (nota-de-voz)`, 8/9, intermitente.** Fallo real de teclado: al pulsar «Grabar voz», el botón se desactivaba mientras esperaba el permiso del micrófono, y Chromium le quitaba el foco. En un equipo lento, el foco acababa en la página.
+  - Ahora el botón queda ocupado con `aria-disabled` y sin `disabled`: conserva el foco y pulsarlo otra vez mientras espera no hace nada.
+  - La prueba retrasa el permiso 600 ms para que sea determinista. Con el código anterior falla siempre; con el arreglo pasa 9/9.
+  - Regresiones: site-visit 23/23 y 16/16, parte 5/5, no-chinese 7/7, pelicula-efectos-zip 1/1, pelicula-generar 5/5.

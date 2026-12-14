@@ -312,3 +312,4 @@ dialog#siteVisitDialog {
 .sv .sv-tray>.sv-voice-cell{grid-column:1/-1;display:grid;gap:8px;justify-items:start;text-align:left}
 .sv .sv-tray>.sv-voice-cell>button{width:auto}
 @media (max-width:600px){.sv .sv-voice-after button{flex:1 1 calc(50% - 8px)}}
+.sv .sv-voice-rec[aria-disabled=true]{opacity:.6;cursor:progress}
