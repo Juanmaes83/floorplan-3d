@@ -1,0 +1,26 @@
+name: FastNoise Lite (laboratorio)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'labs/ruido-procedural/**'
+      - '.github/workflows/ruido-procedural.yml'
+      - 'js/surface-fidelity.mjs'
+      - 'assets/materials/**'
+      - 'vendor/three/**'
+permissions:
+  contents: read
+jobs:
+  materiales:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - run: node --test labs/ruido-procedural/lab.test.mjs tests/surface-fidelity.test.cjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" node labs/ruido-procedural/browser.cjs
