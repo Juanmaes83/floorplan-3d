@@ -168,6 +168,16 @@
   ]){const b=btn(id,'',()=>safe(fn),entries);b.className='welcome-entry';el('span',icon,b,'entry-icon').setAttribute('aria-hidden','true');el('strong',label(title),b);el('span',label(description),b);}
   // B5: the human-assisted service, for whoever prefers not to convert the plan themselves.
   const service=el('p',undefined,shell,'welcome-service');el('span',tx('¿Prefieres que lo preparemos nosotros? ','Prefer us to prepare it? ','希望由我们来准备？'),service);btn('welcomeService',tx('Envíanos tu plano','Send us your plan','发送平面图'),()=>window.FloorPlanPlanService?.open(),service).classList.add('guide-link');
+  // Auditoría 14/12/2026 · corte 8: la marca se introduce una vez y firma todos los trabajos. El gancho lo explica y abre «Tu marca profesional».
+  const brandSec=el('section',undefined,shell,'welcome-brand-hook');brandSec.id='welcomeBrandHook';brandSec.setAttribute('aria-labelledby','welcomeBrandHookTitle');
+  el('h2',tx('Personaliza tu trabajo y eleva tu marca profesional ante todos tus clientes','Personalise your work and raise your professional brand with every client','个性化你的作品，在所有客户面前提升你的专业品牌'),brandSec).id='welcomeBrandHookTitle';
+  el('p',tx('Tu logo, tus datos comerciales y tu teléfono, una sola vez. Firman todos tus proyectos y entregables: lámina, presentación, vídeo y página del cliente. Solo los tocas si cambian.','Your logo, business details and phone, entered once. They sign all your projects and deliverables: sheet, presentation, video and client page. You only touch them if they change.','你的标志、商业信息和电话只需输入一次。'),brandSec);
+  const brandRow=el('div',undefined,brandSec,'welcome-brand-hook-row');const brandState=el('p',undefined,brandRow,'welcome-brand-hook-state');brandState.id='welcomeBrandHookState';brandState.setAttribute('aria-live','polite');
+  const brandOpen=btn('welcomeBrandHookOpen','',()=>window.FloorPlanBrandUI?.open(),brandRow);
+  const brandPaint=()=>{if(!brandSec.isConnected)return;const p=window.FloorPlanBrandUI?.defaultProfile?.();brandSec.dataset.state=p?'set':'empty';
+   brandState.textContent=p?tx(`Tu marca: ${p.name} · firma todos tus trabajos`,`Your brand: ${p.name} · signs all your projects`,`你的品牌：${p.name}`):tx('Aún no has configurado tu marca.','You have not set up your brand yet.','你还没有设置品牌。');
+   brandOpen.textContent=p?tx('Editar mi marca','Edit my brand','编辑我的品牌'):tx('Configurar mi marca','Set up my brand','设置我的品牌');brandOpen.disabled=!window.FloorPlanBrandUI;};
+  brandPaint();window.addEventListener('floorplan-brand-changed',brandPaint);
   // UX-312 Home · «Prueba del caso»: la MISMA vivienda de ejemplo del plano a la entrega, con capturas reales de RUBIK
   // y la acción real de cada paso. Abrir el ejemplo no cambia ningún proyecto del usuario.
   const caseSec=el('section',undefined,shell,'welcome-case');caseSec.id='welcomeCase';caseSec.setAttribute('aria-labelledby','welcomeCaseTitle');

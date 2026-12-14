@@ -35,3 +35,16 @@
   #welcomeBtn{z-index:12;margin-right:10px;background:var(--surface-panel);box-shadow:10px 0 0 var(--surface-panel),14px 0 12px -12px rgba(20,26,30,.32)}
   header{scroll-padding-inline-start:94px}
 }
+
+/* Auditoría UI-UX 14/12/2026 · corte 8: marca predeterminada y gancho de la Home. */
+.brand-item[data-default=true]{border-color:#783B4B;box-shadow:inset 3px 0 0 #783B4B}
+.brand-default-badge{display:inline-block;margin-top:2px;font-size:12px;font-weight:650;color:#783B4B}
+.brand-check{display:flex;align-items:flex-start;gap:8px;margin:10px 0;font-size:14px;line-height:1.4}
+.brand-check input{width:20px;height:20px;margin:1px 0 0;flex:none}
+.brand-sign-note{display:block;margin-top:4px;color:var(--ink-muted);font-size:12px}
+#welcomeDialog .welcome-brand-hook{margin:18px 0 6px;padding:18px 20px;border:1px solid #e3d6da;border-radius:14px;background:linear-gradient(135deg,#fbf6f7,#ffffff)}
+#welcomeDialog .welcome-brand-hook h2{margin:0 0 6px;font-size:clamp(19px,2.4vw,24px);line-height:1.25;color:#783B4B}
+#welcomeDialog .welcome-brand-hook>p{margin:0 0 10px;max-width:70ch;color:var(--ink-muted)}
+#welcomeDialog .welcome-brand-hook-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+#welcomeDialog .welcome-brand-hook-state{margin:0;font-weight:600;color:var(--ink)}
+#welcomeDialog .welcome-brand-hook-row button{min-height:44px}
