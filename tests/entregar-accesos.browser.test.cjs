@@ -47,7 +47,7 @@ test(`AE · índice, catálogo y Home dicen lo mismo de cada capacidad (${lang})
  // AE-2 · resultado visible: qué recibe el cliente en P5, R1, P10, P4, P7, P12, P11; P5 y P7 enseñan sus varias acciones.
  for(const code of ['P5','R1','P10','P4','P7','P12','P11','P13'])assert.match(ix[code].recibe,T.recibe,code+' dice qué recibe el cliente');
  assert.deepEqual(ix.P5.go.map(g=>g.r),['moodboard','moodboard-palette']);assert.equal(ix.P5.go[1].t,T.palette);
- assert.deepEqual(ix.P7.go.map(g=>g.r).sort(),['client-file','client-link','client-view'].sort());assert.ok(ix.P7.go.some(g=>g.t===T.clientView));
+ assert.deepEqual(ix.P7.go.map(g=>g.r).sort(),['client-file','client-link','client-renovation','client-view'].sort());assert.ok(ix.P7.go.some(g=>g.t===T.clientView));
  // Estados comunes: una palabra de un vocabulario cerrado; P11 en ensayo, P12 y P13 ejemplos; P8/P9/T1 sin 3D «Requiere».
  for(const [code,c] of Object.entries(ix))assert.ok(T.estados.includes(c.chip),code+' estado conocido: '+c.chip);
  assert.equal(ix.P11.estado,'trial');assert.equal(ix.P12.estado,'example');assert.equal(ix.P13.estado,'example');

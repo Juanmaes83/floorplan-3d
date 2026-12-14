@@ -189,11 +189,13 @@
    "tests/presentacion-panel-estancia.browser.test.cjs"
   ],
   "entregar-accesos": [
-   "tests/entregar-accesos.browser.test.cjs"
+   "tests/entregar-accesos.browser.test.cjs",
+   "tests/auditoria-1214-rutas.browser.test.cjs"
   ]
  },
  "classification": {
   "tests/plano-vivienda.browser.test.cjs": "SCULPT · Del plano a la vivienda, tres paradas, retorno y cámara en escritorio y móvil. Laboratorio optativo.",
+  "tests/auditoria-1214-rutas.browser.test.cjs": "Auditoría UI-UX 14/12/2026, corte 1 (puntos 2, 3, 4 y 10): cada acceso de Analizar (núcleo C-03 más visita y PDF) y de Presupuestar (cantidades, presupuesto, superficies, partidas por zona, solicitud de oferta, plan y precios) llega a su diálogo o área, con proyecto vacío y ejemplo, en escritorio y móvil; Home → banda → Blueprint/Despiece → P8/P9 → vista 3D → visor; Reformas → A/B/C y Comparar distribuciones → T2; P7 sin revisiones explica qué falta y abre A/B/C.",
   "tests/entregar-accesos.browser.test.cjs": "AE-1…AE-4 (09/12/2026, Documento Maestro #339): la misma capacidad tiene el mismo estado, acción y destino en el índice de Entregar, su catálogo y «Todas las herramientas» de la Home; P12 «Elegir efecto», P11 «Abrir presentación con gestos», P13 en herramientas, «Preparar imágenes para el cliente» (Render por vista · Fachada y acceso); qué recibe el cliente en P5, R1, P10, P4, P7, P12 y P11. Recorridos por intención con teclado y toque en escritorio, vertical y horizontal, ES/EN, sin chino visible. Shard propio (5 casos).",
   "tests/presentacion-panel-estancia.browser.test.cjs": "Panel de Presentación 3D (09/12/2026): regresiones de los dos fallos que Codex reprodujo sobre 97954cea. Fallo 1: «Capas», «Más» y la lista de vistas tapan como máximo el 4 % de la maqueta en Vista general, Dormitorio principal y al volver de Render (vertical, horizontal, escritorio y 375×667, ES/EN), con «Ocultar capas». Fallo 2: el selector abierto durante la transición inicial sigue abierto, se elige una estancia con teclado o toque y se cierra a propósito. Fallan sobre 97954cea y pasan sobre la corrección. Shard propio por duración (12 casos).",
   "tests/c1-video-cinematografico.browser.test.cjs": "Corte 1 (#340): MP4 cinematográfico real (≈830 fotogramas con SwiftShader). Shard propio para respetar el tiempo de contract (auditoría del 03/12/2026); comprobar que este caso pasa de forma expresa antes de integrar la candidata.",
