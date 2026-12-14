@@ -64,6 +64,25 @@ En `capturas-corte-3/`, revisadas una a una, sin chino visible:
 - `banda-disenar-es-movil.png`, `banda-disenar-en-movil.png`: lo mismo a 390 px.
 - `banda-presupuesto-escritorio.png`, `banda-presupuesto-movil.png`: Home → banda → Presupuesto abre la ficha de Presupuestar con el proyecto de ejemplo.
 
+## Ampliación del corte (3b)
+
+Al releer el encargo del corte 3 quedaban dos cosas pendientes:
+- la banda debía reutilizarse también en Presupuestar;
+- faltaban los accesos de reforma que pide el encargo.
+
+| Archivo | Cambio |
+|---|---|
+| `js/studio-hero-ui.js` | Cinco herramientas nuevas (37 → 42). **Imaginar · Visita de obra** lleva a Analizar · «Revisar visita de obra». **Diseñar · Acabados por estancia** lleva a Presupuestar · «Revisar partidas y fichas por zona», que es la misma acción. **Diseñar · Alternativas de reforma A/B/C** abre el Material board (P5) con las alternativas desplegadas. **Presentar · Comparar revisiones A/B/C** abre el Material board con la comparación. **Recorrer · Entregar revisión de reforma** lleva a Entregar · P7. Se añade la función `presupuestar(grid)`, que monta la misma banda, en cajonera, al final de Presupuestar, con el subtítulo «De dónde salen las cantidades». |
+| `js/professional-workspace-ui.js` | Presupuestar llama a `RubikStudioHero.presupuestar`. |
+| `js/moodboard-ui.js` | `open({alternativesOpen})` y `open({compareOpen})` llevan el foco a su bloque. Si no hay revisiones guardadas, el bloque explica qué falta: «Para comparar hacen falta dos revisiones guardadas: crea las opciones A, B y C y guarda una revisión de cada una». |
+| `tests/home-ux312.browser.test.cjs` | El recuento de la banda pasa de 37 a 42, con un comentario que explica el cambio. |
+| `tests/auditoria-1214-fases.browser.test.cjs` | Diez pruebas: destinos de visita, acabados y entrega de revisión; A/B/C y comparación con el foco en su bloque; banda en Entregar y en Presupuestar. |
+
+Capturas añadidas:
+- `banda-en-presupuestar-{es,en}.png`
+- `banda-alternativas-{escritorio,movil}.png`
+- `banda-revisiones-{escritorio,movil}.png`
+
 ## Decisiones abiertas para Juanma
 
 1. **Presupuestar conserva tarjetas propias.** El inventario lo señala; no se han fusionado con la banda porque son tarjetas de trabajo (estado, cifras), no accesos. Propuesta: mantenerlas y que la banda lleve a ellas, como ya hace.
@@ -77,7 +96,7 @@ En `capturas-corte-3/`, revisadas una a una, sin chino visible:
 | 2 · Rutas de la banda | Hecho: un mapa único de destinos; las fichas canónicas se abren en su área, en Home y Entregar |
 | 3 · Variantes frente a A/B/C | Corte 1, más el nombre «Variantes de distribución» en este corte |
 | 4 · Blueprint/Despiece | Corte 1 (verificado); ahora además dicen «En Entregar · P8/P9» |
-| 5 · «Las herramientas de cada fase» | Hecho: 37 herramientas con id, dirección visible y foco de teclado; misma banda en Home, Mi estudio y Entregar |
+| 5 · «Las herramientas de cada fase» | Hecho: 42 herramientas (37 más 5 de reforma), con id, dirección visible y foco de teclado. La misma banda aparece en Home, Mi estudio, Presupuestar y Entregar |
 | 6 · Hero | Corte 2 (hecho) |
 | 7 · Visita por estado | Corte 2 (hecho) |
 | 8 · Nota de voz | Pendiente, corte 6 (dispositivo físico con Codex y Juanma) |

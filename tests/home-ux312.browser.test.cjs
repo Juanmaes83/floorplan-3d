@@ -36,7 +36,8 @@ test(`Home UX-312: contenido aprobado, inventarios y sin desbordes ${viewport.wi
  assert.equal(await page.locator('#welcomeDeliverablesAll').isHidden(),true);await page.locator('#welcomeDeliverablesAllToggle').click();assert.equal(await page.locator('#welcomeDeliverablesAll').isVisible(),true);assert.equal(await page.locator('#welcomeDeliverablesAllToggle').getAttribute('aria-expanded'),'true');await page.locator('#welcomeDeliverablesAllToggle').click();assert.equal(await page.locator('#welcomeDeliverablesAll').isHidden(),true);
  assert.equal(await page.locator('#welcomeDeliverables .deliverable-cards [data-entrega-code]').count(),5);
  // 37 accesos de fase: 27 originales + Armarios + 9 capacidades integradas o de laboratorio (#321, corrección 1).
- assert.equal(await page.locator('#welcomeDialog [data-module="studio-vision"] .studio-opcion').count(),37);
+ // Auditoría 14/12 · corte 3: 37 + 5 accesos de reforma (visita, acabados por estancia, A/B/C, comparar revisiones, entregar revisión).
+ assert.equal(await page.locator('#welcomeDialog [data-module="studio-vision"] .studio-opcion').count(),42);
  for(const r of ['studio-disenar-plantas','studio-disenar-variantes','studio-disenar-catalogos','studio-presentar-estudio','studio-presentar-foto','studio-presentar-blueprint','studio-presentar-despiece','studio-recorrer-archivo','studio-recorrer-marca'])assert.equal(await page.locator('#welcomeDialog [data-route="'+r+'"]').count(),1,r);
  // Bloque independiente de servicios retirado; FAQ por temas.
  assert.equal(await page.locator('#welcomeAIServices').count(),0);assert.equal(await page.locator('.welcome-faq-topic').count(),4);assert.equal(await page.locator('.welcome-faq-panel:visible').count(),0,'FAQ compacta al abrir');

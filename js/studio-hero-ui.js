@@ -144,16 +144,16 @@
  // lo mismo, la banda lleva a esa ficha y pulsa SU control: mismo resultado, con el área, su semáforo y su vuelta.
  // Si la ruta no existe en ese momento (p. ej. condicionada), se usa la acción directa de siempre.
  const AREA_N=()=>({design:tx('Diseñar','Design','设计'),analyze:tx('Analizar','Analyze','分析'),budget:tx('Presupuestar','Budget','预算'),deliver:tx('Entregar','Deliver','交付'),studio:tx('Mi estudio','My studio','我的工作室')});
- const DONDE={'studio-imaginar-subir':['design'],'studio-imaginar-lienzo':['design'],'studio-imaginar-plantilla':['design'],'studio-imaginar-escaner':['design'],'studio-imaginar-cad':['design'],
+ const DONDE={'studio-imaginar-subir':['design'],'studio-imaginar-lienzo':['design'],'studio-imaginar-plantilla':['design'],'studio-imaginar-escaner':['design'],'studio-imaginar-cad':['design'],'studio-imaginar-visita':['analyze','site-visit'],
   'studio-disenar-redistribuir':['design'],'studio-disenar-habitaciones':['design'],'studio-disenar-muros':['design'],'studio-disenar-techos':['design'],'studio-disenar-suelos':['design'],
   'studio-disenar-exterior':['analyze','territory'],'studio-disenar-muebles':['design'],'studio-disenar-armarios':['design'],'studio-disenar-plantas':['design'],
-  'studio-disenar-variantes':['deliver','compare-projects','T2'],'studio-disenar-catalogos':['studio'],
+  'studio-disenar-variantes':['deliver','compare-projects','T2'],'studio-disenar-acabados':['budget','budget-zone-products'],'studio-disenar-alternativas':['deliver',null,'P5'],'studio-disenar-catalogos':['studio'],
   'studio-construir-localizacion':['analyze','site-report'],'studio-construir-catastro':['analyze','territory'],'studio-construir-presupuesto':['budget','budget-edit'],
   'studio-construir-planificacion':['budget','construction-plan'],'studio-construir-gantt':['deliver',null,'P4'],
   'studio-presentar-blender':['deliver',null,'T1'],'studio-presentar-normal':['deliver',null,'P1'],'studio-presentar-render-ia':['deliver',null,'P2'],'studio-presentar-hibrido':['deliver',null,'P1'],
-  'studio-presentar-corte':['deliver',null,'P1'],'studio-presentar-estudio':['deliver'],'studio-presentar-foto':['deliver'],'studio-presentar-blueprint':['deliver',null,'P8'],'studio-presentar-despiece':['deliver',null,'P9'],
+  'studio-presentar-corte':['deliver',null,'P1'],'studio-presentar-estudio':['deliver'],'studio-presentar-foto':['deliver'],'studio-presentar-blueprint':['deliver',null,'P8'],'studio-presentar-despiece':['deliver',null,'P9'],'studio-presentar-revisiones':['deliver',null,'P5'],
   'studio-recorrer-3d':['design'],'studio-recorrer-libre':['design'],'studio-recorrer-ejemplo':['design'],'studio-recorrer-cliente':['deliver',null,'P7'],'studio-recorrer-enlace':['deliver',null,'P7'],
-  'studio-recorrer-archivo':['deliver',null,'P7'],'studio-recorrer-marca':['studio']};
+  'studio-recorrer-archivo':['deliver',null,'P7'],'studio-recorrer-revision':['deliver','client-renovation','P7'],'studio-recorrer-marca':['studio']};
  const dondeTexto=id=>{const d=DONDE[id];if(!d)return '';return tx('En ','In ','位于')+AREA_N()[d[0]]+(d[2]?' · '+d[2]:'');};
  async function canonica(id,directa){const d=DONDE[id];const P=window.FloorPlanProfessionalUI;
   if(d?.[1]&&P?.ir){salirBienvenida();if(await P.ir(d[1],d[0]))return;}return directa();}
@@ -163,7 +163,9 @@
       {k:'hoja',id:'studio-imaginar-lienzo',t:tx('Lienzo en blanco','Blank canvas','空白画布'),h:tx('Dibuja desde cero','Draw from scratch','从零绘制'),ok:existe('FloorPlanRoomUI','createBlankProject'),go:()=>{editor();llamar('FloorPlanRoomUI','createBlankProject');}},
       {k:'rejilla',id:'studio-imaginar-plantilla',t:tx('Usar plantilla','Use a template','使用模板'),h:tx('Estancias con medidas','Rooms with dimensions','按尺寸的房间'),ok:existe('FloorPlanRoomUI','createProject'),go:()=>{editor();llamar('FloorPlanRoomUI','createProject');}},
       {k:'escaner',id:'studio-imaginar-escaner',t:tx('Importar escáner','Import a scan','导入扫描件'),h:tx('Foto o escaneado, calcado a escala','Photo or scan, traced to scale','照片或扫描件，按比例描绘'),ok:existe('FloorPlanTraceUI','openImage'),go:()=>{editor();llamar('FloorPlanTraceUI','openImage',true);}},
-      {k:'cubo',id:'studio-imaginar-cad',t:tx('Importar CAD','Import CAD','导入 CAD'),h:tx('DXF · IFC · DWG convertido a DXF','DXF · IFC · DWG converted to DXF','DXF · IFC · DWG 需先转为 DXF'),ok:existe('FloorPlanUpload','pick'),go:()=>{editor();llamar('FloorPlanUpload','pick');}}]},
+      {k:'cubo',id:'studio-imaginar-cad',t:tx('Importar CAD','Import CAD','导入 CAD'),h:tx('DXF · IFC · DWG convertido a DXF','DXF · IFC · DWG converted to DXF','DXF · IFC · DWG 需先转为 DXF'),ok:existe('FloorPlanUpload','pick'),go:()=>{editor();llamar('FloorPlanUpload','pick');}},
+      // Auditoría 14/12 · corte 3: accesos de reforma que faltaban en la banda (visita, acabados por estancia, A/B/C, comparación y entrega de revisión).
+      {k:'ojo',id:'studio-imaginar-visita',t:tx('Visita de obra','Site visit','现场勘查'),h:tx('Fotos, notas e inventario del estado actual','Photos, notes and inventory of the current state','现状照片、备注与清单'),ok:existe('RubikSiteVisit','open'),go:()=>{salirBienvenida();llamar('RubikSiteVisit','open','review');}}]},
   {id:'disenar',n:2,t:tx('Diseñar','Design','设计'),d:tx('La vivienda en 3D.','The home in 3D.','三维住宅。'),img:'studio-02-dibujo-vivo-ejemplo.jpg',ico:'capas',
    s:[{k:'plano',id:'studio-disenar-redistribuir',t:tx('Redistribuir planos','Redistribute the plan','重新布局'),h:tx('Cambia la distribución','Change the layout','修改布局'),ok:existe('FloorPlanBuildPalette','select'),go:()=>{editor();llamar('FloorPlanBuildPalette','select','build');}},
       {k:'cama',id:'studio-disenar-habitaciones',t:tx('Habitaciones','Rooms','房间'),h:tx('Estancias, nombres y superficies','Rooms, names and areas','房间、名称与面积'),ok:existe('FloorPlanBuildPalette','select'),go:()=>{editor();llamar('FloorPlanBuildPalette','select','build');}},
@@ -180,6 +182,8 @@
         throw Error(tx('Para diseñar el interior, selecciona un armario en el plano y pulsa «Interior del armario…» en Propiedades. Si no hay ninguno, añádelo desde Muebles.','To design the interior, select a wardrobe on the plan and choose «Cabinet interior…» in Properties. If there is none, add one from Furniture.','要设计内部，请在平面图中选择衣柜，并在属性中点击“柜体内部…”。如果没有衣柜，请从家具中添加。'));}},
       {k:'capas',id:'studio-disenar-plantas',t:tx('Dos plantas','Two levels','两层'),h:tx('Viviendas de dos plantas, con su escalera','Two-storey homes, with their stair','含楼梯的两层住宅'),ok:true,go:()=>{if(!existe('FloorPlanBuildingUI','open'))throw Error(tx('Las plantas todavía se están cargando o no están disponibles en esta versión.','Levels are still loading or not available in this version.','楼层仍在加载或此版本不可用。'));editor();window.FloorPlanBuildingUI.open();}},
       {k:'rejilla',id:'studio-disenar-variantes',t:tx('Variantes de distribución','Layout variants','布局方案变体'),h:tx('Prueba otra distribución y compárala con el original','Try another layout and compare it with the original','尝试另一种布局并与原方案比较'),ok:true,go:()=>{editor();document.getElementById('projectsBtn')?.click();}},
+      {k:'capas',id:'studio-disenar-acabados',t:tx('Acabados por estancia','Finishes by room','按房间的饰面'),h:tx('Suelo, paredes y productos de cada zona, en 3D','Floor, walls and products of each zone, in 3D','各区域的地面、墙面与产品（3D）'),ok:existe('RubikSiteVisit','products'),go:()=>{salirBienvenida();llamar('RubikSiteVisit','products');}},
+      {k:'rejilla',id:'studio-disenar-alternativas',t:tx('Alternativas de reforma A/B/C','Renovation alternatives A/B/C','改造方案 A/B/C'),h:tx('Estado actual y opciones A, B y C, con sus revisiones','Current state and options A, B and C, with their revisions','现状与方案 A、B、C 及其版本'),ok:existe('FloorPlanMoodboardUI','open'),go:()=>{salirBienvenida();llamar('FloorPlanMoodboardUI','open',{alternativesOpen:true});}},
       {k:'sofa',id:'studio-disenar-catalogos',t:tx('Mis catálogos','My catalogues','我的目录'),h:tx('Piloto · tus productos con medidas, precio y fuente','Pilot · your products with sizes, price and source','试点 · 含尺寸、价格和来源的产品'),ok:true,go:()=>{if(!existe('RubikCatalogUI','open'))throw Error(tx('Mis catálogos todavía se está cargando.','My catalogues is still loading.','我的目录仍在加载。'));area('studio');window.RubikCatalogUI.open();}}]},
   {id:'construir',n:3,t:tx('Construir','Build','建造'),d:tx('La evolución de la obra.','The construction evolution.','施工演进。'),img:'studio-03-evolucion-ejemplo.jpg',ico:'calendario',
    s:[{k:'pin',id:'studio-construir-localizacion',t:tx('Localización','Location','位置'),h:tx('Emplazamiento, orientación y sol','Site, orientation and sun','选址、朝向与日照'),ok:existe('FloorPlanSitePreview','openReport')||existe('FloorPlanSolarUI','open'),go:()=>{salirBienvenida();if(existe('FloorPlanSitePreview','openReport'))llamar('FloorPlanSitePreview','openReport');else llamar('FloorPlanSolarUI','open');}},
@@ -196,7 +200,8 @@
       {k:'ojo',id:'studio-presentar-estudio',t:tx('Estudio de imágenes','Image studio','图像工作室'),h:tx('Simulación · propuesta visual sobre una foto, sin IA real','Simulation · visual proposal on a photo, no real AI','模拟 · 基于照片的视觉方案，无真实 AI'),ok:true,go:()=>{if(!existe('RubikVisualStudio','open'))throw Error(tx('El Estudio de imágenes todavía se está cargando.','The image studio is still loading.','图像工作室仍在加载。'));area('deliver');window.RubikVisualStudio.open();}},
       {k:'chispa',id:'studio-presentar-foto',t:tx('Reformar desde fotografía','Renovate from a photo','从照片改造'),h:tx('Simulación · el proceso completo, sin IA real','Simulation · the whole process, no real AI','模拟 · 完整流程，无真实 AI'),ok:true,go:()=>{if(!existe('RubikPhotoReform','open'))throw Error(tx('Reformar desde fotografía todavía se está cargando.','Renovate from a photo is still loading.','从照片改造仍在加载。'));area('deliver');window.RubikPhotoReform.open();}},
       {k:'cubo',id:'studio-presentar-blueprint',t:'Blueprint 3D',h:tx('Planta, cotas y secciones del proyecto','Project plan, dimensions and sections','项目平面、尺寸和剖面'),ok:true,go:()=>area('deliver','P8')},
-      {k:'capas',id:'studio-presentar-despiece',t:tx('Despiece 3D','3D exploded view','3D 分解'),h:tx('Montaje de la vivienda por sistemas','Home assembly by system','按系统组装住宅'),ok:true,go:()=>area('deliver','P9')}]},
+      {k:'capas',id:'studio-presentar-despiece',t:tx('Despiece 3D','3D exploded view','3D 分解'),h:tx('Montaje de la vivienda por sistemas','Home assembly by system','按系统组装住宅'),ok:true,go:()=>area('deliver','P9')},
+      {k:'ojo',id:'studio-presentar-revisiones',t:tx('Comparar revisiones A/B/C','Compare A/B/C revisions','比较 A/B/C 版本'),h:tx('Dos revisiones guardadas, lado a lado, con su diferencia','Two saved revisions side by side, with their difference','并排比较两个已保存版本'),ok:existe('FloorPlanMoodboardUI','open'),go:()=>{salirBienvenida();llamar('FloorPlanMoodboardUI','open',{compareOpen:true});}}]},
   {id:'recorrer',n:5,t:tx('Recorrer','Walk through','漫游'),d:tx('Navega por la vivienda y entrégala a tu cliente.','Walk through the home and deliver it to your client.','漫游住宅并交付给客户。'),img:'studio-05-recorrer-ejemplo.jpg',ico:'ruta',
    s:[{k:'cubo',id:'studio-recorrer-3d',t:tx('Navegar en 3D','Navigate in 3D','3D 浏览'),h:tx('Orbita, acerca y mira la vivienda','Orbit, zoom and look around','环绕、缩放与查看'),ok:true,go:vista3d},
       {k:'play',id:'studio-recorrer-libre',t:tx('Recorrido libre','Free walk','自由漫游'),h:tx('A la altura de los ojos · WASD y ratón','At eye level · WASD and mouse','视线高度 · WASD 与鼠标'),ok:true,go:modoRecorrer},
@@ -204,6 +209,7 @@
       {k:'gente',id:'studio-recorrer-cliente',t:tx('Ver como cliente','See it as your client','以客户视角查看'),h:tx('Vista previa: no se publica nada','Preview: nothing is published','预览：不发布'),ok:existe('FloorPlanDeliveryPreview','preview'),go:()=>{salirBienvenida();window.FloorPlanDeliveryPreview.preview();}},
       {k:'enlace',id:'studio-recorrer-enlace',t:tx('Enviar enlace','Send link','发送链接'),h:tx('Con tu consentimiento y tu código','With your consent and code','经同意并凭代码'),ok:existe('FloorPlanShareLink','open'),go:()=>{salirBienvenida();window.FloorPlanShareLink.open();}},
       {k:'hoja',id:'studio-recorrer-archivo',t:tx('Archivo para tu cliente','File for your client','客户文件'),h:tx('HTML sin conexión, con vistas, lámina y observaciones','Offline HTML with views, sheet and comments','离线 HTML，含视图、图纸和意见'),ok:true,go:()=>area('deliver','P7')},
+      {k:'hoja',id:'studio-recorrer-revision',t:tx('Entregar revisión de reforma','Deliver a renovation revision','交付改造版本'),h:tx('La opción elegida, al cliente, y su respuesta de vuelta','The chosen option to the client, and their answer back','把选定方案交给客户并收回答复'),ok:existe('RubikRenovationClient','open'),go:()=>{salirBienvenida();llamar('RubikRenovationClient','open');}},
       {k:'estrella',id:'studio-recorrer-marca',t:tx('Tu marca','Your brand','你的品牌'),h:tx('Logo y firma en cada entrega, en Mi estudio','Logo and signature in every delivery, in My studio','每次交付的标志与签名（我的事务所）'),ok:true,go:()=>area('studio')}]}];
  const RESULTADOS=()=>({imaginar:[[null,tx('Plano de partida','Starting plan','起始平面图')]],
   disenar:[['D1',tx('Ficha','Area schedule','面积表')],['D2',tx('Lámina','Drawing sheet','图纸')],['P5','Material board']],
@@ -215,7 +221,7 @@
   construir:[tx('Cabecera del dossier económico','Economic dossier header','经济资料页眉'),tx('Análisis del emplazamiento','Site analysis','场地分析'),tx('Entrega de obra (contacto que elijas)','Construction handover (contact you choose)','施工交付（你选择的联系人）')],
   presentar:[tx('Presentación 3D','3D presentation','三维演示'),tx('Vistas e imágenes con render IA','Views and AI-rendered images','视图与 AI 渲染图像'),tx('Cierre HERO FINAL','HERO FINAL closing','HERO 终幕'),tx('Entregables profesionales','Professional deliverables','专业交付物'),tx('Revisión del render Blender','Blender render review','Blender 渲染审阅')],
   recorrer:[tx('Archivo y enlace para el cliente','File and link for the client','客户文件与链接')]});
- function fichas(col,fase,donde){const items=(donde==='entregar'?RESULTADOS():FIRMA())[fase]||[];if(!items.length)return;
+ function fichas(col,fase,donde){if(donde==='presupuestar')return;const items=(donde==='entregar'?RESULTADOS():FIRMA())[fase]||[];if(!items.length)return;
   const box=el('div',undefined,col,'studio-fase-fichas');el('span',donde==='entregar'?tx('Resultados','Results','成果'):tx('Tu firma aparece en','Your signature appears in','你的签名出现在'),box,'studio-fichas-t');const ul=el('ul',undefined,box);
   for(const it of items){const li=el('li',undefined,ul);
    if(donde!=='entregar'){li.textContent=it;continue;}
@@ -234,7 +240,8 @@
   if(!cajonera)el('p',donde==='home'?tx('Cada fase abre las herramientas reales de RUBIK. Si una necesita un proyecto, una selección o permisos, te lo explica al abrirla.','Each phase opens RUBIK’s real tools. If one needs a project, a selection or permissions, it tells you when you open it.','每个阶段都打开 RUBIK 的真实工具。如需项目、选择或权限，打开时会说明。'):tx('Cinco fases para llevar un proyecto desde la idea hasta la experiencia final. Una única firma profesional.','Five phases to take a project from the idea to the final experience. One professional signature.','五个阶段，把项目从构想带到最终体验。唯一的专业签名。'),s,'studio-vision-sub');
   else{const sub=el('p',undefined,s,'studio-vision-sub');
    // UX-312 V2.6 · A.2: la misma banda tiene un propósito distinto en cada área (la Home conserva la suya).
-   if(donde==='entregar'){el('b',tx('Cómo se hace lo que entregas.','How what you deliver is made.','你交付的内容是如何完成的。'),sub);sub.append(' '+tx('De qué fase sale cada resultado. Las herramientas de cada fase, bajo demanda.','Which phase each result comes from. Each phase\'s tools, on demand.','每个成果来自哪个阶段。各阶段的工具，按需打开。'));}
+   if(donde==='presupuestar'){el('b',tx('De dónde salen las cantidades.','Where the quantities come from.','工程量从何而来。'),sub);sub.append(' '+tx('Las partidas se miden sobre lo que diseñas y analizas. Las herramientas de cada fase, bajo demanda.','Items are measured on what you design and analyse. Each phase\'s tools, on demand.','条目基于你的设计与分析计量。各阶段的工具，按需打开。'));}
+   else if(donde==='entregar'){el('b',tx('Cómo se hace lo que entregas.','How what you deliver is made.','你交付的内容是如何完成的。'),sub);sub.append(' '+tx('De qué fase sale cada resultado. Las herramientas de cada fase, bajo demanda.','Which phase each result comes from. Each phase\'s tools, on demand.','每个成果来自哪个阶段。各阶段的工具，按需打开。'));}
    else{el('b',tx('Tu marca en RUBIK.','Your brand in RUBIK.','你在 RUBIK 中的品牌。'),sub);sub.append(' '+tx('Dónde aparece la identidad que configuras aquí. Las herramientas de cada fase, bajo demanda.','Where the identity you set up here appears. Each phase\'s tools, on demand.','你在此配置的身份出现在哪里。各阶段的工具，按需打开。'));}}
   s.dataset.cajonera=String(cajonera);
   const row=el('div',undefined,s,'studio-vision-row');if(!cajonera)row.setAttribute('role','list');
@@ -376,6 +383,8 @@
   ancla.after(w);vision(w,{donde:'home'});return true;}
  /** Área STUDIO: la visión y la tarjeta PRINCIPAL de personalización. */
  function studio(grid){if(!grid||grid.querySelector('[data-module="studio-vision"]'))return;const wrap=document.createElement('div');wrap.className='studio-hero-area';grid.prepend(wrap);vision(wrap);card(wrap);}
+ /** Presupuestar (auditoría 14/12 · corte 3): la misma banda, al final del área, en cajonera. */
+ function presupuestar(grid){if(!grid||grid.querySelector('[data-module="studio-vision"]'))return;const w=document.createElement('div');w.className='studio-hero-area';grid.append(w);vision(w,{donde:'presupuestar'});}
  /** Entregar: solo un ACCESO DIRECTO a la misma configuración (misma tarjeta, misma autoridad FloorPlanBrand). */
  function acceso(parent){
   if(!parent||parent.querySelector('[data-module="studio-hero-acceso"]'))return null;const st=leer();
@@ -387,7 +396,7 @@
   const b=el('button',tx('Personalizar el cierre en Mi estudio','Customise the closing in My studio','在“我的事务所”中个性化终幕'),c,'btn');b.type='button';b.dataset.route='studio-hero';
   b.onclick=()=>{document.getElementById('workArea-studio')?.click();setTimeout(()=>{const k=document.querySelector('[data-module="studio-hero"]');k?.scrollIntoView({block:'start'});k?.querySelector('h3')?.setAttribute('tabindex','-1');k?.querySelector('h3')?.focus();},60);};
   return c;}
- window.RubikStudioHero={card,studio,acceso,vision,home,catalogo,capacidades,leer,marca,pintarFotograma};
+ window.RubikStudioHero={card,studio,acceso,presupuestar,vision,home,catalogo,capacidades,leer,marca,pintarFotograma};
  // Home: la bienvenida aparece al cargar o al pulsar «Inicio»; se monta en cuanto existe.
  // La Home se reconstruye con welcome.replaceChildren() al pulsar Inicio y cambiar idioma.
  // Vigilar solo los hijos DIRECTOS del diálogo: no observar todo el editor en cada render.

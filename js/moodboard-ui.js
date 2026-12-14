@@ -191,7 +191,13 @@
   const compare360=el('a',tx('Ver ejemplo 360°','View 360° example','360° 示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
    window.FloorPlanPaletteReferenceUI?.mount?.(dialog);
-   go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));} // ENT-09: paleta propuesta desde una referencia
+   go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));// ENT-09: paleta propuesta desde una referencia
+   // Auditoría 14/12 · corte 3: la banda de fases abre aquí «Alternativas A/B/C» o «Comparar revisiones» con el foco en su
+   // bloque. Sin revisiones, el foco queda en las alternativas, que dicen qué falta (crear A/B/C y guardar revisiones).
+   if(options?.alternativesOpen||options?.compareOpen){const alt=dialog.querySelector('.mb-alternatives'),cmp=options.compareOpen&&dialog.querySelector('.mb-compare');
+    const target=cmp||alt;
+    if(options.compareOpen&&!cmp&&alt){const n=alt.querySelector(':scope>.ai-render-status');if(n)n.textContent=tx('Para comparar hacen falta dos revisiones guardadas: crea las opciones A, B y C y guarda una revisión de cada una.','Comparing needs two saved revisions: create options A, B and C and save a revision of each.','Comparing needs two saved revisions.');}
+    if(target){if(alt)alt.open=true;target.open=true;const sum=target.querySelector('summary');sum.scrollIntoView({block:'start'});sum.focus({preventScroll:true});}}}
   catch(e){status.textContent=e.message||String(e);}
  }
  function mountSculptComparison(parent,family){
