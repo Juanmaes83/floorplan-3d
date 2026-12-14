@@ -84,7 +84,10 @@
      const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls);
      create.onclick=async event=>{
       create.disabled=true;
-      try{paint(await app.createSculptAlternatives(event));notice.textContent=tx('Opciones creadas','Options created','Options created');}
+      try{
+       const next=await app.createSculptAlternatives(event);
+       paint(next);revisionTools(next);notice.textContent=tx('Opciones creadas','Options created','Options created');
+      }
       catch{notice.textContent=tx('No se pudieron guardar las opciones. Revisa el proyecto y vuelve a intentarlo.','Options could not be saved. Check the project and try again.','Options could not be saved.');}
       finally{create.disabled=false;}
      };
@@ -102,12 +105,15 @@
     }
    };
    paint(family);
-   if(family.alternatives.length)mountSculptComparison(section,family);
-   if(family.alternatives.some(item=>item.id===family.activeId)&&window.RubikSculptRevisionStore){
+   revisionTools(family);
+   function revisionTools(family){
+    if(!family.alternatives.length||!window.RubikSculptRevisionStore)return;
+    const compare=mountSculptComparison(section,family);
     const store=window.RubikSculptRevisionStore;
     const history=el('div',undefined,section,'mb-revisions');
-    const carry=btn(tx('Copiar visita del estado actual','Copy visit from the existing project','Copy visit from the existing project'),history);
-    carry.onclick=async event=>{
+    if(family.activeId!==family.original.id){
+     const carry=btn(tx('Copiar visita del estado actual','Copy visit from the existing project','Copy visit from the existing project'),history);
+     carry.onclick=async event=>{
      carry.disabled=true;
      try{
       await app.persistence.requireSaved(event);
@@ -121,8 +127,14 @@
       };
       notice.textContent=messages[error.message]||tx('No se pudo copiar la visita.','The visit could not be copied.','The visit could not be copied.');
      }finally{carry.disabled=false;}
-    };
-    const capture=btn(tx('Guardar revisión de esta opción','Save revision of this option','Save revision of this option'),history);
+     };
+    }
+    const view=el('select',undefined,el('label',tx('Vista para las salidas','View for outputs','View for outputs'),history));
+    el('option',tx('Vista general','Overview','Overview'),view).value='';
+    for(const room of app.project.rooms)el('option',local(room.name),view).value=room.id;
+    if(app.project.rooms.some(room=>room.id===options?.visitRoomId))view.value=options.visitRoomId;
+    const capture=btn(family.activeId===family.original.id?tx('Guardar estado actual','Save existing state','Save existing state'):
+     tx('Guardar revisión de esta opción','Save revision of this option','Save revision of this option'),history);
     const list=el('div',undefined,history);
     const identity=()=>[app.entryId,JSON.stringify(app.project)];
     const refresh=async()=>{
@@ -145,6 +157,7 @@
         img.onload=img.onerror=()=>URL.revokeObjectURL(src);img.src=src;
         el('p',(row.budget?tx('Presupuesto guardado','Saved budget','Saved budget'):tx('Presupuesto pendiente','Budget pending','Budget pending'))+' · '+
          row.items+' '+tx('fichas','records','records')+' · '+row.notes+' '+tx('notas','notes','notes'),body);
+        mountRevisionOutputs(body,saved,compare);
        }catch{el('p',tx('No se pudo abrir la revisión.','Could not open the saved revision.','Could not open the saved revision.'),body);}
       };
      }
@@ -158,7 +171,7 @@
       const {canvas}=await compose();
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(!blob||!current())throw Error('changed');
-      await store.save(await blob.arrayBuffer(),{isCurrent:current});
+      await store.save(await blob.arrayBuffer(),{isCurrent:current,roomId:view.value||null});
       await refresh();
       notice.textContent=tx('Revisión guardada en este navegador','Revision saved in this browser','Revision saved in this browser');
      }catch{notice.textContent=tx('No se pudo guardar la revisión. Comprueba el proyecto y vuelve a intentarlo.','Could not save the revision. Check the project and try again.','Could not save the revision.');}
@@ -186,10 +199,11 @@
   const note=el('p',undefined,panel,'ai-render-status');note.setAttribute('role','status');
   const result=el('div',undefined,panel);
   let rows=[];
-  panel.ontoggle=async()=>{
+  async function loadRows(){
    if(!panel.open)return;
    try{
-    const options=await Promise.all(family.alternatives.map(async item=>(await store.list(item.id)).map(row=>({...row,slot:item.slot}))));
+    const familyRows=[{id:family.original.id,slot:tx('Actual','Existing','Existing')},...family.alternatives];
+    const options=await Promise.all(familyRows.map(async item=>(await store.list(item.id)).map(row=>({...row,slot:item.slot}))));
     if(!panel.isConnected)return;
     const previous=[first.value,second.value];
     rows=options.flat();
@@ -205,7 +219,8 @@
     show.disabled=rows.length<2;
     note.textContent=rows.length<2?tx('Guarda al menos dos revisiones para comparar.','Save at least two revisions to compare.','Save at least two revisions to compare.'):'';
    }catch{note.textContent=tx('No se pudieron leer las revisiones.','Could not read the revisions.','Could not read the revisions.');}
-  };
+  }
+  panel.ontoggle=loadRows;
   show.disabled=true;
   show.onclick=async()=>{
    result.replaceChildren();
@@ -213,7 +228,7 @@
    show.disabled=true;
    try{
     const saved=await Promise.all([store.get(first.value),store.get(second.value)]);
-    if(!panel.isConnected||saved.some(s=>!s||!family.alternatives.some(item=>item.id===s.entryId)))return;
+    if(!panel.isConnected||saved.some(s=>!s||s.entryId!==family.original.id&&!family.alternatives.some(item=>item.id===s.entryId)))return;
     const projects=saved.map(s=>JSON.parse(s.project));
     const zones=Promise.all(saved.map(async (s,i)=>{
      if(!s.visit)return {project:projects[i],revision:s.revision,notes:[]};
@@ -288,6 +303,52 @@
     note.textContent='';
    }catch{note.textContent=tx('No se pudieron comparar las revisiones.','Could not compare the revisions.','Could not compare the revisions.');}
    finally{show.disabled=false;}
+  };
+  return async id=>{
+   panel.open=true;await loadRows();
+   const existing=rows.find(row=>row.slot===tx('Actual','Existing','Existing'));
+   if(!existing){note.textContent=tx('Guarda una revisión del estado actual para comparar.','Save an existing-state revision to compare.','Save an existing-state revision to compare.');return;}
+   if(existing.id===id)return;
+   first.value=existing.id;second.value=id;panel.scrollIntoView({block:'nearest'});await show.onclick();
+  };
+ }
+ function mountRevisionOutputs(parent,saved,compare){
+  const outputs=el('div',undefined,parent,'mb-revision-outputs');
+  const room=saved.view?.roomId||null;
+  const name=room?local(JSON.parse(saved.project).rooms.find(r=>r.id===room)?.name):tx('Vista general','Overview','Overview');
+  el('p',tx('Vista guardada','Saved view','Saved view')+' · '+name,outputs);
+  const state=el('p',undefined,outputs,'ai-render-status');state.setAttribute('role','status');
+  const current=()=>app.entryId===saved.entryId&&app.project.id===saved.projectId&&JSON.stringify(app.project)===saved.project;
+  const stale=()=>{state.textContent=tx('La opción ha cambiado. Guarda una nueva revisión para preparar sus salidas.','The option changed. Save a new revision to prepare its outputs.','Save a new revision to prepare its outputs.');};
+  if(!current())stale();
+  const row=el('div',undefined,outputs,'tour-video-actions');
+  const ai=btn(tx('Preparar Render IA','Prepare AI render','Prepare AI render'),row);
+  ai.onclick=()=>{
+   if(!current())return stale();
+   if(!window.RubikRenderFlow?.open){state.textContent=tx('Render IA no está disponible.','AI render is unavailable.','AI render is unavailable.');return;}
+   dialog.close();
+   window.RubikRenderFlow.open({origin:room?'visit':'material-board',visitRoomId:room,stopId:room?null:'overview',initialOutput:'ai',expected:current,
+    note:tx('Imagen propuesta con IA. Se prepara a partir de la vista del modelo de esta revisión.','AI proposal image. Prepared from the model view of this revision.','AI proposal image.')});
+  };
+  const panorama=btn(tx('Abrir 360° de la estancia','Open room 360°','Open room 360°'),row);
+  panorama.onclick=()=>{
+   if(!current())return stale();
+   if(!room){state.textContent=tx('Guarda una revisión con una estancia para abrir su 360°.','Save a room revision to open its 360° view.','Save a room revision to open its 360° view.');return;}
+   const prior=outputs.querySelector('[data-room-comparison]');if(prior){prior.open=true;return;}
+   if(!window.mountRoom360){state.textContent=tx('La vista 360° no está disponible.','The 360° view is unavailable.','The 360° view is unavailable.');return;}
+   window.mountRoom360(outputs,room);
+   const panel=outputs.querySelector('[data-room-comparison]');if(panel)panel.open=true;
+  };
+  if(compare&&saved.slot!=='actual'){
+   const changes=btn(tx('Antes y después en planta','Before and after in plan','Before and after in plan'),row);
+   changes.onclick=()=>compare(saved.id);
+  }
+  const film=btn(tx('Preparar película','Prepare film','Prepare film'),row);
+  film.onclick=()=>{
+   if(!current())return stale();
+   if(room){state.textContent=tx('La película usa el proyecto completo. Guarda una revisión de vista general.','The film uses the whole project. Save an overview revision.','Save an overview revision for the film.');return;}
+   if(!window.RubikPeliculaEfectos?.open){state.textContent=tx('El selector de películas no está disponible.','The film selector is unavailable.','The film selector is unavailable.');return;}
+   dialog.close();window.RubikPeliculaEfectos.open();
   };
  }
  function download(){if(!last)return;const a=document.createElement('a');a.href=last.canvas.toDataURL('image/png');a.download=`rubik-sota-material-board-${slug(local(app.project.name))}.png`;document.body.append(a);a.click();a.remove();}

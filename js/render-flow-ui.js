@@ -134,13 +134,13 @@
   // A queued close can still be returning the viewer to 2D. Let it finish before taking control for a new view.
   if(saved&&!restoration)await new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));
   if(restoration)await restoration;
-  if(dlg.open||adjusting||entry!==app.entryId||level!==activeLevel()||area!==window.FloorPlanProfessionalUI?.area)return false;
+  if(dlg.open||adjusting||entry!==app.entryId||level!==activeLevel()||area!==window.FloorPlanProfessionalUI?.area||opts.expected&&!opts.expected())return false;
   returnFocus=focus;const my=++epoch;message='';
   const mode=presenting()?'presentation':'editor';
   saved={origin:opts.origin||'viewer',mode,onReturn:opts.onReturn||null,viewMode:app.viewMode,env:window.View3D?.environment3D,entryId:app.entryId,levelId:activeLevel(),state:null,view:null,pose:null,
    light:window.View3D?.presentationLight?.preset||'off',suspended:!!window.View3D?.suspended,area:window.FloorPlanProfessionalUI?.area,request:opts.stopId||null,note:opts.note||''};
   env=saved.env||'studio';light=mode==='presentation'?(saved.light==='warm'?'warm':'neutral'):'view';lightApplied=mode==='presentation'?light:'view';
-  captures.clear();scenes.clear();cards=[];sel=null;output='capture';
+  captures.clear();scenes.clear();cards=[];sel=null;output=opts.initialOutput==='ai'?'ai':'capture';
   dlg.replaceChildren();const w=el('p',tx('Abriendo la vista 3D…','Opening the 3D view…','正在打开三维视图…'),dlg,'render-flow-loading');w.id='renderFlowStatus';w.setAttribute('role','status');dlg.showModal();
   try{
    if(!window.View3D)throw Error(tx('La vista 3D no está disponible en este dispositivo.','The 3D view is not available on this device.','此设备不支持三维视图。'));
