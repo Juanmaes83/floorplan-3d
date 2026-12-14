@@ -527,8 +527,96 @@ window.RubikVisitNotes=function({
       }
       input.oninput=()=>{if(!/^#[0-9a-f]{6}$/i.test(input.value))return;trials.set(entry,input.value);update();draw();};
       update();card.hidden=!entry.shapes.length;
+      const review=el(detail,'details',null,'sv-review');
+      el(review,'summary',t('Revisar partida','Review budget item'));
+      const rows=el(review,'div');
+      review.ontoggle=()=>{
+        if(!review.open)return;
+        rows.replaceChildren();
+        const floor=n.surface.kind==='floor';
+        let cost;
+        try{if(floor)cost=window.FloorPlanBudgetUI?.visitFloorCost?.(n.roomId);}catch{}
+        const valid=cost&&Number.isFinite(cost.net)&&Number.isFinite(measured)&&Math.abs(cost.area-measured)<1e-6;
+        el(rows,'p',Number.isFinite(measured)?
+          t('Cantidad medida','Measured quantity')+' · '+measured.toLocaleString(t('es-ES','en-GB'),{maximumFractionDigits:6})+' m²':
+          t('Cantidad pendiente','Quantity pending'));
+        el(rows,'strong',valid?t('Estimación del presupuesto guardado','Saved budget estimate'):t('Precio pendiente','Price pending'));
+        if(valid&&cost.source){
+          const origin=cost.source;
+          const kind=origin.kind==='reference'?t('Referencia de precios','Price reference'):t('Precio introducido en el presupuesto','Entered budget price');
+          el(rows,'p',[kind,origin.label&&display(origin.label),origin.code&&display(origin.code),origin.asOf].filter(Boolean).join(' · '));
+        }
+        if(valid)el(rows,'p',new Intl.NumberFormat(t('es-ES','en-GB'),{style:'currency',currency:'EUR'}).format(cost.net)+t(' sin IVA · suelo completo',' excl. VAT · whole floor'));
+        else el(rows,'p',floor?t('Revisa la medición y el precio en Presupuestar.','Check measurement and price in Budget.'):t('La zona necesita su propia partida. No se aplica el precio del suelo completo.','This area needs its own item. Whole floor pricing does not apply.'));
+        const coverage=el(rows,'details',null,'sv-coverage');
+        el(coverage,'summary',t('Comprobar cobertura','Check coverage'));
+        const template=el(el(coverage,'label',t('Tipo de intervención','Type of work'),'sv-field'),'select');
+        el(template,'option',t('Acabados','Finishes')).value='finish';
+        el(template,'option',t('Lavabo y accesorios','Basin and fittings')).value='basin';
+        const scope=el(coverage,'div');
+        const base=['rubik.coverage.v1',app.project.id,revision(),n.roomId,n.surface,
+          valid?{source:cost.source,unitPrice:cost.unitPrice,waste:cost.waste}:null];
+        const rowsByType={
+          finish:[t('Suministro','Supply'),t('Preparación','Preparation'),t('Retirada','Removal'),
+            t('Adhesivo','Adhesive'),t('Junta','Grout'),t('Transporte','Transport'),t('Colocación','Installation')],
+          basin:[t('Lavabo','Basin'),t('Soporte','Support'),t('Grifería','Tap'),t('Sifón','Trap'),t('Válvula','Waste')]
+        };
+        function coverageForm(){
+          scope.replaceChildren();
+          const type=template.value,key=JSON.stringify([...base,type]);
+          const labels=rowsByType[type];
+          const statuses=['pending','included','excluded','na'];
+          const names=[t('Pendiente','Pending'),t('Incluido','Included'),t('Excluido','Excluded'),t('No aplica','Not applicable')];
+          const draft={states:labels.map(()=>statuses[0]),evidence:'',valve:'pending'};
+          try{
+            const value=JSON.parse(localStorage.getItem(key)||'null');
+            if(value?.states?.length===labels.length&&value.states.every(s=>statuses.includes(s)))draft.states=value.states;
+            if(typeof value?.evidence==='string')draft.evidence=value.evidence;
+            if(['pending','included','separate'].includes(value?.valve))draft.valve=value.valve;
+          }catch{}
+          const fields=labels.map((label,i)=>{
+            const field=el(el(scope,'label',label,'sv-field'),'select');
+            statuses.forEach((value,j)=>{el(field,'option',names[j]).value=value;});
+            field.setAttribute('aria-label',label);
+            field.value=draft.states[i];return field;
+          });
+          let valve;
+          if(type==='basin'){
+            valve=el(el(scope,'label',t('¿La grifería incluye la válvula?','Does the tap include the waste?'),'sv-field'),'select');
+            el(valve,'option',t('Por aclarar','To clarify')).value='pending';
+            el(valve,'option',t('Incluida con la grifería','Included with the tap')).value='included';
+            el(valve,'option',t('Componente separado','Separate component')).value='separate';
+            valve.setAttribute('aria-label',t('¿La grifería incluye la válvula?','Does the tap include the waste?'));
+            valve.value=draft.valve;
+          }
+          const evidence=el(el(scope,'label',t('Referencia del documento revisado','Reviewed document reference'),'sv-field'),'input');
+          evidence.maxLength=240;evidence.value=draft.evidence;
+          const state=el(scope,'p');state.setAttribute('role','status');
+          const assess=(values,answer,source)=>{
+            if(answer==='included'&&values[4]!=='na')return t('Posible duplicidad. Marca la válvula como «No aplica» como componente separado.','Possible duplicate. Mark the separate waste as not applicable.');
+            if(answer==='pending'&&type==='basin')return t('Aclara si la grifería incluye la válvula.','Clarify whether the tap includes the waste.');
+            if(values.some(s=>s==='pending')||!source)return t('Cobertura pendiente de comprobar','Coverage pending review');
+            return t('Cobertura documentada','Documented coverage');
+          };
+          state.textContent=assess(draft.states,draft.valve,draft.evidence);
+          button(scope,t('Guardar revisión de cobertura','Save coverage review'),()=>{
+            const states=fields.map(f=>f.value),answer=valve?.value||'pending',source=evidence.value.trim();
+            if(states.some(s=>s!=='pending')&&!source){
+              state.textContent=t('Indica el documento antes de confirmar componentes.','Enter the document reference before confirming components.');
+              evidence.focus();return;
+            }
+            try{
+              localStorage.setItem(key,JSON.stringify({states,evidence:source,valve:answer}));
+              state.textContent=t('Revisión guardada. ','Review saved. ')+assess(states,answer,source);
+            }catch{state.textContent=t('No se pudo guardar la revisión.','Could not save the review.');}
+          });
+        }
+        template.onchange=coverageForm;
+        coverageForm();
+        el(rows,'small',t('La tarifa del catálogo se consulta aparte.','Catalogue prices are shown separately.'));
+      };
       productPicker(detail,n);
-      detail.querySelector('details').open=true;
+      detail.querySelector('.sv-product').open=true;
     }
     function refresh(){
       pick.replaceChildren();
