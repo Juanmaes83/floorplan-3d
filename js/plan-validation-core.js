@@ -10,6 +10,10 @@
   const Territory = node ? require('./territory-integration-core.js') : root.FloorPlanTerritoryIntegration;
   const Ceiling = node ? require('./r02a-ceiling-contract.js') : root.RubikCeilingContract;
   const Tracing = node ? require('./tracing-core.js') : root.FloorPlanTracing;
+  // SCULPT AL-01/AL-02: reglas de puertas y huecos adaptadas de ArchLang (MIT, Chan Meng), ver plan-rules-openings.js.
+  const RulesCore = node ? require('./plan-rules-core.js') : root.FloorPlanRulesCore;
+  const Openings = node ? require('./plan-rules-openings.js') : root.FloorPlanRulesOpenings;
+  const DOOR_CLEARANCE_ORIGIN = Object.freeze({ ...RulesCore.DONOR, code: 'W_DOOR_CLEARANCE', file: 'src/lint/rules/doors.ts' });
 
   const edges = ring => ring.map((point, i) => [point, ring[(i + 1) % ring.length]]);
   function inside(point, ring) {
@@ -57,18 +61,22 @@
     return { status: measuredMm < referenceMm ? 'review' : 'within-reference', measuredMm, referenceMm };
   }
 
-  function inspectPlan(source, { setbackMm } = {}) {
+  function inspectPlan(source, { setbackMm, profile = RulesCore.DEFAULT_PROFILE } = {}) {
     const building = Array.isArray(source.levels);
     const levels = building ? source.levels : [{ id: null, project: source }];
-    const findings = [];
+    const findings = [], rules = [], rulesSkipped = [];
     function check(kind, id, levelId, value, reference, unit) {
       if (Number.isFinite(value) && value >= reference) return;
       findings.push({
         kind, id, levelId, reference, unit, measured: Number.isFinite(value) ? value : null,
-        status: Number.isFinite(value) ? 'review' : 'insufficient-data'
+        status: Number.isFinite(value) ? 'review' : 'insufficient-data',
+        ...(kind === 'door-opening-width' ? { origin: DOOR_CLEARANCE_ORIGIN } : {})
       });
     }
     for (const { id, project } of levels) {
+      const opened = Openings.check(project, { profile, levelId: id });
+      rules.push(...opened.findings);
+      rulesSkipped.push(...opened.skipped.map(s => ({ ...s, levelId: id })));
       const hasValidCeiling = Ceiling.validateExtension(project).ok;
       const activeWalls = new Set(project.walls.filter(wall => wall.status !== 'demolished').map(wall => wall.id));
       for (const opening of project.openings) {
@@ -95,7 +103,7 @@
       findings.push({ kind: 'stair-headroom', id: stair.id, levelId: stair.fromLevelId,
         status: 'insufficient-data', reason: 'requires-overhead-obstacle-profile' });
     }
-    return { status: 'indicative', findings, surfaces: Surface.home(source),
+    return { status: 'indicative', findings, rules, rulesSkipped, profile, surfaces: Surface.home(source),
       setback: footprintSetback(levels[0].project, source.site, setbackMm) };
   }
 

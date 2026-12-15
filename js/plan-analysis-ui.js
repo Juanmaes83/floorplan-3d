@@ -142,6 +142,34 @@
       }
       append('p', doorsSec, t('El ancho es el hueco dibujado en el plano. La referencia de 900 mm es una pauta interna de RUBIK para orientar el diseño: no es una validación normativa ni sustituye a la normativa aplicable.',
         'The width is the opening drawn on the plan. The 900 mm reference is an internal RUBIK guideline to orient the design: it is not a code compliance check.', '宽度为平面图中绘制的洞口。900 mm 为 RUBIK 内部参考，并非规范校核。'), 'brand-lead plan-check-origin');
+      // SCULPT AL-02 · Puertas y huecos: criterios adaptados de ArchLang (MIT, Chan Meng), con su causa, corrección y origen.
+      const Rules = window.FloorPlanRulesCore, rules = result.rules || [];
+      if (Rules) {
+        const rSec = section('openings-rules', t('Puertas y huecos en el plano', 'Doors and openings on the plan', '平面图中的门和洞口'));
+        if (!rules.length) append('p', rSec, t('No se han encontrado conflictos de puertas y huecos.', 'No door or opening conflicts found.', '未发现门和洞口冲突。'), 'brand-lead');
+        // Un grupo desplegable por tipo de aviso: título y número; dentro, causa, corrección, referencia y cada caso.
+        const byCode = new Map();
+        for (const row of rules) { if (!byCode.has(row.code)) byCode.set(row.code, []); byCode.get(row.code).push(row); }
+        for (const [code, rows] of byCode) {
+          const entry = Rules.CATALOG[code], roomFirst = code === 'W_WET_ROOM_DOOR';
+          const det = append('details', rSec, '', 'plan-check-rule'); det.dataset.rule = code;
+          append('summary', det, Rules.pick(entry.title, LANG) + ' · ' + rows.length);
+          append('p', det, Rules.pick(entry.cause, LANG) + ' ' + Rules.pick(entry.fix, LANG), 'brand-lead');
+          const ref = rows[0].reference;
+          if (ref) append('p', det, t('Referencia', 'Reference', '参考') + ': ' + format.format(ref.value) + (ref.unit === 'mm' ? ' mm' : '') + ' · ' + ref.source, 'brand-lead');
+          const ul = append('ul', det, '', 'plan-check-list');
+          for (const row of rows) {
+            const id = row.ids[0], li = append('li', ul); li.dataset.rule = code;
+            append('b', li, roomFirst ? labelOf(id, row.levelId) : openingName(s, id));
+            append('span', li, ' · ' + Rules.pick(row.message, LANG) + ' ');
+            const go = append('button', li, t('Ver en el plano', 'View on the plan', '在平面图中查看'), 'btn'); go.type = 'button'; go.dataset.locate = id;
+            go.onclick = () => roomFirst ? locateRoom(id) : locate(id);
+          }
+        }
+        const unmeasured = (result.rulesSkipped || []).filter(x => x.reason === 'curved-wall' || x.reason === 'incomplete').length;
+        if (unmeasured) append('p', rSec, t(`${unmeasured} ${unmeasured === 1 ? 'elemento no se revisa' : 'elementos no se revisan'}: muros curvos o datos incompletos.`, `${unmeasured} ${unmeasured === 1 ? 'element is' : 'elements are'} not checked: curved walls or incomplete data.`, `${unmeasured} 个元素未检查：弧形墙或数据不完整。`), 'brand-lead');
+        append('p', rSec, t('Comprobaciones orientativas de geometría, no de cumplimiento normativo. ', 'Indicative geometry checks, not a code compliance check. ', '仅为几何参考检查，并非规范校核。') + Rules.attribution(LANG), 'brand-lead plan-check-origin');
+      }
       // Alturas libres: resumen agrupado, lista desplegable y dónde se declara.
       const hSec = section('heights', t('Alturas libres', 'Clear heights', '净高'));
       const missing = groups.height.filter(r => r.status === 'insufficient-data'), low = groups.height.filter(r => r.status === 'review');

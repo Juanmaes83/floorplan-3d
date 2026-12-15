@@ -61,7 +61,7 @@ Regla de cirugía SCULPT: **ningún segundo motor**. Las comprobaciones de ArchL
 | Evaluación | `eval/` (fidelidad y autoría) | AL-16 |
 | Documentación de reglas | `docs/error-codes.md` (causa y corrección por código), `docs/analysis.md` (perfiles con fuente) | Traducción al español en este anexo |
 
-**Baseline pendiente (AL-00).** El donante no se ha ejecutado todavía. AL-00 copia esta familia a `labs/sculpt/archlang-9cf98d7/` con `MANIFEST.sha256` y `PROCEDENCIA.md`, ejecuta `npm ci` y `npx vitest run` sin coste y registra el resultado. Hasta entonces, la capacidad de cada regla se apoya en la lectura del código y de su documentación, **no en una prueba**.
+**Línea base (AL-00, 15/12/2026).** La familia de AL-02 está copiada sin cambios en `labs/sculpt/archlang-9cf98d7/` (16 archivos, `MANIFEST.sha256` verificado contra el commit). Los 79 archivos de prueba del donante que citan los 14 códigos dan 5505 pruebas correctas y 1 fallo de entorno. La suite completa se cortó a los 25 minutos, con 489 archivos correctos y fallos solo de entorno. Detalle en `PROCEDENCIA.md`. Las demás familias se apoyan aún en la lectura del código, **no en una prueba**, hasta su corte.
 
 ## 4. CLASSIFY · las 86 comprobaciones de ArchLang
 
@@ -348,9 +348,10 @@ Los alias AL-xx **no son IDs maestros**. Cada corte declara su ID o «PENDIENTE 
 
 | Alias | ID maestro | Fuente | Licencia | Estado | Autoridad del dato | Riesgos |
 |---|---|---|---|---|---|---|
-| AL-00 | Transversal | `9cf98d7a9e67` completo | MIT | identificada | — | Baseline no ejecutado |
-| AL-01 | P-03 | `src/lint/ruleset.ts`, `src/error-catalog*` | MIT | identificada | `FloorPlanProjectV1` | Romper consumidores de `layout-review` |
-| AL-02 a AL-08 | P-03 (AL-07 pendiente) | `src/lint/rules/*.ts` | MIT | identificada | `FloorPlanProjectV1` y edificio | Falsos positivos con escala estimada; textos sin chino visible |
+| AL-00 | Transversal | `9cf98d7a9e67`: 16 archivos de AL-02 en `labs/sculpt/archlang-9cf98d7/donor/` con `MANIFEST.sha256` | MIT | **aislada** (15/12/2026; línea base en `PROCEDENCIA.md`) | — | Copia parcial: cada corte añade sus archivos |
+| AL-01 | P-03 | `src/lint/ruleset.ts`, `src/error-catalog*` | MIT | **adaptada y probada** (`js/plan-rules-core.js`) | `FloorPlanProjectV1` | Ningún consumidor roto (regresiones en `docs/integration/AL-00-02-ARCHLANG-CLAUDE.md`) |
+| AL-02 | P-03 | `src/lint/rules/{doors,doorway,openings,privacy}.ts`, `in-line-run.ts`, `corner-nib.ts` | MIT | **adaptada y probada** (`js/plan-rules-openings.js`; laboratorio, PR #380 en borrador) | `FloorPlanProjectV1` | `W_POCKET_RUN` inactiva hasta que el contrato declare el tipo de corredera; ventanas de esquina sin dato |
+| AL-03 a AL-08 | P-03 (AL-07 pendiente) | `src/lint/rules/*.ts` | MIT | identificada | `FloorPlanProjectV1` y edificio | Falsos positivos con escala estimada; textos sin chino visible |
 | AL-09 | P-03 | `docs/analysis.md`, `ruleset.ts` | MIT (normas citadas: texto de cada emisor) | identificada | Perfil | Umbrales [S] |
 | AL-10, AL-11 | P-03 | BOE y boletines autonómicos | Normas públicas | identificada | Perfil | Vigencia y ámbito; nunca «cumple» |
 | AL-12 | PENDIENTE | `src/intent.ts` | MIT | identificada | Propuesta F0 | Segundo contrato si no se ancla a ProposalV1 |
