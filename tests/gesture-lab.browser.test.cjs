@@ -553,11 +553,16 @@ for (const vp of [{ width: 1440, height: 900, tag: 'escritorio' }, { width: 390,
 }
 
 // ── 9 · Movimiento reducido y vuelta con el editor en 3D (vista y pose) ──
-test('movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose', { timeout: 240000 }, async () => {
-  const { ctx, page, errors } = await boot({ width: 1280, height: 800, reduced: true });
+test('movimiento reducido · transiciones sin animación; vuelta con el editor en 3D: misma vista y pose', { timeout: 240000 }, async t => {
+  const { ctx, page, errors, release } = await boot({ width: 1280, height: 800, reduced: true }, { threeGate: true });
+  t.after(() => ctx.close());
   assert.equal(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches), true);
   // El editor está en 3D, con una órbita propia, antes de ir a Entregar.
-  await page.evaluate(() => setView('3d')); await page.waitForFunction(() => FloorPlanApp.viewMode === '3d' && View3D.lifecycleMetrics && !View3D.lifecycleMetrics.animating && !View3D.lifecycleMetrics.flying, null, { timeout: 60000 });
+  assert.equal(await page.evaluate(() => !!window.View3D), false, 'el motor 3D sigue retenido');
+  release();
+  await page.waitForFunction(() => !!window.View3D, null, { timeout: 60000 });
+  await page.evaluate(() => setView('3d'));
+  await page.waitForFunction(() => FloorPlanApp.viewMode === '3d' && !View3D.lifecycleMetrics.animating && !View3D.lifecycleMetrics.flying, null, { timeout: 60000 });
   await page.evaluate(() => View3D.orbitBy(0.3)); await page.waitForTimeout(500);
   const pose3d = await pose(page);
   await page.click('#workArea-deliver'); const go = await accion(page, '#professionalWorkspace [data-route="gesture-presentation"]'); await go.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
@@ -577,5 +582,5 @@ test('movimiento reducido · transiciones sin animación; vuelta con el editor e
   await page.click('#glBack'); await backToEntregar(page, before);
   const back = await pose(page);
   assert.ok(Math.hypot(...back.position.map((v, i) => v - pose3d.position[i])) < 1e-4, 'misma pose 3D del editor al volver'); assert.deepEqual(back.target.map(v => +v.toFixed(5)), pose3d.target.map(v => +v.toFixed(5)));
-  assert.deepEqual(errors, []); await ctx.close();
+  assert.deepEqual(errors, []);
 });

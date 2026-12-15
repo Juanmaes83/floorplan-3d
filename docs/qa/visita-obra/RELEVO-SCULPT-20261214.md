@@ -24,6 +24,8 @@ En [R03](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49274495896/job
 
 Se reproducen con `node --test --test-concurrency=1 tests/entregar-accesos.browser.test.cjs tests/r03-editor.browser.test.cjs`. La CI de la [candidata #376](https://github.com/Juanmaes83/floorplan-3d/pull/376/checks) acredita el estado de cada SHA. El cambio está en las pruebas y no requiere configurar el producto ni activar un proveedor.
 
+La [prueba de movimiento reducido de Gesture Labs](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49492515399/job/152362628970) agotó el tiempo al intentar entrar en 3D. Ahora el ensayo retiene el módulo, comprueba que todavía falta y espera a que el visor esté disponible antes de pedir la vista 3D. Las comprobaciones de transición y recuperación de la pose siguen en el mismo recorrido.
+
 ## Líneas paralelas
 
 - [Blender #362](https://github.com/Juanmaes83/floorplan-3d/pull/362). Piloto de escritorio en bucle local. CI 39 correctas y 1 omitida sobre a0ad244. Se volvió a comprobar el render y la descarga exacta de un MP4 1440p en vivienda de demostración. El paso a servicio para profesionales requiere identidad, almacenamiento persistente, derechos de acceso, presupuesto operativo y un proyecto autorizado.
