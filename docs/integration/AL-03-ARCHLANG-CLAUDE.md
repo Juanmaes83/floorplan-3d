@@ -105,10 +105,11 @@ Ningún falso positivo.
 | `tests/al03-plan-rules-furniture.browser.test.cjs` (nueva; partición **bloqueante**), 1440×900 y 390×844 | 2/2 |
 | `tests/al02-plan-rules-openings.test.cjs` · `.browser` (expectativas ajustadas a propósito: orden de secciones, familia, grado M solo en las claves de cama) | 39/39 · 2/2 |
 | `labs/plan-validator-poc.test.cjs` | 7/7 |
-| Amueblado inteligente: `tests/smart-furnishing.test.cjs` · `.browser` | 18/18 · ver abajo |
-| Revisión de distribución: `tests/layout-review.test.cjs` · `.browser` | 16/16 · ver abajo |
+| Amueblado inteligente: `tests/smart-furnishing.test.cjs` · `.browser` | 18/18 · 4/4 |
+| Revisión de distribución: `tests/layout-review.test.cjs` · `.browser` | 16/16 · 2/2 |
 | R03: `r03-cabinet-{audit,bridge,clearance,contract,editor}` | 6 · 8 · 13 · 15 · 13, todas correctas |
-| R03 en RUBIK (navegador), coexistencia R02a/R03, `presupuestar-analizar-corte2`, `no-chinese-display` | ver abajo |
+| R03: `r03-integration-core` · `r03-editor.browser` · `r03-clearance-in-rubik.browser` · `r03-editor-in-rubik.browser` | 8/8 · 16/16 · 2/2 · 8/8 |
+| `r02a-r03-coexistence.browser` · `presupuestar-analizar-corte2.browser` · `no-chinese-display.browser` | 1/1 · 2/2 · 7/7 |
 | `scripts/qa/check-browser-test-coverage.cjs` | 0 sin cubrir |
 
 La prueba unitaria tiene, por regla, un caso que dispara y otro que no. Además comprueba:
