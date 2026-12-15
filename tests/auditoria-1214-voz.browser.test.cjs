@@ -116,8 +116,18 @@ test(`Corte 6 · nota de voz: errores por tipo, grabar, escuchar, repetir, compa
  await page.waitForFunction(()=>document.querySelector('#svNoteForm .sv-voice').dataset.state==='recording');
  assert.equal(await page.locator(F+' .sv-voice audio').count(),0);
  await page.waitForTimeout(1200);await press(page,mic);await page.locator(F+' .sv-voice audio').waitFor();
- // Compartir: sin menú del sistema, se descarga el audio con un nombre claro.
- const [file]=await Promise.all([page.waitForEvent('download'),press(page,page.locator(F+' .sv-voice-share'))]);
+ const share=page.locator(F+' .sv-voice-share');
+ // Comprueba las dos rutas sin abrir el menú del sistema en los navegadores que tienen Web Share.
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async({files:[file]})=>{window.__sharedVoice={name:file.name,size:file.size};}});
+ });
+ await press(page,share);
+ await page.waitForFunction(()=>!!window.__sharedVoice);
+ const shared=await page.evaluate(()=>window.__sharedVoice);
+ assert.match(shared.name,T.file);assert.ok(shared.size>0);
+ await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}));
+ const [file]=await Promise.all([page.waitForEvent('download'),press(page,share)]);
  assert.match(file.suggestedFilename(),T.file);assert.ok((await fs.promises.stat(await file.path())).size>0);
  assert.match((await voice(page,F)).status,T.shared);
  await noCJK(page,'nota de voz '+lang);assert.ok(await noOverflow(page),'sin desbordamiento');

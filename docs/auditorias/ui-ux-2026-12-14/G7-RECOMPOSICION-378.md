@@ -2,6 +2,8 @@
 
 El 15/12/2026 se incorpora `master@74169a16278d45287014cb787bcfa1644cfb5ed1` a la candidata `d48ce7e3585ac86b4f74fcf8634658f4ff09467b`. La integración conserva ambos historiales y los cambios de los cortes de la auditoría. El conflicto en `tests/entregar-accesos.browser.test.cjs` se resuelve con la expectativa del nuevo master. P7 exige las mismas cuatro rutas en español e inglés, incluida la entrega de revisión de reforma.
 
+La comprobación de nota de voz ahora verifica tanto los datos que RUBIK entrega a Web Share como la descarga cuando el navegador declara que no comparte archivos. El ensayo simula la respuesta de la plataforma, por lo que también termina en Windows, donde Chromium ofrece el menú nativo.
+
 [Project-First en el master de Reformas](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49506881116) · [CI de la candidata recompuesta](https://github.com/Juanmaes83/floorplan-3d/pull/378/checks)
 
 ## Validación en escritorio y móvil
