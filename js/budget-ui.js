@@ -230,6 +230,13 @@
  function summary(){try{const r=load();return B.calculateBudget(r.budget);}catch{return null;}}
  // C4: read-only access to the same draft summary() uses, plus whether a budget was ever prepared. Never saves.
  function current(){try{const r=load();return {budget:r.budget,saved:r.savedBefore};}catch{return null;}}
+ function savedSnapshot(){
+  const raw=read(BUDGETS)[app.project.id];
+  if(!raw)return null;
+  const budget=B.parseBudget(JSON.stringify(raw));
+  if(budget.subject.id!==app.project.id)throw Error('changed');
+  return budget;
+ }
  // M2 (FT3D-8 S4): the single write path for other Presupuestar tools (reference prices). Same storage and validation
  // as this dialog; only the open project's own budget is accepted (identity by subject id, never by name).
  function commit(budget){requireSafeIdentity();const b=B.validateBudget(budget);if(b.subject.type!=='project'||b.subject.id!==app.project.id)throw Error(tx('El presupuesto pertenece a otro proyecto: no se guarda.','The budget belongs to another project: not saved.','预算属于其他项目。'));
@@ -238,11 +245,22 @@
  function refresh(){if(!dialog.open)return;const keep=dialog.scrollTop;pendingImport=null;state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.scrollTop=keep;}
  // Preview the selected room alone. Never save a variant, edit the budget or use unreviewed tariffs.
  function compareFloorCosts(roomId,ids){
+  if(ids.length!==2)return null;
+  return floorCosts(roomId,ids);
+ }
+ // The visit reads only the installed design selection, never an inferred substitute.
+ function visitFloorCost(roomId){
+  const id=app.project.rooms.find(r=>r.id===roomId)?.floorMaterialId;
+  if(!id||!app.project.materials?.some(m=>m.id===id))return null;
+  const quote=floorCosts(roomId,[id]);
+  return quote?.status==='measured'&&quote.lines[0]?{...quote.lines[0],materialId:id,area:quote.area}:null;
+ }
+ function floorCosts(roomId,ids){
   const room=window.FloorPlanQuantities.room(app.project,roomId);
   const area=room.floor.areaM2;
   if(!room.counted||!Number.isFinite(area)||area<=0||room.floor.status==='unavailable')return null;
-  const result={area,status:room.floor.status,lines:[null,null],delta:null};
-  if(identityUnsafe()||ids.length!==2)return result;
+  const result={area,status:room.floor.status,lines:ids.map(()=>null),delta:null};
+  if(identityUnsafe())return result;
   const {budget,catalogError,savedBefore}=load();
   if(!savedBefore||catalogError||budget.subject.id!==app.project.id||budget.currency!=='EUR')return result;
   result.lines=ids.map(id=>{
@@ -251,11 +269,16 @@
    const q=item.quantity,ref=q.source?.ref;
    if(q.unit!=='m2'||!q.complete||ref?.scope!=='floorMaterial'||ref.materialId!==id)return null;
    const {subtotalNet}=B.calculateItem({...item,quantity:{...q,value:area}});
-   return {net:subtotalNet,unitPrice:item.unitPrice,waste:item.wastePercent};
+   return {
+    net:subtotalNet,unitPrice:item.unitPrice,waste:item.wastePercent,
+    source:item.priceSource?.type==='provider-reference'
+      ? {kind:'reference',label:item.priceReference?.source?.label,code:item.priceReference?.code}
+      : {kind:'manual',label:item.priceSource?.label,asOf:item.priceSource?.asOf}
+   };
   });
   const [a,b]=result.lines;
   if(a&&b)result.delta=B.roundMoney(b.net-a.net);
   return result;
  }
- window.FloorPlanBudgetUI={open,summary,current,commit,refresh,compareFloorCosts,get budget(){return state?.budget||null;}};
+ window.FloorPlanBudgetUI={open,summary,current,savedSnapshot,commit,refresh,compareFloorCosts,visitFloorCost,get budget(){return state?.budget||null;}};
 })();

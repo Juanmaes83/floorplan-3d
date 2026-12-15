@@ -277,6 +277,10 @@
    if(ds){const d=detail(c,`${t2('Última entrega','Last delivery')}: ${new Date(ds.last.at).toLocaleString(lg==='es'?'es-ES':'en-GB',{dateStyle:'medium',timeStyle:'short'})} · ${ds.result==='match'?t2('corresponde al estado actual','matches the current state'):t2('desactualizada: ha cambiado ','out of date: changed ')+ds.changed.join(', ')+t2('. La entrega descargada no cambia; genera una nueva versión.','. The downloaded delivery does not change; generate a new version.')}`);d.id='deliveryState';d.dataset.result=ds.result;}
    if(snap.record?.schedule)route(c,t2('Preparar evolución de obra','Prepare construction evolution'),'construction-delivery',()=>openEvolution({mode:'deliver'}),true);
    else route(c,t2('Crear plan de obra','Create construction plan'),'construction-plan-from-deliver',()=>window.FloorPlanConstructionPlanUI.open());
+   window.RubikSiteVisit?.whenRecorded(c,()=>{
+    if(snap.entry.id!==app.entryId)return;
+    route(c,t2('Consultar visita de obra','View site visit'),'evolution-site-visit',()=>window.RubikSiteVisit.open('review'));
+   });
    const items=grid.querySelector('[data-group="experience"] .professional-group-items');if(items)items.append(c);
   }
   if(area==='analyze'){

@@ -167,3 +167,33 @@ test('compatibilidad con un dossier 1.0.0 AUTÉNTICO de #209 (generado con su im
   // Un presupuesto de «antes» no puede colarse en un dossier 1.0.0, que no lo tenía.
   assert.equal((await D.verify(html,manifest,{beforeBudget:F.budget('complete',before)})).ok,false);
 });
+
+test('B6 compares captured floors only when scope, currency and tax match',()=>{
+ const B=require('../js/budget-core.js');
+ const setup=(price,transport)=>{
+  const project=F.before();project.id=Core.id('prj');project.scale.confidence='real';
+  const budget=F.budget('complete',project),room=project.rooms.find(r=>r.id==='rom_kitchen');
+  const id='floor:'+room.floorMaterialId,index=budget.items.findIndex(i=>i.id===id);
+  const item=B.markReviewed(B.setManualPrice(budget.items[index],{unitPrice:price,label:'QA',asOf:'2026-12-13'}),{reviewedAt:NOW});
+  budget.items[index]=item;
+  const revision='qa';
+  const key=JSON.stringify(['rubik.coverage.v1',project.id,revision,room.id,{kind:'floor'},
+   {source:{kind:'manual',label:'QA',asOf:'2026-12-13'},unitPrice:item.unitPrice,waste:item.wastePercent},'finish']);
+  return {project:JSON.stringify(project),budget,revision,zoneData:[[key,JSON.stringify({
+   evidence:'QA',states:['included','included','na','included','included',transport,'included']
+  })]]};
+ };
+ const a=setup(20,'included'),b=setup(30,'included');
+ const row=(x,y)=>RB.compareCapturedFloors(x,y).find(x=>x.roomId==='rom_kitchen');
+ const match=row(a,b);
+ assert.equal(match.reason,null);
+ assert.equal(match.delta,Math.round((match.after.net-match.before.net)*100)/100);
+ for(const [sample,expected] of [
+  [setup(30,'excluded'),'scope-different'],
+  [{...b,zoneData:[]},'scope'],
+  [{...b,budget:{...b.budget,taxRatePercent:10}},'tax']
+ ]){
+  assert.equal(row(a,sample).reason,expected);
+  assert.equal(row(a,sample).delta,null);
+ }
+});

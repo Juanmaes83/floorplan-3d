@@ -110,3 +110,20 @@ test('P7 HTTP: client page and metadata respect recipient and expiry',async t=>{
  assert.match(await page.text(),/Solicita un nuevo enlace/);
  assert.equal((await get('info',buyer)).status,404);
 });
+
+test('P7 loopback drops expired reservations without waiting for their link to reopen',async t=>{
+ let time=Date.now();
+ const lab=await startLab({now:()=>time});t.after(()=>lab.close());
+ const owner=lab.session(),recipient=lab.session(),bytes=sample(7);
+ const expired=lab.prepare(owner,recipient,bytes,7);
+ const pending=lab.reserve(owner,recipient,{bytes:bytes.length,sha256:hash(bytes)},7);
+ const live=lab.prepare(owner,recipient,bytes,30);
+ assert.equal(lab.activeReservations(),3);
+ time=expired.meta.expiresAt;
+ const current=await request(live,recipient);
+ assert.equal(current.status,200);
+ await current.arrayBuffer();
+ assert.equal(lab.activeReservations(),1);
+ assert.equal((await request(expired,recipient)).status,404);
+ assert.equal((await request(pending,owner,'DELETE')).status,404);
+});

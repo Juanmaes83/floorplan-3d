@@ -94,6 +94,7 @@
  // [id, grupo, tipo ('salida'|'acceso'), nombre, qué es, formato, requisitos, acción, estado, opciones]
  const S='salida',A='acceso';
  const CAT=()=>[
+  ['site-visit','docs',S,['Informe de visita de obra','Site visit report','现场勘查报告'],['Revisa el inventario, incluye fotos autorizadas y descarga el informe o la solicitud de oferta.','Review the inventory, select photos and download the report or request for quote.','按房间查看散热器尺寸和照片。'],'PDF',['Una ficha de visita local','A local visit record','本地勘查记录'],{label:['Revisar informe','Review report','查看报告'],run:()=>window.RubikSiteVisit.open('report')},()=>tx('Revisión local','Local review','本地查看'),[]],
   ['superficies','docs',S,['Ficha de superficies','Area schedule','面积明细表'],['Superficies útiles por estancia, con la nota de miradores.','Usable area per room, with the bay-window note.','各房间使用面积，含凸窗说明。'],'PDF',CARD_META['surface-sheet'][1],{label:['Ver ficha','View schedule','查看明细'],run:()=>route('surface-sheet')?route('surface-sheet').click():call('FloorPlanSurfaceSheet','open')},()=>stateOf('surface-sheet'),[['Imprimir / Guardar PDF','Print / Save PDF','打印/另存为 PDF']]],
   ['lamina','docs',S,['Lámina profesional','Professional sheet','专业图纸'],['Plano a escala o ajustado a la hoja, con cajetín y tu firma.','Plan to scale or fitted to the sheet, with title block and your signature.','按比例或适配图幅的平面图，带图签与签名。'],'SVG',CARD_META.sheet[1],{label:['Abrir lámina','Open sheet','打开图纸'],run:()=>route('sheet')?route('sheet').click():call('FloorPlanSheet','open')},()=>stateOf('sheet'),[['Descargar SVG','Download SVG','下载 SVG']]],
   ['dossier','docs',S,['Dossier del proyecto','Project dossier','项目档案'],['Vistas, lámina, superficies, orientación y firma en un documento.','Views, sheet, areas, orientation and signature in one document.','视图、图纸、面积、朝向与签名合成一份文件。'],tx('PDF (impresión)','PDF (print)','PDF（打印）'),CARD_META.dossier[1],{label:['Preparar dossier','Prepare dossier','准备档案'],run:()=>route('dossier')?route('dossier').click():call('FloorPlanDossier','open')},()=>stateOf('dossier'),[['Imprimir / Guardar PDF','Print / Save PDF','打印/另存为 PDF']]],
@@ -267,7 +268,7 @@
  const Q=(es,en)=>[es,en,en];
  PRIMARY.P12=/^(Elegir efecto|Choose effect)$/;PRIMARY.R1=/^(Render por vista|Render by view)$/;PRIMARY.P5=/^(Ver material board|View material board)$/;
  // Fichas con varias acciones a la vista (cada una es el control real de la ficha, por su ruta).
- const MULTI={P12:['pelicula-efectos','pelicula-example','pelicula-lab'],P5:['moodboard','moodboard-palette'],R1:['render-flow','render-facade'],P7:['client-view','client-file','client-link']};
+ const MULTI={P12:['pelicula-efectos','pelicula-example','pelicula-lab'],P5:['moodboard','moodboard-palette'],R1:['render-flow','render-facade'],P7:['client-view','client-file','client-link','client-renovation']};
  // Estados comunes: Listo · Se prepara · Requiere · Ejemplo · En ensayo (y Simulación, rotulada como en la Home).
  const WORD={ok:Q('Listo','Ready'),pend:Q('Se prepara','Prepared on demand'),req:Q('Requiere','Requires'),example:Q('Ejemplo','Example'),trial:Q('En ensayo','In trial'),simulation:Q('Simulación','Simulation')};
  const FIXED={P11:'trial',P12:'example',P13:'example'};

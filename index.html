@@ -2978,8 +2978,15 @@ if(libraryError)toast(L3('No se pudo abrir la colección local: ','The local col
  else if(n)toast(say3(`已将 ${n} 个共用标识的本地项目分离：每个项目现在拥有自己的预算副本。`,`${n} local project(s) that shared an identity are now independent: each keeps its own copy of the budget.`,`${n} proyecto(s) local(es) que compartían identidad ya son independientes: cada uno conserva su propia copia del presupuesto.`),9000);}
 if(loadedProject.message)toast(loadedProject.message,6000);
 function switchProject(next){window.FloorPlanTerritorySession?.clear();window.FloorPlanPresentation?.invalidate();project=next;++importSequence;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;window.FloorPlanBuildingUI?.entryChanged();refreshProject();renderAll();fitView();window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project?.id||null}}));}
+function removeSiteVisitFiles(id){
+  window.RubikSculptRevisionStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de las revisiones locales.','Could not confirm removal of local revisions.','Could not confirm removal of local revisions.'),9000));
+  window.RubikSiteVisitStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de los adjuntos locales de la visita.','Could not confirm removal of local visit files.','无法确认本地附件已删除。'),9000));
+}
 function confirmRemoveProject(id){const e=library.list().find(x=>x.id===id),variants=e.variantOf?0:library.group(id).length-1;
-  return confirm(variants?`¿Eliminar el proyecto local «${e.name}»? Sus ${variants} variante(s) se conservarán como proyectos independientes. Esta acción no se puede deshacer.`:'¿Eliminar este proyecto local? Esta acción no se puede deshacer.');}
+  const warning=L3('También se borrarán sus fichas de visita y adjuntos locales. Esta acción no se puede deshacer.','Local visit records and attachments will also be removed. This cannot be undone.','相关现场记录和附件也将被删除。此操作无法撤销。');
+  const prompt=L3('¿Eliminar el proyecto local «'+nm(e.name)+'»?','Delete local project “'+nm(e.name)+'”?','删除本地项目？');
+  const keep=variants?L3('Se conservarán sus variantes como proyectos independientes.','Variants will be kept as separate projects.','变体将独立保留。'):'';
+  return confirm([prompt,keep,warning].filter(Boolean).join(' '));}
 function listProjects(){
   const list=$('#projectList');list.replaceChildren();const names=Object.fromEntries(library.list().map(e=>[e.id,e.name]));
   for(const e of library.list()){const option=document.createElement('option');option.value=e.id;option.textContent=(e.variantOf?`${nm(e.name)} — ${L3('variante de «'+nm(names[e.variantOf])+'»','variant of "'+nm(names[e.variantOf])+'"','「'+nm(names[e.variantOf])+'」的变体')}`:nm(e.name))+(e.kind==='building'?` — ${L3(`edificio, ${e.levels} plantas`,`building, ${e.levels} levels`,`建筑，${e.levels} 层`)}`:'');list.append(option);}
@@ -2999,7 +3006,7 @@ for(const [button,action]of [['Open','open'],['Create','create'],['Rename','rena
       switchProject(action==='create'?library.create(name):action==='duplicate'?library.duplicate(id,name):action==='rename'?library.rename(id,name):library[action](id));
       listProjects();$('#projectError').textContent='';
       if(action==='open')$('#projectsDialog').close();
-      if(action==='remove')window.FloorPlanTraceUI?.cleanup();
+      if(action==='remove'){removeSiteVisitFiles(id);window.FloorPlanTraceUI?.cleanup();}
     }catch(e){$('#projectError').textContent=e.message;}
   };
 }
@@ -3058,8 +3065,8 @@ function renderVariants(){
     if(g.variantOf&&window.FloorPlanVariantsCompare){const cmp=document.createElement('button');cmp.className='btn';cmp.dataset.action='compare';cmp.textContent='Comparar con el original';
       cmp.onclick=()=>persistence.openComparison('comparar/?'+FloorPlanVariantsCompare.handoff({beforeId:group[0].id,afterId:g.id})+'&anchor='+encodeURIComponent(library.activeId()));actions.append(cmp);}
     if(g.variantOf){const del=document.createElement('button');del.className='btn danger';del.dataset.action='remove';del.textContent='Eliminar variante';del.onclick=()=>{
-      const original=nm(group[0].name),variant=nm(g.name);if(!confirm(L3(`¿Eliminar la variante «${variant}»? Se borra solo esta copia local; el original «${original}» no cambia. No se puede deshacer.`,`Delete the variant "${variant}"? Only this local copy is removed; the original "${original}" does not change. This cannot be undone.`,`删除变体「${variant}」？仅删除此本地副本；原项目「${original}」不变。此操作无法撤销。`)))return;
-      try{const wasActive=g.id===library.activeId(),next=library.remove(g.id);if(wasActive)switchProject(next);window.FloorPlanTraceUI?.cleanup();renderVariants();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(del);}
+      const original=nm(group[0].name),variant=nm(g.name);if(!confirm(L3(`¿Eliminar la variante «${variant}»? Se borrarán esta copia local, sus fichas y sus adjuntos de visita. El original «${original}» no cambia. No se puede deshacer.`,`Delete the variant "${variant}"? This local copy and its visit records and attachments will be removed. The original "${original}" does not change. This cannot be undone.`,`删除变体「${variant}」？仅删除此本地副本；原项目「${original}」不变。此操作无法撤销。`)))return;
+      try{const wasActive=g.id===library.activeId(),next=library.remove(g.id);removeSiteVisitFiles(g.id);if(wasActive)switchProject(next);window.FloorPlanTraceUI?.cleanup();renderVariants();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(del);}
     card.append(role,h,variantPlan(comparison.scenes[index],comparison.viewBox,g.name),dl,actions);box.append(card);
   }
   if(group.length===1){const p=document.createElement('p');p.id='variantsEmpty';p.style.gridColumn='1 / -1';p.textContent='Este proyecto aún no tiene variantes. Usa «Crear variante del proyecto abierto» en «Proyectos».';box.append(p);}
@@ -3141,6 +3148,31 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
     const e=library.list().find(x=>x.id===library.activeId()),name=L3(`${e?.name||project.name} · copia`,`${e?.name||project.name} · copy`,`${e?.name||project.name} · 副本`);
     switchProject(library.duplicate(library.activeId(),name));await persistence.requireSaved(userEvent);
     const c=library.list().find(x=>x.id===library.activeId());toast(L3(`Copia creada: «${nm(c.name)}». El original no cambia.`,`Copy created: «${nm(c.name)}». The original is unchanged.`,`已创建副本。原项目不变。`),5000);return {id:c.id,name:c.name};
+  },
+  async startSiteVisitProject(name,userEvent){
+    const from=this.entryId,source=project;
+    await persistence.requireSaved(userEvent);
+    if(!library||from!==this.entryId||source!==project)throw Error('changed');
+    // Keep the visible original, even if it is an active level in a building.
+    switchProject(library.importProject(project,FloorPlanRoomLayout.blank(name),name));
+    await persistence.requireSaved(userEvent);
+  },
+  sculptAlternatives(){return library?.sculptAlternatives()||null;},
+  sculptSource(){return library?.matchesStorage()?library.sculptSource():null;},
+  async createSculptAlternatives(userEvent){
+    const from=this.entryId,source=project;
+    await persistence.requireSaved(userEvent);
+    if(!library||from!==this.entryId||source!==project)throw Error('changed');
+    library.createSculptAlternatives(project);
+    return library.sculptAlternatives();
+  },
+  async openSculptAlternative(id,userEvent){
+    const previous=this.entryId;
+    await persistence.requireSaved(userEvent);
+    const family=library?.sculptAlternatives();
+    if(previous!==this.entryId||!library?.matchesStorage()||
+      ![family?.original.id,...(family?.alternatives||[]).map(item=>item.id)].includes(id))throw Error('changed');
+    return this.openEntry(id);
   },
   async createVariant(userEvent){
     if(!library)throw Error(L3('Colección local no disponible; exporta tu proyecto.','Local collection not available; export your project.','本地项目库不可用；请导出你的项目。'));
@@ -3226,6 +3258,13 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
 <script src="js/asset-ui.js"></script>
 <script src="js/journey-core.js"></script>
 <script src="js/capability-registry.js"></script>
+<link rel="stylesheet" href="css/site-visit.css">
+<script src="js/site-visit-surfaces.js"></script>
+<script src="js/site-visit-core.js"></script>
+<script src="js/site-visit-store.js"></script>
+<script src="js/site-visit-pdf.js"></script>
+<script src="js/site-visit-notes.js"></script>
+<script src="js/site-visit-ui.js"></script>
 <script src="js/guide-ui.js"></script>
 <script src="js/presentation-route.js"></script>
 <script src="js/presentation-section-core.js"></script>
@@ -3553,7 +3592,7 @@ function floorMat(materialId){
   if (s.grout){ g.fillStyle = s.grout; g.fillRect(0, 0, W, 3); g.fillRect(0, 0, 3, Hh); }
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/s.sx, 1/s.sy);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer?.capabilities.getMaxAnisotropy() || 1;
   return floorMats[cacheKey] = new THREE.MeshStandardMaterial({map:t, roughness:s.rough});
 }
 
@@ -3655,7 +3694,16 @@ function tableLamp(g, x, y, z, s = 1){
 const plate = (g, r, x, y, z) => g.add(lathe([[0, 0], [r*.6, 0], [r*.72, .008], [r, .02]], ceramic({side:THREE.DoubleSide}), x, y, z, 32));
 
 /* ======================= 家具模型（局部坐标：背面朝 -z） ======================= */
-function buildFurniture(f){
+function buildFurniture(f,showerGlass=glassMat){
+  // Narrow crosswise TV units use the long axis as their frontage. Keep the
+  // authored footprint, position and rotation intact in the project.
+  const crossTV=f.type==='tvstand'&&!f.assetRef&&f.w>=250&&f.w<=500&&f.d>=1500;
+  if(crossTV){
+    const room=project.rooms.find(r=>r.id===f.roomId);
+    const angle=f.rot*Math.PI/180;
+    const side=room?.polygon.reduce((sum,p)=>sum+(p.x-f.cx)*Math.cos(angle)+(p.y-f.cy)*Math.sin(angle),0);
+    f={...f,w:f.d,d:f.w,cx:f.cx,cy:f.cy,rot:f.rot+(side>0?-90:90)};
+  }
   const g = new THREE.Group(), w = M(f.w), d = M(f.d), c = f.color || '#ddd', bz = -d/2, R = rng(Math.round(f.w*7 + f.d*13 + f.cx + f.cy));
   const detailSeed = [...String(f.id)].reduce((seed,ch)=>Math.imul(seed^ch.charCodeAt(0),16777619)>>>0,2166136261), D = rng(detailSeed);
   const r03 = window.RubikCabinetBridge?.model3D(THREE, project, f);
@@ -3838,6 +3886,10 @@ function buildFurniture(f){
       legs(g, w, d, .1, blackMetal(), .08, .012);
       g.add(rbox(w, .4, d - .02, sm, 0, .1, -.01, .01));
       fronts(g, -w/2 + .005, .105, w - .01, .39, d/2 - .02, n, 1, sm, 'edge');
+      if(crossTV){
+        const support=mat('#252525',{roughness:.5});
+        g.add(box(.42,.018,.10,support,0,.5,bz+.06),box(.08,.46,.035,support,0,.51,bz+.03));
+      }
       g.add(rbox(1.45, .84, .025, mat('#18181a', {roughness:.4, metalness:.3}), 0, .95, bz + .03, .004), box(1.43, .81, .002, screenMat(), 0, .962, bz + .0435));
       g.add(rbox(.9, .06, .09, '#2a2a2c', 0, .5, -.02, .02), box(.86, .045, .002, fabric('#3a3a3c'), 0, .507, .026));
       vase(g, w/2 - .25, .5, 0, .06, .26, '#d8cfc2', R);
@@ -3967,7 +4019,7 @@ function buildFurniture(f){
     case 'shower': {
       const cm = chrome(), x = -w/4;
       g.add(rbox(w, .05, d, mat('#f4f4f2', {roughness:.3}), 0, 0, 0, .01), box(w*.6, .003, .05, mat('#9aa1a8', {metalness:.8, roughness:.3}), 0, .05, bz + .08));
-      [[w - .04, .01, 0, d/2 - .005], [.01, d - .04, w/2 - .005, 0]].forEach(([gw, gd, px, pz]) => { const p = box(gw, 1.935, gd, glassMat, px, .05, pz); p.castShadow = false; g.add(p); });   // C3: glass between posts, under the top rail
+      [[w - .04, .01, 0, d/2 - .005], [.01, d - .04, w/2 - .005, 0]].forEach(([gw, gd, px, pz]) => { const p = box(gw, 1.935, gd, showerGlass, px, .05, pz); p.castShadow = false; g.add(p); });   // C3: glass between posts, under the top rail
       g.add(box(.02, 1.95, .02, frameMat, w/2 - .01, .05, d/2 - .01), box(.02, 1.95, .03, frameMat, -w/2 + .01, .05, d/2 - .005), box(.03, 1.95, .02, frameMat, w/2 - .005, .05, bz + .01));
       g.add(box(w, .015, .02, frameMat, 0, 1.985, d/2 - .005), box(.02, .015, d, frameMat, w/2 - .005, 1.985, 0));
       g.add(rbox(.14, .1, .04, cm, x, 1.0, bz + .02, .01), rod([x, 1.1, bz + .03], [x, 1.95, bz + .03], .012, cm));
@@ -6484,7 +6536,102 @@ async function compareRoom360(id, ids){
   }finally{if(!wasActive&&active)await setView('2d');if(paused&&window.FloorPlanProfessionalUI?.area===area)window.View3D.setSuspended(true)}
 }
 
+// Material board: isolated orthographic snapshot, same metre coordinates as the editor.
+async function visitSnapshot({roomId,angle,top,allWalls=false,bounds,faces,signal}){
+  const room=project.rooms.find(r=>r.id===roomId);
+  if(!room||room.holes?.length)return null;
+  const [x,y,w,h]=bounds.map(v=>v/1000);
+  const c=Math.cos(angle),s=Math.sin(angle),up=Math.sqrt(1-.62*.62);
+  const tilt=top?1:.62;
+  const u=x+w/2-(OX*c-OY*s)/1000;
+  const v=(y+h/2)/tilt-(OX*s+OY*c)/1000;
+  const centre=new THREE.Vector3(u*c+v*s,0,-u*s+v*c);
+  const cam=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,.01,200);
+  if(top)cam.up.set(-s,0,-c);
+  const direction=top?new THREE.Vector3(0,1,0):new THREE.Vector3(s*up,.62,c*up);
+  cam.position.copy(centre).addScaledVector(direction,100);
+  cam.lookAt(centre);
+  const world=new THREE.Scene(),wallMaterials=[],loaded=[];
+  const surfaces=new SurfaceRenderer(THREE,FloorPlanSurfaces);
+  const cancel=()=>surfaces.disposeAll();
+  signal?.addEventListener('abort',cancel,{once:true});
+  const light=new THREE.DirectionalLight(0xfff9ee,1.3);
+  light.position.set(s*4+3,8,c*4-1);
+  world.add(new THREE.HemisphereLight(0xffffff,0xe5daca,1.65),light);
+  let gpu;
+  try{
+    const poly=window.FloorPlanCore.roomRing(project,room).points.map(p=>[p.x,p.y]);
+    const inside=(x,y)=>poly.reduce((hit,[a,b],i)=>{
+      const [d,e]=poly[(i+1)%poly.length];
+      return (b>y)!==(e>y)&&x<a+(d-a)*(y-b)/(e-b)?!hit:hit;
+    },false);
+    const origin=poly.reduce((p,[a,b])=>p.add(new THREE.Vector3(wx(a),0,wz(b))),new THREE.Vector3()).multiplyScalar(1/poly.length);
+    const floor=new THREE.ShapeGeometry(shapeOf(poly)).rotateX(-Math.PI/2);
+    const neutral=new THREE.MeshStandardMaterial({color:0xe9e5df});wallMaterials.push(neutral);
+    const m=room.floorMaterialId&&MATS[room.floorMaterialId]?floorMat(room.floorMaterialId):neutral;
+    world.add(new THREE.Mesh(floor,m));
+    for(const {points,color,materialId,wallId} of top?[]:faces){
+      if(points.length!==4)continue;
+      const pts=points.map(([a,b,z])=>new THREE.Vector3(wx(a),z/1000,wz(b)));
+      const mid=pts.reduce((a,b)=>a.add(b),new THREE.Vector3()).multiplyScalar(.25);
+      const edge=pts[1].clone().sub(pts[0]);
+      const normal=new THREE.Vector3(edge.z,0,-edge.x);
+      if(!allWalls&&normal.dot(origin.clone().sub(mid))*normal.dot(cam.position.clone().sub(mid))<0)continue;
+      const geo=new THREE.BufferGeometry().setFromPoints(pts);geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+      const mat=new THREE.MeshStandardMaterial({color:color||0xeee7db,side:THREE.DoubleSide});
+      wallMaterials.push(mat);
+      const wall=project.walls.find(w=>w.id===wallId);
+      const finish=project.materials.find(m=>m.id===materialId);
+      const proven=surfaces.get(finish);
+      if(proven&&wall){
+        proven.side=THREE.DoubleSide;
+        const dx=wall.end.x-wall.start.x,dy=wall.end.y-wall.start.y,length=Math.hypot(dx,dy);
+        geo.setAttribute('uv',new THREE.Float32BufferAttribute(points.flatMap(([x,y,z])=>[
+          ((x-wall.start.x)*dx+(y-wall.start.y)*dy)/length/1000,z/1000
+        ]),2));
+      }
+      world.add(new THREE.Mesh(geo,proven&&wall?proven:mat));
+    }
+    const pane=new THREE.MeshStandardMaterial({color:0x9bd5df,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide});
+    wallMaterials.push(pane);
+    let count=0;
+    let missing=0;
+    for(const f of state.furniture){
+      if(f.roomId?f.roomId!==roomId:!inside(f.cx,f.cy))continue;
+      if(signal?.aborted)return null;
+      const model=buildFurniture(f,pane);
+      world.add(model);
+      if(f.assetRef){
+        const entry=FloorPlanAssets.resolve(window.FloorPlanAssetUI?.entries||[],f.assetRef);
+        try{
+          if(!FloorPlanAssets.canUse(entry,f))throw Error('Asset unavailable');
+          const size=new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
+          const result=await AssetLoader.load(entry,{signal});
+          loaded.push(result.scene);
+          clearGroup(model);model.scale.set(1,1,1);
+          result.scene.scale.set(f.w/result.dimensionsMm.width,size.y*1000/result.dimensionsMm.height,f.d/result.dimensionsMm.depth);
+          model.add(result.scene);
+        }catch{
+          clearGroup(model);world.remove(model);missing++;continue;
+        }
+      }
+      count++;
+    }
+    await Promise.all([...surfaces.cache.values()].map(item=>item.promise));
+    if(signal?.aborted)return null;
+    gpu=new THREE.WebGLRenderer({alpha:true,antialias:true});
+    const scale=1100/Math.max(w,h);
+    gpu.setSize(Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),false);
+    gpu.render(world,cam);
+    return {url:gpu.domElement.toDataURL(),count,missing,external:loaded.length,texture:!!m.map,wallTextures:world.children.filter(o=>o.isMesh&&o.material!==m&&o.material.map).length};
+  }finally{
+    for(const asset of loaded){asset.removeFromParent();AssetLoader.dispose(asset);}
+    signal?.removeEventListener('abort',cancel);
+    surfaces.disposeAll();clearGroup(world);wallMaterials.forEach(m=>m.dispose());gpu?.dispose();gpu?.forceContextLoss();
+  }
+}
 window.View3D = {
+  visitSnapshot,
   compareRoom360,
   options360(){return {
     rooms:project.rooms.filter(r=>r.counted!==false).map(r=>[r.id,nm(r.name)]),
@@ -6760,6 +6907,8 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/delivery-pieces-core.js"></script>
 <script src="js/delivery-pieces-ui.js"></script>
 <script src="js/room-comparison.js"></script>
+<script src="js/renovation-revision-store.js"></script>
+<script src="js/renovation-client-ui.js"></script>
 <script src="js/moodboard-ui.js"></script>
 <script src="js/palette-reference-ui.js"></script>
 <script src="js/quantity-core.js"></script><script src="js/finish-takeoff-core.js"></script><script src="js/roll-plan-core.js"></script><script src="js/wall-move-core.js"></script><script src="js/wall-move-ui.js"></script>

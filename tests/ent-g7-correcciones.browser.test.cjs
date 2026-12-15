@@ -164,7 +164,10 @@ async function capture(page,i){await page.locator('#renderFlowCapture-'+i).scrol
 test('G7-3b · Render espera la vuelta a 2D antes de volver a abrir', {timeout:180000}, async()=>{
  const {ctx,page,w}=await fresh();
  try{
+  // Keep the 2 real open/restore cycles. Avoid two complete sets of furnished-demo thumbnails.
+  await page.evaluate(p=>FloorPlanApp.importProject(p),shop(await page.evaluate(()=>FloorPlanApp.project)));
   await openRender(page,w);
+  assert.ok(await page.evaluate(()=>RubikRenderFlow.state.cards.some(c=>c.scope==='room')));
   await page.evaluate(()=>{
    const original=View3D.exit;
    View3D.exit=async function(...args){
@@ -174,7 +177,7 @@ test('G7-3b · Render espera la vuelta a 2D antes de volver a abrir', {timeout:1
    };
   });
   await page.locator('#renderFlowClose').click();
-  await page.waitForFunction(()=>window.__releaseRenderExit);
+  await page.waitForFunction(()=>typeof window.__releaseRenderExit==='function');
   await (await accion(page,'#professionalWorkspace [data-route="render-flow"]')).click();
   assert.equal(await page.locator('#renderFlowDialog').evaluate(d=>d.open),false,'la apertura espera al retorno anterior');
   await page.evaluate(()=>window.__releaseRenderExit());

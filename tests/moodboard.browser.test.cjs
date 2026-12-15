@@ -130,11 +130,11 @@ test('360 · proyecto abierto, dos materiales y misma revisión',{timeout:120000
  await p.waitForFunction(()=>window.View3D?.options360);
  const initial=await p.evaluate(()=>JSON.stringify(FloorPlanApp.project));
  await p.click('#workArea-deliver');await p.click('#professionalWorkspace [data-route=moodboard]');
- const panel=p.locator('#moodboardDialog details').first();
+ const panel=p.locator('#moodboardDialog [data-room-comparison]');
  await panel.locator('summary').click();
  for(const [i,id] of ['rom_living','mat_wood','mat_walnut'].entries())await panel.locator('select').nth(i).selectOption(id);
  await panel.locator('button').first().click();
- await p.waitForFunction(()=>document.querySelector('#moodboardDialog details button')?.disabled===false,null,{timeout:75000});
+ await p.waitForFunction(()=>document.querySelector('#moodboardDialog [data-room-comparison] button')?.disabled===false,null,{timeout:75000});
  assert.ok(await p.locator('dialog iframe[title]').count(),await panel.innerText());
  const frame=p.frameLocator('dialog iframe[title]');
  await frame.locator('body[data-ready=ok]').waitFor();
@@ -240,9 +240,198 @@ test('360 · coste de la estancia con dos precios revisados, merma y sin IVA',{t
  assert.equal(data.quote.lines[1].net,round(data.area*1.10*40));
  assert.equal(data.quote.delta,round(data.quote.lines[1].net-data.quote.lines[0].net));
  await p.click('#workArea-deliver');await p.click('#professionalWorkspace [data-route=moodboard]');
- const panel=p.locator('#moodboardDialog details').first();await panel.locator('summary').click();
+ const panel=p.locator('#moodboardDialog [data-room-comparison]');await panel.locator('summary').click();
  for(const [i,id] of ['rom_living',...data.ids].entries())await panel.locator('select').nth(i).selectOption(id);
  const costs=panel.locator('[data-floor-costs]');
  assert.match(await costs.innerText(),/Diferencia B/);
  assert.equal(await costs.evaluate(n=>n.scrollWidth<=n.clientWidth+1),true);
+});
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test('B5 · create and open independent options from Material board '+viewport.width,async t=>{
+ const context=await browser.newContext({viewport});t.after(()=>context.close());
+ const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').click();
+ await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ const original=await p.evaluate(async()=>{
+  const app=FloorPlanApp,C=RubikSiteVisitCore,S=RubikSiteVisitStore;
+  const key=C.scope(app.entryId,app.project.id),previous=await S.read(key);
+  const bytes=new TextEncoder().encode(FloorPlanGuide.revision(app.project));
+  const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const n={id:'qa-b5',room:'Salón',revision,author:'QA',at:new Date().toISOString(),highlight:false,roomId:app.project.rooms[0].id,
+   zone:'inside',text:'Nota privada sintética',files:{},
+   surface:{kind:'floorZone',use:'other',leftCm:'0',rightCm:'60',topCm:'0',bottomCm:'80'}};
+  await S.write(C.addNote(previous,n),previous,()=>true);
+  return {entry:app.entryId,project:JSON.stringify(app.project)};
+ });
+ await p.evaluate(()=>FloorPlanMoodboardUI.open());
+ const panel=p.locator('.mb-alternatives');
+ await panel.locator('summary').click();
+ await panel.getByRole('button',{name:'Crear opciones A, B y C'}).click();
+ const b=panel.getByRole('button',{name:'Opción B',exact:true});await b.waitFor();
+ if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await panel.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b5-'+viewport.width+'.png')});}
+ await b.click();
+ await p.waitForFunction(start=>FloorPlanApp.entryId!==start,original.entry);
+ await p.locator('.mb-alternatives[open]').waitFor();
+ assert.equal(await panel.getByRole('button',{name:'Opción B',exact:true}).isDisabled(),true);
+ const carry=panel.getByRole('button',{name:'Copiar visita del estado actual'});
+ await carry.click();
+ await panel.getByText('Visita copiada a esta opción',{exact:true}).waitFor();
+ await carry.click();
+ await panel.getByText('Esta opción ya tiene una visita guardada.',{exact:true}).waitFor();
+ const data=await p.evaluate(()=>{
+  FloorPlanBudgetUI.commit(FloorPlanBudgetUI.current().budget);
+  return {entry:FloorPlanApp.entryId,budget:JSON.stringify(FloorPlanBudgetUI.savedSnapshot())};
+ });
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).click();
+ const saved=panel.locator('.mb-revisions details');
+ await saved.waitFor();
+ await saved.locator('summary').click();
+ await saved.getByRole('img',{name:'Material board de la revisión guardada'}).waitFor();
+ assert.match(await saved.innerText(),/Presupuesto guardado.*1 notas/);
+ assert.equal(await p.evaluate(async ({entry,budget})=>{
+  const [meta]=await RubikSculptRevisionStore.list(entry);
+  const row=await RubikSculptRevisionStore.get(meta.id);
+  const empty=RubikSiteVisitCore.read(undefined,RubikSiteVisitCore.scope(entry,FloorPlanApp.project.id));
+  const visit=await RubikSiteVisitStore.restore(new Blob([row.visit.bytes]),row.visit.code,empty,row.revision);
+  return JSON.stringify(row.budget)===budget&&visit.notes[0].text==='Nota privada sintética'&&
+    visit.originVisit.entryId!==entry&&JSON.parse(row.project).id===FloorPlanApp.project.id;
+ },data),true);
+ if(SHOTS)await p.screenshot({path:path.join(SHOTS,'b5-revision-'+viewport.width+'.png')});
+ assert.equal(await p.evaluate(async entry=>{
+  const [meta]=await RubikSculptRevisionStore.list(entry);
+  const old=await RubikSculptRevisionStore.get(meta.id);
+  const originalCount=FloorPlanApp.project.objects.length;
+  const edited=FloorPlanApp.applyOwnFurniture(project=>{project.objects.pop();return {ok:true,project};});
+  const after=await RubikSculptRevisionStore.get(meta.id);
+  return edited.ok&&FloorPlanApp.project.objects.length===originalCount-1&&
+    old.project===after.project&&JSON.parse(after.project).objects.length===originalCount;
+ },data.entry),true);
+ await panel.getByRole('button',{name:'Opción A',exact:true}).click();
+ await p.waitForFunction(before=>FloorPlanApp.entryId!==before,data.entry);
+ await p.locator('.mb-alternatives[open]').waitFor();
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).click();
+ await panel.locator('.mb-revisions details').waitFor();
+ const comparison=panel.locator('.mb-compare');
+ await comparison.locator('summary').click();
+ await comparison.getByRole('button',{name:'Comparar',exact:true}).click();
+ await comparison.getByText('Pavimentos por estancia',{exact:true}).waitFor();
+ await comparison.getByText('Intervenciones por zona',{exact:true}).waitFor();
+ const partial=comparison.locator('.mb-zone-comparison');
+ await partial.getByText('Precio de la zona pendiente de una partida propia.',{exact:true}).waitFor();
+ assert.match(await partial.innerText(),/Zona de suelo/);
+ assert.match(await partial.innerText(),/Zona sin registrar/);
+ const plans=comparison.locator('svg');
+ assert.equal(await plans.count(),2);
+ assert.equal(await plans.first().getAttribute('viewBox'),await plans.last().getAttribute('viewBox'));
+ assert.doesNotMatch(await comparison.locator('.mb-compare-results').innerText(),/€/);
+ if(SHOTS){await partial.scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b6-'+viewport.width+'.png')});}
+ await panel.getByRole('button',{name:'Estado actual',exact:true}).click();
+ await p.waitForFunction(start=>FloorPlanApp.entryId===start,original.entry);
+ assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),original.project);
+});
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test('B7 · outputs open from a bound revision and stop on edits '+viewport.width,async t=>{
+ const context=await browser.newContext({viewport,hasTouch:true});t.after(()=>context.close());
+ const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').tap();
+ await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ await p.evaluate(()=>FloorPlanMoodboardUI.open());
+ const panel=p.locator('.mb-alternatives');
+ await panel.locator(':scope > summary').tap();
+ await panel.getByRole('button',{name:'Crear opciones A, B y C'}).tap();
+ await panel.getByRole('button',{name:'Guardar estado actual'}).tap();
+ await panel.locator('.mb-revisions > div > details').first().waitFor();
+ await panel.getByRole('button',{name:'Opción A',exact:true}).tap();
+ await p.locator('.mb-alternatives[open]').waitFor();
+ await panel.getByLabel('Vista para las salidas').selectOption('rom_living');
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).tap();
+ const saved=panel.locator('.mb-revisions details').first();
+ await saved.locator(':scope > summary').tap();
+ await saved.getByRole('button',{name:'Abrir 360° de la estancia'}).tap();
+ await saved.locator('[data-room-comparison] select').first().waitFor();
+ assert.equal(await saved.locator('[data-room-comparison] select').first().inputValue(),'rom_living');
+ await saved.getByRole('button',{name:'Preparar película'}).tap();
+ await saved.getByText('La película usa el proyecto completo.',{exact:false}).waitFor();
+ await saved.getByRole('button',{name:'Antes y después en planta'}).tap();
+ const plans=panel.locator('.mb-compare-plans');
+ await plans.waitFor();
+ assert.equal(await plans.locator('svg').count(),2);
+ if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await saved.locator('.mb-revision-outputs').scrollIntoViewIfNeeded();await p.screenshot({path:path.join(SHOTS,'b7-'+viewport.width+'.png')});}
+ await p.evaluate(()=>FloorPlanApp.applyOwnFurniture(project=>{project.objects.pop();return {ok:true,project};}));
+ await saved.getByRole('button',{name:'Preparar Render IA'}).tap();
+ await saved.getByText('La opción ha cambiado.',{exact:false}).waitFor();
+ assert.equal(await p.locator('#renderFlowOutput').count(),0);
+ await panel.getByLabel('Vista para las salidas').selectOption('');
+ await panel.getByRole('button',{name:'Guardar revisión de esta opción'}).tap();
+ await panel.locator('.mb-revisions > div > details').nth(1).waitFor();
+ await saved.locator(':scope > summary').tap();
+ await saved.getByRole('button',{name:'Preparar película'}).tap();
+ await p.locator('#peliculaEfectosDialog[open][data-state=choose]').waitFor();
+});
+
+for(const viewport of [{width:1440,height:900},{width:390,height:844}])
+test('B8 · P7 shares one frozen option and records both offline replies '+viewport.width,async t=>{
+ const context=await browser.newContext({viewport,hasTouch:true,acceptDownloads:true});
+ t.after(()=>context.close());
+ const p=await context.newPage();await p.goto(url);await p.locator('#welcomeExample').tap();
+ await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ await p.evaluate(()=>FloorPlanMoodboardUI.open());
+ const panel=p.locator('.mb-alternatives');
+ await panel.locator(':scope > summary').tap();
+ await panel.getByRole('button',{name:'Crear opciones A, B y C'}).tap();
+ await panel.getByRole('button',{name:'Opción A',exact:true}).tap();
+ await p.locator('.mb-alternatives[open]').waitFor();
+ const save=panel.getByRole('button',{name:'Guardar revisión de esta opción'});
+ await save.tap();
+ await panel.locator('.mb-revisions > div > details').first().waitFor();
+ const capture=await p.evaluate(async()=>(await RubikSculptRevisionStore.list(FloorPlanApp.entryId))[0].id);
+ await p.evaluate(()=>FloorPlanApp.applyOwnFurniture(project=>{project.objects.pop();return {ok:true,project};}));
+ await save.tap();
+ await panel.locator('.mb-revisions > div > details').nth(1).waitFor();
+ await p.locator('#moodboardClose').tap();
+ await p.locator('#workArea-deliver').tap();
+ await p.locator('#professionalWorkspace [data-route="client-renovation"]').tap();
+ const delivery=p.locator('#renovationDelivery');
+ await delivery.getByLabel('Revisión a entregar').selectOption(capture);
+ const downloaded=p.waitForEvent('download');
+ await delivery.getByRole('button',{name:'Descargar opción para el cliente'}).tap();
+ const file=await downloaded;
+ const html=await fs.readFile(await file.path(),'utf8');
+ assert.doesNotMatch(html,/Nota privada sintética|priceSource|floorMaterialId/);
+ const client=await context.newPage();
+ const address=url+'qa-cliente-opcion.html';
+ await client.route(address,r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+ await client.goto(address);
+ await client.getByRole('heading',{name:'Revisa la opción A'}).waitFor();
+ await client.getByRole('button',{name:'Pedir cambios'}).tap();
+ await client.getByText('Añade una nota o un archivo de audio para pedir cambios.',{exact:true}).waitFor();
+ await client.getByLabel('Nota opcional').fill('Mantener la opción A');
+ const downloadResponse=async button=>{
+  const pending=client.waitForEvent('download');await client.getByRole('button',{name:button,exact:true}).tap();
+  return await fs.readFile(await (await pending).path());
+ };
+ const preference=await downloadResponse('Comunicar mi elección');
+ const preferenceJson=JSON.parse(preference);
+ assert.equal(preferenceJson.capture,capture);assert.equal(preferenceJson.kind,'preference');assert.equal(preferenceJson.audio,null);
+ await client.getByLabel('Nota opcional').fill('Revisar el acabado');
+ const wav=Buffer.alloc(52);
+ wav.write('RIFF',0);wav.writeUInt32LE(44,4);wav.write('WAVEfmt ',8);
+ wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+ wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
+ wav.write('data',36);wav.writeUInt32LE(8,40);
+ await client.getByLabel('Adjuntar audio opcional (1 MB)').setInputFiles({name:'voz-qa.wav',mimeType:'audio/wav',buffer:wav});
+ const change=await downloadResponse('Pedir cambios');
+ assert.equal(JSON.parse(change).kind,'change');assert.ok(JSON.parse(change).audio.base64);
+ if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await client.screenshot({path:path.join(SHOTS,'b8-cliente-'+viewport.width+'.png')});}
+ await p.bringToFront();
+ const receipt=delivery.locator('input[type=file]');
+ await receipt.setInputFiles({name:'preferencia.json',mimeType:'application/json',buffer:preference});
+ await delivery.getByText('Preferencia del cliente',{exact:true}).waitFor();
+ await receipt.setInputFiles({name:'cambio.json',mimeType:'application/json',buffer:change});
+ await delivery.getByText('Petición de cambios',{exact:true}).waitFor();
+ assert.equal(await delivery.getByText('Respuesta a una revisión anterior',{exact:true}).count(),2);
+ assert.equal(await delivery.getByRole('button',{name:'Descargar audio recibido'}).count(),1);
+ await receipt.setInputFiles({name:'preferencia.json',mimeType:'application/json',buffer:preference});
+ await delivery.getByText('Esta respuesta ya está registrada.',{exact:true}).waitFor();
+ if(SHOTS)await p.screenshot({path:path.join(SHOTS,'b8-estudio-'+viewport.width+'.png')});
 });

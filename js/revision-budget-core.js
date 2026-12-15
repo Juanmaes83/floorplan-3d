@@ -136,5 +136,51 @@
     return {schema:SCHEMA,version:VERSION,status,before:strip(B),after:strip(A),lines,totals,dependencies,unexplained,notes,
       counts:{items:lines.length,exact:exact.length,partial:excluded.length,changed:lines.filter(l=>l.change!=='same').length}};
   }
-  return Object.freeze({SCHEMA,VERSION,revisionMatch,compareBudgets,dependsOn,quantityDiff});
+  function compareCapturedFloors(left,right){
+    const read=snapshot=>{
+      const project=JSON.parse(snapshot.project),budget=snapshot.budget;
+      const lines=budget?.subject?.id===project.id?Presentation.buildReport(budget).lines:[];
+      return {snapshot,project,budget,lines,expected:expectedQuantities(project)};
+    };
+    const a=read(left),b=read(right),rooms=new Map([...a.project.rooms,...b.project.rooms].map(room=>[room.id,room.name]));
+    const identify=(side,id)=>{
+      const room=side.project.rooms.find(room=>room.id===id);
+      if(!room)return {reason:'absent-room'};
+      const materialId=room.floorMaterialId;
+      if(!materialId)return {reason:'missing-material'};
+      if(side.project.rooms.filter(r=>r.floorMaterialId===materialId).length!==1)return {reason:'shared-line'};
+      const key='floor:'+materialId;
+      const line=side.lines.find(item=>item.id===key),expected=side.expected.get(key);
+      if(!line||!expected)return {reason:'missing-line'};
+      if(!line.quantity.complete||!expected.complete||expected.status!=='measured'||line.quantity.unit!=='m2'||expected.unit!==line.quantity.unit||
+        !Number.isFinite(line.quantity.value)||!Number.isFinite(expected.value)||Math.abs(line.quantity.value-expected.value)>EPS)return {reason:'quantity'};
+      const result={quantity:line.quantity.value,unit:line.quantity.unit,description:line.description};
+      if(line.review?.status!=='reviewed'||!Number.isFinite(line.subtotalNet))return {...result,reason:'price'};
+      const source=line.priceSource?.type==='provider-reference'
+        ?{kind:'reference',label:line.priceReference?.source?.label,code:line.priceReference?.code}
+        :{kind:'manual',label:line.priceSource?.label,asOf:line.priceSource?.asOf};
+      const fingerprint={source,unitPrice:line.unitPrice,waste:line.wastePercent};
+      for(const [key,value] of side.snapshot.zoneData||[]){
+        try{
+          const [ns,projectId,rev,roomId,surface,cost,type]=JSON.parse(key);
+          if(ns!=='rubik.coverage.v1'||projectId!==side.project.id||rev!==side.snapshot.revision||
+            roomId!==id||surface?.kind!=='floor'||type!=='finish'||JSON.stringify(cost)!==JSON.stringify(fingerprint))continue;
+          const scope=JSON.parse(value);
+          if(!scope.evidence?.trim()||scope.states?.length!==7||
+            !scope.states.every(s=>['included','excluded','na'].includes(s)))continue;
+          return {...result,net:line.subtotalNet,tax:line.effectiveTaxRatePercent,scope:scope.states,evidence:scope.evidence};
+        }catch{/* An invalid local record cannot make two prices comparable. */}
+      }
+      return {...result,reason:'scope'};
+    };
+    return [...rooms].map(([roomId,name])=>{
+      const before=identify(a,roomId),after=identify(b,roomId);
+      const reason=before.reason||after.reason||(a.budget.currency!==b.budget.currency?'currency':
+        !Number.isFinite(before.tax)||before.tax!==after.tax?'tax':
+        before.scope.some((s,i)=>s!==after.scope[i])?'scope-different':null);
+      return {roomId,name,before,after,reason,currency:reason?null:a.budget.currency,
+        delta:reason?null:r2(after.net-before.net)};
+    });
+  }
+  return Object.freeze({SCHEMA,VERSION,revisionMatch,compareBudgets,dependsOn,quantityDiff,compareCapturedFloors});
 });

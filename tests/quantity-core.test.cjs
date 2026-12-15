@@ -118,3 +118,88 @@ test('quantity API keeps professional units numeric and unformatted',()=>{const 
 test('room face with missing wall height is unavailable rather than fabricated',()=>{
  const p=project();delete p.walls[0].heightMm;const r=Q.room(p,'rom_main');const seg=r.wallFaces.segments.find(s=>s.wallId==='wal_top');assert.equal(seg.status,'unavailable');assert.equal(seg.grossAreaM2,null);assert.equal(r.wallFaces.complete,false);assert.equal(r.wallFaces.netAreaM2,null);assert.equal(r.wallFaces.reason,'invalid-wall-geometry');
 });
+test('Visit band · room intervals, overlapping openings and missing or unsupported data',()=>{
+ const p=project(),id='rom_main',host='wal_top';
+ const face=Q.room(p,id).wallFaces.segments.find(s=>s.wallId===host).face;
+ const band=(a,b)=>Q.roomBand(p,id,host,face,a,b);
+ const original=JSON.stringify(p);
+ close(band(0,1200).grossAreaM2,4.56);
+ close(band(0,1200).openingAreaM2,0.36);
+ close(band(0,1200).netAreaM2,4.2);
+ close(band(0,900).openingAreaM2,0);
+ assert.equal(JSON.stringify(p),original);
+ p.openings.push({...p.openings[0],id:'overlap',offsetMm:1500});
+ close(band(0,1200).openingAreaM2,.39);
+ assert.equal(Q.roomBand(p,id,host,-face,0,1200),null);
+ for(const args of [[-1,2],[0,2801],[0,0],[2,1],[0,NaN]])assert.equal(band(...args),null);
+ p.scale.confidence='estimated';assert.equal(band(0,1200),null);
+ p.scale.confidence='real';p.walls[0].heightEndMm=2500;assert.equal(band(0,1200),null);
+ delete p.walls[0].heightEndMm;p.openings[0].widthMm=9999;assert.equal(band(0,1200),null);
+});
+test('Band and both remainders conserve net and opening areas, including an exterior room',()=>{
+ const p=project(),id='rom_main',host='wal_top';
+ p.rooms[0].family='terrace';p.rooms[0].countsTowardArea=false;
+ const s=Q.room(p,id).wallFaces.segments.find(v=>v.wallId===host);
+ for(const [low,high] of [[0,2800],[0,900],[900,2100],[950.1,1300.7],[2100,2800]]){
+   const b=Q.roomBand(p,id,host,s.face,low,high);
+   close(b.faceNetM2,s.netAreaM2);
+   const patches=Q.facePatches(p,id,host,s.face,null,[low,high]);
+   assert.ok(patches.flat().every(([x,y])=>y===100&&x>=100&&x<=3900));
+   close(patches.reduce((area,[a,b,c])=>area+Math.hypot(a[0]-b[0],a[1]-b[1])*(c[2]-b[2])/1e6,0),b.netAreaM2);
+   close(b.netAreaM2+b.remainingNetM2,s.netAreaM2);
+   close(b.below.netAreaM2+b.above.netAreaM2,b.remainingNetM2);
+   close(b.openingAreaM2+b.below.openingAreaM2+b.above.openingAreaM2,s.openingAreaM2);
+ }
+ const b=Q.roomBand(p,id,host,s.face,950,1300);
+ close(b.below.openingAreaM2,.06);close(b.openingAreaM2,.42);close(b.above.openingAreaM2,.96);
+ close(Q.roomBand(p,id,host,s.face,0,2800).remainingNetM2,0);
+});
+
+test('Partial spans share a window exactly once and reject invalid bounds',()=>{
+ const p=project(),id='rom_main',host='wal_top',face=Q.room(p,id).wallFaces.segments.find(v=>v.wallId===host).face;
+ const span=x=>Q.roomBand(p,id,host,face,800,1500,x);
+ for(const family of ['bedroom','terrace']){
+  p.rooms[0].family=family;
+  const left=span([0,1900]),right=span([1900,3800]);
+  close(left.openingAreaM2,.36);close(right.openingAreaM2,.36);
+  close(left.netAreaM2+right.netAreaM2,span().netAreaM2);
+  close(left.netAreaM2+left.remainingNetM2,left.faceNetM2);
+  close(left.after.netAreaM2,right.netAreaM2);
+  for(const x of [null,[],[0],[1,1],[0,3801],[-1,500],[0,NaN]])assert.equal(span(x),null);
+ }
+});
+
+test('Explicit bands reject overlap on solid wall but permit touching and shared voids',()=>{
+ const p=project(),id='rom_main',host='wal_top',face=Q.room(p,id).wallFaces.segments.find(v=>v.wallId===host).face;
+ const set=(...zones)=>Q.roomBandSet(p,id,host,face,zones);
+ const a={low:900,high:2100,span:[0,2000]},b={...a,span:[1800,3800]};
+ close(set(a,b).assignedM2,3.8*1.2-1.44);
+ assert.equal(set({...a,low:800},{...b,low:800}).status,'overlap');
+ assert.equal(set(a,a).assignedM2,null);
+ assert.equal(set(a,{...a,span:null}),null);
+ close(set({low:0,high:900},{low:900,high:2800}).remainingM2,0);
+ p.scale.confidence='unknown';assert.equal(set(a,b),null);
+});
+
+test('B1 · interior and excluded terrace keep net area, adjoining zones and void boundaries',()=>{
+ const p=project(),id='rom_main',r=p.rooms[0],z={x0:0,y0:0,x1:800,y1:800};
+ const check=(...zones)=>Q.floorZones(p,id,zones);
+ for(const family of ['bathroom','terrace']){
+  r.family=family;r.countsTowardArea=family!=='terrace';
+  const base=JSON.stringify(p);
+  close(check(z).assignedM2,.64);close(check(z).remainingM2,10);
+  close(check(z,{...z,x0:800,x1:3800}).assignedM2,3.04);
+  close(check({x0:0,y0:0,x1:3800,y1:2800}).remainingM2,0);
+  assert.equal(check(z,{...z,x0:799}).status,'overlap');
+  for(const bad of [{x0:-1},{x1:0},{y1:2801},{x1:Infinity}])assert.equal(check({...z,...bad}),null);
+  assert.equal(JSON.stringify(p),base);
+ }
+ p.scale.confidence='pending';assert.equal(check(z),null);p.scale.confidence='real';
+ r.polygon=[[0,0],[1000,0],[1000,1000],[600,1000],[600,300],[400,300],[400,1000],[0,1000]].map(([x,y])=>({x,y}));
+ assert.equal(check(z),null);
+ assert.equal(check({...z,x1:400}).status,'ok');
+ assert.equal(check({...z,x0:410,x1:590,y0:350}),null);
+ r.polygon.reverse();assert.equal(check(z),null);
+ r.polygon=[[0,0],[2000,1500],[1000,0],[0,1800]].map(([x,y])=>({x,y}));
+ assert.equal(check(z),null);
+});

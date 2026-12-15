@@ -7,7 +7,7 @@ async function roomChoiceCodes(snapshot,entry,room,ids){
     return 'R360-'+tag+'-'+side;
   }));
 }
-window.mountRoom360=function(parent){
+window.mountRoom360=function(parent,visitRoomId){
   const app=window.FloorPlanApp;
   const es=document.documentElement.lang!=='en';
   const text=(a,b)=>es?a:b;
@@ -19,6 +19,7 @@ window.mountRoom360=function(parent){
     const node=document.createElement(tag);node.textContent=content;target.append(node);return node;
   };
   el('summary',text('Comparar dos suelos de mi proyecto · 360°','Compare two floors in my project · 360°')).style.cursor='pointer';
+  const fromVisit=typeof visitRoomId==='string'&&visitRoomId.length>0;
   let built=false;
   panel.ontoggle=()=>{
     if(!panel.open||built)return;
@@ -36,17 +37,32 @@ window.mountRoom360=function(parent){
       for(const [id,title] of values)box.add(new Option(title,id));
       return box;
     }
+    if(fromVisit&&!rooms.some(([id])=>id===visitRoomId)){
+      el('p',text('Esta zona no tiene vista 360° disponible.','No 360° view is available for this area.'));
+      return;
+    }
     const room=select(text('Estancia','Room'),rooms);
+    if(fromVisit)room.value=visitRoomId;
     const a=select(text('Suelo A','Floor A'),materials),b=select(text('Suelo B','Floor B'),materials);
     room.onchange=()=>{
       const current=app.project.rooms.find(r=>r.id===room.value)?.floorMaterialId;
       if(materials.some(([id])=>id===current))a.value=current;
+      if(fromVisit){a.value=materials.some(([id])=>id===current)?current:'';b.value='';return;}
       b.value=materials.find(([id])=>id==='mat_walnut'&&id!==a.value)?.[0]||materials.find(([id])=>id!==a.value)?.[0]||'';
     };room.onchange();
+    // A project finish missing from the viewer must not silently become the first option.
+    if(fromVisit){
+      const chosen=a.value;
+      a.add(new Option(text('Elegir suelo A','Choose floor A'),''),0);a.value=chosen;
+      b.add(new Option(text('Elegir alternativa','Choose alternative'),''),0);b.value='';
+    }
     const costs=el('div','');costs.dataset.floorCosts='';costs.role='status';
     const currency=new Intl.NumberFormat(es?'es-ES':'en-GB',{style:'currency',currency:'EUR'});
     function pricePreview(){
       costs.replaceChildren();
+      if(fromVisit&&(!a.value||!b.value||a.value===b.value)){
+        costs.textContent=text('Selecciona dos acabados distintos para comparar.','Choose two different finishes to compare.');return '';
+      }
       let quote;
       try{quote=window.FloorPlanBudgetUI?.compareFloorCosts(room.value,[a.value,b.value])}
       catch{quote=null}
@@ -66,6 +82,51 @@ window.mountRoom360=function(parent){
     pricePreview();
     const button=el('button',text('Generar vistas 360°','Generate 360° views'));
     button.className='btn primary';button.type='button';button.disabled=!room.value||materials.length<2;
+    const update=()=>{button.disabled=!room.value||materials.length<2||(fromVisit&&(!a.value||!b.value||a.value===b.value));};
+    if(fromVisit){
+      for(const field of [room,a,b])field.addEventListener('change',update);
+      update();
+    }
+    let syncFilm=()=>{};
+    // Only the supervised local editor supplies this binding.
+    if(typeof window.rubikLocalFilm==='function'){
+      const film=el('button',text('Preparar película 360° en Blender','Prepare 360° film in Blender'));
+      film.type='button';film.className='btn';film.dataset.localFilm='';
+      const note=el('p','');note.role='status';
+      let busy=false;
+      const outside=()=>['terrace','balcony'].includes(app.project.rooms.find(r=>r.id===room.value)?.family);
+      const supported=()=>!!room.value&&!outside()&&a.value==='mat_wood'&&b.value==='mat_walnut';
+      function refreshFilm(){
+        const allowed=supported();
+        film.disabled=busy||!allowed;
+        if(outside()){
+          note.textContent=text('La película local requiere un interior con techo. Puedes seguir comparando acabados sin iniciar Blender.','The local film needs an interior with a ceiling. You can compare finishes without starting Blender.');
+          return;
+        }
+        note.textContent=allowed
+          ?text('Piloto local · 25 s · 1440p. Una estancia por sesión. Confirma en la ventana de producción.','Local pilot · 25 s · 1440p. One room per session. Confirm in the production window.')
+          :text('Para esta película elige Roble en A y Nogal en B.','For this film choose Oak for A and Walnut for B.');
+      }
+      for(const field of [room,a,b])field.addEventListener('change',refreshFilm);
+      syncFilm=refreshFilm;refreshFilm();
+      film.onclick=async()=>{
+        if(busy||film.disabled||!supported())return;
+        busy=true;film.disabled=true;
+        const selection=[room.value,a.value,b.value];
+        try{
+          const opened=panel.canReuse360()&&await window.rubikLocalFilm(...selection);
+          note.textContent=opened
+            ?text('Producción local abierta. Vuelve aquí para comparar.','Local production is open. Return here to compare.')
+            :text('Comprueba la revisión de origen y los acabados originales antes de continuar.','Check the source revision and original finishes before continuing.');
+        }catch{
+          note.textContent=text('No se pudo abrir la producción local. Revisa la consola del operador.','Local production unavailable. Check the operator console.');
+        }finally{
+          busy=false;
+          if(selection.some((v,i)=>v!==[room.value,a.value,b.value][i]))refreshFilm();
+          else film.disabled=!supported();
+        }
+      };
+    }
     const msg=el('p',text('Vista orientativa de la planta activa. Se conserva el proyecto.','Illustrative view of the active level. Your project stays unchanged.'));
     msg.role='status';
     const review=el('details','');
@@ -155,7 +216,7 @@ window.mountRoom360=function(parent){
       button.disabled=restore.disabled=true;
       msg.textContent=text('Preparando la comparación…','Preparing comparison…');
       try{await task()}catch(e){msg.textContent=e.message}
-      finally{restore.disabled=false;button.disabled=!room.value||materials.length<2}
+      finally{restore.disabled=false;update()}
     }
     button.onclick=()=>run(async()=>{
       const refs={room:room.value,ids:[a.value,b.value]};
@@ -186,9 +247,10 @@ window.mountRoom360=function(parent){
           if(img.naturalWidth!==3072||img.naturalHeight!==1536)throw Error(invalid);
         }
         if(entry!==app.entryId||JSON.stringify(app.project)!==snapshot)throw Error(stale);
-        clear();input.value='';room.value=x.room;[a.value,b.value]=x.ids;pricePreview();
+        clear();input.value='';room.value=x.room;[a.value,b.value]=x.ids;pricePreview();syncFilm();
         showPair(x,x);
       });
     };
   };
+  if(fromVisit)panel.open=true;
 };

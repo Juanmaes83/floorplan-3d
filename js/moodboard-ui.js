@@ -57,19 +57,311 @@
  }
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('aria-labelledby','moodboardTitle');
  let returnFocus=null,last=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
- async function open(){returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
+ async function open(options){returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='moodboardClose';close.onclick=()=>dialog.close();
   el('p',tx('Composición con los acabados y el mobiliario que ya tiene el proyecto: nada se inventa. Si cambias materiales, vuelve a abrirla.','A composition of the finishes and furniture the project already has: nothing is invented. If you change materials, open it again.','用项目现有的材料和家具组成，不会虚构。'),dialog,'ai-render-note').id='moodboardNote';
   const status=el('p',tx('Preparando…','Preparing…','正在准备…'),dialog,'ai-render-status');status.id='moodboardStatus';status.setAttribute('role','status');
   dialog.showModal();
   try{last=await compose();const img=el('img',undefined,dialog,'moodboard-preview');img.id='moodboardPreview';img.alt=tx('Material board del proyecto','Project material board','项目材料板');img.src=last.canvas.toDataURL('image/png');
    const d=last.data;status.textContent=d.empty?tx('El proyecto no tiene acabados ni mobiliario con color todavía.','The project has no finishes or coloured furniture yet.','项目尚无材料或带颜色的家具。'):tx(`${d.floors.length} suelos · ${d.walls.length} acabados de pared · ${d.palette.length} colores de mobiliario`,`${d.floors.length} floors · ${d.walls.length} wall finishes · ${d.palette.length} furniture colours`,`${d.floors.length} 种地面 · ${d.walls.length} 种墙面 · ${d.palette.length} 种家具颜色`);
-   const row=el('div',undefined,dialog,'tour-video-actions');const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=download;dl.focus();
-  window.mountRoom360?.(dialog);
-  const compare360=el('a',tx('Comparar acabados 360° · Salón de ejemplo','Compare 360° finishes · Sample living room','360° 对比 · 客厅示例'),row,'btn');
+   const row=el('div',undefined,dialog,'tour-video-actions mb-quick');dialog.insertBefore(row,img);const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=download;
+   const go=(label,target)=>{const b=btn(label,row);b.onclick=()=>{const node=target();if(!node)return;if(node.tagName==='DETAILS')node.open=true;node.tabIndex=-1;node.scrollIntoView({block:'start'});node.focus({preventScroll:true});};return b;};
+  if(window.RubikSiteVisit?.products){
+   const products=btn(tx('Productos por zona · 3D','Products by zone · 3D','Products by zone · 3D'),row);
+   products.id='mbZoneProducts';
+   products.onclick=()=>{dialog.close();window.RubikSiteVisit.products(options?.visitRoomId,roomId=>open({...options,visitRoomId:roomId}));};
+  }
+  const family=app.sculptAlternatives?.();
+  if(family){
+   const section=el('details',undefined,dialog,'mb-alternatives');
+   section.open=!!options?.alternativesOpen;
+   go(tx('Alternativas A/B/C','Alternatives A/B/C','Alternatives A/B/C'),()=>section);
+   dialog.insertBefore(section,img);
+   el('summary',tx('Alternativas de reforma','Renovation alternatives','Renovation alternatives'),section);
+   el('p',tx('Cada opción parte del estado actual y se edita de forma independiente.','Each option starts from the existing project and can be edited independently.','Each option is edited independently.'),section,'ai-render-note');
+   const controls=el('div',undefined,section,'tour-video-actions');
+   const notice=el('p',undefined,section,'ai-render-status');notice.setAttribute('role','status');
+   const paint=current=>{
+    controls.replaceChildren();
+    if(!current.alternatives.length){
+     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls);
+     create.onclick=async event=>{
+      create.disabled=true;
+      try{
+       const next=await app.createSculptAlternatives(event);
+       paint(next);revisionTools(next);notice.textContent=tx('Opciones creadas','Options created','Options created');
+      }
+      catch{notice.textContent=tx('No se pudieron guardar las opciones. Revisa el proyecto y vuelve a intentarlo.','Options could not be saved. Check the project and try again.','Options could not be saved.');}
+      finally{create.disabled=false;}
+     };
+     return;
+    }
+    const items=[{id:current.original.id,label:tx('Estado actual','Existing project','Existing project')},
+     ...current.alternatives.map(item=>({id:item.id,label:tx('Opción ','Option ','Option ')+item.slot}))];
+    for(const item of items){
+     const control=btn('',controls,'btn mb-option');
+     el('strong',item.label,control);
+     el('small',item.id===current.activeId?tx('En edición','Editing','Editing'):tx('Abrir opción','Open option','Open option'),control);
+     control.setAttribute('aria-label',item.label);
+     if(item.id===current.activeId){control.classList.add('primary');control.setAttribute('aria-current','true');control.disabled=true;}
+     else control.onclick=async event=>{
+      try{if(await app.openSculptAlternative(item.id,event)){dialog.close();await open({...options,alternativesOpen:true});}}
+      catch{notice.textContent=tx('No se pudo abrir la opción.','Could not open the option.','Could not open the option.');}
+     };
+    }
+   };
+   paint(family);
+   revisionTools(family);
+   function revisionTools(family){
+    if(!family.alternatives.length||!window.RubikSculptRevisionStore)return;
+    const compare=mountSculptComparison(section,family);
+    const store=window.RubikSculptRevisionStore;
+    const history=el('div',undefined,section,'mb-revisions');
+    if(family.activeId!==family.original.id){
+     const carry=btn(tx('Copiar visita del estado actual','Copy visit from the existing project','Copy visit from the existing project'),history);
+     carry.onclick=async event=>{
+     carry.disabled=true;
+     try{
+      await app.persistence.requireSaved(event);
+      await store.copyVisit(()=>dialog.open&&history.isConnected);
+      notice.textContent=tx('Visita copiada a esta opción','Visit copied to this option','Visit copied to this option');
+     }catch(error){
+      const messages={
+       existing:tx('Esta opción ya tiene una visita guardada.','This option already has a saved visit.','This option already has a saved visit.'),
+       geometry:tx('La opción tiene otra revisión de geometría o acabados. Conserva la visita original como referencia.','This option has a different model revision. Keep the original visit as a reference.','The model revision changed.'),
+       none:tx('El estado actual no tiene fichas o notas de esta revisión.','The existing project has no visit records for this revision.','No visit records for this revision.')
+      };
+      notice.textContent=messages[error.message]||tx('No se pudo copiar la visita.','The visit could not be copied.','The visit could not be copied.');
+     }finally{carry.disabled=false;}
+     };
+    }
+    const view=el('select',undefined,el('label',tx('Vista para las salidas','View for outputs','View for outputs'),history));
+    el('option',tx('Vista general','Overview','Overview'),view).value='';
+    for(const room of app.project.rooms)el('option',local(room.name),view).value=room.id;
+    if(app.project.rooms.some(room=>room.id===options?.visitRoomId))view.value=options.visitRoomId;
+    const capture=btn(family.activeId===family.original.id?tx('Guardar estado actual','Save existing state','Save existing state'):
+     tx('Guardar revisión de esta opción','Save revision of this option','Save revision of this option'),history);
+    const list=el('div',undefined,history);
+    const identity=()=>[app.entryId,JSON.stringify(app.project)];
+    const refresh=async()=>{
+     const rows=await store.list(family.activeId);
+     if(!dialog.open||!history.isConnected||app.entryId!==family.activeId)return;
+     list.replaceChildren();
+     for(const row of rows){
+      const choice=el('details',undefined,list);
+      const date=new Date(row.at).toLocaleString(typeof LANG==='string'&&LANG==='en'?'en-GB':'es-ES');
+      el('summary',date+' · '+row.revision.slice(0,8),choice);
+      const body=el('div',undefined,choice);
+      choice.ontoggle=async()=>{
+       if(!choice.open||body.childNodes.length)return;
+       try{
+        const saved=await store.get(row.id);
+        if(!saved||!choice.isConnected||saved.entryId!==app.entryId)return;
+        const img=el('img',undefined,body,'moodboard-preview');
+        img.alt=tx('Material board de la revisión guardada','Saved revision material board','Saved revision material board');
+        const src=URL.createObjectURL(new Blob([saved.board],{type:'image/png'}));
+        img.onload=img.onerror=()=>URL.revokeObjectURL(src);img.src=src;
+        el('p',(row.budget?tx('Presupuesto guardado','Saved budget','Saved budget'):tx('Presupuesto pendiente','Budget pending','Budget pending'))+' · '+
+         row.items+' '+tx('fichas','records','records')+' · '+row.notes+' '+tx('notas','notes','notes'),body);
+        mountRevisionOutputs(body,saved,compare);
+       }catch{el('p',tx('No se pudo abrir la revisión.','Could not open the saved revision.','Could not open the saved revision.'),body);}
+      };
+     }
+    };
+    capture.onclick=async event=>{
+     capture.disabled=true;
+     try{
+      await app.persistence.requireSaved(event);
+      const [entryId,project]=identity();
+      const current=()=>dialog.open&&history.isConnected&&entryId===app.entryId&&project===JSON.stringify(app.project);
+      const {canvas}=await compose();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob||!current())throw Error('changed');
+      await store.save(await blob.arrayBuffer(),{isCurrent:current,roomId:view.value||null});
+      await refresh();
+      notice.textContent=tx('Revisión guardada en este navegador','Revision saved in this browser','Revision saved in this browser');
+     }catch{notice.textContent=tx('No se pudo guardar la revisión. Comprueba el proyecto y vuelve a intentarlo.','Could not save the revision. Check the project and try again.','Could not save the revision.');}
+     finally{capture.disabled=false;}
+    };
+    refresh().catch(()=>{if(history.isConnected)notice.textContent=tx('No se pudieron leer las revisiones locales.','Could not read local revisions.','Could not read local revisions.');});
+   }
+  }
+  window.mountRoom360?.(dialog,options?.visitRoomId);
+  go(tx('Comparar mis acabados en 360°','Compare my finishes in 360°','Compare my finishes in 360°'),()=>dialog.querySelector('[data-room-comparison]'));
+  const compare360=el('a',tx('Ver ejemplo 360°','View 360° example','360° 示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
-   window.FloorPlanPaletteReferenceUI?.mount?.(dialog);} // ENT-09: paleta propuesta desde una referencia
+   window.FloorPlanPaletteReferenceUI?.mount?.(dialog);
+   go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));} // ENT-09: paleta propuesta desde una referencia
   catch(e){status.textContent=e.message||String(e);}
+ }
+ function mountSculptComparison(parent,family){
+  const store=window.RubikSculptRevisionStore;
+  const compare=window.FloorPlanRevisionBudget?.compareCapturedFloors;
+  if(!store||!compare||!window.FloorPlanVariants)return;
+  const panel=el('details',undefined,parent,'mb-compare');
+  el('summary',tx('Comparar revisiones guardadas','Compare saved revisions','Compare saved revisions'),panel);
+  const fields=el('div',undefined,panel,'mb-compare-fields');
+  const first=el('select',undefined,el('label',tx('Primera revisión','First revision','First revision'),fields));
+  const second=el('select',undefined,el('label',tx('Segunda revisión','Second revision','Second revision'),fields));
+  const show=btn(tx('Comparar','Compare','Compare'),panel);
+  const note=el('p',undefined,panel,'ai-render-status');note.setAttribute('role','status');
+  const result=el('div',undefined,panel);
+  let rows=[];
+  async function loadRows(){
+   if(!panel.open)return;
+   try{
+    const familyRows=[{id:family.original.id,slot:tx('Actual','Existing','Existing')},...family.alternatives];
+    const options=await Promise.all(familyRows.map(async item=>(await store.list(item.id)).map(row=>({...row,slot:item.slot}))));
+    if(!panel.isConnected)return;
+    const previous=[first.value,second.value];
+    rows=options.flat();
+    for(const [index,select] of [first,second].entries()){
+     select.replaceChildren();
+     for(const row of rows){
+      const date=new Intl.DateTimeFormat(undefined,{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(row.at));
+      el('option',row.slot+' · '+date+' · '+row.revision.slice(0,5),select).value=row.id;
+     }
+     if(rows.some(row=>row.id===previous[index]))select.value=previous[index];
+     else if(index===1&&rows.length>1)select.selectedIndex=Math.max(1,rows.findIndex(row=>row.slot!==rows[0].slot));
+    }
+    show.disabled=rows.length<2;
+    note.textContent=rows.length<2?tx('Guarda al menos dos revisiones para comparar.','Save at least two revisions to compare.','Save at least two revisions to compare.'):'';
+   }catch{note.textContent=tx('No se pudieron leer las revisiones.','Could not read the revisions.','Could not read the revisions.');}
+  }
+  panel.ontoggle=loadRows;
+  show.disabled=true;
+  show.onclick=async()=>{
+   result.replaceChildren();
+   if(first.value===second.value){note.textContent=tx('Elige dos revisiones distintas.','Choose two different revisions.','Choose two different revisions.');return;}
+   show.disabled=true;
+   try{
+    const saved=await Promise.all([store.get(first.value),store.get(second.value)]);
+    if(!panel.isConnected||saved.some(s=>!s||s.entryId!==family.original.id&&!family.alternatives.some(item=>item.id===s.entryId)))return;
+    const projects=saved.map(s=>JSON.parse(s.project));
+    const zones=Promise.all(saved.map(async (s,i)=>{
+     if(!s.visit)return {project:projects[i],revision:s.revision,notes:[]};
+     const key=window.RubikSiteVisitCore.scope(s.entryId,s.projectId);
+     const empty=window.RubikSiteVisitCore.read(undefined,key);
+     const visit=await window.RubikSiteVisitStore.restore(new Blob([s.visit.bytes]),s.visit.code,empty,s.revision);
+     return {project:projects[i],revision:s.revision,notes:visit.notes||[],zoneData:s.zoneData};
+    })).then(([a,b])=>window.RubikVisitSurfaces.compareInterventions(a,b,window.FloorPlanQuantities),()=>null);
+    const {viewBox,scenes}=window.FloorPlanVariants.comparisonFrame(projects);
+    const plans=el('div',undefined,result,'mb-compare-plans');
+    scenes.forEach((scene,i)=>{
+     const frame=el('figure',undefined,plans);
+     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     svg.setAttribute('viewBox',viewBox.join(' '));
+     svg.setAttribute('role','img');
+     svg.setAttribute('aria-label',tx('Planta a la misma escala','Same-scale floor plan','Same-scale floor plan'));
+     for(const [items,color] of [[scene.rooms,'#ede5d7'],[scene.walls,'#28383c'],[scene.objects,'#8eaaab']]){
+      for(const {poly} of items){
+       const polygon=document.createElementNS(svg.namespaceURI,'polygon');
+       polygon.setAttribute('points',poly.map(p=>p.join(',')).join(' '));
+       polygon.setAttribute('fill',color);svg.append(polygon);
+      }
+     }
+     frame.append(svg);el('figcaption',saved[i].slot+' · '+saved[i].revision.slice(0,8),frame);
+    });
+    const reasons={
+     'absent-room':tx('La estancia falta en una revisión','Room missing in one revision','Room missing'),
+     'missing-material':tx('Acabado pendiente','Finish pending','Finish pending'),
+     'shared-line':tx('Partida agrupada en varias estancias','Item groups several rooms','Grouped item'),
+     'missing-line':tx('Falta una partida guardada','Saved item missing','Saved item missing'),
+     quantity:tx('Cantidad o unidad sin validar','Quantity or unit unverified','Quantity or unit unverified'),
+     price:tx('Precio pendiente de revisión','Price pending review','Price pending review'),
+     scope:tx('Cobertura pendiente de documentar','Coverage undocumented','Coverage undocumented'),
+     'scope-different':tx('Coberturas distintas','Different coverage','Different coverage'),
+     tax:tx('Tratamiento fiscal distinto o pendiente','Tax treatment differs or is pending','Tax treatment differs'),
+     currency:tx('Monedas distintas','Different currencies','Different currencies')
+    };
+    el('h3',tx('Pavimentos por estancia','Floors by room','Floors by room'),result);
+    const cards=el('div',undefined,result,'mb-compare-results');
+    for(const row of compare(...saved)){
+     const card=el('article',undefined,cards);
+     el('h4',local(row.name),card);
+     const quantity=item=>Number.isFinite(item.quantity)?String(Number(item.quantity.toFixed(3)))+' m²':'—';
+     el('p',saved[0].slot+' '+quantity(row.before)+' · '+saved[1].slot+' '+quantity(row.after),card);
+     const delta=row.delta===null?reasons[row.reason]:new Intl.NumberFormat(undefined,{style:'currency',currency:row.currency,signDisplay:'exceptZero'}).format(row.delta)+' '+tx('sin IVA, segunda menos primera','excl. VAT, second minus first','excl. VAT, second minus first');
+     el('strong',delta,card);
+    }
+    const interventions=await zones;
+    if(!result.isConnected)return;
+    el('h3',tx('Intervenciones por zona','Changes by area','Changes by area'),result);
+    if(!interventions?.length)el('p',interventions?
+     tx('Estas revisiones no tienen zonas parciales registradas.','These revisions have no recorded partial areas.','These revisions have no recorded partial areas.'):
+     tx('No se pudo leer la evidencia de las zonas.','The area evidence could not be read.','The area evidence could not be read.'),result);
+    for(const row of interventions||[]){
+     const ref=row.ref,card=el('article',undefined,result,'mb-zone-comparison');
+     const zone=ref.kind==='band'?tx('Franja','Wall band','Wall band')+' '+ref.lowCm+'–'+ref.highCm+' cm'+(ref.startCm?' · '+ref.startCm+'–'+ref.endCm+' cm':''):
+      ref.kind==='floorZone'?tx('Zona de suelo','Floor area','Floor area')+' · X '+ref.leftCm+'–'+ref.rightCm+' · Y '+ref.topCm+'–'+ref.bottomCm+' cm':
+      tx('Cara de pared','Wall face','Wall face')+' '+local(ref.wallId)+' · '+ref.face;
+     el('h4',local(row.room)+' · '+zone,card);
+     for(const [index,entry] of [row.before,row.after].entries()){
+      const amount=entry?(Number.isFinite(entry.area)?String(Number(entry.area.toFixed(3)))+' m²':tx('Medición pendiente','Measurement pending','Measurement pending')):
+       tx('Zona sin registrar','Area not recorded','Area not recorded');
+      const linked=entry?.commercial?[entry.commercial.productId,entry.commercial.variantId].filter(Boolean).map(local).join(' · '):'';
+      const label=el('p',[saved[index].slot,amount,linked,entry?.colour].filter(Boolean).join(' · '),card);
+      if(entry?.colour){
+       const swatch=el('span',undefined,null,'mb-zone-swatch');
+       swatch.style.backgroundColor=entry.colour;swatch.setAttribute('aria-hidden','true');label.prepend(swatch);
+      }
+     }
+     el('small',tx('Precio de la zona pendiente de una partida propia.','Area price needs its own budget item.','Area price needs its own budget item.'),card);
+    }
+    note.textContent='';
+   }catch{note.textContent=tx('No se pudieron comparar las revisiones.','Could not compare the revisions.','Could not compare the revisions.');}
+   finally{show.disabled=false;}
+  };
+  return async id=>{
+   panel.open=true;await loadRows();
+   const existing=rows.find(row=>row.slot===tx('Actual','Existing','Existing'));
+   if(!existing){note.textContent=tx('Guarda una revisión del estado actual para comparar.','Save an existing-state revision to compare.','Save an existing-state revision to compare.');return;}
+   if(existing.id===id)return;
+   first.value=existing.id;second.value=id;panel.scrollIntoView({block:'nearest'});await show.onclick();
+  };
+ }
+ function mountRevisionOutputs(parent,saved,compare){
+  const outputs=el('div',undefined,parent,'mb-revision-outputs');
+  const room=saved.view?.roomId||null;
+  const name=room?local(JSON.parse(saved.project).rooms.find(r=>r.id===room)?.name):tx('Vista general','Overview','Overview');
+  el('p',tx('Vista guardada','Saved view','Saved view')+' · '+name,outputs);
+  const state=el('p',undefined,outputs,'ai-render-status');state.setAttribute('role','status');
+  const current=()=>app.entryId===saved.entryId&&app.project.id===saved.projectId&&JSON.stringify(app.project)===saved.project;
+  const stale=()=>{state.textContent=tx('La opción ha cambiado. Guarda una nueva revisión para preparar sus salidas.','The option changed. Save a new revision to prepare its outputs.','Save a new revision to prepare its outputs.');};
+  if(!current())stale();
+  const row=el('div',undefined,outputs,'tour-video-actions');
+  const ai=btn(tx('Preparar Render IA','Prepare AI render','Prepare AI render'),row);
+  ai.onclick=()=>{
+   if(!current())return stale();
+   if(!window.RubikRenderFlow?.open){state.textContent=tx('Render IA no está disponible.','AI render is unavailable.','AI render is unavailable.');return;}
+   dialog.close();
+   window.RubikRenderFlow.open({origin:room?'visit':'material-board',visitRoomId:room,stopId:room?null:'overview',initialOutput:'ai',expected:current,
+    note:tx('Imagen propuesta con IA. Se prepara a partir de la vista del modelo de esta revisión.','AI proposal image. Prepared from the model view of this revision.','AI proposal image.')});
+  };
+  const panorama=btn(tx('Abrir 360° de la estancia','Open room 360°','Open room 360°'),row);
+  panorama.onclick=()=>{
+   if(!current())return stale();
+   if(!room){state.textContent=tx('Guarda una revisión con una estancia para abrir su 360°.','Save a room revision to open its 360° view.','Save a room revision to open its 360° view.');return;}
+   const prior=outputs.querySelector('[data-room-comparison]');if(prior){prior.open=true;return;}
+   if(!window.mountRoom360){state.textContent=tx('La vista 360° no está disponible.','The 360° view is unavailable.','The 360° view is unavailable.');return;}
+   window.mountRoom360(outputs,room);
+   const panel=outputs.querySelector('[data-room-comparison]');if(panel)panel.open=true;
+  };
+  if(compare&&saved.slot!=='actual'){
+   const changes=btn(tx('Antes y después en planta','Before and after in plan','Before and after in plan'),row);
+   changes.onclick=()=>compare(saved.id);
+  }
+  if(saved.slot!=='actual'&&window.RubikRenovationClient){
+   const deliver=btn(tx('Entregar revisión','Deliver revision','Deliver revision'),row);
+   deliver.onclick=()=>{dialog.close();window.RubikRenovationClient.open(saved.id);};
+  }
+  const film=btn(tx('Preparar película','Prepare film','Prepare film'),row);
+  film.onclick=()=>{
+   if(!current())return stale();
+   if(room){state.textContent=tx('La película usa el proyecto completo. Guarda una revisión de vista general.','The film uses the whole project. Save an overview revision.','Save an overview revision for the film.');return;}
+   if(!window.RubikPeliculaEfectos?.open){state.textContent=tx('El selector de películas no está disponible.','The film selector is unavailable.','The film selector is unavailable.');return;}
+   dialog.close();window.RubikPeliculaEfectos.open();
+  };
  }
  function download(){if(!last)return;const a=document.createElement('a');a.href=last.canvas.toDataURL('image/png');a.download=`rubik-sota-material-board-${slug(local(app.project.name))}.png`;document.body.append(a);a.click();a.remove();}
  window.FloorPlanMoodboardUI={open,compose};

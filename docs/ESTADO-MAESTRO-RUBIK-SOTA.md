@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **13/12/2026 · B1 validado en #366 sobre #365.** [Reparto de pared y reglas económicas](qa/visita-obra/README.md#b1-reparto-de-pared). En #366 se comprobó el tramo parcial vertical. Se detectan solapes y se guardan grupos de franjas por cara en la visita. [Zonas horizontales rectangulares y ducha](qa/visita-obra/README.md#b1-zonas-de-suelo) en #366, Preview 2/2 y 49 comprobaciones correctas, una omitida. [Material board y ficha 3D](qa/visita-obra/README.md#b2-material-board-y-selección-3d) en #368. [B2 · referencia por zona](qa/visita-obra/README.md#b2-referencia-por-zona) en revisión. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.
+
 **Versión:** 1.0  
 **Fecha de corte:** 30 de noviembre de 2026  
 **Repositorio de producto:** [Juanmaes83/floorplan-3d](https://github.com/Juanmaes83/floorplan-3d)  

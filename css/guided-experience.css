@@ -278,3 +278,19 @@ body.guided #newRoomBtn{display:none}
 #welcomeDialog .welcome-case-step>.btn.guide-link:hover,#welcomeDialog .deliverable-cards>.deliverable .btn.guide-link:hover{color:#fff;background:var(--action)}
 #welcomeDialog .welcome-case-step>.btn.guide-link:focus-visible,#welcomeDialog .deliverable-cards>.deliverable .btn.guide-link:focus-visible{outline:3px solid var(--action);outline-offset:2px}
 @media(max-width:560px){#welcomeDialog .welcome-case-step>.btn.guide-link{align-self:stretch;margin-right:10px!important}}
+
+/* Perla action hierarchy in the opening and renovation journeys. */
+#welcomeDialog :is(#welcomeHeroPrimary,#welcomeVisit,.demo-card-go).primary{
+ background:var(--perla-wine,#783B4B);border-color:var(--perla-wine,#783B4B);color:#fff
+}
+#welcomeDialog :is(#welcomeHeroPrimary,#welcomeVisit,.demo-card-go).primary:hover{
+ background:var(--perla-wine-hover,#6A3342);border-color:var(--perla-wine-hover,#6A3342)
+}
+#welcomeDialog .welcome-entry:is(:hover,:focus-visible,:active){
+ background:var(--perla-wine,#783B4B);border-color:var(--perla-wine,#783B4B);color:#fff
+}
+#welcomeDialog .welcome-entry:is(:hover,:focus-visible,:active) span{color:inherit}
+#welcomeDialog .welcome-entry:active{background:var(--perla-wine-pressed,#5A2B38)}
+#welcomeDialog .welcome-entry:focus-visible{
+ outline:3px solid var(--perla-wine,#783B4B);outline-offset:3px
+}

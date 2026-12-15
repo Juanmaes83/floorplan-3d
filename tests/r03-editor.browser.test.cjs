@@ -42,9 +42,30 @@ async function shot(page, name, locator) {
 }
 const is3dVisible = page => page.evaluate(() => { const r = document.querySelector('#view3d').getBoundingClientRect(); return r.width > 0 && r.height > 0; });
 async function show3d(page) { if (!(await is3dVisible(page)) || (await page.locator('#tab-3d').isVisible())) { if (await page.locator('#tab-3d').isVisible()) await page.click('#tab-3d'); } await page.evaluate(() => R03Lab.frame()); await page.waitForTimeout(300); }
-// Mean absolute RGB difference over the cabinet's screen box between two canvas snapshots.
-async function canvasPixels(page) { return page.evaluate(() => { const c = document.querySelector('#view3d'), g = document.createElement('canvas'); g.width = 160; g.height = 120; const x = g.getContext('2d'); x.drawImage(c, 0, 0, 160, 120); return Array.from(x.getImageData(0, 0, 160, 120).data); }); }
-const diff = (a, b) => { let s = 0, n = 0; for (let i = 0; i < a.length; i += 4) { s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); n++; } return s / n / 3; };
+async function waitForCanvasPixels(page, previous = null) {
+  // The scene's meshes update on click, but SwiftShader can still be drawing the previous frame.
+  const frame = await page.waitForFunction(baseline => {
+    const canvas = document.querySelector('#view3d');
+    const sample = document.createElement('canvas');
+    sample.width = 160;
+    sample.height = 120;
+    const ctx = sample.getContext('2d');
+    ctx.drawImage(canvas, 0, 0, sample.width, sample.height);
+    const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data;
+    let difference = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      // For the first frame, compare with its background so a blank canvas cannot be the baseline.
+      const offset = baseline ? i : 0;
+      const reference = baseline || pixels;
+      for (let channel = 0; channel < 3; channel++) {
+        difference += Math.abs(pixels[i + channel] - reference[offset + channel]);
+      }
+    }
+    return difference / (sample.width * sample.height * 3) > 4 && Array.from(pixels);
+  }, previous, { polling: 100, timeout: 15000 });
+  try { return await frame.jsonValue(); }
+  finally { await frame.dispose(); }
+}
 const btn = (page, name) => page.getByRole('button', { name, exact: true });
 const field = (page, id) => page.locator('#' + id);
 async function setField(page, id, value) { const f = field(page, id); await f.scrollIntoViewIfNeeded(); await f.fill(String(value)); await f.press('Enter'); }
@@ -116,12 +137,12 @@ test('A3 doors closed / hidden / open: 3D leaves, canvas pixels and plan swing f
   const { page } = await setup(t);
   await show3d(page);
   const doors = async () => (await page.evaluate(() => R03Lab.parts3d())).filter(p => p.role === 'door');
-  const closedPx = await canvasPixels(page); assert.ok((await doors()).length >= 4);
+  assert.ok((await doors()).length >= 4);
+  const closedPx = await waitForCanvasPixels(page);
   await shot(page, 'r03-3d-doors-closed-1440', '#view3d');
-  await btn(page, 'Ocultas (ver interior)').click(); await page.waitForTimeout(250);
+  await btn(page, 'Ocultas (ver interior)').click();
   assert.equal((await doors()).length, 0, 'hidden: no leaves');
-  const hiddenPx = await canvasPixels(page);
-  assert.ok(diff(closedPx, hiddenPx) > 4, `the interior becomes visible (pixel diff ${diff(closedPx, hiddenPx).toFixed(1)})`);
+  await waitForCanvasPixels(page, closedPx);
   await shot(page, 'r03-3d-doors-hidden-1440', '#view3d');
   await btn(page, 'Abiertas').click(); await page.waitForTimeout(250);
   const g = await page.evaluate(() => R03Lab.group()), open = await doors();

@@ -59,7 +59,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`var
  // Delete the variant with an explicit confirmation naming both projects.
  await compare(page);let message;page.once('dialog',d=>{message=d.message();d.accept();});
  await card(page,1).locator('[data-action="remove"]').click();await page.waitForFunction(()=>document.querySelectorAll('#variantsCards .variant-card').length===1);
- assert.equal(message,'¿Eliminar la variante «Proyecto inicial · Variante 1»? Se borra solo esta copia local; el original «Proyecto inicial» no cambia. No se puede deshacer.');
+ assert.equal(message,'¿Eliminar la variante «Proyecto inicial · Variante 1»? Se borrarán esta copia local, sus fichas y sus adjuntos de visita. El original «Proyecto inicial» no cambia. No se puede deshacer.');
  await page.screenshot({path:`${shots}/${name}-5-after-delete.png`});
  await page.evaluate(()=>FloorPlanApp.persistence.requireSaved());const finalLib=JSON.parse(await lib(page));assert.equal(finalLib.entries.length,1);assert.equal(finalLib.activeId,originalId);assert.equal(JSON.stringify(finalLib.entries[0].project),original);
  assert.equal(await projectJSON(page),original);assert.deepEqual(errors,[]);
