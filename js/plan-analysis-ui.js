@@ -48,6 +48,7 @@
     let pt = null; if (w) { const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) || 1, f = (o.offsetMm + o.widthMm / 2) / L; pt = { x: w.start.x + (w.end.x - w.start.x) * f, y: w.start.y + (w.end.y - w.start.y) * f }; }
     show({ kind: 'opening', id }, pt); }
   function locatePiece(id) { const o = app.project.objects?.find(x => x.id === id); show({ kind: 'furn', id }, o?.position ? { x: o.position.x, y: o.position.y } : null); }
+  function locateWall(id) { const w = app.project.walls.find(x => x.id === id); show({ kind: 'wall', id }, w ? { x: (w.start.x + w.end.x) / 2, y: (w.start.y + w.end.y) / 2 } : null); }
   function locateRoom(id) { const r = app.project.rooms.find(x => x.id === id), poly = (r?.polygon || []).map(q => Array.isArray(q) ? q : [q.x, q.y]);
     const pt = poly.length ? { x: poly.reduce((a, q) => a + q[0], 0) / poly.length, y: poly.reduce((a, q) => a + q[1], 0) / poly.length } : null; show({ kind: 'room', id }, pt); }
 
@@ -143,8 +144,8 @@
       }
       append('p', doorsSec, t('El ancho es el hueco dibujado en el plano. La referencia de 900 mm es una pauta interna de RUBIK para orientar el diseño: no es una validación normativa ni sustituye a la normativa aplicable.',
         'The width is the opening drawn on the plan. The 900 mm reference is an internal RUBIK guideline to orient the design: it is not a code compliance check.', '宽度为平面图中绘制的洞口。900 mm 为 RUBIK 内部参考，并非规范校核。'), 'brand-lead plan-check-origin');
-      // SCULPT AL-02/AL-03 · Criterios adaptados de ArchLang (MIT, Chan Meng): una sección por familia (puertas y huecos;
-      // mobiliario y holguras), con su causa, corrección, referencia y origen.
+      // SCULPT AL-02/AL-03/AL-04 · Criterios adaptados de ArchLang (MIT, Chan Meng): una sección por familia (puertas y huecos;
+      // mobiliario y holguras; estancias y cerramiento), con su causa, corrección, referencia y origen.
       const Rules = window.FloorPlanRulesCore, rules = result.rules || [];
       function ruleSection(id, family, title, empty, nameOf, go) {
         const rows = rules.filter(r => r.family === family);
@@ -162,7 +163,7 @@
           const refs = list.map(r => r.reference).filter(Boolean), ref = refs[0];
           if (ref) {
             const values = [...new Set(refs.filter(r => r.source === ref.source).map(r => r.value))].sort((a, b) => a - b);
-            append('p', det, t('Referencia', 'Reference', '参考') + ': ' + values.map(v => format.format(v) + (ref.unit === 'mm' ? ' mm' : '')).join(', ') + ' · ' + ref.source, 'brand-lead');
+            append('p', det, t('Referencia', 'Reference', '参考') + ': ' + values.map(v => format.format(v) + (ref.unit === 'mm' ? ' mm' : ref.unit === 'm²' ? ' m²' : '')).join(', ') + ' · ' + ref.source, 'brand-lead');
           }
           const ul = append('ul', det, '', 'plan-check-list');
           for (const row of list) {
@@ -192,6 +193,23 @@
         ruleSection('furniture-rules', 'furniture', t('Muebles y holguras en el plano', 'Furniture and clearances on the plan', '平面图中的家具与净空'),
           t('No se han encontrado conflictos de muebles y holguras.', 'No furniture or clearance conflicts found.', '未发现家具与净空冲突。'),
           pieceName, row => locatePiece(row.ids[0]));
+        // SCULPT AL-04 · Estancias y cerramiento: estancias por su nombre visible (una o dos), muros por su tipo y largo.
+        const levelProject = row => s.levels?.find(l => l.id === row.levelId)?.project || s;
+        const wallName = (w, row) => {
+          const kind = { exterior: t('Muro exterior', 'Exterior wall', '外墙'), 'load-bearing': t('Muro de carga', 'Load-bearing wall', '承重墙'),
+            partition: t('Tabique', 'Partition', '隔墙'), low: t('Murete', 'Low wall', '矮墙') }[w.structure] || t('Muro', 'Wall', '墙');
+          const level = s.levels?.find(l => l.id === row.levelId), m = format.format(Math.round(Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) / 10) / 100);
+          return [level && window.FloorPlanDisplayName(level.name), kind + ' ' + t(`de ${m} m`, `${m} m long`, `${m} 米`)].filter(Boolean).join(' · ');
+        };
+        const roomsName = row => {
+          const p = levelProject(row), roomIds = row.ids.filter(id => p.rooms?.some(r => r.id === id));
+          if (roomIds.length) return roomIds.map(id => labelOf(id, row.levelId)).join(' / ');
+          const w = p.walls?.find(x => x.id === row.ids[0]);
+          return w ? wallName(w, row) : t('Elemento', 'Element', '元素');
+        };
+        ruleSection('rooms-rules', 'rooms', t('Estancias y cerramiento en el plano', 'Rooms and enclosure on the plan', '平面图中的房间与围合'),
+          t('No se han encontrado conflictos de estancias ni de cerramiento.', 'No room or enclosure conflicts found.', '未发现房间或围合冲突。'),
+          roomsName, row => { const p = levelProject(row), id = row.ids.find(x => p.rooms?.some(r => r.id === x)); if (id) locateRoom(id); else locateWall(row.ids[0]); });
       }
       // Alturas libres: resumen agrupado, lista desplegable y dónde se declara.
       const hSec = section('heights', t('Alturas libres', 'Clear heights', '净高'));

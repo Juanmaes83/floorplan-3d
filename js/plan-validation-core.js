@@ -15,6 +15,12 @@
   const Openings = node ? require('./plan-rules-openings.js') : root.FloorPlanRulesOpenings;
   // SCULPT AL-03: mobiliario y holguras, mismas reglas de atribución (plan-rules-furniture.js).
   const Furniture = node ? require('./plan-rules-furniture.js') : root.FloorPlanRulesFurniture;
+  // SCULPT AL-04: estancias y cerramiento (plan-rules-rooms.js); la huella y el hueco de cada escalera cuentan como suelo asignado.
+  const RoomsRules = node ? require('./plan-rules-rooms.js') : root.FloorPlanRulesRooms;
+  const stairZones = (building, level) => {
+    const B = node ? require('./building-core.js') : root.FloorPlanBuilding;
+    return building && B && level?.offsetMm ? B.stairZonesOf(building, level).map(z => z.polygon) : [];
+  };
   const DOOR_CLEARANCE_ORIGIN = Object.freeze({ ...RulesCore.DONOR, code: 'W_DOOR_CLEARANCE', file: 'src/lint/rules/doors.ts' });
 
   const edges = ring => ring.map((point, i) => [point, ring[(i + 1) % ring.length]]);
@@ -82,6 +88,9 @@
       const furnished = Furniture.check(project, { profile, levelId: id });
       rules.push(...furnished.findings);
       rulesSkipped.push(...furnished.skipped.map(s => ({ ...s, family: 'furniture', levelId: id })));
+      const enclosed = RoomsRules.check(project, { profile, levelId: id, stairZones: building ? stairZones(source, source.levels.find(l => l.id === id)) : [] });
+      rules.push(...enclosed.findings);
+      rulesSkipped.push(...enclosed.skipped.map(s => ({ ...s, family: 'rooms', levelId: id })));
       const hasValidCeiling = Ceiling.validateExtension(project).ok;
       const activeWalls = new Set(project.walls.filter(wall => wall.status !== 'demolished').map(wall => wall.id));
       for (const opening of project.openings) {

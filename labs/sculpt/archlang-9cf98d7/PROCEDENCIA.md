@@ -1,15 +1,15 @@
-# Procedencia · ArchLang @ 9cf98d7a (SCULPT AL-00, ampliada en AL-03)
+# Procedencia · ArchLang @ 9cf98d7a (SCULPT AL-00, ampliada en AL-03 y AL-04)
 
 - **Donante:** ArchLang 1.74.1, de **Chan Meng**.
 - **Licencia:** MIT. La copia íntegra está en `donor/LICENSE` y en `docs/licenses/archlang-MIT.txt`, con el mismo sha256 `92feb88c…`.
 - **Repositorio:** `ChanMeng666/archlang`.
 - **Commit:** `9cf98d7a9e67a88f0b4782599f721c44981533e3`.
-- **Extracción:** 15/12/2026, con `git show <commit>:<ruta>`, sin modificar ningún byte. AL-00 copió 16 archivos y AL-03 añadió 17.
+- **Extracción:** 15/12/2026, con `git show <commit>:<ruta>`, sin modificar ningún byte. AL-00 copió 16 archivos, AL-03 añadió 17 y AL-04, 16.
 - **Comprobación:** `cd donor && sha256sum -c ../MANIFEST.sha256`. Se verificaron los 33 archivos contra el commit: 33 idénticos, 0 distintos.
 
 ## Qué se ha copiado y por qué
 
-Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos) y AL-03 (mobiliario y holguras). Cada corte posterior añadirá la suya. El donante completo, con más de 100 MB entre dependencias y ejemplos, no se incorpora al repositorio.
+Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos), AL-03 (mobiliario y holguras) y AL-04 (estancias y cerramiento). Cada corte posterior añadirá la suya. El donante completo, con más de 100 MB entre dependencias y ejemplos, no se incorpora al repositorio.
 
 | Archivo | Para qué sirve en RUBIK |
 |---|---|
@@ -40,6 +40,21 @@ Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos) 
 | `src/error-catalog/furniture-checks.ts`, `src/error-catalog/rooms.ts` | Causa y corrección de cada código de la familia |
 | `test/furniture-lint.test.ts`, `test/furniture-relations.test.ts`, `test/lint-accessible-wc-side-wall.test.ts`, `test/lint-clearances-wc-window.test.ts`, `test/lint-clearances-transposed-leaf.test.ts` | Casos del donante usados como referencia de comportamiento |
 
+### Añadido en AL-04 (estancias y cerramiento)
+
+| Archivo | Para qué |
+|---|---|
+| `src/lint/rules/per-room.ts` | `W_ROOM_TOO_SMALL`, `W_BEDROOM_NO_WINDOW`, `W_ROOM_NOT_ENCLOSED`, `W_ROOM_NO_FIXTURE`, `W_GARAGE_TOO_NARROW`, `W_ROOM_TOO_NARROW`, `W_GARAGE_OPENING_UNDERSIZED` |
+| `src/lint/rules/enclosure.ts` | `W_BOUNDARY_NO_WALL`, `W_FLOOR_UNASSIGNED`, `W_ROOM_OUTSIDE_SHELL`, `W_WALL_OUTSIDE_SHELL`, `W_WALL_END_SHORT`, `W_EXTERIOR_RING_OPEN` |
+| `src/lint/rules/outdoor.ts` | `W_OUTDOOR_OVERLAPS_ROOM`, `W_BALCONY_NO_DOOR` |
+| `src/lint/rules/alias-match.ts` | `W_ALIAS_MATCH` (lo cubre RUBIK con su sugerencia de uso) |
+| `src/ir/checks.ts` | `W_ROOM_OVERLAP` |
+| `src/lint/defining.ts`, `src/furnish-table.ts` | Pieza que define cada uso y lavabo que acompaña al inodoro (`W_ROOM_MISSING_DEFINING`) |
+| `src/analyze/unassigned-pieces.ts` | Trozo de suelo sin estancia en el que cabe una persona (`W_FLOOR_UNASSIGNED`) |
+| `test/defect-corpus/space-not-enclosed/*.arch` (5), `test/defect-corpus/missing-defining-contents/*.arch` (2), `test/defect-corpus/clearances/garage-too-shallow.arch` | Planos de defecto del donante usados como referencia de comportamiento |
+
+`src/lint/rules/room-contents.ts` (`W_HABITABLE_NO_WINDOW`, `W_ROOM_MISSING_DEFINING`, `W_LABEL_PIECE_MISSING`) y `src/lint/ruleset.ts` ya estaban en la copia desde AL-03 y AL-00.
+
 ## Línea base del donante (15/12/2026)
 
 Se ejecutó sobre una copia aislada (`git archive` del commit) en el directorio temporal de la sesión, con Node v22.23.4 y `npm ci --workspaces=false --ignore-scripts` (resultado 0). Sin coste ni red, salvo el registro npm.
@@ -59,4 +74,4 @@ Se ejecutó sobre una copia aislada (`git archive` del commit) en el directorio 
 
 La copia es fiel byte a byte y no se traduce. Tres archivos (`src/lint/ruleset.ts`, `src/lint/rules/privacy.ts` y `docs/error-codes.md`) contienen en comentarios y citas los títulos originales de normas del perfil chino del donante. Son código fuente de laboratorio: no se cargan en RUBIK ni se muestran en la interfaz, en evidencias ni en entregables. Los textos visibles de RUBIK están en `js/plan-rules-core.js` (ES/EN/ZH), y en español e inglés no muestran chino.
 
-Los 17 archivos añadidos en AL-03 no contienen chino.
+Los 17 archivos añadidos en AL-03 y los 16 de AL-04 no contienen chino.
