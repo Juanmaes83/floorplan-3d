@@ -70,3 +70,20 @@ test('Architectural detail uses compatible geometry and returns to the original 
  assert.deepEqual(await project(page),original);
  assert.deepEqual(errors,[]);
 });
+
+// D-05 · precios en yuanes (sin fuente verificada): en ES y EN no se muestra importe ni «¥» en la vista general, el panel de
+// estancia ni los botones de suelo; en chino se conserva. Se oculta el importe, no solo el símbolo (no quedan cifras sin unidad).
+test('D-05: English and Spanish show no ¥ amounts in overview, room panel or flooring buttons; Chinese keeps them',{timeout:60000},async t=>{const {page,errors}=await setup(t);
+ for(const language of ['es','en','zh']){
+  await page.evaluate(language=>{LANG=language;select(null);},language);
+  const overview=await page.locator('#panel').textContent();
+  await page.evaluate(()=>select({kind:'room',id:FloorPlanApp.project.rooms.find(r=>!String(r.id).startsWith('room_bay')).id}));
+  const room=await page.locator('#panel').textContent(),mats=await page.locator('#panel .mats').textContent();
+  if(language==='zh'){assert.ok(overview.includes('¥')&&room.includes('¥')&&mats.includes('/m²'),'en chino se conservan los importes');continue;}
+  for(const [where,text] of [['overview',overview],['room',room]])assert.equal(text.includes('¥'),false,`¥ visible en ${where} (${language})`);
+  assert.doesNotMatch(mats,/\d\/m²/,`precio por m² visible en los suelos (${language})`);
+  assert.doesNotMatch(overview,/Flooring total|Estimated cost/,`importe total visible (${language})`);
+  assert.match(overview,/m²/,'las superficies siguen visibles');
+ }
+ assert.deepEqual(errors,[]);
+});

@@ -104,7 +104,7 @@
   }
   if(area==='deliver'){
    if(projectContext)perlaHero(projectContext);
-   const groups=[['documentation',tx('Documentación','Documentation','文档'),['surface-sheet','sheet']],['experience',tx('La vivienda, para tu cliente','Your home, for the client','向客户展示住宅'),['presentation','images']],['coordination',tx('Seguimiento del proyecto','Project follow-up','项目跟进'),['budget','review']],['signature',tx('Identidad de la entrega','Delivery identity','交付身份'),['studio']]];
+   const groups=[['documentation',tx('Documentar el estado actual','Document the current state','记录现状'),['surface-sheet','sheet']],['experience',tx('Presentar la propuesta','Present the proposal','展示方案'),['presentation','images']],['coordination',tx('Comparar y pedir una decisión','Compare and ask for a decision','比较并请客户决定'),['budget','review']],['signature',tx('Identidad de la entrega','Delivery identity','交付身份'),['studio']]];
    for(const[key,title,routes]of groups){const group=el('section',undefined,grid,key==='signature'?'professional-delivery-signature':'professional-delivery-group');group.dataset.group=key;const h=el('h2',title,group);h.id='delivery-group-'+key;group.setAttribute('aria-labelledby',h.id);const items=el('div',undefined,group,'professional-group-items');for(const id of routes){const c=grid.querySelector('.professional-card[data-module="'+id+'"]');if(c)items.append(c);}}
    // The group provides the identity heading; retain the card's original title for existing accessible routes.
    grid.querySelector('[data-group="signature"]>h2').textContent=tx('La firma del profesional','Professional signature','专业签名');
@@ -122,6 +122,8 @@
    if(profile){if(profile.logo?.startsWith('data:image/png;')){const img=el('img',undefined,preview);img.src=profile.logo;img.alt=tx('Logo profesional seleccionado','Selected professional logo','所选专业标志');}el('strong',profile.name,preview);for(const value of [profile.person,profile.tagline,profile.email,profile.phone,profile.web])if(value)el('span',value,preview);}
    else{symbol(preview,'identity');el('strong',tx('Tu nombre, tu trabajo','Your name, your work','您的名字，您的作品'),preview);el('span',tx('Sin identidad seleccionada. Elige un perfil para ver su firma.','No identity selected. Choose a profile to preview its signature.','尚未选择身份。选择配置以预览签名。'),preview);}
   }
+  // Auditoría 14/12 · corte 3: Presupuestar usa la MISMA banda de fases que Home, Mi estudio y Entregar, al final del área.
+  if(area==='budget')window.RubikStudioHero?.presupuestar?.(grid);
   projectFirst(grid,m,summary,projectContext);
   if(area==='deliver')window.RubikE3Entregables?.card(grid.querySelector('[data-group="documentation"] .professional-group-items'),'entregar');
  }
@@ -130,9 +132,17 @@
     módulo monta su tarjeta más tarde (Recorrido de obra, Evolución de obra, Escena para Blender, Visita 3D, E3).
     Entregar: firma → lo que recibirá tu cliente → índice (con códigos y recuentos) → Recorrido de obra → cinco fases.
     Mi estudio: identidad → más ajustes → personalización HERO → cinco fases («Tu marca en RUBIK»). */
- const INDICE=()=>[['documentation',null,[['surface-sheet','D1'],['sheet','D2'],['dossier','D3'],['economic-dossier','D4'],['e3-entregas','D5']]],
-  ['experience',null,[['presentation','P1'],['pelicula-efectos','P12'],['gesture-presentation','P11'],['villa-linde','P13'],['images','P2'],['render-flow','R1'],['client-3d','P3'],['construction-delivery','P4'],['moodboard','P5'],['studio-hero-acceso','P6'],['client-file','P7'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['story-layers','P10']]],
-  ['coordination',null,[['budget','S1'],['review','S2']]],
+ // Auditoría 14/12 · corte 4 (puntos 10 y 11): Entregar se ordena por TAREAS del profesional. Las claves internas de grupo se
+ // conservan (otros módulos insertan fichas por ellas); cambian el nombre, el orden y lo que contiene cada tarea.
+ // 1 · Documentar el estado actual: medición e informe de visita (B1–B4), lámina, presupuesto y su dossier económico, y el
+ //     dossier del proyecto, que reúne lo anterior (va el último: si ocupa la fila entera, lo hace con su portada real).
+ // 2 · Presentar la propuesta: vistas, imágenes, acabados (B5), planos 3D y películas.
+ // 3 · Comparar y pedir una decisión: alternativas A/B/C y sus revisiones (B6), historia del cambio y respuesta del cliente.
+ // 4 · Preparar la entrega final: archivo, vista o enlace para el cliente y revisión de reforma (B8), y el paquete E3.
+ const INDICE=()=>[['documentation',null,[['surface-sheet','D1'],['sheet','D2'],['budget','S1'],['economic-dossier','D4'],['dossier','D3']]],
+  ['experience',null,[['presentation','P1'],['images','P2'],['render-flow','R1'],['moodboard','P5'],['client-3d','P3'],['bpdp-blueprint','P8'],['bpdp-despiece','P9'],['pelicula-efectos','P12'],['gesture-presentation','P11'],['villa-linde','P13'],['construction-delivery','P4'],['studio-hero-acceso','P6']]],
+  ['coordination',null,[['renovation-alternatives','B6'],['story-layers','P10'],['review','S2']]],
+  ['final',tx('Preparar la entrega final','Prepare the final delivery','准备最终交付'),[['client-file','P7'],['e3-entregas','D5']]],
   ['tools',tx('Herramientas de trabajo (no son para el cliente)','Working tools (not for the client)','工作工具（不交给客户）'),[['blender-scene','T1'],['compare','T2']]]];
  // AE-1 · P13 es un proyecto de ejemplo para explorar, no una salida para el cliente: va con las herramientas y ejemplos.
  const indice=()=>INDICE().map(([key,title,items])=>key==='experience'?[key,title,items.filter(([m])=>m!=='villa-linde')]:key==='tools'?[key,tx('Herramientas de trabajo y ejemplos (no son para el cliente)','Working tools and examples (not for the client)','\u5de5\u4f5c\u5de5\u5177\u4e0e\u793a\u4f8b\uff08\u4e0d\u4ea4\u7ed9\u5ba2\u6237\uff09'),[...items,['villa-linde','P13']]]:[key,title,items]);
@@ -155,6 +165,8 @@
  perlaCovers.P12={images:['p12-paisaje.jpg'],sample:true};
  perlaCovers.P13={images:['p13-villa-linde.jpg'],sample:true};
  perlaCovers.R1={images:['vista-dormitorio-principal.jpg','vista-general.jpg'],sample:false};
+ // B6 · portada propia (no la del Material board de P5): el estado actual real y los tres huecos de opción A, B y C.
+ perlaCovers.B6={images:['vista-general.jpg'],sample:false};
  function perlaImage(parent,file){
   const img=el('img',undefined,parent);
   img.src='assets/delivery/perla/'+file;img.alt='';img.loading='lazy';
@@ -175,6 +187,13 @@
    perlaImage(original,spec.images[0]);
    el('figcaption',tx('A · original','A · original','A · 原版'),original);
    el('div',tx('B · crea una variante','B · create a variant','B · 创建变体'),comparison,'vacio');
+  }else if(code==='B6'){
+   const illustration=el('div',undefined,thumb,'ilus');
+   const options=el('div',undefined,illustration,'ilus-ab ilus-abc');
+   const current=el('figure',undefined,options);
+   perlaImage(current,spec.images[0]);
+   el('figcaption',tx('Actual','Current','现状'),current);
+   for(const slot of ['A','B','C'])el('div',slot,options,'vacio');
   }else{
    const target=spec.images.length>1?el('div',undefined,thumb,'mosaico'):thumb;
    for(const file of spec.images)perlaImage(target,file);
@@ -249,7 +268,7 @@
  function deliveryFilters(index,count){
   const filters=el('div',undefined,null,'professional-delivery-filters filtros');
   count.after(filters);
-  const labels=[['all',tx('Todo','All','全部')],['documentation',tx('Documentación','Documentation','文档')],['experience',tx('Para tu cliente','For your client','给客户')],['coordination',tx('Seguimiento','Follow-up','跟进')],['tools',tx('Herramientas','Tools','工具')]];
+  const labels=[['all',tx('Todo','All','全部')],['documentation',tx('Estado actual','Current state','现状')],['experience',tx('Propuesta','Proposal','方案')],['coordination',tx('Decisión','Decision','决定')],['final',tx('Entrega final','Final delivery','最终交付')],['tools',tx('Herramientas','Tools','工具')]];
   for(const [key,label] of labels){
    const b=button(label,filters,()=>{
     index.dataset.filter=key;
@@ -432,7 +451,9 @@
     {const r=route(ec,tx('Los precios se revisan en S1 · Presupuesto','Prices are reviewed in S1 · Budget','价格在 S1 · 预算 中审核'),'economic-review',()=>window.FloorPlanProfessionalUI?.open('budget'));r.classList.add('professional-link');}}
    // B1 client file: one self-contained HTML the professional sends; the client's observations come back as a file.
    const exp=grid.querySelector('[data-group="experience"] .professional-group-items');if(exp&&window.FloorPlanClientShare&&window.FloorPlanDossier){const c=FloorPlanDossier.contents({sheet:sheetOk}),n=(FloorPlanProjectViews?.current()||[]).length;
-    const sc=card(exp,tx('Archivo para tu cliente','File for your client','客户文件'),tx('Listo para enviar · sin servidor','Ready to send · no server','可发送 · 无需服务器'));sc.classList.add('share-card');sc.dataset.module='client-file';
+    // Decisión de Juanma (14/12, corte 4): el estado de P7 nombra las piezas que faltan en vez de «Listo para enviar».
+    const faltan=[[c.sections.views,tx('vistas','views','视图')],[c.sections.sheet,tx('plano firmado','signed plan','签名平面图')],[c.sections.surfaces,tx('superficies','areas','面积')],[c.sections.orientation,tx('orientación','orientation','朝向')]].filter(([ok])=>!ok).map(([,label])=>label);
+    const sc=card(exp,tx('Archivo para tu cliente','File for your client','客户文件'),faltan.length?tx('Faltan: ','Missing: ','缺少：')+faltan.join(', ')+tx(' · se puede enviar sin ellas',' · it can be sent without them',' · 仍可发送'):tx('Listo para enviar · sin servidor','Ready to send · no server','可发送 · 无需服务器'));sc.classList.add('share-card');sc.dataset.module='client-file';
     retitle(sc,tx('Entrega al cliente','Client delivery','\u4ea4\u4ed8\u7ed9\u5ba2\u6237'));
     const list=el('ul',undefined,figure(sc,'delivery-share'),'dossier-checklist');
     for(const [ok,label,miss] of [[c.sections.views,tx(`${n} vistas 3D reales`,`${n} real 3D views`,`${n} 个真实三维视图`),tx('sin vistas: prepáralas en Imágenes','no views: prepare them in Images','无视图：请在图片中准备')],[c.sections.sheet,tx('Plano firmado','Signed plan','签名平面图'),tx('abre la planta 2D','open the 2D floor','打开二维楼层')],[c.sections.surfaces,tx('Superficies por estancia','Areas by room','各房间面积'),tx('sin superficie','no area','无面积')],[c.sections.orientation,tx('Orientación y sol','Orientation and sun','朝向与日照'),tx('configura el norte','set north','设置北向')],[true,tx('Formulario para que te devuelva sus observaciones','Form so the client returns observations','客户意见回传表单'),'']]){
@@ -527,7 +548,13 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
    detail(rf,tx('Elige una vista del proyecto, ajusta el ambiente y el estilo, y compara la captura del modelo, la escena para Blender y la imagen con IA desde la misma cámara. «Fachada y acceso» parte de una fachada de la planta; en un edificio, de la vista exterior actual.','Choose a project view, adjust the ambience and style, and compare the model capture, the Blender scene and the AI image from the same camera. «Façade and access» starts from a façade of the floor; in a building, from the current exterior view.','\u9009\u62e9\u9879\u76ee\u89c6\u56fe\uff0c\u8c03\u6574\u6c1b\u56f4\u4e0e\u98ce\u683c\uff0c\u5e76\u4ece\u540c\u4e00\u76f8\u673a\u6bd4\u8f83\u6a21\u578b\u622a\u56fe\u3001Blender \u573a\u666f\u548c AI \u56fe\u7247\u3002\u300c\u7acb\u9762\u4e0e\u5165\u53e3\u300d\u4ece\u697c\u5c42\u7684\u7acb\u9762\u5f00\u59cb\u3002'));
    route(rf,tx('Render por vista','Render by view','\u6309\u89c6\u56fe\u6e32\u67d3'),'render-flow',()=>RubikRenderFlow.open({origin:'deliver'}));
    route(rf,tx('Fachada y acceso','Façade and access','\u7acb\u9762\u4e0e\u5165\u53e3'),'render-facade',()=>RubikRenderFlow.open({origin:'deliver',stopId:'facade'}));}
-  if(window.FloorPlanMoodboardUI){const mb=FloorPlanMoodboard.derive(app.project,{catalog:window.FloorPlanSurfaces}),board=card(grid,tx('Material board','Material board','材料板'),mb.empty?tx('Sin acabados ni mobiliario todavía','No finishes or furniture yet','尚无材料或家具'):tx(`${mb.floors.length} suelos · ${mb.walls.length} paredes · ${mb.palette.length} colores`,`${mb.floors.length} floors · ${mb.walls.length} walls · ${mb.palette.length} colours`,`${mb.floors.length} 地面 · ${mb.walls.length} 墙面 · ${mb.palette.length} 颜色`));detail(board,tx('Acabados y mobiliario que ya usa el proyecto, en una imagen para el cliente.','Finishes and furniture the project already uses, in one image for the client.','项目已用的材料和家具，汇成一张图片。'));route(board,tx('Ver material board','View material board','查看材料板'),'moodboard',()=>FloorPlanMoodboardUI.open());}
+  if(window.FloorPlanMoodboardUI){const mb=FloorPlanMoodboard.derive(app.project,{catalog:window.FloorPlanSurfaces}),board=card(grid,tx('Material board','Material board','材料板'),mb.empty?tx('Sin acabados ni mobiliario todavía','No finishes or furniture yet','尚无材料或家具'):tx(`${mb.floors.length} suelos · ${mb.walls.length} paredes · ${mb.palette.length} colores`,`${mb.floors.length} floors · ${mb.walls.length} walls · ${mb.palette.length} colours`,`${mb.floors.length} 地面 · ${mb.walls.length} 墙面 · ${mb.palette.length} 颜色`));detail(board,tx('Acabados y mobiliario que ya usa el proyecto, en una imagen para el cliente.','Finishes and furniture the project already uses, in one image for the client.','项目已用的材料和家具，汇成一张图片。'));route(board,tx('Ver material board','View material board','查看材料板'),'moodboard',()=>FloorPlanMoodboardUI.open());
+   // Corte 4 · B6: alternativas A/B/C y comparación de revisiones como tarea propia (antes, anidadas en P5).
+   if(app.sculptAlternatives){const fam=app.sculptAlternatives(),alts=fam?.alternatives||[],slots=alts.map(a=>a.slot).join(', ');
+    const ra=card(grid,tx('Alternativas de reforma A/B/C','Renovation alternatives A/B/C','改造方案 A/B/C'),alts.length?tx(`${alts.length} opciones listas · ${slots}`,`${alts.length} options ready · ${slots}`,`${alts.length} 个方案`):tx('Necesita opciones A/B/C','Needs options A/B/C','需要 A/B/C 方案'));
+    detail(ra,tx('Cada opción parte del estado actual. Guarda una revisión de cada una, compáralas y entrega al cliente la que elija desde P7.','Each option starts from the current state. Save a revision of each, compare them and deliver the chosen one from P7.','每个方案都基于现状。'));
+    route(ra,alts.length?tx('Abrir alternativas A/B/C','Open alternatives A/B/C','打开 A/B/C 方案'):tx('Preparar alternativas A/B/C','Prepare alternatives A/B/C','准备 A/B/C 方案'),'renovation-alternatives',()=>FloorPlanMoodboardUI.open({alternativesOpen:true}));
+    route(ra,tx('Comparar revisiones','Compare revisions','比较版本'),'renovation-compare',()=>FloorPlanMoodboardUI.open({compareOpen:true}));}}
   {const board=grid.querySelector('[data-route="moodboard"]')?.closest('.professional-card');if(board){
    retitle(board,tx('Materiales y acabados · Material board','Materials and finishes · Material board','\u6750\u6599\u4e0e\u9970\u9762 · Material board'));
    // AE-2 · segunda entrada del mismo detalle: la paleta propuesta desde una referencia (ENT-09) dentro del Material board.
@@ -601,9 +628,11 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
  }
  buttons.design.setAttribute('aria-current','page');// AE-2 · Ir a una acción de Entregar desde otro diálogo (D3 vacío, «Añadir a la entrega»…): se cierran los diálogos abiertos,
  // se espera a que Render devuelva la vista y se pulsa el MISMO control de su ficha (su ruta, su foco de vuelta).
- async function ir(routeId){for(const d of [...document.querySelectorAll('dialog[open]')].reverse())d.close();
+ // Auditoría 14/12 · corte 3: el área es opcional (Entregar por defecto) para que la banda de fases lleve a la ficha
+ // canónica de Analizar o Presupuestar con el mismo control.
+ async function ir(routeId,key='deliver'){if(!titles()[key])return false;for(const d of [...document.querySelectorAll('dialog[open]')].reverse())d.close();
   for(let i=0;i<120&&(window.RubikRenderFlow?.state?.restoring||document.querySelector('dialog[open]'));i++)await new Promise(r=>setTimeout(r,50));
-  if(area!=='deliver')open('deliver');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  if(area!==key)open(key);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   const b=section.querySelector(`[data-route="${routeId}"]`);if(!b)return false;b.closest('.professional-card')?.scrollIntoView({block:'center'});b.click();return true;}
  window.FloorPlanProfessionalUI={open,close,ir,refreshAnalyze(){if(area==='analyze')render(false);},get area(){return area;}};
 })();

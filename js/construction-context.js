@@ -185,15 +185,16 @@
  let linkCache=null;
  function linksNow(){try{const e=entry(),s=R.subjectOf(e),rec=store().get(e.id,s);if(!rec?.schedule||s.type!=='project')return null;return {L:R.links(rec.schedule),schedule:rec.schedule};}catch{return null;}}
  window.FloorPlanBudgetLinks={decorate(th,itemId){
+  const EN=typeof LANG==='string'&&LANG==='en',tl=(es,en)=>EN?en:es,loc=EN?'en-GB':'es-ES';
   if(!linkCache||linkCache.at<Date.now()-500)linkCache={at:Date.now(),v:linksNow()};const v=linkCache.v;
   const box=el('div',undefined,th,'budget-links');box.dataset.links=itemId;
-  if(!v){el('span','Sin plan de obra: esta partida no está asignada a tareas.',box);return;}
+  if(!v){el('span',tl('Sin plan de obra: esta partida no está asignada a tareas.','No works plan: this item is not assigned to tasks.'),box);return;}
   const tasks=v.L.byItem.get(itemId)||[];
-  if(!tasks.length){el('span','Sin tarea en el plan: importe sin asignar.',box);}
-  else{el('span','Plan:',box);for(const t of tasks){const b=el('button',`${t.wbs} ${t.title} · ${t.sharePercent.toLocaleString('es-ES')} %`,box,'cx-link');b.type='button';b.dataset.task=t.taskId;b.onclick=()=>window.FloorPlanConstructionPlanUI?.open({tab:'tasks',taskId:t.taskId});}
-   const n=v.L.elementsOfItem(itemId).length;el('span',`· ${n} ${n===1?'elemento':'elementos'}`,box);
-   const pend=100-v.L.allocatedPercent(itemId);if(pend>0)el('span',`· ${pend.toLocaleString('es-ES')} % sin asignar`,box);}
-  const open=el('button','Ver en el plan',box,'cx-link');open.type='button';open.dataset.itemPlan=itemId;open.onclick=()=>window.FloorPlanConstructionPlanUI?.open({tab:'items',itemId});
+  if(!tasks.length){el('span',tl('Sin tarea en el plan: importe sin asignar.','No task in the plan: amount not assigned.'),box);}
+  else{el('span',tl('Plan:','Plan:'),box);for(const t of tasks){const b=el('button',`${t.wbs} ${t.title} · ${t.sharePercent.toLocaleString(loc)} %`,box,'cx-link');b.type='button';b.dataset.task=t.taskId;b.onclick=()=>window.FloorPlanConstructionPlanUI?.open({tab:'tasks',taskId:t.taskId});}
+   const n=v.L.elementsOfItem(itemId).length;el('span',`· ${n} ${EN?(n===1?'element':'elements'):(n===1?'elemento':'elementos')}`,box);
+   const pend=100-v.L.allocatedPercent(itemId);if(pend>0)el('span',`· ${pend.toLocaleString(loc)} % ${tl('sin asignar','not assigned')}`,box);}
+  const open=el('button',tl('Ver en el plan','See in the plan'),box,'cx-link');open.type='button';open.dataset.itemPlan=itemId;open.onclick=()=>window.FloorPlanConstructionPlanUI?.open({tab:'items',itemId});
  }};
 
  /* ---------- entry points in the real work areas ---------- */

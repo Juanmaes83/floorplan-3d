@@ -26,7 +26,7 @@ for(const viewport of [{width:1440,height:900},{width:1280,height:800},{width:39
  // Vivienda de ejemplo: la portada es su vista 3D real (en otro proyecto, el esquema axonométrico de su planta).
  assert.match(await hero.locator('figure img').getAttribute('alt'),/Vista 3D de la vivienda de ejemplo/);
  const heroText=await hero.innerText();assert.match(heroText,/Proyecto de ejemplo/);assert.match(heroText,/87,18 m²/);assert.match(heroText,/Estimado/);assert.match(heroText,new RegExp(`${facts.counted} estancias en el cómputo`));
- assert.match(heroText,/Listo\s+Ficha, lámina, presentación 3D/);assert.match(heroText,/Al pulsar\s+Imágenes/);assert.match(heroText,/Falta\s+Precios del presupuesto y plan de obra/);
+ assert.match(heroText,/Listo\s+Ficha, lámina, presentación 3D/);assert.match(heroText,/Al pulsar\s+Archivo para tu cliente, imágenes y dossier del proyecto/); // corte 4 de la auditoría 14/12: P7 primero (Entregar por tareas)assert.match(heroText,/Falta\s+Precios del presupuesto y plan de obra/);
  // Surface schedule preview: its largest rooms, as the schedule lists them.
  const rows=(await workspace.locator('.delivery-document li span:first-child').allTextContents()).map(t=>t.trim());assert.deepEqual(rows,facts.top);
  // Sheet: the real sheet document, loaded locally as an image, and its state says it is ready to review.

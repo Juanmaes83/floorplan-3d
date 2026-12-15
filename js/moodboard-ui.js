@@ -55,7 +55,7 @@
   ctx.fillText(tx('Generado con Rubik Sota a partir de los materiales y el mobiliario del proyecto. Colores y texturas orientativos.','Generated with Rubik Sota from the project materials and furniture. Colours and textures are orientative.','由 Rubik Sota 根据项目材料和家具生成。颜色与纹理仅供参考。'),64,H-42);
   return {canvas:c,data:d};
  }
- const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('aria-labelledby','moodboardTitle');
+ const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('data-assistant-inline','');dialog.setAttribute('aria-labelledby','moodboardTitle');
  let returnFocus=null,last=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  async function open(options){returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='moodboardClose';close.onclick=()=>dialog.close();
@@ -84,7 +84,7 @@
    const paint=current=>{
     controls.replaceChildren();
     if(!current.alternatives.length){
-     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls);
+     const create=btn(tx('Crear opciones A, B y C','Create options A, B and C','Create options A, B and C'),controls,'btn perla-wine-primary');
      create.onclick=async event=>{
       create.disabled=true;
       try{
@@ -191,7 +191,13 @@
   const compare360=el('a',tx('Ver ejemplo 360°','View 360° example','360° 示例'),row,'btn');
   compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
    window.FloorPlanPaletteReferenceUI?.mount?.(dialog);
-   go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));} // ENT-09: paleta propuesta desde una referencia
+   go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));// ENT-09: paleta propuesta desde una referencia
+   // Auditoría 14/12 · corte 3: la banda de fases abre aquí «Alternativas A/B/C» o «Comparar revisiones» con el foco en su
+   // bloque. Sin revisiones, el foco queda en las alternativas, que dicen qué falta (crear A/B/C y guardar revisiones).
+   if(options?.alternativesOpen||options?.compareOpen){const alt=dialog.querySelector('.mb-alternatives'),cmp=options.compareOpen&&dialog.querySelector('.mb-compare');
+    const target=cmp||alt;
+    if(options.compareOpen&&!cmp&&alt){const n=alt.querySelector(':scope>.ai-render-status');if(n)n.textContent=tx('Para comparar hacen falta dos revisiones guardadas: crea las opciones A, B y C y guarda una revisión de cada una.','Comparing needs two saved revisions: create options A, B and C and save a revision of each.','Comparing needs two saved revisions.');}
+    if(target){if(alt)alt.open=true;target.open=true;const sum=target.querySelector('summary');sum.scrollIntoView({block:'start'});sum.focus({preventScroll:true});}}}
   catch(e){status.textContent=e.message||String(e);}
  }
  function mountSculptComparison(parent,family){
