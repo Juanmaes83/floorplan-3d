@@ -68,6 +68,7 @@ Aprobar una ola **no** aprueba el catálogo entero. Se resuelven los conflictos 
 | F10 | Render IA D1 | PR #180 (fusionada), #181 y #182 | IMG-01, IMG-02 y parte de IMG-04 |
 | F11 | SCULPT: métodos y donantes del ecosistema Floorplan 3D (investigación, no ejecución) | [Anexo técnico subordinado](sculpt-metodologia-y-cartera-2026-11-10.md) · fuentes de FUNDING OS y VECINIA | R01–R03 priorizadas; 8 PR de upstream, 12 repos externos, 2 forks propios, 11 familias candidatas y G0–G12; no concede autorización |
 | F12 | Cinco referencias nuevas para SCULPT: Pascal, OpenConstructionERP, BIMwright, Model MCP y Architectural Concept Design (URL no localizada) | [Mismo anexo SCULPT, §8.5–8.7](sculpt-metodologia-y-cartera-2026-11-10.md#85-cinco-fuentes-adicionales-de-arquitectura-mcp-auditoría-y-presupuestos-verificación-11112026) | 4 repos adicionales verificados (16 en total junto con los 12 de F11), 1 URL en radar; 7 líneas solapadas con IDs existentes (AG-2/3, PRE-01, G-01, G-04, C1–C4/BC3, ENT); sin nueva ola ni autorización |
+| F13 | SCULPT ArchLang (Chan Meng, MIT): 86 comprobaciones de plano, perfiles por país, perfil España y decretos autonómicos de habitabilidad, contrato de encargo, edición con estancias bloqueadas y MCP con conector de Claude y app de ChatGPT | [Anexo técnico subordinado](sculpt-archlang-2026-12-15.md) | Cortes AL-00 a AL-16; RUBIK cubre hoy 4 de las 86, 20 en parte. IDs propuestos (P-03 del Documento Maestro, GEN-01, AG-1, PRE-01, AG-3, OP-12) pendientes de confirmar; no crea IDs ni concede autorización |
 
 ---
 
@@ -354,6 +355,8 @@ Marca en la sección 3 cada fila con ✔, ✖ o ⏸. Las decisiones que desbloqu
 | 1.5 | Se incorpora SCULPT como **método transversal** y registro de tres piedras y trece áreas G0–G12, todas reconciliadas con IDs y olas existentes o marcadas pendientes; sin modificar decisiones, estados, gates ni prioridades. Anexo técnico subordinado y enlace en roadmap histórico. | Autorización expresa del propietario para documentación, 10/11/2026 |
 
 ## 8. SCULPT — registro subordinado de piedras y oportunidades (propuesta documental de 10/11/2026)
+
+**Ampliación F13 (15/12/2026, sin cambio de versión, IDs ni olas):** el [anexo SCULPT ArchLang](sculpt-archlang-2026-12-15.md) registra, por orden del propietario, la cartera de piedras de ArchLang y su perfil España. Es un enlace subordinado; los IDs propuestos se confirman o se dan de alta aquí antes de ejecutar cada corte.
 
 **Ampliación v1.8 (F12, 11/11/2026):** [anexo SCULPT §8.5–8.7](sculpt-metodologia-y-cartera-2026-11-10.md) documenta cuatro repositorios externos adicionales verificados y una URL de vídeo no localizada, con 7 familias transversales solapadas con los IDs ya existentes. Los doce repositorios de F11 siguen como conjunto inicial; 12 + 4 = 16 fuentes externas verificadas, **no** 16 piedras. Nada aprobado para integrar.
 

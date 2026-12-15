@@ -304,3 +304,6 @@ Donante: `Juanmaes83/openPlan3D` (fork MIT de `laanlabs/openPlan3D`), `771c9e1`.
 | Comparación por proyecto en lugar de revisión global | Candidato para F0.2c |
 | Historial de versiones con recursos compartidos | Candidato para F0.3 o posterior; sin autoridad paralela |
 
+### 8.9 ArchLang: comprobaciones, perfiles normativos, encargo, edición bloqueada y MCP (15/12/2026)
+
+Donante: `Juanmaes83/archlang` (fork MIT de `ChanMeng666/archlang`, © 2026 Chan Meng), `9cf98d7a9e67a88f0b4782599f721c44981533e3`, paquete 1.74.1. **Sin nuevas fases ni IDs.** La cartera completa, con las 86 comprobaciones traducidas y asignadas a RUBIK, los perfiles por país, el perfil España con los decretos autonómicos, los cortes AL-00 a AL-16 y sus gates, está en el [anexo subordinado](sculpt-archlang-2026-12-15.md). La licencia del donante se conserva en [`docs/licenses/archlang-MIT.txt`](../licenses/archlang-MIT.txt). Estado de todas las piedras: **identificada**; el baseline del donante es el corte AL-00.
