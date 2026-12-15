@@ -16,6 +16,16 @@ Las ramas forman una cadena de candidatas de revisión. Cualquier integración d
 
 La prueba profesional recomendada recorre una estancia de principio a fin. Debe conservar la revisión, las cotas comprobadas y la procedencia de precios y ofertas. En ausencia de fuentes, el proyecto conserva sus campos pendientes. Una preferencia y la autorización de compra permanecen separadas.
 
+## Regresión de la candidata #376 · 15/12/2026
+
+Codex revisó `481bfc54` sobre `master@c2022843`. En [Entregar](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49274495916/job/151601504408), P7 ofrece cuatro rutas. La prueba histórica ahora exige también la entrega de revisión de reforma en español e inglés. El acceso existente y las otras tres rutas se conservan.
+
+En [R03](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49274495896/job/151600979875), la prueba obtenía la misma imagen antes y después de ocultar las puertas pese a que las mallas ya habían cambiado. La comprobación espera una imagen inicial dibujada y después una diferencia RGB media superior a 4 en el lienzo real. Se conservan las comprobaciones de hojas en 3D y de sus arcos de apertura en planta.
+
+Se reproducen con `node --test --test-concurrency=1 tests/entregar-accesos.browser.test.cjs tests/r03-editor.browser.test.cjs`. La CI de la [candidata #376](https://github.com/Juanmaes83/floorplan-3d/pull/376/checks) acredita el estado de cada SHA. El cambio está en las pruebas y no requiere configurar el producto ni activar un proveedor.
+
+La [prueba de movimiento reducido de Gesture Labs](https://github.com/Juanmaes83/floorplan-3d/actions/runs/49492515399/job/152362628970) agotó el tiempo al intentar entrar en 3D. Ahora el ensayo retiene el módulo, comprueba que todavía falta y espera a que el visor esté disponible antes de pedir la vista 3D. Las comprobaciones de transición y recuperación de la pose siguen en el mismo recorrido.
+
 ## Líneas paralelas
 
 - [Blender #362](https://github.com/Juanmaes83/floorplan-3d/pull/362). Piloto de escritorio en bucle local. CI 39 correctas y 1 omitida sobre a0ad244. Se volvió a comprobar el render y la descarga exacta de un MP4 1440p en vivienda de demostración. El paso a servicio para profesionales requiere identidad, almacenamiento persistente, derechos de acceso, presupuesto operativo y un proyecto autorizado.
