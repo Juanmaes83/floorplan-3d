@@ -13,6 +13,8 @@
   // SCULPT AL-01/AL-02: reglas de puertas y huecos adaptadas de ArchLang (MIT, Chan Meng), ver plan-rules-openings.js.
   const RulesCore = node ? require('./plan-rules-core.js') : root.FloorPlanRulesCore;
   const Openings = node ? require('./plan-rules-openings.js') : root.FloorPlanRulesOpenings;
+  // SCULPT AL-03: mobiliario y holguras, mismas reglas de atribución (plan-rules-furniture.js).
+  const Furniture = node ? require('./plan-rules-furniture.js') : root.FloorPlanRulesFurniture;
   const DOOR_CLEARANCE_ORIGIN = Object.freeze({ ...RulesCore.DONOR, code: 'W_DOOR_CLEARANCE', file: 'src/lint/rules/doors.ts' });
 
   const edges = ring => ring.map((point, i) => [point, ring[(i + 1) % ring.length]]);
@@ -76,7 +78,10 @@
     for (const { id, project } of levels) {
       const opened = Openings.check(project, { profile, levelId: id });
       rules.push(...opened.findings);
-      rulesSkipped.push(...opened.skipped.map(s => ({ ...s, levelId: id })));
+      rulesSkipped.push(...opened.skipped.map(s => ({ ...s, family: 'openings', levelId: id })));
+      const furnished = Furniture.check(project, { profile, levelId: id });
+      rules.push(...furnished.findings);
+      rulesSkipped.push(...furnished.skipped.map(s => ({ ...s, family: 'furniture', levelId: id })));
       const hasValidCeiling = Ceiling.validateExtension(project).ok;
       const activeWalls = new Set(project.walls.filter(wall => wall.status !== 'demolished').map(wall => wall.id));
       for (const opening of project.openings) {

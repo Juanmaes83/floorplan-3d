@@ -25,8 +25,9 @@ test(`AL-02 · puertas y huecos en «Comprobar el plano» (${viewport.width})`,{
  try{
   let out=await openCheck(page);
   const groups=await out.locator('[data-group]').evaluateAll(n=>n.map(x=>x.dataset.group));
-  assert.deepEqual(groups.slice(0,3),['doors','openings-rules','heights'],'la sección nueva va tras Puertas y no altera el orden');
-  const base=await page.evaluate(()=>FloorPlanValidation.inspectPlan(FloorPlanApp.project,{}).rules.length);
+  // Desde AL-03, «Muebles y holguras» va justo después de «Puertas y huecos»; el resto conserva su orden.
+  assert.deepEqual(groups.slice(0,4),['doors','openings-rules','furniture-rules','heights'],'la sección nueva va tras Puertas y no altera el orden');
+  const base=await page.evaluate(()=>FloorPlanValidation.inspectPlan(FloorPlanApp.project,{}).rules.filter(r=>r.family==='openings').length);
   assert.equal(await out.locator('[data-group="openings-rules"] li[data-rule]').count(),base);
   const sec=out.locator('[data-group="openings-rules"]');
   assert.match(await sec.innerText(),/Comprobaciones orientativas de geometría, no de cumplimiento normativo\. Criterio adaptado de ArchLang \(MIT, Chan Meng\)/);

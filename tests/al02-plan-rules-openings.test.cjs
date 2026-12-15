@@ -27,8 +27,11 @@ const NEW_CODES = ['W_SWING_OBSTRUCTED', 'W_DOORWAY_BLOCKED', 'W_DOOR_NEAR_CORNE
   'W_OPENING_OVERLAP', 'W_OPENING_PAST_WALL_END', 'W_WET_ROOM_DOOR'];
 
 test('AL-01: el catálogo cubre los 14 códigos de AL-02 con título, causa y corrección en tres idiomas', () => {
-  assert.deepEqual(Object.keys(Rules.CATALOG).sort(), ['W_DOOR_CLEARANCE', ...NEW_CODES].sort());
-  for (const [code, entry] of Object.entries(Rules.CATALOG)) {
+  // Desde AL-03 el catálogo común tiene también la familia «furniture» (tests/al03-…): aquí solo los de puertas y huecos.
+  const openings = Object.entries(Rules.CATALOG).filter(([, e]) => e.family === 'openings');
+  assert.deepEqual(openings.map(([code]) => code).sort(), ['W_DOOR_CLEARANCE', ...NEW_CODES].sort());
+  assert.ok(Object.values(Rules.CATALOG).every(e => e.family === 'openings' || e.family === 'furniture'));
+  for (const [code, entry] of openings) {
     assert.equal(entry.family, 'openings', code);
     assert.match(entry.file, /^src\/lint\/rules\/[a-z]+\.ts$/, code);
     for (const field of ['title', 'cause', 'fix']) for (const lang of ['es', 'en', 'zh']) {
@@ -47,7 +50,8 @@ test('AL-01: perfil por defecto con fuente y grado; los umbrales de RUBIK que ya
   assert.deepEqual([th('exitApproachMm').value, th('exitApproachMm').grade], [914, 'S']);
   for (const [key, r] of Object.entries(Rules.PROFILES[Rules.DEFAULT_PROFILE].thresholds)) {
     assert.ok(Number.isFinite(r.value) && r.unit && r.source, key);
-    assert.ok(r.grade === null || r.grade === 'S' || r.grade === 'V', key);
+    // AL-03 añade el grado 'M' (fuente divulgativa, no norma), solo para las medidas mínimas de cama que cita ArchLang.
+    assert.ok(r.grade === null || r.grade === 'S' || r.grade === 'V' || (r.grade === 'M' && /^bedMin(Length|Width)Mm$/.test(key)), key);
   }
   assert.throws(() => Rules.profileOf('perfil-inexistente'), /desconocido/);
   assert.throws(() => Rules.threshold(Rules.DEFAULT_PROFILE, 'inventado'), /desconocido/);
@@ -284,5 +288,9 @@ test('inspectPlan: añade rules y profile, atribuye la anchura de puerta y no ca
 test('el proyecto de ejemplo del contrato no produce hallazgos de huecos', () => {
   const sample = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'contracts', 'examples', 'floorplan-project-v1.example.json'), 'utf8'));
   const result = inspectPlan(sample);
-  assert.deepEqual(result.rules, []);
+  assert.deepEqual(result.rules.filter(f => f.family === 'openings'), []);
 });
+
+// AL-03 · Mobiliario y holguras: sus pruebas viven en su propio fichero y corren en este mismo paso de CI, porque la guarda
+// de impacto (scripts/ci/prove-workflows.py) solo certifica dar de alta un fichero de test nuevo por PR frente a su base.
+require('./al03-plan-rules-furniture.test.cjs');

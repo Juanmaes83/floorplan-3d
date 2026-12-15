@@ -1,15 +1,15 @@
-# Procedencia · ArchLang @ 9cf98d7a (SCULPT AL-00)
+# Procedencia · ArchLang @ 9cf98d7a (SCULPT AL-00, ampliada en AL-03)
 
 - **Donante:** ArchLang 1.74.1, de **Chan Meng**.
 - **Licencia:** MIT. La copia íntegra está en `donor/LICENSE` y en `docs/licenses/archlang-MIT.txt`, con el mismo sha256 `92feb88c…`.
 - **Repositorio:** `ChanMeng666/archlang`.
 - **Commit:** `9cf98d7a9e67a88f0b4782599f721c44981533e3`.
-- **Extracción:** 15/12/2026, con `git show <commit>:<ruta>`, sin modificar ningún byte.
-- **Comprobación:** `cd donor && sha256sum -c ../MANIFEST.sha256`. Se verificaron los 16 archivos contra el commit: 16 idénticos, 0 distintos.
+- **Extracción:** 15/12/2026, con `git show <commit>:<ruta>`, sin modificar ningún byte. AL-00 copió 16 archivos y AL-03 añadió 17.
+- **Comprobación:** `cd donor && sha256sum -c ../MANIFEST.sha256`. Se verificaron los 33 archivos contra el commit: 33 idénticos, 0 distintos.
 
 ## Qué se ha copiado y por qué
 
-Solo la familia funcional que sostiene el corte AL-02 (puertas y huecos). Cada corte posterior añadirá la suya. El donante completo, con más de 100 MB entre dependencias y ejemplos, no se incorpora al repositorio.
+Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos) y AL-03 (mobiliario y holguras). Cada corte posterior añadirá la suya. El donante completo, con más de 100 MB entre dependencias y ejemplos, no se incorpora al repositorio.
 
 | Archivo | Para qué sirve en RUBIK |
 |---|---|
@@ -23,6 +23,22 @@ Solo la familia funcional que sostiene el corte AL-02 (puertas y huecos). Cada c
 | `src/lint/ruleset.ts` | Perfil y umbrales por defecto, con sus fuentes |
 | `src/error-catalog.ts`, `src/error-catalog/{openings,circulation}.ts`, `docs/error-codes.md` | Causa y corrección de cada código |
 | `test/doors.test.ts`, `test/door-corner.test.ts` | Casos del donante usados como referencia de comportamiento |
+
+### Añadido en AL-03 (mobiliario y holguras)
+
+| Archivo | Para qué sirve en RUBIK |
+|---|---|
+| `src/lint/rules/furniture.ts` | `W_FIXTURE_FLOATING`, `W_FIXTURE_BACK_TO_ROOM`, `W_FIXTURE_WRONG_ROOM`, `W_FURN_CLEARANCE` |
+| `src/lint/rules/footprint.ts` | `W_FOOTPRINT_TRANSPOSED`, `W_BED_UNDERSIZED` |
+| `src/lint/rules/clearances.ts` | `W_WC_SIDE_CLEARANCE`, `W_ACCESSIBLE_WC_SIDE_WALL`, `W_FURNITURE_OVER_WINDOW`, `W_HOB_UNDER_WINDOW`, `W_HOB_FRIDGE_GAP`, `W_HOB_NO_LANDING` |
+| `src/lint/rules/furniture-relations.ts` | `W_SEAT_FACING_AWAY`, `W_SEAT_FACING_WALL` |
+| `src/lint/rules/room-contents.ts` | `W_TABLE_NO_SEAT` |
+| `src/fixtures-catalog.ts` | Banderas de cada pieza (de pared, con dorso, alta, forma fija) y su fondo libre |
+| `src/fixture-orientation.ts` | Lado apoyado en un muro y lados que pueden ser el dorso |
+| `src/lint/clearance-measure.ts`, `src/lint/hob-landing.ts` | Franjas a los lados del inodoro y de la placa |
+| `src/analyze/rooms.ts` | Holgura de la franja del muro al decidir si un mueble está en su estancia |
+| `src/error-catalog/furniture-checks.ts`, `src/error-catalog/rooms.ts` | Causa y corrección de cada código de la familia |
+| `test/furniture-lint.test.ts`, `test/furniture-relations.test.ts`, `test/lint-accessible-wc-side-wall.test.ts`, `test/lint-clearances-wc-window.test.ts`, `test/lint-clearances-transposed-leaf.test.ts` | Casos del donante usados como referencia de comportamiento |
 
 ## Línea base del donante (15/12/2026)
 
@@ -42,3 +58,5 @@ Se ejecutó sobre una copia aislada (`git archive` del commit) en el directorio 
 ## Idioma
 
 La copia es fiel byte a byte y no se traduce. Tres archivos (`src/lint/ruleset.ts`, `src/lint/rules/privacy.ts` y `docs/error-codes.md`) contienen en comentarios y citas los títulos originales de normas del perfil chino del donante. Son código fuente de laboratorio: no se cargan en RUBIK ni se muestran en la interfaz, en evidencias ni en entregables. Los textos visibles de RUBIK están en `js/plan-rules-core.js` (ES/EN/ZH), y en español e inglés no muestran chino.
+
+Los 17 archivos añadidos en AL-03 no contienen chino.

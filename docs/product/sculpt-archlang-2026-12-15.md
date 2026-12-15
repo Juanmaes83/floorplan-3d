@@ -348,10 +348,11 @@ Los alias AL-xx **no son IDs maestros**. Cada corte declara su ID o «PENDIENTE 
 
 | Alias | ID maestro | Fuente | Licencia | Estado | Autoridad del dato | Riesgos |
 |---|---|---|---|---|---|---|
-| AL-00 | Transversal | `9cf98d7a9e67`: 16 archivos de AL-02 en `labs/sculpt/archlang-9cf98d7/donor/` con `MANIFEST.sha256` | MIT | **aislada** (15/12/2026; línea base en `PROCEDENCIA.md`) | — | Copia parcial: cada corte añade sus archivos |
+| AL-00 | Transversal | `9cf98d7a9e67`: 33 archivos de AL-02 (16) y AL-03 (17) en `labs/sculpt/archlang-9cf98d7/donor/` con `MANIFEST.sha256` | MIT | **aislada** (15/12/2026; línea base en `PROCEDENCIA.md`) | — | Copia parcial: cada corte añade sus archivos |
 | AL-01 | P-03 | `src/lint/ruleset.ts`, `src/error-catalog*` | MIT | **adaptada y probada** (`js/plan-rules-core.js`) | `FloorPlanProjectV1` | Ningún consumidor roto (regresiones en `docs/integration/AL-00-02-ARCHLANG-CLAUDE.md`) |
 | AL-02 | P-03 | `src/lint/rules/{doors,doorway,openings,privacy}.ts`, `in-line-run.ts`, `corner-nib.ts` | MIT | **adaptada y probada** (`js/plan-rules-openings.js`; laboratorio, PR #380 en borrador) | `FloorPlanProjectV1` | `W_POCKET_RUN` inactiva hasta que el contrato declare el tipo de corredera; ventanas de esquina sin dato |
-| AL-03 a AL-08 | P-03 (AL-07 pendiente) | `src/lint/rules/*.ts` | MIT | identificada | `FloorPlanProjectV1` y edificio | Falsos positivos con escala estimada; textos sin chino visible |
+| AL-03 | P-03 | `src/lint/rules/{furniture,footprint,clearances,furniture-relations,room-contents}.ts`, `fixtures-catalog.ts`, `fixture-orientation.ts`, `clearance-measure.ts`, `hob-landing.ts` | MIT | **adaptada y probada** (`js/plan-rules-furniture.js`; laboratorio, PR #380 en borrador) | `FloorPlanProjectV1` | De las 22: 15 se miden; 4 ya las hace RUBIK (`W_FURNITURE_OVERLAP`, `W_FURNITURE_WALL_COLLISION`, `W_FURNITURE_ON_STAIR` y `W_FURNITURE_ON_VOID`, porque el contrato solo tiene huecos de escalera); 3 sin datos (`W_FURN_CLEAR_FRONT` y `W_FURN_CLEAR_SIDES`: el contrato no declara la zona libre de cada pieza; `W_SEAT_DRAWN_TWICE`: ningún símbolo de RUBIK dibuja sillas). Informe: `docs/integration/AL-03-ARCHLANG-CLAUDE.md` |
+| AL-04 a AL-08 | P-03 (AL-07 pendiente) | `src/lint/rules/*.ts` | MIT | identificada | `FloorPlanProjectV1` y edificio | Falsos positivos con escala estimada; textos sin chino visible |
 | AL-09 | P-03 | `docs/analysis.md`, `ruleset.ts` | MIT (normas citadas: texto de cada emisor) | identificada | Perfil | Umbrales [S] |
 | AL-10, AL-11 | P-03 | BOE y boletines autonómicos | Normas públicas | identificada | Perfil | Vigencia y ámbito; nunca «cumple» |
 | AL-12 | PENDIENTE | `src/intent.ts` | MIT | identificada | Propuesta F0 | Segundo contrato si no se ancla a ProposalV1 |
