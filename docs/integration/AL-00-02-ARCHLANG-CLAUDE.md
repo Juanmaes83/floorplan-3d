@@ -64,7 +64,7 @@ Los dos proyectos de ejemplo del contrato dan 0 avisos.
 |---|---|
 | `tests/al02-plan-rules-openings.test.cjs` (nueva; en CI: «Multiformat guided import», paso de unitarias) | 22/22 |
 | `tests/al02-plan-rules-openings.browser.test.cjs` (nueva; partición **bloqueante**), 1440×900 y 390×844 | 2/2 |
-| `labs/plan-validator-poc.test.cjs` (ahora en CI) | 7/7 |
+| `labs/plan-validator-poc.test.cjs` (local; fuera de CI: la guarda `prove-workflows.py` solo certifica añadir **un** fichero `tests/*.test.cjs` por corte) | 7/7 |
 | `tests/layout-review.test.cjs` · `layout-review.browser` | 16/16 · 2/2 |
 | `presupuestar-analizar-corte2` · `-estados` · `-estandar` (navegador) | 2/2 · 2/2 · 3/3 |
 | `tests/no-chinese-display.browser.test.cjs` | 7/7 |
