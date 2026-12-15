@@ -133,6 +133,11 @@ El hueco de la escalera de la planta alta no sale como suelo sin estancia.
 | `labs/plan-validator-poc.test.cjs` · `layout-review` unitaria · navegador | 7/7 · 16/16 · 2/2 |
 | `al02` y `al03` navegador (orden de secciones ajustado a propósito) | 2/2 · 2/2 |
 | `no-chinese-display.browser` · `presupuestar-analizar-corte2.browser` | 7/7 · 2/2 |
+| Importaciones en navegador: `pdf-measurements` · `pdf-inspection` · `multiformat-guide` | 1/1 · 1/1 · 9/9 |
+| `g02-dxf.browser` | 2/3: falla igual en el commit anterior a AL-04 (`10e1439d`). El navegador del contenedor nombra la descarga `download`, no `<planta>.dxf`; no lo causa este corte |
+| `prove-workflows.py` contra la base · cobertura de pruebas de navegador | 1 alta certificada, sin cambios en el flujo · 0 sin cubrir |
+
+`pdf-measurements.browser` falló una vez con la máquina cargada por otras ejecuciones en paralelo; sola pasa 1/1.
 
 La prueba unitaria tiene, por regla, un caso que dispara y otro que no. Además comprueba:
 
