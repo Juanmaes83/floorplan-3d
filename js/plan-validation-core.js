@@ -17,6 +17,8 @@
   const Furniture = node ? require('./plan-rules-furniture.js') : root.FloorPlanRulesFurniture;
   // SCULPT AL-04: estancias y cerramiento (plan-rules-rooms.js); la huella y el hueco de cada escalera cuentan como suelo asignado.
   const RoomsRules = node ? require('./plan-rules-rooms.js') : root.FloorPlanRulesRooms;
+  // SCULPT AL-05: circulación, accesos y privacidad (plan-rules-circulation.js); un edificio se mide entero, con sus escaleras.
+  const Circulation = node ? require('./plan-rules-circulation.js') : root.FloorPlanRulesCirculation;
   const stairZones = (building, level) => {
     const B = node ? require('./building-core.js') : root.FloorPlanBuilding;
     return building && B && level?.offsetMm ? B.stairZonesOf(building, level).map(z => z.polygon) : [];
@@ -73,6 +75,7 @@
     const building = Array.isArray(source.levels);
     const levels = building ? source.levels : [{ id: null, project: source }];
     const findings = [], rules = [], rulesSkipped = [];
+    const circulation = building ? Circulation.checkBuilding(source, { profile }) : null;
     function check(kind, id, levelId, value, reference, unit) {
       if (Number.isFinite(value) && value >= reference) return;
       findings.push({
@@ -91,6 +94,9 @@
       const enclosed = RoomsRules.check(project, { profile, levelId: id, stairZones: building ? stairZones(source, source.levels.find(l => l.id === id)) : [] });
       rules.push(...enclosed.findings);
       rulesSkipped.push(...enclosed.skipped.map(s => ({ ...s, family: 'rooms', levelId: id })));
+      const walked = building ? circulation.get(id) : Circulation.check(project, { profile, levelId: id });
+      rules.push(...walked.findings);
+      rulesSkipped.push(...walked.skipped.map(s => ({ ...s, family: 'circulation', levelId: id })));
       const hasValidCeiling = Ceiling.validateExtension(project).ok;
       const activeWalls = new Set(project.walls.filter(wall => wall.status !== 'demolished').map(wall => wall.id));
       for (const opening of project.openings) {

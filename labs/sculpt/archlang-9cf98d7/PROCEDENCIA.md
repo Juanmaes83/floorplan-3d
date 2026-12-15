@@ -1,15 +1,15 @@
-# Procedencia · ArchLang @ 9cf98d7a (SCULPT AL-00, ampliada en AL-03 y AL-04)
+# Procedencia · ArchLang @ 9cf98d7a (SCULPT AL-00, ampliada en AL-03, AL-04 y AL-05)
 
 - **Donante:** ArchLang 1.74.1, de **Chan Meng**.
 - **Licencia:** MIT. La copia íntegra está en `donor/LICENSE` y en `docs/licenses/archlang-MIT.txt`, con el mismo sha256 `92feb88c…`.
 - **Repositorio:** `ChanMeng666/archlang`.
 - **Commit:** `9cf98d7a9e67a88f0b4782599f721c44981533e3`.
-- **Extracción:** 15/12/2026, con `git show <commit>:<ruta>`, sin modificar ningún byte. AL-00 copió 16 archivos, AL-03 añadió 17 y AL-04, 16.
-- **Comprobación:** `cd donor && sha256sum -c ../MANIFEST.sha256`. Se verificaron los 33 archivos contra el commit: 33 idénticos, 0 distintos.
+- **Extracción:** 15/12/2026, con `git show <commit>:<ruta>`, sin modificar ningún byte. AL-00 copió 16 archivos, AL-03 añadió 17, AL-04 añadió 16 y AL-05, 7.
+- **Comprobación:** `cd donor && sha256sum -c ../MANIFEST.sha256`. Se verificaron los 56 archivos contra el commit: 56 idénticos, 0 distintos.
 
 ## Qué se ha copiado y por qué
 
-Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos), AL-03 (mobiliario y holguras) y AL-04 (estancias y cerramiento). Cada corte posterior añadirá la suya. El donante completo, con más de 100 MB entre dependencias y ejemplos, no se incorpora al repositorio.
+Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos), AL-03 (mobiliario y holguras), AL-04 (estancias y cerramiento) y AL-05 (circulación y accesos). Cada corte posterior añadirá la suya. El donante completo, con más de 100 MB entre dependencias y ejemplos, no se incorpora al repositorio.
 
 | Archivo | Para qué sirve en RUBIK |
 |---|---|
@@ -55,6 +55,20 @@ Solo las familias funcionales de los cortes ya hechos: AL-02 (puertas y huecos),
 
 `src/lint/rules/room-contents.ts` (`W_HABITABLE_NO_WINDOW`, `W_ROOM_MISSING_DEFINING`, `W_LABEL_PIECE_MISSING`) y `src/lint/ruleset.ts` ya estaban en la copia desde AL-03 y AL-00.
 
+### Añadido en AL-05 (circulación y accesos)
+
+| Archivo | Para qué |
+|---|---|
+| `src/lint/rules/entrance.ts` | `W_NO_ENTRANCE`, `W_EXTERIOR_DOOR_ONTO_ROOF` |
+| `src/lint/rules/reachability.ts` | `W_ROOM_UNREACHABLE`, `W_BATH_VIA_BEDROOM` |
+| `src/lint/rules/circulation-facts.ts` | `W_PATH_TOO_NARROW`, `W_CIRCUITOUS_PATH` |
+| `src/lint/rules/circulation.ts` | `W_ROOM_NO_CLEAR_PATH` |
+| `src/analyze/entrance.ts` | Vías de entrada por planta, llegadas por escalera y puertas que dan a una cubierta |
+| `src/analyze/nav-grid.ts` | Rejilla de navegación, anchura libre y camino más ancho |
+| `src/analyze/occupancy.ts` | Superficie libre de cada estancia (`W_ROOM_NO_CLEAR_PATH`) |
+
+`src/lint/rules/privacy.ts` (`W_ROOM_VIA_PRIVATE`, `W_ENTRANCE_INTO_PRIVATE`, `W_CORRIDOR_DRAWN_INSIDE`), `src/lint/rules/per-room.ts` (`W_ROOM_DISCONNECTED`) y `src/error-catalog/circulation.ts` ya estaban en la copia.
+
 ## Línea base del donante (15/12/2026)
 
 Se ejecutó sobre una copia aislada (`git archive` del commit) en el directorio temporal de la sesión, con Node v22.23.4 y `npm ci --workspaces=false --ignore-scripts` (resultado 0). Sin coste ni red, salvo el registro npm.
@@ -74,4 +88,4 @@ Se ejecutó sobre una copia aislada (`git archive` del commit) en el directorio 
 
 La copia es fiel byte a byte y no se traduce. Tres archivos (`src/lint/ruleset.ts`, `src/lint/rules/privacy.ts` y `docs/error-codes.md`) contienen en comentarios y citas los títulos originales de normas del perfil chino del donante. Son código fuente de laboratorio: no se cargan en RUBIK ni se muestran en la interfaz, en evidencias ni en entregables. Los textos visibles de RUBIK están en `js/plan-rules-core.js` (ES/EN/ZH), y en español e inglés no muestran chino.
 
-Los 17 archivos añadidos en AL-03 y los 16 de AL-04 no contienen chino.
+Los 17 archivos añadidos en AL-03, los 16 de AL-04 y los 7 de AL-05 no contienen chino.

@@ -27,11 +27,11 @@ const NEW_CODES = ['W_SWING_OBSTRUCTED', 'W_DOORWAY_BLOCKED', 'W_DOOR_NEAR_CORNE
   'W_OPENING_OVERLAP', 'W_OPENING_PAST_WALL_END', 'W_WET_ROOM_DOOR'];
 
 test('AL-01: el catálogo cubre los 14 códigos de AL-02 con título, causa y corrección en tres idiomas', () => {
-  // Desde AL-03 el catálogo común tiene también la familia «furniture» (tests/al03-…) y desde AL-04 «rooms» (tests/al04-…):
-  // aquí solo los de puertas y huecos.
+  // Desde AL-03 el catálogo común tiene también la familia «furniture» (tests/al03-…), desde AL-04 «rooms» (tests/al04-…) y
+  // desde AL-05 «circulation» (tests/al05-…): aquí solo los de puertas y huecos.
   const openings = Object.entries(Rules.CATALOG).filter(([, e]) => e.family === 'openings');
   assert.deepEqual(openings.map(([code]) => code).sort(), ['W_DOOR_CLEARANCE', ...NEW_CODES].sort());
-  assert.ok(Object.values(Rules.CATALOG).every(e => e.family === 'openings' || e.family === 'furniture' || e.family === 'rooms'));
+  assert.ok(Object.values(Rules.CATALOG).every(e => e.family === 'openings' || e.family === 'furniture' || e.family === 'rooms' || e.family === 'circulation'));
   for (const [code, entry] of openings) {
     assert.equal(entry.family, 'openings', code);
     assert.match(entry.file, /^src\/lint\/rules\/[a-z]+\.ts$/, code);
@@ -298,3 +298,5 @@ test('el proyecto de ejemplo del contrato no produce hallazgos de huecos', () =>
 require('./al03-plan-rules-furniture.test.cjs');
 // AL-04 · Estancias y cerramiento: mismo motivo, mismo paso de CI.
 require('./al04-plan-rules-rooms.test.cjs');
+// AL-05 · Circulación, accesos y privacidad: mismo motivo, mismo paso de CI.
+require('./al05-plan-rules-circulation.test.cjs');

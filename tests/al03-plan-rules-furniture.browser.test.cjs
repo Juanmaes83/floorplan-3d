@@ -20,7 +20,7 @@ test(`AL-03 · muebles y holguras en «Comprobar el plano» (${viewport.width})`
  try{
   let out=await openCheck(page);
   const groups=await out.locator('[data-group]').evaluateAll(n=>n.map(x=>x.dataset.group));
-  assert.deepEqual(groups.slice(0,5),['doors','openings-rules','furniture-rules','rooms-rules','heights']);
+  assert.deepEqual(groups.slice(0,6),['doors','openings-rules','furniture-rules','rooms-rules','circulation-rules','heights']);
   // La casa de ejemplo trae dos avisos reales: una silla del comedor delante del frigorífico y la ducha junto al inodoro.
   const rules=await furniture(page);
   assert.deepEqual(rules.map(r=>r.code).sort(),['W_FURN_CLEARANCE','W_WC_SIDE_CLEARANCE']);

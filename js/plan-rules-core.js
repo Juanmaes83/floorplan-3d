@@ -60,7 +60,12 @@
         minStandableMm: ref(600, 'mm', 'ArchLang (minStandableMm): círculo en el que cabe una persona de pie; sin norma citada'),
         minOutsideShellM2: ref(0.1, 'm²', NO_NORM),
         wallGapMm: ref(100, 'mm', 'ArchLang (wallGapMm): rendija entre dos muros que iban a encontrarse; nunca más de 500 mm; sin norma citada'),
-        carBayWidthMm: ref(2700, 'mm', 'ArchLang (CAR_BAY_WIDTH_MM): ancho libre para aparcar un coche y abrir sus puertas; práctica común, sin norma citada')
+        carBayWidthMm: ref(2700, 'mm', 'ArchLang (CAR_BAY_WIDTH_MM): ancho libre para aparcar un coche y abrir sus puertas; práctica común, sin norma citada'),
+        // SCULPT AL-05 · Circulación, accesos y privacidad (ArchLang src/lint/ruleset.ts y src/analyze/circulation.ts).
+        minClearAreaM2: ref(1, 'm²', 'ArchLang (minClearAreaM2): suelo libre que debe alcanzarse desde la puerta de una estancia amueblada, lo justo para estar de pie y girarse; sin norma citada'),
+        minPathClearWidthMm: ref(700, 'mm', 'ArchLang (minPathClearWidthMm): paso libre de una puerta corriente, igual que el ancho mínimo de puerta; el perfil de accesibilidad del donante lo sube a 900; sin norma citada'),
+        maxDetourRatio: ref(3, 'ratio', 'ArchLang (maxDetourRatio): recorrido a pie frente a la línea recta desde la entrada; un baño apartado tras un pasillo ronda 2,5–2,7; sin norma citada'),
+        doorClearAllowanceMm: ref(60, 'mm', 'ArchLang (DEFAULT_CLEAR_ALLOWANCE_MM): lo que la hoja y el marco restan al ancho de una puerta batiente; sin norma citada')
       })
     })
   });
@@ -269,7 +274,52 @@
     W_EXTERIOR_RING_OPEN: { family: 'rooms', file: 'src/lint/rules/enclosure.ts',
       title: t('Envolvente abierta', 'Open shell', '外围护不闭合'),
       cause: t('Un muro exterior acaba sin encontrarse con otro: la envolvente del edificio tiene un hueco.', 'An exterior wall ends without meeting another: the building shell has a gap.', '外墙端部未相接，建筑外围护存在缺口。'),
-      fix: t('Dibujar el tramo de muro que falta, con su puerta si es una entrada, o cambiar la categoría del muro.', 'Draw the missing run of wall, with its door if it is a way in, or change the wall\'s category.', '补画缺失的墙段，若为入口则加门，或更改墙体类别。') }
+      fix: t('Dibujar el tramo de muro que falta, con su puerta si es una entrada, o cambiar la categoría del muro.', 'Draw the missing run of wall, with its door if it is a way in, or change the wall\'s category.', '补画缺失的墙段，若为入口则加门，或更改墙体类别。') },
+    // SCULPT AL-05 · Circulación, accesos y privacidad.
+    W_NO_ENTRANCE: { family: 'circulation', file: 'src/lint/rules/entrance.ts',
+      title: t('Sin entrada', 'No way in', '没有入口'),
+      cause: t('Ninguna puerta ni hueco da al exterior y ninguna escalera llega a la planta.', 'No door or opening gives onto the outside and no stair arrives at the level.', '没有门或洞口通向室外，也没有楼梯到达该楼层。'),
+      fix: t('Dibujar la puerta de entrada en un muro exterior, o la escalera que sube a esta planta.', 'Draw the entrance door on an exterior wall, or the stair that leads up to this level.', '在外墙上绘制入户门，或绘制通往该楼层的楼梯。') },
+    W_EXTERIOR_DOOR_ONTO_ROOF: { family: 'circulation', file: 'src/lint/rules/entrance.ts',
+      title: t('Puerta exterior sobre el tejado', 'Exterior door onto the roof', '外门开向屋顶'),
+      cause: t('Una puerta exterior de una planta alta da sobre la cubierta de la planta de abajo: no es una entrada.', 'An exterior door on an upper level opens over the roof of the level below: it is not a way in.', '上层的外门开向下层屋顶：不是入口。'),
+      fix: t('Si es una salida a una terraza, dibujar la terraza; si no, cambiar la puerta por una ventana o moverla.', 'If it leads onto a terrace, draw the terrace; otherwise change the door to a window or move it.', '若通向露台，请绘制露台；否则改为窗户或移动该门。') },
+    W_ROOM_DISCONNECTED: { family: 'circulation', file: 'src/lint/rules/per-room.ts',
+      title: t('Estancia aislada', 'Room cut off', '孤立房间'),
+      cause: t('Ninguna puerta, hueco ni tramo sin muro da a la estancia.', 'No door, opening or unwalled run gives onto the room.', '没有门、洞口或无墙段通向该房间。'),
+      fix: t('Dibujar la puerta o el hueco por el que se entra; si es un hueco de instalaciones, no dibujarlo como estancia.', 'Draw the door or opening it is entered by; if it is a services shaft, do not draw it as a room.', '绘制进入该房间的门或洞口；若为设备井，不要将其画成房间。') },
+    W_ROOM_UNREACHABLE: { family: 'circulation', file: 'src/lint/rules/reachability.ts',
+      title: t('Estancia inalcanzable', 'Unreachable room', '无法到达的房间'),
+      cause: t('La estancia tiene puertas o huecos, pero ningún camino la une con una entrada.', 'The room has doors or openings, but no route links it to an entrance.', '房间有门或洞口，但没有路径连接到入口。'),
+      fix: t('Revisar a qué estancias dan sus puertas y añadir la que falta hacia el resto de la casa.', 'Check which rooms its doors open onto and add the missing one toward the rest of the home.', '检查其门通向哪些房间，并补上通往住宅其他部分的门。') },
+    W_BATH_VIA_BEDROOM: { family: 'circulation', file: 'src/lint/rules/reachability.ts',
+      title: t('Baño solo por un dormitorio', 'Bathroom only through a bedroom', '只能经卧室到达卫生间'),
+      cause: t('Ningún baño ni aseo se alcanza sin atravesar un dormitorio: las visitas no tienen uno.', 'No bathroom or WC can be reached without crossing a bedroom: guests have none.', '不经过卧室无法到达任何卫生间：访客无卫生间可用。'),
+      fix: t('Abrir un baño o aseo a una zona común, o añadir uno junto al recibidor o el pasillo.', 'Open a bathroom or WC onto a shared area, or add one next to the hall or corridor.', '让一个卫生间朝公共区域开门，或在玄关、走廊旁增设一个。') },
+    W_ROOM_VIA_PRIVATE: { family: 'circulation', file: 'src/lint/rules/privacy.ts',
+      title: t('Paso por una estancia privada', 'Access through a private room', '需穿过私密房间'),
+      cause: t('Solo se llega a la estancia atravesando un dormitorio, un baño o un aseo.', 'The room can only be reached by crossing a bedroom, bathroom or WC.', '只能穿过卧室或卫生间到达该房间。'),
+      fix: t('Darle una puerta a un pasillo o a una zona común.', 'Give it a door onto a corridor or a shared area.', '为其设置一扇通向走廊或公共区域的门。') },
+    W_ENTRANCE_INTO_PRIVATE: { family: 'circulation', file: 'src/lint/rules/privacy.ts',
+      title: t('Entrada por una estancia privada', 'Entrance into a private room', '入口通向私密房间'),
+      cause: t('Todas las entradas dan a un dormitorio, un baño o un aseo.', 'Every way in lands in a bedroom, bathroom or WC.', '所有入口都通向卧室或卫生间。'),
+      fix: t('Mover la entrada a un recibidor, pasillo o estancia común.', 'Move the entrance to a hall, corridor or shared room.', '将入口移至玄关、走廊或公共房间。') },
+    W_CORRIDOR_DRAWN_INSIDE: { family: 'circulation', file: 'src/lint/rules/privacy.ts',
+      title: t('Recibidor dibujado dentro', 'Entrance hall drawn inside', '玄关画在室内'),
+      cause: t('Las únicas puertas al exterior dan a un balcón y el recibidor está dibujado dentro de otra estancia: falta la entrada real.', 'The only exterior doors open onto a balcony and the entrance hall is drawn inside another room: the real way in is missing.', '仅有的外门都通向阳台，且玄关画在另一房间内：缺少真正的入口。'),
+      fix: t('Llevar el recibidor hasta un muro exterior y dibujar en él la puerta de entrada.', 'Take the hall out to an exterior wall and draw the entrance door on it.', '将玄关延伸至外墙，并在其上绘制入户门。') },
+    W_PATH_TOO_NARROW: { family: 'circulation', file: 'src/lint/rules/circulation-facts.ts',
+      title: t('Paso estrecho', 'Narrow passage', '通道过窄'),
+      cause: t('El camino más ancho desde la entrada se estrecha por debajo del paso libre mínimo en una puerta, un mueble o un muro.', 'The widest route from the entrance narrows below the minimum clear width at a door, a piece of furniture or a wall.', '从入口出发的最宽路径在门、家具或墙体处窄于最小净宽。'),
+      fix: t('Ensanchar la puerta, apartar el mueble o abrir el paso.', 'Widen the door, move the furniture or open up the passage.', '加宽门洞、移开家具或拓宽通道。') },
+    W_CIRCUITOUS_PATH: { family: 'circulation', file: 'src/lint/rules/circulation-facts.ts',
+      title: t('Recorrido con rodeo', 'Roundabout route', '路线迂回'),
+      cause: t('Para llegar a la estancia desde la entrada hay que andar mucho más que la línea recta.', 'Reaching the room from the entrance takes a walk much longer than the straight line.', '从入口到该房间的步行距离远长于直线距离。'),
+      fix: t('Abrir una puerta o un paso más directo desde una zona común.', 'Open a more direct door or passage from a shared area.', '从公共区域开设更直接的门或通道。') },
+    W_ROOM_NO_CLEAR_PATH: { family: 'circulation', file: 'src/lint/rules/circulation.ts',
+      title: t('Estancia sin suelo libre', 'Room with no clear floor', '房间无空地'),
+      cause: t('Desde la puerta apenas se alcanza suelo libre: los muebles cierran el paso al resto de la estancia.', 'Hardly any clear floor can be reached from the door: furniture closes off the rest of the room.', '从门口几乎无法到达空地：家具阻隔了房间其余部分。'),
+      fix: t('Apartar o girar los muebles que tapan la entrada a la estancia.', 'Move or turn the furniture blocking the way into the room.', '移开或旋转挡住房间入口的家具。') },
   });
 
   // Hallazgo único: lo que mide, frente a qué umbral, con qué fuente y de qué criterio procede.

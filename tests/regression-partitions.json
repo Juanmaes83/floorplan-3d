@@ -4,6 +4,7 @@
   "tests/al02-plan-rules-openings.browser.test.cjs",
   "tests/al03-plan-rules-furniture.browser.test.cjs",
   "tests/al04-plan-rules-rooms.browser.test.cjs",
+  "tests/al05-plan-rules-circulation.browser.test.cjs",
   "tests/auditoria-324.browser.test.cjs",
   "tests/bc3-comparar-aplicar.browser.test.cjs",
   "tests/c02-asistente-presupuesto.browser.test.cjs",

@@ -21,7 +21,7 @@ test(`AL-04 · estancias y cerramiento en «Comprobar el plano» (${viewport.wid
  try{
   let out=await openCheck(page);
   const groups=await out.locator('[data-group]').evaluateAll(n=>n.map(x=>x.dataset.group));
-  assert.deepEqual(groups.slice(0,5),['doors','openings-rules','furniture-rules','rooms-rules','heights']);
+  assert.deepEqual(groups.slice(0,6),['doors','openings-rules','furniture-rules','rooms-rules','circulation-rules','heights']);
   // La casa de ejemplo trae dos avisos reales: la cocina y el comedor no tienen ninguna ventana en sus muros.
   const rules=await roomRules(page);
   assert.deepEqual(rules.map(r=>r.code),['W_HABITABLE_NO_WINDOW','W_HABITABLE_NO_WINDOW']);
