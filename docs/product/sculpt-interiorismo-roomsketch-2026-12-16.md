@@ -3,6 +3,8 @@
 **Fecha:** 16/12/2026. **Responsable:** Claude Code, por encargo del propietario. **Método:** [cartera canónica SCULPT](sculpt-metodologia-y-cartera-2026-11-10.md) y el protocolo de sala limpia del [anexo de cadground](sculpt-sala-limpia-cadground-2026-12-16.md#3-protocolo-de-sala-limpia-adaptado-a-agentes). **Autoridad de producto:** [catálogo maestro](rubik-catalogo-maestro-mejoras-2026-11-09.md) (fila F15) y Documento Maestro (`docs/ESTADO-MAESTRO-RUBIK-SOTA.md`).
 **Base de RUBIK consultada:** `master@74169a160dda` y la rama `claude/vibrant-clarke-woev1u` (PR [#380](https://github.com/Juanmaes83/floorplan-3d/pull/380), en borrador).
 
+> **16/12/2026 · Anexo aprobado por el propietario (IN-0).** IN-A se hará junto con SL-A. Orden expresa: «déjalo documentado y guardado, no ejecutes código». La aprobación no autoriza implementación: abrir IN-A y SL-A requiere una orden nueva ([§10](#10-decisión-del-propietario-16122026)).
+
 > **Este anexo es solo documentación.** No autoriza implementación, fusión, publicación, gasto, cuentas en servicios de terceros ni claves de API. Cada corte del §6 pide la orden del propietario sobre su SHA. Tampoco es un dictamen jurídico: el dictamen GOV-05 es obligatorio antes de producción.
 
 ## 0. Mandato del propietario (16/12/2026)
@@ -254,7 +256,7 @@ Ofrece SDK en Python, JavaScript y Dart, un nodo de ComfyUI y plugins de WordPre
 
 | Corte | Piedras | Depende de | Gates |
 |---|---|---|---|
-| **IN-0** | Aprobación de este anexo y alta de IDs en el catálogo | — | HUMAN REVIEW |
+| **IN-0** | Aprobación de este anexo y alta de IDs en el catálogo | — | HUMAN REVIEW. **Aprobado el 16/12/2026**; el alta de IDs queda pendiente |
 | **IN-A · Agente que escribe con garantías** | IN-01, IN-02 y IN-09 | OP-12 etapa 2, ProposalV1 y [SL-A](sculpt-sala-limpia-cadground-2026-12-16.md#6-cortes-propuestos-medio-plazo-no-autorizados) (imagen, medir, encajar y tarjeta para preguntar) | TEST, PREVIEW local, HUMAN REVIEW; sin escritura remota |
 | **IN-B · WebMCP** | IN-04 | IN-A; estado del estándar verificado | Las anteriores más permisos del navegador y privacidad |
 | **IN-C · Presupuesto desde informe** | IN-03 e IN-05 | R01 o intake, base de precios, visita de obra B1 | TEST con informes sintéticos; F2 con informes reales en local; GOV-05 |
@@ -296,8 +298,8 @@ Todo ello después de cerrar ArchLang AL-06 a AL-09 y el hito A, salvo otra orde
 
 ## 8. Decisiones pendientes del propietario
 
-1. Aprobar este anexo (IN-0) y confirmar los IDs. Para IN-03 hay que dar de alta un ID nuevo en el catálogo.
-2. Decidir si IN-A avanza junto con SL-A o después de ArchLang.
+1. ~~Aprobar este anexo (IN-0)~~ **Aprobado el 16/12/2026.** Falta confirmar los IDs; para IN-03 hay que dar de alta un ID nuevo en el catálogo.
+2. ~~Decidir si IN-A avanza junto con SL-A o después de ArchLang~~ **Decidido el 16/12/2026: IN-A se hará junto con SL-A.** Queda por decidir cuándo se abren los dos.
 3. Autorizar, llegado IN-D, el gasto con un proveedor de foto. Candidatos a comparar con precio, contrato y privacidad: Decor8, Gemini, MuAPI y otros.
 4. Decidir si hacer o no los forks de los cinco repositorios. Para auditar no hacen falta.
 5. Encargar el dictamen GOV-05 antes de producción.
@@ -313,3 +315,14 @@ Todo ello después de cerrar ArchLang AL-06 a AL-09 y el hito A, salvo otra orde
 > - WebMCP, para que la propia app exponga herramientas al agente sin servidor.
 >
 > Cortes IN-0 a IN-D, no autorizados, con sala limpia y dictamen GOV-05. Las ventajas de RUBIK siguen siendo el presupuesto, el expediente y las comprobaciones ArchLang.
+
+## 10. Decisión del propietario (16/12/2026)
+
+> «Apruebo el documento de interiorismo (fase IN-0) y que la fase IN-A se haga junto con SL-A. Déjalo documentado y guardado, no ejecutes código.»
+
+| Punto | Decisión | Qué implica |
+|---|---|---|
+| IN-0 | **Aprobado** | Este anexo y sus piedras IN-01 a IN-12 quedan como cartera aprobada. Los IDs del §7 siguen siendo propuestas hasta darlos de alta en el catálogo |
+| IN-A y SL-A | **Se harán juntos** | Un solo corte conjunto para OP-12: imagen ortográfica, medir, comprobar si encaja y tarjeta para preguntar (CG-01 a CG-04), más la escritura del agente con vista previa, recibo, revisión y deshacer, las propuestas frente al encargo y la actividad del agente (IN-01, IN-02 e IN-09). Antes, SL-0: aprobar las fichas CG-01 a CG-07 |
+| Ejecución | **No autorizada** | Sin código ni pruebas nuevas. Abrir el corte conjunto requiere una orden expresa del propietario. El orden recomendado sigue siendo después de AL-06 a AL-09 y del hito A, salvo otra orden |
+| Sala limpia | Se mantiene | Esta sesión es la analista. El corte conjunto lo implementa una sesión nueva que no haya visto cadground, RoomSketch ni Planner 5D |

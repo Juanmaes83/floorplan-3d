@@ -251,7 +251,7 @@ Todas las fichas comparten estas reglas:
 | Corte | Piedras | Depende de | Gates |
 |---|---|---|---|
 | **SL-0** | Aprobación de las fichas CG-01 a CG-07 por el propietario y alta de IDs en el catálogo | — | HUMAN REVIEW de las fichas |
-| **SL-A · OP-12 inspección** | CG-01, CG-02, CG-03 (núcleo) y CG-04 | SL-0; MCP local v0.1.5 | TEST (sintéticos y regresión del MCP), PREVIEW local, HUMAN REVIEW |
+| **SL-A · OP-12 inspección** | CG-01, CG-02, CG-03 (núcleo) y CG-04. **Se hará junto con IN-A** (decisión del propietario, 16/12/2026; [anexo de interiorismo §10](sculpt-interiorismo-roomsketch-2026-12-16.md#10-decisión-del-propietario-16122026)) | SL-0; MCP local v0.1.5 | TEST (sintéticos y regresión del MCP), PREVIEW local, HUMAN REVIEW |
 | **SL-B · Escaneo de obra** | CG-05, CG-06 y CG-07 | SL-A (núcleo CG-03 y CG-04); autorización de dependencias (PLY, E57) | Las de SL-A más memoria y rendimiento medidos, privacidad (sin subida) y GOV-05 |
 
 **Orden recomendado.** Después de cerrar la cola ArchLang (AL-06 a AL-09) y el hito A, salvo otra orden. SL-A puede adelantarse porque solo toca el MCP local y el Asistente.
@@ -276,7 +276,7 @@ Todas las fichas comparten estas reglas:
 
 1. Aprobar o corregir las fichas CG-01 a CG-07 (corte SL-0).
 2. Confirmar los IDs: OP-12 para CG-01 a CG-04, y G-04 / FOT-02 para CG-05 a CG-07.
-3. Decidir cuándo se abre SL-A: tras AL-09 y el hito A, o antes.
+3. Decidir cuándo se abre SL-A: tras AL-09 y el hito A, o antes. **16/12/2026: decidido que SL-A se hará junto con IN-A**; la fecha de apertura sigue pendiente.
 4. Autorizar, llegado SL-B, las dependencias de lectura PLY y E57 tras revisar sus licencias.
 5. Encargar el dictamen GOV-05 sobre la sala limpia antes de producción.
 
