@@ -72,9 +72,11 @@
    });
    info.textContent=tx('Plano · selección de muros','Plan · selected walls','平面 · 已选墙体')+' '+chosen.size+' · '+(filtered.length&&filtered.every(r=>Number.isFinite(r.netAreaM2))?num(filtered.reduce((a,r)=>a+r.netAreaM2,0))+' m²':'—');
    const limited=only.checked||!!scope.value||!!search.value;
+   for(const wrap of dialog.querySelectorAll(':scope > .quantity-table-wrap'))wrap.hidden=limited;
+   dl.textContent=limited?tx('Descargar muros filtrados (CSV)','Download filtered walls (CSV)','下载筛选墙体 (CSV)'):tx('Descargar cantidades (CSV)','Download quantities (CSV)','下载工程量 (CSV)');
    dl.disabled=limited&&!rows.length;
    dl.onclick=!limited?full:()=>{
-    const csv=[['ID',scope.options[scope.selectedIndex].text,...head],...rows.map((r,i)=>[filtered[i].wallId,scope.value,...r])].map(row=>row.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');
+    const csv=[['ID',tx('Estancia','Room','房间'),...head],...rows.map((r,i)=>[filtered[i].wallId,scope.options[scope.selectedIndex].text,...r])].map(row=>row.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');
     const a=el('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));a.download='rubik-walls.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
    };
   }
