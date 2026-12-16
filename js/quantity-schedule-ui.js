@@ -39,6 +39,47 @@
   table(dialog,L.walls,[tx('Tipo','Type','类型'),tx('Longitud m','Length m','长度 m'),tx('Tramos','Segments','段'),tx('Cara neta m²','Net face m²','净面 m²'),L.status],s.walls.map(w=>[L.wallStatus(w.lifecycle),num(w.lengthM),String(w.count),num(w.faceNetM2),st[w.status]]),'quantityWalls');
   table(dialog,L.openings,[tx('Tipo','Type','类型'),tx('Ancho × alto','Width × height','宽 × 高'),tx('Unidades','Units','数量')],s.openings.map(o=>[L.kind(o.kind),`${o.widthCm} × ${o.heightCm} cm`,String(o.count)]),'quantityOpenings');
   table(dialog,L.furniture,[tx('Elemento','Item','项目'),tx('Unidades','Units','数量')],s.furniture.map(f=>[local(f.name),String(f.count)]),'quantityFurniture');
+  const box=el('section');box.id='wallBreakdown';dialog.insertBefore(box,sum.nextSibling);
+  const filters=el('div',undefined,box,'mod-filters');
+  const scope=el('select',undefined,filters);scope.id='wallScope';scope.setAttribute('aria-label',L.walls);
+  scope.add(new Option(tx('Todas las paredes','All walls','所有墙体'),''));
+  for(const r of app.project.rooms)scope.add(new Option(local(r.name),r.id));
+  const search=el('input',undefined,filters);search.type='search';search.placeholder=tx('Buscar muro','Find wall','搜索墙体');search.setAttribute('aria-label',search.placeholder);
+  const label=el('label',undefined,filters),only=el('input',undefined,label);only.type='checkbox';only.id='onlyWalls';
+  label.append(tx(' Solo selección',' Selected only',' 仅选中'));
+  const all=btn(tx('Seleccionar visibles','Select visible','选择可见'),filters,'btn'),clear=btn(tx('Limpiar','Clear','清除'),filters,'btn');
+  const info=el('output',undefined,box),list=el('div',undefined,box);list.className='mod-rows';
+  const chosen=new Set(ui.sel?.kind==='wall'?[ui.sel.id]:[]),Q=window.FloorPlanQuantities;
+  const full=dl.onclick;
+  function refresh(){
+   const room=scope.value&&Q.room(app.project,scope.value);
+   const names=new Map(app.project.walls.map((w,i)=>[w.id,tx('Muro','Wall','墙')+' '+(i+1)]));
+   const records=room?(room.wallFaces.segments||[]):app.project.walls.map(w=>{
+    const {quantities:q,status}=Q.wall(app.project,w);
+    return {wallId:w.id,grossAreaM2:q.faceGrossAreaM2,openingAreaM2:q.faceOpeningAreaM2,netAreaM2:q.faceNetAreaM2,status};
+   });
+   const visible=records.filter(r=>(names.get(r.wallId)+' '+r.wallId).toLowerCase().includes(search.value.trim().toLowerCase()));
+   const filtered=visible.filter(r=>!only.checked||chosen.has(r.wallId));
+   all.onclick=()=>{visible.forEach(r=>chosen.add(r.wallId));refresh();};
+   const head=[tx('Muro · cara','Wall · face','墙面'),tx('Bruto m²','Gross m²','总面积 m²'),tx('Huecos m²','Openings m²','洞口 m²'),tx('Neto m²','Net m²','净面积 m²'),L.status];
+   const rows=filtered.map(r=>[names.get(r.wallId)+(room?' · '+(r.face===1?'A':'B'):''),num(r.grossAreaM2),num(r.openingAreaM2),num(r.netAreaM2),st[r.status||room.status]||'—']);
+   list.replaceChildren();const t=table(list,room?tx('Tramos por cara','Face segments','墙面分段'):tx('Muros físicos · una cara','Physical walls · one face','实体墙 · 单面'),head,rows,'modFaces');
+   filtered.forEach((r,i)=>{
+    const cell=t.tBodies[0].rows[i].cells[0],name=cell.textContent;cell.replaceChildren();
+    const check=el('input',undefined,cell);check.type='checkbox';check.checked=chosen.has(r.wallId);check.setAttribute('aria-label',name);
+    check.onchange=()=>{if(check.checked)chosen.add(r.wallId);else chosen.delete(r.wallId);refresh();};
+    const locate=btn(name,cell,'btn');locate.onclick=()=>{dialog.close();window.FloorPlanProfessionalUI.close();window.select({kind:'wall',id:r.wallId});};
+   });
+   info.textContent=tx('Plano · selección de muros','Plan · selected walls','平面 · 已选墙体')+' '+chosen.size+' · '+(filtered.length&&filtered.every(r=>Number.isFinite(r.netAreaM2))?num(filtered.reduce((a,r)=>a+r.netAreaM2,0))+' m²':'—');
+   const limited=only.checked||!!scope.value||!!search.value;
+   dl.disabled=limited&&!rows.length;
+   dl.onclick=!limited?full:()=>{
+    const csv=[['ID',scope.options[scope.selectedIndex].text,...head],...rows.map((r,i)=>[filtered[i].wallId,scope.value,...r])].map(row=>row.map(v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\r\n');
+    const a=el('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));a.download='rubik-walls.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+   };
+  }
+  clear.onclick=()=>{chosen.clear();only.checked=false;refresh();};
+  search.oninput=scope.onchange=only.onchange=refresh;refresh();
   dialog.showModal();dl.focus();
  }
  window.FloorPlanQuantityUI={open,schedule};
