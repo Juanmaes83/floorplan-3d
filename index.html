@@ -562,7 +562,7 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 .mod-rows{max-height:28vh;overflow:auto}
 .mod-rows input{width:20px;height:20px;vertical-align:middle}
 #modelCut{display:none;position:absolute;z-index:8;right:10px;top:64px;background:white;border-radius:10px;padding:4px 10px;box-shadow:0 2px 8px #0002;max-width:calc(100% - 20px)}
-body.m3d #stage.is3d #modelCut{display:block}
+body.m3d #stage.is3d #modelCut:not([hidden]){display:block}
 #modelCut summary{cursor:pointer;line-height:40px;color:#783B4B;font-weight:600}
 #modelCut button,#modelCut select{min-height:40px;background:white;border:1px solid #ccc;border-radius:6px;margin:2px}
 #modelCut output{display:block}
@@ -5408,7 +5408,10 @@ addEventListener('blur', resetWalkInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetWalkInput(); });
 
 /* ======================= 工具栏 ======================= */
-function syncModeBtns(){ document.querySelectorAll('#modes3d .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === opt.mode)); syncAerialOnly(); }
+function syncModeBtns(){
+  sectionBox.hidden=opt.mode!=='orbit';
+  if(sectionBox.hidden&&sectionBox.open)stopCut();
+  document.querySelectorAll('#modes3d .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === opt.mode)); syncAerialOnly(); }
 const AERIAL_ONLY = '[data-cut], #roofToggle, #architecturalQuality, #facadeV2Menu, [data-t="labels"]';
 function syncAerialOnly(){ document.body.dataset.mode3d = opt.mode; const note = L3('Vista aérea', 'Aerial view', '鸟瞰'), tip = L3('Solo en Vista aérea: al pulsarlo pasa a Vista aérea', 'Aerial view only: pressing it switches to Aerial view', '仅限鸟瞰：点击后切换到鸟瞰');
   document.querySelectorAll(AERIAL_ONLY).forEach(b => { if (opt.mode === 'walk'){ b.dataset.modeNote = note; b.setAttribute('aria-description', tip); b.title = tip; } else if (b.dataset.modeNote){ delete b.dataset.modeNote; b.removeAttribute('aria-description'); b.removeAttribute('title'); } }); }
