@@ -47,11 +47,15 @@
   function locate(id) { const p = app.project, o = p.openings.find(x => x.id === id), w = o && p.walls.find(x => x.id === o.wallId);
     let pt = null; if (w) { const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) || 1, f = (o.offsetMm + o.widthMm / 2) / L; pt = { x: w.start.x + (w.end.x - w.start.x) * f, y: w.start.y + (w.end.y - w.start.y) * f }; }
     show({ kind: 'opening', id }, pt); }
+  function locatePiece(id) { const o = app.project.objects?.find(x => x.id === id); show({ kind: 'furn', id }, o?.position ? { x: o.position.x, y: o.position.y } : null); }
+  function locateWall(id) { const w = app.project.walls.find(x => x.id === id); show({ kind: 'wall', id }, w ? { x: (w.start.x + w.end.x) / 2, y: (w.start.y + w.end.y) / 2 } : null); }
   function locateRoom(id) { const r = app.project.rooms.find(x => x.id === id), poly = (r?.polygon || []).map(q => Array.isArray(q) ? q : [q.x, q.y]);
     const pt = poly.length ? { x: poly.reduce((a, q) => a + q[0], 0) / poly.length, y: poly.reduce((a, q) => a + q[1], 0) / poly.length } : null; show({ kind: 'room', id }, pt); }
 
+  // Con un edificio abierto se comprueba el edificio entero (plantas y escaleras); `app.levelContext` solo resume la planta
+  // activa (cuenta las plantas, no las trae), así que el edificio llega de FloorPlanBuildingUI.building.
   function source() {
-    const building = app.levelContext;
+    const building = app.levelContext && window.FloorPlanBuildingUI?.building;
     return building ? { levels: building.levels, stairs: building.stairs, site: FloorPlanBuildingUI.site } : app.project;
   }
 
@@ -142,6 +146,109 @@
       }
       append('p', doorsSec, t('El ancho es el hueco dibujado en el plano. La referencia de 900 mm es una pauta interna de RUBIK para orientar el diseño: no es una validación normativa ni sustituye a la normativa aplicable.',
         'The width is the opening drawn on the plan. The 900 mm reference is an internal RUBIK guideline to orient the design: it is not a code compliance check.', '宽度为平面图中绘制的洞口。900 mm 为 RUBIK 内部参考，并非规范校核。'), 'brand-lead plan-check-origin');
+      // SCULPT AL-02/AL-03/AL-04/AL-05 · Criterios adaptados de ArchLang (MIT, Chan Meng): una sección por familia (puertas y
+      // huecos; mobiliario y holguras; estancias y cerramiento; circulación y accesos), con su causa, corrección, referencia y origen.
+      const Rules = window.FloorPlanRulesCore, rules = result.rules || [];
+      function ruleSection(id, family, title, empty, nameOf, go) {
+        const rows = rules.filter(r => r.family === family);
+        const rSec = section(id, title);
+        if (!rows.length) append('p', rSec, empty, 'brand-lead');
+        // Un grupo desplegable por tipo de aviso: título y número; dentro, causa, corrección, referencia y cada caso.
+        const byCode = new Map();
+        for (const row of rows) { if (!byCode.has(row.code)) byCode.set(row.code, []); byCode.get(row.code).push(row); }
+        for (const [code, list] of byCode) {
+          const entry = Rules.CATALOG[code];
+          const det = append('details', rSec, '', 'plan-check-rule'); det.dataset.rule = code;
+          append('summary', det, Rules.pick(entry.title, LANG) + ' · ' + list.length);
+          append('p', det, Rules.pick(entry.cause, LANG) + ' ' + Rules.pick(entry.fix, LANG), 'brand-lead');
+          // Referencia: una por grupo; si el valor cambia con el tipo de pieza (fondo libre), se listan los valores de esa fuente.
+          const refs = list.map(r => r.reference).filter(Boolean), ref = refs[0];
+          if (ref) {
+            const values = [...new Set(refs.filter(r => r.source === ref.source).map(r => r.value))].sort((a, b) => a - b);
+            append('p', det, t('Referencia', 'Reference', '参考') + ': ' + values.map(v => format.format(v) + (ref.unit === 'mm' ? ' mm' : ref.unit === 'm²' ? ' m²' : '')).join(', ') + ' · ' + ref.source, 'brand-lead');
+          }
+          const ul = append('ul', det, '', 'plan-check-list');
+          for (const row of list) {
+            const li = append('li', ul); li.dataset.rule = code;
+            append('b', li, nameOf(row));
+            append('span', li, ' · ' + Rules.pick(row.message, LANG) + ' ');
+            const btn = append('button', li, t('Ver en el plano', 'View on the plan', '在平面图中查看'), 'btn'); btn.type = 'button'; btn.dataset.locate = row.ids[0];
+            btn.onclick = () => go(row);
+          }
+        }
+        const unmeasured = (result.rulesSkipped || []).filter(x => (x.family || 'openings') === family && (x.reason === 'curved-wall' || x.reason === 'incomplete')).length;
+        if (unmeasured) append('p', rSec, family === 'furniture'
+          ? t(`${unmeasured} ${unmeasured === 1 ? 'mueble no se revisa' : 'muebles no se revisan'}: datos incompletos.`, `${unmeasured} ${unmeasured === 1 ? 'piece is' : 'pieces are'} not checked: incomplete data.`, `${unmeasured} 件家具未检查：数据不完整。`)
+          : t(`${unmeasured} ${unmeasured === 1 ? 'elemento no se revisa' : 'elementos no se revisan'}: muros curvos o datos incompletos.`, `${unmeasured} ${unmeasured === 1 ? 'element is' : 'elements are'} not checked: curved walls or incomplete data.`, `${unmeasured} 个元素未检查：弧形墙或数据不完整。`), 'brand-lead');
+        append('p', rSec, t('Comprobaciones orientativas de geometría, no de cumplimiento normativo. ', 'Indicative geometry checks, not a code compliance check. ', '仅为几何参考检查，并非规范校核。') + Rules.attribution(LANG), 'brand-lead plan-check-origin');
+        return rSec;
+      }
+      if (Rules) {
+        ruleSection('openings-rules', 'openings', t('Puertas y huecos en el plano', 'Doors and openings on the plan', '平面图中的门和洞口'),
+          t('No se han encontrado conflictos de puertas y huecos.', 'No door or opening conflicts found.', '未发现门和洞口冲突。'),
+          row => row.code === 'W_WET_ROOM_DOOR' ? labelOf(row.ids[0], row.levelId) : openingName(s, row.ids[0]),
+          row => row.code === 'W_WET_ROOM_DOOR' ? locateRoom(row.ids[0]) : locate(row.ids[0]));
+        // Muebles: nombre visible por el embudo de nombres (nunca el nombre guardado en bruto) y «Ver en el plano» lo selecciona.
+        const pieceName = row => {
+          const level = s.levels?.find(l => l.id === row.levelId), o = (level?.project || s).objects?.find(x => x.id === row.ids[0]);
+          return o ? window.FloorPlanDisplayName(o.name, o.type) : t('Mueble', 'Piece', '家具');
+        };
+        ruleSection('furniture-rules', 'furniture', t('Muebles y holguras en el plano', 'Furniture and clearances on the plan', '平面图中的家具与净空'),
+          t('No se han encontrado conflictos de muebles y holguras.', 'No furniture or clearance conflicts found.', '未发现家具与净空冲突。'),
+          pieceName, row => locatePiece(row.ids[0]));
+        // SCULPT AL-04 · Estancias y cerramiento: estancias por su nombre visible (una o dos), muros por su tipo y largo.
+        const levelProject = row => s.levels?.find(l => l.id === row.levelId)?.project || s;
+        const wallName = (w, row) => {
+          const kind = { exterior: t('Muro exterior', 'Exterior wall', '外墙'), 'load-bearing': t('Muro de carga', 'Load-bearing wall', '承重墙'),
+            partition: t('Tabique', 'Partition', '隔墙'), low: t('Murete', 'Low wall', '矮墙') }[w.structure] || t('Muro', 'Wall', '墙');
+          const level = s.levels?.find(l => l.id === row.levelId), m = format.format(Math.round(Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) / 10) / 100);
+          return [level && window.FloorPlanDisplayName(level.name), kind + ' ' + t(`de ${m} m`, `${m} m long`, `${m} 米`)].filter(Boolean).join(' · ');
+        };
+        const roomsName = row => {
+          const p = levelProject(row), roomIds = row.ids.filter(id => p.rooms?.some(r => r.id === id));
+          if (roomIds.length) return roomIds.map(id => labelOf(id, row.levelId)).join(' / ');
+          const w = p.walls?.find(x => x.id === row.ids[0]);
+          return w ? wallName(w, row) : t('Elemento', 'Element', '元素');
+        };
+        ruleSection('rooms-rules', 'rooms', t('Estancias y cerramiento en el plano', 'Rooms and enclosure on the plan', '平面图中的房间与围合'),
+          t('No se han encontrado conflictos de estancias ni de cerramiento.', 'No room or enclosure conflicts found.', '未发现房间或围合冲突。'),
+          roomsName, row => { const p = levelProject(row), id = row.ids.find(x => p.rooms?.some(r => r.id === x)); if (id) locateRoom(id); else locateWall(row.ids[0]); });
+        // SCULPT AL-05 · Circulación y accesos: lo que limita (puerta, mueble o muro) y las estancias afectadas por su nombre
+        // visible; una planta sin entrada, por su nombre. «Ver en el plano» lleva a lo primero que se puede corregir.
+        const kindOf = row => {
+          const p = levelProject(row), id = row.ids[0];
+          if (p.rooms?.some(r => r.id === id)) return 'room';
+          if (p.openings?.some(o => o.id === id)) return 'opening';
+          if (p.objects?.some(o => o.id === id)) return 'object';
+          if (p.walls?.some(w => w.id === id)) return 'wall';
+          return s.levels?.some(l => l.id === id) ? 'level' : 'room';
+        };
+        // La planta se nombra una vez, delante; las estancias van sin repetirla.
+        const circulationName = row => {
+          const p = levelProject(row), kind = kindOf(row), level = s.levels?.find(l => l.id === row.levelId);
+          const rooms = row.ids.map(id => p.rooms?.find(r => r.id === id)).filter(Boolean).map(r => window.FloorPlanDisplayName(r.name, r.family));
+          const list = rooms.length > 3 ? rooms.slice(0, 3).join(' / ') + ' ' + t(`y ${rooms.length - 3} más`, `and ${rooms.length - 3} more`, `等 ${rooms.length} 个`) : rooms.join(' / ');
+          if (kind === 'level') return window.FloorPlanDisplayName(level?.name) || t('Planta', 'Level', '楼层');
+          const head = kind === 'room' ? '' : kind === 'opening' ? openingName(s, row.ids[0]) : kind === 'object' ? pieceName(row)
+            : (w => w ? wallName(w, row).split(' · ').pop() : t('Muro', 'Wall', '墙'))(p.walls.find(x => x.id === row.ids[0]));
+          const what = head && list ? head + ' → ' + list : head || list;
+          return [level && window.FloorPlanDisplayName(level.name), what].filter(Boolean).join(' · ');
+        };
+        const circulationGo = row => {
+          const p = levelProject(row), kind = kindOf(row);
+          if (kind === 'opening') return locate(row.ids[0]);
+          if (kind === 'object') return locatePiece(row.ids[0]);
+          if (kind === 'wall') return locateWall(row.ids[0]);
+          const id = kind === 'level' ? p.rooms?.[0]?.id : row.ids[0];
+          if (id) locateRoom(id);
+        };
+        const cSec = ruleSection('circulation-rules', 'circulation', t('Circulación y accesos en el plano', 'Circulation and access on the plan', '平面图中的通行与出入'),
+          t('No se han encontrado problemas de circulación ni de accesos.', 'No circulation or access problems found.', '未发现通行或出入问题。'),
+          circulationName, circulationGo);
+        if ((result.rulesSkipped || []).some(x => x.family === 'circulation' && x.reason === 'budget'))
+          append('p', cSec, t('El plano es demasiado grande para medir anchos de paso, rodeos y suelo libre (más de 400 000 celdas de 50 mm por planta).',
+            'The plan is too large to measure passage widths, detours and clear floor (over 400,000 cells of 50 mm per level).', '平面图过大，无法测量通道宽度、绕行和空地（每层超过 400,000 个 50 mm 网格）。'), 'brand-lead');
+      }
       // Alturas libres: resumen agrupado, lista desplegable y dónde se declara.
       const hSec = section('heights', t('Alturas libres', 'Clear heights', '净高'));
       const missing = groups.height.filter(r => r.status === 'insufficient-data'), low = groups.height.filter(r => r.status === 'review');

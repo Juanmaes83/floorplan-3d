@@ -10,6 +10,20 @@
   const Territory = node ? require('./territory-integration-core.js') : root.FloorPlanTerritoryIntegration;
   const Ceiling = node ? require('./r02a-ceiling-contract.js') : root.RubikCeilingContract;
   const Tracing = node ? require('./tracing-core.js') : root.FloorPlanTracing;
+  // SCULPT AL-01/AL-02: reglas de puertas y huecos adaptadas de ArchLang (MIT, Chan Meng), ver plan-rules-openings.js.
+  const RulesCore = node ? require('./plan-rules-core.js') : root.FloorPlanRulesCore;
+  const Openings = node ? require('./plan-rules-openings.js') : root.FloorPlanRulesOpenings;
+  // SCULPT AL-03: mobiliario y holguras, mismas reglas de atribución (plan-rules-furniture.js).
+  const Furniture = node ? require('./plan-rules-furniture.js') : root.FloorPlanRulesFurniture;
+  // SCULPT AL-04: estancias y cerramiento (plan-rules-rooms.js); la huella y el hueco de cada escalera cuentan como suelo asignado.
+  const RoomsRules = node ? require('./plan-rules-rooms.js') : root.FloorPlanRulesRooms;
+  // SCULPT AL-05: circulación, accesos y privacidad (plan-rules-circulation.js); un edificio se mide entero, con sus escaleras.
+  const Circulation = node ? require('./plan-rules-circulation.js') : root.FloorPlanRulesCirculation;
+  const stairZones = (building, level) => {
+    const B = node ? require('./building-core.js') : root.FloorPlanBuilding;
+    return building && B && level?.offsetMm ? B.stairZonesOf(building, level).map(z => z.polygon) : [];
+  };
+  const DOOR_CLEARANCE_ORIGIN = Object.freeze({ ...RulesCore.DONOR, code: 'W_DOOR_CLEARANCE', file: 'src/lint/rules/doors.ts' });
 
   const edges = ring => ring.map((point, i) => [point, ring[(i + 1) % ring.length]]);
   function inside(point, ring) {
@@ -57,18 +71,32 @@
     return { status: measuredMm < referenceMm ? 'review' : 'within-reference', measuredMm, referenceMm };
   }
 
-  function inspectPlan(source, { setbackMm } = {}) {
+  function inspectPlan(source, { setbackMm, profile = RulesCore.DEFAULT_PROFILE } = {}) {
     const building = Array.isArray(source.levels);
     const levels = building ? source.levels : [{ id: null, project: source }];
-    const findings = [];
+    const findings = [], rules = [], rulesSkipped = [];
+    const circulation = building ? Circulation.checkBuilding(source, { profile }) : null;
     function check(kind, id, levelId, value, reference, unit) {
       if (Number.isFinite(value) && value >= reference) return;
       findings.push({
         kind, id, levelId, reference, unit, measured: Number.isFinite(value) ? value : null,
-        status: Number.isFinite(value) ? 'review' : 'insufficient-data'
+        status: Number.isFinite(value) ? 'review' : 'insufficient-data',
+        ...(kind === 'door-opening-width' ? { origin: DOOR_CLEARANCE_ORIGIN } : {})
       });
     }
     for (const { id, project } of levels) {
+      const opened = Openings.check(project, { profile, levelId: id });
+      rules.push(...opened.findings);
+      rulesSkipped.push(...opened.skipped.map(s => ({ ...s, family: 'openings', levelId: id })));
+      const furnished = Furniture.check(project, { profile, levelId: id });
+      rules.push(...furnished.findings);
+      rulesSkipped.push(...furnished.skipped.map(s => ({ ...s, family: 'furniture', levelId: id })));
+      const enclosed = RoomsRules.check(project, { profile, levelId: id, stairZones: building ? stairZones(source, source.levels.find(l => l.id === id)) : [] });
+      rules.push(...enclosed.findings);
+      rulesSkipped.push(...enclosed.skipped.map(s => ({ ...s, family: 'rooms', levelId: id })));
+      const walked = building ? circulation.get(id) : Circulation.check(project, { profile, levelId: id });
+      rules.push(...walked.findings);
+      rulesSkipped.push(...walked.skipped.map(s => ({ ...s, family: 'circulation', levelId: id })));
       const hasValidCeiling = Ceiling.validateExtension(project).ok;
       const activeWalls = new Set(project.walls.filter(wall => wall.status !== 'demolished').map(wall => wall.id));
       for (const opening of project.openings) {
@@ -95,7 +123,7 @@
       findings.push({ kind: 'stair-headroom', id: stair.id, levelId: stair.fromLevelId,
         status: 'insufficient-data', reason: 'requires-overhead-obstacle-profile' });
     }
-    return { status: 'indicative', findings, surfaces: Surface.home(source),
+    return { status: 'indicative', findings, rules, rulesSkipped, profile, surfaces: Surface.home(source),
       setback: footprintSetback(levels[0].project, source.site, setbackMm) };
   }
 

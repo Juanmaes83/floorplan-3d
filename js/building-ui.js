@@ -383,6 +383,8 @@
  window.FloorPlanBuildingUI={presentationSources,presentLevel:levelId=>selectLevel(levelId,{presentation:true}),packageBuilding,render,propose,applyProposal,cancelProposal,get proposal(){return proposal&&structuredClone(proposal.set.moves);},stairZones,stairZoneList,status,guard,refused,preview,explainPlacement,openConflicts,gate,locate,conflicts(){const b=current();return b?B.stairConflicts(b,{levelId:activeLevel(b).id}):[];},open,takeAdoptedLevel(){const v=adoptedLevel;adoptedLevel=false;return v;},resend(){lastContext='';push3D(current());},selectLevel,entryChanged,adoptImported,importBuilding,importZip,exportBuildingJson,exportBuildingZip,exportLevel,createBuilding,
   get context(){const b=current();if(!b)return null;const A=activeLevel(b);return {buildingId:b.id,buildingName:b.name,levelId:A.id,levelName:A.name,order:A.order,levels:b.levels.length,index:[...b.levels].sort((x,y)=>x.order-y.order).findIndex(l=>l.id===A.id)+1};},
   get site(){return isBuilding()?library.building().site:undefined;},setSite,
+  // Edificio abierto con la planta activa al día (plantas y escaleras), para «Comprobar el plano»; solo lectura.
+  get building(){const b=current();return b?{levels:b.levels,stairs:b.stairs}:null;},
   get histories(){return histories;}};
  render();
 })();

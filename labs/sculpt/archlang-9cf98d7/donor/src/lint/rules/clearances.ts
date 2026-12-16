@@ -1,0 +1,622 @@
+/**
+ * The clearance family of plan-soundness PS2.11, beyond the seat check: a WC whose centreline
+ * stands too near a side obstacle (PS2.11a) and a tall unit standing in front of a window
+ * (PS2.11b). Both measure the drawn shapes — a fixture's footprint (a quarter-turned rectangle,
+ * so its rectangle IS its shape), a straight wall's body, a window's span on its host — never a
+ * bounding box, through the measures `../clearance-measure.ts` states once for these rules and
+ * for the placement check every quoted position passes.
+ */
+
+import { rectInRoomBox, rectOf } from "../../analyze.js";
+import type { Diagnostic } from "../../diagnostics.js";
+import { isTallUnit } from "../../fixtures-catalog.js";
+import { type ClearWorld, measureStrip, type Obstacle } from "../../furniture-relation.js";
+import type { RFurniture } from "../../ir.js";
+import { capFirst } from "../../naming.js";
+import { wallRef } from "../../wall-ref.js";
+import {
+  cooksOn,
+  curvedNear,
+  hobName,
+  hobSideGap,
+  isCookingSurface,
+  isFloorLength,
+  isLowUnit,
+  isShort,
+  isWc,
+  lowUnitCover,
+  measureWcSides,
+  pieceHobCover,
+  roomOf,
+  type WcSide,
+  type WcSides,
+  wcWorld,
+  type WindowBand,
+  windowBands,
+  type WindowCover,
+  windowCover,
+} from "../clearance-measure.js";
+import { judgesAsDwelling, type LintContext, type LintRule } from "../context.js";
+import { type HobLandingSide, hobLandings, isLandingCounter } from "../hob-landing.js";
+import { pasteLandingCounters, placementClear } from "../fixture-paste.js";
+import { deficitMm, mm } from "../measure.js";
+import { VERTEX_EPS } from "../../geometry/polygon.js";
+import { cite } from "../rule-ref.js";
+
+/**
+ * The subject of a message: "The fridge in Kitchen" when the piece's room has a label, else
+ * "A fridge" (iron law: a message never quotes an element id, and an unlabelled room has only
+ * one). The piece is named by its own label, else by its category word.
+ */
+function subject(f: RFurniture, name: string, ctx: LintContext): string {
+  const room = roomOf(f, ctx);
+  if (room?.label !== undefined) return `The ${name} in ${room.label}`;
+  return `${/^[aeiou]/i.test(name) ? "An" : "A"} ${name}`;
+}
+
+/** A WC named as a person would: its label, else "WC" (or "toilet", the word the plan used). */
+const wcName = (f: RFurniture): string => f.label ?? (f.category === "toilet" ? "toilet" : "WC");
+
+/** What stands beside a WC, in prose (no id) and in a hint (with one). */
+function obstaclePhrase(o: Obstacle, ctx: LintContext): { prose: string; hint: string } {
+  switch (o.kind) {
+    case "furniture":
+      return { prose: `the ${o.piece.label ?? o.piece.category}`, hint: `"${o.piece.id}"` };
+    case "wall":
+      return {
+        prose: `${/^[aeiou]/i.test(o.seg.category) ? "an" : "a"} ${o.seg.category} wall`,
+        hint: wallRef(ctx.ir.walls, o.seg),
+      };
+    case "swing":
+      return { prose: "a door's swing", hint: `the swing of door "${o.door.id}"` };
+  }
+}
+
+/**
+ * A WC whose centreline is closer than {@link LintRuleset.wcSideClearanceMm} to a side
+ * obstacle (plan-soundness PS2.11a): the face of a straight wall, or a fixture or piece of
+ * furniture standing at the cut plane beside the pan (an overhead piece such as a mirror, and a
+ * rug, are not obstacles; nor is a door's swing, which the door clears by closing and
+ * `W_SWING_OBSTRUCTED` judges). The pan's sides are the two edges beside its back (its
+ * `rotate`); each is measured square to the centreline over the pan's depth, as `clear sides`
+ * measures (ADR 0029 §4), so the gap runs from the drawn footprint to the drawn shape beside
+ * it. A curved wall is not measured. One warning per WC, on its nearer short side; hint only,
+ * no fix (see {@link wcHint}).
+ */
+export const wcSideClearance: LintRule = {
+  name: "wc-side-clearance",
+  family: "furniture",
+  layer: "validity",
+  stage: "fixtures",
+  codes: ["W_WC_SIDE_CLEARANCE"],
+  check(ctx: LintContext): Diagnostic[] {
+    const need = ctx.rules.wcSideClearanceMm;
+    if (need === null) return [];
+    const wcs = ctx.furniture.filter((f) => isWc(f.category));
+    if (wcs.length === 0) return [];
+    const world = wcWorld(ctx.furniture, ctx);
+    const out: Diagnostic[] = [];
+    for (const f of wcs) {
+      const m = measureWcSides(rectOf(f), f.rotate, need, world, f);
+      if (m === null) continue; // a pan at least twice the figure wide clears it by itself
+      // A curved wall near either side is not measured: decline the pan and say so.
+      if (curvedNear(ctx.wallSegs, [m.sides[0].strip, m.sides[1].strip])) {
+        ctx.skip("curved-wc-wall");
+        continue;
+      }
+      const short = m.sides.filter((s) => isShort(s, m.depth));
+      if (short.length === 0) continue;
+      const near = short.reduce((a, b) => (b.m.measured < a.m.measured ? b : a));
+      const by = near.m.by!;
+      const o = obstaclePhrase(by, ctx);
+      const d = deficitMm(need, m.half + near.m.measured);
+      out.push(
+        cite(ctx.rules, "wcSideClearanceMm", {
+          severity: "warning",
+          code: "W_WC_SIDE_CLEARANCE",
+          ...ctx.at(f),
+          message: `${subject(f, wcName(f), ctx)} has its centreline ${d.available} mm from ${o.prose} beside it; a WC needs ${d.required} mm to each side (${d.short} mm short).`,
+          hints: [wcHint(f, m, near, need, world, ctx, o.hint, by.kind === "furniture")],
+        }),
+      );
+    }
+    return out;
+  },
+};
+
+/** The words that say a room is accessible: "Accessible WC", "Wheelchair WC", "Disabled toilet". */
+const ACCESSIBLE_RE = /\b(?:accessible|wheelchair|disabled)\b/gi;
+
+/** A word that negates the one after it: "Non-accessible", "non accessible", "Not accessible". */
+const NEGATED_RE = /\b(?:non|not)[\s-]*$/i;
+
+/**
+ * Does a room's label say it is accessible? One of {@link ACCESSIBLE_RE}'s words, as a whole word
+ * (so "Inaccessible" is not one) and not negated ({@link NEGATED_RE}: "Non-accessible store"). The
+ * language has no `uses` word for it, so the label is what says it.
+ */
+export function labelSaysAccessible(label: string | undefined): boolean {
+  if (label === undefined) return false;
+  for (const m of label.matchAll(ACCESSIBLE_RE)) if (!NEGATED_RE.test(label.slice(0, m.index))) return true;
+  return false;
+}
+
+/** How far each side is looked along for a wall: past the figure, so the message can say how
+ *  far the nearer wall is. */
+const SIDE_WALL_REACH_MM = 10_000;
+
+/**
+ * A WC in an accessible room whose centreline is farther than
+ * {@link LintRuleset.wcAccessibleSideWallMaxMm} (500 mm) from the face of every side wall
+ * (plan-soundness PS2.74): no grab rail can be fixed within reach of the pan and there is no wall
+ * to transfer against. Source: Approved Document M Vol 1 (2015) M4(2) Diagram 2.5, WC centreline
+ * 400–500 mm from the adjacent wall, and M4(3) Diagrams 3.11 and 3.16, 450–500 mm [V]; the ADA
+ * 2010 Standards 604.2, 16–18 in (406–457 mm) from the side wall [S]. `W_WC_SIDE_CLEARANCE`
+ * judges the low end; this rule the high end, and only where the room's label says accessible
+ * ({@link labelSaysAccessible}), since a general WC may stand clear of both walls. Only a straight
+ * wall's body counts (a fixture beside the pan carries no rail), measured as
+ * `W_WC_SIDE_CLEARANCE` measures: square to the centreline over the pan's depth, from the drawn
+ * footprint to the drawn body, a doorway in the wall a gap to its jamb. A curved wall near either
+ * side declines the pan (`curved-wc-wall`), as does a pan more than twice the figure wide
+ * (`wide-wc-pan`). One warning per WC; hint only, no fix (the edit
+ * depends on how the pan was placed, as for {@link wcHint}).
+ */
+export const accessibleWcSideWall: LintRule = {
+  name: "accessible-wc-side-wall",
+  family: "furniture",
+  layer: "validity",
+  stage: "fixtures",
+  codes: ["W_ACCESSIBLE_WC_SIDE_WALL"],
+  check(ctx: LintContext): Diagnostic[] {
+    const max = ctx.rules.wcAccessibleSideWallMaxMm;
+    if (max === null) return [];
+    const wcs = ctx.furniture.filter((f) => isWc(f.category) && labelSaysAccessible(roomOf(f, ctx)?.label));
+    if (wcs.length === 0) return [];
+    // Walls only: a basin or a cistern duct beside the pan holds no grab rail.
+    const world = wcWorld([], ctx);
+    const out: Diagnostic[] = [];
+    for (const f of wcs) {
+      const m = measureWcSides(rectOf(f), f.rotate, max, world, f);
+      if (m === null) {
+        // A pan more than twice the figure wide: no side wall can stand within the figure.
+        ctx.skip("wide-wc-pan");
+        continue;
+      }
+      if (curvedNear(ctx.wallSegs, [m.sides[0].strip, m.sides[1].strip])) {
+        ctx.skip("curved-wc-wall");
+        continue;
+      }
+      // Each side is looked along out to SIDE_WALL_REACH_MM, so a wall exactly at the figure is
+      // found (a strip capped at the figure records nothing at its own depth) and the hint can
+      // say how far the nearer wall is.
+      let far: { measured: number; by: Obstacle } | null = null;
+      for (const side of m.sides) {
+        const r = measureStrip({ ...side.strip, depth: SIDE_WALL_REACH_MM }, world, f);
+        if (r.by !== null && (far === null || r.measured < far.measured)) far = { measured: r.measured, by: r.by };
+      }
+      if (far !== null && m.half + far.measured <= max + VERTEX_EPS) continue;
+      const name = subject(f, wcName(f), ctx);
+      const figure = `the ruleset's \`wcAccessibleSideWallMaxMm\` is ${mm(max)} mm, centreline to a side wall's face`;
+      if (far === null) {
+        out.push(
+          cite(ctx.rules, "wcAccessibleSideWallMaxMm", {
+            severity: "warning",
+            code: "W_ACCESSIBLE_WC_SIDE_WALL",
+            ...ctx.at(f),
+            message: `${name} has no side wall within ${mm(SIDE_WALL_REACH_MM)} mm of its centreline; an accessible WC needs one within ${mm(max)} mm, for a grab rail and a side transfer.`,
+            hints: [
+              `"${f.id}" has no wall beside it (${figure}): move it into a corner, its centreline ${mm(max)} mm or less from the side wall.`,
+            ],
+          }),
+        );
+        continue;
+      }
+      // Rounded up, so the message never prints a wall at the figure as too far.
+      const at = Math.ceil(m.half + far.measured - VERTEX_EPS);
+      const wall = obstaclePhrase(far.by, ctx);
+      out.push(
+        cite(ctx.rules, "wcAccessibleSideWallMaxMm", {
+          severity: "warning",
+          code: "W_ACCESSIBLE_WC_SIDE_WALL",
+          ...ctx.at(f),
+          message: `${name} has its centreline ${mm(at)} mm from the nearer side wall; an accessible WC needs one within ${mm(max)} mm, for a grab rail and a side transfer (${mm(at - max)} mm too far).`,
+          hints: [
+            `"${f.id}"'s centreline is ${mm(at)} mm from ${wall.hint} (${figure}): slide it at least ${mm(at - max)} mm along its back wall toward ${wall.hint}, its centreline no nearer that wall than \`wcSideClearanceMm\`.`,
+          ],
+        }),
+      );
+    }
+    return out;
+  },
+};
+
+/**
+ * The remedy for a short WC side, measured rather than guessed. Sliding the pan along its back
+ * wall away from the obstacle by the shortfall works only when the OTHER side then still keeps
+ * the figure: that side is re-measured to the depth it would need, and the hint says which.
+ *
+ * No machine-applicable fix: the edit depends on how the pan was placed (`at`, `against wall …
+ * offset`, `in <room> anchor <edge>` or a relation), an anchored pan has no offset to write, and
+ * a slide can trade this warning for another (a door's swing, a basin's front) that only the
+ * full placement check sees — the author places it.
+ */
+function wcHint(
+  f: RFurniture,
+  m: WcSides,
+  near: WcSide,
+  need: number,
+  world: ClearWorld,
+  ctx: LintContext,
+  obstacle: string,
+  movable: boolean,
+): string {
+  const d = deficitMm(need, m.half + near.m.measured);
+  const shift = m.depth - near.m.measured;
+  const farSide = m.sides[0] === near ? m.sides[1] : m.sides[0];
+  const reach = m.depth + shift;
+  const far = measureStrip({ ...farSide.strip, depth: reach }, world, f);
+  const figure = `the ruleset's \`wcSideClearanceMm\` is ${d.required} mm, centreline to a side wall or fixture`;
+  const orMove = movable ? `; or move ${obstacle}` : "";
+  if (far.measured >= reach)
+    return `"${f.id}"'s centreline is ${d.available} mm from ${obstacle} (${figure}): slide it ${d.short} mm along its back wall, away from ${obstacle}, and its other side still keeps ${d.required} mm${orMove}.`;
+  const width = 2 * m.half + near.m.measured + far.measured;
+  const other = far.by !== null ? obstaclePhrase(far.by, ctx).hint : "its other side";
+  return `"${f.id}"'s centreline is ${d.available} mm from ${obstacle} (${figure}), and the space across it, from ${obstacle} to ${other}, is ${mm(width)} mm, under the ${mm(2 * need)} mm a WC needs: move it to a wider run${movable ? `, or move ${obstacle}` : ""}.`;
+}
+
+/**
+ * A tall unit ({@link isTallUnit}: a fridge, wardrobe, bookcase or locker) standing in front of
+ * a window (plan-soundness PS2.11b). The window's band is its span along its straight host
+ * wall, at most {@link LintRuleset.fixtureWallTolMm} either side of the wall's centreline: the
+ * same "against the wall" measure `W_FIXTURE_FLOATING` uses, so the rule judges a unit standing
+ * against the window's wall, on either side of it, not one across the room. The unit warns when
+ * its footprint overlaps that band with positive area. A window whose sill is at or above a door
+ * head (2100 mm, `DOOR_HEAD`) is a high window over full-height storage and is not judged; a
+ * window on a curved wall files a `curved-window-host` coverage skip. One warning per unit and
+ * window it covers, in source order; hint only, no fix (the author chooses which to move).
+ *
+ * A window that reaches the floor ({@link isFloorLength}: `sill 0`) has no sill to stand a low unit
+ * under, so any piece standing against it is reported too ({@link isLowUnit}, {@link lowUnitCover}).
+ * A window with no `sill` clause is not one: it takes the 900 mm default, so a plan that authors no
+ * heights never reaches this arm.
+ */
+export const furnitureOverWindow: LintRule = {
+  name: "furniture-over-window",
+  family: "furniture",
+  layer: "validity",
+  stage: "fixtures",
+  codes: ["W_FURNITURE_OVER_WINDOW"],
+  check(ctx: LintContext): Diagnostic[] {
+    const floorLength = ctx.windows.some(isFloorLength);
+    const pieces = ctx.furniture.filter((f) => isTallUnit(f.category) || (floorLength && isLowUnit(f.category)));
+    if (pieces.length === 0 || ctx.windows.length === 0) return [];
+    const bands = windowBands(ctx.windows, () => ctx.skip("curved-window-host"));
+    const tol = ctx.rules.fixtureWallTolMm;
+    const out: Diagnostic[] = [];
+    for (const f of pieces) {
+      const tall = isTallUnit(f.category);
+      // One slide is worked out per piece, on its first window: each reads every other piece, so
+      // a pile of windows in one place would otherwise cost a cube of the plan.
+      let slideOwed = true;
+      for (const band of bands) {
+        const { w } = band;
+        if (!tall && !isFloorLength(w)) continue;
+        const cover = (tall ? windowCover : lowUnitCover)(band, rectOf(f), tol);
+        if (cover === null) continue;
+        const name = f.label ?? f.category;
+        if (!tall) {
+          const slide = slideOwed ? lowUnitSlide(f, band, cover, ctx) : null;
+          slideOwed = false;
+          out.push({
+            severity: "warning",
+            code: "W_FURNITURE_OVER_WINDOW",
+            ...ctx.at(f),
+            message: `${subject(f, name, ctx)} stands against ${mm(cover.covered)} mm of a ${mm(w.width)} mm floor-length window, so the glass is not clear to the floor there.`,
+            hints: [
+              `${capFirst(pieceRef(f, ctx))} stands against ${mm(cover.covered)} mm of ${w._idAuthored === true ? `window "${w.id}"` : `the ${mm(w.width)} mm window`} on ${wallRef(ctx.ir.walls, w.host!)}: ${slide ?? "stand it away from the glass"}, or raise the window's \`sill\` above it, or move the window.`,
+            ],
+          });
+          continue;
+        }
+        // The shorter slide along the wall that clears the window's span: past its near end.
+        const toStart = cover.hi + w.width / 2;
+        const toEnd = w.width / 2 - cover.lo;
+        out.push({
+          severity: "warning",
+          code: "W_FURNITURE_OVER_WINDOW",
+          ...ctx.at(f),
+          message: `${subject(f, name, ctx)} stands in front of ${mm(cover.covered)} mm of a ${mm(w.width)} mm window: a tall unit against the glass blocks its light and view.`,
+          hints: [
+            `"${f.id}" covers ${mm(cover.covered)} mm of window "${w.id}" on ${wallRef(ctx.ir.walls, w.host!)}: slide it ${mm(Math.min(toStart, toEnd))} mm along the wall past the window's ${toStart <= toEnd ? "start" : "end"} (its end nearer the wall's ${toStart <= toEnd ? "first" : "last"} point), or move the window${isFloorLength(w) ? "" : `, or stand a unit no higher than the sill (${mm(w.sill)} mm) there instead`}.`,
+          ],
+        });
+      }
+    }
+    return out;
+  },
+};
+
+/**
+ * The slide along the wall that takes low unit `f` clear of a window's span, in words, or `null`
+ * when neither way works: a sofa longer than the wall beside the window has nowhere to go, and a
+ * hint must not send it through the corner. The shorter way first; each is rounded up, stays on
+ * the piece's room's floor and passes the placement check, so it trades this warning for no other.
+ */
+function lowUnitSlide(f: RFurniture, band: WindowBand, cover: WindowCover, ctx: LintContext): string | null {
+  const { w, d } = band;
+  const fr = rectOf(f);
+  const room = roomOf(f, ctx);
+  const box = room === null ? undefined : ctx.roomRects.get(room.id);
+  const clear = (shift: number): boolean => {
+    const moved = { x: fr.x + d.x * shift, y: fr.y + d.y * shift, w: fr.w, h: fr.h };
+    return (box === undefined || rectInRoomBox(moved, box)) && placementClear(ctx, moved, f.category, f.rotate ?? 0, f);
+  };
+  const toStart = Math.ceil(cover.hi + w.width / 2);
+  const toEnd = Math.ceil(w.width / 2 - cover.lo);
+  const start = `slide it ${mm(toStart)} mm along the wall past the window's start (its end nearer the wall's first point)`;
+  const end = `slide it ${mm(toEnd)} mm along the wall past the window's end (its end nearer the wall's last point)`;
+  const ways: Array<[number, string]> = [
+    [-toStart, start],
+    [toEnd, end],
+  ];
+  if (toEnd < toStart) ways.reverse();
+  return ways.find(([shift]) => clear(shift))?.[1] ?? null;
+}
+
+/**
+ * A cooking surface (`stove`, `hob`, `cooktop`) standing under a window (plan-soundness PS2.46):
+ * its footprint overlaps, with positive area, a window's span along its straight host within
+ * {@link LintRuleset.fixtureWallTolMm} of the host's centreline, the band `W_FURNITURE_OVER_WINDOW`
+ * reads ({@link windowBands}, {@link windowCover}), and stands against that host: its side nearest
+ * the host lies on the wall's face ({@link hobWindowCover}, PS2.64), so a hob on a return wall,
+ * clear of the window wall with a corner in the band, is beside the window and not under it. A
+ * long `island` draws a hob plate into itself and is read as one: the span covered is the plate's,
+ * where it is drawn, and the side against the host is the island's ({@link pieceHobCover}); against
+ * a floor-length window the island's outline is also `W_FURNITURE_OVER_WINDOW`'s low unit, a
+ * different span and defect. Its own code, not that rule's second set: a
+ * hob is a low unit and blocks no light, and the defect is a different one. Source: the NKBA
+ * Kitchen Planning Guidelines with Access Standards, guideline 20 (cooking surface safety): "Do
+ * not locate the cooking surface under an operable window", and window treatments above it
+ * should not use flammable materials (read in the NKBA guidelines PDF [V]): a curtain or blind
+ * over the flames, and the reach across the burners to open the window. ArchLang does not model
+ * whether a window opens, so every window is judged; a window whose sill is at or above a door
+ * head (2100 mm) is out of reach and is not, as for the tall unit; one on a curved host files the
+ * `curved-window-host` skip. Every plan is read, a café's kitchen as a dwelling's: the hazard is
+ * the hob's, whoever cooks on it. One warning per hob and window, in source order; no fix (the
+ * author chooses which to move).
+ */
+export const hobUnderWindow: LintRule = {
+  name: "hob-under-window",
+  family: "furniture",
+  layer: "validity",
+  stage: "fixtures",
+  codes: ["W_HOB_UNDER_WINDOW"],
+  check(ctx: LintContext): Diagnostic[] {
+    const hobs = ctx.furniture.filter(cooksOn);
+    if (hobs.length === 0 || ctx.windows.length === 0) return [];
+    const bands = windowBands(ctx.windows, () => ctx.skip("curved-window-host"));
+    const tol = ctx.rules.fixtureWallTolMm;
+    const out: Diagnostic[] = [];
+    for (const f of hobs) {
+      for (const band of bands) {
+        const cover = pieceHobCover(band, f, tol);
+        if (cover === null) continue;
+        const { w } = band;
+        const toStart = cover.hi + w.width / 2;
+        const toEnd = w.width / 2 - cover.lo;
+        const name = hobName(f);
+        out.push({
+          severity: "warning",
+          code: "W_HOB_UNDER_WINDOW",
+          ...ctx.at(f),
+          message: `${subject(f, name, ctx)} stands under ${mm(cover.covered)} mm of a ${mm(w.width)} mm window: a cooking surface under a window puts its curtain or blind over the flames, and the reach to open it across the burners.`,
+          hints: [
+            `${capFirst(pieceRef(f, ctx))} stands under ${mm(cover.covered)} mm of ${w._idAuthored === true ? `window "${w.id}"` : `the ${mm(w.width)} mm window`} on ${wallRef(ctx.ir.walls, w.host!)}: slide it ${mm(Math.min(toStart, toEnd))} mm along the wall past the window's ${toStart <= toEnd ? "start" : "end"} (its end nearer the wall's ${toStart <= toEnd ? "first" : "last"} point) and stand the sink or a worktop under the window, or move the window.`,
+          ],
+        });
+      }
+    }
+    return out;
+  },
+};
+
+/**
+ * A cooking surface (an island's drawn hob plate included, as for {@link hobUnderWindow}) with a
+ * fridge or other tall unit ({@link isTallUnit}) beside it, nearer than
+ * {@link LintRuleset.hobLandingMm} (plan-soundness PS2.11e, the hob-to-fridge gap). Each side of
+ * the hob (the two edges beside its back, its `rotate`, as `clear sides` reads them, ADR 0029 §4)
+ * is a strip the figure deep over the hob's depth; a tall unit whose footprint overlaps it with
+ * positive area stands that near. Source: the NKBA Kitchen Planning Guidelines with Access
+ * Standards, guideline 17 (cook surface landing area): "a minimum of 12" of landing area on one
+ * side of a cooking surface and 15" on the other side" (read in the NKBA guidelines PDF and the
+ * NKBA consumer checklist [V]); a tall unit inside 12 in leaves that side less than the lesser
+ * landing, whichever side it is on. The strip is measured against the walls too, so a fridge
+ * behind a partition is not beside the hob, and rooms do not enter it: an open-plan join has no
+ * wall ({@link hobSideGap}). A wall beside the hob is not judged here (the landing rule
+ * would read it too: card PS2.59). Every plan is read, as for {@link hobUnderWindow}. One warning
+ * per hob, on its nearer short side; no fix (which piece moves, or whether a worktop goes
+ * between, is the author's).
+ */
+export const hobFridgeGap: LintRule = {
+  name: "hob-fridge-gap",
+  family: "furniture",
+  layer: "validity",
+  stage: "fixtures",
+  codes: ["W_HOB_FRIDGE_GAP"],
+  check(ctx: LintContext): Diagnostic[] {
+    const need = ctx.rules.hobLandingMm;
+    if (need === null) return [];
+    const hobs = ctx.furniture.filter(cooksOn);
+    if (hobs.length === 0) return [];
+    const tall = ctx.furniture.filter((f) => isTallUnit(f.category));
+    if (tall.length === 0) return [];
+    const out: Diagnostic[] = [];
+    for (const f of hobs) {
+      const near = hobSideGap(ctx, f, tall, need);
+      if (near === null) continue;
+      const by = near.piece;
+      const d = deficitMm(need, near.gap);
+      const byName = by.label ?? by.category;
+      out.push(
+        cite(ctx.rules, "hobLandingMm", {
+          severity: "warning",
+          code: "W_HOB_FRIDGE_GAP",
+          ...ctx.at(f),
+          message: `${subject(f, hobName(f), ctx)} stands ${d.available} mm from the ${byName} beside it; a cooking surface needs ${d.required} mm of worktop on each side before a tall unit (${d.short} mm short).`,
+          hints: [
+            `${capFirst(pieceRef(f, ctx))} is ${d.available} mm from ${pieceRef(by, ctx)} (the ruleset's \`hobLandingMm\` is ${d.required} mm): move one of them ${d.short} mm further along the run and put a worktop in the gap, or stand the ${byName} at the far end of the run.`,
+          ],
+        }),
+      );
+    }
+    return out;
+  },
+};
+
+/**
+ * A cooking surface without the worktop a cook lands a pan on, either side of it (product roadmap
+ * RM9.6, coverage class CV11). Source: the NKBA Kitchen Planning Guidelines with Access Standards,
+ * guideline 17 (cook surface landing area): "a minimum of 12" of landing area on one side of a
+ * cooking surface and 15" on the other side" [V]: {@link LintRuleset.hobLandingMm} (305 mm) on
+ * one side and {@link LintRuleset.hobLandingLongMm} (381 mm) on the other. Each side's landing is
+ * the run of counters (`counter`, `worktop`) abutting the hob's side face with no gap, each
+ * abutting the one before ({@link hobLandings}); a sink, a fridge, a bar counter, an island or
+ * bare floor lands nothing. The hob warns when the shorter of its two landings is under the first
+ * figure or the longer under the second.
+ *
+ * Split with its neighbours, so one fact is reported once:
+ *  - a hob `W_HOB_FRIDGE_GAP` reports (a tall unit inside the lesser landing on a side) is not
+ *    judged here: that rule names the tall unit to move, and once it moves this rule judges the
+ *    worktop;
+ *  - a hob whose side walls alone leave no room for the pair (a straight wall body inside the
+ *    lesser figure on a side, or inside the greater on both) is the hob's position at the end of
+ *    a run, not a missing worktop, and is not judged here (card PS2.59 measures that case first).
+ *
+ * Only a plan that reads as a dwelling is judged ({@link judgesAsDwelling}, PS2.18): NKBA plans a
+ * home's kitchen, so a café's or an office kitchenette's hob is declared `non-dwelling` instead
+ * (`residential-basic` judges every plan). One warning per hob, at the hob. No machine fix: the
+ * hint quotes the counters that land it where they can stand ({@link pasteLandingCounters}: one
+ * against the hob's wall abutting each short side's run, re-measured with them standing before it
+ * is quoted), and otherwise says what to stand where. Its work is charged to
+ * `ctx.work.hobLandingTests` before it runs: per hob judged, one test per counter on each side;
+ * per quoted fix tried, its two placement checks and the re-measure.
+ */
+export const hobNoLanding: LintRule = {
+  name: "hob-no-landing",
+  family: "furniture",
+  layer: "validity",
+  stage: "fixtures",
+  codes: ["W_HOB_NO_LANDING"],
+  // A quoted defining set that stands a hob with no worktop beside it raises this code: the set
+  // is re-linted against it, and the landed set quoted in its place (`withClearances`).
+  readsFurniture: true,
+  check(ctx: LintContext): Diagnostic[] {
+    const lesser = ctx.rules.hobLandingMm;
+    const greater = ctx.rules.hobLandingLongMm;
+    if (lesser === null && greater === null) return [];
+    // A free-standing cooking surface only, not an island's drawn hob plate (`cooksOn`, which the
+    // two rules above judge): the plate stands on the island's own worktop, drawn at least
+    // `HOB_LANDING_MM` from the island's end with more beyond its far side (`hobEndGap`,
+    // `elements/glyphs-kitchen.ts`), so the island is its landing (PR #1092 round 2).
+    const hobs = ctx.furniture.filter((f) => isCookingSurface(f.category));
+    if (hobs.length === 0) return [];
+    // NKBA's guidelines plan a home's kitchen: an office kitchenette or a café's is not judged.
+    if (!judgesAsDwelling(ctx)) {
+      ctx.skip("non-dwelling");
+      return [];
+    }
+    const tall = lesser === null ? [] : ctx.furniture.filter((f) => isTallUnit(f.category));
+    const counters = ctx.furniture.filter((f) => isLandingCounter(f.category));
+    const one = lesser ?? 0;
+    const other = greater ?? 0;
+    const out: Diagnostic[] = [];
+    for (const f of hobs) {
+      if (lesser !== null && tall.length > 0 && hobSideGap(ctx, f, tall, lesser) !== null) continue;
+      ctx.work.hobLandingTests = (ctx.work.hobLandingTests ?? 0) + 2 * counters.length;
+      const [a, b] = hobLandings(ctx, f, counters, Math.max(one, other));
+      const room = (s: HobLandingSide, need: number): boolean => s.wall === null || s.wall >= need;
+      // The two ways to give the pair: a's side the lesser figure and b's the greater, or the
+      // other way round. Walls alone ruling out both is the end-of-run case (PS2.59).
+      const ways = [
+        { lo: a, hi: b },
+        { lo: b, hi: a },
+      ].filter((w) => room(w.lo, one) && room(w.hi, other));
+      if (ways.length === 0) continue;
+      const [lo, hi] = a.landing <= b.landing ? [a, b] : [b, a];
+      if (lo.landing >= one && hi.landing >= other) continue;
+      // The hint's way: the one that adds the least worktop; on a tie, the shorter side takes the
+      // lesser figure. Its text names each side by the worktop it has, never by a direction, so
+      // it does not depend on which side a turn of the frame lists first.
+      const cost = (w: { lo: HobLandingSide; hi: HobLandingSide }): number =>
+        Math.max(0, one - w.lo.landing) + Math.max(0, other - w.hi.landing);
+      const way = ways.reduce((p, q) => (cost(q) < cost(p) || (cost(q) === cost(p) && q.lo === lo) ? q : p));
+      const has = (s: HobLandingSide): string => deficitMm(0, s.landing).available;
+      const bare = has(a) === "0" && has(b) === "0";
+      const adds = [
+        { side: way.lo, need: one, where: "one side" },
+        { side: way.hi, need: other, where: "the other" },
+      ].flatMap(({ side, need, where }) => {
+        const d = deficitMm(need, side.landing);
+        if (d.short === "0") return [];
+        if (bare) return [`${d.short} mm of counter against ${where}`];
+        return [
+          d.available === "0"
+            ? `${d.short} mm of counter against the side with none`
+            : `${d.short} mm more counter on the side with ${d.available} mm`,
+        ];
+      });
+      // The fix, quoted where it can be: a counter against the hob's wall abutting each short side's
+      // run, the hint's way first, then the other. Kept only when the hob, re-measured with them
+      // standing, lands the pair. Each try is charged before it runs: two placement checks, then
+      // one test per counter on each side.
+      const home = roomOf(f, ctx);
+      let paste: string[] | null = null;
+      for (const w of [way, ...ways.filter((q) => q !== way)]) {
+        if (home === null || paste !== null) break;
+        ctx.work.hobLandingTests = (ctx.work.hobLandingTests ?? 0) + 2 + 2 * (counters.length + 2);
+        const got = pasteLandingCounters(ctx, home, f, [
+          { ...w.lo, need: one },
+          { ...w.hi, need: other },
+        ]);
+        if (got === null) continue;
+        const [p, q] = hobLandings(ctx, f, [...counters, ...got.pieces], Math.max(one, other));
+        if (Math.min(p.landing, q.landing) >= one && Math.max(p.landing, q.landing) >= other) paste = got.stmts;
+      }
+      const lesserMm = lesser === null ? "" : deficitMm(lesser, 0).required;
+      const greaterMm = greater === null ? "" : deficitMm(greater, 0).required;
+      const needs =
+        lesser === null
+          ? `${greaterMm} mm of counter abutting one side`
+          : greater === null
+            ? `${lesserMm} mm of counter abutting each side`
+            : `${lesserMm} mm of counter abutting one side and ${greaterMm} mm the other`;
+      const figures = [
+        ...(lesser === null ? [] : [`\`hobLandingMm\` is ${lesserMm} mm`]),
+        ...(greater === null ? [] : [`\`hobLandingLongMm\` ${greaterMm} mm`]),
+      ].join(" and ");
+      out.push(
+        cite(ctx.rules, lesser !== null && lo.landing < lesser ? "hobLandingMm" : "hobLandingLongMm", {
+          severity: "warning",
+          code: "W_HOB_NO_LANDING",
+          ...ctx.at(f),
+          message: `${subject(f, f.label ?? f.category, ctx)} has ${has(lo)} mm of worktop on one side and ${has(hi)} mm on the other; a cooking surface needs ${needs} to land a pan on.`,
+          hints: [
+            `${capFirst(pieceRef(f, ctx))} lands on ${has(lo)} mm and ${has(hi)} mm of worktop (the ruleset's ${figures}, NKBA guideline 17): ${
+              paste === null
+                ? `stand ${adds.join(" and ")}, each run abutting the hob with no gap (move the hob along its run first where a piece beside it stands in the way)`
+                : `add ${paste.map((q) => `\`${q}\``).join(" and ")}, ${paste.length === 1 ? "which abuts" : "each abutting"} its run with no gap`
+            }. A sink, a fridge or bare floor is not a landing.`,
+          ],
+        }),
+      );
+    }
+    return out;
+  },
+};
+
+/** A piece in a hint: its id when the author wrote one, else its name and the room it is in. */
+function pieceRef(f: RFurniture, ctx: LintContext): string {
+  if (f._idAuthored === true) return `"${f.id}"`;
+  const room = roomOf(f, ctx);
+  return `the ${f.label ?? f.category}${room ? ` in "${ctx.labelOf(room)}"` : ""}`;
+}
