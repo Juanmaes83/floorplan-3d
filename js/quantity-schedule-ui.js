@@ -80,7 +80,7 @@
   }
   clear.onclick=()=>{chosen.clear();only.checked=false;refresh();};
   search.oninput=scope.onchange=only.onchange=refresh;refresh();
-  dialog.showModal();dl.focus();
+  dialog.showModal();scope.focus({preventScroll:true});dialog.scrollTop=0;
  }
  window.FloorPlanQuantityUI={open,schedule};
 })();
