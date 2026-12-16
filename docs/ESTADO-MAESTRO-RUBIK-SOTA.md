@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **16/12/2026 · Situación y pendientes para terminar.** [Dónde estamos y qué falta](#situación-a-16122026-dónde-estamos-y-qué-falta-para-terminar): producto integrado en `master@74169a16`; ArchLang AL-00 a AL-05 hechos en #380 (67 de 86 comprobaciones) y siguiente AL-09; 18 PR abiertas ya contenidas en master por cerrar; hitos A (MVP) a D con lo que falta en cada uno.
+
 > **13/12/2026 · B1 validado en #366 sobre #365.** [Reparto de pared y reglas económicas](qa/visita-obra/README.md#b1-reparto-de-pared). En #366 se comprobó el tramo parcial vertical. Se detectan solapes y se guardan grupos de franjas por cara en la visita. [Zonas horizontales rectangulares y ducha](qa/visita-obra/README.md#b1-zonas-de-suelo) en #366, Preview 2/2 y 49 comprobaciones correctas, una omitida. [Material board y ficha 3D](qa/visita-obra/README.md#b2-material-board-y-selección-3d) en #368. [B2 · referencia por zona](qa/visita-obra/README.md#b2-referencia-por-zona) en revisión. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.
 
 **Versión:** 1.0  
@@ -11,6 +13,105 @@
 **Estado de este documento:** propuesta en rama documental; será autoridad operativa del repositorio cuando se apruebe su incorporación a master. Hasta entonces, es la propuesta consolidada de referencia y no sustituye los contratos técnicos aprobados de cada módulo.
 
 > **REGLA CENTRAL DEL PROYECTO.** PRIMERO recuperar, validar conjuntamente e integrar lo que YA está desarrollado y CERRADO. SEGUNDO terminar, validar e integrar lo que YA está avanzado pero aún tiene defectos o gates abiertos. TERCERO desarrollar lo pendiente que todavía no existe. No comenzar desde cero, no duplicar motores, no introducir errores heredados, no sacrificar las funciones operativas y no ampliar el alcance sin autorización. **Una Preview, una rama o un test aislado NO equivalen a integración.**
+
+## Situación a 16/12/2026: dónde estamos y qué falta para terminar
+
+Fotografía tomada el 16/12/2026 sobre GitHub (`master@74169a16278d45287014cb787bcfa1644cfb5ed1`, último merge #376 del 15/12) y sobre el [Documento Maestro v1.0.30 de #339](https://github.com/Juanmaes83/floorplan-3d/blob/d60e0bf57e492972e1d94b82f16b69963facbff2/docs/ESTADO-MAESTRO-RUBIK-SOTA.md). No sustituye a esas fuentes: las resume para saber en qué punto está el proyecto. No autoriza fusión, activación, despliegue ni gasto. Production no se ha comprobado en este corte.
+
+### 1. Dónde estamos, en una frase
+
+El producto profesional (Home, Diseñar, Analizar, Presupuestar, Reformas, Presentar, Entregar, Blender, 360°, películas) está **integrado en master**. Lo que falta para **terminar** no es construir más pantallas. Falta esto:
+
+1. **Ordenar** las PR abiertas.
+2. **Integrar** las tres líneas de laboratorio que siguen fuera: ArchLang, persistencia F0.2c/F0.3 y auditoría UI-UX.
+3. **Hacer el examen del MVP** sobre un solo SHA.
+4. **Cumplir las condiciones de la primera versión comercial:** persistencia segura, identidad, enlaces, legal y piloto con profesionales.
+
+### 2. Cola SCULPT ArchLang (PR #380, borrador, laboratorio)
+
+ArchLang aporta 86 comprobaciones del plano (Chan Meng, MIT, `9cf98d7a`). Anexo: [`docs/product/sculpt-archlang-2026-12-15.md`](product/sculpt-archlang-2026-12-15.md).
+
+| Corte | Contenido | Estado a 16/12 |
+|---|---|---|
+| AL-00 | Fuente fiel del donante y línea base | **Hecho** (56 archivos, manifiesto verificado) |
+| AL-01 | Contrato común de hallazgos y perfiles | **Hecho** |
+| AL-02 | Puertas y huecos, 14 reglas | **Hecho** |
+| AL-03 | Mobiliario y holguras, 22 reglas | **Hecho** |
+| AL-04 | Estancias y cerramiento, 20 reglas | **Hecho** |
+| AL-05 | Circulación y accesos, 11 reglas | **Hecho** (`24d1e8b4`, CI 125 comprobaciones, 0 fallos) |
+| AL-09 | Perfiles de ArchLang (accesibilidad, Reino Unido, EE. UU. y el resto del donante) con fuente y grado | **Siguiente.** Desbloqueado: dependía de AL-02 a AL-05 |
+| AL-10 | Perfil España estatal (CTE): cada umbral con cita verificada en el BOE | Pendiente; depende de AL-09 |
+| AL-06 | Escaleras, 9 reglas (edificio de dos plantas) | Pendiente |
+| AL-07 | Rótulos, cotas y láminas, 9 reglas | Pendiente; **ID maestro sin decidir** |
+| AL-08 | Orientación al sol, 1 regla con `solar-core` | Pendiente |
+| AL-11 | Comunidades autónomas, un subcorte por comunidad | Pendiente; depende de AL-10 y del orden que fije Juanma |
+| AL-14 | Hechos del plano (adyacencias, superficies, circulación) para el Asistente | Pendiente |
+| AL-12 | Encargo `RubikEncargoV1` | Pendiente; depende de AL-14 y de F0 |
+| AL-13 | Editar una estancia bloqueando las demás | Pendiente; depende de PRE-01 |
+| AL-15 | MCP local y, con autorización de gasto y publicación, remoto | Pendiente; el remoto necesita decisión |
+| AL-16 | Evaluación de reglas y perfiles en CI | Pendiente; puede ir en paralelo |
+
+**Cuenta de las 86 comprobaciones.** Ya están tratadas 67:
+
+- 57 se miden;
+- 5 ya las hacía RUBIK;
+- 5 están sin datos o inactivas porque el contrato no tiene el dato.
+
+Faltan 19: 9 de AL-06, 9 de AL-07 y 1 de AL-08. AL-09 a AL-11 no añaden reglas: sustituyen umbrales de ArchLang sin norma por umbrales con fuente.
+
+**Orden recomendado:** AL-09 → AL-10 → AL-06 → AL-08 → AL-07 → AL-11 → AL-14 → AL-12 → AL-13 → AL-15, con AL-16 en paralelo. Juanma autoriza cada corte. Para **cerrar la cola** hace falta además:
+
+1. el dictamen G7 de Codex sobre #380;
+2. la autorización de Juanma sobre el SHA final;
+3. el merge;
+4. la decisión de activar los avisos para los usuarios.
+
+**Decisiones de Juanma pendientes** (anexo §12):
+- confirmar los IDs (P-03 y los demás);
+- fijar el orden de las comunidades;
+- decidir el MCP remoto (alojamiento, gasto, autenticación);
+- decidir si los umbrales sin fuente de `plan-validation-core.js` pasan a los del perfil España.
+
+### 3. Otras líneas de Claude fuera de master
+
+| PR | Qué es | Qué falta |
+|---|---|---|
+| [#379](https://github.com/Juanmaes83/floorplan-3d/pull/379) | F0.2c/F0.3 sobre master: transacción, copia de emergencia, migración, estados y acciones de guardado | Dictamen G7 de Codex. Recomponer sobre master (70 commits por detrás). Después, 7 días de convivencia real antes de migrar datos reales y autorización de migración aparte |
+| [#378](https://github.com/Juanmaes83/floorplan-3d/pull/378) | Auditoría UI-UX del 14/12, corte 1 (rutas) | Revisión, G7 y autorización; ya está al día con master |
+| [#377](https://github.com/Juanmaes83/floorplan-3d/pull/377) | N5, laboratorio FastNoise Lite | FastNoise ya entró por #367 y #376. Decidir si el laboratorio aporta algo más o se cierra |
+
+### 4. PR abiertas que ya están en master (solo falta cerrarlas)
+
+18 PR tienen su cabeza contenida en master: #356, #357, #360–#366, #368–#375 y #296. Integradas por ascendencia (sobre todo #376). Corresponde a Codex o a Juanma comprobarlo y cerrarlas. Claude no cierra PR ajenas.
+
+### 5. PR antiguas que hay que reconciliar o cerrar
+
+| PR | Situación | Qué decidir |
+|---|---|---|
+| #273, #310 | A0 antigua; A0 ya está integrada (#335) | Cerrar como sustituidas |
+| #274, #276, #277, #278, #279 | Cadena F0.2c/F0.3 original | Sustituida por #379; cerrar cuando #379 avance |
+| #267 | OP-07 muros curvos, laboratorio | Mantener como fuente hasta activar la edición curva en un corte propio |
+| #339 | Documento Maestro v1.0.30 (Codex) | Recomponer sobre master e integrar; incorporar esta sección |
+| #326, #315, #307, #302 | Documentos de cortes anteriores | Cerrar como históricos o absorber en #339 |
+
+### 6. Qué falta para terminar el producto (hitos del Documento Maestro)
+
+| Hito | Significa | Qué falta |
+|---|---|---|
+| **A · Producto consolidado (MVP)** | Todo lo hecho, en un solo SHA, recorrido de principio a fin | Ordenar las PR (§§4–5). Integrar las líneas que se decidan (#380, #378, #379). Elegir SHA y URL del piloto. **Examen de los cinco proyectos**: crear o importar → diseñar → guardar y reabrir → analizar y presupuestar → presentar y entregar → revisar como cliente. Comprobar rutas en escritorio y móvil físico (Blueprint/Despiece, visita de cliente multiplanta). Resolver EX-01 a EX-03 |
+| **B · Primera versión comercial** | Se puede usar con clientes reales | Persistencia segura: F0.2c/F0.3 (#379), 7 días de convivencia y migración autorizada. Identidad y cuotas: K5, K6, GOV-06a, GOV-08 S4/S5. Libro de gasto (K8). Revisión legal y privacidad (GOV-05). Dispositivos físicos (GOV-07). **Piloto con cinco profesionales** (K7, ECO-03). Decisión de precios (ECO-02) |
+| **C · Plataforma avanzada** | Más valor profesional | Resultado visual y cámara persistidos (K11, K12), Studio E4/E5, interoperabilidad contrastada (CAD, IFC multiplanta, R01/F2), bibliotecas licenciadas (OP-05, P-01), servicios de IA autorizados (K16), ArchLang con perfil España y comunidades |
+| **D · Ecosistema premium** | Ampliaciones | Studio E6/E7 (lotes, portal, firma, equipos), 360 y vídeo generativo, reconstrucción desde foto, generación de distribuciones (GEN-01, OP-09), MCP remoto. Cada una con derechos, coste y aceptación propios |
+
+**Cortes K abiertos:** K3 promoción, K5 identidad, K6 cuotas y Blob privado, K7 piloto, K8 ledger, K11 resultado persistido, K12 cámara 2D y luz, K16 servicios IA. Están integrados K1, K2, K4, K9, K10, K13 y K14. K15 (DXF) está integrado, con la validación externa pendiente.
+
+### 7. Siguiente paso recomendado
+
+1. **Codex:** cerrar las 18 PR ya contenidas en master y recomponer #339 con esta sección.
+2. **Codex:** dar el G7 a #379, #378 y #380.
+3. **Juanma:** decidir qué entra en el MVP y fijar SHA y URL del piloto.
+4. **Claude:** AL-09 cuando Juanma lo autorice, sin bloquear lo anterior.
+5. **Todos:** examen de los cinco proyectos sobre el SHA elegido (hito A). Después, el carril de persistencia e identidad (hito B).
 
 ## 0. Cómo utilizar y mantener este documento
 
@@ -338,6 +439,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
+| 16/12/2026 | 1.0 + situación | Sección «Situación a 16/12/2026»: dónde estamos, cola ArchLang (AL-00 a AL-05 hechos; AL-06 a AL-16 pendientes), PR abiertas ya en master, PR por reconciliar e hitos A–D con lo que falta. Claude, rama `claude/vibrant-clarke-woev1u` (#380). | **Documental. Codex la incorpora a #339 al recomponerla.** |
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
 | 30/11/2026 | 1.0.2 | C-01 #324: corrección del bloqueo MP4 de P10 (WebCodecs + `FloorPlanConstructionMp4`), evidencia y batería para WebKit (Claude Code 1). | **C-01 en HOLD hasta el G7 dirigido de Codex en WebKit Windows.** |
 | 30/11/2026 | 1.0.1 | C-01 #324: composición con `a0a6e2a9`, evidencia del vídeo avc3 y estado G0–G8 (Claude Code 1). Rama `claude/integracion-cabecera-entregar`; código = `7cea42dd`. | **C-01 en cierre: pendiente full-regression, G7 Codex y G8 propietario.** |
