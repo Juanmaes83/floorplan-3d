@@ -1,0 +1,28 @@
+# MOD · precisión y navegación
+
+Base #378 cebcc2dbfc8e9b47c1fa644469872cabff0481e9. Rama codex/mod-01-04. Código candidato 228d166e5822532fac0bd641f36d2bab46956be8. PR borrador #381. Juanma conserva la aceptación visual.
+
+## Referencia y diferencias
+
+MOD-00 registró en Chrome autenticado cuatro tramos entre ejes en Modelizer. Las medidas útiles se ensayan aparte. REA CLI 6.8.0 sobre RUBIK local, escenario rea.json con perfil temporal, observó Home → ejemplo → Dibujar muro (ev_7bc2b188b8f07a1370b9a8890846fb0a592335b7a1556322aaa477ad9dcddf2d). Las dos acciones idénticas del hero y pie requieren distinguir la entrada por su descripción accesible. Las demás observaciones proceden de Playwright en Chromium.
+
+| Corte | Antes → candidato | Comprobación y límites |
+|---|---|---|
+|01|Dos puntos por muro → cadena opcional, referencia lateral, ancho, Tab, perpendicular, tramo numérico y oferta de estancia|wall.cjs comprueba interior 4 × 3 m, 120 mm en ambos sentidos, deshacer y rehacer. Pendiente certificar huecos tras reespesor, encuentros oblicuos y presupuesto tras reapertura.|
+|02|Al cambiar de nivel se perdía la selección → memoria de sesión por proyecto, planta y vista sobre el historial existente. Selector móvil junto a pestañas|building.browser cubre tres tamaños. Falta certificar selección múltiple, borradores y fallo de persistencia.|
+|03|Solo agregados → Presupuestar → Ver cantidades → Todas las paredes o tramos de una estancia. La selección se hace por ID de muro. El CSV filtrado respeta el subconjunto|eight.cjs importa ocho muros propios, 32,89 m × 3 m. 8 → 5 → 8, 98,67 m², total intacto. Falta agrupación por partida y puente de asignación de catálogo y acabados con confirmación.|
+|04|Vista completa → Diseñar → Escena 3D → Sección. X horizontal del plano, Y altura, Z profundidad. Invertir cambia el semiespacio visible. El plano solo se aplica al render interactivo|record.cjs compara píxeles de canvas y estado del proyecto. NAV3D detectó interferencia sobre el minimapa, corregida cerrando sección en paseo. Pendiente certificar impactos ocultos, sombras y todos los modelos externos.|
+
+## Reproducción
+
+Con Playwright y Chromium disponibles y CHROME apuntando al ejecutable para las suites del repositorio, servir la raíz local en 127.0.0.1:8147. Usar proyectos sintéticos. Ejecutar desde la raíz.
+
+~~~sh
+rea capture-browser-scenario tools/mod-qa/rea.json --format json
+node tools/mod-qa/wall.cjs
+node tools/mod-qa/eight.cjs
+node tools/mod-qa/record.cjs candidate
+node --test --test-concurrency=2 tests/tracing.test.cjs tests/building.test.cjs tests/quantity-core.test.cjs tests/quantity-schedule.test.cjs tests/quantity-schedule.browser.test.cjs tests/building.browser.test.cjs tests/ent-g7-correcciones.browser.test.cjs tests/project-first.browser.test.cjs tests/nav3d.browser.test.cjs
+~~~
+
+El argumento base del grabador permite medir el mismo inicio con un servidor sobre #378. Salidas locales en output/mod. 1440 × 900 y táctil emulado 390 × 844 y 844 × 390. Las grabaciones documentan el recorrido de escena y cantidades. Los ensayos de muros son independientes. Revisar además en dispositivo físico. No hay migración de esquema. Para revertir, retirar los commits del corte en orden inverso en una rama de prueba. No revertir #378.
