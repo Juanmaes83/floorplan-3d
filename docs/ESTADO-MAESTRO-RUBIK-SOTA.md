@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **16/12/2026 · Auditoría SCULPT de interiorismo.** [Anexo](product/sculpt-interiorismo-roomsketch-2026-12-16.md): RoomSketch, Planner 5D y cinco repositorios. Interesan como ideas, no como código: escritura del agente con vista previa y deshacer (OP-12), propuestas frente al encargo (AL-12), presupuesto desde informe técnico en PDF y WebMCP. Piedras IN-01 a IN-12; cortes IN-0 a IN-D no autorizados.
+
 > **16/12/2026 · Sala limpia SCULPT guardada para medio plazo.** [Anexo](product/sculpt-sala-limpia-cadground-2026-12-16.md): ideas de cadground (GPL-3.0-only, sin copiar código ni datos) para OP-12 (imagen ortográfica del plano, medir, comprobar si encaja, tarjeta para preguntar) y G-04/FOT-02 (escaneos E57 o PLY frente al plano, zonas excluidas). Fichas CG-01 a CG-07; cortes SL-0, SL-A y SL-B no autorizados.
 
 > **16/12/2026 · Situación y pendientes para terminar.** [Dónde estamos y qué falta](#situación-a-16122026-dónde-estamos-y-qué-falta-para-terminar): producto integrado en `master@74169a16`; ArchLang AL-00 a AL-05 hechos en #380 (67 de 86 comprobaciones) y siguiente AL-09; 18 PR abiertas ya contenidas en master por cerrar; hitos A (MVP) a D con lo que falta en cada uno.
@@ -113,6 +115,7 @@ Faltan 19: 9 de AL-06, 9 de AL-07 y 1 de AL-08. AL-09 a AL-11 no añaden reglas:
 2. **Codex:** dar el G7 a #379, #378 y #380.
 3. **Juanma:** decidir qué entra en el MVP y fijar SHA y URL del piloto.
 4. **Claude:** AL-09 cuando Juanma lo autorice, sin bloquear lo anterior.
+   Pendiente de aprobar: la [auditoría de interiorismo](product/sculpt-interiorismo-roomsketch-2026-12-16.md) (IN-0); su corte IN-A va junto a SL-A.
    Guardado para medio plazo: la [sala limpia SCULPT de cadground](product/sculpt-sala-limpia-cadground-2026-12-16.md) (OP-12, G-04 y FOT-02). Primero SL-0 (aprobar las fichas); SL-A y SL-B, después de AL-09 y del hito A salvo otra orden.
 5. **Todos:** examen de los cinco proyectos sobre el SHA elegido (hito A). Después, el carril de persistencia e identidad (hito B).
 
@@ -442,6 +445,7 @@ Cuando un bloque supere un gate, añadir una entrada breve al registro de cambio
 
 | Fecha | Versión | Acción | Estado |
 |---|---|---|---|
+| 16/12/2026 | 1.0 + interiorismo | Anexo SCULPT de auditoría de interiorismo (RoomSketch, Planner 5D y cinco repositorios): doce piedras IN-01 a IN-12, comparación con RUBIK y cortes IN-0 a IN-D. Claude, rama `claude/vibrant-clarke-woev1u` (#380). | **Documental. Sin autorización de implementación.** |
 | 16/12/2026 | 1.0 + sala limpia | Anexo SCULPT de sala limpia adaptada a agentes sobre ideas de cadground (GPL-3.0-only, NO GO para código): fichas CG-01 a CG-07 para OP-12, G-04 y FOT-02, cortes SL-0, SL-A y SL-B. Guardado para medio plazo por orden del propietario. Claude, rama `claude/vibrant-clarke-woev1u` (#380). | **Documental. Sin autorización de implementación.** |
 | 16/12/2026 | 1.0 + situación | Sección «Situación a 16/12/2026»: dónde estamos, cola ArchLang (AL-00 a AL-05 hechos; AL-06 a AL-16 pendientes), PR abiertas ya en master, PR por reconciliar e hitos A–D con lo que falta. Claude, rama `claude/vibrant-clarke-woev1u` (#380). | **Documental. Codex la incorpora a #339 al recomponerla.** |
 | 30/11/2026 | 1.0 | Primera consolidación del estado comprobado y del plan Fase 1 → 2 → 3. Se conserva en rama documental para aceptación. | **Documento preparado, sin cambios de código ni fusiones de producto.** |
