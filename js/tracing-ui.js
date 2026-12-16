@@ -242,11 +242,24 @@
   for(const o of p.openings)if(o.wallId===v.id)o.offsetMm+=shift;
   u.end={...pt};v.start=pt;
  }
+ function snapWall(raw){
+  const tolerance=10/view.s;
+  if(snapEnabled){
+   if(points.length&&chain.length>=2&&Math.hypot(raw.x-chain[0].a.x,raw.y-chain[0].a.y)<tolerance)return {...chain[0].a};
+   const nearest=project.walls.filter(w=>w.status!=='demolished').map(w=>T.segmentPoint(raw,w.start,w.end)).sort((a,b)=>a.distance-b.distance)[0];
+   if(nearest?.distance<tolerance&&nearest.t>0&&nearest.t<1&&!project.walls.some(w=>[w.start,w.end].some(v=>Math.hypot(raw.x-v.x,raw.y-v.y)<tolerance)))return nearest.point;
+  }
+  return T.snap(raw,points.at(-1),project.walls,snapEnabled,tolerance);
+ }
  function wallPoint(q){
   if(!points.length){chain=[];points=[q];return;}
+  if(chain.some(k=>!project.walls.some(w=>w.id===k.id))){chain=[];points=[q];return;}
   const s=segment(q),continuous=$('#modChain')?.checked,near=a=>Math.hypot(a.x-s.b.x,a.y-s.b.y)<1;
   const closing=continuous&&chain.length>=2&&near(chain[0].a);
   if(chain.some(k=>near(k.a))&&!closing)throw Error(word('Cierre ambiguo','Ambiguous closure','闭合不明确'));
+  const turn=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  if(chain.slice(0,-1).some(k=>turn(k.a,k.b,s.a)*turn(k.a,k.b,s.b)<-1&&turn(s.a,s.b,k.a)*turn(s.a,s.b,k.b)<-1))
+   throw Error(word('El trazado se cruza','Path crosses itself','路径相交'));
   const polygon=chain.map(k=>k.a).concat(s.a);
   const makeRoom=closing&&confirm(word('¿Crear estancia dentro de estos muros?','Create room inside these walls?','在墙内创建房间？'));
   apply(p=>{
@@ -272,7 +285,7 @@
    $('#gTrace').append(line);
   }catch{}
  }
- svg.addEventListener('pointermove',e=>{if(mode==='wall'&&points.length)preview(lastPointer=T.snap(toMM(e),points[0],project.walls,snapEnabled,10/view.s));});
+ svg.addEventListener('pointermove',e=>{if(mode==='wall'&&points.length)preview(lastPointer=snapWall(toMM(e)));});
  document.addEventListener('keydown',e=>{if(mode==='wall'&&points.length&&e.key==='Tab'&&!e.shiftKey&&!e.target.closest('#paletteWallBanner')&&$('#modLength')?.offsetWidth){e.preventDefault();$('#modLength').focus();}});
  window.mountWallTools=(host,tx)=>{
   const form=document.createElement('form');form.id='wallPrecision';
@@ -281,7 +294,7 @@
   const target=()=>{const a=Number($('#modAngle').value)*Math.PI/180,d=1000*Number($('#modLength').value);return {x:points[0].x+d*Math.cos(a),y:points[0].y-d*Math.sin(a)};};
   form.oninput=()=>{if(points.length)preview($('#modLength').value?target():lastPointer);};
   form.onsubmit=e=>{e.preventDefault();if(!points.length)return status(tx('Marca el inicio','Pick start','选择起点'));try{wallPoint(target());drawPoints();$('#modLength').select();}catch(err){report(err);}};
-  $('#modUndo').onclick=()=>{const prev=chain.at(-1);undo();if(prev&&!project.walls.some(w=>w.id===prev.id)){chain.pop();points=[prev.a];drawPoints();}};
+  $('#modUndo').onclick=()=>{const prev=points.length&&chain.at(-1);undo();if(prev&&!project.walls.some(w=>w.id===prev.id)){chain.pop();points=[prev.a];drawPoints();}};
  };
  let tapping=null;
  // Capture only intentional drawing taps. Dragging in a trace mode never creates geometry.
@@ -289,7 +302,7 @@
  svg.addEventListener('pointermove',e=>{if(!tapping)return;if(Math.hypot(e.clientX-tapping.x,e.clientY-tapping.y)>10)tapping.cancel=true;e.stopImmediatePropagation();},true);
  svg.addEventListener('pointerup',e=>{if(!tapping||tapping.id!==e.pointerId)return;const tap=tapping;tapping=null;e.stopImmediatePropagation();if(tap.cancel)return;try{const world=toMM(e);
    if(['calibrate','verify'].includes(mode)){const im=image();if(!im?.placement)throw Error('Importa y selecciona una imagen primero.');points.push(T.worldToImage(im,world));if(points.length===2){distanceMode=mode;$('#traceKnown').value='';$('#traceDistanceError').textContent='';$('#tracePoints').textContent=points.map(p=>`(${p.x.toFixed(2)}, ${p.y.toFixed(2)}) px originales`).join(' → ');traceOpenTap={t:performance.now(),x:lastTap.x,y:lastTap.y};$('#traceDistance').showModal();$('#traceKnown').focus();}drawPoints();}
-   else if(mode==='wall'||mode==='room'){if(mode==='room'&&points.length>=200)throw Error('Máximo 200 vértices por estancia.');const q=T.snap(world,points.at(-1),project.walls,snapEnabled,10/view.s);if(mode==='wall')wallPoint(q);else points.push(q);drawPoints();}
+   else if(mode==='wall'||mode==='room'){if(mode==='room'&&points.length>=200)throw Error('Máximo 200 vértices por estancia.');const q=mode==='wall'?snapWall(world):T.snap(world,points.at(-1),project.walls,snapEnabled,10/view.s);if(mode==='wall')wallPoint(q);else points.push(q);drawPoints();}
    else if(mode==='door'||mode==='window'){const closest=project.walls.filter(w=>w.status!=='demolished').map(w=>({w,d:T.segmentPoint(world,w.start,w.end).distance})).sort((a,b)=>a.d-b.d)[0];if(!closest||closest.d>Math.max(closest.w.thicknessMm/2,16/view.s))throw Error('Toca cerca del muro que debe contener el hueco.');const before=project;apply(p=>{const o=T.opening(p,closest.w.id,world,mode);FloorPlanOpenings.assertGuard(before,p,o.id);});status('Hueco creado. Con «Seleccionar» puedes tocarlo en el plano y editarlo.');}
    else if(mode==='edit'){const opened=project.openings.map(o=>{const w=project.walls.find(w=>w.id===o.wallId),L=T.segmentPoint(world,w.start,w.end).t*T_SEG_LENGTH(w);return {o,w,L,d:T.segmentPoint(world,w.start,w.end).distance};}).find(x=>x.L>=x.o.offsetMm&&x.L<=x.o.offsetMm+x.o.widthMm&&x.d<=Math.max(x.w.thicknessMm/2,12/view.s));if(opened)locate(opened.o.id);else{const nearest=project.walls.map(w=>({w,d:T.segmentPoint(world,w.start,w.end).distance})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<=Math.max(nearest.w.thicknessMm/2,12/view.s))locate(nearest.w.id);else{const hit=e.target.closest('[data-room]');if(hit)locate(hit.dataset.room);else toast('No hay geometría en este punto.');}}}
   }catch(e){if(mode!=='wall')points=[];drawPoints();report(e);}},true);
