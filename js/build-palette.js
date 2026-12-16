@@ -149,7 +149,7 @@
  function showWallBanner(){
   if(!wallBanner){wallBanner=el('div',{id:'paletteWallBanner',class:'opening-pick-banner',role:'region','aria-label':tx('Dibujar muro','Draw wall','绘制墙体')},$('#stage'));
    const copy=el('div',{class:'opening-pick-copy'},wallBanner);el('strong',{id:'paletteWallBannerTitle'},copy);el('span',{id:'paletteWallBannerText'},copy);
-   const done=el('button',{type:'button',class:'btn',id:'paletteWallDone'},wallBanner);done.onclick=()=>{FloorPlanTraceUI.cancel();hideWallBanner();};}
+   window.mountWallTools(wallBanner,tx);const done=el('button',{type:'button',class:'btn',id:'paletteWallDone'},wallBanner);done.onclick=()=>{FloorPlanTraceUI.cancel();hideWallBanner();};}
   bannerText();wallBanner.hidden=false;$('#paletteWallDone')?.focus({preventScroll:true});
   clearInterval(wallTimer);wallTimer=setInterval(()=>{if(FloorPlanTraceUI.mode?.()!=='wall')hideWallBanner();},250);
  }

@@ -216,16 +216,83 @@
  let snapEnabled=true,newImage=true,newProjectName='Plano desde imagen';
  const traceOpen={};   // open/closed groups of the «Plano propio» panel during the session
  $('#traceBtn').onclick=()=>{shown=true;render();drawer('panel',true);};
+
+ let chain=[],lastPointer;
+ const word=(a,b,c)=>LANG==='en'?b:LANG==='zh'?c:a;
+ function segment(q){
+  const a=points[0],side=Number($('#modSide')?.value||0),width=Number($('#modWidth')?.value||project.defaults.wallThicknessMm);
+  if(!Number.isFinite(width)||width<20||width>1500)throw Error(word('Espesor 20–1500 mm','Thickness 20–1500 mm','厚度 20–1500 mm'));
+  let x=q.x-a.x,y=q.y-a.y;
+  if($('#modSquare')?.checked){if(Math.abs(x)>Math.abs(y))y=0;else x=0;}
+  const d=Math.hypot(x,y);
+  if(!Number.isFinite(d)||d<1)throw Error(word('Longitud inválida','Invalid length','长度无效'));
+  const b={x:a.x+x,y:a.y+y},offset=p=>({x:p.x+y/d*side*width/2,y:p.y-x/d*side*width/2});
+  return {a,b,start:offset(a),end:offset(b),width};
+ }
+ function join(u,v,p){
+  const x=u.end.x-u.start.x,y=u.end.y-u.start.y,X=v.end.x-v.start.x,Y=v.end.y-v.start.y,D=x*Y-y*X;
+  if(Math.abs(D)<1e-6){
+   if(x*X+y*Y<=0||Math.hypot(u.end.x-v.start.x,u.end.y-v.start.y)>1)throw Error(word('Encuentro ambiguo','Ambiguous junction','连接不明确'));
+   return;
+  }
+  const t=((v.start.x-u.start.x)*Y-(v.start.y-u.start.y)*X)/D;
+  const pt={x:u.start.x+t*x,y:u.start.y+t*y};
+  if(t<=0||(v.end.x-pt.x)*X+(v.end.y-pt.y)*Y<=0)throw Error(word('Revisa la esquina','Check corner','检查转角'));
+  const shift=((v.start.x-pt.x)*X+(v.start.y-pt.y)*Y)/Math.hypot(X,Y);
+  for(const o of p.openings)if(o.wallId===v.id)o.offsetMm+=shift;
+  u.end={...pt};v.start=pt;
+ }
+ function wallPoint(q){
+  if(!points.length){chain=[];points=[q];return;}
+  const s=segment(q),continuous=$('#modChain')?.checked,near=a=>Math.hypot(a.x-s.b.x,a.y-s.b.y)<1;
+  const closing=continuous&&chain.length>=2&&near(chain[0].a);
+  if(chain.some(k=>near(k.a))&&!closing)throw Error(word('Cierre ambiguo','Ambiguous closure','闭合不明确'));
+  const polygon=chain.map(k=>k.a).concat(s.a);
+  const makeRoom=closing&&confirm(word('¿Crear estancia dentro de estos muros?','Create room inside these walls?','在墙内创建房间？'));
+  apply(p=>{
+   const w=T.wall(p,s.start,s.end);w.thicknessMm=s.width;s.id=w.id;
+   const lookup=k=>p.walls.find(v=>v.id===k.id);
+   if(chain.length)join(lookup(chain.at(-1)),w,p);
+   if(closing)join(w,lookup(chain[0]),p);
+   if(makeRoom){
+    const walls=[...chain,s].map(lookup);
+    const sign=Math.sign(polygon.reduce((n,a,i)=>{const b=polygon[(i+1)%polygon.length];return n+a.x*b.y-b.x*a.y;},0));
+    const edges=walls.map(w=>{const x=w.end.x-w.start.x,y=w.end.y-w.start.y,k=sign*w.thicknessMm/2/Math.hypot(x,y),move=a=>({x:a.x-y*k,y:a.y+x*k});return {start:move(w.start),end:move(w.end)};});
+    edges.forEach((v,i)=>join(edges.at(i-1),v,p));
+    const poly=edges.map(e=>e.start);
+    if(!p.rooms.some(r=>r.polygon.length===poly.length&&poly.every(a=>r.polygon.some(b=>Math.hypot(a.x-b.x,a.y-b.y)<1))))T.room(p,poly,word('Estancia','Room','房间'));
+   }
+  });
+  if(continuous&&!closing){chain.push(s);points=[s.b];}else{points=[];chain=[];}
+ }
+ function preview(q){
+  $('#modPreview')?.remove();if(mode!=='wall'||!points.length)return;
+  try{const s=segment(q),line=document.createElementNS(svg.namespaceURI,'line');
+   for(const [k,v] of Object.entries({id:'modPreview',x1:s.start.x,y1:s.start.y,x2:s.end.x,y2:s.end.y,stroke:'#783B4B','stroke-width':s.width,opacity:.55,'pointer-events':'none'}))line.setAttribute(k,v);
+   $('#gTrace').append(line);
+  }catch{}
+ }
+ svg.addEventListener('pointermove',e=>{if(mode==='wall'&&points.length)preview(lastPointer=T.snap(toMM(e),points[0],project.walls,snapEnabled,10/view.s));});
+ document.addEventListener('keydown',e=>{if(mode==='wall'&&points.length&&e.key==='Tab'&&!e.shiftKey&&!e.target.closest('#paletteWallBanner')&&$('#modLength')?.offsetWidth){e.preventDefault();$('#modLength').focus();}});
+ window.mountWallTools=(host,tx)=>{
+  const form=document.createElement('form');form.id='wallPrecision';
+  form.innerHTML='<select id="modSide"><option value="0">'+tx('Eje','Axis','轴线')+'</option><option value="1">'+tx('Izquierda','Left','左')+'</option><option value="-1">'+tx('Derecha','Right','右')+'</option></select><label><input id="modChain" type="checkbox">'+tx('Continuo','Chain','连续')+'</label><label><input id="modSquare" type="checkbox">90°</label><label>'+tx('Espesor','Width','厚度')+' <input id="modWidth" type="number" min="20" max="1500" value="'+project.defaults.wallThicknessMm+'"> mm</label><label>'+tx('Largo','Length','长度')+' <input required id="modLength" type="number" step="any" min=".001"> m</label><label><input id="modAngle" type="number" step="any" value="0">°</label><button class="btn primary">+ '+tx('Tramo','Segment','线段')+'</button><button type="button" class="btn" id="modUndo">↶ '+tx('Deshacer','Undo','撤销')+'</button>';
+  host.append(form);
+  const target=()=>{const a=Number($('#modAngle').value)*Math.PI/180,d=1000*Number($('#modLength').value);return {x:points[0].x+d*Math.cos(a),y:points[0].y-d*Math.sin(a)};};
+  form.oninput=()=>{if(points.length)preview($('#modLength').value?target():lastPointer);};
+  form.onsubmit=e=>{e.preventDefault();if(!points.length)return status(tx('Marca el inicio','Pick start','选择起点'));try{wallPoint(target());drawPoints();$('#modLength').select();}catch(err){report(err);}};
+  $('#modUndo').onclick=()=>{const prev=chain.at(-1);undo();if(prev&&!project.walls.some(w=>w.id===prev.id)){chain.pop();points=[prev.a];drawPoints();}};
+ };
  let tapping=null;
  // Capture only intentional drawing taps. Dragging in a trace mode never creates geometry.
  svg.addEventListener('pointerdown',e=>{if(mode==='navigate')return;if(e.button!==0)return;closeDrawers();if(tapping){tapping.cancel=true;e.stopImmediatePropagation();return;}tapping={id:e.pointerId,x:e.clientX,y:e.clientY,cancel:false};svg.setPointerCapture(e.pointerId);e.stopImmediatePropagation();},true);
  svg.addEventListener('pointermove',e=>{if(!tapping)return;if(Math.hypot(e.clientX-tapping.x,e.clientY-tapping.y)>10)tapping.cancel=true;e.stopImmediatePropagation();},true);
  svg.addEventListener('pointerup',e=>{if(!tapping||tapping.id!==e.pointerId)return;const tap=tapping;tapping=null;e.stopImmediatePropagation();if(tap.cancel)return;try{const world=toMM(e);
    if(['calibrate','verify'].includes(mode)){const im=image();if(!im?.placement)throw Error('Importa y selecciona una imagen primero.');points.push(T.worldToImage(im,world));if(points.length===2){distanceMode=mode;$('#traceKnown').value='';$('#traceDistanceError').textContent='';$('#tracePoints').textContent=points.map(p=>`(${p.x.toFixed(2)}, ${p.y.toFixed(2)}) px originales`).join(' → ');traceOpenTap={t:performance.now(),x:lastTap.x,y:lastTap.y};$('#traceDistance').showModal();$('#traceKnown').focus();}drawPoints();}
-   else if(mode==='wall'||mode==='room'){if(mode==='room'&&points.length>=200)throw Error('Máximo 200 vértices por estancia.');const q=T.snap(world,points.at(-1),project.walls,snapEnabled,10/view.s);points.push(q);if(mode==='wall'&&points.length===2){const [a,b]=points;apply(p=>T.wall(p,a,b));points=[];status('Muro guardado. Toca otros dos extremos o elige Navegar.');}drawPoints();}
+   else if(mode==='wall'||mode==='room'){if(mode==='room'&&points.length>=200)throw Error('Máximo 200 vértices por estancia.');const q=T.snap(world,points.at(-1),project.walls,snapEnabled,10/view.s);if(mode==='wall')wallPoint(q);else points.push(q);drawPoints();}
    else if(mode==='door'||mode==='window'){const closest=project.walls.filter(w=>w.status!=='demolished').map(w=>({w,d:T.segmentPoint(world,w.start,w.end).distance})).sort((a,b)=>a.d-b.d)[0];if(!closest||closest.d>Math.max(closest.w.thicknessMm/2,16/view.s))throw Error('Toca cerca del muro que debe contener el hueco.');const before=project;apply(p=>{const o=T.opening(p,closest.w.id,world,mode);FloorPlanOpenings.assertGuard(before,p,o.id);});status('Hueco creado. Con «Seleccionar» puedes tocarlo en el plano y editarlo.');}
    else if(mode==='edit'){const opened=project.openings.map(o=>{const w=project.walls.find(w=>w.id===o.wallId),L=T.segmentPoint(world,w.start,w.end).t*T_SEG_LENGTH(w);return {o,w,L,d:T.segmentPoint(world,w.start,w.end).distance};}).find(x=>x.L>=x.o.offsetMm&&x.L<=x.o.offsetMm+x.o.widthMm&&x.d<=Math.max(x.w.thicknessMm/2,12/view.s));if(opened)locate(opened.o.id);else{const nearest=project.walls.map(w=>({w,d:T.segmentPoint(world,w.start,w.end).distance})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<=Math.max(nearest.w.thicknessMm/2,12/view.s))locate(nearest.w.id);else{const hit=e.target.closest('[data-room]');if(hit)locate(hit.dataset.room);else toast('No hay geometría en este punto.');}}}
-  }catch(e){points=[];drawPoints();report(e);}},true);
+  }catch(e){if(mode!=='wall')points=[];drawPoints();report(e);}},true);
  const T_SEG_LENGTH=w=>Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y);
  svg.addEventListener('pointercancel',()=>{tapping=null;},true);
  $('#traceDistanceCancel').onclick=()=>{points=[];drawPoints();$('#traceDistance').close();};$('#traceDistance').addEventListener('cancel',()=>{points=[];drawPoints();});
