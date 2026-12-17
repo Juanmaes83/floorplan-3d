@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const b=await chromium.launch();
  try{
  const p=await b.newPage({locale:'es-ES'});p.setDefaultTimeout(9000);
- await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
+ await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
  const fixture=await p.evaluate(()=>{
  const x=structuredClone(project),opening=x.openings.find(o=>o.widthMm<1500);
  x.objects=[];x.rooms=[];x.openings=[opening];opening.offsetMm=1000;

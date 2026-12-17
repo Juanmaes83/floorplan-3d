@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
 try{const p=await b.newPage({locale:"es-ES",viewport:{width:1440,height:900}});p.setDefaultTimeout(20000);
-await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeHeroPrimary');
+await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeHeroPrimary');
 await p.click('[data-view="3d"]');await p.waitForFunction(()=>FloorPlanApp.viewMode==='3d');
 const canvas=p.locator('#view3d canvas').first(),box=await canvas.boundingBox(),sel=()=>p.evaluate(()=>ui.sel),pose=()=>p.evaluate(()=>JSON.stringify(View3D.rememberOrbit()));
 const orig=await pose();let pos,id;

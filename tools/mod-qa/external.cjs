@@ -5,7 +5,7 @@ const data=require('../../docs/contracts/examples/floorplan-project-v1.example.j
  try{
  const p=await b.newPage({locale:'es-ES'});p.setDefaultTimeout(12000);
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
+ await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
  await p.waitForFunction(()=>window.FloorPlanAssetUI?.entries?.length);
  data.objects=[data.objects[1]];delete data.objects[0].assetRef;
  data.objects[0].roomId=data.rooms[0].id;delete data.sourceImages;data.scale={confidence:'estimated',method:'template'};

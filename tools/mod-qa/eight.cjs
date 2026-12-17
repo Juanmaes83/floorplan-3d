@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  try{
   for(const [width,height] of [[1440,900],[390,844],[844,390]]){
   const p=await b.newPage({locale:'es-ES',viewport:{width,height},hasTouch:width<1000,isMobile:width<1000});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
-  await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
+  await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
   const fixture=await p.evaluate(()=>{
    const x=structuredClone(project);x.rooms=[];x.objects=[];x.openings=[];x.name='MOD ocho muros';
    x.walls=Array.from({length:8},(_,i)=>({id:'wal_mod_'+i,start:{x:0,y:i*1500},end:{x:i===7?4890:4000,y:i*1500},heightMm:3000,thicknessMm:120,status:'new',structure:'unknown',source:{method:'manual',review:'unreviewed'}}));

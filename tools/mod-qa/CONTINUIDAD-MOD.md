@@ -27,3 +27,13 @@ MOD-07 guarda nombre y espesor de las capas en extensions.x-rubik-wall-layers co
 MOD-08 muestra advertencia de IFC de varias plantas y exporta la planta desde el informe. Al reimportar un IFC de 2700 mm a través de DXF se detectó una altura de 2800 mm. El informe emite comentarios DXF 999 con la altura de arranque bajo la comprobación de integridad existente. Si cambia el archivo se ignora el dato. El exportador general conserva el contrato anterior byte a byte. El formato no representa un modelo BIM completo. El importador actual toma una planta del IFC y las curvas del DXF se segmentan.
 
 Comprobaciones: node --test tests/g02-dxf.test.cjs tests/op07-s6-dxf.test.cjs tests/plan-intake.test.cjs tests/mod-wall-layers.test.cjs (22/22). tools/mod-qa/inspect.cjs importa DXF e IFC en los tres tamaños, guarda capas y recarga, descarga y vuelve a leer cada DXF. Compara extremos, espesor, altura, asociación del hueco al muro por índice, posición, ancho, tipo y polígonos de estancia. Los identificadores se regeneran. No acredita móvil físico ni aceptación de Preview.
+
+## Verificación integrada del 17 de diciembre sobre e74ab7f
+
+Base #381 7e8b827, historial #382 c24ac07 y laboratorio #383 f107812 integrados localmente en e74ab7f. Sustituye los estados anteriores de estos ensayos. Los PR siguen en revisión.
+
+- En Chromium local pasaron history y shared en tres tamaños. Las partidas compartidas se cuentan una vez y permiten localizar todas las habitaciones afectadas. El texto se ajusta en móvil.
+- En el primer servidor fallaron inspect y levels durante el arranque. Con servidor local concurrente, cola 128 y MOD_URL apuntando a la misma compilación en 8188, terminaron con código 0 levels, inspect, eight, geometry, wall, pick, external y record. Se conservan los primeros errores. Grabación de cortes en anchos 1440, 390 y 844. REA completó ejemplo, diseño, asistente, Preguntar y cierre.
+- El asistente horizontal mantiene las acciones táctiles accesibles a 844 × 390. En el simulador Nuance se espera la respuesta de la llamada concreta. El timeout móvil original de CI no se reprodujo localmente.
+- Regresión conjunta anterior a integrar c24ac07 sobre f107812 con 118 pruebas superadas. No equivale al conjunto completo de Actions.
+- Pendientes de aceptación final la CI de cada SHA, Vercel y móvil físico. Alcance limitado a los casos ensayados de catálogo y fidelidad visual. No se acreditan despiece y precios 3D por capa ni intercambio IFC completo multiplanta.

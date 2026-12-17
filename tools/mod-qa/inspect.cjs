@@ -10,7 +10,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  try{
  const p=await ctx.newPage();p.setDefaultTimeout(5000);
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
- await p.goto('http://127.0.0.1:8168/');await p.click('#welcomeExample');
+ await p.goto(process.env.MOD_URL||'http://127.0.0.1:8168/');await p.click('#welcomeExample');
  const thickness=await p.evaluate(()=>{const w=project.walls[0];select({kind:'wall',id:w.id});RubikAssistantUI.open();return w.thicknessMm;});
  const dialog=p.locator('.mod-inspector');
  if(width===844)assert.ok(await p.locator('#modWallContext').evaluate(n=>{

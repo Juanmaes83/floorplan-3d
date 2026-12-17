@@ -6,7 +6,7 @@ const {building}=require('../../tests/fixtures/building-fixture.cjs').build();
  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
  const p=await b.newPage({viewport:{width,height},locale:'es-ES',hasTouch:width<1000});
  p.setDefaultTimeout(7500);p.on('pageerror',e=>console.log(e.message));
- await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
+ await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
  await p.setInputFiles('#fileIn',{name:'edificio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(building))});
  await p.waitForFunction(()=>library.activeLevelId()?.includes('fixture'));
  const state=await p.evaluate(()=>{
