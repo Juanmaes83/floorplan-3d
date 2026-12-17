@@ -9,6 +9,21 @@
   if(!validParts(parts,thickness)||!Number.isFinite(net)||net<0)return null;
   return parts.map(({name,mm})=>({name:name.trim(),mm,netM2:net,estimatedM3:net*mm/1000}));
  }
+ // Miter offsets vary linearly across each valid facet. Integrate at the layer midpoint.
+ function layerVolumes(project,wall,parts,net){
+  const base=takeoff(parts,wall.thicknessMm,net);
+  if(!base||!wall.curve)return base;
+  const openings=project.openings.filter(o=>o.wallId===wall.id);
+  const a=window.FloorPlanWallGeometry.faceAreas(wall,openings,window.FloorPlanCore.WALL_PATH);
+  if(a.status!=='ok')return null;
+  let depth=0;
+  return base.map(row=>{
+   const t=(depth+row.mm/2)/wall.thicknessMm;
+   depth+=row.mm;
+   const netM2=((1-t)*a.left.netMm2+t*a.right.netMm2)/1e6;
+   return {...row,netM2,estimatedM3:netM2*row.mm/1000};
+  });
+ }
  function revised(project,wallId,parts){
   const wall=project.walls.find(w=>w.id===wallId);
   if(!wall||!validParts(parts,wall.thicknessMm))return null;
@@ -103,9 +118,9 @@
      add.disabled=parts.length>=64;
      status.textContent=valid?tx('Espesor completo','Thickness matched','厚度匹配'):tx('Por ajustar','Remaining','差值')+' '+(Number.isFinite(delta)?Number(delta.toFixed(3)):'—')+' mm';
      estimate.replaceChildren();
-     const amounts=takeoff(parts,wall.thicknessMm,q.faceNetAreaM2);
+     const amounts=layerVolumes(app.project,wall,parts,q.faceNetAreaM2);
      if(amounts){
-      el('small',tx('Volumen orientativo por capa · cara neta × espesor, sin ajustar encuentros ni radios.','Estimated layer volumes · net face × thickness, excluding joint and radius corrections.','估算体积，未校正接缝和曲率。'),estimate);
+      el('small',tx('Volumen orientativo por capa · área neta a mitad de capa × espesor, sin ajustar encuentros.','Estimated layer volumes · net mid-layer area × thickness, excluding joint corrections.','估算体积，未校正接缝。'),estimate);
       for(const row of amounts)el('div',row.name+' · '+row.estimatedM3.toLocaleString(undefined,{maximumSignificantDigits:5})+' m³',estimate);
      }
      bar.replaceChildren();
@@ -148,7 +163,7 @@
      if(saved?.ok)dialog.close();
      else status.textContent=tx('No se guardó. Comprueba el proyecto y vuelve a abrir el muro.','Not saved. Check project and reopen the wall.','未保存，请重新打开墙体。');
     };
-    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),estimates:takeoff(data(),wall.thicknessMm,q.faceNetAreaM2)}));
+    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),estimates:layerVolumes(app.project,wall,data(),q.faceNetAreaM2)}));
     const exportBtn=dialog.lastChild;
     rows.oninput=update;update();
    };
@@ -195,5 +210,5 @@
    };
   }
  }
- window.RubikModInspector={record,mount,revised,profile,takeoff};
+ window.RubikModInspector={record,mount,revised,profile,takeoff,layerVolumes};
 })();

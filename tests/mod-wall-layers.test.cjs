@@ -43,3 +43,28 @@ test('MOD-07 · net takeoff excludes invalid thickness and unknown quantities',(
  assert.equal(takeoff(layers,119,8),null);
  for(const q of [null,NaN,-1,Infinity])assert.equal(takeoff(layers,120,q),null);
 });
+
+test('MOD-07 · curved layer volumes follow radii and conserve net volume with a sloped opening',()=>{
+ const {project,wall}=F.curved(F.base(),{heightEndMm:2400});
+ const parts=['A','B'].map(name=>({name,mm:wall.thicknessMm/2}));
+ const net=Q.wall(project,wall.id).quantities.faceNetAreaM2;
+ const [a,b]=sandbox.window.RubikModInspector.layerVolumes(project,wall,parts,net);
+ assert.ok(Math.abs(a.netM2-b.netM2)>0.001);
+ assert.ok(Math.abs(a.estimatedM3+b.estimatedM3-net*wall.thicknessMm/1000)<1e-6);
+});
+
+test('MOD-07 · volumes match independent polygon areas for a constant height curved wall',()=>{
+ const {project,wall}=F.curved(F.base());
+ project.openings=[];
+ delete wall.heightEndMm;
+ const parts=[{name:'A',mm:20},{name:'B',mm:wall.thicknessMm-20}];
+ const I=sandbox.window.RubikModInspector;
+ const volumes=I.layerVolumes(project,wall,parts,Q.wall(project,wall.id).quantities.faceNetAreaM2);
+ I.profile(wall,parts).forEach((poly,i)=>{
+  const area=Math.abs(poly.reduce((v,p,j)=>{
+   const q=poly[(j+1)%poly.length];
+   return v+p.x*q.y-q.x*p.y;
+  },0))/2;
+  assert.ok(Math.abs(volumes[i].estimatedM3-area*wall.heightMm/1e9)<1e-7);
+ });
+});

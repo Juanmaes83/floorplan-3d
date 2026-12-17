@@ -57,3 +57,6 @@ Pruebas de inspect y eight en cinco tamaños. Se preservan dos IDs originales y 
 ### Fase 3 · Tarifas de pavimento
 El presupuesto admite precios verificados de pavimentos por m² en cada partida de suelo. Se exige confirmación y revisión de la partida completa, incluida la mano de obra. No implica pedido ni oferta. Sigue pendiente la trazabilidad hasta oferta y proveedor para todas las familias.
 Playwright floor-price.cjs con MOD_TABLET=0 y 1. Antes faltaba el selector. Después se comprueban filtro por familia, cancelación, aplicación a una sola partida y persistencia tras recargar en cinco tamaños emulados.
+
+### Fase 4 · Volumen por radio
+El inspector y su JSON usan la superficie neta a mitad de cada capa del muro curvo facetado. Contraste independiente por área de polígonos × altura y conservación del volumen en muro con pendiente y hueco. Seis pruebas de mod-wall-layers y cinco perfiles de inspect.cjs en Chromium. El navegador cubre la regresión del inspector e intercambio básico. Los radios se validaron en laboratorio con Node. Quedan encuentros, sólidos 3D y costes. No cambia la activación de curvas.
