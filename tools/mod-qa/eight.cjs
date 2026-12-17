@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
  const b=await chromium.launch();
  try{
-  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+  for(const [width,height] of require('./viewports.cjs')){
   const p=await b.newPage({locale:'es-ES',viewport:{width,height},hasTouch:width<1000,isMobile:width<1000});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
   await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
   const fixture=await p.evaluate(()=>{

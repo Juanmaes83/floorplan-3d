@@ -37,3 +37,7 @@ Base #381 7e8b827, historial #382 c24ac07 y laboratorio #383 f107812 integrados 
 - El asistente horizontal mantiene las acciones táctiles accesibles a 844 × 390. En el simulador Nuance se espera la respuesta de la llamada concreta. El timeout móvil original de CI no se reprodujo localmente.
 - Regresión conjunta anterior a integrar c24ac07 sobre f107812 con 118 pruebas superadas. No equivale al conjunto completo de Actions.
 - Pendientes de aceptación final la CI de cada SHA, Vercel y móvil físico. Alcance limitado a los casos ensayados de catálogo y fidelidad visual. No se acreditan despiece y precios 3D por capa ni intercambio IFC completo multiplanta.
+
+## Tabletas táctiles · rama de integración #383 desde 760ce05
+
+MOD_TABLET=1 añade una ejecución independiente de 768 × 1024 y 960 × 600. MOD_URL apunta al servidor de la rama. En levels se bloqueó un cambio al fallar la persistencia, se aisló la otra planta y se restauraron tres muros. En eight se comprobó el filtro 8 → 5 → 8 y la tarifa de catálogo. En record tablet se inspeccionaron los tres planos y sus inversas en ambos tamaños, el CSV y el selector de 14 opciones. La barra de herramientas aún ocupa espacio en horizontal. history y history --shared pasaron como línea base de comparación. Emulación Chromium. El recorrido de trazado con ratón sigue siendo de escritorio.

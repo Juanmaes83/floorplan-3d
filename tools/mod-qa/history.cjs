@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 (async()=>{
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
- for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+ for(const [width,height] of require('./viewports.cjs')){
  const shared=process.argv.includes('--shared');
  const dir=(shared?'output/shared/':'output/mod5/')+width,size={width,height};
  fs.mkdirSync(dir,{recursive:true});

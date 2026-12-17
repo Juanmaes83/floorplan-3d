@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright'),fs=require('fs');
 (async()=>{const b=await chromium.launch({args:['--enable-unsafe-swiftshader']});
-for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+for(const [width,height] of require('./viewports.cjs')){
 const dir='output/mod/'+process.argv[2]+width;fs.mkdirSync(dir,{recursive:true});
 const size={width,height},c=await b.newContext({viewport:size,hasTouch:width<1000,isMobile:width<1000,recordVideo:{dir,size},locale:'es-ES'}),p=await c.newPage();p.setDefaultTimeout(25000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 const log=[];for(const e of ['pageerror','requestfailed','console'])p.on(e,a=>log.push(a.text?.()||a.url?.()||String(a)));

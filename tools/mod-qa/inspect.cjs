@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{
  const b=await chromium.launch();
  try{
- for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+ for(const [width,height] of require('./viewports.cjs')){
  const size={width,height},dir='output/roundtrip/'+width;
  fs.mkdirSync(dir,{recursive:true});
  const ctx=await b.newContext({viewport:size,hasTouch:width<1000,isMobile:width<1000,locale:'es-ES',recordVideo:{dir,size}});
