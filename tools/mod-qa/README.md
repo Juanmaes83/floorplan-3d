@@ -33,3 +33,13 @@ El argumento base del grabador permite medir el mismo inicio con un servidor sob
 - En la visita de cliente a 844 × 390 el selector XYZ interfería con Empezar aquí. El control se limita al editor y los campos plegados dejan de ocupar la zona táctil. Ver nav3d-empezar-aqui.browser.test.cjs.
 - wall.cjs incluye ida y vuelta a la escena antes de completar la cadena. eight.cjs verifica filtrado por partida (197,34 m² para pintura y 98,67 m² para tabique) y el ID del quinto muro al abrir acabados. Los accesos a catálogo y presupuesto usan los flujos existentes sin insertar partidas automáticamente.
 - Las grabaciones originales de 6d25751 son antecedentes. No acreditan la validación visual de estas correcciones ni las pruebas en dispositivos físicos.
+
+## LOOP · 17 diciembre, segunda pasada sobre 421e96d
+
+Ejecutar desde la raíz con servidor en 127.0.0.1:8147 y Playwright en NODE_PATH. Alcance comprobado en Chromium:
+
+- MOD-01 geometry.cjs comprueba en el núcleo una T oblicua, cambio de espesor 120 a 240 mm, 15 m² menos 0,62 m² de hueco. Reimportación y recarga conservan la geometría y el presupuesto. No reproduce el arrastre manual de cada encuentro.
+- MOD-02 levels.cjs simula fallo de guardado y comprueba tres muros seleccionados, aislamiento y recuperación por planta a 1440, 390 y 844. La selección es de sesión.
+- MOD-03 eight.cjs comprueba acceso confirmado al catálogo, foco de la partida partition-new y regreso a los acabados del muro correcto. No asigna precios ni compra productos.
+- MOD-04 record.cjs shadow generó 18 nuevas vistas. Se desactiva la sombra dinámica solo durante el render seccionado. pick.cjs exige la cámara original tras el corte. external.cjs carga el GLB SOLVINDEN y compara los dos sentidos de cada eje. Es una muestra, no certifica el universo de GLB.
+- No se ha certificado hardware móvil, despliegue ni asignación comercial completa.

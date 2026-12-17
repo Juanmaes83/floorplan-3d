@@ -10,6 +10,6 @@ assert.ok(id);console.log('selected',id);
 await p.click('#modelCut summary');await p.selectOption('#modelCut select','Y');await p.press('#modelCut input','End');await p.waitForTimeout(600);
 await p.mouse.click(pos.x,pos.y);console.log('after clipping',await sel());assert.notDeepEqual(await sel(),id);
 await p.click('#stopCut');await p.waitForTimeout(450);await p.mouse.click(pos.x,pos.y);assert.deepEqual(await sel(),id);
-console.log('restored',await sel(),'camera identical',orig===await pose());
+assert.equal(await pose(),orig);console.log('restored',await sel(),'camera identical',orig===await pose());
 }finally{await b.close()}})()
 
