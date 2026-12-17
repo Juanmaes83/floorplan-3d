@@ -66,3 +66,7 @@ En laboratorio local se importa la muestra v2 con puerta, ventana, curvatura y p
 
 ### Fase 2 · Descargas A/B/C
 abc-output.cjs reproduce dos vistas previas tras dos aperturas simultáneas. Se descarta el resultado anterior y se vincula la descarga a la imagen y nombre de esa apertura. Cinco perfiles Chromium verifican A, B, C y regreso a A con 20 descargas idénticas a sus previsualizaciones. Esto no acredita vídeo, HTML ni PDF de revisiones históricas.
+
+### Fase 3 · Solicitud por partida y control de vigencia
+Presupuesto → Precio de catálogo permite descargar un TXT local con proveedor escrito por el profesional, catálogo, revisión, referencia y cantidad previa a merma para pavimento, pintura o tabique compatible. Requiere precio revisado y coincidencia única por etiqueta, importe y fecha. No exporta precios internos ni envía pedidos. El proveedor es texto libre. No acredita relación comercial ni sustituye un registro de ofertas recibidas.
+En floor-price.cjs pasan cinco perfiles con tarifa sintética, bloqueo antes de revisar, rechazo al cambiar revisión y conservación de datos. En 390 px se detectó solapamiento con subtotal y se corrigió la distribución. Se comprueba intersección en cinco perfiles. Regresión eight.cjs 5/5. REA registra acceso al asistente, Playwright cubre la solicitud. Pendiente identificación estructurada de proveedor, consolidación sin duplicados y contraste con ofertas reales.

@@ -170,3 +170,10 @@
 /* Keep the complete reference board visible after decoding, including landscape. */
 #palettePreview{max-height:68dvh;object-fit:contain;box-sizing:border-box}
 #palettePreview:focus-visible{outline:2px solid #783B4B;outline-offset:2px}
+
+#budgetDialog .mod-rate {min-width:0;overflow-wrap:anywhere}
+#budgetDialog .mod-rate[open] {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#budgetDialog .mod-rate :is(input,select,button) {min-width:0;max-width:100%;width:100%;white-space:normal;box-sizing:border-box}
+@media(max-width:700px){
+ #budgetDialog .budget-table td:has(.mod-rate){grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
+}

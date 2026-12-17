@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
  const b=await chromium.launch();
  try{
   for(const [width,height] of require('./viewports.cjs')){
-  const p=await b.newPage({recordVideo:{dir:'output/floor-rates'},locale:'es-ES',viewport:{width,height},hasTouch:width<1000,isMobile:width<1000});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
+  const p=await b.newPage({recordVideo:{dir:'output/floor-rates'},locale:'es-ES',viewport:{width,height},hasTouch:width<1000,isMobile:width<1000});p.setDefaultTimeout(15000);p.on('pageerror',console.error);
   await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
   let accept=true;p.on('dialog',d=>accept?d.accept():d.dismiss());
   await p.evaluate(products=>{
@@ -33,6 +33,41 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.waitForFunction(()=>window.FloorPlanBudgetUI && project.rooms.length);
   await p.evaluate(()=>FloorPlanBudgetUI.open());
   assert.deepEqual((await saved()).find(i=>i.id===id),line);
+  await rate.locator('summary').click();
+  await rate.locator('select').waitFor();
+  assert.equal(await rate.locator('.mod-enquiry').count(),0);
+  await row.locator('[data-field=review]').check();
+  await rate.locator('summary').click();
+  const draft=rate.locator('.mod-enquiry');
+  await draft.waitFor();
+  assert.ok(await draft.isDisabled());
+  await rate.locator('input').fill('Proveedor QA');
+  await draft.scrollIntoViewIfNeeded();
+  await p.screenshot({path:'output/floor-rates/draft-'+width+'.png'});
+  assert.ok(await p.locator('#budgetDialog').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+  assert.ok(await rate.evaluate(n=>{
+   const other=n.closest('td').nextElementSibling.getBoundingClientRect();
+   return [...n.querySelectorAll('input,button,select')].every(el=>{
+    const r=el.getBoundingClientRect();
+    return r.right<=other.left||r.bottom<=other.top||r.left>=other.right||r.top>=other.bottom;
+   });
+  }));
+  const [file]=await Promise.all([p.waitForEvent('download'),draft.click()]);
+  const body=require('fs').readFileSync(await file.path(),'utf8');
+  assert.ok(body.includes('Proveedor QA')&&body.includes('QA-FLOOR')&&body.includes(line.quantity.value+' m²'));
+  assert.ok(!body.includes('Tarifa sintética')&&!body.includes('€'));
+  assert.match(body,/estimado/);
+  const before=await saved();
+  await p.evaluate(()=>{
+   const original=RubikCatalogUI.activeCatalogs;
+   RubikCatalogUI.activeCatalogs=()=>original().map(c=>({...c,revision:'changed'}));
+  });
+  const downloads=[];
+  p.on('download',d=>downloads.push(d));
+  await draft.click();
+  await p.locator('#budgetStatus').filter({hasText:'Reabre la partida'}).waitFor({state:'attached'});
+  assert.deepEqual(await saved(),before);
+  assert.equal(downloads.length,0);
   await p.context().close();
   console.log(width,'PASS');
  }
