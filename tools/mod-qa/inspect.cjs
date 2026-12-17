@@ -21,8 +21,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await dialog.getByText('Añadir capa').click();
  const save=dialog.getByText('Guardar en proyecto');assert.ok(await save.isDisabled());
  await dialog.locator('input').nth(1).fill(String(thickness-10));
- await dialog.locator('input').nth(2).fill('Acabado');
- await dialog.locator('input').nth(3).fill('10');
+ await dialog.locator('input').nth(3).fill('Acabado');
+ await dialog.locator('input').nth(4).fill('10');
+ await dialog.locator('input').nth(2).fill('125');
  assert.equal(await dialog.locator('.mod-takeoff div').count(),2);
  const cells=dialog.locator('canvas[aria-label="Despiece 3D con huecos"]');
  await cells.screenshot({path:dir+'/cells.png'});
@@ -33,7 +34,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.waitForFunction(()=>window.FloorPlanApp.project.extensions?.['x-rubik-wall-layers']?.records.length);
  await p.reload();await p.waitForFunction(()=>window.FloorPlanApp?.project?.extensions?.['x-rubik-wall-layers']?.records.length);
  await p.evaluate(()=>{select({kind:'wall',id:project.walls.find(w=>w.id===project.openings.find(o=>o.kind==='window').wallId).id});RubikAssistantUI.open();});
- await p.click('#modWallContext');assert.equal(await dialog.locator('input').count(),4);
+ await p.click('#modWallContext');assert.equal(await dialog.locator('input').count(),6);assert.equal(await dialog.locator('input').nth(2).inputValue(),'125');
  await dialog.getByText('Cerrar').click();
  const marked=await p.evaluate(()=>{
   const ids=RubikViews.wallSelection();ids.clear();

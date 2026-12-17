@@ -84,3 +84,16 @@ test('MOD-07 · straight door and two layers leave a clear opening and exact sol
  p.openings[0].widthMm=5000;
  assert.equal(sandbox.window.RubikModInspector.cells(p,w,layers).length,0);
 });
+
+test('MOD-07 · cross joint counted once, layer rates and door clearances',()=>{
+ const {cells,jointTakeoff}=sandbox.window.RubikModInspector;
+ const a={id:'a',start:{x:0,y:0},end:{x:4000,y:0},thicknessMm:200,heightMm:3000};
+ const b={...a,id:'b',start:{x:2000,y:-2000},end:{x:2000,y:2000}};
+ const p={walls:[a,b],openings:[]},parts=[{name:'A',mm:100,eurM3:100},{name:'B',mm:100}];
+ const take=w=>jointTakeoff(p,w,parts,cells(p,w,parts)).layers;
+ assert.equal(take(a)[0].netEUR,120);
+ assert.equal(take(b)[0].netEUR,114);
+ assert.equal(take(b)[1].netEUR,null);
+ p.openings.push({wallId:'a',kind:'door',offsetMm:1500,widthMm:1000,sillHeightMm:0,heightMm:2000});
+ assert.equal(take(b)[0].netEUR,118);
+});

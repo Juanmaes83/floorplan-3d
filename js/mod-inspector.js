@@ -3,7 +3,7 @@
  const imports=new Map();
  const field='x-rubik-wall-layers';
  function validParts(parts,mm){
-  return Array.isArray(parts)&&parts.length>0&&parts.length<=64&&parts.every(p=>typeof p?.name==='string'&&p.name.trim()&&p.name.length<=80&&Number.isFinite(p.mm)&&p.mm>=0.001)&&Math.abs(parts.reduce((sum,p)=>sum+p.mm,0)-mm)<1e-6;
+  return Array.isArray(parts)&&parts.length>0&&parts.length<=64&&parts.every(p=>typeof p?.name==='string'&&p.name.trim()&&p.name.length<=80&&Number.isFinite(p.mm)&&p.mm>=0.001&&(p.eurM3===undefined||(Number.isFinite(p.eurM3)&&p.eurM3>=0&&p.eurM3<=1e9)))&&Math.abs(parts.reduce((sum,p)=>sum+p.mm,0)-mm)<1e-6;
  }
  function takeoff(parts,thickness,net){
   if(!validParts(parts,thickness)||!Number.isFinite(net)||net<0)return null;
@@ -30,7 +30,7 @@
   const previous=project.extensions?.[field];
   if(previous!==undefined&&(previous?.version!==1||!Array.isArray(previous.records)))return null;
   const records=(previous?.records||[]).filter(r=>r?.wallId!==wallId&&project.walls.some(w=>w.id===r?.wallId));
-  records.push({wallId,thicknessMm:wall.thicknessMm,layers:parts.map(({name,mm})=>({name:name.trim(),mm}))});
+  records.push({wallId,thicknessMm:wall.thicknessMm,layers:parts.map(({name,mm,eurM3})=>({name:name.trim(),mm,...(eurM3===undefined?{}:{eurM3})}))});
   return {...project,extensions:{...project.extensions,[field]:{version:1,records}}};
  }
  function profile(wall,parts){
@@ -62,6 +62,61 @@
    }
   }
   return out;
+ }
+ // Partition the union by wall order. Each earlier solid owns its overlap once.
+ function jointTakeoff(project,wall,parts,blocks){
+  const area=p=>p.reduce((sum,a,i)=>{const b=p[(i+1)%p.length];return sum+a[0]*b[1]-a[1]*b[0]},0)/2;
+  const prism=b=>{
+   const p=b.vertices.slice(0,4).map(v=>v.slice(0,2));
+   if(area(p)<0)p.reverse();
+   return {p,z:b.vertices[0][2],h:b.vertices[4][2],layer:b.layer};
+  };
+  const level=w=>w.heightEndMm===undefined||w.heightEndMm===w.heightMm;
+  if(!level(wall)||wall.status==='demolished'||!blocks.length)return null;
+  let pieces=blocks.map(prism);
+  function split(poly,a,b){
+   const side=v=>(b[0]-a[0])*(v[1]-a[1])-(b[1]-a[1])*(v[0]-a[0]);
+   const inside=[],outside=[];
+   for(let i=0;i<poly.length;i++){
+    const u=poly[i],v=poly[(i+1)%poly.length],x=side(u),y=side(v);
+    (x>=0?inside:outside).push(u);
+    if((x>=0)!==(y>=0)){
+     const t=x/(x-y),pt=[u[0]+t*(v[0]-u[0]),u[1]+t*(v[1]-u[1])];
+     inside.push(pt);outside.push(pt);
+    }
+   }
+   return [inside,outside];
+  }
+  function subtract(a,b){
+   if(b.h<=a.z||b.z>=a.h||[0,1].some(k=>Math.max(...a.p.map(v=>v[k]))<=Math.min(...b.p.map(v=>v[k]))||Math.min(...a.p.map(v=>v[k]))>=Math.max(...b.p.map(v=>v[k]))))return [a];
+   let p=a.p;
+   const result=[];
+   for(let i=0;i<b.p.length;i++){
+    const [inside,outside]=split(p,b.p[i],b.p[(i+1)%b.p.length]);
+    if(area(inside)<1e-6)return [a];
+    if(area(outside)>1e-6)result.push({...a,p:outside});
+    p=inside;
+   }
+   if(a.z<b.z)result.push({...a,p,h:b.z});
+   if(b.h<a.h)result.push({...a,p,z:b.h});
+   return result;
+  }
+  for(const w of project.walls){
+   if(w.id===wall.id)break;
+   if(w.status==='demolished')continue;
+   if(!level(w))return null;
+   const cuts=cells(project,w,[{name:'core',mm:w.thicknessMm}]);
+   if(!cuts.length)return null;
+   for(const cut of cuts){
+    const box=prism(cut);
+    pieces=pieces.flatMap(piece=>subtract(piece,box));
+    if(pieces.length>10000)return null;
+   }
+  }
+  const layers=parts.map(part=>({...part,volumeM3:0}));
+  for(const cell of pieces)layers[cell.layer].volumeM3+=area(cell.p)*(cell.h-cell.z)/1e9;
+  for(const layer of layers)layer.netEUR=layer.eurM3===undefined?null:Math.round(layer.eurM3*layer.volumeM3*100)/100;
+  return {pieces,layers};
  }
  function drawCells(canvas,blocks,bar,reverse){
   const ctx=canvas.getContext('2d');ctx.resetTransform();ctx.clearRect(0,0,840,380);
@@ -157,11 +212,11 @@
     const preview=el('canvas',undefined,dialog);preview.width=840;preview.height=380;preview.style.width='100%';
     preview.setAttribute('aria-label',tx('Despiece 3D con huecos','3D cells with openings','三维墙体分层'));
     const flip=btn(tx('Ver cara opuesta','Opposite face','查看反面'),dialog);
-    let reverse=false,blocks=[];
+    let reverse=false,blocks=[],joint=null;
     flip.onclick=()=>{reverse=!reverse;drawCells(preview,blocks,bar,reverse)};
     const estimate=el('div',undefined,dialog,'mod-takeoff');
     const add=btn(tx('Añadir capa','Add layer','添加图层'),dialog);
-    const data=()=>[...rows.children].map(r=>({name:r.children[0].value.trim(),mm:r.children[1].valueAsNumber}));
+    const data=()=>[...rows.children].map(r=>({name:r.children[0].value.trim(),mm:r.children[1].valueAsNumber,...(r.children[3].value||r.children[3].validity.badInput?{eurM3:r.children[3].valueAsNumber}:{})}));
     function update(){
      const parts=data(),delta=wall.thicknessMm-parts.reduce((n,r)=>n+r.mm,0);
      const valid=validParts(parts,wall.thicknessMm);
@@ -193,18 +248,26 @@
       });
      }
      blocks=valid?cells(app.project,wall,parts):[];
+     joint=valid?jointTakeoff(app.project,wall,parts,blocks):null;
+     if(joint){
+      estimate.replaceChildren();
+      el('small',tx('Encuentros asignados al primer muro del plano. Coste neto orientativo, sin merma ni impuestos.','Earlier walls own overlaps. Estimated net cost before waste and taxes.','交接部分仅归首墙，估价不含损耗和税。'),estimate);
+      for(const row of joint.layers)el('div',row.name+' · '+row.volumeM3.toFixed(5)+' m³ · '+(row.netEUR===null?'—':row.netEUR.toFixed(2)+' €'),estimate);
+     }
      preview.hidden=flip.hidden=!blocks.length;
      drawCells(preview,blocks,bar,reverse);
      save.disabled=!valid;exportBtn.disabled=!valid;
     }
-    function row(name,mm){
+    function row(name,mm,eurM3){
      const line=el('div',undefined,rows,'mod-layer');
      const label=el('input',undefined,line);label.value=name;label.maxLength=80;label.setAttribute('aria-label',tx('Capa','Layer','图层'));
      const width=el('input',undefined,line);width.type='number';width.step='any';width.min='0.001';width.value=mm;width.setAttribute('aria-label','mm');
      const remove=btn('×',line);remove.setAttribute('aria-label',tx('Eliminar capa','Remove layer','删除图层'));
+     const rate=el('input',undefined,line);rate.type='number';rate.min='0';rate.max='1000000000';rate.step='any';rate.placeholder='€/m³';rate.setAttribute('aria-label',tx('Precio neto por m³','Net rate per m³','每立方米单价'));
+     rate.style.gridColumn='1/-1';rate.value=eurM3??'';
      remove.onclick=()=>{if(rows.children.length>1)line.remove();update();};
     }
-    for(const part of existing||[{name:tx('Núcleo','Core','芯层'),mm:wall.thicknessMm}])row(part.name,part.mm);
+    for(const part of existing||[{name:tx('Núcleo','Core','芯层'),mm:wall.thicknessMm}])row(part.name,part.mm,part.eurM3);
     add.onclick=()=>{row('',0);update();rows.lastChild.firstChild.focus();};
     const save=btn(tx('Guardar en proyecto','Save to project','保存到项目'),dialog,'btn primary');
     save.onclick=()=>{
@@ -216,7 +279,7 @@
      if(saved?.ok)dialog.close();
      else status.textContent=tx('No se guardó. Comprueba el proyecto y vuelve a abrir el muro.','Not saved. Check project and reopen the wall.','未保存，请重新打开墙体。');
     };
-    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),cellsMmZUp:blocks,estimates:layerVolumes(app.project,wall,data(),q.faceNetAreaM2)}));
+    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),cellsMmZUp:blocks,joint,estimates:layerVolumes(app.project,wall,data(),q.faceNetAreaM2)}));
     const exportBtn=dialog.lastChild;
     rows.oninput=update;update();
    };
@@ -263,5 +326,5 @@
    };
   }
  }
- window.RubikModInspector={record,mount,revised,profile,takeoff,layerVolumes,cells};
+ window.RubikModInspector={record,mount,revised,profile,takeoff,layerVolumes,cells,jointTakeoff};
 })();
