@@ -70,6 +70,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.ok(data.report.walls>0);console.log(width,file,data.report.walls);
  const [cad]=await Promise.all([p.waitForEvent('download'),dialog.getByText('Exportar planta actual en DXF').click()]);
  const text=fs.readFileSync(await cad.path(),'utf8');
+ if(process.argv.includes('--real-ifc'))fs.writeFileSync('output/bim/'+width+'-'+file+'.dxf',text);
  const imported=await dxfFromText(text,{parse:v=>new DxfParser().parseSync(v)});
  const signature=x=>[x.walls.map(w=>[w.start,w.end,w.thicknessMm,w.heightMm]),x.openings.map(o=>[x.walls.findIndex(w=>w.id===o.wallId),o.offsetMm,o.widthMm,o.kind]),x.rooms.map(r=>r.polygon)];
  assert.deepEqual(signature(imported.project),signature(await p.evaluate(()=>FloorPlanApp.project)));
@@ -79,7 +80,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await dialog.getByText('Cerrar').click();await dialog.waitFor({state:'detached'});await p.evaluate(()=>RubikAssistantUI.close());
  }
  // Duplicate the parsed fixture at a second elevation; keep real file import and adoption.
- const before=await p.evaluate(()=>{
+ const real=process.argv.includes('--real-ifc');
+ const before=await p.evaluate(real=>{
+  if(real)return JSON.stringify(FloorPlanApp.project);
   const extract=FloorPlanIntake.ifcExtract;
   FloorPlanIntake.ifcExtract=(...args)=>{
    const m=extract(...args);
@@ -87,8 +90,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
    return m;
   };
   return JSON.stringify(FloorPlanApp.project);
- });
- const upload=()=>p.setInputFiles('#uploadIn','tests/fixtures/intake/vivienda.ifc');
+ },real);
+ const upload=()=>p.setInputFiles('#uploadIn',real?'output/bim/two.ifc':'tests/fixtures/intake/vivienda.ifc');
  await upload();await p.waitForSelector('#ifcElevation');
  const chooser=p.locator('dialog:has(#ifcElevation)');
  await chooser.getByText('Cancelar',{exact:true}).click();
@@ -101,8 +104,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.waitForFunction(prior=>JSON.stringify(FloorPlanApp.project)!==prior,before);
  await p.evaluate(()=>RubikAssistantUI.open());
  await p.click('#modImportReport');
+
  await dialog.getByText(/Cota estimada importada · 3 m/).waitFor();
  assert.equal(await p.evaluate(()=>FloorPlanApp.project.walls.length),5);
+ if(real)assert.equal(await p.evaluate(()=>FloorPlanApp.project.openings.length),0);
  assert.deepEqual(errors,[]);console.log('PASS',width);
  }finally{await ctx.close();}
  }

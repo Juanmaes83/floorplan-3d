@@ -254,7 +254,7 @@
     for(const [label,value] of [[tx('Muros','Walls','墙'),r.walls],[tx('Estancias','Rooms','房间'),r.rooms],[tx('Puertas','Doors','门'),r.openings?.door],[tx('Ventanas','Windows','窗'),r.openings?.window],[tx('Pasos','Passages','通道'),r.openings?.opening],[tx('Sin ubicar','Unplaced','未定位'),r.unplaced??r.skippedOpenings],[tx('Unidades','Units','单位'),r.units]]){
      if(value!=null)el('p',label+' · '+value,d);
     }
-    if(r.storeys>1)el('strong',tx('Cota estimada importada','Imported estimated elevation','导入标高')+' · '+r.baseMm/1000+' m',d);
+    if(r.storeys>1)el('strong',tx('Cota estimada importada','Imported estimated elevation','导入标高')+' · '+(r.baseMm/1000).toLocaleString(document.documentElement.lang||'es',{maximumFractionDigits:6,useGrouping:false})+' m',d);
     if(r.assumedUnits||r.editedRubik||r.unplaced||r.skippedOpenings)el('strong',tx('Revisa unidades, capas y elementos sin ubicar.','Check units, layers and unplaced elements.','检查单位、图层和未定位构件。'),d);
     el('small',tx('DXF 2D con altura inicial para RUBIK. Las curvas se dividen en tramos.','2D DXF with start heights for RUBIK. Curves are segmented.','二维 DXF 包含起始高度，曲线会分段。'),d);
     const cad=btn(tx('Exportar planta actual en DXF','Export current plan to DXF','导出当前楼层 DXF'),d);
