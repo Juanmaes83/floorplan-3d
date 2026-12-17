@@ -286,11 +286,18 @@
   }catch{}
  }
  svg.addEventListener('pointermove',e=>{if(mode==='wall'&&points.length)preview(lastPointer=snapWall(toMM(e)));});
- document.addEventListener('keydown',e=>{if(mode==='wall'&&points.length&&e.key==='Tab'&&!e.shiftKey&&!e.target.closest('#paletteWallBanner')&&$('#modLength')?.offsetWidth){e.preventDefault();$('#modLength').focus();}});
+ document.addEventListener('keydown',e=>{if(mode==='wall'&&points.length&&e.key==='Tab'&&!e.shiftKey&&!e.target.closest('#paletteWallBanner')&&$('#paletteWallBanner')?.offsetWidth){e.preventDefault();if($('#wallPrecision').hidden)$('#modPrecisionToggle').click();$('#modLength').focus();}});
  window.mountWallTools=(host,tx)=>{
   const form=document.createElement('form');form.id='wallPrecision';
   form.innerHTML='<select id="modSide"><option value="0">'+tx('Eje','Axis','轴线')+'</option><option value="1">'+tx('Izquierda','Left','左')+'</option><option value="-1">'+tx('Derecha','Right','右')+'</option></select><label><input id="modChain" type="checkbox">'+tx('Continuo','Chain','连续')+'</label><label><input id="modSquare" type="checkbox">90°</label><label>'+tx('Espesor','Width','厚度')+' <input id="modWidth" type="number" min="20" max="1500" value="'+project.defaults.wallThicknessMm+'"> mm</label><label>'+tx('Largo','Length','长度')+' <input required id="modLength" type="number" step="any" min=".001"> m</label><label><input id="modAngle" type="number" step="any" value="0">°</label><button class="btn primary">+ '+tx('Tramo','Segment','线段')+'</button><button type="button" class="btn" id="modUndo">↶ '+tx('Deshacer','Undo','撤销')+'</button>';
-  host.append(form);
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.id='modPrecisionToggle';toggle.className='btn';
+  toggle.setAttribute('aria-controls',form.id);
+  toggle.textContent=tx('Precisión','Precision','精确绘制');
+  const expand=open=>{form.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+  toggle.onclick=()=>expand(form.hidden);
+  expand(!matchMedia('(max-width:900px), (max-height:500px)').matches);
+  host.append(toggle,form);
   const target=()=>{const a=Number($('#modAngle').value)*Math.PI/180,d=1000*Number($('#modLength').value);return {x:points[0].x+d*Math.cos(a),y:points[0].y-d*Math.sin(a)};};
   form.oninput=()=>{if(points.length)preview($('#modLength').value?target():lastPointer);};
   form.onsubmit=e=>{e.preventDefault();if(!points.length)return status(tx('Marca el inicio','Pick start','选择起点'));try{wallPoint(target());drawPoints();$('#modLength').select();}catch(err){report(err);}};
