@@ -79,7 +79,8 @@
  dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  function open(){returnFocus=document.activeElement;pendingImport=null;window.RubikExpedienteBudget?.close?.();state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();}
  function catalogRate(it,cell){
-  if(!['paint','partition-new'].includes(it.id)||it.quantity.unit!=='m2'||state.catalogError||identityUnsafe())return;
+  const floor=it.id.startsWith('floor:');
+  if((!floor&&!['paint','partition-new'].includes(it.id))||it.quantity.unit!=='m2'||state.catalogError||identityUnsafe())return;
   const title=tx('Precio de catálogo','Catalogue rate','目录价格');
   const box=el('details',undefined,cell,'mod-rate');
   el('summary',title,box);
@@ -88,11 +89,11 @@
    while(box.children.length>1)box.lastChild.remove();
    const studio=window.RubikCatalogUI?.studioId;
    const rates=()=>window.RubikCatalogUI.activeCatalogs().flatMap(c=>c.products.map(p=>({p,catalog:c.catalogId,revision:c.revision})))
-    .filter(({p:{commercial:a,family}})=>family==='revestimientos'&&a.unit===it.quantity.unit&&a.currency===state.budget.currency&&a.netUnitPrice>0&&a.verifiedAt&&a.priceSource);
+    .filter(({p:{commercial:a,family}})=>family===(floor?'pavimentos':'revestimientos')&&a.unit===it.quantity.unit&&a.currency===state.budget.currency&&a.netUnitPrice>0&&a.verifiedAt&&a.priceSource);
    let rows;
    try{rows=rates();}catch{rows=[];}
    if(!rows.length){
-    el('small',tx('Sin tarifas de revestimientos en €/m². Añade una ficha con precio, fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² wall covering rate to My catalogues.','请在目录添加有来源和日期的每平方米欧元价格。'),box);
+    el('small',floor?tx('Añade una tarifa de pavimentos en €/m² con fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² flooring rate to My catalogues.','请在目录添加有来源和日期的地板价格。'):tx('Sin tarifas de revestimientos en €/m². Añade una ficha con precio, fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² wall covering rate to My catalogues.','请在目录添加有来源和日期的每平方米欧元价格。'),box);
     return;
    }
    el('small',tx('Comprueba que la tarifa cubre la partida completa, incluida la mano de obra.','Check that the rate covers the full item including labour.','请确认单价包含全部项目及人工。'),box);
