@@ -25,6 +25,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   if(!entry)throw Error('Missing BRIMNES');
   FloorPlanApp.applyOwnFurniture(project=>{project.objects[0]=FloorPlanAssets.associate(project.objects[0],entry);return {ok:true,project};});
  });
+ if(process.argv.includes('--surfaces'))await p.evaluate(()=>{
+  FloorPlanApp.applyOwnFurniture(project=>{
+   const lib=FloorPlanSurfaces;
+   project=lib.apply(project,lib.entries.find(e=>e.family==='wood'),{kind:'floor',id:project.rooms.at(-1).id});
+   project=lib.apply(project,lib.entries.find(e=>e.family==='wall'),{kind:'wall',id:project.walls[0].id});
+   return {ok:true,project};
+  });
+ });
  const firstMaterial=await p.evaluate(()=>FloorPlanApp.project.rooms[0].floorMaterialId);
  const price=()=>p.evaluate(firstMaterial=>{
   const {budget}=FloorPlanBudgetUI.current(),B=FloorPlanBudget;
@@ -68,6 +76,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await button('3D · Misma cámara').click();
  await cmp.locator('.rev-pair canvas').nth(1).waitFor();
  assert.ok(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.length===2&&nodes.every(c=>Number(c.dataset.textured)>0&&Number(c.dataset.built)>0)));
+ if(process.argv.includes('--surfaces'))assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.verified)),['2','2']);
  assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.models)),['1','1']);
  await cmp.locator('.rev-pair').scrollIntoViewIfNeeded();await shot('pair');
  await cmp.locator('.rev-pair').screenshot({path:dir+'/furniture.png'});
