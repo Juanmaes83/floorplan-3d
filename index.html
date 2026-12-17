@@ -556,19 +556,22 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
 <style>html:not(.lang-ready) body{visibility:hidden;animation:lang-ready-fallback 0s 3s forwards}@keyframes lang-ready-fallback{to{visibility:visible}}</style>
 <link rel="stylesheet" href="css/pelicula-efectos.css">
 <style>
-#paletteWallBanner{flex-wrap:wrap;border-color:#783B4B;max-height:42%;overflow:auto}
+#paletteWallBanner{width:min(460px,calc(100% - 20px));flex-wrap:wrap;border-color:#783B4B;max-height:42%;overflow:auto}
+#gWalls .mod-mark{stroke:#783B4B;stroke-width:3;vector-effect:non-scaling-stroke}
 .mod-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .mod-filters>*{max-width:100%;min-height:40px}
 .mod-rows{max-height:28vh;overflow:auto}
 .mod-rows input{width:20px;height:20px;vertical-align:middle}
 #modelCut{display:none;position:absolute;z-index:8;right:10px;top:64px;background:white;border-radius:10px;padding:4px 10px;box-shadow:0 2px 8px #0002;max-width:calc(100% - 20px)}
-body.m3d #stage.is3d #modelCut:not([hidden]){display:block}
+body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hidden]){display:block}
+#modelCut:not([open])>:not(summary){display:none}
 #modelCut summary{cursor:pointer;line-height:40px;color:#783B4B;font-weight:600}
 #modelCut button,#modelCut select{min-height:40px;background:white;border:1px solid #ccc;border-radius:6px;margin:2px}
 #modelCut output{display:block}
 @media(max-height:500px){#modelCut{top:56px}#modelCut summary{line-height:30px}#modelCut output{display:inline-block;font-size:12px}#modelCut[open]{width:260px}}
 #stage:has(#modelCut[open]) #hint3d{visibility:hidden}
-#wallPrecision{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#paletteWallBanner .opening-pick-copy{flex:1 1 200px}
+#wallPrecision{order:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #wallPrecision input[type=number]{width:68px}
 #wallPrecision input[type=number],#wallPrecision select,#wallPrecision label{min-height:36px}
 #wallPrecision .primary{background:#783B4B;color:white}
@@ -1647,6 +1650,7 @@ function renderWalls(){
     const facade=exteriorStatus.get(id), label=facade==='facade'?'Fachada derivada':facade==='interior'?'Muro interior':'Exterior no disponible: geometría insuficiente';
     return `<polygon class="wall" data-wall="${esc(id)}" points="${w.poly.map(p=>p.join(',')).join(' ')}" fill="${fill}" ${ex}><title>${label}</title></polygon>`;
   }).join(''));
+  window.RubikViews?.markWalls();
 }
 
 function renderOpenings(){
@@ -2832,6 +2836,7 @@ async function setView(m,options={}){
     if(m==='3d'){
       const probe=document.createElement('canvas');
       if(!probe.getContext('webgl2')&&!probe.getContext('webgl'))throw Error('WebGL unavailable');
+      if(!options.presentation&&!options.hold&&window.FloorPlanTraceUI?.mode()==='wall')window.FloorPlanTraceUI.cancel();
       if(ui.tool!=='select')setTool('select');ui.mA=null;closeDrawers();
       document.body.classList.add('m3d');await window.View3D.enter(options.hold?{hold:true}:undefined);
       if(!window.View3D.contextAvailable)throw Error('WebGL context lost');
@@ -5599,7 +5604,7 @@ function loop(){
   updateSel();
   syncCeilingFixtures(camera);
   syncRoofVisibility();
-  if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else if(livePlane){
+  if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else if(livePlane&&!document.body.classList.contains("presenting")){
     const planes=renderer.clippingPlanes;
     try{renderer.clippingPlanes=[...planes,livePlane];renderer.render(scene,camera);}
     finally{renderer.clippingPlanes=planes;}

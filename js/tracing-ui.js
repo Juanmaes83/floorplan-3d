@@ -334,5 +334,17 @@
  function adoptProject(next,name,{transaction,origin='import'}={}){const session=transaction||FloorPlanApp.beginFileImport();Core.prepare(next);if(!FloorPlanApp.fileImportCurrent(session))return null;if(!library)throw Error('La colección local no está disponible.');project=FloorPlanApp.adoptImported(project,next,name,session);editing=null;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;cancel();FloorPlanApp.fileImportCompleted(session,origin);refreshProject();shown=true;renderAll();fitView();render();drawer('panel',true);return project;}
  // 'missing' when a referenced image is not stored in this browser, so the caller can fall back to JSON.
  async function exportZip(){if(library?.isBuilding()){await window.FloorPlanBuildingUI.exportBuildingZip();return 'zip';}try{for(const im of project.sourceImages||[])if(!await I.get(im.storage?.ref||im.id))return 'missing';download('proyecto-plano.zip',await P.encode(project,I.get));return 'zip';}catch(e){report(e);return false;}}
- window.FloorPlanTraceUI={mode:()=>mode,openImage,addImage,adoptProject,exportZip,render,editPanel,cancel,cleanup,decode,importZip,viewChanged,start,imageReady(id){const im=project.sourceImages?.find(i=>i.id===id);return !!im&&urls.has(im.storage.ref||im.id);}};render();
+ function wallDraft(){
+  if(mode!=='wall'||!points.length)return null;
+  const values=Array.from(document.querySelectorAll('#wallPrecision input,#wallPrecision select'),n=>[n.id,n.type==='checkbox'?n.checked:n.value]);
+  return structuredClone({chain,points,values});
+ }
+ function resumeWall(draft){
+  if(!draft||draft.chain.some(k=>!project.walls.some(w=>w.id===k.id)))return;
+  setTool('select');mode='wall';({chain,points}=structuredClone(draft));
+  window.FloorPlanBuildPalette?.showWallBanner();
+  for(const [id,value] of draft.values){const n=document.getElementById(id);if(n)n[n.type==='checkbox'?'checked':'value']=value;}
+  drawPoints();
+ }
+ window.FloorPlanTraceUI={wallDraft,resumeWall,mode:()=>mode,openImage,addImage,adoptProject,exportZip,render,editPanel,cancel,cleanup,decode,importZip,viewChanged,start,imageReady(id){const im=project.sourceImages?.find(i=>i.id===id);return !!im&&urls.has(im.storage.ref||im.id);}};render();
 })();

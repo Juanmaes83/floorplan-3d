@@ -185,5 +185,5 @@
   construct();if(more)$('#paletteMoreNames').open=true;render();bannerText();
   if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});
  });
- window.FloorPlanBuildPalette={render,select:selectTab,contextRoom,hideWallBanner,focusOpenings,useTool,drawWall,get tab(){return build.hidden?'furnish':'build';}};
+ window.FloorPlanBuildPalette={showWallBanner,render,select:selectTab,contextRoom,hideWallBanner,focusOpenings,useTool,drawWall,get tab(){return build.hidden?'furnish':'build';}};
 })();

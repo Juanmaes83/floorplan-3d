@@ -18,26 +18,41 @@
  function setSite(site){const b=current();if(!b)return false;persist(B.setSite(b,site));window.FloorPlanPresentation?.invalidate();renderAll();return true;}
  // Switches the editor to another level of the open building; one undo/redo history per level. A presentation of
  // the whole building switches levels itself ({presentation:true}): it is not invalidated and no notice is shown.
- const views=new Map();
+ const views=new Map(),wallSets=new Map();
+ function wallSelection(){
+  const key=viewKey(undefined,'walls');
+  if(!wallSets.has(key))wallSets.set(key,new Set());
+  const ids=wallSets.get(key),valid=new Set(project.walls.map(w=>w.id));
+  for(const id of ids)if(!valid.has(id))ids.delete(id);
+  return ids;
+ }
+ function markWalls(){
+  const selected=wallSelection();
+  for(const n of document.querySelectorAll('#gWalls [data-wall]'))n.classList.toggle('mod-mark',selected.has(n.dataset.wall));
+ }
+
  function viewKey(level=library?.activeLevelId(),mode=is3D()?'3d':'2d'){return JSON.stringify([library?.activeId(),level,mode]);}
  function remember(level,mode){
-  views.set(viewKey(level,mode),{plan:{...view},pose:mode==='3d'?window.View3D?.rememberOrbit():null,selection:structuredClone(ui.sel)});
+  views.set(viewKey(level,mode),{plan:{...view},pose:mode==='3d'?window.View3D?.rememberOrbit():null,draft:mode==='2d'?window.FloorPlanTraceUI?.wallDraft():null,selection:structuredClone(ui.sel)});
  }
  function resume(level,mode){
-  const saved=views.get(viewKey(level,mode));if(!saved)return;
-  if(mode==='2d'){Object.assign(view,saved.plan);applyView();}
+  markWalls();const saved=views.get(viewKey(level,mode));if(!saved)return;
+  if(mode==='2d'){Object.assign(view,saved.plan);applyView();window.FloorPlanTraceUI?.resumeWall(saved.draft);}
   else if(saved.pose)window.View3D?.resumeOrbit(saved.pose);
   const sel=saved.selection,items={wall:project.walls,room:project.rooms,furn:project.objects,opening:project.openings};
   select(sel&&items[sel.kind]?.some(x=>x.id===sel.id)?sel:null);
  }
- window.RubikViews={remember,resume};
+ window.RubikViews={remember,resume,wallSelection,markWalls};
  function selectLevel(levelId,{presentation=false}={}){
   if(!isBuilding()||levelId===library.activeLevelId())return;
   const b=current(),from=activeLevel(b),to=b.levels.find(l=>l.id===levelId);if(!to)return;
   if(!save())return;
   if(!presentation)remember(from.id,is3D()?"3d":"2d");
+  let next;
+  try{next=library.setActiveLevel(levelId);}
+  catch(error){say(L3('No se pudo cambiar de planta','Level switch failed','楼层切换失败')+' · '+error.message,5000);return;}
   histories.set(from.id,{undo:undoStack.splice(0),redo:redoStack.splice(0)});
-  project=library.setActiveLevel(levelId);
+  project=next;
   const h=histories.get(levelId);if(h){undoStack.push(...h.undo);redoStack.push(...h.redo);}
   ui.sel=null;ui.mA=ui.mCur=null;window.FloorPlanTraceUI?.cancel();if(!presentation)window.FloorPlanPresentation?.invalidate();
   // Keep the same building point under the viewport centre: local coordinates differ by the offsets.
