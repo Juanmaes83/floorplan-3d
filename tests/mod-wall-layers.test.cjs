@@ -34,3 +34,12 @@ test('MOD-08 · optional height metadata requires an intact DXF',async()=>{
  const changed=await read(text.replace('RUBIK-HEIGHT-MM 2711','RUBIK-HEIGHT-MM 9999'));
  assert.ok(changed.report.editedRubik);assert.ok(!changed.project.walls.some(w=>w.heightMm===9999));
 });
+
+test('MOD-07 · net takeoff excludes invalid thickness and unknown quantities',()=>{
+ const {takeoff}=sandbox.window.RubikModInspector;
+ const layers=[{name:'A',mm:100},{name:'B',mm:20}];
+ assert.equal(takeoff(layers,120,8).reduce((v,l)=>v+l.estimatedM3,0).toFixed(3),'0.960');
+ assert.equal(takeoff(layers,120,0)[0].estimatedM3,0);
+ assert.equal(takeoff(layers,119,8),null);
+ for(const q of [null,NaN,-1,Infinity])assert.equal(takeoff(layers,120,q),null);
+});

@@ -5,6 +5,10 @@
  function validParts(parts,mm){
   return Array.isArray(parts)&&parts.length>0&&parts.length<=64&&parts.every(p=>typeof p?.name==='string'&&p.name.trim()&&p.name.length<=80&&Number.isFinite(p.mm)&&p.mm>=0.001)&&Math.abs(parts.reduce((sum,p)=>sum+p.mm,0)-mm)<1e-6;
  }
+ function takeoff(parts,thickness,net){
+  if(!validParts(parts,thickness)||!Number.isFinite(net)||net<0)return null;
+  return parts.map(({name,mm})=>({name:name.trim(),mm,netM2:net,estimatedM3:net*mm/1000}));
+ }
  function revised(project,wallId,parts){
   const wall=project.walls.find(w=>w.id===wallId);
   if(!wall||!validParts(parts,wall.thicknessMm))return null;
@@ -49,6 +53,18 @@
     a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
    };
   }
+  const selection=selected();
+  if(selection?.kind==='room'&&app.project.rooms.some(r=>r.id===selection.id)){
+   const measure=btn(tx('Medir paredes de la estancia','Measure room walls','测量房间墙面'),chips,'chip mod-action');
+   measure.id='modRoomMeasure';
+   measure.onclick=()=>{
+    const active=selected();
+    if(!current()||active?.kind!=='room'||active.id!==selection.id||!app.project.rooms.some(r=>r.id===active.id))return closePanel();
+    closePanel();FloorPlanQuantityUI.open();
+    const scope=document.querySelector('#wallScope');
+    if(scope){scope.value=active.id;scope.dispatchEvent(new Event('change'));}
+   };
+  }
   const w=selectedWall();
   if(w){
    const number=app.project.walls.indexOf(w)+1;
@@ -70,6 +86,7 @@
     canvas.width=840;canvas.height=240;canvas.style.width='100%';
     canvas.setAttribute('aria-label',tx('Sección horizontal continua, sin huecos','Continuous plan section, without openings','连续水平截面，不含洞口'));
     const caption=el('small',canvas.getAttribute('aria-label'),dialog);
+    const estimate=el('div',undefined,dialog,'mod-takeoff');
     const add=btn(tx('Añadir capa','Add layer','添加图层'),dialog);
     const data=()=>[...rows.children].map(r=>({name:r.children[0].value.trim(),mm:r.children[1].valueAsNumber}));
     function update(){
@@ -77,6 +94,12 @@
      const valid=validParts(parts,wall.thicknessMm);
      add.disabled=parts.length>=64;
      status.textContent=valid?tx('Espesor completo','Thickness matched','厚度匹配'):tx('Por ajustar','Remaining','差值')+' '+(Number.isFinite(delta)?Number(delta.toFixed(3)):'—')+' mm';
+     estimate.replaceChildren();
+     const amounts=takeoff(parts,wall.thicknessMm,q.faceNetAreaM2);
+     if(amounts){
+      el('small',tx('Volumen orientativo por capa · cara neta × espesor, sin ajustar encuentros ni radios.','Estimated layer volumes · net face × thickness, excluding joint and radius corrections.','估算体积，未校正接缝和曲率。'),estimate);
+      for(const row of amounts)el('div',row.name+' · '+row.estimatedM3.toLocaleString(undefined,{maximumSignificantDigits:5})+' m³',estimate);
+     }
      bar.replaceChildren();
      parts.forEach((r,i)=>{
       const seg=el('span',undefined,bar);seg.title=r.name+' · '+r.mm+' mm';
@@ -117,7 +140,7 @@
      if(saved?.ok)dialog.close();
      else status.textContent=tx('No se guardó. Comprueba el proyecto y vuelve a abrir el muro.','Not saved. Check project and reopen the wall.','未保存，请重新打开墙体。');
     };
-    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data()}));
+    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),estimates:takeoff(data(),wall.thicknessMm,q.faceNetAreaM2)}));
     const exportBtn=dialog.lastChild;
     rows.oninput=update;update();
    };
@@ -140,7 +163,7 @@
     for(const [label,value] of [[tx('Muros','Walls','墙'),r.walls],[tx('Estancias','Rooms','房间'),r.rooms],[tx('Puertas','Doors','门'),r.openings?.door],[tx('Ventanas','Windows','窗'),r.openings?.window],[tx('Pasos','Passages','通道'),r.openings?.opening],[tx('Sin ubicar','Unplaced','未定位'),r.unplaced??r.skippedOpenings],[tx('Unidades','Units','单位'),r.units]]){
      if(value!=null)el('p',label+' · '+value,d);
     }
-    if(r.storeys>1)el('strong',tx('IFC con varias plantas. Solo se ha importado una.','Multi-storey IFC. Only one storey imported.','多层 IFC，仅导入一层。'),d);
+    if(r.storeys>1)el('strong',tx('Cota estimada importada','Imported estimated elevation','导入标高')+' · '+r.baseMm/1000+' m',d);
     if(r.assumedUnits||r.editedRubik||r.unplaced||r.skippedOpenings)el('strong',tx('Revisa unidades, capas y elementos sin ubicar.','Check units, layers and unplaced elements.','检查单位、图层和未定位构件。'),d);
     el('small',tx('DXF 2D con altura inicial para RUBIK. Las curvas se dividen en tramos.','2D DXF with start heights for RUBIK. Curves are segmented.','二维 DXF 包含起始高度，曲线会分段。'),d);
     const cad=btn(tx('Exportar planta actual en DXF','Export current plan to DXF','导出当前楼层 DXF'),d);
@@ -149,5 +172,5 @@
    };
   }
  }
- window.RubikModInspector={record,mount,revised,profile};
+ window.RubikModInspector={record,mount,revised,profile,takeoff};
 })();

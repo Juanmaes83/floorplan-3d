@@ -45,3 +45,13 @@ MOD_TABLET=1 añade una ejecución independiente de 768 × 1024 y 960 × 600. MO
 ## MOD-05 · Pavimentos en comparación
 
 Cada revisión genera las texturas de sus pavimentos predefinidos a escala métrica con la función del visor. Las cachés se aíslan por revisión y se liberan con la escena. Los materiales sin patrón admitido conservan el color base. history y history --shared pasaron a 1440, 390, 844, 768 y 960 px con un GLB y pavimento texturado en cada alternativa. Pendientes las texturas externas y los modelos genéricos.
+
+## MOD-06 a 08 · segundo ciclo 17/12/2026
+
+Rama codex/mod-06-08, PR #383. [Pruebas anteriores y parche MOD-01 a 05](https://drive.google.com/file/d/13EKJgER8EUyXd7OJ4Juc41mY7ZDnUirb/view). Esta rama reúne los tres cortes para validar la combinación sin alterar las dos anteriores.
+
+- 06. Seleccionar una estancia y abrir el asistente ofrece medir sus paredes en Cantidades. El ensayo comprueba la identidad de la estancia y filas visibles.
+- 07. El inspector y su JSON indican volumen estimado por capa a partir de la cara neta, descontados los huecos según el núcleo. Sin ajustes de radios o encuentros. Se omite si faltan mediciones o el espesor es incoherente. Sin imputación automática al presupuesto.
+- 08. Se elige una cota IFC antes de crear proyecto. Agrupación geométrica de arranques en bandas redondeadas de 500 mm. Los desniveles pueden dividir una planta. No interpreta la jerarquía IfcBuildingStorey. Revisar huecos y espacios próximos a límites. Sin exportación IFC ni importación simultánea de varias plantas.
+- REA ev_4816c220ff93532c97cdf408a9730117fd479e73d2f8a779dc3058b9f7d71878 en 8197. Playwright inspect.cjs con MOD_TABLET=1 y luego 0 en Chromium. El primer intento encontró una carrera al cerrar el informe y al leer el anterior. Se espera desmontaje y cambio de proyecto. Pasaron 768, 960, 1440, 390 y 844. IFC y DXF de prueba reales, segundo nivel simulado tras extracción, cancelar mantiene el proyecto y elegir 3 m devuelve cinco muros. Pruebas node --test de g02-dxf, op07-s6-dxf, plan-intake y mod-wall-layers, 24/24.
+- Pendiente de CI y pruebas físicas. Siguiente corte técnico de Codex dedicado a geometría 3D de capas y casos de intercambio con modelos externos. Juanma conserva la aceptación visual.

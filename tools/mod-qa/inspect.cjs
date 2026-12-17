@@ -23,6 +23,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await dialog.locator('input').nth(1).fill(String(thickness-10));
  await dialog.locator('input').nth(2).fill('Acabado');
  await dialog.locator('input').nth(3).fill('10');
+ assert.equal(await dialog.locator('.mod-takeoff div').count(),2);
  await p.screenshot({path:dir+'/layers.png'});await save.click();
  await p.waitForFunction(()=>window.FloorPlanApp.project.extensions?.['x-rubik-wall-layers']?.records.length);
  await p.reload();await p.waitForFunction(()=>window.FloorPlanApp?.project?.extensions?.['x-rubik-wall-layers']?.records.length);
@@ -32,6 +33,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.getByText('Medir este muro',{exact:true}).click();
  await p.waitForSelector('#modFaces tbody tr');
  assert.equal(await p.locator('#modFaces tbody tr').count(),1);
+ await p.evaluate(()=>document.querySelector('dialog[open]').close());
+ const roomId=await p.evaluate(()=>{const id=project.rooms[0].id;select({kind:'room',id});RubikAssistantUI.open();return id;});
+ await p.click('#modRoomMeasure');
+ assert.equal(await p.inputValue('#wallScope'),roomId);
+ assert.ok(await p.locator('#modFaces tbody tr').count()>0);
+ await p.screenshot({path:dir+'/room.png'});
  await p.evaluate(()=>document.querySelector('dialog[open]').close());
  for(const file of ['vivienda-mm.dxf','vivienda.ifc']){
  await p.setInputFiles('#uploadIn','tests/fixtures/intake/'+file);
@@ -48,8 +55,33 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  console.log('Roundtrip',file,imported.project.rooms.length,imported.project.openings.length);
  assert.match(text,/ENTITIES/);assert.match(text,/EOF\s*$/);
  await p.screenshot({path:dir+'/'+data.format+'.png'});
- await dialog.getByText('Cerrar').click();await p.evaluate(()=>RubikAssistantUI.close());
+ await dialog.getByText('Cerrar').click();await dialog.waitFor({state:'detached'});await p.evaluate(()=>RubikAssistantUI.close());
  }
+ // Duplicate the parsed fixture at a second elevation; keep real file import and adoption.
+ const before=await p.evaluate(()=>{
+  const extract=FloorPlanIntake.ifcExtract;
+  FloorPlanIntake.ifcExtract=(...args)=>{
+   const m=extract(...args);
+   for(const k of ['walls','spaces','openings'])m[k].push(...m[k].map(e=>({...e,minH:e.minH+3000,maxH:e.maxH+3000})));
+   return m;
+  };
+  return JSON.stringify(FloorPlanApp.project);
+ });
+ const upload=()=>p.setInputFiles('#uploadIn','tests/fixtures/intake/vivienda.ifc');
+ await upload();await p.waitForSelector('#ifcElevation');
+ const chooser=p.locator('dialog:has(#ifcElevation)');
+ await chooser.getByText('Cancelar',{exact:true}).click();
+ await p.waitForSelector('#ifcElevation',{state:'detached'});
+ assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),before);
+ await upload();await p.selectOption('#ifcElevation',{index:1});
+ await p.screenshot({path:dir+'/elevation.png'});
+ await chooser.getByText('Importar cota',{exact:true}).click();
+ await chooser.waitFor({state:'detached'});
+ await p.waitForFunction(prior=>JSON.stringify(FloorPlanApp.project)!==prior,before);
+ await p.evaluate(()=>RubikAssistantUI.open());
+ await p.click('#modImportReport');
+ await dialog.getByText(/Cota estimada importada · 3 m/).waitFor();
+ assert.equal(await p.evaluate(()=>FloorPlanApp.project.walls.length),5);
  assert.deepEqual(errors,[]);console.log('PASS',width);
  }finally{await ctx.close();}
  }

@@ -329,18 +329,31 @@
   const mid=(n0+n1)/2,pt=t=>({x:ux*t-uy*mid,y:uy*t+ux*mid});
   return {a:pt(t0),b:pt(t1),thickness:n1-n0,paired:true};
  }
- function ifcToProject(model,{name='Modelo IFC'}={}){
-  if(!model.walls.length)throw Error('El IFC no contiene muros (IfcWall) con geometría.');
-  // One storey: the elevation band holding most walls (multi-storey models are reported).
-  const levels=new Map();for(const w of model.walls){const k=Math.round(w.minH/500);levels.set(k,(levels.get(k)||0)+1);}
-  const [level]=[...levels.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0],base=Math.min(...model.walls.filter(w=>Math.round(w.minH/500)===level).map(w=>w.minH)),onLevel=e=>e.minH>=base-300&&e.minH<base+2600;
-  const walls=model.walls.filter(onLevel).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
+ // Candidate elevations inferred from geometry, not IfcBuildingStorey identities.
+ function ifcLevels(model){
+  const bands=new Map();
+  for(const w of model.walls){
+   if(!Number.isFinite(w.minH))continue;
+   const key=Math.round(w.minH/500),band=bands.get(key)||{key,base:w.minH,count:0};
+   band.base=Math.min(band.base,w.minH);band.count++;bands.set(key,band);
+  }
+  return [...bands.values()].sort((a,b)=>a.base-b.base);
+ }
+ function ifcToProject(model,{name='Modelo IFC',levelKey}={}){
+  const levels=ifcLevels(model);
+  if(!levels.length)throw Error('El IFC no contiene muros (IfcWall) con geometría.');
+  const level=levelKey===undefined?levels.reduce((a,b)=>a.count>=b.count?a:b):levels.find(l=>l.key===levelKey);
+  if(!level)throw Error('Cota IFC desconocida.');
+  const base=level.base,next=levels[levels.indexOf(level)+1];
+  const top=Math.min(base+2600,next?.base??Infinity);
+  const onLevel=e=>e.minH>=base-300&&e.minH<top;
+  const walls=model.walls.filter(w=>Math.round(w.minH/500)===level.key).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
   if(!walls.length)throw Error('Los muros del IFC no tienen una planta reconocible.');
   const hints=model.openings.filter(onLevel).map(o=>({kind:o.kind,points:o.points,strong:o.kind!=='opening',meta:{heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
   const spaces=model.spaces.filter(onLevel),assembled=assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
   const b=bounds(assembled.walls);
   const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
-  return {project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.size,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+  return {project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----
@@ -461,6 +474,6 @@
   geojson:'GeoJSON no es un proyecto de plano. Sube un PDF, imagen, DXF o un proyecto JSON de Rubik Sota.',
   unknown:'Formato no reconocido. Sube PDF, imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, DXF, IFC, escaneo RoomPlan (JSON) o un proyecto JSON/ZIP de Rubik Sota.'
  };
- const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcToProject,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
+ const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
  if(typeof module==='object')module.exports=api;else root.FloorPlanIntake=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
