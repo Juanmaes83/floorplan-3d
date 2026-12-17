@@ -69,7 +69,14 @@
   if(window.RubikSiteVisit?.products){
    const products=btn(tx('Productos por zona · 3D','Products by zone · 3D','Products by zone · 3D'),row);
    products.id='mbZoneProducts';
-   products.onclick=()=>{dialog.close();window.RubikSiteVisit.products(options?.visitRoomId,roomId=>open({...options,visitRoomId:roomId}));};
+   products.onclick=()=>{
+    const saved=options?.zoneReturn;
+    const view=saved&&saved.entry===app.entryId&&saved.project===app.project.id&&saved.view?.roomId===options.visitRoomId?saved.view:undefined;
+    dialog.close();
+    window.RubikSiteVisit.products(options?.visitRoomId,(roomId,selected)=>open({
+     ...options,visitRoomId:roomId,zoneReturn:{entry:app.entryId,project:app.project.id,view:selected}
+    }),view);
+   };
   }
   const family=app.sculptAlternatives?.();
   if(family){

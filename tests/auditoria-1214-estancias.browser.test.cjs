@@ -184,3 +184,25 @@ test(`Corte 5 · Estado actual / A / B / C con la misma cámara y revisión guar
  assert.equal(await mb.locator('a[data-compare360="sample"]').count(),1,'ejemplo 360°');
  await noCJK(page,'A/B/C '+lang);assert.deepEqual(errors,[]);
 });
+
+for(const [width,height] of [[1440,900],[390,844],[844,390],[768,1024],[960,600]]){
+ test('Fase 2 · conserva zona, giro y detalle al volver al tablero '+width,{timeout:60000},async t=>{
+  const {page,errors}=await boot(t,{view:width===1440?'escritorio':'movil'});
+  await page.setViewportSize({width,height});
+  const z=zones(page);
+  await press(page,z.locator('.sv-chip[data-kind="wall"]'));
+  await press(page,z.getByRole('button',{name:'Girar 3D',exact:true}));
+  await press(page,z.locator('.sv-tool',{hasText:L.es.zoom}));
+  const read=()=>page.evaluate(()=>{
+   const root=document.querySelector('.sv-zones'),ax=root.querySelector('.sv-axon');
+   return [root.querySelector('select').value,ax.dataset.kind,ax.dataset.zone,ax.dataset.view,root.querySelector('.sv-inspector select').value,ax.querySelector('polygon.selected')?.getAttribute('points')];
+  });
+  const a=await read();assert.ok(a[5]);assert.equal(a[3],'detail');
+  await press(page,page.getByRole('button',{name:'Volver a Material board',exact:true}));
+  await press(page,page.locator('#moodboardDialog[open] #mbZoneProducts'));
+  await zones(page).locator('.sv-inspector select').first().waitFor();await settle(page);
+  assert.deepEqual(await read(),a);
+  await shot(page,'retorno-'+width);
+  assert.deepEqual(errors,[]);
+ });
+}
