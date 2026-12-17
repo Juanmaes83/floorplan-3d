@@ -148,14 +148,16 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
      camera.updateProjectionMatrix();
     }
     for(const [i,s] of scenes.entries()){
-     let loaded=0,proxies=0;
+     let loaded=0,proxies=0,textured=0;
+     const floorCache=Object.create(null);
      const scene=new T.Scene();scene.background=new T.Color(0xf4f3ef);
      scene.add(new T.HemisphereLight(0xffffff,0xdfd7c9,2));
      const light=new T.DirectionalLight(0xffffff,2);light.position.set(1,2,-1);scene.add(light);
      const project=projects[i],g=FloorPlanCore.geometry(project);
      const colors=new Map(project.materials.map(m=>[m.id,m.appearance?.color]));
      const walls=new Map(project.walls.map(w=>[w.id,colors.get(w.surfaceMaterialId)]));
-     const rooms=new Map(project.rooms.map(r=>[r.id,colors.get(r.floorMaterialId)]));
+     const appearances=new Map(project.materials.map(m=>[m.id,m.appearance]));
+     const rooms=new Map(project.rooms.map(r=>[r.id,appearances.get(r.floorMaterialId)]));
      const objects=new Map(project.objects.map(o=>[o.id,o]));
      function add(geo,color){
       scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide})));
@@ -176,7 +178,17 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       geo.setIndex(Array.from(data.indices));geo.computeVertexNormals();add(geo,color);
      }
      try{
-      for(const r of s.rooms)extrusion(r.poly,-10,10,rooms.get(r.id)||0xdac7ac);
+      for(const r of s.rooms){
+       const a=rooms.get(r.id),m=window.RubikRevisionFloor?.(a,floorCache);
+       if(!m?.map){extrusion(r.poly,-10,10,a?.color||0xdac7ac);continue;}
+       const shape=new T.Shape(r.poly.map(([u,v])=>new T.Vector2(u,-v)));
+       const floor=new T.ExtrudeGeometry(shape,{depth:10,bevelEnabled:false});
+       // Geometry in mm, matching the editor's metre-based texture repeats.
+       const uv=floor.getAttribute('uv');
+       for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)/1000,uv.getY(j)/1000);
+       floor.rotateX(-Math.PI/2);floor.translate(0,-10,0);
+       m.side=T.DoubleSide;scene.add(new T.Mesh(floor,m));textured++;
+      }
       for(const r of g.walls)piece(r,0,r.height);
       const openings=[...g.doors,...g.slides].map(d=>d.rect).concat(g.windows,g.voids);
       for(const r of openings)if(!r.curvedHost){
@@ -208,7 +220,7 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       renderer.render(scene,camera);
       const fig=el('figure',undefined,pair),out=el('canvas',undefined,fig);
       out.width=640;out.height=480;out.getContext('2d').drawImage(renderer.domElement,0,0);
-      out.dataset.models=loaded;
+      out.dataset.models=loaded;out.dataset.textured=textured;
       el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8)+' · '+loaded+' GLB · '+proxies+' '+tx('volúmenes','proxies','示意体块'),fig);
      }finally{loader.dispose(scene);}
     }

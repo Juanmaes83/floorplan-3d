@@ -3602,10 +3602,18 @@ addEventListener('facade-fidelity-status',()=>{if(active&&!contextLost)requestFr
 matchMedia('(max-width: 1100px)').addEventListener('change',()=>{if(architecturalQualityProject&&active&&!contextLost&&!storyRun){applyArchitecturalQuality();requestFrame();}});
 function floorMat(materialId){
   const external=surfaceRenderer.get(project.materials.find(m=>m.id===materialId));if(external)return external;
-  const material=MATS[materialId];const kind=({'tile-800':'tile800','tile-600':'tile600','tile-300':'antislip'})[material.preset]||material.preset||'plain';
+  return presetFloor(materialId,MATS[materialId],floorMats);
+}
+// A saved revision owns its textures. Never read or dispose the live floor cache here.
+window.RubikRevisionFloor = (appearance, cache) => {
+  if(!appearance || !/^#[0-9a-f]{6}$/i.test(appearance.color))return null;
+  return presetFloor('revision',{sw:appearance.color,preset:appearance.preset},cache);
+};
+function presetFloor(materialId,material,cache){
+  const kind=({'tile-800':'tile800','tile-600':'tile600','tile-300':'antislip'})[material.preset]||material.preset||'plain';
   const cacheKey=JSON.stringify([materialId,material.sw,kind]);
-  if (floorMats[cacheKey]) return floorMats[cacheKey];
-  if(!TEX[kind])return floorMats[cacheKey]=new THREE.MeshStandardMaterial({color:material.sw,roughness:.6});
+  if (cache[cacheKey]) return cache[cacheKey];
+  if(!Object.hasOwn(TEX,kind))return cache[cacheKey]=new THREE.MeshStandardMaterial({color:material.sw,roughness:.6});
   const base=TEX[kind],s={...base,base:materialTint(base.base,material),grout:base.grout?materialTint(base.grout,material):undefined}, R = rng(kind.length*977 + 13), cv = document.createElement('canvas');
   const wood = kind === 'wood' || kind === 'walnut';
   cv.width = wood ? 1024 : 512; cv.height = wood ? 205 : 512;
@@ -3637,7 +3645,7 @@ function floorMat(materialId){
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/s.sx, 1/s.sy);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer?.capabilities.getMaxAnisotropy() || 1;
-  return floorMats[cacheKey] = new THREE.MeshStandardMaterial({map:t, roughness:s.rough});
+  return cache[cacheKey] = new THREE.MeshStandardMaterial({map:t, roughness:s.rough});
 }
 
 /* ======================= 几何小工具（y = 底面高度） ======================= */

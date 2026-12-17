@@ -41,3 +41,7 @@ Base #381 7e8b827, historial #382 c24ac07 y laboratorio #383 f107812 integrados 
 ## Tabletas táctiles · rama de integración #383 desde 760ce05
 
 MOD_TABLET=1 añade una ejecución independiente de 768 × 1024 y 960 × 600. MOD_URL apunta al servidor de la rama. En levels se bloqueó un cambio al fallar la persistencia, se aisló la otra planta y se restauraron tres muros. En eight se comprobó el filtro 8 → 5 → 8 y la tarifa de catálogo. En record tablet se inspeccionaron los tres planos y sus inversas en ambos tamaños, el CSV y el selector de 14 opciones. La barra de herramientas aún ocupa espacio en horizontal. history y history --shared pasaron como línea base de comparación. Emulación Chromium. El recorrido de trazado con ratón sigue siendo de escritorio.
+
+## MOD-05 · Pavimentos en comparación
+
+Cada revisión genera las texturas de sus pavimentos predefinidos a escala métrica con la función del visor. Las cachés se aíslan por revisión y se liberan con la escena. Los materiales sin patrón admitido conservan el color base. history y history --shared pasaron a 1440, 390, 844, 768 y 960 px con un GLB y pavimento texturado en cada alternativa. Pendientes las texturas externas y los modelos genéricos.
