@@ -2931,14 +2931,16 @@ $('#exportJson').onclick = $('#exportJsonQuick').onclick = event => {
   void persistence.session?.flush({userEvent:event,confirmExisting:true});
   return exportProjectJson();
 };
-$('#exportDxf').onclick = async () => {
+$('#exportDxf').onclick = () => exportPlanDxf(false);
+window.RubikExportMeasuredDxf=()=>exportPlanDxf(true);
+async function exportPlanDxf(preserveHeights){
   const levelName = window.FloorPlanBuildingUI?.context?.levelName;
   try {
     const name = [project.name || 'RUBIK', levelName].filter(Boolean).join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
     const activeProject = structuredClone(project), language = LANG;
     await import('./vendor/g02-dxf/dxf-tools.js');
     await import('./js/dxf-export.js');
-    const dxf = await window.FloorPlanDxfExport.exportLevel(activeProject, { levelName, language });
+    const dxf = await window.FloorPlanDxfExport.exportLevel(activeProject, { levelName, language, preserveHeights });
     download(name + '.dxf', new Blob([dxf], { type: 'application/dxf' }));
   } catch {
     toast(say3('无法导出楼层。请检查是否有墙或房间。','Could not export the plan. Check that it contains walls or rooms.','No se pudo exportar la planta. Comprueba que contiene muros o estancias.'));

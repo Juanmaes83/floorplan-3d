@@ -1,6 +1,28 @@
-// Session-only inspection. No writes to the project, price book or assistant transcript.
+// Layer specifications use a namespaced project extension. Import reports stay in memory.
 (()=>{
- const imports=new Map(),layers=new Map();
+ const imports=new Map();
+ const field='x-rubik-wall-layers';
+ function validParts(parts,mm){
+  return Array.isArray(parts)&&parts.length>0&&parts.length<=64&&parts.every(p=>typeof p?.name==='string'&&p.name.trim()&&p.name.length<=80&&Number.isFinite(p.mm)&&p.mm>=0.001)&&Math.abs(parts.reduce((sum,p)=>sum+p.mm,0)-mm)<1e-6;
+ }
+ function revised(project,wallId,parts){
+  const wall=project.walls.find(w=>w.id===wallId);
+  if(!wall||!validParts(parts,wall.thicknessMm))return null;
+  const previous=project.extensions?.[field];
+  if(previous!==undefined&&(previous?.version!==1||!Array.isArray(previous.records)))return null;
+  const records=(previous?.records||[]).filter(r=>r?.wallId!==wallId&&project.walls.some(w=>w.id===r?.wallId));
+  records.push({wallId,thicknessMm:wall.thicknessMm,layers:parts.map(({name,mm})=>({name:name.trim(),mm}))});
+  return {...project,extensions:{...project.extensions,[field]:{version:1,records}}};
+ }
+ function profile(wall,parts){
+  const W=window.FloorPlanWallGeometry,axis=W.centreline(wall,window.FloorPlanCore.WALL_PATH);
+  let edge=wall.thicknessMm/2;
+  return parts.map(part=>{
+   const a=W.offsetMiter(axis,edge);
+   edge-=part.mm;
+   return [...a,...W.offsetMiter(axis,edge).reverse()];
+  });
+ }
  function record(format,report){
   const app=window.FloorPlanApp;
   if(!app?.project)return;
@@ -9,7 +31,8 @@
  function mount({app,el,btn,tx,chips,closePanel}){
   if(window.RUBIK_DELIVERY)return;
   const entry=app.entryId,id=app.project.id;
-  const current=()=>app.entryId===entry&&app.project.id===id;
+  const level=app.levelContext?.levelId;
+  const current=()=>app.entryId===entry&&app.project.id===id&&app.levelContext?.levelId===level;
   const selected=()=>app.capturePresentationEntry()?.selection;
   const selectedWall=()=>{const s=selected();return s?.kind==='wall'?app.project.walls.find(w=>w.id===s.id):null;};
   function inspect(title){
@@ -36,20 +59,43 @@
     const wall=selectedWall(),q=FloorPlanQuantities.wall(app.project,wall).quantities;
     const dialog=inspect(title);
     el('p',(wall.curve?tx('Curvo','Curved','曲线'):tx('Recto','Straight','直线'))+' · '+q.lengthM+' m · '+tx('Cara neta','Net face','净面')+' '+(q.faceNetAreaM2??'—')+' m²',dialog);
-    el('p',tx('Estudio de capas de A a B. Solo en esta sesión. No altera el muro ni el presupuesto.','Layers from A to B. Session only. Wall and budget unchanged.','从 A 至 B 的图层。本次会话有效，不更改墙体或预算。'),dialog);
-    const key=JSON.stringify([entry,id,app.levelContext?.levelId,w.id,wall.thicknessMm]);
+    el('p',tx('Capas de A a B. Guardar mantiene el espesor y el presupuesto.','Layers from A to B. Saving preserves thickness and budget.','从 A 至 B 的图层。保存不会改变厚度或预算。'),dialog);
+    const snapshot=JSON.stringify(app.project);
+    const ext=app.project.extensions?.[field];
+    const record=Array.isArray(ext?.records)&&ext.records.find(r=>r?.wallId===wall.id);
+    const existing=ext?.version===1&&validParts(record?.layers,wall.thicknessMm)?record.layers:null;
+    if(record&&!existing)el('strong',tx('Revisa la composición. El espesor ya no coincide.','Review layers after thickness change.','厚度已变化，请检查图层。'),dialog);
     const rows=el('div',undefined,dialog),bar=el('div',undefined,dialog,'mod-layer-bar'),status=el('output',undefined,dialog);
+    const canvas=el('canvas',undefined,dialog);
+    canvas.width=840;canvas.height=240;canvas.style.width='100%';
+    canvas.setAttribute('aria-label',tx('Sección horizontal continua, sin huecos','Continuous plan section, without openings','连续水平截面，不含洞口'));
+    const caption=el('small',canvas.getAttribute('aria-label'),dialog);
     const add=btn(tx('Añadir capa','Add layer','添加图层'),dialog);
     const data=()=>[...rows.children].map(r=>({name:r.children[0].value.trim(),mm:r.children[1].valueAsNumber}));
     function update(){
      const parts=data(),delta=wall.thicknessMm-parts.reduce((n,r)=>n+r.mm,0);
-     const valid=parts.every(r=>r.name&&Number.isFinite(r.mm)&&r.mm>0)&&Math.abs(delta)<.001;
+     const valid=validParts(parts,wall.thicknessMm);
+     add.disabled=parts.length>=64;
      status.textContent=valid?tx('Espesor completo','Thickness matched','厚度匹配'):tx('Por ajustar','Remaining','差值')+' '+(Number.isFinite(delta)?Number(delta.toFixed(3)):'—')+' mm';
      bar.replaceChildren();
      parts.forEach((r,i)=>{
       const seg=el('span',undefined,bar);seg.title=r.name+' · '+r.mm+' mm';
       seg.style.flexGrow=String(Math.max(r.mm||0,0));seg.style.background=['#783B4B','#28676b','#c79b61','#77818a'][i%4];
      });
+     canvas.hidden=caption.hidden=!valid;
+     if(valid){
+      const polys=profile(wall,parts),points=polys.flat();
+      const bounds=axis=>points.reduce(([lo,hi],p)=>[Math.min(lo,p[axis]),Math.max(hi,p[axis])],[Infinity,-Infinity]);
+      const [x,x2]=bounds('x'),[y,y2]=bounds('y');
+      const scale=Math.min(810/(x2-x),210/(y2-y));
+      const ctx=canvas.getContext('2d');ctx.resetTransform();ctx.clearRect(0,0,840,240);
+      ctx.translate(420,120);ctx.scale(scale,scale);ctx.translate(-(x+x2)/2,-(y+y2)/2);
+      polys.forEach((poly,i)=>{
+       ctx.fillStyle=bar.children[i].style.background;ctx.beginPath();
+       for(const p of poly)ctx.lineTo(p.x,p.y);
+       ctx.closePath();ctx.fill();
+      });
+     }
      save.disabled=!valid;exportBtn.disabled=!valid;
     }
     function row(name,mm){
@@ -59,10 +105,18 @@
      const remove=btn('×',line);remove.setAttribute('aria-label',tx('Eliminar capa','Remove layer','删除图层'));
      remove.onclick=()=>{if(rows.children.length>1)line.remove();update();};
     }
-    for(const part of layers.get(key)||[{name:tx('Núcleo','Core','芯层'),mm:wall.thicknessMm}])row(part.name,part.mm);
+    for(const part of existing||[{name:tx('Núcleo','Core','芯层'),mm:wall.thicknessMm}])row(part.name,part.mm);
     add.onclick=()=>{row('',0);update();rows.lastChild.firstChild.focus();};
-    const save=btn(tx('Guardar en sesión','Save in session','保存到会话'),dialog,'btn primary');
-    save.onclick=()=>{layers.set(key,data());dialog.close();};
+    const save=btn(tx('Guardar en proyecto','Save to project','保存到项目'),dialog,'btn primary');
+    save.onclick=()=>{
+     const saved=current()&&app.applyExtension(p=>{
+      if(JSON.stringify(p)!==snapshot)return {ok:false};
+      const next=revised(p,wall.id,data());
+      return {ok:!!next,project:next};
+     },{requireSave:true,requireCurrentLibrary:true});
+     if(saved?.ok)dialog.close();
+     else status.textContent=tx('No se guardó. Comprueba el proyecto y vuelve a abrir el muro.','Not saved. Check project and reopen the wall.','未保存，请重新打开墙体。');
+    };
     download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data()}));
     const exportBtn=dialog.lastChild;
     rows.oninput=update;update();
@@ -86,10 +140,14 @@
     for(const [label,value] of [[tx('Muros','Walls','墙'),r.walls],[tx('Estancias','Rooms','房间'),r.rooms],[tx('Puertas','Doors','门'),r.openings?.door],[tx('Ventanas','Windows','窗'),r.openings?.window],[tx('Pasos','Passages','通道'),r.openings?.opening],[tx('Sin ubicar','Unplaced','未定位'),r.unplaced??r.skippedOpenings],[tx('Unidades','Units','单位'),r.units]]){
      if(value!=null)el('p',label+' · '+value,d);
     }
+    if(r.storeys>1)el('strong',tx('IFC con varias plantas. Solo se ha importado una.','Multi-storey IFC. Only one storey imported.','多层 IFC，仅导入一层。'),d);
     if(r.assumedUnits||r.editedRubik||r.unplaced||r.skippedOpenings)el('strong',tx('Revisa unidades, capas y elementos sin ubicar.','Check units, layers and unplaced elements.','检查单位、图层和未定位构件。'),d);
+    el('small',tx('DXF 2D con altura inicial para RUBIK. Las curvas se dividen en tramos.','2D DXF with start heights for RUBIK. Curves are segmented.','二维 DXF 包含起始高度，曲线会分段。'),d);
+    const cad=btn(tx('Exportar planta actual en DXF','Export current plan to DXF','导出当前楼层 DXF'),d);
+    cad.onclick=()=>{if(current())window.RubikExportMeasuredDxf();};
     download(d,'rubik-'+origin.format+'.json',()=>origin);
    };
   }
  }
- window.RubikModInspector={record,mount};
+ window.RubikModInspector={record,mount,revised,profile};
 })();

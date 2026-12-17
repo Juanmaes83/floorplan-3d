@@ -86,7 +86,7 @@
     text(drawing, [(a.x + b.x) / 2 + nx * 90, (a.y + b.y) / 2 + ny * 90], 100, `${Math.round(length)} mm`, angle);
   }
 
-  async function exportLevel(project, { levelName, language = 'es' } = {}) {
+  async function exportLevel(project, { levelName, language = 'es', preserveHeights=false } = {}) {
     Core.validate(project);
     if (!project.walls.length && !project.rooms.length) throw new Error('El proyecto no tiene una planta que exportar.');
     const drawing = new Drawing();
@@ -102,11 +102,15 @@
     }
     // A CAD layer switched off by default. RUBIK can read the uninterrupted footprints
     // without mistaking visible jambs and gaps for independent walls.
+    const heights=[];
     drawing.setActiveLayer(Integrity.auxiliaryLayer);
     for (const wall of project.walls) {
       // OP-07 · S6: one rectangular footprint per facet (a straight wall: its single rectangle, as before). RUBIK's own DXF
       // reader (plan-intake) reads 4-vertex footprints, so a curved wall comes back as its facets within the tolerance.
-      if (wall.status !== 'demolished') for (const poly of Core.wallFootprints(wall)) drawing.drawPolyline(poly.map(toCad), true);
+      if (wall.status !== 'demolished') for (const poly of Core.wallFootprints(wall)) {
+        drawing.drawPolyline(poly.map(toCad), true);
+        heights.push(wall.heightMm);
+      }
     }
     for (const door of geometry.doors) drawDoor(drawing, door);
     for (const window of geometry.windows) drawOpening(drawing, window, 'WINDOWS', 0.25);
@@ -146,7 +150,10 @@
       floor.areaM2 === null ? t[6] : `${t[floor.complete ? 4 : 5]} · ${floor.areaM2.toFixed(2)} m²`,
     ];
     legend.forEach((line, index) => text(drawing, [x + w / 2, y + h + 350 + index * 170], 112, line));
-    return Integrity.seal(drawing.toDxfString());
+    if(!preserveHeights)return Integrity.seal(drawing.toDxfString());
+    // One short group-999 comment per footprint, covered by the existing integrity check.
+    const extra=heights.map(h=>'999\nRUBIK-HEIGHT-MM '+h+'\n').join('');
+    return Integrity.seal(drawing.toDxfString().replace(/0\nEOF$/,extra+'0\nEOF'));
   }
 
   const api = { exportLevel };

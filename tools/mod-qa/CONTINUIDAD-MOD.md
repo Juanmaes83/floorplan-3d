@@ -17,3 +17,13 @@ Trabajo en borrador. Sin promoción, fusión de PR ni activación de servicios. 
 ## LOOP horizontal · posterior a b8cc8d9
 
 Resuelto el bloqueo de .assistant-chips en paisaje. Solo los controles contextuales se priorizan bajo el título. El primer arreglo permitía el clic automatizado pero dejaba el control bajo el formulario fijo. La segunda pasada exige elementFromPoint sobre el botón antes de cualquier desplazamiento a 844 × 390. Inspección visual satisfactoria. Los tres recorridos abren capas, medición, DXF e IFC y verifican cinco muros en cada informe. 31 regresiones correctas antes del ajuste final de posición. REA comprobó el arranque en 8168, evidencia ev_c904cdb4db21a1361e8c622229e161da69d30078ab7ecf159a3937965bb520a7.
+
+## Estado vigente · persistencia, comparación e intercambio
+
+Este apartado actualiza la descripción inicial. La corrección Nuance de #381 (7e8b827) pasó a #382 (e9186c8) y a esta rama. Los tres PR siguen separados.
+
+MOD-07 guarda nombre y espesor de las capas en extensions.x-rubik-wall-layers con applyExtension, comprobación de biblioteca actual y guardado obligatorio. Se conservan las demás extensiones. Un corte horizontal continuo dibuja los límites de las capas a partir de la directriz y desplazamientos del núcleo. No representa huecos ni cambia las mallas 3D o las partidas. Ensayos de muro con curva, pendiente y hueco, JSON, espesores inválidos y versión desconocida en tests/mod-wall-layers.test.cjs.
+
+MOD-08 muestra advertencia de IFC de varias plantas y exporta la planta desde el informe. Al reimportar un IFC de 2700 mm a través de DXF se detectó una altura de 2800 mm. El informe emite comentarios DXF 999 con la altura de arranque bajo la comprobación de integridad existente. Si cambia el archivo se ignora el dato. El exportador general conserva el contrato anterior byte a byte. El formato no representa un modelo BIM completo. El importador actual toma una planta del IFC y las curvas del DXF se segmentan.
+
+Comprobaciones: node --test tests/g02-dxf.test.cjs tests/op07-s6-dxf.test.cjs tests/plan-intake.test.cjs tests/mod-wall-layers.test.cjs (22/22). tools/mod-qa/inspect.cjs importa DXF e IFC en los tres tamaños, guarda capas y recarga, descarga y vuelve a leer cada DXF. Compara extremos, espesor, altura, asociación del hueco al muro por índice, posición, ancho, tipo y polígonos de estancia. Los identificadores se regeneran. No acredita móvil físico ni aceptación de Preview.

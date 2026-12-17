@@ -235,9 +235,11 @@
  async function dxfFromText(text,{parse,name}){
   let dxf;
   try{dxf=parse(text);}catch{throw Error('No se pudo leer el DXF. Guárdalo como DXF ASCII (R2000 o posterior) y súbelo de nuevo.');}
-  return convertDxf(dxf,{name},await DxfIntegrity.inspect(text));
+  const seal=await DxfIntegrity.inspect(text);
+  if(seal.verified)seal.heights=Array.from(text.matchAll(/^999\r?\nRUBIK-HEIGHT-MM (\d{3,6})\r?$/gm),m=>Number(m[1]));
+  return convertDxf(dxf,{name},seal);
  }
- function convertDxf(dxf,{name='Plano DXF'}={},{marked=false,verified=false}={}){
+ function convertDxf(dxf,{name='Plano DXF'}={},{marked=false,verified=false,heights=[]}={}){
   if(!dxf||!Array.isArray(dxf.entities))throw Error('El DXF no contiene entidades legibles.');
   const units=dxf.header?.$INSUNITS??0,toMm=units===0?1:UNIT_MM[units];
   if(!toMm)throw Error(`Unidades DXF no admitidas ($INSUNITS=${units}). Exporta el plano en mm, cm o m.`);
@@ -257,6 +259,9 @@
   const chosen=(onWallLayers.length||editedRubik?onWallLayers:all).filter(s=>len2(s.seg[0],s.seg[1])>=50);
   if(chosen.length>LIMITS.dxfSegments)throw Error(`El DXF tiene ${chosen.length} líneas candidatas (máximo ${LIMITS.dxfSegments}). Exporta solo la planta o la capa de muros.`);
   const explicit=verified?rubikDxfGeometry(dxf,labels):null;
+  if(explicit&&heights.length===explicit.walls.length&&heights.every(h=>h>=500&&h<=100000)){
+   explicit.walls.forEach((w,i)=>{w.height=heights[i];});
+  }
   if(explicit&&!explicit.walls.length&&!explicit.rooms.length)throw Error('No se encontraron muros activos ni estancias en el DXF de RUBIK.');
   if(editedRubik&&!chosen.length)throw Error('El DXF de RUBIK está modificado o sin verificación y no tiene muros visibles en capas reconocibles. Revisa las capas de muros en CAD y vuelve a importar.');
   if(!explicit&&!chosen.length)throw Error('No se encontraron líneas de muro (LINE/LWPOLYLINE/POLYLINE) en el DXF.');
