@@ -63,3 +63,6 @@ El inspector y su JSON usan la superficie neta a mitad de cada capa del muro cur
 
 ### Fase 2 · Comparación de muros curvos desde 597b07d
 En laboratorio local se importa la muestra v2 con puerta, ventana, curvatura y pendiente. El comparador usa normales y coordenadas continuas de pieceMesh escaladas a metros para el material verificado. El ejemplo sin migrar no conservaba la curva del ensayo. La prueba exige múltiples facetas texturizadas por revisión. history.cjs --surfaces --curve pasó en cinco perfiles Chromium. Inspección visual del par a 1440. OP-07 sigue sin activarse en producción. Queda el contraste independiente de todas las salidas A/B/C.
+
+### Fase 2 · Descargas A/B/C
+abc-output.cjs reproduce dos vistas previas tras dos aperturas simultáneas. Se descarta el resultado anterior y se vincula la descarga a la imagen y nombre de esa apertura. Cinco perfiles Chromium verifican A, B, C y regreso a A con 20 descargas idénticas a sus previsualizaciones. Esto no acredita vídeo, HTML ni PDF de revisiones históricas.

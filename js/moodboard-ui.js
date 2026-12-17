@@ -56,15 +56,19 @@
   return {canvas:c,data:d};
  }
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('data-assistant-inline','');dialog.setAttribute('aria-labelledby','moodboardTitle');
- let returnFocus=null,last=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
- async function open(options){returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
+ let returnFocus=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
+ async function open(options){if(!dialog.open)returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='moodboardClose';close.onclick=()=>dialog.close();
   el('p',tx('Composición con los acabados y el mobiliario que ya tiene el proyecto: nada se inventa. Si cambias materiales, vuelve a abrirla.','A composition of the finishes and furniture the project already has: nothing is invented. If you change materials, open it again.','用项目现有的材料和家具组成，不会虚构。'),dialog,'ai-render-note').id='moodboardNote';
   const status=el('p',tx('Preparando…','Preparing…','正在准备…'),dialog,'ai-render-status');status.id='moodboardStatus';status.setAttribute('role','status');
   dialog.showModal();
-  try{last=await compose();const img=el('img',undefined,dialog,'moodboard-preview');img.id='moodboardPreview';img.alt=tx('Material board del proyecto','Project material board','项目材料板');img.src=last.canvas.toDataURL('image/png');
+  try{
+   const filename=slug(local(app.project.name));
+   const last=await compose();
+   if(!dialog.open||!status.isConnected)return;
+   const img=el('img',undefined,dialog,'moodboard-preview');img.id='moodboardPreview';img.alt=tx('Material board del proyecto','Project material board','项目材料板');img.src=last.canvas.toDataURL('image/png');
    const d=last.data;status.textContent=d.empty?tx('El proyecto no tiene acabados ni mobiliario con color todavía.','The project has no finishes or coloured furniture yet.','项目尚无材料或带颜色的家具。'):tx(`${d.floors.length} suelos · ${d.walls.length} acabados de pared · ${d.palette.length} colores de mobiliario`,`${d.floors.length} floors · ${d.walls.length} wall finishes · ${d.palette.length} furniture colours`,`${d.floors.length} 种地面 · ${d.walls.length} 种墙面 · ${d.palette.length} 种家具颜色`);
-   const row=el('div',undefined,dialog,'tour-video-actions mb-quick');dialog.insertBefore(row,img);const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=download;
+   const row=el('div',undefined,dialog,'tour-video-actions mb-quick');dialog.insertBefore(row,img);const dl=btn(tx('Descargar material board (PNG)','Download material board (PNG)','\u4e0b\u8f7d\u6750\u6599\u677f (PNG)'),row,'btn primary');dl.id='moodboardDownload';dl.onclick=()=>download(img.src,filename);
    const go=(label,target)=>{const b=btn(label,row);b.onclick=()=>{const node=target();if(!node)return;if(node.tagName==='DETAILS')node.open=true;node.tabIndex=-1;node.scrollIntoView({block:'start'});node.focus({preventScroll:true});};return b;};
   if(window.RubikSiteVisit?.products){
    const products=btn(tx('Productos por zona · 3D','Products by zone · 3D','Products by zone · 3D'),row);
@@ -384,6 +388,6 @@
    dialog.close();window.RubikPeliculaEfectos.open();
   };
  }
- function download(){if(!last)return;const a=document.createElement('a');a.href=last.canvas.toDataURL('image/png');a.download=`rubik-sota-material-board-${slug(local(app.project.name))}.png`;document.body.append(a);a.click();a.remove();}
+ function download(src,filename){const a=document.createElement('a');a.href=src;a.download=`rubik-sota-material-board-${filename}.png`;document.body.append(a);a.click();a.remove();}
  window.FloorPlanMoodboardUI={open,compose};
 })();
