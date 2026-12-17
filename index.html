@@ -3751,19 +3751,19 @@ function tableLamp(g, x, y, z, s = 1){
 const plate = (g, r, x, y, z) => g.add(lathe([[0, 0], [r*.6, 0], [r*.72, .008], [r, .02]], ceramic({side:THREE.DoubleSide}), x, y, z, 32));
 
 /* ======================= 家具模型（局部坐标：背面朝 -z） ======================= */
-function buildFurniture(f,showerGlass=glassMat){
+function buildFurniture(f,showerGlass=glassMat,sourceProject=project){
   // Narrow crosswise TV units use the long axis as their frontage. Keep the
   // authored footprint, position and rotation intact in the project.
   const crossTV=f.type==='tvstand'&&!f.assetRef&&f.w>=250&&f.w<=500&&f.d>=1500;
   if(crossTV){
-    const room=project.rooms.find(r=>r.id===f.roomId);
+    const room=sourceProject.rooms.find(r=>r.id===f.roomId);
     const angle=f.rot*Math.PI/180;
     const side=room?.polygon.reduce((sum,p)=>sum+(p.x-f.cx)*Math.cos(angle)+(p.y-f.cy)*Math.sin(angle),0);
     f={...f,w:f.d,d:f.w,cx:f.cx,cy:f.cy,rot:f.rot+(side>0?-90:90)};
   }
   const g = new THREE.Group(), w = M(f.w), d = M(f.d), c = f.color || '#ddd', bz = -d/2, R = rng(Math.round(f.w*7 + f.d*13 + f.cx + f.cy));
   const detailSeed = [...String(f.id)].reduce((seed,ch)=>Math.imul(seed^ch.charCodeAt(0),16777619)>>>0,2166136261), D = rng(detailSeed);
-  const r03 = window.RubikCabinetBridge?.model3D(THREE, project, f);
+  const r03 = window.RubikCabinetBridge?.model3D(THREE, sourceProject, f);
   if (r03) g.add(r03.group);
   else switch (f.type){
     case 'bed': {
@@ -4262,7 +4262,7 @@ function buildFurniture(f,showerGlass=glassMat){
       cg.add(rbox(w*.8, .2, .08, bm, 0, -.1, 0, .02), box(w*.4, .11, .004, screenMat('#2a5d8f'), 0, -.055, .041)); g.add(cg);
       break;
     }
-    default: g.add(box(w, .8, d, c));
+    default: g.userData.proxy=true;g.add(box(w, .8, d, c));
   }
   if(f.size.heightMm&&!r03){const bounds=new THREE.Box3().setFromObject(g), size=bounds.getSize(new THREE.Vector3());if(size.x>0&&size.y>0&&size.z>0){g.scale.set(M(f.w)/size.x,M(f.size.heightMm)/size.y,M(f.d)/size.z);g.children.forEach(child=>child.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2)));}}
   g.position.set(wx(f.cx), M(f.elevationMm||0), wz(f.cy));
@@ -4272,6 +4272,13 @@ function buildFurniture(f,showerGlass=glassMat){
 }
 
 /* ======================= 建筑 ======================= */
+// Comparison geometry is in millimetres and belongs to a saved project.
+window.RubikRevisionFurniture=(source,f,pane)=>{
+  const group=buildFurniture(f,pane,source);
+  group.position.set(f.cx,f.elevationMm||0,f.cy);
+  group.scale.multiplyScalar(1000);
+  return group;
+};
 function clearGroup(g){ g.traverse(o => { if(o.userData.primitiveBatch){o.dispose();primitiveBatchDisposals++;}if(o.geometry)o.geometry.dispose(); }); g.clear(); }
 function wallBox(rect, yb, yt, m){
   const assignment=project.walls.find(w=>w.id===rect.id)?.surfaceMaterialId;

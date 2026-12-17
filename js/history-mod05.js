@@ -158,7 +158,11 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
      const walls=new Map(project.walls.map(w=>[w.id,colors.get(w.surfaceMaterialId)]));
      const appearances=new Map(project.materials.map(m=>[m.id,m.appearance]));
      const rooms=new Map(project.rooms.map(r=>[r.id,appearances.get(r.floorMaterialId)]));
-     const objects=new Map(project.objects.map(o=>[o.id,o]));
+     const copy={...project,objects:structuredClone(project.objects)};
+     const objects=new Map(FloorPlanCore.editing(()=>copy).furniture.map(o=>[o.id,o]));
+     const furniture=new T.Group();scene.add(furniture);
+     const pane=new T.MeshStandardMaterial({color:0x9bd5df,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
+     let built=0;
      function add(geo,color){
       scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide})));
      }
@@ -213,6 +217,12 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
          }catch{if(abort.signal.aborted)return;}
         }
        }
+       if(!o.assetRef&&window.RubikRevisionFurniture){
+        const model=window.RubikRevisionFurniture(copy,o,pane);
+        furniture.add(model);
+        if(model.userData.proxy)proxies++;else built++;
+        continue;
+       }
        proxies++;
        extrusion(r.poly,o.elevationMm||0,o.size.heightMm||o.heightMm||750,o.color||0x538889);
       }
@@ -220,9 +230,13 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       renderer.render(scene,camera);
       const fig=el('figure',undefined,pair),out=el('canvas',undefined,fig);
       out.width=640;out.height=480;out.getContext('2d').drawImage(renderer.domElement,0,0);
-      out.dataset.models=loaded;out.dataset.textured=textured;
-      el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8)+' · '+loaded+' GLB · '+proxies+' '+tx('volúmenes','proxies','示意体块'),fig);
-     }finally{loader.dispose(scene);}
+      out.dataset.models=loaded;out.dataset.textured=textured;out.dataset.built=built;
+      el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8)+' · '+loaded+' GLB · '+built+' '+tx('muebles','furnishings','家具')+' · '+proxies+' '+tx('volúmenes','proxies','示意体块'),fig);
+     }finally{
+      // Furniture shares the editor material cache. Only dispose its own geometry.
+      scene.remove(furniture);furniture.traverse(o=>o.geometry?.dispose());pane.dispose();
+      loader.dispose(scene);
+     }
     }
     for(const credit of credits)el('small',String(credit),result);
    }catch{pair.remove();render.disabled=false;msg.textContent=tx('3D no disponible','3D unavailable','3D 不可用');}

@@ -67,9 +67,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await button('Comparar').click();await cmp.locator('[data-type=added]').first().click();
  await button('3D · Misma cámara').click();
  await cmp.locator('.rev-pair canvas').nth(1).waitFor();
- assert.ok(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.length===2&&nodes.every(c=>Number(c.dataset.textured)>0)));
+ assert.ok(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.length===2&&nodes.every(c=>Number(c.dataset.textured)>0&&Number(c.dataset.built)>0)));
  assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.models)),['1','1']);
  await cmp.locator('.rev-pair').scrollIntoViewIfNeeded();await shot('pair');
+ await cmp.locator('.rev-pair').screenshot({path:dir+'/furniture.png'});
+ console.log('built',await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.built)));
  assert.ok(await p.evaluate(()=>{const d=document.querySelector('#moodboardDialog');return d.scrollWidth<=d.clientWidth+2;}));
  p.once('dialog',d=>d.accept());await button('Restaurar copia').last().click();
  await cmp.locator('.rev-strip>div').nth(2).waitFor();
