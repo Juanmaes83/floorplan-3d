@@ -68,3 +68,19 @@ test('MOD-07 · volumes match independent polygon areas for a constant height cu
   assert.ok(Math.abs(volumes[i].estimatedM3-area*wall.heightMm/1e9)<1e-7);
  });
 });
+
+test('MOD-07 · straight door and two layers leave a clear opening and exact solid volume',()=>{
+ const w={id:'w',start:{x:0,y:0},end:{x:4000,y:0},heightMm:3000,thicknessMm:120};
+ const p={openings:[{wallId:'w',offsetMm:1000,widthMm:900,sillHeightMm:0,heightMm:2000,kind:'door'}]};
+ const layers=[{name:'A',mm:100},{name:'B',mm:20}];
+ const cells=sandbox.window.RubikModInspector.cells(p,w,layers);
+ assert.equal(cells.length,6);
+ let volume=0;
+ for(const {vertices:v} of cells){
+  if(v[0][0]===1000)assert.equal(v[0][2],2000);
+  volume+=(v[2][0]-v[0][0])*(v[0][1]-v[1][1])*(v[4][2]-v[0][2]);
+ }
+ assert.equal(volume,(4000*3000-900*2000)*120);
+ p.openings[0].widthMm=5000;
+ assert.equal(sandbox.window.RubikModInspector.cells(p,w,layers).length,0);
+});

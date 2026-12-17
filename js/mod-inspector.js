@@ -42,6 +42,51 @@
    return [...a,...W.offsetMiter(axis,edge).reverse()];
   });
  }
+ // Closed cells in project millimetres, Z up. Neighbouring cells share their cut faces.
+ function cells(project,wall,parts){
+  const W=window.FloorPlanWallGeometry,opts=window.FloorPlanCore.WALL_PATH;
+  if(!validParts(parts,wall.thicknessMm))return [];
+  const holes=project.openings.filter(o=>o.wallId===wall.id);
+  if(W.faceAreas(wall,holes,opts).status!=='ok')return [];
+  const spans=W.profileSpans(wall,holes,opts),out=[];
+  for(const [layer,poly] of profile(wall,parts).entries()){
+   const n=poly.length;
+   for(const {index:i,length,segments} of spans){
+    const at=(a,b,t,z)=>[a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,z];
+    for(const seg of segments){
+     const l=(seg.offsetX-seg.width/2)/length,r=(seg.offsetX+seg.width/2)/length;
+     const ring=(u,v)=>[at(poly[i],poly[i+1],l,u),at(poly[n-i-1],poly[n-i-2],l,u),
+      at(poly[n-i-1],poly[n-i-2],r,v),at(poly[i],poly[i+1],r,v)];
+     out.push({layer,vertices:[...ring(seg.bottomY,seg.bottomY),...ring(seg.topYLeft,seg.topYRight)]});
+    }
+   }
+  }
+  return out;
+ }
+ function drawCells(canvas,blocks,bar,reverse){
+  const ctx=canvas.getContext('2d');ctx.resetTransform();ctx.clearRect(0,0,840,380);
+  if(!blocks.length)return;
+  const faces=[],sign=reverse?-1:1;
+  let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
+  for(const {vertices,layer} of blocks){
+   const pts=vertices.map(([x,y,z])=>{
+    const u=sign*(.866*x-.5*y),d=sign*(.5*x+.866*y),v=.4*d-.916*z;
+    left=Math.min(u,left);right=Math.max(u,right);low=Math.min(low,v);high=Math.max(high,v);
+    return [u,v,.916*d+.4*z];
+   });
+   for(const ids of [[3,2,1,0],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]){
+    const points=ids.map(i=>pts[i]);
+    faces.push({points,layer,depth:points.reduce((d,p)=>d+p[2],0)});
+   }
+  }
+  const scale=Math.min(810/(right-left),350/(high-low));
+  ctx.translate(420,190);ctx.scale(scale,scale);ctx.translate(-(left+right)/2,-(low+high)/2);
+  ctx.strokeStyle='#30252888';ctx.lineWidth=.6/scale;
+  for(const {points,layer} of faces.sort((a,b)=>a.depth-b.depth)){
+   ctx.beginPath();for(const [x,y] of points)ctx.lineTo(x,y);
+   ctx.closePath();ctx.fillStyle=bar.children[layer].style.background;ctx.fill();ctx.stroke();
+  }
+ }
  function record(format,report){
   const app=window.FloorPlanApp;
   if(!app?.project)return;
@@ -109,6 +154,11 @@
     canvas.width=840;canvas.height=240;canvas.style.width='100%';
     canvas.setAttribute('aria-label',tx('Sección horizontal continua, sin huecos','Continuous plan section, without openings','连续水平截面，不含洞口'));
     const caption=el('small',canvas.getAttribute('aria-label'),dialog);
+    const preview=el('canvas',undefined,dialog);preview.width=840;preview.height=380;preview.style.width='100%';
+    preview.setAttribute('aria-label',tx('Despiece 3D con huecos','3D cells with openings','三维墙体分层'));
+    const flip=btn(tx('Ver cara opuesta','Opposite face','查看反面'),dialog);
+    let reverse=false,blocks=[];
+    flip.onclick=()=>{reverse=!reverse;drawCells(preview,blocks,bar,reverse)};
     const estimate=el('div',undefined,dialog,'mod-takeoff');
     const add=btn(tx('Añadir capa','Add layer','添加图层'),dialog);
     const data=()=>[...rows.children].map(r=>({name:r.children[0].value.trim(),mm:r.children[1].valueAsNumber}));
@@ -142,6 +192,9 @@
        ctx.closePath();ctx.fill();
       });
      }
+     blocks=valid?cells(app.project,wall,parts):[];
+     preview.hidden=flip.hidden=!blocks.length;
+     drawCells(preview,blocks,bar,reverse);
      save.disabled=!valid;exportBtn.disabled=!valid;
     }
     function row(name,mm){
@@ -163,7 +216,7 @@
      if(saved?.ok)dialog.close();
      else status.textContent=tx('No se guardó. Comprueba el proyecto y vuelve a abrir el muro.','Not saved. Check project and reopen the wall.','未保存，请重新打开墙体。');
     };
-    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),estimates:layerVolumes(app.project,wall,data(),q.faceNetAreaM2)}));
+    download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),cellsMmZUp:blocks,estimates:layerVolumes(app.project,wall,data(),q.faceNetAreaM2)}));
     const exportBtn=dialog.lastChild;
     rows.oninput=update;update();
    };
@@ -210,5 +263,5 @@
    };
   }
  }
- window.RubikModInspector={record,mount,revised,profile,takeoff,layerVolumes};
+ window.RubikModInspector={record,mount,revised,profile,takeoff,layerVolumes,cells};
 })();

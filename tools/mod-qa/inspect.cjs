@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const p=await ctx.newPage();p.setDefaultTimeout(5000);
  const errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
  await p.goto(process.env.MOD_URL||'http://127.0.0.1:8168/');await p.click('#welcomeExample');
- const thickness=await p.evaluate(()=>{const w=project.walls[0];select({kind:'wall',id:w.id});RubikAssistantUI.open();return w.thicknessMm;});
+ const thickness=await p.evaluate(()=>{const w=project.walls.find(w=>w.id===project.openings.find(o=>o.kind==='window').wallId);select({kind:'wall',id:w.id});RubikAssistantUI.open();return w.thicknessMm;});
  const dialog=p.locator('.mod-inspector');
  if(width===844)assert.ok(await p.locator('#modWallContext').evaluate(n=>{
   const r=n.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===n;
@@ -24,10 +24,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await dialog.locator('input').nth(2).fill('Acabado');
  await dialog.locator('input').nth(3).fill('10');
  assert.equal(await dialog.locator('.mod-takeoff div').count(),2);
+ const cells=dialog.locator('canvas[aria-label="Despiece 3D con huecos"]');
+ await cells.screenshot({path:dir+'/cells.png'});
+ const front=await cells.evaluate(c=>c.toDataURL());
+ await dialog.getByText('Ver cara opuesta').click();
+ assert.notEqual(await cells.evaluate(c=>c.toDataURL()),front);
  await p.screenshot({path:dir+'/layers.png'});await save.click();
  await p.waitForFunction(()=>window.FloorPlanApp.project.extensions?.['x-rubik-wall-layers']?.records.length);
  await p.reload();await p.waitForFunction(()=>window.FloorPlanApp?.project?.extensions?.['x-rubik-wall-layers']?.records.length);
- await p.evaluate(()=>{select({kind:'wall',id:project.walls[0].id});RubikAssistantUI.open();});
+ await p.evaluate(()=>{select({kind:'wall',id:project.walls.find(w=>w.id===project.openings.find(o=>o.kind==='window').wallId).id});RubikAssistantUI.open();});
  await p.click('#modWallContext');assert.equal(await dialog.locator('input').count(),4);
  await dialog.getByText('Cerrar').click();
  const marked=await p.evaluate(()=>{
@@ -45,7 +50,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.equal(await p.locator('#modFaces tbody tr').count(),2);
  await p.click('#quantityClose');
  await p.evaluate(()=>RubikAssistantUI.open());await p.click('#modWallFinish');
- assert.equal(await p.inputValue('#surfaceWallTarget'),await p.evaluate(()=>project.walls[0].id));
+ assert.equal(await p.inputValue('#surfaceWallTarget'),await p.evaluate(()=>project.walls.find(w=>w.id===project.openings.find(o=>o.kind==='window').wallId).id));
  await p.keyboard.press('Escape');
  const roomId=await p.evaluate(()=>{const id=project.rooms[0].id;select({kind:'room',id});RubikAssistantUI.open();return id;});
  await p.click('#modRoomFinish');await p.waitForSelector('#surfaceDialog[open]');
