@@ -49,3 +49,7 @@ Ejecutar desde la raíz con servidor en 127.0.0.1:8147 y Playwright en NODE_PATH
 Presupuestar → Ver cantidades → Pintura o Tabiquería → Revisar partida → Precio de catálogo. Muestra fichas de revestimientos del estudio activo en m² con moneda compatible, precio positivo, fecha y fuente. La tarifa se copia como precio manual de toda la partida, mantiene impuestos y merma, incluye SKU, variante y revisión en la fuente y exige revisión independiente. No vincula automáticamente las futuras revisiones del proveedor. Demolición no tiene familia de servicios equivalente en este catálogo.
 
 eight.cjs prueba en Chromium tres tamaños, descarta una encimera con la misma unidad, cancela, confirma 32 €/m² para 98,67 m² y comprueba la recarga. 67 regresiones del núcleo, catálogo y CAT04 antes del filtro final de familia. Sin ofertas ni compra.
+
+## CI contract 50007208266 · Nuance Live
+
+Dos fallos de simulador. En escritorio se leía la última respuesta inmediatamente al mostrar el rechazo. Ahora se exige la respuesta del call_id exacto antes de validar el error, conservando el control de proyecto intacto. En móvil el inicio agotó 20 s en CI. No se reprodujo en las dos ejecuciones locales de Chromium, una previa y otra posterior al cambio, ambas 3/3. No se amplió el límite de inicio ni se activó un proveedor. Pendiente el resultado de la nueva CI.
