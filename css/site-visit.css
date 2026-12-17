@@ -326,3 +326,5 @@ dialog#siteVisitDialog {
 .rev-list button[hidden]{display:none}
 .rev-pair figure{flex:1 1 240px;min-width:0;margin:0}
 .mb-compare{min-width:0}
+
+#moodboardDialog .rev-list .btn:not([hidden]),#moodboardDialog .rev-shared .btn{display:block;width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;margin:6px 0}
