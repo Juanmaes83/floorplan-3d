@@ -114,7 +114,7 @@
    revisionTools(family);
    function revisionTools(family){
     if(!family.alternatives.length||!window.RubikSculptRevisionStore)return;
-    const compare=mountSculptComparison(section,family);
+    const compare=mountSculptComparison(section,family,()=>refresh());
     const store=window.RubikSculptRevisionStore;
     const history=el('div',undefined,section,'mb-revisions');
     if(family.activeId!==family.original.id){
@@ -179,6 +179,7 @@
       if(!blob||!current())throw Error('changed');
       await store.save(await blob.arrayBuffer(),{isCurrent:current,roomId:view.value||null});
       await refresh();
+      await compare?.reload?.();
       notice.textContent=tx('Revisión guardada en este navegador','Revision saved in this browser','Revision saved in this browser');
      }catch{notice.textContent=tx('No se pudo guardar la revisión. Comprueba el proyecto y vuelve a intentarlo.','Could not save the revision. Check the project and try again.','Could not save the revision.');}
      finally{capture.disabled=false;}
@@ -200,7 +201,7 @@
     if(target){if(alt)alt.open=true;target.open=true;const sum=target.querySelector('summary');sum.scrollIntoView({block:'start'});sum.focus({preventScroll:true});}}}
   catch(e){status.textContent=e.message||String(e);}
  }
- function mountSculptComparison(parent,family){
+ function mountSculptComparison(parent,family,refreshActive){
   const store=window.RubikSculptRevisionStore;
   const compare=window.FloorPlanRevisionBudget?.compareCapturedFloors;
   if(!store||!compare||!window.FloorPlanVariants)return;
@@ -212,12 +213,13 @@
   const show=btn(tx('Comparar','Compare','Compare'),panel);
   const note=el('p',undefined,panel,'ai-render-status');note.setAttribute('role','status');
   const result=el('div',undefined,panel);
+  const history=window.RubikHistory({tx,local,el,btn,fields,first,second,show,result,note,store,loadRows,refreshActive});
   let rows=[];
   async function loadRows(){
    if(!panel.open)return;
    try{
     const familyRows=[{id:family.original.id,slot:tx('Actual','Existing','Existing')},...family.alternatives];
-    const options=await Promise.all(familyRows.map(async item=>(await store.list(item.id)).map(row=>({...row,slot:item.slot}))));
+    const options=await Promise.all(familyRows.map(async item=>(await store.list(item.id)).map(row=>({...row,entryId:item.id,slot:item.slot}))));
     if(!panel.isConnected)return;
     const previous=[first.value,second.value];
     rows=options.flat();
@@ -230,6 +232,7 @@
      if(rows.some(row=>row.id===previous[index]))select.value=previous[index];
      else if(index===1&&rows.length>1)select.selectedIndex=Math.max(1,rows.findIndex(row=>row.slot!==rows[0].slot));
     }
+    history.timeline(rows);
     show.disabled=rows.length<2;
     note.textContent=rows.length<2?tx('Guarda al menos dos revisiones para comparar.','Save at least two revisions to compare.','Save at least two revisions to compare.'):'';
    }catch{note.textContent=tx('No se pudieron leer las revisiones.','Could not read the revisions.','Could not read the revisions.');}
@@ -254,20 +257,24 @@
     const {viewBox,scenes}=window.FloorPlanVariants.comparisonFrame(projects);
     const plans=el('div',undefined,result,'mb-compare-plans');
     scenes.forEach((scene,i)=>{
+     const g=FloorPlanCore.geometry(projects[i]);
+     const openings=[...g.doors,...g.slides].map(d=>d.rect).concat(g.windows,g.voids);
      const frame=el('figure',undefined,plans);
      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
      svg.setAttribute('viewBox',viewBox.join(' '));
      svg.setAttribute('role','img');
      svg.setAttribute('aria-label',tx('Planta a la misma escala','Same-scale floor plan','Same-scale floor plan'));
-     for(const [items,color] of [[scene.rooms,'#ede5d7'],[scene.walls,'#28383c'],[scene.objects,'#8eaaab']]){
-      for(const {poly} of items){
+     for(const [kind,items,color] of [['room',scene.rooms,'#ede5d7'],['wall',scene.walls,'#28383c'],['opening',openings.map(r=>({poly:r.poly,id:r.openingId})),'#fff'],['object',scene.objects,'#8eaaab']]){
+      for(const {poly,id} of items){
        const polygon=document.createElementNS(svg.namespaceURI,'polygon');
+       polygon.dataset.key=kind+':'+id;
        polygon.setAttribute('points',poly.map(p=>p.join(',')).join(' '));
        polygon.setAttribute('fill',color);svg.append(polygon);
       }
      }
      frame.append(svg);el('figcaption',saved[i].slot+' · '+saved[i].revision.slice(0,8),frame);
     });
+    history.inspect({plans,projects,saved,scenes,viewBox});
     const reasons={
      'absent-room':tx('La estancia falta en una revisión','Room missing in one revision','Room missing'),
      'missing-material':tx('Acabado pendiente','Finish pending','Finish pending'),
@@ -318,13 +325,14 @@
    }catch{note.textContent=tx('No se pudieron comparar las revisiones.','Could not compare the revisions.','Could not compare the revisions.');}
    finally{show.disabled=false;}
   };
-  return async id=>{
+  const run=async id=>{
    panel.open=true;await loadRows();
    const existing=rows.find(row=>row.slot===tx('Actual','Existing','Existing'));
    if(!existing){note.textContent=tx('Guarda una revisión del estado actual para comparar.','Save an existing-state revision to compare.','Save an existing-state revision to compare.');return;}
    if(existing.id===id)return;
-   first.value=existing.id;second.value=id;panel.scrollIntoView({block:'nearest'});await show.onclick();
+   first.value=existing.id;second.value=id;history.sync();panel.scrollIntoView({block:'nearest'});await show.onclick();
   };
+  run.reload=loadRows;return run;
  }
  function mountRevisionOutputs(parent,saved,compare){
   const outputs=el('div',undefined,parent,'mb-revision-outputs');

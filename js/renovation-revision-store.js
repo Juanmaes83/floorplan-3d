@@ -137,5 +137,19 @@
    };
   });
  }
- window.RubikSculptRevisionStore=Object.freeze({save,list,get,copyVisit,removeEntry,recordResponse});
+ function restoreRevision(id,entryId){
+  return transaction('readwrite',(store,done)=>{
+   const request=store.get(id);
+   request.onsuccess=()=>{
+    try{
+     const source=request.result;
+     if(!source||source.entryId!==entryId)throw Error('missing');
+     const copy={...source,id:crypto.randomUUID(),at:new Date().toISOString(),restoredFrom:id,responses:[]};
+     store.add(copy);
+     done(copy.id);
+    }catch{request.transaction.abort();}
+   };
+  });
+ }
+ window.RubikSculptRevisionStore=Object.freeze({restoreRevision,save,list,get,copyVisit,removeEntry,recordResponse});
 })();
