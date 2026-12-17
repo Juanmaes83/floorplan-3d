@@ -17,3 +17,9 @@ El orden es vinculante. Se distingue prueba local, integración y aceptación f�
 ## Evidencias de la fase 1
 
 Los controles anteriores se conservan en [README](README.md). Ni la emulación ni una imagen aislada certifican un dispositivo físico o todos los proyectos.
+
+### 17/12 · MOD-01 y 02, dos borradores en la misma sesión
+
+[Plan inicial en Drive](https://drive.google.com/file/d/1-fY7Sx1pFxjLJZKbuz7cSZJVAYSiann7/view). Sobre b99c318, la prueba draft.cjs espera a que el cajón de herramientas deje libre el punto real del lienzo. Con dos trazados simultáneos, el segundo panel plegado ocultaba el primero en los cinco tamaños. Se conserva el estado de Precisión por borrador y se redibuja la previsualización numérica al volver. Al iniciar otro trazo se vacían longitud y ángulo anterior. La barra horizontal se ajusta a la altura disponible.
+
+Repetición local en Chromium con MOD_URL=http://127.0.0.1:8197/. Con ratón a 1440 y eventos táctiles a 390, 844, 768 y 960 se trazó el primer muro a mano y se completó el segundo a 37°, 2,30 m y 150 mm, con el otro borrador intacto. Los cambios de nivel invocan el controlador del editor. No se guarda el trazo incompleto tras cerrar la sesión. REA completó ejemplo, dibujar y terminar (ev_f9d9f4050a1996da564c7910acb44c3862beb97386a77c29f14fcb11d98e7dde). wall, geometry, levels y pick pasaron. T oblicua con 15 m² brutos y 14,38 m² netos después de recargar. Pasaron 80 pruebas de trazado, edificio, cantidades, 3D y barrera de guardado OP-07.
