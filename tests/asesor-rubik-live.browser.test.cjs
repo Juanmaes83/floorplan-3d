@@ -63,10 +63,16 @@ test(`Nuance Live (simulador del protocolo) ${viewport.width}x${viewport.height}
  // 4 · Acción NO permitida en modo cliente (aunque el proveedor la pidiera): rechazo visible y proyecto idéntico.
  for(const toolName of ['resumen_presupuesto','proponer_cambio_suelo','publicar_enlace','borrar_todo']){
   await page.evaluate(()=>document.querySelector('#results').replaceChildren());
-  await fetch(`${mock.url}/mock-control/${s1.conv}/tool`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:toolName,arguments:{roomName:'Salón',materialId:'x'}})});
+  const response=await fetch(`${mock.url}/mock-control/${s1.conv}/tool`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:toolName,arguments:{roomName:'Salón',materialId:'x'}})});
+  const {call_id}=await response.json();assert.ok(call_id);
   await page.locator('#results .denied').waitFor({timeout:10000});
   assert.match(await page.locator('#results .denied').getAttribute('data-denied'),/not_allowed_in_mode|unknown_tool/,`${toolName} rechazada`);
-  const last=JSON.parse(conv.fromClient.filter(e=>e.type==='response.item.create').at(-1).item.output);assert.ok(last.error,'el proveedor recibe un error, no datos');}
+  // Rendering the refusal precedes delivery to the mock. Wait for this call, never a previous one.
+  const reply=()=>conv.fromClient.find(e=>e.type==='response.item.create'&&e.item?.call_id===call_id);
+  const deadline=Date.now()+10000;
+  while(!reply()&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,25));
+  assert.ok(reply(),toolName+' · falta respuesta a '+call_id);
+  const last=JSON.parse(reply().item.output);assert.ok(last.error,'el proveedor recibe un error, no datos');}
  assert.equal(await project(),before,'el proyecto queda idéntico');
  await page.screenshot({path:path.join(shots,`${name}-02-rechazo.png`)});
  // 5 · Continuar por texto (por delegación): sigue en el asesor; NO abre el Asistente completo (costes internos).
