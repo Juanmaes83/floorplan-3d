@@ -6,7 +6,19 @@ const dir='output/mod/'+process.argv[2]+width;fs.mkdirSync(dir,{recursive:true})
 const size={width,height},c=await b.newContext({viewport:size,hasTouch:width<1000,isMobile:width<1000,recordVideo:{dir,size},locale:'es-ES'}),p=await c.newPage();p.setDefaultTimeout(25000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
 const log=[];for(const e of ['pageerror','requestfailed','console'])p.on(e,a=>log.push(a.text?.()||a.url?.()||String(a)));
 await c.tracing.start({screenshots:true,snapshots:true});
-try{await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');await p.waitForTimeout(1400);
+if(process.argv[2]==='labCurve'){
+ assert.equal(new URL(process.env.MOD_URL).hostname,'127.0.0.1');
+ await c.addInitScript(()=>{globalThis.RUBIK_OP07_STATE='active';});
+}
+try{await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
+if(process.argv[2]==='labCurve'){
+ assert.equal(await p.evaluate(()=>FloorPlanCore.op07State()),'active');
+ const F=require('../../tests/op07/fixtures.cjs');
+ const {project,wall}=F.curved(F.base(),{heightEndMm:2400});
+ await p.setInputFiles('#fileIn',{name:'curved.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
+ await p.waitForFunction(id=>window.FloorPlanApp?.project?.walls.some(w=>w.id===id&&w.curve&&w.heightEndMm===2400),wall.id);
+}
+await p.waitForTimeout(1400);
 const shot=async n=>p.screenshot({path:dir+'/'+n+'.png'});await shot('plan');
 await p.click('button[data-view="3d"]');await p.waitForTimeout(3200);await shot('scene');
 if(process.argv[2]==='base')continue;
