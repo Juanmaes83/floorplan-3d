@@ -85,3 +85,6 @@ Siete pruebas de mod-wall-layers con puerta de 900 × 2000, volumen, rechazo de 
 
 ### Fase 5 · Lectura independiente y dos plantas
 bim-fixture.py con IfcOpenShell 0.9.0.post1 generó y reabrió IFC4 con dos IfcBuildingStorey y cinco muros por planta a 0 y 3000 mm. inspect.cjs --real-ifc en cinco perfiles ejercitó cancelar y elegir la planta superior sin simular el parser. Se corrigió el informe que mostraba 2.9999999999999996 m. La planta alta importa cinco muros y ningún hueco de la inferior. check-dxf.py con ezdxf 1.4.5 abrió diez DXF, comprobó mm, cinco huellas y dos estancias cerradas y los símbolos de puertas y ventana en el ejemplo procedente de IFC. Sin errores de auditoría DXF. Las dependencias se instalaron en output/bimlibs fuera del producto. Sigue pendiente adoptar simultáneamente las plantas, preservar propiedades y exportar IFC.
+
+### Fase 3 · Recuperación ante ofertas dañadas
+El módulo rechaza datos de proveedor incompletos, líneas duplicadas, importes inválidos e identificadores repetidos. Ante un archivo ilegible se conserva el contenido y se mantiene el presupuesto accesible. quotes.cjs inyectó datos corruptos en almacenamiento sintético y comparó tanto el original como el presupuesto en cinco perfiles. El fallo intermitente al mostrar la bienvenida a 960 px volvió a aparecer en un intento previo y queda en observación.

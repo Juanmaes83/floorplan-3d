@@ -48,6 +48,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await cards.first().scrollIntoViewIfNeeded();
   await p.screenshot({path:'output/bids/'+width+'.png'});
   assert.ok(await p.locator('#budgetDialog').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+  const broken=await p.evaluate(()=>{
+   document.getElementById('budgetDialog').close();
+   const key=Object.keys(localStorage).find(k=>k.startsWith('rubik-rfq-v1:'));
+   const records=JSON.parse(localStorage.getItem(key));
+   records[0].prices={bad:true};
+   localStorage.setItem(key,JSON.stringify(records));
+   return {key,raw:localStorage.getItem(key)};
+  });
+  await open();
+  await root.getByText('No se puede leer el archivo de ofertas.').waitFor();
+  assert.equal(await p.evaluate(key=>localStorage.getItem(key),broken.key),broken.raw);
+  assert.deepEqual(await snapshot(),before);
   await p.context().close();console.log(width,values,'PASS');
  }
  }finally{await b.close()}

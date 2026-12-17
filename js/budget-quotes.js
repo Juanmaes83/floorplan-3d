@@ -8,7 +8,13 @@ window.RubikBudgetQuotes=function({app,refs,budget,dialog,tx,el,btn,download,gua
  let raw,records;
  try{
   raw=read();records=raw===null?[]:JSON.parse(raw);
-  if(!Array.isArray(records)||records.some(r=>!r?.supplier?.code||!Array.isArray(r.lines)||!r.id))throw Error();
+  const text=v=>typeof v==='string'&&v.trim().length>0;
+  const valid=r=>text(r?.id)&&text(r.currency)&&text(r.supplier?.code)&&text(r.supplier.name)&&text(r.supplier.email)&&
+   Array.isArray(r.lines)&&r.lines.length>0&&new Set(r.lines.map(l=>l?.id)).size===r.lines.length&&
+   r.lines.every(l=>text(l?.id)&&text(l.name)&&text(l.unit)&&Number.isFinite(l.qty)&&l.qty>0&&['estimated','measured'].includes(l.state))&&
+   (r.prices===undefined||(Array.isArray(r.prices)&&r.prices.length===r.lines.length&&
+    r.prices.every(n=>Number.isSafeInteger(n)&&n>=0)&&Number.isSafeInteger(r.prices.reduce((v,n,i)=>v+Math.round(n*r.lines[i].qty),0))));
+  if(!Array.isArray(records)||!records.every(valid)||new Set(records.map(r=>r.id)).size!==records.length)throw Error();
  }catch{el('p',tx('No se puede leer el archivo de ofertas.','Cannot read the quotation archive.','无法读取报价。'),root);return}
  const note=el('p',tx('Solo en este navegador. Precios netos sin impuestos ni merma.','Local only. Net prices before tax and waste.','仅本机。未含税及损耗。'),root);
  note.setAttribute('role','status');
