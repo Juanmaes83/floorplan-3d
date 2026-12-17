@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const dir='output/mod5/'+width,size={width,height};
  fs.mkdirSync(dir,{recursive:true});
  const ctx=await browser.newContext({viewport:size,isMobile:width<1000,hasTouch:width<1000,locale:'es-ES',recordVideo:{dir,size}});
- const p=await ctx.newPage();p.setDefaultTimeout(7500);
+ const p=await ctx.newPage();p.setDefaultTimeout(18000);
  p.on('pageerror',e=>console.log(e.message));
  try{
  await p.goto('http://127.0.0.1:8155/');await p.click('#welcomeExample');
@@ -18,6 +18,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await button('Opción A').click();
  await p.locator('.mb-alternatives[open]').waitFor();
  const save=()=>button('Guardar revisión de esta opción').click();
+ await p.waitForFunction(()=>window.FloorPlanAssetUI?.entries?.length);
+ await p.evaluate(()=>{
+  const entry=FloorPlanAssetUI.entries.find(e=>e.id==='ikea-brimnes-estructura-de-cama-con-almacenaje-blancoluroy-demo');
+  if(!entry)throw Error('Missing BRIMNES');
+  FloorPlanApp.applyOwnFurniture(project=>{project.objects[0]=FloorPlanAssets.associate(project.objects[0],entry);return {ok:true,project};});
+ });
  const firstMaterial=await p.evaluate(()=>FloorPlanApp.project.rooms[0].floorMaterialId);
  const price=()=>p.evaluate(firstMaterial=>{
   const {budget}=FloorPlanBudgetUI.current(),B=FloorPlanBudget;
@@ -48,6 +54,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await button('Comparar').click();await cmp.locator('[data-type=added]').first().click();
  await button('3D · Misma cámara').click();
  await cmp.locator('.rev-pair canvas').nth(1).waitFor();
+ assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.models)),['1','1']);
  await cmp.locator('.rev-pair').scrollIntoViewIfNeeded();await shot('pair');
  assert.ok(await p.evaluate(()=>{const d=document.querySelector('#moodboardDialog');return d.scrollWidth<=d.clientWidth+2;}));
  p.once('dialog',d=>d.accept());await button('Restaurar copia').last().click();

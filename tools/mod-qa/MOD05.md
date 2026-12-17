@@ -19,3 +19,9 @@ Base c7ff98e del PR 381 integrada en la rama de trabajo del PR 382. REA confirm�
 - Solo se presentan importes netos vinculados de forma única, revisados, en la misma moneda y sin variación de tarifa. La prueba cambia el suelo del dormitorio con tarifas sintéticas de 25 y 45 EUR/m². Resultado esperado y observado +259,73 EUR. Sin importes inventados para la ventana ni los muebles.
 - history.cjs comprueba a 1440, 390 y 844 px altas/bajas, cambio de hueco, diferencia económica y restauración en copia. La regresión de presupuesto y tablero se ejecutó antes del ajuste final de encuadre. Después se repitió history.cjs y se revisaron las capturas.
 - Siguen pendientes los casos de varios cambios sobre una partida común, la certificación de modelos complejos y el móvil físico. Las pruebas locales no sustituyen CI ni la revisión en Preview.
+
+## Tercera pasada · medios 3D
+
+La comparación resuelve cada assetRef con el catálogo autorizado de RUBIK. Usa el cargador de producción, normaliza en milímetros, aplica posición, elevación y giro de la revisión. Libera geometría, imágenes y texturas al terminar cada vista. Si no está autorizado o disponible el modelo, se conserva su volumen. Las cifras de GLB y volúmenes se muestran por separado junto a los créditos.
+
+history.cjs asocia la cama BRIMNES de prueba a las dos revisiones, exige un GLB cargado en cada lienzo y conserva los controles de coste, cambios y restauración en los tres tamaños. Las geometrías genéricas son aproximaciones y los acabados conservan color base. Este ensayo no certifica todos los activos ni sustituye un móvil real.

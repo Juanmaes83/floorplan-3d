@@ -105,7 +105,11 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
    const pair=el('div',undefined,result,'rev-pair');
    let renderer;
    try{
-    const T=await import('three');
+    const [T,loader]=await Promise.all([import('three'),import('./asset-loader.mjs')]);
+    const credits=new Set();
+    const abort=new AbortController();
+    pair.closest('dialog')?.addEventListener('close',()=>abort.abort(),{once:true,signal:abort.signal});
+    render._cancel=()=>abort.abort();
     renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(640,480);
     const [x,y,w,h]=viewBox,d=Math.hypot(w,h)+3000;
     const camera=new T.OrthographicCamera(-d*.7,d*.7,d*.525,-d*.525,1,d*6);
@@ -129,7 +133,8 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
      camera.top=center.y+half*.75;camera.bottom=center.y-half*.75;
      camera.updateProjectionMatrix();
     }
-    scenes.forEach((s,i)=>{
+    for(const [i,s] of scenes.entries()){
+     let loaded=0,proxies=0;
      const scene=new T.Scene();scene.background=new T.Color(0xf4f3ef);
      scene.add(new T.HemisphereLight(0xffffff,0xdfd7c9,2));
      const light=new T.DirectionalLight(0xffffff,2);light.position.set(1,2,-1);scene.add(light);
@@ -166,17 +171,36 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       for(const r of g.wallInfills||[])piece(r,r.yb||0,r.yt??r.height);
       for(const r of s.objects){
        const o=objects.get(r.id);
+       if(abort.signal.aborted||!pair.isConnected)return;
+       if(o.assetRef){
+        const entry=FloorPlanAssets.resolve(window.FloorPlanAssetUI?.entries||[],o.assetRef);
+        if(FloorPlanAssets.canUse(entry,o)){
+         try{
+          const asset=await loader.load(entry,{signal:abort.signal});
+          const model=asset.scene,dim=asset.dimensionsMm;
+          model.scale.set(1000*o.size.widthMm/dim.width,1000*(o.size.heightMm||o.heightMm||dim.height)/dim.height,1000*o.size.depthMm/dim.depth);
+          model.position.set(o.position.x,o.elevationMm||0,o.position.y);
+          model.rotation.y=-(o.rotationDeg||0)*Math.PI/180;
+          scene.add(model);loaded++;
+          if(asset.attribution)credits.add(asset.attribution);
+          continue;
+         }catch{if(abort.signal.aborted)return;}
+        }
+       }
+       proxies++;
        extrusion(r.poly,o.elevationMm||0,o.size.heightMm||o.heightMm||750,o.color||0x538889);
       }
+      if(!pair.isConnected||abort.signal.aborted)return;
       renderer.render(scene,camera);
       const fig=el('figure',undefined,pair),out=el('canvas',undefined,fig);
       out.width=640;out.height=480;out.getContext('2d').drawImage(renderer.domElement,0,0);
-      el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8),fig);
-     }finally{scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}
-    });
-    el('small',tx('Mobiliario en volumen aproximado. Importes netos de partidas vinculadas.','Approximate furniture volumes. Net linked amounts.','家具为示意体块。关联净额。'),result);
+      out.dataset.models=loaded;
+      el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8)+' · '+loaded+' GLB · '+proxies+' '+tx('volúmenes','proxies','示意体块'),fig);
+     }finally{loader.dispose(scene);}
+    }
+    for(const credit of credits)el('small',String(credit),result);
    }catch{pair.remove();render.disabled=false;msg.textContent=tx('3D no disponible','3D unavailable','3D 不可用');}
-   finally{renderer?.dispose();renderer?.forceContextLoss();}
+   finally{render._cancel?.();renderer?.dispose();renderer?.forceContextLoss();}
   };
  }
  return {timeline,inspect,sync};
