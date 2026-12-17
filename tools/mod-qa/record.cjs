@@ -16,6 +16,7 @@ await p.click('#modelCut summary');await p.waitForTimeout(500);
 for(const axis of ['X','Y','Z']){
  await p.selectOption('#modelCut select',axis);await p.waitForTimeout(450);await shot(axis);
  const pixels=()=>p.locator('#view3d canvas').first().evaluate(c=>c.toDataURL());
+ assert.equal(await p.locator('#rubikLabelLeaders:visible').count(),0);
  const first=await pixels();
  await p.click('#flipCut');await p.waitForTimeout(450);await shot(axis+'flip');assert.notEqual(first===await pixels(),true,'unchanged '+axis);}
 assert.equal(before===await snapshot(),true,'cut mutated project');
