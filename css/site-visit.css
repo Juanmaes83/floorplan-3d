@@ -313,3 +313,16 @@ dialog#siteVisitDialog {
 .sv .sv-tray>.sv-voice-cell>button{width:auto}
 @media (max-width:600px){.sv .sv-voice-after button{flex:1 1 calc(50% - 8px)}}
 .sv .sv-voice-rec[aria-disabled=true]{opacity:.6;cursor:progress}
+
+.rev-strip,.rev-bar,.rev-list,.rev-pair{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.rev-strip{overflow:auto;flex-wrap:nowrap;padding:4px;max-width:100%}
+.rev-strip>div{flex:0 0 174px;padding:10px;border:1px solid #ccd4d5;border-radius:12px;background:white;text-align:center}
+.rev-strip canvas,.rev-pair canvas{width:100%;display:block}
+.rev-strip small{display:block;margin:6px auto}
+.rev-strip button{margin:2px;min-width:52px}
+#moodboardDialog .rev-strip [aria-pressed=true]{background:#783B4B;color:white}
+.rev-hit{fill:#c65333;stroke:#783B4B;stroke-width:3;vector-effect:non-scaling-stroke}
+.rev-list{max-height:180px;overflow:auto}
+.rev-list button[hidden]{display:none}
+.rev-pair figure{flex:1 1 240px;min-width:0;margin:0}
+.mb-compare{min-width:0}
