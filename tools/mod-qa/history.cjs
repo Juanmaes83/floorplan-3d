@@ -2,13 +2,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
- const dir='output/mod5/'+width,size={width,height};
+ const shared=process.argv.includes('--shared');
+ const dir=(shared?'output/shared/':'output/mod5/')+width,size={width,height};
  fs.mkdirSync(dir,{recursive:true});
  const ctx=await browser.newContext({viewport:size,isMobile:width<1000,hasTouch:width<1000,locale:'es-ES',recordVideo:{dir,size}});
  const p=await ctx.newPage();p.setDefaultTimeout(18000);
- p.on('pageerror',e=>console.log(e.message));
+ const errors=[];p.on('pageerror',e=>errors.push(e.stack));
  try{
- await p.goto('http://127.0.0.1:8155/');await p.click('#welcomeExample');
+ await p.goto(process.env.MOD_URL||'http://127.0.0.1:8155/');await p.click('#welcomeExample');
  await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
  await p.evaluate(()=>FloorPlanMoodboardUI.open());
  const panel=p.locator('.mb-alternatives'),cmp=p.locator('.mb-compare');
@@ -32,10 +33,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  },firstMaterial);
  await price();await save();
  await panel.locator('.mb-revisions details').first().waitFor();
- await p.evaluate(()=>{FloorPlanApp.applyOwnFurniture(project=>{const room=project.rooms[0];
+ await p.evaluate(shared=>{FloorPlanApp.applyOwnFurniture(project=>{const room=project.rooms[0];
+ const sibling=project.rooms.find(r=>r!==room&&r.floorMaterialId===room.floorMaterialId);
  room.floorMaterialId=project.rooms.find(r=>r.floorMaterialId&&r.floorMaterialId!==room.floorMaterialId).floorMaterialId;
+ if(shared)sibling.floorMaterialId=room.floorMaterialId;
  const windowOpening=project.openings.find(o=>o.kind==='window');
- windowOpening.widthMm-=50;project.objects.pop();project.objects[0].position.x+=125;return {ok:true,project};});});
+ windowOpening.widthMm-=50;project.objects.pop();project.objects[0].position.x+=125;return {ok:true,project};});},shared);
  await price();await save();
  await panel.locator('.mb-revisions details').nth(1).waitFor();
  await cmp.locator('summary').first().click();
@@ -45,11 +48,21 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await shot('timeline');await button('Comparar').click();
  await cmp.locator('[data-type=removed]').first().click();
  assert.ok(await cmp.locator('.rev-hit').count());await shot('locate');
+ assert.ok(await cmp.locator('.rev-list').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
  const changes=await cmp.locator('.rev-list').innerText();console.log(changes);
  await cmp.locator('[data-type=modified]').filter({hasText:'Hueco'}).click();
  assert.equal(await cmp.locator('.rev-hit').count(),2);await shot('window');
+ if(shared){
+  assert.doesNotMatch(changes,/€/);
+  const grouped=cmp.locator('.rev-shared button');
+  await grouped.first().waitFor();assert.equal(await grouped.count(),2);
+  assert.match(await grouped.first().innerText(),/€/);
+  await grouped.first().scrollIntoViewIfNeeded();await shot('price');
+  await grouped.first().click();assert.equal(await cmp.locator('.rev-hit').count(),4);await shot('shared');
+ }else{
  await cmp.locator('[data-type=modified]').filter({hasText:'Estancia'}).click();
  assert.match(changes,/Estancia .*\+259,73\s*€/);
+ }
  await cmp.locator('[data-side="0"]').first().click();await cmp.locator('[data-side="1"]').last().click();
  await button('Comparar').click();await cmp.locator('[data-type=added]').first().click();
  await button('3D · Misma cámara').click();
@@ -63,8 +76,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const s=RubikSculptRevisionStore,rows=await s.list(FloorPlanApp.entryId),copy=await s.get(rows[0].id);
  return copy.restoredFrom===rows[2].id&&copy.project===(await s.get(rows[2].id)).project&&JSON.parse(copy.project).objects.length===FloorPlanApp.project.objects.length+1;
  }));
- console.log('PASS',width);
- }catch(e){console.log(width,e.stack.slice(0,320),await p.locator('.mb-compare').first().textContent({timeout:300}).catch(()=>''));process.exitCode=1;await p.screenshot({path:dir+'/err.png'});break;}
+ assert.deepEqual(errors,[]);console.log('PASS',width);
+ }catch(e){console.log(errors,width,e.stack.slice(0,320),await p.locator('.mb-compare').first().textContent({timeout:300}).catch(()=>''));process.exitCode=1;await p.screenshot({path:dir+'/err.png'});break;}
  finally{await ctx.close();}
  }
  await browser.close();

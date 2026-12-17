@@ -25,3 +25,7 @@ Base c7ff98e del PR 381 integrada en la rama de trabajo del PR 382. REA confirm�
 La comparación resuelve cada assetRef con el catálogo autorizado de RUBIK. Usa el cargador de producción, normaliza en milímetros, aplica posición, elevación y giro de la revisión. Libera geometría, imágenes y texturas al terminar cada vista. Si no está autorizado o disponible el modelo, se conserva su volumen. Las cifras de GLB y volúmenes se muestran por separado junto a los créditos.
 
 history.cjs asocia la cama BRIMNES de prueba a las dos revisiones, exige un GLB cargado en cada lienzo y conserva los controles de coste, cambios y restauración en los tres tamaños. Las geometrías genéricas son aproximaciones y los acabados conservan color base. Este ensayo no certifica todos los activos ni sustituye un móvil real.
+
+## Cuarta pasada · partidas compartidas
+
+Ante un cambio de pavimento en dos dormitorios no se reparte el precio agregado. Cada partida aparece una sola vez con su variación neta si es comparable, revisada y sin cambios de precio. Al pulsar se resaltan las dos estancias en ambas plantas. Repetir node tools/mod-qa/history.cjs con y sin --shared. MOD_URL permite indicar el servidor local de esta rama. Ambos recorridos se ejecutaron en Chromium a 1440, 390 y 844 px. Tras detectar desbordamiento de botones en móvil se permite texto en varias líneas y se comprueba la anchura de la lista y del diálogo.

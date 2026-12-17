@@ -334,3 +334,4 @@ dialog#siteVisitDialog {
 .mod-layer input{min-width:0;padding:6px;font-size:16px;border:1px solid #98acb1;border-radius:6px}
 .mod-layer-bar{display:flex;height:28px;gap:2px;border-radius:5px;overflow:hidden}
 .mod-inspector output{display:block;font-weight:600;margin:12px 0}
+#moodboardDialog .rev-list .btn:not([hidden]),#moodboardDialog .rev-shared .btn{display:block;width:100%;height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left;margin:6px 0}

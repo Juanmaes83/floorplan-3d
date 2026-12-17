@@ -65,11 +65,14 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
    try{lines=FloorPlanRevisionBudget.compareBudgets({comparison,beforeProject:projects[0],afterProject:projects[1],beforeBudget:saved[0].budget,afterBudget:saved[1].budget}).lines;}
    catch{lines=[];}
   }
+  const eligible=l=>l.delta&&!l.change.includes('price')&&[l.before,l.after].filter(Boolean).every(side=>side.reviewed);
+  const money=n=>new Intl.NumberFormat(undefined,{style:'currency',currency,signDisplay:'always'}).format(n);
   function locate(key){
+   const keys=new Set(Array.isArray(key)?key:[key]);
    const parts=[];
    for(const p of plans.querySelectorAll('polygon')){
-    p.classList.toggle('rev-hit',p.dataset.key===key);
-    if(p.dataset.key===key)parts.push(p.getBBox());
+    p.classList.toggle('rev-hit',keys.has(p.dataset.key));
+    if(keys.has(p.dataset.key))parts.push(p.getBBox());
    }
    let box=viewBox;
    if(parts.length){
@@ -87,8 +90,8 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
    for(const c of rows){
     const key=c.entity+':'+c.entityId;
     const matches=lines.filter(l=>l.change!=='same'&&l.explainedBy.includes(key));
-    const exact=matches.length&&matches.every(l=>l.delta&&l.explainedBy.length===1&&!l.change.includes('price')&&[l.before,l.after].filter(Boolean).every(side=>side.reviewed));
-    const delta=exact?new Intl.NumberFormat(undefined,{style:'currency',currency,signDisplay:'always'}).format(matches.reduce((n,l)=>n+l.delta.net,0)):tx('Sin importe individual','No individual price','暂无单项金额');
+    const exact=matches.length&&matches.every(l=>eligible(l)&&l.explainedBy.length===1);
+    const delta=exact?money(matches.reduce((n,l)=>n+l.delta.net,0)):tx('Sin importe individual','No individual price','暂无单项金额');
     const keyName={wall:'walls',object:'objects',room:'rooms',opening:'openings',material:'materials'}[c.entity];
     const entities=projects[c.change==='removed'?0:1][keyName]||[];
     const index=entities.findIndex(v=>v.id===c.entityId);
@@ -99,6 +102,17 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
    }
   }
   el('small',tx('Variación neta de partidas revisadas con un único cambio vinculado.','Net change for reviewed items linked to one change.','仅显示与单一更改关联的已核对项目净差额。'),result);
+  const shared=lines.filter(l=>l.change!=='same'&&l.explainedBy.length>1);
+  if(shared.length){
+   const group=el('section',undefined,result,'rev-shared');
+   el('h3',tx('Partidas compartidas','Shared items','共享项目'),group);
+   el('p',tx('Importe neto de toda la partida. Pulsa para localizar los cambios sin repartir el coste.','Net item change. Locate all related changes without dividing cost.','整项净差额。点击定位所有相关更改，不分摊成本。'),group);
+   for(const line of shared){
+    const value=eligible(line)?money(line.delta.net):tx('Pendiente de revisión','Review required','待审核');
+    const action=btn(local(line.description)+' · '+line.explainedBy.length+' · '+value,group);
+    action.onclick=()=>{locate(line.explainedBy);plans.scrollIntoView({block:'nearest'});};
+   }
+  }
   const render=btn(tx('3D · Misma cámara','3D · Same camera','3D · 相同视角'),result);
   render.onclick=async()=>{
    render.disabled=true;
