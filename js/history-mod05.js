@@ -167,10 +167,14 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
      const objects=new Map(FloorPlanCore.editing(()=>copy).furniture.map(o=>[o.id,o]));
      const furniture=new T.Group();scene.add(furniture);
      const pane=new T.MeshStandardMaterial({color:0x9bd5df,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
-     let built=0;
+     let built=0,curvedMaps=0;
      function add(geo,color,wall){
       const finish=wall&&surfaces.get(materials.get(wall.surfaceMaterialId));
       if(finish){
+       if(geo.hasAttribute('uv')&&wall.curve&&geo.getAttribute('normal')&&geo.index){
+        curvedMaps++;
+        finish.side=T.DoubleSide;mapped.add(new T.Mesh(geo,finish));return;
+       }
        const dx=wall.end.x-wall.start.x,dz=wall.end.y-wall.start.y,len=Math.hypot(dx,dz)||1;
        const pos=geo.getAttribute('position'),uv=[];
        for(let j=0;j<pos.count;j++){
@@ -195,7 +199,11 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       if(!data.positions.length)return;
       const geo=new T.BufferGeometry();
       geo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));
-      geo.setIndex(Array.from(data.indices));geo.computeVertexNormals();add(geo,color,wall);
+      // Reuse the editor's continuous path UVs and smooth normals across facet seams.
+      const metres=window.FloorPlanWallGeometry.TEXTURE_TILE_MM/1000;
+      geo.setAttribute('uv',new T.Float32BufferAttribute(data.uvs.map(v=>v*metres),2));
+      geo.setAttribute('normal',new T.Float32BufferAttribute(data.normals,3));
+      geo.setIndex(Array.from(data.indices));add(geo,color,wall);
      }
      try{
       for(const r of s.rooms){
@@ -251,7 +259,7 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       renderer.render(scene,camera);
       const fig=el('figure',undefined,pair),out=el('canvas',undefined,fig);
       out.width=640;out.height=480;out.getContext('2d').drawImage(renderer.domElement,0,0);
-      out.dataset.verified=verified;out.dataset.models=loaded;out.dataset.textured=textured;out.dataset.built=built;
+      out.dataset.curvedMaps=curvedMaps;out.dataset.verified=verified;out.dataset.models=loaded;out.dataset.textured=textured;out.dataset.built=built;
       el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8)+' · '+loaded+' GLB · '+built+' '+tx('muebles','furnishings','家具')+' · '+proxies+' '+tx('volúmenes','proxies','示意体块'),fig);
       if(records.length>verified)el('small',tx('Hay acabados sin textura disponible. Se muestra su color.','Some textures are unavailable. Showing base colors.','部分纹理不可用。'),fig);
      }finally{

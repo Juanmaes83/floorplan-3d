@@ -60,3 +60,6 @@ Playwright floor-price.cjs con MOD_TABLET=0 y 1. Antes faltaba el selector. Desp
 
 ### Fase 4 · Volumen por radio
 El inspector y su JSON usan la superficie neta a mitad de cada capa del muro curvo facetado. Contraste independiente por área de polígonos × altura y conservación del volumen en muro con pendiente y hueco. Seis pruebas de mod-wall-layers y cinco perfiles de inspect.cjs en Chromium. El navegador cubre la regresión del inspector e intercambio básico. Los radios se validaron en laboratorio con Node. Quedan encuentros, sólidos 3D y costes. No cambia la activación de curvas.
+
+### Fase 2 · Comparación de muros curvos desde 597b07d
+En laboratorio local se importa la muestra v2 con puerta, ventana, curvatura y pendiente. El comparador usa normales y coordenadas continuas de pieceMesh escaladas a metros para el material verificado. El ejemplo sin migrar no conservaba la curva del ensayo. La prueba exige múltiples facetas texturizadas por revisión. history.cjs --surfaces --curve pasó en cinco perfiles Chromium. Inspección visual del par a 1440. OP-07 sigue sin activarse en producción. Queda el contraste independiente de todas las salidas A/B/C.
