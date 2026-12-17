@@ -78,6 +78,46 @@
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog budget-dialog');dialog.id='budgetDialog';dialog.setAttribute('aria-labelledby','budgetTitle');
  dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  function open(){returnFocus=document.activeElement;pendingImport=null;window.RubikExpedienteBudget?.close?.();state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();}
+ function catalogRate(it,cell){
+  if(!['paint','partition-new'].includes(it.id)||it.quantity.unit!=='m2'||state.catalogError||identityUnsafe())return;
+  const title=tx('Precio de catálogo','Catalogue rate','目录价格');
+  const box=el('details',undefined,cell,'mod-rate');
+  el('summary',title,box);
+  box.ontoggle=()=>{
+   if(!box.open)return;
+   while(box.children.length>1)box.lastChild.remove();
+   const studio=window.RubikCatalogUI?.studioId;
+   const rates=()=>window.RubikCatalogUI.activeCatalogs().flatMap(c=>c.products.map(p=>({p,catalog:c.catalogId,revision:c.revision})))
+    .filter(({p:{commercial:a,family}})=>family==='revestimientos'&&a.unit===it.quantity.unit&&a.currency===state.budget.currency&&a.netUnitPrice>0&&a.verifiedAt&&a.priceSource);
+   let rows;
+   try{rows=rates();}catch{rows=[];}
+   if(!rows.length){
+    el('small',tx('Sin tarifas de revestimientos en €/m². Añade una ficha con precio, fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² wall covering rate to My catalogues.','请在目录添加有来源和日期的每平方米欧元价格。'),box);
+    return;
+   }
+   el('small',tx('Comprueba que la tarifa cubre la partida completa, incluida la mano de obra.','Check that the rate covers the full item including labour.','请确认单价包含全部项目及人工。'),box);
+   const choice=el('select',undefined,box);
+   choice.setAttribute('aria-label',title);
+   choice.style.maxWidth='15em';
+   for(const {p,catalog} of rows)choice.add(new Option(catalog+' · '+p.sku+' · '+localName(p.displayName)+' · '+eur(p.commercial.netUnitPrice)+'/m²'));
+   function localName(value){return typeof nm==='function'?nm(value):value;}
+   const apply=el('button',tx('Aplicar a toda la partida','Apply to entire item','应用到整项'),box,'btn');
+   apply.type='button';
+   const initial=JSON.stringify(savedSnapshot());
+   apply.onclick=()=>{
+    try{
+     const row=rows[choice.selectedIndex],{p,catalog,revision}=row,a=p.commercial;
+     if(!confirm(it.description+' · '+it.quantity.value+' m² · '+choice.value+' · '+a.priceSource+' · '+a.verifiedAt+'\n'+tx('Sustituir el precio neto de toda la partida, mantener merma e impuestos y dejar pendiente de revisión.','Replace the full net rate, retain waste and taxes and reset review.','替换整项净价，保留损耗及税率，重新审核。')))return;
+     if(studio!==window.RubikCatalogUI.studioId||initial!==JSON.stringify(savedSnapshot())||!rates().some(v=>JSON.stringify(v)===JSON.stringify(row)))throw Error('changed');
+     const label=[catalog,revision,p.sku,p.productId,p.variantId,a.priceSource].filter(Boolean).join(' · ');
+     const next=B.setManualPrice(it,{unitPrice:a.netUnitPrice,label,asOf:a.verifiedAt});
+     const rev=window.FloorPlanCostCatalog?.revisionTag?.(state.budget)||null;
+     state.budget=commit({...state.budget,items:state.budget.items.map(x=>x.id===it.id?next:x)});
+     logManualPrice(it,it.unitPrice,rev);draw(it.id+'|review');
+    }catch{say(tx('No se pudo aplicar. Vuelve a abrir la partida y revisa la ficha.','Reopen the item and check the rate.','请重新打开并检查价格。'));}
+   };
+  };
+ }
  function draw(focusId=null){
   const c=B.calculateBudget(state.budget),st=STATUS(),u=UNIT(),lines=new Map(c.lines.map(l=>[l.id,l])),scroll=dialog.scrollTop;dialog.replaceChildren();
   const head=el('div',undefined,dialog,'ai-render-head');const h=el('h2',tx('Presupuesto','Budget','预算'),head);h.id='budgetTitle';h.tabIndex=-1;
@@ -117,6 +157,7 @@
     w.onchange=()=>{const v=Number(w.value);if(!(v>=0&&v<=100)){w.value=String(it.wastePercent);return;}setItem(it.id,x=>({...x,wastePercent:v}));draw(`${it.id}|waste`);};
     const pt=el('td',undefined,tr);pt.dataset.label=tx(`Precio €/${u[it.quantity.unit]}`,`Price €/${u[it.quantity.unit]}`,`单价 €/${u[it.quantity.unit]}`);pt.dataset.unit=it.quantity.unit;const p=el('input',undefined,pt);p.type='number';p.min='0';p.step='0.01';p.inputMode='decimal';p.value=it.unitPrice===null?'':String(it.unitPrice);p.placeholder=tx('sin precio','no price','无价格');p.className='budget-input';p.setAttribute('aria-label',tx(`Precio de ${it.description} en € por ${u[it.quantity.unit]}`,`Price of ${it.description} in € per ${u[it.quantity.unit]}`,`单价（€/${u[it.quantity.unit]}）`));p.dataset.field='price';const pu=el('span',`€/${u[it.quantity.unit]}`,pt,'budget-unit');pu.dataset.field='priceUnit';
     p.onchange=()=>{const raw=p.value.trim(),prev=it.unitPrice,revB=window.FloorPlanCostCatalog?.revisionTag?.(state.budget)||null;if(raw===''){setItem(it.id,x=>B.clearPrice(x));}else{const v=Math.round(Number(raw)*100)/100;if(!(v>=0)){p.value=it.unitPrice===null?'':String(it.unitPrice);return;}setItem(it.id,x=>B.setManualPrice(x,{unitPrice:v,label:tx('Precio propio','Own price','自有价格')}));}logManualPrice(it,prev,revB);draw(`${it.id}|price`);};
+    catalogRate(it,pt);
     el('td',eur(l.subtotalNet),tr,'is-num').dataset.label=tx('Subtotal','Subtotal','小计');
     const rt=el('td',undefined,tr);rt.dataset.label=tx('Revisado','Reviewed','已审核');const r=el('input',undefined,rt);r.type='checkbox';r.checked=it.review.status==='reviewed';r.disabled=it.unitPrice===null;r.setAttribute('aria-label',tx(`Precio de ${it.description} revisado`,`${it.description} price reviewed`,'已审核'));r.dataset.field='review';
     r.onchange=()=>{setItem(it.id,x=>r.checked?B.markReviewed(x,{reviewedAt:new Date().toISOString()}):B.setManualPrice(x,{unitPrice:x.unitPrice,label:x.priceSource?.label||tx('Precio propio','Own price','自有价格'),asOf:x.priceSource?.asOf||null}));draw(`${it.id}|review`);};
