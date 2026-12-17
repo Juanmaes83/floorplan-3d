@@ -87,16 +87,18 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
    for(const c of rows){
     const key=c.entity+':'+c.entityId;
     const matches=lines.filter(l=>l.change!=='same'&&l.explainedBy.includes(key));
-    const exact=matches.length&&matches.every(l=>l.delta&&l.explainedBy.length===1);
+    const exact=matches.length&&matches.every(l=>l.delta&&l.explainedBy.length===1&&!l.change.includes('price')&&[l.before,l.after].filter(Boolean).every(side=>side.reviewed));
     const delta=exact?new Intl.NumberFormat(undefined,{style:'currency',currency,signDisplay:'always'}).format(matches.reduce((n,l)=>n+l.delta.net,0)):tx('Sin importe individual','No individual price','暂无单项金额');
     const keyName={wall:'walls',object:'objects',room:'rooms',opening:'openings',material:'materials'}[c.entity];
     const entities=projects[c.change==='removed'?0:1][keyName]||[];
     const index=entities.findIndex(v=>v.id===c.entityId);
     const title=entities[index]?.name;
     const b=btn(label+' · '+names[c.entity]+' '+(title?local(title):index+1)+' · '+delta,list);
+    if(exact)b.title=matches.map(l=>local(l.description)+' · '+l.delta.net+' '+currency).join('\n');
     b.dataset.type=type;b.onclick=()=>{locate(key);plans.scrollIntoView({block:'nearest'});};
    }
   }
+  el('small',tx('Variación neta de partidas revisadas con un único cambio vinculado.','Net change for reviewed items linked to one change.','仅显示与单一更改关联的已核对项目净差额。'),result);
   const render=btn(tx('3D · Misma cámara','3D · Same camera','3D · 相同视角'),result);
   render.onclick=async()=>{
    render.disabled=true;
@@ -108,19 +110,63 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
     const [x,y,w,h]=viewBox,d=Math.hypot(w,h)+3000;
     const camera=new T.OrthographicCamera(-d*.7,d*.7,d*.525,-d*.525,1,d*6);
     camera.position.set(x+w/2+d,d*1.6,y+h/2+d);camera.lookAt(x+w/2,1200,y+h/2);
+    camera.updateMatrixWorld();
+    // Fit the joint extents in camera space, without framing each option separately.
+    const bounds=new T.Box3();
+    scenes.forEach((s,i)=>{
+     const walls=projects[i].walls;
+     const height=walls.reduce((h,w)=>Math.max(h,w.heightMm||0,w.heightStartMm||0,w.heightEndMm||0),2600);
+     for(const item of [...s.rooms,...s.walls,...s.objects]){
+      for(const [u,v] of item.poly)for(const y of [0,height]){
+       bounds.expandByPoint(new T.Vector3(u,y,v).applyMatrix4(camera.matrixWorldInverse));
+      }
+     }
+    });
+    if(!bounds.isEmpty()){
+     const center=bounds.getCenter(new T.Vector3()),size=bounds.getSize(new T.Vector3());
+     const half=Math.max(size.x/2,size.y*2/3,1)*1.07;
+     camera.left=center.x-half;camera.right=center.x+half;
+     camera.top=center.y+half*.75;camera.bottom=center.y-half*.75;
+     camera.updateProjectionMatrix();
+    }
     scenes.forEach((s,i)=>{
      const scene=new T.Scene();scene.background=new T.Color(0xf4f3ef);
      scene.add(new T.HemisphereLight(0xffffff,0xdfd7c9,2));
      const light=new T.DirectionalLight(0xffffff,2);light.position.set(1,2,-1);scene.add(light);
-     const heights=new Map([...projects[i].walls,...projects[i].objects].map(v=>[v.id,v.heightMm||v.size?.height]));
+     const project=projects[i],g=FloorPlanCore.geometry(project);
+     const colors=new Map(project.materials.map(m=>[m.id,m.appearance?.color]));
+     const walls=new Map(project.walls.map(w=>[w.id,colors.get(w.surfaceMaterialId)]));
+     const rooms=new Map(project.rooms.map(r=>[r.id,colors.get(r.floorMaterialId)]));
+     const objects=new Map(project.objects.map(o=>[o.id,o]));
+     function add(geo,color){
+      scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide})));
+     }
+     function extrusion(poly,base,depth,color){
+      const shape=new T.Shape(poly.map(([u,v])=>new T.Vector2(u,-v)));
+      const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
+      geo.rotateX(-Math.PI/2);geo.translate(0,base,0);add(geo,color);
+     }
+     function piece(r,base,top){
+      if(!(top>base))return;
+      const color=walls.get(r.wallId||r.id)||0xb7afac;
+      const data=FloorPlanCore.pieceMesh(r,base,top);
+      if(!data)return extrusion(r.poly,base*1000,(top-base)*1000,color);
+      if(!data.positions.length)return;
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));
+      geo.setIndex(Array.from(data.indices));geo.computeVertexNormals();add(geo,color);
+     }
      try{
-      for(const [items,color,height] of [[s.rooms,0xdac7ac,10],[s.walls,0xb7afac,2600],[s.objects,0x538889,750]]){
-       const mat=new T.MeshStandardMaterial({color});
-       for(const {poly,id} of items){
-        const shape=new T.Shape(poly.map(([u,v])=>new T.Vector2(u,-v)));
-        const geo=new T.ExtrudeGeometry(shape,{depth:heights.get(id)||height,bevelEnabled:false});
-        const mesh=new T.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;scene.add(mesh);
-       }
+      for(const r of s.rooms)extrusion(r.poly,-10,10,rooms.get(r.id)||0xdac7ac);
+      for(const r of g.walls)piece(r,0,r.height);
+      const openings=[...g.doors,...g.slides].map(d=>d.rect).concat(g.windows,g.voids);
+      for(const r of openings)if(!r.curvedHost){
+       piece(r,0,Math.min(r.sill,r.height));piece(r,r.head,r.height);
+      }
+      for(const r of g.wallInfills||[])piece(r,r.yb||0,r.yt??r.height);
+      for(const r of s.objects){
+       const o=objects.get(r.id);
+       extrusion(r.poly,o.elevationMm||0,o.size.heightMm||o.heightMm||750,o.color||0x538889);
       }
       renderer.render(scene,camera);
       const fig=el('figure',undefined,pair),out=el('canvas',undefined,fig);
@@ -128,7 +174,7 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
       el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8),fig);
      }finally{scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});}
     });
-    el('small',tx('Volúmenes orientativos sin huecos. Importes netos por partida vinculada.','Approximate volumes without openings. Net linked amounts.','示意体块不含洞口。关联净额。'),result);
+    el('small',tx('Mobiliario en volumen aproximado. Importes netos de partidas vinculadas.','Approximate furniture volumes. Net linked amounts.','家具为示意体块。关联净额。'),result);
    }catch{pair.remove();render.disabled=false;msg.textContent=tx('3D no disponible','3D unavailable','3D 不可用');}
    finally{renderer?.dispose();renderer?.forceContextLoss();}
   };

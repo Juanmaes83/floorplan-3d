@@ -18,10 +18,19 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await button('Opción A').click();
  await p.locator('.mb-alternatives[open]').waitFor();
  const save=()=>button('Guardar revisión de esta opción').click();
- await save();
+ const firstMaterial=await p.evaluate(()=>FloorPlanApp.project.rooms[0].floorMaterialId);
+ const price=()=>p.evaluate(firstMaterial=>{
+  const {budget}=FloorPlanBudgetUI.current(),B=FloorPlanBudget;
+  budget.items=budget.items.map(i=>i.id.startsWith('floor:')?B.markReviewed(B.setManualPrice(i,{unitPrice:i.id==='floor:'+firstMaterial?25:45}),{reviewedAt:new Date().toISOString()}):i);
+  FloorPlanBudgetUI.commit(budget);
+ },firstMaterial);
+ await price();await save();
  await panel.locator('.mb-revisions details').first().waitFor();
- await p.evaluate(()=>{FloorPlanApp.applyOwnFurniture(project=>{project.objects.pop();project.objects[0].position.x+=125;return {ok:true,project};});});
- await save();
+ await p.evaluate(()=>{FloorPlanApp.applyOwnFurniture(project=>{const room=project.rooms[0];
+ room.floorMaterialId=project.rooms.find(r=>r.floorMaterialId&&r.floorMaterialId!==room.floorMaterialId).floorMaterialId;
+ const windowOpening=project.openings.find(o=>o.kind==='window');
+ windowOpening.widthMm-=50;project.objects.pop();project.objects[0].position.x+=125;return {ok:true,project};});});
+ await price();await save();
  await panel.locator('.mb-revisions details').nth(1).waitFor();
  await cmp.locator('summary').first().click();
  await cmp.locator('[data-side="0"]').last().click();await cmp.locator('[data-side="1"]').first().click();
@@ -30,7 +39,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await shot('timeline');await button('Comparar').click();
  await cmp.locator('[data-type=removed]').first().click();
  assert.ok(await cmp.locator('.rev-hit').count());await shot('locate');
- await cmp.locator('[data-type=modified]').first().click();
+ const changes=await cmp.locator('.rev-list').innerText();console.log(changes);
+ await cmp.locator('[data-type=modified]').filter({hasText:'Hueco'}).click();
+ assert.equal(await cmp.locator('.rev-hit').count(),2);await shot('window');
+ await cmp.locator('[data-type=modified]').filter({hasText:'Estancia'}).click();
+ assert.match(changes,/Estancia .*\+259,73\s*€/);
  await cmp.locator('[data-side="0"]').first().click();await cmp.locator('[data-side="1"]').last().click();
  await button('Comparar').click();await cmp.locator('[data-type=added]').first().click();
  await button('3D · Misma cámara').click();

@@ -8,4 +8,14 @@ Frente al comparador previo se añaden miniaturas, filtros de cambios, localizac
 
 LOOP · La primera restauración detectó que faltaba el identificador de la opción en la fila de la tira. Se añadió desde la familia activa y se repitió la prueba con copia, original y borrador independientes, modificación, baja y alta inversa a 1440, 390 y 844 px.
 
-Límites · El 3D es volumétrico, sin recortes de huecos ni mallas GLB. Pendientes las pruebas de atribución económica real por intervención, geometrías complejas combinadas con cortes, selección múltiple transversal, catálogo a partida de extremo a extremo y dispositivo físico. La matriz XYZ cubre seis vistas por tamaño del ejemplo, no todos los planos.
+Límites de la primera versión f23bba7 · El 3D inicial era volumétrico, sin recortes de huecos ni mallas GLB. Pendientes las pruebas de atribución económica real por intervención, geometrías complejas combinadas con cortes, selección múltiple transversal, catálogo a partida de extremo a extremo y dispositivo físico. La matriz XYZ cubre seis vistas por tamaño del ejemplo, no todos los planos.
+
+## Segunda pasada · 17 diciembre
+
+Base c7ff98e del PR 381 integrada en la rama de trabajo del PR 382. REA confirmó la entrada al ejemplo en el puerto 8155 (ev_c1eb830342d6d19e0811d3c439236822a555bdab2499868014fca248d7b91046). Playwright y Chromium ejercitan la aplicación desde el tablero.
+
+- Las plantas ahora localizan ventanas, pasos y correderas además de puertas. Una ventana 50 mm más estrecha se resalta en ambas revisiones.
+- Comparación 3D con encuadre ortográfico común calculado a partir de las dos escenas. Reutiliza piezas de muro, alféizares, dinteles y colores del proyecto. El mobiliario sigue simplificado. No acredita fidelidad de texturas ni mallas externas.
+- Solo se presentan importes netos vinculados de forma única, revisados, en la misma moneda y sin variación de tarifa. La prueba cambia el suelo del dormitorio con tarifas sintéticas de 25 y 45 EUR/m². Resultado esperado y observado +259,73 EUR. Sin importes inventados para la ventana ni los muebles.
+- history.cjs comprueba a 1440, 390 y 844 px altas/bajas, cambio de hueco, diferencia económica y restauración en copia. La regresión de presupuesto y tablero se ejecutó antes del ajuste final de encuadre. Después se repitió history.cjs y se revisaron las capturas.
+- Siguen pendientes los casos de varios cambios sobre una partida común, la certificación de modelos complejos y el móvil físico. Las pruebas locales no sustituyen CI ni la revisión en Preview.

@@ -257,12 +257,14 @@
     const {viewBox,scenes}=window.FloorPlanVariants.comparisonFrame(projects);
     const plans=el('div',undefined,result,'mb-compare-plans');
     scenes.forEach((scene,i)=>{
+     const g=FloorPlanCore.geometry(projects[i]);
+     const openings=[...g.doors,...g.slides].map(d=>d.rect).concat(g.windows,g.voids);
      const frame=el('figure',undefined,plans);
      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
      svg.setAttribute('viewBox',viewBox.join(' '));
      svg.setAttribute('role','img');
      svg.setAttribute('aria-label',tx('Planta a la misma escala','Same-scale floor plan','Same-scale floor plan'));
-     for(const [kind,items,color] of [['room',scene.rooms,'#ede5d7'],['wall',scene.walls,'#28383c'],['opening',scene.doors,'#fff'],['object',scene.objects,'#8eaaab']]){
+     for(const [kind,items,color] of [['room',scene.rooms,'#ede5d7'],['wall',scene.walls,'#28383c'],['opening',openings.map(r=>({poly:r.poly,id:r.openingId})),'#fff'],['object',scene.objects,'#8eaaab']]){
       for(const {poly,id} of items){
        const polygon=document.createElementNS(svg.namespaceURI,'polygon');
        polygon.dataset.key=kind+':'+id;
