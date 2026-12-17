@@ -2,7 +2,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
  const b=await chromium.launch();
  try{
-  const p=await b.newPage({locale:'es-ES'});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
+  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+  const p=await b.newPage({locale:'es-ES',viewport:{width,height},hasTouch:width<1000,isMobile:width<1000});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
   await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
   const fixture=await p.evaluate(()=>{
    const x=structuredClone(project);x.rooms=[];x.objects=[];x.openings=[];x.name='MOD ocho muros';
@@ -26,7 +27,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.selectOption('#wallItem','');
   await p.getByRole('button',{name:'Limpiar',exact:true}).click();
   await rows.nth(4).locator('input').check();
-  p.on('dialog',d=>d.accept());
+  let accept=true;p.on('dialog',d=>accept?d.accept():d.dismiss());
+  await p.evaluate(products=>{
+   const C=RubikCatalogProduct,at='2026-11-14T14:00:00.000Z';
+   products.push({...products[3],productId:'tabique-qa',sku:'QA-TAB',family:'revestimientos',displayName:'Tabique QA',description:'Tarifa de prueba',commercial:{...products[3].commercial,netUnitPrice:32}});
+   const result=C.importCollection(C.createCatalog({catalogId:'piloto-sintetico-qa',studioId:RubikCatalogUI.studioId,name:'Piloto',at}),products,{today:'2026-11-14',at});
+   C.saveCatalog(localStorage,result.catalog);
+  },require('../../assets/cat-ia/fixtures/pilot-collection.json').products);
   await p.click('#modCatalog');
   await p.waitForSelector('#catalogDialog[open]');
   await p.evaluate(()=>document.querySelector('#catalogDialog').close());
@@ -35,11 +42,26 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.click('#modBudget');
   await p.waitForSelector('#budgetDialog[open]');
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.item),'partition-new');
+  const rate=p.locator('#budgetDialog tr[data-item="partition-new"] .mod-rate');
+  await rate.locator('summary').click();
+  await rate.locator('button').waitFor();
+  assert.equal(await rate.locator('option').count(),1);
+  const old=await p.evaluate(()=>FloorPlanBudgetUI.savedSnapshot());
+  accept=false;await rate.locator('button').click();accept=true;
+  assert.deepEqual(await p.evaluate(()=>FloorPlanBudgetUI.savedSnapshot()),old);
+  await rate.locator('button').click();
+  await p.screenshot({path:'output/rate-'+width+'.png'});
+  const saved=()=>p.evaluate(()=>FloorPlanBudgetUI.savedSnapshot().items.find(i=>i.id==='partition-new'));
+  const line=await saved();
+  assert.equal(line.unitPrice,32);assert.match(line.priceSource.label,/piloto-sintetico-qa/);
+  assert.equal(line.review.status,'unreviewed');assert.equal(line.quantity.value,98.67);
   await p.evaluate(()=>document.querySelector('#budgetDialog').close());
   await p.click('[data-route="quantities"]');
   assert.deepEqual(await p.evaluate(()=>[...RubikViews.wallSelection()]),['wal_mod_4']);
   await p.click('#modFinish');
   assert.equal(await p.inputValue('#surfaceWallTarget'),'wal_mod_4');
-  console.log('PASS 8 → 5 → 8 · 98,67 m²');
+  await p.reload();await p.waitForFunction(()=>window.FloorPlanApp?.project?.walls.length===8);
+  assert.deepEqual(await saved(),line);
+  console.log('PASS 8 → 5 → 8 · 98,67 m²',width);await p.close();}
  }finally{await b.close();}
 })();

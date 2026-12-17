@@ -43,3 +43,9 @@ Ejecutar desde la raíz con servidor en 127.0.0.1:8147 y Playwright en NODE_PATH
 - MOD-03 eight.cjs comprueba acceso confirmado al catálogo, foco de la partida partition-new y regreso a los acabados del muro correcto. No asigna precios ni compra productos.
 - MOD-04 record.cjs shadow generó 18 nuevas vistas. Se desactiva la sombra dinámica solo durante el render seccionado. pick.cjs exige la cámara original tras el corte. external.cjs carga el GLB SOLVINDEN y compara los dos sentidos de cada eje. Es una muestra, no certifica el universo de GLB.
 - No se ha certificado hardware móvil, despliegue ni asignación comercial completa.
+
+## MOD-03 · Tarifas locales
+
+Presupuestar → Ver cantidades → Pintura o Tabiquería → Revisar partida → Precio de catálogo. Muestra fichas de revestimientos del estudio activo en m² con moneda compatible, precio positivo, fecha y fuente. La tarifa se copia como precio manual de toda la partida, mantiene impuestos y merma, incluye SKU, variante y revisión en la fuente y exige revisión independiente. No vincula automáticamente las futuras revisiones del proveedor. Demolición no tiene familia de servicios equivalente en este catálogo.
+
+eight.cjs prueba en Chromium tres tamaños, descarta una encimera con la misma unidad, cancela, confirma 32 €/m² para 98,67 m² y comprueba la recarga. 67 regresiones del núcleo, catálogo y CAT04 antes del filtro final de familia. Sin ofertas ni compra.
