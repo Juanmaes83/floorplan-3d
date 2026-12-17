@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
  const b=await chromium.launch();
  try{
-  const p=await b.newPage({locale:'es-ES'});p.setDefaultTimeout(6000);
+  const p=await b.newPage({locale:'es-ES'});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
   await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
   const fixture=await p.evaluate(()=>{
    const x=structuredClone(project);x.rooms=[];x.objects=[];x.openings=[];x.name='MOD ocho muros';
@@ -19,6 +19,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.check('#onlyWalls');assert.equal(await rows.count(),5);
   await p.uncheck('#onlyWalls');assert.equal(await rows.count(),8);
   assert.equal(await p.innerText('#quantitySummary'),total);
+  await p.selectOption('#wallItem','paint');
+  assert.match(await p.innerText('#wallBreakdown output'),/197,34/);
+  await p.selectOption('#wallItem','partition-new');
+  assert.match(await p.innerText('#wallBreakdown output'),/98,67/);
+  await p.selectOption('#wallItem','');
+  await p.getByRole('button',{name:'Limpiar',exact:true}).click();
+  await rows.nth(4).locator('input').check();
+  p.on('dialog',d=>d.accept());
+  await p.click('#modFinish');
+  assert.equal(await p.inputValue('#surfaceWallTarget'),'wal_mod_4');
   console.log('PASS 8 → 5 → 8 · 98,67 m²');
  }finally{await b.close();}
 })();

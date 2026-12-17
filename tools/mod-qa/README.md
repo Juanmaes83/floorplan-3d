@@ -1,6 +1,6 @@
 # MOD · precisión y navegación
 
-Base #378 cebcc2dbfc8e9b47c1fa644469872cabff0481e9. Rama codex/mod-01-04. Código candidato 228d166e5822532fac0bd641f36d2bab46956be8. PR borrador #381. Juanma conserva la aceptación visual.
+Base #378 cebcc2dbfc8e9b47c1fa644469872cabff0481e9. Rama codex/mod-01-04. Primera implementación 228d166e5822532fac0bd641f36d2bab46956be8. PR borrador #381. Juanma conserva la aceptación visual.
 
 ## Referencia y diferencias
 
@@ -26,3 +26,10 @@ node --test --test-concurrency=2 tests/tracing.test.cjs tests/building.test.cjs 
 ~~~
 
 El argumento base del grabador permite medir el mismo inicio con un servidor sobre #378. Salidas locales en output/mod. 1440 × 900 y táctil emulado 390 × 844 y 844 × 390. Las grabaciones documentan el recorrido de escena y cantidades. Los ensayos de muros son independientes. Revisar además en dispositivo físico. No hay migración de esquema. Para revertir, retirar los commits del corte en orden inverso en una rama de prueba. No revertir #378.
+
+## Correcciones tras la CI de 6d25751
+
+- La barra de precisión cubría el primer punto del ensayo transversal (70 muros en lugar de 71). Se limita su ancho y se agrupan los controles. Se reprodujo el fallo y después pasaron los tres recorridos de consolidacion-transversal.browser.test.cjs sin cambiar sus aserciones.
+- En la visita de cliente a 844 × 390 el selector XYZ interfería con Empezar aquí. El control se limita al editor y los campos plegados dejan de ocupar la zona táctil. Ver nav3d-empezar-aqui.browser.test.cjs.
+- wall.cjs incluye ida y vuelta a la escena antes de completar la cadena. eight.cjs verifica filtrado por partida (197,34 m² para pintura y 98,67 m² para tabique) y el ID del quinto muro al abrir acabados. Los accesos a catálogo y presupuesto usan los flujos existentes sin insertar partidas automáticamente.
+- Las grabaciones originales de 6d25751 son antecedentes. No acreditan la validación visual de estas correcciones ni las pruebas en dispositivos físicos.

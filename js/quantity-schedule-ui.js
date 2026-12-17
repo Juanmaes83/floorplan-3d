@@ -49,7 +49,36 @@
   label.append(tx(' Solo selección',' Selected only',' 仅选中'));
   const all=btn(tx('Seleccionar visibles','Select visible','选择可见'),filters,'btn'),clear=btn(tx('Limpiar','Clear','清除'),filters,'btn');
   const info=el('output',undefined,box),list=el('div',undefined,box);list.className='mod-rows';
-  const chosen=new Set(ui.sel?.kind==='wall'?[ui.sel.id]:[]),Q=window.FloorPlanQuantities;
+  const chosen=window.RubikViews?.wallSelection()||new Set(),Q=window.FloorPlanQuantities;
+  if(!chosen.size&&ui.sel?.kind==='wall'&&app.project.walls.some(w=>w.id===ui.sel.id))chosen.add(ui.sel.id);
+  const lifecycle=el('select',undefined,filters);lifecycle.id='wallType';
+  lifecycle.add(new Option(tx('Todos los tipos','All types','全部类型'),''));
+  lifecycle.setAttribute('aria-label',lifecycle.options[0].text);
+  for(const [id,title] of Object.entries(LIFE()))lifecycle.add(new Option(title,id));
+  const item=el('select',undefined,filters);item.id='wallItem';
+  item.add(new Option(tx('Todas las partidas','All items','全部项目'),''));
+  item.setAttribute('aria-label',item.options[0].text);
+  const groups={
+   paint:{label:tx('Pintura · dos caras','Paint · both faces','油漆 · 双面'),types:['new','existing']},
+   'partition-new':{label:tx('Tabiquería · neto','Partitions · net','隔墙 · 净面积'),types:['new']},
+   demolition:{label:tx('Demolición · bruto','Demolition · gross','拆除 · 总面积'),types:['demolished']}
+  };
+  for(const [id,g] of Object.entries(groups))item.add(new Option(g.label,id));
+  const actions=el('div',undefined,box,'mod-filters');
+  const finish=btn(tx('Acabado del muro','Wall finish','墙面饰材'),actions),catalog=btn(tx('Mis catálogos','My catalogs','我的目录'),actions),budget=btn(tx('Revisar partida','Review item','检查项目'),actions);
+  finish.id='modFinish';catalog.id='modCatalog';budget.id='modBudget';
+  const ask=b=>confirm(b.textContent+' · '+tx('¿Continuar sin añadir partidas?','Continue without adding items?','继续且不添加项目？'));
+  finish.onclick=()=>{if(chosen.size!==1||!ask(finish))return;dialog.close();window.FloorPlanSurfaceUI.open({kind:'wall',id:scope.value,wallId:[...chosen][0]});};
+  catalog.onclick=()=>{if(!ask(catalog))return;dialog.close();window.RubikCatalogUI.open();};
+  budget.onclick=()=>{
+   if(!item.value||!ask(budget))return;
+   dialog.close();window.FloorPlanBudgetUI.open();
+   const tr=document.querySelector('dialog[open] tr[data-item="'+item.value+'"]');
+   if(tr){tr.tabIndex=-1;tr.focus();tr.scrollIntoView({block:'center'});}
+  };
+  const walls=new Map(app.project.walls.map(w=>[w.id,w]));
+  lifecycle.onchange=refresh;
+  item.onchange=()=>{if(item.value)scope.value='';scope.disabled=!!item.value;refresh();};
   const full=dl.onclick;
   function refresh(){
    const room=scope.value&&Q.room(app.project,scope.value);
@@ -58,11 +87,20 @@
     const {quantities:q,status}=Q.wall(app.project,w);
     return {wallId:w.id,grossAreaM2:q.faceGrossAreaM2,openingAreaM2:q.faceOpeningAreaM2,netAreaM2:q.faceNetAreaM2,status};
    });
-   const visible=records.filter(r=>(names.get(r.wallId)+' '+r.wallId).toLowerCase().includes(search.value.trim().toLowerCase()));
+   const visible=records.filter(r=>{
+    const type=walls.get(r.wallId)?.status;
+    return (!lifecycle.value||type===lifecycle.value)&&(!item.value||groups[item.value].types.includes(type))&&(names.get(r.wallId)+' '+r.wallId).toLowerCase().includes(search.value.trim().toLowerCase());});
+   window.RubikViews?.markWalls();
+   const sole=chosen.size===1?[...chosen][0]:null;
+   finish.disabled=!window.FloorPlanSurfaceUI||!sole||!visible.some(r=>r.wallId===sole)||walls.get(sole)?.status==='demolished';
+   catalog.disabled=!window.RubikCatalogUI;
+   budget.disabled=!item.value||!visible.length||!window.FloorPlanBudgetUI?.current()?.budget.items.some(i=>i.id===item.value);
    const filtered=visible.filter(r=>!only.checked||chosen.has(r.wallId));
    all.onclick=()=>{visible.forEach(r=>chosen.add(r.wallId));refresh();};
+   const amount=r=>item.value==='demolition'?r.grossAreaM2:item.value==='paint'?Q.wall(app.project,r.wallId).quantities.wallSurfaceNetAreaM2:r.netAreaM2;
    const head=[tx('Muro · cara','Wall · face','墙面'),tx('Bruto m²','Gross m²','总面积 m²'),tx('Huecos m²','Openings m²','洞口 m²'),tx('Neto m²','Net m²','净面积 m²'),L.status];
-   const rows=filtered.map(r=>[names.get(r.wallId)+(room?' · '+(r.face===1?'A':'B'):''),num(r.grossAreaM2),num(r.openingAreaM2),num(r.netAreaM2),st[r.status||room.status]||'—']);
+   const rows=filtered.map(r=>[names.get(r.wallId)+(room?' · '+(r.face===1?'A':'B'):''),num(r.grossAreaM2),num(r.openingAreaM2),num(r.netAreaM2),st[r.status||room?.wallFaces?.status||room?.status]||'—']);
+   if(item.value){head.push(groups[item.value].label+' m²');rows.forEach((row,i)=>row.push(num(amount(filtered[i]))));}
    list.replaceChildren();const t=table(list,room?tx('Tramos por cara','Face segments','墙面分段'):tx('Muros físicos · una cara','Physical walls · one face','实体墙 · 单面'),head,rows,'modFaces');
    filtered.forEach((r,i)=>{
     const cell=t.tBodies[0].rows[i].cells[0],name=cell.textContent;cell.replaceChildren();
@@ -70,8 +108,8 @@
     check.onchange=()=>{if(check.checked)chosen.add(r.wallId);else chosen.delete(r.wallId);refresh();};
     const locate=btn(name,cell,'btn');locate.onclick=()=>{dialog.close();window.FloorPlanProfessionalUI.close();window.select({kind:'wall',id:r.wallId});};
    });
-   info.textContent=tx('Plano · selección de muros','Plan · selected walls','平面 · 已选墙体')+' '+chosen.size+' · '+(filtered.length&&filtered.every(r=>Number.isFinite(r.netAreaM2))?num(filtered.reduce((a,r)=>a+r.netAreaM2,0))+' m²':'—');
-   const limited=only.checked||!!scope.value||!!search.value;
+   info.textContent=tx('Plano · selección de muros','Plan · selected walls','平面 · 已选墙体')+' '+chosen.size+' · '+(filtered.length&&filtered.every(r=>Number.isFinite(amount(r)))?num(filtered.reduce((a,r)=>a+amount(r),0))+' m²':'—');
+   const limited=!!item.value||!!lifecycle.value||only.checked||!!scope.value||!!search.value;
    for(const wrap of dialog.querySelectorAll(':scope > .quantity-table-wrap'))wrap.hidden=limited;
    dl.textContent=limited?tx('Descargar muros filtrados (CSV)','Download filtered walls (CSV)','下载筛选墙体 (CSV)'):tx('Descargar cantidades (CSV)','Download quantities (CSV)','下载工程量 (CSV)');
    dl.disabled=limited&&!rows.length;
