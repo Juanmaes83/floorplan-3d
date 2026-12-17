@@ -43,6 +43,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.evaluate(()=>document.querySelector('#catalogDialog').close());
   await p.click('[data-route="quantities"]');
   await p.selectOption('#wallItem','partition-new');
+  await p.check('#onlyWalls');
+  assert.match(await p.innerText('#modBudgetScope'),/toda la partida/);
+  if(await rows.count()===0){
+   assert.ok(await p.isDisabled('#modBudget'));
+   await p.uncheck('#onlyWalls');
+  }
   await p.click('#modBudget');
   await p.waitForSelector('#budgetDialog[open]');
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.item),'partition-new');

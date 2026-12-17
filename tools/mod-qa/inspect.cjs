@@ -30,11 +30,27 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.evaluate(()=>{select({kind:'wall',id:project.walls[0].id});RubikAssistantUI.open();});
  await p.click('#modWallContext');assert.equal(await dialog.locator('input').count(),4);
  await dialog.getByText('Cerrar').click();
+ const marked=await p.evaluate(()=>{
+  const ids=RubikViews.wallSelection();ids.clear();
+  for(const w of project.walls.slice(1,3))ids.add(w.id);
+  RubikViews.markWalls();return [...ids];
+ });
  await p.getByText('Medir este muro',{exact:true}).click();
  await p.waitForSelector('#modFaces tbody tr');
  assert.equal(await p.locator('#modFaces tbody tr').count(),1);
  await p.evaluate(()=>document.querySelector('dialog[open]').close());
+ assert.deepEqual(await p.evaluate(()=>[...RubikViews.wallSelection()]),marked);
+ await p.evaluate(()=>RubikAssistantUI.open());
+ await p.click('#modMeasureGroup');
+ assert.equal(await p.locator('#modFaces tbody tr').count(),2);
+ await p.click('#quantityClose');
+ await p.evaluate(()=>RubikAssistantUI.open());await p.click('#modWallFinish');
+ assert.equal(await p.inputValue('#surfaceWallTarget'),await p.evaluate(()=>project.walls[0].id));
+ await p.keyboard.press('Escape');
  const roomId=await p.evaluate(()=>{const id=project.rooms[0].id;select({kind:'room',id});RubikAssistantUI.open();return id;});
+ await p.click('#modRoomFinish');await p.waitForSelector('#surfaceDialog[open]');
+ assert.equal(await p.locator('#surfaceWallTarget').count(),0);
+ await p.keyboard.press('Escape');await p.evaluate(()=>RubikAssistantUI.open());
  await p.click('#modRoomMeasure');
  assert.equal(await p.inputValue('#wallScope'),roomId);
  assert.ok(await p.locator('#modFaces tbody tr').count()>0);

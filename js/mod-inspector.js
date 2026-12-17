@@ -64,6 +64,14 @@
     const scope=document.querySelector('#wallScope');
     if(scope){scope.value=active.id;scope.dispatchEvent(new Event('change'));}
    };
+   if(window.FloorPlanSurfaceUI){
+   const finish=btn(tx('Acabado del suelo','Floor finish','地面饰材'),chips,'chip mod-action');
+   finish.id='modRoomFinish';
+   finish.onclick=()=>{
+    if(!current()||selected()?.kind!=='room'||selected()?.id!==selection.id)return closePanel();
+    closePanel();FloorPlanSurfaceUI.open({kind:'floor',id:selection.id});
+   };
+   }
   }
   const w=selectedWall();
   if(w){
@@ -147,9 +155,24 @@
    const qty=btn(tx('Medir este muro','Measure this wall','测量这面墙'),chips,'chip mod-action');
    qty.onclick=()=>{
     if(!current()||selectedWall()?.id!==w.id)return closePanel();
-    const ids=RubikViews.wallSelection();ids.add(w.id);RubikViews.markWalls();
-    closePanel();FloorPlanQuantityUI.open();
-    const only=document.querySelector('#onlyWalls');if(only&&!only.checked)only.click();
+    closePanel();FloorPlanQuantityUI.open({singleWallId:w.id});
+   };
+   if(window.FloorPlanSurfaceUI&&w.status!=='demolished'){
+    const finish=btn(tx('Acabado de este muro','Finish this wall','墙面饰材'),chips,'chip mod-action');
+    finish.id='modWallFinish';
+    finish.onclick=()=>{
+     if(!current()||selectedWall()?.id!==w.id||selectedWall()?.status==='demolished')return closePanel();
+     closePanel();FloorPlanSurfaceUI.open({kind:'wall',wallId:w.id});
+    };
+   }
+  }
+  const count=window.RubikViews?.wallSelection().size||0;
+  if(count>1){
+   const group=btn(tx('Medir muros marcados','Measure marked walls','测量标记墙体')+' ('+count+')',chips,'chip mod-action');
+   group.id='modMeasureGroup';
+   group.onclick=()=>{
+    if(!current()||!RubikViews.wallSelection().size)return closePanel();
+    closePanel();FloorPlanQuantityUI.open({selectedOnly:true});
    };
   }
   const origin=imports.get(entry);
