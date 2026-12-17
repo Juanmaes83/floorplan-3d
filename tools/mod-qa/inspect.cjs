@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const b=await chromium.launch();
  try{
  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
- const size={width,height},dir='output/probe/'+width;
+ const size={width,height},dir='output/loop/'+width;
  fs.mkdirSync(dir,{recursive:true});
  const ctx=await b.newContext({viewport:size,hasTouch:width<1000,isMobile:width<1000,locale:'es-ES',recordVideo:{dir,size}});
  try{
@@ -12,6 +12,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.goto('http://127.0.0.1:8168/');await p.click('#welcomeExample');
  const thickness=await p.evaluate(()=>{const w=project.walls[0];select({kind:'wall',id:w.id});RubikAssistantUI.open();return w.thicknessMm;});
  const dialog=p.locator('.mod-inspector');
+ if(width===844)assert.ok(await p.locator('#modWallContext').evaluate(n=>{
+  const r=n.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===n;
+ }));
+ await p.screenshot({path:dir+'/assistant.png'});
  await p.click('#modWallContext');
  await dialog.getByText('Añadir capa').click();
  const save=dialog.getByText('Guardar en sesión');assert.ok(await save.isDisabled());

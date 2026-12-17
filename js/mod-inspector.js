@@ -30,7 +30,7 @@
   if(w){
    const number=app.project.walls.indexOf(w)+1;
    const title=tx('Muro','Wall','墙')+' '+number+' · '+w.thicknessMm+' mm';
-   const command=btn(title+' · '+tx('Capas','Layers','图层'),chips,'chip');command.id='modWallContext';
+   const command=btn(title+' · '+tx('Capas','Layers','图层'),chips,'chip mod-action');command.id='modWallContext';
    command.onclick=()=>{
     if(!current()||selectedWall()?.id!==w.id){closePanel();return;}
     const wall=selectedWall(),q=FloorPlanQuantities.wall(app.project,wall).quantities;
@@ -67,7 +67,7 @@
     const exportBtn=dialog.lastChild;
     rows.oninput=update;update();
    };
-   const qty=btn(tx('Medir este muro','Measure this wall','测量这面墙'),chips,'chip');
+   const qty=btn(tx('Medir este muro','Measure this wall','测量这面墙'),chips,'chip mod-action');
    qty.onclick=()=>{
     if(!current()||selectedWall()?.id!==w.id)return closePanel();
     const ids=RubikViews.wallSelection();ids.add(w.id);RubikViews.markWalls();
@@ -78,7 +78,7 @@
   const origin=imports.get(entry);
   if(origin?.project===id){
    const title=tx('Informe de importación','Import report','导入报告')+' · '+origin.format;
-   const action=btn(title,chips,'chip');action.id='modImportReport';
+   const action=btn(title,chips,'chip mod-action');action.id='modImportReport';
    action.onclick=()=>{
     if(!current())return closePanel();
     const d=inspect(title),r=origin.report;
