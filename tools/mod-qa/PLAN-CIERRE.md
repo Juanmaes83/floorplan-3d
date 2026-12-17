@@ -88,3 +88,6 @@ bim-fixture.py con IfcOpenShell 0.9.0.post1 generó y reabrió IFC4 con dos IfcB
 
 ### Fase 3 · Recuperación ante ofertas dañadas
 El módulo rechaza datos de proveedor incompletos, líneas duplicadas, importes inválidos e identificadores repetidos. Ante un archivo ilegible se conserva el contenido y se mantiene el presupuesto accesible. quotes.cjs inyectó datos corruptos en almacenamiento sintético y comparó tanto el original como el presupuesto en cinco perfiles. El fallo intermitente al mostrar la bienvenida a 960 px volvió a aparecer en un intento previo y queda en observación.
+
+### Fase 6 · Integración y trazabilidad
+[Informe de integración local y matriz de los doce puntos](INTEGRACION-FASE6.md). [Respaldo de integridad de ofertas](https://drive.google.com/file/d/1xV5LejF3Pvmp0nIg5aOjHGmp6REbKcs3/view). Persistencia de #379 evaluada en árbol virtual, sin fusionar. 82/85 inicial y 4/4 en repetición dirigida de fallos y control. Fase 7 aplazada.
