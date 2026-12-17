@@ -5612,9 +5612,16 @@ function loop(){
   syncCeilingFixtures(camera);
   syncRoofVisibility();
   if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else if(livePlane&&!document.body.classList.contains("presenting")){
-    const planes=renderer.clippingPlanes;
-    try{renderer.clippingPlanes=[...planes,livePlane];renderer.render(scene,camera);}
-    finally{renderer.clippingPlanes=planes;}
+    // The shadow pass sees full geometry, including the discarded half.
+    const planes=renderer.clippingPlanes,shadows=renderer.shadowMap.enabled;
+    try{
+      renderer.shadowMap.enabled=false;
+      renderer.clippingPlanes=[...planes,livePlane];
+      renderer.render(scene,camera);
+    }finally{
+      renderer.clippingPlanes=planes;
+      renderer.shadowMap.enabled=shadows;
+    }
   }else renderer.render(scene, camera);
   labelRenderer.domElement.style.visibility=livePlane?'hidden':'';
   labelRenderer.render(scene, camera);
