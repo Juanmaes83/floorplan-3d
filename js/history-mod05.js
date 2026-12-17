@@ -1,3 +1,171 @@
+async function revisionScene({T,loader,SurfaceRenderer,credits,abort,project,s,current,draw}){
+ let loaded=0,proxies=0,textured=0;
+ const floorCache=Object.create(null);
+ const scene=new T.Scene();scene.background=new T.Color(0xf4f3ef);
+ scene.add(new T.HemisphereLight(0xffffff,0xdfd7c9,2));
+ const light=new T.DirectionalLight(0xffffff,2);light.position.set(1,2,-1);scene.add(light);
+ const g=FloorPlanCore.geometry(project);
+ const materials=new Map(project.materials.map(m=>[m.id,m]));
+ const walls=new Map(project.walls.map(w=>[w.id,w]));
+ const rooms=new Map(project.rooms.map(r=>[r.id,materials.get(r.floorMaterialId)]));
+ // Only fetch verified library maps for surfaces used by this revision.
+ const library=window.FloorPlanSurfaces;
+ const surfaces=new SurfaceRenderer(T,{get:id=>library?.get(id),status:new Map(),notify:()=>{}});
+ const mapped=new T.Group();scene.add(mapped);
+ const stop=()=>surfaces.disposeAll();
+ abort.signal.addEventListener('abort',stop,{once:true});
+ const copy={...project,objects:structuredClone(project.objects)};
+ const objects=new Map(FloorPlanCore.editing(()=>copy).furniture.map(o=>[o.id,o]));
+ const furniture=new T.Group();scene.add(furniture);
+ const pane=new T.MeshStandardMaterial({color:0x9bd5df,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
+ let built=0,curvedMaps=0;
+ function add(geo,color,wall){
+  const finish=wall&&surfaces.get(materials.get(wall.surfaceMaterialId));
+  if(finish){
+   if(geo.hasAttribute('uv')&&wall.curve&&geo.getAttribute('normal')&&geo.index){
+    curvedMaps++;
+    finish.side=T.DoubleSide;mapped.add(new T.Mesh(geo,finish));return;
+   }
+   const dx=wall.end.x-wall.start.x,dz=wall.end.y-wall.start.y,len=Math.hypot(dx,dz)||1;
+   const pos=geo.getAttribute('position'),uv=[];
+   for(let j=0;j<pos.count;j++){
+    const along=((pos.getX(j)-wall.start.x)*dx+(pos.getZ(j)-wall.start.y)*dz)/len;
+    uv.push(along/1000,pos.getY(j)/1000);
+   }
+   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   finish.side=T.DoubleSide;mapped.add(new T.Mesh(geo,finish));return;
+  }
+  scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide})));
+ }
+ function extrusion(poly,base,depth,color,wall){
+  const shape=new T.Shape(poly.map(([u,v])=>new T.Vector2(u,-v)));
+  const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
+  geo.rotateX(-Math.PI/2);geo.translate(0,base,0);add(geo,color,wall);
+ }
+ function piece(r,base,top){
+  if(!(top>base))return;
+  const wall=walls.get(r.wallId||r.id),color=materials.get(wall?.surfaceMaterialId)?.appearance?.color||0xb7afac;
+  const data=FloorPlanCore.pieceMesh(r,base,top);
+  if(!data)return extrusion(r.poly,base*1000,(top-base)*1000,color,wall);
+  if(!data.positions.length)return;
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));
+  // Reuse the editor's continuous path UVs and smooth normals across facet seams.
+  const metres=window.FloorPlanWallGeometry.TEXTURE_TILE_MM/1000;
+  geo.setAttribute('uv',new T.Float32BufferAttribute(data.uvs.map(v=>v*metres),2));
+  geo.setAttribute('normal',new T.Float32BufferAttribute(data.normals,3));
+  geo.setIndex(Array.from(data.indices));add(geo,color,wall);
+ }
+ try{
+  for(const r of s.rooms){
+   const material=rooms.get(r.id),a=material?.appearance,external=surfaces.get(material);
+   const m=external||window.RubikRevisionFloor?.(a,floorCache);
+   if(!external&&!m?.map){extrusion(r.poly,-10,10,a?.color||0xdac7ac);continue;}
+   const shape=new T.Shape(r.poly.map(([u,v])=>new T.Vector2(u,-v)));
+   const floor=new T.ExtrudeGeometry(shape,{depth:10,bevelEnabled:false});
+   // Geometry in mm, matching the editor's metre-based texture repeats.
+   const uv=floor.getAttribute('uv');
+   for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)/1000,uv.getY(j)/1000);
+   floor.rotateX(-Math.PI/2);floor.translate(0,-10,0);
+   m.side=T.DoubleSide;(external?mapped:scene).add(new T.Mesh(floor,m));if(!external)textured++;
+  }
+  for(const r of g.walls)piece(r,0,r.height);
+  const openings=[...g.doors,...g.slides].map(d=>d.rect).concat(g.windows,g.voids);
+  for(const r of openings)if(!r.curvedHost){
+   piece(r,0,Math.min(r.sill,r.height));piece(r,r.head,r.height);
+  }
+  for(const r of g.wallInfills||[])piece(r,r.yb||0,r.yt??r.height);
+  for(const r of s.objects){
+   const o=objects.get(r.id);
+   if(abort.signal.aborted||!current())return;
+   if(o.assetRef){
+    const entry=FloorPlanAssets.resolve(window.FloorPlanAssetUI?.entries||[],o.assetRef);
+    if(FloorPlanAssets.canUse(entry,o)){
+     try{
+      const asset=await loader.load(entry,{signal:abort.signal});
+      const model=asset.scene,dim=asset.dimensionsMm;
+      model.scale.set(1000*o.size.widthMm/dim.width,1000*(o.size.heightMm||o.heightMm||dim.height)/dim.height,1000*o.size.depthMm/dim.depth);
+      model.position.set(o.position.x,o.elevationMm||0,o.position.y);
+      model.rotation.y=-(o.rotationDeg||0)*Math.PI/180;
+      scene.add(model);loaded++;
+      if(asset.attribution)credits.add(asset.attribution);
+      continue;
+     }catch{if(abort.signal.aborted)return;}
+    }
+   }
+   if(!o.assetRef&&window.RubikRevisionFurniture){
+    const model=window.RubikRevisionFurniture(copy,o,pane);
+    furniture.add(model);
+    if(model.userData.proxy)proxies++;else built++;
+    continue;
+   }
+   proxies++;
+   extrusion(r.poly,o.elevationMm||0,o.size.heightMm||o.heightMm||750,o.color||0x538889);
+  }
+  if(!current()||abort.signal.aborted)return;
+  const records=[...surfaces.cache.values()];
+  await Promise.all(records.map(r=>r.promise));
+  if(abort.signal.aborted||!current())return;
+  const verified=records.filter(r=>r.state==='ready').length;
+  return await draw({scene,verified,loaded,built,proxies,textured,curvedMaps,missing:records.length>verified});
+ }finally{
+  abort.signal.removeEventListener('abort',stop);
+  scene.remove(mapped);mapped.traverse(o=>o.geometry?.dispose());stop();
+  // Furniture shares the editor material cache. Only dispose its own geometry.
+  scene.remove(furniture);furniture.traverse(o=>o.geometry?.dispose());pane.dispose();
+  loader.dispose(scene);
+ }
+}
+window.RubikRevisionMovie=async function(saved,current,progress){
+ const project=JSON.parse(saved.project);
+ if(project.id!==saved.projectId||saved.view?.roomId)throw Error('overview required');
+ const [T,loader,{SurfaceRenderer}]=await Promise.all([import('three'),import('./asset-loader.mjs'),import('./surface-renderer.mjs')]);
+ const abort=new AbortController(),credits=new Set();
+ const timer=setInterval(()=>{if(!current())abort.abort()},250);
+ try{
+  return await revisionScene({T,loader,SurfaceRenderer,project,credits,abort,current,s:FloorPlanVariants.comparisonFrame([project]).scenes[0],
+   draw:async({scene,proxies,missing})=>{
+    const box=new T.Box3().setFromObject(scene);
+    if(box.isEmpty()||!current())throw Error('empty');
+    const sphere=box.getBoundingSphere(new T.Sphere()),target=sphere.center,r=Math.max(1000,sphere.radius);
+    const camera=new T.PerspectiveCamera(36,16/9,r*.01,r*10);
+    const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+    const g=canvas.getContext('2d'),renderer=new T.WebGLRenderer({antialias:true});
+    let stream,rec;
+    try{
+     renderer.setSize(1280,720);
+     stream=canvas.captureStream(24);
+     rec=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:5000000});
+     const chunks=[];let failed=false;
+     const done=new Promise(resolve=>{rec.onstop=resolve;rec.onerror=()=>{failed=true;resolve()}});
+     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     const tag=saved.slot+' · '+saved.revision.slice(0,8);
+     const lines=[tag,...credits];
+     const frames=144;
+     for(let i=0;i<frames;i++){
+      if(!current()||failed||renderer.getContext().isContextLost())throw Error('cancelled');
+      const t=i/(frames-1),angle=2*Math.PI*t+Math.PI/4,elevation=.66+.58*Math.sin(Math.PI*t)**2;
+      camera.position.setFromSphericalCoords(r*3.85,Math.PI/2-elevation,angle).add(target);
+      camera.lookAt(target);renderer.render(scene,camera);
+      if(!i)rec.start();
+      g.drawImage(renderer.domElement,0,0);
+      g.fillStyle='#381c28';g.fillRect(0,720-26*lines.length-12,1280,26*lines.length+12);
+      g.fillStyle='white';g.font='18px sans-serif';
+      lines.forEach((v,j)=>g.fillText(String(v),18,720-26*(lines.length-j-1)-13,1240));
+      progress(Math.round(100*t));
+      await new Promise(resolve=>setTimeout(resolve,1000/18));
+     }
+     rec.stop();await done;
+     if(!chunks.length||failed||!current())throw Error('failed');
+     return {blob:new Blob(chunks,{type:'video/webm'}),proxies,missing};
+    }finally{
+     if(rec?.state==='recording')rec.stop();
+     stream?.getTracks().forEach(track=>track.stop());
+     renderer.dispose();renderer.forceContextLoss();
+    }
+   }});
+ }finally{clearInterval(timer);abort.abort()}
+};
 window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,note,store,loadRows,refreshActive}){
  const strip=el('div',undefined,null,'rev-strip');
  fields.before(strip);
@@ -148,127 +316,15 @@ window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,no
      camera.updateProjectionMatrix();
     }
     for(const [i,s] of scenes.entries()){
-     let loaded=0,proxies=0,textured=0;
-     const floorCache=Object.create(null);
-     const scene=new T.Scene();scene.background=new T.Color(0xf4f3ef);
-     scene.add(new T.HemisphereLight(0xffffff,0xdfd7c9,2));
-     const light=new T.DirectionalLight(0xffffff,2);light.position.set(1,2,-1);scene.add(light);
-     const project=projects[i],g=FloorPlanCore.geometry(project);
-     const materials=new Map(project.materials.map(m=>[m.id,m]));
-     const walls=new Map(project.walls.map(w=>[w.id,w]));
-     const rooms=new Map(project.rooms.map(r=>[r.id,materials.get(r.floorMaterialId)]));
-     // Only fetch verified library maps for surfaces used by this revision.
-     const library=window.FloorPlanSurfaces;
-     const surfaces=new SurfaceRenderer(T,{get:id=>library?.get(id),status:new Map(),notify:()=>{}});
-     const mapped=new T.Group();scene.add(mapped);
-     const stop=()=>surfaces.disposeAll();
-     abort.signal.addEventListener('abort',stop,{once:true});
-     const copy={...project,objects:structuredClone(project.objects)};
-     const objects=new Map(FloorPlanCore.editing(()=>copy).furniture.map(o=>[o.id,o]));
-     const furniture=new T.Group();scene.add(furniture);
-     const pane=new T.MeshStandardMaterial({color:0x9bd5df,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
-     let built=0,curvedMaps=0;
-     function add(geo,color,wall){
-      const finish=wall&&surfaces.get(materials.get(wall.surfaceMaterialId));
-      if(finish){
-       if(geo.hasAttribute('uv')&&wall.curve&&geo.getAttribute('normal')&&geo.index){
-        curvedMaps++;
-        finish.side=T.DoubleSide;mapped.add(new T.Mesh(geo,finish));return;
-       }
-       const dx=wall.end.x-wall.start.x,dz=wall.end.y-wall.start.y,len=Math.hypot(dx,dz)||1;
-       const pos=geo.getAttribute('position'),uv=[];
-       for(let j=0;j<pos.count;j++){
-        const along=((pos.getX(j)-wall.start.x)*dx+(pos.getZ(j)-wall.start.y)*dz)/len;
-        uv.push(along/1000,pos.getY(j)/1000);
-       }
-       geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-       finish.side=T.DoubleSide;mapped.add(new T.Mesh(geo,finish));return;
-      }
-      scene.add(new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide})));
-     }
-     function extrusion(poly,base,depth,color,wall){
-      const shape=new T.Shape(poly.map(([u,v])=>new T.Vector2(u,-v)));
-      const geo=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false});
-      geo.rotateX(-Math.PI/2);geo.translate(0,base,0);add(geo,color,wall);
-     }
-     function piece(r,base,top){
-      if(!(top>base))return;
-      const wall=walls.get(r.wallId||r.id),color=materials.get(wall?.surfaceMaterialId)?.appearance?.color||0xb7afac;
-      const data=FloorPlanCore.pieceMesh(r,base,top);
-      if(!data)return extrusion(r.poly,base*1000,(top-base)*1000,color,wall);
-      if(!data.positions.length)return;
-      const geo=new T.BufferGeometry();
-      geo.setAttribute('position',new T.Float32BufferAttribute(data.positions,3));
-      // Reuse the editor's continuous path UVs and smooth normals across facet seams.
-      const metres=window.FloorPlanWallGeometry.TEXTURE_TILE_MM/1000;
-      geo.setAttribute('uv',new T.Float32BufferAttribute(data.uvs.map(v=>v*metres),2));
-      geo.setAttribute('normal',new T.Float32BufferAttribute(data.normals,3));
-      geo.setIndex(Array.from(data.indices));add(geo,color,wall);
-     }
-     try{
-      for(const r of s.rooms){
-       const material=rooms.get(r.id),a=material?.appearance,external=surfaces.get(material);
-       const m=external||window.RubikRevisionFloor?.(a,floorCache);
-       if(!external&&!m?.map){extrusion(r.poly,-10,10,a?.color||0xdac7ac);continue;}
-       const shape=new T.Shape(r.poly.map(([u,v])=>new T.Vector2(u,-v)));
-       const floor=new T.ExtrudeGeometry(shape,{depth:10,bevelEnabled:false});
-       // Geometry in mm, matching the editor's metre-based texture repeats.
-       const uv=floor.getAttribute('uv');
-       for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)/1000,uv.getY(j)/1000);
-       floor.rotateX(-Math.PI/2);floor.translate(0,-10,0);
-       m.side=T.DoubleSide;(external?mapped:scene).add(new T.Mesh(floor,m));if(!external)textured++;
-      }
-      for(const r of g.walls)piece(r,0,r.height);
-      const openings=[...g.doors,...g.slides].map(d=>d.rect).concat(g.windows,g.voids);
-      for(const r of openings)if(!r.curvedHost){
-       piece(r,0,Math.min(r.sill,r.height));piece(r,r.head,r.height);
-      }
-      for(const r of g.wallInfills||[])piece(r,r.yb||0,r.yt??r.height);
-      for(const r of s.objects){
-       const o=objects.get(r.id);
-       if(abort.signal.aborted||!pair.isConnected)return;
-       if(o.assetRef){
-        const entry=FloorPlanAssets.resolve(window.FloorPlanAssetUI?.entries||[],o.assetRef);
-        if(FloorPlanAssets.canUse(entry,o)){
-         try{
-          const asset=await loader.load(entry,{signal:abort.signal});
-          const model=asset.scene,dim=asset.dimensionsMm;
-          model.scale.set(1000*o.size.widthMm/dim.width,1000*(o.size.heightMm||o.heightMm||dim.height)/dim.height,1000*o.size.depthMm/dim.depth);
-          model.position.set(o.position.x,o.elevationMm||0,o.position.y);
-          model.rotation.y=-(o.rotationDeg||0)*Math.PI/180;
-          scene.add(model);loaded++;
-          if(asset.attribution)credits.add(asset.attribution);
-          continue;
-         }catch{if(abort.signal.aborted)return;}
-        }
-       }
-       if(!o.assetRef&&window.RubikRevisionFurniture){
-        const model=window.RubikRevisionFurniture(copy,o,pane);
-        furniture.add(model);
-        if(model.userData.proxy)proxies++;else built++;
-        continue;
-       }
-       proxies++;
-       extrusion(r.poly,o.elevationMm||0,o.size.heightMm||o.heightMm||750,o.color||0x538889);
-      }
-      if(!pair.isConnected||abort.signal.aborted)return;
-      const records=[...surfaces.cache.values()];
-      await Promise.all(records.map(r=>r.promise));
-      if(abort.signal.aborted||!pair.isConnected)return;
-      const verified=records.filter(r=>r.state==='ready').length;
+     await revisionScene({T,loader,SurfaceRenderer,credits,abort,project:projects[i],s,current:()=>pair.isConnected,
+      draw:({scene,verified,loaded,built,proxies,textured,curvedMaps,missing})=>{
       renderer.render(scene,camera);
       const fig=el('figure',undefined,pair),out=el('canvas',undefined,fig);
       out.width=640;out.height=480;out.getContext('2d').drawImage(renderer.domElement,0,0);
       out.dataset.curvedMaps=curvedMaps;out.dataset.verified=verified;out.dataset.models=loaded;out.dataset.textured=textured;out.dataset.built=built;
       el('figcaption',(i?'B':'A')+' · '+saved[i].revision.slice(0,8)+' · '+loaded+' GLB · '+built+' '+tx('muebles','furnishings','家具')+' · '+proxies+' '+tx('volúmenes','proxies','示意体块'),fig);
-      if(records.length>verified)el('small',tx('Hay acabados sin textura disponible. Se muestra su color.','Some textures are unavailable. Showing base colors.','部分纹理不可用。'),fig);
-     }finally{
-      abort.signal.removeEventListener('abort',stop);
-      scene.remove(mapped);mapped.traverse(o=>o.geometry?.dispose());stop();
-      // Furniture shares the editor material cache. Only dispose its own geometry.
-      scene.remove(furniture);furniture.traverse(o=>o.geometry?.dispose());pane.dispose();
-      loader.dispose(scene);
-     }
+      if(missing)el('small',tx('Hay acabados sin textura disponible. Se muestra su color.','Some textures are unavailable. Showing base colors.','部分纹理不可用。'),fig);
+     }});
     }
     for(const credit of credits)el('small',String(credit),result);
    }catch{pair.remove();render.disabled=false;msg.textContent=tx('3D no disponible','3D unavailable','3D 不可用');}

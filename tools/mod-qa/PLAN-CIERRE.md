@@ -91,3 +91,7 @@ El módulo rechaza datos de proveedor incompletos, líneas duplicadas, importes 
 
 ### Fase 6 · Integración y trazabilidad
 [Informe de integración local y matriz de los doce puntos](INTEGRACION-FASE6.md). [Respaldo de integridad de ofertas](https://drive.google.com/file/d/1xV5LejF3Pvmp0nIg5aOjHGmp6REbKcs3/view). Persistencia de #379 evaluada en árbol virtual, sin fusionar. 82/85 inicial y 4/4 en repetición dirigida de fallos y control. Fase 7 aplazada.
+
+### Fase 2 · Película 3D histórica desde 2a4a4a4
+Entregar una opción → Película 3D de la revisión. Recorrido orbital del modelo guardado completo de una planta, con materiales y muebles del renderizador de comparación. No sustituye a la película de efectos ni reconstruye interiores a partir de un tablero. Exige vista general, WebGL y WebM. Duración según rendimiento. Los modelos sin recurso disponible se representan por volumen y se avisa al descargar.
+archive.cjs --movie en cinco perfiles seleccionó una revisión distinta del proyecto activo y comprobó su identificador de descarga y la inmutabilidad del activo. check-orbit.py decodificó cinco vídeos 1280 × 720, 144 fotogramas cada uno y tres vistas distintas por vídeo. Inspección visual del escritorio. history.cjs --surfaces --curve pasó en cinco perfiles.

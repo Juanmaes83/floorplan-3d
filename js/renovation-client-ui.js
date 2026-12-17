@@ -199,6 +199,22 @@
    }catch{status.textContent=t('No se pudo preparar la revisión seleccionada.','The selected revision could not be prepared.');}
   });
   const pdf=button(dialog,t('Descargar tablero PDF','Download board PDF'),()=>prepare(false));
+  const movie=button(dialog,t('Película 3D de la revisión (WebM)','Revision 3D film (WebM)'),async()=>{
+   const id=pick.value,row=rows.find(r=>r.id===id);
+   if(!row||busy)return;
+   const valid=()=>active()&&pick.value===id;
+   busy=true;refresh();status.textContent=t('Preparando escena…','Preparing scene…');
+   try{
+    const saved=await store.get(id);
+    if(!valid()||saved?.id!==id||saved.entryId!==row.entryId||saved.revision!==row.revision||saved.slot!==row.slot)throw Error();
+    if(saved.view?.roomId){status.textContent=t('Selecciona una revisión de vista general.','Select an overview revision.');return}
+    const result=await window.RubikRevisionMovie(saved,valid,n=>{status.textContent=t('Grabando vista orbital','Recording orbit')+' · '+n+'%'});
+    if(!result||!valid())throw Error();
+    download(result.blob,'rubik-3d-'+row.slot+'-'+row.revision.slice(0,8)+'.webm');
+    status.textContent=result.proxies||result.missing?t('Descargada con modelos simplificados o colores de respaldo.','Downloaded with simplified models or fallback colours.'):t('Película descargada.','Film downloaded.');
+   }catch{status.textContent=t('Grabación interrumpida. Revisa la selección y WebGL.','Recording interrupted. Check selection and WebGL.')}
+   finally{busy=false;refresh()}
+  });
   const other=el(el(dialog,'label',t('Comparar con','Compare with')),'select');
   other.setAttribute('aria-label',t('Comparar con','Compare with'));
   el(other,'option',t('Otra revisión','Another revision')).value='';
@@ -208,6 +224,7 @@
   let busy=false;
   function refresh(){
    pdf.disabled=busy||!pick.value;
+   movie.disabled=pdf.disabled||!supported;
    video.disabled=pdf.disabled||!supported||!other.value||other.value===pick.value;
   }
   other.onchange=refresh;pick.addEventListener('change',refresh);refresh();

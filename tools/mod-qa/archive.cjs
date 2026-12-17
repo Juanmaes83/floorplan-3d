@@ -49,6 +49,22 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.ok(await d.getByRole('button',{name:/Descargar vídeo/}).isDisabled());
  await other.selectOption(ids[0]);
  await get(/Descargar vídeo/,'pair.webm');
+ if(process.argv.includes('--movie')){
+  p.setDefaultTimeout(90000);
+  const old=await p.evaluate(async ids=>{
+   const active=JSON.stringify(FloorPlanApp.project);
+   for(const id of ids){
+    const r=await RubikSculptRevisionStore.get(id);
+    if(r.project!==active)return {id,rev:r.revision,active};
+   }
+  },ids);
+  assert.ok(old);
+  await pick.selectOption(old.id);
+  const [film]=await Promise.all([p.waitForEvent('download'),d.getByRole('button',{name:/Película 3D/}).click()]);
+  assert.ok(film.suggestedFilename().includes(old.rev.slice(0,8)));
+  await film.saveAs(dir+'/orbit.webm');
+  assert.equal(await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)),old.active);
+ }
  assert.deepEqual(errors,[]);console.log('PASS',width);
  }catch(e){console.error(e,await p.locator('#renovationDelivery').textContent({timeout:300}).catch(()=>''));process.exitCode=1;break}
  finally{await ctx.close()}
