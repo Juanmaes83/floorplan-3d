@@ -326,3 +326,11 @@ dialog#siteVisitDialog {
 .rev-list button[hidden]{display:none}
 .rev-pair figure{flex:1 1 240px;min-width:0;margin:0}
 .mb-compare{min-width:0}
+
+.mod-inspector{width:min(92vw,510px);max-height:85dvh;border:1px solid #ccd4d5;border-radius:16px;padding:22px;color:#213136;box-sizing:border-box}
+.mod-inspector::backdrop{background:#12252966}
+.mod-inspector .btn{margin:4px;min-height:44px}
+.mod-layer{display:grid;grid-template-columns:minmax(0,1fr) 28% auto;gap:8px;margin:6px 0}
+.mod-layer input{min-width:0;padding:6px;font-size:16px;border:1px solid #98acb1;border-radius:6px}
+.mod-layer-bar{display:flex;height:28px;gap:2px;border-radius:5px;overflow:hidden}
+.mod-inspector output{display:block;font-weight:600;margin:12px 0}

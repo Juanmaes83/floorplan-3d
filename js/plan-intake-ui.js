@@ -349,6 +349,7 @@
     await script('vendor/dxf-parser/dxf-parser.js');if(!current())return;
     const {project,report}=await I.dxfFromText(decodeText(bytes),{name:stem(file.name),parse:text=>new window.DxfParser().parseSync(text)});
     if(!current()||!adopt(project,stem(file.name)))return;
+    window.RubikModInspector?.record('DXF',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
     const notice=report.editedRubik?'DXF de RUBIK modificado o sin verificación. Se reconstruyó desde las capas de muros, sin usar la capa auxiliar. ':'';
     say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
@@ -357,6 +358,7 @@
     say('Procesando IFC (BIM)…',60000);const {W,api}=await webIfc();let model;
     try{if(!current())return;model=I.ifcExtract(api,W,bytes);}catch(e){throw Error('No se pudo leer el IFC'+(e?.message?`: ${e.message}`:'')+'. Exporta IFC2x3 o IFC4 desde tu programa BIM.');}finally{api.Dispose?.();}
     const {project,report}=I.ifcToProject(model,{name:stem(file.name)});if(!adopt(project,stem(file.name)))return;
+    window.RubikModInspector?.record('IFC',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
     say(`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. El modelo tiene ${report.storeys} plantas: se ha importado la que tiene más muros`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
    }
