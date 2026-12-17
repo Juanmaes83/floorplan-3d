@@ -57,6 +57,17 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   assert.ok(body.includes('Proveedor QA')&&body.includes('QA-FLOOR')&&body.includes(line.quantity.value+' m²'));
   assert.ok(!body.includes('Tarifa sintética')&&!body.includes('€'));
   assert.match(body,/estimado/);
+  await p.click('.budget-quotes summary');
+  const group=p.locator('.budget-quotes');
+  const product=group.locator('fieldset label').filter({hasText:'QA-FLOOR'});
+  await product.locator('input').check();
+  await group.locator('[name=supplierId]').fill('P1');
+  await group.locator('[name=company]').fill('Empresa QA');
+  await group.locator('[name=email]').fill('qa@example.org');
+  await group.getByText('Crear solicitud agrupada').click();
+  const [rfq]=await Promise.all([p.waitForEvent('download'),group.getByText('Descargar solicitud').click()]);
+  const request=require('fs').readFileSync(await rfq.path(),'utf8');
+  assert.match(request,/QA-FLOOR/);assert.doesNotMatch(request,/Tarifa sintética/);
   const before=await saved();
   await p.evaluate(()=>{
    const original=RubikCatalogUI.activeCatalogs;

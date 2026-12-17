@@ -78,6 +78,18 @@
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog budget-dialog');dialog.id='budgetDialog';dialog.setAttribute('aria-labelledby','budgetTitle');
  dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  function open(){returnFocus=document.activeElement;pendingImport=null;window.RubikExpedienteBudget?.close?.();state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();}
+ const source=({p,catalog,revision})=>[catalog,revision,p.sku,p.productId,p.variantId,p.commercial.priceSource].filter(Boolean).join(' · ');
+ function quoteRefs(){
+  const refs=new Map();
+  try{
+   for(const c of window.RubikCatalogUI.activeCatalogs())for(const p of c.products){
+    const row={p,catalog:c.catalogId,revision:c.revision};
+    const label=source(row);
+    refs.set(label,refs.has(label)?null:row);
+   }
+  }catch{return new Map()}
+  return refs;
+ }
  function catalogRate(it,cell){
   const floor=it.id.startsWith('floor:');
   if((!floor&&!['paint','partition-new'].includes(it.id))||it.quantity.unit!=='m2'||state.catalogError||identityUnsafe())return;
@@ -105,7 +117,7 @@
    const apply=el('button',tx('Aplicar a toda la partida','Apply to entire item','应用到整项'),box,'btn');
    apply.type='button';
    const initial=JSON.stringify(savedSnapshot());
-   const source=({p,catalog,revision})=>[catalog,revision,p.sku,p.productId,p.variantId,p.commercial.priceSource].filter(Boolean).join(' · ');
+
    const linked=rows.filter(row=>source(row)===it.priceSource?.label&&row.p.commercial.netUnitPrice===it.unitPrice&&row.p.commercial.verifiedAt===it.priceSource?.asOf);
    if(linked.length===1&&it.review.status==='reviewed'&&['estimated','measured'].includes(it.quantity.status)&&it.quantity.complete&&it.quantity.value>0){
     const row=linked[0];
@@ -159,6 +171,11 @@
   const bar=el('div',undefined,dialog,'budget-bar');const vl=el('label',undefined,bar);el('span',tx('IVA','VAT','增值税'),vl);const vat=el('select',undefined,vl);vat.id='budgetVat';
   for(const [v,t] of [['21','21 %'],['10',tx('10 % (reforma de vivienda)','10 % (home renovation)','10 %')],['4','4 %'],['0','0 %'],['',tx('Sin IVA indicado','No VAT set','未设置')]]){const o=el('option',t,vat);o.value=v;}
   vat.value=state.budget.taxRatePercent===null?'':String(state.budget.taxRatePercent);vat.onchange=()=>{state.budget=B.validateBudget({...state.budget,taxRatePercent:vat.value===''?null:+vat.value});save();draw('budgetVat');};
+  if(!state.catalogError&&!identityUnsafe()){
+   const snapshot=JSON.stringify(state.budget),refs=quoteRefs(),stamp=JSON.stringify([...refs]);
+   window.RubikBudgetQuotes?.({app,refs,budget:state.budget,dialog,tx,el,btn,download,units:u,status:st,
+    guard:()=>!identityUnsafe()&&dialog.open&&JSON.stringify(savedSnapshot())===snapshot&&stamp===JSON.stringify([...quoteRefs()])});
+  }
   for(const ch of state.budget.chapters){const items=state.budget.items.filter(i=>i.chapterId===ch.id);const wrap=el('div',undefined,dialog,'quantity-table-wrap');const t=el('table',undefined,wrap,'quantity-table budget-table');t.dataset.chapter=ch.id;el('caption',ch.title,t);
    const hr=el('tr',undefined,el('thead',undefined,t));for(const x of [tx('Partida','Item','条目'),tx('Cantidad','Quantity','数量'),tx('Merma %','Waste %','损耗 %'),tx('Precio unitario (€ por la unidad de la partida)','Unit price (€ per the item unit)','单价（€/条目单位）'),tx('Subtotal','Subtotal','小计'),tx('Revisado','Reviewed','已审核')])el('th',x,hr).scope='col';
    const tb=el('tbody',undefined,t);
