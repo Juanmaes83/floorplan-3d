@@ -127,3 +127,9 @@ La acción Unir muros de la planta del inspector usa Manifold 4.0.0 local (npm m
 Las capas con tarifa generan al abrir Presupuestar partidas de volumen estimado m³. Las demás capas del mismo muro quedan pendientes de precio. Se descuenta del tabique genérico la cara de muros nuevos sustituidos. Se mantiene la edición manual y la revisión se invalida al variar la tarifa automática o la cantidad. El cálculo económico se limita a encuentros de altura uniforme. Las pendientes se pueden unir en OBJ.
 
 inspect.cjs --solid y check-solid.py en cinco tamaños. 1022 triángulos con aristas orientadas emparejadas y volumen firmado 44,6372742 m³ coincidente con prismas dentro de 0,00001 m³. Tarifa de 125 €/m³ sobre 0,25668 m³ y segunda capa sin precio. 56 casos de núcleo de presupuesto, borrador, capas y BC3.
+
+## Fase 5 · Tipos de propiedades IFC · 18/12
+
+La importación conserva grupos, propiedades complejas anidadas, listas y enumeraciones de valores, junto con etiquetas, textos, identificadores, booleanos, enteros, reales, razones y medidas SI de longitud, superficie y volumen. La exportación declara mm, m² y m³. Se mantiene la procedencia separada en Rubik_SourceIFC. Las unidades no reconocidas se indican como texto y las referencias sin correspondencia única quedan en el inventario local. Se acota la lectura a cuatro niveles de anidación, 128 nodos por conjunto y 64 valores por lista. No cubre tablas, referencias externas, definiciones de enumeración ni IFC completo.
+
+LOOP en cinco tamaños. Se generó un edificio con IfcOpenShell, se importó y exportó en Chromium y se validaron en IfcOpenShell el esquema, los diez muros, huecos, cota, desplazamiento y los tipos y valores EI60, 4, verdadero, 125,5 mm, [1,5 y 2,5] y A. Se mantienen los límites geométricos de la exportación descritos arriba.

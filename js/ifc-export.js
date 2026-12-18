@@ -16,7 +16,29 @@ window.RubikIfcExport=function(levels){
  const xy=add('IFCAXIS2PLACEMENT2D('+point(0,0)+',$)');
  const ctx=add("IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,0.00001,"+origin+",$)");
  const unit=add('IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)');
- const units=add('IFCUNITASSIGNMENT(('+unit+'))');
+ const square=add('IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)'),cube=add('IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)');
+ const units=add('IFCUNITASSIGNMENT(('+[unit,square,cube]+'))');
+ function typed(v){
+  const t=v.type,x=v.value;
+  if(['IFCLABEL','IFCTEXT','IFCIDENTIFIER'].includes(t))return t+'('+str(x)+')';
+  if(t==='IFCBOOLEAN'&&[true,false,'T','F'].includes(x))return 'IFCBOOLEAN('+(x===true||x==='T'?'.T.':'.F.')+')';
+  if(t==='IFCINTEGER'&&Number.isSafeInteger(x))return 'IFCINTEGER('+x+')';
+  if(['IFCREAL','IFCLENGTHMEASURE','IFCPOSITIVELENGTHMEASURE','IFCAREAMEASURE','IFCVOLUMEMEASURE','IFCRATIOMEASURE'].includes(t)&&Number.isFinite(x))return t+'('+mm(x)+')';
+  return 'IFCTEXT('+str(x)+')';
+ }
+ function property(v,depth=0){
+  if(depth>4||!v||typeof v.name!=='string')throw Error('Propiedad IFC inválida');
+  const name=str(v.name.slice(0,128));
+  if(Array.isArray(v.children)&&v.children.length){
+   const nested=v.children.map(c=>property(c,depth+1));
+   return add('IFCCOMPLEXPROPERTY('+name+',$,'+str(v.usage||v.name)+',('+nested+'))');
+  }
+  if(Array.isArray(v.values)&&v.values.length){
+   const kind=v.enumerated?'IFCPROPERTYENUMERATEDVALUE':'IFCPROPERTYLISTVALUE';
+   return add(kind+'('+name+',$,('+v.values.map(typed)+'),$)');
+  }
+  return add('IFCPROPERTYSINGLEVALUE('+name+',$,'+typed(v)+',$)');
+ }
  const project=add('IFCPROJECT('+root('RUBIK')+',$,$,$,('+ctx+'),'+units+')');
  const building=add('IFCBUILDING('+root('RUBIK')+',$,$,$,$,.ELEMENT.,$,$,$)');
  const aggregate=(p,children)=>add('IFCRELAGGREGATES('+guid()+',$,$,$,'+p+',('+children+'))');
@@ -48,8 +70,17 @@ window.RubikIfcExport=function(levels){
    if(matches.length===1){
     const src=matches[0];
     const fields=[['Source GUID',src.guid],['Source name',src.name]];
-    if(Array.isArray(src.properties))for(const [i,v] of src.properties.slice(0,128).entries()){
-     if(v&&typeof v.name==='string')fields.push([(i+1)+' '+v.set+' / '+v.name,v.value]);
+    const sets=new Map();
+    if(Array.isArray(src.properties))for(const v of src.properties.slice(0,128)){
+     if(!v||typeof v.name!=='string'||v.set==='Rubik_SourceIFC')continue;
+     const key=v.set||'Rubik_Imported';
+     if(!sets.has(key))sets.set(key,new Map());
+     const props=sets.get(key);
+     if(!props.has(v.name))props.set(v.name,property(v));
+    }
+    for(const [name,props] of sets){
+     const set=add('IFCPROPERTYSET('+root(name)+',('+[...props.values()]+'))');
+     add('IFCRELDEFINESBYPROPERTIES('+guid()+',$,$,$,('+wall+'),'+set+')');
     }
     const refs=fields.filter(([,v])=>v!=null).map(([k,v])=>add('IFCPROPERTYSINGLEVALUE('+str(k.slice(0,240))+',$,IFCTEXT('+str(v)+'),$)'));
     if(refs.length){

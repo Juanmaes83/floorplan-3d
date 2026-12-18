@@ -289,16 +289,46 @@
    const walls=[],openings=[],spaces=[];
    const props=new Map();
    const line=id=>api.GetLine(m,id);
+   const units=ids(W.IFCUNITASSIGNMENT).flatMap(id=>line(id)?.Units||[]).map(u=>line(u.value));
+   const text=v=>String(v?.value||'').slice(0,128);
+   function scalar(v,unit){
+    const value=v?.value,type=v?.name;
+    if(!['string','boolean','number'].includes(typeof value)||!type)return null;
+    const out={type,value:typeof value==='string'?value.slice(0,512):value};
+    const kind={IFCLENGTHMEASURE:'LENGTHUNIT',IFCPOSITIVELENGTHMEASURE:'LENGTHUNIT',IFCAREAMEASURE:'AREAUNIT',IFCVOLUMEMEASURE:'VOLUMEUNIT'}[type];
+    if(kind){
+     const u=unit?line(unit.value):units.find(x=>x?.UnitType?.value===kind);
+     const factor={MILLI:.001,CENTI:.01,DECI:.1,KILO:1000,NONE:1}[u?.Prefix?.value||'NONE'];
+     const power={METRE:1,SQUARE_METRE:2,CUBIC_METRE:3}[u?.Name?.value];
+     if(!factor||!power||u.UnitType?.value!==kind)return {...out,type:'IFCTEXT',value:String(value)+' (unidad original)'};
+     out.value=value*factor**power*(power===1?1000:1);
+    }
+    return out;
+   }
+   function property(ref,set,depth,limit){
+    if(depth>4||--limit.n<0)return null;
+    const item=line(ref.value);
+    if(!item?.Name)return null;
+    const base={set,name:text(item.Name)};
+    if(item.HasProperties){
+     const children=item.HasProperties.slice(0,64).map(p=>property(p,set,depth+1,limit)).filter(Boolean);
+     return children.length?{...base,usage:text(item.UsageName),children}:null;
+    }
+    const list=item.ListValues||item.EnumerationValues;
+    if(list){
+     const values=list.slice(0,64).map(v=>scalar(v,item.Unit));
+     return values.length&&values.every(Boolean)?{...base,values,enumerated:!!item.EnumerationValues}:null;
+    }
+    const v=scalar(item.NominalValue,item.Unit);
+    return v?{...base,...v}:null;
+   }
    for(const id of ids(W.IFCRELDEFINESBYPROPERTIES)){
     const rel=line(id),ref=rel.RelatingPropertyDefinition?.value;
     if(!ref)continue;
     const set=line(ref);
     if(!set?.HasProperties)continue;
-    const entries=[];
-    for(const p of set.HasProperties.slice(0,128)){
-     const item=line(p.value),v=item?.NominalValue?.value;
-     if(['string','boolean','number'].includes(typeof v))entries.push({set:String(set.Name?.value||'').slice(0,128),name:String(item.Name?.value||'').slice(0,128),value:typeof v==='string'?v.slice(0,512):v});
-    }
+    const limit={n:128};
+    const entries=set.HasProperties.slice(0,128).map(p=>property(p,text(set.Name),0,limit)).filter(Boolean);
     for(const obj of rel.RelatedObjects||[])props.set(obj.value,[...(props.get(obj.value)||[]),...entries].slice(0,128));
    }
    for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);if(verts.length)walls.push({bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
