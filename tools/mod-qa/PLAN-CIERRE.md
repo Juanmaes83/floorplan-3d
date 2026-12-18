@@ -113,3 +113,9 @@ LOOP con bim-fixture.py, inspect.cjs --real-ifc y check-ifc.py. Cancelación, pl
 ## Fases 5 y 6 · Segundo ciclo de integración
 
 La rama codex/integracion-fase6-9054e52 reúne #379 y #383. [Regresión, incidencias y límites](INTEGRACION-FASE6.md). La exportación ahora añade los valores simples de procedencia como texto cuando el muro tiene una identificación única. Se comprobó el desplazamiento de la segunda planta y la recuperación de EI60 en cinco archivos. El arranque del laboratorio pasó 40/40 con servidor persistente. Quedan la validación física y el cierre remoto.
+
+## Fase 2 · Edificio en película histórica · 18/12
+
+La revisión general conserva las plantas en IndexedDB. Un único grabador recorre en orden las órbitas de cada planta, rotuladas y con sus créditos. Las revisiones antiguas solo contienen la planta guardada. No se mezclan plantas actuales para reconstruirlas. Alcance de la cámara orbital, sin paseo interior.
+
+archive.cjs --movie --building y check-orbit.py --building en 1440, 390, 844, 768 y 960. Dos plantas con mobiliario diferente, proyecto activo modificado, 288 fotogramas por archivo, variación dentro de cada órbita y cambio de rótulo. El tiempo de captura varía. El muestreo se hace por fotograma y su marca temporal.

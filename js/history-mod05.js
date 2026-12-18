@@ -123,12 +123,9 @@ window.RubikRevisionMovie=async function(saved,current,progress){
  const abort=new AbortController(),credits=new Set();
  const timer=setInterval(()=>{if(!current())abort.abort()},250);
  try{
-  return await revisionScene({T,loader,SurfaceRenderer,project,credits,abort,current,s:FloorPlanVariants.comparisonFrame([project]).scenes[0],
-   draw:async({scene,proxies,missing})=>{
-    const box=new T.Box3().setFromObject(scene);
-    if(box.isEmpty()||!current())throw Error('empty');
-    const sphere=box.getBoundingSphere(new T.Sphere()),target=sphere.center,r=Math.max(1000,sphere.radius);
-    const camera=new T.PerspectiveCamera(36,16/9,r*.01,r*10);
+  const levels=saved.levels||[{name:'',project}];
+  if(!levels.some(l=>l.project.id===project.id))throw Error('missing active floor');
+  let proxies=0,missing=false;
     const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
     const g=canvas.getContext('2d'),renderer=new T.WebGLRenderer({antialias:true});
     let stream,rec;
@@ -139,21 +136,34 @@ window.RubikRevisionMovie=async function(saved,current,progress){
      const chunks=[];let failed=false;
      const done=new Promise(resolve=>{rec.onstop=resolve;rec.onerror=()=>{failed=true;resolve()}});
      rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     for(const [index,level] of levels.entries()){
+      const project=level.project;
+      if(!current())throw Error('cancelled');
+      credits.clear();
+      await revisionScene({T,loader,SurfaceRenderer,project,credits,abort,current,s:FloorPlanVariants.comparisonFrame([project]).scenes[0],
+       draw:async data=>{
+        const {scene}=data;proxies+=data.proxies;missing||=data.missing;
+    const box=new T.Box3().setFromObject(scene);
+    if(box.isEmpty()||!current())throw Error('empty');
+    const sphere=box.getBoundingSphere(new T.Sphere()),target=sphere.center,r=Math.max(1000,sphere.radius);
+    const camera=new T.PerspectiveCamera(36,16/9,r*.01,r*10);
      const tag=saved.slot+' · '+saved.revision.slice(0,8);
-     const lines=[tag,...credits];
+     const lines=[level.name?tag+" · "+(index+1)+"/"+levels.length+" · "+level.name:tag,...credits];
      const frames=144;
      for(let i=0;i<frames;i++){
       if(!current()||failed||renderer.getContext().isContextLost())throw Error('cancelled');
       const t=i/(frames-1),angle=2*Math.PI*t+Math.PI/4,elevation=.66+.58*Math.sin(Math.PI*t)**2;
       camera.position.setFromSphericalCoords(r*3.85,Math.PI/2-elevation,angle).add(target);
       camera.lookAt(target);renderer.render(scene,camera);
-      if(!i)rec.start();
+      if(!i&&!index)rec.start();
       g.drawImage(renderer.domElement,0,0);
       g.fillStyle='#381c28';g.fillRect(0,720-26*lines.length-12,1280,26*lines.length+12);
       g.fillStyle='white';g.font='18px sans-serif';
       lines.forEach((v,j)=>g.fillText(String(v),18,720-26*(lines.length-j-1)-13,1240));
-      progress(Math.round(100*t));
+      progress(Math.round(100*(index+t)/levels.length));
       await new Promise(resolve=>setTimeout(resolve,1000/18));
+     }
+       }});
      }
      rec.stop();await done;
      if(!chunks.length||failed||!current())throw Error('failed');
@@ -163,7 +173,7 @@ window.RubikRevisionMovie=async function(saved,current,progress){
      stream?.getTracks().forEach(track=>track.stop());
      renderer.dispose();renderer.forceContextLoss();
     }
-   }});
+
  }finally{clearInterval(timer);abort.abort()}
 };
 window.RubikHistory=function({tx,local,el,btn,fields,first,second,show,result,note,store,loadRows,refreshActive}){

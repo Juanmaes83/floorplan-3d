@@ -2,7 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
  for(const [width,height] of require('./viewports.cjs')){
- const dir='output/archive/'+width,size={width,height};
+ const dir=(process.argv.includes('--building')?'output/multilevel/':'output/archive/')+width,size={width,height};
  fs.mkdirSync(dir,{recursive:true});
  const ctx=await browser.newContext({viewport:size,isMobile:width<1000,hasTouch:width<1000,locale:'es-ES',recordVideo:{dir,size}});
  const p=await ctx.newPage();p.setDefaultTimeout(18000);
@@ -10,6 +10,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  try{
  await p.goto(process.env.MOD_URL||'http://127.0.0.1:8155/');await p.click('#welcomeExample');
  await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ if(process.argv.includes('--building'))await p.evaluate(()=>{
+  const upper=structuredClone(FloorPlanApp.project);upper.objects=[];
+  FloorPlanBuildingUI.createBuilding(upper,{name:'Estudio superior'});
+ });
  await p.evaluate(()=>FloorPlanMoodboardUI.open());
  const panel=p.locator('.mb-alternatives'),cmp=p.locator('.mb-compare');
  const button=name=>panel.getByRole('button',{name,exact:true});
@@ -51,13 +55,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await get(/Descargar vídeo/,'pair.webm');
  if(process.argv.includes('--movie')){
   p.setDefaultTimeout(90000);
-  const old=await p.evaluate(async ids=>{
+  const old=await p.evaluate(async ([ids,building])=>{
    const active=JSON.stringify(FloorPlanApp.project);
    for(const id of ids){
     const r=await RubikSculptRevisionStore.get(id);
-    if(r.project!==active)return {id,rev:r.revision,active};
+    if(r.project!==active&&(!building||r.levels?.length===2))return {id,rev:r.revision,active};
    }
-  },ids);
+  },[ids,process.argv.includes('--building')]);
   assert.ok(old);
   await pick.selectOption(old.id);
   const [film]=await Promise.all([p.waitForEvent('download'),d.getByRole('button',{name:/Película 3D/}).click()]);

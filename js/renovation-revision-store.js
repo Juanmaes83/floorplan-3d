@@ -84,11 +84,13 @@
   const slot=family?.alternatives.find(a=>a.id===entryId)?.slot||(family?.alternatives.length&&family.original.id===entryId?'actual':null);
   if(!slot||!(board instanceof ArrayBuffer)||!board.byteLength||
     roomId!==null&&!app.project.rooms.some(room=>room.id===roomId))throw Error('changed');
+  const capture=()=>window.FloorPlanBuildingUI?.snapshot?.()?.levels.map(l=>({name:l.name,project:l.project}))||null;
+  const levels=capture();
   const project=JSON.stringify(app.project),scope=C.scope(entryId,app.project.id);
   const budget=window.FloorPlanBudgetUI?.savedSnapshot?.()||null;
   const budgetJson=JSON.stringify(budget);
   const keep=()=>isCurrent()&&entryId===app.entryId&&project===JSON.stringify(app.project)&&
-    budgetJson===JSON.stringify(window.FloorPlanBudgetUI?.savedSnapshot?.()||null);
+    JSON.stringify(levels)===JSON.stringify(capture())&&budgetJson===JSON.stringify(window.FloorPlanBudgetUI?.savedSnapshot?.()||null);
   const serial=window.FloorPlanGuide.revision(JSON.parse(project));
   const revision=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(serial))),
    b=>b.toString(16).padStart(2,'0')).join('');
@@ -115,7 +117,7 @@
   if(!visits.matches(visit,await visits.read(scope))||!keep())throw Error('changed');
   const record={
    id:crypto.randomUUID(),entryId,projectId:app.project.id,slot,at:new Date().toISOString(),revision,
-   project,board,budget,zoneData,catalogRefs,view:{roomId},visit:packet?{bytes,code:packet.code,notes:(visit.notes||[]).length,items:visit.items.length}:null
+   project,...(levels&&!roomId?{levels}:{}),board,budget,zoneData,catalogRefs,view:{roomId},visit:packet?{bytes,code:packet.code,notes:(visit.notes||[]).length,items:visit.items.length}:null
   };
   return transaction('readwrite',(store,done)=>{
    if(!keep())throw Error('changed');
