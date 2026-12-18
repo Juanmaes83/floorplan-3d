@@ -223,12 +223,15 @@
  const INTEGRATED=Object.freeze([
   // K4 (#280) se integra antes que K9 (orden de Codex en #281): su cabeza y su árbol son los que entran en master.
   I('room-type',['Sugerir el tipo de estancia e intercambiar usos','Suggest the room type and swap uses','建议房间类型并交换用途'],280,'070dbe8af139ac6bd79e5f239d449e2189cdb9ba','6dddcd91ebd15223029e003fa431fef8e0fd8d39',
-   ['js/project-core.js','js/nav3d-core.js','js/presentation-living-drawing-core.js','index.html'],['tests/k4-room-type.test.cjs','tests/k4-room-type.browser.test.cjs'],'K4')]);
- const PENDING=Object.freeze([
-  P('persistence-v2',['Persistencia v2 recuperable y avisos de guardado','Recoverable v2 persistence and save notices','可恢复的 v2 持久化与保存提示'],279,'c0092777e2859f5a5d27ed18551762f3b45b0b0d',
+   ['js/project-core.js','js/nav3d-core.js','js/presentation-living-drawing-core.js','index.html'],['tests/k4-room-type.test.cjs','tests/k4-room-type.browser.test.cjs'],'K4'),
+  // F0 (#274 y #276–#279, cabeza d3bfe143) se traslada byte a byte sobre master en #379: commit y árbol del traslado.
+  // Aislado: ningún HTML del producto lo carga; conectarlo al editor y migrar datos reales exige autorización propia.
+  I('persistence-v2',['Persistencia v2 recuperable y avisos de guardado','Recoverable v2 persistence and save notices','可恢复的 v2 持久化与保存提示'],379,'8ec78eab7ed6f6317e848040ec169ffbc45d6df7','6f9635852f593f84c454ea7304b1d7ebfcf9ee80',
    ['js/schema-epoch.js','js/store-v2.js','js/store-v2-backup.js','js/store-v2-migrate.js','js/persistence-status-ui.js','js/persistence-actions.js'],
    ['tests/a0-writer-fence.browser.test.cjs','tests/f0-2c-core.browser.test.cjs','tests/f0-2c-backup.browser.test.cjs','tests/f0-2c-migration.browser.test.cjs','tests/f0-3-status-ui.browser.test.cjs','tests/f0-3-actions.browser.test.cjs'],
-   'F0 (cadena #273 → #274 → #276 → #277 → #278 → #279)')]);
+   'F0 (cadena #274 → #276 → #277 → #278 → #279, trasladada sobre master en #379)')]);
+ // F0 (persistence-v2) ya no está pendiente: su traslado sobre master (#379) lo sube a «integrated». Sin pendientes hoy.
+ const PENDING=Object.freeze([]);
  // Todas las entradas con su nivel, para el Asistente y la matriz: una sola consulta, un solo origen.
  const all=()=>[...CAPABILITIES,...AI_SERVICES.filter(s=>!CAPABILITIES.some(c=>c.id===s.id)),...INTEGRATED,...PENDING];
  const levelOf=id=>(all().find(e=>e.id===id)||null)?.level||null;

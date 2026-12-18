@@ -47,12 +47,12 @@ Render IA sigue siendo el único servicio IA activo, con su código de acceso y 
 
 ## Pendientes de integración
 
-`INTEGRATED` registra los cortes ya integrados sin validación independiente ni Production (hoy K4, `room-type`, con PR #280, SHA `070dbe8a` y árbol `6dddcd91`; filas UX-24 y UX-26 de la matriz en `PV`). `PENDING` registra los cortes con PR aún no integrados (hoy F0, `persistence-v2`). Ninguno de los dos se anuncia.
+`INTEGRATED` registra los cortes ya integrados sin validación independiente ni Production: K4, `room-type`, con PR #280, SHA `070dbe8a` y árbol `6dddcd91` (filas UX-24 y UX-26 de la matriz en `PV`); y F0, `persistence-v2`, trasladado sobre master en #379 con SHA `8ec78eab` y árbol `6f963585`, aislado y sin conectar al editor. `PENDING` registra los cortes con PR aún no integrados; hoy está vacío. Ninguno de los dos se anuncia.
 
 | Entrada | PR | SHA |
 |---|---|---|
 | `room-type` (K4: UX-24 y UX-26) | #280 | `070dbe8a` |
-| `persistence-v2` (cadena F0) | #273 → #279 | Cabeza de la cadena: `c0092777` |
+| `persistence-v2` (cadena F0) | #274 y #276 → #279, trasladada en #379 | Traslado: `8ec78eab` (cadena original hasta `d3bfe143`) |
 
 Cuando las pruebas de un pendiente aparecen en master, la prueba de coherencia falla hasta que su entrada sube de nivel con evidencia.
 

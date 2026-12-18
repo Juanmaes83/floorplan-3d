@@ -83,8 +83,8 @@ test('el Asistente no decide estados: los lee del registro (y del del producto s
     assert.doesNotMatch(fs.readFileSync(path.join(root,'js',f),'utf8'),/level:'(planned|developed|integrated|validated|pilot|simulation|production)'/,f);
 });
 
-test('cortes integrados (K4): nivel «integrated» con PR, SHA, árbol y pruebas en el árbol; NUNCA anunciados',()=>{
-  assert.deepEqual(R.INTEGRATED.map(p=>[p.id,p.pr,p.level]),[['room-type',280,'integrated']]);
+test('cortes integrados (K4, F0): nivel «integrated» con PR, SHA, árbol y pruebas en el árbol; NUNCA anunciados',()=>{
+  assert.deepEqual(R.INTEGRATED.map(p=>[p.id,p.pr,p.level]),[['room-type',280,'integrated'],['persistence-v2',379,'integrated']]);
   const shown=new Set([...['general','architecture','real-estate','developer','renovation','interior','construction'].flatMap(a=>R.forAudience(a).map(c=>c.id)),...R.aiServices('general').map(s=>s.id)]);
   for(const p of R.INTEGRATED){assert.ok(!shown.has(p.id),p.id+' integrado pero sin validación ni Production: no se anuncia');
     assert.match(p.headSha,/^[0-9a-f]{40}$/);assert.match(p.tree,/^[0-9a-f]{40}$/);assert.equal(p.state,'validation');
@@ -94,8 +94,9 @@ test('cortes integrados (K4): nivel «integrated» con PR, SHA, árbol y pruebas
   const Core=require('../js/project-core.js');for(const f of ['suggestRoomFamily','roomFamilyFromName','roomFamilyFromContents','swapRoomUses'])assert.equal(typeof Core[f],'function',f);
 });
 
-test('desarrollos pendientes (F0): registrados con PR y SHA y NUNCA anunciados',()=>{
-  assert.deepEqual(R.PENDING.map(p=>[p.id,p.pr]),[['persistence-v2',279]]);
+test('desarrollos pendientes: registrados con PR y SHA y NUNCA anunciados (F0 ya subió a «integrated» con #379)',()=>{
+  assert.deepEqual(R.PENDING.map(p=>[p.id,p.pr]),[]);
+  assert.equal(R.levelOf('persistence-v2'),'integrated','F0 no puede seguir como «developed» con sus pruebas en el árbol');
   const shown=new Set([...['general','architecture','real-estate','developer','renovation','interior','construction'].flatMap(a=>R.forAudience(a).map(c=>c.id)),...R.aiServices('general').map(s=>s.id)]);
   for(const p of R.PENDING){assert.ok(!shown.has(p.id),p.id+' no aparece en la Home ni en los servicios IA');assert.match(p.headSha,/^[0-9a-f]{40}$/);
     assert.equal(R.levelOf(p.id),'developed');
