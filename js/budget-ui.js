@@ -17,7 +17,7 @@
  const loc=typeof LANG==='string'&&LANG==='en'?'en-GB':'es-ES';
  const eur=v=>v===null||v===undefined?'—':v.toLocaleString(loc,{style:'currency',currency:'EUR'});
  const num=(v,d=2)=>v===null||v===undefined?'—':v.toLocaleString(loc,{minimumFractionDigits:d,maximumFractionDigits:d});
- const UNIT=()=>({m2:'m²',m:'m',unit:tx('ud','pcs','个')});
+ const UNIT=()=>({m3:'m³',m2:'m²',m:'m',unit:tx('ud','pcs','个')});
  const STATUS=()=>({measured:tx('medido','measured','已测量'),estimated:tx('estimado','estimated','估算'),unavailable:tx('no disponible','unavailable','不可用')});
  const labels=()=>({title:tx('Presupuesto','Budget','预算'),floor:tx('Pavimento','Flooring','地面'),skirting:tx('Rodapié (perímetro de estancias, sin descontar puertas)','Skirting (room perimeter, doors not deducted)','踢脚线'),
   netSkirting:tx('Rodapié neto','Net skirting','净踢脚线'),joints:tx('Juntas entre acabados','Floor transitions','饰面过渡条'),

@@ -119,3 +119,11 @@ La rama codex/integracion-fase6-9054e52 reúne #379 y #383. [Regresión, inciden
 La revisión general conserva las plantas en IndexedDB. Un único grabador recorre en orden las órbitas de cada planta, rotuladas y con sus créditos. Las revisiones antiguas solo contienen la planta guardada. No se mezclan plantas actuales para reconstruirlas. Alcance de la cámara orbital, sin paseo interior.
 
 archive.cjs --movie --building y check-orbit.py --building en 1440, 390, 844, 768 y 960. Dos plantas con mobiliario diferente, proyecto activo modificado, 288 fotogramas por archivo, variación dentro de cada órbita y cambio de rótulo. El tiempo de captura varía. El muestreo se hace por fotograma y su marca temporal.
+
+## Fase 4 · Sólido y presupuesto · 18/12
+
+La acción Unir muros de la planta del inspector usa Manifold 4.0.0 local (npm manifold-3d, licencia Apache-2.0 incluida). OBJ en mm, Z arriba. Une las envolventes activas con huecos y conserva las piezas independientes de despiece. Tope de 10 000 celdas. La geometría curva sigue la discretización del proyecto.
+
+Las capas con tarifa generan al abrir Presupuestar partidas de volumen estimado m³. Las demás capas del mismo muro quedan pendientes de precio. Se descuenta del tabique genérico la cara de muros nuevos sustituidos. Se mantiene la edición manual y la revisión se invalida al variar la tarifa automática o la cantidad. El cálculo económico se limita a encuentros de altura uniforme. Las pendientes se pueden unir en OBJ.
+
+inspect.cjs --solid y check-solid.py en cinco tamaños. 1022 triángulos con aristas orientadas emparejadas y volumen firmado 44,6372742 m³ coincidente con prismas dentro de 0,00001 m³. Tarifa de 125 €/m³ sobre 0,25668 m³ y segunda capa sin precio. 56 casos de núcleo de presupuesto, borrador, capas y BC3.

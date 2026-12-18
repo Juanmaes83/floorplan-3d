@@ -207,7 +207,7 @@
     const wall=selectedWall(),q=FloorPlanQuantities.wall(app.project,wall).quantities;
     const dialog=inspect(title);
     el('p',(wall.curve?tx('Curvo','Curved','曲线'):tx('Recto','Straight','直线'))+' · '+q.lengthM+' m · '+tx('Cara neta','Net face','净面')+' '+(q.faceNetAreaM2??'—')+' m²',dialog);
-    el('p',tx('Capas de A a B. Guardar mantiene el espesor y el presupuesto.','Layers from A to B. Saving preserves thickness and budget.','从 A 至 B 的图层。保存不会改变厚度或预算。'),dialog);
+    el('p',tx('Capas de A a B. Las capas con tarifa pasan al presupuesto. En muros nuevos sustituyen la partida por superficie del muro.','Layers from A to B. Priced layers enter the budget and replace the new partition area for this wall.','从 A 至 B 的图层。有价格的图层将计入预算。'),dialog);
     const snapshot=JSON.stringify(app.project);
     const ext=app.project.extensions?.[field];
     const record=Array.isArray(ext?.records)&&ext.records.find(r=>r?.wallId===wall.id);
@@ -290,6 +290,21 @@
     };
     download(dialog,'rubik-layers.json',()=>({wallId:wall.id,thicknessMm:wall.thicknessMm,layers:data(),cellsMmZUp:blocks,joint,estimates:layerVolumes(app.project,wall,data(),q.faceNetAreaM2)}));
     const exportBtn=dialog.lastChild;
+    const solid=btn(tx('Unir muros de la planta · OBJ','Union of storey walls · OBJ','合并本层墙体 · OBJ'),dialog,'btn');
+    const info=el('p','',dialog);
+    solid.onclick=async()=>{
+     solid.disabled=true;
+     try{
+      const {wallUnion}=await import('./wall-union.mjs');
+      const result=await wallUnion(JSON.parse(snapshot));
+      if(!current()||!dialog.open||JSON.stringify(app.project)!==snapshot)throw Error();
+      const url=URL.createObjectURL(new Blob([result.obj],{type:'text/plain'}));
+      const link=document.createElement('a');link.download='rubik-muros-mm.obj';link.href=url;link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      info.textContent=result.volumeM3.toFixed(5)+' m³';
+     }catch{info.textContent=tx('No se pudo unir la planta. Revisa los muros y vuelve a abrir el inspector.','Cannot merge. Check the walls and reopen.','合并失败。');}
+     finally{solid.disabled=false;}
+    };
     rows.oninput=update;update();
    };
    const qty=btn(tx('Medir este muro','Measure this wall','测量这面墙'),chips,'chip mod-action');
@@ -335,5 +350,17 @@
    };
   }
  }
- window.RubikModInspector={record,mount,revised,profile,takeoff,layerVolumes,cells,jointTakeoff};
+ function pricedLayers(project){
+  const ext=project.extensions?.[field],out=[];
+  if(ext?.version!==1||!Array.isArray(ext.records))return out;
+  for(const w of project.walls){
+   if(w.status==='demolished')continue;
+   const parts=ext.records.find(r=>r?.wallId===w.id)?.layers;
+   if(!validParts(parts,w.thicknessMm)||!parts.some(l=>l.eurM3!==undefined))continue;
+   const take=jointTakeoff(project,w,parts,cells(project,w,parts));
+   if(take)out.push({wall:w,layers:take.layers});
+  }
+  return out;
+ }
+ window.RubikModInspector={pricedLayers,record,mount,revised,profile,takeoff,layerVolumes,cells,jointTakeoff};
 })();

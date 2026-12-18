@@ -30,9 +30,29 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const front=await cells.evaluate(c=>c.toDataURL());
  await dialog.getByText('Ver cara opuesta').click();
  assert.notEqual(await cells.evaluate(c=>c.toDataURL()),front);
+ if(process.argv.includes('--solid')){
+  const [obj]=await Promise.all([p.waitForEvent('download',{timeout:15000}),dialog.getByText(/Unir muros/).click()]);
+  await obj.saveAs(dir+'/walls.obj');
+  const volume=await p.evaluate(()=>project.walls.filter(w=>w.status!=='demolished').reduce((total,w)=>{
+   const parts=[{name:'core',mm:w.thicknessMm}],M=RubikModInspector;
+   return total+M.jointTakeoff(project,w,parts,M.cells(project,w,parts)).layers[0].volumeM3;
+  },0));
+  fs.writeFileSync(dir+'/volume.txt',String(volume));
+ }
  await p.screenshot({path:dir+'/layers.png'});await save.click();
  await p.waitForFunction(()=>window.FloorPlanApp.project.extensions?.['x-rubik-wall-layers']?.records.length);
  await p.reload();await p.waitForFunction(()=>window.FloorPlanApp?.project?.extensions?.['x-rubik-wall-layers']?.records.length);
+ if(process.argv.includes('--solid')){
+  const lines=await p.evaluate(()=>{
+   FloorPlanBudgetUI.open();
+   return FloorPlanBudgetUI.savedSnapshot().items.filter(i=>i.id.startsWith('layer:'));
+  });
+  assert.equal(lines.length,2);
+  assert.equal(lines[0].unitPrice,125);
+  assert.equal(lines[1].unitPrice,null);
+  assert.equal(lines[0].quantity.unit,'m3');
+  assert.deepEqual(errors,[]);console.log('PASS',width,lines[0].quantity.value);continue;
+ }
  await p.evaluate(()=>{select({kind:'wall',id:project.walls.find(w=>w.id===project.openings.find(o=>o.kind==='window').wallId).id});RubikAssistantUI.open();});
  await p.click('#modWallContext');assert.equal(await dialog.locator('input').count(),6);assert.equal(await dialog.locator('input').nth(2).inputValue(),'125');
  await dialog.getByText('Cerrar').click();
