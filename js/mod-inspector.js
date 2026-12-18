@@ -1,5 +1,5 @@
 // Layer specifications use a namespaced project extension. Import reports stay in memory.
-(()=>{
+((window)=>{
  const imports=new Map();
  const field='x-rubik-wall-layers';
  function validParts(parts,mm){
@@ -362,5 +362,6 @@
   }
   return out;
  }
+ if(typeof module==="object"&&module.exports)module.exports={pricedLayers,revised};
  window.RubikModInspector={pricedLayers,record,mount,revised,profile,takeoff,layerVolumes,cells,jointTakeoff};
-})();
+ })(typeof module==='object'&&module.exports?{FloorPlanCore:require('./project-core.js'),FloorPlanWallGeometry:require('./wall-geometry-core.js')}:window);

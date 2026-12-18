@@ -133,3 +133,9 @@ inspect.cjs --solid y check-solid.py en cinco tamaños. 1022 triángulos con ari
 La importación conserva grupos, propiedades complejas anidadas, listas y enumeraciones de valores, junto con etiquetas, textos, identificadores, booleanos, enteros, reales, razones y medidas SI de longitud, superficie y volumen. La exportación declara mm, m² y m³. Se mantiene la procedencia separada en Rubik_SourceIFC. Las unidades no reconocidas se indican como texto y las referencias sin correspondencia única quedan en el inventario local. Se acota la lectura a cuatro niveles de anidación, 128 nodos por conjunto y 64 valores por lista. No cubre tablas, referencias externas, definiciones de enumeración ni IFC completo.
 
 LOOP en cinco tamaños. Se generó un edificio con IfcOpenShell, se importó y exportó en Chromium y se validaron en IfcOpenShell el esquema, los diez muros, huecos, cota, desplazamiento y los tipos y valores EI60, 4, verdadero, 125,5 mm, [1,5 y 2,5] y A. Se mantienen los límites geométricos de la exportación descritos arriba.
+
+## Borrador compartido y verificación independiente
+
+El cálculo de capas se carga también en Node para que al reconstruir el presupuesto fuera de la interfaz se apliquen las mismas partidas. El nuevo caso de budget-draft.test.cjs comprueba que un tabique nuevo completamente sustituido no se factura dos veces, actualiza tarifa de 125 a 150, mantiene una edición manual de 120 y conserva m3 al exportar BC3.
+
+union-check.cjs compara la unión WASM con seis volúmenes analíticos. Cruce en ambos órdenes 4,68 m³, cruce con puerta 4,36 m³, muro con puerta y demolición excluida 2 m³, pendiente 2 m³ y duplicado coincidente 2,4 m³. También rechaza la planta vacía.

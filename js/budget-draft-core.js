@@ -36,7 +36,8 @@
   }
   const standing=['existing','new'].map(s=>q.wallsByStatus[s]).filter(w=>w&&w.count>0);
   const paint=standing.length?sum(standing,'wallSurfaceNetArea'):null;const pq=paint&&quantity(paint,'m2',{scope:'walls',statuses:['existing','new'],field:'wallSurfaceNetArea'});if(pq)out.push({key:'paint',tariffKey:'paint',chapter:'walls',description:labels.paint,quantity:pq,waste:0});
-  const rated=globalThis.RubikModInspector?.pricedLayers?.(project)||[];
+  const layersModule=typeof module==='object'&&module.exports?require('./mod-inspector.js'):globalThis.RubikModInspector;
+  const rated=layersModule?.pricedLayers?.(project)||[];
   let replaced=0;
   for(const {wall,layers} of rated){
    if(wall.status==='new')replaced+=Q.wall(project,wall.id).quantities.faceNetAreaM2||0;
