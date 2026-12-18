@@ -139,3 +139,7 @@ LOOP en cinco tamaños. Se generó un edificio con IfcOpenShell, se importó y e
 El cálculo de capas se carga también en Node para que al reconstruir el presupuesto fuera de la interfaz se apliquen las mismas partidas. El nuevo caso de budget-draft.test.cjs comprueba que un tabique nuevo completamente sustituido no se factura dos veces, actualiza tarifa de 125 a 150, mantiene una edición manual de 120 y conserva m3 al exportar BC3.
 
 union-check.cjs compara la unión WASM con seis volúmenes analíticos. Cruce en ambos órdenes 4,68 m³, cruce con puerta 4,36 m³, muro con puerta y demolición excluida 2 m³, pendiente 2 m³ y duplicado coincidente 2,4 m³. También rechaza la planta vacía.
+
+## Fase 7 · PR #384 · 18/12/2026
+
+El commit vacío 06939f7 comparte árbol d2b45fc00912bb02bef74061e10c29bc2610286c con 980fc8b. GitHub inició 35 flujos. El trabajo assistant-ai-v2 154982019681 falló en el paso de tocar la primera sugerencia. El exportador IFC se había insertado como primer botón. Se sitúa después de las consultas y se distingue cada sugerencia de las acciones en la prueba y la grabación. Playwright local 10/10 y record-assistant con veredicto ok sobre el cambio antes del commit. La nueva revisión vuelve a ejecutar los flujos de la PR. No se computan trabajos cancelados de revisiones anteriores como éxitos.

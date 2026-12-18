@@ -154,7 +154,10 @@
   analyze:[['¿Qué datos faltan?','What data is missing?','缺少哪些数据？'],['¿Qué superficie tiene el salón?','What is the area of the living room?','客厅面积多少？']],
   budget:[['¿Cuánto cuesta?','How much does it cost?','预算多少钱？'],['¿Qué datos faltan?','What data is missing?','缺少哪些数据？']],
   deliver:[['Prepara tres renders','Prepare three renders','准备三张渲染图'],['Reforma desde una foto','Reform from a photo','照片改造']],studio:[['¿Qué puedes hacer?','What can you do?','你能做什么？']]};
- function suggestions(){chips.replaceChildren();const a=area();window.RubikModInspector?.mount({app,el,btn,tx,chips,closePanel});for(const s of SUGG[a]||SUGG.design){const b=btn(tx(...s),chips,'chip');b.onclick=()=>ask(b.textContent);}
+ function suggestions(){chips.replaceChildren();const a=area();window.RubikModInspector?.mount({app,el,btn,tx,chips,closePanel});for(const s of SUGG[a]||SUGG.design){const b=btn(tx(...s),chips,'chip');b.dataset.suggestion='true';b.onclick=()=>ask(b.textContent);}
+  // Keep the general export after the actual prompts, behind contextual actions.
+  const exportIfc=chips.querySelector('#modIfcExport');
+  if(exportIfc)chips.append(exportIfc);
   ctxLine.textContent=tx('Área: ','Area: ','区域：')+({design:tx('Diseñar','Design','设计'),analyze:tx('Analizar','Analyze','分析'),budget:tx('Presupuestar','Budget','预算'),deliver:tx('Entregar','Deliver','交付'),studio:tx('Mi estudio','My studio','我的事务所')})[a]+' · '+tx('Revisión ','Revision ','版本 ')+T.revision(app.project).slice(4,12);}
  const logScope=()=>window.RubikAssistantGenUI?.scope()||T.projectScope(app);
  // Keep the project ID as the storage key. Only scoped messages can be restored.
