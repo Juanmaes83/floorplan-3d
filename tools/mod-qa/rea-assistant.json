@@ -1,0 +1,58 @@
+{
+  "browser": {
+    "mode": "launch",
+    "executable_path": "C:/Program Files/Google/Chrome/Application/chrome.exe"
+  },
+  "start_url": {
+    "url": "http://127.0.0.1:8188/"
+  },
+  "actions": [
+    {
+      "step_id": "home",
+      "action": "click",
+      "locator": {
+        "kind": "role",
+        "role": "button",
+        "name": "Probar el ejemplo Explora en 2D y 3D una vivienda ya preparada. Para guardar cambios como tuyos, crea una copia."
+      }
+    },
+    {
+      "step_id": "design",
+      "action": "wait_for",
+      "locator": {
+        "kind": "role",
+        "role": "button",
+        "name": "Dibujar muro"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "assistant",
+      "action": "click",
+      "locator": {
+        "kind": "role",
+        "role": "button",
+        "name": "Abrir el asistente RUBIK"
+      }
+    },
+    {
+      "step_id": "ask",
+      "action": "wait_for",
+      "locator": {
+        "kind": "role",
+        "role": "button",
+        "name": "Preguntar"
+      },
+      "state": "visible"
+    },
+    {
+      "step_id": "close",
+      "action": "click",
+      "locator": {
+        "kind": "role",
+        "role": "button",
+        "name": "Cerrar el asistente"
+      }
+    }
+  ]
+}

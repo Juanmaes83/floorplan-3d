@@ -79,7 +79,7 @@ test('áreas y servicios: Presupuestar y Entregar; Render IA se prepara y se abr
  const {context,page,watch}=await kit.editor(env);const api=[];page.on('request',r=>{if(/\/api\//.test(r.url()))api.push(r.url());});
  try{
   await open(page,{area:'budget'});assert.match(await page.textContent('#assistantContext'),/Presupuestar/);
-  assert.ok((await page.locator('#assistantSuggestions .chip').allTextContents()).includes('¿Cuánto cuesta?'));
+  assert.ok((await page.locator('#assistantSuggestions [data-suggestion]').allTextContents()).includes('¿Cuánto cuesta?'));
   await page.click('#assistantClose');await open(page,{area:'deliver'});assert.match(await page.textContent('#assistantContext'),/Entregar/);
   let m=await ask(page,'Prepara tres renders');assert.match(m.text,/No gasto nada ahora/);assert.equal(await page.evaluate(()=>RubikAssistantUI.trace.filter(e=>e.type==='answer').pop().providerCalls),0);
   await page.click('#assistantOpenRender');assert.equal((await lastTrace(page,'open-render')).type,'open-render');
@@ -122,7 +122,7 @@ test('móvil 390×844 con toques y 844×390 horizontal: hoja inferior dentro de 
   for(const id of ['assistantTitle','assistantInput'])assert.ok(await page.evaluate(id=>{const p=document.getElementById('assistantPanel').getBoundingClientRect(),b=document.getElementById(id).getBoundingClientRect();return b.top>=p.top-1&&b.bottom<=p.bottom+1;},id),`vertical: ${id} visible sin recortes`);
   assert.ok(box.x>=0&&box.x+box.width<=390.5&&box.y+box.height<=844.5,'el panel cabe en la pantalla');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true,'sin desplazamiento horizontal');
-  await page.locator('#assistantSuggestions .chip').first().tap();await page.waitForFunction(()=>RubikAssistantUI.state.log.length>=2&&!RubikAssistantUI.state.pending);
+  await page.locator('#assistantSuggestions [data-suggestion]').first().tap();await page.waitForFunction(()=>RubikAssistantUI.state.log.length>=2&&!RubikAssistantUI.state.pending);
   const p0=await project(page);await ask(page,'Cambia el suelo del salón a roble',{touch:true});
   assert.ok(await page.evaluate(()=>{const p=document.getElementById('assistantPanel').getBoundingClientRect();return ['assistantApply','assistantInput'].every(id=>{const b=document.getElementById(id).getBoundingClientRect();return b.top>=p.top-1&&b.bottom<=p.bottom+1;});}),'vertical: «Aplicar» y el campo, a la vista a la vez');
   await page.locator('#assistantApply').tap();await page.waitForFunction(()=>RubikAssistantUI.state.applied);

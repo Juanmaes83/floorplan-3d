@@ -9,7 +9,7 @@
  'use strict';
  if(!F||!B)throw Error('FloorPlanBc3Budget requires FloorPlanFIEBDC3 and FloorPlanBudget.');
  const PROVIDER='user-bc3';
- const UNIT_ALIASES={unit:['ud','u','un','und','ud.','u.'],m2:['m2','m²'],m:['m','ml','m.l.']};
+ const UNIT_ALIASES={unit:['ud','u','un','und','ud.','u.'],m3:['m3','m³'],m2:['m2','m²'],m:['m','ml','m.l.']};
  function normUnit(raw){const u=String(raw||'').trim().toLowerCase();for(const [k,list] of Object.entries(UNIT_ALIASES))if(list.includes(u))return k;return null;}
  const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const bc3Date=d=>/^\d{8}$/.test(d||'')?`${d.slice(4)}-${d.slice(2,4)}-${d.slice(0,2)}`:/^\d{6}$/.test(d||'')?`20${d.slice(4)}-${d.slice(2,4)}-${d.slice(0,2)}`:null;
@@ -38,7 +38,7 @@
    source:{label:`BC3 ${base.owner||base.fileName}${base.labels.length>1&&p.label?' · '+p.label:''}`,asOf:p.date,retrievedAt:null,edition:null,region:p.label||null,sourceUrl:null,attribution:null,licenseStatus:'unknown',licenseName:null,licenseUrl:null}};
  }
  // Export: FIEBDC-3/2016 with root, chapters, items (price) and ~D quantities; ANSI (Windows-1252) like most programs.
- const BC3_UNIT={m2:'m2',m:'m',unit:'ud'};
+ const BC3_UNIT={m3:'m3',m2:'m2',m:'m',unit:'ud'};
  const clean=s=>String(s??'').replace(/[|~\\\r\n\x1a]/g,' ').replace(/[^\x20-\x7e\u00a0-\u00ff\u20ac]/g,'?').replace(/\s+/g,' ').trim().slice(0,250);
  const amount=n=>Number.isFinite(n)?String(Math.round(n*1000)/1000):'';
  function exportBudget(budget,{title='Presupuesto',program='Rubik Sota',date=new Date()}={}){

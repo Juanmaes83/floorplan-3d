@@ -143,6 +143,6 @@
   const b=el('button',{type:'button',class:'btn',id:'catalogOpen'},c,tx('Abrir Mis catálogos','Open My catalogues','打开我的目录'));b.onclick=open;};
  let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;addCard();});}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-area']});addCard();
 
- window.RubikCatalogUI={open,get studioId(){return studioId;},get catalog(){return catalog&&JSON.parse(JSON.stringify(catalog));},
+ window.RubikCatalogUI={open,activeCatalogs:()=>C.loadCatalogs(storage,studioId),get studioId(){return studioId;},get catalog(){return catalog&&JSON.parse(JSON.stringify(catalog));},
   capabilities:C.assistantCapabilities(()=>C.loadCatalogs(storage,studioId))};
 })();

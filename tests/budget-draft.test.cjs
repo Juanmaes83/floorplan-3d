@@ -27,3 +27,22 @@ test('new and demolished walls become their own items',()=>{
  const p=structuredClone(project);p.walls[3].status='new';p.walls[4].status='demolished';
  const ids=D.draft(p,{labels}).budget.items.map(i=>i.id);assert.ok(ids.includes('partition-new'));assert.ok(ids.includes('demolition'));
 });
+
+test('Layer prices reconcile in cubic metres and survive BC3 without charging partition area twice',()=>{
+ const M=require('../js/mod-inspector.js'),X=require('../js/bc3-budget-core.js');
+ const p=structuredClone(project),wall=p.walls[0];
+ for(const w of p.walls)w.status='existing';
+ wall.status='new';
+ const build=(rate,previous)=>D.draft(M.revised(p,wall.id,[{name:'Material',mm:wall.thicknessMm,eurM3:rate}]),{labels,previous}).budget;
+ const initial=build(125),layer=b=>b.items.find(i=>i.id.startsWith('layer:'));
+ assert.ok(!initial.items.some(i=>i.id==='partition-new'));
+ assert.equal(layer(initial).unitPrice,125);
+ assert.equal(layer(initial).quantity.unit,'m3');
+ assert.ok(layer(initial).quantity.value>0);
+ const updated=build(150,initial);
+ assert.equal(layer(updated).unitPrice,150);
+ layer(updated).priceSource.label='Oferta';
+ layer(updated).unitPrice=120;
+ assert.equal(layer(build(200,updated)).unitPrice,120);
+ assert.match(Buffer.from(X.exportBudget(updated).bytes).toString('latin1'),/\|m3\|Material/);
+});

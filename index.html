@@ -333,6 +333,8 @@ main.drawer-panel #fab{opacity:0;visibility:hidden}
 #stage:has(#levelConflicts:not([hidden])) .furniture-overlaps{bottom:60px}
 #stage:has(#fab.show) .furniture-overlaps{bottom:calc(16px + 60px + 8px)}
 body.presenting .furniture-overlaps{display:none}.level-conflicts .btn{margin-left:6px;padding:2px 8px}@media (max-height:500px),(max-width:600px){.level-conflicts{bottom:8px;right:8px;padding:3px 8px;font-size:12px;line-height:1.25}}.level-conflicts[data-state=insufficient]{border-style:dotted}#stage:has(#fab.show) .level-conflicts{bottom:calc(16px + 56px + 8px)}@media (max-width:600px){#stage:has(#fab.show) .level-conflicts{bottom:calc(16px + 60px + 8px)}}.level-proposal-outline{fill:#2f7d4f;fill-opacity:.18;stroke:#2f7d4f;stroke-width:40;stroke-dasharray:60 50}.level-proposal-arrow{stroke:#2f7d4f;stroke-width:30}.relocation-panel{position:absolute;left:14px;top:12px;z-index:6;max-width:min(460px,calc(100% - 28px));max-height:calc(100% - 90px);display:flex;flex-direction:column;overflow:hidden;background:var(--panel,#fff);border:2px solid #2f7d4f;border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.12)}.relocation-panel h3{margin:0 0 4px;font-size:14px;flex:none}.relocation-panel h3:focus{outline:2px solid #2f7d4f;outline-offset:2px}.relocation-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}.relocation-panel .actions{flex:none;padding-top:6px}.relocation-panel ul{margin:4px 0;padding-left:18px}.relocation-note{color:#5b554c;margin:4px 0}@media (max-height:500px){.relocation-panel{top:6px;bottom:6px;left:8px;max-height:none;max-width:min(330px,42%);font-size:12px;padding:6px 8px}.relocation-panel h3{font-size:13px}}.level-conflicts-short{display:none}@media (max-height:500px){.level-conflicts-full{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.level-conflicts-short{display:inline;font-weight:600}#stage:has(#fab.show) .level-conflicts{bottom:16px}}.conflicts-dialog{width:min(560px,94vw);max-height:86vh;overflow:auto}.conflicts-dialog ul{padding-left:18px}.conflicts-dialog li{margin:8px 0}.conflicts-dialog li p{margin:0 0 4px}.conflicts-dialog .actions{display:flex;flex-wrap:wrap;gap:6px}.level-stair-label{fill:#3d3128;paint-order:stroke;stroke:#fff;stroke-width:30px}
+#modLevel{display:none;max-width:130px;min-height:40px}
+@media(max-width:900px){#levelBar #modLevel{display:block}#levelBar{overflow-x:auto;max-width:48vw}#levelBar [data-level]{flex:none}}
 #levelBar{flex-wrap:nowrap}#levelBar .btn[aria-pressed=true]{font-weight:600}#levelsDialog{width:min(640px,94vw)}.level-card{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:6px 10px}.level-field{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.level-field input[type=number],.level-field input[type=text]{width:9em;max-width:100%}.level-field input[type=checkbox]{width:auto;margin:0}.level-check{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;margin:6px 0}.level-field small{color:#6b6257}.level-warnings{margin:6px 0;padding-left:18px;font-size:13px}.level-derived,.level-alignment,.level-scale{font-size:13px;color:#4f463d}
 dialog{width:min(500px,92vw);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}#projectVariants{border-top:1px solid var(--line);margin-top:10px}#projectVariants h3{margin:10px 0 4px;font-size:15px}#variantsDialog{width:min(980px,96vw)}.variants-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}.variant-card{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;min-width:0}.variant-card[data-active=true]{border-color:var(--accent,#b5653a);box-shadow:0 0 0 2px #b5653a33}.variant-card h3{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}.variant-card .role{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:6px;background:#efe8dc;margin-bottom:4px}.variant-card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;margin:6px 0;font-size:13px}.variant-card dt{color:var(--muted)}.variant-card dd{margin:0;text-align:right;overflow-wrap:anywhere}.variant-card .actions{display:flex;flex-wrap:wrap;gap:6px}
 .room-design{width:min(620px,94vw);padding:16px}.room-design input,.room-design select,.room-design .btn{min-height:44px}.room-design .btn{margin:4px 0}.room-design input[type=checkbox]{width:24px;height:24px;min-height:24px;display:inline-block;margin:8px;vertical-align:middle}.room-design form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}.room-design form>p,.room-design form>.actions{grid-column:1/-1}#roomDesignError{color:#a32b1f;overflow-wrap:anywhere}#roomDesignPreview svg{width:100%;height:210px;background:#faf8f3;border:1px solid var(--line)}@media(max-height:500px){#roomDesignPreview svg{height:150px}.room-design{max-height:94dvh}}
@@ -553,7 +555,40 @@ body.presentation-exiting header,body.presentation-exiting .guide-bar,body.prese
      is painted, so the first frame is never in the wrong language. If a script fails, the page shows after 3 s anyway. -->
 <style>html:not(.lang-ready) body{visibility:hidden;animation:lang-ready-fallback 0s 3s forwards}@keyframes lang-ready-fallback{to{visibility:visible}}</style>
 <link rel="stylesheet" href="css/pelicula-efectos.css">
-</head>
+<style>
+#paletteWallBanner{width:min(460px,calc(100% - 20px));flex-wrap:wrap;border-color:#783B4B;max-height:42%;overflow:auto}
+#gWalls .mod-mark{stroke:#783B4B;stroke-width:3;vector-effect:non-scaling-stroke}
+.mod-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.mod-filters>*{max-width:100%;min-height:40px}
+.mod-rows{max-height:28vh;overflow:auto}
+.mod-rows input{width:20px;height:20px;vertical-align:middle}
+#modelCut{display:none;position:absolute;z-index:8;right:10px;top:64px;background:white;border-radius:10px;padding:4px 10px;box-shadow:0 2px 8px #0002;max-width:calc(100% - 20px)}
+body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hidden]){display:block}
+#modelCut:not([open])>:not(summary){display:none}
+#modelCut summary{cursor:pointer;line-height:40px;color:#783B4B;font-weight:600}
+#modelCut button,#modelCut select{min-height:40px;background:white;border:1px solid #ccc;border-radius:6px;margin:2px}
+#modelCut output{display:block}
+@media(max-height:500px){#modelCut{top:56px}#modelCut summary{line-height:30px}#modelCut output{display:inline-block;font-size:12px}#modelCut[open]{width:260px}}
+#stage:has(#modelCut[open]) #rubikLabelLeaders,
+#stage:has(#modelCut[open]) #hint3d{visibility:hidden}
+#paletteWallBanner .opening-pick-copy{flex:1 1 200px}
+#wallPrecision[hidden]{display:none}
+#modPrecisionToggle[aria-expanded=true]{color:white;background:#783B4B}
+@media(max-width:900px),(max-height:500px){
+ #paletteWallBanner:has(#wallPrecision[hidden]){width:max-content}
+ #paletteWallBanner .opening-pick-copy{display:none}
+}
+#wallPrecision{order:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#wallPrecision input[type=number]{width:68px}
+#wallPrecision input[type=number],#wallPrecision select,#wallPrecision label{min-height:36px}
+#wallPrecision .primary{background:#783B4B;color:white}
+@media(min-width:650px) and (max-height:500px){
+ #paletteWallBanner:has(#wallPrecision:not([hidden])){width:min(810px,calc(100% - 20px));max-height:calc(100% - 12px);align-items:flex-start}
+ #wallPrecision{flex:1 1 420px;gap:6px}
+ #wallPrecision label{display:flex;align-items:center;gap:3px}
+}
+@media(max-width:900px){#paletteWallBanner .opening-pick-copy{display:none}}
+</style></head>
 <body>
 <div class="app">
   <header>
@@ -1627,6 +1662,7 @@ function renderWalls(){
     const facade=exteriorStatus.get(id), label=facade==='facade'?'Fachada derivada':facade==='interior'?'Muro interior':'Exterior no disponible: geometría insuficiente';
     return `<polygon class="wall" data-wall="${esc(id)}" points="${w.poly.map(p=>p.join(',')).join(' ')}" fill="${fill}" ${ex}><title>${label}</title></polygon>`;
   }).join(''));
+  window.RubikViews?.markWalls();
 }
 
 function renderOpenings(){
@@ -1865,7 +1901,8 @@ function overviewPanel(){
   const tot = geometry.rooms.filter(r => r.counted !== false).reduce((a,r) => a + area(r.poly), 0);
   const byMat = {};
   geometry.rooms.forEach(r => { const m = state.rooms[r.id].mat; byMat[m] = (byMat[m]||0) + area(r.poly); });
-  const showPrices=LANG!=='es'&&Object.keys(byMat).every(m=>Number.isFinite(MATS[m].price));
+  // D-05: el precio de MATS es en yuanes, sin fuente verificada; solo se muestra en chino (ES y EN, sin importe ni ¥).
+  const showPrices=LANG==='zh'&&Object.keys(byMat).every(m=>Number.isFinite(MATS[m].price));
   let cost = 0;
   const matRows = Object.entries(byMat).map(([m,a]) => { const c = a*MATS[m].price*1.05; cost += c;
     return `<tr><td><span class="sw" style="background:${esc(MATS[m].sw)}"></span>${esc(nm(MATS[m].name))}</td><td class="r">${fmt(a,1)} m²</td>${!showPrices?'':`<td class="r">¥${Math.round(c).toLocaleString()}</td>`}</tr>`; }).join('');
@@ -2206,7 +2243,7 @@ function roomWallFacesBlock(id){
 }
 function roomPanel(r){
   const st = state.rooms[r.id], a = area(r.poly), [x0,y0,x1,y1] = bbox(r.poly), inside = state.furniture.filter(f => f.cx>x0&&f.cx<x1&&f.cy>y0&&f.cy<y1);
-  const mats = Object.entries(MATS).filter(([,m])=>!m.preset?.startsWith('surface-')).map(([k,m]) => `<button class="mat ${k===st.mat?'on':''}" data-mat="${esc(k)}"><i style="background:${esc(m.sw)}"></i><span>${esc(nm(m.name))}${LANG==='es'?'':`<small>¥${m.price}/m²</small>`}</span></button>`).join('');
+  const mats = Object.entries(MATS).filter(([,m])=>!m.preset?.startsWith('surface-')).map(([k,m]) => `<button class="mat ${k===st.mat?'on':''}" data-mat="${esc(k)}"><i style="background:${esc(m.sw)}"></i><span>${esc(nm(m.name))}${LANG!=='zh'?'':`<small>¥${m.price}/m²</small>`}</span></button>`).join('');
   const lvl = window.FloorPlanBuildingUI?.context?.levels > 1 ? L3(' · planta activa',' · active level',' · 当前楼层') : '';
   const source=project.rooms.find(q=>q.id===r.id),family=Core.roomFamily(source);
   const familyOptions=Core.roomFamilies.map(value=>`<option value="${value}" ${family===value?'selected':''}>${esc(familyTypeLabel(value))}</option>`).join('');
@@ -2223,7 +2260,7 @@ ${roomSwapGroup(source)}
   <details class="panel-group" data-group="room-openings" open><summary>${L3('Puertas y ventanas','Doors and windows','门窗')}</summary><div class="actions" id="roomOpenings">${project.openings.filter(o => { const sd = FloorPlanOpenings.sides(project, o); return sd.left.roomId === r.id || sd.right.roomId === r.id; }).map(o => `<button class="btn" data-room-opening="${esc(o.id)}">${esc(openingLabel(o.kind))} · ${o.widthMm} mm</button>`).join('')}</div><div class="actions"><button class="btn" id="roomAddDoor">${L3('Añadir puerta','Add door','添加门')}</button><button class="btn" id="roomAddWindow">${L3('Añadir ventana','Add window','添加窗')}</button></div><p class="muted">${L3('Añadir: después toca uno de sus muros. Editar: pulsa el hueco en el plano o en esta lista.','Add: then tap one of its walls. Edit: tap the opening on the plan or in this list.','添加：然后点按其中一面墙。编辑：在平面图或此列表中点按洞口。')}</p></details>
   <details class="panel-group" data-group="room-dimensions" open><summary>${L3('Dimensiones','Dimensions','尺寸')}</summary><button class="btn" id="roomDimensions">${L3('Editar dimensiones interiores','Edit interior dimensions','编辑室内尺寸')}</button><p class="muted">${L3('Rectángulos con muros inequívocos. Medidas de diseño orientativas.','Rectangles with unambiguous walls. Indicative design dimensions.','墙体明确的矩形房间。设计尺寸仅供参考。')}</p></details>
   <details class="panel-group" data-group="room-finishes" open><summary>${L3('Suelo y paredes','Floor and walls','地面与墙面')}</summary><div class="actions"><button class="btn" id="surfaceFloor">${L3('Biblioteca de acabados · suelo','Finishes library · floor','饰面库 · 地面')}</button><button class="btn" id="surfaceWall">${L3('Acabado de una pared','Finish for a wall','单面墙饰面')}</button></div><p class="muted" id="surfaceRoomStatus"></p><div class="mats">${mats}</div>
-    ${LANG==='es'||!Number.isFinite(MATS[st.mat].price)?'':`<div class="total"><span>${tr('材料估价','Estimated cost')}</span><b>¥${Math.round(a*MATS[st.mat].price*1.05).toLocaleString()}</b></div>`}</details>
+    ${LANG!=='zh'||!Number.isFinite(MATS[st.mat].price)?'':`<div class="total"><span>${tr('材料估价','Estimated cost')}</span><b>¥${Math.round(a*MATS[st.mat].price*1.05).toLocaleString()}</b></div>`}</details>
   <details class="panel-group" data-group="room-furniture" open><summary>${tr('房间内家具','Furniture in room')} <small>${tr(`${inside.length} 件`, `${inside.length} items`)}</small></summary>
     <table>${inside.map(f => `<tr class="click" data-fid="${esc(f.id)}"><td>${esc(nm(f.name))}</td><td class="r muted">${f.w}×${f.d}</td></tr>`).join('') || `<tr><td class="muted">${tr('暂无','None')}</td></tr>`}</table></details></div></div>`;
 }
@@ -2807,14 +2844,16 @@ async function setView(m,options={}){
   if (window.FloorPlanOpeningUI?.picking()){ FloorPlanOpeningUI.cancel(); renderSel(); }
   switching = true; document.body.classList.add('busy');
   try {
+    if(!options.presentation&&!options.hold)window.RubikViews?.remember(undefined,viewMode);
     if(m==='3d'){
       const probe=document.createElement('canvas');
       if(!probe.getContext('webgl2')&&!probe.getContext('webgl'))throw Error('WebGL unavailable');
+      if(!options.presentation&&!options.hold&&window.FloorPlanTraceUI?.mode()==='wall')window.FloorPlanTraceUI.cancel();
       if(ui.tool!=='select')setTool('select');ui.mA=null;closeDrawers();
       document.body.classList.add('m3d');await window.View3D.enter(options.hold?{hold:true}:undefined);
       if(!window.View3D.contextAvailable)throw Error('WebGL context lost');
     }else{document.body.classList.remove('m3d');await window.View3D.exit();applyView();}
-    viewMode=m;$('#tip').textContent=TIPS()[m];
+    viewMode=m;if(!options.presentation&&!options.hold)window.RubikViews?.resume(undefined,m);$('#tip').textContent=TIPS()[m];
     if(m==='3d'&&!options.presentation)window.dispatchEvent(new Event('floorplan-view-ready'));
   }catch(e){
     viewMode='2d';document.body.classList.remove('m3d');$('#stage').classList.remove('is3d','animating');
@@ -2897,14 +2936,16 @@ $('#exportJson').onclick = $('#exportJsonQuick').onclick = event => {
   void persistence.session?.flush({userEvent:event,confirmExisting:true});
   return exportProjectJson();
 };
-$('#exportDxf').onclick = async () => {
+$('#exportDxf').onclick = () => exportPlanDxf(false);
+window.RubikExportMeasuredDxf=()=>exportPlanDxf(true);
+async function exportPlanDxf(preserveHeights){
   const levelName = window.FloorPlanBuildingUI?.context?.levelName;
   try {
     const name = [project.name || 'RUBIK', levelName].filter(Boolean).join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
     const activeProject = structuredClone(project), language = LANG;
     await import('./vendor/g02-dxf/dxf-tools.js');
     await import('./js/dxf-export.js');
-    const dxf = await window.FloorPlanDxfExport.exportLevel(activeProject, { levelName, language });
+    const dxf = await window.FloorPlanDxfExport.exportLevel(activeProject, { levelName, language, preserveHeights });
     download(name + '.dxf', new Blob([dxf], { type: 'application/dxf' }));
   } catch {
     toast(say3('无法导出楼层。请检查是否有墙或房间。','Could not export the plan. Check that it contains walls or rooms.','No se pudo exportar la planta. Comprueba que contiene muros o estancias.'));
@@ -3252,6 +3293,8 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
 </script>
 <script src="js/tracing-ui.js"></script>
 <script src="js/opening-ui.js"></script>
+<script src="js/ifc-export.js"></script>
+<script src="js/mod-inspector.js"></script>
 <script src="js/plan-intake-ui.js"></script>
 <script src="js/room-layout-ui.js"></script>
 <script src="js/surface-ui.js"></script>
@@ -3259,11 +3302,17 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
 <script src="js/journey-core.js"></script>
 <script src="js/capability-registry.js"></script>
 <link rel="stylesheet" href="css/site-visit.css">
+<link rel="stylesheet" href="css/parte.css">
 <script src="js/site-visit-surfaces.js"></script>
 <script src="js/site-visit-core.js"></script>
 <script src="js/site-visit-store.js"></script>
 <script src="js/site-visit-pdf.js"></script>
+<script src="js/voice-note-recorder.js"></script>
 <script src="js/site-visit-notes.js"></script>
+<script src="js/parte-core.js"></script>
+<script src="js/parte-ui.js"></script>
+<script src="js/parte-expediente-core.js"></script>
+<script src="js/parte-expediente-ui.js"></script>
 <script src="js/site-visit-ui.js"></script>
 <script src="js/guide-ui.js"></script>
 <script src="js/presentation-route.js"></script>
@@ -3472,6 +3521,7 @@ function init(){
     if (window.FloorPlanPresentation?.guidedReadOnly || anim || opt.mode !== 'orbit' || !tap) return;
     const h = pick(e);
     if (h?.door) toggleDoor(h.door);
+    else if (h?.wall) window.select({kind:'wall',id:h.wall});
     else if (h?.fid) window.select({kind:'furn', id:h.fid});
     else if (h?.room) window.select({kind:'room', id:h.room});
     else window.select(null);
@@ -3558,10 +3608,18 @@ addEventListener('facade-fidelity-status',()=>{if(active&&!contextLost)requestFr
 matchMedia('(max-width: 1100px)').addEventListener('change',()=>{if(architecturalQualityProject&&active&&!contextLost&&!storyRun){applyArchitecturalQuality();requestFrame();}});
 function floorMat(materialId){
   const external=surfaceRenderer.get(project.materials.find(m=>m.id===materialId));if(external)return external;
-  const material=MATS[materialId];const kind=({'tile-800':'tile800','tile-600':'tile600','tile-300':'antislip'})[material.preset]||material.preset||'plain';
+  return presetFloor(materialId,MATS[materialId],floorMats);
+}
+// A saved revision owns its textures. Never read or dispose the live floor cache here.
+window.RubikRevisionFloor = (appearance, cache) => {
+  if(!appearance || !/^#[0-9a-f]{6}$/i.test(appearance.color))return null;
+  return presetFloor('revision',{sw:appearance.color,preset:appearance.preset},cache);
+};
+function presetFloor(materialId,material,cache){
+  const kind=({'tile-800':'tile800','tile-600':'tile600','tile-300':'antislip'})[material.preset]||material.preset||'plain';
   const cacheKey=JSON.stringify([materialId,material.sw,kind]);
-  if (floorMats[cacheKey]) return floorMats[cacheKey];
-  if(!TEX[kind])return floorMats[cacheKey]=new THREE.MeshStandardMaterial({color:material.sw,roughness:.6});
+  if (cache[cacheKey]) return cache[cacheKey];
+  if(!Object.hasOwn(TEX,kind))return cache[cacheKey]=new THREE.MeshStandardMaterial({color:material.sw,roughness:.6});
   const base=TEX[kind],s={...base,base:materialTint(base.base,material),grout:base.grout?materialTint(base.grout,material):undefined}, R = rng(kind.length*977 + 13), cv = document.createElement('canvas');
   const wood = kind === 'wood' || kind === 'walnut';
   cv.width = wood ? 1024 : 512; cv.height = wood ? 205 : 512;
@@ -3593,7 +3651,7 @@ function floorMat(materialId){
   const t = new THREE.CanvasTexture(cv);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1/s.sx, 1/s.sy);
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer?.capabilities.getMaxAnisotropy() || 1;
-  return floorMats[cacheKey] = new THREE.MeshStandardMaterial({map:t, roughness:s.rough});
+  return cache[cacheKey] = new THREE.MeshStandardMaterial({map:t, roughness:s.rough});
 }
 
 /* ======================= 几何小工具（y = 底面高度） ======================= */
@@ -3694,19 +3752,19 @@ function tableLamp(g, x, y, z, s = 1){
 const plate = (g, r, x, y, z) => g.add(lathe([[0, 0], [r*.6, 0], [r*.72, .008], [r, .02]], ceramic({side:THREE.DoubleSide}), x, y, z, 32));
 
 /* ======================= 家具模型（局部坐标：背面朝 -z） ======================= */
-function buildFurniture(f,showerGlass=glassMat){
+function buildFurniture(f,showerGlass=glassMat,sourceProject=project){
   // Narrow crosswise TV units use the long axis as their frontage. Keep the
   // authored footprint, position and rotation intact in the project.
   const crossTV=f.type==='tvstand'&&!f.assetRef&&f.w>=250&&f.w<=500&&f.d>=1500;
   if(crossTV){
-    const room=project.rooms.find(r=>r.id===f.roomId);
+    const room=sourceProject.rooms.find(r=>r.id===f.roomId);
     const angle=f.rot*Math.PI/180;
     const side=room?.polygon.reduce((sum,p)=>sum+(p.x-f.cx)*Math.cos(angle)+(p.y-f.cy)*Math.sin(angle),0);
     f={...f,w:f.d,d:f.w,cx:f.cx,cy:f.cy,rot:f.rot+(side>0?-90:90)};
   }
   const g = new THREE.Group(), w = M(f.w), d = M(f.d), c = f.color || '#ddd', bz = -d/2, R = rng(Math.round(f.w*7 + f.d*13 + f.cx + f.cy));
   const detailSeed = [...String(f.id)].reduce((seed,ch)=>Math.imul(seed^ch.charCodeAt(0),16777619)>>>0,2166136261), D = rng(detailSeed);
-  const r03 = window.RubikCabinetBridge?.model3D(THREE, project, f);
+  const r03 = window.RubikCabinetBridge?.model3D(THREE, sourceProject, f);
   if (r03) g.add(r03.group);
   else switch (f.type){
     case 'bed': {
@@ -4205,7 +4263,7 @@ function buildFurniture(f,showerGlass=glassMat){
       cg.add(rbox(w*.8, .2, .08, bm, 0, -.1, 0, .02), box(w*.4, .11, .004, screenMat('#2a5d8f'), 0, -.055, .041)); g.add(cg);
       break;
     }
-    default: g.add(box(w, .8, d, c));
+    default: g.userData.proxy=true;g.add(box(w, .8, d, c));
   }
   if(f.size.heightMm&&!r03){const bounds=new THREE.Box3().setFromObject(g), size=bounds.getSize(new THREE.Vector3());if(size.x>0&&size.y>0&&size.z>0){g.scale.set(M(f.w)/size.x,M(f.size.heightMm)/size.y,M(f.d)/size.z);g.children.forEach(child=>child.position.sub(new THREE.Vector3((bounds.min.x+bounds.max.x)/2,bounds.min.y,(bounds.min.z+bounds.max.z)/2)));}}
   g.position.set(wx(f.cx), M(f.elevationMm||0), wz(f.cy));
@@ -4215,6 +4273,13 @@ function buildFurniture(f,showerGlass=glassMat){
 }
 
 /* ======================= 建筑 ======================= */
+// Comparison geometry is in millimetres and belongs to a saved project.
+window.RubikRevisionFurniture=(source,f,pane)=>{
+  const group=buildFurniture(f,pane,source);
+  group.position.set(f.cx,f.elevationMm||0,f.cy);
+  group.scale.multiplyScalar(1000);
+  return group;
+};
 function clearGroup(g){ g.traverse(o => { if(o.userData.primitiveBatch){o.dispose();primitiveBatchDisposals++;}if(o.geometry)o.geometry.dispose(); }); g.clear(); }
 function wallBox(rect, yb, yt, m){
   const assignment=project.walls.find(w=>w.id===rect.id)?.surfaceMaterialId;
@@ -4895,6 +4960,7 @@ function flyToRoom(id){
 // Every other entry is unchanged.
 let heldEntry=null;
 async function enter(options={}){
+  cutLabels();
   if(contextLost)throw Error('WebGL context lost; reload to retry');
   heldEntry=null;
   init(); active = true;
@@ -4940,6 +5006,7 @@ function abort3D(){
 // A held entry that no narrative took over (the chapter could not start, another stop was chosen…) rises at once.
 function releaseHeldEntry(){if(!heldEntry)return;heldEntry=null;grow=furnGrow=1;applyGrow();orbit.enabled=true;requestFrame();}
 async function exit(){
+  stopCut();
   presentationAmbienceEnd();presentationLivingDrawingEnd();clearWaypointMarker();
   if(architecturalQualityProject){resetArchitecturalQuality();opt.surfaceQuality='base';}
   heldEntry=null;
@@ -4962,16 +5029,53 @@ async function exit(){
 
 /* ======================= 选择 / 拾取 ======================= */
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let livePlane=null;
+const clipVisible=h=>!livePlane||livePlane.distanceToPoint(h.point)>=-1e-6;
+const sectionBox=document.createElement('details');
+sectionBox.id='modelCut';
+sectionBox.innerHTML='<summary></summary><select aria-label="XYZ"><option>X</option><option>Y</option><option>Z</option></select><input type="range" min="0" max="100" value="50"><output></output><button type="button" id="flipCut"></button><button type="button" id="resetCut"></button><button type="button" id="stopCut"></button>';
+stage.append(sectionBox);
+const cutAxis=sectionBox.querySelector('select'),cutRange=sectionBox.querySelector('input');
+let cutSign=1,cutBounds;
+function cutLabels(){
+ const t=(a,b,c)=>LANG==='es'?a:LANG==='en'?b:c;
+ sectionBox.querySelector('summary').textContent=t('Sección','Section','剖面');
+ cutRange.setAttribute('aria-label',t('Posición','Position','位置'));
+ $('#flipCut').textContent=t('Invertir','Reverse','反向');
+ $('#resetCut').textContent=t('Centrar','Center','居中');
+ $('#stopCut').textContent=t('Apagar','Turn off','关闭');
+}
+function updateCut(){
+ if(!sectionBox.open||!active||!cutBounds||cutBounds.isEmpty()){livePlane=null;requestFrame();return;}
+ const k=cutAxis.value.toLowerCase(),v=cutBounds.min[k]+(cutBounds.max[k]-cutBounds.min[k])*cutRange.valueAsNumber/100;
+ const n=new THREE.Vector3();n[k]=cutSign;
+ livePlane=new THREE.Plane(n,-cutSign*v);
+ sectionBox.querySelector('output').textContent=({x:'X ↔',y:'Y ↑',z:'Z ↕'})[k]+(cutSign>0?' ≥ ':' ≤ ')+v.toFixed(2)+' m';
+ requestFrame();
+}
+function stopCut(){sectionBox.open=false;livePlane=null;cutBounds=null;requestFrame();}
+sectionBox.ontoggle=()=>{
+ if(!sectionBox.open)return stopCut();
+ cutBounds=new THREE.Box3().setFromObject(archUp).expandByObject(archFloor).expandByObject(furnG);
+ updateCut();
+};
+cutAxis.onchange=cutRange.oninput=updateCut;
+$('#flipCut').onclick=()=>{cutSign*=-1;updateCut();};
+$('#resetCut').onclick=()=>{cutSign=1;cutRange.value=50;updateCut();};
+$('#stopCut').onclick=stopCut;
+window.addEventListener('floorplan-level-switched',()=>{if(sectionBox.open)stopCut();});
 function pick(e){
   if (!e) ptr.set(0, 0);
   else { const r = renderer.domElement.getBoundingClientRect(); ptr.set((e.clientX - r.left)/r.width*2 - 1, -(e.clientY - r.top)/r.height*2 + 1); }
   ray.setFromCamera(ptr, camera);
   const hits = ray.intersectObjects([...(opt.furn ? [furnG] : []), archUp, archFloor], true);
   for (const h of hits){
+    if(!clipVisible(h))continue;
     let o = h.object;
     // Glass, and outlines (edges are lines: a ray «hits» a line within 1 m), never stop a pick: only surfaces do.
     if (o.material === glassMat || o.isLine || o.isPoints) continue;
     if (o.userData.door) return {door:o.userData.door, dist:h.distance};
+    if (o.userData.wallId && project.walls.some(w=>w.id===o.userData.wallId))return {wall:o.userData.wallId};
     if (o.userData.room) return {room:o.userData.room};
     while (o && !o.userData.fid && o !== scene) o = o.parent;
     if (o?.userData.fid) return {fid:o.userData.fid};
@@ -4988,7 +5092,7 @@ function groundAt(x, y){
   ray.setFromCamera(ptr, camera);
   if (!ray.ray.intersectPlane(ground0, hit) || hit.distanceTo(camera.position) > 60) return null;
   // 视线先碰到墙体（或飘窗台）时，落点取碰到的位置，而不是穿过墙落到看不见的墙后
-  const wall = ray.intersectObjects([archUp, archFloor], true).find(h => h.object.material !== glassMat && h.object.visible);
+  const wall = ray.intersectObjects([archUp, archFloor], true).find(h => clipVisible(h) && h.object.material !== glassMat && h.object.visible);
   if (wall && wall.distance < hit.distanceTo(camera.position) - .01) hit.set(wall.point.x, 0, wall.point.z);
   const px = v => new THREE.Vector2(v.x*r.width/2, v.y*r.height/2), a = px(hit.clone().project(camera));
   const s = Math.max(a.distanceTo(px(hit.clone().add(new THREE.Vector3(1, 0, 0)).project(camera))),
@@ -5143,6 +5247,7 @@ function startSpotCheck(x,y,roomId){
 function startFirstHit(cx,cy,cam){
  const r=renderer.domElement.getBoundingClientRect();ptr.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
  for(const h of ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true)){
+  if(!clipVisible(h))continue;
   let o=h.object;if(o.material===glassMat||o.isLine||o.isPoints)continue;
   let v=o;while(v&&v!==scene){if(!v.visible)break;v=v.parent;}if(v&&v!==scene)continue;
   let f=o;while(f&&!f.userData.fid&&f!==scene)f=f.parent;
@@ -5164,6 +5269,7 @@ function startSpotAt(cx,cy,{camera:cam=camera}={}){
  const r=renderer.domElement.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return {ok:false,reason:'outside'};
  ptr.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ptr,cam);
  for(const h of ray.intersectObjects([...(opt.furn?[furnG]:[]),archUp,archFloor],true)){
+  if(!clipVisible(h))continue;
   let o=h.object;if(o.material===glassMat||o.isLine||o.isPoints)continue;
   let v=o;while(v&&v!==scene){if(!v.visible)break;v=v.parent;}if(v&&v!==scene)continue;   // oculto (p. ej. solo del paseo)
   if(o.userData.door)return {ok:false,reason:'door'};
@@ -5338,7 +5444,10 @@ addEventListener('blur', resetWalkInput);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetWalkInput(); });
 
 /* ======================= 工具栏 ======================= */
-function syncModeBtns(){ document.querySelectorAll('#modes3d .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === opt.mode)); syncAerialOnly(); }
+function syncModeBtns(){
+  sectionBox.hidden=opt.mode!=='orbit';
+  if(sectionBox.hidden&&sectionBox.open)stopCut();
+  document.querySelectorAll('#modes3d .btn').forEach(b => b.classList.toggle('on', b.dataset.mode === opt.mode)); syncAerialOnly(); }
 const AERIAL_ONLY = '[data-cut], #roofToggle, #architecturalQuality, #facadeV2Menu, [data-t="labels"]';
 function syncAerialOnly(){ document.body.dataset.mode3d = opt.mode; const note = L3('Vista aérea', 'Aerial view', '鸟瞰'), tip = L3('Solo en Vista aérea: al pulsarlo pasa a Vista aérea', 'Aerial view only: pressing it switches to Aerial view', '仅限鸟瞰：点击后切换到鸟瞰');
   document.querySelectorAll(AERIAL_ONLY).forEach(b => { if (opt.mode === 'walk'){ b.dataset.modeNote = note; b.setAttribute('aria-description', tip); b.title = tip; } else if (b.dataset.modeNote){ delete b.dataset.modeNote; b.removeAttribute('aria-description'); b.removeAttribute('title'); } }); }
@@ -5526,7 +5635,19 @@ function loop(){
   updateSel();
   syncCeilingFixtures(camera);
   syncRoofVisibility();
-  if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else renderer.render(scene, camera);
+  if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else if(livePlane&&!document.body.classList.contains("presenting")){
+    // The shadow pass sees full geometry, including the discarded half.
+    const planes=renderer.clippingPlanes,shadows=renderer.shadowMap.enabled;
+    try{
+      renderer.shadowMap.enabled=false;
+      renderer.clippingPlanes=[...planes,livePlane];
+      renderer.render(scene,camera);
+    }finally{
+      renderer.clippingPlanes=planes;
+      renderer.shadowMap.enabled=shadows;
+    }
+  }else renderer.render(scene, camera);
+  labelRenderer.domElement.style.visibility=livePlane?'hidden':'';
   labelRenderer.render(scene, camera);
   window.RubikLabels?.apply(); // Simulator C: etiquetas de estancia sin solapes (tras el render de CSS2D)
   renderedFrames++;
@@ -6631,6 +6752,8 @@ async function visitSnapshot({roomId,angle,top,allWalls=false,bounds,faces,signa
   }
 }
 window.View3D = {
+  rememberOrbit(){return active&&opt.mode==='orbit'?{p:camera.position.clone(),t:orbit.target.clone(),fov:camera.fov}:null;},
+  resumeOrbit(pose){if(!active||opt.mode!=='orbit')return;camera.fov=pose.fov;camera.updateProjectionMatrix();camera.position.copy(pose.p);orbit.target.copy(pose.t);orbit.update();requestFrame();},
   visitSnapshot,
   compareRoom360,
   options360(){return {
@@ -6909,6 +7032,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/room-comparison.js"></script>
 <script src="js/renovation-revision-store.js"></script>
 <script src="js/renovation-client-ui.js"></script>
+<script src="js/history-mod05.js"></script>
 <script src="js/moodboard-ui.js"></script>
 <script src="js/palette-reference-ui.js"></script>
 <script src="js/quantity-core.js"></script><script src="js/finish-takeoff-core.js"></script><script src="js/roll-plan-core.js"></script><script src="js/wall-move-core.js"></script><script src="js/wall-move-ui.js"></script>
@@ -6924,7 +7048,9 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/cost-provider.js"></script>
 <script src="js/budget-cost-bridge.js"></script>
 <script src="js/bc3-budget-core.js"></script>
+<script src="js/budget-quotes.js"></script>
 <script src="js/budget-ui.js"></script>
+<script src="js/parte-expediente-budget.js"></script>
 <script src="js/finish-takeoff-ui.js"></script>
 <script src="js/economic-dossier-core.js"></script>
 <script src="js/economic-dossier-ui.js"></script>
@@ -7012,5 +7138,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <link rel="stylesheet" href="css/movil-ux.css">
 <!-- Panel de Presentación 3D (08/12/2026): cabecera y barra inferior como Blueprint y Despiece; va tras movil-ux. -->
 <link rel="stylesheet" href="css/presentation-panel.css">
+<!-- Auditoría UI-UX 14/12 · corte 2: jerarquía vino de Perla; va la última porque design-system.css fuerza el petróleo. -->
+<link rel="stylesheet" href="css/perla-jerarquia.css">
 </body>
 </html>

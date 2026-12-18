@@ -64,7 +64,7 @@
     const bytes=new TextEncoder().encode(window.FloorPlanGuide.revision(window.FloorPlanApp.project));
     return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function open(mode='start',preferredRoom,returnToBoard) {
+  function open(mode='start',preferredRoom,returnToBoard,preferredView) {
     if(document.getElementById('siteVisitDialog'))return;
     const app=window.FloorPlanApp;
     const dialog=el(document.body,'dialog',null,'sv');
@@ -81,6 +81,7 @@
     const urls=[];
     const link=blob=>{const url=URL.createObjectURL(blob);urls.push(url);return url;};
     const release=()=>{for(const url of urls.splice(0)) URL.revokeObjectURL(url);};
+    let itemVoice=null;
     function leave() {
       if(busy)return;
       if(dirty&&!confirm(t('Hay cambios sin guardar. ¿Descartarlos y cerrar?','Discard unsaved changes and close?')))return;
@@ -88,7 +89,7 @@
     }
     function warn(e) {notice.textContent=e.name==='SchemaEpochError'?e.message:message(e.message);notice.className='sv-notice sv-error';}
     function reset(name) {
-      notesUI.stop();release();dirty=false;title.textContent=name;title.tabIndex=-1;
+      notesUI.stop();itemVoice?.dispose();itemVoice=null;release();dirty=false;title.textContent=name;title.tabIndex=-1;
       body.replaceChildren();foot.replaceChildren();notice.textContent='';notice.className='sv-notice';
       body.scrollTop=0;title.focus({preventScroll:true});
     }
@@ -97,7 +98,7 @@
     const unloading=e=>{if(dirty){e.preventDefault();e.returnValue='';}};
     dialog.oncancel=e=>{e.preventDefault();leave();};
     dialog.onclose=()=>{
-      notesUI.stop();release();dialog.remove();
+      notesUI.stop();itemVoice?.dispose();itemVoice=null;release();dialog.remove();
       window.removeEventListener('floorplan-project-switched',switched);
       window.removeEventListener('beforeunload',unloading);
       window.dispatchEvent(new Event('rubik:visit-close'));
@@ -121,7 +122,7 @@
       key=identity();
       [record,rev]=await Promise.all([store.read(key),revision()]);
       if(!active())return;
-      if(target==='products')showProducts(preferredRoom);
+      if(target==='products')showProducts(preferredRoom,preferredView);
       else if(target==='start')start();
       else if(!record.items.length && record.notes?.length)review();
       else if(!record.items.length && target!=='edit'){
@@ -148,6 +149,10 @@
       button(current,hasData()?t('Continuar visita','Resume visit'):t('Usar este proyecto','Use this project'),
         ()=>hasData()?review():edit(),hasData()?'sv-main':'').id='svUseCurrent';
       if(!hasData())transfer(current);
+      // Auditoría 14/12 · corte 7.1: parte móvil de la primera visita (cinco pasos, captura dentro de RUBIK, lista antes de enviar).
+      if(window.RubikParte){const parte=el(body,'section',null,'sv-card');el(parte,'h3',t('Parte de la primera visita','First-visit report'));
+        el(parte,'p',t('Desde el móvil: dónde y qué, fotos, vídeo y audio, formulario de tu perfil, vista previa y envío. Se guarda en este navegador a cada paso.','From your phone: where and what, photos, video and audio, your profile form, preview and send. Saved in this browser at every step.'));
+        button(parte,t('Abrir parte de visita','Open visit report'),()=>window.RubikParte.open()).id='svParte';}
       const next=el(body,'form',null,'sv-card');
       el(next,'h3',t('Empezar sin plano','Start without a plan'));
       const field=input(next,t('Nombre del nuevo proyecto','New project name'),'projectName');
@@ -259,13 +264,25 @@
       readProductView=notesUI.products(id,view);
       if(returnToBoard)button(foot,t('Volver a Material board','Back to Material board'),()=>{
         const selected=readProductView?.();
-        dialog.addEventListener('close',()=>returnToBoard(selected?.roomId),{once:true});
+        dialog.addEventListener('close',()=>returnToBoard(selected?.roomId,selected),{once:true});
         leave();
       });
       button(foot,t('Revisar visita','Review visit'),()=>{
         productView=readProductView?.();backToProducts=true;review();
       });
     }
+    // Auditoría 14/12 · corte 5: cambiar entre estado actual y A/B/C desde Productos por zona. Abrir otra opción cambia de proyecto
+    // (este diálogo se cierra con él); se vuelve a abrir en la misma estancia, selección y cámara para comparar con la misma luz.
+    dialog.addEventListener('rubik-products-option',e=>{
+      if(busy||dirty)return;
+      const {id,event,view}=e.detail||{};
+      run(async()=>{
+        if(!await app.openSculptAlternative(id,event))return;
+        const reopen=()=>open('products',view?.roomId,returnToBoard,view);
+        if(document.getElementById('siteVisitDialog')){dialog.addEventListener('close',()=>setTimeout(reopen),{once:true});if(dialog.open)dialog.close();}
+        else reopen();
+      }).catch(()=>{});
+    });
     dialog.addEventListener('rubik-products',e=>{if(!busy&&!dirty)run(async()=>{await notesUIFresh();showProducts(e.detail);});});
     function review() {
       reset(t('Revisar visita','Review visit'));summary();
@@ -366,6 +383,27 @@
         const cell=el(tray,'div');
         const pick=el(cell,'input');pick.type='file';pick.hidden=true;pick.name=kind;
         pick.accept=kind==='audio'?'audio/*':'image/jpeg,image/png,image/webp';
+        // Auditoría 14/12 · corte 6: la nota de voz de la ficha se graba aquí mismo; si el micrófono falla, las fotos y el formulario siguen intactos.
+        if(kind==='audio'){
+          cell.classList.add('sv-voice-cell');el(cell,'strong',text,'sv-voice-title');
+          const playable=blob=>blob?.size&&blob.size<=10*1024*1024&&blob.type.startsWith('audio/')&&document.createElement('audio').canPlayType(blob.type.split(';')[0]);
+          const voice=itemVoice=window.RubikVoiceRecorder.mount(cell,{t,el,button,blob:files.audio?.blob,recordId:'svItemRecord',
+            shareName:'RUBIK-'+t('nota-de-voz','voice-note'),saveHint:t('Guarda la ficha con este audio.','Saves the record with this audio.'),
+            play:(host,blob)=>{const a=el(host,'audio');a.src=link(blob);a.controls=true;a.preload='metadata';return a;},
+            onBusy:on=>{for(const b of [document.getElementById('svSave'),attach])if(b)b.disabled=on;},
+            onBlob:blob=>{if(blob&&!playable(blob))throw Error('file');if(blob)files.audio={id:crypto.randomUUID(),blob};else delete files.audio;touch();changed();},
+            onSave:()=>{const b=document.getElementById('svSave');if(b&&!b.disabled)form.requestSubmit(b);}});
+          const attach=button(cell,t('Adjuntar audio','Attach audio'),()=>pick.click(),'sv-subtle');
+          if(!window.RubikVoiceRecorder.supported())el(cell,'small',t('Grabación no disponible en este navegador. Adjunta un audio.','Recording unavailable in this browser. Attach audio.'));
+          function touch(){for(const f of Object.values(cols))if(f.source.value===kind)f.checked.checked=false;}
+          pick.onchange=()=>run(async()=>{
+            const blob=pick.files[0];if(!blob)return;
+            pick.value='';
+            if(!playable(blob))throw Error('file');
+            files.audio={id:crypto.randomUUID(),blob};voice.use(blob);touch();changed();
+          });
+          continue;
+        }
         button(cell,text,()=>pick.click());
         const view=el(cell,'div');
         function refresh(){
@@ -566,7 +604,7 @@
         await checkCurrent();
         if(valid&&!valid())throw Error('changed');
         record=await store.write(C.addNote(record,n),record,active);
-        if(active())review();
+        if(active()){review();notice.textContent=t('Nota guardada en este navegador','Note saved in this browser')+(n.files?.audio?t(' · con nota de voz',' · with voice note'):'');}
       },
       async saveBands(slot,ids,e){
         await app.persistence.requireSaved(e);
@@ -607,10 +645,10 @@
       if(await store.has(key) && node.isConnected && key===identity())draw();
     }catch{ /* Survey entry remains available under Analyze. */ }
   }
-  function products(roomId,returnToBoard){
+  function products(roomId,returnToBoard,view){
     const existing=document.getElementById('siteVisitDialog');
     if(existing)existing.dispatchEvent(new CustomEvent('rubik-products',{detail:roomId}));
-    else return open('products',roomId,returnToBoard);
+    else return open('products',roomId,returnToBoard,view);
   }
   window.RubikSiteVisit={open,label,whenRecorded,products};
 })();

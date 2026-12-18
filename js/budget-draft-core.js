@@ -36,7 +36,20 @@
   }
   const standing=['existing','new'].map(s=>q.wallsByStatus[s]).filter(w=>w&&w.count>0);
   const paint=standing.length?sum(standing,'wallSurfaceNetArea'):null;const pq=paint&&quantity(paint,'m2',{scope:'walls',statuses:['existing','new'],field:'wallSurfaceNetArea'});if(pq)out.push({key:'paint',tariffKey:'paint',chapter:'walls',description:labels.paint,quantity:pq,waste:0});
-  const nw=q.wallsByStatus.new;if(nw?.count){const v=quantity(nw.faceNetArea,'m2',{scope:'walls',statuses:['new'],field:'faceNetArea'});if(v)out.push({key:'partition-new',tariffKey:'partition-new',chapter:'partitions',description:labels.newWalls,quantity:v,waste:3});}
+  const layersModule=typeof module==='object'&&module.exports?require('./mod-inspector.js'):globalThis.RubikModInspector;
+  const rated=layersModule?.pricedLayers?.(project)||[];
+  let replaced=0;
+  for(const {wall,layers} of rated){
+   if(wall.status==='new')replaced+=Q.wall(project,wall.id).quantities.faceNetAreaM2||0;
+   layers.forEach((v,i)=>{
+    if(!(v.volumeM3>0))return;
+    const key='layer:'+wall.id+':'+i+':'+encodeURIComponent(v.name.toWellFormed());
+    out.push({key,chapter:'partitions',description:v.name+' · '+v.mm+' mm · '+wall.id,
+     quantity:B.quantityFrom7A({value:v.volumeM3,unit:'m3',status:'estimated',complete:true,ref:{scope:'wallLayer',wallId:wall.id,index:i}}),
+     waste:0,layer:true,rate:v.eurM3});
+   });
+  }
+  const nw=q.wallsByStatus.new;if(nw?.count){const v=quantity({...nw.faceNetArea,value:Math.max(0,nw.faceNetArea.value-replaced)},'m2',{scope:'walls',statuses:['new'],field:'faceNetArea'});if(v)out.push({key:'partition-new',tariffKey:'partition-new',chapter:'partitions',description:labels.newWalls,quantity:v,waste:3});}
   const dw=q.wallsByStatus.demolished;if(dw?.count){const v=quantity(dw.faceGrossArea,'m2',{scope:'walls',statuses:['demolished'],field:'faceGrossArea'});if(v)out.push({key:'demolition',tariffKey:'demolition',chapter:'partitions',description:labels.demolition,quantity:v,waste:0});}
   for(const [kind,label] of [['door',labels.door],['sliding-door',labels.slidingDoor],['window',labels.window]]){const n=q.openings.byKind[kind];if(n>0)out.push({key:`opening:${kind}`,tariffKey:`opening:${kind}`,chapter:'carpentry',description:label,quantity:B.quantityFrom7A({value:n,unit:'unit',status:'measured',complete:true,ref:{scope:'openings',kind}}),waste:0});}
   return out;
@@ -73,7 +86,13 @@
    const unitConflict=!!before&&before.unitPrice!==null&&before.quantity?.unit!==raw.quantity.unit;
    const l=unitConflict?{...raw,quantity:{value:null,unit:before.quantity.unit,status:'unavailable',complete:false,source:{type:'manual',label:conflictLabel(before.quantity.unit,raw.quantity.unit)}}}:raw;
    if(unitConflict)unitConflicts.push({key:l.key,from:before.quantity.unit,to:raw.quantity.unit,unitPrice:before.unitPrice,priceSource:JSON.parse(JSON.stringify(before.priceSource))});
-   if(before&&before.unitPrice!==null){price={unitPrice:before.unitPrice,priceSource:before.priceSource};
+   if(l.layer&&(before?.unitPrice==null||before.priceSource?.label==='RUBIK · €/m³')){
+    if(l.rate!==undefined)price={unitPrice:l.rate,priceSource:{type:'manual',label:'RUBIK · €/m³',asOf:null}};
+    if(before?.review?.status==='reviewed'){
+     if(before.unitPrice===l.rate&&sameQuantity(before.quantity,l.quantity))review=before.review;
+     else changed.push(l.key);
+    }
+   }else if(before&&before.unitPrice!==null){price={unitPrice:before.unitPrice,priceSource:before.priceSource};
     // A review holds only for the quantity (and unit) it was made on.
     if(before.review?.status==='reviewed'&&!unitConflict&&sameQuantity(before.quantity,l.quantity))review=before.review;else if(before.review?.status==='reviewed')changed.push(l.key);}
    else if(l.tariffKey&&tariff[l.tariffKey]&&Number.isFinite(tariff[l.tariffKey].unitPrice))price={unitPrice:tariff[l.tariffKey].unitPrice,priceSource:{type:'manual',label:labels.tariff,asOf:tariff[l.tariffKey].asOf||null}};

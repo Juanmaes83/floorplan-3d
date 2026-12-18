@@ -136,3 +136,24 @@
 #professionalWorkspace.perla-pres .pres-thumb{margin:4px 0 2px;display:grid;gap:4px}
 #professionalWorkspace.perla-pres .pres-thumb svg{width:100%;height:120px;background:#f6f4ef;border-radius:8px;border:1px solid var(--pres-line)}
 #professionalWorkspace.perla-pres .pres-thumb figcaption{font-size:12px;color:var(--ink-muted,#5c544a)}
+/* Auditoría 14/12 · corte 7.4b · revisión de las partidas que llegan del expediente del parte. */
+#budgetDialog .budget-exp-review{display:grid;gap:8px;margin:12px 0;padding:12px 14px;border-radius:10px}
+#budgetDialog .budget-exp-review h3{margin:0;font-size:17px}
+#budgetDialog .budget-exp-review label{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+#budgetDialog .budget-exp-review select{min-height:44px;font-size:16px}
+#budgetDialog .budget-exp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#budgetDialog .budget-exp-line{display:grid;gap:2px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #e2dcd0}
+#budgetDialog .budget-exp-line input[type=checkbox]{width:22px;height:22px;flex:none;margin:1px 0 0}
+#budgetDialog .budget-exp-line label{min-height:44px;align-items:center;cursor:pointer}
+#budgetDialog .budget-exp-line strong{overflow-wrap:anywhere}
+#budgetDialog .budget-exp-q{font-size:13px;font-weight:600}
+#budgetDialog .budget-exp-tag{font-size:12px;font-weight:650}
+#budgetDialog .budget-exp-line[data-state=new] .budget-exp-tag{color:#1e6b3a}
+#budgetDialog .budget-exp-line[data-state=updated] .budget-exp-tag{color:#7a4a00}
+#budgetDialog .budget-exp-line[data-state=out]{background:#f4f5f5}#budgetDialog .budget-exp-line[data-state=out] .budget-exp-tag{color:#7a1c1c}
+#budgetDialog .budget-exp-line[data-state=kept] .budget-exp-tag{color:#5b6466}
+#budgetDialog .budget-exp-sum{margin:0;font-weight:650}
+#budgetDialog .budget-exp-review .tour-video-actions .btn{min-height:44px}
+/* Corte 7.4b · la fuente de la cantidad (etiqueta larga) hace salto de línea y no ensancha la fila en móvil. */
+#budgetDialog .budget-table .budget-source{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:700px){#budgetDialog .budget-table tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#budgetDialog .budget-table td{min-width:0}#budgetDialog .budget-table .budget-input{max-width:100%}}

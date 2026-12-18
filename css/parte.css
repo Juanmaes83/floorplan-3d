@@ -1,0 +1,144 @@
+/* Auditoría UI-UX 14/12/2026 · corte 7.1 · Parte móvil de la primera visita. Móvil primero, una mano, botones de 44 px o más,
+   una sola acción principal en vino #783B4B por pantalla. Usa la base visual de la visita de obra (.sv). */
+.parte-dialog{width:min(760px,calc(100vw - 16px));max-height:calc(100dvh - 16px);padding:0;display:flex;flex-direction:column;overflow:hidden}
+.parte-dialog[open]{display:flex}
+.parte-dialog .parte-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 6px}
+.parte-dialog .parte-head h2{margin:0;font-size:20px}
+.parte-dialog .parte-head h2:focus{outline:0}
+.parte-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px 12px 8px;border-bottom:1px solid var(--line,#d5dadb)}
+.sv .parte-step{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:4px 2px;border:0;border-radius:9px;background:none;font-size:11px;line-height:1.15;text-align:center;color:var(--ink-muted)}
+.parte-step-n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:700;font-size:12px;border:2px solid currentColor}
+.sv .parte-step[data-state=done]{color:#1e6b3a}
+.sv .parte-step[data-state=done] .parte-step-n{background:#1e6b3a;border-color:#1e6b3a;color:#fff}
+.sv .parte-step[data-state=todo]{color:#a3392d}
+.sv .parte-step[aria-current=step]{background:#f4e8ec;color:#783B4B;font-weight:650}
+.sv .parte-step[aria-current=step] .parte-step-n{border-color:#783B4B}
+.parte-dialog>*{flex-shrink:0}
+.parte-dialog>rubik-assistant-access{margin:6px 16px 8px auto}
+.sv .parte-body{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px;display:grid;gap:12px;align-content:start}
+/* El pie es un <footer>: la regla global footer{height:24px} (index.html) lo recortaba a 25 px en móvil. */
+.parte-dialog .parte-foot{height:auto;min-height:0;white-space:normal;overflow:visible}
+.parte-dialog>rubik-assistant-access{position:static}
+.parte-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--line,#d5dadb)}
+/* Las filas del cuerpo no encogen: con .sv-field{min-height:0} y un cuerpo de alto fijo, los campos de un formulario
+   largo se montaban unos sobre otros en móvil. Se desplaza el cuerpo, no se aplastan los campos. */
+.sv .parte-body{grid-auto-rows:max-content}
+/* La cabecera de la vista previa es un <header>: la regla global móvil header{height:58px;flex-wrap:nowrap;overflow-x:auto}
+   la cortaba por la derecha. */
+.parte-preview .parte-doc-head{display:block;height:auto;max-width:none;padding:0;overflow:visible;white-space:normal}
+.parte-saved{margin:0;padding:0 16px 10px;font-size:12px;color:var(--ink-muted)}
+.parte-saved:empty{display:none}
+.parte-lead{margin:0;color:var(--ink-muted);font-size:14px}
+.parte-field{display:grid;gap:4px}
+.parte-field select,.parte-field input,.parte-field textarea{width:100%;box-sizing:border-box;min-height:44px;font-size:16px}
+.parte-capture-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sv .parte-big{min-height:64px;font-weight:650}
+.sv .parte-roll{grid-column:1/-1;min-height:44px;background:none;border-style:dashed}
+.parte-capture{display:grid;gap:10px;padding:12px;border:1px solid var(--line-strong,#aeb8ba);border-radius:12px;background:var(--surface-panel,#fff)}
+.parte-live,.parte-review{width:100%;max-height:52dvh;object-fit:contain;background:#111;border-radius:8px}
+.parte-capture-state{margin:0;font-weight:600;color:var(--ink)}
+.parte-capture-state[data-error]{color:#7a1c1c}
+.parte-light{margin:0;font-size:14px;font-weight:600}
+.parte-light[data-light=dark]{color:#7a1c1c}.parte-light[data-light=dim]{color:#8a5a00}.parte-light[data-light=ok]{color:#1e6b3a}
+.parte-counter{margin:0;font-variant-numeric:tabular-nums;font-weight:650}
+.parte-counter[data-usable=false]{color:#8a5a00}.parte-counter[data-usable=true]{color:#1e6b3a}
+.parte-capture-actions{display:flex;flex-wrap:wrap;gap:8px}
+.parte-verdict{margin:0;padding:8px 10px;border-radius:9px;font-weight:600}
+.parte-verdict[data-ok=true]{background:#e8f3ec;color:#1e4d2e}.parte-verdict[data-ok=false]{background:#fdecea;color:#7a1c1c}
+.parte-evidences{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.parte-evidence{display:grid;gap:4px;padding:6px;border:1px solid var(--line,#d5dadb);border-radius:10px;background:#fff}
+.parte-evidence img,.parte-evidence video{width:100%;height:110px;object-fit:cover;border-radius:6px;background:#111}
+.parte-evidence audio{width:100%}
+.parte-evidence-meta{font-size:12px;color:var(--ink-muted)}
+.parte-empty{color:var(--ink-muted);font-size:14px}
+.parte-status{margin:0;font-size:14px}.parte-status[data-error="1"]{color:#7a1c1c;font-weight:600}
+.parte-multi{display:grid;gap:6px;border:1px solid var(--line,#d5dadb);border-radius:10px;padding:8px 12px}
+.parte-multi .sv-check{display:flex;align-items:center;gap:8px;min-height:40px}
+.parte-form-title,.parte-check-title{margin:0;font-size:18px}
+.parte-preview{border:1px solid var(--line,#d5dadb);border-radius:12px;padding:14px;background:#f7f8f8}
+.parte-doc-kind{margin:0;color:#783B4B;font-weight:650;font-size:13px}
+.parte-preview h1{margin:4px 0 10px;font-size:22px;line-height:1.2}
+.parte-doc-data{display:grid;grid-template-columns:minmax(110px,32%) 1fr;gap:4px 12px;margin:0}
+.parte-doc-data dt{font-weight:600;color:var(--ink-muted)}.parte-doc-data dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.parte-doc-evidence h2{font-size:16px;margin:14px 0 8px}
+.parte-doc-evidence figure{margin:0 0 10px}
+.parte-doc-evidence img,.parte-doc-evidence video,.parte-doc-evidence audio{width:100%;max-height:40dvh;object-fit:contain;border-radius:6px}
+.parte-doc-foot{font-size:12px;color:var(--ink-muted)}
+.parte-checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.parte-check{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;border-radius:10px;border:1px solid}
+.parte-check[data-done=true]{border-color:#b8dcc4;background:#f0f8f3;color:#1e4d2e}
+.parte-check[data-done=false]{border-color:#efc2bc;background:#fdf1ef;color:#7a1c1c}
+.parte-check-icon{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-weight:800;color:#fff}
+.parte-check[data-done=true] .parte-check-icon{background:#1e6b3a}.parte-check[data-done=false] .parte-check-icon{background:#a3392d}
+.parte-check-text{flex:1}
+.sv .parte-fix{min-height:40px}
+.parte-result{margin:0;font-weight:600}.parte-result:empty{display:none}
+@media (max-width:560px){
+ .parte-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}
+ .parte-step-label{font-size:10px}
+ .parte-doc-data{grid-template-columns:1fr}
+ .parte-foot{position:sticky;bottom:0;background:var(--surface-sunken,#f3f5f5)}
+ .parte-foot button{flex:1 1 auto}
+}
+
+/* Corte 7.2 · Expediente: «le toca a», semáforo (color + icono + texto), cadena de pasos, validación y línea de tiempo. */
+.sv .parte-exp-open{justify-self:start;min-height:44px;border:1px solid #783B4B;color:#783B4B;background:#fff;font-weight:600}
+.exp-turn{margin:0;padding:10px 12px;border-radius:10px;font-weight:650;background:#fff4e5;color:#6b3f00;border:1px solid #f3d9ae}
+.exp-turn[data-state=todo]{background:#fdf1ef;color:#7a1c1c;border-color:#efc2bc}
+.exp-turn[data-state=done]{background:#f0f8f3;color:#1e4d2e;border-color:#b8dcc4}
+.exp-sem{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0;font-size:14px}
+.exp-k[data-sem=ok]{color:#1e6b3a}.exp-k[data-sem=pend]{color:#8a5a00}.exp-k[data-sem=req]{color:#a3392d}
+.exp-k i{font-style:normal;font-weight:800}
+.exp-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.exp-step{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--line,#d5dadb);border-left-width:4px;border-radius:10px;background:#fff}
+.exp-step[data-sem=ok]{border-left-color:#1e6b3a}.exp-step[data-sem=pend]{border-left-color:#c27c00}.exp-step[data-sem=req]{border-left-color:#a3392d}
+.exp-step[data-turn=true]{box-shadow:0 0 0 2px #f4e8ec}
+.exp-step-top{display:flex;gap:10px;align-items:flex-start}
+.exp-icon{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;font-weight:800;color:#fff}
+.exp-step[data-sem=ok] .exp-icon{background:#1e6b3a}.exp-step[data-sem=pend] .exp-icon{background:#8a5a00}.exp-step[data-sem=req] .exp-icon{background:#a3392d}
+.exp-step-text{display:grid;gap:2px;min-width:0}.exp-step-text small{color:var(--ink-muted);overflow-wrap:anywhere}
+.exp-step-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
+.exp-step-row label{display:grid;gap:3px;font-size:12px;color:var(--ink-muted)}
+.exp-step-row input{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line-strong,#aeb8ba);border-radius:9px;box-sizing:border-box}
+.exp-by{flex:1 1 160px}.exp-by input{width:100%}
+.sv .exp-step-row button,.sv .exp-val-row button,.sv .exp-foot button,.sv .exp-import{min-height:44px}
+.exp-validate,.exp-timeline{display:grid;gap:8px;padding:12px;border:1px solid var(--line,#d5dadb);border-radius:12px;background:#f7f8f8}
+.exp-validate h3,.exp-timeline h3{margin:0;font-size:17px}
+.exp-val-state{margin:0;font-weight:600}
+.exp-val-state[data-state=conforme]{color:#1e4d2e}.exp-val-state[data-state=changes],.exp-val-state[data-state=stale]{color:#7a4a00}
+.exp-val-row{display:flex;flex-wrap:wrap;gap:8px}
+.exp-timeline ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.exp-tl{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:8px;font-size:14px}
+.exp-tl-date{font-variant-numeric:tabular-nums;color:var(--ink-muted)}
+.exp-tl[data-sem=ok]{color:#1e4d2e}
+.exp-import{justify-self:start;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;border:1px solid var(--line,#d5dadb);border-radius:9px;padding:0 12px;background:#fff}
+.exp-import:focus-within{outline:3px solid #783B4B;outline-offset:2px}
+.exp-why{flex-basis:100%;color:var(--ink-muted)}
+.exp-status[data-error="1"]{color:#7a1c1c;font-weight:600}
+/* Cortes 7.3 y 7.4 · propuesta desde el parte y presupuesto con origen. Botones neutros: la única acción vino es la del paso al que le toca. */
+.exp-props,.exp-budget{display:grid;gap:8px;padding:12px;border:1px solid var(--line,#d5dadb);border-radius:12px;background:#fff}
+.exp-props h3,.exp-budget h3{margin:0;font-size:17px}
+.exp-prop-count,.exp-budget-sum{margin:0;font-weight:600;font-size:14px}
+.exp-budget-sum[data-ready=true]{color:#1e4d2e}.exp-budget-sum[data-ready=false]{color:#7a4a00}
+.exp-prop-by{max-width:360px}
+.exp-prop-list,.exp-budget-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.exp-prop{display:grid;gap:4px;padding:10px 12px;border:1px solid var(--line,#d5dadb);border-left-width:4px;border-left-color:#aeb8ba;border-radius:10px;background:#fff}
+.exp-prop[data-decision=accepted]{border-left-color:#1e6b3a;background:#f6fbf8}
+.exp-prop[data-decision=discarded]{border-left-color:#8d9597;background:#f4f5f5}
+.exp-prop[data-decision=discarded] .exp-prop-text{text-decoration:line-through;color:var(--ink-muted)}
+.exp-prop-kind{display:flex;justify-content:space-between;gap:8px;margin:0;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-muted)}
+.exp-prop[data-decision=accepted] .exp-prop-dec{color:#1e6b3a}
+.exp-prop-text{overflow-wrap:anywhere}
+.exp-prop-origin{color:var(--ink-muted);overflow-wrap:anywhere}
+.exp-measure{margin:0;font-size:14px;font-weight:600}
+.exp-measure[data-status=measured]{color:#1e4d2e}.exp-measure[data-status=pending]{color:#7a4a00}
+.exp-prop-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:4px}
+.sv .exp-prop-row button{min-height:44px}
+.sv .exp-prop-row button[aria-pressed=true].exp-accept{border-color:#1e6b3a;color:#1e4d2e;background:#eaf5ee;font-weight:650}
+.sv .exp-prop-row button[aria-pressed=true].exp-discard{border-color:#8d9597;background:#eceeee}
+.exp-mval{display:grid;gap:3px;font-size:12px;color:var(--ink-muted);flex:0 1 150px}
+.exp-mval input{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line-strong,#aeb8ba);border-radius:9px;box-sizing:border-box;width:100%}
+.exp-bl{display:grid;gap:2px;padding:8px 10px;border-radius:9px;background:#f7f8f8}
+.exp-bl-m{font-size:14px;font-weight:600}.exp-bl[data-status=measured] .exp-bl-m{color:#1e4d2e}.exp-bl[data-status=pending] .exp-bl-m{color:#7a4a00}
+.exp-bl small{color:var(--ink-muted);overflow-wrap:anywhere}
+.sv .exp-to-budget{justify-self:start;min-height:44px;border:1px solid #783B4B;color:#783B4B;background:#fff;font-weight:600}

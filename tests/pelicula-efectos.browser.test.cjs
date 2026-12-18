@@ -27,7 +27,9 @@ test(`Home y Entregar · ${vp.tag} · ${lang}`,{timeout:180000},async t=>{
  const names=lang==='en'?['Piece by piece','Open model','From the landscape']:['Pieza a pieza','Maqueta abierta','Desde el paisaje'];
  for(const [i,id] of ['pieza-a-pieza','maqueta-abierta','desde-el-paisaje'].entries())assert.equal((await page.locator('#peliculaDlgTab-'+id).textContent()).trim(),names[i]);
  await page.locator('#peliculaDlgTab-desde-el-paisaje').click();
- assert.equal(await page.evaluate(()=>{const c=document.querySelector('#peliculaEfectosCard');return c?.previousElementSibling?.dataset.module;}),'presentation','Entregar: junto a P1');
+ // Corte 4 (auditoría 14/12): Entregar se ordena por tareas. Las películas van en «Presentar la propuesta» (con P1), tras el Despiece (P9).
+ assert.deepEqual(await page.evaluate(()=>{const c=document.querySelector('#peliculaEfectosCard'),g=c?.closest('[data-group]');
+  return [g?.dataset.group,!!g?.querySelector('[data-module=presentation]'),c?.previousElementSibling?.dataset.module];}),['experience',true,'bpdp-despiece'],'Entregar: con P1 en «Presentar la propuesta», tras P9');
  assert.equal(await page.locator('#peliculaReq [data-req="site"]').getAttribute('class'),'missing');
  {const falta=await page.locator('#peliculaReq [data-req="site"]').innerText();// qué falta, con palabras (no «parcel», «terrain.session»…)
   assert.match(falta,lang==='en'?/Missing: the parcel/:/Falta: la parcela/,falta);assert.doesNotMatch(falta,lang==='en'?/\.session|buildingPlacement|northOffsetDeg/:/\b(parcel|terrain|orthophoto)\b|\.session|buildingPlacement|northOffsetDeg/,falta);}assert.equal(await page.locator('#peliculaConfirm').isDisabled(),true,'sin emplazamiento no se prepara');

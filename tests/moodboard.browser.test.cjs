@@ -419,7 +419,10 @@ test('B8 · P7 shares one frozen option and records both offline replies '+viewp
  wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
  wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
  wav.write('data',36);wav.writeUInt32LE(8,40);
+ // Auditoría 14/12 · corte 6: el campo de audio se presenta en el idioma de RUBIK, no con el texto nativo del navegador.
+ await client.getByText('Ningún audio elegido',{exact:true}).waitFor();assert.ok(await client.getByRole('button',{name:'Elegir audio'}).isVisible());
  await client.getByLabel('Adjuntar audio opcional (1 MB)').setInputFiles({name:'voz-qa.wav',mimeType:'audio/wav',buffer:wav});
+ await client.getByText('voz-qa.wav · 1 KB',{exact:true}).waitFor();assert.ok(await client.getByRole('button',{name:'Quitar audio'}).isVisible());
  const change=await downloadResponse('Pedir cambios');
  assert.equal(JSON.parse(change).kind,'change');assert.ok(JSON.parse(change).audio.base64);
  if(SHOTS){await fs.mkdir(SHOTS,{recursive:true});await client.screenshot({path:path.join(SHOTS,'b8-cliente-'+viewport.width+'.png')});}
