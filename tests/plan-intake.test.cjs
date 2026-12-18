@@ -97,3 +97,19 @@ test('raster bands: thick dark strokes become walls, thin strokes crossing a gap
 test('DWG versions are named in the guidance',()=>{
  assert.equal(I.dwgVersion(fx('plan.dwg')),'2018 o posterior');assert.equal(I.dwgVersion(new TextEncoder().encode('AC1015xx')),'2000–2002');assert.equal(I.dwgVersion(new TextEncoder().encode('ZZZZZZ')),null);
 });
+
+test('IFC elevation selection separates close levels and preserves window sills',()=>{
+ const model=json('vivienda-ifc-extract.json');
+ for(const k of ['walls','spaces','openings']){
+  model[k].push(...model[k].map(e=>({...e,minH:e.minH+2500,maxH:e.maxH+2500})));
+ }
+ const levels=I.ifcLevels(model);
+ assert.equal(levels.length,2);
+ for(const l of levels){
+  const {project,report}=I.ifcToProject(model,{levelKey:l.key});
+  C.validate(project);assert.equal(report.baseMm,l.base);assert.equal(project.walls.length,5);
+  assert.equal(project.rooms.length,2);assert.equal(project.openings.length,3);
+  assert.equal(project.openings.find(o=>o.kind==='window').sillHeightMm,900);
+ }
+ assert.throws(()=>I.ifcToProject(model,{levelKey:100}),/desconocida/);
+});

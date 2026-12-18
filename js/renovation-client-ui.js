@@ -82,6 +82,47 @@
    finally{for(const node of form.querySelectorAll('button'))node.disabled=false;}
   });
  }
+ async function boardFrame(saved){
+  if(!idOk(saved?.id)||!revOk(saved.revision)||!['A','B','C'].includes(saved.slot)||!(saved.board instanceof ArrayBuffer))throw Error('invalid');
+  const bitmap=await createImageBitmap(new Blob([saved.board],{type:'image/png'}));
+  try{
+   const c=document.createElement('canvas');c.width=1600;c.height=1200;
+   const g=c.getContext('2d'),k=Math.min(1560/bitmap.width,1100/bitmap.height);
+   g.fillStyle='white';g.fillRect(0,0,c.width,c.height);
+   g.fillStyle='#783B4B';g.fillRect(0,0,c.width,70);
+   g.fillStyle='white';g.font='600 30px sans-serif';
+   g.fillText(t('Opción ','Option ')+saved.slot+'  ·  '+saved.revision.slice(0,8),36,46);
+   g.drawImage(bitmap,(1600-bitmap.width*k)/2,85+(1100-bitmap.height*k)/2,bitmap.width*k,bitmap.height*k);
+   return c;
+  }finally{bitmap.close()}
+ }
+ async function boardExport(frames,current){
+  if(frames.length===1){
+   const jpeg=await new Promise(resolve=>frames[0].toBlob(resolve,'image/jpeg',.95));
+   return window.FloorPlanPdfMeasurementExport.fromJpegs([{jpeg:new Uint8Array(await jpeg.arrayBuffer()),pixels:[1600,1200],size:[800,600]}]);
+  }
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=960;
+  const g=canvas.getContext('2d'),stream=canvas.captureStream(12),chunks=[];
+  let recorder;
+  try{
+   recorder=new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:4000000});
+   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   let failed=false;
+   const done=new Promise(resolve=>{recorder.onstop=resolve;recorder.onerror=()=>{failed=true;resolve()}});
+   recorder.start();
+   for(const frame of frames)for(let i=0;i<24;i++){
+    if(!current()||failed)throw Error('changed');
+    g.drawImage(frame,0,0,1280,960);
+    await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   recorder.stop();await done;
+   if(failed||!chunks.length)throw Error('recording');
+   return new Blob(chunks,{type:'video/webm'});
+  }finally{
+   if(recorder?.state==='recording')recorder.stop();
+   stream.getTracks().forEach(track=>track.stop());
+  }
+ }
  async function build(saved){
   if(!idOk(saved?.id)||!revOk(saved.revision)||!['A','B','C'].includes(saved.slot)||!(saved.board instanceof ArrayBuffer))throw Error('invalid');
   const src=await dataUrl(new Blob([saved.board],{type:'image/png'}));
@@ -157,6 +198,56 @@
     status.textContent=t('Archivo descargado.','File downloaded.');
    }catch{status.textContent=t('No se pudo preparar la revisión seleccionada.','The selected revision could not be prepared.');}
   });
+  const pdf=button(dialog,t('Descargar tablero PDF','Download board PDF'),()=>prepare(false));
+  const movie=button(dialog,t('Película 3D de la revisión (WebM)','Revision 3D film (WebM)'),async()=>{
+   const id=pick.value,row=rows.find(r=>r.id===id);
+   if(!row||busy)return;
+   const valid=()=>active()&&pick.value===id;
+   busy=true;refresh();status.textContent=t('Preparando escena…','Preparing scene…');
+   try{
+    const saved=await store.get(id);
+    if(!valid()||saved?.id!==id||saved.entryId!==row.entryId||saved.revision!==row.revision||saved.slot!==row.slot)throw Error();
+    if(saved.view?.roomId){status.textContent=t('Selecciona una revisión de vista general.','Select an overview revision.');return}
+    const result=await window.RubikRevisionMovie(saved,valid,n=>{status.textContent=t('Grabando vista orbital','Recording orbit')+' · '+n+'%'});
+    if(!result||!valid())throw Error();
+    download(result.blob,'rubik-3d-'+row.slot+'-'+row.revision.slice(0,8)+'.webm');
+    status.textContent=result.proxies||result.missing?t('Descargada con modelos simplificados o colores de respaldo.','Downloaded with simplified models or fallback colours.'):t('Película descargada.','Film downloaded.');
+   }catch{status.textContent=t('Grabación interrumpida. Revisa la selección y WebGL.','Recording interrupted. Check selection and WebGL.')}
+   finally{busy=false;refresh()}
+  });
+  const other=el(el(dialog,'label',t('Comparar con','Compare with')),'select');
+  other.setAttribute('aria-label',t('Comparar con','Compare with'));
+  el(other,'option',t('Otra revisión','Another revision')).value='';
+  const video=button(dialog,t('Descargar vídeo de tableros (WebM)','Download board video (WebM)'),()=>prepare(true));
+  const supported=!!window.MediaRecorder?.isTypeSupported?.('video/webm')&&!!HTMLCanvasElement.prototype.captureStream;
+  if(!supported)el(dialog,'p',t('Este navegador no permite grabar WebM.','WebM recording unavailable in this browser.'));
+  let busy=false;
+  function refresh(){
+   pdf.disabled=busy||!pick.value;
+   movie.disabled=pdf.disabled||!supported;
+   video.disabled=pdf.disabled||!supported||!other.value||other.value===pick.value;
+  }
+  other.onchange=refresh;pick.addEventListener('change',refresh);refresh();
+  async function prepare(pair){
+   if(busy)return;
+   const ids=pair?[pick.value,other.value]:[pick.value];
+   if(new Set(ids).size!==ids.length||ids.some(id=>!id))return;
+   const valid=()=>active()&&ids[0]===pick.value&&(!pair||ids[1]===other.value);
+   busy=true;refresh();status.textContent=t('Preparando archivo…','Preparing file…');
+   try{
+    const frames=[],tags=[];
+    for(const id of ids){
+     const row=rows.find(r=>r.id===id),saved=await store.get(id);
+     if(!valid()||!row||saved?.id!==id||saved.entryId!==row.entryId||saved.revision!==row.revision||saved.slot!==row.slot)throw Error('changed');
+     frames.push(await boardFrame(saved));tags.push(saved.slot+'-'+saved.revision.slice(0,8));
+    }
+    const blob=await boardExport(frames,valid);
+    if(!valid())throw Error('changed');
+    download(blob,'rubik-'+tags.join('-')+(pair?'.webm':'.pdf'));
+    status.textContent=t('Archivo descargado.','File downloaded.');
+   }catch{status.textContent=t('No se pudo exportar. Revisa la selección.','Export failed. Check the selection.')}
+   finally{busy=false;refresh()}
+  }
   save.disabled=true;save.classList.add('perla-wine-primary');
   async function showResponses(){
    const selected=pick.value,row=rows.find(item=>item.id===selected);
@@ -187,7 +278,7 @@
     const response=parseReceipt(await attachment.text()),row=rows.find(item=>item.id===response.capture);
     if(!active()||!row)throw Error('changed');
     const added=await store.recordResponse(row.entryId,row.id,response,active);
-    pick.value=row.id;save.disabled=false;await showResponses();
+    pick.value=row.id;refresh();save.disabled=false;await showResponses();
     status.textContent=added?t('Respuesta registrada en la revisión recibida.','Response recorded on the returned revision.'):t('Esta respuesta ya está registrada.','This response has already been recorded.');
    }catch{status.textContent=t('La respuesta no corresponde a una revisión disponible de este proyecto o el archivo no es válido.','The response does not match an available revision of this project or the file is invalid.');}
    finally{file.value='';file.disabled=false;syncFile();}
@@ -197,7 +288,8 @@
    rows=(await Promise.all((family?.alternatives||[]).map(async item=>(await store.list(item.id)).map(row=>({...row,entryId:item.id,slot:item.slot}))))).flat();
    if(!dialog.open)return;
    for(const row of rows)el(pick,'option',row.slot+' · '+new Date(row.at).toLocaleString()+' · '+row.revision.slice(0,8)).value=row.id;
-   if(rows.some(row=>row.id===preferredId)){pick.value=preferredId;save.disabled=false;await showResponses();}
+   for(const opt of [...pick.options].slice(1))other.add(opt.cloneNode(true));
+   if(rows.some(row=>row.id===preferredId)){pick.value=preferredId;refresh();save.disabled=false;await showResponses();}
    if(!rows.length){
     status.textContent=t('Guarda una revisión de una opción en Material board.','Save an option revision in Material board.');
     pick.disabled=file.disabled=true;syncFile();

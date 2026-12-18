@@ -114,7 +114,14 @@
   };
   const {removed}=await I.collect({live,storage:originalStorage});const gone=new Set(removed);for(const [key,value]of urls)if(gone.has(key)){URL.revokeObjectURL(value.url);urls.delete(key);}}catch(e){report(Error('El proyecto se guardó; no se pudo limpiar el almacenamiento de imágenes. '+e.message));}}
  function cancel(){clearAssist();mode='navigate';points=[];drawPoints();navStatus();}
- async function start(next){try{if(is3D())await setView('2d');editing=null;ui.sel=null;setTool('select');mode=next;points=[];closeDrawers();status({wall:'Muro: toca dos extremos. Ajuste opcional a 45°/90°.',room:'Estancia: toca sus vértices y luego pulsa «Cerrar estancia».',calibrate:'Calibrar: toca dos puntos de una cota conocida.',verify:'Verificar: toca dos puntos de una segunda cota independiente.',door:'Puerta: toca un muro. Ancho inicial 800 mm.',window:'Ventana: toca un muro. Ancho inicial 800 mm.',edit:'Editar: toca un muro, hueco o estancia. Usa el panel para modificar o eliminar.'}[next]||'Navegar');drawPoints();}catch(e){report(e);}}
+ async function start(next){try{if(is3D())await setView('2d');editing=null;ui.sel=null;setTool('select');mode=next;points=[];
+  if(next==='wall'){
+   chain=[];lastPointer=null;
+   const length=$('#modLength'),angle=$('#modAngle');
+   if(length)length.value='';
+   if(angle)angle.value='0';
+  }
+  closeDrawers();status({wall:'Muro: toca dos extremos. Ajuste opcional a 45°/90°.',room:'Estancia: toca sus vértices y luego pulsa «Cerrar estancia».',calibrate:'Calibrar: toca dos puntos de una cota conocida.',verify:'Verificar: toca dos puntos de una segunda cota independiente.',door:'Puerta: toca un muro. Ancho inicial 800 mm.',window:'Ventana: toca un muro. Ancho inicial 800 mm.',edit:'Editar: toca un muro, hueco o estancia. Usa el panel para modificar o eliminar.'}[next]||'Navegar');drawPoints();}catch(e){report(e);}}
  function drawPoints(){drawAssist();const g=$('#gTrace');g.replaceChildren();for(const p of points){const world=['calibrate','verify'].includes(mode)&&image()?T.imageToWorld(image(),p):p,node=document.createElementNS(svg.namespaceURI,'circle');node.setAttribute('cx',world.x);node.setAttribute('cy',world.y);node.setAttribute('r',8/view.s);node.setAttribute('fill','#b5653a');g.append(node);}if(points.length>1&&['wall','room'].includes(mode)){const n=document.createElementNS(svg.namespaceURI,'polyline');n.setAttribute('points',points.map(p=>`${p.x},${p.y}`).join(' '));n.setAttribute('fill','none');n.setAttribute('stroke','#b5653a');n.setAttribute('stroke-width',2/view.s);g.append(n);}}
  async function drawImages(){const g=$('#gSource');g.replaceChildren();for(const im of project.sourceImages||[]){if(!im.placement||im.visible===false)continue;if(im.storage.kind!=='local-browser'){status('La imagen referenciada no está en este navegador. Importa el ZIP para recuperarla.');continue;}const key=im.storage.ref||im.id;
    if(!urls.has(key)){if(im.storage.kind!=='local-browser'||loading.has(key))continue;loading.add(key);const current=project.id;try{const blob=await I.get(key);if(!blob){status('Imagen local no disponible. Importa su ZIP para recuperarla.');continue;}const bytes=new Uint8Array(await blob.arrayBuffer()),info=T.imageInfo(bytes,im.mediaType);if(info.widthPx!==im.widthPx||info.heightPx!==im.heightPx)throw Error('La imagen local no coincide con las dimensiones de su referencia.');await decode(bytes,info);if(current!==project.id)continue;urls.set(key,{url:URL.createObjectURL(new Blob([T.renderBytes(bytes,info)],{type:info.mediaType}))});queueMicrotask(()=>{drawImages();window.dispatchEvent(new Event('floorplan-images-ready'));});}catch(e){report(e);}finally{loading.delete(key);}continue;}
@@ -344,14 +351,18 @@
  function wallDraft(){
   if(mode!=='wall'||!points.length)return null;
   const values=Array.from(document.querySelectorAll('#wallPrecision input,#wallPrecision select'),n=>[n.id,n.type==='checkbox'?n.checked:n.value]);
-  return structuredClone({chain,points,values});
+  return structuredClone({chain,points,values,expanded:$('#modPrecisionToggle')?.getAttribute('aria-expanded')==='true'});
  }
  function resumeWall(draft){
   if(!draft||draft.chain.some(k=>!project.walls.some(w=>w.id===k.id)))return;
   setTool('select');mode='wall';({chain,points}=structuredClone(draft));
   window.FloorPlanBuildPalette?.showWallBanner();
   for(const [id,value] of draft.values){const n=document.getElementById(id);if(n)n[n.type==='checkbox'?'checked':'value']=value;}
+  const toggle=$('#modPrecisionToggle');
+  if(toggle&&typeof draft.expanded==='boolean'&&(toggle.getAttribute('aria-expanded')==='true')!==draft.expanded)toggle.click();
   drawPoints();
+  const length=$('#modLength');
+  if(length?.value)length.dispatchEvent(new Event('input',{bubbles:true}));
  }
  window.FloorPlanTraceUI={wallDraft,resumeWall,mode:()=>mode,openImage,addImage,adoptProject,exportZip,render,editPanel,cancel,cleanup,decode,importZip,viewChanged,start,imageReady(id){const im=project.sourceImages?.find(i=>i.id===id);return !!im&&urls.has(im.storage.ref||im.id);}};render();
 })();

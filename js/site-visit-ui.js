@@ -264,7 +264,7 @@
       readProductView=notesUI.products(id,view);
       if(returnToBoard)button(foot,t('Volver a Material board','Back to Material board'),()=>{
         const selected=readProductView?.();
-        dialog.addEventListener('close',()=>returnToBoard(selected?.roomId),{once:true});
+        dialog.addEventListener('close',()=>returnToBoard(selected?.roomId,selected),{once:true});
         leave();
       });
       button(foot,t('Revisar visita','Review visit'),()=>{
@@ -645,10 +645,10 @@
       if(await store.has(key) && node.isConnected && key===identity())draw();
     }catch{ /* Survey entry remains available under Analyze. */ }
   }
-  function products(roomId,returnToBoard){
+  function products(roomId,returnToBoard,view){
     const existing=document.getElementById('siteVisitDialog');
     if(existing)existing.dispatchEvent(new CustomEvent('rubik-products',{detail:roomId}));
-    else return open('products',roomId,returnToBoard);
+    else return open('products',roomId,returnToBoard,view);
   }
   window.RubikSiteVisit={open,label,whenRecorded,products};
 })();

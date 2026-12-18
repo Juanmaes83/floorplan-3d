@@ -2,9 +2,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{
  const b=await chromium.launch();
  try{
-  for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+  for(const [width,height] of require('./viewports.cjs')){
   const p=await b.newPage({locale:'es-ES',viewport:{width,height},hasTouch:width<1000,isMobile:width<1000});p.setDefaultTimeout(6000);p.on('pageerror',console.error);
-  await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');
+  await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');
   const fixture=await p.evaluate(()=>{
    const x=structuredClone(project);x.rooms=[];x.objects=[];x.openings=[];x.name='MOD ocho muros';
    x.walls=Array.from({length:8},(_,i)=>({id:'wal_mod_'+i,start:{x:0,y:i*1500},end:{x:i===7?4890:4000,y:i*1500},heightMm:3000,thicknessMm:120,status:'new',structure:'unknown',source:{method:'manual',review:'unreviewed'}}));
@@ -18,6 +18,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const total=await p.innerText('#quantitySummary');
   for(let i=0;i<5;i++)await rows.nth(i).locator('input').check();
   await p.check('#onlyWalls');assert.equal(await rows.count(),5);
+  const [exported]=await Promise.all([p.waitForEvent('download'),p.click('#quantityDownload')]);
+  const lines=require('node:fs').readFileSync(await exported.path(),'utf8').trim().split(/\r?\n/);
+  assert.equal(lines.length,6);
+  assert.deepEqual(lines.slice(1).map(l=>l.split(';')[0].replaceAll('"','')).sort(),fixture.walls.slice(0,5).map(w=>w.id).sort());
   await p.uncheck('#onlyWalls');assert.equal(await rows.count(),8);
   assert.equal(await p.innerText('#quantitySummary'),total);
   await p.selectOption('#wallItem','paint');
@@ -39,6 +43,12 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await p.evaluate(()=>document.querySelector('#catalogDialog').close());
   await p.click('[data-route="quantities"]');
   await p.selectOption('#wallItem','partition-new');
+  await p.check('#onlyWalls');
+  assert.match(await p.innerText('#modBudgetScope'),/toda la partida/);
+  if(await rows.count()===0){
+   assert.ok(await p.isDisabled('#modBudget'));
+   await p.uncheck('#onlyWalls');
+  }
   await p.click('#modBudget');
   await p.waitForSelector('#budgetDialog[open]');
   assert.equal(await p.evaluate(()=>document.activeElement.dataset.item),'partition-new');

@@ -166,3 +166,23 @@
 .ai-render-token-error{grid-column:1/-1;margin:-2px 0 2px;padding:8px 10px;border-left:4px solid #a3332d;background:#fbeceb;color:#4a1714;border-radius:4px;font-size:13px}
 .ai-render-token-error p{margin:0 0 8px;font-weight:600}
 .ai-render-token-actions{display:flex;flex-wrap:wrap;gap:8px}.ai-render-token-actions .btn{min-height:44px}
+
+/* Keep the complete reference board visible after decoding, including landscape. */
+#palettePreview{max-height:68dvh;object-fit:contain;box-sizing:border-box}
+#palettePreview:focus-visible{outline:2px solid #783B4B;outline-offset:2px}
+
+#budgetDialog .mod-rate {min-width:0;overflow-wrap:anywhere}
+#budgetDialog .mod-rate[open] {display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
+#budgetDialog .mod-rate :is(input,select,button) {min-width:0;max-width:100%;width:100%;white-space:normal;box-sizing:border-box}
+@media(max-width:700px){
+ #budgetDialog .budget-table td:has(.mod-rate){grid-column:1/-1;grid-template-columns:minmax(0,1fr)}
+}
+
+.budget-quotes{padding:14px;border:1px solid var(--line);border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.budget-quotes summary{font-weight:700;cursor:pointer;padding:8px}
+.budget-quotes :is(.rfq-fields,.rfq-card){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;align-items:end;margin:12px 0}
+.budget-quotes fieldset{min-width:0;margin:12px 0;border:1px solid var(--line)}
+.budget-quotes fieldset label{display:flex;align-items:center;gap:10px;min-height:44px}
+.budget-quotes input:not([type=checkbox]){display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px}
+.budget-quotes output{font-weight:700;color:#783B4B}
+.budget-quotes .rfq-card{border-top:1px solid var(--line);padding-top:12px}

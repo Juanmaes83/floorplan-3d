@@ -140,12 +140,26 @@ test(`Corte 7.1 · parte completo: dónde y qué, foto, luz, audio, formulario, 
  assert.equal(await page.locator(D+' .parte-check-title').textContent(),L.ready);assert.equal(await page.locator(D+' .parte-check[data-done=false]').count(),0);
  assert.deepEqual(await primary(page),['parteSend']);assert.deepEqual(await nav(page),['done','done','done','done','current*']);
  await noCJK(page,'parte '+lang);assert.ok(await noOverflow(page),'sin desbordamiento');
+ // This case verifies the offline download, even on Chromium hosts offering native sharing.
+ await page.evaluate(()=>Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false}));
  const [file]=await Promise.all([page.waitForEvent('download'),press(page,page.locator('#parteSend'))]);
  assert.match(file.suggestedFilename(),L.file);const html=await fs.promises.readFile(await file.path(),'utf8');
  assert.match(html,/Content-Security-Policy/);assert.match(html,/data:image\/jpeg;base64,/);assert.match(html,/data:audio\//);assert.ok(html.includes(L.trades));assert.ok(!CJK.test(html),'el archivo enviado no lleva chino');
  await page.locator('#parteResult').filter({hasText:L.sent}).waitFor();
  assert.deepEqual(await nav(page),['done','done','done','done','done*']);
  await footWhole(page);await shot(page,`parte-5-enviado-${lang}-${view}`);
+ // Exercise Web Share independently, without invoking the system share sheet.
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'canShare',{configurable:true,value:({files})=>files.length===1});
+  Object.defineProperty(navigator,'share',{configurable:true,value:async({files})=>{
+   window.__sharedReport={name:files[0].name,html:await files[0].text()};
+  }});
+ });
+ await press(page,page.locator('#parteSend'));
+ await page.locator('#parteResult').filter({hasText:lang==='es'?'Parte enviado y guardado':'Report sent and saved'}).waitFor();
+ const shared=await page.evaluate(()=>window.__sharedReport);
+ assert.match(shared.name,L.file);assert.ok(shared.html.includes(L.trades));
+ assert.match(shared.html,/data:image\/jpeg;base64,/);assert.match(shared.html,/data:audio\//);
  // Abrir el archivo recibido: se ve sin conexión, con su foto.
  const viewer=await page.context().newPage();await viewer.setContent(html);assert.ok(await viewer.locator('img').evaluate(i=>i.complete&&i.naturalWidth>0));await viewer.close();
 });

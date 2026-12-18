@@ -21,7 +21,7 @@
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog quantity-dialog');dialog.id='quantityDialog';dialog.setAttribute('aria-labelledby','quantityTitle');
  let returnFocus=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  function table(parent,caption,head,rows,id){const wrap=el('div',undefined,parent,'quantity-table-wrap');const t=el('table',undefined,wrap,'quantity-table');t.id=id;el('caption',caption,t);const tr=el('tr',undefined,el('thead',undefined,t));for(const h of head)el('th',h,tr).scope='col';const tb=el('tbody',undefined,t);for(const r of rows){const row=el('tr',undefined,tb);r.forEach((c,i)=>{const td=el(i===0?'th':'td',c,row);if(i===0)td.scope='row';else if(/^[\d—]/.test(c))td.className='is-num';});}return t;}
- function open(){
+ function open(options){
   returnFocus=document.activeElement;const s=schedule(),st=STATUS(),L=labels();dialog.replaceChildren();
   const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Cantidades del proyecto','Project quantities','项目工程量'),head).id='quantityTitle';
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='quantityClose';close.onclick=()=>dialog.close();
@@ -49,7 +49,11 @@
   label.append(tx(' Solo selección',' Selected only',' 仅选中'));
   const all=btn(tx('Seleccionar visibles','Select visible','选择可见'),filters,'btn'),clear=btn(tx('Limpiar','Clear','清除'),filters,'btn');
   const info=el('output',undefined,box),list=el('div',undefined,box);list.className='mod-rows';
-  const chosen=window.RubikViews?.wallSelection()||new Set(),Q=window.FloorPlanQuantities;
+  const isolated=options?.singleWallId;
+  if(isolated&&!app.project.walls.some(w=>w.id===isolated))return;
+  const chosen=isolated?new Set([isolated]):window.RubikViews?.wallSelection()||new Set(),Q=window.FloorPlanQuantities;
+  only.checked=!!isolated||options?.selectedOnly===true;
+  if(isolated)el('small',tx('Selección temporal. Se conservan las marcas del plano.','Temporary selection. Plan marks are preserved.','临时选择，保留平面标记。'),filters);
   if(!chosen.size&&ui.sel?.kind==='wall'&&app.project.walls.some(w=>w.id===ui.sel.id))chosen.add(ui.sel.id);
   const lifecycle=el('select',undefined,filters);lifecycle.id='wallType';
   lifecycle.add(new Option(tx('Todos los tipos','All types','全部类型'),''));
@@ -79,6 +83,9 @@
   const walls=new Map(app.project.walls.map(w=>[w.id,w]));
   lifecycle.onchange=refresh;
   item.onchange=()=>{if(item.value)scope.value='';scope.disabled=!!item.value;refresh();};
+  const coverage=el('small',undefined,box);
+  coverage.id='modBudgetScope';coverage.setAttribute('role','status');
+  budget.setAttribute('aria-describedby',coverage.id);
   const full=dl.onclick;
   function refresh(){
    const room=scope.value&&Q.room(app.project,scope.value);
@@ -96,6 +103,10 @@
    catalog.disabled=!window.RubikCatalogUI;
    budget.disabled=!item.value||!visible.length||!window.FloorPlanBudgetUI?.current()?.budget.items.some(i=>i.id===item.value);
    const filtered=visible.filter(r=>!only.checked||chosen.has(r.wallId));
+   const subset=!!item.value&&(only.checked||!!search.value||!!lifecycle.value);
+   coverage.hidden=!subset;
+   coverage.textContent=subset?tx('El filtro limita las mediciones y el CSV. El presupuesto y sus precios abarcan toda la partida.','Filters apply to measurements and CSV. Budget prices cover the entire item.','筛选仅影响工程量和 CSV，预算价格适用于整个项目。'):'';
+   if(!filtered.length)budget.disabled=true;
    all.onclick=()=>{visible.forEach(r=>chosen.add(r.wallId));refresh();};
    const amount=r=>item.value==='demolition'?r.grossAreaM2:item.value==='paint'?Q.wall(app.project,r.wallId).quantities.wallSurfaceNetAreaM2:r.netAreaM2;
    const head=[tx('Muro · cara','Wall · face','墙面'),tx('Bruto m²','Gross m²','总面积 m²'),tx('Huecos m²','Openings m²','洞口 m²'),tx('Neto m²','Net m²','净面积 m²'),L.status];

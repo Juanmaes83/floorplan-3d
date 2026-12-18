@@ -1,16 +1,27 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
 (async()=>{
  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
- for(const [width,height] of [[1440,900],[390,844],[844,390]]){
+ for(const [width,height] of require('./viewports.cjs')){
  const shared=process.argv.includes('--shared');
  const dir=(shared?'output/shared/':'output/mod5/')+width,size={width,height};
  fs.mkdirSync(dir,{recursive:true});
  const ctx=await browser.newContext({viewport:size,isMobile:width<1000,hasTouch:width<1000,locale:'es-ES',recordVideo:{dir,size}});
+ const curved=process.argv.includes('--curve');
+ if(curved){
+  assert.equal(new URL(process.env.MOD_URL).hostname,'127.0.0.1');
+  await ctx.addInitScript(()=>{globalThis.RUBIK_OP07_STATE='active'});
+ }
  const p=await ctx.newPage();p.setDefaultTimeout(18000);
  const errors=[];p.on('pageerror',e=>errors.push(e.stack));
  try{
  await p.goto(process.env.MOD_URL||'http://127.0.0.1:8155/');await p.click('#welcomeExample');
  await p.waitForFunction(()=>window.FloorPlanMoodboardUI);
+ if(curved){
+  const F=require('../../tests/op07/fixtures.cjs');
+  const {project,wall}=F.curved(F.base(),{heightEndMm:2400});
+  await p.setInputFiles('#fileIn',{name:'curve-map.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(project))});
+  await p.waitForFunction(id=>FloorPlanApp.project.walls.some(w=>w.id===id&&w.curve),wall.id);
+ }
  await p.evaluate(()=>FloorPlanMoodboardUI.open());
  const panel=p.locator('.mb-alternatives'),cmp=p.locator('.mb-compare');
  const button=name=>panel.getByRole('button',{name,exact:true});
@@ -24,6 +35,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const entry=FloorPlanAssetUI.entries.find(e=>e.id==='ikea-brimnes-estructura-de-cama-con-almacenaje-blancoluroy-demo');
   if(!entry)throw Error('Missing BRIMNES');
   FloorPlanApp.applyOwnFurniture(project=>{project.objects[0]=FloorPlanAssets.associate(project.objects[0],entry);return {ok:true,project};});
+ });
+ if(process.argv.includes('--surfaces'))await p.evaluate(()=>{
+  FloorPlanApp.applyOwnFurniture(project=>{
+   const lib=FloorPlanSurfaces;
+   project=lib.apply(project,lib.entries.find(e=>e.family==='wood'),{kind:'floor',id:project.rooms.at(-1).id});
+   project=lib.apply(project,lib.entries.find(e=>e.family==='wall'),{kind:'wall',id:(project.walls.find(w=>w.curve)||project.walls[0]).id});
+   return {ok:true,project};
+  });
  });
  const firstMaterial=await p.evaluate(()=>FloorPlanApp.project.rooms[0].floorMaterialId);
  const price=()=>p.evaluate(firstMaterial=>{
@@ -67,8 +86,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await button('Comparar').click();await cmp.locator('[data-type=added]').first().click();
  await button('3D · Misma cámara').click();
  await cmp.locator('.rev-pair canvas').nth(1).waitFor();
+ assert.ok(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.length===2&&nodes.every(c=>Number(c.dataset.textured)>0&&Number(c.dataset.built)>0)));
+ if(curved)assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>Number(c.dataset.curvedMaps)>1)),[true,true]);
+ if(process.argv.includes('--surfaces'))assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.verified)),['2','2']);
  assert.deepEqual(await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.models)),['1','1']);
  await cmp.locator('.rev-pair').scrollIntoViewIfNeeded();await shot('pair');
+ await cmp.locator('.rev-pair').screenshot({path:dir+'/furniture.png'});
+ console.log('built',await cmp.locator('.rev-pair canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.built)));
  assert.ok(await p.evaluate(()=>{const d=document.querySelector('#moodboardDialog');return d.scrollWidth<=d.clientWidth+2;}));
  p.once('dialog',d=>d.accept());await button('Restaurar copia').last().click();
  await cmp.locator('.rev-strip>div').nth(2).waitFor();

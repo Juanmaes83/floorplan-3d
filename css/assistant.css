@@ -52,6 +52,10 @@
  .assistant-panel{top:8px;bottom:8px;height:auto;left:auto;right:8px;width:min(420px,60vw);border-radius:12px;gap:6px;padding:8px 10px}
  .assistant-mode{font-size:11px;padding:4px 6px}
  .assistant-chips{display:none}
+ .assistant-panel:has(.mod-action) .assistant-head{order:-2}
+ .assistant-chips:has(.mod-action){order:-1;display:flex;flex:none;flex-wrap:nowrap;overflow-x:auto;padding:2px}
+ .assistant-chips:has(.mod-action)>.chip:not(.mod-action){display:none}
+ .assistant-chips .mod-action{flex:none;min-height:44px;white-space:nowrap}
  .assistant-panel>.assistant-log{min-height:48px}
  .assistant-form{bottom:-8px;margin-bottom:-8px;padding-bottom:8px}
 }

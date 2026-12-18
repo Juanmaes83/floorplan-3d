@@ -119,7 +119,14 @@ test(`Corte 3 · Entregar y Presupuestar muestran la misma banda con sus destino
    // Desde Presupuestar, la herramienta lleva a su ficha del área (mismo diálogo).
    await openPhase(page,scope,'construir');await press(page,`${scope} [data-route="studio-construir-presupuesto"]`);
    await page.waitForFunction(()=>document.getElementById('budgetDialog')?.open,null,{timeout:15000});assert.equal(await currentArea(page),'budget');
-   if(SHOTS){await page.evaluate(()=>document.getElementById('budgetDialog').close());await page.locator(scope).scrollIntoViewIfNeeded();await page.screenshot({path:path.join(SHOTS,`banda-en-presupuestar-${lang}.png`)});}}
+   if(SHOTS){
+    // The workspace replaces its band on the asynchronous close event.
+    await page.evaluate(()=>new Promise(resolve=>{
+     const dialog=document.getElementById('budgetDialog');
+     dialog.addEventListener('close',()=>requestAnimationFrame(()=>resolve()),{once:true});
+     dialog.close();
+    }));
+    await page.locator(scope).scrollIntoViewIfNeeded();await page.screenshot({path:path.join(SHOTS,`banda-en-presupuestar-${lang}.png`)});}}
  }
  await noCJK(page,`Entregar y Presupuestar (${lang})`);assert.deepEqual(errors,[]);
 });

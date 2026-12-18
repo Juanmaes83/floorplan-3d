@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 (async()=>{const b=await chromium.launch();try{for(const side of ['1','-1']){
 const p=await b.newPage({viewport:{width:1440,height:900},locale:'es-ES'});p.setDefaultTimeout(18000);p.on('pageerror',console.error);p.on('dialog',d=>d.accept());
-await p.goto('http://127.0.0.1:8147/');await p.click('#welcomeExample');await p.click('#paletteWall');await p.check('#modChain');await p.selectOption('#modSide',side);await p.fill('#modWidth','120');
+await p.goto(process.env.MOD_URL||'http://127.0.0.1:8147/');await p.click('#welcomeExample');await p.click('#paletteWall');await p.check('#modChain');await p.selectOption('#modSide',side);await p.fill('#modWidth','120');
 await p.click('#plan',{position:{x:140,y:410}});await p.click('button[data-view="3d"]');
 await p.waitForFunction(()=>FloorPlanApp.viewMode==='3d');
 await p.click('button[data-view="2d"]');
