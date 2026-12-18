@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **18/12/2026 · 79b2244**. [Regresión conjunta 248/248](../tools/mod-qa/INTEGRACION-FASE6.md). Las revisiones generales nuevas graban una órbita por planta. El inspector une muros en OBJ y las capas tarifadas se incorporan al presupuesto en m³. IFC4 conserva grupos y propiedades tipadas en muros identificados. [Casos admitidos y límites](../tools/mod-qa/PLAN-CIERRE.md). Pendientes aceptación física, CI, Vercel y decisión de publicación.
+
 > **18/12/2026 · Integración aislada 99e04e9 y ampliación IFC posterior.** [Evidencia y límites](../tools/mod-qa/INTEGRACION-FASE6.md). Órbita histórica, comparación fiscal y de plazos, prismas por capa, edificio IFC4 y regresión 85/85. Pendientes de aceptación física y cierre remoto.
 
 > **17/12/2026 · Rama de trabajo #383.** [Integración local de fases 2 a 6 y trazabilidad UI-UX](../tools/mod-qa/INTEGRACION-FASE6.md). PDF y vídeo de tableros históricos, ofertas agrupadas, despiece de muro, IFC por cota y comprobación DXF. [Plan y límites](../tools/mod-qa/PLAN-CIERRE.md). La prueba aislada de #379 no activa persistencia. No se acredita publicación ni aceptación física.
