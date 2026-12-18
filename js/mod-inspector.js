@@ -149,6 +149,15 @@
  }
  function mount({app,el,btn,tx,chips,closePanel}){
   if(window.RUBIK_DELIVERY)return;
+  const exportIfc=btn('Exportar IFC · muros rectos y huecos',chips,'chip mod-action');
+  exportIfc.id='modIfcExport';
+  exportIfc.onclick=()=>{
+   try{
+    const levels=window.FloorPlanBuildingUI?.snapshot?.()?.levels||[{name:'Planta',project:app.project,elevationMm:0,offsetMm:{x:0,y:0}}];
+    const url=URL.createObjectURL(new Blob([window.RubikIfcExport(levels)],{type:'application/x-step'}));
+    const a=document.createElement('a');a.href=url;a.download='RUBIK-muros.ifc';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   }catch(e){window.alert(e.message);}
+  };
   const entry=app.entryId,id=app.project.id;
   const level=app.levelContext?.levelId;
   const current=()=>app.entryId===entry&&app.project.id===id&&app.levelContext?.levelId===level;

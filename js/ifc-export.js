@@ -1,0 +1,62 @@
+// IFC4 subset. Local millimetres, relative storeys, drawing Y points down.
+window.RubikIfcExport=function(levels){
+ const rows=[];
+ function add(s){const id='#'+(rows.length+1);rows.push(id+'='+s+';');return id;}
+ function guid(){
+  let n=BigInt('0x'+crypto.randomUUID().replaceAll('-','')),s='';
+  for(let i=0;i<22;i++){s='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'[Number(n%64n)]+s;n/=64n;}
+  return "'"+s+"'";
+ }
+ const str=v=>"'"+String(v).replace(/'/g,"''").replace(/[\\^\u0000-\u001f\u007f-\uffff]/g,c=>'\\X2\\'+c.charCodeAt(0).toString(16).padStart(4,'0').toUpperCase()+'\\X0\\')+"'";
+ function mm(x){if(!Number.isFinite(x))throw Error('Coordenadas IFC inválidas');return x.toFixed(7);}
+ const root=name=>guid()+',$,'+str(name)+',$';
+ const point=(...v)=>add('IFCCARTESIANPOINT(('+v.map(mm)+'))');
+ const dir=(...v)=>add('IFCDIRECTION(('+v.map(mm)+'))');
+ const z=dir(0,0,1),origin=add('IFCAXIS2PLACEMENT3D('+point(0,0,0)+',$,$)');
+ const xy=add('IFCAXIS2PLACEMENT2D('+point(0,0)+',$)');
+ const ctx=add("IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,0.00001,"+origin+",$)");
+ const unit=add('IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)');
+ const units=add('IFCUNITASSIGNMENT(('+unit+'))');
+ const project=add('IFCPROJECT('+root('RUBIK')+',$,$,$,('+ctx+'),'+units+')');
+ const building=add('IFCBUILDING('+root('RUBIK')+',$,$,$,$,.ELEMENT.,$,$,$)');
+ const aggregate=(p,children)=>add('IFCRELAGGREGATES('+guid()+',$,$,$,'+p+',('+children+'))');
+ aggregate(project,[building]);
+ function placement(parent,x,y,h,dx=1,dy=0){
+  const axis=add('IFCAXIS2PLACEMENT3D('+point(x,y,h)+','+z+','+dir(dx,dy,0)+')');
+  return add('IFCLOCALPLACEMENT('+parent+','+axis+')');
+ }
+ function body(l,t,h){
+  const profile=add('IFCRECTANGLEPROFILEDEF(.AREA.,$,'+xy+','+mm(l)+','+mm(t)+')');
+  const solid=add('IFCEXTRUDEDAREASOLID('+profile+','+origin+','+z+','+mm(h)+')');
+  const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','SweptSolid',("+solid+"))");
+  return add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))');
+ }
+ let count=0;
+ const floors=levels.map(({name,project:p,elevationMm:e,offsetMm:o})=>{
+  const base=placement('$',o.x,-o.y,e);
+  const floor=add('IFCBUILDINGSTOREY('+root(name)+',$,'+base+',$,$,.ELEMENT.,'+mm(e)+')');
+  const items=[];
+  for(const w of p.walls){
+   if(w.status==='demolished')continue;
+   if(w.curve||w.heightEndMm!=null&&w.heightEndMm!==w.heightMm)throw Error('IFC admite muros rectos de altura uniforme. Se canceló la exportación.');
+   const a=w.start,b=w.end,dx=b.x-a.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
+   const pos=placement(base,(a.x+b.x)/2,-(a.y+b.y)/2,0,dx/l,dy/l);
+   const wall=add('IFCWALL('+root(w.name||'Muro')+',$,'+pos+','+body(l,w.thicknessMm,w.heightMm)+','+str(w.id)+',.NOTDEFINED.)');
+   items.push(wall);count++;
+   for(const h of p.openings.filter(h=>h.wallId===w.id)){
+    const hp=placement(pos,h.offsetMm+(h.widthMm-l)/2,0,h.sillHeightMm);
+    const hole=add('IFCOPENINGELEMENT('+root(h.kind)+',$,'+hp+','+body(h.widthMm,w.thicknessMm+2,h.heightMm)+','+str(h.id)+',.OPENING.)');
+    add('IFCRELVOIDSELEMENT('+guid()+',$,$,$,'+wall+','+hole+')');
+    if(['window','door'].includes(h.kind)){
+     const fill=add('IFC'+h.kind.toUpperCase()+'('+root(h.kind)+',$,'+placement(hp,0,0,0)+',$,$,'+mm(h.heightMm)+','+mm(h.widthMm)+',$,$,$)');
+     items.push(fill);add('IFCRELFILLSELEMENT('+guid()+',$,$,$,'+hole+','+fill+')');
+    }
+   }
+  }
+  if(items.length)add('IFCRELCONTAINEDINSPATIALSTRUCTURE('+guid()+',$,$,$,('+items+'),'+floor+')');
+  return floor;
+ });
+ if(!count)throw Error('Sin muros activos para exportar');
+ aggregate(building,floors);
+ return "ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION(('RUBIK walls and openings'),'2;1');\nFILE_NAME('RUBIK.ifc','"+new Date().toISOString()+"',('RUBIK'),('RUBIK'),'RUBIK','RUBIK','');\nFILE_SCHEMA(('IFC4'));\nENDSEC;\nDATA;\n"+rows.join('\n')+"\nENDSEC;\nEND-ISO-10303-21;\n";
+};

@@ -12,16 +12,16 @@
    d.className='mod-inspector mod-elevation';d.setAttribute('aria-label','Elegir cota IFC');
    const title=document.createElement('h2');title.textContent='Elegir cota IFC';d.append(title);
    const label=document.createElement('label'),select=document.createElement('select');
-   label.textContent='Cotas estimadas de arranque de muros. Importa una y revisa los huecos.';
+   label.textContent='Cotas estimadas de arranque de muros. Elige una o importa el edificio completo. Revisa los huecos.';
    select.id='ifcElevation';
    for(const l of levels)select.add(new Option((l.base/1000).toLocaleString('es')+' m · '+l.count+' muros',String(l.key)));
    select.value=String(levels.reduce((a,b)=>a.count>=b.count?a:b).key);
    label.append(select);d.append(label);
-   for(const [text,value] of [['Cancelar',''],['Importar cota','ok']]){
+   for(const [text,value] of [['Cancelar',''],['Importar cota','ok'],['Importar todas las cotas','all']]){
     const b=document.createElement('button');b.type='button';b.className=value?'btn mod-confirm':'btn';b.textContent=text;
     b.onclick=()=>d.close(value);d.append(b);
    }
-   d.onclose=()=>{d.remove();resolve(d.returnValue==='ok'?Number(select.value):null);};
+   d.onclose=()=>{d.remove();resolve(d.returnValue==='all'?'all':d.returnValue==='ok'?Number(select.value):null);};
    document.body.append(d);d.showModal();select.focus();
   });
  }
@@ -379,6 +379,18 @@
     const levels=I.ifcLevels(model);
     const levelKey=levels.length>1?await pickIfcLevel(levels):undefined;
     if(levelKey===null||!current()){if(current())say('Importación cancelada.');return;}
+    if(levelKey==='all'){
+     const B=window.FloorPlanBuilding,name=stem(file.name);
+     const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
+     const first=floors[0],label=f=>'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';
+     let building=B.create(first.project,{name,levelName:label(first)});
+     for(const f of floors.slice(1))building=B.addLevel(building,f.project,{
+      name:label(f),elevationMm:Math.round(f.report.baseMm-first.report.baseMm),
+      offsetMm:{x:f.origin.x-first.origin.x,y:f.origin.y-first.origin.y}
+     });
+     if(current()&&window.FloorPlanBuildingUI.importBuilding(building,name,session))window.RubikModInspector?.record('IFC',first.report);
+     return;
+    }
     const {project,report}=I.ifcToProject(model,{name:stem(file.name),levelKey});if(!adopt(project,stem(file.name)))return;
     window.RubikModInspector?.record('IFC',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;

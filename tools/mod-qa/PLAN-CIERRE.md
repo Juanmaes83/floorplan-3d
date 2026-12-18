@@ -103,3 +103,9 @@ quotes.cjs pasó en cinco perfiles con importes brutos de 527,37 y 529,03 EUR, d
 ### Fase 4 · Encuentros y tarifas de capa
 Unión volumétrica por partición en prismas convexos sin solapes. La intersección se asigna al primer muro según el orden del proyecto y se recorta en los siguientes respetando los huecos. El JSON del inspector incluye prismas resultantes y coste neto por capa. El visor sigue mostrando las piezas del muro aislado. La tarifa manual en EUR/m³ se guarda con la capa en el proyecto, sin escribir partidas. La estimación no aplica merma ni impuestos. Si hay pendiente o geometría no resoluble se conserva la estimación anterior sin corrección de encuentros. No se genera una malla soldada.
 Ocho pruebas de capas, incluidas intersección en cruz y puerta en el encuentro. A 100 EUR/m³ el segundo muro pasa de 114 a 118 EUR por capa al liberar el paso. inspect.cjs --real-ifc en cinco perfiles comprueba conservación de la tarifa al recargar.
+
+## Fase 5 · Intercambio IFC4 · 18 diciembre
+
+Importación completa en una operación con alturas relativas y desplazamientos XY. Se mantienen los identificadores, nombres y valores simples de propiedades de los muros fuente en x-rubik-ifc por cota, hasta 128 valores por elemento. No se asignan automáticamente a ejes reconstruidos ni se reexportan como propiedades originales. Las cotas son bandas estimadas de arranque. Exportación desde el asistente de plantas, muros rectos activos, vacíos y referencias de puertas y ventanas. Se rechazan curvas y desniveles. Quedan fuera otros objetos, acabados y georreferenciación.
+
+LOOP con bim-fixture.py, inspect.cjs --real-ifc y check-ifc.py. Cancelación, planta individual y edificio completo en 1440, 390, 844, 768 y 960. IfcOpenShell validó el esquema de los cinco archivos, dos niveles a 0 y 3000 mm, diez muros con geometría y tres vacíos. Pendiente ampliar el corpus externo y probar en dispositivo.

@@ -108,7 +108,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 
  await dialog.getByText(/Cota estimada importada · 3 m/).waitFor();
  assert.equal(await p.evaluate(()=>FloorPlanApp.project.walls.length),5);
- if(real)assert.equal(await p.evaluate(()=>FloorPlanApp.project.openings.length),0);
+ if(real){
+  assert.equal(await p.evaluate(()=>FloorPlanApp.project.openings.length),0);
+  await dialog.getByText('Cerrar').click();await dialog.waitFor({state:'detached'});await p.evaluate(()=>RubikAssistantUI.close());
+  await upload();await chooser.getByText('Importar todas las cotas').click();
+  await p.waitForFunction(()=>FloorPlanBuildingUI.snapshot()?.levels.length===2);
+  assert.deepEqual(await p.evaluate(()=>FloorPlanBuildingUI.snapshot().levels.map(l=>[l.elevationMm,l.project.extensions['x-rubik-ifc'].source.length,l.project.openings.length])),[[0,5,3],[3000,5,0]]);
+  await p.evaluate(()=>RubikAssistantUI.open());
+  const [fileIfc]=await Promise.all([p.waitForEvent('download'),p.click('#modIfcExport')]);
+  await fileIfc.saveAs('output/bim/'+width+'.ifc');
+ }
  assert.deepEqual(errors,[]);console.log('PASS',width);
  }finally{await ctx.close();}
  }

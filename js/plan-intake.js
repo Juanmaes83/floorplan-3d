@@ -287,7 +287,21 @@
    const fills=new Map();for(const id of ids(W.IFCRELFILLSELEMENT)){const r=api.GetLine(m,id);fills.set(r.RelatingOpeningElement.value,r.RelatedBuildingElement.value);}
    const kindOf=id=>{if(id===undefined)return 'opening';const type=api.GetLineType(m,id);return type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE?'door':type===W.IFCWINDOW||type===W.IFCWINDOWSTANDARDCASE?'window':'opening';};
    const walls=[],openings=[],spaces=[];
-   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);if(verts.length)walls.push({points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   const props=new Map();
+   const line=id=>api.GetLine(m,id);
+   for(const id of ids(W.IFCRELDEFINESBYPROPERTIES)){
+    const rel=line(id),ref=rel.RelatingPropertyDefinition?.value;
+    if(!ref)continue;
+    const set=line(ref);
+    if(!set?.HasProperties)continue;
+    const entries=[];
+    for(const p of set.HasProperties.slice(0,128)){
+     const item=line(p.value),v=item?.NominalValue?.value;
+     if(['string','boolean','number'].includes(typeof v))entries.push({set:String(set.Name?.value||'').slice(0,128),name:String(item.Name?.value||'').slice(0,128),value:typeof v==='string'?v.slice(0,512):v});
+    }
+    for(const obj of rel.RelatedObjects||[])props.set(obj.value,[...(props.get(obj.value)||[]),...entries].slice(0,128));
+   }
+   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);if(verts.length)walls.push({bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    const hosted=new Set(fills.values());
    for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
@@ -353,7 +367,9 @@
   const spaces=model.spaces.filter(onLevel),assembled=assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
   const b=bounds(assembled.walls);
   const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
-  return {project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+  const source=model.walls.filter(w=>Math.round(w.minH/500)===level.key&&w.bim).map(w=>w.bim);
+  if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
+  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----
