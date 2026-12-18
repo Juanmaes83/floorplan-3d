@@ -367,7 +367,19 @@
   const spaces=model.spaces.filter(onLevel),assembled=assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
   const b=bounds(assembled.walls);
   const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
-  const source=model.walls.filter(w=>Math.round(w.minH/500)===level.key&&w.bim).map(w=>w.bim);
+  // Ambiguous or split axes stay in the source inventory only.
+  const source=model.walls.filter(w=>Math.round(w.minH/500)===level.key&&w.bim).map(w=>{
+   const axis=wallFromPoints(w.points);
+   const same=(p,q)=>{
+    const dx=p.x-b.minX+LIMITS.margin-q.x,dy=b.maxY-p.y+LIMITS.margin-q.y;
+    const length=len2(axis.a,axis.b);
+    return length>0&&Math.hypot(dx,dy)<=Math.min(length/4,axis.thickness+2)&&
+     Math.abs(dx*(axis.b.y-axis.a.y)+dy*(axis.b.x-axis.a.x))<=2*length;
+   };
+   const hit=built.project.walls.filter(v=>Math.abs(axis.thickness-v.thicknessMm)<=2&&
+    ((same(axis.a,v.start)&&same(axis.b,v.end))||(same(axis.b,v.start)&&same(axis.a,v.end))));
+   return hit.length===1?{...w.bim,wallId:hit[0].id}:w.bim;
+  });
   if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
   return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }

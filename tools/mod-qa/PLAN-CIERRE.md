@@ -11,7 +11,7 @@ El orden es vinculante. Se distingue prueba local, integración y aceptación f�
 | 3 · Comercial | MOD-06 acciones por contexto y selección múltiple. Trazar elemento, producto, unidad, proveedor, tarifa, partida, coste y oferta sin duplicidades. | Parcial |
 | 4 · Construcción | MOD-07 capas 3D, uniones, radios, huecos, cortes, despiece y costes. Comparar mediciones contra casos calculados independientemente. | Parcial |
 | 5 · Intercambio | MOD-08 edificio IFC multinivel, propiedades y exportación. Comprobar ida y vuelta CAD/BIM con lector independiente. | Parcial |
-| 6 · Integración | Revisar #379 por separado. Conciliar #378 y la cadena #381–383 sin pérdidas. Verificar los doce puntos, B1–B8 y los recorridos de Diseñar, Analizar, Presupuestar y Entregar en proyecto vacío y amueblado. Actualizar Maestro. Fusión sujeta a autorización. | Pendiente |
+| 6 · Integración | Revisar #379 por separado. Conciliar #378 y la cadena #381–383 sin pérdidas. Verificar los doce puntos, B1–B8 y los recorridos de Diseñar, Analizar, Presupuestar y Entregar en proyecto vacío y amueblado. Actualizar Maestro. Integración en rama separada. | Parcial |
 | 7 · Validación y publicación | Revisar Actions sobre SHA final y resolver Vercel con Juanma. Preview, aceptación visual, cámara, voz y permisos en iPhone y Android reales. Copia final y autorización independiente para producción. | Reservada para el final |
 
 ## Evidencias de la fase 1
@@ -109,3 +109,7 @@ Ocho pruebas de capas, incluidas intersección en cruz y puerta en el encuentro.
 Importación completa en una operación con alturas relativas y desplazamientos XY. Se mantienen los identificadores, nombres y valores simples de propiedades de los muros fuente en x-rubik-ifc por cota, hasta 128 valores por elemento. No se asignan automáticamente a ejes reconstruidos ni se reexportan como propiedades originales. Las cotas son bandas estimadas de arranque. Exportación desde el asistente de plantas, muros rectos activos, vacíos y referencias de puertas y ventanas. Se rechazan curvas y desniveles. Quedan fuera otros objetos, acabados y georreferenciación.
 
 LOOP con bim-fixture.py, inspect.cjs --real-ifc y check-ifc.py. Cancelación, planta individual y edificio completo en 1440, 390, 844, 768 y 960. IfcOpenShell validó el esquema de los cinco archivos, dos niveles a 0 y 3000 mm, diez muros con geometría y tres vacíos. Pendiente ampliar el corpus externo y probar en dispositivo.
+
+## Fases 5 y 6 · Segundo ciclo de integración
+
+La rama codex/integracion-fase6-9054e52 reúne #379 y #383. [Regresión, incidencias y límites](INTEGRACION-FASE6.md). La exportación ahora añade los valores simples de procedencia como texto cuando el muro tiene una identificación única. Se comprobó el desplazamiento de la segunda planta y la recuperación de EI60 en cinco archivos. El arranque del laboratorio pasó 40/40 con servidor persistente. Quedan la validación física y el cierre remoto.

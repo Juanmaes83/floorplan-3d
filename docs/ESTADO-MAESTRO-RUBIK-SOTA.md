@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **18/12/2026 · Integración aislada 99e04e9 y ampliación IFC posterior.** [Evidencia y límites](../tools/mod-qa/INTEGRACION-FASE6.md). Órbita histórica, comparación fiscal y de plazos, prismas por capa, edificio IFC4 y regresión 85/85. Pendientes de aceptación física y cierre remoto.
+
 > **17/12/2026 · Rama de trabajo #383.** [Integración local de fases 2 a 6 y trazabilidad UI-UX](../tools/mod-qa/INTEGRACION-FASE6.md). PDF y vídeo de tableros históricos, ofertas agrupadas, despiece de muro, IFC por cota y comprobación DXF. [Plan y límites](../tools/mod-qa/PLAN-CIERRE.md). La prueba aislada de #379 no activa persistencia. No se acredita publicación ni aceptación física.
 
 > **13/12/2026 · B1 validado en #366 sobre #365.** [Reparto de pared y reglas económicas](qa/visita-obra/README.md#b1-reparto-de-pared). En #366 se comprobó el tramo parcial vertical. Se detectan solapes y se guardan grupos de franjas por cara en la visita. [Zonas horizontales rectangulares y ducha](qa/visita-obra/README.md#b1-zonas-de-suelo) en #366, Preview 2/2 y 49 comprobaciones correctas, una omitida. [Material board y ficha 3D](qa/visita-obra/README.md#b2-material-board-y-selección-3d) en #368. [B2 · referencia por zona](qa/visita-obra/README.md#b2-referencia-por-zona) en revisión. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.

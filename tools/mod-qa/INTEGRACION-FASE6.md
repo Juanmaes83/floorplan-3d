@@ -46,3 +46,15 @@ La ejecución secuencial de project-first y auditoria-1214 sobre 8016480 obtuvo 
 Pruebas adicionales en Chromium y Node. Tablero 13/13, B1 a B4 focalizadas 8/8. La revisión de integridad posterior de ofertas, 018dd06, pasó cinco perfiles y conserva cualquier archivo ilegible. Un fallo intermitente de arranque en el laboratorio de 960 px queda por aislar. La ejecución de referencia de REA es ev_d34b28723b1c0b7f5c9ab6a3d266ffd15826334b433dea3164b17d6fe02ee23e.
 
 No se autorizó una fusión con #379 ni la activación del sistema de persistencia. Siguen fuera de este informe las pruebas físicas, CI, Vercel y la publicación.
+
+## Actualización 18/12/2026 · Integración en rama aislada
+
+99e04e9 integra 9054e52 (#383) y 7fccb23 (#379) con árbol e10a286825fc6772367fc2b95c72eee06d2e2931. Incluye master 74169a1, #378 cebcc2d, #381 7e8b827 y #382 c24ac07. Sin cambios en master ni activación de migraciones.
+
+Regresión sobre ese árbol con Chromium. Project-first y los archivos auditoria-1214-*.browser.test.cjs con tres procesos, 85/85. Persistencia, registro y capas 57/57. Tablero 13/13. Visita focalizada 8/8. REA ev_e004694ca596bed1744889525df7dadc946c3bc64b5fc03410ef24edba642817. El escenario inicial buscó el JSON en una carpeta vacía. Se copió el escenario de presupuesto y se repitió.
+
+A 960 × 600 el servidor Python tuvo 20/20 y 19/20 bajo carga. Se registró ERR_NO_BUFFER_SPACE en la navegación antes de recibir HTML. El servidor HTTP de Node del repositorio con conexiones persistentes superó 40/40 en dos series concurrentes sin reintentar. Repetir con MOD_URL sin definir y node tools/mod-qa/start960.cjs. Es una corrección de laboratorio. No se puede atribuir a la red cada intermitencia anterior.
+
+Después de esa regresión se amplió la prueba IFC y la exportación de propiedades. Se repitieron 12/12 de plan-intake y cinco recorridos de inspector con IfcOpenShell. Se exige correspondencia única de eje, espesor y extremos con tolerancia longitudinal limitada en encuentros. Se conserva EI60 como texto de procedencia en Rubik_SourceIFC y el desplazamiento IFC (420,230,3000) mm. Los ejes ambiguos siguen solo en inventario. No hay equivalencia de tipos BIM completos.
+
+Sin teléfono físico disponible. Queda validar orientación, permisos, grabar y escuchar voz, cámara, compartir, descargas y reapertura de proyecto en Android e iOS. CI y Vercel reservados al final.

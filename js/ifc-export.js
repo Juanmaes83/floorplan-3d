@@ -43,6 +43,20 @@ window.RubikIfcExport=function(levels){
    const pos=placement(base,(a.x+b.x)/2,-(a.y+b.y)/2,0,dx/l,dy/l);
    const wall=add('IFCWALL('+root(w.name||'Muro')+',$,'+pos+','+body(l,w.thicknessMm,w.heightMm)+','+str(w.id)+',.NOTDEFINED.)');
    items.push(wall);count++;
+   const sources=p.extensions?.['x-rubik-ifc']?.source;
+   const matches=Array.isArray(sources)?sources.filter(s=>s?.wallId===w.id):[];
+   if(matches.length===1){
+    const src=matches[0];
+    const fields=[['Source GUID',src.guid],['Source name',src.name]];
+    if(Array.isArray(src.properties))for(const [i,v] of src.properties.slice(0,128).entries()){
+     if(v&&typeof v.name==='string')fields.push([(i+1)+' '+v.set+' / '+v.name,v.value]);
+    }
+    const refs=fields.filter(([,v])=>v!=null).map(([k,v])=>add('IFCPROPERTYSINGLEVALUE('+str(k.slice(0,240))+',$,IFCTEXT('+str(v)+'),$)'));
+    if(refs.length){
+     const set=add('IFCPROPERTYSET('+root('Rubik_SourceIFC')+',('+refs+'))');
+     add('IFCRELDEFINESBYPROPERTIES('+guid()+',$,$,$,('+wall+'),'+set+')');
+    }
+   }
    for(const h of p.openings.filter(h=>h.wallId===w.id)){
     const hp=placement(pos,h.offsetMm+(h.widthMm-l)/2,0,h.sillHeightMm);
     const hole=add('IFCOPENINGELEMENT('+root(h.kind)+',$,'+hp+','+body(h.widthMm,w.thicknessMm+2,h.heightMm)+','+str(h.id)+',.OPENING.)');

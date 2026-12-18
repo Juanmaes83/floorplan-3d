@@ -16,9 +16,12 @@ for wall in model.by_type('IfcWall'):
     clone=element.copy_deep(model,wall)
     point=clone.ObjectPlacement.RelativePlacement.Location
     x,y,z=point.Coordinates
-    point.Coordinates=(x,y,z+3000.)
+    point.Coordinates=(x+420.,y+230.,z+3000.)
     walls.append(clone)
 model.createIfcRelContainedInSpatialStructure(ifc.guid.new(),None,None,None,walls,upper)
+prop=model.createIfcPropertySingleValue('Rating',None,model.createIfcLabel('EI60'),None)
+ps=model.createIfcPropertySet(ifc.guid.new(),None,'QA_Set',None,[prop])
+model.createIfcRelDefinesByProperties(ifc.guid.new(),None,None,None,[walls[0]],ps)
 dest=Path('output/bim')
 dest.mkdir(exist_ok=True,parents=True)
 model.write(str(dest/'two.ifc'))

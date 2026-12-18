@@ -115,6 +115,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   await p.waitForFunction(()=>FloorPlanBuildingUI.snapshot()?.levels.length===2);
   assert.deepEqual(await p.evaluate(()=>FloorPlanBuildingUI.snapshot().levels.map(l=>[l.elevationMm,l.project.extensions['x-rubik-ifc'].source.length,l.project.openings.length])),[[0,5,3],[3000,5,0]]);
   await p.evaluate(()=>RubikAssistantUI.open());
+  const upper=await p.evaluate(()=>FloorPlanBuildingUI.snapshot().levels[1]);
+  assert.deepEqual(upper.offsetMm,{x:420,y:-230});
+  assert.ok(upper.project.extensions['x-rubik-ifc'].source.some(w=>w.properties.some(v=>v.name==='Rating'&&v.value==='EI60')));
   const [fileIfc]=await Promise.all([p.waitForEvent('download'),p.click('#modIfcExport')]);
   await fileIfc.saveAs('output/bim/'+width+'.ifc');
  }
