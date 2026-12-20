@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **20/12/2026 · Fase 7 en curso.** [PR de integración #384](https://github.com/Juanmaes83/floorplan-3d/pull/384). 4662f94 pasó 35/35 flujos y obtuvo Preview tras la reactivación de Vercel. El nuevo ajuste móvil necesita sus propias comprobaciones. [Plan actualizado y aceptación pendiente](../tools/mod-qa/PLAN-CIERRE.md). Los hitos inferiores registran estados anteriores. Sin fusión ni promoción.
+
 > **18/12/2026 · 79b2244**. [Regresión conjunta 248/248](../tools/mod-qa/INTEGRACION-FASE6.md). Las revisiones generales nuevas graban una órbita por planta. El inspector une muros en OBJ y las capas tarifadas se incorporan al presupuesto en m³. IFC4 conserva grupos y propiedades tipadas en muros identificados. [Casos admitidos y límites](../tools/mod-qa/PLAN-CIERRE.md). Pendientes aceptación física, CI, Vercel y decisión de publicación.
 
 > **18/12/2026 · Integración aislada 99e04e9 y ampliación IFC posterior.** [Evidencia y límites](../tools/mod-qa/INTEGRACION-FASE6.md). Órbita histórica, comparación fiscal y de plazos, prismas por capa, edificio IFC4 y regresión 85/85. Pendientes de aceptación física y cierre remoto.

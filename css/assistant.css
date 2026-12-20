@@ -54,9 +54,12 @@
  .assistant-chips{display:none}
  .assistant-panel:has(.mod-action) .assistant-head{order:-2}
  .assistant-chips:has(.mod-action){order:-1;display:flex;flex:none;flex-wrap:nowrap;overflow-x:auto;padding:2px}
- .assistant-chips:has(.mod-action)>.chip:not(.mod-action){display:none}
- .assistant-chips .mod-action{flex:none;min-height:44px;white-space:nowrap}
+ .assistant-chips:has(.mod-action)>.chip{flex:none;min-height:44px;white-space:nowrap}
+ .assistant-chips:has(.mod-action){overscroll-behavior-x:contain;scrollbar-width:thin}
  .assistant-panel>.assistant-log{min-height:48px}
+ .assistant-panel:has(.mod-action)>.assistant-log:not(:empty){order:-1;min-height:105px;max-height:30vh}
+ .assistant-panel:has(.mod-action)>.assistant-chips{order:-2}
+ .assistant-panel:has(.mod-action)>.assistant-head{order:-3}
  .assistant-form{bottom:-8px;margin-bottom:-8px;padding-bottom:8px}
 }
 /* Asistente generativo: selector de modo, estado del servicio, código y consentimiento. */

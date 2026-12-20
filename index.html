@@ -571,6 +571,13 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 @media(max-height:500px){#modelCut{top:56px}#modelCut summary{line-height:30px}#modelCut output{display:inline-block;font-size:12px}#modelCut[open]{width:260px}}
 #stage:has(#modelCut[open]) #rubikLabelLeaders,
 #stage:has(#modelCut[open]) #hint3d{visibility:hidden}
+@media(max-width:760px) and (orientation:portrait){
+ #stage #hint3d{top:64px;left:8px;right:114px;max-width:calc(100% - 122px);box-sizing:border-box;padding:6px 10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #stage #hint3d{top:9px;left:135px;right:164px;max-width:calc(100% - 299px);box-sizing:border-box;padding:5px 9px}
+ #stage:has(#nav3d.open) #hint3d{visibility:hidden}
+}
 #paletteWallBanner .opening-pick-copy{flex:1 1 200px}
 #wallPrecision[hidden]{display:none}
 #modPrecisionToggle[aria-expanded=true]{color:white;background:#783B4B}
@@ -3535,6 +3542,13 @@ function init(){
     if (!SW() || !SH() || presentationOutputSize) return;
     renderer.setSize(SW(), SH()); labelRenderer.setSize(SW(), SH());
     camera.aspect = SW()/SH(); camera.updateProjectionMatrix();
+    // Only refit an untouched entry view. Keep explicit pans, room and walk cameras.
+    if(entryFrame&&entryFrame.land!==compactOrbit()&&opt.mode==='orbit'&&viewMode==='3d'&&!levelContext&&
+       !stage.classList.contains('animating')&&camera.position.distanceTo(entryFrame.p)<.001&&orbit.target.distanceTo(entryFrame.t)<.001){
+      const next=compactOrbit()?isoFrom(planPose()):entryFrame.portrait||isoWhole();
+      setPose(next);
+      entryFrame={...next,land:compactOrbit(),portrait:entryFrame.portrait};
+    }
     requestFrame();
     // El lienzo y la proyección ya tienen el tamaño efectivo: quien dependa de él (la captura de Presentación) lo sabe
     // aquí, no antes. Se avisa en este fotograma, fuera de la entrega del observador.
@@ -4848,7 +4862,24 @@ function planPose(){
   const dist = visH / 2 / Math.tan(FOV/2*Math.PI/180), t = new THREE.Vector3(wx(cx), 0, wz(cy));
   return pose(t, new THREE.Vector3(t.x, dist, t.z + 1e-4));
 }
+let entryFrame=null;
+const compactOrbit=()=>matchMedia('(pointer:coarse) and (orientation:landscape) and (max-height:500px)').matches;
 function isoFrom(P){
+  if(compactOrbit()&&!levelContext&&geometry.envelope.w&&geometry.envelope.h){
+    // Fit the projected building corners between the touch toolbars on entry.
+    const e=geometry.envelope,halfX=e.w/2000,halfZ=e.h/2000;
+    const h=Math.max(H,...project.walls.map(w=>Math.max(w.heightMm,w.heightEndMm||0)/1000));
+    const t=new THREE.Vector3(wx(e.x+e.w/2),h*.24,wz(e.y+e.h/2));
+    const dir=new THREE.Vector3(.13,.74,1).normalize();
+    const right=new THREE.Vector3(dir.z,0,-dir.x).normalize(),up=new THREE.Vector3().crossVectors(dir,right);
+    const tan=Math.tan(FOV*Math.PI/360),aspect=SW()/Math.max(1,SH());
+    let distance=5;
+    for(const x of [-halfX,halfX])for(const y of [-h/2,h/2])for(const z of [-halfZ,halfZ]){
+      const v=new THREE.Vector3(x,y,z);
+      distance=Math.max(distance,v.dot(dir)+Math.max(Math.abs(v.dot(up))/.67,Math.abs(v.dot(right))/(aspect*.9))/tan);
+    }
+    return pose(t,t.clone().addScaledVector(dir,distance));
+  }
   const d = THREE.MathUtils.clamp(P.p.y, 5, Math.max(30,Math.max(geometry.envelope.w,geometry.envelope.h)/1000*3)), dir = new THREE.Vector3(.3, .82, .49).normalize();
   return pose(P.t.clone(), P.t.clone().addScaledVector(dir, d));
 }
@@ -4968,6 +4999,7 @@ async function enter(options={}){
   renderer.setSize(SW(), SH()); labelRenderer.setSize(SW(), SH()); camera.aspect = SW()/SH(); camera.updateProjectionMatrix();
   sync(true);
   opt.mode = 'orbit'; orbit.enabled = false; showLabels(false);
+  entryFrame=null;
   const A = planPose(), B = isoFrom(A);
   grow = 0; furnGrow = 0; applyGrow(); setPose(A);
   stage.classList.add('animating');
@@ -4983,6 +5015,7 @@ async function enter(options={}){
     applyGrow();
   });
   if(contextLost)throw Error('WebGL context lost');
+  if(matchMedia('(pointer:coarse)').matches)entryFrame={...B,land:compactOrbit(),portrait:compactOrbit()?null:B};
   orbit.enabled = true; showLabels(opt.labels&&!roofG?.visible);
   stage.classList.remove('animating');
 }
@@ -5112,7 +5145,11 @@ function updateSel(){
 
 /* ======================= 漫游 ======================= */
 // 触屏漫游：左下虚拟摇杆移动，在画面上拖动转向（iPad 不支持鼠标指针锁定）
-const HINT_ORBIT = () => COARSE ? tr('单指旋转 · 双指缩放 / 平移 · 点选家具后可拖动摆放 · 点门开关', '1 finger orbits · 2 fingers zoom / pan · select furniture to drag it · tap doors to open')
+function txCompactOrbit(){
+ return document.documentElement.lang.startsWith('es')?'Un dedo gira · Dos dedos amplían o desplazan':tr('单指旋转 · 双指缩放或平移','One finger orbits · Two zoom or pan');
+}
+const HINT_ORBIT = () => matchMedia('(pointer:coarse)').matches && (innerHeight<=500||innerWidth<=760)
+ ? txCompactOrbit() : COARSE ? tr('单指旋转 · 双指缩放 / 平移 · 点选家具后可拖动摆放 · 点门开关', '1 finger orbits · 2 fingers zoom / pan · select furniture to drag it · tap doors to open')
   : tr('左键旋转 · 右键平移 · 滚轮缩放 · 选中家具后拖动可摆放 · 点击门开关', 'Left-drag orbits · right-drag pans · scroll zooms · select furniture to drag it · click doors to open');
 const HINT_TOUCHWALK = () => tr('摇杆：上下前进后退，左右转向 · 拖动画面看四周 · 点门开关', 'Joystick: up and down to walk, sideways to turn · drag to look · tap a door to open or close it');
 const HINT_WALK = () => tr('WASD 移动 · 鼠标转向 · Shift 快走 · E 开关门 · Esc 暂停', 'WASD moves · mouse looks · Shift runs · E opens or closes a door · Esc pauses');

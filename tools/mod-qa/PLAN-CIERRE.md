@@ -12,7 +12,7 @@ El orden es vinculante. Se distingue prueba local, integración y aceptación f�
 | 4 · Construcción | MOD-07 capas 3D, uniones, radios, huecos, cortes, despiece y costes. Comparar mediciones contra casos calculados independientemente. | Unión OBJ y presupuesto en m³ validados para los casos descritos |
 | 5 · Intercambio | MOD-08 edificio IFC multinivel, propiedades y exportación. Comprobar ida y vuelta CAD/BIM con lector independiente. | IFC4 validado para el subconjunto descrito |
 | 6 · Integración | Revisar #379 por separado. Conciliar #378 y la cadena #381–383 sin pérdidas. Verificar los doce puntos, B1–B8 y los recorridos de Diseñar, Analizar, Presupuestar y Entregar en proyecto vacío y amueblado. Actualizar Maestro. Integración en rama separada. | Parcial |
-| 7 · Validación y publicación | Revisar Actions sobre SHA final y resolver Vercel con Juanma. Preview, aceptación visual, cámara, voz y permisos en iPhone y Android reales. Copia final y autorización independiente para producción. | Reservada para el final |
+| 7 · Validación y publicación | Revisar Actions sobre SHA final y resolver Vercel con Juanma. Preview, aceptación visual, cámara, voz y permisos en iPhone y Android reales. Copia final y autorización independiente para producción. | En curso · aceptación física y revisión de la candidata móvil pendientes |
 
 ## Evidencias de la fase 1
 
@@ -143,3 +143,18 @@ union-check.cjs compara la unión WASM con seis volúmenes analíticos. Cruce en
 ## Fase 7 · PR #384 · 18/12/2026
 
 El commit vacío 06939f7 comparte árbol d2b45fc00912bb02bef74061e10c29bc2610286c con 980fc8b. GitHub inició 35 flujos. El trabajo assistant-ai-v2 154982019681 falló en el paso de tocar la primera sugerencia. El exportador IFC se había insertado como primer botón. Se sitúa después de las consultas y se distingue cada sugerencia de las acciones en la prueba y la grabación. Playwright local 10/10 y record-assistant con veredicto ok sobre el cambio antes del commit. La nueva revisión vuelve a ejecutar los flujos de la PR. No se computan trabajos cancelados de revisiones anteriores como éxitos.
+
+## Fase 7 · Validación móvil · 20/12/2026
+
+La revisión 4662f94 pasó 35 flujos de Actions. Vercel confirmó que la pausa del proyecto había bloqueado la compilación. Tras reactivarlo el propietario, la Preview 3aqG9bZMQWJm5HE7BZRG5L3F3RhB quedó READY. La PR #384 sigue en borrador. El resultado de Actions se comprueba por commit.
+
+En 844 × 390 la regla de acciones ocultaba las sugerencias del asistente. Ahora la lista permite desplazamiento táctil y se muestra la respuesta antes de la ayuda. En 390 × 844 se reserva el ancho de Sección. En horizontal la ayuda queda entre los controles superiores. La cámara táctil de entrada ajusta la envolvente de la planta, con margen para los controles. El giro reajusta solo una cámara inicial intacta. Las vistas de edificio, paseo y cámaras manuales no se sustituyen.
+
+Reproducir con MOD_URL apuntando a la Preview, QA_PROJECT al JSON sintético y MOBILE_EVIDENCE a una carpeta de salida terminada en /. Ejecutar node tools/mod-qa/mobile-preview.cjs con Playwright y Chromium. Validar visualmente las capturas de inicio, pregunta y respuesta, ayuda, encuadre y rotación. La matriz comprueba el recorrido con la vivienda de prueba de 13 estancias y 46 objetos. Los resultados remotos se adjuntan a la PR para conservar el SHA desplegado.
+
+### Pendientes para la aceptación
+
+1. Revisar Home en escritorio y en teléfonos reales, acciones de entrada, foco, vuelta y navegación por fases. Recorrer la matriz de doce puntos y B1–B8 con proyecto vacío e importado.
+2. En iOS y Android probar giro, teclado, cámara, permisos denegados, grabación, escucha, compartir, descargas y reapertura. Verificar los resultados de negocio además del acceso a cada módulo.
+3. Completar o delimitar la cobertura comercial por familia desde catálogo a proveedor y oferta. Las pruebas de comparación son locales y sintéticas. Mantener explícitos los límites de geometría, costes en pendientes y tipos IFC del plan.
+4. Confirmar Actions y Preview de la última revisión. Aceptación del propietario antes de fusionar o promover. Conservar copia final y revisar visibilidad del repositorio con el propietario.
