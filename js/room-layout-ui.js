@@ -1,7 +1,7 @@
 /* Local design workflow. No pending preview ever mutates the canonical project. */
 (function(){
  'use strict';
- const L=FloorPlanRoomLayout,dialog=document.createElement('dialog');dialog.id='roomDesignDialog';dialog.className='room-design';dialog.setAttribute('aria-labelledby','roomDesignTitle');document.body.append(dialog);
+ const L=FloorPlanRoomLayout,dialog=document.createElement('dialog');dialog.id='roomDesignDialog';dialog.setAttribute('data-assistant-inline','');dialog.className='room-design';dialog.setAttribute('aria-labelledby','roomDesignTitle');document.body.append(dialog);
  const title=document.createElement('h2');title.id='roomDesignTitle';dialog.append(title);
  const body=document.createElement('div');dialog.append(body);const error=document.createElement('p');error.id='roomDesignError';error.setAttribute('role','alert');dialog.append(error);
  let result,baseline,owner,form,preview,confirmButton,consent,returnFocus;
@@ -34,7 +34,7 @@
   preview=element('section');preview.id='roomDesignPreview';preview.setAttribute('aria-label',tx('Vista previa del plano','Plan preview','平面图预览'));
   const row=element('div');row.className='actions';const review=button('roomDesignReview',tx('Ver cambio','Preview change','查看更改'),()=>{},row);review.type='submit';form.append(row);
   confirmButton=button('roomDesignConfirm',tx('Confirmar y guardar','Confirm and save','确认并保存'),()=>{try{if(!result)throw Error('Revisa la vista previa primero.');if(result.requiresOpenings&&!consent?.checked)throw Error('Confirma explícitamente el movimiento de puertas y ventanas.');apply(result.project,result.roomId);}catch(e){error.textContent=human(e.message);}});confirmButton.classList.add('primary');confirmButton.disabled=true;actions();
-  form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
+  form.addEventListener('input',invalidate);if(form.id!=='roomDesignForm')form.addEventListener('change',invalidate);
  }
  function invalidate(){result=null;confirmButton.disabled=true;preview.replaceChildren();error.textContent='';}
  function show(resultValue){result=resultValue;error.textContent='';preview.replaceChildren();
@@ -46,7 +46,7 @@
   for(const [p,old]of [[project,true],[result.project,false]])for(const o of p.openings){const w=p.walls.find(w=>w.id===o.wallId),len=Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y),dx=(w.end.x-w.start.x)/len,dy=(w.end.y-w.start.y)/len,line=document.createElementNS(svgPreview.namespaceURI,'line');for(const [key,val]of Object.entries({x1:w.start.x+dx*o.offsetMm,y1:w.start.y+dy*o.offsetMm,x2:w.start.x+dx*(o.offsetMm+o.widthMm),y2:w.start.y+dy*(o.offsetMm+o.widthMm),stroke:'#68452c','stroke-width':4,'vector-effect':'non-scaling-stroke'}))line.setAttribute(key,val);if(old)line.setAttribute('stroke-dasharray','4 4');svgPreview.append(line);}
   element('p',tx('Discontinuo: antes. Continuo: después. Muebles: contorno gris; huecos: líneas gruesas. La vista principal se conserva hasta confirmar.','Dashed: before. Solid: after. Furniture: grey outline; openings: thick lines. The main view is kept until you confirm.','虚线：之前。实线：之后。家具：灰色轮廓；洞口：粗线。确认之前主视图保持不变。'),preview);const list=element('ul',undefined,preview);for(const line of result.impact)element('li',human(line),list);
   if(result.requiresOpenings){const label=element('label',tx('Acepto mover los huecos con el muro según el detalle anterior.','I accept moving the openings with the wall as detailed above.','我同意按上述详情随墙移动洞口。'),preview);consent=element('input',undefined,label);consent.id='roomDesignConsent';consent.type='checkbox';}else consent=null;
-  confirmButton.disabled=false;preview.scrollIntoView({block:'nearest'});
+  confirmButton.disabled=false;if(!form.dataset.autoPreview)preview.scrollIntoView({block:'nearest'});
  }
  // Names are shown with their visible translation (example content); project data keeps the stored names.
  const shown=n=>typeof nm==='function'?nm(n):n;
@@ -97,7 +97,20 @@
   const options=[['',tx('Independiente · posición X/Y','Independent · X/Y position','独立 · X/Y 位置')],...project.rooms.filter(r=>{try{L.mapping(project,r);return true;}catch{return false;}}).flatMap(r=>[[`${r.id}:right`,tx(`A la derecha de ${roomDisplay(r)}`,`To the right of ${roomDisplay(r)}`,`在 ${roomDisplay(r)} 的右侧`)],[`${r.id}:bottom`,tx(`Debajo de ${roomDisplay(r)}`,`Below ${roomDisplay(r)}`,`在 ${roomDisplay(r)} 的下方`)]])];
   const placement=selectInput('roomDesignPlacement',tx('Ubicación','Location','位置'),options),b=project.rooms.length?project.rooms.flatMap(r=>r.polygon):[],x=input('roomDesignX',tx('Esquina interior izquierda X (mm)','Interior left corner X (mm)','室内左角 X (mm)'),b.length?Math.max(...b.map(p=>p.x))+1000:0),y=input('roomDesignY',tx('Esquina interior superior Y (mm)','Interior top corner Y (mm)','室内上角 Y (mm)'),0);
   placement.addEventListener('change',()=>{const [id,side]=placement.value.split(':');x.disabled=y.disabled=!!id;if(id){const r=L.rectangle(project.rooms.find(r=>r.id===id));if(side==='right')depth.value=r.depth;else width.value=r.width;}});
-  element('p',tx('La unión comparte un muro completo: debe coincidir la dimensión del lado vecino. La otra estancia no cambia.','The joint shares a whole wall: the dimension of the neighbouring side must match. The other room does not change.','相接处共用整面墙：相邻边的尺寸必须一致。另一个房间不会改变。'),form);setupPreview();form.onsubmit=e=>{e.preventDefault();try{const [neighborId,side]=placement.value.split(':');show(L.create(project,{name:name.value,width:Number(width.value),depth:Number(depth.value),x:Number(x.value),y:Number(y.value),neighborId,side}));}catch(e){invalidate();error.textContent=human(e.message);}};name.focus();
+  element('p',tx('La unión comparte un muro completo: debe coincidir la dimensión del lado vecino. La otra estancia no cambia.','The joint shares a whole wall: the dimension of the neighbouring side must match. The other room does not change.','相接处共用整面墙：相邻边的尺寸必须一致。另一个房间不会改变。'),form);setupPreview();form.onsubmit=e=>{e.preventDefault();try{const [neighborId,side]=placement.value.split(':');show(L.create(project,{name:name.value,width:Number(width.value),depth:Number(depth.value),x:Number(x.value),y:Number(y.value),neighborId,side}));}catch(e){invalidate();error.textContent=human(e.message);}};
+  // Only for creation. Never auto-commit or change the resize consent flow.
+  const current=form;
+  let timer;
+  function refresh(){
+   if(!dialog.open||form!==current||!current.isConnected||!current.checkValidity())return;
+   current.dataset.autoPreview='true';
+   try{current.requestSubmit()}finally{delete current.dataset.autoPreview}
+  }
+  current.addEventListener('submit',()=>clearTimeout(timer));
+  for(const event of ['input','change'])current.addEventListener(event,()=>{
+   clearTimeout(timer);if(event==='change'){if(!result)refresh()}else timer=setTimeout(refresh,220);
+  });
+  name.focus();refresh();
  }
  function dimensions(id){start(tx('Dimensiones de la estancia','Room dimensions','房间尺寸'));const r=project.rooms.find(r=>r.id===id);element('p',tx(`Proyecto: ${shown(project.name)} · ${r?roomDisplay(r):'Estancia'}. Se cambia una dimensión por operación. Los muebles y la escala no se redimensionan.`,`Project: ${shown(project.name)} · ${r?roomDisplay(r):'Room'}. One dimension is changed per operation. Furniture and scale are not resized.`,`项目：${shown(project.name)} · ${r?roomDisplay(r):'房间'}。每次操作只更改一个尺寸。家具和比例不会被缩放。`));
   try{const b=L.rectangle(r);L.mapping(project,r);element('p',tx(`Medidas actuales: ${b.width} × ${b.depth} mm · ${(b.width*b.depth/1e6).toFixed(2)} m².`,`Current dimensions: ${b.width} × ${b.depth} mm · ${(b.width*b.depth/1e6).toFixed(2)} m².`,`当前尺寸：${b.width} × ${b.depth} mm · ${(b.width*b.depth/1e6).toFixed(2)} m²。`));form=element('form');form.id='roomDesignForm';const pick=tx('Elige un lado fijo','Choose a fixed side','选择固定边'),SIDEN={left:tx('Izquierdo','Left','左侧'),right:tx('Derecho','Right','右侧'),top:tx('Superior','Top','上侧'),bottom:tx('Inferior','Bottom','下侧')};

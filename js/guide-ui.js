@@ -130,6 +130,28 @@
   // «Legal y autoría»: the platform's existing, approved legal and authorship text (#legalDialog), never a copy.
   // Always in the Home's top bar, whatever the chosen field; it opens over the Home and closing it returns here.
   btn('welcomeLegal',tx('Legal y autoría','Legal & authorship','法律与作者'),()=>window.FloorPlanLegal?.open(),nav).classList.add('welcome-legal');
+  if(data.seen||hadLibrary){
+   const resume=el('div',undefined,shell,'home-current');
+   const points=project.rooms.flatMap(r=>r.polygon);
+   if(points.length){
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    const x=Math.min(...xs),y=Math.min(...ys);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox',[x,y,Math.max(...xs)-x,Math.max(...ys)-y].join(' '));
+    svg.setAttribute('aria-hidden','true');
+    for(const room of project.rooms){
+     const polygon=document.createElementNS(svg.namespaceURI,'polygon');
+     polygon.setAttribute('points',room.polygon.map(p=>p.x+','+p.y).join(' '));
+     svg.append(polygon);
+    }
+    resume.append(svg);
+   }
+   const meta=el('div',undefined,resume);
+   el('strong',project.name,meta);
+   const date=new Date(project.updatedAt);
+   if(Number.isFinite(date.getTime()))el('small',tx('Modificado','Modified','修改时间')+' · '+date.toLocaleString(),meta);
+   resume.append(document.getElementById('welcomeReturn'));
+  }
   const intro=el('section',undefined,shell,'welcome-intro'),left=el('div',undefined,intro);
   const eyebrow=el('p','',left,'welcome-eyebrow');const h=el('h1','',left);h.id='welcomeDialogTitle';const lead=el('p','',left,'lead');
   // UX-312 Home · cabecera aprobada por el propietario: título y subtítulo fijos; la profesión elegida añade su propia
@@ -161,6 +183,7 @@
   for(const [view,text] of [['plan',tx('El plano','The plan','平面图')],['home',tx('La vivienda en 3D','The home in 3D','3D 住宅')]]){const b=btn('welcomeView-'+view,text,()=>show(view),views);b.dataset.view=view;}
   show('plan');
   const entries=el('div',undefined,shell,'welcome-entries');
+  shell.insertBefore(entries,intro);
   for(const [id,icon,title,description,fn]of [
    ['welcomeUpload','↑',['Subir un plano','Upload a floor plan','上传平面图'],['Si ya tienes un plano: PDF, imagen, DXF, IFC, RoomPlan o proyecto JSON/ZIP. Revisarás el resultado antes de usarlo; las imágenes se calibran con una medida conocida.','If you already have a plan: PDF, image, DXF, IFC, RoomPlan or a JSON/ZIP project. You review the result before using it; images are calibrated with a known measurement.','如果已有平面图：PDF、图片、DXF、IFC、RoomPlan 或 JSON/ZIP 项目。使用前先检查结果；图片需用已知尺寸校准。'],()=>beginUpload()],
    ['welcomeBlank','+',['Crear desde cero','Create from scratch','从零创建'],['Proyecto vacío: añade estancias indicando ancho y fondo, o dibújalas sobre el plano.','An empty project: add rooms by width and depth, or draw them on the plan.','空项目：输入宽度和进深添加房间，或在平面图上绘制。'],()=>createOwn('create')],

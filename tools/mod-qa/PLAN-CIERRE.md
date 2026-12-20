@@ -158,3 +158,4 @@ Reproducir con MOD_URL apuntando a la Preview, QA_PROJECT al JSON sintético y M
 2. En iOS y Android probar giro, teclado, cámara, permisos denegados, grabación, escucha, compartir, descargas y reapertura. Verificar los resultados de negocio además del acceso a cada módulo.
 3. Completar o delimitar la cobertura comercial por familia desde catálogo a proveedor y oferta. Las pruebas de comparación son locales y sintéticas. Mantener explícitos los límites de geometría, costes en pendientes y tipos IFC del plan.
 4. Confirmar Actions y Preview de la última revisión. Aceptación del propietario antes de fusionar o promover. Conservar copia final y revisar visibilidad del repositorio con el propietario.
+Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de la candidata en PR #384.

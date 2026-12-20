@@ -294,3 +294,38 @@ body.guided #newRoomBtn{display:none}
 #welcomeDialog .welcome-entry:focus-visible{
  outline:3px solid var(--perla-wine,#783B4B);outline-offset:3px
 }
+/* Home · project actions precede the editorial introduction. */
+#welcomeDialog .welcome-entries{margin:0 0 24px}
+#welcomeDialog .welcome-entry{padding:16px;gap:4px}
+#welcomeDialog .welcome-entry strong{margin:0}
+#welcomeDialog .entry-icon{margin:0}
+#welcomeDialog .welcome-entry:focus-visible{outline:3px solid #783b4b;outline-offset:3px}
+#welcomeDialog .welcome-entry:active{transform:translateY(1px)}
+.home-current{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:var(--surface-panel)}
+.home-current svg{width:72px;height:54px;fill:#f4e9ec;stroke:#783b4b;flex:none}
+.home-current polygon{vector-effect:non-scaling-stroke}
+.home-current div{min-width:0;flex:1}
+.home-current strong,.home-current small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-current small{margin-top:4px;color:var(--ink-muted)}
+#welcomeDialog #welcomeReturn{background:#783b4b;color:white;min-height:44px}
+#roomDesignDialog>#assistantAccess,#welcomeDialog>#assistantAccess{position:static!important;inset:auto!important}
+@media(max-width:700px){
+ #welcomeDialog .welcome-brand{margin-bottom:14px}
+ #welcomeDialog .welcome-entries{grid-template-columns:1fr;gap:8px}
+ #welcomeDialog .welcome-entry{padding:12px 12px 12px 42px}
+ #welcomeDialog .entry-icon{position:absolute;left:14px;top:10px}
+ .home-current{flex-wrap:wrap;gap:8px}
+ .home-current svg{width:48px;height:40px}
+ .home-current #welcomeReturn{width:100%}
+}
+@media(max-height:520px) and (min-width:540px){
+ #welcomeDialog .welcome-shell{padding:10px 18px}
+ #welcomeDialog .welcome-brand{margin:0 0 8px;gap:4px}
+ #welcomeDialog .welcome-entries{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
+ #welcomeDialog .welcome-entry{padding:12px}
+ #welcomeDialog .welcome-entry strong{font-size:15px}
+ #welcomeDialog .entry-icon{display:none}
+ #welcomeDialog .welcome-entry span:last-child{font-size:12px;line-height:1.35}
+ .home-current{padding:4px 10px;margin-bottom:8px}
+ .home-current #welcomeReturn{width:auto}
+}

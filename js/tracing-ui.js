@@ -345,7 +345,11 @@
  $('#traceDistance').addEventListener('click',e=>{const o=traceOpenTap;if(!o)return;traceOpenTap=null;if(performance.now()-o.t<700&&Math.hypot(e.clientX-o.x,e.clientY-o.y)<12){e.preventDefault();e.stopImmediatePropagation();}},true);
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#traceDistance').open&&!rawDialog.open){cancel();editing=null;renderPanel();}});
  // Adopts a project built by an importer (DXF, RoomPlan) as a new library entry; the current one is kept.
- function adoptProject(next,name,{transaction,origin='import'}={}){const session=transaction||FloorPlanApp.beginFileImport();Core.prepare(next);if(!FloorPlanApp.fileImportCurrent(session))return null;if(!library)throw Error('La colección local no está disponible.');project=FloorPlanApp.adoptImported(project,next,name,session);editing=null;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;cancel();FloorPlanApp.fileImportCompleted(session,origin);refreshProject();shown=true;renderAll();fitView();render();drawer('panel',true);return project;}
+ function adoptProject(next,name,{transaction,origin='import'}={}){const session=transaction||FloorPlanApp.beginFileImport();Core.prepare(next);if(!FloorPlanApp.fileImportCurrent(session))return null;if(!library)throw Error('La colección local no está disponible.');project=FloorPlanApp.adoptImported(project,next,name,session);editing=null;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;cancel();FloorPlanApp.fileImportCompleted(session,origin);refreshProject();
+  // Native projects already have an editable model. Keep tracing available for scans.
+  shown=origin!=='project'||!!project.sourceImages?.length;
+  if(!shown){$('#tracePanel').hidden=true;drawer(null);}
+  renderAll();fitView();render();if(shown)drawer('panel',true);return project;}
  // 'missing' when a referenced image is not stored in this browser, so the caller can fall back to JSON.
  async function exportZip(){if(library?.isBuilding()){await window.FloorPlanBuildingUI.exportBuildingZip();return 'zip';}try{for(const im of project.sourceImages||[])if(!await I.get(im.storage?.ref||im.id))return 'missing';download('proyecto-plano.zip',await P.encode(project,I.get));return 'zip';}catch(e){report(e);return false;}}
  function wallDraft(){
