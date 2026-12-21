@@ -69,9 +69,12 @@
   const prism=b=>{
    const p=b.vertices.slice(0,4).map(v=>v.slice(0,2));
    if(area(p)<0)p.reverse();
-   return {p,z:b.vertices[0][2],h:b.vertices[4][2],layer:b.layer};
+   const [a,,,d]=b.vertices.slice(4);
+   const dx=d[0]-a[0],dy=d[1]-a[1],s=(d[2]-a[2])/(dx*dx+dy*dy);
+   const h=d[2]===a[2]?a[2]:[s*dx,s*dy,a[2]-s*(dx*a[0]+dy*a[1])];
+   return {p,z:b.vertices[0][2],h,layer:b.layer};
   };
-  const level=w=>w.heightEndMm===undefined||w.heightEndMm===w.heightMm;
+  const level=w=>!w.curve||w.heightEndMm===undefined||w.heightEndMm===w.heightMm;
   if(!level(wall)||wall.status==='demolished'||!blocks.length)return null;
   let pieces=blocks.map(prism);
   function split(poly,a,b){
@@ -87,8 +90,30 @@
    }
    return [inside,outside];
   }
+  // A sloping elevation is an affine function ax + by + c. Split at
+  // crossings before integrating each triangle at its three vertices.
+  const at=(f,v)=>typeof f==='number'?f:f[0]*v[0]+f[1]*v[1]+f[2];
+  function clip(p,low,high){
+   const q=[];
+   for(let i=0;i<p.length;i++){
+    const u=p[i],v=p[(i+1)%p.length],x=at(high,u)-at(low,u),y=at(high,v)-at(low,v);
+    if(x>=0)q.push(u);
+    if((x>=0)!==(y>=0)){
+     const t=x/(x-y);q.push([u[0]+t*(v[0]-u[0]),u[1]+t*(v[1]-u[1])]);
+    }
+   }
+   return q;
+  }
+  function volume({p,z,h}){
+   let total=0;
+   for(let i=2;i<p.length;i++){
+    const tri=[p[0],p[i-1],p[i]];
+    total+=area(tri)*tri.reduce((n,v)=>n+Math.max(0,at(h,v)-at(z,v)),0)/3;
+   }
+   return total;
+  }
   function subtract(a,b){
-   if(b.h<=a.z||b.z>=a.h||[0,1].some(k=>Math.max(...a.p.map(v=>v[k]))<=Math.min(...b.p.map(v=>v[k]))||Math.min(...a.p.map(v=>v[k]))>=Math.max(...b.p.map(v=>v[k]))))return [a];
+   if([0,1].some(k=>Math.max(...a.p.map(v=>v[k]))<=Math.min(...b.p.map(v=>v[k]))||Math.min(...a.p.map(v=>v[k]))>=Math.max(...b.p.map(v=>v[k]))))return [a];
    let p=a.p;
    const result=[];
    for(let i=0;i<b.p.length;i++){
@@ -97,8 +122,22 @@
     if(area(outside)>1e-6)result.push({...a,p:outside});
     p=inside;
    }
-   if(a.z<b.z)result.push({...a,p,h:b.z});
-   if(b.h<a.h)result.push({...a,p,z:b.h});
+   // Below b and above b, restricted to the original vertical interval.
+   function keep(poly,z,h){
+    const visible=clip(poly,z,h);
+    if(area(visible)>1e-6&&visible.some(v=>at(h,v)>at(z,v)+1e-8))result.push({...a,p:visible,z,h});
+   }
+   if(p.every(v=>at(a.h,v)<=b.z))return [a];
+   if(p.every(v=>at(b.h,v)<=at(a.z,v)))return [a];
+   if(b.z>0){
+    keep(clip(p,a.h,b.z),a.z,a.h);
+    keep(clip(p,b.z,a.h),a.z,b.z);
+   }
+   if(p.every(v=>at(a.z,v)>=at(b.h,v)))keep(p,a.z,a.h);
+   else{
+    keep(clip(p,a.z,b.h),b.h,a.h);
+    keep(clip(p,b.h,a.z),a.z,a.h);
+   }
    return result;
   }
   for(const w of project.walls){
@@ -114,7 +153,7 @@
    }
   }
   const layers=parts.map(part=>({...part,volumeM3:0}));
-  for(const cell of pieces)layers[cell.layer].volumeM3+=area(cell.p)*(cell.h-cell.z)/1e9;
+  for(const cell of pieces)layers[cell.layer].volumeM3+=volume(cell)/1e9;
   for(const layer of layers)layer.netEUR=layer.eurM3===undefined?null:Math.round(layer.eurM3*layer.volumeM3*100)/100;
   return {pieces,layers};
  }
