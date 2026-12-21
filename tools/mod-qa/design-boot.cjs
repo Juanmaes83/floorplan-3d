@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await p.waitForFunction(()=>['true','failed'].includes(document.documentElement.dataset.editorReady));
    const state=await p.evaluate(()=>[document.documentElement.dataset.editorReady,document.body.classList.contains('perla'),document.querySelector('#welcomeDialog')?.open]);
    console.log(mode,state);
-   if(mode==='network'){assert.equal(state[0],'failed');assert(!state[2]);await p.unroute('**/js/pdf-measurements-ui.js');await p.getByText('Recargar RUBIK',{exact:true}).tap();await p.waitForSelector('html[data-editor-ready=true] #welcomeExample')} else if(mode==='absent'){assert.equal(state[0],'failed');assert(!state[2])}
+   if(mode==='network'){assert.match(await p.locator('dialog[open]').last().innerText(),/pdf-measurements-ui\.js/);assert.equal(state[0],'failed');assert(!state[2]);await p.unroute('**/js/pdf-measurements-ui.js');await p.getByText('Recargar RUBIK',{exact:true}).tap();await p.waitForSelector('html[data-editor-ready=true] #welcomeExample')} else if(mode==='absent'){assert.equal(state[0],'failed');assert(!state[2])}
    else{assert.deepEqual(state,['true',true,true]);await p.tap('#welcomeExample');await p.waitForSelector('#plan')}
    await p.close()
   }
