@@ -112,7 +112,11 @@
  }
  function catalogRate(it,cell){
   const floor=it.id.startsWith('floor:');
-  if((!floor&&!['paint','partition-new'].includes(it.id))||it.quantity.unit!=='m2'||state.catalogError||identityUnsafe())return;
+  const opening=['opening:door','opening:sliding-door','opening:window'].includes(it.id);
+  const skirting=it.id==='skirting';
+  const familyKey=opening?'carpinterias':floor||skirting?'pavimentos':['paint','partition-new'].includes(it.id)?'revestimientos':null;
+  if(!familyKey||it.quantity.unit!==(opening?'unit':skirting?'m':'m2')||state.catalogError||identityUnsafe())return;
+  const displayUnit=UNIT()[it.quantity.unit],saleUnit=opening?'ud':skirting?'ml':'m2';
   const title=tx('Precio de catálogo','Catalogue rate','目录价格');
   const box=el('details',undefined,cell,'mod-rate');
   el('summary',title,box);
@@ -121,18 +125,18 @@
    while(box.children.length>1)box.lastChild.remove();
    const studio=window.RubikCatalogUI?.studioId;
    const rates=()=>window.RubikCatalogUI.activeCatalogs().flatMap(c=>c.products.map(p=>({p,catalog:c.catalogId,revision:c.revision})))
-    .filter(({p:{commercial:a,family}})=>family===(floor?'pavimentos':'revestimientos')&&a.unit===it.quantity.unit&&a.currency===state.budget.currency&&a.netUnitPrice>0&&a.verifiedAt&&a.priceSource);
+    .filter(({p:{commercial:a,family}})=>family===familyKey&&a?.unit===saleUnit&&a.currency===state.budget.currency&&a.netUnitPrice>0&&a.verifiedAt&&a.priceSource);
    let rows;
    try{rows=rates();}catch{rows=[];}
    if(!rows.length){
-    el('small',floor?tx('Añade una tarifa de pavimentos en €/m² con fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² flooring rate to My catalogues.','请在目录添加有来源和日期的地板价格。'):tx('Sin tarifas de revestimientos en €/m². Añade una ficha con precio, fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² wall covering rate to My catalogues.','请在目录添加有来源和日期的每平方米欧元价格。'),box);
+    el('small',opening||skirting?tx('Añade una tarifa verificada para esta partida en Mis catálogos','Add a verified item rate to My catalogues','请添加已验证的单价')+' · '+familyKey+' / '+displayUnit:floor?tx('Añade una tarifa de pavimentos en €/m² con fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² flooring rate to My catalogues.','请在目录添加有来源和日期的地板价格。'):tx('Sin tarifas de revestimientos en €/m². Añade una ficha con precio, fuente y fecha en Mis catálogos.','Add a sourced and dated €/m² wall covering rate to My catalogues.','请在目录添加有来源和日期的每平方米欧元价格。'),box);
     return;
    }
    el('small',tx('Comprueba que la tarifa cubre la partida completa, incluida la mano de obra.','Check that the rate covers the full item including labour.','请确认单价包含全部项目及人工。'),box);
    const choice=el('select',undefined,box);
    choice.setAttribute('aria-label',title);
    choice.style.maxWidth='15em';
-   for(const {p,catalog} of rows)choice.add(new Option(catalog+' · '+p.sku+' · '+localName(p.displayName)+' · '+eur(p.commercial.netUnitPrice)+'/m²'));
+   for(const {p,catalog} of rows)choice.add(new Option(catalog+' · '+p.sku+' · '+localName(p.displayName)+' · '+eur(p.commercial.netUnitPrice)+'/'+displayUnit));
    function localName(value){return typeof nm==='function'?nm(value):value;}
    const apply=el('button',tx('Aplicar a toda la partida','Apply to entire item','应用到整项'),box,'btn');
    apply.type='button';
@@ -155,7 +159,7 @@
       const clean=v=>String(v).replace(/[\r\n]+/g,' ');
       const lines=[tx('Borrador de solicitud de oferta','Draft quotation request','询价草稿'),supplier.value.trim(),it.description,
        [row.catalog,row.revision,row.p.sku,row.p.productId,row.p.variantId].filter(Boolean).join(' · '),
-       it.quantity.value+' m² · '+STATUS()[it.quantity.status],
+       it.quantity.value+' '+displayUnit+' · '+STATUS()[it.quantity.status],
        tx('Cantidad de proyecto antes de merma. Confirmar medición, suministro, instalación, impuestos, plazo y vigencia.','Project quantity before waste. Confirm measurement, supply, installation, taxes, delivery and validity.','未计损耗。请确认数量、供货、安装、税费、交期和有效期。')];
       download(new Blob([lines.map(clean).join('\n')],{type:'text/plain;charset=utf-8'}),'rubik-rfq.txt');
      }catch{say(tx('Reabre la partida y verifica la tarifa.','Reopen the item and check the rate.','请重新检查价格。'))}
@@ -164,7 +168,7 @@
    apply.onclick=()=>{
     try{
      const row=rows[choice.selectedIndex],{p}=row,a=p.commercial;
-     if(!confirm(it.description+' · '+it.quantity.value+' m² · '+choice.value+' · '+a.priceSource+' · '+a.verifiedAt+'\n'+tx('Sustituir el precio neto de toda la partida, mantener merma e impuestos y dejar pendiente de revisión.','Replace the full net rate, retain waste and taxes and reset review.','替换整项净价，保留损耗及税率，重新审核。')))return;
+     if(!confirm(it.description+' · '+it.quantity.value+' '+displayUnit+' · '+choice.value+' · '+a.priceSource+' · '+a.verifiedAt+'\n'+tx('Sustituir el precio neto de toda la partida, mantener merma e impuestos y dejar pendiente de revisión.','Replace the full net rate, retain waste and taxes and reset review.','替换整项净价，保留损耗及税率，重新审核。')))return;
      if(studio!==window.RubikCatalogUI.studioId||initial!==JSON.stringify(savedSnapshot())||!rates().some(v=>JSON.stringify(v)===JSON.stringify(row)))throw Error('changed');
      const label=source(row);
      const next=B.setManualPrice(it,{unitPrice:a.netUnitPrice,label,asOf:a.verifiedAt});

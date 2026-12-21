@@ -24,7 +24,7 @@ window.RubikBudgetQuotes=function({app,refs,budget,dialog,tx,el,btn,download,gua
  const amount=value=>value.toLocaleString(document.documentElement.lang||'es',{maximumSignificantDigits:12,useGrouping:false});
  const lines=eligible.map(i=>{
   const row=refs.get(i.priceSource?.label),a=row?.p.commercial;
-  const product=a&&a.unit===i.quantity.unit&&a.currency===budget.currency&&a.netUnitPrice===i.unitPrice&&a.verifiedAt===i.priceSource?.asOf?
+  const product=a&&a.unit===({unit:'ud',m:'ml'}[i.quantity.unit]||i.quantity.unit)&&a.currency===budget.currency&&a.netUnitPrice===i.unitPrice&&a.verifiedAt===i.priceSource?.asOf?
    [row.catalog,row.revision,row.p.sku,row.p.productId,row.p.variantId].filter(Boolean).join(' · '):null;
   return {id:i.id,name:i.description,qty:i.quantity.value,unit:i.quantity.unit,state:i.quantity.status,product};
  });
