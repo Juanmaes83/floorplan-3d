@@ -147,6 +147,10 @@
   }
   const {dialog,summary,message}=persistenceDialog;
   if(startError){blockedScreen();
+   if(startError.code==='script-load'){
+    dialog.querySelector('#persistenceTitle').textContent=T3('Inicio interrumpido','Startup interrupted','启动中断');
+    persistenceDialog.quota.textContent=T3('Comprueba tu conexión y pulsa Recargar RUBIK. Si vuelve a fallar, comunica el archivo indicado.','Check your connection and reload RUBIK. If this happens again, report the file shown.','检查网络并重新加载 RUBIK。如再次失败，请报告显示的文件。');
+   }
    const E=window.FloorPlanSchemaEpoch,schema=/^schema-(outdated|indeterminate)$/.exec(startError.code||'');
    summary.textContent=T3('No se ha abierto el editor.','The editor did not open.','编辑器未打开。');
    message.textContent=schema&&E?.message?E.message(schema[1]):startError.message;
@@ -208,7 +212,7 @@
   script.textContent=source.textContent;
   if(!source.src&&source.type!=='module'){marker.replaceWith(script);return Promise.resolve();}
   return new Promise((resolve,reject)=>{
-   script.onload=resolve;script.onerror=()=>reject(Error('No se pudo cargar '+(source.getAttribute('src')||'el visor 3D')+'.'));
+   script.onload=resolve;script.onerror=()=>reject(Object.assign(Error(T3('No se pudo cargar ','Failed to load ','无法加载 ')+(source.getAttribute('src')||'3D')+'.'),{code:'script-load'}));
    marker.replaceWith(script);
   });
  }
@@ -216,12 +220,12 @@
   editor.inert=true;
   document.documentElement.dataset.editorReady='loading';
   const started=performance.now();
-  const gate=e=>{
+  const blockEarlyWelcomeClick=e=>{
     if(e.target.closest?.('#welcomeDialog')&&document.documentElement.dataset.editorReady==='loading'){
       e.preventDefault();e.stopImmediatePropagation();
     }
   };
-  document.addEventListener('click',gate,true);
+  document.addEventListener('click',blockEarlyWelcomeClick,true);
   if(!enabled){
    // A0: en el origen normal localStorage es la autoridad de las cinco claves; la puerta retiene lo que no pueda escribirse.
    // A0 retains blocked changes in memory. S8 confirms only writes that reach the durable storage (composición de Codex, 1893a79b).
@@ -260,7 +264,7 @@
    throw Error('No se pudo iniciar el editor de diseño. Vuelve a cargar la página.');
   if(!window.FloorPlanApp)throw Error('No se pudo iniciar la aplicación.');
   for(const {source,marker} of modules)void activate(source,marker).catch(e=>notify(e.message));
-  document.removeEventListener('click',gate,true);
+  document.removeEventListener('click',blockEarlyWelcomeClick,true);
   performance.measure('rubik-editor-init',{start:started,end:performance.now()});
   editor.inert=false;
   document.documentElement.dataset.editorReady='true';

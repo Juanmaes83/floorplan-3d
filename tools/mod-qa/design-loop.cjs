@@ -43,7 +43,11 @@ try{for(const [width,height] of [[390,844],[844,390],[1440,900],[960,600],[768,1
    await p.selectOption('#design3dJump','#vIso');
   }
   await go('#vTop');await p.waitForTimeout(1000);await shot('top');await go('#modelCut summary');
-  for(const a of ['X','Y','Z']){await p.selectOption('#modelCut select',a);await p.waitForTimeout(350);assert((await p.innerText('#modelCut output')).startsWith(a));await shot(a);await go('#flipCut');await go('#resetCut')}
+  for(const a of ['X','Y','Z']){await p.selectOption('#modelCut select',a);await p.waitForTimeout(350);assert((await p.innerText('#modelCut output')).startsWith(a));await shot(a);
+   if(width===390||width===844){
+    const c=await p.locator('#view3d canvas').first().boundingBox(),d=await p.locator('#modelCut').boundingBox();
+    assert(c.y>=d.y+d.height||c.x+c.width<=d.x,'section panel overlaps canvas')
+   }await go('#flipCut');await go('#resetCut')}
   await go('#stopCut');assert.deepEqual(errors,[]);console.log(width,'PASS');
  }catch(e){console.error(width,e.message.slice(0,320),errors);process.exitCode=1;await shot('error').catch(()=>{})}finally{await p.close()}
 }}finally{await b.close()}})()

@@ -161,3 +161,4 @@ Reproducir con MOD_URL apuntando a la Preview, QA_PROJECT al JSON sintético y M
 Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de la candidata en PR #384.
 
 - 21/12/2026 · [Diseñar DIS-01 a DIS-12](DIS-01-12.md) · validación y evidencias en PR #384. Pendientes CI y móvil físico.
+- 21/12/2026 · [Seguimiento DIS y auditoría ANA-01 a ANA-15](ANALIZAR-auditoria.md) · corrección de persistencia F0.2b y 31/31 locales.

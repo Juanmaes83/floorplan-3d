@@ -3456,7 +3456,7 @@ import {createWalkClock,updateOrbitDamping} from './js/view3d-motion.mjs';
 const stage = $('#stage'), host = $('#view3d');
 let OX = geometry.center.x, OY = geometry.center.y, H = project.defaults.wallHeightMm/1000; const FOV = 45;       // 户型中心放在世界原点，层高 2.8 m
 const wx = x => (x - OX) / 1000, wz = y => (y - OY) / 1000, M = v => v / 1000;
-const SW = () => stage.clientWidth, SH = () => stage.clientHeight;
+const SW = () => host.clientWidth || stage.clientWidth, SH = () => host.clientHeight || stage.clientHeight;
 // Ferrow · encuadre de salida (presentationOutput): mientras se exporta un vídeo, la escena se dibuja y se ENCUADRA al
 // tamaño del archivo (p. ej. 1280 × 720), no al del lienzo en pantalla. Paradas, narrativas y traslados de la
 // Presentación toman ese aspecto (VA) en lugar del del escenario; fuera de una exportación VA() = SW()/SH().
@@ -3631,7 +3631,7 @@ function init(){
     // El lienzo y la proyección ya tienen el tamaño efectivo: quien dependa de él (la captura de Presentación) lo sabe
     // aquí, no antes. Se avisa en este fotograma, fuera de la entrega del observador.
     dispatchEvent(new Event('floorplan-3d-stage-fit'));
-  }); }).observe(stage);
+  }); }).observe(host);
   bindUI();
 }
 

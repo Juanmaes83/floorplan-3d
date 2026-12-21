@@ -703,3 +703,20 @@ body.perla #modehint.show{width:min(580px,calc(100% - 24px));max-height:42%;over
  #measureLabels{margin-top:0}
  #designExit{order:3;margin:0}
 }
+
+/* Reservar el área de corte sin superponer los controles al modelo. */
+@media(max-width:600px) and (min-height:501px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{top:176px}
+ body.perla.m3d #stage #modelCut[open]{top:4px;left:6px;right:6px;max-width:none;max-height:168px;overflow:auto}
+ body.perla.m3d #stage #modelCut[open] summary{line-height:32px}
+}
+@media(max-height:500px) and (min-width:601px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{right:276px}
+ body.perla.m3d #stage #modelCut[open]{top:4px;max-height:calc(100% - 60px);overflow:auto}
+}
+@media(max-width:600px),(max-height:500px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #territoryLayers{visibility:hidden}
+}
+@media(max-height:500px) and (min-width:601px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{bottom:60px}
+}
