@@ -120,8 +120,7 @@ function makeField(family, Px, Py, seamless) {
  */
 export function bakeNoise(family, mean, repeat = { x: 1000, y: 1000 }, { size = 512, seamless = true } = {}) {
   if (!FAMILIES.includes(family)) throw Error('Familia no admitida: ' + family);
-  if (![128,256,512].includes(size) || !Array.isArray(mean) || mean.length!==3 || !mean.every(v=>Number.isFinite(v)&&v>=0&&v<=255)) throw Error('Parámetros de textura no válidos');
-  if (![repeat.x,repeat.y].every(v=>Number.isFinite(v)&&v>0)) throw Error('Repetición física no válida');
+  if (!(repeat.x > 0 && repeat.y > 0)) throw Error('Repetición física no válida');
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const Px = repeat.x / 1000, Py = repeat.y / 1000, F = makeField(family, Px, Py, seamless), field = (u, v) => F(u * Px, v * Py);
   const color = new Uint8Array(size * size * 4), roughness = new Uint8Array(size * size * 4), height = new Float32Array(size * size);
