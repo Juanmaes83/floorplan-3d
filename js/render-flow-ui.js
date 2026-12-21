@@ -100,7 +100,7 @@
  function cardState(c,map){if(!fresh(c,map))return 'stale';if(!c.thumb)return 'missing';return c.thumbRev===c.revision?'ok':'stale';}
 
  // ---------- visor ----------
- async function settle(){for(let i=0;i<900;i++){const m=View3D.lifecycleMetrics;if(m&&!m.animating&&!m.flying&&!m.pendingAssets)return;await new Promise(r=>setTimeout(r,50));}throw Error(tx('La vista 3D no terminó de cargar. Vuelve a intentarlo.','The 3D view did not finish loading. Try again.','三维视图未完成加载，请重试。'));}
+ async function settle(token){for(let i=0;i<900;i++){if(token!==undefined)alive(token);const m=View3D.lifecycleMetrics;if(m&&!m.animating&&!m.flying&&!m.pendingAssets)return;await new Promise(r=>setTimeout(r,50));}throw Error(tx('La vista 3D no terminó de cargar. Vuelve a intentarlo.','The 3D view did not finish loading. Try again.','三维视图未完成加载，请重试。'));}
  const alive=my=>{if(my!==epoch||!dlg.open&&!adjusting)throw Cancelled();};
  async function showLevel(levelId,my){
   if(!levelId||activeLevel()===levelId)return;
@@ -141,13 +141,19 @@
    light:window.View3D?.presentationLight?.preset||'off',suspended:!!window.View3D?.suspended,area:window.FloorPlanProfessionalUI?.area,request:opts.stopId||null,note:opts.note||''};
   env=saved.env||'studio';light=mode==='presentation'?(saved.light==='warm'?'warm':'neutral'):'view';lightApplied=mode==='presentation'?light:'view';
   captures.clear();scenes.clear();cards=[];sel=null;output=opts.initialOutput==='ai'?'ai':'capture';
-  dlg.replaceChildren();const w=el('p',tx('Abriendo la vista 3D…','Opening the 3D view…','正在打开三维视图…'),dlg,'render-flow-loading');w.id='renderFlowStatus';w.setAttribute('role','status');dlg.showModal();
+  dlg.replaceChildren();const w=el('p',tx('Abriendo la vista 3D…','Opening the 3D view…','正在打开三维视图…'),dlg,'render-flow-loading');w.id='renderFlowStatus';w.setAttribute('role','status');
+  const progress=el('progress',undefined,dlg,'ent-loading');
+  progress.setAttribute('aria-labelledby',w.id);
+  btn(tx('Cancelar y volver','Cancel and return','取消并返回'),dlg,'renderFlowCancelLoad').onclick=()=>dlg.close();
+  dlg.showModal();
   try{
    if(!window.View3D)throw Error(tx('La vista 3D no está disponible en este dispositivo.','The 3D view is not available on this device.','此设备不支持三维视图。'));
    if(saved.suspended)View3D.setSuspended(false);
-   if(app.viewMode!=='3d')await setView('3d');
+   if(app.viewMode!=='3d'){const session=saved;session.starting=Promise.resolve(setView('3d'));await session.starting;alive(my);}
    if(app.viewMode!=='3d'||View3D.contextAvailable===false)throw Error(tx('La vista 3D no está disponible en este dispositivo: Render necesita el 3D real del proyecto. Puedes seguir revisando el vídeo o el plano.','The 3D view is not available on this device: Render needs the project\'s real 3D. You can keep reviewing the video or the plan.','此设备不支持三维视图。'));
-   await settle();alive(my);
+   alive(my);
+   w.textContent=opts.stopId==='facade'?tx('Preparando la fachada…','Preparing the facade…','正在准备立面…'):tx('Cargando geometría y materiales…','Loading geometry and materials…','正在载入几何和材质…');
+   await settle(my);alive(my);
    const pose=View3D.presentationPose(),thumb=View3D.deliveryShot({width:480,height:270,frame:false});
    saved.pose=pose;
    if(mode==='presentation')saved.view=View3D.presentationViewState();else saved.state=View3D.presentationCapture();
@@ -179,6 +185,7 @@
   return cards.find(c=>c.stopId===request||c.key===request)||null;}
  async function restore(){
   if(!saved)return;const s=saved;saved=null;epoch++;
+  if(s.starting)await s.starting.catch(()=>{});
   window.RubikSceneExport?.cancelSelection?.();
   try{await op;}catch{}
   if(adjusting){adjusting.bar.remove();adjusting=null;}

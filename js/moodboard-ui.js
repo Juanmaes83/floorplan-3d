@@ -58,6 +58,8 @@
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog moodboard-dialog');dialog.id='moodboardDialog';dialog.setAttribute('data-assistant-inline','');dialog.setAttribute('aria-labelledby','moodboardTitle');
  let returnFocus=null;dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  async function open(options){if(!dialog.open)returnFocus=document.activeElement;dialog.replaceChildren();const head=el('div',undefined,dialog,'ai-render-head');el('h2',tx('Material board','Material board','材料板'),head).id='moodboardTitle';
+  const top=btn(tx('↑ Inicio','↑ Top','↑ 顶部'),head);
+  top.onclick=()=>{dialog.scrollTop=0;dialog.querySelector('.mb-quick button')?.focus({preventScroll:true})};
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='moodboardClose';close.onclick=()=>dialog.close();
   el('p',tx('Composición con los acabados y el mobiliario que ya tiene el proyecto: nada se inventa. Si cambias materiales, vuelve a abrirla.','A composition of the finishes and furniture the project already has: nothing is invented. If you change materials, open it again.','用项目现有的材料和家具组成，不会虚构。'),dialog,'ai-render-note').id='moodboardNote';
   const status=el('p',tx('Preparando…','Preparing…','正在准备…'),dialog,'ai-render-status');status.id='moodboardStatus';status.setAttribute('role','status');
@@ -152,7 +154,7 @@
     if(app.project.rooms.some(room=>room.id===options?.visitRoomId))view.value=options.visitRoomId;
     const capture=btn(family.activeId===family.original.id?tx('Guardar estado actual','Save existing state','Save existing state'):
      tx('Guardar revisión de esta opción','Save revision of this option','Save revision of this option'),history);
-    const list=el('div',undefined,history);
+    capture.classList.add('ent-save');const list=el('div',undefined,history);
     const identity=()=>[app.entryId,JSON.stringify(app.project)];
     const refresh=async()=>{
      const rows=await store.list(family.activeId);
@@ -198,10 +200,20 @@
     refresh().catch(()=>{if(history.isConnected)notice.textContent=tx('No se pudieron leer las revisiones locales.','Could not read local revisions.','Could not read local revisions.');});
    }
   }
+  const zoom=btn(tx('Ampliar tablero','Enlarge board','放大材料板'),row);
+  const frame=el('div',undefined,dialog,'ent-board');
+  dialog.insertBefore(frame,img);frame.append(img);
+  zoom.setAttribute('aria-pressed','false');
+  zoom.onclick=()=>{
+   const large=frame.classList.toggle('expanded');
+   zoom.setAttribute('aria-pressed',String(large));
+   zoom.textContent=large?tx('Ajustar tablero','Fit board','适应画布'):tx('Ampliar tablero','Enlarge board','放大材料板');
+   frame.tabIndex=0;frame.focus({preventScroll:true});frame.scrollIntoView({block:'nearest'});
+  };
   window.mountRoom360?.(dialog,options?.visitRoomId);
   go(tx('Comparar mis acabados en 360°','Compare my finishes in 360°','Compare my finishes in 360°'),()=>dialog.querySelector('[data-room-comparison]'));
   const compare360=el('a',tx('Ver ejemplo 360°','View 360° example','360° 示例'),row,'btn');
-  compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
+  row.prepend(zoom,compare360);compare360.href='salon360/index.html';compare360.target='_blank';compare360.rel='noopener';compare360.dataset.compare360='sample';
    window.FloorPlanPaletteReferenceUI?.mount?.(dialog);
    go(tx('Paleta desde una imagen','Palette from an image','Palette from an image'),()=>dialog.querySelector('#paletteOpen'));// ENT-09: paleta propuesta desde una referencia
    // Auditoría 14/12 · corte 3: la banda de fases abre aquí «Alternativas A/B/C» o «Comparar revisiones» con el foco en su
@@ -245,7 +257,14 @@
     }
     history.timeline(rows);
     show.disabled=rows.length<2;
-    note.textContent=rows.length<2?tx('Guarda al menos dos revisiones para comparar.','Save at least two revisions to compare.','Save at least two revisions to compare.'):'';
+    note.textContent=Math.min(rows.length,2)+' / 2 · '+(rows.length<2?tx('Guarda al menos dos revisiones para comparar.','Save at least two revisions to compare.','Save at least two revisions to compare.'):tx('Listas para comparar','Ready to compare','可比较'));
+    let jump=panel.querySelector('.ent-jump');
+    if(!jump){
+     jump=btn(tx('Ir a guardar revisión','Go to save revision','前往保存版本'),panel);
+     jump.classList.add('ent-jump');
+     jump.onclick=()=>{const save=parent.querySelector('.ent-save');save?.scrollIntoView({block:'center'});save?.focus({preventScroll:true})};
+    }
+    jump.hidden=rows.length>=2;
    }catch{note.textContent=tx('No se pudieron leer las revisiones.','Could not read the revisions.','Could not read the revisions.');}
   }
   panel.ontoggle=loadRows;

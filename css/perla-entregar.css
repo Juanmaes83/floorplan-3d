@@ -381,3 +381,16 @@
 @media(max-width:600px){#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-sub{flex:1 0 100%}
  #professionalWorkspace[data-area=deliver] .ilus-abc figcaption{font-size:9.5px;white-space:nowrap}
  #professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next{align-self:flex-start;max-width:100%;text-align:left}}
+
+/* Entregar · compact navigation and zoomable board */
+#moodboardDialog{scroll-padding-top:76px}
+#moodboardDialog>.ai-render-head{position:sticky;top:0;z-index:6;background:var(--surface-panel,#fff);box-shadow:0 -20px var(--surface-panel,#fff);padding:4px 0;display:flex;align-items:center;gap:6px}
+#moodboardDialog>.ai-render-head h2{flex:1;min-width:0;font-size:clamp(14px,4vw,20px)}
+#moodboardDialog .ent-board{overflow:auto;max-width:100%}
+#moodboardDialog .ent-board.expanded{max-height:62dvh}
+#moodboardDialog .ent-board.expanded img{width:1280px;max-width:none;height:auto}
+#moodboardDialog .mb-quick [data-compare360],#moodboardDialog .ent-save{background:#783b4b;color:white;display:inline-flex;align-items:center;text-decoration:none}
+#renderFlowDialog .ent-loading{display:block;width:100%;margin:12px 0;accent-color:#783b4b}
+@media(max-height:520px) and (orientation:landscape){
+ #professionalWorkspace[data-area=deliver] .professional-dock{position:static;padding:4px 0}
+}

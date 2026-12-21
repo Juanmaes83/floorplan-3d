@@ -202,10 +202,13 @@ function pintarTarjeta(c, modulo) {
   const btn = (id, label, fn, primary) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (primary ? ' primary' : ''); b.id = id; b.textContent = label; b.onclick = fn; row.append(b); return b; };
   const fallo = e => { st.textContent = e.message; };
   c.listo = listo;
-  if (!ok3d) { btn(`bpdpOpen3d-${modulo}`, L('Abrir la vista 3D'), async e => {
+  if (!ok3d) { btn(`bpdpOpen3d-${modulo}`, L(M.abrir)+' · 3D', async e => {
     const button = e.currentTarget; button.disabled = true;
+    const label=button.textContent;
+    button.setAttribute('aria-busy','true');
+    button.textContent='3D… · '+L(M.abrir);
     try { await activar3D(); await refrescarTarjetas(); document.getElementById(`bpdpOpen-${modulo}`)?.focus(); }
-    catch (error) { fallo(error); button.disabled = false; button.focus(); }
+    catch (error) { fallo(error); button.textContent=label;button.removeAttribute('aria-busy');button.disabled = false; button.focus(); }
   }); return; }
   btn(`bpdpOpen-${modulo}`, L(M.abrir), e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget }).catch(fallo));
   btn(`bpdpSheet-${modulo}`, L('Previsualizar lámina'), e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget, accion: 'lamina' }).catch(fallo));
