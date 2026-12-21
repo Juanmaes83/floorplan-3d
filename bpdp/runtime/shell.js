@@ -32,9 +32,35 @@ export function shellFor(host) {
     const rd = o => { for (const k of ['top', 'bottom', 'left', 'right']) o[k] = Math.round(o[k]); return o; }; (out.alt || []).forEach(rd); return rd(out); };
   /** Avisa a `fn` cuando cambia la maquetación (barra, dock, cajón, ventana o un elemento vigilado con watch). Devuelve la baja. */
   shell.onLayout = fn => { fns.add(fn); return () => fns.delete(fn); };
+  // Solo en el visor interactivo de Entregar. Las exportaciones conservan sus reservas.
+  shell.mobileControls = () => {
+    if (!host.matches('dialog.bpdp-host')) return;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'btn bp-controls';
+    shell.dock.prepend(toggle);
+    const compact = matchMedia('(max-height:500px) and (orientation:landscape)');
+    const mobile = matchMedia('(max-width:720px), (max-height:500px)');
+    function set(open) {
+      host.classList.toggle('bp-folded', !open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? 'Ocultar controles' : 'Mostrar controles';
+      sync();
+    }
+    const reset = () => set(!mobile.matches);
+    toggle.onclick = () => set(host.classList.contains('bp-folded'));
+    compact.addEventListener('change', reset);
+    mobile.addEventListener('change', reset);
+    shell.stopMobile = () => {
+      compact.removeEventListener('change', reset);
+      mobile.removeEventListener('change', reset);
+      host.classList.remove('bp-folded');
+    };
+    reset();
+  };
   shell.watch = el => { obs[3].observe(el); };
-  shell.release = () => { obs.forEach(o => o.disconnect()); mo.disconnect(); fns.clear(); cancelAnimationFrame(pend); pend = 0; };
-  shell.clear = () => { shell.annot.innerHTML = ''; shell.top.innerHTML = ''; shell.dock.innerHTML = ''; shell.drawer.hidden = true; shell.drawer.innerHTML = ''; shell.caption.textContent = '';
+  shell.release = () => { shell.stopMobile?.(); obs.forEach(o => o.disconnect()); mo.disconnect(); fns.clear(); cancelAnimationFrame(pend); pend = 0; };
+  shell.clear = () => { shell.stopMobile?.(); shell.annot.innerHTML = ''; shell.top.innerHTML = ''; shell.dock.innerHTML = ''; shell.drawer.hidden = true; shell.drawer.innerHTML = ''; shell.caption.textContent = '';
     shell.stage.querySelectorAll('.catcher,.legend').forEach(n => n.remove()); host.querySelectorAll('.modal').forEach(n => n.remove()); };
   return shell;
 }

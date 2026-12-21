@@ -40,6 +40,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   shell.top.innerHTML = `<div class="mark">BLUEPRINT 3D <small>${esc(NOMBRE)}</small></div><span class="badge ${synthetic ? 'syn' : 'real'}">${synthetic ? 'ESCENA SINTÉTICA' : 'PROYECTO RUBIK · DATOS REALES'}</span>
    <span class="spacer"></span><div class="acts" role="group" aria-label="Acciones"><button type="button" class="btn" data-a="layers" aria-pressed="false">Capas</button><button type="button" class="btn" data-a="firma">Firma</button><button type="button" class="btn" data-a="video">Vídeo</button><button type="button" class="btn" data-a="sheet">Lámina</button><button type="button" class="btn" data-a="back" aria-label="Volver al paso anterior">Volver</button></div>`;
   shell.dock.innerHTML = `<div class="ctx" data-ctx></div><div class="seg" role="tablist" aria-label="¿Qué quieres mostrar?">${INTENTS.map(([k, l]) => `<button type="button" class="btn" role="tab" data-intent="${k}" aria-pressed="${k === st.intent}">${l}</button>`).join('')}</div>`;
+  shell.mobileControls?.();
   const ctx = shell.dock.querySelector('[data-ctx]');
   // ── alcance: proyecto completo o una estancia (piezas, cotas, rótulos, encuadre, lámina y vídeo de la estancia elegida) ──
   const markSmall = shell.top.querySelector('.mark small');

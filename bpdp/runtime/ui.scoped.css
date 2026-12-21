@@ -185,3 +185,23 @@
 @media (max-width:720px){.bpdp-host .top .acts>.scope{flex:0 0 auto;padding:0;border:0;box-shadow:none;background:none}.bpdp-host .top .acts>.scope .scope-k{display:none}.bpdp-host .top .acts>.scope select{max-width:46vw;font-size:13px}.bpdp-host .top .acts>.scope[data-scope="room"] select{border-color:#3a4fc8;box-shadow:0 0 0 2px rgb(58 79 200 / .18)}}
 /* Horizontal: compacto para ir en línea con las filas del dock. */
 @media (max-height:500px){.bpdp-host .dock>.scope{order:9;padding:2px 3px 2px 8px}.bpdp-host .dock>.scope select{max-width:170px;font-size:13px}}
+
+.bpdp-host .dock>.bp-controls{display:none}
+@media (max-width:720px),(max-height:500px){
+ dialog.bpdp-host .dock>.bp-controls{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#783b4b;color:white;border:1px solid #783b4b}
+ dialog.bpdp-host.bp-folded .dock>:not(.scope):not(.bp-controls),dialog.bpdp-host.bp-folded .legend{display:none!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+ dialog.bpdp-host .top{padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));gap:5px}
+ dialog.bpdp-host .top .btn{min-height:44px;padding:0 7px;font-size:13px}
+ dialog.bpdp-host .top .mark,dialog.bpdp-host .top .badge{font-size:10px;padding:6px;letter-spacing:0}
+ dialog.bpdp-host .dock{bottom:max(5px,env(safe-area-inset-bottom));align-items:center}
+ dialog.bpdp-host .dock>.scope select{min-height:44px}
+}
+
+@media (max-width:720px) and (orientation:portrait){
+ dialog.bpdp-host .top{padding:6px 8px;gap:6px}
+ dialog.bpdp-host .top .btn{min-height:44px;padding:0 8px}
+ dialog.bpdp-host .top .mark,dialog.bpdp-host .top .badge{font-size:10px;padding:6px;letter-spacing:0}
+ dialog.bpdp-host .top .scope select{min-height:44px}
+}

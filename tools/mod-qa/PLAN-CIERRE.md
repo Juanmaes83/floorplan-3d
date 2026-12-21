@@ -165,3 +165,4 @@ Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de l
 - 21/12/2026 · [Cambios ANA](ANA-01-15.md) y [auditoría PRE](PRESUPUESTAR-auditoria.md). Evidencias en PR #384.
 - 21/12/2026 · [PRE-01 a PRE-10 y ANA-13](PRE-01-10.md) y [auditoría Entregar](ENTREGAR-auditoria.md).
 - [Entregar ENT-01 a ENT-06](ENT-01-06.md) · 99 accesos, 18 recorridos, salidas y retorno.
+- [Auditoría transversal y prueba física de visores](TRANSVERSAL-VISORES.md) · Actions 422 pendiente de GitHub.
