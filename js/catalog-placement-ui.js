@@ -62,6 +62,19 @@
  // Furniture panel: which catalogue product this object is and how it is represented.
  function panelNote(){const st=document.querySelector('#fAssetStatus');if(!st||document.querySelector('#catLinkNote'))return;const sel=typeof ui!=='undefined'?ui.sel:null,id=sel?.kind==='furn'?sel.id:null;if(!id)return;
   const l=P.links(app.project).active[id];if(!l)return;
+  // Read only linked objects. A missing budget must never prevent inspecting a model.
+  try{
+   const line=window.RubikCat04?.summary?.()?.items?.find(i=>i.objects?.includes(id));
+   if(line){
+    const box=el('section',{id:'designProduct',class:'panel-group full'});
+    const qty=line.quantity==null?tx('Medición pendiente','Pending measurement','待测量'):line.quantity+' '+line.unit;
+    el('strong',{},box,line.displayName);
+    el('p',{},box,[line.sku,qty,window.RubikCat04.stateText(line.state)].filter(Boolean).join(' · '));
+    const open=el('button',{type:'button',class:'btn'},box,tx('Catálogo y partidas','Catalog and costs','目录及清单'));
+    open.onclick=()=>document.getElementById('catalogPlaceOpen')?.click();
+    st.after(box);
+   }
+  }catch(e){console.warn('CAT-04',e.message)}
   const p=el('p',{class:'full muted',id:'catLinkNote','data-sku':l.sku,'data-representation':l.representation});st.after(p);
   p.textContent=tx(`Producto de catálogo: ${l.sku} · rev. ${l.catalogRevision} · ${l.representation==='validated-model'?'modelo 3D validado':'volumen genérico ('+reason(l.fallbackReason)+')'}. Las medidas del proyecto mandan; no certifica el producto.`,`Catalogue product: ${l.sku} · rev. ${l.catalogRevision} · ${l.representation==='validated-model'?'validated 3D model':'generic volume ('+reason(l.fallbackReason)+')'}. Project measures rule; it does not certify the product.`,`目录产品：${l.sku}`);}
  // Palette entry under «Traer mi mueble».

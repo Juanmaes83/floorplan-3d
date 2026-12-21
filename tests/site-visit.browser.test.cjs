@@ -1092,3 +1092,51 @@ for(const mobile of [false,true])test('Auditoría 14/12 · una obra sin inventar
   await visit.getByText('Inventario vacío',{exact:true}).waitFor();
   await visit.getByRole('button',{name:'Añadir elemento',exact:true}).waitFor();
 });
+
+// Auditoría 14/12 · corte 1 · B3 y B4 desde su ENTRADA en Presupuestar: «Revisar partidas y fichas por zona» abre el
+// selector de zonas en la estancia de la nota, «Revisar partida» muestra cantidad y precio (o su pendiente) y la ficha
+// comercial de la variante vinculada da paso a «Ficha de fabricante y oferta». El presupuesto sigue siendo uno solo.
+test('Auditoría 14/12 · B3/B4 desde Presupuestar: partida y ficha de la zona sin duplicar el presupuesto',async t=>{
+ const p=await open(t,true);await begin(p);
+ const id=await p.evaluate(()=>{
+   const model=FloorPlanApp.project;model.scale.confidence='real';
+   return model.rooms.find(r=>FloorPlanQuantities.floorZones(model,r.id,[{x0:0,y0:0,x1:1200,y1:800}])?.status==='ok')?.id;
+ });
+ assert.ok(id);
+ const fixture=JSON.parse(await fs.readFile(path.join(__dirname,'../assets/cat-ia/fixtures/pilot-collection.json'),'utf8'));
+ await p.evaluate(raw=>{const C=RubikCatalogProduct,studioId=window.RubikCatalogUI?.studioId||'local';
+   C.saveCatalog(localStorage,C.importCollection(C.createCatalog({catalogId:'piloto-sintetico-qa',studioId}),raw,{today:'2026-11-14'}).catalog);},fixture);
+ await close(p);await p.evaluate(()=>RubikSiteVisit.open('review'));
+ await p.locator('#svNote').tap();
+ const f=p.locator('#svNoteForm');
+ await f.locator('[name=roomId]').selectOption(id);await f.locator('[name=surface]').selectOption('floorZone');
+ await f.locator('[name=author]').fill('QA');await f.locator('textarea').fill('QA B3/B4');
+ for(const [key,value] of Object.entries({leftCm:0,rightCm:60,topCm:0,bottomCm:80}))await f.locator('[name='+key+']').fill(String(value));
+ await p.locator('#svSaveNote').tap();await p.locator('#svNote').waitFor();
+ const note=p.locator('.sv-note').first(),box=note.locator('.sv-product');
+ await note.locator('summary').first().tap();await box.locator(':scope > summary').tap();
+ const variant=await box.locator('select').locator('option').filter({hasText:'QA-LUMEN-160-NG'}).getAttribute('value');
+ await box.locator('select').selectOption(variant);await box.getByText('Guardar referencia').tap();await box.waitFor({state:'hidden'});
+ await close(p);
+ const lines=()=>p.evaluate(()=>window.FloorPlanBudgetUI.summary().lines.length);
+ const before=await lines();
+ // Entrada de B3/B4 en Presupuestar (la visita se abrió desde Inicio; al cerrarla se vuelve allí y se sale al editor).
+ await p.evaluate(()=>{document.getElementById('welcomeDialog')?.close();FloorPlanProfessionalUI.open('budget');});
+ const entry=p.locator('#professionalWorkspace [data-route="budget-zone-products"]:visible').first();await entry.scrollIntoViewIfNeeded();await entry.tap();
+ const dialog=p.locator('#siteVisitDialog[open]');await dialog.waitFor();
+ const zones=dialog.locator('.sv-zones');await zones.waitFor();
+ await zones.locator('select').first().selectOption(id);
+ // B3 · Revisar partida: cantidad medida y precio o su pendiente, sin inventar importes.
+ const review=zones.locator('details.sv-review');await review.locator('summary').tap();
+ const rv=await review.innerText();
+ assert.match(rv,/Cantidad medida · [\d.,]+ m²|Cantidad pendiente/);assert.match(rv,/Precio pendiente|Estimación del presupuesto guardado/);
+ // B4 · la variante vinculada abre su ficha y la ficha de fabricante y oferta.
+ const product=zones.locator('details.sv-product');if(!await product.evaluate(d=>d.open))await product.locator(':scope > summary').tap();
+ assert.match(await product.locator(':scope > summary').innerText(),/Producto vinculado · QA-LUMEN-160-NG/);
+ await product.locator('details.sv-sheet > summary').tap();
+ const supplier=product.locator('details.sv-supplier');await supplier.waitFor();
+ assert.equal((await supplier.locator(':scope > summary').innerText()).trim(),'Ficha de fabricante y oferta');
+ await shot(p,'auditoria-b3-b4');
+ await close(p);
+ assert.equal(await lines(),before,'revisar la zona no crea partidas ni otro presupuesto');
+});

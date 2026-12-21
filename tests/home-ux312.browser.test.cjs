@@ -19,7 +19,7 @@ test(`Home UX-312: contenido aprobado, inventarios y sin desbordes ${viewport.wi
  const {page,errors,external}=await open(t,viewport);
  assert.equal(await page.locator('#welcomeDialogTitle').textContent(),'Imaginar. Diseñar. Construir. Presentar. Recorrer.');
  assert.match(await page.locator('.welcome-intro .lead').textContent(),/^Cinco fases para llevar un proyecto desde la idea hasta la experiencia final\. Una única firma profesional\.$/);
- assert.equal(await page.locator('#welcomeHeroPrimary').textContent(),'Probar la vivienda de ejemplo');assert.equal(await page.locator('#welcomeHeroSecondary').textContent(),'Ver qué puedes entregar');
+ assert.equal(await page.locator('#welcomeHeroPrimary').textContent(),'Probar el ejemplo');assert.equal(await page.locator('#welcomeHeroSecondary').textContent(),'Ver qué puedes entregar');
  for(const id of ['welcomeUpload','welcomeBlank','welcomeExample','welcomeService','welcomeLanguage','welcomeLegal'])assert.equal(await page.locator('#'+id).count(),1,id+' se conserva');
  // Prueba del caso: 5 pasos, imágenes reales cargadas y rotuladas.
  assert.equal(await page.locator('#welcomeCase .welcome-case-step').count(),5);
@@ -36,7 +36,8 @@ test(`Home UX-312: contenido aprobado, inventarios y sin desbordes ${viewport.wi
  assert.equal(await page.locator('#welcomeDeliverablesAll').isHidden(),true);await page.locator('#welcomeDeliverablesAllToggle').click();assert.equal(await page.locator('#welcomeDeliverablesAll').isVisible(),true);assert.equal(await page.locator('#welcomeDeliverablesAllToggle').getAttribute('aria-expanded'),'true');await page.locator('#welcomeDeliverablesAllToggle').click();assert.equal(await page.locator('#welcomeDeliverablesAll').isHidden(),true);
  assert.equal(await page.locator('#welcomeDeliverables .deliverable-cards [data-entrega-code]').count(),5);
  // 37 accesos de fase: 27 originales + Armarios + 9 capacidades integradas o de laboratorio (#321, corrección 1).
- assert.equal(await page.locator('#welcomeDialog [data-module="studio-vision"] .studio-opcion').count(),37);
+ // Auditoría 14/12 · corte 3: 37 + 5 accesos de reforma (visita, acabados por estancia, A/B/C, comparar revisiones, entregar revisión).
+ assert.equal(await page.locator('#welcomeDialog [data-module="studio-vision"] .studio-opcion').count(),42);
  for(const r of ['studio-disenar-plantas','studio-disenar-variantes','studio-disenar-catalogos','studio-presentar-estudio','studio-presentar-foto','studio-presentar-blueprint','studio-presentar-despiece','studio-recorrer-archivo','studio-recorrer-marca'])assert.equal(await page.locator('#welcomeDialog [data-route="'+r+'"]').count(),1,r);
  // Bloque independiente de servicios retirado; FAQ por temas.
  assert.equal(await page.locator('#welcomeAIServices').count(),0);assert.equal(await page.locator('.welcome-faq-topic').count(),4);assert.equal(await page.locator('.welcome-faq-panel:visible').count(),0,'FAQ compacta al abrir');

@@ -23,6 +23,20 @@ const RUNTIME = new URL('./', import.meta.url).href;
 const MOD = {
   blueprint: { titulo: 'Blueprint 3D', h3: 'Blueprint 3D · planta, cotas, alzados y secciones', que: 'Explica el proyecto en dibujo técnico: planta ortográfica con cotas, secciones y alzados, lámina A3 con la escala indicada en el archivo y vídeo técnico con tu firma.', abrir: 'Abrir Blueprint' },
   despiece: { titulo: 'Despiece 3D', h3: 'Despiece 3D · cómo se separa y se monta', que: 'Explica cómo se separan y vuelven a montar los componentes del proyecto, con lámina de despiece y vídeo de montaje con tu firma.', abrir: 'Abrir Despiece' } };
+// Decisión de Juanma (14/12/2026, corte 4): la tarjeta de Entregar sigue el idioma de RUBIK. El español es el texto de
+// siempre; en inglés se traduce lo que ve el profesional (título, qué es, estado y acciones). El chino usa el inglés.
+const EN = {
+  'Blueprint 3D · planta, cotas, alzados y secciones': 'Blueprint 3D · plan, dimensions, elevations and sections',
+  'Despiece 3D': 'Exploded 3D',
+  'Despiece 3D · cómo se separa y se monta': 'Exploded 3D · how it comes apart and goes together',
+  'Explica el proyecto en dibujo técnico: planta ortográfica con cotas, secciones y alzados, lámina A3 con la escala indicada en el archivo y vídeo técnico con tu firma.': 'Explains the project as a technical drawing: orthographic plan with dimensions, sections and elevations, an A3 sheet with the scale stated in the file and a technical video with your signature.',
+  'Explica cómo se separan y vuelven a montar los componentes del proyecto, con lámina de despiece y vídeo de montaje con tu firma.': 'Explains how the project components come apart and go back together, with an exploded sheet and an assembly video with your signature.',
+  'Abrir Blueprint': 'Open Blueprint', 'Abrir Despiece': 'Open Exploded 3D', 'Abrir la vista 3D': 'Open the 3D view',
+  'Previsualizar lámina': 'Preview sheet', 'Preparar vídeo': 'Prepare video', 'Proyecto 3D': '3D project',
+  'Requiere la vista 3D: la escena se toma de lo que se ve allí.': 'Requires the 3D view: the scene is taken from what is shown there.',
+  'Se prepara al pulsar · Lámina PNG A3 · Vídeo MP4 1920 × 1080 · Firma: ': 'Prepared on demand · A3 PNG sheet · 1920 × 1080 MP4 video · Signature: ',
+  'sin firma (solo título)': 'no signature (title only)' };
+const L = es => ((typeof LANG === 'string' ? LANG : 'es') === 'es' ? es : EN[es] || es);
 let abierta = null;
 
 // Núcleos clásicos del runtime (UMD): se cargan al abrir por primera vez, nunca con la Home.
@@ -93,7 +107,7 @@ export async function abrir(modulo, { origen = document.activeElement, accion = 
   // El origen se fija ANTES de cualquier espera: durante la carga una tarjeta repintada dejaría el botón desconectado.
   const o = capturarOrigen(origen); css(); await deps(); const t0 = performance.now();
   const data = await conVisor(() => livePackage());
-  const host = document.createElement('dialog'); host.className = 'bpdp-host'; host.setAttribute('aria-label', MOD[modulo].titulo); host.innerHTML = MARKUP;
+  const host = document.createElement('dialog'); host.className = 'bpdp-host'; host.setAttribute('aria-label', L(MOD[modulo].titulo)); host.innerHTML = MARKUP;
   document.body.appendChild(host); host.showModal();
   // Escape lo gestiona la experiencia (un paso atrás cada vez); el diálogo nunca se cierra por su cuenta.
   host.addEventListener('cancel', e => e.preventDefault());
@@ -176,26 +190,29 @@ const tarjetas = new Map();
 function pintarTarjeta(c, modulo) {
   const M = MOD[modulo], ok3d = es3d(); c.replaceChildren();
   const fig = document.createElement('figure'); fig.className = 'is-scheme bpdp-card-figure'; c.append(fig);
-  if (!window.FloorPlanProjectPreview?.axonometric?.(fig)) { const s = document.createElement('span'); s.textContent = 'Proyecto 3D'; fig.append(s); }
+  if (!window.FloorPlanProjectPreview?.axonometric?.(fig)) { const s = document.createElement('span'); s.textContent = L('Proyecto 3D'); fig.append(s); }
   const body = document.createElement('div'); body.className = 'bpdp-card-body'; c.append(body);
-  const h = document.createElement('h3'); h.textContent = M.h3; body.append(h);
-  const p = document.createElement('p'); p.textContent = M.que; body.append(p);
+  const h = document.createElement('h3'); h.textContent = L(M.h3); body.append(h);
+  const p = document.createElement('p'); p.textContent = L(M.que); body.append(p);
   const st = document.createElement('p'); st.className = 'professional-state'; st.id = `bpdpState-${modulo}`; st.setAttribute('role', 'status'); body.append(st);
   const firma = HERO.firma({ source: { live: true }, project: window.FloorPlanApp?.project, projectId: window.FloorPlanApp?.project?.id, label: '' }, modulo);
-  st.textContent = ok3d ? `Se prepara al pulsar · Lámina PNG A3 · Vídeo MP4 1920 × 1080 · Firma: ${firma?.estudio || 'sin firma (solo título)'}` : 'Requiere la vista 3D: la escena se toma de lo que se ve allí.';
+  st.textContent = ok3d ? L('Se prepara al pulsar · Lámina PNG A3 · Vídeo MP4 1920 × 1080 · Firma: ') + (firma?.estudio || L('sin firma (solo título)')) : L('Requiere la vista 3D: la escena se toma de lo que se ve allí.');
   const listo = revisionActual().then(rev => { if (!rev || !st.isConnected) return; const extra = estadoSalidas(modulo, rev); if (extra.length) st.textContent += ' · ' + extra.join(' · '); st.dataset.revision = rev; });
   const row = document.createElement('div'); row.className = 'bpdp-card-actions'; body.append(row);
   const btn = (id, label, fn, primary) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (primary ? ' primary' : ''); b.id = id; b.textContent = label; b.onclick = fn; row.append(b); return b; };
   const fallo = e => { st.textContent = e.message; };
   c.listo = listo;
-  if (!ok3d) { btn(`bpdpOpen3d-${modulo}`, 'Abrir la vista 3D', async e => {
+  if (!ok3d) { btn(`bpdpOpen3d-${modulo}`, L(M.abrir)+' · 3D', async e => {
     const button = e.currentTarget; button.disabled = true;
+    const label=button.textContent;
+    button.setAttribute('aria-busy','true');
+    button.textContent='3D… · '+L(M.abrir);
     try { await activar3D(); await refrescarTarjetas(); document.getElementById(`bpdpOpen-${modulo}`)?.focus(); }
-    catch (error) { fallo(error); button.disabled = false; button.focus(); }
+    catch (error) { fallo(error); button.textContent=label;button.removeAttribute('aria-busy');button.disabled = false; button.focus(); }
   }); return; }
-  btn(`bpdpOpen-${modulo}`, M.abrir, e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget }).catch(fallo));
-  btn(`bpdpSheet-${modulo}`, 'Previsualizar lámina', e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget, accion: 'lamina' }).catch(fallo));
-  btn(`bpdpVideo-${modulo}`, 'Preparar vídeo', e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget, accion: 'video' }).catch(fallo));
+  btn(`bpdpOpen-${modulo}`, L(M.abrir), e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget }).catch(fallo));
+  btn(`bpdpSheet-${modulo}`, L('Previsualizar lámina'), e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget, accion: 'lamina' }).catch(fallo));
+  btn(`bpdpVideo-${modulo}`, L('Preparar vídeo'), e => abrir(modulo, { origen: e.currentTarget.perlaActionOrigin || e.currentTarget, accion: 'video' }).catch(fallo));
 }
 // Repintar una tarjeta (estado de sus salidas) conserva el foco del profesional en el mismo botón.
 function refrescarTarjetas() { const foco = document.activeElement?.id || null, esperas = [];

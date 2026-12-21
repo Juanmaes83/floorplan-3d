@@ -18,17 +18,47 @@
  function setSite(site){const b=current();if(!b)return false;persist(B.setSite(b,site));window.FloorPlanPresentation?.invalidate();renderAll();return true;}
  // Switches the editor to another level of the open building; one undo/redo history per level. A presentation of
  // the whole building switches levels itself ({presentation:true}): it is not invalidated and no notice is shown.
+ const views=new Map(),wallSets=new Map();
+ function wallSelection(){
+  const key=viewKey(undefined,'walls');
+  if(!wallSets.has(key))wallSets.set(key,new Set());
+  const ids=wallSets.get(key),valid=new Set(project.walls.map(w=>w.id));
+  for(const id of ids)if(!valid.has(id))ids.delete(id);
+  return ids;
+ }
+ function markWalls(){
+  const selected=wallSelection();
+  for(const n of document.querySelectorAll('#gWalls [data-wall]'))n.classList.toggle('mod-mark',selected.has(n.dataset.wall));
+ }
+
+ function viewKey(level=library?.activeLevelId(),mode=is3D()?'3d':'2d'){return JSON.stringify([library?.activeId(),level,mode]);}
+ function remember(level,mode){
+  views.set(viewKey(level,mode),{plan:{...view},pose:mode==='3d'?window.View3D?.rememberOrbit():null,draft:mode==='2d'?window.FloorPlanTraceUI?.wallDraft():null,selection:structuredClone(ui.sel)});
+ }
+ function resume(level,mode){
+  markWalls();const saved=views.get(viewKey(level,mode));if(!saved)return;
+  if(mode==='2d'){Object.assign(view,saved.plan);applyView();window.FloorPlanTraceUI?.resumeWall(saved.draft);}
+  else if(saved.pose)window.View3D?.resumeOrbit(saved.pose);
+  const sel=saved.selection,items={wall:project.walls,room:project.rooms,furn:project.objects,opening:project.openings};
+  select(sel&&items[sel.kind]?.some(x=>x.id===sel.id)?sel:null);
+ }
+ window.RubikViews={remember,resume,wallSelection,markWalls};
  function selectLevel(levelId,{presentation=false}={}){
   if(!isBuilding()||levelId===library.activeLevelId())return;
   const b=current(),from=activeLevel(b),to=b.levels.find(l=>l.id===levelId);if(!to)return;
   if(!save())return;
+  if(!presentation)remember(from.id,is3D()?"3d":"2d");
+  let next;
+  try{next=library.setActiveLevel(levelId);}
+  catch(error){say(L3('No se pudo cambiar de planta','Level switch failed','楼层切换失败')+' · '+error.message,5000);return;}
   histories.set(from.id,{undo:undoStack.splice(0),redo:redoStack.splice(0)});
-  project=library.setActiveLevel(levelId);
+  project=next;
   const h=histories.get(levelId);if(h){undoStack.push(...h.undo);redoStack.push(...h.redo);}
   ui.sel=null;ui.mA=ui.mCur=null;window.FloorPlanTraceUI?.cancel();if(!presentation)window.FloorPlanPresentation?.invalidate();
   // Keep the same building point under the viewport centre: local coordinates differ by the offsets.
   view.x0+=from.offsetMm.x-to.offsetMm.x;view.y0+=from.offsetMm.y-to.offsetMm.y;
   refreshProject();renderAll();applyView();
+  if(!presentation)resume(to.id,is3D()?'3d':'2d');
   dispatchEvent(new Event('floorplan-level-switched'));
   if(!presentation)say(`Planta activa: «${to.name}» (${to.order+1} de ${b.levels.length}). Sólo se edita esta planta.`,3500);
  }
@@ -52,7 +82,10 @@
   const status=$('#levelStatus');
   if(!b){if(status)status.textContent='';$('#levelsBtn').textContent=L3('Plantas','Levels','楼层');return;}
   const active=activeLevel(b);$('#levelsBtn').textContent=L3('Plantas…','Levels…','楼层…');
-  for(const l of b.levels){const btn=document.createElement('button');btn.type='button';btn.className='btn chip'+(l.id===active.id?' on':'');btn.dataset.level=l.id;btn.textContent=l.name;btn.setAttribute('aria-pressed',String(l.id===active.id));btn.onclick=()=>selectLevel(l.id);box.append(btn);}
+  const compact=document.createElement('select');compact.id='modLevel';compact.setAttribute('aria-label',L3('Planta activa','Active level','当前楼层'));
+  for(const l of b.levels)compact.add(new Option(nm(l.name),l.id,false,l.id===active.id));
+  compact.onchange=()=>{selectLevel(compact.value);compact.value=library.activeLevelId();};box.append(compact);
+  for(const l of b.levels){const btn=document.createElement('button');btn.type='button';btn.className='btn chip'+(l.id===active.id?' on':'');btn.dataset.level=l.id;btn.textContent=nm(l.name);btn.setAttribute('aria-pressed',String(l.id===active.id));btn.onclick=()=>selectLevel(l.id);box.append(btn);}
   const all=document.createElement('button');all.type='button';all.id='levelViewAll';all.className='btn chip only3d'+(window.View3D?.levelView==='all'?' on':'');all.textContent='Ver todas';all.title='Ver en 3D todas las plantas o sólo hasta la activa';
   all.setAttribute('aria-pressed',String(window.View3D?.levelView==='all'));all.onclick=()=>{const next=window.View3D?.levelView==='all'?'active':'all';lastContext='';window.View3D?.setLevelContext(context(current()),next);bar(current());};box.append(all);
   if(status&&!status.textContent.startsWith('Planta activa'))status.textContent=`Edificio «${b.name}» · planta «${active.name}» (${active.order+1} de ${b.levels.length})`;
@@ -380,7 +413,7 @@
  $('#levelsBtn').onclick=open;
  $('#levelsClose').onclick=()=>$('#levelsDialog').close();
  $('#levelImageIn').onchange=e=>{const file=e.target.files[0];e.target.value='';if(!file)return;$('#levelsDialog').close();addFromFile(file).catch(err=>toast(err.message,6000));};
- window.FloorPlanBuildingUI={presentationSources,presentLevel:levelId=>selectLevel(levelId,{presentation:true}),packageBuilding,render,propose,applyProposal,cancelProposal,get proposal(){return proposal&&structuredClone(proposal.set.moves);},stairZones,stairZoneList,status,guard,refused,preview,explainPlacement,openConflicts,gate,locate,conflicts(){const b=current();return b?B.stairConflicts(b,{levelId:activeLevel(b).id}):[];},open,takeAdoptedLevel(){const v=adoptedLevel;adoptedLevel=false;return v;},resend(){lastContext='';push3D(current());},selectLevel,entryChanged,adoptImported,importBuilding,importZip,exportBuildingJson,exportBuildingZip,exportLevel,createBuilding,
+ window.FloorPlanBuildingUI={snapshot:()=>structuredClone(current()),presentationSources,presentLevel:levelId=>selectLevel(levelId,{presentation:true}),packageBuilding,render,propose,applyProposal,cancelProposal,get proposal(){return proposal&&structuredClone(proposal.set.moves);},stairZones,stairZoneList,status,guard,refused,preview,explainPlacement,openConflicts,gate,locate,conflicts(){const b=current();return b?B.stairConflicts(b,{levelId:activeLevel(b).id}):[];},open,takeAdoptedLevel(){const v=adoptedLevel;adoptedLevel=false;return v;},resend(){lastContext='';push3D(current());},selectLevel,entryChanged,adoptImported,importBuilding,importZip,exportBuildingJson,exportBuildingZip,exportLevel,createBuilding,
   get context(){const b=current();if(!b)return null;const A=activeLevel(b);return {buildingId:b.id,buildingName:b.name,levelId:A.id,levelName:A.name,order:A.order,levels:b.levels.length,index:[...b.levels].sort((x,y)=>x.order-y.order).findIndex(l=>l.id===A.id)+1};},
   get site(){return isBuilding()?library.building().site:undefined;},setSite,
   get histories(){return histories;}};

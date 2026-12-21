@@ -46,6 +46,7 @@ test('CAT-03 escritorio: modelo validado / volumen genérico / no colocable, pan
   let L=await links(page);assert.equal(L[r1.id].sku,'QA-LUMEN-160-RB');assert.equal(L[r1.id].representation,'validated-model');assert.equal(L[r1.id].catalogRevision,1);
   assert.equal(await page.evaluate(()=>undoStack.length),undo0+1,'one undo step');
   await page.locator('#catLinkNote').waitFor();assert.equal(await page.locator('#catLinkNote').getAttribute('data-representation'),'validated-model');assert.match(await page.locator('#catLinkNote').innerText(),/QA-LUMEN-160-RB · rev\. 1 · modelo 3D validado/);
+  assert.match(await page.locator('#designProduct').innerText({timeout:4500}),/QA-LUMEN-160-RB/);
   await shot(page,'cat03-01-aparador-validado');
   // Walnut variant: labelled generic volume.
   await openFromPalette(page);const r2=await place(page,'aparador-lumen@nogal',{expect:'generic-volume'});const o2=await obj(page,r2.id);

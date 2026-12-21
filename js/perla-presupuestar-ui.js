@@ -57,7 +57,7 @@
   {const pk=kind('construction-plan');rows[pk].push(tx('Plan de obra','Construction plan','施工计划')+(pk==='req'&&/(^|\D)0\s*(tareas|tasks)/i.test(p)?tx(' (borrador · 0 tareas)',' (draft · 0 tasks)','（草稿 · 0 项任务）'):''));}
   rows.pend.push(tx('Precios de referencia de tus bases BC3','Reference prices from your BC3 databases','来自你的 BC3 库的参考价格'));
   const sig=JSON.stringify([L(),area,rest,rows]);if(h&&h.dataset.sig===sig)return;
-  if(!h){h=el('section','pres-hero',null);h.setAttribute('aria-labelledby','presHeroT');(w.querySelector(':scope>.professional-intro')||w.querySelector(':scope>.professional-head')).after(h);}
+  if(!h){h=el('section','pres-hero',null);h.setAttribute('aria-labelledby','presHeroT');(w.querySelector(':scope>.pre-actions')||w.querySelector(':scope>.professional-intro')||w.querySelector(':scope>.professional-head')).after(h);}
   h.dataset.sig=sig;h.replaceChildren();
   const a=el('div','pres-hero-num',h);el('span','pres-eyebrow',a,tx('Superficie del proyecto','Project area','项目面积'));
   const t=el('h2','pres-big',a,area||'—');t.id='presHeroT';if(rest)el('p','pres-hero-meta',a,rest);

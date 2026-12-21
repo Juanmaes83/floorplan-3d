@@ -130,14 +130,31 @@
   s.samples.push({id:'s'+(s.seq++),color,x:x/s.canvas.width,y:y/s.canvas.height,name:'',use:'other',note:'',include:included(s).length<P.LIMITS.swatches,origin:'sampled',product:null});invalidate();draw();
   root.querySelector(`[data-sample-name="${s.samples.length-1}"]`)?.focus({preventScroll:true});}
  async function preview(){
-  if(!check()){root.querySelector('#paletteStatus')?.scrollIntoView({block:'nearest'});return null;}
+  if(!check()){
+   const selected=[...root.querySelectorAll('[data-sample-include]:checked')];
+   const names=selected.map(box=>root.querySelector('[data-sample-name="'+box.dataset.sampleInclude+'"]'));
+   const target=selected.length>P.LIMITS.swatches?selected[P.LIMITS.swatches]:names.find(input=>input&&!input.value.trim())||
+    root.querySelector('[data-sample-include]')||root.querySelector('#paletteOpen');
+   if(target){
+    target.setAttribute('aria-describedby','paletteStatus');
+    target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+   }
+   return null;
+  }
   const panel=root,s=cur(),origin={projectId:app.project.id,entryId:app.entryId,versionCode:vc(),composedAt:new Date().toISOString()};
   setStatus(tx('Preparando el tablero…','Preparing the board…'));
   try{
    const board=await compose(s);
    if(root!==panel||!panel.isConnected||cur()!==s)return null;
    s.board=board;s.origin=origin;s.kept=null;draw();
-   root.querySelector('#palettePreview')?.scrollIntoView({block:'nearest'});return board;
+   const image=root.querySelector('#palettePreview');
+   if(image){
+    if(!image.complete)await image.decode();
+    if(root!==panel||!image.isConnected||cur()!==s||s.board!==board)return null;
+    image.tabIndex=-1;image.focus({preventScroll:true});image.scrollIntoView({block:'start'});
+    setStatus(tx('Tablero preparado. Puedes añadirlo a la entrega.','Board ready. You can add it to the delivery.'));
+   }
+   return board;
   }catch{if(root===panel)setStatus(tx('No se pudo componer el tablero. Revisa las muestras y vuelve a intentarlo.','Could not compose the board. Review the samples and try again.'));return null;}
  }
  async function addToDelivery(){const s=cur();if(!s.board||!check())return;const bs=boardState(s);if(bs!=='current'&&bs!=='kept'){draw();return;}

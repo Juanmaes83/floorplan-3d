@@ -94,7 +94,7 @@ async function v3({page,step,shot,pause,tap,ask,openAssistant,project}){
 async function v4({page,step,shot,pause,tap,ask,openAssistant,project}){
  let p0;
  await step('Abrir el asistente con el dedo',async()=>{await shot('movil-antes');await openAssistant();await pause();p0=await project();const b=await page.locator('#assistantPanel').boundingBox();assert.ok(b.x>=0&&b.x+b.width<=390.5&&b.y+b.height<=844.5);await shot('movil-asistente');});
- await step('Sugerencia tocada: consulta con fuente',async()=>{await tap('#assistantSuggestions .chip');await page.waitForFunction(()=>RubikAssistantUI.state.log.length>=2&&!RubikAssistantUI.state.pending);await pause();await shot('movil-consulta');});
+ await step('Sugerencia tocada: consulta con fuente',async()=>{await tap('#assistantSuggestions [data-suggestion]');await page.waitForFunction(()=>RubikAssistantUI.state.log.length>=2&&!RubikAssistantUI.state.pending);await pause();await shot('movil-consulta');});
  await step('Propuesta, Aplicar y Deshacer con el dedo',async()=>{await ask('Cambia el suelo del salón a roble');await pause();await shot('movil-propuesta');await tap('#assistantApply');await pause();
   assert.equal((await project()).rooms.find(r=>r.id==='rom_living').floorMaterialId,'mat_wood');await shot('movil-aplicado');await tap('#assistantUndo');await pause();assert.deepEqual(await project(),p0);});
  await step('Horizontal 844×390: el panel cabe en pantalla',async()=>{await page.setViewportSize({width:844,height:390});await pause();const b=await page.locator('#assistantPanel').boundingBox();assert.ok(b.y>=0&&b.y+b.height<=390.5&&b.x+b.width<=844.5);await shot('movil-horizontal-844x390');});

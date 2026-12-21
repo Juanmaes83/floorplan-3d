@@ -365,3 +365,32 @@
 #perlaCatalog .perla-cat-opts{margin:0;font-size:12px;line-height:1.4;color:#5b6266}
 .dc-prepare{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
 .render-flow-next,.palette-next{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* Auditoría 14/12 · corte 4: acción siguiente de cada tarea de Entregar (lleva el foco a la ficha, no ejecuta nada). */
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next{flex:0 0 auto;align-self:center;min-height:32px;padding:4px 12px;border-radius:16px;font-size:13px;font-weight:600;background:#F4E8EC;color:#5A2B38;border:1px solid #E5CFD6}
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next[data-tone=pend]{background:#FFF4E5;color:#7A4A00;border-color:#F3D9AE}
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next:disabled{background:#E8F3EC;color:#1F5A3A;border-color:#C9E3D2;opacity:1;cursor:default}
+#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next:focus-visible{outline:3px solid #783B4B;outline-offset:2px}
+#professionalWorkspace[data-area=deliver] .professional-index .thumb .code{opacity:.78;font-weight:500}
+/* B6 · portada: el estado actual y los huecos A, B y C en 2×2, a la altura de la portada (alta en escritorio, baja en móvil). */
+#professionalWorkspace[data-area=deliver] .ilus-abc{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;width:92%;height:84%;max-width:340px;max-height:300px}
+#professionalWorkspace[data-area=deliver] .ilus-abc figure,#professionalWorkspace[data-area=deliver] .ilus-abc .vacio{aspect-ratio:auto;min-height:0}
+#professionalWorkspace[data-area=deliver] .ilus-abc figcaption{top:auto;bottom:3px;right:3px;font-size:10.5px;line-height:1.3;text-align:center}
+#professionalWorkspace[data-area=deliver] .ilus-abc .vacio{padding:0;font-size:22px;font-weight:700;color:#783B4B;border-color:#D9BCC5}
+/* Corte 4 · en pantallas estrechas, «Recibe: …» y «Siguiente» van en su propia línea bajo el título de la tarea. */
+@media(max-width:600px){#professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-sub{flex:1 0 100%}
+ #professionalWorkspace[data-area=deliver] .ilus-abc figcaption{font-size:9.5px;white-space:nowrap}
+ #professionalWorkspace[data-area=deliver] .professional-delivery-group>.perla-group-next{align-self:flex-start;max-width:100%;text-align:left}}
+
+/* Entregar · compact navigation and zoomable board */
+#moodboardDialog{scroll-padding-top:76px}
+#moodboardDialog>.ai-render-head{position:sticky;top:0;z-index:6;background:var(--surface-panel,#fff);box-shadow:0 -20px var(--surface-panel,#fff);padding:4px 0;display:flex;align-items:center;gap:6px}
+#moodboardDialog>.ai-render-head h2{flex:1;min-width:0;font-size:clamp(14px,4vw,20px)}
+#moodboardDialog .ent-board{overflow:auto;max-width:100%}
+#moodboardDialog .ent-board.expanded{max-height:62dvh}
+#moodboardDialog .ent-board.expanded img{width:1280px;max-width:none;height:auto}
+#moodboardDialog .mb-quick [data-compare360],#moodboardDialog .ent-save{background:#783b4b;color:white;display:inline-flex;align-items:center;text-decoration:none}
+#renderFlowDialog .ent-loading{display:block;width:100%;margin:12px 0;accent-color:#783b4b}
+@media(max-height:520px) and (orientation:landscape){
+ #professionalWorkspace[data-area=deliver] .professional-dock{position:static;padding:4px 0}
+}

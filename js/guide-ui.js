@@ -130,6 +130,28 @@
   // «Legal y autoría»: the platform's existing, approved legal and authorship text (#legalDialog), never a copy.
   // Always in the Home's top bar, whatever the chosen field; it opens over the Home and closing it returns here.
   btn('welcomeLegal',tx('Legal y autoría','Legal & authorship','法律与作者'),()=>window.FloorPlanLegal?.open(),nav).classList.add('welcome-legal');
+  if(data.seen||hadLibrary){
+   const resume=el('div',undefined,shell,'home-current');
+   const points=project.rooms.flatMap(r=>r.polygon);
+   if(points.length){
+    const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+    const x=Math.min(...xs),y=Math.min(...ys);
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox',[x,y,Math.max(...xs)-x,Math.max(...ys)-y].join(' '));
+    svg.setAttribute('aria-hidden','true');
+    for(const room of project.rooms){
+     const polygon=document.createElementNS(svg.namespaceURI,'polygon');
+     polygon.setAttribute('points',room.polygon.map(p=>p.x+','+p.y).join(' '));
+     svg.append(polygon);
+    }
+    resume.append(svg);
+   }
+   const meta=el('div',undefined,resume);
+   el('strong',project.name,meta);
+   const date=new Date(project.updatedAt);
+   if(Number.isFinite(date.getTime()))el('small',tx('Modificado','Modified','修改时间')+' · '+date.toLocaleString(),meta);
+   resume.append(document.getElementById('welcomeReturn'));
+  }
   const intro=el('section',undefined,shell,'welcome-intro'),left=el('div',undefined,intro);
   const eyebrow=el('p','',left,'welcome-eyebrow');const h=el('h1','',left);h.id='welcomeDialogTitle';const lead=el('p','',left,'lead');
   // UX-312 Home · cabecera aprobada por el propietario: título y subtítulo fijos; la profesión elegida añade su propia
@@ -141,7 +163,7 @@
   const heroActions=el('div',undefined,left,'welcome-hero-actions');
   const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
   const goDeliverables=()=>{const t=document.getElementById('welcomeDeliverables');t?.scrollIntoView({block:'start',behavior:reduced()});document.getElementById('welcomeDeliverablesTitle')?.focus({preventScroll:true});};
-  const heroPrimary=btn('welcomeHeroPrimary',tx('Probar la vivienda de ejemplo','Try the example home','试用示例住宅'),()=>document.getElementById('welcomeExample').click(),heroActions,true),heroSecondary=btn('welcomeHeroSecondary',tx('Ver qué puedes entregar','See what you can deliver','查看可以交付什么'),goDeliverables,heroActions);heroSecondary.classList.add('guide-link');
+  const heroPrimary=btn('welcomeHeroPrimary',tx('Probar el ejemplo','Try the example','试用示例'),()=>document.getElementById('welcomeExample').click(),heroActions,true),heroSecondary=btn('welcomeHeroSecondary',tx('Ver qué puedes entregar','See what you can deliver','查看可以交付什么'),goDeliverables,heroActions);heroSecondary.classList.add('guide-link');
   const FIRST={upload:[['Subir mi plano','Upload my plan','上传我的平面图'],()=>document.getElementById('welcomeUpload').click()],example:[['Probar el ejemplo','Try the example','试用示例'],()=>document.getElementById('welcomeExample').click()],walk:[['Recorrer el ejemplo en 3D','Walk through the example in 3D','在 3D 中漫游示例'],()=>safe(walkExample)]};
   function renderHero(){const c=audienceHero[audience];
    eyebrow.textContent=c?label(c.eyebrow):tx('Para inmobiliarias, promotoras y estudios','For agencies, developers and studios','面向房产中介、开发商和设计事务所');
@@ -161,6 +183,7 @@
   for(const [view,text] of [['plan',tx('El plano','The plan','平面图')],['home',tx('La vivienda en 3D','The home in 3D','3D 住宅')]]){const b=btn('welcomeView-'+view,text,()=>show(view),views);b.dataset.view=view;}
   show('plan');
   const entries=el('div',undefined,shell,'welcome-entries');
+  shell.insertBefore(entries,intro);
   for(const [id,icon,title,description,fn]of [
    ['welcomeUpload','↑',['Subir un plano','Upload a floor plan','上传平面图'],['Si ya tienes un plano: PDF, imagen, DXF, IFC, RoomPlan o proyecto JSON/ZIP. Revisarás el resultado antes de usarlo; las imágenes se calibran con una medida conocida.','If you already have a plan: PDF, image, DXF, IFC, RoomPlan or a JSON/ZIP project. You review the result before using it; images are calibrated with a known measurement.','如果已有平面图：PDF、图片、DXF、IFC、RoomPlan 或 JSON/ZIP 项目。使用前先检查结果；图片需用已知尺寸校准。'],()=>beginUpload()],
    ['welcomeBlank','+',['Crear desde cero','Create from scratch','从零创建'],['Proyecto vacío: añade estancias indicando ancho y fondo, o dibújalas sobre el plano.','An empty project: add rooms by width and depth, or draw them on the plan.','空项目：输入宽度和进深添加房间，或在平面图上绘制。'],()=>createOwn('create')],
@@ -168,6 +191,16 @@
   ]){const b=btn(id,'',()=>safe(fn),entries);b.className='welcome-entry';el('span',icon,b,'entry-icon').setAttribute('aria-hidden','true');el('strong',label(title),b);el('span',label(description),b);}
   // B5: the human-assisted service, for whoever prefers not to convert the plan themselves.
   const service=el('p',undefined,shell,'welcome-service');el('span',tx('¿Prefieres que lo preparemos nosotros? ','Prefer us to prepare it? ','希望由我们来准备？'),service);btn('welcomeService',tx('Envíanos tu plano','Send us your plan','发送平面图'),()=>window.FloorPlanPlanService?.open(),service).classList.add('guide-link');
+  // Auditoría 14/12/2026 · corte 8: la marca se introduce una vez y firma todos los trabajos. El gancho lo explica y abre «Tu marca profesional».
+  const brandSec=el('section',undefined,shell,'welcome-brand-hook');brandSec.id='welcomeBrandHook';brandSec.setAttribute('aria-labelledby','welcomeBrandHookTitle');
+  el('h2',tx('Personaliza tu trabajo y eleva tu marca profesional ante todos tus clientes','Personalise your work and raise your professional brand with every client','个性化你的作品，在所有客户面前提升你的专业品牌'),brandSec).id='welcomeBrandHookTitle';
+  el('p',tx('Tu logo, tus datos comerciales y tu teléfono, una sola vez. Firman todos tus proyectos y entregables: lámina, presentación, vídeo y página del cliente. Solo los tocas si cambian.','Your logo, business details and phone, entered once. They sign all your projects and deliverables: sheet, presentation, video and client page. You only touch them if they change.','你的标志、商业信息和电话只需输入一次。'),brandSec);
+  const brandRow=el('div',undefined,brandSec,'welcome-brand-hook-row');const brandState=el('p',undefined,brandRow,'welcome-brand-hook-state');brandState.id='welcomeBrandHookState';brandState.setAttribute('aria-live','polite');
+  const brandOpen=btn('welcomeBrandHookOpen','',()=>window.FloorPlanBrandUI?.open(),brandRow);
+  const brandPaint=()=>{if(!brandSec.isConnected)return;const p=window.FloorPlanBrandUI?.defaultProfile?.();brandSec.dataset.state=p?'set':'empty';
+   brandState.textContent=p?tx(`Tu marca: ${p.name} · firma todos tus trabajos`,`Your brand: ${p.name} · signs all your projects`,`你的品牌：${p.name}`):tx('Aún no has configurado tu marca.','You have not set up your brand yet.','你还没有设置品牌。');
+   brandOpen.textContent=p?tx('Editar mi marca','Edit my brand','编辑我的品牌'):tx('Configurar mi marca','Set up my brand','设置我的品牌');brandOpen.disabled=!window.FloorPlanBrandUI;};
+  brandPaint();window.addEventListener('floorplan-brand-changed',brandPaint);
   // UX-312 Home · «Prueba del caso»: la MISMA vivienda de ejemplo del plano a la entrega, con capturas reales de RUBIK
   // y la acción real de cada paso. Abrir el ejemplo no cambia ningún proyecto del usuario.
   const caseSec=el('section',undefined,shell,'welcome-case');caseSec.id='welcomeCase';caseSec.setAttribute('aria-labelledby','welcomeCaseTitle');
@@ -259,6 +292,8 @@
     window.RubikSiteVisit.label(visit);
    }
    btn('welcomeAudienceStart',tx('Empezar: subir un plano','Start: upload a plan','开始：上传平面图'),()=>document.getElementById('welcomeUpload').click(),row,audience!=='renovation');
+   // Auditoría 14/12 · corte 7.1: el parte de la primera visita, con el formulario de esta profesión.
+   if(window.RubikParte)btn('welcomeParte',tx('Parte de visita desde el móvil','Visit report from your phone','手机现场报告'),()=>window.RubikParte.open({profile:audience}),row);
    // §2 · «Hablar con el Asesor» junto al retrato: abre el Asesor (demo simulada) con esta profesión ya elegida.
    // No inicia ninguna conversación: allí empieza solo si la persona pulsa «Iniciar conversación». La consulta guiada sigue en su entrada.
    const advisorUrl='asesor/?perfil='+encodeURIComponent(audience)+'&desde=home';
@@ -454,7 +489,7 @@
   const faq=el('section',undefined,shell,'welcome-faq');faq.id='welcomeFaq';faq.setAttribute('aria-labelledby','welcomeFaqTitle');
   const fh=el('h2',tx('Preguntas frecuentes','Frequently asked questions','常见问题'),faq);fh.id='welcomeFaqTitle';fh.tabIndex=-1;
   const FAQS=[];for(const [id,q,a] of [
-   ['start',['¿Cómo empiezo, con plano o sin él?','How do I start, with or without a plan?','有没有平面图，如何开始？'],['Con plano, «Subir un plano». Sin plano, «Crear desde cero» o «Probar la vivienda de ejemplo», que no cambia tus proyectos.','With a plan, «Upload a floor plan». Without one, «Create from scratch» or «Try the example home», which does not change your projects.','有平面图请用“上传平面图”。没有的话，用“从零创建”或“试用示例住宅”，不会改变你的项目。']],
+   ['start',['¿Cómo empiezo, con plano o sin él?','How do I start, with or without a plan?','有没有平面图，如何开始？'],['Con plano, «Subir un plano». Sin plano, «Crear desde cero» o «Probar el ejemplo», que no cambia tus proyectos.','With a plan, «Upload a floor plan». Without one, «Create from scratch» or «Try the example», which does not change your projects.','有平面图请用“上传平面图”。没有的话，用“从零创建”或“试用示例”，不会改变你的项目。']],
    ['formats',['¿Qué formatos acepta? ¿Y DWG?','Which formats are accepted? And DWG?','支持哪些格式？DWG 呢？'],['PDF, imagen, DXF, IFC, RoomPlan y proyectos JSON/ZIP. DWG no se importa: expórtalo como DXF en tu programa CAD y conserva el original.','PDF, image, DXF, IFC, RoomPlan and JSON/ZIP projects. DWG is not imported: export it as DXF in your CAD application and keep the original.','PDF、图片、DXF、IFC、RoomPlan 以及 JSON/ZIP 项目。不导入 DWG：请在 CAD 软件中导出为 DXF，并保留原件。']],
    ['calibrate',['¿Por qué hay que calibrar?','Why calibrate?','为什么要校准？'],['Una imagen o un PDF no traen la escala. Indica una medida conocida antes de medir o presupuestar.','An image or PDF carries no scale. Enter a known length before measuring or budgeting.','图片或 PDF 不带比例。测量或预算前请输入一个已知长度。']],
    ['images',['¿Hay límites para las imágenes del plano?','Are there limits for plan images?','平面图图片有大小限制吗？'],['Hasta 15 MiB y 8000 px por lado.','Up to 15 MiB and 8000 px per side.','最大 15 MiB，每边 8000 像素。']],
@@ -482,7 +517,7 @@
   const col=(id,title)=>{const c=el('section',undefined,footer,'welcome-footer-group');c.dataset.group=id;const h=el('h2',label(title),c);h.id='welcomeFooter-'+id;c.setAttribute('aria-labelledby',h.id);return el('ul',undefined,c);};
   const link=(ul,id,text,fn)=>{const li=el('li',undefined,ul);btn(id,label(text),fn,li).classList.add('guide-link');};
   {const ul=col('about',['Quiénes somos','About us','关于我们']);el('li',tx('RUBIK SOTA es un proyecto de Juan Manuel Espinosa Galant para llevar un proyecto de vivienda del plano a la entrega al cliente.','RUBIK SOTA is a project by Juan Manuel Espinosa Galant to take a home project from the plan to the client delivery.','RUBIK SOTA 是 Juan Manuel Espinosa Galant 的项目，用于把住宅项目从平面图带到客户交付。'),ul,'welcome-footer-text');
-   const li=el('li',undefined,ul);btn('welcomeFooterExample',tx('Probar la vivienda de ejemplo','Try the example home','试用示例住宅'),()=>document.getElementById('welcomeExample').click(),li,true);}
+   const li=el('li',undefined,ul);btn('welcomeFooterExample',tx('Probar el ejemplo','Try the example','试用示例'),()=>document.getElementById('welcomeExample').click(),li,true);}
   {const ul=col('product',['Producto y precios','Product and pricing','产品与价格']);
    link(ul,'welcomeFooterTools',['Las herramientas de cada fase','The tools of each phase','各阶段的工具'],()=>goTo(document.querySelector('#welcomeDialog [data-module="studio-vision"]')||document.getElementById('welcomeCapabilities')));
    link(ul,'welcomeFooterDeliverables',['Qué recibe tu cliente','What your client receives','客户收到什么'],goDeliverables);

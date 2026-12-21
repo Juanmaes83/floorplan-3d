@@ -6,6 +6,25 @@
  const say=(message,ms=6000)=>toast(message,ms);
  const loaded=new Map(),base=document.baseURI;
  const script=src=>{if(!loaded.has(src))loaded.set(src,new Promise((ok,ko)=>{const s=document.createElement('script');s.src=new URL(src,base).href;s.onload=ok;s.onerror=()=>{loaded.delete(src);ko(Error('No se pudo cargar el conversor local ('+src+'). Revisa la conexión y vuelve a intentarlo.'));};document.head.append(s);}));return loaded.get(src);};
+ function pickIfcLevel(levels){
+  return new Promise(resolve=>{
+   const d=document.createElement('dialog');
+   d.className='mod-inspector mod-elevation';d.setAttribute('aria-label','Elegir cota IFC');
+   const title=document.createElement('h2');title.textContent='Elegir cota IFC';d.append(title);
+   const label=document.createElement('label'),select=document.createElement('select');
+   label.textContent='Cotas estimadas de arranque de muros. Elige una o importa el edificio completo. Revisa los huecos.';
+   select.id='ifcElevation';
+   for(const l of levels)select.add(new Option((l.base/1000).toLocaleString('es')+' m · '+l.count+' muros',String(l.key)));
+   select.value=String(levels.reduce((a,b)=>a.count>=b.count?a:b).key);
+   label.append(select);d.append(label);
+   for(const [text,value] of [['Cancelar',''],['Importar cota','ok'],['Importar todas las cotas','all']]){
+    const b=document.createElement('button');b.type='button';b.className=value?'btn mod-confirm':'btn';b.textContent=text;
+    b.onclick=()=>d.close(value);d.append(b);
+   }
+   d.onclose=()=>{d.remove();resolve(d.returnValue==='all'?'all':d.returnValue==='ok'?Number(select.value):null);};
+   document.body.append(d);d.showModal();select.focus();
+  });
+ }
  async function webIfc(){const W=await import(new URL('vendor/web-ifc/web-ifc-api.js',base).href),api=new W.IfcAPI();api.SetWasmPath(new URL('vendor/web-ifc/',base).href,true);await api.Init();return {W,api};}
  async function pdfjs(){const lib=await import(new URL('vendor/pdfjs/pdf.min.mjs',base).href);lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdfjs/pdf.worker.min.mjs',base).href;return lib;}
  const stem=name=>(name||'plano').replace(/\.[^.]*$/,'').slice(0,120).trim()||'plano';
@@ -349,6 +368,7 @@
     await script('vendor/dxf-parser/dxf-parser.js');if(!current())return;
     const {project,report}=await I.dxfFromText(decodeText(bytes),{name:stem(file.name),parse:text=>new window.DxfParser().parseSync(text)});
     if(!current()||!adopt(project,stem(file.name)))return;
+    window.RubikModInspector?.record('DXF',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
     const notice=report.editedRubik?'DXF de RUBIK modificado o sin verificación. Se reconstruyó desde las capas de muros, sin usar la capa auxiliar. ':'';
     say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
@@ -356,9 +376,25 @@
    if(kind==='ifc'){
     say('Procesando IFC (BIM)…',60000);const {W,api}=await webIfc();let model;
     try{if(!current())return;model=I.ifcExtract(api,W,bytes);}catch(e){throw Error('No se pudo leer el IFC'+(e?.message?`: ${e.message}`:'')+'. Exporta IFC2x3 o IFC4 desde tu programa BIM.');}finally{api.Dispose?.();}
-    const {project,report}=I.ifcToProject(model,{name:stem(file.name)});if(!adopt(project,stem(file.name)))return;
+    const levels=I.ifcLevels(model);
+    const levelKey=levels.length>1?await pickIfcLevel(levels):undefined;
+    if(levelKey===null||!current()){if(current())say('Importación cancelada.');return;}
+    if(levelKey==='all'){
+     const B=window.FloorPlanBuilding,name=stem(file.name);
+     const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
+     const first=floors[0],label=f=>'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';
+     let building=B.create(first.project,{name,levelName:label(first)});
+     for(const f of floors.slice(1))building=B.addLevel(building,f.project,{
+      name:label(f),elevationMm:Math.round(f.report.baseMm-first.report.baseMm),
+      offsetMm:{x:f.origin.x-first.origin.x,y:f.origin.y-first.origin.y}
+     });
+     if(current()&&window.FloorPlanBuildingUI.importBuilding(building,name,session))window.RubikModInspector?.record('IFC',first.report);
+     return;
+    }
+    const {project,report}=I.ifcToProject(model,{name:stem(file.name),levelKey});if(!adopt(project,stem(file.name)))return;
+    window.RubikModInspector?.record('IFC',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
-    say(`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. El modelo tiene ${report.storeys} plantas: se ha importado la que tiene más muros`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
+    say(`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
    }
    const convert=kind==='pdf'?converters.pdf:kind==='heic'?converters.heic:kind==='tiff'?converters.tiff:kind==='svg'?converters.svg:['png','jpeg','webp','gif','bmp','avif'].includes(kind)?converters.raster:null;
    if(kind==='dwg'){const v=I.dwgVersion(bytes);throw Error(`DWG${v?` (AutoCAD ${v})`:''}: este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF: se importarán muros, puertas, ventanas y estancias con sus medidas.`);}

@@ -33,6 +33,10 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`sea
  const box=await page.locator('#gRooms').boundingBox();const a=[box.x+box.width*.3,box.y+box.height*.5],b=[box.x+box.width*.7,box.y+box.height*.5];
  await page.mouse.click(...a);await page.mouse.click(...b);await page.waitForTimeout(150);
  assert.ok(await page.locator('#gMeasure text').count()>0,'a measurement is drawn on the plan');
+ await page.click('#measureLabels');await page.locator('#measureList input').last().fill('Pasillo & entrada');
+ await page.click('#measureList button[type=submit]');
+ assert.match(await page.locator('#gMeasure').textContent(),/Pasillo & entrada/);
+ assert.equal(await page.evaluate(()=>FloorPlanApp.project.measurements.at(-1).label),'Pasillo & entrada');
  // «Seleccionar» returns to the select tool.
  assert.deepEqual(await ask('seleccionar'),['Seleccionar y mover']);await choose('Seleccionar y mover');
  assert.equal((await tool()).tool,'select');assert.equal((await tool()).toolbar,'select');

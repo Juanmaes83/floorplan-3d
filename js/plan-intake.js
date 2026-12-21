@@ -235,9 +235,11 @@
  async function dxfFromText(text,{parse,name}){
   let dxf;
   try{dxf=parse(text);}catch{throw Error('No se pudo leer el DXF. Guárdalo como DXF ASCII (R2000 o posterior) y súbelo de nuevo.');}
-  return convertDxf(dxf,{name},await DxfIntegrity.inspect(text));
+  const seal=await DxfIntegrity.inspect(text);
+  if(seal.verified)seal.heights=Array.from(text.matchAll(/^999\r?\nRUBIK-HEIGHT-MM (\d{3,6})\r?$/gm),m=>Number(m[1]));
+  return convertDxf(dxf,{name},seal);
  }
- function convertDxf(dxf,{name='Plano DXF'}={},{marked=false,verified=false}={}){
+ function convertDxf(dxf,{name='Plano DXF'}={},{marked=false,verified=false,heights=[]}={}){
   if(!dxf||!Array.isArray(dxf.entities))throw Error('El DXF no contiene entidades legibles.');
   const units=dxf.header?.$INSUNITS??0,toMm=units===0?1:UNIT_MM[units];
   if(!toMm)throw Error(`Unidades DXF no admitidas ($INSUNITS=${units}). Exporta el plano en mm, cm o m.`);
@@ -257,6 +259,9 @@
   const chosen=(onWallLayers.length||editedRubik?onWallLayers:all).filter(s=>len2(s.seg[0],s.seg[1])>=50);
   if(chosen.length>LIMITS.dxfSegments)throw Error(`El DXF tiene ${chosen.length} líneas candidatas (máximo ${LIMITS.dxfSegments}). Exporta solo la planta o la capa de muros.`);
   const explicit=verified?rubikDxfGeometry(dxf,labels):null;
+  if(explicit&&heights.length===explicit.walls.length&&heights.every(h=>h>=500&&h<=100000)){
+   explicit.walls.forEach((w,i)=>{w.height=heights[i];});
+  }
   if(explicit&&!explicit.walls.length&&!explicit.rooms.length)throw Error('No se encontraron muros activos ni estancias en el DXF de RUBIK.');
   if(editedRubik&&!chosen.length)throw Error('El DXF de RUBIK está modificado o sin verificación y no tiene muros visibles en capas reconocibles. Revisa las capas de muros en CAD y vuelve a importar.');
   if(!explicit&&!chosen.length)throw Error('No se encontraron líneas de muro (LINE/LWPOLYLINE/POLYLINE) en el DXF.');
@@ -282,7 +287,51 @@
    const fills=new Map();for(const id of ids(W.IFCRELFILLSELEMENT)){const r=api.GetLine(m,id);fills.set(r.RelatingOpeningElement.value,r.RelatedBuildingElement.value);}
    const kindOf=id=>{if(id===undefined)return 'opening';const type=api.GetLineType(m,id);return type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE?'door':type===W.IFCWINDOW||type===W.IFCWINDOWSTANDARDCASE?'window':'opening';};
    const walls=[],openings=[],spaces=[];
-   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);if(verts.length)walls.push({points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   const props=new Map();
+   const line=id=>api.GetLine(m,id);
+   const units=ids(W.IFCUNITASSIGNMENT).flatMap(id=>line(id)?.Units||[]).map(u=>line(u.value));
+   const text=v=>String(v?.value||'').slice(0,128);
+   function scalar(v,unit){
+    const value=v?.value,type=v?.name;
+    if(!['string','boolean','number'].includes(typeof value)||!type)return null;
+    const out={type,value:typeof value==='string'?value.slice(0,512):value};
+    const kind={IFCLENGTHMEASURE:'LENGTHUNIT',IFCPOSITIVELENGTHMEASURE:'LENGTHUNIT',IFCAREAMEASURE:'AREAUNIT',IFCVOLUMEMEASURE:'VOLUMEUNIT'}[type];
+    if(kind){
+     const u=unit?line(unit.value):units.find(x=>x?.UnitType?.value===kind);
+     const factor={MILLI:.001,CENTI:.01,DECI:.1,KILO:1000,NONE:1}[u?.Prefix?.value||'NONE'];
+     const power={METRE:1,SQUARE_METRE:2,CUBIC_METRE:3}[u?.Name?.value];
+     if(!factor||!power||u.UnitType?.value!==kind)return {...out,type:'IFCTEXT',value:String(value)+' (unidad original)'};
+     out.value=value*factor**power*(power===1?1000:1);
+    }
+    return out;
+   }
+   function property(ref,set,depth,limit){
+    if(depth>4||--limit.n<0)return null;
+    const item=line(ref.value);
+    if(!item?.Name)return null;
+    const base={set,name:text(item.Name)};
+    if(item.HasProperties){
+     const children=item.HasProperties.slice(0,64).map(p=>property(p,set,depth+1,limit)).filter(Boolean);
+     return children.length?{...base,usage:text(item.UsageName),children}:null;
+    }
+    const list=item.ListValues||item.EnumerationValues;
+    if(list){
+     const values=list.slice(0,64).map(v=>scalar(v,item.Unit));
+     return values.length&&values.every(Boolean)?{...base,values,enumerated:!!item.EnumerationValues}:null;
+    }
+    const v=scalar(item.NominalValue,item.Unit);
+    return v?{...base,...v}:null;
+   }
+   for(const id of ids(W.IFCRELDEFINESBYPROPERTIES)){
+    const rel=line(id),ref=rel.RelatingPropertyDefinition?.value;
+    if(!ref)continue;
+    const set=line(ref);
+    if(!set?.HasProperties)continue;
+    const limit={n:128};
+    const entries=set.HasProperties.slice(0,128).map(p=>property(p,text(set.Name),0,limit)).filter(Boolean);
+    for(const obj of rel.RelatedObjects||[])props.set(obj.value,[...(props.get(obj.value)||[]),...entries].slice(0,128));
+   }
+   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);if(verts.length)walls.push({bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    const hosted=new Set(fills.values());
    for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
@@ -324,18 +373,45 @@
   const mid=(n0+n1)/2,pt=t=>({x:ux*t-uy*mid,y:uy*t+ux*mid});
   return {a:pt(t0),b:pt(t1),thickness:n1-n0,paired:true};
  }
- function ifcToProject(model,{name='Modelo IFC'}={}){
-  if(!model.walls.length)throw Error('El IFC no contiene muros (IfcWall) con geometría.');
-  // One storey: the elevation band holding most walls (multi-storey models are reported).
-  const levels=new Map();for(const w of model.walls){const k=Math.round(w.minH/500);levels.set(k,(levels.get(k)||0)+1);}
-  const [level]=[...levels.entries()].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0],base=Math.min(...model.walls.filter(w=>Math.round(w.minH/500)===level).map(w=>w.minH)),onLevel=e=>e.minH>=base-300&&e.minH<base+2600;
-  const walls=model.walls.filter(onLevel).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
+ // Candidate elevations inferred from geometry, not IfcBuildingStorey identities.
+ function ifcLevels(model){
+  const bands=new Map();
+  for(const w of model.walls){
+   if(!Number.isFinite(w.minH))continue;
+   const key=Math.round(w.minH/500),band=bands.get(key)||{key,base:w.minH,count:0};
+   band.base=Math.min(band.base,w.minH);band.count++;bands.set(key,band);
+  }
+  return [...bands.values()].sort((a,b)=>a.base-b.base);
+ }
+ function ifcToProject(model,{name='Modelo IFC',levelKey}={}){
+  const levels=ifcLevels(model);
+  if(!levels.length)throw Error('El IFC no contiene muros (IfcWall) con geometría.');
+  const level=levelKey===undefined?levels.reduce((a,b)=>a.count>=b.count?a:b):levels.find(l=>l.key===levelKey);
+  if(!level)throw Error('Cota IFC desconocida.');
+  const base=level.base,next=levels[levels.indexOf(level)+1];
+  const top=Math.min(base+2600,next?.base??Infinity);
+  const onLevel=e=>e.minH>=base-300&&e.minH<top;
+  const walls=model.walls.filter(w=>Math.round(w.minH/500)===level.key).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
   if(!walls.length)throw Error('Los muros del IFC no tienen una planta reconocible.');
   const hints=model.openings.filter(onLevel).map(o=>({kind:o.kind,points:o.points,strong:o.kind!=='opening',meta:{heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
   const spaces=model.spaces.filter(onLevel),assembled=assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
   const b=bounds(assembled.walls);
   const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
-  return {project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.size,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+  // Ambiguous or split axes stay in the source inventory only.
+  const source=model.walls.filter(w=>Math.round(w.minH/500)===level.key&&w.bim).map(w=>{
+   const axis=wallFromPoints(w.points);
+   const same=(p,q)=>{
+    const dx=p.x-b.minX+LIMITS.margin-q.x,dy=b.maxY-p.y+LIMITS.margin-q.y;
+    const length=len2(axis.a,axis.b);
+    return length>0&&Math.hypot(dx,dy)<=Math.min(length/4,axis.thickness+2)&&
+     Math.abs(dx*(axis.b.y-axis.a.y)+dy*(axis.b.x-axis.a.x))<=2*length;
+   };
+   const hit=built.project.walls.filter(v=>Math.abs(axis.thickness-v.thicknessMm)<=2&&
+    ((same(axis.a,v.start)&&same(axis.b,v.end))||(same(axis.b,v.start)&&same(axis.a,v.end))));
+   return hit.length===1?{...w.bim,wallId:hit[0].id}:w.bim;
+  });
+  if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
+  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----
@@ -456,6 +532,6 @@
   geojson:'GeoJSON no es un proyecto de plano. Sube un PDF, imagen, DXF o un proyecto JSON de Rubik Sota.',
   unknown:'Formato no reconocido. Sube PDF, imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, DXF, IFC, escaneo RoomPlan (JSON) o un proyecto JSON/ZIP de Rubik Sota.'
  };
- const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcToProject,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
+ const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
  if(typeof module==='object')module.exports=api;else root.FloorPlanIntake=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

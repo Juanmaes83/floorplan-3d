@@ -55,7 +55,7 @@
     return building ? { levels: building.levels, stairs: building.stairs, site: FloorPlanBuildingUI.site } : app.project;
   }
 
-  function open(kind) {
+  function open(kind, savedDate) {
     if (dialog.open) return;
     opener = document.activeElement;
     dialog.replaceChildren();
@@ -108,11 +108,20 @@
           const clock = ['non-standard-local-day', 'nonexistent-time', 'ambiguous-time'].includes(result.reason);
           append('p', output, clock ? t('Elige un día sin cambio de hora.', 'Choose a day without a clock change.', '请选择没有时钟调整的日期。')
             : t('Revisa la ubicación, la zona horaria y el norte en Orientación.', 'Check location, time zone and north in Orientation.', '请在朝向中检查位置、时区和北向。'));
+          if(!clock){
+            const configure=append('button',output,t('Configurar y volver al cálculo','Configure and return','配置后返回'),'btn primary');
+            configure.type='button';configure.onclick=()=>{const date=input.value;dialog.close();window.FloorPlanSolarUI.open({resume:()=>open('sun',date)})};
+          }
           return;
         }
         const list = append('ul', output);
-        for (const room of result.rooms) append('li', list, labelOf(room.roomId, room.levelId) + ' · ' +
+        for (const room of result.rooms) {const li=append('li', list, labelOf(room.roomId, room.levelId) + ' · ' +
           (room.directHours === null ? t('Sin ventana exterior identificada', 'No exterior window identified', '未识别到外窗') : format.format(room.directHours) + ' h'));
+          if(app.project.rooms.some(r=>r.id===room.roomId)&&(!room.levelId||!app.levelContext||app.levelContext.levelId===room.levelId)){
+            const locate=append('button',li,t('Ver en el plano','Show on plan','在平面图中查看'),'btn');
+            locate.type='button';locate.onclick=()=>locateRoom(room.roomId);
+          }
+        }
         return;
       }
       const result = FloorPlanValidation.inspectPlan(s, { setbackMm: input.valueAsNumber * 1000 });
@@ -125,6 +134,10 @@
       const section = (id, title) => { const sec = append('section', output, '', 'plan-check-group'); sec.dataset.group = id; append('h3', sec, title); return sec; };
       const mm = v => format.format(v) + ' mm';
       // Puertas: nombre reconocible (estancias a ambos lados) y «Ver en el plano».
+      const pending=result.findings.filter(r=>r.status==='review').length, missingCount=result.findings.filter(r=>r.status==='insufficient-data').length;
+      append('b',output,t('Revisar','Review','待检查')+' · '+pending+'  /  '+t('Faltan datos','Missing data','缺少数据')+' · '+missingCount);
+      const filter=append('input',output);filter.type='search';filter.placeholder=t('Filtrar por estancia o puerta','Filter by room or door','按房间或门筛选');filter.setAttribute('aria-label',filter.placeholder);
+      filter.oninput=()=>{for(const li of output.querySelectorAll('li,.ana-low'))li.hidden=!li.textContent.toLowerCase().includes(filter.value.trim().toLowerCase());const missing=output.querySelector('#planCheckMissingHeights');if(missing)missing.open=!!filter.value};
       const doorsSec = section('doors', t('Puertas', 'Doors', '门'));
       const doors = groups.door.filter(r => r.status !== 'pass');
       if (!doors.length) append('p', doorsSec, groups.door.length ? t('Todas las puertas alcanzan la referencia orientativa.', 'All doors reach the indicative reference.', '所有门均达到参考值。') : t('No hay puertas que comprobar.', 'No doors to check.', '没有需要检查的门。'), 'brand-lead');
@@ -153,7 +166,7 @@
         append('p', det, t('Dónde se declara: la altura libre llega con los datos verticales del proyecto (referencias de techo importadas). RUBIK todavía no tiene un campo para escribirla a mano; «Ver estancia» abre la estancia en el plano.',
           'Where it is declared: clear height comes with the project vertical data (imported ceiling references). RUBIK has no manual field yet; «View room» opens the room on the plan.', '净高来自项目的竖向数据（导入的天花参考），RUBIK 暂无手动字段。'), 'brand-lead');
       }
-      for (const row of low) append('p', hSec, labelOf(row.id, row.levelId) + ' · ' + mm(row.measured) + ' / ' + t('referencia', 'reference', '参考') + ' ' + mm(row.reference));
+      for (const row of low) append('p', hSec, labelOf(row.id, row.levelId) + ' · ' + mm(row.measured) + ' / ' + t('referencia', 'reference', '参考') + ' ' + mm(row.reference),'ana-low');
       if (!missing.length && !low.length) append('p', hSec, t('Alturas declaradas dentro de la referencia.', 'Declared heights within the reference.', '已声明净高符合参考。'), 'brand-lead');
       // Retranqueo: qué distancia se compara y qué falta primero.
       const sSec = section('setback', t('Retranqueo', 'Setback', '退界'));
@@ -170,9 +183,10 @@
         for (const row of groups.other) append('li', ul, names[row.kind] + ' · ' + labelOf(row.id, row.levelId) + ' · ' + (row.status === 'insufficient-data' ? t('Sin datos suficientes', 'Insufficient data', '数据不足') : format.format(row.measured) + ' ' + row.unit + ' / ' + format.format(row.reference) + ' ' + row.unit)); }
     }
     form.onsubmit = event => { event.preventDefault(); evaluate(); };
+    if(kind==='sun'&&savedDate)input.value=savedDate;
     evaluate();
     dialog.showModal();
     input.focus();
   }
-  window.FloorPlanPlanAnalysisUI = { open };
+  window.FloorPlanPlanAnalysisUI = { open, locateRoom };
 })();

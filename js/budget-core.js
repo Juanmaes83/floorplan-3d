@@ -7,7 +7,7 @@
   const VERSION = '1.1.0';
   const SUPPORTED_VERSIONS = Object.freeze(['1.0.0', VERSION]);
   const CURRENCY = 'EUR';
-  const UNITS = Object.freeze(['m2', 'm', 'unit']);
+  const UNITS = Object.freeze(['m2', 'm3', 'm', 'unit']);
   const QUANTITY_STATUSES = Object.freeze(['measured', 'estimated', 'unavailable']);
   const REVIEW_STATUSES = Object.freeze(['unreviewed', 'reviewed']);
 

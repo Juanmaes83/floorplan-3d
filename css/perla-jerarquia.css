@@ -1,0 +1,23 @@
+/* Auditoría UI-UX 14/12/2026 · corte 2 · jerarquía Perla.
+   Una sola acción principal por contexto, en vino #783B4B: Hero y pie de la bienvenida, visita de obra, demostraciones,
+   «Preparar alternativas A/B/C» y «Descargar opción» en P7 y «Crear opciones A, B y C» en Material board.
+   Va al final de index.html: design-system.css fuerza .guide-dialog .primary y .btn.primary en petróleo con !important,
+   así que el vino necesita !important y más especificidad. Contraste del texto blanco sobre #783B4B: 8,3:1 (AAA). */
+#welcomeDialog :is(#welcomeHeroPrimary,#welcomeVisit,#welcomeFooterExample,.demo-card-go).primary,
+.btn.perla-wine-primary{
+ background:#783B4B!important;border-color:#783B4B!important;color:#fff!important;font-weight:700
+}
+@media (hover:hover){
+ #welcomeDialog :is(#welcomeHeroPrimary,#welcomeVisit,#welcomeFooterExample,.demo-card-go).primary:hover,
+ .btn.perla-wine-primary:not(:disabled):hover{background:#6A3342!important;border-color:#6A3342!important}
+}
+#welcomeDialog :is(#welcomeHeroPrimary,#welcomeVisit,#welcomeFooterExample,.demo-card-go).primary:active,
+.btn.perla-wine-primary:not(:disabled):active{background:#5A2B38!important;border-color:#5A2B38!important}
+#welcomeDialog :is(#welcomeHeroPrimary,#welcomeVisit,#welcomeFooterExample,.demo-card-go).primary:focus-visible,
+.btn.perla-wine-primary:focus-visible{outline:3px solid #783B4B!important;outline-offset:2px;box-shadow:0 0 0 6px #F4E8EC!important}
+.btn.perla-wine-primary:disabled{opacity:.5;cursor:not-allowed}
+/* P7 · selector de archivo localizado: el input nativo («Choose File») queda oculto; lo abre el botón «Elegir archivo JSON». */
+.renovation-file{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0}
+.renovation-file>span:first-child{flex-basis:100%;font-weight:600}
+.renovation-file input[type=file]{position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;opacity:0;overflow:hidden;clip-path:inset(50%)}
+.renovation-file .renovation-file-name{color:#4b4f54;font-size:14px;overflow-wrap:anywhere}

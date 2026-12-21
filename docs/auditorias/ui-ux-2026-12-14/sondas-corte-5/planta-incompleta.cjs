@@ -1,0 +1,12 @@
+const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
+const [root,out]=process.argv.slice(2);fs.mkdirSync(out,{recursive:true});
+(async()=>{const server=createServer((req,res)=>{try{const u=decodeURIComponent(new URL(req.url,'http://l').pathname),file=path.resolve(root,'.'+(u.endsWith('/')?u+'index.html':u));res.writeHead(200,{'content-type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'}[path.extname(file)]||'application/octet-stream'});res.end(fs.readFileSync(file));}catch{res.writeHead(404);res.end();}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const url=`http://127.0.0.1:${server.address().port}/`;const browser=await chromium.launch({executablePath:process.env.CHROME});
+const ctx=await browser.newContext({viewport:{width:1440,height:900}});await ctx.route('**/*',r=>r.request().url().startsWith(url)?r.continue():r.abort());const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
+await page.goto(url);await page.waitForSelector('#welcomeDialog[open]');await page.click('#welcomeExample');await page.waitForFunction(()=>FloorPlanApp.project.rooms.length>0);
+console.log(await page.evaluate(()=>{const m=FloorPlanApp.project,id='rom_balcony';const ids=new Set(RubikVisitSurfaces.targets(m,id,FloorPlanQuantities).filter(o=>o.wall).map(o=>o.wall.id));
+ m.walls=m.walls.filter(w=>!ids.has(w.id));m.openings=m.openings.filter(o=>!ids.has(o.wallId));m.rooms.find(r=>r.id===id).holes=[m.rooms.find(r=>r.id===id).polygon.slice(0,3)];return ids.size;}));
+await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();RubikSiteVisit.products('rom_balcony');});
+await page.locator('.sv-zones .sv-inspector select').first().waitFor();await page.waitForTimeout(1500);
+console.log(await page.evaluate(()=>document.querySelector('.sv-zones').innerText.slice(0,900)));
+await page.screenshot({path:path.join(out,'incompleta-es-escritorio.png')});console.log('errors',errs);await browser.close();server.close();})();

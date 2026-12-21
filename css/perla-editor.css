@@ -652,3 +652,107 @@ body.perla.perla-guide-open #perlaPrimary{display:none!important}
 .curve-handle-pulse{animation:curvePulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes curvePulse{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.curve-handle-pulse{animation:none}}
+/* Diseñar · avoid sharing hit targets between the drawing modes and the plan toolbar. */
+html[data-editor-ready="loading"] #welcomeDialog{visibility:hidden}
+body.perla .palette-examples .palette-chip{width:auto;min-width:44px;padding-inline:10px;height:auto;min-height:44px;white-space:normal}
+body.perla:not(.m3d) #stage:is(:has(#modehint.show),:has(#paletteWallBanner:not([hidden])),:has(.opening-pick:not([hidden]))) :is(.perla-canvas-top,#solarNorth){visibility:hidden!important;pointer-events:none}
+body.perla #modehint.show{width:min(580px,calc(100% - 24px));max-height:42%;overflow:auto;pointer-events:auto;opacity:1;border-radius:12px;padding:10px 12px;line-height:1.45;z-index:5}
+#designExit{float:right;min-height:44px;margin-left:10px;color:#783b4b;background:white}
+#liveDistance:not(:empty){display:block;font-weight:700;font-size:16px}
+#removalReview{width:min(390px,94vw);max-height:80dvh;padding:18px;border:1px solid #d6c6cc;border-radius:14px;color:#222}
+#removalReview::backdrop{background:#15203042}
+#removalReview button{margin:4px;min-height:44px}
+#removalReview strong{color:#783b4b}
+#plan .removal-preview{fill:#c95827!important;stroke:#783b4b;stroke-width:3;vector-effect:non-scaling-stroke}
+#designPanelSize,#design3dJump{display:none}
+#layers [data-layer="wallSnap"]{border-top:1px solid #d2d2d2;margin-top:6px}
+#designProduct{border-left:3px solid #783b4b;padding:6px 12px}
+#modelCut select{max-width:122px}
+@media(max-width:1100px){
+ body.perla #paletteFurnish:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ #paletteFurnish>:is(#lib,#lib3d){grid-column:1/-1}
+ #paletteFurnish>.own-furn-entry{padding:0;margin:5px;border:0}
+ #paletteFurnish>.own-furn-entry button{width:100%;min-height:48px;line-height:1.2;font-size:12px;padding:4px;white-space:normal}
+ #paletteFurnish .own-furn-hint{display:none}
+ body.perla aside.right.open #designPanelSize{display:block;position:absolute;top:5px;right:9px;min-height:36px;z-index:2}
+ body.perla aside.right.open.compact-inspector{top:auto!important;bottom:0!important;height:52%!important;max-height:52%!important}
+ body.perla.m3d:not(.presenting) #design3dJump{display:block;position:relative;flex:0 0 116px;width:116px;z-index:3;min-height:40px;border-radius:8px;color:white;background:#783b4b;border:1px solid #783b4b;font:600 12px system-ui}
+ body.perla.m3d .perla-canvas-top{scroll-padding-left:4px}
+ body.perla.m3d #stage:has(#nav3dToggle[aria-expanded="true"]) .perla-canvas-top{visibility:hidden}
+ body.perla.m3d #stage:has(#modelCut[open]) #nav3d:not(.open){visibility:hidden}
+}
+@media(max-width:760px){
+ body.perla aside.lib.open{max-width:min(100%,360px)}
+ body.perla aside.right.open.compact-inspector{width:100%!important}
+}
+@media(max-height:500px){
+ body.perla #modehint.show{top:6px;padding:6px 10px;font-size:12px}
+ body.perla.m3d #stage:has(#nav3dToggle[aria-expanded="true"]) #mobileDock{visibility:hidden}
+}
+
+#measureLabels{color:#783b4b;background:white;margin-top:4px;min-height:40px}
+#measureList{width:min(420px,95vw);max-height:80dvh;padding:18px;border:1px solid #d6c6cc;border-radius:14px}
+#measureList label{display:block;margin:10px 0}
+#measureList input{display:block;width:100%;margin-top:5px;min-height:44px;padding:8px;font-size:16px}
+#measureList button{margin:4px;min-height:44px}
+
+#designLevels{border-top:1px solid #d6d6d6;margin-top:4px;min-height:44px}
+@media(max-height:500px){
+ body.perla #modehint.show:has(#liveDistance){display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 24px)}
+ #liveDistance,#measureLabels{white-space:nowrap;flex:none}
+ #measureLabels{margin-top:0}
+ #designExit{order:3;margin:0}
+}
+
+/* Reservar el área de corte sin superponer los controles al modelo. */
+@media(max-width:600px) and (min-height:501px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{top:176px}
+ body.perla.m3d #stage #modelCut[open]{top:4px;left:6px;right:6px;max-width:none;max-height:168px;overflow:auto}
+ body.perla.m3d #stage #modelCut[open] summary{line-height:32px}
+}
+@media(max-height:500px) and (min-width:601px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{right:276px}
+ body.perla.m3d #stage #modelCut[open]{top:4px;max-height:calc(100% - 60px);overflow:auto}
+}
+@media(max-width:600px),(max-height:500px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #territoryLayers{visibility:hidden}
+}
+@media(max-height:500px) and (min-width:601px){
+ body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{bottom:60px}
+}
+
+body:has(.ana-back:not([hidden])) #workArea-analyze::before{content:'← '}
+body:has(.ana-back:not([hidden])) #workArea-analyze{color:#783b4b;text-decoration:underline}
+.ana-back>button:first-child{display:none}
+.ana-back:not([hidden]){position:absolute;left:50%;transform:translateX(-50%);top:8px;z-index:15}
+#stage:has(.ana-facade:not([hidden])) :is(.rlabel,#hint3d,#rubikLabelLeaders,.solar-preview-bar){visibility:hidden!important}
+@media(max-width:500px){.ana-back:not([hidden]){top:62px;left:8px;transform:none}}
+.ana-back .btn,#professionalWorkspace .ana-jumps .btn{background:#783b4b;color:white;border:1px solid #783b4b;border-radius:8px;min-height:44px;padding:6px 10px}
+#professionalWorkspace .ana-jumps{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:8px 0}
+#professionalWorkspace .ana-jumps .btn{flex:1}
+#professionalWorkspace [data-route=site-report],.ana-rooms summary,.ana-requirements .btn,.ana-rooms .btn{min-height:44px}
+.ana-note,.ana-requirements,.ana-steps{font-size:13px;line-height:1.55;background:#faf5f6;color:#633342;padding:10px;border-radius:8px}
+.ana-steps{display:grid;grid-template-columns:repeat(2,1fr);padding-left:28px;gap:6px 20px}
+.ana-requirements,.ana-rooms[open]{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ana-rooms summary{padding:10px 0;cursor:pointer;color:#783b4b;font-weight:600}
+#professionalWorkspace .ana-expanded :is(svg,img,canvas){max-height:65vh!important;width:100%!important;height:auto!important}
+#professionalWorkspace .ana-expanded{display:block}
+#planAnalysisDialog input[type=search]{display:block;width:100%;margin:12px 0;min-height:44px;padding:8px}
+
+@media(max-width:500px){#professionalWorkspace .ana-jumps .btn{padding:4px;font-size:12px}}
+@media(max-width:960px){#stage.drawer-panel .ana-back{display:none}}
+.pre-actions,.pre-quick,.pre-review{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;background:#fff;border:1px solid #e1d5d9;border-radius:12px;margin:10px 0}
+.pre-actions strong,.pre-actions small,.pre-review p{flex-basis:100%}
+.pre-actions .btn,.pre-quick .btn,#preFilter{min-height:44px;border:1px solid #c7b5bb;border-radius:8px;padding:6px 12px;background:#fff;color:#633342}
+.pre-actions .btn:first-of-type,.pre-quick .btn:first-of-type{background:#783b4b;color:white}
+.pre-actions .btn:hover,.pre-quick .btn:hover{box-shadow:0 0 0 2px #783b4b55}
+.pre-actions small,.pre-rooms,.pre-review small{font-size:13px;color:#62575b;line-height:1.45}
+.pre-rooms{display:block;font-weight:400}
+#budgetDialog tr[hidden],#budgetDialog .quantity-table-wrap[hidden]{display:none!important}
+#budgetDialog .pre-choice{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:48px;cursor:pointer;padding:8px;border-bottom:1px solid #e7e1e3}
+#budgetDialog .pre-choice input{width:20px;min-width:20px;height:20px;flex:none;accent-color:#783b4b}
+#budgetDialog .pre-choice:has(:checked),.pre-review,.pre-count{background:#faf4f6;color:#633342}
+#budgetDialog :is(summary,tr,.pre-review):focus-visible,#quantityDialog tr:focus{outline:2px solid #783b4b;outline-offset:-2px}
+#budgetDialog :is(summary,tr,.pre-review),#quantityDialog tr{scroll-margin-top:88px}
+@media(max-width:600px){.pre-actions .btn{flex:1 0 44%;font-size:14px;padding:6px}.pre-quick{gap:5px}.pre-quick strong{width:100%}}
+@media(max-height:500px){#budgetDialog .ai-render-head{padding-block:4px}.pre-quick{padding:5px;gap:5px;margin:5px 0}.pre-quick .btn{padding-inline:7px}}
