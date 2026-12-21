@@ -77,7 +77,27 @@
  function setItem(id,fn){requireSafeIdentity();const i=state.budget.items.findIndex(x=>x.id===id);const next={...state.budget,items:state.budget.items.slice()};next.items[i]=fn(next.items[i]);state.budget=B.validateBudget(next);save();}
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog budget-dialog');dialog.id='budgetDialog';dialog.setAttribute('aria-labelledby','budgetTitle');
  dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
- function open(){returnFocus=document.activeElement;pendingImport=null;window.RubikExpedienteBudget?.close?.();state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();}
+ let preFilter='all',preSource=null,loadedAt=null,lastRow,undoRef;
+ const preKey=()=>JSON.stringify([app.entryId,app.project.id]);
+ dialog.addEventListener('focusin',event=>{
+  const tr=event.target.closest('tr[data-item]');
+  if(tr)lastRow={key:preKey(),id:tr.dataset.item,filter:preFilter};
+ });
+ function reveal(node){
+  if(!node)return;
+  node.scrollIntoView({block:'center'});
+  if(node.tabIndex<0)node.tabIndex=-1;
+  node.focus({preventScroll:true});
+ }
+ function open(options={}){
+  preSource=options?.quantitySource||null;preFilter='all';
+  returnFocus=document.activeElement;pendingImport=null;window.RubikExpedienteBudget?.close?.();state=load();if(!state.catalogError&&!identityUnsafe())save();draw();dialog.showModal();dialog.querySelector('#budgetTitle')?.focus();
+  if(options?.target==='quotes'){
+    const q=dialog.querySelector('.budget-quotes');
+    if(q){q.open=true;reveal(q.querySelector('summary'))}
+  }
+  if(options?.item)reveal([...dialog.querySelectorAll('tr[data-item]')].find(row=>row.dataset.item===options.item));
+ }
  const source=({p,catalog,revision})=>[catalog,revision,p.sku,p.productId,p.variantId,p.commercial.priceSource].filter(Boolean).join(' · ');
  function quoteRefs(){
   const refs=new Map();
@@ -159,6 +179,53 @@
   const c=B.calculateBudget(state.budget),st=STATUS(),u=UNIT(),lines=new Map(c.lines.map(l=>[l.id,l])),scroll=dialog.scrollTop;dialog.replaceChildren();
   const head=el('div',undefined,dialog,'ai-render-head');const h=el('h2',tx('Presupuesto','Budget','预算'),head);h.id='budgetTitle';h.tabIndex=-1;
   const close=btn(tx('Cerrar','Close','关闭'),head);close.id='budgetClose';close.onclick=()=>dialog.close();
+  const quick=el('div',undefined,dialog,'pre-quick');
+  el('strong',(c.totals.gross.complete?tx('Total','Total','合计'):tx('Total parcial','Partial total','部分合计'))+' · '+eur(c.totals.gross.amount),quick);
+  const action=(title,fn)=>{const b=btn(title,quick);b.onclick=fn};
+  const filter=el('select',undefined,quick);filter.id='preFilter';filter.setAttribute('aria-label',tx('Filtrar partidas','Filter items','筛选条目'));
+  const opts={all:tx('Todas las partidas','All items','全部条目'),missing:tx('Sin precio','Unpriced','未定价'),review:tx('Sin revisar','Unreviewed','待审核')};
+  const sets={all:c.lines.map(l=>l.id),missing:c.totals.unpricedItemIds,review:c.totals.unreviewedPriceItemIds};
+  for(const [key,name] of Object.entries(opts))filter.add(new Option(name+' · '+sets[key].length,key));
+  filter.value=preFilter;
+  const applyFilter=()=>{
+    for(const row of dialog.querySelectorAll('tr[data-item]')){
+      row.hidden=!sets[preFilter].includes(row.dataset.item);
+      if(row.nextElementSibling&&!row.nextElementSibling.dataset.item)row.nextElementSibling.hidden=row.hidden;
+    }
+    for(const wrap of dialog.querySelectorAll('.quantity-table-wrap'))if(wrap.querySelector('tr[data-item]'))wrap.hidden=!wrap.querySelector('tr[data-item]:not([hidden])');
+  };
+  const first=()=>reveal(dialog.querySelector('tr[data-item]:not([hidden])')||dialog.querySelector('#budgetTotals'));
+  filter.onchange=()=>{preFilter=filter.value;applyFilter();first()};
+  action(tx('Partidas','Items','条目'),first);
+  if(lastRow?.key===preKey()&&sets.all.includes(lastRow.id)){
+    action(tx('Última fila','Last row','上次条目'),()=>{
+     const {id,filter:f}=lastRow;
+     filter.value=preFilter=sets[f].includes(id)?f:'all';applyFilter();
+     reveal([...dialog.querySelectorAll('tr[data-item]')].find(row=>row.dataset.item===id));
+    });
+  }
+  if(undoRef?.key===preKey()&&undoRef.after===JSON.stringify(state.budget)){
+   const undo=btn(tx('Deshacer cambio BC3','Undo BC3 change','撤销 BC3 修改'),quick);
+   undo.onclick=async event=>{
+    const ref=undoRef;
+    if(!ref||ref.key!==preKey()||ref.after!==JSON.stringify(state.budget)||ref.after!==JSON.stringify(savedSnapshot())||identityUnsafe()){
+      say(tx('El presupuesto ha cambiado. Revisa la partida.','Budget changed. Check the item.','预算已更改。'));return;
+    }
+    undo.disabled=true;
+    try{
+     if(!apply(b=>({...b,items:b.items.map(item=>item.id===ref.item.id?ref.item:item)})))return;
+     undoRef=null;await app.persistence?.requireSaved(event);
+     if(dialog.open&&ref.key===preKey())draw();
+    }catch(error){say(error.message)}finally{undo.disabled=false}
+   };
+  }
+  if(X&&Bridge)action('BC3',()=>{const ref=dialog.querySelector('#budgetBc3');if(ref){ref.open=true;reveal(ref.querySelector('summary'))}});
+  action(tx('Ofertas','Quotes','报价'),()=>{const q=dialog.querySelector('.budget-quotes');if(q){q.open=true;reveal(q.querySelector('summary'))}});
+  action(tx('Revisar entrega','Check delivery','检查交付'),()=>reveal(dialog.querySelector('.pre-review')));
+  if(preSource)action(tx('← Cantidades','← Quantities','← 工程量'),()=>{
+    const {tableId,index}=preSource;
+    dialog.close();FloorPlanQuantityUI.open();reveal(document.getElementById(tableId)?.querySelectorAll('tbody tr')[index]?.querySelector('button'));
+  });
   if(identityUnsafe()){const warning=el('p',identityError(),dialog,'budget-warn');warning.id='budgetIdentityBlocked';warning.setAttribute('role','alert');}
   if(state.catalogError){const e=el('p',tx('No se han podido conciliar los productos de «Mis catálogos». Se muestran las partidas de catálogo tal como estaban guardadas y no se ha guardado nada automáticamente: tus precios, referencias y revisiones se conservan. Si editas algo, se guardará con estas partidas.','The products from «My catalogues» could not be reconciled. Catalogue items are shown as they were saved and nothing has been saved automatically: your prices, references and reviews are kept. If you edit something, it will be saved with these items.','无法核对“我的目录”中的产品。目录条目按已保存的状态显示，未自动保存任何内容：您的价格、参考和审核均保留。如有编辑，将连同这些条目一起保存。'),dialog,'budget-warn');e.id='cat04ReconcileError';e.setAttribute('role','alert');e.dataset.reason=state.catalogError;}
   el('p',tx('Las cantidades salen del proyecto (con su estado); los precios son sólo tuyos y ninguno se da por revisado hasta que lo marcas. Rubik no certifica el coste real. Si cambias el proyecto, al volver a abrir se actualizan las cantidades y se conservan tus precios.','Quantities come from the project (with their status); prices are only yours and none counts as reviewed until you mark it. Rubik does not certify actual cost. If you change the project, reopening updates quantities and keeps your prices.','数量来自项目；价格只由您填写，标记前均未审核。'),dialog,'ai-render-note').id='budgetNote';
@@ -180,6 +247,11 @@
    const hr=el('tr',undefined,el('thead',undefined,t));for(const x of [tx('Partida','Item','条目'),tx('Cantidad','Quantity','数量'),tx('Merma %','Waste %','损耗 %'),tx('Precio unitario (€ por la unidad de la partida)','Unit price (€ per the item unit)','单价（€/条目单位）'),tx('Subtotal','Subtotal','小计'),tx('Revisado','Reviewed','已审核')])el('th',x,hr).scope='col';
    const tb=el('tbody',undefined,t);
    for(const it of items){const l=lines.get(it.id),tr=el('tr',undefined,tb);tr.dataset.item=it.id;const th=el('th',it.description,tr);th.scope='row';
+    const source=it.quantity.source?.ref;
+    if(source?.scope==='floorMaterial'){
+      const rooms=app.project.rooms.filter(r=>r.floorMaterialId===source.materialId);
+      if(rooms.length)el('small',rooms.map(r=>local(r.name)).join(' · '),th,'pre-rooms');
+    }
     if(it.priceSource)el('small',it.priceSource.type==='provider-reference'?tx('Precio de referencia','Reference price','参考价格')+` · ${it.priceReference?.source?.label||''} ${it.priceReference?.code||''}`:it.priceSource.label,th,'budget-source');
     if(it.priceReference&&it.priceSource?.type!=='provider-reference')el('small',`${tx('Ref.','Ref.','参考')} ${it.priceReference.code||''}: ${eur(it.priceReference.unitPrice)}/${u[it.priceReference.unit]} · ${it.priceReference.source.label}`,th,'budget-source budget-ref');
     if(base&&X&&Bridge){const rb=btn(openRef===it.id?tx('Cerrar búsqueda','Close search','关闭'):tx('Buscar referencia','Find reference','查找参考'),th,'btn budget-small');rb.dataset.field='ref';rb.onclick=()=>{openRef=openRef===it.id?null:it.id;draw(`${it.id}|${openRef?'refq':'ref'}`);};}
@@ -211,12 +283,22 @@
    el('p',tx('Carga una base de precios en formato BC3 que tengas (tu tarifa o una base de precios que hayas obtenido). Se lee en este navegador: Rubik no la sube ni la guarda. Tú respondes de su licencia de uso. Un precio de referencia nunca se da por revisado.','Load a BC3 price base you have. It is read in this browser: Rubik does not upload or keep it. You answer for its licence. A reference price never counts as reviewed.','载入您拥有的 BC3 价格库，仅在本浏览器读取。'),ref,'budget-bc3-note');
    const file=el('input',undefined,ref);file.type='file';file.accept='.bc3,.BC3';file.hidden=true;file.id='budgetBc3File';
    const load=btn(base?tx('Cargar otra base…','Load another base…','载入其他'):tx('Cargar base de precios (BC3)…','Load price base (BC3)…','载入 BC3'),ref);load.id='budgetBc3Load';load.onclick=()=>file.click();
-   file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{if(f.size>30*1024*1024)throw Error(tx('El archivo supera 30 MB.','The file is over 30 MB.','文件超过 30 MB。'));base=X.load(new Uint8Array(await f.arrayBuffer()),f.name);baseColumn=0;draw('budgetBc3Load');say(tx(`Base cargada: ${base.count} partidas con precio.`,`Base loaded: ${base.count} priced items.`,`已载入 ${base.count} 项。`));}catch(e){say(e.message);}};
-   if(base){el('p',`${base.owner||base.fileName} · ${base.count} ${tx('partidas con precio','priced items','项')} · ${base.fileName}`,ref,'budget-bc3-base').id='budgetBc3Base';
+   file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{if(f.size>30*1024*1024)throw Error(tx('El archivo supera 30 MB.','The file is over 30 MB.','文件超过 30 MB。'));base=X.load(new Uint8Array(await f.arrayBuffer()),f.name);baseColumn=0;loadedAt=new Date();draw('budgetBc3Load');say(tx(`Base cargada: ${base.count} partidas con precio.`,`Base loaded: ${base.count} priced items.`,`已载入 ${base.count} 项。`));}catch(e){say(e.message);}};
+   if(base){if(loadedAt)el('small',tx('Cargada en esta sesión','Loaded this session','本次载入')+' · '+loadedAt.toLocaleString(),ref);el('p',`${base.owner||base.fileName} · ${base.count} ${tx('partidas con precio','priced items','项')} · ${base.fileName}`,ref,'budget-bc3-base').id='budgetBc3Base';
     if(base.labels.length>1){const cl=el('label',undefined,ref);el('span',tx('Columna de precio','Price column','价格列'),cl);const cs=el('select',undefined,cl);cs.id='budgetBc3Column';base.labels.forEach((l,i)=>{const o=el('option',l||String(i+1),cs);o.value=String(i);});cs.value=String(baseColumn);cs.onchange=()=>{baseColumn=+cs.value;draw('budgetBc3Column');};}
     el('p',tx('Usa «Buscar referencia» en cada partida.','Use «Find reference» on each item.','在每个条目使用“查找参考”。'),ref,'budget-bc3-note');}}
   // Totals, exactly as the budget core computes them, with what is missing said plainly.
   {const sc=scope();if(sc){const p=el('p',sc.text,dialog,'budget-scope');p.id='budgetScope';}}
+  const review=el('section',undefined,dialog,'pre-review');
+  el('strong',tx('Antes de entregar','Before delivery','交付前'),review);
+  const counts=[
+    [tx('Sin precio','Unpriced','未定价'),c.totals.unpricedItemIds.length],
+    [tx('Precios sin revisar','Unreviewed prices','待审核价格'),c.totals.unreviewedPriceItemIds.length],
+    [tx('Mediciones incompletas','Incomplete quantities','工程量不完整'),c.totals.incompleteQuantityItemIds.length],
+    [tx('Sin IVA definido','Tax missing','未设置税率'),c.lines.filter(l=>l.effectiveTaxRatePercent===null).length]
+  ];
+  el('p',counts.map(([label,n])=>label+' · '+n).join('   /   '),review);
+  el('small',tx('Comprueba las exclusiones de cada oferta. Las solicitudes y ofertas se gestionan por separado del presupuesto.','Check exclusions. Quotes and requests are managed separately from the budget.','请检查排除条款。报价和询价与预算分开管理。'),review);
   const tot=el('dl',undefined,dialog,'quantity-summary budget-totals');tot.id='budgetTotals';const fact=(k,v)=>{const g=el('div',undefined,tot);el('dt',k,g);el('dd',v,g);};
   fact(tx('Base imponible','Net','净额'),eur(c.totals.net.amount));fact(tx('IVA','VAT','增值税'),c.taxRatePercent===null&&!c.lines.some(l=>l.effectiveTaxRatePercent!==null)?'—':eur(c.totals.tax.amount));const nu=c.totals.unpricedItemIds.length,nq=c.totals.unavailableQuantityItemIds.length,ntxN=c.lines.filter(l=>l.effectiveTaxRatePercent===null).length,ntx=ntxN>0;fact(!c.totals.gross.complete?tx(`Total parcial (${[nu?`${nu} sin precio`:'',nq?`${nq} con cantidad pendiente`:'',ntx?(ntxN<c.lines.length?`${ntxN} sin IVA`:'IVA sin definir'):''].filter(Boolean).join(' · ')||'datos incompletos'})`,`Partial total (${[nu?`${nu} unpriced`:'',nq?`${nq} quantity pending`:'',ntx?(ntxN<c.lines.length?`${ntxN} without VAT`:'VAT not set'):''].filter(Boolean).join(' · ')||'incomplete data'})`,'部分合计'):tx('Total','Total','合计'),eur(c.totals.gross.amount));
   const warn=el('ul',undefined,dialog,'budget-warnings');warn.id='budgetWarnings';
@@ -252,7 +334,7 @@
   if(X){const bc=btn(tx('Descargar presupuesto (BC3)','Download budget (BC3)','下载预算 (BC3)'),row);bc.id='budgetBc3Export';bc.onclick=()=>{try{const out=X.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}.bc3`);say(tx(`BC3 generado: ${out.check.concepts.length} conceptos. Las partidas sin precio van sin precio.`,`BC3 generated: ${out.check.concepts.length} concepts.`,'BC3 已生成。'));}catch(e){say(e.message);}};}
   const status=el('p','',dialog,'ai-render-status');status.id='budgetStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   if(identityUnsafe())for(const control of dialog.querySelectorAll('button,input,select,textarea'))if(control!==close)control.disabled=true;
-  dialog.scrollTop=scroll;
+  applyFilter();dialog.scrollTop=scroll;
   if(focusId){const [id,field]=focusId.split('|');if(field==='refq'){dialog.querySelector('#budgetRefQuery')?.focus({preventScroll:true});return;}(field?dialog.querySelector(`tr[data-item="${CSS.escape(id)}"] [data-field="${field}"]`):dialog.querySelector('#'+id))?.focus({preventScroll:true});}
  }
  // Search the loaded BC3 for one item: same unit only; use the price, or keep it only as a reference.
@@ -266,12 +348,13 @@
    list.inert=true;
    q.disabled=true;
    try{
-    const quote=X.quote(base,code,baseColumn);
+    const quote=X.quote(base,code,baseColumn),prior=structuredClone(it);
     const saved=apply(b=>asPrice?Bridge.setPriceFromQuote(b,it.id,quote):Bridge.setPriceReferenceFromQuote(b,it.id,quote));
     if(!saved)return;
     say(tx('Guardando referencia…','Saving reference…','正在保存参考价格…'));
     await app.persistence?.requireSaved(event);
     if(!sameBudget())return;
+    undoRef={key:preKey(),item:prior,after:JSON.stringify(state.budget)};
     openRef=null;
     draw(`${it.id}|${asPrice?'price':'ref'}`);
     say(asPrice?tx('Precio de referencia guardado, sin revisar.','Reference price saved, not reviewed.','参考价格已保存，尚未审核。'):tx('Referencia guardada.','Reference saved.','参考价格已保存。'));

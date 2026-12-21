@@ -45,10 +45,13 @@ window.RubikBudgetQuotes=function({app,refs,budget,dialog,tx,el,btn,download,gua
  el('legend',tx('Partidas a solicitar','Requested items','询价项目'),list);
  const choices=lines.map(l=>{
   const label=el('label',undefined,list),box=el('input',undefined,label);
-  box.type='checkbox';box.value=l.id;
-  el('span',[l.name,l.product].filter(Boolean).join(' · ')+' · '+amount(l.qty)+' '+(units[l.unit]||l.unit)+' · '+status[l.state],label);
+  box.type='checkbox';box.value=l.id;label.className='pre-choice';label.title=amount(l.qty)+' '+(units[l.unit]||l.unit);
+  el('span',[l.name,l.product].filter(Boolean).join(' · ')+' · '+l.qty.toLocaleString(document.documentElement.lang||'es',{maximumFractionDigits:2,...(l.qty<.01?{maximumSignificantDigits:2}:{})})+' '+(units[l.unit]||l.unit)+' · '+status[l.state],label);
   return box;
  });
+ const selected=el('p',undefined,root,'pre-count');
+ const count=()=>selected.textContent=choices.filter(b=>b.checked).length+' / '+choices.length+' '+tx('partidas seleccionadas','items selected','项已选');
+ list.addEventListener('change',count);count();
  const create=btn(tx('Crear solicitud agrupada','Create consolidated request','合并询价'),root);
  const history=el('div',undefined,root);
  const warn=()=>note.textContent=tx('No se guardó. Reabre el presupuesto y revisa los datos.','Not saved. Reopen the budget and review the data.','未保存，请重新检查。');
@@ -95,10 +98,11 @@ window.RubikBudgetQuotes=function({app,refs,budget,dialog,tx,el,btn,download,gua
    const comparable=quoted.length>1&&quoted.every(r=>r.terms&&r.terms.exclusions===quoted[0].terms.exclusions);
    if(quoted.length>1&&!comparable)el('p',tx('Condiciones incompletas o exclusiones distintas. Revisa el alcance antes de comparar.','Terms missing or exclusions differ. Review scope before comparing.','条件不完整或排除条款不同。'),section);
    const fastest=comparable?Math.min(...quoted.map(r=>r.terms.days)):null;
+   if(comparable)el('p',tx('Orden por total con impuestos. Diferencias respecto al menor importe y al plazo más corto.','Sorted by total including tax. Differences from lowest price and shortest lead time.','按含税总额排序。差值相对于最低价和最短工期。'),section,'pre-count');
    const lowest=comparable?Math.min(...quoted.map(gross)):null;
    const min=Math.min(...totals);
    if(comparable)el('p',tx('Total neto y diferencia respecto al menor importe.','Net total and difference from the lowest total.','净总额与最低价差。'),section);
-   for(const r of rows.sort((a,b)=>comparable?(cents(a)??Infinity)-(cents(b)??Infinity):0)){
+   for(const r of rows.sort((a,b)=>comparable?(a.prices?gross(a):Infinity)-(b.prices?gross(b):Infinity):0)){
     const card=el('div',undefined,section,'rfq-card');
     const title=[r.supplier.code,r.supplier.name,r.supplier.email].join(' · ');
     el('strong',title,card);

@@ -80,6 +80,13 @@ test(`Phase C3: BC3 reference prices and export ${viewport.width}x${viewport.hei
  await d.locator('#budgetRefResults button[data-code="PUERTA-LISA"]').first().click();
  await page.waitForFunction(()=>/Precio de referencia · BC3 ESTUDIO DE PRUEBA · Zona B PUERTA-LISA/.test(document.querySelector('tr[data-item="opening:door"]').textContent));
  assert.equal(await row('opening:door').locator('[data-field="price"]').inputValue(),'225');assert.equal(await row('opening:door').locator('[data-field="review"]').isChecked(),false,'a reference price is never reviewed by itself');
+ await d.getByText('Deshacer cambio BC3',{exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('tr[data-item="opening:door"] [data-field="price"]')?.value!=='225');
+ await row('opening:door').locator('[data-field="ref"]').click();await d.locator('#budgetRefQuery').fill('puerta');
+ assert.match(await d.locator('#budgetRefResults').innerText(),/PUERTA-LISA\s+Puerta de paso lisa lacada · 225,00\s€\/ud/);
+ await d.locator('#budgetRefResults button[data-code="PUERTA-LISA"]').first().click();
+ await page.waitForFunction(()=>/Precio de referencia · BC3 ESTUDIO DE PRUEBA · Zona B PUERTA-LISA/.test(document.querySelector('tr[data-item="opening:door"]').textContent));
+ assert.equal(await row('opening:door').locator('[data-field="price"]').inputValue(),'225');assert.equal(await row('opening:door').locator('[data-field="review"]').isChecked(),false,'a reference price is never reviewed by itself');
  await row('paint').locator('[data-field="ref"]').click();await d.locator('#budgetRefQuery').fill('pintura');assert.doesNotMatch(await d.locator('#budgetRefResults').innerText(),/PUERTA/,'only items in the same unit');
  await d.locator('#budgetRefResults li').first().getByRole('button',{name:'Sólo como referencia'}).click();
  await page.waitForFunction(()=>/Ref\. PINT-LISA: 8,40\s€\/m²/.test(document.querySelector('tr[data-item="paint"]').textContent));assert.equal(await row('paint').locator('[data-field="price"]').inputValue(),'');

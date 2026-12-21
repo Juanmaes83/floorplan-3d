@@ -35,10 +35,23 @@
   table(dialog,L.rooms,[tx('Estancia','Room','房间'),tx('Suelo m²','Floor m²','地面 m²'),tx('Perímetro m','Perimeter m','周长 m'),tx('Paredes netas m²','Net walls m²','净墙面 m²'),tx('Pavimento','Floor finish','地面材料'),L.status],
    s.rooms.map(r=>[local(r.name)+(r.counted?'':' *'),num(r.floorM2),num(r.perimeterM),num(r.wallNetM2)+(r.wallNetM2!==null&&!r.wallComplete?' ⚠':''),(r.floorMaterial?local(r.floorMaterial):'—'),st[r.status]]),'quantityRooms');
   el('p',tx('* Fuera del cómputo de superficie útil. ⚠ Paredes parciales: parte del contorno no coincide con un muro.','* Excluded from usable area. ⚠ Partial walls: part of the outline does not match a wall.','* 不计入面积。⚠ 部分墙体。'),dialog,'quantity-foot');
+  const ids=new Set(window.FloorPlanBudgetUI?.summary()?.lines.map(l=>l.id));
   table(dialog,L.floors,[tx('Pavimento','Floor finish','地面材料'),'m²',L.rooms,L.status],s.floors.map(f=>[f.name?local(f.name):'—',num(f.areaM2),f.rooms.map(local).join(', '),st[f.status]]),'quantityFloors');
   table(dialog,L.walls,[tx('Tipo','Type','类型'),tx('Longitud m','Length m','长度 m'),tx('Tramos','Segments','段'),tx('Cara neta m²','Net face m²','净面 m²'),L.status],s.walls.map(w=>[L.wallStatus(w.lifecycle),num(w.lengthM),String(w.count),num(w.faceNetM2),st[w.status]]),'quantityWalls');
   table(dialog,L.openings,[tx('Tipo','Type','类型'),tx('Ancho × alto','Width × height','宽 × 高'),tx('Unidades','Units','数量')],s.openings.map(o=>[L.kind(o.kind),`${o.widthCm} × ${o.heightCm} cm`,String(o.count)]),'quantityOpenings');
   table(dialog,L.furniture,[tx('Elemento','Item','项目'),tx('Unidades','Units','数量')],s.furniture.map(f=>[local(f.name),String(f.count)]),'quantityFurniture');
+  function linkRows(tableId,items,map){
+   dialog.querySelectorAll('#'+tableId+' tbody tr').forEach((row,index)=>{
+    const id=map(items[index]);
+    if(!ids.has(id))return;
+    const jump=btn(tx('Ver partida','View item','查看条目'),row.lastElementChild);
+    jump.onclick=()=>{dialog.close();window.FloorPlanBudgetUI.open({item:id,quantitySource:{tableId,index}})};
+   });
+  }
+  linkRows('quantityRooms',s.rooms,r=>'floor:'+app.project.rooms.find(x=>x.id===r.id)?.floorMaterialId);
+  linkRows('quantityFloors',s.floors,f=>'floor:'+f.materialId);
+  linkRows('quantityOpenings',s.openings,o=>'opening:'+o.kind);
+  linkRows('quantityWalls',s.walls,w=>({existing:'paint',new:'partition-new',demolished:'demolition'})[w.lifecycle]);
   const box=el('section');box.id='wallBreakdown';dialog.insertBefore(box,sum.nextSibling);
   const filters=el('div',undefined,box,'mod-filters');
   const scope=el('select',undefined,filters);scope.id='wallScope';scope.setAttribute('aria-label',L.walls);

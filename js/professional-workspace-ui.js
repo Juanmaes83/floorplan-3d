@@ -511,6 +511,15 @@
   }
  }
  let origin,seen=null;
+ function facadeLabel(on){
+  const orbit=document.querySelector('[data-mode="orbit"]');
+  if(orbit)orbit.textContent=on?tx('Vista lateral','Side view','侧视图'):tx('Vista aérea','Aerial view','鸟瞰');
+ }
+ document.addEventListener('click',event=>{
+  if(!back.hidden&&back.classList.contains('ana-facade')&&event.target.closest('#vTop,#vIso,#viewSeg,[data-mode],#roofToggle')){
+   facadeLabel(false);back.classList.remove('ana-facade');back.children[1]?.remove();
+  }
+ },true);
  const back=el('div',undefined,document.querySelector('#stage'),'ana-back');back.hidden=true;
  const token=()=>[app.entryInfo?.()?.id,app.project.id,JSON.stringify(app.project.walls)].join('|');
  function remember(id){
@@ -538,7 +547,7 @@
    if(key!==token()||area!=='design')return;
    const b=sources(),roof=b?FloorPlanRoof.deriveBuilding(b.building,FloorPlanExterior,FloorPlanBuilding):FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);
    if(roof.status==='available'&&document.querySelector('#roofToggle')?.getAttribute('aria-pressed')==='false')document.querySelector('#roofToggle').click();
-   let side=0;back.classList.add('ana-facade');
+   let side=0;back.classList.add('ana-facade');facadeLabel(true);
    const look=()=>window.View3D.inspectFacade(side);
    await look();
    if(key!==token()||area!=='design')return;
@@ -559,12 +568,29 @@
  function reviewCounts(){try{const s=JSON.parse(app.storage.getItem('rubik-review-v1')||'{}')[app.project.id];return {pending:(s?.received||[]).reduce((n,r)=>n+r.doc.notes.filter(x=>r.decisions[x.id]==='pending').length,0),written:s?.draft?.notes?.length||0};}catch{return {pending:0,written:0,error:true};}}
  function reviewState(){const {pending,written,error}=reviewCounts();if(error)return tx('Estado de observaciones no disponible','Observation status unavailable','意见状态不可用');return pending?tx(`${pending} observaciones pendientes`,`${pending} pending observations`,`${pending} 条待处理意见`):written?tx(`${written} observaciones redactadas`,`${written} written observations`,`${written} 条已写意见`):tx('Sin observaciones pendientes','No pending observations','暂无待处理意见');}
  function identity(parent,primary=false){const inStudio=area==='studio',snap=FloorPlanBrandUI.snapshot(),p=snap?.profile;const c=card(parent,inStudio?tx('Para este proyecto','For this project','当前项目'):tx('Identidad de la entrega','Delivery identity','交付身份'),p?p.name:tx('Sin marca seleccionada','No brand selected','未选择品牌'));if(p){detail(c,(p.logo?tx('Logo configurado','Logo configured','已设置标志'):tx('Sin logo','No logo','无标志'))+(p.email?' · '+p.email:''));}else detail(c,tx('Usa una identidad guardada en este navegador. No tendrás que escribirla en cada entrega.','Reuse an identity saved in this browser.','复用保存在本浏览器中的身份。'));const choice=FloorPlanBrandUI.profileSelect(()=>render(false));choice.element.id='professionalBrandChoice';choice.select.dataset.route='studio-profile';c.append(choice.element);if(inStudio)detail(c,tx('La selección «Firmar con» se aplica sólo a este proyecto.','The signature selection applies only to this project.','签名选择仅适用于当前项目。'));else route(c,tx('Configurar Mi estudio','Configure my studio','配置事务所'),'studio',()=>FloorPlanBrandUI.open(),primary);return c;}
+ function budgetActions(grid){
+   const bar=el('div',undefined,undefined,'pre-actions');
+   const hero=section.querySelector('.pres-hero')||grid;hero.before(bar);
+   const summary=window.FloorPlanBudgetUI?.summary();
+   if(summary){
+     const n=summary.lines.length,priced=n-summary.totals.unpricedItemIds.length;
+     el('strong',tx('Con precio','Priced','已定价')+' · '+priced+'/'+n+'  ·  '+tx('Sin revisar','Unreviewed','待审核')+' '+summary.totals.unreviewedPriceItemIds.length,bar);
+   }
+   const jump=(title,key)=>button(title,bar,()=>grid.querySelector('[data-route="'+key+'"]')?.click());
+   jump(tx('Editar partidas','Edit items','编辑条目'),'budget-edit');
+   jump(tx('Ofertas por partidas','Item quotes','条目询价'),'budget-rfq');
+   jump(tx('Visita de obra','Site visit','现场勘查'),'budget-site-visit');
+   jump(tx('Plan de obra','Work plan','施工计划'),'construction-plan');
+   el('small',tx('El progreso refleja tareas completadas. Los importes dependen de las partidas valoradas.','Progress measures tasks. Amounts depend on priced items.','进度表示已完成的任务，金额取决于定价。'),bar);
+ }
  function budget(parent){
   // C1: quantities first (geometry → quantities → items → prices).
   if(window.FloorPlanQuantityUI){let t=null;try{t=FloorPlanQuantityUI.schedule().totals;}catch{}const q=card(parent,tx('Cantidades del proyecto','Project quantities','项目工程量'),t?tx(`${t.floorM2===null?'—':t.floorM2.toLocaleString('es-ES')} m² útiles · ${t.walls.lengthM===null?'—':t.walls.lengthM.toLocaleString('es-ES')} m de muro · ${t.openings-(t.openingsByKind?.opening||0)} carpinterías${t.openingsByKind?.opening?` · ${t.openingsByKind.opening} huecos de paso`:''}`,`${t.floorM2} m² usable · ${t.walls.lengthM} m of wall · ${t.openings-(t.openingsByKind?.opening||0)} doors and windows${t.openingsByKind?.opening?` · ${t.openingsByKind.opening} open passages`:''}`,`${t.floorM2} m² · ${t.walls.lengthM} m 墙 · ${t.openings-(t.openingsByKind?.opening||0)} 门窗${t.openingsByKind?.opening?` · ${t.openingsByKind.opening} 门洞`:''}`):tx('Sin geometría suficiente','Not enough geometry','几何不足'));detail(q,tx('Superficies por estancia, pavimentos, muros, carpinterías y mobiliario, con su estado. Se descargan en CSV para tu hoja de cálculo.','Areas by room, floor finishes, walls, doors and windows and furniture, with their status. Download them as CSV for your spreadsheet.','各房间面积、地面、墙体、门窗和家具，可下载 CSV。'));route(q,tx('Ver cantidades','View quantities','查看工程量'),'quantities',()=>FloorPlanQuantityUI.open());}
 const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(parent,tx('Presupuesto','Budget','预算'),sumB?tx(`${sumB.lines.length} partidas desde las cantidades · ${tot.unpricedItemIds.length} sin precio · ${tot.unreviewedPriceItemIds.length} sin revisar`,`${sumB.lines.length} items from quantities · ${tot.unpricedItemIds.length} without price · ${tot.unreviewedPriceItemIds.length} not reviewed`,`${sumB.lines.length} 个条目`):tx('Presupuesto no disponible','Budget unavailable','预算不可用'));detail(c,tx('Partidas generadas desde las cantidades del proyecto. Pones tú los precios (o los de tu tarifa), la merma y el IVA, y marcas cada precio como revisado. Se descarga en CSV y JSON.','Items generated from the project quantities. You set prices (or your tariff\'s), waste and VAT, and mark each price reviewed. Download as CSV and JSON.','根据项目数量生成条目。'));if(window.FloorPlanBudgetUI)route(c,tx('Abrir presupuesto','Open budget','打开预算'),'budget-edit',()=>FloorPlanBudgetUI.open());route(c,tx('Consultar superficies del proyecto','View project areas','查看项目面积'),'budget-surfaces',()=>FloorPlanSurfaceSheet.open());
  if(window.RubikSiteVisit){
    route(c,tx('Revisar partidas y fichas por zona','Review items and product sheets by zone','按区域查看条目和产品资料'),'budget-zone-products',()=>window.RubikSiteVisit.products());
+   route(c,tx('Solicitar por partidas','Request by item','按条目询价'),'budget-rfq',()=>FloorPlanBudgetUI.open({target:'quotes'}));
+   detail(c,tx('Por partidas puedes agrupar cantidades y comparar proveedores. Para pedir una oferta desde las notas, usa Solicitar oferta.','Group items to compare suppliers or request a quote from visit notes.','合并条目比较供应商，或使用现场记录询价。'));
    route(c,tx('Solicitar oferta','Request a quote','询价'),'budget-site-visit',()=>window.RubikSiteVisit.open('report'));
    detail(c,tx('Elige fichas comprobadas y descarga la solicitud para el instalador. Las partidas y los precios se mantienen como están.','Select checked records and download a request for the installer. Budget items and prices remain unchanged.','勘查报告仅供询价。'));
  }
@@ -670,9 +696,9 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
   const finishes=window.FloorPlanFinishUI;
   if(finishes){const recipes=card(grid,finishes.recipesLabel(),tx('Consumos por m² y formatos de compra','Rates per m² and purchase packs','每平方米用量和采购规格'));route(recipes,finishes.recipesLabel(),'studio-finish-recipes',()=>finishes.open('recipes'));}
   identity(grid,true);const c=card(grid,tx('Perfiles profesionales','Professional profiles','专业配置'),tx('Perfiles reutilizables en este navegador','Reusable profiles in this browser','本浏览器中的可复用配置'));detail(c,tx('Nombre comercial, responsable, logo, email, teléfono, web y lema: se editan en el gestor de marca existente. No es una cuenta en la nube.','Business name, professional, logo, email, phone, website and tagline use the existing brand manager. This is not a cloud account.','商业名称、负责人、标志、邮箱、电话、网站和标语使用现有品牌管理器。这不是云账户。'));route(c,tx('Gestionar identidades','Manage identities','管理身份'),'studio',()=>FloorPlanBrandUI.open(),true);detail(c,tx('La selección «Firmar con» es por proyecto. Los perfiles permanecen disponibles para otros proyectos. Las entregas ya descargadas no cambian.','The signature choice is per project; profiles can be reused elsewhere. Downloaded deliveries do not change.','签名选择按项目保存，配置可跨项目复用，已下载交付不会改变。'));const pref=card(grid,tx('Preferencias profesionales','Professional preferences','专业偏好'),tx('Sólo configuración ya disponible','Existing settings only','仅现有设置'));detail(pref,tx('La escala de lámina y las opciones de presentación se ajustan en sus herramientas. Tarifa propia: aún sin editor en esta interfaz; no se guardan precios de proyecto aquí.','Set sheet scale and presentation options in their tools. Own rates have no editor in this interface; no project prices are stored here.','图纸比例与展示选项在各自工具中设置。此界面无自有费率编辑器，不在此保存项目价格。'));}
- visualLayout(grid,m);arrange();
+ visualLayout(grid,m);arrange();if(area==='budget')budgetActions(grid);
  // FT3D-8 M2 (S4): Plan de obra, precios de referencia, evolución de obra y origen de la parcela, in the real areas.
- const late=window.FloorPlanConstructionUI?.cards?.(area,grid,{card,detail,route});late?.catch?.(e=>console.error(e));late?.then?.(()=>requestAnimationFrame(arrange));if(focus||headingFocused)title.focus();else if(activeRoute)section.querySelector('[data-route="'+activeRoute+'"]')?.focus();position();}
+ const late=window.FloorPlanConstructionUI?.cards?.(area,grid,{card,detail,route});late?.catch?.(e=>console.error(e));late?.then?.(()=>requestAnimationFrame(()=>{arrange();if(area==='budget'&&grid.isConnected){const band=grid.querySelector('.studio-hero-area');if(band&&band!==grid.lastElementChild)grid.append(band)}}));if(focus||headingFocused)title.focus();else if(activeRoute)section.querySelector('[data-route="'+activeRoute+'"]')?.focus();position();}
  function renderImages(focus=true){imagesScreen=true;section.replaceChildren();const h=el('div',undefined,section,'professional-head');button(tx('← Volver a Entregar','← Return to Deliver','← 返回交付'),h,()=>render());const title=el('h1',tx('Generar imágenes','Generate images','生成图片'),h);title.tabIndex=-1;const grid=el('div',undefined,section,'professional-grid');
   // A2: the prepared project views, each downloadable as a delivery image with the project data and the signature.
   const V=window.FloorPlanProjectViews;if(V){const items=V.current(),views=card(grid,tx('Vistas del proyecto','Project views','项目视图'),items.length?tx(`${items.length} vistas reales preparadas`,`${items.length} real views prepared`,`已准备 ${items.length} 个真实视图`):tx('Sin vistas preparadas','No views prepared','尚未准备视图'));views.classList.add('project-views-card');
@@ -682,7 +708,7 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
    detail(views,V.source==='presentation'?tx('Estancias: las que elegiste para la presentación.','Rooms: the ones you chose for the presentation.','房间：您为展示选择的房间。'):tx('Estancias: las principales del cómputo. Puedes elegirlas en «Preparar presentación».','Rooms: the main ones in the total. You can choose them in «Prepare presentation».','房间：计入面积的主要房间，可在“准备展示”中选择。'));
    viewsAction(views);}
   const c=card(grid,tx('Plano 2D','2D plan','二维平面'),tx('PNG del plano existente','PNG of the existing plan','现有平面图 PNG'));route(c,tx('Generar PNG 2D','Generate 2D PNG','生成二维 PNG'),'image-2d',async()=>{finish();if(app.viewMode!=='2d')await setView('2d');document.querySelector('#exportPng').click();},true);const d=card(grid,tx('Vista 3D y exterior','3D view and exterior','三维视图与外部'),tx('La captura conserva la política de licencia y atribución existente.','Capture keeps the existing license and attribution policy.','截图保留现有许可与署名政策。'));route(d,tx('Preparar vista 3D','Prepare 3D view','准备三维视图'),'image-3d',()=>view3d());route(d,tx('Preparar exterior','Prepare exterior','准备外部'),'image-exterior',()=>view3d(true));detail(d,tx('En la vista 3D, usa Archivo → Captura 3D para elegir tamaño y descargar.','In 3D, use File → 3D capture to choose size and download.','在三维视图中使用文件 → 三维截图选择尺寸并下载。'));if(focus)title.focus();else section.querySelector('[data-route="prepare-views"]')?.focus();}
- function open(key){back.hidden=true;origin=null;if(key==='design'){close();return;}if(!titles()[key])return;if(section.hidden||nav.contains(document.activeElement)||document.activeElement?.id?.startsWith('workArea-'))returnTo=document.activeElement;if(area==='deliver'&&key!==area)section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));leaveContext();area=key;section.hidden=false;document.body.classList.add('professional-area');setInert(true);section.scrollTop=0;for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k===key?'page':'false');render();}
+ function open(key){if(!back.hidden)facadeLabel(false);back.hidden=true;origin=null;if(key==='design'){close();return;}if(!titles()[key])return;if(section.hidden||nav.contains(document.activeElement)||document.activeElement?.id?.startsWith('workArea-'))returnTo=document.activeElement;if(area==='deliver'&&key!==area)section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));leaveContext();area=key;section.hidden=false;document.body.classList.add('professional-area');setInert(true);section.scrollTop=0;for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k===key?'page':'false');render();}
  section.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('evolution-open')){e.preventDefault();close();}});
  let suspendedForPresentation=false;
  new MutationObserver(()=>{const presenting=document.body.classList.contains('presenting');if(presenting&&!section.hidden&&!suspendedForPresentation){suspendedForPresentation=true;setInert(false);section.inert=true;}else if(!presenting&&suspendedForPresentation){suspendedForPresentation=false;section.inert=false;if(!section.hidden){setInert(true);render();}}}).observe(document.body,{attributes:true,attributeFilter:['class']});

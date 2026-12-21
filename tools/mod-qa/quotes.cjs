@@ -55,6 +55,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await cards.first().scrollIntoViewIfNeeded();
   await p.screenshot({path:'output/bids/'+width+'.png'});
   assert.ok(await p.locator('#budgetDialog').evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+  // A higher net can win when tax is lower. The earlier capture deliberately keeps the original comparison.
+  const reverse=cards.filter({hasText:'Proveedor A'});
+  await reverse.locator('summary').click();
+  await reverse.locator('[name=tax]').fill('0');
+  await reverse.getByText('Guardar oferta').click();
+  assert.match(await cards.first().innerText(),/Proveedor A/);
+  assert.match(await cards.first().locator('.rfq-total').innerText(),/480,94 EUR.*Δ 0,00 EUR/);
   const different=cards.filter({hasText:'Proveedor A'});
   await different.locator('summary').click();
   await different.locator('[name=none]').uncheck();
