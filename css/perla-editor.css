@@ -652,3 +652,54 @@ body.perla.perla-guide-open #perlaPrimary{display:none!important}
 .curve-handle-pulse{animation:curvePulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes curvePulse{0%,100%{opacity:.25}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.curve-handle-pulse{animation:none}}
+/* Diseñar · avoid sharing hit targets between the drawing modes and the plan toolbar. */
+html[data-editor-ready="loading"] #welcomeDialog{visibility:hidden}
+body.perla .palette-examples .palette-chip{width:auto;min-width:44px;padding-inline:10px;height:auto;min-height:44px;white-space:normal}
+body.perla:not(.m3d) #stage:is(:has(#modehint.show),:has(#paletteWallBanner:not([hidden])),:has(.opening-pick:not([hidden]))) :is(.perla-canvas-top,#solarNorth){visibility:hidden!important;pointer-events:none}
+body.perla #modehint.show{width:min(580px,calc(100% - 24px));max-height:42%;overflow:auto;pointer-events:auto;opacity:1;border-radius:12px;padding:10px 12px;line-height:1.45;z-index:5}
+#designExit{float:right;min-height:44px;margin-left:10px;color:#783b4b;background:white}
+#liveDistance:not(:empty){display:block;font-weight:700;font-size:16px}
+#removalReview{width:min(390px,94vw);max-height:80dvh;padding:18px;border:1px solid #d6c6cc;border-radius:14px;color:#222}
+#removalReview::backdrop{background:#15203042}
+#removalReview button{margin:4px;min-height:44px}
+#removalReview strong{color:#783b4b}
+#plan .removal-preview{fill:#c95827!important;stroke:#783b4b;stroke-width:3;vector-effect:non-scaling-stroke}
+#designPanelSize,#design3dJump{display:none}
+#layers [data-layer="wallSnap"]{border-top:1px solid #d2d2d2;margin-top:6px}
+#designProduct{border-left:3px solid #783b4b;padding:6px 12px}
+#modelCut select{max-width:122px}
+@media(max-width:1100px){
+ body.perla #paletteFurnish:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+ #paletteFurnish>:is(#lib,#lib3d){grid-column:1/-1}
+ #paletteFurnish>.own-furn-entry{padding:0;margin:5px;border:0}
+ #paletteFurnish>.own-furn-entry button{width:100%;min-height:48px;line-height:1.2;font-size:12px;padding:4px;white-space:normal}
+ #paletteFurnish .own-furn-hint{display:none}
+ body.perla aside.right.open #designPanelSize{display:block;position:absolute;top:5px;right:9px;min-height:36px;z-index:2}
+ body.perla aside.right.open.compact-inspector{top:auto!important;bottom:0!important;height:52%!important;max-height:52%!important}
+ body.perla.m3d:not(.presenting) #design3dJump{display:block;position:relative;flex:0 0 116px;width:116px;z-index:3;min-height:40px;border-radius:8px;color:white;background:#783b4b;border:1px solid #783b4b;font:600 12px system-ui}
+ body.perla.m3d .perla-canvas-top{scroll-padding-left:4px}
+ body.perla.m3d #stage:has(#nav3dToggle[aria-expanded="true"]) .perla-canvas-top{visibility:hidden}
+ body.perla.m3d #stage:has(#modelCut[open]) #nav3d:not(.open){visibility:hidden}
+}
+@media(max-width:760px){
+ body.perla aside.lib.open{max-width:min(100%,360px)}
+ body.perla aside.right.open.compact-inspector{width:100%!important}
+}
+@media(max-height:500px){
+ body.perla #modehint.show{top:6px;padding:6px 10px;font-size:12px}
+ body.perla.m3d #stage:has(#nav3dToggle[aria-expanded="true"]) #mobileDock{visibility:hidden}
+}
+
+#measureLabels{color:#783b4b;background:white;margin-top:4px;min-height:40px}
+#measureList{width:min(420px,95vw);max-height:80dvh;padding:18px;border:1px solid #d6c6cc;border-radius:14px}
+#measureList label{display:block;margin:10px 0}
+#measureList input{display:block;width:100%;margin-top:5px;min-height:44px;padding:8px;font-size:16px}
+#measureList button{margin:4px;min-height:44px}
+
+#designLevels{border-top:1px solid #d6d6d6;margin-top:4px;min-height:44px}
+@media(max-height:500px){
+ body.perla #modehint.show:has(#liveDistance){display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 24px)}
+ #liveDistance,#measureLabels{white-space:nowrap;flex:none}
+ #measureLabels{margin-top:0}
+ #designExit{order:3;margin:0}
+}

@@ -197,6 +197,12 @@
   const nameLayers=()=>{for(const [k,n] of Object.entries(layerNames)){const b=top.querySelector(`[data-layer="${k}"]`);if(b){b.setAttribute('aria-label',tx(...n));b.title=tx(...n);}}};nameLayers();
   document.addEventListener('rubik:languagechange',()=>queueMicrotask(nameLayers));
   if(layersMenu){top.append(layersMenu);const s=layersMenu.querySelector('summary');if(s){s.innerHTML=svg('layers',18);s.setAttribute('aria-label',tx('Mostrar: rejilla, muros de carga y ajuste magnético','Show: grid, bearing walls and wall snap','显示：网格、承重墙和贴墙吸附'));s.title=s.getAttribute('aria-label');}}
+  if(layers){
+   const levels=el('button',{id:'designLevels',class:'btn',type:'button'},layers);
+   const name=()=>{levels.textContent=tx('Plantas y niveles…','Floors and levels…','楼层与标高…')};
+   name();document.addEventListener('rubik:languagechange',name);
+   levels.onclick=()=>{layersMenu.open=false;window.FloorPlanBuildingUI?.open()};
+  }
   // 3D: los mismos grupos de escena (solo visibles en 3D por su clase only3d).
   for(const n of [$('#modes3d'),$('#roofGroup'),...$$('.perla-keep .grp.only3d')])if(n)top.append(n);
   const north=$('#solarNorth');if(north)stage.append(north);
@@ -211,8 +217,15 @@
  }
  const PHONE='(max-width:760px),(max-width:1100px) and (max-height:500px)';
  const tgLib=$('#tgLib'),tgPanel=$('#tgPanel');
+ const syncDock=()=>{
+  const text=$('#tgLib span'),active=$('#paletteTabFurnish')?.getAttribute('aria-selected')==='true';
+  if(text)text.textContent=active?tx('Amueblar','Furnish','布置家具'):tx('Construir','Build','构建');
+ };
+ const ft=$('#paletteTabFurnish');
+ if(ft)new MutationObserver(syncDock).observe(ft,{attributes:true,attributeFilter:['aria-selected']});
  const paneIcons=()=>{const phone=matchMedia(PHONE).matches;
   if(tgLib){tgLib.innerHTML=phone?`${svg('lib',18)}<span>${tx('Construir','Build','构建')}</span>`:svg('lib',18);tgLib.setAttribute('aria-label',tx('Mostrar u ocultar Construir y Amueblar','Show or hide Build and Furnish','显示或隐藏构建与布置'));tgLib.title=tgLib.getAttribute('aria-label');}
+  syncDock();
   if(tgPanel){tgPanel.innerHTML=phone?`${svg('panel',18)}<span>${tx('Inspector','Inspector','检查器')}</span>`:svg('panel',18);tgPanel.setAttribute('aria-label',tx('Mostrar u ocultar el Inspector','Show or hide the Inspector','显示或隐藏检查器'));tgPanel.title=tgPanel.getAttribute('aria-label');}
   // Con un área profesional abierta el Inspector queda detrás (inerte): el Asistente pasa a la fila 1, junto a Mi estudio,
   // como estaba en la barra de áreas anterior. En el editor: barra inferior (teléfono) o pie del Inspector (escritorio).
@@ -316,5 +329,43 @@
    $('#fit')?.addEventListener('click',()=>{touched=false;});
    new ResizeObserver(es=>{const r=es[es.length-1].contentRect,w=r.width,h=r.height;if(!w||!h)return;const shrank=lw&&(w<lw-8||h<lh-8);lw=w;lh=h;
     if(shrank&&!touched){clearTimeout(t);t=setTimeout(()=>{if(!touched)$('#fit')?.click();},60);}}).observe(plan);}}
+ // Keep a single source of truth for scene settings. Jump to the original controls.
+ const rail=$('.perla-canvas-top');
+ const groups=[
+  ['#modes3d button','Explorar','Explore','探索'],
+  ['#vIso','Cámara','Camera','相机'],
+  ['[data-cut]','Muros','Walls','墙体'],
+  ['#toggles3d button','Visibilidad','Visibility','显示'],
+  ['#sun','Luz y entorno','Light and setting','照明和环境'],
+  ['#renderFlowOpen3d','Render','Render','渲染']
+ ];
+ if(rail){
+  const jump=el('select',{id:'design3dJump'},rail);
+  rail.prepend(jump);
+  function labels(){
+   jump.replaceChildren();
+   const label=tx('Herramientas 3D','3D tools','三维工具');
+   jump.setAttribute('aria-label',label);
+   jump.add(new Option(label,''));
+   for(const [selector,...name] of groups)jump.add(new Option(tx(...name),selector));
+  }
+  labels();document.addEventListener('rubik:languagechange',labels);
+  jump.onchange=()=>{
+   if(!jump.value)return;
+   const control=rail.querySelector(jump.value);
+   jump.selectedIndex=0;
+   if(!control)return;
+   if(control.id==='renderFlowOpen3d'){control.click();return}
+   control.scrollIntoView({block:'nearest',inline:'center'});
+   control.focus({preventScroll:true});
+  };
+ }
+ const inspectorPane=$('aside.right');
+ if(inspectorPane){
+  const size=el('button',{type:'button',id:'designPanelSize',class:'btn'},inspectorPane);
+  const label=()=>{size.textContent=inspectorPane.classList.contains('compact-inspector')?tx('Ampliar','Expand','展开'):tx('Reducir','Reduce','收起')};
+  size.onclick=()=>{inspectorPane.classList.toggle('compact-inspector');label()};
+  label();document.addEventListener('rubik:languagechange',label);
+ }
  addEventListener('load',()=>{paneIcons();dispatchEvent(new Event('resize'));});
 })();

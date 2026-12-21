@@ -57,7 +57,10 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`dec
  await openPanel(pick.grey);assert.equal(await page.locator('#wallStructureType').inputValue(),'partition');assert.equal(await page.locator('#wallStructureSource').inputValue(),'pending-review');
  if(mobile&&await page.locator('aside.open').count())await page.evaluate(()=>closeDrawers());
  // 11: «Modificar muros» still removes and restores a grey wall.
- await tool('demolish');await tapWall(pick.grey);assert.equal((await wall(pick.grey)).status,'demolished');
+ await tool('demolish');await tapWall(pick.grey);
+ await page.click('#removalReview button:not(#confirmRemoval)');
+ assert.notEqual((await wall(pick.grey)).status,'demolished');
+ await tapWall(pick.grey);await page.click('#confirmRemoval');assert.equal((await wall(pick.grey)).status,'demolished');
  await tapWall(pick.grey);assert.notEqual((await wall(pick.grey)).status,'demolished');
  // 12: the template's black load-bearing wall keeps the historical rule: black, not removable, message says so.
  const black=await wall(pick.black);assert.equal(black.fill,'#26241f');await tapWall(pick.black);const refused=await toastText();
@@ -66,7 +69,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`dec
  await openPanel(pick.grey);await page.locator('#wallStructureType').selectOption('load-bearing');await page.waitForTimeout(250);
  if(mobile&&await page.locator('aside.open').count())await page.evaluate(()=>closeDrawers());
  const declared=await wall(pick.grey);assert.equal(declared.structure,'load-bearing');assert.equal(declared.source,'professional');assert.equal(declared.fill,'#5b4a3a');
- await tool('demolish');await tapWall(pick.grey);const notice=await toastText();
+ await tool('demolish');await tapWall(pick.grey);await page.click('#confirmRemoval');const notice=await toastText();
  assert.equal((await wall(pick.grey)).status,'demolished','a declaration alone does not block removal');
  assert.match(notice,/declarado como muro portante \(dato orientativo\)/);
  await tapWall(pick.grey);assert.notEqual((await wall(pick.grey)).status,'demolished');

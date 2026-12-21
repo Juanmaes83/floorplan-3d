@@ -1764,9 +1764,39 @@ function renderGrid(){
   SafeDOM.markup($('#gGrid'), `<rect x="-20000" y="-20000" width="55000" height="55000" fill="${ui.layers.grid ? 'url(#grid)' : 'transparent'}" data-bg="1"/>`);
 }
 
+function editMeasureLabels(){
+  const dialog=document.createElement('dialog');
+  dialog.id='measureList';
+  dialog.setAttribute('data-assistant-inline','');
+  dialog.setAttribute('aria-labelledby','measureListTitle');
+  const label=document.createElement('h2');label.id='measureListTitle';
+  label.textContent=L3('Mediciones','Measurements','测量');dialog.append(label);
+  const form=document.createElement('form');dialog.append(form);
+  const before=snap(),source=project;
+  const fields=state.measures.map((m,i)=>{
+    const row=document.createElement('label');
+    row.textContent=(i+1)+' · '+Math.round(Math.hypot(m.a.x-m.b.x,m.a.y-m.b.y))+' mm';
+    const input=document.createElement('input');input.maxLength=100;input.value=m.label||'';
+    input.placeholder=L3('Nombre de la medida','Measurement name','测量名称');
+    row.append(input);form.append(row);return input;
+  });
+  const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';
+  cancel.textContent=L3('Cancelar','Cancel','取消');cancel.onclick=()=>dialog.close();
+  const save=document.createElement('button');save.type='submit';save.className='btn primary';
+  save.textContent=L3('Guardar nombres','Save labels','保存名称');form.append(cancel,save);
+  form.onsubmit=e=>{
+    e.preventDefault();dialog.close();
+    if(source!==project||snap()!==before)return toast(L3('El plano ha cambiado. Revisa las medidas.','Plan changed. Review measurements.','平面已更改，请检查测量。'));
+    const names=fields.map(input=>input.value.trim());
+    if(names.some((v,i)=>v!==(state.measures[i].label||'')))mutate(()=>state.measures.forEach((m,i)=>{
+      if(names[i])m.label=names[i];else delete m.label;
+    }));
+  };
+  dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+}
 function renderMeasure(){
   const k = 1/view.s, fs = 12*k;
-  const one = (a,b,tmp) => {
+  const one = (a,b,tmp,label) => {
     const L = Math.hypot(b.x-a.x, b.y-a.y); if (L < 1) return '';
     let ang = Math.atan2(b.y-a.y, b.x-a.x)*180/Math.PI; if (ang > 90 || ang < -90) ang += 180;
     const mx = (a.x+b.x)/2, my = (a.y+b.y)/2, nx = -(b.y-a.y)/L*5*k, ny = (b.x-a.x)/L*5*k;
@@ -1774,9 +1804,16 @@ function renderMeasure(){
     return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" ${S}/>
       <line x1="${a.x-nx}" y1="${a.y-ny}" x2="${a.x+nx}" y2="${a.y+ny}" ${S}/><line x1="${b.x-nx}" y1="${b.y-ny}" x2="${b.x+nx}" y2="${b.y+ny}" ${S}/>
       <text x="${mx}" y="${my-5*k}" font-size="${fs}" text-anchor="middle" fill="${col}" font-weight="600" transform="rotate(${ang} ${mx} ${my})"
-        stroke="#fff" stroke-width="${3.5*k}" paint-order="stroke">${Math.round(L)} mm</text>`;
+        stroke="#fff" stroke-width="${3.5*k}" paint-order="stroke">${label?esc(label)+" · ":""}${Math.round(L)} mm</text>`;
   };
-  let s = state.measures.map(m => one(m.a,m.b)).join('');
+  const reading=$('#liveDistance'),last=state.measures.at(-1);
+  if(reading){
+    const pair=ui.mA&&ui.mCur?{a:ui.mA,b:ui.mCur}:last;
+    reading.textContent=pair?Math.round(Math.hypot(pair.a.x-pair.b.x,pair.a.y-pair.b.y))+' mm':'';
+  }
+  const list=$('#measureLabels');
+  if(list){list.hidden=!last;list.textContent=L3('Nombrar','Label','命名')+' ('+state.measures.length+')'}
+  let s = state.measures.map(m => one(m.a,m.b,false,m.label)).join('');
   if (ui.mA && ui.mCur) s += one(ui.mA, ui.mCur, true);
   if (ui.mA) s += `<circle cx="${ui.mA.x}" cy="${ui.mA.y}" r="${3*k}" fill="#2f5d62"/>`;
   SafeDOM.markup($('#gMeasure'), s);
@@ -1883,7 +1920,8 @@ function renderPanel(){
   if(window.FloorPlanTraceUI?.editPanel())return;
   renderFab();
   const p = $('#panel');
-  if (ui.sel?.kind === 'furn'){ const f = getF(ui.sel.id); if (f){ SafeDOM.markup(p, furnPanel(f)); bindFurnPanel(f); window.RubikOwnFurniture?.panel(p, f.id); return; } }
+  if (ui.sel?.kind === 'furn'){ const f = getF(ui.sel.id); if (f){ SafeDOM.markup(p, furnPanel(f)); bindFurnPanel(f); window.RubikOwnFurniture?.panel(p, f.id);
+return; } }
   if (ui.sel?.kind === 'room'){ SafeDOM.markup(p, roomPanel(geometry.rooms.find(r => r.id === ui.sel.id))); bindRoomPanel(); window.RubikCeilingEditor?.roomPanel(p, ui.sel.id); window.FloorPlanSmartFurnishingUI?.roomPanel(p, ui.sel.id); return; }
   if (ui.sel?.kind === 'opening' && window.FloorPlanOpeningUI?.panel(p, ui.sel.id)) return;
   if (ui.sel?.kind === 'wall'){ const w = project.walls.find(w => w.id === ui.sel.id); if (w){ SafeDOM.markup(p, wallPanel(w)); bindWallPanel(w.id); return; } }
@@ -1966,6 +2004,10 @@ function overviewPanel(){
 function bindOverview(){
   bindPanelHead();
   document.querySelectorAll('#panel tr[data-room]').forEach(tr => tr.onclick = () => { select({kind:'room', id:tr.dataset.room}); if (is3D()) window.View3D.flyToRoom(tr.dataset.room); });
+  if(state.measures.length){
+    const labels=document.createElement('button');labels.type='button';labels.className='btn';labels.id='editMeasurements';
+    labels.textContent=L3('Nombrar medidas','Label measurements','命名测量');labels.onclick=editMeasureLabels;$('#clearMeasure').before(labels);
+  }
   $('#clearMeasure').onclick = () => state.measures.length && mutate(() => state.measures = []);
   document.querySelectorAll('#panel [data-opening-fix]').forEach(b => b.onclick = () => openOpening(b.dataset.openingFix));
   $('#clearFurn').onclick = clearLayout;
@@ -2409,13 +2451,39 @@ function addItem(it, x, y, options){
   mutate(() => type==='rug' ? state.furniture.unshift(f) : state.furniture.push(f));
   toast(tr(`已添加「${name}」${w}×${d}`, `Added "${nm(name)}" ${w}×${d}`) + placedNote(place, f.id), place.crowded ? 6000 : place.distanceMm > 0 ? 4000 : 1800);
 }
-function toggleWall(id){
+function reviewRemoval(id,w){
+  const wall=project.walls.find(x=>x.id===id);
+  if(!wall)return;
+  const before=snap(), source=project;
+  const length=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
+  const el=document.querySelector('#plan [data-wall="'+CSS.escape(id)+'"]');
+  el?.classList.add('removal-preview');
+  const dialog=document.createElement('dialog');
+  dialog.id='removalReview';
+  dialog.setAttribute('aria-labelledby','removalTitle');
+  dialog.setAttribute('data-assistant-inline','');
+  function add(tag,text){const node=document.createElement(tag);node.textContent=text;dialog.append(node);return node}
+  add('h2',L3('Revisar retirada','Review removal','检查拆除')).id='removalTitle';
+  const sides=FloorPlanOpenings.spanSides(project,wall,0,length);
+  const rooms=Object.values(sides).map(side=>project.rooms.find(r=>r.id===side.roomId)).filter(Boolean);
+  add('p',rooms.map(r=>nm(r.name)).join(' · ')||L3('Estancias por verificar','Check adjoining rooms','请核对相邻房间'));
+  add('p',Math.round(length)+' mm × '+wall.thicknessMm+' mm · '+L3('longitud y espesor','length and thickness','长度和厚度'));
+  add('strong',w[4]==='b'?L3('Declarado portante','Declared load-bearing','已声明为承重墙'):L3('Tabique del plano','Plan partition','平面隔墙'));
+  add('p',L3('Solo se marcará en el plano. Verifica la estructura con un técnico antes de intervenir.','This marks the plan only. Have a professional verify the structure before any work.','仅在平面上标记。施工前请专业人员核实结构。'));
+  const cancel=add('button',L3('Cancelar','Cancel','取消'));cancel.className='btn';cancel.autofocus=true;cancel.onclick=()=>dialog.close();
+  const confirm=add('button',L3('Marcar retirada','Mark removal','标记拆除'));confirm.id='confirmRemoval';confirm.className='btn primary';
+  confirm.onclick=()=>{dialog.close();if(project===source&&snap()===before&&ui.tool==='demolish')toggleWall(id,true);else toast(L3('El plano ha cambiado. Selecciona de nuevo.','The plan changed. Select again.','平面已更改，请重新选择。'))};
+  dialog.onclose=()=>{el?.classList.remove('removal-preview');dialog.remove()};
+  document.body.append(dialog);dialog.showModal();
+}
+function toggleWall(id,reviewed=false){
   const w = geometry.walls.find(w => w.id === id); if (!w) return;
   // Historical rule: a load-bearing label from the template or an older project (no recorded origin) keeps the wall
   // in place. A professional's declaration (structureSource) is orientative: it does not block, it warns.
   if (w[4]==='b' && !w.declared) return toast(tr('承重墙（黑色）不可拆除', 'Load-bearing walls (black) cannot be removed'));
   if (w[4]==='e') return toast(tr('外墙属于建筑外围护结构，不建议拆除', 'Exterior walls are part of the building envelope and should not be removed'));
   const on = state.demolished.includes(id);
+  if(!on&&!reviewed)return reviewRemoval(id,w);
   mutate(() => state.demolished = on ? state.demolished.filter(x => x!==id) : [...state.demolished, id]);
   toast((on ? tr('已恢复墙体', 'Wall restored') : tr(`已标记拆除 ${Math.max(w[2]-w[0], w[3]-w[1])} mm 墙体`, `Marked ${Math.max(w[2]-w[0], w[3]-w[1])} mm of wall for removal`)) + (!on && w[4]==='b' ? ' · Estaba declarado como muro portante (dato orientativo): revísalo con un técnico.' : ''), !on && w[4]==='b' ? 6000 : 1800);
 }
@@ -2434,7 +2502,17 @@ function syncModeHint(){
     measure:COARSE ? tr('按住拖出测量线，或依次点两点 · 靠近墙面自动吸附 · 点「选择」退出', 'Hold and drag a line, or tap two points · snaps to walls · tap "Select" to exit')
       : tr('点击两点（或按住拖动）测量距离 · 靠近墙面自动吸附 · Shift 锁定水平/垂直 · Esc 取消', 'Click two points (or drag) to measure · snaps to walls · Shift locks horizontal/vertical · Esc cancels'),
     demolish:tr('点击灰色非承重墙标记拆除，再次点击恢复 · 黑色承重墙不可拆', 'Click a wall to remove it, click again to restore · black template walls stay · declared load-bearing walls (brown) can be removed with a notice · its declared type is under Select')};
-  const h = $('#modehint'); h.textContent = hints[ui.tool]; h.classList.toggle('show', !!hints[ui.tool]);
+  const h = $('#modehint'); h.textContent = ui.tool==='measure'
+    ? L3('Marca dos puntos o arrastra para medir.','Pick two points or drag to measure.','选择两点或拖动测量。')
+    : ui.tool==='demolish'
+      ? L3('Toca un muro para revisarlo o restaurarlo. Los negros de plantilla y los exteriores están protegidos. Comprueba los declarados portantes con un técnico.','Tap a wall to review or restore it. Black template and exterior walls are protected. Consult a professional about declared load-bearing walls.','点击墙体以检查或恢复。黑色模板墙和外墙受保护。声明为承重墙时请咨询专业人员。')
+      : hints[ui.tool];
+  if(hints[ui.tool]){
+    const exit=document.createElement('button');exit.id='designExit';exit.className='btn';exit.type='button';
+    exit.textContent=L3('Salir','Exit','退出');exit.onclick=()=>setTool('select');
+    h.prepend(exit);
+    if(ui.tool==='measure'){const out=document.createElement('output');out.id='liveDistance';const list=document.createElement('button');list.id='measureLabels';list.type='button';list.className='btn';list.onclick=editMeasureLabels;h.append(out,list)}
+  } h.classList.toggle('show', !!hints[ui.tool]);
 }
 
 /* ======================= 视图 ======================= */
@@ -4903,7 +4981,14 @@ const isoWhole = () => {const f=wholeFrame();return pose(f.target, f.target.clon
 const roofWhole = () => {const f=wholeFrame(),A=levelContext?.levels.find(l=>l.id===levelContext.activeLevelId),top=Math.max(0,...(roofResult?.surfaces||[]).map(s=>(s.elevationMm-(A?.elevationMm||0))/1000));
   const target=f.target.clone();target.y=Math.max(target.y,top/2);const span=Math.max(f.env.w,f.env.h)/1000,d=Math.max(7,span*1.7)*Math.max(1,Math.sqrt(SH()/Math.max(1,SW())));
   return pose(target,target.clone().add(new THREE.Vector3(.65,.85,1.1).multiplyScalar(d)));};
-const topWhole = () => {const t=wholeFrame().target;return pose(t, t.clone().add(new THREE.Vector3(0,19*frameScale(),1e-4)));};
+const topWhole = () => {
+  const {target:t,env:e}=wholeFrame();
+  // Fit both dimensions, including the near edge of a full-height wall in portrait.
+  const aspect=SW()/Math.max(1,SH());
+  const halfSpan=Math.max(e.w/Math.max(.01,aspect),e.h)/2000;
+  const distance=Math.max(19*frameScale(),H+halfSpan/(.91*Math.tan(FOV*Math.PI/360)));
+  return pose(t,t.clone().add(new THREE.Vector3(0,distance,1e-4)));
+};
 const curPose = () => pose(orbit.target.clone(), camera.position.clone());
 // 以目标点为中心做球坐标插值：镜头沿弧线倾斜环绕，而不是直线穿越
 function camTween(A, B, e){
@@ -5069,6 +5154,11 @@ sectionBox.id='modelCut';
 sectionBox.innerHTML='<summary></summary><select aria-label="XYZ"><option>X</option><option>Y</option><option>Z</option></select><input type="range" min="0" max="100" value="50"><output></output><button type="button" id="flipCut"></button><button type="button" id="resetCut"></button><button type="button" id="stopCut"></button>';
 stage.append(sectionBox);
 const cutAxis=sectionBox.querySelector('select'),cutRange=sectionBox.querySelector('input');
+cutRange.setAttribute('aria-label',L3('Posición del corte','Section position','剖切位置'));
+for(const [i,opt] of [...cutAxis.options].entries()){
+ opt.value=opt.textContent;
+ opt.textContent=opt.value+' · '+[L3('Ancho','Width','宽度'),L3('Altura','Height','高度'),L3('Fondo','Depth','深度')][i];
+}
 let cutSign=1,cutBounds;
 function cutLabels(){
  const t=(a,b,c)=>LANG==='es'?a:LANG==='en'?b:c;

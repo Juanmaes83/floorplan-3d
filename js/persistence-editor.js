@@ -214,6 +214,14 @@
  }
  async function start(){
   editor.inert=true;
+  document.documentElement.dataset.editorReady='loading';
+  const started=performance.now();
+  const gate=e=>{
+    if(e.target.closest?.('#welcomeDialog')&&document.documentElement.dataset.editorReady==='loading'){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  };
+  document.addEventListener('click',gate,true);
   if(!enabled){
    // A0: en el origen normal localStorage es la autoridad de las cinco claves; la puerta retiene lo que no pueda escribirse.
    // A0 retains blocked changes in memory. S8 confirms only writes that reach the durable storage (composición de Codex, 1893a79b).
@@ -248,10 +256,18 @@
    group.push(activate(source,marker));
   }
   await Promise.all(group);
+  if(plan.some(({source})=>source.getAttribute('src')==='js/perla-editor-ui.js')&&!document.body.classList.contains('perla'))
+   throw Error('No se pudo iniciar el editor de diseño. Vuelve a cargar la página.');
   if(!window.FloorPlanApp)throw Error('No se pudo iniciar la aplicación.');
   for(const {source,marker} of modules)void activate(source,marker).catch(e=>notify(e.message));
+  document.removeEventListener('click',gate,true);
+  performance.measure('rubik-editor-init',{start:started,end:performance.now()});
   editor.inert=false;
   document.documentElement.dataset.editorReady='true';
  }
- start().catch(e=>showStatus(e));
+ start().catch(e=>{
+  document.documentElement.dataset.editorReady='failed';
+  document.querySelector('#welcomeDialog[open]')?.close();
+  showStatus(e);
+ });
 })();
