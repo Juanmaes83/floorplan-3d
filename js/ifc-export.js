@@ -53,6 +53,26 @@ window.RubikIfcExport=function(levels){
   const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','SweptSolid',("+solid+"))");
   return add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))');
  }
+ function wallBody(w,l){
+  const h=w.heightMm,end=w.heightEndMm??h,t=w.thicknessMm;
+  if(!w.curve&&h===end)return body(l,t,h);
+  let profile,axis=origin,depth=h;
+  if(w.curve){
+   const W=window.FloorPlanWallGeometry;
+   const path=W.centreline(w,window.FloorPlanCore.WALL_PATH);
+   profile=[...W.offsetMiter(path,t/2),...W.offsetMiter(path,-t/2).reverse()].map(v=>point(v.x,-v.y));
+  }else{
+   // Local profile X/Z. Extrude through the thickness from +Y towards -Y.
+   profile=[point(-l/2,0),point(l/2,0),point(l/2,end),point(-l/2,h)];
+   axis=add('IFCAXIS2PLACEMENT3D('+point(0,t/2,0)+','+dir(0,-1,0)+','+dir(1,0,0)+')');
+   depth=t;
+  }
+  const loop=add('IFCPOLYLINE(('+[...profile,profile[0]].join(',')+'))');
+  const area=add('IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,'+loop+')');
+  const solid=add('IFCEXTRUDEDAREASOLID('+area+','+axis+','+z+','+mm(depth)+')');
+  const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','SweptSolid',("+solid+"))");
+  return add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))');
+ }
  let count=0;
  const floors=levels.map(({name,project:p,elevationMm:e,offsetMm:o})=>{
   const base=placement('$',o.x,-o.y,e);
@@ -60,10 +80,10 @@ window.RubikIfcExport=function(levels){
   const items=[];
   for(const w of p.walls){
    if(w.status==='demolished')continue;
-   if(w.curve||w.heightEndMm!=null&&w.heightEndMm!==w.heightMm)throw Error('IFC admite muros rectos de altura uniforme. Se canceló la exportación.');
+   if(w.curve&&((w.heightEndMm??w.heightMm)!==w.heightMm||p.openings.some(o=>o.wallId===w.id)))throw Error('IFC no admite curvas con pendiente o con huecos. Se canceló la exportación.');
    const a=w.start,b=w.end,dx=b.x-a.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
-   const pos=placement(base,(a.x+b.x)/2,-(a.y+b.y)/2,0,dx/l,dy/l);
-   const wall=add('IFCWALL('+root(w.name||'Muro')+',$,'+pos+','+body(l,w.thicknessMm,w.heightMm)+','+str(w.id)+',.NOTDEFINED.)');
+   const pos=w.curve?placement(base,0,0,0):placement(base,(a.x+b.x)/2,-(a.y+b.y)/2,0,dx/l,dy/l);
+   const wall=add('IFCWALL('+root(w.name||'Muro')+',$,'+pos+','+wallBody(w,l)+','+str(w.id)+',.NOTDEFINED.)');
    items.push(wall);count++;
    const sources=p.extensions?.['x-rubik-ifc']?.source;
    const matches=Array.isArray(sources)?sources.filter(s=>s?.wallId===w.id):[];

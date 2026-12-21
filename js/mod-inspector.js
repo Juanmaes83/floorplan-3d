@@ -188,7 +188,7 @@
  }
  function mount({app,el,btn,tx,chips,closePanel}){
   if(window.RUBIK_DELIVERY)return;
-  const exportIfc=btn('Exportar IFC · muros rectos y huecos',chips,'chip mod-action');
+  const exportIfc=btn('Exportar IFC · muros y huecos',chips,'chip mod-action');
   exportIfc.id='modIfcExport';
   exportIfc.onclick=()=>{
    try{
