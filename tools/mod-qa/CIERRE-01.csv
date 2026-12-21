@@ -1,0 +1,586 @@
+rama,sha,estado,PR_por_nombre
+audit/donor-runtime-7x14-2026-11-02,f8531b3e154dcb82bc8a6af459781e41ffb30b5d,sin verificar,
+backup/ft3d-2a-pre-integration,d300db8c7756235409cc3a3386d45574a848ed2d,sin verificar,
+baseline/control-2026-10-13-88b0cb5,88b0cb568e9824533764518ec42e235e9c2774a9,sin verificar,
+chatgpt/continuidad-v5-corte-20261121-0337,470c3efb9237e3d21108fc2f402ee6f85e909833,PR independiente,302
+chatgpt/l10n-cc2-consolidado-20261121,56c48411a2b8e75c65de5366bb7c8de52dc4fc47,master,
+chatgpt/presentation-viewport-settle-20261121,667e2f94a1f8d68264f25d926b861f3cee8ef77a,master,301
+chatgpt/r02a-route-cache-fix-20261120,0dd5e0afcbc6eaf808bf8f0abeb3be2a93a9b081,master,296
+checkpoint/post-c3-pre-ft3d-2026-10-30,de75f3019a4becfeeb8cb01e2d0118d79e8ba615,sin verificar,
+checkpoint/post-c4-pre-b-validations-2026-10-31,3dad5b23023f7ac5489cd1e5d5a5f22d8a20b9f1,sin verificar,
+checkpoint/post-ft3d-1-pre-ft3d-2-2026-10-31,41539c03b6749fdb261d1b72a5b5cc89d3245e5f,sin verificar,
+checkpoint/post-ft3d-2-pre-c4-2026-10-31,042c256b5898b04b89749cdc1ab8b5ce9d29da10,sin verificar,
+checkpoint/pre-integration-2026-10-30,7e5dd259c367bb05ecb4b545b0dc3c5461a6ebfd,sin verificar,
+ci/compare-93-camera-20261026,9300cdc3ff0fc5c86ed408970c7bd9f8b3a3766d,sin verificar,
+ci/historical-time-budget-20261117,bcd9692bd6b8d89adeec4246a145230f55358b3e,master,245
+ci/integration-browser-20261025,ff0fb5bea683e4f63cd60a7ea0e5d71a464dc0ef,nombre con PR integrada, revisar punta,97
+ci/integration-browser-gate-20261026,4b8e2d61346b0bdd16ec6e34f1f1dfc7ce5ef351,sin verificar,98
+claude/345-con-ap01,3d772bb4039c8ab8f104bb6c845f58e8006f6abd,master,
+claude/a0-cruzado-2c7e7739,eb264d76e2404608a32f3202ba52daa41a81cdc3,sin verificar,
+claude/a0-resizeobserver-causa,7d07c34ef4d8e7635a5015a8403647e5281308af,sin verificar,
+claude/a0-webkit-coordinacion,98db5f85811fe3aeeb27048063c4470176511d94,sin verificar,
+claude/a0-writer-fence,112eaf520157fb3f25a227b3c25fc48041220019,PR independiente,273
+claude/a0-writer-fence-4cd3884,2c7e77392a6137be2d1efb5674fd774385942e85,PR independiente,310
+claude/adoring-davinci-ko2xyr,06c16e765475dd1f20f89231bcb4aa2585fb30ee,master,
+claude/asesor-rubik-en-vivo,eac4187ab299245c4c1c82f91da0ec12f702420d,sin verificar,
+claude/asistente-unificado,75677e8b0cd963744b44c19a95f77de694299e77,sin verificar,
+claude/ast01-levels-card,f6f32d140843c208f9c7f895776455914ec9c22a,master,286
+claude/auditoria-referencias-externas,077c9ec69993843f98f3255b5b8d9930dc8c73d6,sin verificar,
+claude/auditoria-uiux-1214,cebcc2dbfc8e9b47c1fa644469872cabff0481e9,candidata,378
+claude/beautiful-ptolemy-c1cvz0,b704e9f87d39dcda045f31b96d0df663a8e23339,nombre con PR integrada, revisar punta,337
+claude/bold-allen-ug56ci,b22c0a7d76a9d715150a73bee90c53b20e971df0,nombre con PR integrada, revisar punta,42
+claude/bpdp-movil-barra,85e9809ca1e07e82c5f21844fd247e4efa44e08c,master,
+claude/c02-identidad-ejemplo,90a726177fdf9963f668b19b48b5ea22e94ecbbb,sin verificar,
+claude/c02b-cero-fallos,0d07e0ecf4f732e538d2afb538d6b00db6b47230,master,328
+claude/c04-mdt05-limpia,f23dfe36bbe44c041488265b6959398df8f7de0a,master,330
+claude/c04-mdt05-malla,82d157f3f9101a75e99936b7838652ea763a966d,sin verificar,
+claude/c05-visita-3d,e15fe159d24da85631b113ec92d0623cde5cbefa,master,331
+claude/c06-muros-diagnostico,cdd337a2c479b0458248e4e6aecff8bc52773a51,sin verificar,
+claude/c06-muros-geometria,b294b3144e60cce2c78fc7c8a4d1883d9ed90c6a,master,338
+claude/c1-home-video-capitulos,0464ab122e6f6bbe1cc8dffcead27cb15eb17646,master,340
+claude/c2-render-estilos,a4c58dcd88f7ad96f6173ea84f4678271b57cc9d,sin verificar,
+claude/c2-render-por-estancia,8b46572c78a4937a3c9423086cb06943cc520462,master,342
+claude/cabecera-proyectos,16f0ba70b3254c5571d31086f2b55b8f87ba9ea6,sin verificar,
+claude/cc2-construir-amueblar-propiedades,0d34fabffedb08215e5556da562550e9051caef3,master,
+claude/cc2-l10n-candidata-final,862759a37f5164d81b86be22c807f4caee27704e,sin verificar,
+claude/compassionate-galileo-mlgigy,792deaa45babfd7f575a0fe8c875486eb61a2ae7,master,344 321
+claude/docs-f0-2c-r1,a703a65707e4a684033b6f79c972cbc77d776466,master,272
+claude/entregar-accesos-ae,3b1132e4c7f188e18798e6c848ea66974673ae60,master,
+claude/entregar-asistencia,09b1440b845e32b7396a865e1b2aa7f1756768a4,master,
+claude/f0-2c-backup,cf1539e7c63b491076ddb590a5597b7f6afbeb4a,PR independiente,276
+claude/f0-2c-core,2da9d49fdc508aa3fbd9012741ebb97356707135,PR independiente,274
+claude/f0-2c-f0-3-sobre-master,7fccb2399eb6b06fa650bc53546ac733e0ac31bb,candidata,379
+claude/f0-2c-migration,36891ae7f69a444c9b8d4bec3c6f133497c93d3d,PR independiente,277
+claude/f0-3-actions,d3bfe143238cf05f285761c4263b0f0a8c091697,PR independiente,279
+claude/f0-3-status-ui,25a5023a54dacb0f7a717465589b8458e3f7c3e8,PR independiente,278
+claude/ferrow-convivencia-accesos-piloto,0430d7bd3459606c9e7ea301c6865201bbb65333,master,
+claude/ferrow-entregar-candidata,4e44dd93c5c1876353c7169527f71c8eb3e96d4c,master,
+claude/fix-p0-mue01-gc,db42acdfae1318fcd495ad42ed3355f082a9b115,master,270
+claude/g7-presentacion-regresiones,ccaf381e75a193f928af49f7b1a6a7e0446f97cb,master,
+claude/geometria-composicion,eb5723d4e9cd186a236a658835c77d69ea298d4b,sin verificar,
+claude/gesture-labs,6a5190d96b144562ff0bb0668fbf08315e093b83,sin verificar,
+claude/gesture-labs-v2,fb84b2ffcbfe18b2562565163a45842fac644b81,sin verificar,
+claude/hero-final-integracion-4cd3884,b1b2fbd91307ba373d4997ad7db5779fd89f836d,master,309
+claude/hopeful-euler-s7b416,c350fe56be408d2b8e0d348335081538cdc91f35,sin verificar,
+claude/integracion-bc3,8c710373cd12ddadf9dd434c3cf94ab439eff15d,master,327
+claude/integracion-c03,754be98f14ffa0ff00e635d92116b3b0bb671018,master,329
+claude/integracion-cabecera-entregar,7f586f01945a1c7bd89491d061e9f9b04a94bc05,master,324
+claude/intelligent-pasteur-vci64k,eb28ce1e40f7c1ba1c97da7ec96778dcdfe9dd80,nombre con PR integrada, revisar punta,28 27
+claude/k13-proposal-v1,b4b29dc9f1a17f7ac9dd604a5ed4928ff1a174aa,master,283
+claude/k13-sobre-f0,c6dde6e45d9d3d59f9f2cdd4008e810fa297ed2c,sin verificar,
+claude/k4-room-type,070dbe8af139ac6bd79e5f239d449e2189cdb9ba,master,280
+claude/k9-capability-registry,f607fafb778e801679997f2a9a7f421d3d82592f,master,281
+claude/m07-f03v2-facades,19fe9d648c4b64f8049b8b6a514e008b187a7989,master,317
+claude/m13-mspdi-export,0dd4358f40cbfbafb4106fcbd55b7cff00efd4fa,master,316
+claude/maestro-pelicula-desde-rubik,2a9938f8fc634e3bc3e4a64d7e04bed8b514c337,sin verificar,
+claude/maqueta-abierta-camara,9ded022862c25c8505179f464ff5b8641a9cdb80,sin verificar,
+claude/maqueta-abierta-prueba,e91d7edd459c733b0fa1ec1a58c38ca803bd5d4d,sin verificar,
+claude/movil-usabilidad-revision,d1b27fe97b55cdb385efe6e296ba811022e7a530,sin verificar,
+claude/muros-asa-accesible,b35a6cc3b70db056840899521fefec5ae6df3e36,sin verificar,
+claude/muros-forma-descubrible,94f5b981b466033a5ef966a6a3e2dadcb193edee,sin verificar,
+claude/muros-sobre-a0-2c7e7739,527376061bc26fa821953397b85b240316562092,sin verificar,
+claude/nav3d-empezar-aqui,9af961ee91fea9e2d0ec5e19610d9f73eeaaa3da,master,341
+claude/nav3d-waypoint,a1a50b77dc4c0a6de27ad998debf9d1f5d6bc67e,master,
+claude/op05-lab-p1p2,56c9f203709bcb201db30da54bccb54978bb469d,sin verificar,
+claude/op05-lab-p3p4,968fcec54c451b99ffefaeafdc2b0c0311e6d8ae,sin verificar,
+claude/op05-p3p4-diagnostico,70ff51068436da020bcab1b8c6e8cb16952e4981,sin verificar,
+claude/op07-a0-s8-v5,8d29c70092db6d2c29b10a6309f9e447855a08c9,sin verificar,
+claude/op07-blender-lab,de74c86f72340518b5ebc7b12e921d5f2708f2dd,sin verificar,
+claude/op07-blender-v3,972ac0b9106a314d62c0ee24dbb7bdf59d433373,sin verificar,
+claude/op07-integracion,e3405e7207cfdf43ae2f4e13320d83f61179fe78,sin verificar,
+claude/op07-serie-local,04b8e6f29d48e4dfac02789b03506eaeec0369f5,sin verificar,
+claude/op07-serie-v3,3833838e2525a43f753bbb2907cded0c98cd0f41,sin verificar,
+claude/op07-serie-v4,3afb9e18c84d6d640eeced7203a4169aebb367d6,sin verificar,
+claude/op07-serie-v5,420ac75f3fa73a3881bb1781bb88070d4cbc68fe,sin verificar,
+claude/paisaje-calidad,459e6de9f678313ac0d0f0ca8d34e73744aeb8b6,sin verificar,
+claude/paisaje-camara,875d568306ac00d3272da72b5ea9152579bf9a73,sin verificar,
+claude/paisaje-encuadre,bb206611ab3a473597acfdc78f47f2a7fec6bd23,sin verificar,
+claude/paisaje-entorno-urbano,2d3e3a4b2bd502b9f6e73e2fa309b1f3d8de52df,master,
+claude/paisaje-prueba,fa9b212773b5865d96a2616c7dd67582df1cc60e,sin verificar,
+claude/pelicula-desde-rubik,37f5707242f92c753ed9872f52368f373b27d89b,master,348
+claude/pelicula-efectos,8bf9baa3791579fd8924c1114e826406a3b1011a,sin verificar,
+claude/perla-ci-322,6107820e7c2525732d6d637bd75b524a03dc667f,sin verificar,
+claude/phase-b-3d-capture,88aa43aa4922dbee4fb414bb0630c68b6654f895,nombre con PR integrada, revisar punta,29
+claude/phase-c-safe-variants,cf1984b0aafdcfea40b9ad35616fa8ee625dde57,nombre con PR integrada, revisar punta,30
+claude/pieza-a-pieza-relevo,0604df9112a0be7d76781cd01aa8103088ab2bd4,sin verificar,
+claude/practical-hypatia-igsc3a,9f6ce5da7ed55e3e121f02488ff7e646a1c3a8e9,master,335
+claude/preview-muros-op07-activo,d4e2a733987a229cb86d5ddb41cdf345da621627,sin verificar,
+claude/qa-aceptacion-piloto-345,7204480070fa773450dc139e673dd37e5d0f54e6,sin verificar,
+claude/qa-bpdp-validacion,c3b420cb080452aad1c2f9a7bcf16b3119f5a0c6,sin verificar,
+claude/qa-examen-cinco-proyectos,082f736f44e030bff704aff61a61d653e848636b,sin verificar,
+claude/qa-examen-final-cf214e76,e986f91ba7396f2ce3fa627c7de390e12737fbfe,sin verificar,
+claude/r01-recuperacion,346aaf349a8a82ef6fefe1a2be22a9aeb1e652c3,sin verificar,
+claude/r02a-aceptacion,0c6f0e70f0d8eebe42363ca61cc81343af9b8490,master,
+claude/r02a-cache-planner-key,0dd5e0afcbc6eaf808bf8f0abeb3be2a93a9b081,master,
+claude/r02a-idioma,8a6a1e37f1694da6c218cbc889103cdda264bfd3,master,
+claude/r03-holguras,5c01a748efd87bed94bc0c52be4648b5e43f384b,master,
+claude/render-alta-calidad-lab,d779b9f18ae223cb137519c4ac74c3130b6b0483,master,350
+claude/rodaje-4k,00d0fe59797fefbe76b3fbc7ac23ad1e0d0a150a,sin verificar,
+claude/rodaje-cierre-1440,230c7316695250bced2e073e13f59efff7877ba7,sin verificar,
+claude/ruido-procedural-lab,155fa63821d9fcfc4957228b3ee7a80a6159d6a9,PR independiente,377
+claude/sculpt-ferrow-cierre,d88e3ed73f46033028fcccbf72e637416475f9ca,sin verificar,
+claude/sculpt-ferrow-composicion,7cbc2bb961604e6a272c1f3c90c1db9e92dad8f9,master,
+claude/sculpt-ferrow-encuadre-movil,348c8ee1dd0147107734721acdb31a7977db34fc,master,
+claude/sculpt-material-render,03ec84c219d23296a8a7f452452c2fc70ca386d1,master,349
+claude/sculpt-op10-blender,611b2f1d1dda473a4d95f7f6153960cd2ac2ad8f,sin verificar,
+claude/storylayers-v1,cd694e88bbf1d6d2ea08883cea58aa8b096637d0,master,
+claude/subir-plano-multiformato,878cc7441e164b43b20f1c905db76d9e1cc144ee,sin verificar,
+claude/ux-bc3,a9bac71854272b88d23bcdbde337ced5c4ba37a4,master,
+claude/ux-presupuestar-analizar,32de044cd9cd6a6ec2c58d0f63fb97049d693ddb,master,
+claude/ux-visita-3d,e20644b9b23341b0d27424cf3e0380ca8c6f6f94,master,
+claude/ux03-sobre-k4,aa48310a1860965a5ea4805805219a2477dab2d8,master,
+claude/ux03-wall-area,ab172ff23c61adce28bf5632ce59b8945deab9ed,master,285
+claude/vibrant-clarke-woev1u,1b29940c424eea9d31df88233ab245b587f53c56,PR independiente,380 241
+claude/visualizacion-home,3139a642e23b1f9054b3cfe6934ce781dc05ff50,master,
+codex/a0-webkit-g7-08cac7af,01283f61f9ab84b6334b6c13d2ecafb01f349782,sin verificar,
+codex/a0-webkit-g7-a3a6af47,5e43075fc49297524879610ec27abcc169bc3c1d,sin verificar,
+codex/a0-webkit-g7-cc03e260,9923ef7ae837bb774eb56973528a5ba4f06f696c,sin verificar,
+codex/a0-webkit-g7-cfa8ff24,8812874ae0846484377f722bdfed51719fbe650d,sin verificar,
+codex/archivo-360-1212,06feca8a79aaa9802cbcb78ae69f0a41ee7804b0,master,
+codex/asesor-demo-preview,91ac4cef0070c1b086ca150334bc45f34bec3e29,master,
+codex/auditoria-324-villa-linde,cf974835160f8a988fbd0aa357a156390bf1179a,sin verificar,
+codex/auditoria-3dream,e6f4755981cf569e47645c9856753f3296ac264e,sin verificar,
+codex/auditoria-ai-for-architecture,72477f078337982815ad9f0c3c21c9e2087ff15e,sin verificar,
+codex/auditoria-cola-maestra-20261205,a4338290f870a2ac4ff111705196ac3d2f33eeb1,sin verificar,
+codex/auditoria-contract-20261203,7a1ae72aaf7dacc149dfaf0b63b364972f3ed681,sin verificar,
+codex/auditoria-delta-master-20261121,2c21a2d7635cbb1211fe0d18f3e37273bdaede39,master,305
+codex/auditoria-m08-20261121,1bbea58a9b8c01ce670cd25c0a250a39b79e987f,PR independiente,307
+codex/b1-balance-franjas,f6033e44cdcd86429ee76dadf839550537d596c4,master,366
+codex/b2-variante-superficie,34e2a66faf9abc5131a48f1dd2e703e69aa0db37,master,368
+codex/b3-revisar-partida,e15559db1e6c369868c1d5eab94ff0009c5a1bf7,master,369
+codex/b4-ficha-oferta,99b6ddf7c0446b038d7b95e4ecd3dc80a81fb248,master,370
+codex/b5-alternativas-abc,578e5d6d37cee8f9e1cf4a61bbb7e7720c328787,master,371
+codex/b6-comparacion,307d5297bed9fbf8ac0e506e9542d36c6a8776e4,master,372
+codex/b7-salidas-revision,2e6025768b4cc411ea535e0abe57c017cbe2958d,master,373
+codex/b8-decision-entrega,14c60bf5b6fa99176caa2a3b44a1aea112c2045d,master,374
+codex/b9-evaluar-proveedores,6f5872fe943c8ff08fbaa0e8a5d16741b06918ef,master,375
+codex/base-g7-relevo-426bbecc,9e688c32219fa13a1dbb69a093a44427842b2358,sin verificar,
+codex/beta-ia-operativa,56e6777f357100fb6ce6b241ea3ba51bd7bf22f1,master,258
+codex/blender-compartir-original,a0ad24450f7407c05502f547f6e676ef73eccfbd,master,362
+codex/bpdp-g7-windows,1d6021fc1b8736e3cfbbb2ae1b0c8bb101d7711d,master,
+codex/bpdp-integracion-perla,af146e4f0d3a25925b08304f24f9677a52fbe023,sin verificar,
+codex/c02b-tour-recorder-contract,190ea8b68a24e03b0f4de6a69eaeafc260e99749,sin verificar,
+codex/c05-g7-e15fe159,bf813ef04604ccedb066e45dbede39d15b3114f7,sin verificar,
+codex/c06-encargo-a0,c15c185d49b6b51dc57bf4bbc09e7ee6b8a8dfc8,sin verificar,
+codex/c1-video-limite-b4,0464ab122e6f6bbe1cc8dffcead27cb15eb17646,master,
+codex/candidata-conjunta,26c0dbdef94676c188360c4e8869b05c16c3dc23,master,259
+codex/ci-base-354,03084d13d527db0f15851d1b8ac9a42392e61472,master,
+codex/ci-inteligente-activacion,5b003bd67b7d08f03d8029ce8ad87f53ed54a466,master,260
+codex/cierre-inventario-a,b5aca03019501d7a5ae6cc0d156284541f3fb063,master,365
+codex/componer-gesture-labs-v2,aa01e336ee5178a95cedce46596a16cb9572661e,master,343
+codex/componer-maqueta-y-paisaje,49a91d0b3c3530467cc292bc7a80e1d6c72e2959,master,
+codex/conjunta-n1-sculpt-1212,eb4964f03f62cc549279040885259a5e53d1047a,master,354
+codex/consolidacion-base,8e2f1f7b24d1ebbfd015876a617921899cb03be7,master,250
+codex/consolidacion-documental-mvp-20261203,d60e0bf57e492972e1d94b82f16b69963facbff2,PR independiente,339
+codex/consolidacion-visual,15658307c83a48e595a2dada2e32c70d66abaa59,master,255
+codex/continuidad-p0-op02,44a77042657c86f4c0295b24d43215af6cca79fa,master,275
+codex/continuidad-post297,25ffdfb7460175cdb1726a7b773acf68055b4bb9,sin verificar,
+codex/contrato-base-354,eb4964f03f62cc549279040885259a5e53d1047a,master,
+codex/coste-360-1212,aa762ed6666d789f1d5ad1b0f52eecd7ee316688,master,
+codex/docs-roadmap-mvp-20261202,baabf7bc6fcdd3504213bd4f8cab456797097fae,sin verificar,
+codex/encargo-asesor-rubik,7dc372f541881a017c867b4f412b574af71eacaf,sin verificar,
+codex/encargo-cierre-perla-visualizacion,89bae1fffb784b290b53ed08002166bdf82cb7bc,sin verificar,
+codex/encargo-reutilizacion-cinco-repos,c532877acf86b6a2c10cca5372165646d7088e1d,sin verificar,
+codex/ent09-paleta-contexto,3e3580fa637f3cf6708041d024dc4e9b516073b4,master,
+codex/entregar-accesos-piloto,cfc8a8dc820b147b0bb49f151cd2045e962d7acd,master,
+codex/f0-2b-consumers,956bce96b1d50edb60a8b8aaa3b742f3678261bb,master,269
+codex/f0-consolidacion-evidencia,007fa8cbac4d717d3525f732aadda71c8f731363,sin verificar,
+codex/ferrow-entregar-integracion,3d772bb4039c8ab8f104bb6c845f58e8006f6abd,master,345
+codex/finish-takeoff,1c91e54de6474cd435bd21274d56c281c9373aae,master,
+codex/fix-asset-lab-cohort,529015a9b6942e495e6f5353fd32a80ecde2223b,sin verificar,249
+codex/fix-blender-return-20261205,783b6ef92ca1a3a4459c5a548b5d2abd92014c8d,master,
+codex/fix-dibujo-vivo-replay,cd53378333a06897f9cba8f22b077751a1cc51e5,sin verificar,248
+codex/hero-final-post271,558992eaef649d6257c362b4682d40a9b8de4e82,master,311
+codex/integracion-acabados-rollos,ea176e4d54e73df865f9e4a5488a91f34c61fe02,master,334
+codex/integracion-entregar-paisaje-g7,0f29678e7c06ab7a9bf675b9dd85fa5e8ba721c3,master,346
+codex/integracion-fase6-9054e52,6dd273d12babe85cfe33767e933c0c6fd61ce498,candidata,384
+codex/integracion-perla-5835,91ac4cef0070c1b086ca150334bc45f34bec3e29,master,322
+codex/integracion-reformas-b1-b8,dd203f658fe1d74d4d5c6f2ad493ff3e941cd0f2,master,376
+codex/integrada-360-p7-p12-1213,a6a547d4cf8cff12d7d5d7f1a367586256b40104,master,358
+codex/integrada-n234-20261212,9258f661f09ffe5fd14b19cfe1dd5daa65b28c9b,master,351
+codex/integrar-desde-el-paisaje,d189d76859582e01f8da08254ab1a6b178efb050,master,
+codex/l10n-home-post297,5ed0d9fd361636a3ad72a308eb4a21aee8349795,master,300
+codex/lab-salon360-20261212,e2d3b4ee9bbc3b4f62ad1fbabddcb731a8ca9ddf,sin verificar,
+codex/legal-roadmap-qa-20261002,b4a8c7455b32087a4e602624c56d99d4db96842d,nombre con PR integrada, revisar punta,22
+codex/local-readonly-mcp-json,833b8e47c7b5982e3fb02146fd78c093aedd9b0d,nombre con PR integrada, revisar punta,31
+codex/m03-blender-revision,401e882c0e84d44f16d85deba27eabf4da8e6eb5,master,306
+codex/m05-copiloto-profesional,3ffe6f32e8e5f3d5432abf3567f9f8e05370432d,master,303
+codex/m05-guia-cinco-fases,bf5a3eb326e25e8cce6238b83211066dfb03f724,master,304
+codex/m07-f3-10-qa,3187ff79a3f699802bb842b14ab244088ecba7fa,master,319
+codex/m08-seguridad,abb46b1784eced02a4a8f7f11f1cb4c80b76f440,master,308
+codex/m13-post319-ci,01285f246f5864046f0dfbbc490158c19cb781c2,master,320
+codex/mcp-etapa-2,4eb58ae97e9cb6eb2e580c532f2b1fff0f367b1c,master,254
+codex/mod-01-04,7e8b82740953e06012b2028640b2f430a82ff2ac,candidata,381
+codex/mod-05,c24ac07e02c4899b8ea73e2d29fc037af02b2b4c,candidata,382
+codex/mod-06-08,9054e529045100aedaafbbaeada43e7e05b2b20f,candidata,383
+codex/motor-proyecto-local-1213,85c442c3ee3fcc1454a8caf8bb8584dc96facbd5,sin verificar,
+codex/mspdi-cierre,1661d9d2107195d87df6e8c0125c5f756a638336,master,323
+codex/n1-remates-360,5ace9ca24f4e1ac45a7bab2705c39205dba3cd0f,master,352
+codex/nav3d-c05,ee9bf1383fd30ef189a515a8e94277cc9cd037ef,master,336
+codex/nav3d-reloj-1212,9e5e920b6c18563697af45da9528fd082477b3a7,master,
+codex/op04-integracion-alternativa,657932e85e7f0a01c47646c6a942939563721324,master,284
+codex/op10-blender-smart,56f099dd8c653aa7a27fd771a16654df214cdee3,master,290
+codex/op11-f3-lote-01,1a0a4c361b53e67dd38e7f971accf9f6298e7e87,master,294
+codex/p12-aislamiento-1212,ac76d700419cae7f561d2cec3d1885e0d4c786c9,master,357
+codex/p12-recuperacion-1212,a997351d8feb65ea9e9defe4684acf58cd45e109,sin verificar,
+codex/p7-original-1212,976f5aff6aa47d2a75a6f7ee2fd5b2935717ca67,master,356
+codex/paisaje-exportacion-coordenadas-locales,5fa8c8bb5c53f661e4155c8567e503fc7170dcd5,sin verificar,
+codex/paisaje-g7-windows,881106dfa6d25c3326488c638ff794fb620aac1c,sin verificar,
+codex/pdf-inspection,024084352fd4d45622df77ed938be157d21b7d7a,master,333
+codex/pdf-measurements-product,b5a04a3b61b318e7f935afbabcd56452f4fca239,master,332
+codex/pdf-review-marks,b3f68eccf9bc582fe0c053a2edf0cef44267beec,master,
+codex/pdf-revision-compare,aacb7923b83e288b3078f2f548e36fff4fd34e6f,master,
+codex/pdf-room-breakdown,d42d04d1b7f38fc3da725f7f919ea4ba05abb90e,master,
+codex/perla-entregar-exacta,d7b3bb0e5ae44e7f40ffb9b2021e7fc9a832b868,sin verificar,
+codex/perla-render-asistente,80768902dec4d0af9fdd57020634dede95a95a0f,master,
+codex/qa-evolucion-v5,069e771739875aec37b50801200adc16a467ec65,master,318
+codex/qa-ferrow-composicion-20261204,aed7ecfc4bdacb946a63e1499d1c258cd913c015,sin verificar,
+codex/qa-ferrow-encuadre-20261204,28f3d717e21d877b4a04bfb1f89f00f33eed99f9,sin verificar,
+codex/qa-ferrow-estados-20261204,4faeeaaadd6ea4fac63f11f59bc7b8367677a84a,sin verificar,
+codex/qa-gesture-labs-v2,aacb15e31a9be816e1b34293def1bbc6caf07618,sin verificar,
+codex/qa-gesture-labs-v2-corte-2,a6cf23127538289175e2ec337a7abe3d1e021fb9,sin verificar,
+codex/r02a-reconciliacion-post297,f3a6d2314c334ab7964310bfe21efbd59803eee2,master,298
+codex/r03-idioma-effective295,57b44558295a6dbb89d2bfa4893a8812bf741529,master,297
+codex/relevo-claude-3-cierre-a06,40b4304759ec12d24b518b3794ffdb190156f7a6,sin verificar,
+codex/relevo-nocturno-mvp-20261203,c9811ebf7d7011d6feaaa5468cf04686629367b7,sin verificar,
+codex/render-ia-cierre,d9442f1a1c5ab57836e9be2e79d17f40ba772afe,master,
+codex/roll-takeoff,61313eb17c010089f5100646f4a06f12c9a37f88,master,
+codex/rubik-blender-candidate,86c207530c8bca2ec8a04115c6483319c64582c2,nombre con PR integrada, revisar punta,24
+codex/rubik-perla-premium-c96888ac,87f8d7e9d2dedb30f8bbdd96dfb0bb41758ffc95,sin verificar,
+codex/rubik-validacion-n1-n4-20261212,e9c50fe00ee50a7e5f8bc02f4f619eaec083836c,sin verificar,
+codex/ruido-procedural-lab,adf5130937ae3b8897c9ae03d8f0b7d5b7011663,master,367
+codex/sc03-motor-360,8abf17fd7f8ea40ab3ab96aa9071057878e218c7,master,361
+codex/sculpt-auditoria-tuplano-bimcraft-20261202,fe19ca4ee09c1bec56091b498c2e782c23356875,sin verificar,
+codex/sculpt-comparador-360,a93d5a78590be6cc16a1b8f10a96b163ab3ab77f,master,353
+codex/sculpt-eleccion-1212,06feca8a79aaa9802cbcb78ae69f0a41ee7804b0,master,355
+codex/sculpt-estancia-1212,33933ed2e2c4bc3d3a15de74174fa3d1211fce4e,sin verificar,
+codex/sculpt-ferrow-entregar,2d5e1fc9f59229a4ed08ace7222f8420587a641f,master,
+codex/sculpt-g02-dxf,b9f4b3c1489a45f4a1dbdde5f27ecd26ac8f8c43,master,265
+codex/sculpt-mapas-11,b7af2d994a27e65f2356bb55bd09eb3ef131c9c8,master,
+codex/sculpt-op02-render-demand,edfbf66beb93d2943d3421a2ab35a13299a5c9dc,master,266
+codex/sculpt-op02-source,50a4bab0026d08e8c30f4c18b3dca86448973c31,sin verificar,
+codex/sculpt-op04-roomplan,497c37fb4bc355f89aee98f93c68e0a7c14d80c6,master,268
+codex/sculpt-op04-source,f027be8f0ddb8fca5acfe510a568ea8850b5742b,sin verificar,
+codex/sculpt-op05-lab,a722f9ddaf735d1ef45ffc17c6fbb87c2e8f43a6,sin verificar,
+codex/sculpt-opentakeoff,da84baeff8fd59ee29ece760171c33c99292f202,sin verificar,
+codex/sculpt-opentakeoff-fase2,0ad76ac2254c79c42a5f8acf317748a01b9eb6d0,sin verificar,
+codex/sculpt-plano-vivienda,777669e5bfe3643a04fb4f736c4f0333b459f176,master,347
+codex/simulator-a-evolucion,604de61a411ab2ca86cd10d849383629fcef22d2,master,295
+codex/simulator-b-post311,e3e4ee4e01997fd957bdab83db3ccbd0c29aec3d,master,313
+codex/simulator-c-cbis,40a822a982a00e53960a6152e46d7a09e67f2354,master,293
+codex/simulator-d-qa,eae7d5f366ba7e24de9e04d38addd216a70a3d76,sin verificar,
+codex/simulator-e-qa,aa4641b69d68864b344425902873b3fa16129f76,master,291
+codex/smart-k13-post-f02b,d9aa3df713f433970545df2ce9ea999cfe3931ec,master,287
+codex/smart-k4-k9-ux03-ast01,11b3c78224f1b4eadfc4a8cbf5e0bdcd16405151,master,288
+codex/storylayersv1-encargo-2026-11-25,73252084be8b566d2d8756c08226b5089830bdde,sin verificar,
+codex/studio-e3-integracion,64f8837f93a4bfe70238461cf9b9df09d8f78bab,sin verificar,
+codex/studio-e3-post297,a1a23555843b26c57ab5b6dd6684154c420acb0a,master,299
+codex/ux-beta-001-export-json,7dd0b454521d5dedce52acb9449aa8d9e3cdeb82,master,257
+codex/ux-op04-smoothui,77aa4e6c2606c4bb38a2ff1219c57583ab655566,master,271
+codex/validacion-muestra-windows,db40dcd0d658d151d945651708129caa273387ff,sin verificar,
+codex/verify-op02-ci-delta,e52df68d85c9a53042615dfed2ce58f0893803de,sin verificar,
+codex/verify-op02-orbit-266,5b4538308e0f27df502ef65eb8f167dba03ea0d0,sin verificar,
+codex/verify-op04-coverage-append,d8ca06dadf6de4c121c8f499a89d0c405a67cc60,master,
+codex/visita-franja-medida,8ecbff5b73868b64bf29be7cda6665be87daf58a,master,364
+codex/visita-inventario-a,a85fb0661196653062d70369bfd985be2a21f70f,master,363
+codex/visita-obra-sc01,ffe2bae247954d24c421f8da585363eda34ff3de,master,359
+codex/visita-zonas-sc03,5f46af2028d46efd8b4dace2743330f723778487,master,360
+docs/approved-next-capabilities-20261025,b94b5b06453b618e98520954620b552d290ca96d,nombre con PR integrada, revisar punta,95
+docs/auditoria-consolidacion-2026-11-16,c61b87d60f3f9b8eb1e70a666f11622b22f03f7b,sin verificar,240
+docs/auditoria-oportunidades-2026-11-09,86666b8a02c88e9a58e35376da0482a37a2692cd,nombre con PR integrada, revisar punta,183
+docs/auditoria-recuperacion-estado-real-20261122,434dcca5abfff70fe72cbad08bee0dd2d57c0793,master,314
+docs/casa-serra-floorplan-integration,d7f0972149b5605f6092290c5f7c4adcbc5f9029,sin verificar,36
+docs/cierre-consolidacion-2026-11-17,c7e8702dd0604d2eecc7fbe3bbc655bbb84a5c4d,sin verificar,246
+docs/cierre-hom-01-02-2026-11-09,701bfd4f3bebe56c72cf058b3d2687dc99eff24f,nombre con PR integrada, revisar punta,186
+docs/clarify-roadmap-deployment-sha,16ed598eeed244648934395227d3990a818143f4,nombre con PR integrada, revisar punta,26
+docs/close-d01-professional-housing-20261017,7d994dbc05e8684c2c29e7a441d15a4419103a6a,nombre con PR integrada, revisar punta,49
+docs/close-point-7a-20261027,02fbab0851c54b0174127ad5603161db1338deac,nombre con PR integrada, revisar punta,109
+docs/close-point-7b-20261027,96e56932f98853e3f27613623714adf3a4569ad2,nombre con PR integrada, revisar punta,111
+docs/close-point-7c-a-20261027,ed831f449bd776073480ba077ea31e8efc5fe3a0,nombre con PR integrada, revisar punta,113
+docs/close-point-7c-b-20261027,15aef68d958d443a04aee2ded037ddece3671dfe,nombre con PR integrada, revisar punta,115
+docs/close-point-7d-after-120,abdf4bbf908b53f21a00391420f7ef35638b7b8e,nombre con PR integrada, revisar punta,122
+docs/close-point-8b,096b4a88e017d106df3b8a3cd407a12b1ef06e17,nombre con PR integrada, revisar punta,127
+docs/closeout-editor-ux-20261019,7cdf866a6e0e8d0218c6fcf976d4a343dc8f1c9c,nombre con PR integrada, revisar punta,63
+docs/closeout-pr24-roadmaps,3ce41819d9882135ca2b74bd87d1cf5ddb6da0f1,nombre con PR integrada, revisar punta,25
+docs/closeout-ux-roadmap-20261019,9e27dd1b065fe2762157616588c2a1b48ee94ac3,sin verificar,64
+docs/competitive-opportunity-matrix,b97e71a64a76a1b7f79c8f6cc0ca2886533e27a5,sin verificar,
+docs/continuidad-rubik-2026-11-19,4feb0632f3e9e8f9b33ae8f02531e337ee4191ab,sin verificar,
+docs/corte-post314-simulatorb-ux312-a0-20261122,c23c8a17958dbf04fb078fec5e1708ef3f393245,PR independiente,315
+docs/cp2-ci-green-visual-families-handoff-2026-11-04,4091b921bb7f47f9e42f791bf8a63651db64d6c1,sin verificar,164
+docs/current-status-2026-10-30,61a3a49a78c5f4b77af03549ac5950ddffa73d3b,sin verificar,152
+docs/current-status-points-1-6-20261027,fb97546475eb7ccecea1edd24141cdddbac4181a,nombre con PR integrada, revisar punta,107
+docs/current-status-post-ft3d-1a,b2ab0fdd8628cba32932117149acd3dcc1d78bf5,sin verificar,
+docs/delivery-programme-20261022,8e5cf9a010bbadb3536822b2ac88f02105fa19af,sin verificar,80
+docs/ecosystem-integration-audit,be931f827b96369b6b9147e6fb6d6d6ea0b3901b,nombre con PR integrada, revisar punta,13
+docs/estado-maestro-2026-11-16,47cfcd1f2e630929f4b353f5242eb81e5f446503,master,243
+docs/estado-maestro-c01-cierre,3c993069dad0eea3ee985929411973e012df04d4,PR independiente,326
+docs/estado-maestro-unico-20261130,a29e9a8ef04119ebd11ef2be171922b15cdc3430,master,325
+docs/exterior-location-video-20261022,aa01f7964f0960fbde60a3f84fa674c2471172fb,sin verificar,77
+docs/f0-product-contract-audit,cb822eb98d8185e2cb4496420c206168927da99d,nombre con PR integrada, revisar punta,3
+docs/f03-facade-visual-references-v1,6b8d9f33cbf5ada5f4e210777f195a73e4ddfa1c,sin verificar,
+docs/f2-entry-evaluation,db5f363e731e56485f7284cdabead7ca88ec9213,nombre con PR integrada, revisar punta,8
+docs/flat-to-3d-knowledge-integration,a318cffa0909292e907fd4e45907bbf0f4f93e15,nombre con PR integrada, revisar punta,144
+docs/ft3d-5-axon-exploded-contract,a0b6b0d6c3c8d8475e99a43a6f137afe9c355e8b,sin verificar,
+docs/ft3d-6-canonical-contract-2026-11-01,e6bc3f3c19d1cd2ebef2dd44de05c007790d678e,sin verificar,
+docs/ft3d-6-profile-templates-contract,388c03b67b98fccef85e310dd2e7665514111b3d,sin verificar,
+docs/ft3d-6-reconciliation-2026-11-01,3f4e046fa8d49a7095bd634e87883e2ef0246c9b,sin verificar,
+docs/ft3d-6-working-contract-after-ft3d4,5db3c1b48972128f2769598141cbe2268b792bfa,sin verificar,
+docs/ft3d-donor-code-gap-analysis-2026-11-01,6a573f1955fd70dd52bb10450c9b9df9b4833aa0,sin verificar,
+docs/ft3d-donor-code-gap-analysis-cut2-2026-11-01,cc04f67fc0b46c87bc696bf566adb362f43041fd,sin verificar,
+docs/ft3d-donor-global-reconciliation-2026-11-01,d7f59f7e02bde8f8bbef94e353f0361dc40ac2c4,sin verificar,
+docs/ft3d-reference-atlas-2026-11-01,7696fb2c6c30f158001d38ecc53feb2674acaa25,sin verificar,
+docs/ft3d-reference-sculpture-rea-methodology,6e933168ff49f48c6de9d24dd7b51ff8dbec4e28,sin verificar,
+docs/guia-handoff-maestro-20261120,4df6e26cdcd30321a5c312a827fe399a05abd2e5,master,289
+docs/guided-experience-merge-closure,c7697d39f0a42cf71ffeb6e5eb8391ee4f330dd8,nombre con PR integrada, revisar punta,35
+docs/handoff-floorplan-20261019,53e5c9831ff38a2c7c2497a0088fb834aa31a1bd,sin verificar,61
+docs/immersphere-product-roadmap,84ddf72265b83d46daebdb91fde0d5e568ceb019,sin verificar,2
+docs/legal-rubik-proteccion-extraccion-2026-11-03,8d591bb8e6f39d42129607790972a457d1515505,sin verificar,161
+docs/local-mcp-roadmap-pascal,918c134b85eee3f50f95cd20689a2592464c0bde,sin verificar,32
+docs/loralab-deep-review,08c5e251dbe418b854c44da0596f061d74709b4e,nombre con PR integrada, revisar punta,46
+docs/loralab-roadmap-review,4b2b56ea4f497937fcd53aaf9a57ff4612f1b6c8,nombre con PR integrada, revisar punta,45
+docs/loralab-study-gate,a260abdaf5ba4f16b8fa43dcc4444c129407548e,sin verificar,48
+docs/loralab-ux-mcp-gates,693ebe4c79491d76bcfc8ba53b9e7ea53ec95b5c,sin verificar,58
+docs/maestro-14-modulos-cierre-20261121,3401038afdfa14f5150f737397d53733f1128f7f,sin verificar,
+docs/mandato-publicacion-agentes-20261120,4df6e26cdcd30321a5c312a827fe399a05abd2e5,master,
+docs/mcp-stage1-closeout-20261018,0c998bac4ab83b7db0afb43bcda38c3be721caf6,nombre con PR integrada, revisar punta,56
+docs/multi-agent-ops-status-2026-11-02,91bb8d3b7539ac70026f7a84483356df68822adc,sin verificar,160
+docs/multilevel-contract-gate0,dc840662d59ae18f8216168cfe2856ab23c41777,nombre con PR integrada, revisar punta,50
+docs/opening-contextual-ux-gate,0effeed1a607ee4914dd58a6e8e7727c7fb585a7,sin verificar,59
+docs/point-6-geo-provider-20261027,5592f6b517000cc0365834aaa433ad36cbe15b65,sin verificar,105
+docs/point-8b-guardrails-current,5000f81cba4bed3a4c0c52ea86fb2db3b6c7961c,nombre con PR integrada, revisar punta,123
+docs/point-8b-roof-volume-guardrails,895be3dc1214837637f6e0f3743c001df1d3e18a,sin verificar,119
+docs/points-of-interest-study,baec518dd6abdcb1377283927a2cdef6ef902a6f,sin verificar,82
+docs/post-merge-roadmap-20261017,f7d268849c6f46cac3b2e521f349501469de6058,nombre con PR integrada, revisar punta,47
+docs/presupuestar-360-v11-pendiente-20261123,708402403ae0087af8cfd1a03a9c640066f087cb,sin verificar,
+docs/r03-i0-postmerge-20261112,9f652d75d6a2a805b84ab216f282286736a7a01c,nombre con PR integrada, revisar punta,199
+docs/reconcile-pr28-pr32-20261013,791f6099c1aa7a50caf2a17d2f335351a07a6128,nombre con PR integrada, revisar punta,37
+docs/reconciliacion-maestra-v1.12,f4fe60bf655df854da792581cf7cc82b2ebf39e3,master,261
+docs/record-ecosystem-audit-merge,f588c51c6e959e38e1e5be0a358b21beb63b3506,nombre con PR integrada, revisar punta,14
+docs/recorrer-visibilidad-cortes-video,8d7e326067afa4844e4fd87b02257cfb9bd5a85e,nombre con PR integrada, revisar punta,94
+docs/recorrido-entrega-video-20261024,a9fb14171314c87f244914a5783e79a396adafb6,sin verificar,89
+docs/referencias-nuevas-para-auditar-e-implementar-2026-11-06,66b24b0777b2614173eb876bed75981cc5ebd8c3,sin verificar,
+docs/roadmap-2-evolution,4fd0654f53e982a5b4a6ee2b03a9f008a2af1cea,nombre con PR integrada, revisar punta,15
+docs/room-dimension-editing-discovery,aacd719e7346e8abc6d6f9b173757f3f913c1505,nombre con PR integrada, revisar punta,16
+docs/rubik-evolution-preparation-2026-11-04,7ee4243b5098ad78e706f3904d9b0dd17bbb8dd3,sin verificar,
+docs/sculpt-catalogue-reconciliation-2026-11-10,5f35f76a80553808d3d0f62977f2fb9d259e61de,nombre con PR integrada, revisar punta,192
+docs/sculpt-git-transfer-v1-20261120,3b7c97636fa62b0ef224f6f2ecd79a63e6318238,master,292
+docs/stair-merge-roadmap-20261018,647f6b7e9cbbd4ca55d76c56c87719f118887292,nombre con PR integrada, revisar punta,55
+docs/summerz-cad-blender-reference,18fef3b1fae929e23e90742c5f2801af1b124bda,nombre con PR integrada, revisar punta,44
+docs/tour-video-study,84e6abdc1f4f5491d42165e9ddd8d5925ae73e32,sin verificar,83
+docs/vecinia-visual-lineage-references-2026-11-03,eb888c1c9b0a06b3f4b77fab32fa3318ac2175af,sin verificar,162
+evidence/presentation-ux-2026-11-06,3789a66056049c0da1c6e2cb2f6a88de469e66fd,sin verificar,
+feat/agent-ai-ag1-readonly-2026-11-05,e458028386ba82474938472c1c17a000d327110a,sin verificar,
+feat/ai-alternatives-b8,d676ba3eeacff527e8f4de07a463297e825d6b8d,sin verificar,146
+feat/ai-render-b2,ce2cbc7d1bbcb92acc4dd209cd251dc6ca8531d4,sin verificar,139
+feat/anchored-comments-b6,dc2886c766df841197d27e249f70c8ca8fa5a513,sin verificar,143
+feat/assistant-ai-v2-20261114,1f005bf1415454e65270585769f370a99a7c6a57,master,229
+feat/assistant-generative-v3,6568d8c83c3de8611cdbd3368effcac61c34812d,master,238
+feat/bc3-c3,f398f82f9e0f2dd3dfd38d0171c8ec96ae93573c,sin verificar,149
+feat/block-1-build-measure-context,015bc27e7c4972faf6c243fd9fbb59460b33e2bd,nombre con PR integrada, revisar punta,99
+feat/budget-c2,27629a51b30cc71bdca4114be75b299ae2a9eaa6,sin verificar,148
+feat/building-presentation-two-levels,698dcc80146762029ca46d7746c3e353cbfdcc3c,nombre con PR integrada, revisar punta,65
+feat/c4-economic-dossier,a6a44cd296b1c4c01a1ce272d19f51b4f188c9f0,nombre con PR integrada, revisar punta,156
+feat/casa-serra-larga-improvements,bc6bd236576864f385231931766ee3e9c32ee27c,nombre con PR integrada, revisar punta,39
+feat/cat-04-catalog-budget-assistant,8264f556c3024c5e96b2a4c6406b5ca471f16c2f,master,237
+feat/cat-ia-c2-photo-reform-server-20261114,af97d11f02f1b07c21bde71c03a7b7f3b15b9fa6,master,231
+feat/cat-ia-c3-visual-reform-20261114,4045ea73087100e56077e52e0b567f91432ce8b2,master,232
+feat/cat-ia-c4-sku-3d-budget-20261114,d4667b2580a0243d28d27e4883c6d41d47f11fd1,master,233
+feat/cat-ia-fot-visual-v2-20261114,8560c9e8c69bbccc93ee3183b37e4288b5952dc6,master,230
+feat/ci-inteligente-observacion-20261117,7c8491f6f8cde1a2960e5067590857d41357c646,sin verificar,247
+feat/client-review,dd2e81a74c664f5d4a6536b9942616d3f21bb431,sin verificar,75
+feat/client-share-b1,3da88dac1cc46cdaaf342ca07848fe87e0d57519,sin verificar,138
+feat/contextual-openings,6fff3b6d8ecdb1b88455a2e5fb4ebc46d0f0c73b,nombre con PR integrada, revisar punta,60
+feat/delivery-client-3d-experience-v1,cef06ff78ae6f8654acfdf26305d512b1a9da7dc,sin verificar,166
+feat/delivery-image,5578aab12a0aced3990eef9b576290012bc6e339,sin verificar,81
+feat/e2-comparativas-profesionales,a9a92996f48d80b6acd13508f1f308b663e56790,master,251
+feat/eco01-render-cost-core,fe41b17da3a435c6171ff82559d317389fd21472,nombre con PR integrada, revisar punta,190
+feat/editor-ux-pattern,7c60e0f09b5a505b16d950565fa54cf8cc61b5e4,nombre con PR integrada, revisar punta,62
+feat/ent01-client-delivery-contract,211dfc68fcf80c45e441fadb1d19607eae422f2f,nombre con PR integrada, revisar punta,189
+feat/ent01-i1a-delivery-api-20261112,a33a968972fad7ac9da62a1a3d03f80b64e7308c,nombre con PR integrada, revisar punta,200
+feat/ent01-i1b-preview-20261112,12b0cca2bbeaffae75ff15735c8137159ff5930f,master,201
+feat/evolucion-demo-obra-20261116,5fcb252aacf97eff2096a124851e9deafacf9ac9,master,242
+feat/f0-2-persistencia-indexeddb,6be42e52258ca4ca8340607918854348c9302ed6,master,263
+feat/f0-expediente-contrato,69ae552b1a065737b097599d001c2c5a3546ebbd,master,262
+feat/f03-facade-material-fidelity-v1,ce70f85941e32ba2483ac9bba70d9c4dd674eca2,sin verificar,169
+feat/f2-evaluation-harness,35502fa412e282bb5a83c78aabe5c35d534ff88e,nombre con PR integrada, revisar punta,10
+feat/f2-local-raw-export,86479409567efb5df180c4d161ec9232059fa210,nombre con PR integrada, revisar punta,11
+feat/f2-local-wall-assist,3e3e6117770d97cb6e82f73fa06613d31a506019,nombre con PR integrada, revisar punta,9
+feat/f3-asset-lab-pipeline,8a19d602dbab624c86f9d040c6d9d26a5fa526c4,nombre con PR integrada, revisar punta,20
+feat/f3-authorized-assets,b3c72d0c6fae1290c9a7b4e449aa388c3f878531,nombre con PR integrada, revisar punta,12
+feat/f3-textured-external-catalog,772e24c26d10cec4349f28558ffc87ee18748317,nombre con PR integrada, revisar punta,17
+feat/ft3d-1a-plan-reveal,ac83460a1de8ba78eddf8127f229dca26b6ea9ac,sin verificar,150
+feat/ft3d-1b-room-descent,964026362ec939982f69081dc2dfbb522230ba3f,sin verificar,151
+feat/ft3d-3-dynamic-section,18295e620ba0c19fff4e005449d763bf90342e92,nombre con PR integrada, revisar punta,157
+feat/ft3d-4-elevation-facade,e716ba920e26485ae112b8f12b342534dff34030,nombre con PR integrada, revisar punta,158
+feat/ft3d-5-axon-exploded,18848fbf3308ef8c2c8841edf626221f74922d23,sin verificar,
+feat/ft3d-6-professional-presentation-templates,0313ac14b17cedb998981e2c832b8175f9b9c03f,nombre con PR integrada, revisar punta,159
+feat/ft3d-8-m2-s4-correcciones-2026-11-06,fe37c26e95712fa7c244a0b44cedbddf9f58d837,sin verificar,
+feat/ft3d-8-m2-s4-integracion-2026-11-06,49e8feba2e3aad03a25fb602248758e39dbe3b3c,sin verificar,
+feat/ft3d-8-s1-real-project-integration-2026-11-05,eebe64ea3b4e0666bdc70f0e6f200d07d2535709,sin verificar,
+feat/ft3d-8-s2-s3-m1-2026-11-05,970ca54c2bf31a2dacf3f53694e8e477dfe5a90f,sin verificar,
+feat/ft3d-8-ux4d-gate-d-2026-11-05,b12b9252fe1df5adb06cea5b17cde48642a893b2,sin verificar,
+feat/ft3d-8v-schedule-core-2026-11-05,e73097438e841bd383fd8f02e941ee41a012078c,sin verificar,
+feat/gov08-s3-caducidad-20261117,28a01b0b0195593d966729d385ab97d32bc16c6c,master,244
+feat/hom-01-home-profesion,253771aaae045a2fd0d58882e9545729c082aa5a,nombre con PR integrada, revisar punta,184
+feat/hom-02-constructora,82155a25f7eb76151ca9fbb181c57ccb0c147c37,nombre con PR integrada, revisar punta,185
+feat/hom-03-home-value-20261115,732cdfb77a68a3b08a21c361395fb489909186b0,sin verificar,236
+feat/home-legal-authorship,a64cb7c67cc1cab01bc4a6a2e6885437830d2646,nombre con PR integrada, revisar punta,177
+feat/home-room-dimensions,c7d1b81e1f6456a9485c88f88723a6fd0fd7fe66,nombre con PR integrada, revisar punta,18
+feat/hybrid-registered-elevation-v1,07ae6f9969cae9df746443e97410e40cee2e932a,sin verificar,
+feat/hybrid-v2-autonomous-c4-c5-2026-11-05,b9b0ace7b438490805ce8e717e92e2badf0254ad,sin verificar,
+feat/hybrid-v2-living-drawing,747f8e7da98247ce86903ed85b467d50e7af6d03,nombre con PR integrada, revisar punta,170
+feat/journey-orientation,aba44e387d9bd57b54fbd915a638347de0c83267,sin verificar,71
+feat/legal-authorship-terms,27775a5d4fd085c45423d99a7c1f18eef97f3972,sin verificar,21
+feat/moodboard-b7,799e647d6ca6beabec4a84b521f720951d2e0cb8,sin verificar,145
+feat/multiformat-guided-import,a1341eeef82c651914da08ff78328e668091ea78,nombre con PR integrada, revisar punta,38
+feat/multilevel-first-cut,05ed696cd2396cc01a2dd85f4ca6c5f7ecde1693,nombre con PR integrada, revisar punta,51
+feat/nav3d-pro-v1-20261113,9118152e1bd22664bb9ce55cc7d5644dd9fab756,sin verificar,225
+feat/photo-project-v1-20261114,fbf1730003dae2190e28a63347c3b27be602a385,sin verificar,227
+feat/plan-provenance,a815498c9c2333b6c557bf7a14bf3f7d8d6276f6,sin verificar,74
+feat/plan-service-b5,59419664bb0e6e970c3592ad11d6a72716629926,sin verificar,142
+feat/point-2-wall-declared-type,079e4b5cc9df9f4286995c46c4631adec7955070,nombre con PR integrada, revisar punta,101
+feat/point-3-surface-hierarchy,9dd76f7e3b88c094ed3d9e14a9579a9176509894,nombre con PR integrada, revisar punta,102
+feat/point-4-room-family-name,5738973ea6492c48f419161b77c99efd139eff96,nombre con PR integrada, revisar punta,103
+feat/point-5-professional-surface-sheet,79086d7f106ff5a388b854e6d1c4bd00f0ead7a3,nombre con PR integrada, revisar punta,104
+feat/point-6-orientation-location-solar,6838636835fe3d1ea681c8f2ed756dc31c4564f4,nombre con PR integrada, revisar punta,106
+feat/point-7a-quantity-engine,dc23310a98fe979cfe46284d9c04254761c3d7f7,nombre con PR integrada, revisar punta,108
+feat/point-7b-budget-core,215f857075ddba49420a3f8dd1df781992b13adc,nombre con PR integrada, revisar punta,110
+feat/point-7c-a-cost-provider-core,5fc2f78269bed82f829e32f7b17577b620c1f08a,nombre con PR integrada, revisar punta,112
+feat/point-7c-b-manual-cost-provider,a79291e68569c142faeca9504fd0895b0e9e1128,nombre con PR integrada, revisar punta,114
+feat/point-7c-c-budget-provider-provenance,db3e624028256de55fe27b00698d278caa31c275,nombre con PR integrada, revisar punta,116
+feat/point-7c-d-fiebdc3-bc3-codec,04ad8c37b9f21443348d507b07be76e3796c373e,nombre con PR integrada, revisar punta,117
+feat/point-7c-e-bcca-es-provider,f78c83a5fec8906c5a96177cb223a96215bb3422,nombre con PR integrada, revisar punta,118
+feat/point-7d-budget-presentation-export,91fd89e8fbd26bd7f4ab79bdfd0b78e7742ad4d7,nombre con PR integrada, revisar punta,120
+feat/point-7d-budget-presentation-export-2,561ca43145977a7003fd23b79f4af123db6ba445,sin verificar,
+feat/point-8a-exterior-v1,264d4ac399591e80bf8aa05a9296d306468dc2bf,nombre con PR integrada, revisar punta,121
+feat/point-8b-a-flat-roof-envelope,780487d4b746319793ba944b5477fa129e6ce9f2,nombre con PR integrada, revisar punta,124
+feat/point-8b-b-parapets-simple-volumes,e89a7af163ccb8cdcfb75c7d2b1f7bbcdcd85d8d,nombre con PR integrada, revisar punta,125
+feat/point-8c-a-geo-provider-contracts,d2a1bccb56ce6e19e8bac5b865098a1b317b3497,nombre con PR integrada, revisar punta,128
+feat/point-8c-b-parcel-source-geometry,d4786916c3b584514c4479414ce76c17b079b0b4,nombre con PR integrada, revisar punta,129
+feat/point-8c-c-orthophoto-context,12988eff1a656190347092a18dbbe534917ae585,nombre con PR integrada, revisar punta,130
+feat/point-8c-d-terrain-elevation,16d50ac34cd164818f1979486ca9e987cf4d4e51,nombre con PR integrada, revisar punta,131
+feat/point-8c-e-territorial-integration,482a2b8a8bef15f33c16de5580713a45b9941a30,nombre con PR integrada, revisar punta,132
+feat/point-9-ux-professional-discoverability,164312a7208ff1c3dd0504cefe9def10929dfce0,sin verificar,133
+feat/premium-3d-setting,0094455fc0e676bcbee71f5055ed6492ee327d87,nombre con PR integrada, revisar punta,68
+feat/premium-brand,9dea5d03d2ed039840fe3cf69cdba927cca7d306,nombre con PR integrada, revisar punta,69
+feat/premium-ux-system,376b986fc7a33807ef1887bb331c64048ead1cba,nombre con PR integrada, revisar punta,67
+feat/professional-entry,213b6ecad99452761e6851224c4a976b44db7595,sin verificar,73
+feat/professional-entry-enviz,f28442e8c5182c968ace0c48d4e8fbac5a33bdc5,sin verificar,70
+feat/project-first-analyze-a3,2a034f870cf2563aae567d2decd0dfa926172cd0,sin verificar,136
+feat/project-first-dossier-a4,51ab83fe70ac0a54739f3a608b34605cf78aaef6,sin verificar,137
+feat/project-first-experience-a1,b34b45d9b11c6a02e4d442f71f7de272000bcf34,sin verificar,134
+feat/project-first-views-a2,6c8aa88b92fdfa918ef00e7a267ec3dc9cf56934,sin verificar,135
+feat/quantities-c1,782b98530025088200f8ed57b303fcc660806bdb,sin verificar,147
+feat/r03-professional-20261113,b97884d21704fac1f954658a60524037f51a9cd7,master,214
+feat/render-ai-d1-acceso,db81ee3ae118c5fd01423577f3ae13068ee9d005,nombre con PR integrada, revisar punta,180
+feat/render-ai-d1-img01,aad6d7596b1bd1d9e8f84fadc0666c5c4edc82f8,nombre con PR integrada, revisar punta,181
+feat/render-ai-d1-uso-coste,9bfab08d2e6d6ce6a79d4b704cebab7de9085a0c,nombre con PR integrada, revisar punta,182
+feat/rubik-mcp-clearance-connectivity,ddecbd907b3ea95c3882fef03e1d3c9a743908cc,nombre con PR integrada, revisar punta,43
+feat/rubik-mcp-diagnostics-measures,a244fe23947bdd1b0bba3e65231ff90cec87efb3,nombre con PR integrada, revisar punta,41
+feat/rubik-mcp-route-2d,6869391201a15772293febe1f8a51227e8208152,nombre con PR integrada, revisar punta,57
+feat/rubik-mcp-spatial-relations,20b67f2309e349c718f55b72fd7b50357b540a3e,nombre con PR integrada, revisar punta,40
+feat/rubik-sota-spanish-brand,540b8255eddd23e5ebb805a8f51dd5406a86911f,sin verificar,1
+feat/scaled-sheet,bb4639c0d8ba1c86c33ffb4613ebac22eb5bb66a,sin verificar,72
+feat/sculpt-r03-complete,7052db7ee427b85fae6096d07f1582db3810d50e,master,202
+feat/section-spatial-visit-v1,49c37f5e46b1fdde346401b3ea914f1cc8708daf,nombre con PR integrada, revisar punta,171 168
+feat/share-image,bcf2ec6c03ebd0fa910567636217194ca44cb959,sin verificar,78
+feat/share-link-b4,7c42bacaec1bc67bd912a8eee84a3ac736f8f2eb,sin verificar,141
+feat/solutions,f800c7d5b97080e0ea488e38c89a83bb9564da4e,sin verificar,76
+feat/stair-conflict-bw5,82d2b902f659eddff80ea959c9c4c984e1303903,nombre con PR integrada, revisar punta,53
+feat/stair-relocation-assist,e15f33a586adcef519146cc75e15180b4fe9d414,nombre con PR integrada, revisar punta,54
+feat/surface-material-library,104830bf97cab262df7a26dae725203d661e097d,nombre con PR integrada, revisar punta,19
+feat/tour-video-b3,0788363725c0a14621a4b65964edc5355f5df114,sin verificar,140
+feat/tour-video-v1,c242a6a0f6e3e75b34b85c066ddf069f98cc2f1f,nombre con PR integrada, revisar punta,93
+feat/unified-guided-experience,5f0ae7200c206fec2ad22ada8b5be3ae17ebd5f0,nombre con PR integrada, revisar punta,34
+feat/ux-build-palette,5967fa23ba6d5f94ca2a3eb245ad05bd85650ba7,nombre con PR integrada, revisar punta,66
+feat/ux07-variants-activation-20261113,6fba8732e2b058c5e2cde510c2bd971b5d38297c,master,220
+feat/ux08-live-dimensions-20261113,6e6c710265b1dacb755f4f54c2d4b51a693254d5,master,224
+feat/ux12-13-smart-furnishing-20261113,0ac6b4a0205183eca00ec506b949275c728dab27,sin verificar,226
+feat/visible-floorplan-upload,d17b3a28baf01d50e8828b79005ec571c6b84443,sin verificar,33
+feat/visual-families-hero-fidelity-v2,fe876c1c2016beafba48f1993b5c23ecb82f6814,sin verificar,167
+feat/visual-families-next-f03-f04-f05-v1,e01e72d0e587c7a05df9c51d536ad34adb15df05,sin verificar,
+feat/visual-families-v1,de6ba2c22a33f5ca6d51939fc92813a5dd64bab5,sin verificar,
+feat/vq-01-material-fidelity-foundation,894607b38fa43a5e89a9f5296a41cdbcc989d5ce,sin verificar,165
+fix/b2-b8-gpt-image-25-compat-2026-11-04,7e738ec7bf9c20acd4b5e4b71daf1a68136b4fed,sin verificar,
+fix/duplex-overview-framing,1abdc467fb521c7a044e50d2df38376794834c24,sin verificar,88
+fix/e2-presentation-ux-stability,10f64dfc6ebdb253be9a6922bd160d8621470e20,nombre con PR integrada, revisar punta,175
+fix/editor-panels-desktop,e55bf0075b5c5baeea732dbf835e40850020fe98,sin verificar,85
+fix/ft3d-4-expressive-facade-default,d38cecbf3bb04dc999e063fdf4c0d506681934a8,nombre con PR integrada, revisar punta,176
+fix/furniture-overlaps,72a38577a10bd2b3dba94713749f4720ce9ce7f1,sin verificar,87
+fix/guide-stage-follows-card,01fc51f836c59f2d3102f8fe8447ee5c4265a102,sin verificar,86
+fix/h01-dossier-inventario-economico,75c479289876a93f1511cbf5a2fab909aea1f9c8,master,252
+fix/h02-cabecera-economica-marca,b74dab7fbb1235dda5084c8de36740c792b29f69,master,253
+fix/master-regressions,97c8578a6417524f81793eea4c2de31417a61154,sin verificar,79
+fix/point-8b-geometry-audit,d94206b18937c878ab2557ba7e282b975b2a42e8,nombre con PR integrada, revisar punta,126
+fix/presentation-card-hierarchy,f4eb5fa72a0e1d2a1ee1da6bd055769d1a82c880,sin verificar,84
+fix/presentation-ci-green,4bd4c4802fa4b4d7eefb56f5c46d565cb2050b1d,nombre con PR integrada, revisar punta,179
+fix/presentation-focus,89fbd91e9bca8a500ed16ff90776c1af9f405b3a,sin verificar,92
+fix/room-label-clear,fdf799b94b6a2b31316257b0a0a589d5de683473,sin verificar,91
+fix/section-visit-handover-2026-11-06,d0e2b777a65cd9cdbcd4e64a4c7d90aa2f28a5aa,nombre con PR integrada, revisar punta,173
+fix/stair-void-overlap,f2208293023abdf547070c99edbbc6a4b0795700,nombre con PR integrada, revisar punta,52
+fix/vq01-cp2-m08-png-export-2026-11-04,fae3b8f5765fa99941478c15e2d86bac9e79960e,nombre con PR integrada, revisar punta,163
+fix/walk-start,794f13f77e92462cb1b052a3fe11a4206f5c4cc6,sin verificar,90
+integration/2026-10-22,f9d3c431205cb54e117b386627202adab9a89cbb,sin verificar,
+integration/2026-10-23-delivery,de05eb498a375b7aa1671199d37a5fc63552ed52,sin verificar,
+integration/2026-10-23-full,a680ee888c78d234fc62188146ebd358f2710cd0,nombre con PR integrada, revisar punta,96
+integration/e2-consolidada,b23001c434bbe967ec996ea5085d8b3c3c4c90e9,sin verificar,
+integration/ft3d-1a-on-consolidated-master,f10b3a0d261b73bbb46e3de98d7111dad45f1a09,nombre con PR integrada, revisar punta,153
+integration/ft3d-1b-on-consolidated-master,579189df39513aca44e0a86b44ef4392f38173d2,nombre con PR integrada, revisar punta,154
+integration/ft3d-2a-on-consolidated-master,042c256b5898b04b89749cdc1ab8b5ce9d29da10,nombre con PR integrada, revisar punta,155
+integration/ft3d-8-e2-2026-11-07,f1206929a937b2682a3b67d88d00a6763bcd18ad,nombre con PR integrada, revisar punta,178
+integration/gov07-webgl-20261113,c83cca43a71ae817ac8da4cf0556975e549e2436,master,213
+integration/obr02-obr03-on-master-20261112,55c9bb0501817ba12daf539b2f30848e00073c0b,master,211
+integration/obr02-obr03-reconcile-20261113,a9d953fadee58ebd4a6e972a412a609553edaad3,master,219
+integration/point9-on-consolidated-master,64111795eb9cdec49fc65ff64e38e008b831cf27,sin verificar,
+integration/pr225-pr226-pr227-qa-2026-11-14,136f98c985a441a55bc6258d0888a101e6fc1ec1,master,228
+integration/qa-rubikv2-catia-20261114,a378df6e7ff8c9b54d2ece981b25958a42ca425f,master,234
+integration/r02a-ceiling-on-master-20261113,3cfa0e9793ce0a693eafef0f961d58e4a938ce35,master,223
+integration/r03-activation-20261113,f94dc834d736b404a571000972ad2efd749d85b1,master,222
+integration/r03-i0-pure-core-20261112,71fe798b7595444a7055c4f1c9ae37fcc5f36925,nombre con PR integrada, revisar punta,198
+integration/rubik-e2-hybrid-v2-2026-11-06,217b07b3ce26083922fdd5890b1319f9d56b993e,nombre con PR integrada, revisar punta,174
+integration/rubik-e2-section-2026-11-06,d0e2b777a65cd9cdbcd4e64a4c7d90aa2f28a5aa,nombre con PR integrada, revisar punta,172
+integration/ux07-activation-on-master-20261113,e003548c2a029a2ff8f9dbd3e9cc1da645b40b82,master,221
+integration/ux07-ent04-20261113,2afe74552b7af501127bc223b79f285684d16312,master,218
+lab/gov07-webgl-resilience,e2d0e84bcfa7a94b74365c8d39b77a8b62908703,master,208
+lab/mcp-stage2-empirical-validation,0ce3c44b892b7ac8567fc242ab97bca823cc3527,sin verificar,197
+lab/mcp-stage2-hardening,3e17a07b50127972a7cf8665505fb608444eff24,sin verificar,204
+lab/obr01-ft3d8-reliability,aacda89d4973e7ae87bead462e0295eb079a1248,master,207
+lab/obr02-obr03-planned-4d,5cb4a321bbb60c7d4d0516b1e6070911e2297a6e,master,210
+lab/r02a-bridge-20261113,a258e1136b4b7c87f762b26fdd7bd32a17c2374d,master,217
+lab/rubik-mcp-stage2-proposals,316487cd73a343b06eee4121d6a6e46e4298ed47,sin verificar,196
+lab/sculpt-r01-f2-readiness,2dca1c547ff67978d3387805d9f6bf94efadc92b,sin verificar,205
+lab/sculpt-r01-recognition,2158fd19207e4a33aeee8fed26d1b29be96103fa,sin verificar,191
+lab/sculpt-r02-ceiling-layout,7d8a6269047ec714fcdc51cf308f28c2650b23dc,sin verificar,193
+lab/sculpt-r02a-normalized,501dcb3181406148223f8a664bc8ba3b9049ac2d,master,203
+lab/sculpt-r03-cabinets,fc5a4224f2a48be2f18cdb3a701240e21bd2269f,sin verificar,194
+lab/studio-e4-k11,0ea64e382c30db00cfb888526c8ab68198ea4629,sin verificar,
+lab/studio-presentation-e0e1,78a43dc3ece1d4460b7caebfa0278563f5977649,sin verificar,
+lab/ux07-ent04-before-after,8a3cce85df71b1f242ff0c5ccb53b46ea67c0fa2,master,209
+lab/ux07-ent04-budget-coherence-20261112,fe300727035d2d13cad8da24b0e265e0c41d2eaf,master,212
+lab/ux07-variants-adapter-20261113,8e2a13fe6fece79a5e9d1b0e92babf2627a54fc2,master,216
+master,74169a16278d45287014cb787bcfa1644cfb5ed1,master,
+qa/ft3d-8-m2-examen-final-2026-11-06,5e0fc420cc1a63a54523da1c3fb34fda5efb09ae,sin verificar,
+qa/hv2-integration-section-v1-2026-11-05,25a549bb212f25707978812047629062898fd029,sin verificar,
+qa/vq01-cp2-m08-pointer-proof-2026-11-04,ed23dbc2b9db695fdb4bbcf30c0ec03be168e951,sin verificar,
+research/human3d-preflight-20261120,aea0b1434567438a5374acc2ff861662a03f3934,sin verificar,
+review/gov07-device-bench-preview,930964658bd7b81beaaf79479c98e2af7eaf6202,sin verificar,
+review/obr01-ft3d8-20261112,8f0796862d657748178f852d53bd23466b52cfad,sin verificar,
+review/obr02-obr03-integration-20261112,6fd99e782a961f0a54db0765eca28688aab1a5ed,sin verificar,
+review/obr02-obr03-reconcile-20261113,b61f20709d1907461f27f088fa4bb01c498a8d73,sin verificar,
+review/r03-editor-in-rubik-20261113,adce8f936cf11589404ff204efa1380d917af6d4,sin verificar,215
+review/sculpt-r02a-normalized-20261112,b8e2a2e7f62e80b836d1a110cd9389e1eea99e01,sin verificar,
+review/sculpt-r03-editor-20261112,187436bcb7a64c9cc0cd01a2e27e47e98dad7363,sin verificar,
+review/sculpt-r03-interactive-20261112,749e83dd18e11aab91b04872d1a1f587673b706a,sin verificar,
+review/sculpt-r03-pr202-validated-20261112,0a93995d1e069a33df182ed82abb44d3594df213,sin verificar,
+review/ux07-ent04-fase2-20261112,28d62597cb719313df5c4995762bf767e092cd7b,sin verificar,
+review/ux07-ent04-integration-20261113,0efe3e180ea1696bc5e17faeb88383dd43f0f2bc,sin verificar,
+sculpt/f0-3-persist,748e43d03829398b94b225879b12263aa26f2f1a,master,264
+sculpt/furniture-source-assets-20261120,aa71605506204e8a9ff80a791f391db84b327dbe,sin verificar,
+sculpt/op-07-muros-curvos,f48614f22e34478f0f15d4d39327b8b0f0e8a259,PR independiente,267
+sculpt/op05-op11-research-handoff-20261120,16d9cecb145957a07577de4ec112cae9b7c93ee8,sin verificar,
+sculpt/op11-entourage-source-20261120,981824736d9534da8df822db801ffbec9303f72e,sin verificar,
+sculpt/op11-source-assets-20261120,3d0c58bb086fc9628aa3c954ff01ec60aa826b4a,sin verificar,
+sculpt/openplan3d-fuente,6dadcbb75c2fa28930007658e3521e91c8d261a5,sin verificar,
+security/gov08-s1-share-token,c740e990aa453481879e2bf404296f24520e1f3b,nombre con PR integrada, revisar punta,187
+security/gov08-s2-unshare,e99250e9617da9ae277c5a2db1cd1507c711a5b6,nombre con PR integrada, revisar punta,188
+security/gov08-view-isolation,833bf87f50fae2b26b38d3b41b1dd09bb8568f83,nombre con PR integrada, revisar punta,195
