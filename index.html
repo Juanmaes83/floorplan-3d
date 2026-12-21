@@ -2011,6 +2011,21 @@ function bindOverview(){
   $('#clearMeasure').onclick = () => state.measures.length && mutate(() => state.measures = []);
   document.querySelectorAll('#panel [data-opening-fix]').forEach(b => b.onclick = () => openOpening(b.dataset.openingFix));
   $('#clearFurn').onclick = clearLayout;
+  const parapetPreview=document.createElement('output');
+  parapetPreview.className='full';parapetPreview.id='anaParapetPreview';
+  $('#roofParapetSave').before(parapetPreview);
+  const previewHeight=()=>{
+    const h=$('#roofParapetHeight'),enabled=$('#roofParapetEnabled').checked;
+    parapetPreview.replaceChildren();
+    if(!enabled)return;
+    const valid=h.value&&h.validity.valid;
+    parapetPreview.textContent=valid?L3('Sección orientativa','Indicative section','示意剖面')+' · '+h.value+' mm':L3('Altura de 100 a 3000 mm','Height 100 to 3000 mm','高度 100 至 3000 mm');
+    if(!valid)return;
+    const edge=document.createElement('div');
+    edge.style.cssText='width:100%;margin-top:5px;border-bottom:5px solid #736f67;border-left:10px solid #783b4b;height:'+Number(h.value)/30+'px';
+    parapetPreview.append(edge);
+  };
+  $('#roofParapetEnabled').onchange=$('#roofParapetHeight').oninput=previewHeight;previewHeight();
   $('#roofParapetSave').onclick=()=>{
     const enabled=$('#roofParapetEnabled').checked,height=Number($('#roofParapetHeight').value),materialId=$('#roofParapetMaterial').value;
     if(enabled&&(!Number.isSafeInteger(height)||height<100||height>3000)){toast(L3('Introduce una altura entera entre 100 y 3000 mm.','Enter a whole height between 100 and 3000 mm.','请输入 100 至 3000 mm 之间的整数高度。'));return;}
@@ -6879,6 +6894,14 @@ async function visitSnapshot({roomId,angle,top,allWalls=false,bounds,faces,signa
   }
 }
 window.View3D = {
+  inspectFacade(side=0){
+    if(opt.mode==='walk')setMode('orbit');
+    const f=wholeFrame(),t=f.target.clone(),a=side*Math.PI/2;
+    const span=Math.max(f.env.w,f.env.h)/1000;
+    const d=Math.max(6,span*.55+Math.max(span/Math.max(.1,VA()),H)*.6/Math.tan(FOV*Math.PI/360));
+    t.y=H*.5;
+    return flyTo(pose(t,t.clone().add(new THREE.Vector3(Math.sin(a)*d,d*.16,Math.cos(a)*d))),500);
+  },
   rememberOrbit(){return active&&opt.mode==='orbit'?{p:camera.position.clone(),t:orbit.target.clone(),fov:camera.fov}:null;},
   resumeOrbit(pose){if(!active||opt.mode!=='orbit')return;camera.fov=pose.fov;camera.updateProjectionMatrix();camera.position.copy(pose.p);orbit.target.copy(pose.t);orbit.update();requestFrame();},
   visitSnapshot,

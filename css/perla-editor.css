@@ -720,3 +720,24 @@ body.perla #modehint.show{width:min(580px,calc(100% - 24px));max-height:42%;over
 @media(max-height:500px) and (min-width:601px){
  body.perla.m3d:not(.presenting) #stage.is3d:has(#modelCut[open]:not([hidden])) #view3d{bottom:60px}
 }
+
+body:has(.ana-back:not([hidden])) #workArea-analyze::before{content:'← '}
+body:has(.ana-back:not([hidden])) #workArea-analyze{color:#783b4b;text-decoration:underline}
+.ana-back>button:first-child{display:none}
+.ana-back:not([hidden]){position:absolute;left:50%;transform:translateX(-50%);top:8px;z-index:15}
+#stage:has(.ana-facade:not([hidden])) :is(.rlabel,#hint3d,#rubikLabelLeaders,.solar-preview-bar){visibility:hidden!important}
+@media(max-width:500px){.ana-back:not([hidden]){top:62px;left:8px;transform:none}}
+.ana-back .btn,#professionalWorkspace .ana-jumps .btn{background:#783b4b;color:white;border:1px solid #783b4b;border-radius:8px;min-height:44px;padding:6px 10px}
+#professionalWorkspace .ana-jumps{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1;margin:8px 0}
+#professionalWorkspace .ana-jumps .btn{flex:1}
+#professionalWorkspace [data-route=site-report],.ana-rooms summary,.ana-requirements .btn,.ana-rooms .btn{min-height:44px}
+.ana-note,.ana-requirements,.ana-steps{font-size:13px;line-height:1.55;background:#faf5f6;color:#633342;padding:10px;border-radius:8px}
+.ana-steps{display:grid;grid-template-columns:repeat(2,1fr);padding-left:28px;gap:6px 20px}
+.ana-requirements,.ana-rooms[open]{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ana-rooms summary{padding:10px 0;cursor:pointer;color:#783b4b;font-weight:600}
+#professionalWorkspace .ana-expanded :is(svg,img,canvas){max-height:65vh!important;width:100%!important;height:auto!important}
+#professionalWorkspace .ana-expanded{display:block}
+#planAnalysisDialog input[type=search]{display:block;width:100%;margin:12px 0;min-height:44px;padding:8px}
+
+@media(max-width:500px){#professionalWorkspace .ana-jumps .btn{padding:4px;font-size:12px}}
+@media(max-width:960px){#stage.drawer-panel .ana-back{display:none}}

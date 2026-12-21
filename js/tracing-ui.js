@@ -139,6 +139,7 @@
    const b=document.createElement('button');b.id=id;b.className='btn';b.textContent=text;b.onclick=fn;actions.append(b);
   }
   const into=(key,ids)=>{const row=document.createElement('div');row.className='actions';for(const id of ids)row.append(actions.querySelector('#'+id));groups[key].append(row);};
+  const steps=document.createElement('p');steps.className='ana-note';steps.textContent=typeof LANG!=='undefined'&&LANG==='en'?'1. Add an image · 2. Mark two points · 3. Enter distance and verify':typeof LANG!=='undefined'&&LANG==='zh'?'1. 添加图像 · 2. 标记两点 · 3. 输入距离并验证':'1. Añade la imagen · 2. Marca dos puntos · 3. Indica la distancia y comprueba la escala';groups.scale.append(steps);
   into('scale',['traceNew','traceAddImage','traceCalibrate','traceVerify','traceConfirm']);into('draw',['traceWall','traceDoor','traceWindow','traceRoom','traceUndoPoint','traceCloseRoom']);into('review',['traceEdit','traceNavigate']);into('file',['traceExport','traceImport']);groups.file.append(privacy);
   const hide=actions.querySelector('#traceHidePanel');hide.className='btn panel-back';hide.setAttribute('data-panel-back','');hide.textContent='← Cerrar herramientas';head.append(hide,title,note);
   assistPanel(panel);detectPanel(panel);

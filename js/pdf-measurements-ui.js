@@ -54,7 +54,7 @@
     'room-assignment': () => t('Selecciona una estancia del plano activo.', 'Choose a room from the active plan.', '请选择当前平面的房间。'),
     storage: () => t('No se pudieron guardar o verificar los datos de medición.', 'Measurement data could not be saved or verified.', '无法保存或验证测量数据。'),
   };
-  const errorText = error => errors[error?.code]?.() || errors.storage();
+  const errorText = error => errors[error?.code]?.() || (error?.name==='QuotaExceededError'?t('Sin espacio local para el PDF. Libera espacio y vuelve a adjuntar.','Insufficient storage for PDF. Free space and retry.','本地空间不足，请释放空间后重试。'):error?.name==='NotReadableError'?t('No se puede leer el archivo. Vuelve a seleccionarlo.','File unreadable. Select it again.','无法读取文件，请重新选择。'):errors.storage());
   const digest = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
     byte => byte.toString(16).padStart(2, '0')).join('');
   const scope = () => app.entryId + '\0' + app.project.id;
@@ -303,7 +303,7 @@
       dimension:t('Con la escala comprobada, marca dos extremos. La cota es informativa.','With the scale verified, mark two endpoints. This dimension is informational.','核实比例后标记两端。此尺寸仅供参考。'),
       clarification:t('Marca un punto y elige qué medición queda pendiente.','Mark a point and choose which measurement needs review.','标记一点并选择待澄清的测量。'),
     };
-    hint.textContent = (config ? t('Escala verificada', 'Scale verified', '比例已核实') + ' · ' + number(config.error*100) + ' %. ' : '') + descriptions[tool.value];
+    hint.textContent = (revision?provenance(revision,pageNo)+' · '+(!config?t('Escala pendiente','Scale pending','待校准')+' · ':''):'')+(config ? t('Escala verificada', 'Scale verified', '比例已核实') + ' · ' + number(config.error*100) + ' %. ' : '') + descriptions[tool.value];
     renderSaved();
     renderReviewMarks();
   }

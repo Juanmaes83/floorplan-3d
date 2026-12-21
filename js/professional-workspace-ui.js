@@ -11,7 +11,7 @@
  window.FloorPlanEconomicDossierUI?.bindDeliverWorkspace(section);
  let area='design',returnTo=null;const buttons={};
  function button(text,parent,fn,primary=false){const b=el('button',text,parent,'btn'+(primary?' primary':''));b.type='button';b.onclick=fn;return b;}
- for(const key of Object.keys(titles())){const b=button(titles()[key],nav,()=>open(key));b.id='workArea-'+key;b.setAttribute('aria-label',titles()[key]);if(key==='studio')b.title=studioTitle();b.setAttribute('aria-controls','professionalWorkspace');buttons[key]=b;}
+ for(const key of Object.keys(titles())){const b=button(titles()[key],nav,()=>key==='analyze'&&!back.hidden&&origin?.key===token()?back.firstElementChild.click():open(key));b.id='workArea-'+key;b.setAttribute('aria-label',titles()[key]);if(key==='studio')b.title=studioTitle();b.setAttribute('aria-controls','professionalWorkspace');buttons[key]=b;}
  function position(){/* PERLA: con la barra de áreas integrada en la cabecera, el área se ancla bajo la cabecera */const anchor=nav.getClientRects().length?nav:document.querySelector('header');const bottom=anchor.getBoundingClientRect().bottom;section.style.top=bottom+'px';document.documentElement.style.setProperty('--professional-nav-bottom',bottom+'px');}
  // Written in the next frame, never inside the ResizeObserver delivery (see js/app-shell.js, A0 residual #273).
  let positionFrame=0;const resize=new ResizeObserver(()=>{if(!positionFrame)positionFrame=requestAnimationFrame(()=>{positionFrame=0;position();});});resize.observe(nav);resize.observe(document.querySelector('header'));addEventListener('resize',position);
@@ -19,7 +19,7 @@
  const globalControls=['welcomeBtn','projectsBtn','langBtn','fullscreen'];for(const id of globalControls)document.getElementById(id)?.classList.add('professional-global-control');
  // The editor behind a work area is inert and its 3D view stops drawing until the area closes.
  function setInert(value){for(const n of document.querySelectorAll('.app>aside,#stage,#guideBar,.mobile-bar,#fab'))n.inert=value;window.View3D?.setSuspended?.(value);}
- function finish(){leaveContext();if(area==='deliver')section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));section.hidden=true;setInert(false);document.body.classList.remove('professional-area');area='design';for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k==='design'?'page':'false');}
+ function finish(){if(area==='analyze')offerReturn();leaveContext();if(area==='deliver')section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));section.hidden=true;setInert(false);document.body.classList.remove('professional-area');area='design';for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k==='design'?'page':'false');}
  function close(){if(window.FloorPlanProjectViews?.status()==='busy'){toast(tx('Espera a que terminen de prepararse las vistas: se está usando la vista 3D.','Wait until the views are prepared: the 3D view is in use.','请等待视图准备完成：三维视图正在使用中。'),4000);return;}finish();(returnTo?.isConnected?returnTo:buttons.design).focus();}
  async function run(fn){try{await fn();}catch(e){toast(e.message,6000);}}
  // Existing dialogs stay the only implementation. Their native close returns to this area and its initiating card.
@@ -483,9 +483,24 @@
   }
   if(area==='analyze'&&projectContext){
    // The surface figure read on the plan: rooms in the total vs. outside it (also stated as text above).
-   const legend=el('p',undefined,projectContext.querySelector('.project-context-copy'),'project-context-legend');legend.setAttribute('aria-hidden','true');
+   const legend=el('p',undefined,projectContext.querySelector('.project-context-copy'),'project-context-legend');legend.removeAttribute('aria-hidden');
    el('span',tx('En el cómputo','In the total','计入'),legend,'legend-counted');if(summary.roomsExcluded)el('span',tx('Fuera del cómputo','Outside the total','不计入'),legend,'legend-excluded');
    const report=projectContext.querySelector('[data-route="site-report"]');if(report)legend.after(report);
+   if(report&&(!site()?.location||site()?.northOffsetDeg===undefined||!site()?.parcel)){
+    const info=el('div',tx('Informe parcial','Partial report','部分报告'),projectContext.querySelector('.project-context-copy'),'ana-requirements');
+    const jump=(id,text)=>button(text,info,()=>section.querySelector('[data-route="'+id+'"]')?.click());
+    if(!site()?.location||site()?.northOffsetDeg===undefined)jump('orientation',tx('Definir norte y ubicación','Set north and location','设置朝向与位置'));
+    if(!site()?.parcel)jump('territory',tx('Añadir parcela','Add parcel','添加地块'));
+   }
+   const drawing=projectContext.querySelector('svg,canvas,img');
+   if(drawing){const zoom=button(tx('Ampliar plano','Expand plan','放大平面图'),legend,()=>{
+    const expanded=projectContext.classList.toggle('ana-expanded');
+    zoom.textContent=expanded?tx('Reducir plano','Reduce plan','缩小平面图'):tx('Ampliar plano','Expand plan','放大平面图');zoom.setAttribute('aria-expanded',String(expanded));
+   })}
+   const links=el('nav',undefined,undefined,'ana-jumps');projectContext.before(links);
+   for(const [id,title] of [['areas',tx('Medidas','Measures','尺寸')],['orientation',tx('Sol','Sun','日照')],['territory',tx('Parcela','Site','地块')],['exterior',tx('Exterior','Exterior','外观')]]){
+    button(title,links,()=>{const b=section.querySelector('[data-route="'+id+'"]');b?.closest('.professional-card')?.scrollIntoView({block:'start'});b?.focus({preventScroll:true})});
+   }
   }
   if(area==='studio'){
    const frame=document.createDocumentFragment();Preview.context(frame,summary,{variant:'compact',caption:tx('Tu firma se aplica a','Your signature applies to','您的签名适用于')});grid.before(frame);
@@ -495,7 +510,51 @@
     else{paper.remove();el('figcaption',r.reason,f);}}
   }
  }
- function showProperties(group){finish();if(typeof select==='function')select(null);if(!document.querySelector('aside.right').classList.contains('open'))document.querySelector('#tgPanel').click();const d=document.querySelector('[data-group="'+group+'"]');if(d){d.open=true;d.scrollIntoView({block:'nearest'});d.querySelector('summary').focus();}}
+ let origin,seen=null;
+ const back=el('div',undefined,document.querySelector('#stage'),'ana-back');back.hidden=true;
+ const token=()=>[app.entryInfo?.()?.id,app.project.id,JSON.stringify(app.project.walls)].join('|');
+ function remember(id){
+   origin={id,y:section.scrollTop,key:token()};
+ }
+ document.querySelector('#viewSeg')?.addEventListener('click',()=>{back.classList.remove('ana-facade');back.children[1]?.remove()});
+ section.addEventListener('click',ev=>{
+   const b=ev.target.closest('[data-route]');
+   if(area==='analyze'&&b)remember(b.dataset.route);
+ },true);
+ function offerReturn(){
+   back.replaceChildren();back.hidden=true;back.classList.remove('ana-facade');
+   if(!origin||origin.key!==token())return;
+   const source=origin;
+   button(tx('← Analizar','← Analyze','← 分析'),back,()=>{
+     if(document.querySelector('#traceHidePanel')?.offsetWidth)document.querySelector('#traceHidePanel').click();
+     open('analyze');
+     requestAnimationFrame(()=>{section.scrollTop=source.y;section.querySelector('[data-route="'+source.id+'"]')?.focus({preventScroll:true})});
+   });
+   back.hidden=false;
+ }
+ async function facade(parapet=false){
+   const key=token();finish();if(typeof select==='function')select(null);
+   if(app.viewMode!=='3d')await setView('3d');
+   if(key!==token()||area!=='design')return;
+   const b=sources(),roof=b?FloorPlanRoof.deriveBuilding(b.building,FloorPlanExterior,FloorPlanBuilding):FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);
+   if(roof.status==='available'&&document.querySelector('#roofToggle')?.getAttribute('aria-pressed')==='false')document.querySelector('#roofToggle').click();
+   let side=0;back.classList.add('ana-facade');
+   const look=()=>window.View3D.inspectFacade(side);
+   await look();
+   if(key!==token()||area!=='design')return;
+   seen=key;
+   if(parapet){
+     showProperties('roof-parapet');
+     if(roof.status!=='available'){
+       const panel=document.querySelector('[data-group="roof-parapet"]');
+       if(panel&&!panel.querySelector('.ana-note'))panel.querySelector('summary').after(el('p',tx('Sin cubierta calculable. La sección de altura es orientativa y el peto no se verá en 3D.','Roof unavailable. Height diagram only, no 3D parapet.','无法计算屋顶，仅显示示意高度。'),null,'ana-note'));
+     }
+   }
+   const rotate=button('',back,()=>{side=(side+1)%4;update();look()});
+   function update(){rotate.textContent=tx('Fachada ','Facade ','立面 ')+(side+1)+'/4 ↻'}
+   update();
+ }
+ function showProperties(group){finish();if(typeof select==='function')select(null);drawer('panel',true);const d=document.querySelector('[data-group="'+group+'"]');if(d){d.open=true;d.scrollIntoView({block:'nearest'});d.querySelector('summary').focus();}}
  async function view3d(exterior=false){finish();if(app.viewMode!=='3d')await setView('3d');if(exterior&&document.querySelector('#roofToggle').getAttribute('aria-pressed')!=='true')document.querySelector('#roofToggle').click();}
  function reviewCounts(){try{const s=JSON.parse(app.storage.getItem('rubik-review-v1')||'{}')[app.project.id];return {pending:(s?.received||[]).reduce((n,r)=>n+r.doc.notes.filter(x=>r.decisions[x.id]==='pending').length,0),written:s?.draft?.notes?.length||0};}catch{return {pending:0,written:0,error:true};}}
  function reviewState(){const {pending,written,error}=reviewCounts();if(error)return tx('Estado de observaciones no disponible','Observation status unavailable','意见状态不可用');return pending?tx(`${pending} observaciones pendientes`,`${pending} pending observations`,`${pending} 条待处理意见`):written?tx(`${written} observaciones redactadas`,`${written} written observations`,`${written} 条已写意见`):tx('Sin observaciones pendientes','No pending observations','暂无待处理意见');}
@@ -520,18 +579,31 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
  if(area==='analyze'){
   const c=card(grid,tx('Medidas y superficies','Measurements and areas','尺寸与面积'),areaText(m));detail(c,app.project.scale.confidence==='real'?tx('Escala confirmada en el modelo','Scale confirmed in the model','模型比例已确认'):tx('Escala sin calibración confirmada','Scale has no confirmed calibration','比例未经确认校准'));route(c,tx('Revisar superficies','Review areas','检查面积'),'areas',()=>FloorPlanSurfaceSheet.open());route(c,tx('Estancias y pavimentos','Rooms and flooring','房间与地面'),'floors',()=>showProperties('areas'));route(c,tx('Abrir herramientas de calibración','Open calibration tools','打开校准工具'),'calibration',()=>{finish();if(app.viewMode==='3d')setView('2d').then(()=>document.querySelector('#traceBtn').click());else document.querySelector('#traceBtn').click();});
   if(window.FloorPlanPdfMeasurementUI)route(c,tx('Medir sobre plano PDF','Measure on PDF plan','测量 PDF 图纸'),'pdf-measurement',()=>window.FloorPlanPdfMeasurementUI.open());
-  const o=card(grid,tx('Orientación y sol','Orientation and sun','朝向与日照'),s.northOffsetDeg===undefined?tx('Norte sin configurar','North not configured','未配置北向'):tx(`Norte ${s.northOffsetDeg}°`,`North ${s.northOffsetDeg}°`,`北向 ${s.northOffsetDeg}°`));detail(o,s.location?tx('Ubicación y zona horaria definidas','Location and timezone set','位置与时区已配置'):tx('Ubicación sin configurar','Location not configured','未配置位置'));route(o,tx('Configurar orientación','Configure orientation','配置朝向'),'orientation',()=>FloorPlanSolarUI.open());route(o,tx('Ver estudio solar','View sun study','查看日照研究'),'sun',()=>FloorPlanSolarUI.open());
-  if(window.RubikSiteVisit)route(c,tx('Revisar visita de obra','Review site visit','查看现场勘查'),'site-visit',()=>window.RubikSiteVisit.open('review'));
+  const rooms=el('details',undefined,c,'ana-rooms');el('summary',tx('Localizar estancia','Locate room','定位房间'),rooms);
+  for(const r of app.project.rooms)button(window.FloorPlanDisplayName(r.name,r.family),rooms,()=>{remember('floors');FloorPlanPlanAnalysisUI.locateRoom(r.id)});
+  const o=card(grid,tx('Orientación y sol','Orientation and sun','朝向与日照'),s.northOffsetDeg===undefined?tx('Norte sin configurar','North not configured','未配置北向'):tx(`Norte ${s.northOffsetDeg}°`,`North ${s.northOffsetDeg}°`,`北向 ${s.northOffsetDeg}°`));detail(o,s.location?tx('Ubicación y zona horaria definidas','Location and timezone set','位置与时区已配置'):tx('Ubicación sin configurar','Location not configured','未配置位置'));route(o,tx('Configurar orientación','Configure orientation','配置朝向'),'orientation',()=>FloorPlanSolarUI.open());route(o,tx('Ver estudio solar','View sun study','查看日照研究'),'sun',()=>FloorPlanSolarUI.study());
+  if(window.RubikSiteVisit){const visit=route(c,tx('Revisar visita de obra','Review site visit','查看现场勘查'),'site-visit',()=>window.RubikSiteVisit.open('review'));
+   const state=el('p',undefined,c,'ana-note');
+   window.RubikSiteVisit.summary().then(v=>{if(v&&visit.isConnected)state.textContent=(v.notes||v.items?tx('Continuar visita','Resume visit','继续访问'):tx('Iniciar visita','Start visit','开始访问'))+' · '+v.notes+tx(' notas · ',' notes · ',' 条笔记 · ')+v.items+tx(' fichas',' records',' 项')}).catch(()=>{state.textContent=tx('Revisa el almacenamiento local','Check local storage','检查本地存储')});
+  }
   if(window.FloorPlanPlanAnalysisUI){
    route(c,tx('Comprobar el plano','Check the plan','检查平面图'),'plan-check',()=>FloorPlanPlanAnalysisUI.open('plan'));
    route(o,tx('Sol directo por estancia','Direct sun by room','各房间直射阳光'),'room-sun',()=>FloorPlanPlanAnalysisUI.open('sun'));
   }
-  const e=card(grid,tx('Emplazamiento','Site context','场地环境'),s.parcel?tx('Parcela disponible','Parcel available','地块可用'):tx('Parcela sin configurar','Parcel not configured','未配置地块'));detail(e,s.buildingPlacement?tx('Edificio colocado','Building placed','建筑已定位'):tx('Edificio sin colocar','Building not placed','建筑未定位'));for(const[k,label]of [['orthophoto',tx('Ortofoto','Orthophoto','正射影像')],['terrain',tx('Terreno','Terrain','地形')]])detail(e,label+': '+(FloorPlanTerritorySession.get(k)?tx('cargada en esta sesión','loaded in this session','本次会话已加载'):s[k]?tx('fuente guardada; sin cargar en esta sesión','source saved; not loaded this session','已保存来源，本次会话未加载'):tx('sin configurar','not configured','未配置')));route(e,tx('Configurar emplazamiento','Configure site','配置场地'),'territory',()=>FloorPlanTerritoryUI.open());
-  const exterior=FloorPlanExterior.derive(app.project),x=card(grid,tx('Exterior','Exterior','外部'),window.RubikExteriorReview?.done(app.project)?tx('Revisión completada','Review completed','已完成检查'):tx('Revisión pendiente','Review pending','待检查'));const building=sources(),roof=building?FloorPlanRoof.deriveBuilding(building.building,FloorPlanExterior,FloorPlanBuilding):FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);detail(x,roof.status==='available'?tx('Cubierta: disponible','Roof: available','屋顶：可用'):tx('Cubierta: no disponible con la geometría actual','Roof: unavailable with current geometry','屋顶：当前几何无法证明'));detail(x,tx('Revisa las fachadas, la cubierta y los elementos exteriores definidos en el proyecto. La vista sólo muestra lo que permite el plano.','Facades, roof, parapets and declared volumes depend on demonstrable geometry.','立面、屋顶、女儿墙与声明体量取决于可证明的几何。'));route(x,tx('Revisar exterior 3D','Review 3D exterior','检查三维外部'),'exterior',()=>view3d(true));route(x,tx('Revisar petos y propiedades','Review parapets and properties','检查女儿墙与属性'),'parapets',()=>showProperties('roof-parapet'));
+  const e=card(grid,tx('Emplazamiento','Site context','场地环境'),s.parcel?tx('Parcela disponible','Parcel available','地块可用'):tx('Parcela sin configurar','Parcel not configured','未配置地块'));detail(e,s.buildingPlacement?tx('Edificio colocado','Building placed','建筑已定位'):tx('Edificio sin colocar','Building not placed','建筑未定位'));for(const[k,label]of [['orthophoto',tx('Ortofoto','Orthophoto','正射影像')],['terrain',tx('Terreno','Terrain','地形')]])detail(e,label+': '+(FloorPlanTerritorySession.get(k)?tx('cargada en esta sesión','loaded in this session','本次会话已加载'):s[k]?tx('fuente guardada; sin cargar en esta sesión','source saved; not loaded this session','已保存来源，本次会话未加载'):tx('sin configurar','not configured','未配置')));const steps=el('ol',undefined,e,'ana-steps');
+  for(const [text,ready] of [[tx('Parcela','Parcel','地块'),s.parcel],[tx('Edificio','Building','建筑'),s.buildingPlacement],[tx('Ortofoto','Orthophoto','正射影像'),FloorPlanTerritorySession.get('orthophoto')],[tx('Terreno','Terrain','地形'),FloorPlanTerritorySession.get('terrain')]])el('li',(ready?'✓ ':'○ ')+text,steps);
+  route(e,tx('Configurar emplazamiento','Configure site','配置场地'),'territory',()=>FloorPlanTerritoryUI.open());
+  const exterior=FloorPlanExterior.derive(app.project),x=card(grid,tx('Exterior','Exterior','外部'),window.RubikExteriorReview?.done(app.project)?tx('Revisión completada','Review completed','已完成检查'):tx('Revisión pendiente','Review pending','待检查'));const building=sources(),roof=building?FloorPlanRoof.deriveBuilding(building.building,FloorPlanExterior,FloorPlanBuilding):FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);detail(x,roof.status==='available'?tx('Cubierta: disponible','Roof: available','屋顶：可用'):tx('Cubierta: no disponible con la geometría actual','Roof: unavailable with current geometry','屋顶：当前几何无法证明'));detail(x,tx('Revisa las fachadas, la cubierta y los elementos exteriores definidos en el proyecto. La vista sólo muestra lo que permite el plano.','Facades, roof, parapets and declared volumes depend on demonstrable geometry.','立面、屋顶、女儿墙与声明体量取决于可证明的几何。'));route(x,tx('Revisar exterior 3D','Review 3D exterior','检查三维外部'),'exterior',()=>facade());route(x,tx('Revisar petos y propiedades','Review parapets and properties','检查女儿墙与属性'),'parapets',()=>facade(true));
   // §5.3 · «Fachadas detectadas» (automático) ≠ «Revisión completada» (la persona la marca): solo la revisión cuenta como hecha.
   {const nF=exterior.walls.filter(w=>w.status==='facade').length,R=window.RubikExteriorReview;detail(x,tx(`Fachadas detectadas automáticamente: ${nF} muros (no cuenta como revisión)`,`Facades detected automatically: ${nF} walls (not a review)`,`自动识别立面：${nF} 面墙（不算检查）`));
-   detail(x,tx('Queda por revisar: fachadas, cubierta y elementos exteriores en 3D.','Still to review: facades, roof and exterior elements in 3D.','待检查：3D 中的立面、屋顶与外部元素。'));
-   if(R)route(x,R.done(app.project)?tx('Desmarcar revisión','Unmark review','取消检查标记'):tx('Marcar revisión completada','Mark review completed','标记检查完成'),'exterior-review',()=>{R.set(app.project,!R.done(app.project));render(false);});}
+   if(!R?.done(app.project))detail(x,tx('Queda por revisar: fachadas, cubierta y elementos exteriores en 3D.','Still to review: facades, roof and exterior elements in 3D.','待检查：3D 中的立面、屋顶与外部元素。'));
+   const reviewKey=R?.key(app.project)+'-source';
+   let source='';try{if(R?.done(app.project))source=localStorage.getItem(reviewKey)||''}catch{}
+   el('p',source|| (seen===token()?tx('Vista de fachada abierta · confirma tu revisión','Facade opened · confirm your review','已打开立面，请确认'):tx('Declaración manual · sin visita 3D en esta sesión','Manual declaration · no 3D visit this session','手动声明 · 本次未查看三维')),x,'ana-note');
+   if(roof.status!=='available')el('p',tx('Sin cubierta calculable. Revisa el contorno y los muros de fachada en las cuatro vistas laterales.','Roof unavailable. Review the outline and walls in the four side views.','无法计算屋顶。请检查四个方向的外墙。'),x,'ana-note');
+   if(R)route(x,R.done(app.project)?tx('Desmarcar revisión','Unmark review','取消检查标记'):tx('Marcar revisión completada','Mark review completed','标记检查完成'),'exterior-review',()=>{const on=!R.done(app.project);R.set(app.project,on);
+     try{if(on)localStorage.setItem(reviewKey,(seen===token()?tx('Con vista 3D','3D opened','已查看三维'):tx('Declaración manual','Manual declaration','手动声明'))+' · '+new Date().toLocaleDateString());else localStorage.removeItem(reviewKey)}catch{}
+     render(false);});}
  }else if(area==='budget')budget(grid);
  else if(area==='deliver'){
   window.RubikPeliculaEfectos?.mountDeliveryCard(grid,launch);
@@ -610,7 +682,7 @@ const sumB=window.FloorPlanBudgetUI?.summary(),tot=sumB?.totals;const c=card(par
    detail(views,V.source==='presentation'?tx('Estancias: las que elegiste para la presentación.','Rooms: the ones you chose for the presentation.','房间：您为展示选择的房间。'):tx('Estancias: las principales del cómputo. Puedes elegirlas en «Preparar presentación».','Rooms: the main ones in the total. You can choose them in «Prepare presentation».','房间：计入面积的主要房间，可在“准备展示”中选择。'));
    viewsAction(views);}
   const c=card(grid,tx('Plano 2D','2D plan','二维平面'),tx('PNG del plano existente','PNG of the existing plan','现有平面图 PNG'));route(c,tx('Generar PNG 2D','Generate 2D PNG','生成二维 PNG'),'image-2d',async()=>{finish();if(app.viewMode!=='2d')await setView('2d');document.querySelector('#exportPng').click();},true);const d=card(grid,tx('Vista 3D y exterior','3D view and exterior','三维视图与外部'),tx('La captura conserva la política de licencia y atribución existente.','Capture keeps the existing license and attribution policy.','截图保留现有许可与署名政策。'));route(d,tx('Preparar vista 3D','Prepare 3D view','准备三维视图'),'image-3d',()=>view3d());route(d,tx('Preparar exterior','Prepare exterior','准备外部'),'image-exterior',()=>view3d(true));detail(d,tx('En la vista 3D, usa Archivo → Captura 3D para elegir tamaño y descargar.','In 3D, use File → 3D capture to choose size and download.','在三维视图中使用文件 → 三维截图选择尺寸并下载。'));if(focus)title.focus();else section.querySelector('[data-route="prepare-views"]')?.focus();}
- function open(key){if(key==='design'){close();return;}if(!titles()[key])return;if(section.hidden||nav.contains(document.activeElement)||document.activeElement?.id?.startsWith('workArea-'))returnTo=document.activeElement;if(area==='deliver'&&key!==area)section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));leaveContext();area=key;section.hidden=false;document.body.classList.add('professional-area');setInert(true);section.scrollTop=0;for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k===key?'page':'false');render();}
+ function open(key){back.hidden=true;origin=null;if(key==='design'){close();return;}if(!titles()[key])return;if(section.hidden||nav.contains(document.activeElement)||document.activeElement?.id?.startsWith('workArea-'))returnTo=document.activeElement;if(area==='deliver'&&key!==area)section.dispatchEvent(new Event('rubik:leave-deliver',{bubbles:true}));leaveContext();area=key;section.hidden=false;document.body.classList.add('professional-area');setInert(true);section.scrollTop=0;for(const[k,b]of Object.entries(buttons))b.setAttribute('aria-current',k===key?'page':'false');render();}
  section.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!document.body.classList.contains('evolution-open')){e.preventDefault();close();}});
  let suspendedForPresentation=false;
  new MutationObserver(()=>{const presenting=document.body.classList.contains('presenting');if(presenting&&!section.hidden&&!suspendedForPresentation){suspendedForPresentation=true;setInert(false);section.inert=true;}else if(!presenting&&suspendedForPresentation){suspendedForPresentation=false;section.inert=false;if(!section.hidden){setInert(true);render();}}}).observe(document.body,{attributes:true,attributeFilter:['class']});

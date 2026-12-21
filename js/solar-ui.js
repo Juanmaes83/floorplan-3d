@@ -76,7 +76,13 @@
   barNote.textContent=t('Orientativo: no es un estudio de soleamiento, certificación ni verificación normativa.','Indicative: not a sunlight study, certification or regulatory verification.','日照示意，不构成日照研究、认证或法规验证。');
   saveButton.textContent=t('Guardar configuración','Save settings','保存设置');activate.textContent=t('Guardar y ver solar 3D','Save and view solar 3D','保存并查看日照 3D');presentation.textContent=leave.textContent=t('Iluminación de presentación','Presentation lighting','展示照明');edit.textContent=t('Ajustar','Adjust','调整');update();
  }
- function open(){returnFocus=document.activeElement;const data=site()||{};north.value=data.northOffsetDeg??'';lat.value=data.location?.latitude??'';lon.value=data.location?.longitude??'';zone.value=data.location?.timeZone??'';error.textContent='';relang();dialog.showModal();north.focus();}
+ let resume=null;
+ const guide=el('p','',body,'ana-note');body.prepend(guide);
+ dialog.addEventListener('close',()=>{resume=null});
+ function open(options){resume=options?.resume||null;returnFocus=document.activeElement;const data=site()||{};north.value=data.northOffsetDeg??'';lat.value=data.location?.latitude??'';lon.value=data.location?.longitude??'';zone.value=data.location?.timeZone??'';error.textContent='';relang();
+ guide.textContent=t('1. Norte del plano · 2. Latitud y longitud · 3. Zona horaria · 4. Fecha y hora','1. North · 2. Coordinates · 3. Time zone · 4. Date and time','1. 朝向 · 2. 坐标 · 3. 时区 · 4. 日期和时间');
+ if(resume)saveButton.textContent=t('Guardar y continuar','Save and continue','保存并继续');
+ dialog.showModal();[north,lat,lon,zone].find(v=>!v.value)?.focus();}
  async function store(){
   if([north,lat,lon].some(input=>input.validity.badInput))throw Error(t('Introduce números válidos.','Enter valid numbers.','请输入有效数值。'));
   const value=structuredClone(site()||{}),n=north.value.trim();
@@ -92,8 +98,9 @@
   localDate=date.value;localTime=time.value;error.textContent='';update();
  }
  function restore(){mode='presentation';window.View3D?.setSolar(null);update();}
- async function start(){try{const preview=draftCalculation();if(preview.status!=='available-orientative')throw Error(reason(preview.reason));await store();const p=calculation();await app.enterPresentation3D();mode='solar';window.View3D.setSolar(p);update();dialog.close();}catch(e){error.textContent=e.message;}}
- form.onsubmit=async e=>{e.preventDefault();try{await store();error.textContent=t('Configuración guardada.','Settings saved.','设置已保存。');}catch(e){error.textContent=e.message;}};
+ async function start(){try{const preview=draftCalculation();if(preview.status!=='available-orientative')throw Error(reason(preview.reason));await store();const p=calculation();if(window.FloorPlanProfessionalUI?.area==='analyze')window.FloorPlanProfessionalUI.close();await app.enterPresentation3D();mode='solar';window.View3D.setSolar(p);update();dialog.close();}catch(e){error.textContent=e.message;}}
+ form.onsubmit=async e=>{e.preventDefault();try{if(resume&&draftCalculation().status!=='available-orientative')throw Error(reason(draftCalculation().reason));
+ await store();window.FloorPlanProfessionalUI?.refreshAnalyze();if(resume){const fn=resume;resume=null;dialog.close();requestAnimationFrame(fn);return}error.textContent=t('Configuración guardada.','Settings saved.','设置已保存。');}catch(e){error.textContent=e.message;}};
  activate.onclick=start;presentation.onclick=leave.onclick=restore;
  entry.onclick=()=>{entry.closest('details')?.removeAttribute('open');open();};compass.onclick=editor3d.onclick=edit.onclick=open;
  close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
@@ -101,6 +108,10 @@
  north.oninput=lat.oninput=lon.oninput=zone.oninput=update;
  document.addEventListener('rubik:languagechange',()=>queueMicrotask(relang));
  // FT3D-4 reads a runtime snapshot (result, local date and time) once when a presentation starts; read-only, nothing saved.
- window.FloorPlanSolarUI={open,sync,restore,get mode(){return mode;},get result(){return calculation();},get localDate(){return localDate;},get localTime(){return localTime;}};
+ async function study(){
+  if(calculation().status!=='available-orientative'){open({resume:study});return}
+  if(window.FloorPlanProfessionalUI?.area==='analyze')window.FloorPlanProfessionalUI.close();await app.enterPresentation3D();mode='solar';window.View3D.setSolar(calculation());update();
+ }
+ window.FloorPlanSolarUI={open,study,sync,restore,get mode(){return mode;},get result(){return calculation();},get localDate(){return localDate;},get localTime(){return localTime;}};
  relang();
 })();

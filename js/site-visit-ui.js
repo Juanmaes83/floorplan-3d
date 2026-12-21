@@ -650,5 +650,8 @@
     if(existing)existing.dispatchEvent(new CustomEvent('rubik-products',{detail:roomId}));
     else return open('products',roomId,returnToBoard,view);
   }
-  window.RubikSiteVisit={open,label,whenRecorded,products};
+  window.RubikSiteVisit={open,label,async summary(){
+    const k=identity(),record=await store.read(k);
+    if(k===identity())return {notes:record.notes?.length||0,items:record.items?.length||0};
+  },whenRecorded,products};
 })();
