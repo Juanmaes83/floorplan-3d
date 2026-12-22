@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Escritura protegida (laboratorio PSC-41)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.small{min-height:44px;padding:6px 10px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.seg .btn{border:none;border-radius:0}
+.summary{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;margin:0 16px 14px;border:1px solid var(--line);background:#fff}
+.summary .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--accent)}
+.summary.ok .ic{background:var(--ok)}.summary.bad .ic{background:var(--bad)}.summary strong{font-size:16px}.summary p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:14px 0 6px}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:18px;height:0;border-top:4px solid;vertical-align:middle;margin-right:6px}
+ol.ops{margin:0;padding-left:0;list-style:none;counter-reset:op}ol.ops li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:start;padding:7px 0;border-top:1px solid #eee7db}
+ol.ops li .n{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}ol.ops li .t{overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.ok{background:#e8f4ec;color:var(--ok)}.chip.bad{background:#fbe9e6;color:var(--bad)}.chip.info{background:#eef1f5;color:var(--muted)}.chip.warn{background:#fdf3e0;color:var(--warn)}
+.refusal{border:1px solid #f0c9c3;background:#fff6f4;border-radius:10px;padding:10px;margin-top:10px}.refusal p{margin:6px 0 0}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px;border-top:1px solid #eee7db;vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:650}td{overflow-wrap:break-word}
+
+.cases{list-style:none;margin:0;padding:0;display:grid;gap:6px}.cases button{width:100%;text-align:left;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;align-items:center}
+.cases button[aria-pressed=true] .k{color:#fff;background:rgba(255,255,255,.18)}
+code.k{white-space:nowrap;font-size:12.5px;background:#eef1f5;border-radius:6px;padding:1px 6px;color:var(--ink)}
+ol.guards{list-style:none;margin:0;padding:0}ol.guards li{display:grid;gap:4px;padding:8px 0;border-top:1px solid #eee7db}ol.guards .codes{display:flex;flex-wrap:wrap;gap:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row input{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;min-width:0;flex:1 1 180px}
+.muted{color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Escritura protegida · laboratorio PSC-41</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto</span>
+</header>
+<section class="bar" aria-label="Lote del asistente">
+  <div class="seg" role="group" aria-label="Lote">
+    <button class="btn" data-lote="reforma" aria-pressed="true">Reforma propuesta</button>
+    <button class="btn" data-lote="conNotas" aria-pressed="false">Con notas</button>
+    <button class="btn" data-lote="rechazos" aria-pressed="false">Rechazos</button>
+  </div>
+  <button class="btn" id="reset">Empezar de nuevo</button>
+</section>
+<div class="summary" id="summary" role="status" aria-live="polite"></div>
+<main class="layout">
+  <section class="card"><h2>Plano: lo que haría el lote</h2><svg class="plan" id="plan" role="img" aria-label="Plano con la vista previa del lote"></svg>
+    <div class="legend"><span><i style="border-color:#1d6b3c"></i>Nuevo</span><span><i style="border-color:#c47f00"></i>Cambia</span><span><i style="border-color:#a8261b;border-top-style:dashed"></i>Se quita</span><span><i style="border-color:#a8261b"></i>Rechazado</span><span><i style="border-color:#9aa3ad;border-top-style:dotted"></i>Antes</span></div>
+  </section>
+  <section class="card" id="batch"></section>
+  <section class="card" id="changes"></section>
+  <section class="card" id="checkpoints"></section>
+  <section class="card" id="cases" hidden></section>
+  <section class="card" id="guards"></section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/tracing-core.js"></script>
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/budget-core.js"></script>
+<script src="../../../js/layout-review.js"></script>
+<script src="../../../js/assistant-contracts.js"></script>
+<script src="../../../js/assistant-domain-tools-core.js"></script>
+<script src="../../../js/proposal-core.js"></script>
+<script src="../../../js/opening-edit.js"></script>
+<script src="src/guarded-write-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+'use strict';
+(function () {
+  const L = window.RubikGuardedWriteLab, F = window.RubikPsc41Fixtures, $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const clone = x => JSON.parse(JSON.stringify(x));
+  const OPN = {create: 'Crear', update: 'Cambiar', delete: 'Quitar'};
+  const S = window.__psc41 = {lote: 'reforma', project: clone(F.vivienda), base: clone(F.vivienda), proposal: null, preview: null, applied: null, undo: null,
+    session: L.emptySession(), caseIndex: 0, log: [], message: null};
+
+  // ---------- plano ----------
+  const COLOR = {created: '#1d6b3c', updated: '#c47f00', deleted: '#a8261b', refused: '#a8261b'};
+  function wallSeg(w) { const dx = w.end.x - w.start.x, dy = w.end.y - w.start.y, L2 = Math.hypot(dx, dy) || 1; return {u: {x: dx / L2, y: dy / L2}, L: L2}; }
+  function drawWall(w, state) {
+    const c = state ? COLOR[state] : w.status === 'demolished' ? '#b9b2a6' : '#2a2e35';
+    const dash = state === 'deleted' ? ' stroke-dasharray="180 120"' : w.status === 'demolished' ? ' stroke-dasharray="120 80"' : '';
+    return `<line data-id="${esc(w.id)}"${state ? ` data-state="${state}"` : ''} x1="${w.start.x}" y1="${w.start.y}" x2="${w.end.x}" y2="${w.end.y}" stroke="${c}" stroke-width="${Math.max(w.thicknessMm, 80)}"${dash} stroke-linecap="square" opacity="${state === 'deleted' ? .8 : 1}"/>`;
+  }
+  function drawOpening(p, o, state) {
+    const w = p.walls.find(x => x.id === o.wallId); if (!w) return '';
+    const {u} = wallSeg(w), a = {x: w.start.x + u.x * o.offsetMm, y: w.start.y + u.y * o.offsetMm}, b = {x: a.x + u.x * o.widthMm, y: a.y + u.y * o.widthMm};
+    const c = state ? COLOR[state] : o.kind === 'window' ? '#5b8fc0' : '#ffffff', t = Math.max(w.thicknessMm, 80);
+    let s = `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fff" stroke-width="${t + 20}"/>`;
+    s += `<line data-id="${esc(o.id)}"${state ? ` data-state="${state}"` : ''} x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="${state ? t + 40 : o.kind === 'window' ? 60 : 30}"${state === 'deleted' ? ' stroke-dasharray="160 100"' : ''}${!state && o.kind !== 'window' ? ' stroke-opacity="0"' : ''}/>`;
+    if (o.kind === 'door' && o.swing) {
+      const hinge = o.swing.hinge === 'start' ? a : b, other = o.swing.hinge === 'start' ? b : a, n = o.swing.side === 'right' ? {x: -u.y, y: u.x} : {x: u.y, y: -u.x};
+      const tip = {x: hinge.x + n.x * o.widthMm, y: hinge.y + n.y * o.widthMm};
+      const sweep = ((other.x - hinge.x) * n.y - (other.y - hinge.y) * n.x) > 0 ? 0 : 1;
+      s += `<path d="M${hinge.x} ${hinge.y} L${tip.x} ${tip.y} A${o.widthMm} ${o.widthMm} 0 0 ${sweep} ${other.x} ${other.y}" fill="none" stroke="${state ? COLOR[state] : '#6b7280'}" stroke-width="25"/>`;
+    }
+    return s;
+  }
+  function drawObject(o, state, ghost) {
+    const w = o.size.widthMm, d = o.size.depthMm, c = ghost ? '#9aa3ad' : state ? COLOR[state] : '#8a7f70';
+    return `<rect${ghost ? '' : ` data-id="${esc(o.id)}"${state ? ` data-state="${state}"` : ''}`} x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="60" transform="translate(${o.position.x} ${o.position.y}) rotate(${o.rotationDeg || 0})" fill="${ghost ? 'none' : state ? c + '22' : '#efe9df'}" stroke="${c}" stroke-width="${ghost ? 30 : state ? 60 : 25}"${ghost ? ' stroke-dasharray="60 60"' : ''}/>`;
+  }
+  function drawPlan() {
+    const pv = S.preview, show = pv && pv.ok ? pv.next : S.project, before = S.project;
+    const st = id => !pv ? null : pv.ok ? (pv.affected.created.includes(id) ? 'created' : pv.affected.updated.includes(id) ? 'updated' : null) : (pv.refusal.id === id && !before.objects.some(o => o.id === id) ? 'refused' : null);   // un mueble rechazado se ve donde lo pedía
+    let s = '', labels = '';
+    for (const r of show.rooms) { const c = r.polygon.reduce((a, q) => ({x: a.x + q.x / r.polygon.length, y: a.y + q.y / r.polygon.length}), {x: 0, y: 0});
+      // El rótulo, arriba del todo y con halo: ningún mueble lo tapa. Va en la parte alta de la estancia.
+      const top = Math.min(...r.polygon.map(q => q.y));
+      s += `<polygon points="${r.polygon.map(q => `${q.x},${q.y}`).join(' ')}" fill="#f7f3ec"/>`;
+      labels += `<text x="${c.x}" y="${top + 520}" font-size="380" text-anchor="middle" fill="#3f4650" font-weight="650" paint-order="stroke" stroke="#ffffff" stroke-width="110" stroke-linejoin="round">${esc(L.roomName(r))}</text>`; }
+    if (pv && pv.ok) for (const o of before.objects) { const n = show.objects.find(x => x.id === o.id); if (n && JSON.stringify(n.position) !== JSON.stringify(o.position)) s += drawObject(o, null, true); }
+    for (const o of show.objects) s += drawObject(o, st(o.id));
+    for (const w of show.walls) s += drawWall(w, st(w.id));
+    for (const o of show.openings) s += drawOpening(show, o, st(o.id));
+    if (pv && pv.ok) {
+      for (const id of pv.affected.deleted) { const w = before.walls.find(x => x.id === id); if (w) s += drawWall(w, 'deleted'); const o = before.openings.find(x => x.id === id); if (o) s += drawOpening(before, o, 'deleted'); }
+      for (const op of pv.applied) if (op.op === 'update' && op.collection === 'openings') { const o = before.openings.find(x => x.id === op.id); const w = before.walls.find(x => x.id === o.wallId); const {u} = wallSeg(w); const a = {x: w.start.x + u.x * o.offsetMm, y: w.start.y + u.y * o.offsetMm}; s += `<line x1="${a.x}" y1="${a.y}" x2="${a.x + u.x * o.widthMm}" y2="${a.y + u.y * o.widthMm}" stroke="#9aa3ad" stroke-width="40" stroke-dasharray="50 50" transform="translate(${-u.y * 260} ${u.x * 260})"/>`; }
+    }
+    if (pv && !pv.ok) { // lo que pedía la operación rechazada, si se puede dibujar
+      const op = S.currentOps[pv.refusal.opIndex];
+      if (op && op.op === 'create' && op.collection === 'openings' && !show.openings.some(o => o.id === op.item.id)) s += drawOpening(show, op.item, 'refused');
+      if (op && op.op === 'update' && op.collection === 'objects' && op.data.position) { const o = show.objects.find(x => x.id === op.id); if (o) s += drawObject({...o, position: op.data.position}, 'refused'); }
+    }
+    $('#plan').setAttribute('viewBox', '-600 -600 11200 9200'); $('#plan').innerHTML = s + labels;
+  }
+
+  // ---------- lote ----------
+  const opTarget = (p, op) => { const c = op.collection; const it = op.op === 'create' ? op.item : (p[c] || []).find(x => x.id === op.id); return it ? L.label(p, c, it) : 'un elemento que no existe'; };
+  function currentLote() { if (S.lote !== 'rechazos') return F.lotes[S.lote]; return F.lotes.rechazos[S.caseIndex]; }
+  function review() {
+    const lote = currentLote(); S.currentOps = lote.ops;
+    S.preview = L.preview(S.project, lote.ops, {actor: 'agent'});
+    S.proposal = L.propose(S.project, lote.ops, {actor: 'agent', title: lote.title});
+    S.confirmed = null; S.applied = null; S.message = null;
+  }
+  function renderBatch() {
+    const lote = currentLote(), pv = S.preview, dropped = new Set(pv.ok ? pv.notes.filter(n => /no cambia nada/.test(n.text)).map(n => n.opIndex) : []);
+    const status = i => !pv.ok ? (pv.refusal.opIndex === i ? '<span class="chip bad">Rechazada</span>' : pv.refusal.opIndex == null ? '<span class="chip bad">Lote rechazado</span>' : '<span class="chip info">No se escribe</span>') : dropped.has(i) ? '<span class="chip warn">Se omite</span>' : '<span class="chip ok">Entra</span>';
+    const ops = lote.ops.length > 12 ? lote.ops.slice(0, 3) : lote.ops;
+    let h = `<h2>Lote del asistente</h2><p class="muted" style="margin:0 0 6px">«${esc(lote.title)}» · ${lote.ops.length} ${lote.ops.length === 1 ? 'operación' : 'operaciones'} · se revisa entero antes de escribir nada.</p><ol class="ops">`;
+    ops.forEach((op, i) => { h += `<li data-op="${i}"><span class="n">${i + 1}</span><span class="t">${esc(OPN[op.op] || 'Operación desconocida')}: ${esc(OPN[op.op] ? opTarget(S.project, op) : (op.op || '—'))}</span>${status(i)}</li>`; });
+    if (ops.length < lote.ops.length) h += `<li><span class="n">…</span><span class="t">y ${lote.ops.length - ops.length} operaciones más</span><span></span></li>`;
+    h += '</ol>';
+    if (!pv.ok) { const g = L.listGuards().find(x => x.name === pv.refusal.guard);
+      h += `<div class="refusal" id="refusal" data-code="${esc(pv.refusal.code)}"><span class="chip bad">${esc(pv.refusal.code)}</span> <span class="muted">guarda «${esc(pv.refusal.guard)}»${pv.refusal.opIndex != null ? ` · operación ${pv.refusal.opIndex + 1}` : ''}</span><p><strong>${esc(pv.refusal.message)}</strong></p><p class="muted">${esc(g ? g.what : '')}</p><p class="muted">No se ha escrito nada: el lote entra entero o no entra.</p></div>`; }
+    const can = pv.ok && !S.applied;
+    h += `<div class="actions"><button class="btn primary" id="confirm" ${can && !S.confirmed ? '' : 'disabled'}>Confirmar (persona)</button><button class="btn" id="apply" ${can && S.confirmed ? '' : 'disabled'}>Aplicar</button><button class="btn" id="interfere" ${can && S.confirmed ? '' : 'disabled'}>Otro cambio antes de aplicar</button><button class="btn" id="undo" ${S.applied ? '' : 'disabled'}>Deshacer</button></div>`;
+    if (S.message) h += `<p id="message" class="muted" style="margin-top:8px">${esc(S.message)}</p>`;
+    $('#batch').innerHTML = h;
+  }
+  function renderChanges() {
+    const pv = S.preview; let h = '<h2>Vista previa</h2>';
+    if (!pv.ok) h += '<p class="muted">Sin cambios: el lote está rechazado.</p>';
+    else {
+      h += `<h3>Cambios (${pv.diff.length})</h3><ul class="plain" id="diff">${pv.diff.map(d => `<li data-kind="${d.kind}">${esc(d.text)}</li>`).join('')}</ul>`;
+      h += `<h3>Notas de las guardas (${pv.notes.length})</h3>${pv.notes.length ? `<ul class="plain" id="notes">${pv.notes.map(n => `<li>${n.opIndex != null ? `<span class="muted">Op. ${n.opIndex + 1} · </span>` : ''}${esc(n.text)}</li>`).join('')}</ul>` : '<p class="muted" id="notes">Ninguna: el lote se escribe tal como se pidió.</p>'}`;
+    }
+    h += `<h3>Huella</h3><p class="muted">Revisión de partida <code>${esc(L.revision(S.project))}</code>${pv.ok ? ` → <code>${esc(pv.nextRevision)}</code>` : ''}</p>`;
+    $('#changes').innerHTML = h;
+  }
+  function renderCheckpoints() {
+    const names = Object.keys(S.session.checkpoints);
+    let h = `<h2>Puntos de control</h2><div class="row"><label class="muted" for="cpname">Nombre</label><input id="cpname" value="antes del asistente" maxlength="60"><button class="btn small" id="cpsave">Guardar punto de control</button></div>`;
+    h += names.length ? `<table id="cplist"><thead><tr><th>Nombre</th><th>Desde entonces</th><th></th></tr></thead><tbody>${names.map(n => { const d = L.since(S.session, S.project, n); return `<tr data-cp="${esc(n)}"><td>${esc(n)}</td><td>${d.same ? 'Sin cambios' : `${d.changes.length} cambios<ul class="plain">${d.changes.map(c => `<li>${esc(c.text)}</li>`).join('')}</ul>`}</td><td><button class="btn small" data-restore="${esc(n)}" ${d.same ? 'disabled' : ''}>Volver aquí</button></td></tr>`; }).join('')}</tbody></table>` : '<p class="muted">Ninguno todavía. Van con la sesión, no con el proyecto.</p>';
+    $('#checkpoints').innerHTML = h;
+  }
+  function renderCases() {
+    const el = $('#cases'); el.hidden = S.lote !== 'rechazos'; if (el.hidden) return;
+    el.innerHTML = `<h2>Motivos de rechazo (${F.lotes.rechazos.length})</h2><ul class="cases" id="caselist">${F.lotes.rechazos.map((c, i) => `<li><button class="btn small" data-case="${i}" aria-pressed="${i === S.caseIndex}"><span>${esc(c.title)}</span><code class="k">${esc(L.preview(S.base, c.ops).refusal?.code || 'aceptado')}</code></button></li>`).join('')}</ul>`;
+  }
+  function renderGuards() {
+    $('#guards').innerHTML = `<h2>Guardas, en orden</h2><ol class="guards" id="guardlist">${L.listGuards().map(g => `<li><strong>${g.order} · ${esc(g.name)}</strong><span>${esc(g.what)}</span><span class="codes">${g.codes.map(c => `<code class="k">${esc(c)}</code>`).join('')}</span></li>`).join('')}</ol>`;
+  }
+  function renderSummary() {
+    const pv = S.preview, el = $('#summary');
+    let cls = '', ic = 'i', t, p;
+    if (S.applied) { cls = 'ok'; ic = '✓'; t = `Aplicado en un solo paso: ${S.applied.diff.length} cambios · se puede deshacer.`; p = `Revisión ${S.applied.revision}. Revalidado sobre el proyecto vigente antes de escribir.`; }
+    else if (!pv.ok) { cls = 'bad'; ic = '!'; t = `Rechazado (${pv.refusal.code})${pv.refusal.opIndex != null ? ` en la operación ${pv.refusal.opIndex + 1}` : ''}: no se escribe nada.`; p = pv.refusal.message; }
+    else { t = `Vista previa: ${pv.diff.length} ${pv.diff.length === 1 ? 'cambio' : 'cambios'}${pv.notes.length ? ` y ${pv.notes.length} ${pv.notes.length === 1 ? 'nota' : 'notas'}` : ''} · pendiente de que una persona confirme.`; p = S.confirmed ? 'Confirmado por una persona. Al aplicar se vuelve a revisar todo sobre el proyecto vigente.' : 'El asistente propone; no escribe nada hasta que una persona confirma.'; }
+    el.className = `summary ${cls}`; el.innerHTML = `<span class="ic" aria-hidden="true">${ic}</span><div><strong>${esc(t)}</strong><p>${esc(p)}</p></div>`;
+  }
+  function render() { drawPlan(); renderBatch(); renderChanges(); renderCheckpoints(); renderCases(); renderGuards(); renderSummary();
+    document.querySelectorAll('[data-lote]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lote === S.lote))); }
+
+  // ---------- acciones ----------
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.lote) { S.lote = b.dataset.lote; S.caseIndex = 0; review(); }
+    else if (b.dataset.case) { S.caseIndex = +b.dataset.case; review(); }
+    else if (b.id === 'reset') { S.project = clone(F.vivienda); S.session = L.emptySession(); review(); }
+    else if (b.id === 'confirm') { const c = L.confirm(S.proposal, {by: 'person'}); S.confirmed = c.proposal; S.message = 'Confirmado por una persona.'; }
+    else if (b.id === 'interfere') { S.project = clone(S.project); S.project.objects.find(o => o.id === 'obj_sofa').rotationDeg = 180; const r = L.apply(S.project, S.confirmed); S.message = r.ok ? 'Aplicado.' : `No se aplica (${r.error.code}): ${r.error.message}`; S.preview = L.preview(S.project, currentLote().ops, {actor: 'agent'}); S.proposal = L.propose(S.project, currentLote().ops, {actor: 'agent', title: currentLote().title}); S.confirmed = null; }
+    else if (b.id === 'apply') { const r = L.apply(S.project, S.confirmed); if (r.ok) { S.project = r.project; S.applied = r; S.undo = r.undo; S.message = null; } else S.message = `No se aplica (${r.error.code}): ${r.error.message}`; }
+    else if (b.id === 'undo') { const r = L.undo(S.project, S.undo); if (r.ok) { S.project = r.project; review(); S.message = `Deshecho: el proyecto vuelve a la revisión ${r.revision}.`; } else S.message = `No se deshace (${r.error.code}): ${r.error.message}`; }
+    else if (b.id === 'cpsave') { const r = L.checkpoint(S.session, S.project, $('#cpname').value); if (r.ok) { S.session = r.session; S.message = `Punto de control «${r.name}» guardado.`; } else S.message = r.error.message; }
+    else if (b.dataset.restore) { const rb = L.restoreBatch(S.session, S.project, b.dataset.restore); if (!rb.ok) S.message = rb.error.message; else { const pr = L.confirm(L.propose(S.project, rb.batch, {actor: 'person', title: 'Volver al punto de control'}), {by: 'person'}).proposal; const r = L.apply(S.project, pr);
+      if (r.ok && r.revision === rb.expect) { S.project = r.project; review(); S.message = `De vuelta en «${b.dataset.restore}»: ${r.diff.length} cambios, revisados por las mismas guardas.`; } else S.message = r.ok ? 'No se ha podido volver exactamente.' : `No se vuelve (${r.error.code}): ${r.error.message}`; } }
+    else return;
+    render();
+  });
+  review(); render();
+})();
+</script>
+</body>
+</html>

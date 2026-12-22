@@ -1,0 +1,773 @@
+{
+  "reforma": {
+    "title": "Ensanchar el paso a la cocina, abrir una ventana en el comedor y centrar la mesa",
+    "ops": [
+      {
+        "op": "update",
+        "collection": "openings",
+        "id": "opn_hueco-paso",
+        "data": {
+          "offsetMm": 1800,
+          "widthMm": 1600
+        }
+      },
+      {
+        "op": "create",
+        "collection": "openings",
+        "item": {
+          "id": "opn_v-comedor-sur",
+          "wallId": "wal_sur",
+          "kind": "window",
+          "offsetMm": 3000,
+          "widthMm": 1200,
+          "heightMm": 1200,
+          "sillHeightMm": 900
+        }
+      },
+      {
+        "op": "update",
+        "collection": "objects",
+        "id": "obj_mesa-comedor",
+        "data": {
+          "position": {
+            "x": 7200,
+            "y": 5900
+          }
+        }
+      }
+    ]
+  },
+  "conNotas": {
+    "title": "Quitar el armario y retocar puertas",
+    "ops": [
+      {
+        "op": "update",
+        "collection": "openings",
+        "id": "opn_p-sin-giro",
+        "data": {
+          "widthMm": 849.6,
+          "kind": "door"
+        }
+      },
+      {
+        "op": "update",
+        "collection": "openings",
+        "id": "opn_v-salon",
+        "data": {
+          "widthMm": 1500
+        }
+      },
+      {
+        "op": "update",
+        "collection": "openings",
+        "id": "opn_p-salon-cocina",
+        "data": {
+          "swing": null
+        }
+      },
+      {
+        "op": "delete",
+        "collection": "walls",
+        "id": "wal_armario",
+        "cascade": true
+      },
+      {
+        "op": "create",
+        "collection": "walls",
+        "item": {
+          "id": "wal_banco",
+          "start": {
+            "x": 5600,
+            "y": 600
+          },
+          "end": {
+            "x": 7600,
+            "y": 600
+          },
+          "thicknessMm": 100,
+          "heightMm": 900,
+          "structure": "low",
+          "status": "new"
+        }
+      }
+    ]
+  },
+  "rechazos": [
+    {
+      "title": "Crear una puerta con un id que ya existe",
+      "code": "node_exists",
+      "ops": [
+        {
+          "op": "create",
+          "collection": "openings",
+          "item": {
+            "id": "opn_acceso",
+            "wallId": "wal_norte",
+            "kind": "window",
+            "offsetMm": 4000,
+            "widthMm": 900,
+            "heightMm": 1200,
+            "sillHeightMm": 900
+          }
+        }
+      ]
+    },
+    {
+      "title": "Mover un mueble que no existe",
+      "code": "not_found",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_lampara",
+          "data": {
+            "position": {
+              "x": 100,
+              "y": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Cambiar el id de la puerta de entrada",
+      "code": "identity_change",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "openings",
+          "id": "opn_acceso",
+          "data": {
+            "id": "opn_puerta"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Pintar un tabique con un campo que no existe",
+      "code": "unknown_field",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "walls",
+          "id": "wal_eje",
+          "data": {
+            "color": "#ffffff"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dejar un tabique sin altura",
+      "code": "field_required",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "walls",
+          "id": "wal_eje",
+          "data": {
+            "heightMm": null
+          }
+        }
+      ]
+    },
+    {
+      "title": "El asistente abre una ventana y la da por revisada",
+      "code": "review_reserved",
+      "ops": [
+        {
+          "op": "create",
+          "collection": "openings",
+          "item": {
+            "id": "opn_v-cocina-2",
+            "wallId": "wal_este",
+            "kind": "window",
+            "offsetMm": 1500,
+            "widthMm": 1000,
+            "heightMm": 1200,
+            "sillHeightMm": 900,
+            "source": {
+              "method": "manual",
+              "review": "confirmed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Inclinar el tabique del armario",
+      "code": "activation_pending",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "walls",
+          "id": "wal_armario",
+          "data": {
+            "heightEndMm": 2400
+          }
+        }
+      ]
+    },
+    {
+      "title": "Quitar el tabique entre Salón y Cocina sin sus puertas",
+      "code": "has_dependents",
+      "ops": [
+        {
+          "op": "delete",
+          "collection": "walls",
+          "id": "wal_eje"
+        }
+      ]
+    },
+    {
+      "title": "Quitar la tarima, que es el suelo del Salón",
+      "code": "in_use",
+      "ops": [
+        {
+          "op": "delete",
+          "collection": "materials",
+          "id": "mat_wood"
+        }
+      ]
+    },
+    {
+      "title": "Abrir una ventana en un muro que no existe",
+      "code": "dangling_reference",
+      "ops": [
+        {
+          "op": "create",
+          "collection": "openings",
+          "item": {
+            "id": "opn_v-patio",
+            "wallId": "wal_patio",
+            "kind": "window",
+            "offsetMm": 500,
+            "widthMm": 900,
+            "heightMm": 1200,
+            "sillHeightMm": 900
+          }
+        }
+      ]
+    },
+    {
+      "title": "Abrir una puerta en el tabique que se va a demoler",
+      "code": "host_demolished",
+      "ops": [
+        {
+          "op": "create",
+          "collection": "openings",
+          "item": {
+            "id": "opn_p-nueva",
+            "wallId": "wal_tabique-viejo",
+            "kind": "door",
+            "offsetMm": 1400,
+            "widthMm": 300,
+            "heightMm": 2100,
+            "sillHeightMm": 0
+          }
+        }
+      ]
+    },
+    {
+      "title": "Llevar la ventana del Salón más allá del muro",
+      "code": "opening_outside_wall",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "openings",
+          "id": "opn_v-salon",
+          "data": {
+            "offsetMm": 9000
+          }
+        }
+      ]
+    },
+    {
+      "title": "Abrir una ventana encima de la del Salón",
+      "code": "openings_overlap",
+      "ops": [
+        {
+          "op": "create",
+          "collection": "openings",
+          "item": {
+            "id": "opn_v-salon-2",
+            "wallId": "wal_norte",
+            "kind": "window",
+            "offsetMm": 2500,
+            "widthMm": 1000,
+            "heightMm": 1200,
+            "sillHeightMm": 900
+          }
+        }
+      ]
+    },
+    {
+      "title": "Bajar el tabique del hueco de paso a 2 m",
+      "code": "wall_too_low",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "walls",
+          "id": "wal_este-medio",
+          "data": {
+            "heightMm": 2000
+          }
+        }
+      ]
+    },
+    {
+      "title": "Dar a un tabique un grosor negativo",
+      "code": "invalid_update",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "walls",
+          "id": "wal_eje",
+          "data": {
+            "thicknessMm": -50
+          }
+        }
+      ]
+    },
+    {
+      "title": "Poner la mesa de centro sobre el sofá",
+      "code": "new_conflict",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_mesa-centro",
+          "data": {
+            "position": {
+              "x": 2300,
+              "y": 2700
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "Quitar la puerta del armario y luego ensancharla",
+      "code": "deleted_in_batch",
+      "ops": [
+        {
+          "op": "delete",
+          "collection": "openings",
+          "id": "opn_p-armario"
+        },
+        {
+          "op": "update",
+          "collection": "openings",
+          "id": "opn_p-armario",
+          "data": {
+            "widthMm": 800
+          }
+        }
+      ]
+    },
+    {
+      "title": "Una reforma de tres pasos buenos y un cuarto que no vale",
+      "code": "has_dependents",
+      "atomic": true,
+      "ops": [
+        {
+          "op": "update",
+          "collection": "openings",
+          "id": "opn_hueco-paso",
+          "data": {
+            "offsetMm": 1800,
+            "widthMm": 1600
+          }
+        },
+        {
+          "op": "create",
+          "collection": "openings",
+          "item": {
+            "id": "opn_v-comedor-sur",
+            "wallId": "wal_sur",
+            "kind": "window",
+            "offsetMm": 3000,
+            "widthMm": 1200,
+            "heightMm": 1200,
+            "sillHeightMm": 900
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_mesa-comedor",
+          "data": {
+            "position": {
+              "x": 7200,
+              "y": 5900
+            }
+          }
+        },
+        {
+          "op": "delete",
+          "collection": "walls",
+          "id": "wal_eje"
+        }
+      ]
+    },
+    {
+      "title": "Una operación que no existe",
+      "code": "invalid_input",
+      "ops": [
+        {
+          "op": "move",
+          "collection": "objects",
+          "id": "obj_sofa"
+        }
+      ]
+    },
+    {
+      "title": "Un lote de 41 operaciones",
+      "code": "batch_too_large",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        },
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 90
+          }
+        }
+      ]
+    },
+    {
+      "title": "Un lote que no cambia nada",
+      "code": "no_change",
+      "ops": [
+        {
+          "op": "update",
+          "collection": "objects",
+          "id": "obj_sofa",
+          "data": {
+            "rotationDeg": 0
+          }
+        }
+      ]
+    }
+  ]
+}

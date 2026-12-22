@@ -2023,7 +2023,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "tools/rubik-mcp/src/proposal.cjs (propose_layout, applied:false), tools/rubik-mcp/src/simulation.cjs, js/assistant-proposals-core.js",
-    "nota": "RUBIK propone sin escribir; las guardas con código de rechazo encajan en AG-2/AG-3.",
+    "nota": "RUBIK propone sin escribir; las guardas con código de rechazo encajan en AG-2/AG-3. Laboratorio PSC-41: el contrato acepta dos huecos montados en el mismo muro (solo lo impide opening-edit.js); el asistente solo tiene 2 operaciones y el MCP no escribe.",
     "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -2037,8 +2037,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "NORMALIZE: registro de guardas con códigos para propose_layout y AG-3; nunca aplicar sin confirmación."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-41, 22/12/2026): lote atómico crear/cambiar/quitar sobre muros, huecos, estancias, muebles y materiales; 9 guardas ordenadas con 23 códigos de rechazo {code, opIndex, id, guard, message} que reutilizan el esquema, validate, guardSave, FloorPlanOpenings.guard y FloorPlanLayoutReview; vista previa; confirmación solo por persona y vigencia ProposalV1; deshacer exacto; puntos de control. Núcleo 13 pruebas (22 mutaciones detectadas) y navegador. NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC41-1..5 (quién escribe por este camino, regla de huecos montados en el contrato, marca de lo creado por el asistente, alcance de operaciones, puntos de control). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/mcp/src/tools/apply-patch.test.ts"
