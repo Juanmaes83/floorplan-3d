@@ -1,5 +1,7 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **22/12/2026 · [CIERRE-01 a 10](../tools/mod-qa/CIERRE-10.md)**. Rama codex/cierre-01-10-6dd273d. Regresión local 80/80 (995c24c7). La Preview de #384 sigue en 6dd273d. Pendientes Actions, revisión de diferencias y aceptación física de la versión elegida antes de integrar. Los registros siguientes son históricos.
+
 > **20/12/2026 · Fase 7 en curso.** [PR de integración #384](https://github.com/Juanmaes83/floorplan-3d/pull/384). 4662f94 pasó 35/35 flujos y obtuvo Preview tras la reactivación de Vercel. El nuevo ajuste móvil necesita sus propias comprobaciones. [Plan actualizado y aceptación pendiente](../tools/mod-qa/PLAN-CIERRE.md). Los hitos inferiores registran estados anteriores. Sin fusión ni promoción.
 
 > **18/12/2026 · 79b2244**. [Regresión conjunta 248/248](../tools/mod-qa/INTEGRACION-FASE6.md). Las revisiones generales nuevas graban una órbita por planta. El inspector une muros en OBJ y las capas tarifadas se incorporan al presupuesto en m³. IFC4 conserva grupos y propiedades tipadas en muros identificados. [Casos admitidos y límites](../tools/mod-qa/PLAN-CIERRE.md). Pendientes aceptación física, CI, Vercel y decisión de publicación.
