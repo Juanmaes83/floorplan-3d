@@ -19,7 +19,7 @@
 .brand-band{display:flex;align-items:center;gap:10px;margin:6px 0;padding:8px;background:#fff;border-radius:6px}.brand-band img{max-height:40px;max-width:120px;object-fit:contain}.brand-band div{display:flex;flex-direction:column}.brand-band small,.brand-credit{color:var(--ink-muted);font-size:12px}
 .brand-credit{margin:4px 0 0}
 .brand-actions{display:flex;flex-wrap:wrap;gap:8px}.brand-status{margin:0;font-size:13px}
-.brand-sign{display:flex;align-items:center;gap:6px;font-size:13px}.brand-sign .brand-select{min-height:38px;font-size:14px;padding:4px 8px}
+.brand-sign{display:flex;align-items:center;gap:6px 10px;font-size:13px}.brand-sign>span{flex:none}.brand-sign .brand-select{min-height:38px;font-size:14px;padding:4px 8px}
 .brand-config{border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:10px 12px;display:grid;gap:8px}.brand-config legend{font-weight:650;padding:0 4px}
 .presentation-brand{display:flex;align-items:center;gap:10px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .presentation-brand img{max-height:36px;max-width:110px;object-fit:contain}.presentation-brand div{display:flex;flex-direction:column;min-width:0}.presentation-brand strong{font-size:14px}.presentation-brand small{color:var(--ink-muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

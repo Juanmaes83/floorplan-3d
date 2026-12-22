@@ -19,10 +19,15 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  const reopened=await context.newPage();await reopened.route('https://cdn.jsdelivr.net/**',r=>r.abort());await reopened.goto(url);assert.equal(await welcome(reopened),true);assert.deepEqual(await project(reopened),own);await click(reopened,'#welcomeContinue');assert.equal(await welcome(reopened),false);assert.deepEqual(await project(reopened),own);assert.deepEqual(await guide(reopened),s);
  assert.ok(await reopened.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
 });
-test('cancel and Escape from first-room entry return home, browser Back dismisses the dialog without losing the project',async t=>{
- const {page,errors}=await setup(t);await click(page,'#welcomeBlank');const empty=await project(page);assert.equal(await page.locator('#roomDesignDialog').evaluate(d=>d.open),true);await click(page,'#roomDesignCancel');assert.equal(await welcome(page),true);assert.deepEqual(await project(page),empty);
- await click(page,'#welcomeContinue');assert.equal(await welcome(page),false);assert.deepEqual(await project(page),empty);await click(page,'#welcomeBtn');await click(page,'#welcomeBlank');const second=await project(page);await page.locator('#roomDesignName').press('Escape');assert.equal(await welcome(page),true);assert.deepEqual(await project(page),second);
- await click(page,'#welcomeBlank');const third=await project(page);await page.goBack();assert.equal(await welcome(page),true);assert.equal(await page.locator('#roomDesignDialog').evaluate(d=>d.open),false);assert.deepEqual(await project(page),third);assert.deepEqual(errors,[]);
+test('cancel and Escape from first-room entry return home, browser Back dismisses the dialog; the previous project comes back and the empty one is removed',async t=>{
+ // Owner decision (22/12/2026, tools/mod-qa/QA-02-03-04-12.md): cancelling «Crear desde cero» leaves nothing behind.
+ const {page,errors}=await setup(t);const list=()=>page.evaluate(()=>library.list().map(e=>e.id));await click(page,'#welcomeExample');await page.evaluate(()=>mutate(()=>{project.objects[0].position.x+=10;}));const openId=()=>page.evaluate(()=>library.activeId()),own=await project(page),ownId=await openId(),before=await list();await click(page,'#welcomeBtn');
+ await click(page,'#welcomeBlank');assert.notEqual(await openId(),ownId);assert.equal(await page.locator('#roomDesignDialog').evaluate(d=>d.open),true);await click(page,'#roomDesignCancel');assert.equal(await welcome(page),true);assert.deepEqual(await project(page),own);assert.deepEqual(await list(),before);
+ await click(page,'#welcomeBlank');await page.locator('#roomDesignName').press('Escape');assert.equal(await welcome(page),true);assert.deepEqual(await project(page),own);assert.deepEqual(await list(),before);
+ await click(page,'#welcomeBlank');await page.goBack();assert.equal(await welcome(page),true);assert.equal(await page.locator('#roomDesignDialog').evaluate(d=>d.open),false);assert.deepEqual(await project(page),own);assert.deepEqual(await list(),before);
+ await page.reload();assert.deepEqual(await project(page),own);assert.deepEqual(await list(),before);
+ // «Trazado manual» is a choice, not a cancel: the new project stays, and so does the previous one.
+ if(!await welcome(page))await click(page,'#welcomeBtn');await click(page,'#welcomeBlank');const kept=await openId();await click(page,'#roomDesignManual');assert.equal(await openId(),kept);assert.equal((await list()).length,before.length+1);assert.deepEqual(errors,[]);
 });
 
 // The highlighted stage is always the stage of the task the guide card shows. Before, reopening a task already done in

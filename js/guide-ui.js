@@ -98,7 +98,7 @@
   history[replace?'replaceState':'pushState']({...history.state,rubikScreen:screen},'',url);navigationEpoch++;
  }
  function closeDialogs(except){for(const d of document.querySelectorAll('dialog[open]'))if(d!==except){
-  if(d.id==='roomDesignDialog')FloorPlanRoomUI.cancel();else d.close();
+  if(d.id==='roomDesignDialog'){FloorPlanRoomUI.cancel();discardBlank();}else d.close();
  }roomReturnToWelcome=false;}
  function closeWelcome(){if(welcome.open)welcome.close();markSeen();setRoute('editor');}
  function restoreRoute(){window.FloorPlanApp?.cancelFileImport();navigationEpoch++;
@@ -110,10 +110,17 @@
  function previousTask(){const p=progress(),tasks=p.tasks.filter(t=>!t.skipped),index=tasks.findIndex(t=>t.id===p.current.id);
   if(index<=0)return;state().current=tasks[index-1].id;state().manualTask=true;store();render();
  }
- function returnFromRoom(){if(roomReturnToWelcome){roomReturnToWelcome=false;openWelcome();}}
+ // «Crear desde cero» cancelado (decisión del propietario, 22/12/2026): se retira el proyecto recién creado, solo si sigue
+ // vacío, y vuelve el que estaba abierto. Con cualquier contenido, o si se eligió «Trazado manual», se conserva.
+ let blankTrial=null;
+ function discardBlank(){const t=blankTrial;blankTrial=null;if(!t||!library||library.activeId()!==t.created||!library.list().some(e=>e.id===t.previous))return;
+  if(['rooms','walls','openings','objects','sourceImages'].some(k=>project[k]?.length))return;
+  try{library.remove(t.created);delete data.entries[t.created];pendingEntry=null;entryOrigin=null;pendingIds=[];store();switchProject(library.open(t.previous));}catch(e){toast(e.message,6000);}
+ }
+ function returnFromRoom(){discardBlank();if(roomReturnToWelcome){roomReturnToWelcome=false;openWelcome();}}
  function createOwn(goal='save3d',origin='blank'){
   if(!library)throw Error(tx('No está disponible la colección local. Exporta el proyecto.','Local collection is unavailable. Export the project.','本地项目集不可用。请导出项目。'));
-  const fromWelcome=welcome.open;pendingEntry={goal};pendingIds=library.list().map(e=>e.id);entryOrigin=origin;closeWelcome();roomReturnToWelcome=fromWelcome;FloorPlanRoomUI.createBlankProject(tx('Mi vivienda','My home','我的住宅'));
+  const fromWelcome=welcome.open,previous=library.activeId();pendingEntry={goal};pendingIds=library.list().map(e=>e.id);entryOrigin=origin;closeWelcome();roomReturnToWelcome=fromWelcome;blankTrial=null;FloorPlanRoomUI.createBlankProject(tx('Mi vivienda','My home','我的住宅'));blankTrial={previous,created:library.activeId()};
  }
  function openWelcome(record=true){closeDialogs(welcome);closeDrawers();if(record)setRoute('welcome');buildWelcome();show(welcome);const heading=welcome.querySelector('#welcomeDialogTitle');heading?.setAttribute('tabindex','-1');heading?.focus({preventScroll:true});}
  function ownRecoverable(){return library?.all().some(e=>data.entries[e.id]?.kind==='own'||!isReference(e.project));}
@@ -752,7 +759,7 @@
   const old=lastSnapshot;lastSnapshot=JSON.stringify([id,project,LANG,facts(),s.goal,s.current,window.FloorPlanBuildingUI?.status?.()?.headline||'',typeof is3D==='function'&&is3D()]);if(old===lastSnapshot)return;
   const p=progress();if(p.current.status==='completed'&&!s.manualTask){s.current=(p.pending[0]||p.current).id;}render();store();
  }
- window.FloorPlanGuideUI={sync,progress,state,record,captureImport,importRouteCurrent,imported,openWelcome,openSearch,openDetails,execute,setGoal,returnFromRoom,roomCommitted(){roomReturnToWelcome=false;}};
+ window.FloorPlanGuideUI={sync,progress,state,record,captureImport,importRouteCurrent,imported,openWelcome,openSearch,openDetails,execute,setGoal,returnFromRoom,roomCommitted(){roomReturnToWelcome=false;blankTrial=null;}};
  // V05 (#324): abrir «Escena 3D» (selector 2D/3D, capturas internas, volver de un entregable) NO da la revisión por hecha.
  // Solo la acción explícita «Revisar en 3D» (tarea view3d de la guía) la arma; se registra cuando la vista 3D está lista.
  addEventListener('floorplan-view-ready',()=>{if(review3dArmed){review3dArmed=false;record('view3d');}});
