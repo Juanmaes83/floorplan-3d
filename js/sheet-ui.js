@@ -7,6 +7,7 @@
  const svgNode=(tag,attributes={},parent)=>{const node=document.createElementNS(NS,tag);for(const [key,value]of Object.entries(attributes))node.setAttribute(key,String(value));parent?.append(node);return node;};
  const text=(parent,value,x,y,size=20,weight=400,fill='#1f2326')=>{const node=svgNode('text',{x,y,'font-size':size,'font-weight':weight,fill,'font-family':'Arial, sans-serif'},parent);node.textContent=String(value);return node;};
  const area=poly=>Math.abs(poly.reduce((sum,p,i)=>{const q=poly[(i+1)%poly.length];return sum+p[0]*q[1]-q[0]*p[1];},0))/2/1e6;
+ const m2=value=>value.toLocaleString({es:'es-ES',en:'en-GB'}[LANG]||'zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:value>=10000});
  const inside=(poly,x,y)=>{let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
  function labelPoint(room){
   if(room.at&&inside(room.poly,...room.at))return room.at;
@@ -48,13 +49,14 @@
   }
   svgNode('line',{x1:50,y1:132,x2:1550,y2:132,stroke:'#aeb5b9'},sheet);
   svgNode('rect',{x:45,y:154,width:1095,height:792,fill:'#f3f4f4',stroke:'#d5d9db'},sheet);
-  const drawing=source.cloneNode(true),bounds=geometry.bounds;
+  const drawing=window.FloorPlanInlinePlanStyles(source,source.cloneNode(true)),bounds=geometry.bounds;
   for(const selector of ['#gSource','#gTrace','#gAssist','#gReview','#gSel','#gGrid','#gMeasure'])drawing.querySelector(selector)?.remove();
   drawing.querySelectorAll('image').forEach(node=>node.remove());
   drawing.querySelectorAll('foreignObject').forEach(node=>node.remove());
   drawing.querySelectorAll('#gFurn text').forEach(node=>node.remove());
   drawing.querySelector('#gLabels')?.replaceChildren();
   for(const id of ['gFurn','gDims','gLabels'])drawing.querySelector('#'+id)?.removeAttribute('display');
+  if(!geometry.rooms.length)drawing.querySelector('#gDims')?.replaceChildren(); // an empty plan has no dimensions: the frame's own are not the home's
   drawing.removeAttribute('id');let box={x:55,y:164,w:1075,h:772};
   // The scale reproduces the MODEL's millimetres. An uncalibrated plan has no real dimensions to print at scale; an
   // estimated calibration is printed with that said on the sheet.
@@ -72,7 +74,7 @@
    const [x,y]=labelPoint(room),name=roomDisplay(project.rooms.find(r=>r.id===room.id)),xs=room.poly.map(p=>p[0]),width=Math.max(...xs)-Math.min(...xs),maxChars=Math.max(16,Math.min(26,Math.floor(width/125))),visible=name.length>maxChars?name.slice(0,maxChars-1)+'…':name;
    const size=Math.max(90,Math.min(220,width/(Math.max(5,visible.length)*.8)));
    const label=text(labels,visible,x,y,size,700);label.setAttribute('text-anchor','middle');label.setAttribute('paint-order','stroke');label.setAttribute('stroke','#ffffff');label.setAttribute('stroke-width','36');svgNode('title',{},label).textContent=name;
-   const value=text(labels,`${area(room.poly).toFixed(2)} m²`,x,y+size*.95,Math.max(95,size*.72),400,'#5b6266');value.setAttribute('text-anchor','middle');value.setAttribute('paint-order','stroke');value.setAttribute('stroke','#ffffff');value.setAttribute('stroke-width','28');
+   const value=text(labels,`${m2(area(room.poly))} m²`,x,y+size*.95,Math.max(95,size*.72),400,'#5b6266');value.setAttribute('text-anchor','middle');value.setAttribute('paint-order','stroke');value.setAttribute('stroke','#ffffff');value.setAttribute('stroke-width','28');
   }
   text(sheet,tr('ACABADOS DEL SUELO','FLOOR FINISHES','地面材料'),1170,188,20,700,'#1f5a66');
   const materialIds=[...new Set(project.rooms.map(room=>room.floorMaterialId))].filter(id=>project.materials.some(item=>item.id===id));
@@ -81,7 +83,7 @@
   if(materialIds.length>12)text(sheet,tr(`+${materialIds.length-12} acabados más`,`+${materialIds.length-12} more finishes`,`另有 ${materialIds.length-12} 种材料`),1172,226+12*38,16);
   svgNode('line',{x1:1168,y1:750,x2:1544,y2:750,stroke:'#aeb5b9'},sheet);
   const used=geometry.rooms.filter(room=>room.counted!==false).reduce((sum,room)=>sum+area(room.poly),0);
-  text(sheet,tr('SUPERFICIE ÚTIL APROX.','APPROX. NET AREA','约使用面积'),1170,792,16,700,'#5b6266');text(sheet,`${used.toFixed(2)} m²`,1170,834,32,700);
+  text(sheet,tr('SUPERFICIE ÚTIL APROX.','APPROX. NET AREA','约使用面积'),1170,792,16,700,'#5b6266');text(sheet,geometry.rooms.length?`${m2(used)} m²`:tr('No disponible','Not available','不可用'),1170,834,32,700);
   const scaleNote=project.scale?.confidence==='real'?tr('Escala confirmada por la persona','Scale confirmed by user','比例已由用户确认'):tr('Medidas orientativas','Indicative dimensions','尺寸仅供参考');
   text(sheet,scaleNote,1170,879,16,500,'#5b6266');
   svgNode('line',{x1:50,y1:971,x2:1550,y2:971,stroke:'#aeb5b9'},sheet);

@@ -99,6 +99,11 @@
  // clear of all of them, the last group is dropped, and so on down to the stair zones alone. When no place is clear
  // even of the stairs the stored anchor is kept with blocked:true, so a real conflict stays visible instead of hidden.
  function labelAnchor(roomPolygon,at,box,zones,{prefer=[],margin=100,step=100}={}){
+  // Only what the label could reach counts: comparing every room with everything on the level grew with the square of the plan.
+  const rx=[...roomPolygon.map(v=>v.x),at.x],ry=[...roomPolygon.map(v=>v.y),at.y];
+  const reach={l:Math.min(...rx)-box.left-margin,r:Math.max(...rx)+box.right+margin,t:Math.min(...ry)-box.above-margin,b:Math.max(...ry)+box.below+margin};
+  const near=z=>{const zx=z.map(v=>v.x),zy=z.map(v=>v.y);return Math.max(...zx)>=reach.l&&Math.min(...zx)<=reach.r&&Math.max(...zy)>=reach.t&&Math.min(...zy)<=reach.b;};
+  zones=zones.filter(near);prefer=prefer.map(group=>group.filter(near));
   const rect=(x,y,m)=>[{x:x-box.left-m,y:y-box.above-m},{x:x+box.right+m,y:y-box.above-m},{x:x+box.right+m,y:y+box.below+m},{x:x-box.left-m,y:y+box.below+m}];
   const clear=(x,y,polys)=>{const r=rect(x,y,0),[a,,c]=r;
    return r.every(v=>inPoly(v,roomPolygon))&&!roomPolygon.some(v=>v.x>a.x&&v.x<c.x&&v.y>a.y&&v.y<c.y)&&!polys.some(z=>convexOverlap(rect(x,y,margin),z));};

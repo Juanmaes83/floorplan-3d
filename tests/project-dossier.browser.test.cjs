@@ -93,8 +93,11 @@ test('Dossier adds an attributed IGN map and location link only when selected', 
  await locationLink.waitFor();
  assert.match(await locationLink.getAttribute('href'),/^https:\/\/www\.google\.com\/maps\/search\//);
  assert.equal(tiles.length,count);
+ // La ventana imprime sola; aquí se cuenta esa llamada y el PDF lo genera la prueba (dos impresiones a la vez no caben).
+ await context.addInitScript(()=>{window.__prints=0;window.print=()=>{window.__prints++;};});
  const [win]=await Promise.all([context.waitForEvent('page'),page.locator('#dossierPrint').click()]);
  await win.waitForFunction(()=>document.querySelector('.dossier-ign-figure img')?.complete);
+ await win.waitForFunction(()=>window.__prints===1);
  await win.waitForFunction(()=>getComputedStyle(document.querySelector('.dossier-ign-figure')).breakInside==='avoid');
  assert.equal(await win.locator('.dossier-ign-figure img').evaluate(image=>image.naturalWidth),768);
  assert.match(await win.locator('.dossier-ign-figure figcaption').innerText(),/CC BY 4.0/);

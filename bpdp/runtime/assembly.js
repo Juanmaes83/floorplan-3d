@@ -24,6 +24,7 @@
     foundation: { phase: 'structure', lift: 0, out: 0, fixed: true },
     floors: { phase: 'structure', lift: 0, out: 0, fixed: true },
     slab: { phase: 'structure', lift: 1.6 },
+    stairs: { phase: 'structure', lift: 1.2 },
     structure: { phase: 'structure', lift: 3.2 },
     walls: { phase: 'structure', lift: 0.9, out: 1.8 },
     envelope: { phase: 'fusion', lift: 1.1, out: 3.2 },
@@ -77,7 +78,7 @@
     }
     // RÓTULOS FIELES AL PROYECTO: cada fase se nombra por los sistemas que REALMENTE llegan en ella. «Montaje estructural»
     // solo existe si hay estructura modelada; una fase sin piezas lo dice. Mismo rótulo en visor, lámina y vídeo.
-    const NOMBRES = { foundation: 'cimentación', floors: 'suelos', slab: 'soleras y forjados', structure: 'pilares y vigas', walls: 'muros', envelope: 'cerramientos', partitions: 'particiones',
+    const NOMBRES = { foundation: 'cimentación', floors: 'suelos', slab: 'soleras y forjados', stairs: 'escaleras', structure: 'pilares y vigas', walls: 'muros', envelope: 'cerramientos', partitions: 'particiones',
       openings: 'puertas y ventanas', ceilings: 'techos', fixtures: 'luminarias', 'roof-structure': 'estructura de cubierta', roof: 'faldones', 'roof-finish': 'cobertura', finishes: 'pavimentos', furniture: 'mobiliario' };
     const lista = xs => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
     const sysIn = ph => [...new Set(items.filter(it => it.phase === ph && !it.fixed).map(it => it.system))].sort((x, y) => (model.systems.find(s => s.id === x)?.order ?? 99) - (model.systems.find(s => s.id === y)?.order ?? 99));

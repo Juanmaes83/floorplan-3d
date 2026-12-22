@@ -6,6 +6,7 @@
   "tests/qa08-perdidas.browser.test.cjs",
   "tests/qa09-intercambio.browser.test.cjs",
   "tests/qa-accesos.browser.test.cjs",
+  "tests/qa10-render-entregables.browser.test.cjs",
   "tests/ruido-procedural.browser.test.cjs",
   "tests/al02-plan-rules-openings.browser.test.cjs",
   "tests/al03-plan-rules-furniture.browser.test.cjs",

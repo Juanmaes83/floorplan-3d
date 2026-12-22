@@ -2917,12 +2917,22 @@ function updateShot3dDims(){
   const o = shot3dOptions(); $('#shot3dAspect').disabled = o.size === 'view';
   try { const s = window.View3D?.shotSize?.(o); $('#shot3dDims').textContent = s ? `${s.width} × ${s.height} px` + (s.reduced ? ' · ' + tr('已按上限缩小', 'reduced to the limit') : '') : ''; } catch { $('#shot3dDims').textContent = ''; }
 }
+// A cloned plan leaves the page's stylesheet behind: whatever is painted by class (the level below, stairs, conflicts) would
+// come out solid black in the PNG, the sheet, the dossier and the client file. Copy the painted values into the clone.
+function inlinePlanStyles(source,clone){
+  for(const id of ['gLevelGhost','gStairs']){
+    const from=source.querySelectorAll('#'+id+' *'),to=clone.querySelectorAll('#'+id+' *');if(from.length!==to.length)continue;
+    from.forEach((node,i)=>{const c=getComputedStyle(node);for(const p of ['fill','fill-opacity','stroke','stroke-width','stroke-dasharray','opacity','font-size','font-weight','text-anchor','paint-order'])to[i].style.setProperty(p,c.getPropertyValue(p));});
+  }
+  return clone;
+}
+window.FloorPlanInlinePlanStyles=inlinePlanStyles;
 function exportPNG(){
   if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Exportar imagen')) return;
   const owner=project.id,revision=FloorPlanGuide.revision(project);
   const ready=(filename=tr('户型装修方案', 'floor-plan-design')+'.png')=>window.dispatchEvent(new CustomEvent('floorplan-export-ready',{detail:{projectId:owner,revision,filename}}));
   if (is3D()) { try { window.View3D.shot(shot3dOptions()); ready('rubik-sota-floor-plan-3D.png'); } catch (e) { toast(e.message || String(e), 6000); } return; }
-  const clone = svg.cloneNode(true), W = 3200, H = Math.round(W*BOUNDS.h/BOUNDS.w);
+  const clone = inlinePlanStyles(svg, svg.cloneNode(true)), W = 3200, H = Math.round(W*BOUNDS.h/BOUNDS.w);
   clone.setAttribute('viewBox', `${BOUNDS.x} ${BOUNDS.y} ${BOUNDS.w} ${BOUNDS.h}`);
   clone.setAttribute('width', W); clone.setAttribute('height', H);
   SafeDOM.markup(clone.querySelector('#gSel'), '');
@@ -3078,7 +3088,7 @@ async function exportPlanDxf(preserveHeights){
     const dxf = await window.FloorPlanDxfExport.exportLevel(activeProject, { levelName, language, preserveHeights });
     download(name + '.dxf', new Blob([dxf], { type: 'application/dxf' }));
   } catch {
-    toast(say3('无法导出楼层。请检查是否有墙或房间。','Could not export the plan. Check that it contains walls or rooms.','No se pudo exportar la planta. Comprueba que contiene muros o estancias.'));
+    toast(L3('No se pudo exportar la planta. Comprueba que contiene muros o estancias.','Could not export the plan. Check that it contains walls or rooms.','无法导出楼层。请检查是否有墙或房间。'),6000);
   }
 };
 $('#importJson').onclick = () => {document.querySelector('details.menu').open=false;$('#fileIn').click();};
@@ -5818,18 +5828,7 @@ function loop(){
   updateSel();
   syncCeilingFixtures(camera);
   syncRoofVisibility();
-  if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else if(livePlane&&!document.body.classList.contains("presenting")){
-    // The shadow pass sees full geometry, including the discarded half.
-    const planes=renderer.clippingPlanes,shadows=renderer.shadowMap.enabled;
-    try{
-      renderer.shadowMap.enabled=false;
-      renderer.clippingPlanes=[...planes,livePlane];
-      renderer.render(scene,camera);
-    }finally{
-      renderer.clippingPlanes=planes;
-      renderer.shadowMap.enabled=shadows;
-    }
-  }else renderer.render(scene, camera);
+  if (livingDrawing && !livingReal) livingDrawing.render(scene, camera); else renderView(camera);
   labelRenderer.domElement.style.visibility=livePlane?'hidden':'';
   labelRenderer.render(scene, camera);
   window.RubikLabels?.apply(); // Simulator C: etiquetas de estancia sin solapes (tras el render de CSS2D)
@@ -5853,12 +5852,20 @@ function shotSize(opts = {}){
   const fit = scale < 1 ? Math.floor : Math.round; // floor when reduced so width × height never exceeds the budget
   return {width:Math.max(1, fit(w*scale)), height:Math.max(1, fit(h*scale)), mode:'custom', reduced:scale < 1};
 }
+// The working view as the person sees it, the open «Sección» included: used on screen and by the 3D capture.
+function renderView(cam){
+  if(!livePlane||document.body.classList.contains('presenting')){renderer.render(scene,cam);return;}
+  // The shadow pass sees full geometry, including the discarded half.
+  const planes=renderer.clippingPlanes,shadows=renderer.shadowMap.enabled;
+  try{renderer.shadowMap.enabled=false;renderer.clippingPlanes=[...planes,livePlane];renderer.render(scene,cam);}
+  finally{renderer.clippingPlanes=planes;renderer.shadowMap.enabled=shadows;}
+}
 function shot(opts = {}){
   syncRoofVisibility();
   if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Captura 3D')) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
   const name = tr('户型装修方案', 'floor-plan-design') + '-3D.png', size = shotSize(opts);
   const lensWas=suspendPresentationLens();
-  const territoryCapture=territoryRenderer?.capture();renderer.render(scene,camera);
+  const territoryCapture=territoryRenderer?.capture();renderView(camera);
   let url;
   try{
   if (size.mode === 'view') url = territoryFooter(renderer.domElement.toDataURL('image/png'),territoryRenderer?FloorPlanTerritoryExportPolicy.attributions(territoryRenderer.group.children.filter(o=>o.visible).flatMap(o=>o.userData.territoryPolicies||[])):[]);
@@ -5872,14 +5879,14 @@ function shot(opts = {}){
     try {
       renderer.setPixelRatio(1); renderer.setSize(w, h, false); syncCeilingFixtures(cam);
       if (gl.drawingBufferWidth !== w || gl.drawingBufferHeight !== h) throw Error(tr('浏览器无法生成该截图尺寸，请选择更小的尺寸。', 'This browser cannot create that capture size; choose a smaller one.') + ` (${w} × ${h} px)`);
-      renderer.render(scene, cam);
+      renderView(cam);
       url = territoryFooter(renderer.domElement.toDataURL('image/png'),territoryRenderer?FloorPlanTerritoryExportPolicy.attributions(territoryRenderer.group.children.filter(o=>o.visible).flatMap(o=>o.userData.territoryPolicies||[])):[]);
     } finally {
       renderer.setPixelRatio(prevRatio); renderer.setSize(prev.x, prev.y, false);
-      renderer.render(scene, camera);
+      renderView(camera);
     }
   }
-  }finally{territoryCapture?.restore();resumePresentationLens(lensWas);renderer.render(scene,camera);if(livingDrawing)requestFrame();}
+  }finally{territoryCapture?.restore();resumePresentationLens(lensWas);renderView(camera);if(livingDrawing)requestFrame();}
   if(opts.download!==false){const a = document.createElement('a'); a.download = name; a.href = url; a.click();}
   return {width:size.width, height:size.height, mode:size.mode, reduced:!!size.reduced,attribution:territoryCapture?.attribution||[],...(opts.download===false?{dataUrl:url}:{})};
 }

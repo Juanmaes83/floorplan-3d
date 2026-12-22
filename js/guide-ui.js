@@ -130,6 +130,7 @@
   const put=()=>{if(!im.getAttribute('src'))im.src=src;};
   if(typeof IntersectionObserver!=='function')put();else{const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();put();}},{rootMargin:'200px'});io.observe(parent);}
   return im;}
+ let paintBrandHook=null;
  function buildWelcome(){welcome.replaceChildren();const shell=el('div',undefined,welcome,'welcome-shell'),brand=el('div',undefined,shell,'welcome-brand'),mark=el('div',undefined,brand,'brand-mark'),glyph=el('span',undefined,mark,'brand-glyph');glyph.setAttribute('aria-hidden','true');for(let i=0;i<4;i++)el('i',undefined,glyph);const words=el('div',undefined,mark);el('strong','Rubik Sota',words);el('small','Floor Plan Designer',words);
   const nav=el('div',undefined,brand,'welcome-nav');
   if(data.seen||hadLibrary)btn('welcomeReturn',tx('Volver al proyecto →','Return to project →','返回项目 →'),closeWelcome,nav);
@@ -207,6 +208,8 @@
   const brandPaint=()=>{if(!brandSec.isConnected)return;const p=window.FloorPlanBrandUI?.defaultProfile?.();brandSec.dataset.state=p?'set':'empty';
    brandState.textContent=p?tx(`Tu marca: ${p.name} · firma todos tus trabajos`,`Your brand: ${p.name} · signs all your projects`,`你的品牌：${p.name}`):tx('Aún no has configurado tu marca.','You have not set up your brand yet.','你还没有设置品牌。');
    brandOpen.textContent=p?tx('Editar mi marca','Edit my brand','编辑我的品牌'):tx('Configurar mi marca','Set up my brand','设置我的品牌');brandOpen.disabled=!window.FloorPlanBrandUI;};
+  // One listener at a time: every rebuild of Home used to leave the previous one behind, holding the whole old page in memory.
+  if(paintBrandHook)window.removeEventListener('floorplan-brand-changed',paintBrandHook);paintBrandHook=brandPaint;
   brandPaint();window.addEventListener('floorplan-brand-changed',brandPaint);
   // UX-312 Home · «Prueba del caso»: la MISMA vivienda de ejemplo del plano a la entrega, con capturas reales de RUBIK
   // y la acción real de cada paso. Abrir el ejemplo no cambia ningún proyecto del usuario.

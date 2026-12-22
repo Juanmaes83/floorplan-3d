@@ -136,7 +136,7 @@
  const scope=()=>window.FloorPlanBudgetScope?.()||null,base=()=>`rubik-sota-presupuesto-${slug(local(app.project.name))}${scope()?.file||''}`;
  csvB.onclick=()=>download(new Blob([P.toCsv(state.budget,{delimiter:';',decimal:',',bom:true,scope:scope()?.text??null})],{type:'text/csv;charset=utf-8'}),base()+'.csv');
  jsonB.onclick=()=>download(new Blob([P.serializeReport(state.budget)],{type:'application/json'}),base()+'-informe.json');
- bc3B.onclick=()=>{try{const out=window.FloorPlanBc3Budget.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),base()+'.bc3');status.textContent=tx('BC3 generado.','BC3 generated.','BC3 已生成。');}catch(e){status.textContent=e.message;}};
+ bc3B.onclick=()=>{if(!state.budget.items.length){status.textContent=tx('No hay partidas que exportar.','There are no items to export.','没有可导出的分项。');return;}try{const out=window.FloorPlanBc3Budget.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),base()+'.bc3');status.textContent=tx('BC3 generado.','BC3 generated.','BC3 已生成。');}catch(e){status.textContent=e.message;}};
  reviewB.onclick=()=>{dialog.close();window.FloorPlanProfessionalUI?.open?.('budget');};
  closeB.onclick=()=>dialog.close();dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  // Print: the dossier pattern (own window, same stylesheet, the document cloned as shown).

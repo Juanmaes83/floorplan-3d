@@ -37,5 +37,5 @@
 .econ-print .pdfm-breakdown td.pdfm-breakdown-num{text-align:end}
 .econ-print .pdfm-breakdown tr{break-inside:avoid}
 }
-@media print{.econ-print-button{display:none}.econ-print .econ-paper{padding:0}.econ-chapter{break-inside:avoid-page}@page{size:A4;margin:14mm}}
+@media print{.econ-print-button{display:none}.econ-print .econ-paper{padding:0}.econ-chapter{break-inside:avoid-page}.econ-table tr,.econ-foot{break-inside:avoid}.econ-table .econ-desc{min-width:42mm}@page{size:A4;margin:14mm}}
 .econ-scope{margin:6px 0 0;padding:4px 8px;border-left:3px solid #184e52;font-weight:600}

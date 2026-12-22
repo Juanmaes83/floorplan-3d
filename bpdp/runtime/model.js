@@ -14,6 +14,7 @@
     { id: 'foundation', label: 'Cimentación', fixed: true },
     { id: 'floors', label: 'Suelos de estancias', fixed: true },
     { id: 'slab', label: 'Soleras y forjados' },
+    { id: 'stairs', label: 'Escaleras' },
     { id: 'structure', label: 'Estructura (pilares y vigas)' },
     { id: 'walls', label: 'Muros' },
     { id: 'envelope', label: 'Cerramientos' },
@@ -39,7 +40,7 @@
     { id: 'stairs', label: 'Escalera', reason: 'La escena sintética no incluye escalera.' },
     { id: 'services', label: 'Instalaciones', reason: 'La escena sintética no incluye instalaciones.' },
     { id: 'layers', label: 'Capas de cerramiento', reason: 'Los cerramientos sintéticos son volúmenes monolíticos.' }];
-  const ROLE_SYS_REAL = { room: 'floors', wall: 'walls', opening: 'openings', 'opening-leaf': 'openings', ceiling: 'ceilings', fixture: 'fixtures', object: 'furniture' };
+  const ROLE_SYS_REAL = { room: 'floors', stair: 'stairs', wall: 'walls', opening: 'openings', 'opening-leaf': 'openings', ceiling: 'ceilings', fixture: 'fixtures', object: 'furniture' };
   const OPENING = { door: 'Puerta', 'sliding-door': 'Puerta corredera', window: 'Ventana', void: 'Hueco de paso' };
   const union = (a, b) => { for (let i = 0; i < 3; i++) { a.min[i] = Math.min(a.min[i], b.min[i]); a.max[i] = Math.max(a.max[i], b.max[i]); } return a; };
   const empty = () => ({ min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });

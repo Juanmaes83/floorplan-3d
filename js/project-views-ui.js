@@ -24,7 +24,7 @@
  // ready: frames of the current revision · stale: frames of an earlier revision · none · busy · error.
  function status(){if(busy)return 'busy';if(error)return 'error';if(!views)return 'none';return views.key===key()?'ready':'stale';}
  function current(){return status()==='ready'?views.items:[];}
- async function settle(){for(let i=0;i<900;i++){const m=window.View3D?.lifecycleMetrics;if(m&&!m.animating&&!m.flying&&!m.pendingAssets)return;await new Promise(r=>setTimeout(r,50));}throw Error(tx('La vista 3D no terminó de cargar. Vuelve a intentarlo.','The 3D view did not finish loading. Try again.','三维视图未完成加载，请重试。'));}
+ async function settle(){for(let i=0;i<900;i++){const m=window.View3D?.lifecycleMetrics;if(m&&!m.animating&&!m.flying&&!m.pendingAssets&&!window.View3D.surfaceMetrics.some(x=>x.state==='loading'||x.detailState==='loading'))return;await new Promise(r=>setTimeout(r,50));}throw Error(tx('La vista 3D no terminó de cargar. Vuelve a intentarlo.','The 3D view did not finish loading. Try again.','三维视图未完成加载，请重试。'));}
  async function prepare(onProgress){
   if(busy)return busy;
   const run=(async()=>{

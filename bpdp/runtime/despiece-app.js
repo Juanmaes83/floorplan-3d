@@ -8,7 +8,7 @@ import * as REV from './revision.js';
 import { montarAlcance, rotuloAlcance, sufijoArchivo } from './alcance.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = () => window.RubikBpdpEvidence;
-const SW = { foundation: '#a7a29a', floors: '#d8ccb9', slab: '#bdb8b0', structure: '#8f8a82', walls: '#ebe5da', envelope: '#e2d8c8', partitions: '#f4f2ee', openings: '#2f3338', ceilings: '#f3f0ea', fixtures: '#e5d4a8', 'roof-structure': '#c59b6b', roof: '#d9d4cb', 'roof-finish': '#9c4f3b', finishes: '#c8a57c', furniture: '#bfae95' };
+const SW = { foundation: '#a7a29a', floors: '#d8ccb9', slab: '#bdb8b0', stairs: '#c9b79c', structure: '#8f8a82', walls: '#ebe5da', envelope: '#e2d8c8', partitions: '#f4f2ee', openings: '#2f3338', ceilings: '#f3f0ea', fixtures: '#e5d4a8', 'roof-structure': '#c59b6b', roof: '#d9d4cb', 'roof-finish': '#9c4f3b', finishes: '#c8a57c', furniture: '#bfae95' };
 const INTENTS = [['explore', 'Explorar'], ['film', 'Montaje cinematográfico']];
 
 export function mountDespiece(shell, S, { onBack }) {

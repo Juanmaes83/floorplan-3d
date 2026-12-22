@@ -15,9 +15,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const POCHE_SYS = new Set(['foundation', 'slab', 'structure', 'walls', 'envelope', 'partitions', 'roof-structure', 'roof', 'roof-finish', 'finishes']);
 const INK = new THREE.Color('#3a4fc8'), PAPER = new THREE.Color('#eef0f7');
 export const STYLE_TOKENS = { ink: '#3a4fc8', inkSoft: '#8b97da', paper: '#eef0f7', poche: '#2b3a99', studio: '#ece9e4', shadow: '#1d2024' };
-const SYS_TINT = { foundation: '#c9ccd9', slab: '#dfe2ee', structure: '#cdd3ee', walls: '#f8f9fd', envelope: '#f8f9fd', partitions: '#fbfbfe', openings: '#c9d1f4', ceilings: '#f1f3fa',
+const SYS_TINT = { foundation: '#c9ccd9', slab: '#dfe2ee', stairs: '#d6dbf2', structure: '#cdd3ee', walls: '#f8f9fd', envelope: '#f8f9fd', partitions: '#fbfbfe', openings: '#c9d1f4', ceilings: '#f1f3fa',
   fixtures: '#d6dcf5', 'roof-structure': '#dde2f7', roof: '#e3e7fa', 'roof-finish': '#d3daf6', finishes: '#e8ebf6', floors: '#e9ecf6', furniture: '#dde2f5' };
-const SYS_ARCH = { foundation: '#a7a29a', slab: '#bdb8b0', structure: '#c4bfb6', walls: '#ebe5da', envelope: '#ebe5da', partitions: '#f4f2ee', openings: '#2f3338', ceilings: '#f3f0ea',
+const SYS_ARCH = { foundation: '#a7a29a', slab: '#bdb8b0', stairs: '#c9b79c', structure: '#c4bfb6', walls: '#ebe5da', envelope: '#ebe5da', partitions: '#f4f2ee', openings: '#2f3338', ceilings: '#f3f0ea',
   fixtures: '#e5d4a8', 'roof-structure': '#c59b6b', roof: '#d9d4cb', 'roof-finish': '#9c4f3b', finishes: '#c8a57c', floors: '#d8ccb9', furniture: '#bfae95' };
 
 /** Carga el paquete y su geometría binaria; verifica la huella SHA-256 declarada. */
@@ -207,7 +207,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
       g.scale.y = grow ? state.growth : 1; g.position.set(o[0], o[1] + (grow ? g.userData.base * (1 - state.growth) : 0), o[2]); }
     request(); }
   function setAssembly(A) { state.A = Math.min(1, Math.max(0, A)); applyTransforms(); }
-  function setGrowth(k, systems = ['walls', 'envelope', 'partitions', 'openings', 'structure', 'ceilings', 'fixtures', 'furniture', 'roof-structure', 'roof', 'roof-finish']) {
+  function setGrowth(k, systems = ['walls', 'envelope', 'partitions', 'openings', 'structure', 'stairs', 'ceilings', 'fixtures', 'furniture', 'roof-structure', 'roof', 'roof-finish']) {
     state.growth = Math.min(1, Math.max(.015, k)); growSystems = new Set(systems); applyTransforms(); }
   function setClip({ plan = null, section = null } = {}) {
     clip.plan.constant = plan == null ? 1e6 : plan; // conserva y < plan
