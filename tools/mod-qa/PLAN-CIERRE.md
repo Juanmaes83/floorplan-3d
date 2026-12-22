@@ -169,3 +169,4 @@ Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de l
 - [Entregar ENT-01 a ENT-06](ENT-01-06.md) · 99 accesos, 18 recorridos, salidas y retorno.
 - [Auditoría transversal y prueba física de visores](TRANSVERSAL-VISORES.md) · Actions 422 pendiente de GitHub.
 - 22/12/2026 · [CIERRE-11](CIERRE-11.md). Diagnóstico 422 escalado a GitHub. Corregidas pruebas ZIP locales. Sigue pendiente la CI remota.
+- 22/12/2026 · [CIERRE-12](CIERRE-12.md). Avances en curvas, IFC y pruebas de materiales. Aceptación física pendiente.
