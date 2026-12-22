@@ -9,25 +9,24 @@ async function open(t,viewport={width:1440,height:900}){
  await page.goto(kit.base);await page.click('#welcomeExample');await page.waitForFunction(()=>window.FloorPlanIntake&&FloorPlanApp.project.walls.length>5);
  return {page,errors};
 }
-// Comparable: longitudes, grosores, alturas, huecos por muro y superficie de cada estancia. Sin identificadores.
-const shape=page=>page.evaluate(()=>{
- const levels=FloorPlanBuildingUI.snapshot()?.levels||[{project:FloorPlanApp.project,elevationMm:0}],area=q=>Math.round(Math.abs(q.reduce((s,a,i)=>{const b=q[(i+1)%q.length];return s+a.x*b.y-b.x*a.y;},0))/2e4);
- return levels.map(({project:p,elevationMm})=>({elevationMm,walls:p.walls.map(w=>[Math.round(w.end.x-w.start.x),Math.round(w.end.y-w.start.y),w.thicknessMm,w.heightMm,p.openings.filter(o=>o.wallId===w.id).map(o=>[o.kind,o.offsetMm,o.widthMm,o.sillHeightMm,o.heightMm].join('/')).sort().join()].join(' ')).sort(),rooms:p.rooms.map(r=>area(r.polygon)).sort((a,b)=>a-b)}));});
+// Todo por posición desde un origen común (helpers/ifc-compare.cjs), no por tamaño: una pared desplazada es una diferencia.
+const shape=page=>page.evaluate(()=>structuredClone(FloorPlanBuildingUI.snapshot()?.levels||[{project:FloorPlanApp.project,elevationMm:0}]).map(({project,elevationMm,offsetMm})=>{for(const r of project.rooms)r.name=window.FloorPlanDisplayName(r.name,'room');return {project,elevationMm,offsetMm};}));
+const {compare}=require('./helpers/ifc-compare.cjs'),identical=(a,b)=>assert.deepEqual(compare(a,b),[]);
 async function exportIfc(page,file){
  await page.evaluate(()=>RubikAssistantUI.open());const [d]=await Promise.all([page.waitForEvent('download'),page.click('#modIfcExport')]);await d.saveAs(file);await page.evaluate(()=>RubikAssistantUI.close());return fs.readFileSync(file,'utf8');}
 async function upload(page,file){const id=await page.evaluate(()=>FloorPlanApp.project.id);await page.setInputFiles('#uploadIn',file);return ()=>page.waitForFunction(id=>FloorPlanApp.project.id!==id&&!document.body.classList.contains('uploading'),id,{timeout:30000});}
 for(const [width,height] of [[1440,900],[390,844]])test(`la vivienda de ejemplo vuelve idéntica tras exportar, importar, guardar y reabrir · ${width}×${height}`,{timeout:120000},async t=>{
  const {page,errors}=await open(t,{width,height}),file=t.name.replace(/\W+/g,'-')+'.ifc',out=path.join(require('node:os').tmpdir(),file);t.after(()=>fs.rmSync(out,{force:true}));
  const before=await shape(page),text=await exportIfc(page,out);
- assert.equal((text.match(/=IFCSPACE\(/g)||[]).length,before[0].rooms.length);
+ assert.equal((text.match(/=IFCSPACE\(/g)||[]).length,before[0].project.rooms.length);
  assert.match(text,/\.SLIDING_TO_LEFT\./);
  // Regla de idioma: ningún nombre CJK, tampoco codificado como \X2\.
  for(const [,hex] of text.matchAll(/\\X2\\([0-9A-F]{4})\\X0\\/g))assert.ok(!(parseInt(hex,16)>=0x3040&&parseInt(hex,16)<=0x9fff),'texto CJK en el IFC');
  await (await upload(page,out))();
  assert.equal(await page.locator('#ifcElevation').count(),0,'una planta no debe pedir cota');
- assert.deepEqual(await shape(page),before);
+ identical(before,await shape(page));
  await page.waitForTimeout(800);await page.reload();await page.waitForFunction(()=>window.FloorPlanApp?.project?.walls.length>5);
- assert.deepEqual(await shape(page),before);assert.deepEqual(errors,[]);
+ identical(before,await shape(page));assert.deepEqual(errors,[]);
 });
 test('dos plantas: conserva cotas, muros, huecos y estancias',{timeout:120000},async t=>{
  const {page,errors}=await open(t),out=path.join(require('node:os').tmpdir(),'rubik-dos-plantas-test.ifc');t.after(()=>fs.rmSync(out,{force:true}));
@@ -37,7 +36,7 @@ test('dos plantas: conserva cotas, muros, huecos y estancias',{timeout:120000},a
  assert.equal(await page.locator('#ifcElevation option').count(),2);
  await page.getByText('Importar todas las cotas',{exact:true}).click();await done();
  await page.waitForFunction(()=>FloorPlanBuildingUI.snapshot()?.levels.length===2);
- assert.deepEqual(await shape(page),[ground,{...ground,elevationMm:3000}]);assert.deepEqual(errors,[]);
+ identical([{...ground,offsetMm:{x:0,y:0}},{...ground,elevationMm:3000,offsetMm:{x:500,y:300}}],await shape(page));assert.deepEqual(errors,[]);
 });
 for(const [file,message] of [['arco',/aproximados como muros rectos\. Conserva el IFC original/],['ele',/1 muro omitido por su forma\. Conserva el IFC original/],['hastial',/aproximados como muros rectos/]])
  test(`IFC externo ${file}: la pérdida se explica`,{timeout:60000},async t=>{

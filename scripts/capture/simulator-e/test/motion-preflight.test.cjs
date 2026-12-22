@@ -2,7 +2,7 @@
 // permitidos con motivo, tolerancias justificadas y obstáculos alineados con el visor de RUBIK (huecos y alturas).
 const { test } = require('node:test'), assert = require('node:assert/strict'), path = require('node:path');
 const P = require('../src/motion-preflight.cjs'), R = require('../src/rubik-obstacles.cjs');
-const RUBIK = path.resolve(process.env.RUBIK_ROOT || path.join(__dirname, '../../../../floorplan-3d'));
+const RUBIK = path.resolve(process.env.RUBIK_ROOT || path.join(__dirname, '../../../..'));
 const Core = require(path.join(RUBIK, 'js/project-core.js')), Reference = require(path.join(RUBIK, 'js/reference-project.js'));
 const wall = { id: 'w', kind: 'wall', box: P.obb({ center: [0, 1, 0], half: [0.06, 1, 2] }) };
 const sphere = (f, radius = 0.15) => ({ id: 'cam', at: t => ({ kind: 'sphere', center: f(t), radius }) });

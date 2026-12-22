@@ -113,3 +113,33 @@ test('IFC elevation selection separates close levels and preserves window sills'
  }
  assert.throws(()=>I.ifcToProject(model,{levelKey:100}),/desconocida/);
 });
+// ---- CIERRE-18 · SUP-01/02/03 (supervisión de Codex) ----
+test('SUP-01: el comparador IFC detecta desplazamientos, huecos cambiados de muro, estancias movidas y pérdidas',()=>{
+ const {compare}=require('./helpers/ifc-compare.cjs'),base=[{elevationMm:0,offsetMm:{x:0,y:0},project:C.initial()},{elevationMm:3000,offsetMm:{x:500,y:300},project:C.initial()}];
+ assert.deepEqual(compare(base,structuredClone(base)),[]);
+ const moved=structuredClone(base);for(const l of moved){for(const w of l.project.walls)for(const p of [w.start,w.end]){p.x+=700;p.y-=400;}for(const r of l.project.rooms)for(const q of r.polygon){q.x+=700;q.y-=400;}}
+ assert.deepEqual(compare(base,moved),[],'mover el edificio entero no es una diferencia');
+ const alter={
+  'pared 500 mm':b=>{const w=b[0].project.walls[3];w.start.x+=500;w.end.x+=500;},
+  'planta alta 500 mm':b=>{b[1].offsetMm.x+=500;},'cota':b=>{b[1].elevationMm+=200;},
+  'hueco en otro muro':b=>{const p=b[0].project,o=p.openings[0];o.wallId=p.walls.find(w=>w.id!==o.wallId&&!p.openings.some(v=>v.wallId===w.id)).id;},
+  'hueco desplazado':b=>{b[0].project.openings[0].offsetMm+=50;},'tipo de hueco':b=>{const o=b[0].project.openings[0];o.kind=o.kind==='window'?'door':'window';},
+  'hueco perdido':b=>{b[0].project.openings.pop();},'estancia movida':b=>{for(const q of b[0].project.rooms[0].polygon)q.x+=500;},
+  'vértice de estancia':b=>{b[0].project.rooms[0].polygon[0].x+=20;},'estancia perdida':b=>{b[0].project.rooms.pop();},'altura':b=>{b[0].project.walls[0].heightMm+=100;}};
+ for(const [name,change] of Object.entries(alter)){const b=structuredClone(base);change(b);assert.notDeepEqual(compare(base,b),[],name+' debe detectarse');}
+});
+const box=(express,x0,y0,x1,y1,minH,maxH)=>({express,minH,maxH,points:[{x:x0,y:y0},{x:x1,y:y0},{x:x1,y:y1},{x:x0,y:y1}]});
+const twoFloors=()=>{const walls=[],openings=[];[0,3000].forEach((h,f)=>{const n=f*10;walls.push(box(n+1,0,0,6000,200,h,h+2700),box(n+2,0,3800,6000,4000,h,h+2700),box(n+3,0,0,200,4000,h,h+2700),box(n+4,5800,0,6000,4000,h,h+2700));
+  openings.push({host:n+1,kind:'window',...box(0,2000,0,3200,200,h+900,h+2100)});});return {walls,openings,spaces:[],lostWalls:0,ignored:{slabs:2}};};
+const allFloors=m=>I.ifcLevels(m).map(l=>I.ifcToProject(m,{levelKey:l.key}).report);
+test('SUP-02: un muro omitido de todo el archivo se cuenta una sola vez aunque se importen varias plantas',()=>{
+ const m=twoFloors();m.lostWalls=1;assert.match(I.ifcLosses(allFloors(m)),/1 muro omitido por su forma/);
+ m.walls.push(box(30,0,0,5000,3000,3000,5700));assert.match(I.ifcLosses(allFloors(m)),/2 muros omitidos por su forma/,'los de una planta se suman a los del archivo');
+ assert.equal(I.ifcLosses(allFloors(twoFloors())).includes('omitid'),false);
+});
+test('SUP-03: el informe multiplanta comunica los huecos sin colocar, también los que no pertenecen a ninguna cota',()=>{
+ const none=allFloors(twoFloors());assert.equal(/hueco/.test(I.ifcLosses(none)),false);assert.deepEqual(none.map(r=>r.openings.window),[1,1]);
+ const far=twoFloors();far.openings.push({kind:'door',...box(0,2500,1900,3400,2100,3000,5100)});assert.match(I.ifcLosses(allFloors(far)),/1 hueco sin colocar/);
+ const high=twoFloors();high.walls=high.walls.slice(0,4);high.openings=[{kind:'window',...box(0,2000,0,3200,200,2650,2900)}];assert.match(I.ifcLosses(allFloors(high)),/1 hueco sin colocar/);
+ const seam=twoFloors();seam.openings.push({kind:'window',...box(0,2500,1900,3400,2100,2800,3900)});assert.match(I.ifcLosses(allFloors(seam)),/1 hueco sin colocar/,'un hueco en el límite entre plantas no se cuenta dos veces');
+});

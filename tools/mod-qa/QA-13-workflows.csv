@@ -1,0 +1,66 @@
+workflow,origen,disparadores,pruebas_citadas,pruebas_repetidas_en_otro,ejecuciones_muestra,canceladas,trabajos,min_por_ejecucion,min_muestra,GB_artefactos_muestra,propuesta
+consolidation-regression.yml,master,workflow_dispatch + pull_request,161,7,34,17,36,420.3,7146,0.03,Mantener como puerta final; no en cada push de borrador
+presentation-ux-stability.yml,master,workflow_dispatch + pull_request (7 rutas) master,1,0,14,6,36,210.7,1685,0.07,Pasar a manual o semanal; 36 trabajos de repetición
+c06-muros-cross-browser.yml,master,pull_request (14 rutas) + workflow_dispatch,0,0,33,8,4,25.0,625,0.0,Mantener solo antes de integrar: único control Firefox/WebKit
+bpdp-browser.yml,master,workflow_dispatch + pull_request (6 rutas),2,0,33,16,3,34.7,589,0.57,Local durante el desarrollo; remoto antes de integrar
+cat-ia-v1.yml,master,workflow_dispatch + pull_request (31 rutas),37,23,32,15,3,34.7,589,1.85,Local durante el desarrollo; remoto antes de integrar
+ent09-13-entrega-piezas.yml,master,pull_request + push master + workflow_dispatch,6,0,34,16,1,30.0,540,0.0,Añadir filtro de rutas y fusionar en la puerta final
+project-first.yml,master,workflow_dispatch + pull_request + push master,40,15,33,15,1,28.0,504,0.0,Mantener como puerta mínima
+ft3d-8-e2-integration.yml,master,push integration/ft3d-8-e2-* + pull_request (22 rutas) master + workflow_dispatch,23,19,13,5,5,53.3,427,0.48,Local durante el desarrollo; remoto antes de integrar
+nav3d-pro-v1.yml,master,workflow_dispatch + pull_request (19 rutas),7,3,33,13,5,20.0,400,0.52,Local durante el desarrollo; remoto antes de integrar
+photo-project-v1.yml,master,workflow_dispatch + pull_request (18 rutas),9,8,33,5,3,9.7,271,0.56,Local durante el desarrollo; remoto antes de integrar
+multiformat-import.yml,master,workflow_dispatch + pull_request (6 rutas) + push (6 rutas) master,25,16,33,12,1,11.7,245,0.2,Local durante el desarrollo; remoto antes de integrar
+ft3d-6-presentation-templates.yml,master,workflow_dispatch + pull_request (6 rutas) master + push feat/ft3d-6-professional-presentation-templates,5,2,14,6,1,27.7,221,0.76,Local durante el desarrollo; remoto antes de integrar
+home-profession.yml,master,pull_request (17 rutas) + push (4 rutas) master + workflow_dispatch,8,5,33,7,1,8.0,208,0.0,Local durante el desarrollo; remoto antes de integrar
+assistant-ai-v2.yml,master,workflow_dispatch + pull_request (34 rutas),16,8,33,3,1,6.7,200,0.38,Local durante el desarrollo; remoto antes de integrar
+r03-sculpt-complete.yml,master,workflow_dispatch + pull_request (12 rutas),7,2,32,3,2,6.7,193,0.12,Local durante el desarrollo; remoto antes de integrar
+integration-browser.yml,master,workflow_dispatch + pull_request (15 rutas) integration/2026-10-23-full/master + push (15 rutas) integration/2026-10-23-full/ci/integration-browser-*,9,4,13,2,2,16.3,180,0.09,Local durante el desarrollo; remoto antes de integrar
+rubik-e2-hybrid-v2-gate.yml,master,workflow_dispatch + pull_request (8 rutas) master,8,2,14,2,4,14.7,176,0.15,Local durante el desarrollo; remoto antes de integrar
+integration-v1.yml,master,workflow_dispatch + pull_request (11 rutas),5,4,33,3,1,5.0,150,1.84,Local durante el desarrollo; remoto antes de integrar
+op10-blender-scene.yml,master,workflow_dispatch + pull_request (14 rutas),4,1,33,2,1,4.7,145,0.0,Local durante el desarrollo; remoto antes de integrar
+r02a-normalized.yml,master,workflow_dispatch + pull_request (14 rutas),10,3,32,2,2,4.7,140,0.04,Local durante el desarrollo; remoto antes de integrar
+smart-furnishing.yml,master,workflow_dispatch + pull_request (16 rutas),2,2,33,2,1,4.0,124,0.34,Local durante el desarrollo; remoto antes de integrar
+ci-impact.yml,master,pull_request + push master + workflow_dispatch + schedule,3,2,34,4,3,3.0,90,0.3,Base de la selección; hoy solo observa
+point-6-solar.yml,master,workflow_dispatch + pull_request (7 rutas) master,4,1,13,0,1,6.7,87,0.03,Local durante el desarrollo; remoto antes de integrar
+point-8c-d-terrain.yml,master,workflow_dispatch + pull_request (44 rutas) master,16,10,14,1,1,6.7,87,0.01,Local durante el desarrollo; remoto antes de integrar
+ent01-preview.yml,master,workflow_dispatch + pull_request (6 rutas) + push master,3,1,33,0,1,2.0,66,0.0,Local durante el desarrollo; remoto antes de integrar
+op02-render-demand.yml,master,workflow_dispatch + pull_request (7 rutas),2,0,33,0,1,2.0,66,0.0,Local durante el desarrollo; remoto antes de integrar
+sculpt-material-render.yml,master,workflow_dispatch + pull_request (6 rutas),4,2,33,0,1,2.0,66,0.04,Local durante el desarrollo; remoto antes de integrar
+ux07-ent04-before-after.yml,master,pull_request (18 rutas) + push (7 rutas) master + workflow_dispatch,10,0,33,0,1,2.0,66,0.0,Local durante el desarrollo; remoto antes de integrar
+ux08-live-dimensions.yml,master,workflow_dispatch + pull_request (9 rutas),3,2,33,1,1,2.0,64,0.02,Local durante el desarrollo; remoto antes de integrar
+f0-persistencia.yml,master,workflow_dispatch + pull_request (9 rutas),1,0,32,1,1,2.0,62,0.0,Local durante el desarrollo; remoto antes de integrar
+g02-dxf.yml,master,workflow_dispatch + pull_request (14 rutas),2,0,33,1,1,1.7,53,0.0,Local durante el desarrollo; remoto antes de integrar
+point-8c-c-orthophoto.yml,master,workflow_dispatch + pull_request (7 rutas) master,6,6,14,0,1,3.0,42,0.0,Local durante el desarrollo; remoto antes de integrar
+f0-expediente.yml,master,workflow_dispatch + pull_request (13 rutas),5,3,33,2,1,1.3,41,0.0,Local durante el desarrollo; remoto antes de integrar
+ferrow-core.yml,master,pull_request + push master + workflow_dispatch,2,0,34,1,1,1.0,33,0.0,Añadir filtro de rutas
+guided-experience.yml,master,workflow_dispatch + pull_request (5 rutas) + push (5 rutas) master,13,13,33,0,1,1.0,33,0.0,Local durante el desarrollo; remoto antes de integrar
+a0-cross-browser.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+agent-ag1-readonly.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+b2-b8-image-compat.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+camera-compare.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+eco01-core.yml,master,workflow_dispatch + pull_request (4 rutas) + push (4 rutas) master,1,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+ent01-core.yml,master,workflow_dispatch + pull_request (4 rutas) + push (4 rutas) master,1,1,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+ent01-i1a-api.yml,master,workflow_dispatch + pull_request (5 rutas) + push (5 rutas) master,1,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+f0-almacenamiento-persistente.yml,master,workflow_dispatch + pull_request (4 rutas),1,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+ft3d-4-facade.yml,master,workflow_dispatch + pull_request (4 rutas) master,2,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+ft3d-8-m1-s2-s3.yml,master,workflow_dispatch + push feat/ft3d-8-s2-s3-m1-2026-11-05 + pull_request (10 rutas) master,24,19,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+ft3d-8-m2-s4.yml,master,push feat/ft3d-8-m2-s4-integracion-2026-11-06 + workflow_dispatch,18,18,0,0,,,0,0.0,Retirar tras confirmar: solo vigila ramas de trabajo antiguas
+ft3d-8v-schedule-core.yml,master,push (9 rutas) feat/ft3d-8v-schedule-core-2026-11-05/feat/ft3d-8-s1-real-project-integration-2026-11-05/feat/ft3d-8-ux4d-gate-d-2026-11-05 + workflow_dispatch,26,18,0,0,,,0,0.0,Retirar tras confirmar: solo vigila ramas de trabajo antiguas
+gov07-webgl-resilience.yml,master,pull_request (7 rutas) + push (6 rutas) master + workflow_dispatch,5,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+n1-paisaje.yml,master,pull_request (4 rutas) + workflow_dispatch,5,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+obr01-ft3d8-reliability.yml,master,pull_request (6 rutas) + push (4 rutas) master + workflow_dispatch,5,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+obr02-obr03-plan-4d.yml,master,pull_request (9 rutas) + push (4 rutas) master + workflow_dispatch,5,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+r03-i0-core.yml,master,workflow_dispatch + pull_request (4 rutas),1,1,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+render-alta-calidad.yml,master,workflow_dispatch + pull_request (5 rutas),1,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+rubik-mcp.yml,master,workflow_dispatch + pull_request (7 rutas) + push (7 rutas) master,0,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+ruido-procedural.yml,master,workflow_dispatch + pull_request (5 rutas),2,0,0,0,,,0,0.0,Sin uso en la muestra; conservar por rutas y revisar
+sculpt-r01-lab.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+sculpt-r02-lab.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+sculpt-r03-lab.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+verify-op02-ci-delta.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+verify-op02-lifecycle-266.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+verify-op02-orbit-266.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+vq-01-material-ab-v2.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+vq-01-material-cp2.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+vq-01-material-fixture.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master
+vq01-m08-pointer-isolated.yml,solo registro o rama,,,,0,0,,,0,0.0,Desactivar tras confirmar: el fichero no está en master

@@ -176,3 +176,4 @@ Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de l
 - 22/12/2026 · [CIERRE-14](CIERRE-14.md). Actions sigue en 422, bloqueo externo. [CIERRE-15](CIERRE-15.md). 256 puntas contrastadas, sin mejoras de producto que recuperar, 133/133.
 - 22/12/2026 · [CIERRE-16](CIERRE-16.md). IFC reversible sin diferencias en la vivienda completa, estancias exportadas y pérdidas explicadas.
 - 22/12/2026 · [CIERRE-17](CIERRE-17.md). Aprobado y aplicado: terrazo sustituido y granito pulido añadido. Mármol y pizarra sin cambios.
+- 22/12/2026 · [SUP-01 a 03](SUP-01-03.md) corregidas. [QA-13](QA-13.md): propuesta de CI local-first, pendiente de aprobación. En cola: examen premium QA-01 a QA-12 tras CIERRE-18.

@@ -177,7 +177,7 @@
  function buildProject({name,walls,rooms,map,scale,wallStatus='new'}){
   const p=T.blank(name),ids=[];let skippedOpenings=0;
   for(const w of walls){const a=C.point(map(w.a)),b=C.point(map(w.b));if(len2(a,b)<10){ids.push(null);continue;}const id=C.id('wal');ids.push(id);p.walls.push({id,start:a,end:b,thicknessMm:Math.max(10,Math.min(1500,Math.round(thick(w)))),heightMm:w.height>=500&&w.height<=100000?Math.round(w.height):p.defaults.wallHeightMm,structure:'unknown',status:wallStatus,source:{method:'imported',review:'unreviewed'}});}
-  walls.forEach((w,i)=>{if(!ids[i])return;for(const o of w.openings||[]){const c=map({x:(o.p1.x+o.p2.x)/2,y:(o.p1.y+o.p2.y)/2}),width=Math.round(len2(o.p1,o.p2));try{const made=T.opening(p,ids[i],c,o.kind,width),wallHeight=p.walls.find(x=>x.id===ids[i]).heightMm,m=o.meta;made.source={method:'imported',review:'unreviewed'};if(m&&m.heightMm>0){const sill=m.sillHeightMm??made.sillHeightMm;if(sill>=0&&m.heightMm+sill<=wallHeight){made.heightMm=m.heightMm;made.sillHeightMm=sill;}}}catch{skippedOpenings++;}}});
+  walls.forEach((w,i)=>{if(!ids[i]){skippedOpenings+=(w.openings||[]).length;return;}for(const o of w.openings||[]){const c=map({x:(o.p1.x+o.p2.x)/2,y:(o.p1.y+o.p2.y)/2}),width=Math.round(len2(o.p1,o.p2));try{const made=T.opening(p,ids[i],c,o.kind,width),wallHeight=p.walls.find(x=>x.id===ids[i]).heightMm,m=o.meta;made.source={method:'imported',review:'unreviewed'};if(m&&m.heightMm>0){const sill=m.sillHeightMm??made.sillHeightMm;if(sill>=0&&m.heightMm+sill<=wallHeight){made.heightMm=m.heightMm;made.sillHeightMm=sill;}}}catch{skippedOpenings++;}}});
   const floor=p.materials.find(m=>m.category==='floor').id;let n=0;
   for(const r of rooms){const polygon=r.polygon.map(q=>C.point(map(q)));const labelAt=C.point({x:polygon.reduce((s,v)=>s+v.x,0)/polygon.length,y:polygon.reduce((s,v)=>s+v.y,0)/polygon.length});p.rooms.push({id:C.id('rom'),name:r.name||`Estancia ${++n}`,family:'unspecified',polygon,labelAt,floorMaterialId:floor,countsTowardArea:true,source:{method:'imported',review:'unreviewed'}});}
   // A room outline that the project cannot hold is left out and counted; walls and openings are still imported.
@@ -374,7 +374,7 @@
     }
     return inner||Math.min(first,last)<maxH-5;
    }
-   let lostWalls=0;
+   let lostWalls=0,lostOpenings=0,lostSpaces=0;
    const walls=[],openings=[],spaces=[];
    const props=new Map();
    const line=id=>api.GetLine(m,id);
@@ -422,18 +422,18 @@
    }
    for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);const rows=verts.length?stations(src,verts):null;if(!verts.length){lostWalls++;continue;}const incline=rows?null:slope(verts),native=quadratic(rows);const pl=src?.ObjectPlacement?.value?line(src.ObjectPlacement.value):null,ax=pl?.RelativePlacement?.value?line(pl.RelativePlacement.value):null,ref=ax?.RefDirection?.value?line(ax.RefDirection.value).DirectionRatios.map(v=>v?.value??v):null;
     walls.push({express:id,tag:src?.Tag?.value||null,dir:ref&&Math.hypot(ref[0],ref[1])>.5?{x:ref[0],y:ref[1]}:null,slope:incline,irregular:!native&&!incline&&(!!rows||irregular(verts)),native,bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
-   for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(verts.length)openings.push({host:hosts.get(id),ends:stations(line(id),verts),kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(!verts.length)lostOpenings++;else openings.push({host:hosts.get(id),ends:stations(line(id),verts),kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    // A door as wide as its wall leaves only the lintel: the wall still starts where that opening starts.
    for(const o of openings){const w=o.host===undefined?null:walls.find(x=>x.express===o.host);if(w&&o.minH<w.minH-50&&Math.abs(o.maxH-w.minH)<=5)w.lintel=Math.min(w.lintel??Infinity,o.minH);}
    for(const w of walls)if(w.lintel!==undefined){w.minH=w.lintel;delete w.lintel;}
    // RUBIK marks its own files (project name plus one tag per wall): there every wall and host is explicit.
    const own=ids(W.IFCPROJECT).some(id=>line(id)?.Name?.value==='RUBIK')&&walls.length>0&&walls.every(w=>w.tag);
    const hosted=new Set(fills.values());
-   for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
-   for(const id of ids(W.IFCSPACE)){const line=api.GetLine(m,id),{verts,tris}=meshOf(id);if(!verts.length)continue;const s=span(verts),polygon=bottomOutline(verts,tris,s.minH);if(polygon)spaces.push({name:String(line.LongName?.value||line.Name?.value||'').trim(),polygon,...s});}
+   for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(!verts.length)lostOpenings++;else openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   for(const id of ids(W.IFCSPACE)){const line=api.GetLine(m,id),{verts,tris}=meshOf(id);if(!verts.length){lostSpaces++;continue;}const s=span(verts),polygon=bottomOutline(verts,tris,s.minH);if(!polygon)lostSpaces++;else spaces.push({name:String(line.LongName?.value||line.Name?.value||'').trim(),polygon,...s});}
    const OTHER={slabs:['IFCSLAB','IFCSLABSTANDARDCASE'],roofs:['IFCROOF'],stairs:['IFCSTAIR'],columns:['IFCCOLUMN','IFCCOLUMNSTANDARDCASE'],beams:['IFCBEAM','IFCBEAMSTANDARDCASE'],curtainWalls:['IFCCURTAINWALL'],coverings:['IFCCOVERING'],furniture:['IFCFURNISHINGELEMENT','IFCFURNITURE'],materials:['IFCMATERIAL']};
    const ignored={};for(const [k,types]of Object.entries(OTHER)){const n=types.reduce((sum,t)=>sum+ids(W[t]).length,0);if(n)ignored[k]=n;}
-   return {walls,openings,spaces,lostWalls,ignored,own};
+   return {walls,openings,spaces,lostWalls,lostOpenings,lostSpaces,ignored,own};
   }finally{api.CloseModel(m);}
  }
  // Outline of the lowest face of a mesh: edges used by exactly one bottom triangle, chained into the longest loop.
@@ -488,14 +488,18 @@
   }
   return [...bands.values()].sort((a,b)=>a.base-b.base);
  }
+ // Every opening and space belongs to one elevation at most: that of its host wall, or the highest one that reaches it.
+ function ifcLevelOf(e,model,levels){
+  const host=e.host===undefined?null:model.walls.find(w=>w.express===e.host);
+  if(host)return Math.round(host.minH/500);
+  return levels.filter((l,i)=>e.minH>=l.base-300&&e.minH<Math.min(l.base+2600,levels[i+1]?.base??Infinity)).at(-1)?.key;
+ }
  function ifcToProject(model,{name='Modelo IFC',levelKey}={}){
   const levels=ifcLevels(model);
   if(!levels.length)throw Error('El IFC no contiene muros (IfcWall) con geometría.');
   const level=levelKey===undefined?levels.reduce((a,b)=>a.count>=b.count?a:b):levels.find(l=>l.key===levelKey);
   if(!level)throw Error('Cota IFC desconocida.');
-  const base=level.base,next=levels[levels.indexOf(level)+1];
-  const top=Math.min(base+2600,next?.base??Infinity);
-  const onLevel=e=>e.minH>=base-300&&e.minH<top;
+  const base=level.base,onLevel=e=>ifcLevelOf(e,model,levels)===level.key;
   // Keep matched curves out of straight-axis snapping and merging.
   const selected=model.walls.filter(w=>Math.round(w.minH/500)===level.key);
   const active=C.wallFeaturesActive();
@@ -545,6 +549,7 @@
     built.openings[o.kind==='sliding-door'?'door':o.kind]++;
    }
   }
+  if(own){const kept=new Set([...curves.keys(),...walls.map(w=>w.express)]);built.skippedOpenings+=model.openings.filter(o=>onLevel(o)&&!kept.has(o.host)).length;}
   if(own)for(const w of assembled.walls){
    const wall=p.walls.find(v=>len2(v.start,map(w.a))<1&&len2(v.end,map(w.b))<1&&v.thicknessMm===Math.round(w.thickness));
    for(const o of curves.has(w.express)||w.express===undefined?[]:model.openings.filter(o=>o.host===w.express)){
@@ -578,7 +583,10 @@
   });
   C.validate(p);
   if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
-  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:selected.some(w=>w.irregular||!active&&(w.native||w.slope)),omittedWalls:selected.length-curves.size-walls.length+(model.lostWalls||0),omittedRooms:built.skippedRooms,ignored:model.ignored||{},walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:selected.some(w=>w.irregular||!active&&(w.native||w.slope)),omittedWalls:selected.length-curves.size-walls.length,
+   // Lost for the whole file, not for this elevation: ifcLosses() counts them once.
+   global:{walls:model.lostWalls||0,openings:(model.lostOpenings||0)+model.openings.filter(o=>ifcLevelOf(o,model,levels)===undefined).length,rooms:(model.lostSpaces||0)+model.spaces.filter(s=>ifcLevelOf(s,model,levels)===undefined).length},
+   omittedRooms:built.skippedRooms,ignored:model.ignored||{},walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----
@@ -701,10 +709,11 @@
  };
  // What an IFC import leaves out or simplifies, in the user's words. Empty when nothing was lost.
  function ifcLosses(reports){
-  const list=[].concat(reports),sum=k=>list.reduce((n,r)=>n+(r[k]||0),0),n=(v,one,many)=>`${v} ${v===1?one:many}`,out=[];
+  const list=[].concat(reports),global=list[0]?.global||{},sum=(k,g)=>list.reduce((n,r)=>n+(r[k]||0),global[g]||0),n=(v,one,many)=>`${v} ${v===1?one:many}`,out=[];
   if(list.some(r=>r.approximateShapes))out.push('Curvas, pendientes o remates aproximados como muros rectos.');
-  const walls=sum('omittedWalls'),rooms=sum('omittedRooms'),other=list[0]?.ignored||{};
+  const walls=sum('omittedWalls','walls'),rooms=sum('omittedRooms','rooms'),openings=sum('unplaced','openings'),other=list[0]?.ignored||{};
   if(walls)out.push(`${n(walls,'muro omitido','muros omitidos')} por su forma.`);
+  if(openings)out.push(`${n(openings,'hueco sin colocar','huecos sin colocar')}.`);
   if(rooms)out.push(`${n(rooms,'estancia omitida','estancias omitidas')} por su contorno.`);
   const NAMES={slabs:['forjado','forjados'],roofs:['cubierta','cubiertas'],stairs:['escalera','escaleras'],columns:['pilar','pilares'],beams:['viga','vigas'],curtainWalls:['muro cortina','muros cortina'],coverings:['revestimiento','revestimientos'],furniture:['mueble','muebles'],materials:['material','materiales']};
   const rest=Object.entries(NAMES).filter(([k])=>other[k]).map(([k,v])=>n(other[k],...v));
@@ -712,6 +721,13 @@
   if(out.length)out.push('Conserva el IFC original.');
   return out.join(' ');
  }
- const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,ifcLosses,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
+ // One report for the whole building: the import report must not show the ground floor alone.
+ function ifcSummary(reports){
+  const sum=k=>reports.reduce((n,r)=>n+(r[k]||0),0),g=reports[0].global,o=k=>reports.reduce((n,r)=>n+r.openings[k],0);
+  return {...reports[0],approximateShapes:reports.some(r=>r.approximateShapes),walls:sum('walls'),rooms:sum('rooms'),roomNames:reports.flatMap(r=>r.roomNames),
+   openings:{door:o('door'),window:o('window'),opening:o('opening')},omittedWalls:sum('omittedWalls')+g.walls,omittedRooms:sum('omittedRooms')+g.rooms,unplaced:sum('unplaced')+g.openings,
+   global:{walls:0,openings:0,rooms:0},imported:reports.length};
+ }
+ const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,ifcLosses,ifcSummary,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
  if(typeof module==='object')module.exports=api;else root.FloorPlanIntake=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

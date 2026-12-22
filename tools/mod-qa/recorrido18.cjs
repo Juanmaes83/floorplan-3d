@@ -26,6 +26,7 @@ const VIEWS={escritorio:[1440,900],movil:[390,844],horizontal:[844,390],tableta:
   await step('escena 3D',async()=>{await press(p.locator('[data-view="3d"]').filter({visible:true}).first());await p.waitForTimeout(2500);});
   await step('vuelta a 2D',()=>press(p.locator('[data-view="2d"]').filter({visible:true}).first()));
   for(const area of ['analyze','budget','deliver']){
+   await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});base=await model();
    await step(area,()=>press(p.locator('#workArea-'+area)));
    const routes=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#professionalWorkspace [data-route]')].filter(b=>b.checkVisibility()&&!b.disabled).map(b=>b.dataset.route))]);
    for(const route of routes){
