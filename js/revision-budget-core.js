@@ -31,6 +31,8 @@
   function quantityDiff(report,project){
     const expected=expectedQuantities(project),out=[];
     for(const l of report.lines){const q=expected.get(l.id);
+      // Catalogue and site-file items are not measured on the plan: they say nothing about the revision.
+      if(!q&&l.quantity.source?.type!=='quantity-engine')continue;
       if(!q)out.push({itemId:l.id,description:l.description,reason:'not-in-revision'});
       else if(l.quantity.unit!==q.unit||Math.abs(l.quantity.value-q.value)>EPS)out.push({itemId:l.id,description:l.description,reason:'quantity',budget:{value:l.quantity.value,unit:l.quantity.unit},revision:{value:q.value,unit:q.unit}});}
     for(const [key,q] of expected)if(!report.lines.some(l=>l.id===key))out.push({itemId:key,description:null,reason:'missing-in-budget',revision:{value:q.value,unit:q.unit}});

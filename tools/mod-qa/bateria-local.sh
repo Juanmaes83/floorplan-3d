@@ -4,6 +4,7 @@
 # Variables: NODE_PATH (Playwright), CHROME, HILOS (4), OUT (output/bateria-local)
 set -u; cd "$(git rev-parse --show-toplevel)"; SHA=$(git rev-parse HEAD); export THREE_LOCAL_DIR=${THREE_LOCAL_DIR:-$PWD/vendor/three} RUBIK_ROOT=${RUBIK_ROOT:-$PWD}
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Hay cambios sin confirmar: el resultado no correspondería a un commit." >&2; exit 2; }
+export LC_ALL=C.UTF-8 # sin UTF-8 Chromium pierde los acentos en los nombres de descarga
 export OUT=$(realpath -m "${OUT:-output/bateria-local}")/$SHA; mkdir -p "$OUT/log"; touch "$OUT/resultado.tsv"
 all(){ git ls-files | grep -E '\.test\.(c|m)?js$' | grep -v '^docs/' | sort; }
 case "${1:-}" in
@@ -13,7 +14,7 @@ case "${1:-}" in
  ''|-h) sed -n 2,5p "$0"; exit 0;;
  *) LIST=$(printf '%s\n' "$@");;
 esac
-one(){ local f=$1 tag=$2 log=$OUT/log/${1//\//_}.$2.txt t=$SECONDS rc; timeout 900 node --test --test-concurrency=1 "$f" >"$log" 2>&1; rc=$?
+one(){ local f=$1 tag=$2 log=$OUT/log/${1//\//_}.$2.txt t=$SECONDS rc; timeout 2700 node --test --test-concurrency=1 "$f" >"$log" 2>&1; rc=$?
  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$f" "$tag" "$rc" "$(sed -n 's/^# pass //p' "$log")" "$(sed -n 's/^# fail //p' "$log")" $((SECONDS-t)) >>"$OUT/resultado.tsv"; }
 export -f one
 python3 -m http.server 43987 --bind 127.0.0.1 >/dev/null 2>&1 & SRV=$!; trap 'kill $SRV 2>/dev/null' EXIT

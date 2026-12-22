@@ -17,7 +17,9 @@
    for(const l of levels)select.add(new Option((l.base/1000).toLocaleString('es')+' m · '+l.count+' muros',String(l.key)));
    select.value=String(levels.reduce((a,b)=>a.count>=b.count?a:b).key);
    label.append(select);d.append(label);
-   for(const [text,value] of [['Cancelar',''],['Importar cota','ok'],['Importar todas las cotas','all']]){
+   const max=window.FloorPlanBuilding?.LIMITS?.levels??2,all=levels.length<=max;
+   if(!all){const note=document.createElement('p');note.className='muted';note.textContent=`El archivo tiene ${levels.length} cotas y un edificio admite ${max} plantas. Importa cada cota por separado.`;d.append(note);}
+   for(const [text,value] of [['Cancelar',''],['Importar cota','ok'],...(all?[['Importar todas las cotas','all']]:[])]){
     const b=document.createElement('button');b.type='button';b.className=value?'btn mod-confirm':'btn';b.textContent=text;
     b.onclick=()=>d.close(value);d.append(b);
    }
@@ -383,7 +385,7 @@
      const B=window.FloorPlanBuilding,name=stem(file.name);
      const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
      const total=I.ifcSummary(floors.map(f=>f.report)),losses=I.ifcLosses(total);
-     if((total.approximateShapes||total.omittedWalls||total.unplaced||total.omittedRooms)&&!window.confirm(losses+' ¿Continuar?'))return;
+     if((total.approximateShapes||total.tallWalls||total.omittedWalls||total.unplaced||total.omittedRooms)&&!window.confirm(losses+' ¿Continuar?'))return;
      const first=floors[0],label=f=>'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';
      let building=B.create(first.project,{name,levelName:label(first)});
      for(const f of floors.slice(1))building=B.addLevel(building,f.project,{

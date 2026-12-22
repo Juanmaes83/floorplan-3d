@@ -16,7 +16,7 @@
  const eur=v=>v===null||v===undefined?'—':v.toLocaleString(loc(),{style:'currency',currency:'EUR'});
  const num=(v,d=2)=>v===null||v===undefined?'—':v.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});
  const pct=v=>v===null||v===undefined?'—':num(v,v%1?2:0)+' %';
- const UNIT=()=>({m2:'m²',m:'m',unit:tx('ud','pcs','个')});
+ const UNIT=()=>({m3:'m³',m2:'m²',m:'m',unit:tx('ud','pcs','个')});
  const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,50)||'proyecto';
  const ORIGIN=()=>({none:tx('Sin precio','No price','无价格'),reference:tx('Referencia','Reference','参考'),own:tx('Propio','Own','自有')});
  const REVIEW=()=>({pending:tx('Pendiente de revisar','Pending review','待审核'),reviewed:tx('Revisado','Reviewed','已审核')});
@@ -133,10 +133,10 @@
   [printB,csvB,jsonB].forEach(b=>b.disabled=false);bc3B.hidden=!window.FloorPlanBc3Budget;bc3B.disabled=false;documentFor(paper,state,variant);}
  function open(initial){returnFocus=document.activeElement;if(E.VARIANTS.includes(initial))variant=initial;relang();state=current();status.textContent='';draw();dialog.showModal();vb[variant].focus({preventScroll:true});}
  function download(blob,file){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
- const base=()=>`rubik-sota-presupuesto-${slug(local(app.project.name))}`;
- csvB.onclick=()=>download(new Blob([P.toCsv(state.budget,{delimiter:';',bom:true})],{type:'text/csv;charset=utf-8'}),base()+'.csv');
+ const scope=()=>window.FloorPlanBudgetScope?.()||null,base=()=>`rubik-sota-presupuesto-${slug(local(app.project.name))}${scope()?.file||''}`;
+ csvB.onclick=()=>download(new Blob([P.toCsv(state.budget,{delimiter:';',decimal:',',bom:true,scope:scope()?.text??null})],{type:'text/csv;charset=utf-8'}),base()+'.csv');
  jsonB.onclick=()=>download(new Blob([P.serializeReport(state.budget)],{type:'application/json'}),base()+'-informe.json');
- bc3B.onclick=()=>{try{const out=window.FloorPlanBc3Budget.exportBudget(state.budget,{title:local(app.project.name)});download(new Blob([out.bytes],{type:'application/octet-stream'}),base()+'.bc3');status.textContent=tx('BC3 generado.','BC3 generated.','BC3 已生成。');}catch(e){status.textContent=e.message;}};
+ bc3B.onclick=()=>{try{const out=window.FloorPlanBc3Budget.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),base()+'.bc3');status.textContent=tx('BC3 generado.','BC3 generated.','BC3 已生成。');}catch(e){status.textContent=e.message;}};
  reviewB.onclick=()=>{dialog.close();window.FloorPlanProfessionalUI?.open?.('budget');};
  closeB.onclick=()=>dialog.close();dialog.addEventListener('close',()=>returnFocus?.focus?.({preventScroll:true}));
  // Print: the dossier pattern (own window, same stylesheet, the document cloned as shown).

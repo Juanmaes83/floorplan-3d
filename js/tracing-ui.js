@@ -95,7 +95,14 @@
  const navHint=()=>L3('Navegar: arrastra para desplazar; dos dedos o rueda para ampliar. Medidas orientativas.','Navigate: drag to pan; two fingers or the wheel to zoom. Indicative dimensions.','浏览：拖动平移；双指或滚轮缩放。尺寸仅供参考。');
  const navStatus=()=>{status(navHint());$('#traceStatus').dataset.hint='nav';};
  document.addEventListener('rubik:languagechange',()=>{const n=$('#traceStatus');if(n.dataset.hint==='nav'){n.textContent=n.title=navHint();}});
- function report(e){toast(e.message||String(e),6000);status(e.message||String(e));}
+ // Validation errors carry a path and an internal ID: say what happened in words. The project has not changed.
+ function plain(e){const text=e?.message||String(e),m=/^\/(\w+)(?:\/([\w-]+))?[^:]*: (.+)$/s.exec(text);if(!m)return text;
+  const what=m[2]?describeTarget(m[2]):'',keep=L3('No se ha aplicado el cambio.','The change was not applied.','未应用更改。');
+  const why={'opening extends beyond wall':L3('Un hueco quedaría fuera del muro','An opening would fall outside the wall','洞口将超出墙体'),'opening exceeds wall height':L3('Un hueco sería más alto que el muro','An opening would be taller than the wall','洞口将高于墙体'),'zero-length wall':L3('El muro quedaría sin longitud','The wall would have no length','墙体长度将为零'),
+   'self-intersection':L3('El contorno de la estancia se cruzaría consigo mismo','The room outline would cross itself','房间轮廓将自相交'),'overlapping edges':L3('Dos lados de la estancia se superpondrían','Two room edges would overlap','房间两条边将重叠'),'repeated vertex':L3('Dos vértices de la estancia coincidirían','Two room vertices would coincide','房间两个顶点将重合'),'zero-area polygon':L3('La estancia quedaría sin superficie','The room would have no area','房间面积将为零')}[m[3]]
+   ||(/^(minimum|maximum|must|number|expected)/.test(m[3])?L3('El valor no es válido','The value is not valid','数值无效'):L3('El resultado no sería válido','The result would not be valid','结果无效'));
+  return `${why}${what&&LANG==='es'&&what!=='Elemento'?` (${what})`:''}. ${keep}`;}
+ function report(e){const text=plain(e);toast(text,6000);status(text);}
  function apply(fn){let next=Core.clone(project);const before=snap();fn(next);next=window.RubikCeilingEditor?.reconcile(next)||next; // R02-A: retira el techo de una estancia eliminada en este mismo paso
   next.updatedAt=new Date(Math.max(Date.now(),Date.parse(next.createdAt))).toISOString();Core.validate(next);storage.setItem(STORE,JSON.stringify(next));project=next;undoStack.push(before);if(undoStack.length>150)undoStack.shift();redoStack.length=0;refreshProject();renderAll();return next;}
  async function decode(bytes,info){let bitmap;try{bitmap=await createImageBitmap(new Blob([T.renderBytes(bytes,info)],{type:info.mediaType}));}catch{throw Error('La imagen está corrupta o no se pudo decodificar.');}try{if(bitmap.width!==info.widthPx||bitmap.height!==info.heightPx)throw Error('Dimensiones de imagen incoherentes.');}finally{bitmap.close();}}

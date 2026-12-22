@@ -3042,7 +3042,7 @@ window.RubikExportMeasuredDxf=()=>exportPlanDxf(true);
 async function exportPlanDxf(preserveHeights){
   const levelName = window.FloorPlanBuildingUI?.context?.levelName;
   try {
-    const name = [project.name || 'RUBIK', levelName].filter(Boolean).join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
+    const name = [project.name || 'RUBIK', levelName].filter(Boolean).map(v=>nm(v)).join(' - ').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_');
     const activeProject = structuredClone(project), language = LANG;
     await import('./vendor/g02-dxf/dxf-tools.js');
     await import('./js/dxf-export.js');

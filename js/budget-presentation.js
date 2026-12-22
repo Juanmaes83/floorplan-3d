@@ -17,7 +17,7 @@
 
   const sumCalculatedMoney = values => {
     if (!values.length) return null;
-    const cents = values.reduce((sum, value) => sum + Math.round((value + Number.EPSILON) * 100), 0);
+    const cents = values.reduce((sum, value) => sum + Math.round(Number((value * 100).toPrecision(15))), 0);
     return cents / 100;
   };
 
@@ -165,11 +165,14 @@
   }
 
   // `scope` (V01 #324): texto del alcance de planta en un edificio; añade la columna final `scope`. Sin él, la salida no cambia.
-  function toCsv(budget,{delimiter=',',newline='\r\n',bom=false,scope=null}={}){
+  function toCsv(budget,{delimiter=',',newline='\r\n',bom=false,scope=null,decimal='.'}={}){
     if (![',',';','\t'].includes(delimiter)) fail('delimiter must be comma, semicolon or tab');
     if (!['\n','\r\n'].includes(newline)) fail('newline must be LF or CRLF');
     if (typeof bom !== 'boolean') fail('bom must be boolean');
+    if (!['.',','].includes(decimal) || decimal === delimiter) fail('decimal must be a point or a comma, different from the delimiter');
     const report = buildReport(budget);
+    // A Spanish spreadsheet reads 125.376 as a thousand: only numbers take the decimal comma, never codes or texts.
+    const cell = value => csvCell(typeof value === 'number' && decimal === ',' ? String(value).replace('.',',') : value,delimiter);
     if (scope !== null && typeof scope !== 'string') fail('scope must be a string or null');
     const cols = [...csvColumns];
     if(scope)cols.push(['scope',() => scope]);
@@ -181,7 +184,7 @@
     );
     const rows = [cols.map(([name]) => csvCell(name,delimiter)).join(delimiter)];
     for (const line of report.lines){
-      rows.push(cols.map(([,getter]) => csvCell(getter(report,line),delimiter)).join(delimiter));
+      rows.push(cols.map(([,getter]) => cell(getter(report,line))).join(delimiter));
     }
     return `${bom ? '\uFEFF' : ''}${rows.join(newline)}${newline}`;
   }

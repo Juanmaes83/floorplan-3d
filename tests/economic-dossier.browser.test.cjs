@@ -59,7 +59,7 @@ test(`C4: economic dossier ${viewport.width}x${viewport.height}`,{timeout:300000
  await shot(page,`c4-professional-complete-${w}`);await d.locator('#econVariantClient').click();await shot(page,`c4-client-complete-${w}`);
  // 4. Exports through the existing authorities.
  const dl=async id=>{const p=page.waitForEvent('download');await d.locator(id).click();const x=await p;return {name:x.suggestedFilename(),body:await fs.readFile(await x.path())};};
- const csv=await dl('#econCsv');assert.match(csv.name,/\.csv$/);assert.equal(csv.body.toString('utf8'),await page.evaluate(()=>FloorPlanBudgetPresentation.toCsv(FloorPlanBudgetUI.current().budget,{delimiter:';',bom:true})));
+ const csv=await dl('#econCsv');assert.match(csv.name,/\.csv$/);assert.equal(csv.body.toString('utf8'),await page.evaluate(()=>FloorPlanBudgetPresentation.toCsv(FloorPlanBudgetUI.current().budget,{delimiter:';',decimal:',',bom:true})));
  const js=await dl('#econJson');assert.equal(js.body.toString('utf8'),await page.evaluate(()=>FloorPlanBudgetPresentation.serializeReport(FloorPlanBudgetUI.current().budget)));
  const bc3=await dl('#econBc3');assert.match(bc3.name,/\.bc3$/);assert.ok(bc3.body.length>100);
  // 5. Print / Save PDF: own window with the same document.

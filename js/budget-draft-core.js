@@ -12,7 +12,7 @@
  const quantity=(v,unit,ref)=>v&&v.value!==null&&v.value>0?B.quantityFrom7A({value:v.value,unit,status:v.status==='unavailable'?'estimated':v.status,complete:!!v.complete,ref}):null;
  // Chapters and the kinds of item Rubik can justify from geometry. key = stable item id (also the tariff key).
  function lines(project,{name=v=>v,labels}){
-  const q=Q.home(project).quantities,out=[],materials=new Map((project.materials||[]).map(m=>[m.id,m]));
+  const q=Q.home(project).quantities,out=[],materials=new Map((project.materials||[]).map(m=>[m.id,m])),walls=new Map((project.walls||[]).map(w=>[w.id,w]));
   for(const f of q.floorMaterials||[]){const m=materials.get(f.materialId);const qq=quantity({value:f.areaM2,status:f.status,complete:f.complete},'m2',{scope:'floorMaterial',materialId:f.materialId});if(qq)out.push({key:`floor:${f.materialId}`,tariffKey:`floor:${m?.appearance?.preset||f.materialId}`,chapter:'floors',description:`${labels.floor} ${m?name(m.name):f.materialId}`,quantity:qq,waste:5});}
   const prefs=Finish?.settings(project);
   const finishes=prefs&&(prefs.net||prefs.joints||prefs.purchases?.length)?Finish.calculate(project,q):null;
@@ -51,7 +51,8 @@
   }
   const nw=q.wallsByStatus.new;if(nw?.count){const v=quantity({...nw.faceNetArea,value:Math.max(0,nw.faceNetArea.value-replaced)},'m2',{scope:'walls',statuses:['new'],field:'faceNetArea'});if(v)out.push({key:'partition-new',tariffKey:'partition-new',chapter:'partitions',description:labels.newWalls,quantity:v,waste:3});}
   const dw=q.wallsByStatus.demolished;if(dw?.count){const v=quantity(dw.faceGrossArea,'m2',{scope:'walls',statuses:['demolished'],field:'faceGrossArea'});if(v)out.push({key:'demolition',tariffKey:'demolition',chapter:'partitions',description:labels.demolition,quantity:v,waste:0});}
-  for(const [kind,label] of [['door',labels.door],['sliding-door',labels.slidingDoor],['window',labels.window]]){const n=q.openings.byKind[kind];if(n>0)out.push({key:`opening:${kind}`,tariffKey:`opening:${kind}`,chapter:'carpentry',description:label,quantity:B.quantityFrom7A({value:n,unit:'unit',status:'measured',complete:true,ref:{scope:'openings',kind}}),waste:0});}
+  for(const [kind,label] of [['door',labels.door],['sliding-door',labels.slidingDoor],['window',labels.window]]){// A door goes with its wall: demolishing the wall takes it out of the budget.
+   const n=(project.openings||[]).filter(o=>o.kind===kind&&walls.get(o.wallId)?.status!=='demolished').length;if(n>0)out.push({key:`opening:${kind}`,tariffKey:`opening:${kind}`,chapter:'carpentry',description:label,quantity:B.quantityFrom7A({value:n,unit:'unit',status:'measured',complete:true,ref:{scope:'openings',kind}}),waste:0});}
   return out;
  }
  const CHAPTERS=['floors','walls','partitions','carpentry'];
@@ -61,8 +62,10 @@
  // extraLines / extraChapters (CAT-04): lines of other RUBIK sources (products placed from «Mis catálogos») with the
  // same shape as lines(); they get exactly the same treatment (kept prices, references and reviews) and never a tariff
  // price unless they declare a tariffKey. Without them the result is unchanged.
- function draft(project,{previous=null,tariff={},taxRatePercent=21,name=v=>v,labels,now=new Date().toISOString(),extraLines=[],extraChapters=[],pdfQuantities=[]}={}){
+ function draft(project,{previous=null,tariff={},taxRatePercent=21,name=v=>v,labels,now=new Date().toISOString(),extraLines=[],extraChapters=[],pdfQuantities=[],retired=[]}={}){
   const prev=previous?B.validateBudget(B.upgradeBudget?B.upgradeBudget(previous):previous):null,old=new Map((prev?.items||[]).map(i=>[i.id,i]));
+  // retired: priced items whose elements left the plan. Their price comes back with them (undo, restored window…).
+  for(const i of retired)if(!old.has(i.id))old.set(i.id,i);
   const b=B.createBudget({id:prev?.id||`bud_${project.id}`,subject:{type:'project',id:project.id},title:labels.title,taxRatePercent:prev?prev.taxRatePercent:taxRatePercent});
   CHAPTERS.forEach((c,i)=>b.chapters.push(B.createChapter({id:c,title:labels.chapters[c],order:i})));
   extraChapters.forEach((c,i)=>{if(!b.chapters.some(x=>x.id===c.id))b.chapters.push(B.createChapter({id:c.id,title:c.title,order:CHAPTERS.length+i}));});
@@ -105,7 +108,8 @@
     ...(before&&Object.prototype.hasOwnProperty.call(before,'taxRatePercent')?{taxRatePercent:before.taxRatePercent}:{})}));
   }
   b.chapters=b.chapters.filter(c=>b.items.some(i=>i.chapterId===c.id));
-  return {budget:B.validateBudget(b),reviewInvalidated:changed,unitConflicts,tariffKeys:Object.fromEntries(all.filter(l=>l.tariffKey).map(l=>[l.key,l.tariffKey]))};
+  const present=new Set(b.items.map(i=>i.id)),left=[...old.values()].filter(i=>!present.has(i.id)&&!/^(cat|exp):/.test(i.id)&&(i.unitPrice!==null||i.priceReference));
+  return {budget:B.validateBudget(b),retired:JSON.parse(JSON.stringify(left)),reviewInvalidated:changed,unitConflicts,tariffKeys:Object.fromEntries(all.filter(l=>l.tariffKey).map(l=>[l.key,l.tariffKey]))};
  }
  /* CON-03 · bring a budget FILE (the JSON Presupuestar downloads) back as the `previous` of draft(). Nothing is
     computed here: the file is validated as FloorPlanBudgetV1 and handed to the same draft, which takes quantities from

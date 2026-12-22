@@ -28,7 +28,7 @@ window.RubikBudgetQuotes=function({app,refs,budget,dialog,tx,el,btn,download,gua
    [row.catalog,row.revision,row.p.sku,row.p.productId,row.p.variantId].filter(Boolean).join(' · '):null;
   return {id:i.id,name:i.description,qty:i.quantity.value,unit:i.quantity.unit,state:i.quantity.status,product};
  });
- const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const same=(a,b)=>['id','qty','unit','state','product'].every(k=>(a[k]??null)===(b[k]??null)); // the name changes with the language
  const current=r=>r.currency===budget.currency&&r.lines.every(l=>lines.some(x=>same(x,l)));
  const inputs=el('div',undefined,root,'rfq-fields');
  function field(label,name,type='text'){

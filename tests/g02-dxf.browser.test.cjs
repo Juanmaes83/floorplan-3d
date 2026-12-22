@@ -30,8 +30,9 @@ test('G-02 downloads only the active building level without changing the editor 
       await page.waitForFunction(name=>FloorPlanBuildingUI.context.levelName===name,level.name);
       const before = await K.snapshot(page);
       const file = await download(page);
-      assert.ok(file.name.endsWith(level.name+'.dxf'));
-      assert.deepEqual(roomNames(file.entities),level.project.rooms.map(r=>r.name));
+      assert.ok(file.name.endsWith(await page.evaluate(n=>FloorPlanDisplayName(n),level.name)+'.dxf'),file.name);
+      assert.deepEqual(roomNames(file.entities),await page.evaluate(n=>n.map(v=>FloorPlanDisplayName(v,'room')),level.project.rooms.map(r=>r.name)));
+      assert.doesNotMatch(file.name+file.buffer,/[\u3400-\u9fff]|\\U\+[4-9][0-9A-F]{3}/); // regla de idioma: tampoco en los archivos
       assert.deepEqual(await K.snapshot(page),before);
     }
     assert.deepEqual(watch.errors,[]);
@@ -46,7 +47,7 @@ test('G-02 downloads the current variant and reimports it in RUBIK with estimate
     await page.locator('#projectVariant').click();
     await page.waitForFunction(id=>FloorPlanApp.entryId!==id,original);
     if(await page.locator('#projectsDialog[open]').count())await page.locator('#projectClose').click();
-    const variant = await page.evaluate(()=>({id:FloorPlanApp.entryId,walls:FloorPlanApp.project.walls.length,rooms:FloorPlanApp.project.rooms.map(r=>r.name)}));
+    const variant = await page.evaluate(()=>({id:FloorPlanApp.entryId,walls:FloorPlanApp.project.walls.length,rooms:FloorPlanApp.project.rooms.map(r=>FloorPlanDisplayName(r.name,'room'))}));
     const before = await K.snapshot(page);
     const file = await download(page);
     assert.deepEqual(roomNames(file.entities),variant.rooms);

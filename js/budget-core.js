@@ -46,10 +46,12 @@
     if (!finite(value) || value < 0) fail(`${label} must be a finite non-negative number${nullable ? ' or null' : ''}`);
     return value;
   };
-  const roundMoney = value => value === null ? null : Math.round((value + Number.EPSILON) * 100) / 100;
+  // Half a cent goes up, also when the product is stored just below it (2.5 × 3.33 = 8.325).
+  const toCents = value => Math.round(Number((value * 100).toPrecision(15)));
+  const roundMoney = value => value === null ? null : toCents(value) / 100;
   const sumMoney = values => {
     if (!values.length) return null;
-    const cents = values.reduce((sum, value) => sum + Math.round((value + Number.EPSILON) * 100), 0);
+    const cents = values.reduce((sum, value) => sum + toCents(value), 0);
     return cents / 100;
   };
 

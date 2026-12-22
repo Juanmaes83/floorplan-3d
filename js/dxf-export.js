@@ -25,6 +25,8 @@
     LEGEND: [7, 'CONTINUOUS'],
   };
   const wallLayer = { existing: 'WALLS_EXISTING', new: 'WALLS_NEW', demolished: 'DEMOLITION' };
+  // Names in the language of the interface, never the stored source text.
+  const shown = (name, type) => (root.FloorPlanDisplayName || String)(name || '', type);
   const labels = {
     es: ['Escala confirmada en el proyecto', 'Escala estimada', 'Muros existentes / nuevos / a demoler', 'Planta', 'Superficie útil', 'Superficie parcial', 'Superficie no computable', 'No computa'],
     en: ['Scale confirmed in project', 'Estimated scale', 'Existing / new / demolition walls', 'Level', 'Usable area', 'Partial area', 'Area unavailable', 'Excluded'],
@@ -102,13 +104,16 @@
     }
     // A CAD layer switched off by default. RUBIK can read the uninterrupted footprints
     // without mistaking visible jambs and gaps for independent walls.
-    const heights=[];
+    const heights=[],holes=[];
     drawing.setActiveLayer(Integrity.auxiliaryLayer);
     for (const wall of project.walls) {
       // OP-07 · S6: one rectangular footprint per facet (a straight wall: its single rectangle, as before). RUBIK's own DXF
       // reader (plan-intake) reads 4-vertex footprints, so a curved wall comes back as its facets within the tolerance.
       if (wall.status !== 'demolished') for (const poly of Core.wallFootprints(wall)) {
         drawing.drawPolyline(poly.map(toCad), true);
+        // Exact openings for RUBIK's own reader: arcs and lines alone lose sliding doors and corners.
+        if (!wall.curve) for (const o of project.openings) if (o.wallId === wall.id)
+          holes.push(`999\nRUBIK-OPENING ${heights.length} ${o.kind} ${o.offsetMm} ${o.widthMm} ${o.sillHeightMm} ${o.heightMm} ${o.swing?.hinge || '-'} ${o.swing?.side || '-'}\n`);
         heights.push(wall.heightMm);
       }
     }
@@ -124,7 +129,7 @@
       const label = room.at || room.poly.reduce(([x, y], [px, py]) => [
         x + px / room.poly.length, y + py / room.poly.length,
       ], [0, 0]);
-      text(drawing, label, 130, room.name);
+      text(drawing, label, 130, shown(room.name, 'room'));
       drawing.setActiveLayer('SURFACES');
       const area = roomQuantities.get(room.id).areaM2;
       if (area !== null) text(drawing, [label[0], label[1] + 155], 90, `${area.toFixed(2)} m²${room.counted === false ? ' · ' + t[7] : ''}`);
@@ -144,15 +149,14 @@
     const { x, y, w, h } = geometry.envelope;
     const floor = quantities.quantities.floor;
     const legend = [
-      `${project.name || 'RUBIK'}${levelName ? ' · ' + t[3] + ' ' + levelName : ''} · mm`,
+      `${project.name ? shown(project.name, 'project') : 'RUBIK'}${levelName ? ' · ' + t[3] + ' ' + shown(levelName, 'level') : ''} · mm`,
       t[Surface.statusOfScale(project) === 'measured' ? 0 : 1],
       t[2],
       floor.areaM2 === null ? t[6] : `${t[floor.complete ? 4 : 5]} · ${floor.areaM2.toFixed(2)} m²`,
     ];
     legend.forEach((line, index) => text(drawing, [x + w / 2, y + h + 350 + index * 170], 112, line));
-    if(!preserveHeights)return Integrity.seal(drawing.toDxfString());
     // One short group-999 comment per footprint, covered by the existing integrity check.
-    const extra=heights.map(h=>'999\nRUBIK-HEIGHT-MM '+h+'\n').join('');
+    const extra=holes.join('')+(preserveHeights?heights:[]).map(h=>'999\nRUBIK-HEIGHT-MM '+h+'\n').join('');
     return Integrity.seal(drawing.toDxfString().replace(/0\nEOF$/,extra+'0\nEOF'));
   }
 

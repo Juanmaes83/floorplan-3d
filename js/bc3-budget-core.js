@@ -12,10 +12,14 @@
  const UNIT_ALIASES={unit:['ud','u','un','und','ud.','u.'],m3:['m3','m³'],m2:['m2','m²'],m:['m','ml','m.l.']};
  function normUnit(raw){const u=String(raw||'').trim().toLowerCase();for(const [k,list] of Object.entries(UNIT_ALIASES))if(list.includes(u))return k;return null;}
  const fold=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- const bc3Date=d=>/^\d{8}$/.test(d||'')?`${d.slice(4)}-${d.slice(2,4)}-${d.slice(0,2)}`:/^\d{6}$/.test(d||'')?`20${d.slice(4)}-${d.slice(2,4)}-${d.slice(0,2)}`:null;
+ // FIEBDC-3: with two digits, 80 to 99 is the 20th century. A day that does not exist gives no date.
+ const bc3Date=d=>{const m=/^(\d{2})(\d{2})(\d{4}|\d{2})$/.exec(d||'');if(!m)return null;const y=m[3].length===4?m[3]:(+m[3]<80?'20':'19')+m[3],iso=`${y}-${m[2]}-${m[1]}`,t=new Date(iso+'T00:00:00Z');return Number.isFinite(t.getTime())&&t.toISOString().slice(0,10)===iso?iso:null;};
  // bytes: Uint8Array of the .bc3 file. Throws a readable error when the file cannot be used.
  function load(bytes,fileName='base.bc3'){
   let model;try{model=F.parse(bytes);}catch(e){throw Error('El archivo no es un BC3 (FIEBDC-3) válido: '+(e.code||e.message));}
+  // A price list in pesetas or dollars is never read as euros.
+  const currency=(model.coefficients||[]).flatMap(k=>[...(k.legacyGroups||[]).map(g=>g[8]),...(k.currentGroups||[]).map(g=>g[12])]).map(v=>String(v||'').trim()).find(v=>v&&!/^(eur|euros?|€)$/i.test(v));
+  if(currency)throw Error(`Los precios del BC3 están en ${currency}, no en euros: no se cargan.`);
   const texts=new Map(model.texts.map(t=>[t.code,t.text]));
   const items=[];
   for(const c of model.concepts){const unit=normUnit(c.unit);if(!unit)continue;const description=(c.summary||texts.get(c.code)||'').trim();if(!description)continue;
@@ -40,16 +44,16 @@
  // Export: FIEBDC-3/2016 with root, chapters, items (price) and ~D quantities; ANSI (Windows-1252) like most programs.
  const BC3_UNIT={m3:'m3',m2:'m2',m:'m',unit:'ud'};
  const clean=s=>String(s??'').replace(/[|~\\\r\n\x1a]/g,' ').replace(/[^\x20-\x7e\u00a0-\u00ff\u20ac]/g,'?').replace(/\s+/g,' ').trim().slice(0,250);
- const amount=n=>Number.isFinite(n)?String(Math.round(n*1000)/1000):'';
+ const amount=n=>Number.isFinite(n)?String(Number(n.toFixed(6))):'';
  function exportBudget(budget,{title='Presupuesto',program='Rubik Sota',date=new Date()}={}){
   const c=B.calculateBudget(budget),dd=String(date.getDate()).padStart(2,'0')+String(date.getMonth()+1).padStart(2,'0')+date.getFullYear();
   const code=(i,prefix)=>clean(prefix+String(i+1).padStart(3,'0'));
   const records=[{type:'V',fields:['',`FIEBDC-3/2016\\${dd}`,program,'','ANSI','','2','','','','','']},{type:'C',fields:['RUBIK##','',clean(title),'',dd,'0']}];
   const chapters=c.chapters.length?c.chapters:[{id:'all',title:'Partidas',itemIds:c.lines.map(l=>l.id)}];
-  const rootLines=[];
+  const rootLines=[];let seq=0;
   chapters.forEach((ch,ci)=>{const cc=code(ci,'C')+'#';rootLines.push(cc,'1','1');records.push({type:'C',fields:[cc,'',clean(ch.title),'',dd,'0']});
    const lines=(ch.itemIds||ch.items?.map(x=>x.id)||[]).map(id=>c.lines.find(l=>l.id===id)).filter(Boolean),dec=[];
-   lines.forEach((l,li)=>{const ic=code(ci*100+li,'P');records.push({type:'C',fields:[ic,BC3_UNIT[l.quantity.unit],clean(l.description),l.unitPrice===null?'':amount(l.unitPrice),dd,'0']});dec.push(ic,'1',amount(l.budgetQuantity));});
+   lines.forEach(l=>{const ic='P'+String(++seq).padStart(5,'0');records.push({type:'C',fields:[ic,BC3_UNIT[l.quantity.unit],clean(l.description),l.unitPrice===null?'':amount(l.unitPrice),dd,'0']});dec.push(ic,'1',amount(l.budgetQuantity));});
    records.push({type:'D',fields:[cc,dec.join('\\')+'\\']});});
   records.splice(2,0,{type:'D',fields:['RUBIK##',rootLines.join('\\')+'\\']});
   const model={records,encoding:'ANSI'};const bytes=F.encodeModel(model);

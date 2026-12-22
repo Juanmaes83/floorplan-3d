@@ -7,7 +7,9 @@ window.RubikIfcExport=function(levels){
   for(let i=0;i<22;i++){s='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$'[Number(n%64n)]+s;n/=64n;}
   return "'"+s+"'";
  }
- const str=v=>"'"+String(v).replace(/'/g,"''").replace(/[\\^\u0000-\u001f\u007f-\uffff]/g,c=>'\\X2\\'+c.charCodeAt(0).toString(16).padStart(4,'0').toUpperCase()+'\\X0\\')+"'";
+ const str=v=>"'"+String(v).replace(/'/g,"''").replace(/[\\^\u0000-\u001f\u007f-\u{10ffff}]/gu,c=>{const n=c.codePointAt(0),x=n>0xffff?8:4;return '\\X'+x/2+'\\'+n.toString(16).padStart(x,'0').toUpperCase()+'\\X0\\';})+"'";
+ // Every visible name follows the language of the interface, never the stored source text.
+ const shown=(name,type)=>(window.FloorPlanDisplayName||String)(name||'',type);
  function mm(x){if(!Number.isFinite(x))throw Error('Coordenadas IFC inválidas');return x.toFixed(7);}
  const root=name=>guid()+',$,'+str(name)+',$';
  const point=(...v)=>add('IFCCARTESIANPOINT(('+v.map(mm)+'))');
@@ -118,14 +120,14 @@ window.RubikIfcExport=function(levels){
  let count=0;
  const floors=levels.map(({name,project:p,elevationMm:e,offsetMm:o})=>{
   const base=placement('$',o.x,-o.y,e);
-  const floor=add('IFCBUILDINGSTOREY('+root(name)+',$,'+base+',$,$,.ELEMENT.,'+mm(e)+')');
+  const floor=add('IFCBUILDINGSTOREY('+root(shown(name,'level'))+',$,'+base+',$,$,.ELEMENT.,'+mm(e)+')');
   const items=[];
   for(const w of p.walls){
    if(w.status==='demolished')continue;
    if(w.curve&&window.FloorPlanWallGeometry.faceAreas(w,p.openings.filter(o=>o.wallId===w.id),window.FloorPlanCore.WALL_PATH).status!=='ok')throw Error('Geometría curva IFC inválida');
    const a=w.start,b=w.end,dx=b.x-a.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
    const pos=w.curve?placement(base,0,0,0):placement(base,(a.x+b.x)/2,-(a.y+b.y)/2,0,dx/l,dy/l);
-   const wall=add('IFCWALL('+root(w.name||'Muro')+',$,'+pos+','+wallBody(w,l)+','+str(w.id)+',.NOTDEFINED.)');
+   const wall=add('IFCWALL('+root(w.name?shown(w.name,'wall'):'Muro')+',$,'+pos+','+wallBody(w,l)+','+str(w.id)+',.NOTDEFINED.)');
    items.push(wall);count++;
    const sources=p.extensions?.['x-rubik-ifc']?.source;
    const matches=Array.isArray(sources)?sources.filter(s=>s?.wallId===w.id):[];
@@ -174,7 +176,7 @@ window.RubikIfcExport=function(levels){
    const area=add('IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,'+add('IFCPOLYLINE(('+[...pts,pts[0]].join(',')+'))')+')');
    const solid=add('IFCEXTRUDEDAREASOLID('+area+','+origin+','+z+','+mm(p.defaults?.wallHeightMm||2700)+')');
    const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','SweptSolid',("+solid+"))");
-   const label=(window.FloorPlanDisplayName||String)(r.name||'');
+   const label=shown(r.name,'room');
    return add('IFCSPACE('+root(label)+',$,'+placement(base,0,0,0)+','+add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))')+','+str(label)+',.ELEMENT.,.INTERNAL.,$)');
   });
   if(spaces.length)aggregate(floor,spaces);

@@ -11,7 +11,7 @@
  const el=(tag,text,parent,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;parent?.append(n);return n;};
  const btn=(text,parent,cls='btn')=>{const b=el('button',text,parent,cls);b.type='button';return b;};
  const local=v=>typeof nm==='function'?nm(v):v;
- const BUDGETS='rubik-budget-v1',TARIFF='rubik-tariff-v1';
+ const BUDGETS='rubik-budget-v1',TARIFF='rubik-tariff-v1',RETIRED='rubik-budget-retired-v1';
  const read=k=>{try{const v=JSON.parse(app.storage.getItem(k));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}};
  const write=(k,v)=>{try{app.storage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
  const loc=typeof LANG==='string'&&LANG==='en'?'en-GB':'es-ES';
@@ -49,7 +49,7 @@
   const prevCat=(previous?.items||[]).filter(i=>isCat(i.id));
   if(!catalog&&prevCat.length){catalogError=catalogError||'module-unavailable';
    catalog={lines:prevCat.map(i=>({key:i.id,chapter:i.chapterId,description:i.description,quantity:i.quantity,waste:i.wastePercent})),chapters:(previous.chapters||[]).filter(c=>prevCat.some(i=>i.chapterId===c.id)).map(c=>({id:c.id,title:c.title})),report:[],orphans:[],preserved:true};}
-  const r=D.draft(app.project,{previous,tariff:read(TARIFF),name:local,
+  const r=D.draft(app.project,{previous,retired:over?[]:retiredItems(),tariff:read(TARIFF),name:local,
    labels:{...labels(),pdfChapter:tx('Mediciones de plano PDF','PDF plan measurements','PDF 图纸测量')},
    pdfQuantities:window.FloorPlanPdfMeasurementUI?.budgetQuantities(app.project)||[],
    // Auditoría 14/12 · corte 7.4b: partidas aceptadas del expediente del parte, llevadas con revisión (mismo canal que CAT-04).
@@ -59,16 +59,22 @@
  // CON-02: names of the OTHER local projects (single projects or building levels) stored with the open project's id. Read-only.
  function sharedWith(){try{const lib=JSON.parse(app.storage.getItem('rubik-sota-project-library-v1')),pid=app.project.id,me=app.entryId;
   return (lib?.entries||[]).filter(e=>e.id!==me&&(e.kind==='building'?(e.building?.levels||[]).some(l=>l.project?.id===pid):e.project?.id===pid)).map(e=>local(String(e.name||'')).slice(0,60));}catch{return [];}}
+ // Priced items whose elements are no longer on the plan, kept apart so their price returns with them.
+ function retiredItems(){const v=read(RETIRED)[app.project.id];if(!Array.isArray(v))return [];return v.filter(i=>{try{B.validateBudget({...B.createBudget({id:'bud_check',subject:{type:'project',id:app.project.id}}),chapters:[B.createChapter({id:i.chapterId,title:'-',order:0})],items:[i]});return true;}catch{return false;}});}
+ // A stored budget that cannot be read (damaged, or written by a newer RUBIK) is never replaced by an empty one.
+ function unreadable(){const raw=app.storage.getItem(BUDGETS);if(raw===null||raw===undefined)return false;
+  try{const all=JSON.parse(raw);if(!all||typeof all!=='object'||Array.isArray(all))return true;const own=all[app.project.id];if(own)B.parseBudget(JSON.stringify(own));return false;}catch{return true;}}
  function identityUnsafe(){
+  if(unreadable())return true;
   if(app.identityMigration?.failed)return true;
   try{const lib=JSON.parse(app.storage.getItem('rubik-sota-project-library-v1'));
    const ids=(lib?.entries||[]).flatMap(e=>e.kind==='building'?(e.building?.levels||[]).map(l=>l.project?.id):[e.project?.id]);
    return ids.filter(id=>id===app.project.id).length>1;
   }catch{return false;}
  }
- const identityError=()=>tx('Presupuesto bloqueado: hay proyectos con el mismo identificador y no se pudo guardar su separación. Libera espacio de este navegador y vuelve a abrir RUBIK; comprueba que cada proyecto tiene su presupuesto antes de editar.','Budget locked: projects share an identity and their separation could not be saved. Free browser storage and reopen RUBIK; check each project budget before editing.','预算已锁定：项目共用标识且无法保存分离结果。请释放浏览器存储空间并重新打开 RUBIK。');
+ const identityError=()=>unreadable()?tx('No se puede leer el presupuesto guardado. No se ha cambiado nada: descarga el original antes de continuar.','The saved budget cannot be read. Nothing has been changed: download the original before continuing.','无法读取已保存的预算。未做任何更改：请先下载原始文件。'):tx('Presupuesto bloqueado: hay proyectos con el mismo identificador y no se pudo guardar su separación. Libera espacio de este navegador y vuelve a abrir RUBIK; comprueba que cada proyecto tiene su presupuesto antes de editar.','Budget locked: projects share an identity and their separation could not be saved. Free browser storage and reopen RUBIK; check each project budget before editing.','预算已锁定：项目共用标识且无法保存分离结果。请释放浏览器存储空间并重新打开 RUBIK。');
  function requireSafeIdentity(){if(identityUnsafe())throw Error(identityError());}
- function save(){requireSafeIdentity();const all=read(BUDGETS);all[app.project.id]=JSON.parse(B.serializeBudget(state.budget));const saved=write(BUDGETS,all);if(!saved)say(tx('No se pudo guardar el presupuesto en este navegador.','The budget could not be saved in this browser.','无法保存预算。'));return saved;}
+ function save(){requireSafeIdentity();const all=read(BUDGETS);all[app.project.id]=JSON.parse(B.serializeBudget(state.budget));const saved=write(BUDGETS,all);if(saved&&state.retired){const kept=read(RETIRED);if(state.retired.length)kept[app.project.id]=state.retired;else delete kept[app.project.id];write(RETIRED,kept);}if(!saved)say(tx('No se pudo guardar el presupuesto en este navegador.','The budget could not be saved in this browser.','无法保存预算。'));return saved;}
  function say(m){const s=dialog.querySelector('#budgetStatus');if(s)s.textContent=m;}
  // D-04: a hand-made price change is also written to the project's price history (same record as reference prices).
  function logManualPrice(it,prev,revB){try{const Ctx=window.FloorPlanConstructionContext,now=state.budget.items.find(x=>x.id===it.id)?.unitPrice??null;if(!Ctx?.store||prev===now)return;
@@ -317,6 +323,7 @@
   if(geoPartial.length){const li=el('li',tx(`${geoPartial.length} ${geoPartial.length===1?'cantidad del plano parcial':'cantidades del plano parciales'} (⚠): parte de la geometría no se pudo medir; el importe usa lo medido.`,`${geoPartial.length} partial plan quantit${geoPartial.length===1?'y':'ies'} (⚠): part of the geometry could not be measured; the amount uses what was measured.`,`${geoPartial.length} 个图纸数量不完整（⚠）。`),warn);li.dataset.kind='geometric-partial';}
   if(geoMissing.length){const li=el('li',tx(`${geoMissing.length} ${geoMissing.length===1?'cantidad del plano no disponible':'cantidades del plano no disponibles'}: sin importe hasta medirlas.`,`${geoMissing.length} plan quantit${geoMissing.length===1?'y':'ies'} not available: no amount until measured.`,`${geoMissing.length} 个图纸数量不可用。`),warn);li.dataset.kind='geometric-missing';}
   if(comPending.length){const li=el('li',tx(`${comPending.length} ${comPending.length===1?'partida comercial':'partidas comerciales'} de «Mis catálogos» con la cantidad pendiente de medición: sin importe hasta indicar la cantidad en su unidad.`,`${comPending.length} commercial item${comPending.length===1?'':'s'} from «My catalogues» with the quantity pending measurement: no amount until the quantity is set in its unit.`,`${comPending.length} 个“我的目录”商业条目数量待测量。`),warn);li.dataset.kind='commercial-pending';}
+  if(state.retired?.length){const li=el('li',tx(`${state.retired.length} ${state.retired.length===1?'precio guardado':'precios guardados'} de elementos que ya no están en el plano. No suman; vuelven si el elemento reaparece.`,`${state.retired.length} saved price${state.retired.length===1?'':'s'} of elements no longer on the plan. Not added; they return if the element comes back.`,`${state.retired.length} 个已保存价格对应的构件已不在平面图中。不计入总额；构件恢复后自动恢复。`),warn);li.dataset.kind='retired';}
   if(!warn.children.length)el('li',tx('Todas las partidas tienen precio revisado.','Every item has a reviewed price.','所有条目均已审核。'),warn,'is-ok');
   window.FloorPlanPdfMeasurementUI?.renderBreakdown?.(dialog,c.lines,{collapsed:true});
   try{window.RubikCat04?.budgetSections?.(dialog,state);}catch(e){console.warn('[Presupuesto] CAT-04:',e?.message||e);}
@@ -325,7 +332,7 @@
   const keep=btn(tx('Guardar mis precios en la tarifa del estudio','Save my prices to the studio tariff','保存到工作室价目'),row);keep.id='budgetTariff';
   keep.onclick=()=>{const tariff=read(TARIFF);let n=0;for(const it of state.budget.items)if(it.unitPrice!==null&&state.tariffKeys[it.id]){tariff[state.tariffKeys[it.id]]={unitPrice:it.unitPrice,asOf:new Date().toISOString().slice(0,10)};n++;}write(TARIFF,tariff);say(tx(`${n} precios guardados en tu tarifa: se propondrán (sin revisar) en tus próximos presupuestos.`,`${n} prices saved to your tariff.`,`已保存 ${n} 个价格。`));};
   const csv=btn(tx('Descargar presupuesto (CSV)','Download budget (CSV)','下载预算 (CSV)'),row,'btn primary');csv.id='budgetCsv';
-  csv.onclick=()=>{const sc=scope();download(new Blob([P.toCsv(state.budget,{delimiter:';',bom:true,scope:sc?.text})],{type:'text/csv;charset=utf-8'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}${sc?sc.file:''}.csv`);};
+  csv.onclick=()=>{const sc=scope();download(new Blob([P.toCsv(state.budget,{delimiter:';',decimal:',',bom:true,scope:sc?.text})],{type:'text/csv;charset=utf-8'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}${sc?sc.file:''}.csv`);};
   const js=btn(tx('Descargar presupuesto (JSON)','Download budget (JSON)','下载预算 (JSON)'),row);js.id='budgetJson';
   js.onclick=()=>{const sc=scope(),b=sc?{...state.budget,title:`${state.budget.title} · ${sc.short} (1 de ${sc.levels} plantas)`}:state.budget;download(new Blob([B.serializeBudget(b)],{type:'application/json'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}${sc?sc.file:''}.json`);};
   // CON-03: the reader of that same JSON. Preview first; the budget only changes on «Importar» (same document, same draft).
@@ -338,6 +345,7 @@
   if(X){const bc=btn(tx('Descargar presupuesto (BC3)','Download budget (BC3)','下载预算 (BC3)'),row);bc.id='budgetBc3Export';bc.onclick=()=>{try{const out=X.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}.bc3`);say(tx(`BC3 generado: ${out.check.concepts.length} conceptos. Las partidas sin precio van sin precio.`,`BC3 generated: ${out.check.concepts.length} concepts.`,'BC3 已生成。'));}catch(e){say(e.message);}};}
   const status=el('p','',dialog,'ai-render-status');status.id='budgetStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   if(identityUnsafe())for(const control of dialog.querySelectorAll('button,input,select,textarea'))if(control!==close)control.disabled=true;
+  if(unreadable()){const raw=btn(tx('Descargar el presupuesto original','Download the original budget','下载原始预算'),dialog.querySelector('#budgetIdentityBlocked'));raw.id='budgetRawDownload';raw.onclick=()=>download(new Blob([app.storage.getItem(BUDGETS)],{type:'application/json'}),'rubik-sota-presupuesto-original.json');}
   applyFilter();dialog.scrollTop=scroll;
   if(focusId){const [id,field]=focusId.split('|');if(field==='refq'){dialog.querySelector('#budgetRefQuery')?.focus({preventScroll:true});return;}(field?dialog.querySelector(`tr[data-item="${CSS.escape(id)}"] [data-field="${field}"]`):dialog.querySelector('#'+id))?.focus({preventScroll:true});}
  }

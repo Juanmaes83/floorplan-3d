@@ -57,7 +57,7 @@
   const eur = (v, lang) => { const n = Math.round(v * 100) / 100, a = Math.abs(n).toFixed(2).split('.'), g = a[0].replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '.');
     return (n < 0 ? '−' : '') + (lang === 'en' ? `€${g}.${a[1]}` : `${g},${a[1]} €`); };
   const signed = (v, lang) => (v > 0 ? '+' : v < 0 ? '' : '±') + eur(v, lang);
-  const cents = v => Math.round((v + Number.EPSILON) * 100);
+  const cents = v => Math.round(Number((v * 100).toPrecision(15)));
 
   /** Configuración del profesional, normalizada (sin conocer aún el presupuesto). */
   function normalize(raw) {
