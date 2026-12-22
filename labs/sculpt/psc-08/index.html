@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Tipos de muro por capas (laboratorio PSC-08)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn:disabled{opacity:.55;cursor:not-allowed}.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.seg .btn{border:none;border-radius:0}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.summary{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;margin:0 16px 14px;border:1px solid var(--line);background:#fff}
+.summary .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--accent)}
+.summary.warn .ic{background:var(--warn)}.summary strong{font-size:16px}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.side{grid-column:2;grid-row:1/span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:16px 0 6px}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;user-select:none}
+svg [data-wall]{cursor:pointer}svg.plan polygon:not(.hit),svg.plan text{pointer-events:none}
+.walls{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.walls .btn{font-weight:500;text-align:left}.walls .btn small{display:block;font-size:12px;opacity:.85}
+.walls .btn.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:#fff;max-width:100%}
+label.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}label.tick input{width:22px;height:22px;accent-color:var(--accent)}
+svg.section{width:100%;height:auto;display:block;background:#fff;border-radius:8px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 6px;border-top:1px solid #eee7db;vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:650}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;border:1px solid #0002}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.warn{background:#fdf6e7;color:var(--warn)}.chip.info{background:#eef1f5;color:var(--muted)}
+.cmp{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}@media(min-width:700px){.cmp{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin:2px 0 6px}.ends span:last-child{text-align:right}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Tipos de muro por capas · laboratorio PSC-08</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto</span>
+</header>
+<section class="bar" aria-label="Proyecto de prueba">
+  <div class="seg" role="group" aria-label="Estado del proyecto">
+    <button class="btn" data-scenario="sin-tipos" aria-pressed="true">Sin tipos</button>
+    <button class="btn" data-scenario="con-tipos" aria-pressed="false">Con tipos</button>
+    <button class="btn" data-scenario="obra-nueva" aria-pressed="false">Obra nueva</button>
+    <button class="btn" data-scenario="reforma" aria-pressed="false">Reforma</button>
+    <button class="btn" data-scenario="errores" aria-pressed="false">Tipos mal puestos</button>
+  </div>
+  <button class="btn" id="suggest">Proponer tipos por el uso</button>
+  <button class="btn" id="json">Descargar proyecto</button>
+</section>
+<div class="summary" id="summary" role="status" aria-live="polite"></div>
+<main class="layout">
+  <section class="card"><h2>Plano</h2><svg class="plan" id="plan" role="img" aria-label="Plano con las capas de cada muro"></svg>
+    <p class="note">Pulsa un muro (en el plano o en la lista) para ver sus capas y cambiar su tipo.</p><div class="walls" id="walls"></div></section>
+  <section class="card side" id="wall"></section>
+  <section class="card" id="lines"></section>
+  <section class="card" id="checks"></section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/budget-core.js"></script>
+<script src="../../../js/finish-takeoff-core.js"></script>
+<script src="../../../js/budget-draft-core.js"></script>
+<script src="src/wall-types-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const WT = window.RubikWallTypesLab, FX = window.RubikPsc08Fixtures;
+  const $ = id => document.getElementById(id), svg = $('plan');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const num = (x, d = 2) => x.toFixed(d).replace('.', ',');
+  const mm = x => (Number.isInteger(x) ? String(x) : num(x, 1)) + '\u00a0mm';
+  const state = {scenario: 'sin-tipos', project: null, m: null, sel: null, error: null};
+  window.__psc08 = state;
+  const color = l => /Perfiler|Placa/.test(l.material) ? (l.role === 'leaf' ? '#c7d3dc' : '#eef2f5') : /Bloque/.test(l.material) ? '#8f9499'
+    : /Ladrillo/.test(l.material) ? '#b5523b' : l.role === 'insulation' ? '#f2d24b' : l.role === 'cavity' ? '#ffffff' : l.role === 'exterior-finish' ? '#c9b79c' : '#ece6da';
+  const STATUS = {existing: 'existente', new: 'nuevo', demolished: 'demolido'};
+  const poly = list => list.map(q => `${q.x},${q.y}`).join(' ');
+  function strip(w, offA, offB, from, to) {
+    const dx = w.end.x - w.start.x, dy = w.end.y - w.start.y, L = Math.hypot(dx, dy), u = {x: dx / L, y: dy / L}, n = {x: -u.y, y: u.x};
+    const P = (s, o) => ({x: w.start.x + u.x * s + n.x * o, y: w.start.y + u.y * s + n.y * o});
+    return [P(from, offA), P(to, offA), P(to, offB), P(from, offB)];
+  }
+  function drawPlan() {
+    const p = state.project, rows = new Map(state.m.walls.map(r => [r.wallId, r]));
+    const xs = p.walls.flatMap(w => [w.start.x, w.end.x]), ys = p.walls.flatMap(w => [w.start.y, w.end.y]);
+    const x0 = Math.min(...xs) - 500, y0 = Math.min(...ys) - 500, W = Math.max(...xs) + 500 - x0, H = Math.max(...ys) + 500 - y0;
+    const px = (svg.clientWidth || 800) / W, fs = Math.max(200, 12 / px), parts = [];
+    for (const r of p.rooms) parts.push(`<polygon points="${poly(r.polygon)}" fill="#f6f3ec"/>`);
+    for (const w of p.walls) {
+      const r = rows.get(w.id), L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y), t = w.thicknessMm, sel = state.sel === w.id;
+      if (w.status === 'demolished') { parts.push(`<polygon data-layer="${esc(w.id)}" points="${poly(strip(w, t / 2, -t / 2, 0, L))}" fill="none" stroke="#9aa5b1" stroke-width="16" stroke-dasharray="40 40"/>`); continue; }
+      if (!r.layers.length) parts.push(`<polygon data-layer="${esc(w.id)}" points="${poly(strip(w, t / 2, -t / 2, 0, L))}" fill="${w.status === 'new' ? '#56606d' : '#2a2e35'}"/>`);
+      else for (const l of r.layers) parts.push(`<polygon data-layer="${esc(w.id)}" points="${poly(strip(w, t / 2 - l.fromLeftMm[0], t / 2 - l.fromLeftMm[1], 0, L))}" fill="${color(l)}" stroke="#20242b" stroke-width="3"/>`);
+      if (sel) parts.push(`<polygon points="${poly(strip(w, t / 2 + 60, -t / 2 - 60, -60, L + 60))}" fill="none" stroke="#2f5d8a" stroke-width="45"/>`);
+    }
+    for (const o of p.openings) { const w = p.walls.find(x => x.id === o.wallId); if (!w || w.status === 'demolished') continue;
+      parts.push(`<polygon points="${poly(strip(w, w.thicknessMm / 2, -w.thicknessMm / 2, o.offsetMm, o.offsetMm + o.widthMm))}" fill="${o.kind === 'window' ? '#d6e6f5' : '#fff'}" stroke="${o.kind === 'window' ? '#2f5d8a' : '#5c6470'}" stroke-width="14"/>`); }
+    // Zona de toque de cada muro, por encima de todo: 120 mm a cada lado para que un tabique fino se pueda pulsar.
+    for (const w of p.walls) { const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y);
+      parts.push(`<polygon class="hit" data-wall="${esc(w.id)}" points="${poly(strip(w, w.thicknessMm / 2 + 120, -w.thicknessMm / 2 - 120, 0, L))}" fill="transparent"><title>${esc(rows.get(w.id).label)}</title></polygon>`); }
+    for (const r of p.rooms) { const x = Math.min(...r.polygon.map(q => q.x)) + 180, y = Math.min(...r.polygon.map(q => q.y)) + fs * 1.3;
+      parts.push(`<text x="${x}" y="${y}" font-size="${fs}" font-weight="650" fill="#20242b">${esc(WT.roomLabel(r))}</text>`); }
+    svg.setAttribute('viewBox', `${x0} ${y0} ${W} ${H}`); svg.innerHTML = parts.join('');
+  }
+  function section(r) {
+    // Corte del muro: de la cara izquierda a la derecha, a escala; el grosor dibujado, en línea discontinua.
+    const total = Math.max(r.thicknessMm, ...r.layers.map(l => l.fromLeftMm[1])) - Math.min(0, ...r.layers.map(l => l.fromLeftMm[0]));
+    const min = Math.min(0, ...r.layers.map(l => l.fromLeftMm[0])), Wd = 1000, k = Wd / total, H = 150;
+    const bands = r.layers.map(l => `<rect x="${(l.fromLeftMm[0] - min) * k}" y="20" width="${(l.fromLeftMm[1] - l.fromLeftMm[0]) * k}" height="${H}" fill="${color(l)}" stroke="#20242b" stroke-width="2"/>`).join('');
+    const drawn = `<rect x="${(0 - min) * k}" y="10" width="${r.thicknessMm * k}" height="${H + 20}" fill="none" stroke="#2f5d8a" stroke-width="4" stroke-dasharray="14 10"/>`;
+    // Qué hay a cada lado: las estancias o «Exterior».
+    const side = ids => ids.length ? ids.map(id => WT.roomLabel(state.project.rooms.find(x => x.id === id))).join(' · ') : 'Exterior';
+    return `<svg class="section" viewBox="-10 0 ${Wd + 20} ${H + 40}" role="img" aria-label="Corte del muro por capas">${bands}${drawn}</svg>
+      <div class="ends"><span>${esc(side(r.sides.left))}</span><span>${esc(side(r.sides.right))}</span></div>`;
+  }
+  function render() {
+    const p = state.project, m = state.m, today = m.today;
+    const warns = m.findings.filter(f => f.severity === 'warning').length, typed = m.walls.filter(r => r.typeId).length;
+    $('summary').className = 'summary' + (warns ? ' warn' : '');
+    $('summary').innerHTML = `<span class="ic">${warns ? '!' : 'i'}</span><div><strong>${typed} de ${m.walls.length} muros con tipo · ${warns} ${warns === 1 ? 'aviso' : 'avisos'}.</strong><p class="note">Los tipos se guardan como extensión opcional del proyecto (${esc(WT.KEY)}): sin ella, todo se mide como hoy. Grosores nominales sin verificar; no es una comprobación estructural, térmica ni acústica.</p></div>`;
+    $('walls').innerHTML = m.walls.map(r => `<button class="btn ${state.sel === r.wallId ? 'sel' : ''}" data-pick="${esc(r.wallId)}" aria-pressed="${state.sel === r.wallId}">${esc(r.label)}<small>${esc(r.typeName || 'Sin tipo')} · ${STATUS[r.status]}</small></button>`).join('');
+    const r = m.walls.find(x => x.wallId === state.sel);
+    if (!r) $('wall').innerHTML = '<h2>Muro</h2><p class="note" style="margin:0">Elige un muro.</p>';
+    else {
+      const options = [...WT.PRESETS, ...m.types.filter(t => !WT.PRESETS.some(x => x.id === t.id))].map(t => `<option value="${esc(t.id)}" ${t.id === r.typeId ? 'selected' : ''}>${esc(t.name)} · ${mm(WT.total(t))}</option>`).join('');
+      const own = m.findings.filter(f => f.wallId === r.wallId);
+      $('wall').innerHTML = `<h2>${esc(r.label)}</h2><p class="note" style="margin-top:0">Dibujado a ${mm(r.thicknessMm)} · ${STATUS[r.status]}${r.curved ? ' · curvo' : ''}</p>
+        <div class="field"><label for="type">Tipo</label><select id="type"><option value="">Sin tipo</option>${options}</select>
+        <label class="tick"><input type="checkbox" id="flip" ${r.typeId && (state.project.extensions?.[WT.KEY]?.assign?.[r.wallId]?.flip) ? 'checked' : ''}>Dar la vuelta</label>
+        <button class="btn primary" id="assign">Asignar</button></div>
+        ${state.error ? `<p class="note" role="alert" style="color:var(--bad);font-weight:650">${esc(state.error)}</p>` : ''}
+        ${r.layers.length ? section(r) + `<table><thead><tr><th>Capa</th><th>Material</th><th class="n">Grosor</th></tr></thead><tbody>${r.layers.map(l => `<tr><td><span class="sw" style="background:${color(l)}"></span>${esc(WT.ROLE[l.role])}</td><td>${esc(l.material)}</td><td class="n">${mm(l.thicknessMm)}</td></tr>`).join('')}
+          <tr><th colspan="2">Total del tipo</th><td class="n"><strong>${mm(r.totalMm)}</strong></td></tr></tbody></table>
+          ${r.notes.map(n => `<p class="note">${esc(n)}</p>`).join('')}${own.map(f => `<p class="note" style="color:var(--warn);font-weight:600">${esc(f.text)}</p>`).join('')}`
+        : '<p class="note">Sin tipo: se mide como hoy, sin desglose por capa.</p>'}`;
+    }
+    const tr = l => `<tr><td>${esc(l.description)}</td><td class="n">${num(l.value)}\u00a0m²</td></tr>`;
+    $('lines').innerHTML = `<h2>Partidas de muros</h2><div class="cmp"><div><h3>Hoy (presupuesto del producto)</h3><table><tbody>${today.map(tr).join('') || '<tr><td class="note">Ninguna.</td></tr>'}</tbody></table></div>
+      <div><h3>Con tipos de muro</h3><table><tbody>${m.lines.map(tr).join('')}</tbody></table></div></div>
+      <h3>Qué cambia</h3><ul class="plain" id="changes">${m.changes.map(c => `<li data-change="${esc(c.key)}">${esc(c.text)}</li>`).join('')}</ul>
+      <p class="note">Misma base que el producto: cara al eje del muro con los huecos descontados. Los encuentros entre muros no se descuentan. Lo existente solo se pinta; lo nuevo se mide capa a capa; lo demolido, por tipo.</p>`;
+    $('checks').innerHTML = '<h2>Comprobaciones</h2>' + (m.findings.length ? `<ul class="plain">${m.findings.map(f => `<li><span class="chip ${f.severity === 'warning' ? 'warn' : 'info'}">${f.severity === 'warning' ? 'Aviso' : 'Nota'}</span> ${esc(f.text)}</li>`).join('')}</ul>` : '<p class="note">Nada que decir: cada tipo cuadra con su muro.</p>');
+    for (const b of document.querySelectorAll('[data-scenario]')) b.setAttribute('aria-pressed', String(b.dataset.scenario === state.scenario));
+    $('suggest').textContent = `Proponer tipos por el uso (${WT.suggest(p).length})`; $('suggest').disabled = !WT.suggest(p).length;
+    drawPlan();
+  }
+  function load(project) { state.project = project; state.m = WT.compare(project); render(); }
+  document.addEventListener('click', e => {
+    const wallEl = e.target.closest('[data-wall]');
+    if (wallEl) { state.sel = wallEl.dataset.wall; state.error = null; return render(); }
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.scenario) { state.scenario = t.dataset.scenario; state.sel = null; state.error = null; return load(JSON.parse(JSON.stringify(FX[state.scenario]))); }
+    if (t.dataset.pick) { state.sel = t.dataset.pick; state.error = null; render();
+      if (!matchMedia('(min-width:1100px)').matches) $('wall').scrollIntoView({block: 'start'}); return; }
+    if (t.id === 'assign') {
+      try { const v = $('type').value; load(WT.assign(state.project, [state.sel], v || null, {flip: $('flip').checked})); state.error = null; }
+      catch (err) { state.error = err.message; render(); }
+      return;
+    }
+    if (t.id === 'suggest') { let p = state.project; for (const s of WT.suggest(p)) p = WT.assign(p, [s.wallId], s.typeId); return load(p); }
+    if (t.id === 'json') {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state.project, null, 2)], {type: 'application/json'}));
+      a.download = state.project.id + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.sel) { state.sel = null; render(); } });
+  let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPlan); });
+  load(JSON.parse(JSON.stringify(FX[state.scenario])));
+})();
+</script>
+</body>
+</html>

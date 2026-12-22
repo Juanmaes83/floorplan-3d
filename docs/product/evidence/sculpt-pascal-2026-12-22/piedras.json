@@ -525,7 +525,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "js/wall-geometry-core.js (OP-07 curvos e inclinados), js/wall-move-core.js, js/masonry-core.js, js/wall-assist.js",
-    "nota": "Curvos e inclinados ya están (OP-07). Faltan tipos de muro con capas, que conectarían con partidas BC3.",
+    "nota": "Curvos e inclinados ya están (OP-07). Faltan tipos de muro con capas, que conectarían con partidas BC3. Laboratorio PSC-08: hallazgo, la pintura del presupuesto cuenta la cara exterior de las fachadas (86,94 de 260,46 m² en la vivienda de prueba) y «Tabiquería nueva» incluye las fachadas.",
     "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -539,8 +539,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "Decisión: ¿tipo de muro con capas como metadato para C1–C4/BC3?"
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-08, 22/12/2026): núcleo (17 pruebas; tipos por capas guardados como extensión opcional x-psc08-wall-types sin cambio de contrato, lado exterior por las estancias, avisos de grosor y uso, medición por capa con la base del producto y comparación con el presupuesto de hoy) y recorrido en navegador. Grosores nominales «sin verificar». NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC08-1..5 (dónde vive el tipo, catálogo con fuente citada, cómo llega al presupuesto/BC3, grosor que no cuadra, cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/core/src/agent-operations/wall-joins.test.ts"
