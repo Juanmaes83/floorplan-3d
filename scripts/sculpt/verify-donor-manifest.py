@@ -75,6 +75,15 @@ def main(argv):
                     'type': kind.stdout.strip(),
                     'sha': sha.stdout.strip(),
                 })
+    # Donor tests cited as ISOLATE baseline evidence belong to the main donor (`pascal`).
+    main = checkouts.get('pascal')
+    for stone in register['stones']:
+        for path in stone.get('baseline_files', []):
+            if not main:
+                break
+            spec = donors['pascal']['commit'] + ':' + path.rstrip('/')
+            if git(main, 'cat-file', '-e', spec).returncode != 0:
+                errors.append(f'{stone["id"]}: missing baseline test pascal:{path}')
     manifest = {
         'schema': 'rubik-sota.sculpt-source-manifest/1.0',
         'register': register_path,

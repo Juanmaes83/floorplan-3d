@@ -1,6 +1,6 @@
 # Pascal Editor → Rubik Sota: propuesta de evolución post-F3 por «escultura»
 
-> **22-12-2026:** el inventario de piedras vigente frente a Pascal `297a8800` está en [sculpt-pascal-297a880-2026-12-22](../product/sculpt-pascal-297a880-2026-12-22.md). Este documento conserva la auditoría de octubre sobre `67f8041`; sus piedras P1–P11 aparecen allí como alias de octubre.
+> **22-12-2026:** el documento único y vigente de piedras de Pascal es [PIEDRAS-PASCAL-EDITOR](../product/PIEDRAS-PASCAL-EDITOR.md) (Pascal `297a8800`). Su Parte 1 registra el estado de las piedras P1–P11 de esta auditoría: 7 aplicadas (5 completas y 2 parciales) y 4 no aplicadas. Este documento conserva la auditoría de octubre sobre `67f8041`.
 
 > **Estado vigente reconciliado, 13-10-2026: propuesta global sin aprobación conjunta.** A, B y C fueron autorizadas e integradas de forma acotada por #27/#29/#30; el MCP de lectura #31 cubre un subconjunto relacionado con D1 y no aprueba D–G. Esta auditoría no cambia el [roadmap canónico](../ROADMAP.md), la numeración ni `FloorPlanProjectV1`.
 >
