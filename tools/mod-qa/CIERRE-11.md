@@ -1,0 +1,17 @@
+# CIERRE-11 · Diagnóstico de Actions y pruebas locales
+
+22/12/2026 · Resultado parcial sobre e590be61 de codex/cierre-01-10-6dd273d. La referencia de #384 sigue en 6dd273d.
+
+## Bloqueo remoto
+
+El repositorio está activo, con permisos administrativos y Actions habilitado (allowed_actions=all). Los tres POST workflow_dispatch de project-first, bpdp-browser y consolidation-regression devuelven 422 «Actions has been disabled for this repository.» El SHA tiene cero ejecuciones. Soporte de GitHub confirmó la recepción del caso privado. Identificadores en el respaldo privado. No se ha modificado la visibilidad ni los permisos.
+
+## Verificación local
+
+- actionlint 1.7.10 sobre 51 YAML finaliza con código 0, sin ShellCheck ni Pyflakes.
+- check-browser-test-coverage contabiliza 274 archivos y cero sin clasificar. Contrato de consolidación con 75/75 pruebas correctas.
+- En curso Project-First, BPDP y bloque obligatorio de consolidación. La matriz histórica y los demás flujos remotos siguen pendientes.
+
+## Reanudación
+
+Tras la respuesta de soporte, confirmar el SHA remoto de la rama aislada. Lanzar Project-First sobre esa rama y verificar que se crea una ejecución para ese SHA. Relanzar BPDP y consolidación, ejecutar los flujos de PR aplicables y comprobar todos los resultados y artefactos antes de aceptar la candidata. No alterar la rama de #384.
