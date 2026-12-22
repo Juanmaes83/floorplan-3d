@@ -97,7 +97,7 @@ test('§8.3 · P10: dato comprobable, vista y vídeo vigentes, cliente sintétic
   const prev=await page.evaluate(async()=>Promise.all([...document.querySelectorAll('#storyLayersDialog [data-sl="preview"] img, #storyLayersDialog [data-sl="preview"] video')].map(async i=>{const b=new Uint8Array(await (await fetch(i.src)).arrayBuffer());return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');})));
   if(shots)await page.locator('#storyLayersDialog').screenshot({path:shots+'/8-3-historia-lista.png'});
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator(D+'[data-sl="download"]').click()]);
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sla-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);execFileSync('python3',['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sla-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);execFileSync(require('./helpers/python-executable.cjs'),['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
   const man=JSON.parse(fs.readFileSync(path.join(dir,'propuesta/manifiesto.json'),'utf8'));
   assert.deepEqual([...man.pages,...man.attachments].map(p=>sha(fs.readFileSync(path.join(dir,p.file)))),prev,'archivo final = vista previa (páginas y vídeo, mismos bytes)');
   assert.equal(man.attachments.length,1);assert.match(man.attachments[0].file,/^propuesta\/video-recorrido\.(webm|mp4)$/);

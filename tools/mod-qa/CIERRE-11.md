@@ -24,3 +24,8 @@ El pase local conjunto inicial registró 321 aciertos y 2 errores. Ambos en B5 p
 - Repetición completa de los 40 archivos de Project-First con Node --test --test-concurrency=1 y Chromium. 309/309, sin omisiones.
 - Los otros 14 casos del pase inicial corresponden a BPDP. Pasaron los 14, incluidos MP4 de Blueprint y Despiece descargados y decodificados. No se repitieron tras el cambio exclusivo de B5.
 
+## Tercer registro · Consolidación obligatoria
+
+Se ejecutaron los 70 archivos del bloque obligatorio en serie. De 348 casos pasaron 342 y fallaron seis por el mismo ENOENT de python3 en story-assist, story-flow, story-layers y story-proposal. Sin omisiones. Se centralizó el intérprete en tests/helpers/python-executable.cjs. Repetición de los cuatro archivos completos y plan-service con 14/14 correctos. Los seis fallos quedaron cubiertos. La segunda ejecución fue selectiva. Se conservaron las referencias visuales originales en Git y las diferencias generadas en el respaldo.
+
+El reintento remoto sobre 5cd33c39 vuelve a recibir HTTP 422. Soporte pendiente. No se acredita CI completa, matriz histórica ni aceptación física.

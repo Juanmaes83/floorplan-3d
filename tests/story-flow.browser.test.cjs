@@ -98,7 +98,7 @@ test('§7.2 · escritorio: sin variante → crear → idéntica → editar → c
   const prog=await page.locator('[data-sl="progress"]').innerText();assert.match(prog,/^Revisión guardada · (\d+) de \1 imágenes listas$/,prog);
   if(shots)await page.locator('#storyLayersDialog').screenshot({path:shots+'/4-historia-lista.png'});
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-sl="download"]').click()]);
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slf-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);execFileSync('python3',['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slf-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);execFileSync(require('./helpers/python-executable.cjs'),['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
   const man=JSON.parse(fs.readFileSync(path.join(dir,'propuesta/manifiesto.json'),'utf8'));assert.equal(man.title,'Más paso en el salón');assert.ok(man.pages.length>=1);
   for(const p of man.pages)assert.ok(fs.statSync(path.join(dir,p.file)).size>1000,'la imagen abre: '+p.file);
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#storyLayersDialog[open]'));

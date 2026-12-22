@@ -69,7 +69,7 @@ test('P10 · historia de dos revisiones: encuadre común, rótulos anclados con 
   // Ejemplo exportado opcional (evidencia): SL_EXPORT=<dir> guarda el ZIP tal como se descargó.
   if(process.env.SL_EXPORT){fs.mkdirSync(process.env.SL_EXPORT,{recursive:true});fs.copyFileSync(zipPath,path.join(process.env.SL_EXPORT,dl.suggestedFilename()));}
   // Abrir los archivos descargados: ZIP válido, PNG decodificables con su tamaño, manifiesto con huellas que coinciden.
-  execFileSync('python3',['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zipPath,dir]);
+  execFileSync(require('./helpers/python-executable.cjs'),['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zipPath,dir]);
   // Paquete del CLIENTE: páginas PNG decodificables (A4 apaisado a 150 ppp) y su índice; sin huellas de revisión ni rutas de campos.
   const man=JSON.parse(fs.readFileSync(path.join(dir,'propuesta/manifiesto.json'),'utf8'));assert.equal(man.schema,'rubik-sota.story-client');assert.ok(man.pages.length>=2);
   for(const pg of man.pages){const b=fs.readFileSync(path.join(dir,pg.file));assert.equal(crypto.createHash('sha256').update(b).digest('hex'),pg.sha256);

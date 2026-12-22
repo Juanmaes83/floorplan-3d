@@ -102,7 +102,7 @@ test('§7.3 · caso Baldosa 800 → Moqueta: propuesta del estudio, notas con vi
   const pv2=await previewBytes(page);assert.notDeepEqual(pv2,pv);
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-sl="download"]').click()]);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slp-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);
-  execFileSync('python3',['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
+  execFileSync(require('./helpers/python-executable.cjs'),['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
   const man=JSON.parse(fs.readFileSync(path.join(dir,'propuesta/manifiesto.json'),'utf8'));
   assert.deepEqual(man.pages.map(p=>sha(fs.readFileSync(path.join(dir,p.file)))),pv2,'archivo final = vista previa (mismos bytes)');
   assert.equal(man.title,'Salón más cálido: moqueta de lana en la zona de estar');assert.equal(man.preparedBy,'Estudio Norte Interiorismo');
@@ -124,7 +124,7 @@ test('§7.3 · sin identidad de estudio: aviso claro y propuesta sin nombre ni l
   assert.ok(over.dlg<=1&&over.doc<=1,'sin desbordamiento horizontal '+JSON.stringify(over));
   if(shots)await page.locator('#storyLayersDialog').screenshot({path:shots+'/p10-propuesta-movil.png'});
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-sl="download"]').click()]);
-  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slq-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);execFileSync('python3',['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slq-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);execFileSync(require('./helpers/python-executable.cjs'),['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
   const man=JSON.parse(fs.readFileSync(path.join(dir,'propuesta/manifiesto.json'),'utf8'));
   assert.equal(man.preparedBy,null);assert.match(man.summary,/^Proponemos: Suelo de Salón: .+ → Moqueta\./);
   assert.deepEqual(man.sections.filter(s=>s.pending===true).map(s=>s.title.split(' ')[0]),['Por','Cómo','Qué'],'lo que debe aportar el profesional queda pendiente y dicho');
@@ -149,7 +149,7 @@ test('§7.3 · muestra del caso Baldosa → Moqueta con propuesta realista: se e
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('[data-sl="download"]').click()]);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'slm-')),zip=path.join(dir,'p.zip');await dl.saveAs(zip);
   if(process.env.SL_EXPORT){fs.mkdirSync(process.env.SL_EXPORT,{recursive:true});fs.copyFileSync(zip,path.join(process.env.SL_EXPORT,'propuesta-baldosa-moqueta.zip'));}
-  execFileSync('python3',['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
+  execFileSync(require('./helpers/python-executable.cjs'),['-c','import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])',zip,dir]);
   const man=JSON.parse(fs.readFileSync(path.join(dir,'propuesta/manifiesto.json'),'utf8'));
   if(process.env.SL_EXPORT)fs.writeFileSync(path.join(process.env.SL_EXPORT,'manifiesto-cliente.json'),JSON.stringify(man,null,1)+'\n');
   if(shots)for(const [i,p] of man.pages.entries())fs.copyFileSync(path.join(dir,p.file),path.join(shots,`muestra-pagina-${i+1}.png`));
