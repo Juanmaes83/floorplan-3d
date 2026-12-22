@@ -173,3 +173,4 @@ Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de l
 - [Auditoría transversal y prueba física de visores](TRANSVERSAL-VISORES.md) · Actions 422 pendiente de GitHub.
 - 22/12/2026 · [CIERRE-11](CIERRE-11.md). Diagnóstico 422 escalado a GitHub. Corregidas pruebas ZIP locales. Sigue pendiente la CI remota.
 - 22/12/2026 · [CIERRE-12](CIERRE-12.md). Avances en curvas, IFC y pruebas de materiales. Aceptación física pendiente.
+- 22/12/2026 · [CIERRE-14](CIERRE-14.md). Actions sigue en 422, bloqueo externo. [CIERRE-15](CIERRE-15.md). 256 puntas contrastadas, sin mejoras de producto que recuperar, 133/133.
