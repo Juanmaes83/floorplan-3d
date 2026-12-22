@@ -275,7 +275,18 @@
   for(const o of next.openings||[]){const w=walls.get(o.wallId);if(w)for(const message of validateOpening(w,o,opts))issues.push({code:'invalid-opening',openingId:o.id,message});}
   return {ok:!issues.length,issues};}
 
- const api={FACETS,MAX_FACETS,TEXTURE_TILE_MM,DEGRADED,isCurved,startHeight,endHeight,point,pathSpans,pathProfile,bounds,dimension,split,splitAt,pathOpening,validateOpening,validateWall,profileSpans,faceAreas,faceLengths,centreline,offsetMiter,polyLength,roomRing,ringArea,interiorArea,roomCeiling,slopedPiece,legacyView,facets,
+ function roofPlane(a,b,c){
+  const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
+  const u=c[0]-a[0],v=c[1]-a[1],t=c[2]-a[2],det=x*v-y*u;
+  const dx=(z*v-y*t)/det,dy=(x*t-z*u)/det;
+  return [dx,dy,a[2]-dx*a[0]-dy*a[1]];
+ }
+ // Diagonal shared by IFC and the full-width convex hull used for quantity takeoff.
+ function upperTriangles([a,b,c,d]){
+  const [x,y,z]=roofPlane(a,b,c);
+  return x*d[0]+y*d[1]+z>=d[2]?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]];
+ }
+ const api={roofPlane,upperTriangles,FACETS,MAX_FACETS,TEXTURE_TILE_MM,DEGRADED,isCurved,startHeight,endHeight,point,pathSpans,pathProfile,bounds,dimension,split,splitAt,pathOpening,validateOpening,validateWall,profileSpans,faceAreas,faceLengths,centreline,offsetMiter,polyLength,roomRing,ringArea,interiorArea,roomCeiling,slopedPiece,legacyView,facets,
   facetCount,deviationBound,arcLength,trueGross,heightAtParam,minRadius,featuresOf,assertSavable,detectLoss,guardSave};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FloorPlanWallGeometry=api;
 })(globalThis);

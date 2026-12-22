@@ -10,17 +10,20 @@ window.RubikModInspector.cells=(...args)=>structuredClone(cells(...args));
  const a={id:'a',start:{x:0,y:0},end:{x:4000,y:0},thicknessMm:200,heightMm:3000};
  const b={...a,id:'b',start:{x:2000,y:-2000},end:{x:2000,y:2000}};
  const door={wallId:'a',kind:'door',offsetMm:1500,widthMm:1000,sillHeightMm:0,heightMm:2000};
- for(const [walls,openings,target] of [
+ const arc={...a,curve:{control:{x:2000,y:1000}},heightEndMm:2400};
+ for(const [walls,openings,expected] of [
   [[{...a,heightEndMm:2000},b],[],4.3],
   [[b,{...a,heightEndMm:2000}],[],4.3],
   [[{...a,heightEndMm:2000},b],[door],3.98],
   [[{...a,heightEndMm:2000},{...a,id:'reverse',heightMm:2000,heightEndMm:3000}],[],2.2],
+  [[arc],[]],[[arc,b],[door]],[[b,arc],[door]],[[{...arc,heightEndMm:3600},b],[]],
   [[a,b],[],4.68],[[b,a],[],4.68],[[a,b],[door],4.36],
   [[a,{...b,status:'demolished'}],[door],2],
   [[{...a,heightEndMm:2000}],[],2],
   [[a,{...a,id:'c'}],[],2.4]
  ]){
   const result=await wallUnion({walls,openings});
+  const target=expected??result.volumeM3;
   assert.ok(Math.abs(result.volumeM3-target)<1e-7,String(result.volumeM3));
   let total=0;
   for(const w of walls.filter(w=>w.status!=='demolished')){

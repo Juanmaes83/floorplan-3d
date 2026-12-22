@@ -74,9 +74,31 @@
    const h=d[2]===a[2]?a[2]:[s*dx,s*dy,a[2]-s*(dx*a[0]+dy*a[1])];
    return {p,z:b.vertices[0][2],h,layer:b.layer};
   };
-  const level=w=>!w.curve||w.heightEndMm===undefined||w.heightEndMm===w.heightMm;
-  if(!level(wall)||wall.status==='demolished'||!blocks.length)return null;
-  let pieces=blocks.map(prism);
+  const at=(f,v)=>typeof f==='number'?f:f[0]*v[0]+f[1]*v[1]+f[2];
+  // Match Manifold.hull's upper surface. A mitred span may have a
+  // twisted roof. Clip each layer against the same full-width triangles.
+  function prisms(w,blocks){
+   if(!w.curve || (w.heightEndMm??w.heightMm)===w.heightMm)return blocks.map(prism);
+   const full=cells(project,w,[{name:'core',mm:w.thicknessMm}]);
+   if(!full.length)return [];
+   return blocks.flatMap((block,i)=>{
+    const roof=full[i%full.length].vertices.slice(4);
+    if(roof[0][2]===roof[3][2])return [prism(block)];
+    const {upperTriangles,roofPlane}=window.FloorPlanWallGeometry;
+    const triangles=upperTriangles(roof).map(ids=>ids.map(j=>roof[j]));
+    const base=prism(block);
+    return triangles.flatMap(tri=>{
+     const h=roofPlane(...tri);
+     if(area(tri)<0)tri.reverse();
+     let p=base.p;
+     for(let j=0;j<3;j++)p=split(p,tri[j],tri[(j+1)%3])[0];
+     return area(p)>1e-6?[{...base,p,h}]:[];
+    });
+   });
+  }
+  if(wall.status==='demolished'||!blocks.length)return null;
+  let pieces=prisms(wall,blocks);
+  if(!pieces.length)return null;
   function split(poly,a,b){
    const side=v=>(b[0]-a[0])*(v[1]-a[1])-(b[1]-a[1])*(v[0]-a[0]);
    const inside=[],outside=[];
@@ -92,7 +114,6 @@
   }
   // A sloping elevation is an affine function ax + by + c. Split at
   // crossings before integrating each triangle at its three vertices.
-  const at=(f,v)=>typeof f==='number'?f:f[0]*v[0]+f[1]*v[1]+f[2];
   function clip(p,low,high){
    const q=[];
    for(let i=0;i<p.length;i++){
@@ -143,11 +164,9 @@
   for(const w of project.walls){
    if(w.id===wall.id)break;
    if(w.status==='demolished')continue;
-   if(!level(w))return null;
    const cuts=cells(project,w,[{name:'core',mm:w.thicknessMm}]);
    if(!cuts.length)return null;
-   for(const cut of cuts){
-    const box=prism(cut);
+   for(const box of prisms(w,cuts)){
     pieces=pieces.flatMap(piece=>subtract(piece,box));
     if(pieces.length>10000)return null;
    }
