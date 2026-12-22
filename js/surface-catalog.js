@@ -7,7 +7,7 @@
  const pbrCandidates=new Set(['surface-oak-wood-planks','surface-marble-01']);
  const pbrRevision='b47b775fae642439e8d42d6201ab5d1677d67f99';
  function validate(c){
-  if(c.version!==1||!['complete','partial'].includes(c.status)||c.targetCount!==50||!Array.isArray(c.entries)||c.entries.length>50)throw Error('Catálogo de superficies inválido');
+  if(c.version!==1||!['complete','partial'].includes(c.status)||c.targetCount!==51||!Array.isArray(c.entries)||c.entries.length>51)throw Error('Catálogo de superficies inválido');
   const ids=new Set(),hashes=new Set();
   for(const e of c.entries){
    if(!/^surface-[a-z0-9-]{1,31}$/.test(e.id)||ids.has(e.id)||!families[e.family]||typeof e.name!=='string'||e.name.length>100)throw Error('Identidad de superficie inválida');
@@ -36,7 +36,7 @@
    if(e.totalBytes!==e.sample.bytes+Object.values(e.maps).reduce((n,m)=>n+m.bytes,0))throw Error('Presupuesto de superficie inválido');
    repeat(e.repeatMm);
   }
-  if(c.status==='complete'&&(c.entries.length!==50||Object.keys(families).some(f=>c.entries.filter(e=>e.family===f).length!==10)))throw Error('Biblioteca incompleta: se requieren diez acabados por familia');
+  if(c.status==='complete'&&(c.entries.length!==51||Object.keys(families).some(f=>c.entries.filter(e=>e.family===f).length<10)))throw Error('Biblioteca incompleta: se requieren al menos diez acabados por familia');
   return c;
  }
  function repeat(v){if(!v||!Number.isInteger(v.x)||!Number.isInteger(v.y)||v.x<100||v.y<100||v.x>10000||v.y>10000)throw Error('Repetición: usa entre 100 y 10000 mm por eje');return v;}

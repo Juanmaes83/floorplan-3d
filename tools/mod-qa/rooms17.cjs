@@ -31,7 +31,7 @@ const FAMILIES={slate:'surface-slate-floor',granite:'surface-granite-tile-02',te
   const metric=await page.evaluate(id=>View3D.surfaceMetrics.find(m=>JSON.stringify(m).includes(id)),id);
   result[`${family}-${noise?'propuesta':'actual'}`]=metric;assert.deepEqual(errors,[]);await page.close();
  }
- try{const jobs=Object.entries(FAMILIES).flatMap(([f,id])=>[[f,id,false],[f,id,true]]);
+ try{const jobs=process.argv.includes('--publicado')?[['terrazzo-publicado','surface-terrazzo-tiles',false],['granito-pulido','surface-granite-polished',false],['granito-baldosa','surface-granite-tile-02',false]]:Object.entries(FAMILIES).flatMap(([f,id])=>[[f,id,false],[f,id,true]]);
   await Promise.all([0,1,2].map(async()=>{for(let j;j=jobs.shift();){await shot(...j);console.log('PASS',j[0],j[2]?'propuesta':'actual');}}));
   fs.writeFileSync(out+'/metricas.json',JSON.stringify(result,null,1));
  }finally{await kit.stop();}

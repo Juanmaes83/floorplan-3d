@@ -1,5 +1,7 @@
 # Biblioteca visual de superficies — 50 acabados, integrada y aprobada
 
+> **22/12/2026 · CIERRE-17:** el terrazo tiene mapa nuevo de 512 px y se añade el granito pulido. El catálogo tiene 51 acabados. Detalle en [CIERRE-17](../../tools/mod-qa/CIERRE-17.md). El resto de este documento conserva el estado de su fecha.
+
 Entrega autorizada y acotada: superficies; no añade puertas, ventanas, muebles ni conectores. No completa F2: cinco sesiones y veinte planos siguen pendientes.
 
 ## Base y auditoría previa
