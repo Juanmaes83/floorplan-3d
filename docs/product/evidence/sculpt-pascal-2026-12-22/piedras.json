@@ -3628,7 +3628,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "js/material-tokens-core.js, js/finish-takeoff-core.js, js/moodboard-core.js, js/catalog-product-core.js",
-    "nota": "RUBIK tiene tokens, catálogos y mediciones; falta la lista única por estancia que pide ENT-05.",
+    "nota": "RUBIK tiene tokens, catálogos y mediciones; falta la lista única por estancia que pide ENT-05. Laboratorio PSC-78: hallazgo, rubik-materiales.json y el moodboard no ven el material del peto (roofParapet.materialId).",
     "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -3642,8 +3642,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "NORMALIZE: lista de materiales y productos por estancia desde tokens y catálogo."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-78, 22/12/2026): núcleo (15 pruebas; un único recorrido de referencias, lista por estancia que concuerda con FloorPlanQuantities, unificar y retirar con validación estricta, CSV seguro) y recorrido en navegador. NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC78-1..5 (material por cara de muro, material del rodapié, unificar/retirar, medición del peto, cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [],
    "riesgos": "—",

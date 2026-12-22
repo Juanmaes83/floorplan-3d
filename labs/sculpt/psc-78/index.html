@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Lista de materiales (laboratorio PSC-78)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg .btn{border:none;border-radius:0}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.side{grid-column:2;grid-row:1/span 2;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:14px 0 6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;user-select:none}
+svg .dimmed{opacity:.14}svg .hit{stroke:#2f5d8a;stroke-width:70px;paint-order:stroke}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);vertical-align:-3px;margin-right:6px;flex:none}
+.sw.none{background:repeating-linear-gradient(45deg,#fff 0 3px,#d7d2c8 3px 6px)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:7px 0;border-top:1px solid #eee7db}
+.line:first-of-type{border-top:none}.line .what{min-width:0;overflow-wrap:anywhere}.line .qty{font-variant-numeric:tabular-nums;font-weight:650;text-align:right;white-space:nowrap}
+.line .sub{grid-column:1/-1;font-size:12.5px;color:var(--muted)}.line .slot{font-size:12.5px;color:var(--muted);display:block}
+.unk{color:var(--warn);font-weight:600}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;margin:6px 0;background:#fff;border:1px solid var(--line)}
+.check .ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff}
+.check.warn .ic{background:var(--warn)}.check.ok .ic{background:var(--ok)}.check.info .ic{background:var(--muted)}
+.check .body{min-width:0;flex:1}.check .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.matbtn{display:flex;width:100%;text-align:left;align-items:center;gap:6px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;margin:6px 0}
+.matbtn[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.matbtn .nm{flex:1;min-width:0;overflow-wrap:anywhere}.matbtn .fig{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);text-align:right}
+.preview{background:#eef4fa;border:1px solid #c6d8ea;border-radius:10px;padding:10px;margin-top:8px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fdf6e7;color:var(--warn)}
+.badge.ok{background:#eef8f1;color:var(--ok)}
+ol.hist{margin:0;padding:0;list-style:none}ol.hist li{margin:3px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:6px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Lista de materiales · laboratorio PSC-78</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto</span>
+</header>
+<section class="bar" aria-label="Vistas y acciones">
+  <div class="seg" role="group" aria-label="Cómo ver la lista">
+    <button class="btn" data-view="rooms" aria-pressed="true">Por estancia</button>
+    <button class="btn" data-view="materials" aria-pressed="false">Por material</button>
+    <button class="btn" data-view="products" aria-pressed="false">Productos</button>
+  </div>
+  <button class="btn" id="csv">Descargar CSV</button>
+  <button class="btn" id="undo" aria-keyshortcuts="Control+Z" disabled>Deshacer</button>
+  <button class="btn" id="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Rehacer</button>
+</section>
+<main class="layout">
+  <section class="card">
+    <h2>Plano</h2>
+    <svg class="plan" id="plan" role="img" aria-label="Plano coloreado por material"></svg>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section class="card side" id="list" aria-live="polite"></section>
+  <section class="card" id="checks"></section>
+</main>
+<!-- Dependency order taken from the real require graph of material-list-core.js. -->
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/finish-takeoff-core.js"></script>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/asset-catalog.js"></script>
+<script src="../../../js/cost-provider.js"></script>
+<script src="../../../js/catalog-product-core.js"></script>
+<script src="../../../js/catalog-placement-core.js"></script>
+<script src="src/material-list-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const ML = window.RubikMaterialListLab;
+  const $ = id => document.getElementById(id), svg = $('plan');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const n2 = v => v === null || v === undefined ? null : v.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const qty = f => f.qty === null ? '<span class="unk">sin medición</span>' : `${n2(f.qty)} ${f.unit === 'm2' ? 'm²' : f.unit}`;
+  const state = {project: window.RubikPsc78Fixtures.obra, view: 'rooms', focus: null, pending: null, past: [], future: [], log: []};
+  window.__psc78 = state;
+  const colorOf = id => (state.project.materials.find(m => m.id === id)?.appearance?.color || '#cccccc').toLowerCase();
+  const sw = id => id ? `<span class="sw" style="background:${esc(colorOf(id))}"></span>` : '<span class="sw none"></span>';
+  const poly = list => list.map(q => q.join(',')).join(' ');
+
+  // ---- plano: estancias con el color de su suelo, muros con el de su acabado; foco = mapa de usos de un material ----
+  function wallPoly(w, from, to) {
+    const dx = w.end.x - w.start.x, dy = w.end.y - w.start.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, t = w.thicknessMm / 2;
+    const a = [w.start.x + ux * from, w.start.y + uy * from], b = [w.start.x + ux * to, w.start.y + uy * to];
+    return [[a[0] - uy * t, a[1] + ux * t], [b[0] - uy * t, b[1] + ux * t], [b[0] + uy * t, b[1] - ux * t], [a[0] + uy * t, a[1] - ux * t]];
+  }
+  function drawPlan() {
+    const p = state.project, ws = p.walls.filter(w => w.status !== 'demolished');
+    const xs = ws.flatMap(w => [w.start.x, w.end.x]), ys = ws.flatMap(w => [w.start.y, w.end.y]);
+    const x0 = Math.min(...xs) - 500, y0 = Math.min(...ys) - 500, W = Math.max(...xs) + 500 - x0, H = Math.max(...ys) + 500 - y0;
+    const px = (svg.clientWidth || 800) / W, fs = Math.max(230, 12.5 / px), sub = Math.max(fs * 0.85, 11 / px), f = state.focus;
+    const cls = id => f ? (id === f ? 'hit' : 'dimmed') : '';
+    const parts = [];
+    p.rooms.forEach((r, i) => parts.push(`<polygon class="${cls(r.floorMaterialId)}" data-mat="${esc(r.floorMaterialId)}" data-room="${esc(r.id)}" points="${poly(r.polygon.map(q => [q.x, q.y]))}" fill="${esc(colorOf(r.floorMaterialId))}" fill-opacity=".7"/>`));
+    for (const w of ws) {
+      const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y), m = w.surfaceMaterialId || null;
+      parts.push(`<polygon class="${m ? cls(m) : f ? 'dimmed' : ''}" data-mat="${esc(m || '')}" data-wall="${esc(w.id)}" points="${poly(wallPoly(w, 0, L))}" fill="${m ? esc(colorOf(m)) : '#7d828a'}" stroke="#2a2e35" stroke-width="16"/>`);
+    }
+    for (const o of p.openings) {
+      const w = ws.find(x => x.id === o.wallId); if (!w) continue;
+      const fill = o.kind === 'window' ? '#d6e6f5' : '#fff';
+      parts.push(`<polygon class="${f ? 'dimmed' : ''}" points="${poly(wallPoly(w, o.offsetMm, o.offsetMm + o.widthMm))}" fill="${fill}" stroke="${o.kind === 'window' ? '#2f5d8a' : '#5c6470'}" stroke-width="14"/>`);
+    }
+    for (const o of p.objects) {
+      const a = (o.rotationDeg || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = o.size.widthMm / 2, d = o.size.depthMm / 2;
+      parts.push(`<polygon class="${f ? 'dimmed' : ''}" points="${poly([[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => [o.position.x + x * c - y * s, o.position.y + x * s + y * c]))}" fill="#fff" fill-opacity=".85" stroke="#6f6252" stroke-width="14"/>`);
+    }
+    for (const r of state.book.rooms) {
+      const room = p.rooms.find(x => x.id === r.roomId), x = Math.min(...room.polygon.map(q => q.x)) + 200, y = Math.min(...room.polygon.map(q => q.y)) + fs * 1.3;
+      const floor = r.finishes[0], avail = Math.max(...room.polygon.map(q => q.x)) - x - 150;
+      // The floor name wraps inside the room instead of running into the wall (narrow screens).
+      const lines = [], max = Math.max(8, Math.floor(avail / (sub * 0.56)));
+      for (const word of (floor.materialName || 'Sin material').split(' ')) { const last = lines[lines.length - 1]; if (last && (last + ' ' + word).length <= max) lines[lines.length - 1] = last + ' ' + word; else lines.push(word); }
+      parts.push(`<text x="${x}" y="${y}" font-size="${fs}" font-weight="650" fill="#20242b" paint-order="stroke" stroke="#fff" stroke-width="${fs * 0.22}">${esc(r.name)}${lines.map((l, i) => `<tspan x="${x}" dy="${i ? sub * 1.15 : fs * 1.15}" font-weight="450" font-size="${sub}">${esc(l)}</tspan>`).join('')}</text>`);
+    }
+    svg.setAttribute('viewBox', `${x0} ${y0} ${W} ${H}`);
+    svg.innerHTML = parts.join('');
+    const fm = f && state.book.totals.find(t => t.materialId === f);
+    $('legend').innerHTML = fm ? `<span>${sw(f)}<strong>${esc(fm.name)}</strong>: ${esc(fm.where.join(', ') || 'sin uso')}${fm.where.includes('Peto') ? ' (el peto no se dibuja en este plano)' : ''}</span><button class="btn" id="clearFocus">Ver todo</button>`
+      : '<span>Color de las estancias: su suelo. Color de los muros: su acabado (gris: sin material asignado).</span><span>Pulsa un material de la lista para ver dónde se usa.</span>';
+  }
+
+  // ---- lista ----
+  const finishLine = f => `<div class="line"><div class="what"><span class="slot">${esc(f.label)}</span>${sw(f.materialId)}${f.materialName ? esc(f.materialName) : `<span class="unk">${esc(f.fallback)}</span>`}</div><div class="qty">${qty(f)}</div>${f.notes && f.notes.length ? `<div class="sub">${esc(f.notes.join(' · '))}</div>` : ''}</div>`;
+  function viewRooms(b) {
+    let h = '<h2>Lista por estancia</h2>';
+    for (const r of b.rooms) {
+      h += `<h3><span>${esc(r.name)}</span><span class="note" style="margin:0">${n2(r.areaM2)} m²</span></h3>`;
+      h += r.finishes.map(finishLine).join('');
+      if (r.openings.length) h += `<div class="line"><div class="what"><span class="slot">Carpintería</span>${r.openings.map(o => `${esc(o.label)} ${o.widthMm}×${o.heightMm} → ${esc(o.to)}`).join('<br>')}</div><div class="qty">${r.openings.length} ud</div></div>`;
+      if (r.items.length) h += `<div class="line"><div class="what"><span class="slot">Mobiliario</span>${r.items.map(i => i.product ? `${esc(i.product.displayName)} <span class="badge ok">${esc(i.product.sku)}</span>` : `${esc(i.name)} <span class="note">genérico</span>`).join('<br>')}</div><div class="qty">${r.items.length} ud</div></div>`;
+    }
+    h += '<h3><span>Exterior</span></h3>' + b.outside.finishes.map(finishLine).join('') + (b.outside.parapet ? finishLine(b.outside.parapet) : '');
+    return h;
+  }
+  function viewMaterials(b) {
+    return '<h2>Por material</h2><p class="note" style="margin-top:0">Usos = referencias en el proyecto. Pulsa uno para verlo en el plano.</p>' + b.totals.map(t => {
+      const fig = [t.floorM2 ? `${n2(t.floorM2)} m² de suelo` : '', t.wallM2 ? `${n2(t.wallM2)} m² de pared` : '', `${t.uses} ${t.uses === 1 ? 'uso' : 'usos'}`].filter(Boolean).join('<br>');
+      return `<button class="matbtn" data-focus="${esc(t.materialId)}" aria-pressed="${state.focus === t.materialId}">${sw(t.materialId)}<span class="nm"><strong>${esc(t.name)}</strong><br><span class="note">${esc(t.categoryLabel)} · ${esc(t.where.join(', ') || 'sin uso')}</span></span><span class="fig">${fig}</span></button>`;
+    }).join('');
+  }
+  function viewProducts(b) {
+    return '<h2>Productos y mobiliario</h2><p class="note" style="margin-top:0">Un producto de catálogo lleva su referencia; el resto son volúmenes genéricos del plano.</p>' + b.products.map(l =>
+      `<div class="line"><div class="what">${esc(l.label)} ${l.sku ? `<span class="badge ok">${esc(l.sku)}</span>` : ''}<span class="slot">${esc(l.rooms.join(', '))}${l.representation ? ' · ' + esc(l.representation) : ''}</span></div><div class="qty">${l.count} ud</div></div>`).join('');
+  }
+
+  // ---- comprobaciones y acciones ----
+  function viewChecks(b) {
+    const c = b.checks, items = [];
+    for (const d of c.duplicates) {
+      const open = state.pending && state.pending.kind === 'merge' && state.pending.from === d.drop[0];
+      items.push(`<div class="check warn"><span class="ic">!</span><div class="body"><strong>Material repetido.</strong> «${esc(d.dropNames[0])}» es igual que «${esc(d.keepName)}» (mismo aspecto, otro nombre).
+        ${open ? `<div class="preview"><strong>Al unificar</strong><ul style="margin:6px 0 0;padding-left:18px">${state.pending.result.rewritten.map(a => `<li>${esc(placeOf(a))} pasa a «${esc(d.keepName)}»</li>`).join('')}<li>«${esc(d.dropNames[0])}» deja de estar declarado</li></ul><div class="row"><button class="btn primary" id="apply">Aplicar</button><button class="btn" id="cancel">Cancelar</button></div></div>`
+          : `<div class="row"><button class="btn" data-merge="${esc(d.drop[0])}" data-into="${esc(d.keep)}">Unificar en «${esc(d.keepName)}»</button></div>`}</div></div>`);
+    }
+    if (c.unused.length) items.push(`<div class="check warn"><span class="ic">!</span><div class="body"><strong>Declarado y sin uso:</strong> ${c.unused.map(u => '«' + esc(u.name) + '»').join(', ')}.<div class="row"><button class="btn" id="prune">Retirar sin uso</button></div></div></div>`);
+    for (const o of c.orphanLinks) items.push(`<div class="check info"><span class="ic">i</span><div class="body"><strong>Vínculo de catálogo sin objeto:</strong> ${esc(o.sku || o.objectId)}. El objeto se borró; no entra en la lista.</div></div>`);
+    for (const r of c.broken) items.push(`<div class="check warn"><span class="ic">!</span><div class="body"><strong>Referencia rota:</strong> ${esc(r.at)} apunta a un material que no existe.</div></div>`);
+    for (const o of b.others) items.push(`<div class="check info"><span class="ic">i</span><div class="body"><strong>Otra referencia:</strong> «${esc(o.materialName || o.materialId)}» en <code>${esc(o.at)}</code>. La lista no sabe medir ese sitio, pero no lo calla.</div></div>`);
+    if (b.outside.parapet) items.push(`<div class="check info"><span class="ic">i</span><div class="body"><strong>Peto de cubierta:</strong> «${esc(b.outside.parapet.materialName || 'sin material')}», sin medición en este laboratorio.</div></div>`);
+    const ok = c.agree.floor && c.agree.uses;
+    items.push(`<div class="check ${ok ? 'ok' : 'warn'}"><span class="ic">${ok ? '✓' : '!'}</span><div class="body">${ok ? 'La lista concuerda con las mediciones de RUBIK (suelo por material) y con el recuento de usos.' : 'La lista no concuerda con las mediciones de RUBIK.'}</div></div>`);
+    let h = '<h2>Comprobaciones</h2>' + items.join('');
+    h += `<h3><span>Historial</span></h3><ol class="hist" id="hist">${state.log.length ? state.log.map(l => `<li>${esc(l)}</li>`).join('') : '<li class="note">Sin cambios todavía.</li>'}</ol>`;
+    return h;
+  }
+  function placeOf(at) {
+    const m = /^rooms\[(\d+)\]\.floorMaterialId$/.exec(at); if (m) return `${state.book.rooms[+m[1]].name} · suelo`;
+    const w = /^walls\[(\d+)\]/.exec(at); if (w) return `Muro ${state.project.walls[+w[1]].id}`;
+    return at === 'roofParapet.materialId' ? 'Peto de cubierta' : at;
+  }
+
+  function render() {
+    state.book = ML.book(state.project);
+    drawPlan();
+    $('list').innerHTML = state.view === 'rooms' ? viewRooms(state.book) : state.view === 'materials' ? viewMaterials(state.book) : viewProducts(state.book);
+    $('checks').innerHTML = viewChecks(state.book);
+    for (const btn of document.querySelectorAll('[data-view]')) btn.setAttribute('aria-pressed', String(btn.dataset.view === state.view));
+    $('undo').disabled = !state.past.length; $('redo').disabled = !state.future.length;
+  }
+  function commit(next, label) {
+    state.past.push({project: state.project, label}); state.future = []; state.project = next; state.pending = null;
+    state.log.push(label); if (state.focus && !next.materials.some(m => m.id === state.focus)) state.focus = null; render();
+  }
+  function undo() { const s = state.past.pop(); if (!s) return; state.future.push({project: state.project, label: s.label}); state.project = s.project; state.log.push('Deshecho: ' + s.label); render(); }
+  function redo() { const s = state.future.pop(); if (!s) return; state.past.push({project: state.project, label: s.label}); state.project = s.project; state.log.push('Rehecho: ' + s.label); render(); }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.view) { state.view = t.dataset.view; render(); return; }
+    if (t.dataset.focus) { state.focus = state.focus === t.dataset.focus ? null : t.dataset.focus; render(); return; }
+    if (t.id === 'clearFocus') { state.focus = null; render(); return; }
+    if (t.dataset.merge) { const r = ML.merge(state.project, t.dataset.merge, t.dataset.into); state.pending = r.ok ? {kind: 'merge', from: t.dataset.merge, into: t.dataset.into, result: r} : null; if (!r.ok) state.log.push('Rechazado: ' + r.reason); render(); $('apply')?.focus(); return; }
+    if (t.id === 'apply' && state.pending) { const d = state.book.checks.duplicates.find(x => x.drop[0] === state.pending.from); commit(state.pending.result.project, `Unificado «${d.dropNames[0]}» en «${d.keepName}»`); return; }
+    if (t.id === 'cancel') { state.pending = null; render(); return; }
+    if (t.id === 'prune') { const names = state.book.checks.unused.map(u => '«' + u.name + '»').join(', '), r = ML.prune(state.project); if (r.ok) commit(r.project, `Retirado sin uso: ${names}`); return; }
+    if (t.id === 'undo') return undo();
+    if (t.id === 'redo') return redo();
+    if (t.id === 'csv') {
+      const blob = new Blob([ML.toCsv(state.book)], {type: 'text/csv;charset=utf-8'}), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'lista-materiales-' + state.project.id + '.csv'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (e.key === 'Escape') { if (state.pending) state.pending = null; else state.focus = null; render(); }
+  });
+  let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPlan); });
+  render();
+})();
+</script>
+</body>
+</html>
