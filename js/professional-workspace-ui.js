@@ -546,7 +546,8 @@
    if(app.viewMode!=='3d')await setView('3d');
    if(key!==token()||area!=='design')return;
    const b=sources(),roof=b?FloorPlanRoof.deriveBuilding(b.building,FloorPlanExterior,FloorPlanBuilding):FloorPlanRoof.deriveProject(app.project,FloorPlanExterior);
-   if(roof.status==='available'&&document.querySelector('#roofToggle')?.getAttribute('aria-pressed')==='false')document.querySelector('#roofToggle').click();
+   // Sin cubierta calculable, el mismo botón explica el motivo (el peto lleva su propia nota en el Inspector).
+   if((roof.status==='available'||!parapet)&&document.querySelector('#roofToggle')?.getAttribute('aria-pressed')==='false')document.querySelector('#roofToggle').click();
    let side=0;back.classList.add('ana-facade');facadeLabel(true);
    const look=()=>window.View3D.inspectFacade(side);
    await look();
