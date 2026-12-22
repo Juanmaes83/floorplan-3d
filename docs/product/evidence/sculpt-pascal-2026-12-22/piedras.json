@@ -1798,7 +1798,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "js/sheet-ui.js (hoja SVG), js/site-visit-pdf.js (escritor PDF), js/quantity-schedule-core.js, js/dxf-export.js",
-    "nota": "RUBIK tiene hoja SVG y cuadros de cantidades; falta el cuadro de carpintería con marcas en el plano.",
+    "nota": "RUBIK tiene hoja SVG y cuadros de cantidades; falta el cuadro de carpintería con marcas en el plano. Laboratorio PSC-36: el contrato no admite `mark` en los huecos; sin guardarlas, insertar un hueco renumeró 4 marcas existentes.",
     "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -1812,8 +1812,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "SCULPT: modelo de filas del cuadro de huecos sobre FloorPlanQuantities + marcas en sheet-ui; sin pdfkit."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-36, 22/12/2026): núcleo, 19 pruebas, recorrido en navegador. NO conectado al producto.",
+    "siguiente": "Decisiones del propietario D-PSC36-1..4 (guardar marcas, convención de mano, modo, cuándo conectar). Nada se conecta sin orden expresa."
    },
    "baseline_files": [
     "packages/editor/src/lib/floorplan/schedules.test.ts",

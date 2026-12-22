@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Cuadro de carpintería (laboratorio PSC-36)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 16px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--muted)}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}
+label.chk{display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{font-size:12.5px;color:var(--muted);font-weight:650;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}td.mk{font-weight:750;white-space:nowrap}
+tr.hl td{background:#eaf1f8}
+.issues{margin:0;padding-left:18px}.issues li{margin:4px 0}.issues .code{font-size:11.5px;color:var(--warn);font-weight:650}
+.diff{font-size:13px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#fdf6e7;border:1px solid #e7d1a6}
+.titleblock{display:none}
+.opts>summary{display:none}
+@media(max-width:700px){
+  .opts{margin:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+  .opts>summary{display:flex;align-items:center;min-height:44px;padding:0 12px;font-weight:650;cursor:pointer}
+  .opts .controls{padding:4px 12px 12px}
+  #table thead{display:none}#table,#table tbody,#table tr,#table td{display:block;width:100%}
+  #table tr{display:grid;grid-template-columns:3.6em minmax(0,1fr) minmax(0,1fr);gap:3px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  #table td{border:none;padding:0;text-align:left}#table td::before{content:attr(data-label);color:var(--muted);font-size:12px;margin-right:6px}
+  #table td.mk{grid-row:span 4;font-size:17px}#table td.mk::before{content:none}
+  #table td:nth-child(2){grid-column:2/4;font-weight:600}#table td:nth-child(2)::before{content:none}
+  #table td:nth-child(n+7){grid-column:2/4}#table td{overflow-wrap:anywhere;min-width:0}
+}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;font-size:10pt}.top,.controls,.noprint{display:none!important}
+  .layout{grid-template-columns:1.05fr 1fr;padding:0;gap:8mm}.card{border:none;padding:0}
+  .titleblock{display:block;border:1px solid #000;padding:2mm 3mm;margin-bottom:3mm;font-size:9pt}
+  table{font-size:8.5pt}th,td{padding:1.2mm 1.6mm}tr.hl td{background:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Cuadro de carpintería · laboratorio PSC-36</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto ni modifica proyectos</span>
+</header>
+<details class="opts" id="opts" open><summary>Opciones</summary>
+<section class="controls" aria-label="Opciones del laboratorio">
+  <div class="seg" role="group" aria-label="Proyecto"><span>Proyecto</span>
+    <button class="btn" data-fixture="base" aria-pressed="true">Vivienda base</button>
+    <button class="btn" data-fixture="insercion" aria-pressed="false">Con una ventana insertada</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="keep" checked> Conservar las marcas ya asignadas</label>
+  <div class="seg" role="group" aria-label="Marcado"><span>Marcas</span>
+    <button class="btn" data-mode="type" aria-pressed="true">Por tipo</button>
+    <button class="btn" data-mode="instance" aria-pressed="false">Por unidad</button>
+  </div>
+  <div class="seg" role="group" aria-label="Convención de mano"><span>Mano vista desde</span>
+    <button class="btn" data-hand="opening-side" aria-pressed="true">el lado hacia el que abre</button>
+    <button class="btn" data-hand="push-side" aria-pressed="false">el lado contrario</button>
+  </div>
+  <button class="btn" id="csv">Descargar CSV</button>
+  <button class="btn" id="print">Imprimir hoja (PDF del navegador)</button>
+</section>
+</details>
+<main class="layout">
+  <section class="card">
+    <div class="titleblock" id="titleblock"></div>
+    <h2>Plano con marcas</h2>
+    <svg class="plan" id="plan" role="img" aria-label="Plano de la vivienda con las marcas de carpintería"></svg>
+    <p class="note noprint">Cada marca del plano sale del mismo cálculo que su fila del cuadro. Pulsa una fila para resaltar su hueco.</p>
+    <div id="diff" class="diff noprint" hidden></div>
+  </section>
+  <section class="card">
+    <h2 id="tabletitle">Cuadro de carpintería</h2>
+    <div class="tablewrap"><table id="table"></table></div>
+    <p class="note" id="tablenote"></p>
+    <h2 style="margin-top:14px">Avisos</h2>
+    <ul class="issues" id="issues"></ul>
+    <p class="note" id="excluded"></p>
+    <p class="note">«Exterior» es el lado del hueco sin estancia dibujada: calle, patio o zona sin modelar. Datos del proyecto, sin dictamen técnico. La mano usa la convención elegida arriba; contrástala con la del estudio o el fabricante.</p>
+  </section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/territory-export-policy.js"></script>
+<script src="../../../js/territory-runtime.js"></script>
+<script src="../../../js/territory-renderer.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/catastro-parcel-provider.js"></script>
+<script src="../../../js/catastro-wfs-provider.js"></script>
+<script src="../../../js/pnoa-orthophoto-provider.js"></script>
+<script src="../../../js/ign-mdt05-terrain-provider.js"></script>
+<script src="../../../js/geo-site-adapter.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="src/carpentry-schedule-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Core = window.FloorPlanCore, S = window.RubikCarpentryScheduleLab, FIX = window.RubikPsc36Fixtures;
+  const state = {fixture: 'base', mode: 'type', hand: 'opening-side', keep: true, selected: null, result: null};
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const mm = n => Number(n).toLocaleString('es-ES');
+
+  function compute() {
+    const opts = m => ({geometry: Core.geometry(FIX[m]), mode: state.mode, handConvention: state.hand});
+    const base = S.buildSchedule(FIX.base, opts('base'));
+    if (state.fixture === 'base') return {result: base, diff: null};
+    const fresh = S.buildSchedule(FIX.insercion, opts('insercion'));
+    const kept = S.buildSchedule(FIX.insercion, Object.assign(opts('insercion'), {previousMarks: base.marks}));
+    const key = state.mode === 'type' ? 'types' : 'openings';
+    const moved = r => Object.entries(base.marks[key]).filter(([k, m]) => r.marks[key][k] !== m).length;
+    return {result: state.keep ? kept : fresh, diff: {fresh: moved(fresh), kept: moved(kept), added: Object.values(kept.assignments)}};
+  }
+
+  function drawPlan(r) {
+    const p = state.fixture === 'base' ? FIX.base : FIX.insercion, g = Core.geometry(p), b = g.bounds;
+    const parts = [`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff"/>`];
+    const poly = pts => pts.map(q => q.join(',')).join(' ');
+    for (const room of g.rooms) parts.push(`<polygon points="${poly(room.poly)}" fill="#f3efe6" stroke="none"/>`);
+    for (const w of g.walls) if (w.status !== 'demolished') parts.push(`<polygon points="${poly(w.poly)}" fill="${w.status === 'new' ? '#7d8a99' : '#2a2e35'}"/>`);
+    // A wall to demolish is drawn whole from the project (the plan geometry splits it around its openings).
+    for (const w of p.walls.filter(x => x.status === 'demolished')) {
+      const full = Core.wallRect(w), mid = full.center;
+      parts.push(`<polygon points="${poly(full.poly)}" fill="none" stroke="#a8261b" stroke-width="20" stroke-dasharray="80 60"/>`);
+      parts.push(`<text x="${mid[0] + w.thicknessMm + 60}" y="${mid[1]}" font-size="170" fill="#a8261b">a demoler</text>`);
+    }
+    for (const r0 of g.windows) parts.push(`<polygon points="${poly(r0.poly)}" fill="#d6e6f5" stroke="#2f5d8a" stroke-width="18"/>`);
+    for (const r0 of g.voids) parts.push(`<polygon points="${poly(r0.poly)}" fill="#fff" stroke="#5c6470" stroke-width="14" stroke-dasharray="60 40"/>`);
+    for (const s of g.slides) parts.push(`<polygon points="${poly(s.rect.poly)}" fill="#fff" stroke="#2a2e35" stroke-width="18"/>`);
+    for (const d of g.doors) {
+      parts.push(`<polygon points="${poly(d.rect.poly)}" fill="#fff"/>`);
+      const h = d.h, leaf = [h[0] + d.o[0] * d.len, h[1] + d.o[1] * d.len], shut = [h[0] + d.c[0] * d.len, h[1] + d.c[1] * d.len];
+      parts.push(`<line x1="${h[0]}" y1="${h[1]}" x2="${leaf[0]}" y2="${leaf[1]}" stroke="#2a2e35" stroke-width="22"/>`);
+      const sweep = (d.c[0] * d.o[1] - d.c[1] * d.o[0]) > 0 ? 1 : 0;
+      parts.push(`<path d="M${shut[0]},${shut[1]} A${d.len},${d.len} 0 0 ${sweep} ${leaf[0]},${leaf[1]}" fill="none" stroke="#2a2e35" stroke-width="10" stroke-dasharray="40 30"/>`);
+    }
+    for (const room of g.rooms) {
+      const c = room.at || room.poly.reduce((a, q) => [a[0] + q[0] / room.poly.length, a[1] + q[1] / room.poly.length], [0, 0]);
+      const label = S.FAMILY_LABEL[room.family] || room.name;
+      parts.push(`<text x="${c[0]}" y="${c[1]}" font-size="260" text-anchor="middle" fill="#5c6470">${esc(label)}</text>`);
+    }
+    for (const t of r.tags) {
+      const sel = state.selected === t.openingId, color = t.kind === 'window' ? '#2f5d8a' : t.kind === 'opening' ? '#5c6470' : '#7a3b0c';
+      parts.push(`<g data-opening="${esc(t.openingId)}" style="cursor:pointer"><line x1="${t.anchor.x}" y1="${t.anchor.y}" x2="${t.x}" y2="${t.y}" stroke="${color}" stroke-width="12"/>` +
+        `<circle cx="${t.x}" cy="${t.y}" r="${sel ? 330 : 270}" fill="${sel ? '#fde9b8' : '#fff'}" stroke="${color}" stroke-width="${sel ? 40 : 22}"/>` +
+        `<text x="${t.x}" y="${t.y + 75}" font-size="${t.mark.length > 3 ? 170 : 210}" font-weight="700" text-anchor="middle" fill="${color}">${esc(t.mark)}</text></g>`);
+    }
+    // Graphic scale (1 m): valid at any print size, unlike a declared ratio.
+    const sx = b.x + 400, sy = b.y + b.h - 350;
+    parts.push(`<g aria-label="Escala gráfica de 1 metro"><rect x="${sx}" y="${sy - 60}" width="500" height="60" fill="#2a2e35"/><rect x="${sx + 500}" y="${sy - 60}" width="500" height="60" fill="#fff" stroke="#2a2e35" stroke-width="12"/>` +
+      `<text x="${sx}" y="${sy + 170}" font-size="150" fill="#5c6470">0</text><text x="${sx + 1000}" y="${sy + 170}" font-size="150" text-anchor="middle" fill="#5c6470">1 m</text></g>`);
+    const svg = $('plan');
+    svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
+    svg.innerHTML = parts.join('');
+  }
+
+  function drawTable(r) {
+    const head = state.mode === 'type'
+      ? ['Marca', 'Clase', 'Ancho', 'Alto', 'Antepecho', 'Ud.', 'Mano', 'Hacia exterior']
+      : ['Marca', 'Clase', 'Ancho', 'Alto', 'Antepecho', 'Mano', 'Comunica', 'Observaciones'];
+    const numeric = state.mode === 'type' ? [2, 3, 4, 5, 7] : [2, 3, 4];
+    const row = (attr, hl, cells) => `<tr ${attr} class="${hl ? 'hl' : ''}">${cells.map((c, i) => `<td class="${i === 0 ? 'mk' : numeric.includes(i) ? 'n' : ''}" data-label="${head[i]}">${esc(c)}</td>`).join('')}</tr>`;
+    const hands = h => ['derecha', 'izquierda', 'sin declarar'].filter(k => h[k]).map(k => `${h[k]} ${k}`).join(', ');
+    const body = state.mode === 'type'
+      ? r.types.map(t => row(`data-type="${esc(t.mark)}"`, t.openingIds.includes(state.selected), [t.mark, t.kindLabel, mm(t.widthMm), mm(t.heightMm), mm(t.sillHeightMm), t.units, hands(t.hands) || '—', t.exteriorUnits]))
+      : r.rows.map(x => row(`data-opening="${esc(x.openingId)}"`, x.openingId === state.selected, [x.mark, x.kindLabel, mm(x.widthMm), mm(x.heightMm), mm(x.sillHeightMm), x.kind === 'door' ? (x.hand || 'sin declarar') : '—', x.connects, x.remarks.join(', ') || '—']));
+    $('tablenote').textContent = `Medidas en mm (hueco de obra según el proyecto). ${state.mode === 'type' ? r.types.length + ' tipos, ' + r.rows.length + ' unidades.' : r.rows.length + ' unidades.'}`;
+    $('table').innerHTML = `<thead><tr>${head.map(h => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body.join('')}</tbody>`;
+    $('tabletitle').textContent = state.mode === 'type' ? 'Cuadro de carpintería por tipos' : 'Cuadro de carpintería por unidades';
+    $('issues').innerHTML = r.issues.length ? r.issues.map(i => `<li><span class="code">${esc(S.ISSUE_LABEL[i.code] || 'Aviso')}</span> ${esc(i.message)}</li>`).join('') : '<li>Sin avisos.</li>';
+    $('excluded').textContent = r.excluded.length ? `Fuera del cuadro: ${r.excluded.map(e => `${e.openingId} (${e.reason})`).join('; ')}.` : '';
+    $('titleblock').innerHTML = `<strong>Cuadro de carpintería</strong> · ${esc(state.fixture === 'base' ? 'Vivienda base' : 'Vivienda con una ventana insertada')} · marcas ${state.mode === 'type' ? 'por tipo' : 'por unidad'} · laboratorio PSC-36, no es documento de obra`;
+  }
+
+  function render() {
+    const {result, diff} = compute();
+    state.result = result;
+    drawPlan(result); drawTable(result);
+    const box = $('diff');
+    if (diff) { box.hidden = false; box.textContent = `Al insertar la ventana: sin conservar marcas cambiarían ${diff.fresh} marcas existentes; conservándolas cambian ${diff.kept}. Nueva marca: ${diff.added.join(', ') || 'ninguna'}. El contrato actual no guarda las marcas en el proyecto (decisión pendiente).`; }
+    else box.hidden = true;
+    for (const [attr, key] of [['data-fixture', 'fixture'], ['data-mode', 'mode'], ['data-hand', 'hand']])
+      document.querySelectorAll(`[${attr}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(attr) === state[key])));
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b && b.dataset.fixture) { state.fixture = b.dataset.fixture; state.selected = null; return render(); }
+    if (b && b.dataset.mode) { state.mode = b.dataset.mode; return render(); }
+    if (b && b.dataset.hand) { state.hand = b.dataset.hand; return render(); }
+    const hit = e.target.closest('[data-opening],[data-type]');
+    if (hit) {
+      state.selected = hit.dataset.opening || (state.result.types.find(t => t.mark === hit.dataset.type) || {openingIds: [null]}).openingIds[0];
+      render();
+    }
+  });
+  $('keep').addEventListener('change', e => { state.keep = e.target.checked; render(); });
+  $('csv').addEventListener('click', () => {
+    const blob = new Blob(['\ufeff' + S.toCsv(state.result)], {type: 'text/csv;charset=utf-8'});
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: `cuadro-carpinteria-${state.mode === 'type' ? 'tipos' : 'unidades'}.csv`});
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('print').addEventListener('click', () => window.print());
+  if (window.matchMedia('(max-width:700px)').matches) $('opts').removeAttribute('open');
+  render();
+})();
+</script>
+</body>
+</html>
