@@ -1,5 +1,8 @@
 # Rubik Sota Floor Plan Designer
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](tools/mod-qa/CIERRE-13.md) y las [tareas de continuidad](tools/mod-qa/CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 **Rubik Sota Floor Plan Designer** es un editor de planos de vivienda en el navegador. Permite organizar estancias y muebles en 2D, medir y modificar tabiques, y recorrer la propuesta en 3D.
 
 La aplicación es estática: no necesita servidor de aplicación ni compilación. El plano de ejemplo y las preferencias se guardan en el navegador.

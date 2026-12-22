@@ -1,5 +1,8 @@
 # CIERRE-11 · Diagnóstico de Actions y pruebas locales
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 22/12/2026 · Resultado parcial sobre e590be61 de codex/cierre-01-10-6dd273d. La referencia de #384 sigue en 6dd273d.
 
 ## Bloqueo remoto

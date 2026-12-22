@@ -1,5 +1,8 @@
 # CIERRE-10 · Estado consolidado y condiciones de integración
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 22/12/2026 · La rama codex/cierre-01-10-6dd273d conserva como base la [Preview de #384](https://floorplan-3d-lqeuu7bvb-juanma-espinosas-projects.vercel.app/) en 6dd273d. Los cambios posteriores se probaron localmente en la rama aislada. Sin fusión ni promoción.
 
 | Corte | Commit | Resultado y límites | Drive |

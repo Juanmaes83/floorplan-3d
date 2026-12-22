@@ -1,5 +1,8 @@
 # RUBIK · Relevo 17-12-2026
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 Trabajo en borrador. Sin promoción, fusión de PR ni activación de servicios. Seguir SCULPT + REA + LOOP, Chromium y Playwright. Ver README.md y MOD05.md de esta carpeta.
 
 ## Ramas y archivos

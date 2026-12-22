@@ -132,7 +132,7 @@ propose_layout({"objectId":"obj_chair","goal":"clear-door-swing","openingId":"op
 
 **Qué no genera.** No genera parches, no escribe ningún JSON ni crea variantes; eso corresponde a las Etapas 3 y 4.
 
-[Contrato y límites](../../docs/technical/local-mcp-stage2-proposals.md).
+[Pruebas de los controles de etapa 2](test/validation-stage2.test.cjs).
 
 ## Límites y privacidad
 

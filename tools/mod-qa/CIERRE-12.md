@@ -1,5 +1,8 @@
 # CIERRE-12 · Validación de visores y comparación de materiales
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 22/12/2026 · Rama codex/cierre-01-10-6dd273d. Base 9664224d. La Preview #384 permanece en 6dd273d. No contiene los avances posteriores.
 
 ## Resultados

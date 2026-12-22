@@ -1,5 +1,8 @@
 # RUBIK SOTA — ESTADO MAESTRO ÚNICO Y PLAN DE CIERRE
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](../tools/mod-qa/CIERRE-13.md) y las [tareas de continuidad](../tools/mod-qa/CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 > 22/12/2026 · [CIERRE-12](../tools/mod-qa/CIERRE-12.md) incluye curvas con pendiente y huecos IFC. [CIERRE-11](../tools/mod-qa/CIERRE-11.md) sigue pendiente de GitHub. Sin promoción.
 
 > **22/12/2026 · [CIERRE-01 a 10](../tools/mod-qa/CIERRE-10.md)**. Rama codex/cierre-01-10-6dd273d. Regresión local 80/80 (995c24c7). La Preview de #384 sigue en 6dd273d. Pendientes Actions, revisión de diferencias y aceptación física de la versión elegida antes de integrar. Los registros siguientes son históricos.

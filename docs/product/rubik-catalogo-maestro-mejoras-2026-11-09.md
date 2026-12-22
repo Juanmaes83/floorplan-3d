@@ -1,5 +1,8 @@
 # RUBIK SOTA — Catálogo maestro único de mejoras (para revisar y decidir)
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](../../tools/mod-qa/CIERRE-13.md) y las [tareas de continuidad](../../tools/mod-qa/CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 > **v1.12 (18/11/2026, propuesta en la rama `docs/reconciliacion-maestra-v1.12`):** los 98 IDs, sus nombres, alias, olas y los descartes X-01 a X-06 **no cambian**. Desde v1.12 la columna «Estado» de la §3 queda **congelada como histórica** a fecha de v1.11. El estado vigente, el programa estratégico P1–P8, el trabajo residual y el hito de cada ID están en una sola fuente: la [matriz de trazabilidad v1.12](MATRIZ-TRAZABILIDAD-v1.12.md). La estrategia está en el [plan maestro v1.12](PLAN-MAESTRO-RUBIK-SOTA-v1.12.md). Resumen de reclasificaciones en la §9.
 
 **Fecha:** 09/11/2026 · **Versión:** 1.11 **vigente** tras fusionar [#243](https://github.com/Juanmaes83/floorplan-3d/pull/243) el 17/11/2026 (17/11/2026: alta de HOM-04 y «CAT-04» registrado como avance parcial de CAT-03; v1.10: ficha R03 sincronizada con la PR #194, 11/11/2026; v1.9: ficha R02 sincronizada con la PR #193, 11/11/2026; v1.8: cinco referencias F12 registradas el 11/11/2026: cuatro verificadas y una URL no localizada; F11 y ficha R01 preservadas; ver §7–8) · **Estado:** PROPUESTO para decisión del propietario. **Nada de este documento autoriza** implementación, merge, gasto de API ni cambios en Production.

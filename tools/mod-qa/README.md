@@ -1,5 +1,8 @@
 # MOD · precisión y navegación
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 Base #378 cebcc2dbfc8e9b47c1fa644469872cabff0481e9. Rama codex/mod-01-04. Primera implementación 228d166e5822532fac0bd641f36d2bab46956be8. PR borrador #381. Juanma conserva la aceptación visual.
 
 ## Referencia y diferencias

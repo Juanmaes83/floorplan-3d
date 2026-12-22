@@ -1,5 +1,8 @@
 # Inventario al iniciar el cierre desde 6dd273d
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 - sin verificar · 249
 - PR independiente · 15
 - master · 191

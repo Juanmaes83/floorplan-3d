@@ -1,5 +1,8 @@
 # RUBIK SOTA — HANDOFF MAESTRO DE EJECUCIÓN, RECUPERACIÓN Y CIERRE
 
+> **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](../../tools/mod-qa/CIERRE-13.md) y las [tareas de continuidad](../../tools/mod-qa/CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
+
+
 > **22/12/2026 · [CIERRE-01 a 10](../../tools/mod-qa/CIERRE-10.md)**. Rama codex/cierre-01-10-6dd273d. Regresión local 80/80 (995c24c7). La Preview de #384 sigue en 6dd273d. Pendientes Actions, revisión de diferencias y aceptación física de la versión elegida antes de integrar. Los registros siguientes son históricos.
 
 > **13/12/2026 · B1 validado en #366 sobre #365.** [Tramos parciales probados en #366](../qa/visita-obra/README.md#b1-tramo-parcial--13122026). [Reparto de pared y reglas económicas](../qa/visita-obra/README.md#b1-reparto-de-pared). [Comprobación de solapes](../qa/visita-obra/README.md#b1-comprobar-franjas-juntas) con [grupos guardados por pared](../qa/visita-obra/README.md#b1-grupos-guardados). [Zonas de suelo](../qa/visita-obra/README.md#b1-zonas-de-suelo) y ducha rectangulares en #366. Preview 2/2. CI 49 correctas, 1 omitida. [B2 · referencia por zona](../qa/visita-obra/README.md#b2-referencia-por-zona) en codex/b2-variante-superficie. [Material board, ficha y selección 3D](../qa/visita-obra/README.md#b2-material-board-y-selección-3d) en #368. Comprobar CI y Preview antes de B3. Reutilizar BC3 local de la BCCA, Mis catálogos y el cálculo único de Presupuestar. Separar estimación, tarifa y oferta. No sumar suministro ya incluido. B9 queda opcional.
