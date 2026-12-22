@@ -1368,6 +1368,7 @@ let storage = persistence.storage;
 const {loadedProject,library,libraryError}=persistence.bootstrap;
 let project = library ? library.project() : loadedProject.project;
 const originalStorage=storage;
+if(library?.unreadable().length)queueMicrotask(()=>toast(L3('Hay proyectos que no se pueden abrir en esta versión. Se conservan: míralos en «Proyectos».','Some projects cannot be opened in this version. They are kept: see «Projects».','有项目无法在此版本中打开，已保留：请查看「项目」。'),8000));
 if(library)storage={getItem:key=>key===STORE?JSON.stringify(library.project()):originalStorage.getItem(key),setItem(key,value){if(key===STORE)library.save(JSON.parse(value));else originalStorage.setItem(key,value);}};
 let geometry = Core.geometry(project);
 let exterior = FloorPlanExterior.derive(project);
@@ -1420,10 +1421,28 @@ function clearRoomPlanJoin(){
 }
 const roomPlanJoinCount=()=>project.extensions?.['x-op04-roomplan']?.joins?.length||0;
 
+// Why a save was refused, in the person's language (the browser's own text is English).
+function saveReason(e){
+  if(e?.name==='QuotaExceededError'||/quota/i.test(e?.message||''))return L3('no queda espacio en este navegador. Descarga una copia (JSON) y borra proyectos que no uses.','this browser has no space left. Download a copy (JSON) and delete projects you do not use.','此浏览器空间不足。请下载副本 (JSON) 并删除不用的项目。');
+  if(e?.code==='other-tab')return L3('otra pestaña de RUBIK ha cambiado este proyecto. Descarga una copia (JSON) y recarga la página.','another RUBIK tab has changed this project. Download a copy (JSON) and reload the page.','另一个 RUBIK 标签页已更改此项目。请下载副本 (JSON) 并重新加载页面。');
+  return e.message;
+}
+// True while what is on screen could not be stored. Leaving that project asks first; reloading makes the browser ask.
+let unsaved=false;
+window.addEventListener('beforeunload',e=>{if(unsaved){e.preventDefault();e.returnValue='';}});
+if(library)for(const key of ['open','create','duplicate','rename','variant','remove','add','addBuilding','importBuilding','importProject']){
+  const run=library[key];if(typeof run!=='function')continue;
+  library[key]=(...args)=>{
+    if(unsaved&&!(key==='remove'&&args[0]!==library.activeId())&&!save()&&!confirm(L3('El proyecto abierto tiene cambios sin guardar. Cancela para descargar antes una copia (JSON). ¿Descartar esos cambios y continuar?','The open project has unsaved changes. Cancel to download a copy (JSON) first. Discard those changes and continue?','当前项目有未保存的更改。取消以先下载副本 (JSON)。放弃更改并继续？')))
+      throw Error(L3('No se ha cambiado de proyecto: hay cambios sin guardar.','The project was not switched: there are unsaved changes.','未切换项目：有未保存的更改。'));
+    return run.apply(library,args);
+  };
+}
 function save(){
   let saved=true;
   try { Core.validate(project); storage.setItem(STORE, JSON.stringify(project)); }
-  catch(e){ toast(tr('保存失败：','Save failed: ') + e.message); saved=false; }
+  catch(e){ toast(tr('保存失败：','Save failed: ') + saveReason(e),7000); saved=false; window.FloorPlanPerlaSaved?.fail(); }
+  unsaved=!saved;
   window.FloorPlanPresentation?.onProjectChange();
   return saved;
 }
@@ -3073,7 +3092,7 @@ async function importProjectFile(file,{fromUpload=false,transaction}={}){
     return true;
   } catch(err){toast(tr('无法导入：','Import rejected: ') + (err instanceof SyntaxError?tr('JSON 文件无效或不完整。','The JSON file is invalid or incomplete.'):/schemaVersion: unsupported version/.test(err.message)?tr('不是 Rubik Sota 项目 JSON。','This is not a Rubik Sota project JSON.'):err.message),6000);return false;}
 }
-$('#reset').onclick = () => { if (confirm(tr('恢复为默认设计方案？（可撤销）', 'Reset to the default design? (undoable)'))){ const b = snap(); project = defaultState(); ui.sel = null; commit(b); renderAll(); } };
+$('#reset').onclick = () => { if (confirm(tr('恢复为默认设计方案？（可撤销）', 'Reset to the default design? (undoable)'))){ const b = snap(); project = {...defaultState(),id:project.id,name:project.name,createdAt:project.createdAt}; ui.sel = null; commit(b); renderAll(); } };
 // 横竖屏切换、表头换行等都会改变画布尺寸；尺寸从 0 恢复（如首次布局）时重新适应窗口
 // 其余尺寸变化（收起 / 展开面板等）保持画面中心不动
 // A0 (#310, WebKit): el callback solo PROGRAMA el ajuste para el siguiente fotograma. applyView/fitView escriben el viewBox,
@@ -3118,8 +3137,12 @@ if(libraryError)toast(L3('No se pudo abrir la colección local: ','The local col
 {const m=library?.migration?.(),say3=(zh,en,es)=>LANG==='en'?en:LANG==='es'?es:zh,n=m?.reidentified?.length||0;
  if(m?.failed)toast(say3('部分本地项目共用同一标识和预算；此浏览器无法保存分离结果。','Some local projects share one identity and one budget; this browser could not save their separation.','Algunos proyectos locales comparten identidad y presupuesto; este navegador no ha podido guardar su separación.'),9000);
  else if(n)toast(say3(`已将 ${n} 个共用标识的本地项目分离：每个项目现在拥有自己的预算副本。`,`${n} local project(s) that shared an identity are now independent: each keeps its own copy of the budget.`,`${n} proyecto(s) local(es) que compartían identidad ya son independientes: cada uno conserva su propia copia del presupuesto.`),9000);}
-if(loadedProject.message)toast(loadedProject.message,6000);
-function switchProject(next){window.FloorPlanTerritorySession?.clear();window.FloorPlanPresentation?.invalidate();project=next;++importSequence;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;window.FloorPlanBuildingUI?.entryChanged();refreshProject();renderAll();fitView();window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project?.id||null}}));}
+if(loadedProject.message){
+  // The stored drawing could not be read: set the original apart before the first edit replaces it.
+  if(!loadedProject.saved)try{const raw=originalStorage.getItem(STORE);if(raw!==null)originalStorage.setItem(STORE+'-original',raw);}catch{}
+  toast(loadedProject.saved?L3('Se ha actualizado un diseño anterior. El original se conserva.','A previous design was updated. The original is kept.','已更新旧设计，原始数据已保留。'):L3('No se pudo leer el diseño guardado. El original se conserva en este navegador.','The saved design could not be read. The original is kept in this browser.','无法读取已保存的设计，原始数据已保留。'),6000);
+}
+function switchProject(next){unsaved=false;window.FloorPlanTerritorySession?.clear();window.FloorPlanPresentation?.invalidate();project=next;++importSequence;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;window.FloorPlanBuildingUI?.entryChanged();refreshProject();renderAll();fitView();window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project?.id||null}}));}
 function removeSiteVisitFiles(id){
   window.RubikSculptRevisionStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de las revisiones locales.','Could not confirm removal of local revisions.','Could not confirm removal of local revisions.'),9000));
   window.RubikSiteVisitStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de los adjuntos locales de la visita.','Could not confirm removal of local visit files.','无法确认本地附件已删除。'),9000));
@@ -3134,8 +3157,15 @@ function listProjects(){
   for(const e of library.list()){const option=document.createElement('option');option.value=e.id;option.textContent=(e.variantOf?`${nm(e.name)} — ${L3('variante de «'+nm(names[e.variantOf])+'»','variant of "'+nm(names[e.variantOf])+'"','「'+nm(names[e.variantOf])+'」的变体')}`:nm(e.name))+(e.kind==='building'?` — ${L3(`edificio, ${e.levels} plantas`,`building, ${e.levels} levels`,`建筑，${e.levels} 层`)}`:'');list.append(option);}
   list.value=library.activeId();$('#projectName').value=library.list().find(e=>e.id===list.value).name;
   $('#projectDelete').disabled=library.list().length===1;
+  $('#projectsUnreadable')?.remove();const bad=library.unreadable();
+  if(bad.length){const note=document.createElement('p');note.id='projectsUnreadable';note.setAttribute('role','status');note.textContent=L3(`${bad.length===1?'1 proyecto no se puede abrir':bad.length+' proyectos no se pueden abrir'} en esta versión. Se conserva${bad.length===1?'':'n'} sin cambios. `,`${bad.length} project${bad.length===1?'':'s'} cannot be opened in this version. Kept unchanged. `,`${bad.length} 个项目无法在此版本中打开，已原样保留。`);
+    const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=L3('Descargar sus datos','Download their data','下载数据');b.onclick=()=>downloadStored(JSON.stringify(bad));note.append(b);$('#projectError').before(note);}
 }
-$('#projectsBtn').onclick=()=>{if(!library)return toast(L3('Colección local no disponible; exporta tu proyecto.','Local collection not available; export your project.','本地项目库不可用；请导出你的项目。'),6000);listProjects();$('#projectError').textContent='';
+// Stored projects that cannot be opened stay in the browser and can always be taken out.
+function downloadStored(raw){download('rubik-sota-proyectos-sin-abrir.json',new Blob([raw],{type:'application/json'}));}
+$('#projectsBtn').onclick=()=>{if(!library){const raw=originalStorage.getItem(FloorPlanLibrary.KEY);
+    if(raw!==null&&confirm(L3('No se pueden abrir tus proyectos guardados. Siguen en este navegador sin cambios. ¿Descargar una copia de esos datos?','Your saved projects cannot be opened. They are still in this browser, unchanged. Download a copy of that data?','无法打开已保存的项目，数据仍保留在此浏览器中。是否下载副本？')))downloadStored(raw);
+    else toast(L3('Colección local no disponible; exporta tu proyecto.','Local collection not available; export your project.','本地项目库不可用；请导出你的项目。'),6000);return;}listProjects();$('#projectError').textContent='';
   // Pointer activation does not focus buttons in WebKit. Give the native dialog the correct return target.
   $('#projectsBtn').focus({preventScroll:true});$('#projectsDialog').showModal();};
 $('#projectClose').onclick=()=>$('#projectsDialog').close();
@@ -5170,7 +5200,7 @@ sectionBox.id='modelCut';
 sectionBox.innerHTML='<summary></summary><select aria-label="XYZ"><option>X</option><option>Y</option><option>Z</option></select><input type="range" min="0" max="100" value="50"><output></output><button type="button" id="flipCut"></button><button type="button" id="resetCut"></button><button type="button" id="stopCut"></button>';
 stage.append(sectionBox);
 const cutAxis=sectionBox.querySelector('select'),cutRange=sectionBox.querySelector('input');
-cutRange.setAttribute('aria-label',L3('Posición del corte','Section position','剖切位置'));
+{const label=()=>{cutRange.setAttribute('aria-label',L3('Posición del corte','Section position','剖切位置'));};label();document.addEventListener('rubik:languagechange',()=>queueMicrotask(label));}
 for(const [i,opt] of [...cutAxis.options].entries()){
  opt.value=opt.textContent;
  opt.textContent=opt.value+' · '+[L3('Ancho','Width','宽度'),L3('Altura','Height','高度'),L3('Fondo','Depth','深度')][i];

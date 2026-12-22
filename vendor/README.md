@@ -9,7 +9,12 @@ Se sirven desde el propio despliegue (sin CDN) y se cargan solo al subir un form
 | `utif/` | `utif` | 3.1.0 | MIT (`utif/LICENSE`) | Decodificar TIFF |
 | `pako/` | `pako` | 2.1.0 | MIT (`pako/LICENSE`) | Descompresión Deflate para TIFF |
 | `dxf-parser/` | `dxf-parser` | 1.1.2 | MIT (`dxf-parser/LICENSE`) | Leer DXF ASCII |
+| `manifold/` | `manifold-3d` | 4.0.0 | Apache-2.0 (`manifold/LICENSE`) | Unir sólidos de muros |
+| `maplibre/` | `maplibre-gl` | 5.24.0 | BSD-3-Clause (`maplibre/LICENSE.txt`) | Mapa de la parcela |
+| `proj4/` | `proj4` | 2.23.0 | MIT (`proj4/LICENSE.md`) | Coordenadas cartográficas |
 | `web-ifc/` | `web-ifc` (build ESM + `web-ifc.wasm`) | 0.0.78 | MPL-2.0 (`web-ifc/LICENSE.md`); se distribuye sin modificar | Leer IFC (BIM) |
+
+`sha256.json` guarda la huella de cada fichero ejecutable; `tests/vendor-huellas.test.cjs` falla si alguno cambia o si aparece uno sin registrar. Las huellas se compararon el 22/12/2026 con los paquetes oficiales de npm (SunCalc es un extracto documentado).
 
 Para actualizar: `npm pack <paquete>@<versión>`, copiar los mismos ficheros y repetir `tests/plan-intake.test.cjs` y `tests/upload.browser.test.cjs`.
 # SunCalc — Point 6

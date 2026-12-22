@@ -15,7 +15,9 @@
  const st=()=>app()?.storage||window.localStorage;
  function readAll(){try{const v=JSON.parse(st().getItem(STORE));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
  const stored=pid=>(Array.isArray(readAll()[pid])?readAll()[pid]:[]).map(X.normSnap).filter(Boolean);
- function writeLines(pid,lines){const all=readAll();if(lines.length)all[pid]=lines;else delete all[pid];try{st().setItem(STORE,JSON.stringify(all));return true;}catch{return false;}}
+ // A damaged document is never replaced: the write is refused and the caller says it was not saved.
+ function damaged(){const raw=st().getItem(STORE);if(raw===null||raw===undefined)return false;try{const v=JSON.parse(raw);return !v||typeof v!=='object'||Array.isArray(v);}catch{return true;}}
+ function writeLines(pid,lines){if(damaged())return false;const all=readAll();if(lines.length)all[pid]=lines;else delete all[pid];try{st().setItem(STORE,JSON.stringify(all));return true;}catch{return false;}}
  // Para budget-ui load(): líneas y capítulo del expediente del proyecto abierto.
  function extra(pid){const lines=stored(pid).map(l=>X.budgetLine(l,lang())).filter(Boolean);
   return {lines,chapters:lines.length?[{id:X.BUDGET_CHAPTER,title:tx('Expediente del parte','Report case file')}]:[]};}

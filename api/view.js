@@ -49,7 +49,7 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,now=D
  if(Expiry.isExpired(url,now()))return fail(res,410,EXPIRED); // GOV-08 S3: before any storage read
  let r;try{r=await fetchImpl(url);}catch{return fail(res,502,'No se pudo abrir el documento. Vuelve a intentarlo.');}
  if(!r.ok)return fail(res,404,'Este enlace no existe o ya no está disponible.');
- const html=await r.text();
+ let html;try{html=await r.text();}catch{return fail(res,502,'No se pudo abrir el documento. Vuelve a intentarlo.');}
  res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Content-Security-Policy',csp(host));
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store'); // GOV-08 S2: no cached copy of this response
  res.end(withNotice(html));

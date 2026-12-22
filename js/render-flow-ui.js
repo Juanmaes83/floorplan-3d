@@ -491,7 +491,7 @@
 
  // ---------- accesos ----------
  function mountViewer(){const grp=document.getElementById('env3d')?.closest('.grp');if(!grp||document.getElementById('renderFlowOpen3d'))return;
-  const b=btn(tx('Render…','Render…','渲染…'),grp,'renderFlowOpen3d');b.title=tx('Elegir vista y preparar captura, escena para Blender o imagen con IA','Choose a view and prepare a capture, Blender scene or AI image','选择视图并准备截图、Blender 场景或 AI 图片');b.onclick=()=>open({origin:'viewer'});}
+  const b=btn(tx('Render…','Render…','渲染…'),grp,'renderFlowOpen3d');{const label=()=>{b.title=tx('Elegir vista y preparar captura, escena para Blender o imagen con IA','Choose a view and prepare a capture, Blender scene or AI image','选择视图并准备截图、Blender 场景或 AI 图片');};label();document.addEventListener('rubik:languagechange',()=>queueMicrotask(label));}b.onclick=()=>open({origin:'viewer'});}
  // Presentación 3D: la acción principal de la barra inferior («Preparar esta vista»), con la vista, planta y revisión activas.
  function mountPresentation(){const slot=document.getElementById('presentationDockPrimary')||document.getElementById('presentationTools');if(!slot)return;let b=document.getElementById('presentationPrepareDelivery');
   if(!b){b=btn('',null,'presentationPrepareDelivery');slot.prepend(b);b.classList.add('primary');b.onclick=async()=>{

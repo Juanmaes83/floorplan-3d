@@ -94,8 +94,11 @@
  function pie(){const f=el('div',undefined,dlg,'e3-pie');
   if(paso>1){const a=el('button',tx('← Atrás','← Back','← 返回'),f,'btn');a.type='button';a.dataset.route='e3-atras';a.onclick=()=>{paso--;pintar();};}
   if(paso<3){const s=el('button',paso===1?tx('Previsualizar →','Preview →','预览 →'):tx('Preparar →','Prepare →','准备 →'),f,'btn primary');s.type='button';s.dataset.route='e3-siguiente';s.disabled=!valida().length;s.setAttribute('aria-describedby','e3Estado');s.onclick=()=>{paso++;pintar();};}}
+ // Muestras publicadas en assets/e3/thumbs; el resto enseña su formato sin pedir una imagen que no existe.
+ const MUESTRAS=new Set(['archivo-cliente','blender','dossier','enlace','lamina','presentacion','render-ia','superficies','video','vistas']);
  function miniatura(box,e){
   const proyecto=e.id==='vistas'?vistas()[0]?.dataUrl:null;
+  if(!proyecto&&!MUESTRAS.has(e.id)){el('span',e.formato,box,'e3-formato');return;}
   const i=el('img',undefined,box);
   i.alt='';i.loading='lazy';i.decoding='async';
   i.width=360;i.height=225;

@@ -194,7 +194,11 @@
   for(const k of ['dims','labels','furn']){const b=layers?.querySelector(`[data-layer="${k}"]`);if(b)top.append(b);}
   // U9: «Estancias» del lienzo (mostrar u ocultar) y la pestaña «Estancias» del Inspector se distinguen por su nombre accesible.
   const layerNames={dims:['Mostrar u ocultar cotas','Show or hide dimensions','显示或隐藏尺寸'],labels:['Mostrar u ocultar nombres de estancias','Show or hide room names','显示或隐藏房间名称'],furn:['Mostrar u ocultar muebles','Show or hide furniture','显示或隐藏家具']};
-  const nameLayers=()=>{for(const [k,n] of Object.entries(layerNames)){const b=top.querySelector(`[data-layer="${k}"]`);if(b){b.setAttribute('aria-label',tx(...n));b.title=tx(...n);}}};nameLayers();
+  const nameLayers=()=>{for(const [k,n] of Object.entries(layerNames)){const b=top.querySelector(`[data-layer="${k}"]`);if(b){b.setAttribute('aria-label',tx(...n));b.title=tx(...n);}}
+   top.setAttribute('aria-label',tx('Representación del plano','Plan display','平面显示'));
+   const more=layersMenu?.querySelector('summary');if(more){more.setAttribute('aria-label',tx('Mostrar: rejilla, muros de carga y ajuste magnético','Show: grid, bearing walls and wall snap','显示：网格、承重墙和贴墙吸附'));more.title=more.getAttribute('aria-label');}
+   stage.querySelector('.perla-canvas-bottom')?.setAttribute('aria-label',tx('Zoom y escala','Zoom and scale','缩放与比例'));
+   $('#zoomIn')?.setAttribute('aria-label',tx('Ampliar','Zoom in','放大'));$('#zoomOut')?.setAttribute('aria-label',tx('Reducir','Zoom out','缩小'));};nameLayers();
   document.addEventListener('rubik:languagechange',()=>queueMicrotask(nameLayers));
   if(layersMenu){top.append(layersMenu);const s=layersMenu.querySelector('summary');if(s){s.innerHTML=svg('layers',18);s.setAttribute('aria-label',tx('Mostrar: rejilla, muros de carga y ajuste magnético','Show: grid, bearing walls and wall snap','显示：网格、承重墙和贴墙吸附'));s.title=s.getAttribute('aria-label');}}
   if(layers){
@@ -210,7 +214,7 @@
   for(const id of ['zoomOut','fit','zoomIn'])move('#'+id,bottom);
   const zin=$('#zoomIn'),zout=$('#zoomOut');if(zin)zin.setAttribute('aria-label',tx('Ampliar','Zoom in','放大'));if(zout)zout.setAttribute('aria-label',tx('Reducir','Zoom out','缩小'));
   const scales=el('details',{class:'perla-dd perla-scales'},bottom),ss=el('summary',{class:'btn'},scales),sp=el('div',{class:'menu-pop perla-pop'},scales);for(const id of ['s60','s100'])move('#'+id,sp);
-  ss.textContent='1:60 · 1:100';ss.setAttribute('aria-label',tx('Vistas de escala 1:60 y 1:100','1:60 and 1:100 scale views','1:60 和 1:100 比例视图'));
+  ss.textContent='1:60 · 1:100';{const label=()=>{ss.setAttribute('aria-label',tx('Vistas de escala 1:60 y 1:100','1:60 and 1:100 scale views','1:60 和 1:100 比例视图'));};label();document.addEventListener('rubik:languagechange',()=>queueMicrotask(label));}
   move('#scalebar',bottom);
   // Paneles: plegar/reabrir desde fuera del cajón (los mismos tgLib/tgPanel) y Asistente en el Inspector (escritorio) o en la barra inferior (móvil).
   const dock=$('#mobileDock');if(dock){stage.append(dock);dock.classList.add('perla-dock');}

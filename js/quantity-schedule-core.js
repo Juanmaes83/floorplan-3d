@@ -28,7 +28,7 @@
  // CSV: one file with a section column, readable in Excel/LibreOffice set to Spanish.
  function csv(s,labels){
   const n=v=>v===null||v===undefined?'':typeof v==='number'?String(v).replace('.',','):String(v);
-  const cell=v=>{const t=n(v);return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
+  const cell=v=>{const t=typeof v==='string'?v.replace(/^\s*[=+@-]/,"'$&"):n(v);return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};
   const rows=[[labels.section,labels.item,labels.quantity,labels.unit,labels.detail,labels.status]];
   for(const r of s.rooms)rows.push([labels.rooms,r.name,r.floorM2,'m2',`${labels.perimeter} ${n(r.perimeterM)} m · ${labels.wallNet} ${n(r.wallNetM2)} m2${r.floorMaterial?' · '+r.floorMaterial:''}${r.counted?'':' · '+labels.excluded}`,labels.statusText(r.status)]);
   for(const f of s.floors)rows.push([labels.floors,f.name,f.areaM2,'m2',f.rooms.join(', '),labels.statusText(f.status)]);

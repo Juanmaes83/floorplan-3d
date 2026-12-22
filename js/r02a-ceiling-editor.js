@@ -264,7 +264,8 @@
   function layer() {
     const svg = doc.getElementById('plan'); if (!svg) return null;
     let g = doc.getElementById('gCeiling');
-    if (!g) { g = doc.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'gCeiling'; g.setAttribute('pointer-events', 'none'); g.setAttribute('aria-label', tx('Elementos de techo (experimental)', 'Ceiling items (experimental)', '吊顶元素（实验性）')); svg.insertBefore(g, doc.getElementById('gSel')); }
+    if (!g) { g = doc.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'gCeiling'; g.setAttribute('pointer-events', 'none'); svg.insertBefore(g, doc.getElementById('gSel')); }
+    g.setAttribute('aria-label', tx('Elementos de techo (experimental)', 'Ceiling items (experimental)', '吊顶元素（实验性）'));
     return g;
   }
   function render() {

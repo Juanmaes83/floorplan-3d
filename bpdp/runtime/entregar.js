@@ -227,7 +227,10 @@ function refrescarTarjetas() { const foco = document.activeElement?.id || null, 
 export function card(container, modulo) {
   if (!container || !MOD[modulo]) return null; css(); container.querySelector(`#bpdpCard-${modulo}`)?.remove();
   const c = document.createElement('article'); c.className = 'professional-card bpdp-card'; c.id = `bpdpCard-${modulo}`; c.dataset.module = `bpdp-${modulo}`;
-  container.append(c); tarjetas.set(c, modulo); pintarTarjeta(c, modulo); return c;
+  container.append(c);
+  // Entregar repinta sus tarjetas en cada visita: las que ya no están en la página no se retienen.
+  for (const k of tarjetas.keys()) if (!k.isConnected && k !== c) tarjetas.delete(k);
+  tarjetas.set(c, modulo); pintarTarjeta(c, modulo); return c;
 }
 
 // ── activación independiente por módulo hasta que Entregar llame a card() ──

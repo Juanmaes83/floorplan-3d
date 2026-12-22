@@ -32,5 +32,7 @@
   // Estado inicial: si ya hay un proyecto guardado, se dice (sin hora: no consta cuándo).
   try{if([...KEYS].some(k=>localStorage.getItem(k)!==null)&&!state){state='saved';at=null;}}catch{}paint();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,0));else setTimeout(start,0);
- window.FloorPlanPerlaSaved={get state(){return state;},get at(){return at;}};
+ window.FloorPlanPerlaSaved={get state(){return state;},get at(){return at;},
+  // The save was refused before reaching the browser storage (validation, another tab): it must not keep saying «Guardado».
+  fail(){state='error';paint();}};
 })();

@@ -169,21 +169,22 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,meter
   if(!r0.ok)return send(res,429,{error:'global-limit',reason:r0.reason});
   // Nunca se silencia: un fallo de liquidación se registra, se marca en la respuesta y la reserva queda ABIERTA (sigue
   // contando contra el tope y aparece como 'open-reservations' en la conciliación).
-  settle=async(ok,cost)=>{const known=cost&&Number.isFinite(cost.amount);
-   const usd=ok?(known?cost.amount:gq.reserveUsd):(known?cost.amount:0);
+  // `uncertain`: el proveedor pudo cobrar sin decir cuánto (corte, error suyo o respuesta vacía): se retiene el peor caso.
+  settle=async(ok,cost,uncertain=false)=>{const known=cost&&Number.isFinite(cost.amount);
+   const usd=known?cost.amount:(ok||uncertain?gq.reserveUsd:0);
    if(known&&cost.amount>gq.reserveUsd){logCall({status:'render-overrun',id,reservedUsd:gq.reserveUsd,actualUsd:cost.amount},log);
     try{await store.set(HALT,{at:new Date(now()).toISOString(),id,reservedUsd:gq.reserveUsd,actualUsd:cost.amount});}catch{logCall({status:'render-halt-not-stored',id},log);}}
    if(ok&&!known)logCall({status:'render-cost-unknown',id,settledUsd:usd},log);
-   let r;try{r=await store.settle(id,{usd,units:ok?1:0,subject:'render-ia',basis:known?cost.basis:(ok?'reserve-bound':null)});}catch(e){r={settled:false,reason:'store-error'};}
+   let r;try{r=await store.settle(id,{usd,units:ok?1:0,subject:'render-ia',basis:known?cost.basis:(ok||uncertain?'reserve-bound':null)});}catch(e){r={settled:false,reason:'store-error'};}
    if(!r||!r.settled){logCall({status:'ledger-settle-failed',id,reason:r&&r.reason||'unknown',usd},log);res.setHeader('x-rubik-ledger','unsettled');}};}
  const form=new FormData();form.append('model',MODEL);form.append('prompt',prompt(style,{floor,walls,scene}));form.append('n','1');form.append('size','1536x1024');form.append('quality','high');
  form.append('image',new Blob([image.bytes],{type:image.type}),image.type==='image/png'?'view.png':'view.jpg');
  const started=clock(),base={model:MODEL,style,floor,walls,...(scene?{scene}:{})};
  let r;try{r=await fetchImpl('https://api.openai.com/v1/images/edits',{method:'POST',headers:{Authorization:`Bearer ${env.OPENAI_API_KEY}`},body:form});}
- catch{logCall({...base,status:'provider-unreachable',ms:clock()-started,usage:null,cost:null},log);await settle(false,null);return send(res,502,{error:'provider-unreachable'});}
+ catch{logCall({...base,status:'provider-unreachable',ms:clock()-started,usage:null,cost:null},log);await settle(false,null,true);return send(res,502,{error:'provider-unreachable'});}
  const out=await r.json().catch(()=>null),usage=usageOf(out?.usage),cost=costOf(usage,tariff(env)),ms=clock()-started;
- if(!r.ok){const code=r.status===429?'provider-rate-limit':r.status===400?'provider-rejected':'provider-error';logCall({...base,status:code,providerStatus:r.status,ms,usage,cost},log);await settle(false,cost);return send(res,502,{error:code});}
- const b64=out?.data?.[0]?.b64_json;if(!b64){logCall({...base,status:'provider-empty',ms,usage,cost},log);await settle(false,cost);return send(res,502,{error:'provider-empty'});}
+ if(!r.ok){const code=r.status===429?'provider-rate-limit':r.status===400?'provider-rejected':'provider-error';logCall({...base,status:code,providerStatus:r.status,ms,usage,cost},log);await settle(false,cost,r.status>=500);return send(res,502,{error:code});}
+ const b64=out?.data?.[0]?.b64_json;if(!b64){logCall({...base,status:'provider-empty',ms,usage,cost},log);await settle(false,cost,true);return send(res,502,{error:'provider-empty'});}
  logCall({...base,status:'ok',ms,usage,cost},log);await settle(true,cost);
  return send(res,200,{image:`data:image/png;base64,${b64}`,model:MODEL,style,floor,walls,...(scene?{scene}:{}),usage,cost,generatedAt:new Date().toISOString()});
 }

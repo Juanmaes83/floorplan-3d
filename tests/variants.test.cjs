@@ -65,7 +65,10 @@ test('old collections without variant metadata load unchanged; stale links are i
  const stale=JSON.parse(legacy);stale.entries[1].variantOf='prj_gone';map.set(Library.KEY,JSON.stringify(stale));
  const lib2=Library.load(storage,p);assert.deepEqual(lib2.list()[1],{id:'prj_b2',name:'Dos'});assert.deepEqual(lib2.group('prj_b2').map(g=>g.id),['prj_b2']);
  assert.equal(JSON.parse(map.get(Library.KEY)).entries[1].variantOf,'prj_gone','stale metadata is preserved, just not treated as a link');
- stale.entries[1].variantOf=5;map.set(Library.KEY,JSON.stringify(stale));assert.throws(()=>Library.load(storage,p),/Invalid local project entry/);
+ stale.entries[1].variantOf=5;map.set(Library.KEY,JSON.stringify(stale));
+ // QA-08: an entry with invalid data is set apart as stored; it neither opens nor hides the valid ones.
+ const lib3=Library.load(storage,p);assert.deepEqual(lib3.list(),[{id:'prj_a1',name:'Uno'}]);assert.deepEqual(lib3.unreadable(),[stale.entries[1]]);
+ stale.entries[0].variantOf=5;map.set(Library.KEY,JSON.stringify(stale));assert.throws(()=>Library.load(storage,p),/Invalid local project entry/);
 });
 
 test('exported variant is a normal FloorPlanProjectV1 project without local metadata',()=>{

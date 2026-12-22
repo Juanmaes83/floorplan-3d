@@ -42,7 +42,7 @@
  // Corte 1 · B: se PROPONE Cinematográfico cuando el navegador confirma WebCodecs H.264; si la persona eligió otro modo
  // disponible, se respeta; «Por paradas» queda como alternativa.
  const selectedMode=()=>(((mode==='cine'||mode==='drone')&&cineOK)||(mode==='paradas'&&byStopsType))?mode:cineOK?'cine':byStopsType?'paradas':null;
- open.title=tx('Graba el recorrido de esta presentación para descargarlo','Record this presentation tour to download it','录制此展示路线以便下载');
+ {const label=()=>{open.title=tx('Graba el recorrido de esta presentación para descargarlo','Record this presentation tour to download it','录制此展示路线以便下载');};label();document.addEventListener('rubik:languagechange',()=>queueMicrotask(label));}
  const dialog=el('dialog',undefined,document.body,'ai-render-dialog tour-video-dialog');dialog.id='tourVideoDialog';dialog.setAttribute('aria-labelledby','tourVideoTitle');
  open.setAttribute('aria-haspopup','dialog');open.setAttribute('aria-controls',dialog.id);
  function unavailable(){

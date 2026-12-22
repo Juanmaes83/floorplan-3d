@@ -30,14 +30,24 @@
   function seedEntryId(from){if(typeof from!=='string'||!from)return Core.id('prj');let out='';
     for(const basis of [0x811c9dc5,0x050c5d1f,0x1b873593,0x27d4eb2f]){let h=basis>>>0;for(const ch of 'entry:'+from){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0;}out+=h.toString(16).padStart(8,'0');}
     return 'prj_'+out;}
+  // One entry that cannot be read never hides the others: it is set apart inside the same document (`unreadable`), exactly
+  // as stored, and tried again on every load. The collection only fails as a whole when no entry can be opened.
+  function read(raw){
+    const data=JSON.parse(raw);
+    if(data.version!==1||!Array.isArray(data.entries)||!data.entries.length)throw Error('Invalid local project collection');
+    const ids=new Set(),good=[],bad=[];let first=null;
+    const check=e=>{if(typeof e?.id!=='string'||ids.has(e.id)||typeof e.name!=='string'||!e.name.trim()||e.variantOf!==undefined&&typeof e.variantOf!=='string')throw Error('Invalid local project entry');
+      if(e.kind==='building'){Building.validate(e.building);if(!e.building.levels.some(l=>l.id===e.activeLevelId))throw Error('Invalid active level');}else Core.validate(e.project);ids.add(e.id);};
+    for(const e of [...data.entries,...(Array.isArray(data.unreadable)?data.unreadable:[])])try{check(e);good.push(e);}catch(error){first=first||error;bad.push(e);}
+    if(!good.length)throw first;
+    data.entries=good;if(bad.length)data.unreadable=bad;else delete data.unreadable;
+    if(!ids.has(data.activeId)){if(!bad.some(e=>e?.id===data.activeId))throw Error('Invalid active project');data.activeId=good[0].id;}
+    return data;
+  }
   function load(storage,seed){
     let data;const raw=storage.getItem(KEY);let stored=raw;
     if(raw!==null){
-      data=JSON.parse(raw);
-      if(data.version!==1||!Array.isArray(data.entries)||!data.entries.length)throw Error('Invalid local project collection');
-      const ids=new Set();for(const e of data.entries){if(typeof e.id!=='string'||ids.has(e.id)||typeof e.name!=='string'||!e.name.trim()||e.variantOf!==undefined&&typeof e.variantOf!=='string')throw Error('Invalid local project entry');ids.add(e.id);
-        if(e.kind==='building'){Building.validate(e.building);if(!e.building.levels.some(l=>l.id===e.activeLevelId))throw Error('Invalid active level');}else Core.validate(e.project);}
-      if(!ids.has(data.activeId))throw Error('Invalid active project');
+      data=read(raw);
     }else{
       // Not written yet: the initial entry gets an identity derived from its seed project, so it is the SAME on every load
       // until the first write (which then keeps it). Records keyed by entry (price history, plans, deliveries, brand…) made
@@ -68,13 +78,22 @@
     // by another version) are ignored at read time, never presented as working and never destructively rewritten on load.
     const rootOf=(n,e)=>{const o=e.variantOf&&e.variantOf!==e.id&&n.entries.find(x=>x.id===e.variantOf);return o&&!(o.variantOf&&n.entries.some(x=>x.id===o.variantOf))?o.id:null;};
     const variantsOf=(n,id)=>n.entries.filter(e=>rootOf(n,e)===id);
-    function change(fn){const next=Core.clone(data),forks=[];fn(next,forks);commit(next,forks);data=next;return Core.clone(projectOf(current()));}
+    // Another tab may have written since this one read. If it left OUR open project alone, continue over its version, so
+    // both tabs keep their work; if both changed the same project, nobody's work is overwritten: say it and stop.
+    function rebase(){const now=storage.getItem(KEY);if(now===stored||now===null)return;
+      let fresh=null;try{fresh=read(now);}catch{}
+      const mine=current(),theirs=fresh?.entries.find(e=>e.id===mine.id);
+      if(!theirs||JSON.stringify(theirs)!==JSON.stringify(mine)){const e=Error('Otra pestaña de RUBIK ha cambiado este proyecto. Descarga una copia (JSON) y recarga la página.');e.code='other-tab';throw e;}
+      fresh.activeId=mine.id;data=fresh;stored=now;}
+    function change(fn){rebase();const next=Core.clone(data),forks=[];fn(next,forks);commit(next,forks);data=next;return Core.clone(projectOf(current()));}
     function name(value){if(typeof value!=='string'||!value.trim()||value.trim().length>120)throw Error('El nombre debe tener entre 1 y 120 caracteres');return value.trim();}
     // Stores the editor's 1.x project into an entry: the active level for buildings, the project otherwise.
     function store(e,project){if(e.kind==='building')e.building=Building.setProject(e.building,e.activeLevelId,project);else e.project=Core.clone(project);}
     function entry(next,id){const e=next.entries.find(e=>e.id===id);if(!e)throw Error('Proyecto no encontrado');return e;}
     return {
       matchesStorage:()=>storage.getItem(KEY)===stored,
+      // Entries that could not be read, exactly as stored.
+      unreadable:()=>Core.clone(data.unreadable||[]),
       sculptAlternatives(){
         const active=current();
         const original=active.sculpt?.root?data.entries.find(e=>e.id===active.sculpt.root):active;
@@ -149,8 +168,8 @@
       save(project){Core.validate(project);return change(n=>{store(entry(n,n.activeId),project);});},
       open(id){return change(n=>{entry(n,id);n.activeId=id;});},
       rename(id,value){const title=name(value);return change(n=>{const e=entry(n,id);e.name=title;if(e.kind==='building'){e.building.name=title;Building.validate(e.building);}else e.project.name=title;});},
-      create(value){const title=name(value);return change(n=>{const id=Core.id('prj'),project=Core.initial();project.id=Core.id('prj');n.entries.push({id,name:title,project});n.activeId=id;});},
-      duplicate(id,value){const title=name(value);return change((n,forks)=>{const source=entry(n,id),newId=Core.id('prj');if(source.kind==='building'){const b=Building.duplicate(source.building,title),order=levelOf(source).order;source.building.levels.forEach((l,i)=>forks.push({from:l.project.id,to:b.levels[i].project.id}));n.entries.push({id:newId,name:title,kind:'building',building:b,activeLevelId:b.levels[order].id});}else{const project=Core.clone(source.project);project.id=Core.id('prj');forks.push({from:source.project.id,to:project.id});n.entries.push({id:newId,name:title,project});}n.activeId=newId;});},
+      create(value){const title=name(value);return change(n=>{const id=Core.id('prj'),project=Core.initial();project.id=Core.id('prj');project.name=title;n.entries.push({id,name:title,project});n.activeId=id;});},
+      duplicate(id,value){const title=name(value);return change((n,forks)=>{const source=entry(n,id),newId=Core.id('prj');if(source.kind==='building'){const b=Building.duplicate(source.building,title),order=levelOf(source).order;source.building.levels.forEach((l,i)=>forks.push({from:l.project.id,to:b.levels[i].project.id}));n.entries.push({id:newId,name:title,kind:'building',building:b,activeLevelId:b.levels[order].id});}else{const project=Core.clone(source.project);project.id=Core.id('prj');project.name=title;forks.push({from:source.project.id,to:project.id});n.entries.push({id:newId,name:title,project});}n.activeId=newId;});},
       // Removing an original keeps its variants as independent projects (link dropped, so nothing points to a missing
       // entry). Removing the active variant reopens its original.
       remove(id){return change(n=>{const e=entry(n,id),root=rootOf(n,e);if(n.entries.length===1)throw Error('Conserva al menos un proyecto');for(const v of variantsOf(n,id))delete v.variantOf;for(const alternative of n.entries)if(alternative.sculpt?.root===id)delete alternative.sculpt;n.entries=n.entries.filter(x=>x.id!==id);if(n.activeId===id)n.activeId=root||n.entries[0].id;});},

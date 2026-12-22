@@ -129,8 +129,7 @@
     ['subject_id',report=>report.subject.id],
     ['chapter_id',(_report,line)=>line.chapterId],
     ['item_id',(_report,line)=>line.id],
-    ['description',(_report,line)=>line.quantity.source?.pdf && /^[\s\u0000-\u001f]*[=+@-]/.test(line.description)
-      ? "'"+line.description : line.description],
+    ['description',(_report,line)=>line.description],
     ['context_scope',(report,line)=>contextForLine(line,report.subject)?.scope ?? null],
     ['context_id',(report,line)=>contextForLine(line,report.subject)?.id ?? null],
     ['quantity_value',(_report,line)=>line.quantity.value],
@@ -160,7 +159,9 @@
 
   function csvCell(value, delimiter){
     if (value === null || value === undefined) return '';
-    const text = typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value);
+    // Names and descriptions may come from someone else's file: a spreadsheet must never run them as a formula.
+    const text = typeof value === 'boolean' ? (value ? 'true' : 'false')
+      : typeof value === 'number' ? String(value) : String(value).replace(/^[\s\u0000-\u001f]*[=+@-](?!\d[\d.,]*$)/,"'$&");
     return /["\r\n]/.test(text) || text.includes(delimiter) ? `"${text.replace(/"/g,'""')}"` : text;
   }
 

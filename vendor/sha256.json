@@ -1,0 +1,17 @@
+{
+ "dxf-parser/dxf-parser.js": "445dd62529369a4ef32520d8b6232031ea8af01f1029b08b2d876ff6b7807b7b",
+ "g02-dxf/dxf-tools.js": "a4431018a811c97056a432db81df5e36581a5b57a5671bfa1dddee31da9d3766",
+ "heic2any/heic2any.min.js": "0963cfa50e9e1e7e6af929a40a81e3e898a673f1270eafa6917dd137e4968164",
+ "manifold/manifold.js": "9219875177004a22843907ab8614dcc90f92e615f875a3d92d4ee928c0d6a56d",
+ "manifold/manifold.wasm": "9d749c9e04e6c2af502f2748b4f2fc667e10ecb10ed04ecd63148d8a8f001695",
+ "maplibre/maplibre-gl.css": "ab1e70d59ec40465bae7e7030da2f3ccf28133fd502e62bd598eefbadfd7a732",
+ "maplibre/maplibre-gl.js": "45a9b07a9189ce56054c620a947ccf41e291e58c95e9b61533b740aaa65ee5cb",
+ "pako/pako.min.js": "ede2693a4a6a5126b9d35669062b358ecab6ae7b9b86a1cf302feb45a8514907",
+ "pdfjs/pdf.min.mjs": "bccc24ea711db8e44503629519904a5292d73b9daaa214bbe7cdcc282b0f4259",
+ "pdfjs/pdf.worker.min.mjs": "145d2dd3ab0c86151011dba95acfa2d5336e2accd59388ea43dbee0efddaaec6",
+ "proj4/proj4.js": "3c800c9082229fe58fef68ed458b720ec81d9e9a398e71908275aeaecd76b437",
+ "suncalc/suncalc.js": "be86ab478845637f3384d719dd5ed53cac7ccdd8b61acabeffcb56659d7b0869",
+ "utif/UTIF.js": "e3e76115f49571e39624c3316a76b3c4c5b2c5ca518dfec4b66a9f7af8c6d059",
+ "web-ifc/web-ifc-api.js": "1edb1dd8e8dba63757932f62001f1b2ee812d86594b6ffc5e1e8beebe1f16690",
+ "web-ifc/web-ifc.wasm": "1fbd30bd5515ff6ad15268e87aa26e41d57b29411c8461618b63bee92735d349"
+}
