@@ -1,0 +1,58 @@
+[
+ {
+  "file": "vivienda.ifc",
+  "schema": "IFC4",
+  "errors": 0,
+  "first_error": null,
+  "shapes": 33,
+  "shape_failures": [],
+  "guids": 105,
+  "guids_unique": true,
+  "site": 1,
+  "contained": 18,
+  "spaces": 4,
+  "ifcopenshell": "0.9.0.post1"
+ },
+ {
+  "file": "vivienda-todo.ifc",
+  "schema": "IFC4",
+  "errors": 0,
+  "first_error": null,
+  "shapes": 36,
+  "shape_failures": [],
+  "guids": 114,
+  "guids_unique": true,
+  "site": 1,
+  "contained": 20,
+  "spaces": 4,
+  "ifcopenshell": "0.9.0.post1"
+ },
+ {
+  "file": "curvo.ifc",
+  "schema": "IFC4",
+  "errors": 0,
+  "first_error": null,
+  "shapes": 30,
+  "shape_failures": [],
+  "guids": 96,
+  "guids_unique": true,
+  "site": 1,
+  "contained": 16,
+  "spaces": 4,
+  "ifcopenshell": "0.9.0.post1"
+ },
+ {
+  "file": "nombres.ifc",
+  "schema": "IFC4",
+  "errors": 0,
+  "first_error": null,
+  "shapes": 33,
+  "shape_failures": [],
+  "guids": 105,
+  "guids_unique": true,
+  "site": 1,
+  "contained": 18,
+  "spaces": 4,
+  "ifcopenshell": "0.9.0.post1"
+ }
+]

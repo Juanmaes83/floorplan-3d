@@ -1846,7 +1846,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "js/plan-intake.js (importación IFC con web-ifc); js/ifc-export.js solo en la rama codex/mod-06-08 (GUID aleatorio con crypto.randomUUID, sin IfcSite/IfcSpace/IfcSlab, huecos sin geometría)",
-    "nota": "Defecto real en la rama de Fase 5: la identidad IFC cambia en cada exportación.",
+    "nota": "Defecto real en la rama de Fase 5: la identidad IFC cambia en cada exportación. Laboratorio PSC-37: confirma el defecto de Fase 5 (GUID y fecha cambian en cada exportación; puertas y ventanas sin geometría) y halla que el importador de plan-intake inventa el giro de todas las puertas y pierde uso, estado y GlobalId.",
     "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
    },
    "tecnica": "DIRECT",
@@ -1860,8 +1860,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "PENDIENTE DE DECISIÓN DEL PROPIETARIO (no se ha pasado a Codex): GUID determinista desde el id RUBIK + IfcSite/IfcSpace; validar con tools/mod-qa/check-ifc.py."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-37, 22/12/2026): núcleo (16 pruebas; IFC4 determinista con GUID SHA-256 por proyecto y elemento, IfcSite sin ubicación, IfcSpace, puertas y ventanas con geometría y forma de abrir, fase de obra en Pset_WallCommon.Status, curvos e inclinados omitidos y dichos) y recorrido en navegador con web-ifc real y el importador del producto: 33 de 33 GUID conservados tras la ida y vuelta. Validado con IfcOpenShell 0.9 (0 errores). NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC37-1..5 (exportación de RUBIK, fase por defecto, qué más viaja, importador, cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/ifc-converter/tests"
