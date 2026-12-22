@@ -371,7 +371,7 @@
     window.RubikModInspector?.record('DXF',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
     const notice=report.editedRubik?'DXF de RUBIK modificado o sin verificación. Se reconstruyó desde las capas de muros, sin usar la capa auxiliar. ':'';
-    say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
+    say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}${report.omittedRooms?`; ${report.omittedRooms} estancias omitidas por su contorno`:''}. Revisa el resultado.`,10000);return;
    }
    if(kind==='ifc'){
     say('Procesando IFC (BIM)…',60000);const {W,api}=await webIfc();let model;
@@ -382,20 +382,21 @@
     if(levelKey==='all'){
      const B=window.FloorPlanBuilding,name=stem(file.name);
      const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
-     if(floors.some(f=>f.report.approximateShapes)&&!window.confirm('Se aproximarán curvas o pendientes como muros rectos. Conserva el IFC original. ¿Continuar?'))return;
+     const losses=I.ifcLosses(floors.map(f=>f.report));
+     if(floors.some(f=>f.report.approximateShapes||f.report.omittedWalls)&&!window.confirm(losses+' ¿Continuar?'))return;
      const first=floors[0],label=f=>'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';
      let building=B.create(first.project,{name,levelName:label(first)});
      for(const f of floors.slice(1))building=B.addLevel(building,f.project,{
       name:label(f),elevationMm:Math.round(f.report.baseMm-first.report.baseMm),
       offsetMm:{x:f.origin.x-first.origin.x,y:f.origin.y-first.origin.y}
      });
-     if(current()&&window.FloorPlanBuildingUI.importBuilding(building,name,session))window.RubikModInspector?.record('IFC',first.report);
+     if(current()&&window.FloorPlanBuildingUI.importBuilding(building,name,session)){window.RubikModInspector?.record('IFC',first.report);if(losses)say(`IFC importado: ${floors.length} plantas. ${losses} Revisa el resultado.`,10000);}
      return;
     }
     const {project,report}=I.ifcToProject(model,{name:stem(file.name),levelKey});if(!adopt(project,stem(file.name)))return;
     window.RubikModInspector?.record('IFC',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
-    say((report.approximateShapes?'Curvas o pendientes aproximadas como muros rectos. Conserva el IFC original. ':'')+`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
+    const losses=I.ifcLosses(report);say(`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. ${losses?losses+' ':''}Revisa el resultado.`,10000);return;
    }
    const convert=kind==='pdf'?converters.pdf:kind==='heic'?converters.heic:kind==='tiff'?converters.tiff:kind==='svg'?converters.svg:['png','jpeg','webp','gif','bmp','avif'].includes(kind)?converters.raster:null;
    if(kind==='dwg'){const v=I.dwgVersion(bytes);throw Error(`DWG${v?` (AutoCAD ${v})`:''}: este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF: se importarán muros, puertas, ventanas y estancias con sus medidas.`);}

@@ -345,7 +345,7 @@ dialog::backdrop{background:#0006}dialog label{display:block;margin:12px 0}dialo
 }
 #tracePanel{padding:10px;border-bottom:1px solid var(--line)}#tracePanel .actions{flex-wrap:wrap}#tracePanel label{display:block;margin:8px 0}#tracePanel input,#tracePanel select{max-width:100%;font-size:16px}#tracePanel .btn{border:1px solid var(--line);min-height:44px}#traceWarnings{max-height:160px;overflow:auto}#traceWarnings button{display:block;text-align:left;width:100%;margin:4px 0}#layoutReviewFindings{max-height:220px;overflow:auto}#layoutReviewFindings button{display:block;text-align:left;width:100%;margin:4px 0;white-space:normal;height:auto;line-height:1.35;padding:8px 10px}#layoutReviewLimits li{margin:4px 0;font-size:12px}#traceStatus{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:12px}#traceStatus:empty{display:none}:focus-visible{outline:3px solid var(--teal);outline-offset:2px}#traceDistance label{display:block;margin:10px 0}#traceDistance input{font-size:16px;padding:8px;width:100%}
 .menu-pop{max-width:calc(100vw - 8px);max-height:calc(100dvh - 70px);overflow-y:auto}.menu-pop .btn{white-space:normal;overflow-wrap:anywhere}
-#toast{max-width:calc(100vw - 24px);width:max-content;overflow-wrap:anywhere;box-sizing:border-box}
+/* Por encima del panel lateral abierto (30): un aviso tapado no se lee. */#toast{z-index:35;max-width:calc(100vw - 24px);width:max-content;overflow-wrap:anywhere;box-sizing:border-box}
 .import-help{display:block;max-width:280px;padding:4px 8px;font-size:12px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;}
 /* Search controls remain above results inside the existing library drawer. */
 .lib-controls{padding:10px;border-bottom:1px solid var(--line);background:var(--panel)}

@@ -154,7 +154,7 @@ window.RubikIfcExport=function(levels){
     const hp=w.curve?placement(pos,0,0,0):placement(pos,h.offsetMm+(h.widthMm-l)/2,0,h.sillHeightMm);
     const hole=add('IFCOPENINGELEMENT('+root(h.kind)+',$,'+hp+','+(w.curve?ribbon(w,h):body(h.widthMm,w.thicknessMm+2,h.heightMm))+','+str(h.id)+',.OPENING.)');
     add('IFCRELVOIDSELEMENT('+guid()+',$,$,$,'+wall+','+hole+')');
-    if(['window','door'].includes(h.kind)){
+    if(['window','door','sliding-door'].includes(h.kind)){
      let fillPos;
      if(w.curve){
       const path=window.FloorPlanWallGeometry.pathProfile(w,window.FloorPlanCore.WALL_PATH);
@@ -163,11 +163,21 @@ window.RubikIfcExport=function(levels){
       fillPos=placement(pos,pt.x,-pt.y,h.sillHeightMm||0,(span.end.x-span.start.x)/span.length,(span.start.y-span.end.y)/span.length);
      }
      else fillPos=placement(hp,0,0,0);
-     const fill=add('IFC'+h.kind.toUpperCase()+'('+root(h.kind)+',$,'+fillPos+',$,$,'+mm(h.heightMm)+','+mm(h.widthMm)+',$,$,$)');
+     const fill=add('IFC'+(h.kind==='window'?'WINDOW':'DOOR')+'('+root(h.kind)+',$,'+fillPos+',$,$,'+mm(h.heightMm)+','+mm(h.widthMm)+(h.kind==='sliding-door'?',.DOOR.,.SLIDING_TO_LEFT.,$)':',$,$,$)'));
      items.push(fill);add('IFCRELFILLSELEMENT('+guid()+',$,$,$,'+hole+','+fill+')');
     }
    }
   }
+  // Rooms: prisms of the drawn outline. Their name follows the visible language, never the stored source text.
+  const spaces=(p.rooms||[]).filter(r=>r.polygon?.length>=3).map(r=>{
+   const pts=r.polygon.map(q=>point(q.x,-q.y));
+   const area=add('IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,'+add('IFCPOLYLINE(('+[...pts,pts[0]].join(',')+'))')+')');
+   const solid=add('IFCEXTRUDEDAREASOLID('+area+','+origin+','+z+','+mm(p.defaults?.wallHeightMm||2700)+')');
+   const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','SweptSolid',("+solid+"))");
+   const label=(window.FloorPlanDisplayName||String)(r.name||'');
+   return add('IFCSPACE('+root(label)+',$,'+placement(base,0,0,0)+','+add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))')+','+str(label)+',.ELEMENT.,.INTERNAL.,$)');
+  });
+  if(spaces.length)aggregate(floor,spaces);
   if(items.length)add('IFCRELCONTAINEDINSPATIALSTRUCTURE('+guid()+',$,$,$,('+items+'),'+floor+')');
   return floor;
  });

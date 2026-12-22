@@ -180,10 +180,13 @@
   walls.forEach((w,i)=>{if(!ids[i])return;for(const o of w.openings||[]){const c=map({x:(o.p1.x+o.p2.x)/2,y:(o.p1.y+o.p2.y)/2}),width=Math.round(len2(o.p1,o.p2));try{const made=T.opening(p,ids[i],c,o.kind,width),wallHeight=p.walls.find(x=>x.id===ids[i]).heightMm,m=o.meta;made.source={method:'imported',review:'unreviewed'};if(m&&m.heightMm>0){const sill=m.sillHeightMm??made.sillHeightMm;if(sill>=0&&m.heightMm+sill<=wallHeight){made.heightMm=m.heightMm;made.sillHeightMm=sill;}}}catch{skippedOpenings++;}}});
   const floor=p.materials.find(m=>m.category==='floor').id;let n=0;
   for(const r of rooms){const polygon=r.polygon.map(q=>C.point(map(q)));const labelAt=C.point({x:polygon.reduce((s,v)=>s+v.x,0)/polygon.length,y:polygon.reduce((s,v)=>s+v.y,0)/polygon.length});p.rooms.push({id:C.id('rom'),name:r.name||`Estancia ${++n}`,family:'unspecified',polygon,labelAt,floorMaterialId:floor,countsTowardArea:true,source:{method:'imported',review:'unreviewed'}});}
-  if(rooms.length)C.raiseVersion(p,'1.6.0');
+  // A room outline that the project cannot hold is left out and counted; walls and openings are still imported.
+  let skippedRooms=0;
+  p.rooms=p.rooms.filter(r=>{try{const only=T.blank(name);only.rooms=[r];C.raiseVersion(only,'1.6.0');C.validate(only);return true;}catch{skippedRooms++;return false;}});
+  if(p.rooms.length)C.raiseVersion(p,'1.6.0');
   p.scale=scale;C.validate(p);
   const kinds={door:0,window:0,opening:0};for(const o of p.openings)kinds[o.kind==='sliding-door'?'door':o.kind]++;
-  return {project:p,openings:kinds,skippedOpenings};
+  return {project:p,openings:kinds,skippedOpenings,skippedRooms};
  }
  function assemble(rawWalls,{hints=[],labels=[]}={}){
   const walls=mergeGaps(cleanWalls(rawWalls)),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
@@ -270,7 +273,7 @@
   const b=walls.length||!explicit?bounds(walls):bounds(rooms.flatMap(r=>r.polygon.map(a=>({a,b:a}))));
   if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error('El dibujo mide más de 200 m: revisa las unidades del DXF o exporta solo la planta.');
   const built=buildProject({name,walls,rooms,map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:`Medidas tomadas del DXF (${UNIT_NAME[units]}). Revisa el resultado antes de usarlo como medida real.`}});
-  return {project:built.project,report:{units:UNIT_NAME[units],assumedUnits:units===0,layerFilter:onWallLayers.length>0,editedRubik,walls:built.project.walls.length,paired:walls.filter(w=>w.paired).length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),inserts,unplaced:evidence.skipped+built.skippedOpenings}};
+  return {project:built.project,report:{units:UNIT_NAME[units],assumedUnits:units===0,layerFilter:onWallLayers.length>0,editedRubik,walls:built.project.walls.length,paired:walls.filter(w=>w.paired).length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),inserts,unplaced:evidence.skipped+built.skippedOpenings,omittedRooms:built.skippedRooms}};
  }
 
  // ---- IFC (BIM). web-ifc returns metres with Y up; the plan is (x, -z). ----
@@ -356,7 +359,22 @@
     return shape;
    }
    const fills=new Map();for(const id of ids(W.IFCRELFILLSELEMENT)){const r=api.GetLine(m,id);fills.set(r.RelatingOpeningElement.value,r.RelatedBuildingElement.value);}
-   const kindOf=id=>{if(id===undefined)return 'opening';const type=api.GetLineType(m,id);return type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE?'door':type===W.IFCWINDOW||type===W.IFCWINDOWSTANDARDCASE?'window':'opening';};
+   const kindOf=id=>{if(id===undefined)return 'opening';const type=api.GetLineType(m,id);if((type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE)&&/^SLIDING/.test(String(api.GetLine(m,id)?.OperationType?.value||'')))return 'sliding-door';return type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE?'door':type===W.IFCWINDOW||type===W.IFCWINDOWSTANDARDCASE?'window':'opening';};
+   // A straight wall whose mesh leaves its rectangular footprint, or whose top is not level, is only an approximation.
+   function irregular(verts){
+    const f=wallFromPoints(verts),L=len2(f.a,f.b),t=f.thickness,{maxH}=span(verts);
+    if(L<100||t<10)return false;
+    const ux=(f.b.x-f.a.x)/L,uy=(f.b.y-f.a.y)/L,edge=Math.min(1.5*t,L/4);
+    let first=-Infinity,last=-Infinity,inner=false;
+    for(const v of verts){
+     const s=(v.x-f.a.x)*ux+(v.y-f.a.y)*uy,n=Math.abs((v.y-f.a.y)*ux-(v.x-f.a.x)*uy);
+     if(s>edge&&s<L-edge&&n<t/2-5){inner=true;break;}
+     if(s<t+1)first=Math.max(first,v.h);
+     if(s>L-t-1)last=Math.max(last,v.h);
+    }
+    return inner||Math.min(first,last)<maxH-5;
+   }
+   let lostWalls=0;
    const walls=[],openings=[],spaces=[];
    const props=new Map();
    const line=id=>api.GetLine(m,id);
@@ -402,12 +420,20 @@
     const entries=set.HasProperties.slice(0,128).map(p=>property(p,text(set.Name),0,limit)).filter(Boolean);
     for(const obj of rel.RelatedObjects||[])props.set(obj.value,[...(props.get(obj.value)||[]),...entries].slice(0,128));
    }
-   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);const rows=verts.length?stations(src,verts):null;if(verts.length)walls.push({express:id,slope:rows?null:slope(verts),native:quadratic(rows),bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);const rows=verts.length?stations(src,verts):null;if(!verts.length){lostWalls++;continue;}const incline=rows?null:slope(verts),native=quadratic(rows);const pl=src?.ObjectPlacement?.value?line(src.ObjectPlacement.value):null,ax=pl?.RelativePlacement?.value?line(pl.RelativePlacement.value):null,ref=ax?.RefDirection?.value?line(ax.RefDirection.value).DirectionRatios.map(v=>v?.value??v):null;
+    walls.push({express:id,tag:src?.Tag?.value||null,dir:ref&&Math.hypot(ref[0],ref[1])>.5?{x:ref[0],y:ref[1]}:null,slope:incline,irregular:!native&&!incline&&(!!rows||irregular(verts)),native,bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(verts.length)openings.push({host:hosts.get(id),ends:stations(line(id),verts),kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   // A door as wide as its wall leaves only the lintel: the wall still starts where that opening starts.
+   for(const o of openings){const w=o.host===undefined?null:walls.find(x=>x.express===o.host);if(w&&o.minH<w.minH-50&&Math.abs(o.maxH-w.minH)<=5)w.lintel=Math.min(w.lintel??Infinity,o.minH);}
+   for(const w of walls)if(w.lintel!==undefined){w.minH=w.lintel;delete w.lintel;}
+   // RUBIK marks its own files (project name plus one tag per wall): there every wall and host is explicit.
+   const own=ids(W.IFCPROJECT).some(id=>line(id)?.Name?.value==='RUBIK')&&walls.length>0&&walls.every(w=>w.tag);
    const hosted=new Set(fills.values());
    for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    for(const id of ids(W.IFCSPACE)){const line=api.GetLine(m,id),{verts,tris}=meshOf(id);if(!verts.length)continue;const s=span(verts),polygon=bottomOutline(verts,tris,s.minH);if(polygon)spaces.push({name:String(line.LongName?.value||line.Name?.value||'').trim(),polygon,...s});}
-   return {walls,openings,spaces};
+   const OTHER={slabs:['IFCSLAB','IFCSLABSTANDARDCASE'],roofs:['IFCROOF'],stairs:['IFCSTAIR'],columns:['IFCCOLUMN','IFCCOLUMNSTANDARDCASE'],beams:['IFCBEAM','IFCBEAMSTANDARDCASE'],curtainWalls:['IFCCURTAINWALL'],coverings:['IFCCOVERING'],furniture:['IFCFURNISHINGELEMENT','IFCFURNITURE'],materials:['IFCMATERIAL']};
+   const ignored={};for(const [k,types]of Object.entries(OTHER)){const n=types.reduce((sum,t)=>sum+ids(W[t]).length,0);if(n)ignored[k]=n;}
+   return {walls,openings,spaces,lostWalls,ignored,own};
   }finally{api.CloseModel(m);}
  }
  // Outline of the lowest face of a mesh: edges used by exactly one bottom triangle, chained into the longest loop.
@@ -444,6 +470,14 @@
   const mid=(n0+n1)/2,pt=t=>({x:ux*t-uy*mid,y:uy*t+ux*mid});
   return {a:pt(t0),b:pt(t1),thickness:n1-n0,paired:true};
  }
+ // Axis of a wall written by RUBIK: its placement keeps the start, the direction and walls shorter than their thickness.
+ function ownAxis(w){
+  const rect=wallFromPoints(w.points);if(!w.dir)return rect;
+  const l=Math.hypot(w.dir.x,w.dir.y),ux=w.dir.x/l,uy=w.dir.y/l,ts=w.points.map(p=>p.x*ux+p.y*uy),ns=w.points.map(p=>p.y*ux-p.x*uy);
+  const t0=Math.min(...ts),t1=Math.max(...ts),n0=Math.min(...ns),n1=Math.max(...ns),mid=(n0+n1)/2,pt=t=>({x:ux*t-uy*mid,y:uy*t+ux*mid});
+  if((t1-t0)*(n1-n0)>1.02*len2(rect.a,rect.b)*rect.thickness)return rect;
+  return {a:pt(t0),b:pt(t1),thickness:n1-n0,paired:true};
+ }
  // Candidate elevations inferred from geometry, not IfcBuildingStorey identities.
  function ifcLevels(model){
   const bands=new Map();
@@ -466,10 +500,10 @@
   const selected=model.walls.filter(w=>Math.round(w.minH/500)===level.key);
   const active=C.wallFeaturesActive();
   const curves=new Map(selected.filter(w=>active&&w.native).map(w=>[w.express,w]));
-  const walls=selected.filter(w=>!curves.has(w.express)).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
+  const own=!!model.own,walls=selected.filter(w=>!curves.has(w.express)).map(w=>({...(own?ownAxis(w):wallFromPoints(w.points)),height:w.maxH-w.minH,express:w.express})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=(own?10:100));
   if(!walls.length&&!curves.size)throw Error('Los muros del IFC no tienen una planta reconocible.');
   const hints=model.openings.filter(o=>onLevel(o)&&!curves.has(o.host)).map(o=>({kind:o.kind,points:o.points,strong:o.kind!=='opening',meta:{heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
-  const spaces=model.spaces.filter(onLevel),assembled=assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
+  const spaces=model.spaces.filter(onLevel),assembled=own?{walls:walls.map(w=>({...w,openings:[]})),rooms:spaces.length?[]:assemble(walls,{hints}).rooms,evidence:{skipped:0}}:assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
   const nativeIds=new Map();
   for(const [id,{native:w}] of curves){
    nativeIds.set(id,assembled.walls.length);
@@ -508,13 +542,24 @@
      source:{method:'imported',review:'unreviewed'}};
     if(o.kind==='door')opening.swing={hinge:'start',side:'left'};
     p.openings.push(opening);
-    built.openings[o.kind]++;
+    built.openings[o.kind==='sliding-door'?'door':o.kind]++;
+   }
+  }
+  if(own)for(const w of assembled.walls){
+   const wall=p.walls.find(v=>len2(v.start,map(w.a))<1&&len2(v.end,map(w.b))<1&&v.thicknessMm===Math.round(w.thickness));
+   for(const o of curves.has(w.express)||w.express===undefined?[]:model.openings.filter(o=>o.host===w.express)){
+    const ts=o.points.map(q=>along(w,q)),offsetMm=wall?Math.max(0,Math.round(Math.min(...ts))):0,length=wall?Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y):0;
+    const widthMm=Math.min(Math.round(Math.max(...ts)-Math.min(...ts)),Math.floor(length-offsetMm+.01));
+    if(!wall||widthMm<1){built.skippedOpenings++;continue;}
+    const opening={id:C.id('opn'),wallId:wall.id,kind:o.kind,offsetMm,widthMm,sillHeightMm:Math.max(0,Math.round(o.minH-model.walls.find(x=>x.express===w.express).minH)),heightMm:Math.round(o.maxH-o.minH),source:{method:'imported',review:'unreviewed'}};
+    if(o.kind==='door')opening.swing={hinge:'start',side:'left'};
+    p.openings.push(opening);built.openings[o.kind==='sliding-door'?'door':o.kind]++;
    }
   }
   // Ambiguous or split axes stay in the source inventory only.
   const source=model.walls.filter(w=>Math.round(w.minH/500)===level.key&&w.bim).map(w=>{
    if(curves.has(w.express))return {...w.bim,wallId:p.walls[nativeIds.get(w.express)].id};
-   const axis=wallFromPoints(w.points);
+   const axis=own?ownAxis(w):wallFromPoints(w.points);
    const same=(p,q)=>{
     const dx=p.x-b.minX+LIMITS.margin-q.x,dy=b.maxY-p.y+LIMITS.margin-q.y;
     const length=len2(axis.a,axis.b);
@@ -533,7 +578,7 @@
   });
   C.validate(p);
   if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
-  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:!active&&selected.some(w=>w.native||w.slope),walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:selected.some(w=>w.irregular||!active&&(w.native||w.slope)),omittedWalls:selected.length-curves.size-walls.length+(model.lostWalls||0),omittedRooms:built.skippedRooms,ignored:model.ignored||{},walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----
@@ -654,6 +699,19 @@
   geojson:'GeoJSON no es un proyecto de plano. Sube un PDF, imagen, DXF o un proyecto JSON de Rubik Sota.',
   unknown:'Formato no reconocido. Sube PDF, imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, DXF, IFC, escaneo RoomPlan (JSON) o un proyecto JSON/ZIP de Rubik Sota.'
  };
- const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
+ // What an IFC import leaves out or simplifies, in the user's words. Empty when nothing was lost.
+ function ifcLosses(reports){
+  const list=[].concat(reports),sum=k=>list.reduce((n,r)=>n+(r[k]||0),0),n=(v,one,many)=>`${v} ${v===1?one:many}`,out=[];
+  if(list.some(r=>r.approximateShapes))out.push('Curvas, pendientes o remates aproximados como muros rectos.');
+  const walls=sum('omittedWalls'),rooms=sum('omittedRooms'),other=list[0]?.ignored||{};
+  if(walls)out.push(`${n(walls,'muro omitido','muros omitidos')} por su forma.`);
+  if(rooms)out.push(`${n(rooms,'estancia omitida','estancias omitidas')} por su contorno.`);
+  const NAMES={slabs:['forjado','forjados'],roofs:['cubierta','cubiertas'],stairs:['escalera','escaleras'],columns:['pilar','pilares'],beams:['viga','vigas'],curtainWalls:['muro cortina','muros cortina'],coverings:['revestimiento','revestimientos'],furniture:['mueble','muebles'],materials:['material','materiales']};
+  const rest=Object.entries(NAMES).filter(([k])=>other[k]).map(([k,v])=>n(other[k],...v));
+  if(rest.length)out.push(`No se importan: ${rest.join(', ')}.`);
+  if(out.length)out.push('Conserva el IFC original.');
+  return out.join(' ');
+ }
+ const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,ifcLosses,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
  if(typeof module==='object')module.exports=api;else root.FloorPlanIntake=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
