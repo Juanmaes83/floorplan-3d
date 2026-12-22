@@ -38,7 +38,8 @@ test(`Phase B5: send us your plan from the welcome ${viewport.width}x${viewport.
  await dialog.locator('#planServiceDone').waitFor();assert.match(await dialog.locator('#planServiceDone').innerText(),/Adjunta ese archivo al correo y envíalo a juanmaes83@gmail\.com/);
  const sent=await page.evaluate(()=>FloorPlanPlanService.sent.mailto);assert.ok(sent.startsWith('mailto:juanmaes83@gmail.com?subject='));assert.match(decodeURIComponent(sent),/Nombre: Ana Pérez[\s\S]*Necesito: Plano 2D editable, Vivienda en 3D[\s\S]*Adjunto el archivo rubik-envianos-tu-plano-/);
  // The ZIP holds the plan bytes and the request, under safe names.
- const zip=await d.path(),list=execFileSync('python3',['-I','-c','import sys,zipfile,json;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps({n:z.read(n).decode("latin-1") for n in z.namelist()}))',zip]).toString();
+ const python=process.env.PYTHON || (process.platform==='win32'?'python':'python3');
+ const zip=await d.path(),list=execFileSync(python,['-I','-c','import sys,zipfile,json;z=zipfile.ZipFile(sys.argv[1]);print(json.dumps({n:z.read(n).decode("latin-1") for n in z.namelist()}))',zip]).toString();
  const entries=JSON.parse(list);assert.deepEqual(Object.keys(entries).sort(),['planos/planta_baja.pdf','solicitud.json','solicitud.txt']);
  assert.equal(entries['planos/planta_baja.pdf'],PDF.toString('latin1'));const req=JSON.parse(Buffer.from(entries['solicitud.json'],'latin1').toString());assert.equal(req.contact.email,'ana@example.com');assert.deepEqual(req.needs,['plan','3d']);
  if(SHOTS)await page.screenshot({path:path.join(SHOTS,`b5-${viewport.width}-done.png`)});

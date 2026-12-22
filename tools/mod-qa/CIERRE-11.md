@@ -15,3 +15,12 @@ El repositorio está activo, con permisos administrativos y Actions habilitado (
 ## Reanudación
 
 Tras la respuesta de soporte, confirmar el SHA remoto de la rama aislada. Lanzar Project-First sobre esa rama y verificar que se crea una ejecución para ese SHA. Relanzar BPDP y consolidación, ejecutar los flujos de PR aplicables y comprobar todos los resultados y artefactos antes de aceptar la candidata. No alterar la rama de #384.
+
+## Segundo registro · Validación de ZIP en Windows
+
+El pase local conjunto inicial registró 321 aciertos y 2 errores. Ambos en B5 por spawnSync python3 ENOENT. En Windows se usa python y en Linux python3, con prioridad para la variable PYTHON. Se conservan el aislamiento -I y las aserciones de nombres, bytes del PDF, contacto y necesidades. El código de producto no cambia.
+
+- Reproducción B5 aislada antes y después en 1440 × 900 y 390 × 844. Pasó de 0/2 a 2/2.
+- Repetición completa de los 40 archivos de Project-First con Node --test --test-concurrency=1 y Chromium. 309/309, sin omisiones.
+- Los otros 14 casos del pase inicial corresponden a BPDP. Pasaron los 14, incluidos MP4 de Blueprint y Despiece descargados y decodificados. No se repitieron tras el cambio exclusivo de B5.
+
