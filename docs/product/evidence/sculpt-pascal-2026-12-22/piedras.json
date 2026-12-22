@@ -387,7 +387,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "js/plan-validation-core.js (SCULPT 1.1), js/tracing-core.js (W1–W4), js/layout-review.js, tools/rubik-mcp/src/diagnostics.cjs",
-    "nota": "RUBIK tiene validaciones dispersas; falta un informe único con «no comprobado» explícito para PRE-01.",
+    "nota": "RUBIK tiene validaciones dispersas; falta un informe único con «no comprobado» explícito para PRE-01. Laboratorio PSC-05: reúne validador, W1–W4, plan-validation, layout-review, materiales y MCP en un informe; añade el acceso a cada estancia.",
     "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -401,8 +401,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "NORMALIZE: contrato de informe PRE-01 que agrupe W1–W4, revisión de distribución y validación de plan."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-05, 22/12/2026): núcleo (15 pruebas; registro de comprobaciones, grupos por prioridad, política de repetidos, «sin comprobar» explícito, comparación que distingue resuelto de no comprobado) y recorrido en navegador. NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC05-1..5 (qué impide el uso, proyecto inválido, umbrales, diagnóstico MCP, cuándo conectar). Corregir el dato de PSC-78 (aparador en el barrido de la puerta). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/core/src/agent-operations/verify-scene-typed.test.ts",

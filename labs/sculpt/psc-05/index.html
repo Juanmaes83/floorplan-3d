@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Verificación honesta (laboratorio PSC-05)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.seg .btn{border:none;border-radius:0}
+.field{display:inline-flex;align-items:center;gap:6px}.field input{width:110px;min-height:44px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.side{grid-column:2;grid-row:1/span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:16px 0 6px}
+.verdict{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;margin:0 16px 14px;border:1px solid var(--line);background:#fff}
+.verdict .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.verdict.blocked .ic{background:var(--bad)}.verdict.findings .ic{background:var(--warn)}.verdict.partial .ic{background:var(--muted)}.verdict.clear .ic{background:var(--ok)}
+.verdict strong{font-size:16px}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;user-select:none}
+svg .dimmed{opacity:.16}svg .hit{stroke:#a8261b;stroke-width:70px;paint-order:stroke}
+.grp{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0;cursor:pointer;min-height:44px}
+.grp[aria-expanded=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.grp .h{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.grp .t{font-weight:650}
+.grp .els{font-size:12.5px;color:var(--muted);display:block;margin-top:2px;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.p0{background:#fbe9e6;color:var(--bad)}.chip.p1,.chip.p2{background:#fdf6e7;color:var(--warn)}.chip.p3{background:#eef1f5;color:var(--muted)}
+.chip.checked{background:#eef8f1;color:var(--ok)}.chip.partial{background:#fdf6e7;color:var(--warn)}.chip.not_run{background:#eef1f5;color:var(--muted)}.chip.failed{background:#fbe9e6;color:var(--bad)}
+ul.detail{margin:8px 0 2px;padding-left:18px}ul.detail li{margin:3px 0;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid #eee7db}.row:first-of-type{border-top:none}
+.row .src{grid-column:1/-1;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0;overflow-wrap:anywhere}
+.diff{display:flex;flex-wrap:wrap;gap:6px 14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Verificación honesta · laboratorio PSC-05</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto</span>
+</header>
+<section class="bar" aria-label="Qué verificar">
+  <div class="seg" role="group" aria-label="Estado del proyecto">
+    <button class="btn" data-scenario="tal" aria-pressed="true">Vivienda tal cual</button>
+    <button class="btn" data-scenario="corregida" aria-pressed="false">Corregida</button>
+    <button class="btn" data-scenario="asistente" aria-pressed="false">Tras el asistente</button>
+    <button class="btn" data-scenario="invalida" aria-pressed="false">Proyecto inválido</button>
+  </div>
+  <label class="field" for="clear">Holgura mínima <input id="clear" inputmode="numeric" placeholder="sin dato" autocomplete="off"> mm</label>
+  <button class="btn primary" id="run">Verificar</button>
+  <button class="btn" id="json">Descargar informe</button>
+</section>
+<div class="verdict" id="verdict" role="status" aria-live="polite"></div>
+<main class="layout">
+  <section class="card"><h2>Plano</h2><svg class="plan" id="plan" role="img" aria-label="Plano con los elementos del grupo elegido"></svg><p class="note" id="legend"></p></section>
+  <section class="card side" id="groups"></section>
+  <section class="card" id="coverage"></section>
+  <section class="card" id="since"></section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/tracing-core.js"></script>
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/r02a-donor-extracts.js"></script>
+<script src="../../../js/r02a-ceiling-core.js"></script>
+<script src="../../../js/r02a-ceiling-session.js"></script>
+<script src="../../../js/r02a-ceiling-contract.js"></script>
+<script src="../../../js/plan-validation-core.js"></script>
+<script src="../../../js/layout-review.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/finish-takeoff-core.js"></script>
+<script src="../../../js/asset-catalog.js"></script>
+<script src="../../../js/cost-provider.js"></script>
+<script src="../../../js/catalog-product-core.js"></script>
+<script src="../../../js/catalog-placement-core.js"></script>
+<script src="../psc-78/src/material-list-core.js"></script>
+<script src="src/verify-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const VL = window.RubikVerifyLab, FX = window.RubikPsc05Fixtures;
+  const $ = id => document.getElementById(id), svg = $('plan');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const STATUS = {checked: 'Completa', partial: 'Parcial', not_run: 'Sin ejecutar', failed: 'Falló'};
+  const COUNTED = {checked: ['completa', 'completas'], partial: ['parcial', 'parciales'], not_run: ['sin ejecutar', 'sin ejecutar'], failed: ['fallida', 'fallidas']};
+  const PRI = ['Impide usar la vivienda', 'Aviso', 'Aviso', 'Nota'];
+  const state = {scenario: 'tal', project: null, report: null, previous: null, open: null};
+  window.__psc05 = state;
+  const poly = list => list.map(q => q.join(',')).join(' ');
+  function wallPoly(w, from, to) {
+    const dx = w.end.x - w.start.x, dy = w.end.y - w.start.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, t = w.thicknessMm / 2;
+    const a = [w.start.x + ux * from, w.start.y + uy * from], b = [w.start.x + ux * to, w.start.y + uy * to];
+    return [[a[0] - uy * t, a[1] + ux * t], [b[0] - uy * t, b[1] + ux * t], [b[0] + uy * t, b[1] - ux * t], [a[0] + uy * t, a[1] - ux * t]];
+  }
+  function drawPlan() {
+    const p = state.project, ws = p.walls.filter(w => w.status !== 'demolished');
+    const xs = ws.flatMap(w => [w.start.x, w.end.x]), ys = ws.flatMap(w => [w.start.y, w.end.y]);
+    const x0 = Math.min(...xs) - 500, y0 = Math.min(...ys) - 500, W = Math.max(...xs) + 500 - x0, H = Math.max(...ys) + 500 - y0;
+    const px = (svg.clientWidth || 800) / W, fs = Math.max(230, 12.5 / px);
+    const g = state.open && state.report.groups.find(x => x.code === state.open), hits = new Set(g ? g.elements.map(e => e.id) : []);
+    const cls = id => g ? (hits.has(id) ? 'hit' : 'dimmed') : '';
+    const parts = [];
+    for (const r of p.rooms) parts.push(`<polygon class="${cls(r.id)}" data-id="${esc(r.id)}" points="${poly(r.polygon.map(q => [q.x, q.y]))}" fill="#f3efe6"/>`);
+    for (const w of ws) parts.push(`<polygon class="${cls(w.id)}" data-id="${esc(w.id)}" points="${poly(wallPoly(w, 0, Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y)))}" fill="${w.status === 'new' ? '#7d8a99' : '#2a2e35'}"/>`);
+    for (const o of p.openings) { const w = ws.find(x => x.id === o.wallId); if (!w) continue;
+      parts.push(`<polygon class="${cls(o.id)}" data-id="${esc(o.id)}" points="${poly(wallPoly(w, o.offsetMm, o.offsetMm + o.widthMm))}" fill="${o.kind === 'window' ? '#d6e6f5' : '#fff'}" stroke="${o.kind === 'window' ? '#2f5d8a' : '#5c6470'}" stroke-width="14"/>`); }
+    for (const o of p.objects) { const a = (o.rotationDeg || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = o.size.widthMm / 2, d = o.size.depthMm / 2;
+      parts.push(`<polygon class="${cls(o.id)}" data-id="${esc(o.id)}" points="${poly([[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => [o.position.x + x * c - y * s, o.position.y + x * s + y * c]))}" fill="#fff" stroke="#6f6252" stroke-width="16"/>`); }
+    // Door swing of the selected door finding, from the review's own evidence.
+    if (g) for (const i of g.indexes) { const f = state.report.findings[i], e = f.evidence; if (!e || e.kind !== 'door') continue;
+      const r = e.radiusMm, a = {x: e.hinge.x + e.closed.x * r, y: e.hinge.y + e.closed.y * r}, b = {x: e.hinge.x + e.open.x * r, y: e.hinge.y + e.open.y * r};
+      const sweep = (e.closed.x * e.open.y - e.closed.y * e.open.x) > 0 ? 1 : 0;
+      parts.push(`<path d="M ${e.hinge.x} ${e.hinge.y} L ${a.x} ${a.y} A ${r} ${r} 0 0 ${sweep} ${b.x} ${b.y} Z" fill="rgba(168,38,27,.12)" stroke="#a8261b" stroke-width="18" stroke-dasharray="60 40"/>`); }
+    p.rooms.forEach((r, i) => { const x = Math.min(...r.polygon.map(q => q.x)) + 200, y = Math.min(...r.polygon.map(q => q.y)) + fs * 1.3;
+      parts.push(`<text x="${x}" y="${y}" font-size="${fs}" font-weight="650" fill="#20242b" paint-order="stroke" stroke="#fff" stroke-width="${fs * 0.22}">${esc(roomName(r, i))}</text>`); });
+    svg.setAttribute('viewBox', `${x0} ${y0} ${W} ${H}`); svg.innerHTML = parts.join('');
+    $('legend').textContent = g ? `En rojo: ${g.elements.map(e => e.name).join(', ') || 'el proyecto entero'}.` : 'Pulsa un grupo para ver en el plano los elementos que toca.';
+  }
+  const CJK = /[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+  const roomName = (r, i) => r.name && !CJK.test(r.name) ? r.name : `Estancia ${i + 1}`;
+
+  const byWhat = list => { const m = new Map(); for (const n of list) { const l = m.get(n.what) || []; l.push(n.why); m.set(n.what, l); } return [...m]; };
+  function render() {
+    const r = state.report, v = r.verdict;
+    const counts = ['checked', 'partial', 'not_run', 'failed'].map(s => [s, r.checks.filter(c => c.status === s).length]).filter(([, n]) => n);
+    $('verdict').className = 'verdict ' + v.state;
+    $('verdict').innerHTML = `<span class="ic">${v.state === 'clear' ? '✓' : v.state === 'partial' ? '?' : '!'}</span><div><strong>${esc(v.text)}</strong><p class="note">${counts.map(([s, n]) => `${n} ${COUNTED[s][n === 1 ? 0 : 1]}`).join(' · ')} de ${r.checks.length} comprobaciones. ${esc(r.disclaimer)}</p></div>`;
+    $('groups').innerHTML = '<h2>Hallazgos agrupados</h2>' + (r.groups.length ? r.groups.map(g => {
+      const open = state.open === g.code;
+      return `<button class="grp" data-group="${esc(g.code)}" aria-expanded="${open}"><span class="h"><span class="t">${esc(g.title)}</span><span class="chip p${g.priority}">${PRI[g.priority]}${g.count > 1 ? ' · ' + g.count : ''}</span></span>
+        <span class="els">${esc(g.count > 1 ? g.message : (g.elements.map(e => e.name).join(' · ') || g.message))}</span>
+        ${open ? `<ul class="detail">${g.indexes.map(i => `<li>${esc(r.findings[i].message)}</li>`).join('')}</ul>` : ''}</button>`;
+    }).join('') : '<p class="note">Ningún hallazgo.</p>') + (r.policy.length ? `<p class="note">${r.policy.length} ${r.policy.length === 1 ? 'hallazgo repetido no se cuenta' : 'hallazgos repetidos no se cuentan'} dos veces: ${esc([...new Set(r.policy.map(x => x.text))].join('; '))}.</p>` : '');
+    $('coverage').innerHTML = '<h2>Qué se ha comprobado</h2>' + r.checks.map(c => `<div class="row"><span>${esc(c.label)}</span><span class="chip ${c.status}">${STATUS[c.status]}</span><span class="src">${esc(c.source)}${c.reason ? ' · ' + esc(c.reason) : ''}</span></div>`).join('')
+      + '<h3>Qué NO se ha comprobado</h3><ul class="plain">' + byWhat(r.notChecked).map(([what, whys]) => whys.length === 1 ? `<li><strong>${esc(what)}.</strong> ${esc(whys[0])}</li>`
+        : `<li><strong>${esc(what)}:</strong><ul class="plain">${whys.map(w => `<li>${esc(w)}</li>`).join('')}</ul></li>`).join('') + '</ul>';
+    const s = state.since;
+    $('since').innerHTML = '<h2>Desde la verificación anterior</h2>' + (!s ? '<p class="note" style="margin:0">Elige otro estado y verifica: aquí se verá qué cambió y qué hallazgos son nuevos o se resolvieron.</p>'
+      : `<p class="note" style="margin-top:0">De «${esc(s.from)}» a «${esc(s.to)}».</p><div class="diff">${s.groups.length ? s.groups.map(g => `<span><strong>${esc(g.label)}:</strong> ${[g.created && g.created + (g.created === 1 ? ' nuevo' : ' nuevos'), g.changed && g.changed + (g.changed === 1 ? ' cambiado' : ' cambiados'), g.deleted && g.deleted + (g.deleted === 1 ? ' borrado' : ' borrados')].filter(Boolean).join(', ')}</span>`).join('') : '<span>Sin cambios en el proyecto.</span>'}</div>
+        <h3>Nuevos (${s.findings.added.length})</h3><ul class="plain">${s.findings.added.map(f => `<li>${esc(f.title)}: ${esc(f.message)}</li>`).join('') || '<li class="note">Ninguno.</li>'}</ul>
+        <h3>Resueltos (${s.findings.resolved.length})</h3><ul class="plain">${s.findings.resolved.map(f => `<li>${esc(f.title)}: ${esc(f.message)}</li>`).join('') || '<li class="note">Ninguno.</li>'}</ul>
+        ${s.findings.unverified.length ? `<h3>Ya no se comprueban (${s.findings.unverified.length})</h3><p class="note" style="margin-top:0">No están resueltos: lo que los medía no se ha vuelto a comprobar.</p><ul class="plain">${s.findings.unverified.map(f => `<li>${esc(f.title)}: ${esc(f.message)}</li>`).join('')}</ul>` : ''}
+        <p class="note">Siguen ${s.findings.kept.length}.</p>`);
+    for (const b of document.querySelectorAll('[data-scenario]')) b.setAttribute('aria-pressed', String(b.dataset.scenario === state.scenario));
+    drawPlan();
+  }
+  const LABEL = {tal: 'Vivienda tal cual', corregida: 'Corregida', asistente: 'Tras el asistente', invalida: 'Proyecto inválido'};
+  function run() {
+    const raw = $('clear').value.trim(), mm = raw === '' ? null : Number(raw.replace(',', '.'));
+    const input = Number.isFinite(mm) && mm > 0 ? {clearanceMm: Math.round(mm)} : {};
+    const project = JSON.parse(JSON.stringify(FX[state.scenario])), report = VL.verify(project, input);
+    if (state.report && state.previous && state.previous.scenario !== state.scenario) {
+      const sc = VL.since(state.previous.project, project, {before: state.previous.report, after: report});
+      state.since = {...sc, from: LABEL[state.previous.scenario], to: LABEL[state.scenario]};
+    } else if (state.previous && state.previous.scenario === state.scenario) state.since = state.since || null;
+    state.project = project; state.report = report; state.previous = {scenario: state.scenario, project, report};
+    if (state.open && !report.groups.some(g => g.code === state.open)) state.open = null;
+    render();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.scenario) { state.scenario = t.dataset.scenario; state.open = null; run(); return; }
+    if (t.dataset.group) { state.open = state.open === t.dataset.group ? null : t.dataset.group; render(); return; }
+    if (t.id === 'run') return run();
+    if (t.id === 'json') {
+      const r = state.report, out = {format: 'rubik-verificacion-laboratorio', version: '0.1.0', project: r.project, verdict: r.verdict, disclaimer: r.disclaimer,
+        checks: r.checks, groups: r.groups.map(({indexes, ...g}) => g), findings: r.findings.map(({evidence, ...f}) => f), notChecked: r.notChecked, policy: r.policy};
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: 'application/json'}));
+      a.download = 'verificacion-' + state.project.id + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+  $('clear').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.open) { state.open = null; render(); } });
+  let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPlan); });
+  run();
+})();
+</script>
+</body>
+</html>
