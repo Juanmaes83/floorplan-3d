@@ -295,7 +295,7 @@
    "rubik": {
     "estado": "MISSING",
     "rutas": "js/project-core.js (estancias como polígonos declarados), js/r02a-ceiling-core.js (techos R02-A)",
-    "nota": "RUBIK declara estancias; no las deriva de muros. Útil para planos importados (F2/G-01) y para dividir estancias.",
+    "nota": "RUBIK declara estancias; no las deriva de muros. Útil para planos importados (F2/G-01) y para dividir estancias. Laboratorio PSC-03: deduce estancias de los muros como propuesta revisable; partir no repartía los muebles ligados (roomId).",
     "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -309,8 +309,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "Decisión humana: ¿estancias derivadas como propuesta revisable (AG-2) sin escribir el proyecto?"
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-03, 22/12/2026): núcleo (14 pruebas; espacios de la red de muros llevados a las caras, identidad al partir y unir, muebles que siguen a su parte, fase de obra, muros que casi cierran) y recorrido en navegador. Propone, nunca escribe. NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC03-1..5 (herencia al partir, suelo al crear, superviviente al unir, umbrales, cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/core/src/lib/space-detection.test.ts"

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Estancias desde los muros (laboratorio PSC-03)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--new:#2f6f8a;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.seg .btn{border:none;border-radius:0}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.summary{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:12px;margin:0 16px 14px;border:1px solid var(--line);background:#fff}
+.summary .ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--accent)}
+.summary.ok .ic{background:var(--ok)}.summary.applied .ic{background:var(--new)}
+.summary strong{font-size:16px}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.side{grid-column:2;grid-row:1/span 3;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:16px 0 6px}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;user-select:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:8px 0 0;padding:0;list-style:none}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.chg{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0}
+.chg.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.chg .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chg label.tick{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:650;flex:1 1 auto}
+.chg input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.chg .see{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.chg .see[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chg p{margin:4px 0 0;overflow-wrap:anywhere}
+.chg .floor{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px}
+.chg select{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:6px 10px;background:#fff;max-width:100%}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.warn{background:#fdf6e7;color:var(--warn)}.chip.lock{background:#eef1f5;color:var(--muted)}.chip.ok{background:#eef8f1;color:var(--ok)}.chip.bad{background:#fbe9e6;color:var(--bad)}.chip.new{background:#e8f2f6;color:var(--new)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;border-top:1px solid #eee7db}.row:first-of-type{border-top:none}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Estancias desde los muros · laboratorio PSC-03</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto</span>
+</header>
+<section class="bar" aria-label="Qué detectar">
+  <div class="seg" role="group" aria-label="Estado del proyecto">
+    <button class="btn" data-scenario="tal" aria-pressed="true">Vivienda tal cual</button>
+    <button class="btn" data-scenario="armario" aria-pressed="false">Cerrar el armario</button>
+    <button class="btn" data-scenario="cocina-abierta" aria-pressed="false">Cocina abierta</button>
+    <button class="btn" data-scenario="hueco" aria-pressed="false">Muro que no cierra</button>
+    <button class="btn" data-scenario="importado" aria-pressed="false">Plano importado</button>
+  </div>
+  <div class="seg" role="group" aria-label="Fase de la obra">
+    <button class="btn" data-phase="final" aria-pressed="true">Después de la obra</button>
+    <button class="btn" data-phase="actual" aria-pressed="false">Antes de la obra</button>
+  </div>
+  <button class="btn" id="json">Descargar propuesta</button>
+</section>
+<div class="summary" id="summary" role="status" aria-live="polite"></div>
+<main class="layout">
+  <section class="card"><h2 id="plan-title">Plano</h2><svg class="plan" id="plan" role="img" aria-label="Plano con los espacios que encierran los muros"></svg>
+    <ul class="legend" id="legend"></ul></section>
+  <section class="card side" id="changes"></section>
+  <section class="card" id="rooms"></section>
+  <section class="card" id="limits"></section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="src/space-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const SL = window.RubikSpaceLab, FX = window.RubikPsc03Fixtures;
+  const $ = id => document.getElementById(id), svg = $('plan');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const num = x => x.toFixed(2).replace('.', ',');
+  const ROOM = {matched: ['Coincide', 'ok'], reshape: ['Se ajusta a los muros', 'warn'], split: ['Se parte', 'new'], 'merge-keep': ['Se une (queda)', 'new'],
+    'merge-gone': ['Se une (desaparece)', 'warn'], open: ['No la cierran los muros', 'bad'], island: ['Isla de muros dentro', 'lock']};
+  const COLOR = {reshape: '#c98a12', split: '#2f6f8a', merge: '#7b4f9e', create: '#2f6f8a'};
+  const state = {scenario: 'tal', phase: 'final', project: null, report: null, ticked: new Set(), choices: {}, focus: null, result: null, error: null};
+  window.__psc03 = state;
+  const poly = list => list.map(q => `${q.x},${q.y}`).join(' ');
+  function wallPoly(w, from, to) {
+    const dx = w.end.x - w.start.x, dy = w.end.y - w.start.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, t = w.thicknessMm / 2;
+    const a = {x: w.start.x + ux * from, y: w.start.y + uy * from}, b = {x: w.start.x + ux * to, y: w.start.y + uy * to};
+    return [{x: a.x - uy * t, y: a.y + ux * t}, {x: b.x - uy * t, y: b.y + ux * t}, {x: b.x + uy * t, y: b.y - ux * t}, {x: a.x + uy * t, y: a.y - ux * t}];
+  }
+  const inPhase = w => state.phase === 'final' ? w.status !== 'demolished' : w.status !== 'new';
+  const matName = id => { const m = (state.project.materials || []).find(x => x.id === id); return m && m.name && !/[\u2E80-\u9FFF\uF900-\uFAFF]/.test(m.name) ? m.name : 'Suelo sin nombre'; };
+
+  function drawPlan() {
+    const showing = state.result ? state.result.project : state.project, r = state.result ? state.result.report : state.report;
+    const ws = showing.walls, free = new Set(r.free.filter(f => f.whole).map(f => f.wallId));
+    const xs = ws.flatMap(w => [w.start.x, w.end.x]), ys = ws.flatMap(w => [w.start.y, w.end.y]);
+    const x0 = Math.min(...xs) - 500, y0 = Math.min(...ys) - 500, W = Math.max(...xs) + 500 - x0, H = Math.max(...ys) + 500 - y0;
+    const px = (svg.clientWidth || 800) / W, fs = Math.max(200, 12 / px), small = Math.max(170, 11 / px);
+    const parts = [], focus = !state.result && state.focus ? r.changes.find(c => c.id === state.focus) : null;
+    const changeOf = key => !state.result && r.changes.find(c => c.face === key || (c.born || []).some(b => b.face === key));
+    // Espacios que encierran los muros, coloreados por lo que se propone.
+    for (const s of r.spaces) {
+      if (!s.polygon) continue;
+      const c = changeOf(s.key), col = c ? COLOR[c.kind] : '#9aa5b1', on = !focus || (c && c.id === focus.id);
+      parts.push(`<polygon data-space="${esc(s.key)}" points="${poly(s.polygon)}" fill="${c ? col : '#eef1f0'}" fill-opacity="${c ? (on ? .22 : .07) : .6}" stroke="${c ? col : 'none'}" stroke-width="${c && on ? 40 : 0}" ${c && c.kind === 'split' && (c.born || []).some(b => b.face === s.key) ? 'stroke-dasharray="120 70"' : ''}/>`);
+    }
+    // Estancias declaradas: su contorno, para ver cuánto se apartan.
+    for (const room of showing.rooms) parts.push(`<polygon data-room="${esc(room.id)}" points="${poly(room.polygon)}" fill="none" stroke="#20242b" stroke-width="22" stroke-dasharray="70 50" opacity="${focus && focus.roomId !== room.id && !(focus.removed || []).includes(room.id) ? .25 : .75}"/>`);
+    for (const w of ws.filter(inPhase)) {
+      const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y);
+      parts.push(`<polygon data-wall="${esc(w.id)}" points="${poly(wallPoly(w, 0, L))}" fill="${free.has(w.id) ? '#fff' : w.status === 'new' ? '#56606d' : '#2a2e35'}" stroke="${free.has(w.id) ? '#8a5a00' : 'none'}" stroke-width="${free.has(w.id) ? 26 : 0}" ${free.has(w.id) ? 'stroke-dasharray="60 40"' : ''}/>`);
+    }
+    for (const w of ws.filter(x => !inPhase(x))) {
+      const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y);
+      parts.push(`<polygon data-wall-off="${esc(w.id)}" points="${poly(wallPoly(w, 0, L))}" fill="none" stroke="#9aa5b1" stroke-width="16" stroke-dasharray="40 40"/>`);
+    }
+    for (const o of showing.openings) { const w = ws.find(x => x.id === o.wallId); if (!w || !inPhase(w)) continue;
+      parts.push(`<polygon points="${poly(wallPoly(w, o.offsetMm, o.offsetMm + o.widthMm))}" fill="${o.kind === 'window' ? '#d6e6f5' : '#fff'}" stroke="${o.kind === 'window' ? '#2f5d8a' : '#5c6470'}" stroke-width="14"/>`); }
+    for (const o of showing.objects) { const a = (o.rotationDeg || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = o.size.widthMm / 2, d = o.size.depthMm / 2;
+      const moving = focus && (focus.moved || []).some(m => m.objectId === o.id);
+      parts.push(`<polygon data-object="${esc(o.id)}" points="${[[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => `${o.position.x + x * c - y * s},${o.position.y + x * s + y * c}`).join(' ')}" fill="#fff" stroke="${moving ? '#a8261b' : '#6f6252'}" stroke-width="${moving ? 40 : 16}"/>`); }
+    for (const g of r.gaps) {
+      parts.push(`<line x1="${g.at.x}" y1="${g.at.y}" x2="${g.to.x}" y2="${g.to.y}" stroke="#a8261b" stroke-width="40"/><circle data-gap="${esc(g.wallId)}" cx="${g.at.x}" cy="${g.at.y}" r="230" fill="none" stroke="#a8261b" stroke-width="40"/>`);
+      parts.push(`<text x="${g.at.x + 280}" y="${g.at.y - 260}" font-size="${small}" font-weight="700" fill="#a8261b" paint-order="stroke" stroke="#fff" stroke-width="${small * .25}">${g.gapMm} mm</text>`);
+    }
+    // Rótulos: el nombre que tendrá cada espacio y su superficie.
+    const label = s => {
+      if (state.result) { const room = showing.rooms.find(x => x.id === s.roomId); return room ? SL.roomLabel(room) : null; }
+      const c = changeOf(s.key);
+      if (c && c.kind === 'create') return c.room.name;
+      if (c && c.born) { const b = c.born.find(x => x.face === s.key); if (b) return b.name; }
+      const room = state.project.rooms.find(x => x.id === s.roomId);
+      return room ? SL.roomLabel(room) : null;
+    };
+    for (const s of r.spaces) {
+      if (!s.polygon) continue;
+      // Arriba a la izquierda del espacio, donde no suele haber muebles (como el resto de RUBIK).
+      const name = label(s) || 'Espacio', xsS = s.polygon.map(q => q.x), ysS = s.polygon.map(q => q.y);
+      // Si el nombre no cabe a 11 px (un armario en el móvil), solo la superficie: el nombre está en su tarjeta.
+      const wide = Math.max(...xsS) - Math.min(...xsS), pad = Math.min(180, wide * .08), room = wide - 2 * pad;
+      const f = Math.min(fs, room / Math.max(4, name.length * .7)), fits = f >= small;
+      const at = {x: Math.min(...xsS) + pad, y: Math.min(...ysS) + (fits ? f : small) * 1.25};
+      const areaFits = String(num(s.areaM2)).length + 3 <= room / (small * .66);
+      if (!fits && !areaFits) continue;
+      parts.push(fits
+        ? `<text data-label="${esc(s.key)}" x="${at.x}" y="${at.y}" font-size="${f}" font-weight="650" fill="#20242b" paint-order="stroke" stroke="#fff" stroke-width="${fs * .22}">${esc(name)}<tspan x="${at.x}" dy="${f * 1.15}" font-size="${small}" font-weight="500">${num(s.areaM2)} m²</tspan></text>`
+        : `<text data-label="${esc(s.key)}" x="${at.x}" y="${at.y}" font-size="${small}" font-weight="600" fill="#20242b" paint-order="stroke" stroke="#fff" stroke-width="${fs * .22}">${num(s.areaM2)} m²</text>`);
+    }
+    svg.setAttribute('viewBox', `${x0} ${y0} ${W} ${H}`); svg.innerHTML = parts.join('');
+    $('plan-title').textContent = state.result ? 'Plano con los cambios aplicados (copia)' : 'Plano';
+  }
+
+  function render() {
+    const r = state.report, R = state.result;
+    const sum = $('summary');
+    if (R) {
+      sum.className = 'summary applied';
+      sum.innerHTML = `<span class="ic">✓</span><div><strong>${R.applied.length} ${R.applied.length === 1 ? 'cambio aplicado' : 'cambios aplicados'} en una copia; el proyecto pasa el validador estricto.</strong><p class="note">Al volver a detectar: ${esc(R.report.summary)} Las estancias tocadas quedan «sin revisar» para que el producto las pida confirmar.</p></div>`;
+    } else {
+      const ok = !r.changes.length && !r.open.length && !r.gaps.length;
+      sum.className = 'summary' + (ok ? ' ok' : '');
+      sum.innerHTML = `<span class="ic">${ok ? '✓' : 'i'}</span><div><strong>${esc(r.summary)}</strong><p class="note">${state.phase === 'final' ? 'Después de la obra: sin los muros demolidos.' : 'Antes de la obra: sin los muros nuevos.'} Es una propuesta: nada cambia en el proyecto hasta que marques y apliques.</p></div>`;
+    }
+    const ticked = r.changes.filter(c => state.ticked.has(c.id)).length;
+    $('changes').innerHTML = '<h2>Cambios propuestos</h2>' + (r.changes.length ? r.changes.map(c => {
+      const chips = [c.suspect && c.suspect.length ? '<span class="chip warn">Revisa: un muro casi cierra</span>' : '', c.protected ? '<span class="chip lock">Forma confirmada por una persona</span>' : '',
+        c.floorChoice && c.kind === 'merge' ? '<span class="chip warn">Elige el suelo</span>' : ''].join('');
+      const floor = c.floorChoice ? `<div class="floor"><label for="f-${c.id}">${c.kind === 'merge' ? 'Suelo que queda' : 'Suelo'}</label><select id="f-${c.id}" data-floor="${c.id}">${c.kind === 'merge' ? '<option value="">Elige…</option>' : ''}${c.floorChoice.map(id => `<option value="${esc(id)}" ${(state.choices[c.id] || (c.kind === 'create' ? c.floorDefault : '')) === id ? 'selected' : ''}>${esc(matName(id))}</option>`).join('')}</select></div>` : '';
+      return `<div class="chg ${state.focus === c.id ? 'sel' : ''}" data-change="${c.id}"><div class="h"><label class="tick"><input type="checkbox" data-tick="${c.id}" ${state.ticked.has(c.id) ? 'checked' : ''} ${R ? 'disabled' : ''}>${esc(c.title)}</label>
+        <button class="see" data-see="${c.id}" aria-pressed="${state.focus === c.id}">Ver en el plano</button></div>${chips ? `<div>${chips}</div>` : ''}<p>${esc(c.text)}</p>${R ? '' : floor}</div>`;
+    }).join('') : '<p class="note">Nada que proponer: los muros y las estancias ya cuentan lo mismo.</p>')
+      + (state.error ? `<p class="note" role="alert" style="color:var(--bad);font-weight:650">${esc(state.error)}</p>` : '')
+      + `<div class="actions">${R ? '<button class="btn" id="undo">Volver a la propuesta</button>' : r.changes.length ? `<button class="btn primary" id="apply" ${ticked ? '' : 'disabled'}>Aplicar los marcados (${ticked})</button>` : ''}</div>`
+      + (R && R.moved.length ? `<h3>Muebles que cambian de estancia</h3><ul class="plain">${R.moved.map(m => `<li>${esc(state.project.objects.find(o => o.id === m.objectId).name || 'Mueble')} → ${esc(SL.roomLabel(R.project.rooms.find(x => x.id === m.to)))}</li>`).join('')}</ul>` : '');
+    const rep = R ? R.report : r, proj = R ? R.project : state.project;
+    $('rooms').innerHTML = '<h2>Estancias declaradas</h2>' + (proj.rooms.length ? proj.rooms.map(room => {
+      const s = rep.rooms.find(x => x.roomId === room.id), [t, cls] = ROOM[s.status];
+      return `<div class="row"><span>${esc(SL.roomLabel(room))} · ${num(Math.abs(SL._geo.area(room.polygon)) / 1e6)} m²</span><span class="chip ${cls}">${t}</span></div>`;
+    }).join('') : '<p class="note">El proyecto no tiene estancias declaradas: los espacios cerrados se proponen como estancias nuevas.</p>');
+    const W = id => SL.wallLabel(proj, proj.walls.find(w => w.id === id)), WC = id => SL.cap(W(id)), WD = id => SL.of(W(id));
+    const items = [];
+    for (const g of rep.gaps) items.push(`<li><strong>Muro que casi cierra.</strong> ${esc(WC(g.wallId))} se queda a ${g.gapMm} mm ${esc(WD(g.toWallId))}: por eso no se cierra la estancia. Este laboratorio no mueve muros.</li>`);
+    for (const f of rep.free) items.push(`<li><strong>${f.whole ? 'Muro suelto' : 'Tramo suelto'}.</strong> ${esc(WC(f.wallId))}${f.whole ? ': no cierra ninguna estancia.' : `: ${f.looseMm} mm no cierran nada.`}</li>`);
+    for (const o of rep.open) items.push(`<li><strong>Estancia sin cerrar.</strong> A «${esc(SL.roomLabel(proj.rooms.find(x => x.id === o.roomId)))}» no la cierran los muros; puede ser un espacio abierto a propósito: no se toca.</li>`);
+    for (const o of rep.overlapping) items.push(`<li><strong>Espacio que pisa una estancia.</strong> Un espacio cerrado se solapa con ${o.rooms.map(id => `«${esc(SL.roomLabel(proj.rooms.find(x => x.id === id)))}»`).join(', ')}: no se propone.</li>`);
+    for (const s of rep.sideNotes) items.push(`<li><strong>Lado del muro.</strong> ${esc(WC(s.wallId))} ${s.note === 'exterior-inside' ? 'está declarado exterior pero tiene estancias a los dos lados' : 'está declarado tabique pero da al exterior'}.</li>`);
+    for (const o of rep.overlaps) items.push(`<li><strong>Muros superpuestos.</strong> ${SL.cap(o.map(id => esc(W(id))).join(' y '))} van por la misma línea.</li>`);
+    for (const n of rep.notHandled) items.push(`<li><strong>${esc(n.what)}.</strong> ${esc(n.why)}</li>`);
+    $('limits').innerHTML = '<h2>Lo que se dice y no se toca</h2><ul class="plain">' + items.join('') + '</ul>';
+    $('legend').innerHTML = [['#2a2e35', 'Muro'], ['#56606d', 'Muro nuevo'], ['#9aa5b1', 'Fuera de esta fase', true], ['#8a5a00', 'Muro suelto', true], ['#20242b', 'Estancia declarada', true],
+      ['#2f6f8a', 'Se parte o es nueva'], ['#7b4f9e', 'Se une'], ['#c98a12', 'Se ajusta'], ['#a8261b', 'Casi cierra']]
+      .map(([c, t, line]) => `<li><i style="${line ? `border:2px dashed ${c};background:none` : `background:${c}`}"></i>${t}</li>`).join('');
+    for (const b of document.querySelectorAll('[data-scenario]')) b.setAttribute('aria-pressed', String(b.dataset.scenario === state.scenario));
+    for (const b of document.querySelectorAll('[data-phase]')) b.setAttribute('aria-pressed', String(b.dataset.phase === state.phase));
+    drawPlan();
+  }
+  function detect() {
+    state.project = JSON.parse(JSON.stringify(FX[state.scenario]));
+    state.report = SL.detect(state.project, {phase: state.phase});
+    state.ticked = new Set(state.report.changes.filter(c => c.preselected).map(c => c.id));
+    state.choices = {}; state.focus = null; state.result = null; state.error = null;
+    render();
+  }
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.scenario) { state.scenario = t.dataset.scenario; return detect(); }
+    if (t.dataset.phase) { state.phase = t.dataset.phase; return detect(); }
+    if (t.dataset.see) { state.focus = state.focus === t.dataset.see ? null : t.dataset.see; return render(); }
+    if (t.id === 'apply') {
+      try {
+        const out = SL.apply(state.project, state.report, [...state.ticked], state.choices);
+        state.result = {...out, report: SL.detect(out.project, {phase: state.phase})}; state.error = null; state.focus = null;
+      } catch (err) { state.error = err.message; }
+      return render();
+    }
+    if (t.id === 'undo') { state.result = null; return render(); }
+    if (t.id === 'json') {
+      const r = state.report, out = {format: 'rubik-estancias-propuesta-laboratorio', version: '0.1.0', project: state.project.id, phase: r.phase, summary: r.summary,
+        changes: r.changes, rooms: r.rooms, open: r.open, gaps: r.gaps, free: r.free, sideNotes: r.sideNotes, notHandled: r.notHandled, accepted: [...state.ticked]};
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], {type: 'application/json'}));
+      a.download = 'estancias-' + state.project.id + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.tick) { if (t.checked) state.ticked.add(t.dataset.tick); else state.ticked.delete(t.dataset.tick); state.error = null; render(); }
+    if (t.dataset.floor) { if (t.value) state.choices[t.dataset.floor] = t.value; else delete state.choices[t.dataset.floor]; state.error = null; }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.focus) { state.focus = null; render(); } });
+  let raf = 0; window.addEventListener('resize', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPlan); });
+  detect();
+})();
+</script>
+</body>
+</html>
