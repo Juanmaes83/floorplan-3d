@@ -72,9 +72,22 @@ test('S1 · el núcleo promovido es el del laboratorio (sin un segundo motor geo
  // Huella del cuerpo del núcleo del laboratorio (labs/sculpt/op-07/wall-geometry-core.js @ f48614f2, 34 pruebas):
  // el promovido es el mismo código; solo cambian la cabecera y el nombre global.
  const prod=fs.readFileSync(path.join(root,'js/wall-geometry-core.js'),'utf8'),body=prod.slice(prod.indexOf('(function(root){'),prod.lastIndexOf('if(typeof module')).replace(/\n const api=\{[^\n]*\n[^\n]*\n/,'\n');
- // Único delta declarado sobre el laboratorio (S7, 20/11/2026): guardSave recibe la política de trayectoria (WALL_PATH)
+ // Primer delta declarado sobre el laboratorio (S7, 20/11/2026): guardSave recibe la política de trayectoria (WALL_PATH)
  // y valida las aberturas con ella, igual que validate(). Se deshace el delta y se exige la huella original del laboratorio.
- const DELTA=[['intent={},opts}){','intent={}}){'],['validateOpening(w,o,opts))issues','validateOpening(w,o))issues']];
+ // CIERRE-12a. También se exige el texto exacto de las dos funciones añadidas para IFC y mediciones.
+ const roofDelta=` function roofPlane(a,b,c){
+  const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
+  const u=c[0]-a[0],v=c[1]-a[1],t=c[2]-a[2],det=x*v-y*u;
+  const dx=(z*v-y*t)/det,dy=(x*t-z*u)/det;
+  return [dx,dy,a[2]-dx*a[0]-dy*a[1]];
+ }
+ // Diagonal shared by IFC and the full-width convex hull used for quantity takeoff.
+ function upperTriangles([a,b,c,d]){
+  const [x,y,z]=roofPlane(a,b,c);
+  return x*d[0]+y*d[1]+z>=d[2]?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]];
+ }
+`;
+ const DELTA=[[roofDelta,''],['intent={},opts}){','intent={}}){'],['validateOpening(w,o,opts))issues','validateOpening(w,o))issues']];
  for(const [now] of DELTA)assert.equal(body.split(now).length,2,`delta presente una sola vez: ${now}`);
  const lab=DELTA.reduce((b,[now,was])=>b.replace(now,was),body);
  assert.equal(require('node:crypto').createHash('sha256').update(lab).digest('hex'),'14c8a6014bef2bfef48acaa1efc18a92bc46a7e47a7d4ddb190c40de64735926','cuerpo del núcleo idéntico al del laboratorio salvo el delta declarado (sin la línea de exportación)');

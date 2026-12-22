@@ -284,6 +284,77 @@
      for(let k=0;k<ix.length;k+=3)tris.push([base+ix[k],base+ix[k+1],base+ix[k+2]]);geo.delete?.();}
     return {verts,tris};};
    const span=verts=>({minH:Math.min(...verts.map(v=>v.h)),maxH:Math.max(...verts.map(v=>v.h))});
+   function slope(verts){
+    const {minH,maxH}=span(verts);
+    if(verts.length>5000||verts.filter(v=>v.h>minH+1&&v.h<maxH-1).length===0)return;
+    const {a,b}=wallFromPoints(verts),length=len2(a,b);
+    if(length<100)return;
+    const along=v=>((v.x-a.x)*(b.x-a.x)+(v.y-a.y)*(b.y-a.y))/length;
+    const height=d=>Math.round(Math.max(...verts.filter(v=>Math.abs(along(v)-d)<1).map(v=>v.h-minH)));
+    const h=height(0),end=height(length);
+    if(h===end||Math.min(h,end)<500||Math.max(h,end)>100000)return;
+    if(verts.some(v=>v.h-minH>h+(end-h)*along(v)/length+1))return;
+    if(!verts.every(v=>v.h-minH<1||Math.abs(v.h-minH-h-(end-h)*along(v)/length)<1))return;
+    return {h,end};
+   }
+   const hosts=new Map();
+   for(const id of ids(W.IFCRELVOIDSELEMENT)){
+    const rel=api.GetLine(m,id);
+    hosts.set(rel.RelatedOpeningElement.value,rel.RelatingBuildingElement.value);
+   }
+   // Recover paired stations from IFC4 ribbons, without relying on names or custom properties.
+   // Accept only millimetre geometry that matches the actual mesh after translation.
+   function stations(src,verts){
+    const read=ref=>Number.isSafeInteger(ref?.value)&&ref.value>0?line(ref.value):null;
+    const reps=read(src?.Representation)?.Representations;
+    if(reps?.length!==1)return;
+    const items=read(reps[0])?.Items;
+    if(items?.length!==1)return;
+    const item=read(items[0]),coords=read(item?.Coordinates)?.CoordList;
+    const poly=read(read(item?.SweptArea)?.OuterCurve)?.Points;
+    const xy=row=>({x:row[0].value,y:row[1].value});
+    const rows=[];
+    if(coords?.length>=8&&coords.length<=4100&&coords.length%4===0){
+     for(let i=0;i<coords.length;i+=4){
+      const [a,b,c,d]=coords.slice(i,i+4);
+      if(![a,b,c,d].every(r=>r?.length===3)||a[2].value!==coords[0][2].value||b[2].value!==a[2].value||
+        c[2].value!==d[2].value||len2(xy(a),xy(c))>.01||len2(xy(b),xy(d))>.01)return;
+      rows.push([xy(a),xy(b),c[2].value-a[2].value]);
+     }
+    }else if(poly?.length>=35&&poly.length<=2051&&poly.length%2===1){
+     const pts=poly.map(p=>read(p)?.Coordinates);
+     if(!pts.every(r=>r?.length===2)||len2(xy(pts[0]),xy(pts.at(-1)))>.01)return;
+     for(let i=0;i<(pts.length-1)/2;i++)rows.push([xy(pts[i]),xy(pts[pts.length-2-i]),item.Depth?.value]);
+    }else return;
+    const {minH,maxH}=span(verts);
+    if(Math.abs(Math.max(...rows.map(r=>r[2]))-(maxH-minH))>.5)return;
+    const edge=rows.flatMap(([a,b])=>[a,b]);
+    for(const k of ['x','y']){
+     const axis=verts.map(p=>p[k]),raw=edge.map(p=>p[k]);
+     const delta=Math.min(...axis)-Math.min(...raw);
+     if(!Number.isFinite(delta)||Math.abs(Math.max(...raw)+delta-Math.max(...axis))>.5)return;
+     for(const pt of edge)pt[k]+=delta;
+    }
+    const grid=new Set(verts.map(v=>Math.round(v.x)+','+Math.round(v.y)));
+    if(!edge.every(p=>grid.has(Math.round(p.x)+','+Math.round(p.y))))return;
+    return rows.map(([a,b,h])=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2,h,a,b}));
+   }
+   function quadratic(rows){
+    if(!rows||rows.length<17||rows.some(p=>!Number.isFinite(p.h)))return;
+    const start=rows[0],end=rows.at(-1),n=rows.length-1,i=Math.floor(n/2),t=i/n;
+    const control={};
+    for(const k of ['x','y'])control[k]=(rows[i][k]-(1-t)**2*start[k]-t*t*end[k])/(2*t*(1-t));
+    const thicknessMm=Math.round(len2(start.a,start.b));
+    const shape={start,end,curve:{control},heightMm:Math.round(start.h),heightEndMm:Math.round(end.h),thicknessMm};
+    const G=root.FloorPlanWallGeometry;
+    if(!G||G.validateWall(shape).length)return;
+    const path=G.centreline(shape,C.WALL_PATH);
+    if(path.length!==rows.length)return;
+    const l=G.offsetMiter(path,thicknessMm/2),r=G.offsetMiter(path,-thicknessMm/2);
+    if(!rows.every((p,j)=>len2(p,path[j])<.1&&len2(p.a,r[j])<.6&&len2(p.b,l[j])<.6&&
+     Math.abs(p.h-start.h-(end.h-start.h)*j/n)<.6))return;
+    return shape;
+   }
    const fills=new Map();for(const id of ids(W.IFCRELFILLSELEMENT)){const r=api.GetLine(m,id);fills.set(r.RelatingOpeningElement.value,r.RelatedBuildingElement.value);}
    const kindOf=id=>{if(id===undefined)return 'opening';const type=api.GetLineType(m,id);return type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE?'door':type===W.IFCWINDOW||type===W.IFCWINDOWSTANDARDCASE?'window':'opening';};
    const walls=[],openings=[],spaces=[];
@@ -331,8 +402,8 @@
     const entries=set.HasProperties.slice(0,128).map(p=>property(p,text(set.Name),0,limit)).filter(Boolean);
     for(const obj of rel.RelatedObjects||[])props.set(obj.value,[...(props.get(obj.value)||[]),...entries].slice(0,128));
    }
-   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);if(verts.length)walls.push({bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
-   for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);const rows=verts.length?stations(src,verts):null;if(verts.length)walls.push({express:id,slope:rows?null:slope(verts),native:quadratic(rows),bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   for(const id of ids(W.IFCOPENINGELEMENT)){const {verts}=meshOf(id);if(verts.length)openings.push({host:hosts.get(id),ends:stations(line(id),verts),kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    const hosted=new Set(fills.values());
    for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(verts.length)openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    for(const id of ids(W.IFCSPACE)){const line=api.GetLine(m,id),{verts,tris}=meshOf(id);if(!verts.length)continue;const s=span(verts),polygon=bottomOutline(verts,tris,s.minH);if(polygon)spaces.push({name:String(line.LongName?.value||line.Name?.value||'').trim(),polygon,...s});}
@@ -391,14 +462,58 @@
   const base=level.base,next=levels[levels.indexOf(level)+1];
   const top=Math.min(base+2600,next?.base??Infinity);
   const onLevel=e=>e.minH>=base-300&&e.minH<top;
-  const walls=model.walls.filter(w=>Math.round(w.minH/500)===level.key).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
-  if(!walls.length)throw Error('Los muros del IFC no tienen una planta reconocible.');
-  const hints=model.openings.filter(onLevel).map(o=>({kind:o.kind,points:o.points,strong:o.kind!=='opening',meta:{heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
+  // Keep matched curves out of straight-axis snapping and merging.
+  const selected=model.walls.filter(w=>Math.round(w.minH/500)===level.key);
+  const active=C.wallFeaturesActive();
+  const curves=new Map(selected.filter(w=>active&&w.native).map(w=>[w.express,w]));
+  const walls=selected.filter(w=>!curves.has(w.express)).map(w=>({...wallFromPoints(w.points),height:w.maxH-w.minH})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=100);
+  if(!walls.length&&!curves.size)throw Error('Los muros del IFC no tienen una planta reconocible.');
+  const hints=model.openings.filter(o=>onLevel(o)&&!curves.has(o.host)).map(o=>({kind:o.kind,points:o.points,strong:o.kind!=='opening',meta:{heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
   const spaces=model.spaces.filter(onLevel),assembled=assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
+  const nativeIds=new Map();
+  for(const [id,{native:w}] of curves){
+   nativeIds.set(id,assembled.walls.length);
+   assembled.walls.push({a:w.start,b:w.end,thickness:w.thicknessMm,height:w.heightMm,openings:[]});
+  }
   const b=bounds(assembled.walls);
-  const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
+  for(const {native:w} of curves.values()){
+   b.minX=Math.min(b.minX,w.curve.control.x);
+   b.maxY=Math.max(b.maxY,w.curve.control.y);
+  }
+  const map=q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin});
+  const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map,scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
+  const p=built.project,G=root.FloorPlanWallGeometry;
+  if(curves.size)C.raiseVersion(p,'2.0.0');
+  for(const [id,{native:w,minH}] of curves){
+   const wall=p.walls[nativeIds.get(id)];
+   if(!wall||len2(wall.start,map(w.start))>1)throw Error('No se pudo reconstruir el eje curvo IFC.');
+   wall.curve={control:C.point(map(w.curve.control))};
+   wall.thicknessMm=w.thicknessMm;
+   wall.heightMm=w.heightMm;
+   if(w.heightEndMm!==w.heightMm)wall.heightEndMm=w.heightEndMm;
+   const path=G.pathProfile(w,C.WALL_PATH);
+   function distance(q){
+    for(const s of path.spans){
+     const d=len2(s.start,q);
+     if(Math.abs(d+len2(q,s.end)-s.length)<.001)return s.from+d;
+    }
+    throw Error('Hueco IFC fuera de la curva.');
+   }
+   for(const o of model.openings.filter(o=>o.host===id)){
+    if(!o.ends)throw Error('No se puede asociar el hueco al muro curvo IFC. Se conserva el original.');
+    const left=distance(o.ends[0]),right=distance(o.ends.at(-1));
+    const offsetMm=Math.round(left),widthMm=Math.round(right-left);
+    const opening={id:C.id('opn'),wallId:wall.id,kind:o.kind,offsetMm,widthMm,
+     sillHeightMm:Math.max(0,Math.round(o.minH-minH)),heightMm:Math.round(o.maxH-o.minH),
+     source:{method:'imported',review:'unreviewed'}};
+    if(o.kind==='door')opening.swing={hinge:'start',side:'left'};
+    p.openings.push(opening);
+    built.openings[o.kind]++;
+   }
+  }
   // Ambiguous or split axes stay in the source inventory only.
   const source=model.walls.filter(w=>Math.round(w.minH/500)===level.key&&w.bim).map(w=>{
+   if(curves.has(w.express))return {...w.bim,wallId:p.walls[nativeIds.get(w.express)].id};
    const axis=wallFromPoints(w.points);
    const same=(p,q)=>{
     const dx=p.x-b.minX+LIMITS.margin-q.x,dy=b.maxY-p.y+LIMITS.margin-q.y;
@@ -408,10 +523,17 @@
    };
    const hit=built.project.walls.filter(v=>Math.abs(axis.thickness-v.thicknessMm)<=2&&
     ((same(axis.a,v.start)&&same(axis.b,v.end))||(same(axis.b,v.start)&&same(axis.a,v.end))));
+   if(active&&hit.length===1&&w.slope){
+    C.raiseVersion(p,'2.0.0');
+    const v=hit[0],forward=same(axis.a,v.start);
+    v.heightMm=forward?w.slope.h:w.slope.end;
+    v.heightEndMm=forward?w.slope.end:w.slope.h;
+   }
    return hit.length===1?{...w.bim,wallId:hit[0].id}:w.bim;
   });
+  C.validate(p);
   if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
-  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:!active&&selected.some(w=>w.native||w.slope),walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----

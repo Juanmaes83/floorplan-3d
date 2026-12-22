@@ -382,6 +382,7 @@
     if(levelKey==='all'){
      const B=window.FloorPlanBuilding,name=stem(file.name);
      const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
+     if(floors.some(f=>f.report.approximateShapes)&&!window.confirm('Se aproximarán curvas o pendientes como muros rectos. Conserva el IFC original. ¿Continuar?'))return;
      const first=floors[0],label=f=>'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';
      let building=B.create(first.project,{name,levelName:label(first)});
      for(const f of floors.slice(1))building=B.addLevel(building,f.project,{
@@ -394,7 +395,7 @@
     const {project,report}=I.ifcToProject(model,{name:stem(file.name),levelKey});if(!adopt(project,stem(file.name)))return;
     window.RubikModInspector?.record('IFC',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
-    say(`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
+    say((report.approximateShapes?'Curvas o pendientes aproximadas como muros rectos. Conserva el IFC original. ':'')+`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`:''}${report.unplaced?`; ${report.unplaced} huecos sin muro cercano`:''}. Revisa el resultado.`,10000);return;
    }
    const convert=kind==='pdf'?converters.pdf:kind==='heic'?converters.heic:kind==='tiff'?converters.tiff:kind==='svg'?converters.svg:['png','jpeg','webp','gif','bmp','avif'].includes(kind)?converters.raster:null;
    if(kind==='dwg'){const v=I.dwgVersion(bytes);throw Error(`DWG${v?` (AutoCAD ${v})`:''}: este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF: se importarán muros, puertas, ventanas y estancias con sus medidas.`);}
