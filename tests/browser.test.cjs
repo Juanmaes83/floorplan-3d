@@ -75,6 +75,8 @@ test('room finishes, measurements/history and wall demolition update the canonic
   await page.click('#redo');assert.equal(await page.evaluate(()=>FloorPlanApp.project.measurements.length),1);
   await page.click('[data-tool="demolish"]');const wall=page.locator('[data-wall="wal_ref-w29"]');
   await wall.dispatchEvent('pointerdown',{button:0,pointerId:1,clientX:500,clientY:500});
+  // The review opens when the tap ends (its click), never under the finger that is still down.
+  assert.equal(await page.locator('#removalReview').count(),0);await wall.dispatchEvent('click');
   await page.click('#confirmRemoval');
   assert.equal(await page.evaluate(()=>FloorPlanApp.project.walls.find(w=>w.id==='wal_ref-w29').status),'demolished');
   await wall.dispatchEvent('pointerdown',{button:0,pointerId:1,clientX:500,clientY:500});
