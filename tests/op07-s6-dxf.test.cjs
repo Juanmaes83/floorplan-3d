@@ -2,12 +2,16 @@
 // OP-07 · S6 DXF (G-02): el muro curvo sale con las mismas facetas que el plano; los proyectos existentes, byte a byte
 // iguales; el lector DXF de RUBIK lo vuelve a leer como facetas rectas (sin romper el camino exacto de G-02).
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
-const Core=require('../js/project-core.js'),{exportLevel}=require('../js/dxf-export.js'),{dxfFromText}=require('../js/plan-intake.js');
+const Core=require('../js/project-core.js'),{exportLevel}=require('../js/dxf-export.js'),Integrity=require('../js/dxf-integrity.js'),{dxfFromText}=require('../js/plan-intake.js');
 const DxfParser=require('../vendor/dxf-parser/dxf-parser.js'),Walls=require('../js/wall-geometry-core.js'),F=require('./op07/fixtures.cjs');
 const parse=t=>new DxfParser().parseSync(t),layer=(d,l)=>d.entities.filter(e=>e.layer===l&&e.type==='LWPOLYLINE');
 
-test('S6 · proyecto existente: DXF byte a byte idéntico a master (02712b51)',async()=>{
- assert.equal(crypto.createHash('sha256').update(await exportLevel(Core.initial())).digest('hex'),'bac0cac3910084887bbd1d77d46920035bcfec9a12263d1449d3cd87726f6fba');
+test('S6 · proyecto existente: DXF byte a byte idéntico a master (02712b51), salvo las notas de huecos',async()=>{
+ // QA-09 añade un comentario 999 por hueco (medidas exactas para el lector de RUBIK). Sin ellos y vuelto a sellar, el archivo es el de siempre.
+ const text=await exportLevel(Core.initial()),notes=text.match(/999\nRUBIK-OPENING [^\n]*\n/g);
+ assert.equal(notes.length,Core.initial().openings.length,'una nota por hueco');
+ const plain=text.replace(/999\nRUBIK-(OPENING|G02-SHA256) [^\n]*\n/g,'');
+ assert.equal(crypto.createHash('sha256').update(await Integrity.seal(plain)).digest('hex'),'bac0cac3910084887bbd1d77d46920035bcfec9a12263d1449d3cd87726f6fba');
 });
 
 test('S6 · muro curvo: piezas visibles = plano, una huella por faceta y relectura como facetas',async()=>{

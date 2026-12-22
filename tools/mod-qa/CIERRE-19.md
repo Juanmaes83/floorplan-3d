@@ -3,7 +3,7 @@
 **Estado: borrador.** No hay cierre definitivo hasta tener batería completa, pruebas en teléfonos reales y aprobación del propietario.
 
 ## Candidata
-- Rama `claude/cierre-14-96936d4`. Código en validación: `46f7bdf581ccfa7e1c16730f6bb929eeffbd6268`, árbol `3f4755113748417b9bf7aeb2357e21b2fd48f308`.
+- Rama `claude/cierre-14-96936d4`. **SHA definitivo: pendiente**; se fija al cerrar [CIERRE-18](CIERRE-18.md). La batería corre sobre `7d0ae91d658da72c79a5040a8645d0c6e8d7c818`; después solo hay correcciones de lo que ella encuentra.
 - Base `master` `74169a16278d45287014cb787bcfa1644cfb5ed1`. La candidata contiene todo `master` y toda la rama protegida `codex/integracion-fase6-9054e52` (`6dd273d1`), que no se ha tocado.
 - Fusión simulada con `git merge-tree` contra ambas: sin conflictos.
 

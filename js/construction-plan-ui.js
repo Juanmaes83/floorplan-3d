@@ -73,7 +73,10 @@
   // §5.3 · «Añadir primera tarea» lleva directamente al formulario de la nueva tarea, con el foco en su título.
   if(addTask&&draft){editing={id:null,milestone:false};draw();const ti=dialog.querySelector('#taskTitle');ti?.scrollIntoView({block:'center'});ti?.focus();}
  }
- async function save({quiet=false,userEvent}={}){
+ // «Cerrar» pressed while a save is still running waits for it: otherwise it warned about unsaved changes that were already saved.
+ let pending=null;
+ const track=run=>(...args)=>{const p=run(...args);pending=p;return p.finally(()=>{if(pending===p)pending=null;});};
+ const save=track(async({quiet=false,userEvent}={})=>{
   if(brokenLinks().length){error='Hay tareas vinculadas a elementos que ya no existen en el proyecto. Quítalos antes de guardar (pestaña Comprobaciones).';tab='checks';draw();return false;}
   if(unknownItems().length){error='Hay tareas con partidas que ya no están en el presupuesto. Quítalas antes de guardar (pestaña Comprobaciones).';tab='checks';draw();return false;}
   try{
@@ -83,8 +86,8 @@
    await app.persistence.requireSaved(userEvent);
    snap=await C.snapshot();nowF=await C.nowFingerprints(snap);draft=S.canonical(stored());dirty=false;error='';if(!quiet)message=`Plan guardado para la revisión ${short(snap.revision)} del proyecto.`;money=budgetNow();draw();return true;
   }catch(e){error=R.human(e);draw();return false;}
- }
- async function markReviewed(by){
+ });
+ const markReviewed=track(async by=>{
   if(!by.trim()){error='Escribe quién declara la revisión.';draw();return;}
   draft={...draft,review:{status:'reviewed',by:by.trim(),at:new Date().toISOString()}};dirty=true;
   if(!await save({quiet:true}))return;
@@ -93,8 +96,8 @@
     scheduleId:s.id,budgetId:b?.id||null,review:{status:'reviewed',by:by.trim(),at:s.review.at},createdAt:new Date().toISOString()});
    C.store().saveBinding(snap.entry.id,snap.subject,binding);await app.persistence.requireSaved();snap=await C.snapshot();nowF=await C.nowFingerprints(snap);review=false;message='Plan marcado como revisado. Es tu declaración: RUBIK no la convierte en una aprobación firmada.';draw();
   }catch(e){error=R.human(e);draw();}
- }
- function close(force=false){if(dirty&&!force){closing=true;draw();return;}dialog.close();}
+ });
+ async function close(force=false){if(pending&&!force)await pending.catch(()=>{});if(dirty&&!force){closing=true;draw();return;}dialog.close();}
 
  /* ---------- drawing ---------- */
  function draw(){
@@ -171,7 +174,7 @@
   const list=snap.record?.plans||[];if(list.length<1&&!stored())return;
   const row=el('div',undefined,body,'cx-row');row.style.alignItems='end';row.style.marginBottom='10px';
   const lab=el('label',undefined,row,'cx-field');el('span','Plan seleccionado',lab);const sel=el('select',undefined,lab);sel.id='planSelect';
-  for(const p of list){const o=el('option',`${p.source} · ${p.tasks.length} tareas${p.id===snap.record.selectedScheduleId?' (en uso)':''}`,sel);o.value=p.id;}
+  for(const p of list){const o=el('option',`${p.source} · ${p.tasks.length} ${p.tasks.length===1?'tarea':'tareas'}${p.id===snap.record.selectedScheduleId?' (en uso)':''}`,sel);o.value=p.id;}
   if(draft&&!list.some(p=>p.id===draft.id)){const o=el('option',`${draft.source} · sin guardar`,sel);o.value=draft.id;}
   sel.value=draft?.id||'';sel.onchange=()=>{if(dirty){error='Guarda o descarta los cambios antes de cambiar de plan.';sel.value=draft.id;draw();return;}const p=list.find(x=>x.id===sel.value);if(p){draft=S.canonical(p);money=budgetNow();message='';draw();}};
   const bx=el('div',undefined,row);bx.style.display='flex';bx.style.gap='6px';bx.style.flexWrap='wrap';

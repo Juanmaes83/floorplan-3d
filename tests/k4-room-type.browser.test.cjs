@@ -76,8 +76,9 @@ test('teclado y móvil 390×844: se llega a todo sin ratón, botones de 44 px y 
   const {context,page,watch}=await K.editor(env,{viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   try{
     await page.evaluate(()=>{select({kind:'room',id:'rom_master'});});
-    await page.waitForSelector('#panel .room-suggest');
+    await page.waitForSelector('#panel .room-suggest',{state:'attached'});
     if(!(await page.evaluate(()=>document.querySelector('aside.right').classList.contains('open'))))await page.locator('#tgPanel').click();
+    await page.waitForSelector('#panel .room-suggest'); // el cajón cerrado no es alcanzable (QA-12): al abrirlo, se ve
     await page.waitForFunction(()=>{const r=document.querySelector('#rSuggest').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth;});
     await page.locator('#panel details.room-swap summary').scrollIntoViewIfNeeded();await page.locator('#panel details.room-swap summary').click();
     const r=await page.evaluate(()=>({overflow:document.documentElement.scrollWidth>innerWidth+1,

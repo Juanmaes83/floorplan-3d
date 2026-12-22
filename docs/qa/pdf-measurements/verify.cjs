@@ -91,6 +91,8 @@ async function main() {
   try {
     ctx = await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,acceptDownloads:true,
       ...(process.env.PDF_MEASURE_RECORD === '1' ? {recordVideo:{dir:output,size:viewport}} : {})});
+    // La ventana impresa llama sola a print(); el PDF lo genera esta prueba y dos impresiones a la vez no caben.
+    await ctx.addInitScript(()=>{window.print=()=>{window.__prints=(window.__prints||0)+1;};});
     page = await ctx.newPage(); watch = K.watch(page,env.base);
     page.setDefaultTimeout(15000);
     await page.goto(env.base); await projectReady(page);
@@ -340,6 +342,7 @@ async function main() {
       await printedTable.waitFor();
       assert.equal(await printedTable.innerText(),budgetTable);
       assert.equal(await win.locator('.pdfm-breakdown [data-pdf-breakdown-item]').count(),2);
+      await win.waitForFunction(()=>window.__prints===1);
       await win.pdf({path:path.join(output,'d4-desglose-impreso.pdf'),preferCSSPageSize:true,printBackground:true});
       await win.close();
     }
