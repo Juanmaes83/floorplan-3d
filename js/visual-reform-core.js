@@ -84,8 +84,10 @@
  function changeRatios(a,b,w,h,mask,tol=28){
   if(!a||!b||a.length!==b.length||a.length!==w*h*4)throw Error('image size');
   const inMask=(x,y)=>mask.some(([mx,my,mw,mh])=>x>=mx*w&&x<(mx+mw)*w&&y>=my*h&&y<(my+mh)*h);
+  // A pixel the zone's edge crosses is partly painted by right: it is not «outside». Only its centre counts it as inside.
+  const touches=(x,y)=>mask.some(([mx,my,mw,mh])=>x+1>mx*w&&x<(mx+mw)*w&&y+1>my*h&&y<(my+mh)*h);
   let inN=0,inC=0,outN=0,outC=0;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>tol;if(inMask(x+.5,y+.5)){inN++;if(d)inC++;}else{outN++;if(d)outC++;}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>tol;if(inMask(x+.5,y+.5)){inN++;if(d)inC++;}else if(!touches(x,y)){outN++;if(d)outC++;}}
   return {inside:inN?inC/inN:0,outside:outN?outC/outN:0};
  }
  // Fidelity review. Human checks are true/false/null (not yet answered).

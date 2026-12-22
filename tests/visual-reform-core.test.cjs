@@ -56,6 +56,8 @@ test('changeRatios: measures change inside and outside the zone',()=>{
  let r=V.changeRatios(a,b,w,h,[[0,0,0.5,0.5]]);assert.equal(r.inside,1);assert.equal(r.outside,0);
  set(15,8,255);set(16,8,255);r=V.changeRatios(a,b,w,h,[[0,0,0.5,0.5]]);assert.equal(r.outside,2/150);
  set(17,8,140);assert.equal(V.changeRatios(a,b,w,h,[[0,0,0.5,0.5]]).outside,2/150,'below tolerance');
+ // A pixel crossed by the zone's edge is not «outside»; the next one still is.
+ {const c=Array.from(a),px=(x,y)=>{for(let k=0;k<3;k++)c[(y*w+x)*4+k]=(c[(y*w+x)*4+k]+128)%256;},edge=[[0,0,0.5,5.4/h]];px(3,5);assert.equal(V.changeRatios(a,c,w,h,edge).outside,0);px(3,6);assert.ok(V.changeRatios(a,c,w,h,edge).outside>0);}
  assert.throws(()=>V.changeRatios(a,b.slice(4),w,h,[[0,0,0.5,0.5]]),/size/);
 });
 
