@@ -2418,7 +2418,7 @@
    "rubik": {
     "estado": "UNVERIFIED",
     "rutas": "api/_share-auth.js, api/share.js, api/view.js, js/asset-loader.mjs, js/own-furniture-core.js",
-    "nota": "No auditado en RUBIK: convertir cada lección en un caso de prueba.",
+    "nota": "No auditado en RUBIK: convertir cada lección en un caso de prueba. Laboratorio PSC-50: los topes horarios del render son por instancia y el bloqueo por códigos falsos es común a todos; la regla de origen está copiada en cuatro funciones y solo photo-reform mira Sec-Fetch-Site; la URL de fuente de la ubicación admite cualquier esquema. El cargador de modelos es más estricto que el del donante.",
     "evidencia": "L1/L2: sin auditoría en RUBIK"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -2432,8 +2432,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "Revisión de seguridad dirigida (GOV-08) con casos: Host falsificado, lectura anónima, GLB con URL externa anidada."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-50, 22/12/2026): revisión dirigida GOV-08 con 28 casos contra el código real (22 contra api/ en Node con peticiones y almacén simulados; 6 contra js/asset-loader.mjs en Chromium): Host y Origin, lectura anónima del visor, límites detrás de proxy, lista blanca de activos, URL anidadas en GLB y URL en los datos del proyecto. 21 protegidos, 6 hallazgos (2 media, 3 baja, 1 informativa), 1 de plataforma; ninguna petición sale del sitio; 19 de 19 mutaciones detectadas.",
+    "siguiente": "Decisiones D-PSC50-1..5 (tope global del render, bloqueo por cliente, regla de origen única, URL de la ubicación en el contrato, cuándo corregir). Corregir exige la orden del propietario."
    },
    "baseline_files": [
     "apps/editor/proxy.test.ts"
