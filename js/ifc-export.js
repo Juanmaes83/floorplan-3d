@@ -53,8 +53,50 @@ window.RubikIfcExport=function(levels){
   const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','SweptSolid',("+solid+"))");
   return add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))');
  }
+ // Closed ribbon in storey coordinates. Shared stations prevent cracks between facets.
+ function ribbon(w,hole){
+  const W=window.FloorPlanWallGeometry,opts=window.FloorPlanCore.WALL_PATH;
+  const path=W.pathProfile(w,opts),axis=W.centreline(w,opts);
+  const sides=[1,-1].map(sign=>W.offsetMiter(axis,sign*(w.thicknessMm/2+(hole?1:0))));
+  const left=hole?hole.offsetMm:0,right=hole?left+hole.widthMm:path.length;
+  const bottom=hole?(hole.sillHeightMm||0):0;
+  const points=[],faces=[];
+  function station(span,d){
+   const f=(d-span.from)/span.length;
+   const top=hole?bottom+hole.heightMm:span.startHeight+(span.endHeight-span.startHeight)*f;
+   const pair=sides.map(side=>{
+    const a=side[span.index],b=side[span.index+1];
+    return [a.x+(b.x-a.x)*f,a.y+(b.y-a.y)*f];
+   });
+   for(const z of [bottom,top])for(const [x,y] of pair)points.push([x,y,z]);
+  }
+  const quad=(a,b,c,d)=>faces.push([a,b,c],[a,c,d]);
+  for(const [index,source] of path.spans.entries()){
+   const span={...source,index};
+   const a=Math.max(left,span.from),b=Math.min(right,span.to);
+   if(b-a<1e-7)continue;
+   if(!points.length){station(span,a);quad(0,1,3,2);}
+   const i=points.length-4;
+   station(span,b);
+   quad(i,i+4,i+5,i+1);
+   quad(i,i+2,i+6,i+4);
+   quad(i+1,i+5,i+7,i+3);
+   const ids=[i+2,i+3,i+7,i+6];
+   for(const tri of W.upperTriangles(ids.map(k=>points[k])))faces.push(tri.map(k=>ids[k]));
+  }
+  if(!points.length)throw Error('Tramo IFC vacío');
+  const j=points.length-4;
+  quad(j,j+2,j+3,j+1);
+  // Reflect drawing Y and reverse the winding in IFC.
+  const list=add('IFCCARTESIANPOINTLIST3D(('+points.map(([x,y,z])=>'('+[x,-y,z].map(mm)+')').join(',')+'))');
+  const indices=faces.map(f=>'('+f.reverse().map(k=>k+1)+')').join(',');
+  const solid=add('IFCTRIANGULATEDFACESET('+list+',$,.T.,('+indices+'),$)');
+  const shape=add("IFCSHAPEREPRESENTATION("+ctx+",'Body','Tessellation',("+solid+"))");
+  return add('IFCPRODUCTDEFINITIONSHAPE($,$,('+shape+'))');
+ }
  function wallBody(w,l){
   const h=w.heightMm,end=w.heightEndMm??h,t=w.thicknessMm;
+  if(w.curve&&h!==end)return ribbon(w);
   if(!w.curve&&h===end)return body(l,t,h);
   let profile,axis=origin,depth=h;
   if(w.curve){
@@ -80,7 +122,7 @@ window.RubikIfcExport=function(levels){
   const items=[];
   for(const w of p.walls){
    if(w.status==='demolished')continue;
-   if(w.curve&&((w.heightEndMm??w.heightMm)!==w.heightMm||p.openings.some(o=>o.wallId===w.id)))throw Error('IFC no admite curvas con pendiente o con huecos. Se canceló la exportación.');
+   if(w.curve&&window.FloorPlanWallGeometry.faceAreas(w,p.openings.filter(o=>o.wallId===w.id),window.FloorPlanCore.WALL_PATH).status!=='ok')throw Error('Geometría curva IFC inválida');
    const a=w.start,b=w.end,dx=b.x-a.x,dy=a.y-b.y,l=Math.hypot(dx,dy);
    const pos=w.curve?placement(base,0,0,0):placement(base,(a.x+b.x)/2,-(a.y+b.y)/2,0,dx/l,dy/l);
    const wall=add('IFCWALL('+root(w.name||'Muro')+',$,'+pos+','+wallBody(w,l)+','+str(w.id)+',.NOTDEFINED.)');
@@ -109,11 +151,19 @@ window.RubikIfcExport=function(levels){
     }
    }
    for(const h of p.openings.filter(h=>h.wallId===w.id)){
-    const hp=placement(pos,h.offsetMm+(h.widthMm-l)/2,0,h.sillHeightMm);
-    const hole=add('IFCOPENINGELEMENT('+root(h.kind)+',$,'+hp+','+body(h.widthMm,w.thicknessMm+2,h.heightMm)+','+str(h.id)+',.OPENING.)');
+    const hp=w.curve?placement(pos,0,0,0):placement(pos,h.offsetMm+(h.widthMm-l)/2,0,h.sillHeightMm);
+    const hole=add('IFCOPENINGELEMENT('+root(h.kind)+',$,'+hp+','+(w.curve?ribbon(w,h):body(h.widthMm,w.thicknessMm+2,h.heightMm))+','+str(h.id)+',.OPENING.)');
     add('IFCRELVOIDSELEMENT('+guid()+',$,$,$,'+wall+','+hole+')');
     if(['window','door'].includes(h.kind)){
-     const fill=add('IFC'+h.kind.toUpperCase()+'('+root(h.kind)+',$,'+placement(hp,0,0,0)+',$,$,'+mm(h.heightMm)+','+mm(h.widthMm)+',$,$,$)');
+     let fillPos;
+     if(w.curve){
+      const path=window.FloorPlanWallGeometry.pathProfile(w,window.FloorPlanCore.WALL_PATH);
+      const mid=h.offsetMm+h.widthMm/2,pt=path.sample(mid).point;
+      const span=path.spans.find(s=>s.length>0&&s.to>=mid);
+      fillPos=placement(pos,pt.x,-pt.y,h.sillHeightMm||0,(span.end.x-span.start.x)/span.length,(span.start.y-span.end.y)/span.length);
+     }
+     else fillPos=placement(hp,0,0,0);
+     const fill=add('IFC'+h.kind.toUpperCase()+'('+root(h.kind)+',$,'+fillPos+',$,$,'+mm(h.heightMm)+','+mm(h.widthMm)+',$,$,$)');
      items.push(fill);add('IFCRELFILLSELEMENT('+guid()+',$,$,$,'+hole+','+fill+')');
     }
    }

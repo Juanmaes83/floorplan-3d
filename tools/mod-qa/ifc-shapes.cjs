@@ -7,4 +7,16 @@ const data=()=>window.RubikIfcExport([{name:'Ground',project:{walls:[a,b],openin
 fs.writeFileSync('output/shapes.ifc',data());
 const line=window.FloorPlanWallGeometry.centreline(b,window.FloorPlanCore.WALL_PATH);
 fs.writeFileSync('output/curve.json',JSON.stringify(line));
-b.heightEndMm=2500;assert.throws(data,/curvas/);
+b.heightEndMm=2400;
+const door={id:'d',wallId:'b',kind:'door',offsetMm:1500,widthMm:1000,sillHeightMm:0,heightMm:2000};
+for(const openings of [[],[door]]){
+ const project={walls:[b],openings};
+ fs.writeFileSync('output/sloped'+openings.length+'.ifc',window.RubikIfcExport([{name:'Ground',project,elevationMm:0,offsetMm:{x:0,y:0}}]));
+}
+
+b.heightEndMm=3000;
+const win={...door,kind:'window',heightMm:1200,sillHeightMm:900};
+const send=()=>window.RubikIfcExport([{name:'Ground',project:{walls:[b],openings:[win]},elevationMm:0,offsetMm:{x:0,y:0}}]);
+fs.writeFileSync('output/window.ifc',send());
+win.heightMm=4500;
+assert.throws(send,/inválida/);
