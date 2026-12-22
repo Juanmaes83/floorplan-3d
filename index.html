@@ -6166,6 +6166,8 @@ function presentationRoute(roomId,reduced=false,view={}){
   });
 }
 function presentationRestore(state){
+  // The phone may have been turned while presenting: the view given back is the person's, not a new entry framing.
+  if(entryFrame)entryFrame.land=compactOrbit();
   setPresentationLens(null);
   endPresentationStory();releaseHeldEntry();storyPlanStart=null;
   restoreTerritorialViewLimits();

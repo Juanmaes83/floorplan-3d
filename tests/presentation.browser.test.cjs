@@ -515,8 +515,8 @@ test('missing 3D runtime returns to the 2D document with an explanation',{timeou
 for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844,height:390},{width:360,height:800}])test(`R2 P03 empty project explains layout in both entry paths ${viewport.width}x${viewport.height}`,{timeout:budget(60000)},async t=>{
  const {page,errors}=await setup(t,viewport),size=`${viewport.width}x${viewport.height}`,consoleErrors=[];
  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text());});
- await page.locator('#welcomeBtn').click();await page.locator('#welcomeBlank').click();await page.locator('#roomDesignCancel').click();
- if(await page.locator('#welcomeDialog').evaluate(d=>d.open))await page.locator('#welcomeReturn').click();
+ // Vacío elegido a propósito («Nuevo proyecto» → «Plano vacío»): cancelar «Crear desde cero» ya no deja uno.
+ await page.evaluate(()=>FloorPlanRoomUI.createBlankProject('Vacía'));await page.waitForSelector('#roomDesignCancel');await page.locator('#roomDesignCancel').click();
  const beforeState=await state(page);assert.equal(await page.evaluate(()=>FloorPlanApp.project.rooms.length),0);
  await page.locator('#actionSearchBtn').click();await page.fill('#editorActionInput','presentar mi vivienda');await page.locator('#editorActionResults [role=option]').first().click();
  assert.equal(await page.locator('#presentationConfig').evaluate(d=>d.open),true);
