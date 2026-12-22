@@ -99,8 +99,9 @@ test('planta vacía · salida segura',async t=>{
  const p=await env.browser.newPage();
  t.after(()=>p.close());
  await p.goto(env.base+'?historia=vivienda');
- await p.click('#welcomeBlank');await p.waitForSelector('#roomDesignName');
- await p.keyboard.press('Escape');
+ // Un proyecto vacío elegido a propósito («Nuevo proyecto» → «Plano vacío»); cancelar «Crear desde cero» ya no lo deja.
+ await p.click('#welcomeExample');await p.evaluate(()=>FloorPlanRoomUI.createBlankProject('Vacía'));await p.waitForSelector('#roomDesignName');
+ await p.keyboard.press('Escape');assert.equal(await p.evaluate(()=>FloorPlanApp.project.rooms.length),0);
  await p.evaluate(()=>FloorPlanPresentation.open());
  await p.getByText(/Primero crea una estancia con muros/).waitFor();
  assert.equal(await p.evaluate(()=>FloorPlanPresentation.active),false);

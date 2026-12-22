@@ -16,7 +16,8 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:844
  const {page,errors,press}=await setup(t,viewport);await press('#welcomeExample');await page.waitForTimeout(400);
  const before=await page.evaluate(()=>JSON.stringify(FloorPlanApp.project));
  const expected=Prov.lines(Prov.summarize(JSON.parse(before)));
- await press('#guidePresent');await page.locator('#presentationConfig[open]').waitFor();
+ // La guía vive plegada tras «Tareas del proyecto»: se abre como lo hace la persona y se pulsa el mismo botón.
+ await page.evaluate(()=>window.FloorPlanPerla?.setGuide?.(true,{focus:false}));await press('#guidePresent');await page.locator('#presentationConfig[open]').waitFor();
  const box=page.locator('#presentationProvenance');assert.equal(await box.evaluate(d=>d.open),false,'collapsed: one line');
  assert.match(await box.locator('summary').textContent(),/^Del plano a la vivienda · /);
  await press('#presentationProvenance summary');

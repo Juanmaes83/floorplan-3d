@@ -98,6 +98,8 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
 @media (max-width:1100px){
  .app aside:is(.lib,.right){transition:transform .3s cubic-bezier(.3,.7,.3,1),box-shadow .3s,visibility .3s}
  .app aside:is(.lib,.right):not(.open){visibility:hidden}
+ /* Al abrirse es visible desde el primer instante: quien lo abre pone el foco dentro sin esperar. */
+ .app aside:is(.lib,.right).open{transition:transform .3s cubic-bezier(.3,.7,.3,1),box-shadow .3s,visibility 0s}
 }
 /* Los controles de la maqueta 3D tampoco se pintan sobre un panel abierto en tableta ni en horizontal. */
 @media (min-width:761px) and (max-width:1100px),(max-width:1100px) and (max-height:500px){

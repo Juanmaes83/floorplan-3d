@@ -268,6 +268,8 @@
   performance.measure('rubik-editor-init',{start:started,end:performance.now()});
   editor.inert=false;
   document.documentElement.dataset.editorReady='true';
+  // While loading, the welcome is hidden and cannot take the focus: give it back its title, unless someone moved on.
+  if(document.activeElement===document.body)document.querySelector('#welcomeDialog[open] #welcomeDialogTitle')?.focus({preventScroll:true});
  }
  start().catch(e=>{
   document.documentElement.dataset.editorReady='failed';
