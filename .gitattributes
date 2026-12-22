@@ -27,3 +27,6 @@ tests/fixtures/intake/*.pdf binary
 tests/fixtures/intake/*.dxf -text whitespace=-blank-at-eol
 # Preserve the authentic dossier bytes referenced by its integrity manifest.
 tests/fixtures/ux07-dossier-1.0.0/dossier.html text eol=lf
+
+# Preserve the byte-hashed MIT notice from ArchLang.
+docs/licenses/archlang-MIT.txt text eol=lf whitespace=-blank-at-eof
