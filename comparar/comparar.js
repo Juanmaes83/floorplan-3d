@@ -73,6 +73,8 @@ async function start(){
   const storage=readOnly(await confirmedDocs());
   if(storage.getItem(L.KEY)===null)return fatal('No hay proyectos guardados en este navegador. El comparador solo lee la biblioteca del editor de este mismo navegador.');
   let lib;try{lib=L.load(storage);}catch(e){return fatal('La biblioteca de este navegador no se puede leer ('+e.message+'). No se ha modificado nada.');}
+  // La biblioteca aparta los proyectos dañados y abre los demás: si es uno de los pedidos, se dice que está dañado, no que falta.
+  if(lib.unreadable().some(e=>[p.anchor,p.before,p.after].includes(e?.id)))return fatal('Una de las distribuciones está dañada y no se puede leer. No se ha modificado nada.');
   let group;try{group=lib.group(p.anchor);}catch{return fatal('Alguna de las distribuciones ya no está en la biblioteca de este navegador.');}
   if(!group.some(g=>g.id===p.anchor))return fatal('Alguna de las distribuciones ya no está en la biblioteca de este navegador.');
   const b=readBudgets(storage);let prepared,budgetError=b.error;

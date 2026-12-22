@@ -19,6 +19,7 @@ test(`UX-03 · paredes de la estancia = quantity-core = Cantidades del proyecto 
  await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
  await page.goto(url);await require('./editor-fixture.cjs')(page);
  const before=await page.evaluate(()=>JSON.stringify(FloorPlanApp.project));
+ if(mobile)await page.evaluate(()=>drawer('panel',true)); // un cajón cerrado no es visible ni legible
  const rows=await page.evaluate(async()=>{
   const fmt=v=>v===null||v===undefined?'—':FloorPlanQuantitySchedule.round(v).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
   const schedule=new Map(FloorPlanQuantitySchedule.build(FloorPlanApp.project).rooms.map(r=>[r.id,r])),out=[];

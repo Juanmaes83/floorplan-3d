@@ -2511,6 +2511,14 @@ function reviewRemoval(id,w){
   dialog.onclose=()=>{el?.classList.remove('removal-preview');dialog.remove()};
   document.body.append(dialog);dialog.showModal();
 }
+// A dialog opened on pointerdown receives the click of that same tap: on a phone the finger was already over «Marcar
+// retirada» and confirmed it unread. The review opens when the tap ends; a drag or a new touch discards it.
+let endTap=null;
+function afterTap(fn){
+  endTap?.abort();const {signal}=endTap=new AbortController(),stop=endTap;
+  addEventListener('click',()=>{stop.abort();fn();},{capture:true,signal});
+  addEventListener('pointerdown',()=>stop.abort(),{capture:true,signal});
+}
 function toggleWall(id,reviewed=false){
   const w = geometry.walls.find(w => w.id === id); if (!w) return;
   // Historical rule: a load-bearing label from the template or an older project (no recorded origin) keeps the wall
@@ -2518,7 +2526,7 @@ function toggleWall(id,reviewed=false){
   if (w[4]==='b' && !w.declared) return toast(tr('承重墙（黑色）不可拆除', 'Load-bearing walls (black) cannot be removed'));
   if (w[4]==='e') return toast(tr('外墙属于建筑外围护结构，不建议拆除', 'Exterior walls are part of the building envelope and should not be removed'));
   const on = state.demolished.includes(id);
-  if(!on&&!reviewed)return reviewRemoval(id,w);
+  if(!on&&!reviewed)return afterTap(()=>reviewRemoval(id,w));
   mutate(() => state.demolished = on ? state.demolished.filter(x => x!==id) : [...state.demolished, id]);
   toast((on ? tr('已恢复墙体', 'Wall restored') : tr(`已标记拆除 ${Math.max(w[2]-w[0], w[3]-w[1])} mm 墙体`, `Marked ${Math.max(w[2]-w[0], w[3]-w[1])} mm of wall for removal`)) + (!on && w[4]==='b' ? ' · Estaba declarado como muro portante (dato orientativo): revísalo con un técnico.' : ''), !on && w[4]==='b' ? 6000 : 1800);
 }
