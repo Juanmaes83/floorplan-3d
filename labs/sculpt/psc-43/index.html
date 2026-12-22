@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Señalar y preguntar (laboratorio PSC-43)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:default}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}
+.stage{position:relative}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;touch-action:none;user-select:none}
+svg.plan.pointing{cursor:crosshair}
+.bubble,.pincard{position:absolute;z-index:5;width:min(320px,calc(100% - 16px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.16);padding:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:999px;background:#eaf1f8;font-size:13.5px;font-weight:600}
+.chip button{min-width:32px;min-height:32px;border:none;background:none;cursor:pointer;font-size:16px;border-radius:50%}
+.sugs{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.sugs .btn{text-align:left;font-weight:500;padding:8px 10px}
+textarea{width:100%;min-height:64px;border-radius:10px;border:1px solid var(--line);padding:8px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.state{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:#eef2f6}
+.state.proposed{background:#fdf6e7;color:var(--warn)}.state.applied,.state.answered{background:#eef8f1;color:var(--ok)}.state.error,.state.stale{background:#fbe9e6;color:var(--bad)}
+.diff{margin:6px 0;padding-left:18px;font-size:13.5px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f7f5f0;border-radius:8px;padding:8px;max-height:320px;overflow:auto;margin:0}
+.reason{color:var(--bad);font-size:13px;margin:6px 0 0}
+ul.obs{margin:0;padding-left:18px}
+@media(max-width:700px){.bubble,.pincard{position:fixed;left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:60vh;overflow:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Señalar y preguntar · laboratorio PSC-43</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto. Asistente simulado, sin modelo ni coste</span>
+</header>
+<section class="bar" aria-label="Modo">
+  <button class="btn" id="mode" aria-pressed="false" aria-keyshortcuts="c">Señalar (C)</button>
+  <span class="note" id="hint" style="margin:0">Activa «Señalar»: pulsa un elemento para preguntar, o arrastra para preguntar por una zona. Esc sale.</span>
+</section>
+<main class="layout">
+  <section class="card">
+    <h2>Plano</h2>
+    <div class="stage" id="stage">
+      <svg class="plan" id="plan" role="img" aria-label="Plano de la vivienda; en modo Señalar, pulsa un elemento para preguntar"></svg>
+    </div>
+    <p class="note">Las chinchetas siguen a su elemento. El asistente no cambia nada: propone, y solo «Aplicar» cambia el proyecto.</p>
+  </section>
+  <section class="card">
+    <h2>Contexto enviado al asistente</h2>
+    <pre id="ctx">Aún no has preguntado nada.</pre>
+    <p class="note">Mandan los identificadores; las medidas van en mm. No se envía ninguna imagen.</p>
+    <h2 style="margin-top:14px">Observaciones guardadas</h2>
+    <ul class="obs" id="obs"><li class="note">Ninguna todavía.</li></ul>
+  </section>
+</main>
+<!-- Dependency order taken from the real require graph of assistant-proposals-core.js and review-notes-core.js. -->
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/tracing-core.js"></script>
+<script src="../../../js/layout-review.js"></script>
+<script src="../../../js/furniture-placement.js"></script>
+<script src="../../../js/assistant-contracts.js"></script>
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/budget-core.js"></script>
+<script src="../../../js/assistant-domain-tools-core.js"></script>
+<script src="../../../js/proposal-core.js"></script>
+<script src="../../../js/assistant-proposals-core.js"></script>
+<script src="../../../js/review-notes-core.js"></script>
+<script src="src/point-ask-core.js"></script>
+<script src="src/lab-host.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Core = window.FloorPlanCore, PA = window.RubikPointAskLab, Host = window.RubikPointAskLabHost, Notes = window.FloorPlanReviewNotes;
+  const $ = id => document.getElementById(id), svg = $('plan'), stage = $('stage');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const state = {project: window.RubikPsc43Fixtures.amueblada, pointing: false, hover: null, ask: null, pins: [], openPin: null, drag: null, seq: 0, notes: Notes.create(window.RubikPsc43Fixtures.amueblada, 'rv1-lab')};
+  const host = PA.createHost();
+  host.register(Host.createLabHandler({getProject: () => state.project, delay: 120, emit: s => {
+    state.pins = state.pins.map(p => PA.reducePin(p, {type: 'status', status: s}));
+    const pin = state.pins.find(p => p.askId === s.askId);
+    if (pin && ['proposed', 'answered', 'needs-input', 'error'].includes(pin.state)) state.openPin = pin.askId;
+    render();
+  }}));
+  let g = Core.geometry(state.project);
+
+  const toPlan = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM().inverse(); const r = pt.matrixTransform(m); return {x: r.x, y: r.y}; };
+  const toStage = p => { const m = svg.getScreenCTM(), s = stage.getBoundingClientRect(); return {x: m.a * p.x + m.e - s.left, y: m.d * p.y + m.f - s.top}; };
+  const poly = list => list.map(q => (Array.isArray(q) ? q : [q.x, q.y]).join(',')).join(' ');
+  function shapeOf(t) {
+    if (!t) return null;
+    if (t.type === 'object') { const o = state.project.objects.find(x => x.id === t.id); if (!o) return null; const a = o.rotationDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = o.size.widthMm / 2, d = o.size.depthMm / 2; return [[-w, -d], [w, -d], [w, d], [-w, d]].map(([x, y]) => [o.position.x + x * c - y * s, o.position.y + x * s + y * c]); }
+    if (t.type === 'opening') { const r = [...g.windows.map(x => [x.openingId, x]), ...g.doors.map(d => [d.id, d.rect]), ...g.slides.map(s => [s.id, s.rect]), ...g.voids.map(x => [x.openingId, x])].find(([id]) => id === t.id); return r && r[1].poly; }
+    if (t.type === 'wall') { const w = g.walls.find(x => x.id === t.id); return w && w.poly; }
+    const r = g.rooms.find(x => x.id === t.id); return r && r.poly;
+  }
+
+  function drawPlan() {
+    // Frame the building with room for a pin above the top wall, not the core's wide drawing margin.
+    const ws = g.walls.flatMap(w => w.poly), x0 = Math.min(...ws.map(q => q[0])) - 450, y0 = Math.min(...ws.map(q => q[1])) - 750;
+    const b = {x: x0, y: y0, w: Math.max(...ws.map(q => q[0])) + 450 - x0, h: Math.max(...ws.map(q => q[1])) + 450 - y0};
+    const pxPerMm = (svg.clientWidth || 800) / b.w, minFs = 11 / pxPerMm;   // 11 px is the smallest label we draw
+    const parts = [`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="#fff"/>`];
+    for (const r of g.rooms) parts.push(`<polygon points="${poly(r.poly)}" fill="#f3efe6"/>`);
+    for (const w of g.walls) if (w.status !== 'demolished') parts.push(`<polygon points="${poly(w.poly)}" fill="${w.status === 'new' ? '#7d8a99' : '#2a2e35'}"/>`);
+    for (const r of g.windows) parts.push(`<polygon points="${poly(r.poly)}" fill="#d6e6f5" stroke="#2f5d8a" stroke-width="18"/>`);
+    for (const r of g.voids) parts.push(`<polygon points="${poly(r.poly)}" fill="#fff" stroke="#5c6470" stroke-width="14" stroke-dasharray="60 40"/>`);
+    for (const s of g.slides) parts.push(`<polygon points="${poly(s.rect.poly)}" fill="#fff" stroke="#2a2e35" stroke-width="18"/>`);
+    for (const d of g.doors) { const h = d.h, leaf = [h[0] + d.o[0] * d.len, h[1] + d.o[1] * d.len]; parts.push(`<polygon points="${poly(d.rect.poly)}" fill="#fff"/><line x1="${h[0]}" y1="${h[1]}" x2="${leaf[0]}" y2="${leaf[1]}" stroke="#2a2e35" stroke-width="22"/>`); }
+    for (const o of state.project.objects) { const pl = shapeOf({type: 'object', id: o.id}); const label = PA.describe(state.project, {type: 'object', id: o.id}).name.split(' · ')[0], span = Math.min(o.size.widthMm, o.size.depthMm) < 1000 && o.rotationDeg % 180 ? o.size.depthMm : Math.max(o.size.widthMm, o.size.depthMm), fs = Math.max(minFs * 0.8, Math.min(170, (span - 120) / (label.length * 0.58)));
+      // In the lower half of the piece, so a pin on its centre does not cover it; left out when it would not fit legibly.
+      // One line if it fits, else two balanced lines, else nothing (the bubble names the piece anyway).
+      const words = label.split(' '), cut = words.map((_, i) => i).slice(1).sort((i, j) => Math.abs(words.slice(0, i).join(' ').length - label.length / 2) - Math.abs(words.slice(0, j).join(' ').length - label.length / 2))[0];
+      const lines = fs * label.length * 0.58 <= span - 60 ? [label] : cut && Math.max(words.slice(0, cut).join(' ').length, words.slice(cut).join(' ').length) * fs * 0.58 <= span - 60 && 2.05 * fs <= Math.min(o.size.widthMm, o.size.depthMm) / 2 - 20 ? [words.slice(0, cut).join(' '), words.slice(cut).join(' ')] : [];
+      const ly = o.position.y + Math.min(o.size.widthMm, o.size.depthMm) / 4 + fs * 0.35 - (lines.length - 1) * fs * 0.525;
+      parts.push(`<polygon points="${poly(pl)}" fill="#fff" stroke="#7a6a52" stroke-width="16"/>` + (lines.length ? `<text x="${o.position.x}" y="${ly}" font-size="${Math.round(fs)}" text-anchor="middle" fill="#5c4a32">${lines.map((l, i) => `<tspan x="${o.position.x}" dy="${i ? fs * 1.05 : 0}">${esc(l)}</tspan>`).join('')}</text>` : '')); }
+    // Room names at the room's top-left corner, clear of furniture placed in the middle.
+    for (const r of state.project.rooms) { const xs = r.polygon.map(q => q.x), ys = r.polygon.map(q => q.y); parts.push(`<text x="${Math.min(...xs) + 220}" y="${Math.min(...ys) + 180 + Math.max(230, minFs)}" font-size="${Math.round(Math.max(230, minFs))}" font-weight="600" fill="#4f5866">${esc(PA.describe(state.project, {type: 'room', id: r.id}).name)}</text>`); }
+    const hl = state.pointing && (state.ask ? state.ask.targets[0] : state.hover);
+    const hp = shapeOf(hl); if (hp) parts.push(`<polygon points="${poly(hp)}" fill="rgba(47,93,138,.12)" stroke="#2f5d8a" stroke-width="40" stroke-dasharray="${state.ask ? '' : '90 50'}"/>`);
+    if (state.drag && state.drag.region) { const d = state.drag; parts.push(`<rect x="${Math.min(d.a.x, d.b.x)}" y="${Math.min(d.a.y, d.b.y)}" width="${Math.abs(d.b.x - d.a.x)}" height="${Math.abs(d.b.y - d.a.y)}" fill="rgba(47,93,138,.08)" stroke="#2f5d8a" stroke-width="24" stroke-dasharray="80 50"/><text x="${Math.max(d.a.x, d.b.x)}" y="${Math.min(d.a.y, d.b.y) - 60}" font-size="160" text-anchor="end" fill="#2f5d8a">${(Math.abs(d.b.x - d.a.x) / 1000).toFixed(2).replace('.', ',')} × ${(Math.abs(d.b.y - d.a.y) / 1000).toFixed(2).replace('.', ',')} m</text>`); }
+    for (const p of state.pins) {
+      const at = p.anchor ? PA.pinPosition(state.project, p.anchor) : p.at; if (!at) continue;
+      const col = {proposed: '#8a5a00', applied: '#1d6b3c', answered: '#1d6b3c', error: '#a8261b', stale: '#a8261b', discarded: '#8a8f98'}[p.state] || '#2f5d8a';
+      parts.push(`<g data-pin="${esc(p.askId)}" data-at="${Math.round(at.x)},${Math.round(at.y)}" style="cursor:pointer" role="button" aria-label="Chincheta: ${esc(PA.PIN_LABEL[p.state])}"><path d="M${at.x} ${at.y} L${at.x - 120} ${at.y - 330} A200 200 0 1 1 ${at.x + 120} ${at.y - 330} Z" fill="${col}" stroke="#fff" stroke-width="40" stroke-linejoin="round"/><circle cx="${at.x}" cy="${at.y - 480}" r="70" fill="#fff"/></g>`);
+    }
+    svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
+    svg.innerHTML = parts.join('');
+    svg.classList.toggle('pointing', state.pointing);
+  }
+
+  // Beside what was pointed at, never on top of it: right of its box, else left, else below, else above.
+  function place(el, planPoint, planBox) {
+    if (window.matchMedia('(max-width:700px)').matches) return;   // docked at the bottom on small screens
+    const pts = (planBox && planBox.length ? planBox : [planPoint]).map(q => toStage(Array.isArray(q) ? {x: q[0], y: q[1]} : q));
+    const b = {l: Math.min(...pts.map(p => p.x)), r: Math.max(...pts.map(p => p.x)), t: Math.min(...pts.map(p => p.y)), btm: Math.max(...pts.map(p => p.y))};
+    const w = el.offsetWidth, h = el.offsetHeight, W = stage.clientWidth, H = stage.clientHeight, gap = 16, midY = (b.t + b.btm) / 2;
+    const clampY = y => Math.max(8, Math.min(H - h - 8, y)), clampX = x => Math.max(8, Math.min(W - w - 8, x));
+    let x, y;
+    if (b.r + gap + w <= W - 8) x = b.r + gap, y = clampY(midY - h / 2);
+    else if (b.l - gap - w >= 8) x = b.l - gap - w, y = clampY(midY - h / 2);
+    else if (b.btm + gap + h <= H - 8) x = clampX((b.l + b.r) / 2 - w / 2), y = b.btm + gap;
+    else x = clampX((b.l + b.r) / 2 - w / 2), y = clampY(b.t - gap - h);
+    el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px';
+  }
+  const boxOf = a => { if (a.gesture !== 'region') return shapeOf(a.targets[0]); const r = a.region.rectMm; return [[r.x, r.y], [r.x + r.width, r.y + r.height]]; };
+
+  function drawBubble() {
+    stage.querySelectorAll('.bubble').forEach(n => n.remove());
+    const a = state.ask; if (!a) return;
+    const el = document.createElement('div'); el.className = 'bubble'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Preguntar sobre lo señalado');
+    const chips = a.gesture === 'region' ? `<span class="chip">Zona de ${a.region.ids.length + a.region.more} elementos</span>` : a.targets.map(t => `<span class="chip">${esc(t.name)}<button data-act="remove" aria-label="Quitar ${esc(t.name)}">×</button></span>`).join('');
+    const sugs = a.gesture === 'region' ? [{id: 'region', text: '¿Qué hay en esta zona?'}] : PA.suggestionsFor(state.project, a.targets[0]);
+    el.innerHTML = `<div class="chips">${chips}</div>${a.gesture !== 'region' && a.deeperAvailable ? '<button class="btn" data-act="deeper" style="min-height:36px;padding:4px 10px;font-size:13px">Lo de debajo</button>' : ''}
+      <div class="sugs">${sugs.map(s => `<button class="btn" data-sug="${s.id}">${esc(s.text)}</button>`).join('')}</div>
+      <label class="note" for="askText">O escribe tu pregunta</label><textarea id="askText" placeholder="Pregunta sobre lo señalado"></textarea>
+      <div class="row"><button class="btn primary" data-act="send">Enviar</button><button class="btn" data-act="note">Guardar como observación</button><button class="btn" data-act="close">Cerrar</button></div>
+      ${a.reason ? `<p class="reason" role="alert">${esc(a.reason)}</p>` : ''}`;
+    stage.appendChild(el); place(el, a.point, boxOf(a));
+    (el.querySelector('[data-sug]') || el.querySelector('textarea')).focus({preventScroll: true});
+  }
+
+  function drawPinCard() {
+    stage.querySelectorAll('.pincard').forEach(n => n.remove());
+    const p = state.pins.find(x => x.askId === state.openPin); if (!p) return;
+    const at = (p.anchor && PA.pinPosition(state.project, p.anchor)) || p.at;
+    const el = document.createElement('div'); el.className = 'pincard'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Estado de la pregunta');
+    const body = [
+      `<span class="state ${p.state}">${esc(PA.PIN_LABEL[p.state])}</span>`,
+      `<p style="margin:6px 0"><strong>${esc(p.text)}</strong></p>`,
+      p.sentence && ['working', 'queued'].includes(p.state) ? `<p class="note">${esc(p.sentence)}…</p>` : '',
+      p.question ? `<p>${esc(p.question)}</p>` : '', p.answer ? `<p>${esc(p.answer)}</p>` : '',
+      p.proposal && p.state === 'proposed' ? `<ul class="diff">${p.proposal.diff.map(d => `<li>${esc(d.label)}</li>`).join('')}</ul><div class="row"><button class="btn primary" data-act="apply">Aplicar</button><button class="btn" data-act="discard">Descartar</button></div>` : '',
+      p.state === 'applied' ? `<ul class="diff">${(p.diff || []).map(d => `<li>${esc(d.label)}</li>`).join('')}</ul>` : '',
+      p.error ? `<p class="reason">${esc(p.error)}</p>` : '',
+      !at ? '<p class="reason">El elemento señalado ya no está en el proyecto.</p>' : '',
+      '<div class="row"><button class="btn" data-act="closecard">Cerrar</button></div>'
+    ].join('');
+    el.innerHTML = body; stage.appendChild(el); if (at) { const t = p.targetIds && p.targetIds[0] && ['object', 'opening', 'wall', 'room'].map(type => ({type, id: p.targetIds[0]})).find(x => shapeOf(x)); place(el, at, t ? shapeOf(t) : [[at.x - 200, at.y - 200], [at.x + 200, at.y + 200]]); }
+  }
+
+  function drawSide() {
+    const n = state.notes.notes;
+    $('obs').innerHTML = n.length ? n.map(x => `<li><strong>${esc(x.anchor.label || 'Proyecto')}</strong>: ${esc(x.text)}</li>`).join('') : '<li class="note">Ninguna todavía.</li>';
+  }
+  function render() { drawPlan(); drawBubble(); drawPinCard(); drawSide(); $('mode').setAttribute('aria-pressed', String(state.pointing)); }
+
+  function openAsk(point, gesture, rect) {
+    const askId = 'ask_lab' + Date.now().toString(36) + (++state.seq), capturedAt = new Date().toISOString();
+    let ctx, deeperAvailable = false, target = null;
+    if (gesture === 'region') ctx = PA.buildContext(state.project, g, {askId, capturedAt, gesture, rect, point});
+    else {
+      target = PA.pick(state.project, g, point); if (!target) return;
+      deeperAvailable = PA.candidatesAt(state.project, g, point).length > 1;
+      ctx = PA.buildContext(state.project, g, {askId, capturedAt, gesture, point, targets: [target]});
+    }
+    state.ask = Object.assign({}, ctx, {point, target, deeperAvailable});
+    state.openPin = null; render();
+  }
+
+  async function send(text, suggestion) {
+    const a = state.ask; if (!a) return;
+    const words = (text || '').trim(); if (!words) { a.reason = 'Escribe una pregunta o elige una sugerencia.'; return render(); }
+    const {point, target, deeperAvailable, reason, ...ctx} = a;
+    if (suggestion) ctx.suggestion = suggestion;
+    const r = await host.submit({askId: ctx.askId, text: words, context: ctx});
+    if (!r.ok) { a.reason = r.message; return render(); }   // the bubble keeps the words with the reason
+    $('ctx').textContent = JSON.stringify(ctx, null, 1);
+    state.pins.push(Object.assign(PA.createPin({askId: ctx.askId, text: words, anchor: target ? PA.pinAnchor(state.project, target, point) : null, targetIds: (ctx.targets || []).map(t => t.id)}), target ? {} : {at: point}));
+    state.ask = null; state.openPin = ctx.askId; render();
+  }
+
+  stage.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const a = state.ask, pin = state.pins.find(x => x.askId === state.openPin);
+    if (b.dataset.sug) { const s = (a.gesture === 'region' ? [{id: 'region', text: '¿Qué hay en esta zona?'}] : PA.suggestionsFor(state.project, a.targets[0])).find(x => x.id === b.dataset.sug); return send(s.text, s.id === 'region' ? undefined : s.id); }
+    const act = b.dataset.act;
+    if (act === 'send') return send(stage.querySelector('#askText').value);
+    if (act === 'close' || act === 'remove') { state.ask = null; return render(); }
+    if (act === 'deeper') { const t = PA.pick(state.project, g, a.point, {deeper: true}); state.ask = Object.assign({}, PA.buildContext(state.project, g, {askId: a.askId, capturedAt: a.capturedAt, point: a.point, targets: [t]}), {point: a.point, target: t, deeperAvailable: false}); return render(); }
+    if (act === 'note') { const words = stage.querySelector('#askText').value.trim() || '(sin texto)'; const {point, target, deeperAvailable, reason, ...ctx} = a; state.notes = Notes.add(state.notes, PA.toReviewNote(ctx, words)); state.ask = null; return render(); }
+    if (act === 'closecard') { state.openPin = null; return render(); }
+    if (act === 'apply' && pin) { const r = Host.confirm(state.project, pin.proposal); state.pins = state.pins.map(p => p === pin ? PA.reducePin(p, {type: 'confirm', result: r}) : p); if (r.ok) { state.project = r.project; g = Core.geometry(state.project); } return render(); }
+    if (act === 'discard' && pin) { state.pins = state.pins.map(p => p === pin ? PA.reducePin(p, {type: 'discard'}) : p); return render(); }
+  });
+
+  // Pointer: a press under 6 px opens the bubble on what is under it; a drag beyond is a region.
+  svg.addEventListener('pointerdown', e => {
+    const pinEl = e.target.closest('[data-pin]');
+    if (pinEl) { state.openPin = pinEl.dataset.pin; state.ask = null; return render(); }
+    if (!state.pointing) return;
+    svg.setPointerCapture(e.pointerId);
+    state.drag = {x: e.clientX, y: e.clientY, a: toPlan(e), b: toPlan(e), region: false};
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!state.pointing) return;
+    if (state.drag) { const d = state.drag; d.b = toPlan(e); d.region = d.region || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6; return drawPlan(); }
+    if (state.ask) return;
+    const t = PA.pick(state.project, g, toPlan(e)); if ((t && t.id) !== (state.hover && state.hover.id)) { state.hover = t; drawPlan(); }
+  });
+  svg.addEventListener('pointerup', e => {
+    const d = state.drag; state.drag = null; if (!d) return;
+    if (d.region) openAsk({x: (d.a.x + d.b.x) / 2, y: Math.min(d.a.y, d.b.y)}, 'region', {x0: d.a.x, y0: d.a.y, x1: d.b.x, y1: d.b.y});
+    else openAsk(d.a, 'click');
+  });
+  const setMode = on => { state.pointing = on; state.hover = null; if (!on) state.ask = null; render(); };
+  $('mode').addEventListener('click', () => setMode(!state.pointing));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { if (state.openPin) state.openPin = null; else if (state.ask) state.ask = null; else if (state.pointing) state.pointing = false; return render(); }
+    if ((e.key === 'c' || e.key === 'C') && !/TEXTAREA|INPUT/.test(e.target.tagName)) setMode(!state.pointing);
+  });
+  window.addEventListener('resize', () => render());   // label sizes depend on the drawn width
+  window.__psc43 = {state, host};   // test hook for the lab only
+  render();
+})();
+</script>
+</body>
+</html>

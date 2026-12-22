@@ -2112,7 +2112,7 @@
    "rubik": {
     "estado": "MISSING",
     "rutas": "js/assistant-ui.js, js/review-anchors.js, js/review-notes-core.js",
-    "nota": "Asistente y chinchetas existen por separado; falta el contrato que los une.",
+    "nota": "Asistente y chinchetas existen por separado; falta el contrato que los une. Laboratorio PSC-43: cada objetivo señalado lleva el ancla de las observaciones del cliente; el asistente solo propone y una escritura directa deja la chincheta en error.",
     "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -2126,8 +2126,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "SCULPT: contrato PointContext RUBIK (ids, nivel, punto, gesto) hacia AG-1, sin escritura."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-43, 22/12/2026): núcleo (20 pruebas), circuito completo con propuesta real de assistant-proposals-core y recorrido en navegador. Asistente simulado, sin modelo ni coste. NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC43-1..4 (asistente real o solo local, imagen sí/no, quién señala, cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [],
    "riesgos": "—",
