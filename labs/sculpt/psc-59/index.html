@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Cotas motrices (laboratorio PSC-59)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--ghost:#c25e00;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn[aria-pressed=true],.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover{border-color:var(--accent)}.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg .btn{border:none;border-radius:0}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.layout{display:grid;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;user-select:none}
+.dim{cursor:pointer}.dim:focus{outline:none}.dim:focus-visible .chip,.dim:hover .chip,.dim.on .chip{fill:#2f5d8a}.dim:focus-visible text,.dim:hover text,.dim.on text{fill:#fff}
+label.f{display:block;font-weight:600;margin:10px 0 4px}
+input.val{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);padding:8px 12px;font-size:20px;font-variant-numeric:tabular-nums}
+.choices{display:flex;flex-direction:column;gap:6px}
+.choice{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer;background:#fff}
+.choice input{margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.reason{color:var(--bad);background:#fbe9e6;border-radius:10px;padding:8px 10px;margin:10px 0 0}
+ul.changes{margin:8px 0 0;padding-left:18px}ul.changes li{margin:2px 0}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;background:#fdf6e7;color:var(--warn)}
+.badge.ok{background:#eef8f1;color:var(--ok)}
+ol.hist{margin:0;padding-left:20px}ol.hist li{margin:3px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed var(--ghost);vertical-align:middle;margin-right:4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Cotas motrices · laboratorio PSC-59</h1>
+  <span class="banner">Laboratorio aislado: no está conectado al producto</span>
+</header>
+<section class="bar" aria-label="Capas y deshacer">
+  <div class="seg" role="group" aria-label="Qué cotas ver">
+    <button class="btn" data-layer="room-clear" aria-pressed="true">Estancias</button>
+    <button class="btn" data-layer="opening" aria-pressed="false">Huecos</button>
+    <button class="btn" data-layer="wall-length" aria-pressed="false">Muros</button>
+  </div>
+  <button class="btn" id="undo" aria-keyshortcuts="Control+Z" disabled>Deshacer</button>
+  <button class="btn" id="redo" aria-keyshortcuts="Control+Shift+Z" disabled>Rehacer</button>
+  <span class="note" style="margin:0">Pulsa una cota y escribe la medida que quieres: la geometría se mueve para que sea verdad. Cotas en mm.</span>
+</section>
+<main class="layout">
+  <section class="card">
+    <h2>Plano</h2>
+    <svg class="plan" id="plan" role="group" aria-label="Plano con cotas editables"></svg>
+    <div class="legend"><span><i></i>Así quedaría (previsualización)</span><span>Las cotas azules se pueden editar</span></div>
+  </section>
+  <section class="card" id="editor" hidden aria-live="polite">
+    <h2 id="edTitle">Cota</h2>
+    <div id="edBody"></div>
+  </section>
+  <section class="card">
+    <h2>Historial</h2>
+    <ol class="hist" id="hist"><li class="note" style="list-style:none;margin-left:-20px">Sin cambios todavía.</li></ol>
+    <p class="note">Cada cambio se valida con el validador estricto de RUBIK y se comprueba que la cota, medida de nuevo, da exactamente lo escrito.</p>
+  </section>
+</main>
+<!-- Dependency order taken from the real require graph of dimension-drive-core.js. -->
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/tracing-core.js"></script>
+<script src="src/dimension-drive-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(function () {
+  'use strict';
+  const Core = window.FloorPlanCore, DD = window.RubikDimensionDriveLab;
+  const $ = id => document.getElementById(id), svg = $('plan');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const mm = v => Math.round(v).toLocaleString('es-ES');
+  const state = {project: window.RubikPsc59Fixtures.vivienda, layer: 'room-clear', selected: null, preview: null, past: [], future: [], log: []};
+  const poly = list => list.map(q => (Array.isArray(q) ? q : [q.x, q.y]).join(',')).join(' ');
+  // Single funnel for visible names: a stored name in Chinese is never shown (owner rule); the lab falls back to «Estancia N».
+  const CJK = /[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+  const displayName = (r, i) => !r || !r.name || CJK.test(r.name) ? `Estancia ${i + 1}` : r.name;
+  const dimsOf = p => DD.dimensions(p, {displayName});
+
+  function frame(g) {
+    const ws = g.walls.flatMap(w => w.poly), x0 = Math.min(...ws.map(q => q[0])) - 700, y0 = Math.min(...ws.map(q => q[1])) - 700;
+    return {x: x0, y: y0, w: Math.max(...ws.map(q => q[0])) + 700 - x0, h: Math.max(...ws.map(q => q[1])) + 700 - y0};
+  }
+  // ghost: only what changes against `base` (walls and room outlines), so the preview shows the edit, not the building.
+  function drawProject(p, g, ghost, base) {
+    const parts = [], moved = (list, id, field) => { const a = list(p).find(x => x.id === id), b = list(base).find(x => x.id === id); return !b || JSON.stringify(a[field]) !== JSON.stringify(b[field]); };
+    if (!ghost) for (const r of g.rooms) parts.push(`<polygon points="${poly(r.poly)}" fill="#f3efe6"/>`);
+    for (const w of g.walls) if (w.status !== 'demolished' && (!ghost || moved(q => q.walls, w.id, 'start') || moved(q => q.walls, w.id, 'end'))) parts.push(ghost ? `<polygon points="${poly(w.poly)}" fill="rgba(194,94,0,.18)" stroke="#c25e00" stroke-width="26" stroke-dasharray="90 60"/>` : `<polygon points="${poly(w.poly)}" fill="${w.status === 'new' ? '#7d8a99' : '#2a2e35'}"/>`);
+    if (ghost) { for (const r of g.rooms) if (moved(q => q.rooms, r.id, 'polygon')) parts.push(`<polygon points="${poly(r.poly)}" fill="none" stroke="#c25e00" stroke-width="16" stroke-dasharray="40 40"/>`); }
+    else {
+      for (const r of g.windows) parts.push(`<polygon points="${poly(r.poly)}" fill="#d6e6f5" stroke="#2f5d8a" stroke-width="18"/>`);
+      for (const r of g.voids) parts.push(`<polygon points="${poly(r.poly)}" fill="#fff" stroke="#5c6470" stroke-width="14" stroke-dasharray="60 40"/>`);
+      for (const s of g.slides) parts.push(`<polygon points="${poly(s.rect.poly)}" fill="#fff" stroke="#2a2e35" stroke-width="18"/>`);
+      for (const d of g.doors) parts.push(`<polygon points="${poly(d.rect.poly)}" fill="#fff"/><line x1="${d.h[0]}" y1="${d.h[1]}" x2="${d.h[0] + d.o[0] * d.len}" y2="${d.h[1] + d.o[1] * d.len}" stroke="#2a2e35" stroke-width="22"/>`);
+      for (const o of p.objects) { const a = o.rotationDeg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), w = o.size.widthMm / 2, dd = o.size.depthMm / 2;
+        parts.push(`<polygon points="${poly([[-w, -dd], [w, -dd], [w, dd], [-w, dd]].map(([x, y]) => [o.position.x + x * c - y * s, o.position.y + x * s + y * c]))}" fill="#fff" stroke="#9a8a72" stroke-width="14"/>`); }
+      p.rooms.forEach((r, i) => { const xs = r.polygon.map(q => q.x), ys = r.polygon.map(q => q.y), A = Math.abs(r.polygon.reduce((s, a, i) => { const b = r.polygon[(i + 1) % r.polygon.length]; return s + a.x * b.y - b.x * a.y; }, 0) / 2) / 1e6;
+        parts.push(`<text x="${Math.min(...xs) + 200}" y="${Math.min(...ys) + 420}" font-size="${state.fs.room}" font-weight="600" fill="#4f5866">${esc(displayName(r, i))}<tspan x="${Math.min(...xs) + 200}" dy="${state.fs.room * 1.15}" font-weight="400" font-size="${state.fs.room * 0.85}">${A.toFixed(2).replace('.', ',')} m²</tspan></text>`); });
+    }
+    return parts.join('');
+  }
+  // A dimension: extension line with ticks and a value chip; for room widths both lines are kept clear of the centre.
+  function dimSvg(d, active) {
+    let a = d.a, b = d.b;
+    if (d.kind === 'room-clear') { const k = Math.abs(d.u.x) > Math.abs(d.u.y) ? 0.22 : -0.22; a = {x: a.x + d.u.x * d.spanMm * k, y: a.y + d.u.y * d.spanMm * k}; b = {x: b.x + d.u.x * d.spanMm * k, y: b.y + d.u.y * d.spanMm * k}; }
+    const m = {x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}, v = mm(d.valueMm), fs = state.fs.dim, w = fs * 0.62 * v.length + fs * 0.9, h = fs * 1.5;
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, nx = -dy / L * 90, ny = dx / L * 90;
+    return `<g class="dim${active ? ' on' : ''}" data-dim="${esc(d.id)}" role="button" tabindex="0" aria-label="${esc(d.label)}: ${v} mm. Pulsa para cambiar">
+      <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#2f5d8a" stroke-width="14"/>
+      <line x1="${a.x - nx}" y1="${a.y - ny}" x2="${a.x + nx}" y2="${a.y + ny}" stroke="#2f5d8a" stroke-width="14"/><line x1="${b.x - nx}" y1="${b.y - ny}" x2="${b.x + nx}" y2="${b.y + ny}" stroke="#2f5d8a" stroke-width="14"/>
+      <rect class="chip" x="${m.x - w / 2}" y="${m.y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="#eaf1f8" stroke="#2f5d8a" stroke-width="12"/>
+      <text x="${m.x}" y="${m.y + fs * 0.36}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="#1f4060">${v}</text></g>`;
+  }
+  const inLayer = d => state.layer === 'opening' ? d.kind === 'opening-width' || (d.kind === 'opening-gap' && state.selected && state.selected.openingId === d.openingId) : d.kind === state.layer;
+
+  function drawPlan() {
+    const p = state.project, g = Core.geometry(p), b = frame(g), px = (svg.clientWidth || 800) / b.w;
+    state.fs = {room: Math.max(220, 12 / px), dim: Math.max(170, 12 / px)};
+    const dims = dimsOf(p), parts = [drawProject(p, g, false)];
+    if (state.preview && state.preview.ok && !state.preview.unchanged) parts.push(drawProject(state.preview.project, Core.geometry(state.preview.project), true, p));
+    for (const d of dims) if (inLayer(d) || (state.selected && d.id === state.selected.id)) parts.push(dimSvg(d, state.selected && d.id === state.selected.id));
+    svg.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
+    svg.innerHTML = parts.join('');
+  }
+
+  function drawEditor() {
+    const ed = $('editor'), d = state.selected;
+    if (!d) { ed.hidden = true; return; }
+    ed.hidden = false; $('edTitle').textContent = d.label;
+    const p = state.project, pv = state.preview, opts = state.opts;
+    let html = `<p class="note" style="margin-top:0">Ahora mide <strong>${mm(d.valueMm)} mm</strong>. Escribe la medida que debe tener: 4800, 480 cm, 4,8 m o +20 cm.</p>
+      <label class="f" for="val">Nueva medida</label><input class="val" id="val" inputmode="decimal" autocomplete="off" value="${esc(state.input)}" aria-describedby="edHelp">`;
+    if (d.kind === 'room-clear') {
+      html += `<label class="f">Qué lado se mueve</label><div class="choices" role="radiogroup">` + d.walls.map(id => {
+        const w = p.walls.find(x => x.id === id);
+        return `<label class="choice"><input type="radio" name="moving" value="${id}" ${opts.moving === id ? 'checked' : ''}><span>${esc(DD.wallLabel(p, w, displayName))}${w.status === 'existing' && ['exterior', 'load-bearing'].includes(w.structure) ? ' <span class="badge">existente estructural</span>' : ''}</span></label>`; }).join('') + '</div>';
+    }
+    if (d.kind === 'opening-width') html += `<label class="f" for="anchor">Qué se mantiene</label><select id="anchor" class="val" style="font-size:16px"><option value="center" ${opts.anchor === 'center' ? 'selected' : ''}>El centro del hueco</option><option value="start" ${opts.anchor === 'start' ? 'selected' : ''}>El borde de inicio</option><option value="end" ${opts.anchor === 'end' ? 'selected' : ''}>El borde final</option></select>`;
+    if (d.kind === 'opening-width' || d.kind === 'opening-gap') { const o = p.openings.find(x => x.id === d.openingId);
+      html += `<div class="row">${dimsOf(p).filter(x => x.openingId === o.id).map(x => `<button class="btn" data-go="${esc(x.id)}" ${x.id === d.id ? 'aria-pressed="true"' : ''}>${esc(x.label.split(': ')[1])}: ${mm(x.valueMm)}</button>`).join('')}</div>`; }
+    const mw = d.kind === 'room-clear' ? p.walls.find(x => x.id === opts.moving) : d.kind === 'wall-length' ? p.walls.find(x => x.id === d.wallId) : null;
+    if (mw && mw.status === 'existing' && ['exterior', 'load-bearing'].includes(mw.structure)) html += `<label class="choice" style="margin-top:10px"><input type="checkbox" id="structural" ${opts.allowStructural ? 'checked' : ''}><span>Confirmo mover un muro existente exterior o de carga. Es una decisión de proyecto que debe revisar la dirección técnica.</span></label>`;
+    if (pv && !pv.ok) html += `<p class="reason" role="alert">${esc(pv.reason)}</p>`;
+    if (pv && pv.ok && !pv.unchanged) html += `<p style="margin:12px 0 0"><span class="badge">Previsualización</span> ${mm(pv.beforeMm)} → <strong>${mm(pv.afterMm)} mm</strong></p><ul class="changes">${pv.changes.map(c => `<li>${esc(c.label)}</li>`).join('')}</ul>`;
+    if (pv && pv.ok && pv.unchanged) html += `<p class="note">${esc(pv.notes[0])}</p>`;
+    html += `<p class="note" id="edHelp">Intro previsualiza: el plano muestra en naranja cómo quedaría. Nada cambia hasta «Aplicar».</p><div class="row"><button class="btn" data-act="preview">Previsualizar</button><button class="btn primary" data-act="apply" ${pv && pv.ok && !pv.unchanged ? '' : 'disabled'}>Aplicar</button><button class="btn" data-act="cancel">Cancelar</button></div>`;
+    $('edBody').innerHTML = html;
+  }
+  function drawSide() {
+    $('undo').disabled = !state.past.length; $('redo').disabled = !state.future.length;
+    $('hist').innerHTML = state.log.length ? state.log.map(x => `<li>${esc(x)}</li>`).join('') : '<li class="note" style="list-style:none;margin-left:-20px">Sin cambios todavía.</li>';
+  }
+  function render() { drawPlan(); drawEditor(); drawSide(); }
+
+  function select(id, focusInput) {
+    const d = dimsOf(state.project).find(x => x.id === id); if (!d) return;
+    state.selected = d; state.preview = null; state.input = String(d.valueMm);
+    state.opts = {moving: d.kind === 'room-clear' ? (d.walls.find(w => { const x = state.project.walls.find(q => q.id === w); return !(x.status === 'existing' && ['exterior', 'load-bearing'].includes(x.structure)); }) || d.walls[1]) : undefined, anchor: 'center', allowStructural: false};
+    render();
+    if (focusInput) { const v = $('val'); v.focus({preventScroll: true}); v.select(); }
+  }
+  function preview() {
+    const d = state.selected; if (!d) return;
+    state.input = $('val').value; const s = $('structural'); if (s) state.opts.allowStructural = s.checked;
+    state.preview = DD.drive(state.project, d.id, state.input, Object.assign({displayName}, state.opts));
+    render(); const v = $('val'); v.focus({preventScroll: true});
+  }
+  function apply() {
+    const pv = state.preview; if (!pv || !pv.ok || pv.unchanged) return;
+    state.past.push(state.project); state.future = [];
+    state.log.unshift(`${state.selected.label}: ${mm(pv.beforeMm)} → ${mm(pv.afterMm)} mm`);
+    state.project = pv.project; state.selected = null; state.preview = null; render();
+  }
+  function step(from, to) { if (!state[from].length) return; state[to].push(state.project); state.project = state[from].pop(); state.selected = null; state.preview = null; state.log.unshift(from === 'past' ? 'Deshecho el último cambio' : 'Rehecho el cambio'); render(); }
+
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-dim]'); if (g) select(g.dataset.dim, true); });
+  svg.addEventListener('keydown', e => { const g = e.target.closest('[data-dim]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(g.dataset.dim, true); } });
+  $('edBody').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.go) return select(b.dataset.go, true);
+    if (b.dataset.act === 'preview') return preview();
+    if (b.dataset.act === 'apply') return apply();
+    if (b.dataset.act === 'cancel') { state.selected = null; state.preview = null; render(); }
+  });
+  $('edBody').addEventListener('change', e => {
+    if (e.target.name === 'moving') state.opts.moving = e.target.value;
+    if (e.target.id === 'anchor') state.opts.anchor = e.target.value;
+    if (e.target.id === 'structural') state.opts.allowStructural = e.target.checked;
+    if (state.preview) preview();
+  });
+  $('edBody').addEventListener('keydown', e => { if (e.target.id === 'val' && e.key === 'Enter') { e.preventDefault(); preview(); } });
+  document.querySelectorAll('[data-layer]').forEach(b => b.addEventListener('click', () => {
+    state.layer = b.dataset.layer; document.querySelectorAll('[data-layer]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); render();
+  }));
+  $('undo').addEventListener('click', () => step('past', 'future'));
+  $('redo').addEventListener('click', () => step('future', 'past'));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.selected) { state.selected = null; state.preview = null; render(); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); step(e.shiftKey ? 'future' : 'past', e.shiftKey ? 'past' : 'future'); }
+  });
+  window.addEventListener('resize', () => drawPlan());
+  window.__psc59 = state;   // test hook for the lab only
+  render();
+})();
+</script>
+</body>
+</html>

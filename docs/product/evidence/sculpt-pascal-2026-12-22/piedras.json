@@ -2805,7 +2805,7 @@
    "rubik": {
     "estado": "MISSING",
     "rutas": "js/live-dimensions-core.js (UX-08, no escribe), js/room-layout.js (solo rectángulos)",
-    "nota": "RUBIK muestra cotas pero no las usa para editar salvo estancias rectangulares.",
+    "nota": "RUBIK muestra cotas pero no las usa para editar salvo estancias rectangulares. Laboratorio PSC-59: generaliza room-layout.resize a tabiques compartidos y uniones en T; el producto hoy rechaza el muro compartido.",
     "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -2819,8 +2819,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "SCULPT en laboratorio: cota motriz para longitud de muro y posición de hueco, con W1–W4 y deshacer."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-59, 22/12/2026): núcleo (15 pruebas; mismo resultado que room-layout.resize en el caso rectangular y deshacer idéntico), recorrido en navegador. NO conectado al producto.",
+    "siguiente": "Decisiones D-PSC59-1..4 (muros estructurales, lado por defecto, mínimos, cuándo conectar). Corregir el dato de prueba de PSC-36 (tabique que corta la corredera). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/editor/src/lib/floorplan/dimension-drive.test.ts"
