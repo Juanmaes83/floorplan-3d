@@ -25,7 +25,7 @@ test('PNG 2D y lámina de un edificio con escalera: ninguna mancha negra',async 
 test('la escalera es un sistema propio en Blueprint y Despiece: ninguna malla queda sin clasificar',()=>{
  const M=require('../bpdp/runtime/model.js'),mesh=(role,id)=>({entity:{role,id},bounds:{min:[0,0,0],max:[1,1,1]},material:{}});
  const m=M.build({scenario:'project',project:{id:'p',walls:[],openings:[],rooms:[],objects:[]},meshes:[mesh('stair','str_1'),mesh('stair','str_1')]});
- assert.equal(m.unclassifiedMeshes,0);assert.deepEqual(m.systems.map(s=>[s.id,s.label,s.meshes]),[['stairs','Escaleras',2]]);});
+ assert.equal(m.unclassifiedMeshes,0);assert.deepEqual(m.systems.map(s=>[s.id,s.label,s.count,s.auxiliary,s.meshes]),[['stairs','Escaleras',1,0,2]]);});
 
 test('proyecto vacío: DXF y BC3 avisan en claro y la lámina no inventa cotas',async t=>{const {page,w}=await open(t);await empty(page);let downloads=0;page.on('download',()=>downloads++);
  await page.evaluate(()=>document.querySelector('#exportDxf').click());await page.waitForFunction(()=>/No se pudo exportar la planta/.test(document.querySelector('#toast').textContent));

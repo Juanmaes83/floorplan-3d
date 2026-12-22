@@ -59,7 +59,7 @@
       if (!sys || !SYS[sys]) { unclassified.push(i); return; }
       const key = `${sys}:${id || 'aux-' + role}`;
       let c = comps.get(key);
-      if (!c) { const canon = id ? byId.get(id) : null;
+      if (!c) { const canon = id ? byId.get(id) || (role === 'stair' ? { id, _kind: 'stairs' } : null) : null; // la escalera es del edificio, no de la planta
         c = { key, entityId: id, system: sys, roles: new Set(), meshIdx: [], bounds: empty(), level: meta ? meta.level : (m.level || null),
           canonical: !!canon || !!meta, synthetic, auxiliary: !(canon || meta), meta: meta || null, entity: canon || null };
         comps.set(key, c); }
