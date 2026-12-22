@@ -175,3 +175,4 @@ Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de l
 - 22/12/2026 · [CIERRE-12](CIERRE-12.md). Avances en curvas, IFC y pruebas de materiales. Aceptación física pendiente.
 - 22/12/2026 · [CIERRE-14](CIERRE-14.md). Actions sigue en 422, bloqueo externo. [CIERRE-15](CIERRE-15.md). 256 puntas contrastadas, sin mejoras de producto que recuperar, 133/133.
 - 22/12/2026 · [CIERRE-16](CIERRE-16.md). IFC reversible sin diferencias en la vivienda completa, estancias exportadas y pérdidas explicadas.
+- 22/12/2026 · [CIERRE-17](CIERRE-17.md). Lámina comparativa preparada. Pendiente de decisión del propietario; catálogo intacto.
