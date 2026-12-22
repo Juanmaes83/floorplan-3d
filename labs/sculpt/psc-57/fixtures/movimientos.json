@@ -1,0 +1,84 @@
+[
+  {
+    "id": "bano-600",
+    "title": "Baño 600 mm a la derecha",
+    "roomId": "rom_bano",
+    "dx": 600,
+    "dy": 0,
+    "ok": true
+  },
+  {
+    "id": "pasillo-100",
+    "title": "Pasillo 100 mm hacia abajo",
+    "roomId": "rom_pasillo",
+    "dx": 0,
+    "dy": 100,
+    "ok": true
+  },
+  {
+    "id": "bano-1200",
+    "title": "Baño 1200 mm a la derecha: su puerta se quedaría atrás",
+    "roomId": "rom_bano",
+    "dx": 1200,
+    "dy": 0,
+    "code": "opening_changes_room"
+  },
+  {
+    "id": "bano-1200-puerta",
+    "title": "Baño 1200 mm a la derecha llevando su puerta",
+    "roomId": "rom_bano",
+    "dx": 1200,
+    "dy": 0,
+    "carryOpenings": true,
+    "ok": true
+  },
+  {
+    "id": "bano-1800-puerta",
+    "title": "Baño 1800 mm a la derecha llevando sus huecos: la ventana está en la fachada",
+    "roomId": "rom_bano",
+    "dx": 1800,
+    "dy": 0,
+    "carryOpenings": true,
+    "code": "facade_opening"
+  },
+  {
+    "id": "pasillo-300",
+    "title": "Pasillo 300 mm hacia abajo: el tabique acabaría en medio de la puerta de entrada",
+    "roomId": "rom_pasillo",
+    "dx": 0,
+    "dy": 300,
+    "code": "wall_meets_opening"
+  },
+  {
+    "id": "bano-arriba",
+    "title": "Baño 300 mm hacia arriba: habría que mover la fachada",
+    "roomId": "rom_bano",
+    "dx": 0,
+    "dy": -300,
+    "code": "structural"
+  },
+  {
+    "id": "dorm1-derecha",
+    "title": "Dormitorio principal 300 mm a la derecha: su otro lado es fachada",
+    "roomId": "rom_dorm1",
+    "dx": 300,
+    "dy": 0,
+    "code": "structural"
+  },
+  {
+    "id": "bano-izquierda",
+    "title": "Baño 400 mm a la izquierda: el armario, que acompaña a su tabique, chocaría con la cama",
+    "roomId": "rom_bano",
+    "dx": -400,
+    "dy": 0,
+    "code": "new_conflict"
+  },
+  {
+    "id": "bano-lejos",
+    "title": "Baño 3700 mm a la izquierda: el Dormitorio principal desaparecería",
+    "roomId": "rom_bano",
+    "dx": -3700,
+    "dy": 0,
+    "code": "room-too-small"
+  }
+]

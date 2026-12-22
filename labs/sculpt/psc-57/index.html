@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Mover estancias (laboratorio PSC-57)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover:not(:disabled){border-color:var(--accent)}
+.layout{display:grid;gap:14px;padding:14px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:14px 0 6px}.hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.plan:focus{outline:none}svg.plan:focus-visible{box-shadow:0 0 0 3px var(--accent)}svg .room{cursor:grab}svg .room.sel{cursor:move}
+.status{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;margin:8px 0}
+.status .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--accent)}
+.status[data-state=ok] .ic{background:var(--ok)}.status[data-state=refused] .ic{background:var(--bad)}.status[data-state=refused]{border-color:#f0c9c3;background:#fff6f4}
+.status p{margin:0;overflow-wrap:anywhere}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:start}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+label.check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}label.check input{width:22px;height:22px}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0;overflow-wrap:anywhere}
+ul.reach{list-style:none;margin:0;padding:0}ul.reach li{padding:5px 0;border-top:1px solid #eee7db;overflow-wrap:anywhere}ul.reach b{display:inline-block;min-width:118px}
+ul.cases{list-style:none;margin:0;padding:0;display:grid;gap:6px}ul.cases button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}.chip.ok{background:#e8f4ec;color:var(--ok)}.chip.bad{background:#fbe9e6;color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<header class="top"><h1>RUBIK · Mover estancias con sus muros</h1><span class="banner">Laboratorio aislado · no conectado al producto</span></header>
+<main class="layout">
+  <section class="card">
+    <h2>Plano</h2>
+    <svg class="plan" id="plan" tabindex="0" viewBox="-400 -400 12800 9800" role="img" aria-label="Plano del piso de prueba"></svg>
+    <div class="legend"><span><i style="background:#dbe8f5"></i>Estancia elegida</span><span><i style="background:#d8eedd"></i>Así quedaría</span><span><i style="background:#f7d9d4"></i>No se puede</span></div>
+    <p class="hint">Elige una estancia y arrástrala en horizontal o en vertical (pasos de 100 mm), o usa las flechas. Sus tabiques la acompañan y las estancias vecinas crecen o encogen. Nada cambia hasta que pulsas «Aplicar».</p>
+  </section>
+  <section class="card" id="side">
+    <h2 id="title">Elige una estancia</h2>
+    <div class="row">
+      <div class="pad" role="group" aria-label="Mover 100 mm">
+        <button class="btn up" data-move="0,-100" aria-label="Arriba 100 mm">↑</button><button class="btn left" data-move="-100,0" aria-label="Izquierda 100 mm">←</button>
+        <button class="btn down" data-move="0,100" aria-label="Abajo 100 mm">↓</button><button class="btn right" data-move="100,0" aria-label="Derecha 100 mm">→</button>
+      </div>
+      <label class="check"><input type="checkbox" id="carry"> Llevar sus puertas</label>
+    </div>
+    <div class="status" id="status" data-state="idle"><span class="ic">i</span><p id="message">Toca una estancia del plano.</p></div>
+    <div id="changes"></div>
+    <div class="row"><button class="btn primary" id="apply" disabled>Aplicar</button><button class="btn" id="discard" disabled>Descartar</button><button class="btn" id="undo" disabled>Deshacer</button></div>
+    <h3>Hasta dónde llega</h3><ul class="reach" id="reach"><li>Elige una estancia.</li></ul>
+    <h3>Casos</h3><ul class="cases" id="cases"></ul>
+  </section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/tracing-core.js"></script>
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/budget-core.js"></script>
+<script src="../../../js/layout-review.js"></script>
+<script src="../../../js/assistant-contracts.js"></script>
+<script src="../../../js/assistant-domain-tools-core.js"></script>
+<script src="../../../js/proposal-core.js"></script>
+<script src="../../../js/opening-edit.js"></script>
+<script src="../../../js/wall-move-core.js"></script>
+<script src="../psc-41/src/guarded-write-core.js"></script>
+<script src="src/room-move-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(() => {
+  'use strict';
+  const L = window.RubikRoomMoveLab, G = window.RubikGuardedWriteLab, FX = window.RubikPsc57Fixtures, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('plan'), $ = id => document.getElementById(id);
+  const S = {project: JSON.parse(JSON.stringify(FX.piso)), room: null, d: {dx: 0, dy: 0}, cand: null, history: []};
+  const m = v => (v / 1000).toFixed(2).replace('.', ',') + ' m', m2 = v => v.toFixed(2).replace('.', ',') + ' m²';
+  const el = (tag, attrs = {}, parent = svg, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+  const pts = poly => poly.map(q => q.x + ',' + q.y).join(' ');
+  const center = poly => ({x: poly.reduce((s, q) => s + q.x, 0) / poly.length, y: poly.reduce((s, q) => s + q.y, 0) / poly.length});
+  const area = poly => Math.abs(poly.reduce((s, p, i) => s + p.x * poly[(i + 1) % poly.length].y - poly[(i + 1) % poly.length].x * p.y, 0)) / 2e6;
+  const at = (w, t) => { const L0 = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y); return {x: w.start.x + (w.end.x - w.start.x) * t / L0, y: w.start.y + (w.end.y - w.start.y) * t / L0}; };
+  function draw() {
+    svg.replaceChildren();
+    const showing = S.cand?.ok ? S.cand.next : S.project, refused = S.cand && !S.cand.ok;
+    const changed = new Set((S.cand?.ok ? S.cand.report.rooms : []).map(r => r.id));
+    for (const r of showing.rooms) {
+      const fill = r.id === S.room ? (S.cand?.ok ? '#d8eedd' : '#dbe8f5') : changed.has(r.id) ? '#eef6ef' : '#f6f3ec';
+      const g = el('polygon', {points: pts(r.polygon), fill, stroke: '#cfc6b6', 'stroke-width': 12, class: 'room' + (r.id === S.room ? ' sel' : ''), 'data-room': r.id});
+      g.addEventListener('pointerdown', e => startDrag(e, r.id));
+    }
+    if (refused) { const r0 = S.project.rooms.find(r => r.id === S.room); el('polygon', {points: pts(r0.polygon.map(q => ({x: q.x + S.d.dx, y: q.y + S.d.dy}))), fill: '#f7d9d4', 'fill-opacity': .75, stroke: '#a8261b', 'stroke-width': 30, 'stroke-dasharray': '120 80', 'pointer-events': 'none', 'data-ghost': 'refused'}); }
+    const moved = new Set(S.cand?.ok ? S.cand.report.walls : []);
+    for (const w of showing.walls.filter(w => w.status !== 'demolished')) el('line', {x1: w.start.x, y1: w.start.y, x2: w.end.x, y2: w.end.y, stroke: moved.has(w.id) ? '#2f5d8a' : w.structure === 'exterior' ? '#2b2f36' : '#5a616c', 'stroke-width': w.thicknessMm, 'stroke-linecap': 'square', 'pointer-events': 'none', 'data-wall': w.id});
+    for (const o of showing.openings) { const w = showing.walls.find(x => x.id === o.wallId); if (!w) continue; const a = at(w, o.offsetMm), b = at(w, o.offsetMm + o.widthMm);
+      el('line', {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: o.kind === 'window' ? '#9cc3e6' : '#ffffff', 'stroke-width': w.thicknessMm + 4, 'pointer-events': 'none', 'data-opening': o.id});
+      if (o.kind === 'door') el('line', {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#8a5a00', 'stroke-width': 26, 'stroke-dasharray': '60 40', 'pointer-events': 'none'}); }
+    for (const o of showing.objects) { const g = el('g', {transform: `translate(${o.position.x} ${o.position.y}) rotate(${o.rotationDeg || 0})`, 'pointer-events': 'none', 'data-object': o.id});
+      el('rect', {x: -o.size.widthMm / 2, y: -o.size.depthMm / 2, width: o.size.widthMm, height: o.size.depthMm, rx: 40, fill: '#ffffff', stroke: '#8f96a1', 'stroke-width': 18}, g); }
+    // Rótulos legibles también en móvil: al menos 12 px el nombre y 11 px la medida; si el nombre no cabe, en dos líneas.
+    const k = (svg.clientWidth || 800) / 12800, big = Math.max(380, 12.5 / k), small = Math.max(300, 11.5 / k);
+    for (const r of showing.rooms) { const c = center(r.polygon), info = S.cand?.ok && S.cand.report.rooms.find(x => x.id === r.id);
+      const xs = r.polygon.map(q => q.x), wide = Math.max(...xs) - Math.min(...xs), words = r.name.split(' ');
+      const lines = words.length > 1 && r.name.length * 0.56 * big > wide - 150 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [r.name];
+      const hl = r.id === S.room || changed.has(r.id), top = c.y - (lines.length - 1) * big * 0.55 - (info ? small * 0.7 : small * 0.35);
+      const label = el('text', {x: c.x, y: top, 'text-anchor': 'middle', 'font-size': big, 'font-weight': hl ? 700 : 600, fill: '#20242b', stroke: '#fff', 'stroke-width': big * 0.24, 'paint-order': 'stroke', 'pointer-events': 'none', 'data-label': r.id});
+      lines.forEach((ln, i) => el('tspan', {x: c.x, dy: i ? big * 1.05 : 0}, label, ln));
+      const sub = info && info.moved ? (S.cand.report.dx ? (S.cand.report.dx > 0 ? '→ ' : '← ') + m(Math.abs(S.cand.report.dx)) : (S.cand.report.dy > 0 ? '↓ ' : '↑ ') + m(Math.abs(S.cand.report.dy))) : info ? (S.cand.report.dx ? `${m(info.widthBeforeMm)} → ${m(info.widthAfterMm)}` : `${m(info.depthBeforeMm)} → ${m(info.depthAfterMm)}`) : m2(area(r.polygon));
+      el('text', {x: c.x, y: top + (lines.length - 1) * big * 1.05 + small * 1.25, 'text-anchor': 'middle', 'font-size': small, fill: info ? '#1d6b3c' : '#5c6470', 'font-weight': info ? 700 : 400, stroke: '#fff', 'stroke-width': small * 0.24, 'paint-order': 'stroke', 'pointer-events': 'none', 'data-dim': info ? r.id : ''}, svg, sub); }
+  }
+  const nameOf = id => S.project.rooms.find(r => r.id === id)?.name;
+  function status(state, text, code) { const s = $('status'); s.dataset.state = state; s.dataset.code = code || ''; s.querySelector('.ic').textContent = state === 'ok' ? '✓' : state === 'refused' ? '!' : 'i'; $('message').textContent = text; }
+  function evaluate() {
+    const {dx, dy} = S.d;
+    if (!S.room || (!dx && !dy)) { S.cand = null; $('changes').replaceChildren(); status('idle', S.room ? `${nameOf(S.room)}: arrástrala o usa las flechas.` : 'Toca una estancia del plano.'); }
+    else {
+      S.cand = L.plan(S.project, S.room, {dx, dy, carryOpenings: $('carry').checked});
+      const dist = Math.abs(dx || dy), dir = dx ? (dx > 0 ? 'a la derecha' : 'a la izquierda') : (dy > 0 ? 'hacia abajo' : 'hacia arriba');
+      if (S.cand.ok) {
+        status('ok', `${nameOf(S.room)} ${dist} mm ${dir}: se puede. Revisa los cambios y pulsa «Aplicar».`, 'ok');
+        const ul = document.createElement('ul'); ul.className = 'plain';
+        for (const r of S.cand.report.rooms) { const li = document.createElement('li'); li.dataset.room = r.id;
+          li.textContent = r.id === S.room ? `${r.name}: se mueve entera, ${m2(r.areaAfterM2)}.` : `${r.name}: ${dx ? 'ancho' : 'fondo'} ${m(dx ? r.widthBeforeMm : r.depthBeforeMm)} → ${m(dx ? r.widthAfterMm : r.depthAfterMm)}, ${m2(r.areaBeforeM2)} → ${m2(r.areaAfterM2)}.`; ul.append(li); }
+        const own = S.cand.report.objects.filter(o => o.own).map(o => o.name), other = S.cand.report.objects.filter(o => !o.own).map(o => o.name);
+        if (own.length) { const li = document.createElement('li'); li.textContent = `Van con la estancia: ${own.join(', ')}.`; ul.append(li); }
+        if (other.length) { const li = document.createElement('li'); li.textContent = `Acompañan a su tabique: ${other.join(', ')}.`; ul.append(li); }
+        for (const c of S.cand.report.carried) { const li = document.createElement('li'); li.textContent = `Su puerta se desliza ${Math.abs(c.alongMm)} mm con ella.`; ul.append(li); }
+        $('changes').replaceChildren(ul);
+      } else { status('refused', S.cand.message, S.cand.code); $('changes').replaceChildren(); }
+    }
+    $('apply').disabled = !S.cand?.ok; $('discard').disabled = !S.cand; $('undo').disabled = !S.history.length;
+    draw();
+  }
+  function select(id) {
+    S.room = id; S.d = {dx: 0, dy: 0}; $('title').textContent = id ? nameOf(id) : 'Elige una estancia';
+    const ul = $('reach'); ul.replaceChildren();
+    if (id) for (const [ax, s, label] of [['x', 1, 'A la derecha'], ['x', -1, 'A la izquierda'], ['y', -1, 'Hacia arriba'], ['y', 1, 'Hacia abajo']]) {
+      const r = L.reach(S.project, id, ax, s, {carryOpenings: $('carry').checked}), li = document.createElement('li'); li.dataset.dir = ax + (s > 0 ? '+' : '-');
+      const b = document.createElement('b'); b.textContent = label + ': '; li.append(b, document.createTextNode(r.mm ? `hasta ${m(r.mm)}` : 'no se mueve'));
+      if (r.stoppedBy) { const sm = document.createElement('div'); sm.className = 'hint'; sm.textContent = (r.mm ? 'Después: ' : '') + r.stoppedBy.message; li.append(sm); }
+      ul.append(li); }
+    evaluate();
+  }
+  // Arrastre: delta desde el punto de agarre, en pasos de 100 mm y en un solo eje (el dominante).
+  let drag = null;
+  const toPlan = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  function startDrag(e, id) { svg.focus({preventScroll: true}); if (S.room !== id) select(id); drag = {start: toPlan(e), base: {...S.d}, id: e.pointerId}; svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+  svg.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const q = toPlan(e), ddx = q.x - drag.start.x, ddy = q.y - drag.start.y;
+    const snap = v => Math.round(v / 100) * 100, d = Math.abs(ddx) >= Math.abs(ddy) ? {dx: snap(drag.base.dx + ddx), dy: 0} : {dx: 0, dy: snap(drag.base.dy + ddy)};
+    if (d.dx !== S.d.dx || d.dy !== S.d.dy) { S.d = d; evaluate(); } });
+  const endDrag = e => { if (drag && e.pointerId === drag.id) { drag = null; if (S.cand && !S.cand.ok) { /* se queda el aviso; nada cambia */ } } };
+  svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+  for (const b of document.querySelectorAll('[data-move]')) b.addEventListener('click', () => { if (!S.room) return; const [x, y] = b.dataset.move.split(',').map(Number); S.d = S.d.dx && y ? {dx: 0, dy: y} : S.d.dy && x ? {dx: x, dy: 0} : {dx: S.d.dx + x, dy: S.d.dy + y}; evaluate(); });
+  document.addEventListener('keydown', e => { if (!S.room || e.target.closest('input[type=text], textarea')) return; const k = {ArrowLeft: [-100, 0], ArrowRight: [100, 0], ArrowUp: [0, -100], ArrowDown: [0, 100]}[e.key];
+    if (k) { e.preventDefault(); document.querySelector(`[data-move="${k.join(',')}"]`).click(); } else if (e.key === 'Enter' && S.cand?.ok) { e.preventDefault(); $('apply').click(); } else if (e.key === 'Escape') $('discard').click(); });
+  $('carry').addEventListener('change', () => select(S.room));
+  $('discard').addEventListener('click', () => { S.d = {dx: 0, dy: 0}; evaluate(); });
+  // Aplicar = la escritura protegida de PSC-41: propuesta, confirmación por una persona y aplicación revalidando.
+  $('apply').addEventListener('click', () => {
+    if (!S.cand?.ok) return;
+    const prop = G.propose(S.project, S.cand.batch.ops, {actor: 'person', title: `Mover ${nameOf(S.room)}`}), ok = G.confirm(prop, {by: 'person'}), res = ok.ok ? G.apply(S.project, ok.proposal) : ok;
+    if (!res.ok) { status('refused', res.error?.message || 'No se aplica.', res.error?.code); return; }
+    S.history.push(res.undo); S.project = res.project; const id = S.room; select(id); status('ok', `Aplicado en un solo paso por la escritura protegida: ${S.history.at(-1).title.replace('Deshacer: ', '')}.`, 'applied');
+  });
+  $('undo').addEventListener('click', () => { const t = S.history.pop(); if (!t) return; const r = G.undo(S.project, t); if (!r.ok) { S.history.push(t); status('refused', r.error.message, r.error.code); return; }
+    S.project = r.project; select(S.room); status('ok', 'Deshecho: el plano vuelve a como estaba.', 'undone'); });
+  const cases = $('cases');
+  for (const c of FX.movimientos) { const li = document.createElement('li'), b = document.createElement('button'); b.className = 'btn'; b.dataset.case = c.id;
+    const t = document.createElement('span'); t.textContent = c.title; const chip = document.createElement('span'); chip.className = 'chip ' + (c.ok ? 'ok' : 'bad'); chip.textContent = c.ok ? 'Se puede' : 'No se puede';
+    b.append(t, chip); b.addEventListener('click', () => { $('carry').checked = !!c.carryOpenings; select(c.roomId); S.d = {dx: c.dx, dy: c.dy}; evaluate(); }); li.append(b); cases.append(li); }
+  addEventListener('resize', () => draw());
+  window.__psc57 = {get project() { return S.project; }, get candidate() { return S.cand; }, base: JSON.parse(JSON.stringify(FX.piso))};
+  draw();
+})();
+</script>
+</body>
+</html>
