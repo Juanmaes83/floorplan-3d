@@ -188,7 +188,7 @@ dialog#siteVisitDialog {
 
 #moodboardDialog .mb-quick{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
 #moodboardDialog .mb-quick .btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-#moodboardDialog .mb-quick a.btn{color:var(--action);font-weight:600}
+#moodboardDialog .mb-quick a.btn:not([data-compare360]){color:var(--action);font-weight:600}
 #moodboardDialog .mb-option{display:grid;align-content:center;gap:4px;text-align:left;padding:10px 12px;min-height:62px}
 #moodboardDialog .mb-option small{font-weight:400}
 

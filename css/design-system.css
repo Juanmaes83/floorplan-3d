@@ -194,6 +194,7 @@ body:not(.has-rooms) .palette-primary,body:not(.has-rooms) .btn.palette-primary:
      header would also clip the fixed bottom bar, which is a descendant of the header. */
   header::after{content:'';position:sticky;right:-6px;flex:0 0 32px;align-self:stretch;margin-left:-32px;pointer-events:none;opacity:0;transition:opacity .2s;
     background:linear-gradient(90deg,rgba(255,255,255,0),var(--surface-panel) 80%)}
+  dialog header::after{content:none}
   header.can-scroll-end::after{opacity:1}
 }
 @media (max-width:1100px) and (max-height:500px){

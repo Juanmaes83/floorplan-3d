@@ -163,11 +163,13 @@
   // Teléfono: la fila de herramientas es una sola línea; el paso de la guía viaja como insignia «4/5» del botón de tareas.
   if(g.stepN)tasks.dataset.step=`${g.stepN}/${g.stepT}`;else delete tasks.dataset.step;
   tasks.innerHTML=`${svg('list',16)}<span>${tx('Tareas del proyecto','Project tasks','项目任务')}</span>${svg('chev',14)}`;
+  // En tableta y teléfono el texto se oculta: el nombre accesible no puede depender de él.
+  tasks.setAttribute('aria-label',tx('Tareas del proyecto','Project tasks','项目任务'));
   // Acción principal = la acción real de la tarea actual (`guidePrimary`): mismo texto, mismo estado, mismo efecto.
   const gp=$('#guidePrimary');primary.hidden=!gp||!gp.textContent.trim()||gp.hidden;if(gp){const t=gp.textContent.trim(),is3d=/^(Abrir 3D|Open 3D|打开 3D|Revisar en 3D|Review in 3D|在 3D 中检查)$/.test(t);primary.textContent=is3d?tx('Revisar en 3D','Review in 3D','在 3D 中检查'):t;primary.dataset.task3d=is3d?'1':'';primary.disabled=gp.disabled;primary.title=is3d?tx('Abre la misma escena 3D y marca como hecho el paso «Revisa la distribución en 3D». «Escena 3D» solo cambia la vista, sin marcar el paso.','Opens the same 3D scene and marks the step «Review the layout in 3D» as done. «3D scene» only switches the view, without marking the step.','打开同一 3D 场景并将“在 3D 中检查布局”标记为完成。“3D 场景”仅切换视图。'):(gp.title||'');}
   if(present){present.textContent=tx('Presentar vivienda','Present the home','展示住宅');present.insertAdjacentHTML('afterbegin',svg('present',16));}
   if(impSum){impSum.innerHTML=svg('chev',16);impSum.setAttribute('aria-label',tx('Más formas de importar o empezar','More ways to import or start','更多导入或开始方式'));impSum.title=impSum.getAttribute('aria-label');}impWrap.setAttribute('aria-label',tx('Importar','Import','导入'));
-  const fs=fileMenu?.querySelector('summary');if(fs)fs.innerHTML=`${svg('file',16)}<span>${tx('Exportar diseño','Export design','导出设计')}</span>${svg('chev',14)}`;
+  const fs=fileMenu?.querySelector('summary');if(fs){fs.innerHTML=`${svg('file',16)}<span>${tx('Exportar diseño','Export design','导出设计')}</span>${svg('chev',14)}`;fs.setAttribute('aria-label',tx('Exportar diseño','Export design','导出设计'));}
   for(const [k,es,en,zh] of [['ctx','Contexto del proyecto','Project context','项目环境'],['del','Entrega','Delivery','交付'],['des','Diseño','Design','设计']]){const t=morePop.querySelector(`[data-group="${k}"] .perla-more-title`);if(t)t.textContent=tx(es,en,zh);}
   help.setAttribute('aria-label',tx('Ayuda y atajos','Help and shortcuts','帮助与快捷键'));help.title=help.getAttribute('aria-label');moreSum.setAttribute('aria-label',tx('Más opciones','More options','更多选项'));
   copyBtn?._perlaLabel?.();paintProject();paintProjectMenu();

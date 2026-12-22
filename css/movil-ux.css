@@ -92,3 +92,28 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
  body.perla .perla-assistant-slot #assistantOpen{font-size:0!important;width:36px;min-width:36px;padding:0!important;justify-content:center}
  body.perla .perla-assistant-slot #assistantOpen::before{content:"✦" / "";font-size:16px}
 }
+
+/* QA-02/04/12 (tools/mod-qa/QA-02-03-04-12.md) */
+/* Un panel lateral cerrado está fuera de la pantalla: tampoco debe recibir el foco del teclado. */
+@media (max-width:1100px){
+ .app aside:is(.lib,.right){transition:transform .3s cubic-bezier(.3,.7,.3,1),box-shadow .3s,visibility .3s}
+ .app aside:is(.lib,.right):not(.open){visibility:hidden}
+}
+/* Los controles de la maqueta 3D tampoco se pintan sobre un panel abierto en tableta ni en horizontal. */
+@media (min-width:761px) and (max-width:1100px),(max-width:1100px) and (max-height:500px){
+ body.perla:has(aside.lib.open,aside.right.open) #stage :is(.rlabel,#rubikLabelLeaders,#territoryLayers,#modelCut,#nav3d,#hint3d){visibility:hidden!important}
+}
+/* Tableta vertical, en las áreas: «Más opciones» e idioma caben enteros. */
+@media (min-width:761px) and (max-width:860px){
+ body.perla.professional-area .perla-left #perlaSaved{display:none!important}
+ body.perla.professional-area .perla-assistant-slot #assistantOpen{font-size:0!important;width:36px;min-width:36px;padding:0!important;justify-content:center}
+ body.perla.professional-area .perla-assistant-slot #assistantOpen::before{content:"✦" / "";font-size:16px}
+}
+/* Teléfono de 320 px. */
+@media (max-width:350px){body.perla .perla-areas>button,body.perla .perla-areas .btn{padding-inline:4px!important;font-size:12.5px!important}}
+@media (max-width:760px),(max-width:1100px) and (max-height:500px){
+ dialog:is(#quantityDialog,#surfaceSheetDialog){padding-bottom:0}
+ /* «Iniciar presentación» y «Cancelar» quedan siempre al alcance: el Asistente va en su sitio, no encima. */
+ #presentationConfig>#assistantAccess{position:static!important}
+}
+.pelicula-head h2{min-width:0;flex:1 1 auto}.pelicula-head .btn,:is(#pricesDialog,#planDialog) .cx-head>.btn{flex-shrink:0}

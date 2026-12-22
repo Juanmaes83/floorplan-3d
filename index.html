@@ -617,8 +617,8 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
     <div class="grp seg" id="viewSeg" title="切换 2D / 3D (T)" data-en-title="Switch 2D / 3D (T)">
       <span class="professional-control-label" data-en="View:" data-es="Vista:" data-zh="视图：">Vista:</span>
       <span class="pill"></span>
-      <button class="btn" data-view="2d" data-en="2D Plan">2D 平面</button>
-      <button class="btn" data-view="3d" data-en="3D Scene">3D 场景</button>
+      <button class="btn" data-view="2d" aria-pressed="true" data-en="2D Plan">2D 平面</button>
+      <button class="btn" data-view="3d" aria-pressed="false" data-en="3D Scene">3D 场景</button>
     </div>
     <div class="grp only2d" id="tools">
       <button class="btn on" data-tool="select" title="选择 / 移动 (V)" data-en-title="Select / Move (V)" data-en="Select">选择</button>
@@ -2958,8 +2958,12 @@ const TIPS_BASE = () => COARSE
      '3d':tr('单指旋转 · 双指缩放 / 平移 · 点家具或地面编辑 · 点门开关', '1 finger orbits · 2 fingers zoom / pan · tap furniture or floor to edit · tap doors to open')}
   : {'2d':tr('拖动左侧家具到平面图 · 滚轮缩放 · 拖动空白处平移 · T 切换 3D', 'Drag furniture onto the plan · scroll to zoom · drag empty space to pan · T for 3D'),
      '3d':tr('3D 场景与平面方案实时同步 · 右侧面板修改会立即生效 · T 返回 2D', '3D stays in sync with the plan · panel edits apply instantly · T for 2D')};
+// The view asked for while another change is under way: the last one wins once that change ends.
+let wantedView=null;
+const markView=()=>document.querySelectorAll('.seg .btn[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===viewMode)));
 async function setView(m,options={}){
-  if (m === viewMode || switching) return;
+  if(switching){if(!options.presentation&&!options.hold)wantedView=m;return;}
+  if (m === viewMode) return;
   if (!window.View3D) return toast(tr('3D 引擎仍在加载或加载失败（需要联网加载 three.js）', '3D engine is still loading or failed to load (three.js needs a network connection)'));
   if (window.FloorPlanOpeningUI?.picking()){ FloorPlanOpeningUI.cancel(); renderSel(); }
   switching = true; document.body.classList.add('busy');
@@ -2979,10 +2983,11 @@ async function setView(m,options={}){
     viewMode='2d';document.body.classList.remove('m3d');$('#stage').classList.remove('is3d','animating');
     toast(LANG==='es'?'La vista 3D no está disponible en este navegador. Puedes seguir trabajando en 2D.':tr('3D 不可用，可继续使用 2D','3D unavailable in this browser. You can continue in 2D.'),6000);
     applyView();
-  }finally{switching=false;document.body.classList.remove('busy');window.FloorPlanTraceUI?.viewChanged();window.FloorPlanGuideUI?.sync();}
+  }finally{switching=false;document.body.classList.remove('busy');window.FloorPlanTraceUI?.viewChanged();window.FloorPlanGuideUI?.sync();markView();}
+  const next=wantedView;wantedView=null;if(next&&next!==viewMode)await setView(next);
 }
 addEventListener('floorplan-3d-context-lost',()=>{
-  viewMode='2d';switching=false;
+  viewMode='2d';switching=false;wantedView=null;markView();
   document.body.classList.remove('m3d','busy');
   $('#stage').classList.remove('is3d','animating');
   $('#tip').textContent=TIPS()['2d'];applyView();
@@ -3051,10 +3056,15 @@ $('#exportPng').onclick = exportPNG;
 $('#shot3dOptions').closest('details').addEventListener('toggle', updateShot3dDims);
 // A building exports as a whole; a single level is exported explicitly from «Plantas…» with a warning.
 const exportProjectJson = () => library?.isBuilding()?window.FloorPlanBuildingUI.exportBuildingJson():download(tr('户型装修方案', 'floor-plan-design') + '.json', new Blob([JSON.stringify(project, null, 2)], {type:'application/json'}));
+// The project copy holds the drawing; prices live apart. Say it once per copy, only when there is a budget to miss.
+function warnBudgetApart(){
+  try{const all=JSON.parse(originalStorage.getItem('rubik-budget-v1')||'{}'),ids=library?.isBuilding()?library.building().levels.map(l=>l.project.id):[project.id];
+    if(ids.some(id=>all?.[id]))toast(L3('La copia JSON guarda el plano, no los precios. Descarga el presupuesto (BC3 o CSV) desde Presupuestar.','The JSON copy keeps the plan, not the prices. Download the budget (BC3 or CSV) from Budget.','JSON 副本仅包含平面图，不含价格。请在「预算」中下载 BC3 或 CSV。'),6000);}catch{}
+}
 $('#exportJson').onclick = $('#exportJsonQuick').onclick = event => {
   // The downloaded copy is available even when the local transaction cannot be confirmed.
   void persistence.session?.flush({userEvent:event,confirmExisting:true});
-  return exportProjectJson();
+  exportProjectJson();warnBudgetApart();
 };
 $('#exportDxf').onclick = () => exportPlanDxf(false);
 window.RubikExportMeasuredDxf=()=>exportPlanDxf(true);

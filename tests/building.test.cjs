@@ -182,9 +182,9 @@ test('library stores, saves, duplicates, varies, reopens and removes a building 
  const refs=reload.projects().flatMap(p=>(p.sourceImages||[]).map(i=>i.id));assert.ok(refs.includes('img_fixture-upper'));assert.ok(refs.includes('img_synthetic'));
  // Removing the building leaves other entries intact.
  reload.remove(id);assert.ok(!reload.list().some(e=>e.id===id));assert.ok(reload.list().some(e=>e.id===single));
- // A corrupted building entry is refused on load without overwriting storage.
+ // QA-08: a corrupted building entry is set apart on load, without hiding the others or overwriting storage.
  const data=JSON.parse(map.get(Library.KEY)),bad=data.entries.find(e=>e.kind==='building');bad.building.stairs=[{id:'str_bad-1'}];map.set(Library.KEY,JSON.stringify(data));const raw=map.get(Library.KEY);
- assert.throws(()=>Library.load(storage,C.initial()));assert.equal(map.get(Library.KEY),raw);
+ const apart=Library.load(storage,C.initial());assert.ok(!apart.list().some(e=>e.id===bad.id));assert.deepEqual(apart.unreadable(),[bad]);assert.equal(map.get(Library.KEY),raw);
 });
 
 // Footprint of a 1.x object: centre `position`, `size` width (x) × depth (y) before the clockwise rotation.

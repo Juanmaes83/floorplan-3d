@@ -1,5 +1,5 @@
 /* UX-312 PERLA · U10 semáforo: verde hecho · naranja empezado · rojo sin hacer. Siempre con icono y texto. */
-:root{--sem-ok:#1d7a46;--sem-ok-bg:#e6f4ec;--sem-pend:#b3600c;--sem-pend-bg:#fdf0e1;--sem-req:#b42318;--sem-req-bg:#fdeceb}
+:root{--sem-ok:#1d7a46;--sem-ok-bg:#e6f4ec;--sem-pend:#955008;--sem-pend-bg:#fdf0e1;--sem-req:#b42318;--sem-req-bg:#fdeceb}
 .perla-sem{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
 .perla-sem-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:13px}
 .perla-sem-head strong{font-size:15px}
