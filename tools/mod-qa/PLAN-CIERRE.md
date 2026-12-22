@@ -178,3 +178,8 @@ Fase 7 · [HOME-01 a HOME-08, pruebas y límites](HOME-01-08.md). Resultado de l
 - 22/12/2026 · [CIERRE-17](CIERRE-17.md). Aprobado y aplicado: terrazo sustituido y granito pulido añadido. Mármol y pizarra sin cambios.
 - 22/12/2026 · [SUP-01 a 03](SUP-01-03.md) corregidas. [QA-13](QA-13.md): propuesta de CI local-first, pendiente de aprobación. En cola: examen premium QA-01 a QA-12 tras CIERRE-18.
 - 22/12/2026 · Examen premium QA-01 a QA-12 corregido por bloques. [CIERRE-18](CIERRE-18.md) en curso: batería completa. [CIERRE-19](CIERRE-19.md): plan de integración y retirada preparado, pendiente de SHA definitivo, teléfonos y aprobación.
+
+## En cola, después de CIERRE-18 y CIERRE-19
+- **Piedras de Pascal (PSC).** Relevo: `docs/product/PROMPT-ESTADO-PIEDRAS-PASCAL.md` en la rama `claude/sculpt-psc50-seguridad` (`6a8f7e676ddf87b6dbe39cdafe5932c4d99a7225`). Son laboratorios aislados: no se conectan al producto ni se fusionan sin decisión del propietario.
+  1. Contrastar con la candidata sus hallazgos, hechos sobre `master`: GUID del IFC, giro de puertas al importar, material del peto, pintura en fachadas, huecos solapados, muebles al partir una estancia y seguridad (PSC-50).
+  2. Lo que quede de su lista: PSC-57, 58 y 63, y los datos de prueba de PSC-36 y PSC-78. Otra sesión publica en esa pila: confirmar antes quién la continúa.
