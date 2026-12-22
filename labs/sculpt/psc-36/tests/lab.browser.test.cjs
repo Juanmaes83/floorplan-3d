@@ -76,6 +76,17 @@ test('laboratorio PSC-36 en Chromium (escritorio y móvil)', async () => {
       const csv = fs.readFileSync(await download.path(), 'utf8');
       assert.match(csv, /^\ufeffMarca;Clase;Ancho \(mm\)/);
 
+      // Save both ways: the project copy carries the plan marks in `mark`; the map carries them by opening and type.
+      const planMarks = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#plan g[data-opening]')].map(g => [g.dataset.opening, g.querySelector('text').textContent])));
+      const [fieldDl] = await Promise.all([page.waitForEvent('download'), page.click('#saveField')]);
+      const proj = JSON.parse(fs.readFileSync(await fieldDl.path(), 'utf8'));
+      assert.equal(proj.schemaVersion, '1.13.0');
+      for (const [id, m] of Object.entries(planMarks)) assert.equal(proj.openings.find(o => o.id === id).mark, m);
+      const [mapDl] = await Promise.all([page.waitForEvent('download'), page.click('#saveMap')]);
+      const map = JSON.parse(fs.readFileSync(await mapDl.path(), 'utf8'));
+      assert.equal(map.format, 'rubik-sota.carpentry-marks');
+      assert.deepEqual(map.openings, planMarks);
+
       // Layout and visible language.
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       assert.ok(overflow <= 0, `sin desborde horizontal (${overflow}px)`);
@@ -89,7 +100,8 @@ test('laboratorio PSC-36 en Chromium (escritorio y móvil)', async () => {
     const page = await browser.newPage();
     await page.goto(url); await page.waitForSelector('#plan g[data-opening]');
     await page.emulateMedia({media: 'print'});
-    assert.equal(await page.locator('.controls').isVisible(), false);
+    assert.equal(await page.locator('.controls').first().isVisible(), false);
+    assert.equal(await page.locator('.controls').nth(1).isVisible(), false);
     assert.equal(await page.locator('#titleblock').isVisible(), true);
     if (shots) await page.pdf({path: path.join(shots, 'psc36-hoja.pdf'), format: 'A4', landscape: true, printBackground: true});
     await page.close();

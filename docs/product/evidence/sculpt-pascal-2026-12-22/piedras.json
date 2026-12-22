@@ -1812,8 +1812,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-36, 22/12/2026): núcleo, 19 pruebas, recorrido en navegador. NO conectado al producto.",
-    "siguiente": "Decisiones del propietario D-PSC36-1..4 (guardar marcas, convención de mano, modo, cuándo conectar). Nada se conecta sin orden expresa."
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-36, 22/12/2026): núcleo (19 pruebas), guardado de las dos formas (13 pruebas), recorrido en navegador. NO conectado al producto.",
+    "siguiente": "D-PSC36-1 DECIDIDA (guardar de las dos formas: campo mark 1.13.0 propuesto + mapa en el expediente), implementada y probada en el laboratorio. Pendientes D-PSC36-2..4; aplicar contrato y expediente exige la orden de conexión."
    },
    "baseline_files": [
     "packages/editor/src/lib/floorplan/schedules.test.ts",

@@ -73,6 +73,10 @@ tr.hl td{background:#eaf1f8}
   <button class="btn" id="csv">Descargar CSV</button>
   <button class="btn" id="print">Imprimir hoja (PDF del navegador)</button>
 </section>
+<section class="controls" aria-label="Guardar las marcas"><span class="note" style="margin:0">Guardar marcas (las dos formas)</span>
+  <button class="btn" id="saveField">Proyecto con campo «mark»</button>
+  <button class="btn" id="saveMap">Mapa del expediente</button>
+</section>
 </details>
 <main class="layout">
   <section class="card">
@@ -113,6 +117,7 @@ tr.hl td{background:#eaf1f8}
 <script src="../../../js/wall-geometry-core.js"></script>
 <script src="../../../js/project-core.js"></script>
 <script src="src/carpentry-schedule-core.js"></script>
+<script src="src/carpentry-marks-store.js"></script>
 <script src="fixtures/fixtures.js"></script>
 <script>
 (function () {
@@ -223,6 +228,16 @@ tr.hl td{background:#eaf1f8}
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
   $('print').addEventListener('click', () => window.print());
+  const download = (name, data) => {
+    const blob = new Blob([JSON.stringify(data, null, 1) + '\n'], {type: 'application/json'});
+    const a = Object.assign(document.createElement('a'), {href: URL.createObjectURL(blob), download: name});
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  const current = () => state.fixture === 'base' ? FIX.base : FIX.insercion;
+  // Field: a COPY of the project at the proposed contract 1.13.0 (the current strict validator would reject it).
+  $('saveField').addEventListener('click', () => download('proyecto-con-marcas-1.13.0.json', window.RubikCarpentryMarksLab.writeField(current(), state.result).project));
+  // Map: the expediente document (proposed name documents/carpentry-marks-001.json).
+  $('saveMap').addEventListener('click', () => download('carpentry-marks-001.json', window.RubikCarpentryMarksLab.mapDocument(current(), state.result)));
   if (window.matchMedia('(max-width:700px)').matches) $('opts').removeAttribute('open');
   render();
 })();

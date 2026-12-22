@@ -50,12 +50,22 @@ Medido en el laboratorio (`vivienda-insercion`):
 | Sin mapa previo de marcas | **4** |
 | Con mapa previo | **0** (la ventana nueva recibe `V06`) |
 
-En un expediente con planos ya entregados, renumerar es un error profesional. El núcleo ya acepta `previousMarks` y devuelve `marks`. Lo que falta es decidir **dónde se guardan** (D-PSC36-1).
+En un expediente con planos ya entregados, renumerar es un error profesional.
+
+**Decisión del propietario (D-PSC36-1, 22/12/2026): guardarlas de las dos formas.** Implementado y probado en el laboratorio (`src/carpentry-marks-store.js`, 13 pruebas):
+- **Campo `mark` opcional en cada hueco:** propuesta de contrato 1.13.0.
+- **Mapa en el expediente** (`documents/carpentry-marks-NNN.json`): guarda además las marcas por tipo.
+- **Al leer:** manda el campo, el mapa completa lo que falte y las discrepancias se declaran.
+
+Ninguna de las dos está aplicada en el producto. El validador **estricto** vigente (edificio, entrega al cliente, construcción) rechaza `mark` y el expediente vigente no admite el documento. Lo detalla [la propuesta](contract/PROPUESTA-1.13.0-opening-mark.md).
 
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
+| `src/carpentry-marks-store.js` | Guardado de las dos formas: `writeField`, `readField`, `stripField`, `validateProposed`, `mapDocument`, `readMap`, `reconcile`, `saveBoth` |
+| `contract/PROPUESTA-1.13.0-opening-mark.md` | Propuesta de contrato y de expediente, no aplicada |
+| `tests/marks-store.test.cjs` | 13 pruebas del guardado de las dos formas |
 | `src/carpentry-schedule-core.js` | Núcleo puro (Node y navegador): `buildSchedule(project, {geometry, mode, handConvention, previousMarks, reuseReleased, displayName})`, `toCsv`, `handOf` |
 | `fixtures/build.cjs` | Dos viviendas sintéticas válidas: `vivienda-base` (11 huecos, las 4 clases y los casos límite) y `vivienda-insercion` |
 | `fixtures/*.json`, `fixtures/fixtures.js` | Generados. Una prueba comprueba que coinciden con el generador |
@@ -69,6 +79,7 @@ En un expediente con planos ya entregados, renumerar es un error profesional. El
 ```sh
 node labs/sculpt/psc-36/fixtures/build.cjs
 node --test labs/sculpt/psc-36/tests/core.test.cjs
+node --test labs/sculpt/psc-36/tests/marks-store.test.cjs
 node --test labs/sculpt/psc-36/tests/lab.browser.test.cjs     # CAPTURES=carpeta para regenerar evidencias
 # Abrir: labs/sculpt/psc-36/index.html servido desde la raíz del repositorio (p. ej. python3 -m http.server)
 ```
@@ -76,11 +87,13 @@ node --test labs/sculpt/psc-36/tests/lab.browser.test.cjs     # CAPTURES=carpeta
 ## Resultados (22/12/2026)
 
 - **Núcleo:** 19/19.
+- **Guardado de las dos formas:** 13/13.
 - **Navegador:** 1/1 en escritorio y móvil.
   - Cero errores de consola.
   - Cada marca del plano está en el cuadro y las unidades suman 11.
   - Modo por unidad: marcas del plano idénticas a las filas.
   - Inserción con y sin conservar marcas (4 → 0) y descarga CSV.
+  - Descarga del proyecto con campo `mark` (1.13.0) y del mapa del expediente, ambos iguales a las marcas del plano.
   - Sin desborde horizontal; ninguna celda fuera de pantalla en móvil; botones de al menos 44 px.
   - Ningún carácter chino visible.
   - En móvil, las opciones están plegadas para dejar el plano primero.
@@ -91,7 +104,7 @@ node --test labs/sculpt/psc-36/tests/lab.browser.test.cjs     # CAPTURES=carpeta
 
 | ID | Decisión | Opciones |
 |---|---|---|
-| D-PSC36-1 | Dónde guardar las marcas | (a) Campo opcional `mark` en `opening`: minor del contrato, retrocompatible. (b) Mapa de marcas en el expediente, sin tocar el contrato. (c) No guardarlas, con el riesgo de renumerar |
+| D-PSC36-1 | ~~Dónde guardar las marcas~~ **DECIDIDA (22/12/2026): de las dos formas** | Implementado en el laboratorio. Aplicar el contrato 1.13.0 y el documento del expediente queda pendiente de la orden de conexión (D-PSC36-4) |
 | D-PSC36-2 | Convención de mano predeterminada | Vista desde el lado hacia el que abre la hoja (actual) o desde el contrario. Contrastar con la del estudio o el fabricante |
 | D-PSC36-3 | Modo predeterminado | Por tipo (actual) o por unidad |
 | D-PSC36-4 | Cuándo y dónde conectar | **Nada se conecta sin orden expresa.** Superficies candidatas: hoja del plano (`js/sheet-ui.js`), cuadros de cantidades (`js/quantity-schedule-core.js`), DXF (`js/dxf-export.js`) y expediente |
