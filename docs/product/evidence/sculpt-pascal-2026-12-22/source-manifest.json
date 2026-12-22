@@ -1,0 +1,2144 @@
+{
+ "schema": "rubik-sota.sculpt-source-manifest/1.0",
+ "register": "docs/product/evidence/sculpt-pascal-2026-12-22/piedras.json",
+ "note": "Git object identities at the pinned donor commits. Read-only snapshot: nothing was copied into RUBIK.",
+ "entries": [
+  {
+   "stone": "PSC-01",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/schema",
+   "type": "tree",
+   "sha": "71785efcbd0621adb8d36ea1e3b0d1f813c1c555"
+  },
+  {
+   "stone": "PSC-01",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/registry",
+   "type": "tree",
+   "sha": "c2fc53b4b9d91137c57deb6ccfc90368c1032e68"
+  },
+  {
+   "stone": "PSC-01",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/builtin-definitions.ts",
+   "type": "blob",
+   "sha": "784a04d9a869569ff14f0987df739f800b209ece"
+  },
+  {
+   "stone": "PSC-01",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/node-definitions.md",
+   "type": "blob",
+   "sha": "c68f7fd674ca49b1adeab4e617ef436b0b7a3a16"
+  },
+  {
+   "stone": "PSC-01",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/plugin-authoring.md",
+   "type": "blob",
+   "sha": "6a1e4dead491d81899d22cac5101f13a11260afd"
+  },
+  {
+   "stone": "PSC-01",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/scene-registry.md",
+   "type": "blob",
+   "sha": "163af4cddcbda0ba2420da5596af6f950752a4fa"
+  },
+  {
+   "stone": "PSC-02",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/commands",
+   "type": "tree",
+   "sha": "023758cb5beb0f9be02e384ec9f7e809aee56683"
+  },
+  {
+   "stone": "PSC-02",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/store",
+   "type": "tree",
+   "sha": "59720eabb34684b9f0076441215cb4aa6374ec14"
+  },
+  {
+   "stone": "PSC-02",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/history.ts",
+   "type": "blob",
+   "sha": "b33a7a39cd90e33c0df13612f25600642fc1379d"
+  },
+  {
+   "stone": "PSC-02",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/session-writes.ts",
+   "type": "blob",
+   "sha": "9ec3f1fdb3c280c9b6088f09dca51a45bdf29a1b"
+  },
+  {
+   "stone": "PSC-02",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/events.md",
+   "type": "blob",
+   "sha": "1b77e41574d6d34168ea7f06bc90efdbcd75d9dd"
+  },
+  {
+   "stone": "PSC-03",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/space-detection.ts",
+   "type": "blob",
+   "sha": "52be9ef17cb94b688269cbeabe2ae505738914e7"
+  },
+  {
+   "stone": "PSC-03",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/structure-kernel.ts",
+   "type": "blob",
+   "sha": "0f16c9489769f9686c3ea8762a9a124f6003f14e"
+  },
+  {
+   "stone": "PSC-03",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/structure-reconcile.ts",
+   "type": "blob",
+   "sha": "5c58a574cbdae7b66671e17db6e370c947dbab6b"
+  },
+  {
+   "stone": "PSC-03",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/room-graph.ts",
+   "type": "blob",
+   "sha": "b5012a40584b4663250a27ab06770a50e724f14e"
+  },
+  {
+   "stone": "PSC-03",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/floor-plates.ts",
+   "type": "blob",
+   "sha": "5a91f1eb313b4a7c934f9e28767f508bb9417c7f"
+  },
+  {
+   "stone": "PSC-03",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/space-detection.md",
+   "type": "blob",
+   "sha": "14b26bfc544e7f8c0d91537bd6f338d1df32e449"
+  },
+  {
+   "stone": "PSC-04",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/storey.ts",
+   "type": "blob",
+   "sha": "dd1fc67bd1e28281ef7bf226a7cde64862b61add"
+  },
+  {
+   "stone": "PSC-04",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/level-height.ts",
+   "type": "blob",
+   "sha": "b2e99768dfc0f1735e2862d1b762dafc40e9b949"
+  },
+  {
+   "stone": "PSC-04",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/roof-level.ts",
+   "type": "blob",
+   "sha": "7d6dbdcf81c1d777cf516c9d5bd62fee134ad652"
+  },
+  {
+   "stone": "PSC-04",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/move-roofs.ts",
+   "type": "blob",
+   "sha": "756a1e668cb688ba1a1a1bbd43439028ea18bb11"
+  },
+  {
+   "stone": "PSC-04",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/mezzanine-draft.ts",
+   "type": "blob",
+   "sha": "057c128a3aad8de1ced76a124e23046bc693be1f"
+  },
+  {
+   "stone": "PSC-04",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/vertical-model.md",
+   "type": "blob",
+   "sha": "2648ab6181b0752090b403ff5f0a021233e7f2d3"
+  },
+  {
+   "stone": "PSC-05",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/verify-scene.ts",
+   "type": "blob",
+   "sha": "c2320e496792b3ee1613b6d66debf676b751cf05"
+  },
+  {
+   "stone": "PSC-05",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/scene-review.ts",
+   "type": "blob",
+   "sha": "3bbdb83ed278eb448bebb273f8946d3c3f91f637"
+  },
+  {
+   "stone": "PSC-05",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/scene-issue-groups.ts",
+   "type": "blob",
+   "sha": "5517c40f849e670004b6b370cdbc3e59e83089d6"
+  },
+  {
+   "stone": "PSC-05",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/room-checks.ts",
+   "type": "blob",
+   "sha": "03cac9c0078b0bb8f4c950df9c94791946e13302"
+  },
+  {
+   "stone": "PSC-05",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/usage-checks.ts",
+   "type": "blob",
+   "sha": "729301de3dd96dbf387495a9ccf047cae9d57ff8"
+  },
+  {
+   "stone": "PSC-05",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/scene-check-policy.ts",
+   "type": "blob",
+   "sha": "6bdcc05ba6163673db5f9b0bd8886deb5756f26a"
+  },
+  {
+   "stone": "PSC-06",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/circulation-graph.ts",
+   "type": "blob",
+   "sha": "17cdee41f0846d63113a7f27ab861dfc2513adbb"
+  },
+  {
+   "stone": "PSC-06",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/reachability.ts",
+   "type": "blob",
+   "sha": "5efb8a8f38c6aaec3170a6caf106708a503a5294"
+  },
+  {
+   "stone": "PSC-06",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/unreachable-rooms-check.ts",
+   "type": "blob",
+   "sha": "442662f3c350dd6adb78b71201f2aa617098ab62"
+  },
+  {
+   "stone": "PSC-06",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/circulation-spaces.ts",
+   "type": "blob",
+   "sha": "e7de2e4a1413fa18398b3d97419b8000710355ea"
+  },
+  {
+   "stone": "PSC-06",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/plan-clearance.ts",
+   "type": "blob",
+   "sha": "6604ad4dc1baa86e6b97dd619778b79753210367"
+  },
+  {
+   "stone": "PSC-07",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/layout-clearance.ts",
+   "type": "blob",
+   "sha": "639993fbef7413db5d07e7c217edb6ff513fa7b8"
+  },
+  {
+   "stone": "PSC-07",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/door-clearance.ts",
+   "type": "blob",
+   "sha": "f17c077f611d7e8e1d74d18cdff9d63d3dc39081"
+  },
+  {
+   "stone": "PSC-07",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/check-collisions.ts",
+   "type": "blob",
+   "sha": "baa4793fdf72bd78c26f9b2f35a02d2259a23286"
+  },
+  {
+   "stone": "PSC-08",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/wall-type.ts",
+   "type": "blob",
+   "sha": "72e6946e75f7fd895351283d0f214d60b1e7b331"
+  },
+  {
+   "stone": "PSC-08",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/wall-joins.ts",
+   "type": "blob",
+   "sha": "c850ab4633f25c37d355526b3ec2af49c16cddd4"
+  },
+  {
+   "stone": "PSC-08",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/wall-pull.ts",
+   "type": "blob",
+   "sha": "29798236d474bfe13543bdaa27030bb9bfad1518"
+  },
+  {
+   "stone": "PSC-08",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/wall-nudge.ts",
+   "type": "blob",
+   "sha": "05286b9d8c4a7085986df3945cff26ce5394c636"
+  },
+  {
+   "stone": "PSC-08",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/wall-face-script.ts",
+   "type": "blob",
+   "sha": "b792776ab76197652037310df36be00cb1562b03"
+  },
+  {
+   "stone": "PSC-08",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/wall-frame.md",
+   "type": "blob",
+   "sha": "6049bbfeaaf0457c3a0ab74d7d922883589d3039"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/review-openings.ts",
+   "type": "blob",
+   "sha": "d020a6c2d83434f12b99d2d01c2b8757fcfb0f12"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/wall-opening.ts",
+   "type": "blob",
+   "sha": "981aaefe602eebd8aa83ac522aaff4eaabe4f3a4"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/corner-window.ts",
+   "type": "blob",
+   "sha": "f7dd6dbc11014634c1ffd9df2a1418fb17723780"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/merge-windows.ts",
+   "type": "blob",
+   "sha": "a0e452b11d3c0c5390a35f1b9ac8d137b81012da"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/door-sliding.ts",
+   "type": "blob",
+   "sha": "56352b29a936fa42014661166a7eac3bc84c37c6"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/opening-casing.ts",
+   "type": "blob",
+   "sha": "933f05a043f8142073a1edfaeebd65e0c9dc43c4"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/opening-data.md",
+   "type": "blob",
+   "sha": "e42bacabbf2e96cf7fc8795dfa6228aa5a02f20e"
+  },
+  {
+   "stone": "PSC-09",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/automatic-sliding-doors.md",
+   "type": "blob",
+   "sha": "ed644daeba84cf501ce673d1db510e2f6f8f5e9a"
+  },
+  {
+   "stone": "PSC-10",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/floor-plates.ts",
+   "type": "blob",
+   "sha": "5a91f1eb313b4a7c934f9e28767f508bb9417c7f"
+  },
+  {
+   "stone": "PSC-10",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/floor-construction-lift.ts",
+   "type": "blob",
+   "sha": "a000a49f932b137ec2743ae16123f447c8183253"
+  },
+  {
+   "stone": "PSC-10",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/floor-opening-footprints.ts",
+   "type": "blob",
+   "sha": "a6167e1136ec9cf3294e4ab3b597e651f6d65faa"
+  },
+  {
+   "stone": "PSC-10",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/ceiling-surface.ts",
+   "type": "blob",
+   "sha": "f291761edf2a05d2f9598462f21c5dc0e5cc5904"
+  },
+  {
+   "stone": "PSC-10",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/floor-opening",
+   "type": "tree",
+   "sha": "0ddc64fc7d5035fbc73610d956537e08d262bad1"
+  },
+  {
+   "stone": "PSC-10",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/ceiling",
+   "type": "tree",
+   "sha": "9762d7709ec13ec7e27d9964136b7dbdff9f78aa"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/roof",
+   "type": "tree",
+   "sha": "73eb987b4f089e79fde5fa431c5274ef5f998fe8"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/roof-segment",
+   "type": "tree",
+   "sha": "9f763e03ca90d39c41de2a83054583eee6e3e5b8"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/dormer",
+   "type": "tree",
+   "sha": "3192e028f9afd036c28c3d90a613693cf2f4d62c"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/skylight",
+   "type": "tree",
+   "sha": "f911522ef35e2cb3a8cdad1d6c045faa48a9d265"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/chimney",
+   "type": "tree",
+   "sha": "20585c15cd7b681d832eaf4ec2f2647c7051919c"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/gutter",
+   "type": "tree",
+   "sha": "c2bede7f66814c634a13baa975d88202896c100b"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/downspout",
+   "type": "tree",
+   "sha": "45ca7eb4efa37d7ba8c8868b557bed507699c1e4"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/roof-eave.ts",
+   "type": "blob",
+   "sha": "5097a50b0db10bcb06e36c30ba8510105c445aa2"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/glazed-roofs.md",
+   "type": "blob",
+   "sha": "4f9e28f7ce79448ea3f8d8845d0e8b4ad65cc371"
+  },
+  {
+   "stone": "PSC-11",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/research/glazed-roof-forms.md",
+   "type": "blob",
+   "sha": "69aa7a58089d1b710280ac68139fc7ac05bd21e2"
+  },
+  {
+   "stone": "PSC-12",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/stair",
+   "type": "tree",
+   "sha": "c3ac8f75af569a9042bea1d9caeb09c0391d7517"
+  },
+  {
+   "stone": "PSC-12",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/stair-segment",
+   "type": "tree",
+   "sha": "665d711ccd2777421524f69fc0f5658b0ebe3c31"
+  },
+  {
+   "stone": "PSC-12",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/elevator",
+   "type": "tree",
+   "sha": "2192bc2cec9d380599c9d40ba9447af526df9300"
+  },
+  {
+   "stone": "PSC-12",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/stairs.ts",
+   "type": "blob",
+   "sha": "e3f471bdd09349ea4860044c5c72b8cdd500cb93"
+  },
+  {
+   "stone": "PSC-12",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/stair-plan-footprint.ts",
+   "type": "blob",
+   "sha": "28079cfe31830d8b2c934ddf769c343ee7010ef5"
+  },
+  {
+   "stone": "PSC-12",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/research/stair-modeling-review.md",
+   "type": "blob",
+   "sha": "d57d6353ef9fee2d1618baa3d6beeadc19b26afc"
+  },
+  {
+   "stone": "PSC-13",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/beam",
+   "type": "tree",
+   "sha": "43f67392ab4d48635dc46a55591094fd8b2c01b1"
+  },
+  {
+   "stone": "PSC-13",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/column",
+   "type": "tree",
+   "sha": "7698b6671ec2947c40bde593125a0efe4c8c11a8"
+  },
+  {
+   "stone": "PSC-13",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/structural-grid",
+   "type": "tree",
+   "sha": "28ec34cf1d756889e48d08ea10f3560176aef279"
+  },
+  {
+   "stone": "PSC-13",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/framing-post.ts",
+   "type": "blob",
+   "sha": "75ad113dfc8d4ac65549d0546813ddf3663e3911"
+  },
+  {
+   "stone": "PSC-13",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/foundation-construction.ts",
+   "type": "blob",
+   "sha": "ad663ebca8f916d981601e99ac66592f20505961"
+  },
+  {
+   "stone": "PSC-13",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/deck-framing.ts",
+   "type": "blob",
+   "sha": "b0a8212a76ade642af2d84b4ff839d691a73ccf3"
+  },
+  {
+   "stone": "PSC-14",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/room-finishes.ts",
+   "type": "blob",
+   "sha": "54d0fb9c8d0b3b849170b8f6278b5b1dfc711863"
+  },
+  {
+   "stone": "PSC-14",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/room-tile.ts",
+   "type": "blob",
+   "sha": "23811ac89ee17ca42e784760c6780209836b0b6b"
+  },
+  {
+   "stone": "PSC-14",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/room-wet.ts",
+   "type": "blob",
+   "sha": "6a9fb7628556cbaf3ca6d887fea9fd423991cc92"
+  },
+  {
+   "stone": "PSC-14",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/wall-skirting.ts",
+   "type": "blob",
+   "sha": "3092f0ea305d7384a2b48d8b9277959bf5711617"
+  },
+  {
+   "stone": "PSC-14",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/wall-face-defaults.ts",
+   "type": "blob",
+   "sha": "2a3d23bd16045840ac8d59db5acf070003c2c656"
+  },
+  {
+   "stone": "PSC-15",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/material-paint.ts",
+   "type": "blob",
+   "sha": "22bc446c969efac0e249e4934fbf8d1bf9d2aa84"
+  },
+  {
+   "stone": "PSC-15",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/paint-eyedropper.ts",
+   "type": "blob",
+   "sha": "cc4b922d792b7c63d3ec702859402a16495e536e"
+  },
+  {
+   "stone": "PSC-15",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/paint-regions.ts",
+   "type": "blob",
+   "sha": "d0bd19ab6c319cfbb9797fd9ddc4e449f11b476b"
+  },
+  {
+   "stone": "PSC-15",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/paint-isolation.ts",
+   "type": "blob",
+   "sha": "c655afcc838b854477d6d3ac9e535aace8383db1"
+  },
+  {
+   "stone": "PSC-16",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/cabinet",
+   "type": "tree",
+   "sha": "a01b590a6a9e48550251ea8c99dcc0521c7988a4"
+  },
+  {
+   "stone": "PSC-16",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/shelf",
+   "type": "tree",
+   "sha": "b8ae1cb7cd8067e819347a75024c5de1ed50a999"
+  },
+  {
+   "stone": "PSC-16",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/procedural-items",
+   "type": "tree",
+   "sha": "5efc9637a66c9aab8b379148e787a0f37b615f3a"
+  },
+  {
+   "stone": "PSC-16",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/design/kitchen-models.md",
+   "type": "blob",
+   "sha": "4dc6311b0d55c579ec4321980b99526449d58a07"
+  },
+  {
+   "stone": "PSC-16",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/item-authoring.md",
+   "type": "blob",
+   "sha": "cddd61be21731ed0610e7e54af7184e3e688a2b6"
+  },
+  {
+   "stone": "PSC-17",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/furnish-room.ts",
+   "type": "blob",
+   "sha": "2ba65178976323c730a4176fe2048c091d1c8a0f"
+  },
+  {
+   "stone": "PSC-17",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/place-in-room.ts",
+   "type": "blob",
+   "sha": "ddd2f67d60f93d99a9f553bd369096b52f072109"
+  },
+  {
+   "stone": "PSC-17",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/dress-targets.ts",
+   "type": "blob",
+   "sha": "e79a60c394a99f9cc0690d36a67ca2b13672843c"
+  },
+  {
+   "stone": "PSC-17",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/furniture-kind.ts",
+   "type": "blob",
+   "sha": "8dd71c04c2c071eef042393c038c1da206b4128d"
+  },
+  {
+   "stone": "PSC-18",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/slots.ts",
+   "type": "blob",
+   "sha": "6f099236de146ecb14c614aa9d92b44701a4bd8e"
+  },
+  {
+   "stone": "PSC-18",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/item-authoring.md",
+   "type": "blob",
+   "sha": "cddd61be21731ed0610e7e54af7184e3e688a2b6"
+  },
+  {
+   "stone": "PSC-18",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/materials-and-themes.md",
+   "type": "blob",
+   "sha": "addc901446ce76591556e612238cbaacb199c216"
+  },
+  {
+   "stone": "PSC-19",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/material-library.ts",
+   "type": "blob",
+   "sha": "79b05b5d4413fc7e17d5d46a4bbf91b8361241f1"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/duct-segment",
+   "type": "tree",
+   "sha": "b049440eb2ef2f0669700afd3c67b236d8331ec6"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/pipe-segment",
+   "type": "tree",
+   "sha": "7f96c902b0ac15a9ba1a4ddd774b08f01561590f"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/pipe-trap",
+   "type": "tree",
+   "sha": "370c2d0575449c98f316953d9c69eade2d7a7f4e"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/hvac-equipment",
+   "type": "tree",
+   "sha": "fe54a8f2506fec96babf2f1559f8e868d7d17872"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/port-links.ts",
+   "type": "blob",
+   "sha": "276bea62740f29b8871f8508d273e00585c8e8ee"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/riser-diagram.ts",
+   "type": "blob",
+   "sha": "d5c7a7aefaf7d1f4b66c7e3409fcce4feaf48059"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/validate-dwv.ts",
+   "type": "blob",
+   "sha": "a2b3aecc00cf14aae592d94ef6e822dffc56a993"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/services/system-graph.ts",
+   "type": "blob",
+   "sha": "6c17a4215e0c1342cfffbb9cc6444cb81cfd21e7"
+  },
+  {
+   "stone": "PSC-20",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/research/pipeit-routing-ux.md",
+   "type": "blob",
+   "sha": "7c14d49b27db9fe11f7b50ef8409c2386aef9913"
+  },
+  {
+   "stone": "PSC-21",
+   "donor": "plugin-bones",
+   "commit": "5679260261ee1c733656ff6dfb99e30bb24b58a7",
+   "path": "src/framing",
+   "type": "tree",
+   "sha": "6c29298383b20208dcba9e63fcc9c16850b51997"
+  },
+  {
+   "stone": "PSC-21",
+   "donor": "plugin-bones",
+   "commit": "5679260261ee1c733656ff6dfb99e30bb24b58a7",
+   "path": "src/engines",
+   "type": "tree",
+   "sha": "726941fe1d1f23a6384d9d2100233848f7a3edeb"
+  },
+  {
+   "stone": "PSC-21",
+   "donor": "plugin-bones",
+   "commit": "5679260261ee1c733656ff6dfb99e30bb24b58a7",
+   "path": "src/jurisdiction",
+   "type": "tree",
+   "sha": "e5f0d2a7fc3310a06ec3d456f7ea0a20de951913"
+  },
+  {
+   "stone": "PSC-21",
+   "donor": "plugin-bones",
+   "commit": "5679260261ee1c733656ff6dfb99e30bb24b58a7",
+   "path": "src/plans",
+   "type": "tree",
+   "sha": "784e535fca02196d7abd295080bdde586d04af96"
+  },
+  {
+   "stone": "PSC-21",
+   "donor": "plugin-bones",
+   "commit": "5679260261ee1c733656ff6dfb99e30bb24b58a7",
+   "path": "README.md",
+   "type": "blob",
+   "sha": "b532ff5d2c608a0bde24716e0e5e4a06f485e440"
+  },
+  {
+   "stone": "PSC-22",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/terrain-field.ts",
+   "type": "blob",
+   "sha": "edd8dc3c05f299a8b277e7cdb4af00686354ff95"
+  },
+  {
+   "stone": "PSC-22",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/terrain-contours.ts",
+   "type": "blob",
+   "sha": "788613538428af53d94ecde8ae4a92a5cf9dab1f"
+  },
+  {
+   "stone": "PSC-22",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/terrain-brush.ts",
+   "type": "blob",
+   "sha": "5c2e4c6e091d80da55a488034e4ef3aa2c599aac"
+  },
+  {
+   "stone": "PSC-22",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/terrain-codec.ts",
+   "type": "blob",
+   "sha": "39fc209a4d55012172eee9d1bbc75f00bfdf1696"
+  },
+  {
+   "stone": "PSC-22",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/terrain-sculpt.ts",
+   "type": "blob",
+   "sha": "e0dc9cd9c1df20f6ed0148a10d8eff7594e79601"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/tree",
+   "type": "tree",
+   "sha": "cd5262fd24fc6fe9597c532214fc9fb5b03561b9"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/hedge",
+   "type": "tree",
+   "sha": "64742ff65f286b65a4249db75c48b55865a35f52"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/lawn",
+   "type": "tree",
+   "sha": "9ac5d05b3826fc12b4f68ba55a3e0297d30fa5c6"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/planting",
+   "type": "tree",
+   "sha": "cb76f492b15fd2a1fbcdcb9881fadeb783d52061"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/rock",
+   "type": "tree",
+   "sha": "9b1c93e833ce29dccbbe4379db3f92f17ae779e9"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-trees",
+   "commit": "56d978cd9b409b716207b3f3d269455d3cd6f067",
+   "path": "src/flower-geometry.ts",
+   "type": "blob",
+   "sha": "56960b6979cfbb805ff3d715707e89503ebc7edf"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-trees",
+   "commit": "56d978cd9b409b716207b3f3d269455d3cd6f067",
+   "path": "src/grass-geometry.ts",
+   "type": "blob",
+   "sha": "6bca0aef5cc1c93431ed9f9eaab1da22f54e6607"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-trees",
+   "commit": "56d978cd9b409b716207b3f3d269455d3cd6f067",
+   "path": "src/geometry.ts",
+   "type": "blob",
+   "sha": "f559986a4616226431f136bfdf3cf9507c2a86aa"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-landscape",
+   "commit": "d60ee247334dad037e02a432a50bed9264193402",
+   "path": "src/plant",
+   "type": "tree",
+   "sha": "d96b6d149269b8b4c728ab0e9bb381ff4ebace2f"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-landscape",
+   "commit": "d60ee247334dad037e02a432a50bed9264193402",
+   "path": "src/tree",
+   "type": "tree",
+   "sha": "06451c137e0023986de26e77318c31807c2015fd"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-landscape",
+   "commit": "d60ee247334dad037e02a432a50bed9264193402",
+   "path": "src/pathways",
+   "type": "tree",
+   "sha": "b58c034e6dfb40eb0aa10e74ee0e71cb20e1b45b"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-landscape",
+   "commit": "d60ee247334dad037e02a432a50bed9264193402",
+   "path": "src/pergola",
+   "type": "tree",
+   "sha": "bba31da08e670c5c55e286c8a1f998e4c8915e60"
+  },
+  {
+   "stone": "PSC-23",
+   "donor": "plugin-landscape",
+   "commit": "d60ee247334dad037e02a432a50bed9264193402",
+   "path": "src/irrigation",
+   "type": "tree",
+   "sha": "f5cfb7ad4b1503658d3f3a422d5395141f6fda48"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "src/ground-cover",
+   "type": "tree",
+   "sha": "2996c039f38750b460405e3252473dbe1dd68cc0"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "src/surface-material",
+   "type": "tree",
+   "sha": "5cb65d9b2b1033914d7f4af59300eb5f971de66a"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "src/pond",
+   "type": "tree",
+   "sha": "0c69fe7b85c9c4a85625caad072f47aab237f15a"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "src/river",
+   "type": "tree",
+   "sha": "f443788da3f0232f6f6f6454ac7594259220e2bd"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "src/surroundings",
+   "type": "tree",
+   "sha": "2688b422a5f2782c5bf63841457a8b33907c9f17"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "src/atmosphere",
+   "type": "tree",
+   "sha": "04961cda31b862c5d72b265445d0deae61e949f1"
+  },
+  {
+   "stone": "PSC-24",
+   "donor": "plugin-environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "path": "README.md",
+   "type": "blob",
+   "sha": "391814545b2fded8276e185d1c2aaba3f6b0a393"
+  },
+  {
+   "stone": "PSC-25",
+   "donor": "plugin-streetscape",
+   "commit": "bb563f3739a0dbaf7a3d0cc40f7ef9486951b0a1",
+   "path": "src/cobra-head-light-geometry.ts",
+   "type": "blob",
+   "sha": "c94352b529ecec565408b08127ae3057aafa9d4f"
+  },
+  {
+   "stone": "PSC-25",
+   "donor": "plugin-streetscape",
+   "commit": "bb563f3739a0dbaf7a3d0cc40f7ef9486951b0a1",
+   "path": "src/catalog-lamp-model.tsx",
+   "type": "blob",
+   "sha": "aca8286f833c6325f5e5565498dc6e593c83a0fa"
+  },
+  {
+   "stone": "PSC-25",
+   "donor": "plugin-streetscape",
+   "commit": "bb563f3739a0dbaf7a3d0cc40f7ef9486951b0a1",
+   "path": "src/bollard-light-geometry.ts",
+   "type": "blob",
+   "sha": "a83e3046a7381ead78ad1cf05f473559b0da50ea"
+  },
+  {
+   "stone": "PSC-25",
+   "donor": "plugin-streetscape",
+   "commit": "bb563f3739a0dbaf7a3d0cc40f7ef9486951b0a1",
+   "path": "README.md",
+   "type": "blob",
+   "sha": "89e88f2863d462ed73dbc69633e0cdc262d52885"
+  },
+  {
+   "stone": "PSC-26",
+   "donor": "plugin-pool",
+   "commit": "1da7fb0d29691f3e2e488e24b436261266c692ce",
+   "path": "src/core",
+   "type": "tree",
+   "sha": "3d74b9a22cb0a3a84a24fd1c637502e6073d8b28"
+  },
+  {
+   "stone": "PSC-26",
+   "donor": "plugin-pool",
+   "commit": "1da7fb0d29691f3e2e488e24b436261266c692ce",
+   "path": "src/design",
+   "type": "tree",
+   "sha": "c88433c0d4bbaf6c2b2cba84fa588bcb023c8468"
+  },
+  {
+   "stone": "PSC-26",
+   "donor": "plugin-pool",
+   "commit": "1da7fb0d29691f3e2e488e24b436261266c692ce",
+   "path": "src/stair",
+   "type": "tree",
+   "sha": "b3e9f8f8e90e2e8a9b408ad57fdff8cf575a028c"
+  },
+  {
+   "stone": "PSC-26",
+   "donor": "plugin-pool",
+   "commit": "1da7fb0d29691f3e2e488e24b436261266c692ce",
+   "path": "src/skimmer",
+   "type": "tree",
+   "sha": "40c5278fcf89c0a43e597cd225ba9e47ba82518d"
+  },
+  {
+   "stone": "PSC-27",
+   "donor": "plugin-bath-space",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "path": "src/floor-standing-toilet",
+   "type": "tree",
+   "sha": "8fe58e0e9cc49bcc8c7541efd25c243d8d3ceeb7"
+  },
+  {
+   "stone": "PSC-27",
+   "donor": "plugin-bath-space",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "path": "src/countertop-basin",
+   "type": "tree",
+   "sha": "04eaa08a2b3f249ff45fe23d56d0a90943e1d669"
+  },
+  {
+   "stone": "PSC-27",
+   "donor": "plugin-bath-space",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "path": "src/bath-shower",
+   "type": "tree",
+   "sha": "a80bfec007c43cd5e84884b5c2da3c4c10aa8f3e"
+  },
+  {
+   "stone": "PSC-27",
+   "donor": "plugin-bath-space",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "path": "src/bath-screen",
+   "type": "tree",
+   "sha": "8c3bab40d5c58970c08134d67e6320d005181654"
+  },
+  {
+   "stone": "PSC-27",
+   "donor": "plugin-bath-space",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "path": "src/bathtub",
+   "type": "tree",
+   "sha": "9dff0093be08b22a135f2065c9879762192b1401"
+  },
+  {
+   "stone": "PSC-27",
+   "donor": "plugin-bath-space",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "path": "src/taps",
+   "type": "tree",
+   "sha": "1768cf2473a142e5a619b54f39710d8da929ff0c"
+  },
+  {
+   "stone": "PSC-28",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/setback-envelope.ts",
+   "type": "blob",
+   "sha": "386ed779b3ae962ba30ecd370b478ace5f3324f0"
+  },
+  {
+   "stone": "PSC-28",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/site-boundary.ts",
+   "type": "blob",
+   "sha": "1445073f63cbf16cb7fafc3c898f312a5215798b"
+  },
+  {
+   "stone": "PSC-28",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/fence",
+   "type": "tree",
+   "sha": "37ac400817f458449daa323794a1df288cdc2b6b"
+  },
+  {
+   "stone": "PSC-28",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/site-works.ts",
+   "type": "blob",
+   "sha": "bad9ed5662d878eab354d7785195284ea9852ba5"
+  },
+  {
+   "stone": "PSC-28",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/site-flatwork.ts",
+   "type": "blob",
+   "sha": "914dcd9d16bc3db60fed3e0ca8aea7aebf50ce30"
+  },
+  {
+   "stone": "PSC-29",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/solar-panel",
+   "type": "tree",
+   "sha": "61313888b359ad00bcfed602642a012f5142c90e"
+  },
+  {
+   "stone": "PSC-30",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/device-tier.ts",
+   "type": "blob",
+   "sha": "dd3368390facdec97a31f1a8add50884536d11ba"
+  },
+  {
+   "stone": "PSC-30",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/frame-demand.ts",
+   "type": "blob",
+   "sha": "a4fd3f8cfc3eb69475964c06d64b7b1c37fdacf7"
+  },
+  {
+   "stone": "PSC-30",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/occlusion-culler.ts",
+   "type": "blob",
+   "sha": "28b205c9523e50ea4c2b92fd5288a1c75746c73c"
+  },
+  {
+   "stone": "PSC-30",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/geometry-workers.ts",
+   "type": "blob",
+   "sha": "d9eaec275180b7f2cbe50b79d08f4279df520a3e"
+  },
+  {
+   "stone": "PSC-30",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/shadow-cache.ts",
+   "type": "blob",
+   "sha": "f6285f5092b42b7d0726d3b99ed2c219b565ab48"
+  },
+  {
+   "stone": "PSC-31",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/section.ts",
+   "type": "blob",
+   "sha": "b7bb2a1b723ceb8f78e2bdb202614e3478365aa8"
+  },
+  {
+   "stone": "PSC-31",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/xray.ts",
+   "type": "blob",
+   "sha": "e511e8f1ea2b5720bcdae589f24de1b729a05ca4"
+  },
+  {
+   "stone": "PSC-31",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/isolation.ts",
+   "type": "blob",
+   "sha": "6c127eb58513a8959d2ea6f989c1c227a5d039fb"
+  },
+  {
+   "stone": "PSC-31",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/layers.ts",
+   "type": "blob",
+   "sha": "2d3bab65dba30f9435fd11c3446d68263af77b9a"
+  },
+  {
+   "stone": "PSC-31",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/layers.md",
+   "type": "blob",
+   "sha": "0a4ca3fd70b9fefe3fc1ebe1a825cb7d687690a8"
+  },
+  {
+   "stone": "PSC-32",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/reveal-schedule.ts",
+   "type": "blob",
+   "sha": "fbbde1b313ba4499fce2c8b295469b39c443fe5f"
+  },
+  {
+   "stone": "PSC-32",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/reveal-pose.ts",
+   "type": "blob",
+   "sha": "14720a470464db3fa3561269159dbffc2bb0b8eb"
+  },
+  {
+   "stone": "PSC-32",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/construction-dust.ts",
+   "type": "blob",
+   "sha": "cb953ff58b1f945736c9d310c5239d836af4fc96"
+  },
+  {
+   "stone": "PSC-32",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/construction-animation.md",
+   "type": "blob",
+   "sha": "55b5bfede730337d008b19382662d928d0ef08d9"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/walk-audio.ts",
+   "type": "blob",
+   "sha": "3c0167fb793189062a6aeb6d1e02f1b16817d1ef"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/house-lights.ts",
+   "type": "blob",
+   "sha": "6b3f3d660137ba680f0b6bbfcd2e6a938ed24513"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/spacemouse-session.ts",
+   "type": "blob",
+   "sha": "82e70cca8fdf17ce7fb8a32fc509a3eea64686bd"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/drone-flight.ts",
+   "type": "blob",
+   "sha": "0723d3041c006aa0b1c7c400acdfb955776c2c0e"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/components/editor/saved-camera-view.ts",
+   "type": "blob",
+   "sha": "f366a03e9f9ce1a01110b6aa93f82ab72537d90d"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "plugin-webxr",
+   "commit": "9cd90457fc823d5d633d38e9575856c854aeb4d4",
+   "path": "src/xr",
+   "type": "tree",
+   "sha": "0e8b579f9eb625fc21320118f33cedd78bef4790"
+  },
+  {
+   "stone": "PSC-33",
+   "donor": "plugin-webxr",
+   "commit": "9cd90457fc823d5d633d38e9575856c854aeb4d4",
+   "path": "src/session.tsx",
+   "type": "blob",
+   "sha": "6b53a39c8e1be2dec6f672b1a4cee6371a2d1521"
+  },
+  {
+   "stone": "PSC-34",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/daylight",
+   "type": "tree",
+   "sha": "38dfbb6c734bcf33ad4502f925a4dd3c32b7f840"
+  },
+  {
+   "stone": "PSC-34",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/backdrop.ts",
+   "type": "blob",
+   "sha": "bb7778eaf8122bfec51c88c821d033bc3211c7b4"
+  },
+  {
+   "stone": "PSC-34",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/scene-themes.ts",
+   "type": "blob",
+   "sha": "6732e454c146c748f2ecd8d6c6e77909e47a5064"
+  },
+  {
+   "stone": "PSC-34",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/ink-edges.ts",
+   "type": "blob",
+   "sha": "04db5f9928464463cc3a4b3280c321d066d77198"
+  },
+  {
+   "stone": "PSC-35",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/snapshot-pipeline.ts",
+   "type": "blob",
+   "sha": "0423c1dfaadf9ce2784dedaaeb4c53f77aa9c44e"
+  },
+  {
+   "stone": "PSC-35",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/components/editor/snapshot-capture.ts",
+   "type": "blob",
+   "sha": "df80161763ae4a445b441c81689b8442790b8bf4"
+  },
+  {
+   "stone": "PSC-36",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/floorplan/schedules.ts",
+   "type": "blob",
+   "sha": "e22d33d8ed54759f7267231e398c2c87b43fa37d"
+  },
+  {
+   "stone": "PSC-36",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/floorplan/floorplan-pdfkit-renderer.ts",
+   "type": "blob",
+   "sha": "c089215e1bd2f4d8b345a51138447423636c000c"
+  },
+  {
+   "stone": "PSC-36",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/floorplan/sheet-export.ts",
+   "type": "blob",
+   "sha": "9fa2ec0f5e19ae4f61ce2af4727959375324f7c7"
+  },
+  {
+   "stone": "PSC-36",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/floorplan/annotation-visibility.ts",
+   "type": "blob",
+   "sha": "9bdf85648981af3c1a1470dcb84564d5d6bf4e39"
+  },
+  {
+   "stone": "PSC-36",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/floorplan/dimension-drive.ts",
+   "type": "blob",
+   "sha": "29e6b6682dfdbde8020f8da253d3037f528642cc"
+  },
+  {
+   "stone": "PSC-37",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/ifc-converter/src/export/guid.ts",
+   "type": "blob",
+   "sha": "3bdaff5ff629520e91dddbaa86fd2fd150080ba6"
+  },
+  {
+   "stone": "PSC-37",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/ifc-converter/src/export/scene-to-ifc.ts",
+   "type": "blob",
+   "sha": "ee52dfca8d793fc952c9cba212225f1f423b9799"
+  },
+  {
+   "stone": "PSC-37",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/ifc-converter/src/export/door-operation.ts",
+   "type": "blob",
+   "sha": "36b1ed764ff80692720cc472064363831a76c80c"
+  },
+  {
+   "stone": "PSC-37",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/ifc-converter/src/storey-semantics.ts",
+   "type": "blob",
+   "sha": "4d69c287b46085c826655f4668e0b75baad3dda5"
+  },
+  {
+   "stone": "PSC-37",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/ifc-converter/src/room-first.ts",
+   "type": "blob",
+   "sha": "9d2c38d9b78a90e7b9ec9c6bf14184b56f28d1c6"
+  },
+  {
+   "stone": "PSC-37",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/ifc-export.ts",
+   "type": "blob",
+   "sha": "33daaf3071a13daf9624ff714d1f155afc91222f"
+  },
+  {
+   "stone": "PSC-38",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/glb-export.ts",
+   "type": "blob",
+   "sha": "8f84e82583661827de516fd51a731cb9de05be14"
+  },
+  {
+   "stone": "PSC-38",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/usdz-export.ts",
+   "type": "blob",
+   "sha": "10b9d1f292b327d7a0ef8bc7daff8f6d3f0b1889"
+  },
+  {
+   "stone": "PSC-38",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/print-3mf.ts",
+   "type": "blob",
+   "sha": "3adedaaf28068b747ad1fb835e83f1b97a3ff3e6"
+  },
+  {
+   "stone": "PSC-38",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/print-shell-compiler.ts",
+   "type": "blob",
+   "sha": "93cea16468c26cab831f6f7e37568c166832978e"
+  },
+  {
+   "stone": "PSC-38",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/model-export.ts",
+   "type": "blob",
+   "sha": "27c8b3b613f4ac34d01e77dcf26b2bba82d343ab"
+  },
+  {
+   "stone": "PSC-39",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/quick-measurement.ts",
+   "type": "blob",
+   "sha": "6d96a73b3d78fa2a97f8c55a51285874da2c2c5c"
+  },
+  {
+   "stone": "PSC-39",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/measurement-parser.ts",
+   "type": "blob",
+   "sha": "edc18810fd13dcfe21472926d35aa7f8dfe416b6"
+  },
+  {
+   "stone": "PSC-39",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/measurement-geometry.ts",
+   "type": "blob",
+   "sha": "9dd7b7f92e76430dffca3ccea128b4c99096b897"
+  },
+  {
+   "stone": "PSC-40",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/zone-quantities.ts",
+   "type": "blob",
+   "sha": "181bf667485aaf43d2e9446d12697460ffd1005c"
+  },
+  {
+   "stone": "PSC-40",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/unit-report.ts",
+   "type": "blob",
+   "sha": "9700126bc93700d5c4e071803081fd595667561c"
+  },
+  {
+   "stone": "PSC-40",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/room-counts.ts",
+   "type": "blob",
+   "sha": "702735c65476befef527f9eebcfe4965f68e1179"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/apply-patch.ts",
+   "type": "blob",
+   "sha": "b0bbc1b595236fce316e23b71e2e4a2055e3faef"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/patch-guards.ts",
+   "type": "blob",
+   "sha": "a99c89ece76351ed6e6397a383ccea4d2fb853e3"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/honest-patch-guard.ts",
+   "type": "blob",
+   "sha": "93c7c6e1fd7f1dfceba4ea5ecd494b8dfad89955"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/level-height-guard.ts",
+   "type": "blob",
+   "sha": "8804eb4788da76a6b037c6390e80c5e99658388e"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/roof-level-guard.ts",
+   "type": "blob",
+   "sha": "5320b42515249fa03432f3ea97f9d46f6aed68bf"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/door-wall-top-guard.ts",
+   "type": "blob",
+   "sha": "74773383d6bcceef2a4051e118fa170857d8596e"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/node-patch-preview.ts",
+   "type": "blob",
+   "sha": "646dbacee12947938ebff23395871ef606a0965e"
+  },
+  {
+   "stone": "PSC-41",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/set-checkpoint.ts",
+   "type": "blob",
+   "sha": "36d32735546ff76ab3bc9eee5e0d338e07f80a4d"
+  },
+  {
+   "stone": "PSC-42",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/design-brief.ts",
+   "type": "blob",
+   "sha": "88f63d2345dc6f68e8ff77cf3d043372ce906339"
+  },
+  {
+   "stone": "PSC-42",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/author-scene.ts",
+   "type": "blob",
+   "sha": "dacba64df612a825d11fb7b61e3fe97ef2d30c6b"
+  },
+  {
+   "stone": "PSC-42",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/designs.ts",
+   "type": "blob",
+   "sha": "236aaf90d8155058fdd4353d29e18ea73cc46e9c"
+  },
+  {
+   "stone": "PSC-42",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/variants",
+   "type": "tree",
+   "sha": "413975b198fca0ad3af482ec13f9e045181e7360"
+  },
+  {
+   "stone": "PSC-42",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-tools/design-brief.ts",
+   "type": "blob",
+   "sha": "d9a61b6dec80db0a673b6bc141c7977df9ba3e22"
+  },
+  {
+   "stone": "PSC-43",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/point-context.ts",
+   "type": "blob",
+   "sha": "7e6a6614d367d818fae50dabdf5ffb92b94f32ee"
+  },
+  {
+   "stone": "PSC-43",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/point-ask.ts",
+   "type": "blob",
+   "sha": "87a3ff8e942fdf7635e9fdd707e10b85d99f0002"
+  },
+  {
+   "stone": "PSC-43",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/components/point-ask",
+   "type": "tree",
+   "sha": "0b5ba68933729a2e4914e626d42c7aa547d4ad69"
+  },
+  {
+   "stone": "PSC-43",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/point-and-ask.md",
+   "type": "blob",
+   "sha": "f19385502c59556cb72ba012089c9a19cd254e24"
+  },
+  {
+   "stone": "PSC-44",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/agent-surfaces.md",
+   "type": "blob",
+   "sha": "758f6b686e644cec147e77fb11eb3b9b57a99246"
+  },
+  {
+   "stone": "PSC-45",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/vision/analyze-floorplan-image.ts",
+   "type": "blob",
+   "sha": "abd85027e11964f5ef1e0f6e811b7be434ae2c09"
+  },
+  {
+   "stone": "PSC-45",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/vision/analyze-room-photo.ts",
+   "type": "blob",
+   "sha": "4b3840e9cdfc2b5baaa32504c16bdeecf0127f51"
+  },
+  {
+   "stone": "PSC-45",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/photo-to-scene",
+   "type": "tree",
+   "sha": "f616bb7c962c087ee6a5ab1b541a45bb04941f34"
+  },
+  {
+   "stone": "PSC-45",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/agent-operations/photo-elevation.ts",
+   "type": "blob",
+   "sha": "8b1b71791ee952f803076787d8f7f1468c0e7a9b"
+  },
+  {
+   "stone": "PSC-46",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/geometry-script/src",
+   "type": "tree",
+   "sha": "de832209536d255eb219785d94455ea9034528f1"
+  },
+  {
+   "stone": "PSC-46",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/blender-geometry-scripts.md",
+   "type": "blob",
+   "sha": "8ef091c9d728b60039c4dc6a47e4757c06607bf7"
+  },
+  {
+   "stone": "PSC-47",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "skills/architect/SKILL.md",
+   "type": "blob",
+   "sha": "1236200e63f067a6362e341a3169cba9fafb91fd"
+  },
+  {
+   "stone": "PSC-47",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/mcp/src/tools/hosted-services.ts",
+   "type": "blob",
+   "sha": "72d64362b8cda4e8edcba862fcb25d1409426d5f"
+  },
+  {
+   "stone": "PSC-47",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/plugin-chat.ts",
+   "type": "blob",
+   "sha": "9833c2a612e9abad78811fbfd1e621cd1a1baa2b"
+  },
+  {
+   "stone": "PSC-47",
+   "donor": "plugin-mint",
+   "commit": "902c546dbaece6b31455c0dc394afe6b9cd136fe",
+   "path": "src/api.ts",
+   "type": "blob",
+   "sha": "3ee620bdcf440ec3e2591b2575e53528c64cc3f1"
+  },
+  {
+   "stone": "PSC-47",
+   "donor": "plugin-mint",
+   "commit": "902c546dbaece6b31455c0dc394afe6b9cd136fe",
+   "path": "src/polling.ts",
+   "type": "blob",
+   "sha": "d293bc89acbb735ce638fb45d7e91b6f924a653c"
+  },
+  {
+   "stone": "PSC-48",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "skills/pascal-3d/SKILL.md",
+   "type": "blob",
+   "sha": "cf0e5a58ab1be9426b876811844b34e641c469b8"
+  },
+  {
+   "stone": "PSC-48",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "skills/pascal-3d/evals",
+   "type": "tree",
+   "sha": "dda5475be270ab566c20c1be5641e33087e4d123"
+  },
+  {
+   "stone": "PSC-48",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "plugin-evals",
+   "type": "tree",
+   "sha": "0c34b7898675ed07b12a8f934c1cbc73c80acf68"
+  },
+  {
+   "stone": "PSC-49",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/artifact-store.ts",
+   "type": "blob",
+   "sha": "b5ae8379a0731667566cb5141a19344b86bae212"
+  },
+  {
+   "stone": "PSC-49",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/asset-storage.ts",
+   "type": "blob",
+   "sha": "1688901473eb165ab365a000c0edfe5b3abfacda"
+  },
+  {
+   "stone": "PSC-49",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/lib/local-asset-lifecycle.ts",
+   "type": "blob",
+   "sha": "1cb5932d72c4caf84b8e797591fc93ebe70ca059"
+  },
+  {
+   "stone": "PSC-49",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/hydration-gated-storage.ts",
+   "type": "blob",
+   "sha": "9d402f6983d5a30044db2174b6d84b97be3420bd"
+  },
+  {
+   "stone": "PSC-50",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "apps/editor/proxy.ts",
+   "type": "blob",
+   "sha": "1f9c3fc7a1875cb3e2c9735d2db240d06ec099f0"
+  },
+  {
+   "stone": "PSC-50",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "apps/editor/app/api/artifacts",
+   "type": "tree",
+   "sha": "48a978c9b24554548e4fea6b0dbea3767408d38a"
+  },
+  {
+   "stone": "PSC-50",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "apps/editor/app/api/auth",
+   "type": "tree",
+   "sha": "16f86541b9f71be6b919f0251d155fa75d452380"
+  },
+  {
+   "stone": "PSC-50",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/export-texture-utils.ts",
+   "type": "blob",
+   "sha": "aeb4f6b722b517a9403754f331017ed02e4f8022"
+  },
+  {
+   "stone": "PSC-50",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/gltf-nested-urls.ts",
+   "type": "blob",
+   "sha": "c63629353bab88972ed83c4b4be47c5532d192d6"
+  },
+  {
+   "stone": "PSC-51",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "scripts/i18n-literals.ts",
+   "type": "blob",
+   "sha": "dc461b1945244e8926a961ba242b5e2a52a90330"
+  },
+  {
+   "stone": "PSC-51",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "scripts/i18n-pseudo-audit.ts",
+   "type": "blob",
+   "sha": "91155815e972b5369a7ad2d81b99b714a6141950"
+  },
+  {
+   "stone": "PSC-51",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/i18n",
+   "type": "tree",
+   "sha": "94f149c3ede2a8004e66b2db7446a43b1097c34e"
+  },
+  {
+   "stone": "PSC-52",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/touch-gesture-priority.ts",
+   "type": "blob",
+   "sha": "aa5b681be9128474eb2f56aab5fa73462fe02b2f"
+  },
+  {
+   "stone": "PSC-52",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/contextual-help.ts",
+   "type": "blob",
+   "sha": "063b166fc3fc782d4e786f2620bd2942a74bedb4"
+  },
+  {
+   "stone": "PSC-52",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/tool-shortcuts.ts",
+   "type": "blob",
+   "sha": "4b12b40666f4c48018c88ad71050757d33a1b56b"
+  },
+  {
+   "stone": "PSC-53",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/scan",
+   "type": "tree",
+   "sha": "a2e930bd7cff22f7865dc003e9eb2866f86811d1"
+  },
+  {
+   "stone": "PSC-53",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/viewer/src/lib/scan-points.ts",
+   "type": "blob",
+   "sha": "eb21cf3307f4593f61ee6762822686d187b2635b"
+  },
+  {
+   "stone": "PSC-53",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/core/src/capture",
+   "type": "tree",
+   "sha": "51419f3d64c5b83aaff5d52226ce0ffa836f4f4f"
+  },
+  {
+   "stone": "PSC-53",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/floorplan/apply-alignment.ts",
+   "type": "blob",
+   "sha": "a2c7f61513f682b4f28d48321296a3b4114e4e92"
+  },
+  {
+   "stone": "PSC-54",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/editor/src/lib/sfx-bus.ts",
+   "type": "blob",
+   "sha": "86c080e6d5ee252af49b6a0651a66dd455f78d8c"
+  },
+  {
+   "stone": "PSC-54",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "apps/editor/public/audios",
+   "type": "tree",
+   "sha": "e9e2076182ef61e9b1f3b750f11e5aa92df55597"
+  },
+  {
+   "stone": "PSC-55",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/robot",
+   "type": "tree",
+   "sha": "74c4f2916ff4358b821460cd8581c6391454a4c2"
+  },
+  {
+   "stone": "PSC-55",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "packages/nodes/src/spawn",
+   "type": "tree",
+   "sha": "9c793c3965730b7e827f69c7b162b3b3edf38bbf"
+  },
+  {
+   "stone": "PSC-56",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "DECISIONS.md",
+   "type": "blob",
+   "sha": "73af0b04eb4ca1d4784a3c2db0e316fef877ce49"
+  },
+  {
+   "stone": "PSC-56",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "design-qa.md",
+   "type": "blob",
+   "sha": "8ed33c4fbd91b9cb49c0746e20d9b2cddfab5d88"
+  },
+  {
+   "stone": "PSC-56",
+   "donor": "pascal",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "path": "wiki/architecture/README.md",
+   "type": "blob",
+   "sha": "1abbf0843cc97d7b306fe7bc5b95a5e2d581ac18"
+  }
+ ],
+ "errors": []
+}

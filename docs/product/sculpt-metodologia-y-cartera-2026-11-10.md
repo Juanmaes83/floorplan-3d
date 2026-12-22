@@ -304,3 +304,12 @@ Donante: `Juanmaes83/openPlan3D` (fork MIT de `laanlabs/openPlan3D`), `771c9e1`.
 | Comparación por proyecto en lugar de revisión global | Candidato para F0.2c |
 | Historial de versiones con recursos compartidos | Candidato para F0.3 o posterior; sin autoridad paralela |
 
+
+### 8.9 Pascal Editor `297a8800`: cartera completa de piedras (22/12/2026)
+
+Anexo subordinado: [sculpt-pascal-297a880-2026-12-22.md](sculpt-pascal-297a880-2026-12-22.md). Actualiza la fila #1 de §8.5, que fijaba `e873b80`.
+- **56 alias PSC-01 a PSC-56**: alias de investigación, sin IDs maestros ni olas nuevas.
+- **Fuentes:** Pascal y 9 plugins, con 267 rutas verificadas en su commit.
+- **Prueba base del donante:** 26 772 pruebas, 0 fallos atribuidos.
+- **Pendientes de red (HOLD):** Modelizer, vía REA, y dos vídeos.
+- No autoriza copiar, abrir laboratorios ni fusionar.

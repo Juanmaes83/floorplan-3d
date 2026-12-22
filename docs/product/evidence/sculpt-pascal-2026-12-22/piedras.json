@@ -1,0 +1,2574 @@
+{
+ "schema": "rubik-sota.sculpt-stone-register/1.0",
+ "baseline_resumen": "26 772 pruebas del donante, 2 fallos: 1 sensible a carga (pasa aislada) y 1 no atribuido por desviación de entorno; ver baseline.md",
+ "fecha": "2026-12-22",
+ "base_rubik": "74169a16278d45287014cb787bcfa1644cfb5ed1",
+ "metodo": "SCULPT (SOURCE → ISOLATE → CLASSIFY → SCULPT → NORMALIZE → TEST → PREVIEW → HUMAN REVIEW → MERGE) con el formato de reconciliación de donantes (estado, técnica, disposición, factores V/I/D/T/L) y REA para objetivos sin código fuente.",
+ "donors": [
+  {
+   "id": "pascal",
+   "repo": "Juanmaes83/editor-Open-source-3D-architectural-editor-with-a-local-CLI-MCP-tools-and-practical-workflows-for-",
+   "upstream": "pascalorg/editor",
+   "commit": "297a880032d408fc8ab6d7320fbe873b73a241b9",
+   "date": "2026-12-21",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Pascal Group Inc. (LICENSE raíz y packages/*/LICENSE). Activos según ASSETS.md: catálogo 3D, texturas PBR, iconos, audio grabado, escena demo y preview de material «No licence recorded yet»; fixtures IFC «Unlicensed / conflicting»; 3 HDRI CC0; fuentes OFL-1.1; 9 sonidos sintetizados MIT; media Pascal Next CC BY 4.0.",
+   "note": "El fork de Juanma coincide exactamente con upstream (git ls-remote pascalorg/editor main = 297a8800). 535 commits desde la auditoría de octubre (67f8041)."
+  },
+  {
+   "id": "plugin-environment",
+   "repo": "AxiomeCG/environment",
+   "commit": "1aa0bc3cbed273dbf751e9af79e446f6de105c90",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Pascal. Carga remota de un GLB (hydrant) desde Supabase de Pascal, decodificadores Draco de gstatic y Basis de jsdelivr."
+  },
+  {
+   "id": "plugin-streetscape",
+   "repo": "pascalorg/plugin-streetscape",
+   "commit": "bb563f3739a0dbaf7a3d0cc40f7ef9486951b0a1",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Pascal. Sin binarios."
+  },
+  {
+   "id": "plugin-trees",
+   "repo": "pascalorg/plugin-trees",
+   "commit": "56d978cd9b409b716207b3f3d269455d3cd6f067",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Pascal. Sin binarios."
+  },
+  {
+   "id": "plugin-landscape",
+   "repo": "sudhir9297/pascal-cluster",
+   "commit": "d60ee247334dad037e02a432a50bed9264193402",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Pascal. 40 binarios con licencia por revisar."
+  },
+  {
+   "id": "plugin-bath-space",
+   "repo": "sudhir9297/pascal-cluster",
+   "commit": "357338ddb7e042498fca7b6e6ee2054edbeb70b7",
+   "access": "cloned",
+   "licence": "package.json declara MIT pero el commit fijado NO contiene archivo LICENSE: derechos no acreditados (HOLD)."
+  },
+  {
+   "id": "plugin-pool",
+   "repo": "sudhir9297/pool-pascal-plugin",
+   "commit": "1da7fb0d29691f3e2e488e24b436261266c692ce",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Pascal."
+  },
+  {
+   "id": "plugin-bones",
+   "repo": "pascalorg/plugin-bones",
+   "commit": "5679260261ee1c733656ff6dfb99e30bb24b58a7",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Julien Brissonneau."
+  },
+  {
+   "id": "plugin-webxr",
+   "repo": "sudhir9297/webxr-pascal-plugin",
+   "commit": "9cd90457fc823d5d633d38e9575856c854aeb4d4",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 WebXR contributors."
+  },
+  {
+   "id": "plugin-mint",
+   "repo": "mintdotgg/mint-pascal-plugin",
+   "commit": "902c546dbaece6b31455c0dc394afe6b9cd136fe",
+   "access": "cloned",
+   "licence": "MIT, Copyright (c) 2026 Mint. Requiere cuenta Mint y servicio de generación de pago."
+  },
+  {
+   "id": "modelizer",
+   "repo": "https://modelizer-editor.web.app/ (el enlace al proyecto del propietario no se publica: este repositorio es público)",
+   "commit": null,
+   "access": "blocked",
+   "licence": "Aplicación web cerrada; sin licencia visible. Capturar no cambia la licencia del objetivo (regla LR de la reconciliación de donantes).",
+   "note": "Host no permitido por la red de esta sesión (ENOTFOUND). Objetivo previsto para REA: `analyze-javascript-application` sobre una captura o AgentEnv desde instancia viva."
+  },
+  {
+   "id": "video-youtube",
+   "repo": "https://www.youtube.com/watch?v=bhfZ-GUJEI4",
+   "commit": null,
+   "access": "blocked",
+   "licence": "Desconocida.",
+   "note": "www.youtube.com no permitido por la red de esta sesión. Sin título, descripción ni transcripción."
+  },
+  {
+   "id": "video-subido",
+   "repo": "archivo subido por el propietario",
+   "commit": null,
+   "access": "missing",
+   "licence": "Desconocida.",
+   "note": "El contenedor fue sustituido y la carpeta de subidas está vacía; hay que volver a subirlo."
+  }
+ ],
+ "stones": [
+  {
+   "id": "PSC-01",
+   "nombre": "Grafo de escena tipado, registro de nodos y autoría de plugins",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN (GOV-03 registro de capacidades es referencia parcial)",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/schema",
+      "packages/core/src/registry",
+      "packages/nodes/src/builtin-definitions.ts",
+      "wiki/architecture/node-definitions.md",
+      "wiki/architecture/plugin-authoring.md",
+      "wiki/architecture/scene-registry.md"
+     ]
+    }
+   ],
+   "capacidad": "Nodos zod versionados, registro con contribuciones por plugin, definiciones de edición/render separadas.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "docs/contracts/FloorPlanProjectV1.md, js/project-core.js, js/project-schema.js, js/building-core.js, js/capability-registry.js",
+    "nota": "RUBIK tiene contrato canónico propio en mm enteros; un segundo grafo sería un segundo escritor.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "DONOR-SPECIFIC",
+   "classify": "REPLACE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno: solo lectura de patrón de extensiones (`extensions` declaradas por plugin)."
+   },
+   "baseline_files": [],
+   "riesgos": "Migrar el modelo rompería FloorPlanProjectV1, la persistencia F0 y todos los consumidores.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-02",
+   "nombre": "Historial, comandos y SceneCommit (un deshacer por lote)",
+   "alias_g": "—",
+   "id_maestro": "AG-3 (aplicar con confirmación y deshacer)",
+   "alias_octubre": "P7 (parcial)",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/commands",
+      "packages/core/src/store",
+      "packages/editor/src/lib/history.ts",
+      "packages/editor/src/lib/session-writes.ts",
+      "wiki/architecture/events.md"
+     ]
+    }
+   ],
+   "capacidad": "Cada lote de cambios es un commit atómico con un único paso de deshacer y eventos para sincronización.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "index.html (deshacer/rehacer del editor), js/assistant-proposals-core.js (AG-3 aplicar revalidando)",
+    "nota": "Deshacer existe; falta acreditar «un solo paso de deshacer por propuesta aplicada» en AG-3.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "TEST: caso sintético en AG-3 (propuesta de N cambios = 1 deshacer)."
+   },
+   "baseline_files": [],
+   "riesgos": "Ninguno legal; riesgo de duplicar historial si se copia el store.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-03",
+   "nombre": "Detección de espacios y reconciliación estructural (muros → estancias, forjados y techos)",
+   "alias_g": "G6",
+   "id_maestro": "PENDIENTE DE DECISIÓN (UX-14 no equivale)",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/space-detection.ts",
+      "packages/core/src/lib/structure-kernel.ts",
+      "packages/core/src/lib/structure-reconcile.ts",
+      "packages/core/src/lib/room-graph.ts",
+      "packages/core/src/lib/floor-plates.ts",
+      "wiki/architecture/space-detection.md"
+     ]
+    }
+   ],
+   "capacidad": "Deriva estancias, placas de forjado y techos de la red de muros; conserva identidad al partir estancias.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "js/project-core.js (estancias como polígonos declarados), js/r02a-ceiling-core.js (techos R02-A)",
+    "nota": "RUBIK declara estancias; no las deriva de muros. Útil para planos importados (F2/G-01) y para dividir estancias.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "REIMPLEMENT",
+   "factores": {
+    "V": "HIGH",
+    "I": "MEDIUM",
+    "D": "PARTIAL",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Decisión humana: ¿estancias derivadas como propuesta revisable (AG-2) sin escribir el proyecto?"
+   },
+   "baseline_files": [
+    "packages/core/src/lib/space-detection.test.ts"
+   ],
+   "riesgos": "Riesgo de segundo escritor de estancias; debe proponer, nunca sobrescribir polígonos declarados.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-04",
+   "nombre": "Modelo vertical multiplanta (cotas de planta, cubiertas que siguen a su planta, entreplantas)",
+   "alias_g": "G12",
+   "id_maestro": "PENDIENTE DE DECISIÓN (D-16 multiplanta)",
+   "alias_octubre": "P9",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/services/storey.ts",
+      "packages/core/src/services/level-height.ts",
+      "packages/core/src/services/roof-level.ts",
+      "packages/core/src/agent-operations/move-roofs.ts",
+      "packages/editor/src/lib/mezzanine-draft.ts",
+      "wiki/architecture/vertical-model.md"
+     ]
+    }
+   ],
+   "capacidad": "Cotas de forjado, alturas de planta, cubiertas ligadas a la planta que cubren, mover plantas sin romper apoyos.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/building-core.js (FloorPlanBuildingV1: levels, elevationMm, stairs), js/building-ui.js",
+    "nota": "RUBIK ya tiene edificio con plantas y escaleras; faltan reglas de coherencia al mover plantas.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "PARTIAL",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER hasta decisión D-16; extraer solo casos de prueba de coherencia vertical."
+   },
+   "baseline_files": [],
+   "riesgos": "Alcance grande; cambia contrato de edificio.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-05",
+   "nombre": "Verificación honesta de escena y grupos de incidencias",
+   "alias_g": "G11",
+   "id_maestro": "PRE-01 (preflight de integridad); AG-1",
+   "alias_octubre": "P1",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/verify-scene.ts",
+      "packages/core/src/agent-operations/scene-review.ts",
+      "packages/core/src/agent-operations/scene-issue-groups.ts",
+      "packages/core/src/agent-operations/room-checks.ts",
+      "packages/core/src/agent-operations/usage-checks.ts",
+      "packages/core/src/agent-operations/scene-check-policy.ts"
+     ]
+    }
+   ],
+   "capacidad": "Informe de problemas agrupados, con política de qué se comprueba y qué queda sin comprobar.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/plan-validation-core.js (SCULPT 1.1), js/tracing-core.js (W1–W4), js/layout-review.js, tools/rubik-mcp/src/diagnostics.cjs",
+    "nota": "RUBIK tiene validaciones dispersas; falta un informe único con «no comprobado» explícito para PRE-01.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "HIGH",
+    "I": "LOW",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "NORMALIZE: contrato de informe PRE-01 que agrupe W1–W4, revisión de distribución y validación de plan."
+   },
+   "baseline_files": [
+    "packages/core/src/agent-operations/verify-scene.test.ts"
+   ],
+   "riesgos": "No presentar como cumplimiento normativo.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-06",
+   "nombre": "Circulación y accesibilidad (grafo de recorridos, estancias inalcanzables)",
+   "alias_g": "G11",
+   "id_maestro": "PENDIENTE DE DECISIÓN (UX-23 accesos por estancia es parcial)",
+   "alias_octubre": "P2 (parcial)",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/circulation-graph.ts",
+      "packages/core/src/agent-operations/reachability.ts",
+      "packages/core/src/agent-operations/unreachable-rooms-check.ts",
+      "packages/core/src/agent-operations/circulation-spaces.ts",
+      "packages/core/src/agent-operations/plan-clearance.ts"
+     ]
+    }
+   ],
+   "capacidad": "Grafo estancia-puerta y detección de estancias a las que no se llega desde la entrada.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "tools/rubik-mcp/src/route.cjs (check_route_2d), tools/rubik-mcp/src/clearance.cjs, js/nav3d-core.js",
+    "nota": "RUBIK comprueba una ruta entre dos puntos; no tiene el chequeo global de estancias inalcanzables.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "TEST: fixture sintético con estancia sin puerta en tools/rubik-mcp; herramienta de solo lectura."
+   },
+   "baseline_files": [
+    "packages/core/src/agent-operations/reachability.test.ts"
+   ],
+   "riesgos": "Orientativo, no accesibilidad normativa (CTE DB-SUA).",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-07",
+   "nombre": "Colisiones, holguras y barrido de puertas",
+   "alias_g": "G11",
+   "id_maestro": "AG-1; integrado en Fase A (#27)",
+   "alias_octubre": "P1, P2, P3",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/layout-clearance.ts",
+      "packages/core/src/agent-operations/door-clearance.ts",
+      "packages/mcp/src/tools/check-collisions.ts"
+     ]
+    }
+   ],
+   "capacidad": "Solapes, holgura mínima, zona libre de puerta y búsqueda de posición válida.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/layout-review.js, js/furniture-overlaps-ui.js, tools/rubik-mcp/src/clearance.cjs, tools/rubik-mcp/src/proposal.cjs",
+    "nota": "Integrado por #27 y ampliado en el MCP (propose_layout). RUBIK usa giro real de hoja (swing).",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [
+    "packages/mcp/src/tools/check-collisions.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-08",
+   "nombre": "Muros: tipos por capas, juntas, tirar/empujar, ramificar desde cota medida, caras",
+   "alias_g": "G7",
+   "id_maestro": "OBR-04 parcial; PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/wall-type.ts",
+      "packages/core/src/agent-operations/wall-joins.ts",
+      "packages/editor/src/lib/wall-pull.ts",
+      "packages/editor/src/lib/wall-nudge.ts",
+      "packages/core/src/lib/wall-face-script.ts",
+      "wiki/architecture/wall-frame.md"
+     ]
+    }
+   ],
+   "capacidad": "Tipos de muro con capas y espesor, uniones limpias, edición por empuje y por cara.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/wall-geometry-core.js (OP-07 curvos e inclinados), js/wall-move-core.js, js/masonry-core.js, js/wall-assist.js",
+    "nota": "Curvos e inclinados ya están (OP-07). Faltan tipos de muro con capas, que conectarían con partidas BC3.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "HIGH",
+    "I": "MEDIUM",
+    "D": "PARTIAL",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Decisión: ¿tipo de muro con capas como metadato para C1–C4/BC3?"
+   },
+   "baseline_files": [
+    "packages/core/src/agent-operations/wall-joins.test.ts"
+   ],
+   "riesgos": "Cambio de contrato si se persiste la capa.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-09",
+   "nombre": "Huecos paramétricos y revisión de carpintería (incl. correderas automáticas, ventana en esquina)",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/review-openings.ts",
+      "packages/core/src/agent-operations/wall-opening.ts",
+      "packages/core/src/agent-operations/corner-window.ts",
+      "packages/core/src/agent-operations/merge-windows.ts",
+      "packages/core/src/lib/door-sliding.ts",
+      "packages/core/src/lib/opening-casing.ts",
+      "wiki/architecture/opening-data.md",
+      "wiki/automatic-sliding-doors.md"
+     ]
+    }
+   ],
+   "capacidad": "Revisión de puertas y ventanas, galces, alféizares, fusión de ventanas y puertas correderas.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/opening-edit.js, js/opening-ui.js",
+    "nota": "RUBIK edita huecos con giro; falta revisión de carpintería (incoherencias) y tipos correderos.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "NORMALIZE: lista de comprobaciones de hueco para PRE-01 + cuadro de carpintería (PSC-37)."
+   },
+   "baseline_files": [
+    "packages/core/src/agent-operations/review-openings.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-10",
+   "nombre": "Suelos, placas, huecos de forjado y techos",
+   "alias_g": "G4",
+   "id_maestro": "PENDIENTE DE DECISIÓN (G4 sin ID)",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/floor-plates.ts",
+      "packages/core/src/lib/floor-construction-lift.ts",
+      "packages/core/src/lib/floor-opening-footprints.ts",
+      "packages/core/src/lib/ceiling-surface.ts",
+      "packages/nodes/src/floor-opening",
+      "packages/nodes/src/ceiling"
+     ]
+    }
+   ],
+   "capacidad": "Placas de suelo por grupo de estancias, recrecidos, huecos de escalera y techos por estancia.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/r02a-ceiling-core.js, js/surface-core.js",
+    "nota": "Techos R02-A ya en RUBIK; recrecidos y huecos de forjado no.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "PARTIAL",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER (G4)."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-11",
+   "nombre": "Cubiertas detalladas (faldones, aleros, buhardillas, lucernarios, chimeneas, canalones, bajantes, ventilación, cubiertas acristaladas)",
+   "alias_g": "G7",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "P9",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/roof",
+      "packages/nodes/src/roof-segment",
+      "packages/nodes/src/dormer",
+      "packages/nodes/src/skylight",
+      "packages/nodes/src/chimney",
+      "packages/nodes/src/gutter",
+      "packages/nodes/src/downspout",
+      "packages/core/src/lib/roof-eave.ts",
+      "wiki/glazed-roofs.md",
+      "wiki/research/glazed-roof-forms.md"
+     ]
+    }
+   ],
+   "capacidad": "Cubiertas editables con elementos de cubierta.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/roof-core.js (8B-A envolvente sin persistir), js/exterior-volumes.js",
+    "nota": "RUBIK deriva envolvente para exterior/paisaje; no edita cubiertas.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "BLOCKED",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER con PSC-04."
+   },
+   "baseline_files": [],
+   "riesgos": "Alcance grande.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-12",
+   "nombre": "Escaleras, ascensores y entreplantas",
+   "alias_g": "G12",
+   "id_maestro": "PENDIENTE DE DECISIÓN (D-16)",
+   "alias_octubre": "P9",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/stair",
+      "packages/nodes/src/stair-segment",
+      "packages/nodes/src/elevator",
+      "packages/core/src/agent-operations/stairs.ts",
+      "packages/core/src/agent-operations/stair-plan-footprint.ts",
+      "wiki/research/stair-modeling-review.md"
+     ]
+    }
+   ],
+   "capacidad": "Tramos y mesetas, huella en planta, soporte de ascensor.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/building-core.js (stairs, stairId), js/plan-validation-core.js (referencias de escalera)",
+    "nota": "Escaleras existen en el edificio; sin ascensor ni entreplanta.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "PARTIAL",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER con PSC-04."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-13",
+   "nombre": "Estructura (vigas, pilares, rejilla estructural, entramados, cimentación)",
+   "alias_g": "G7",
+   "id_maestro": "OBR-04 parcial",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/beam",
+      "packages/nodes/src/column",
+      "packages/nodes/src/structural-grid",
+      "packages/core/src/lib/framing-post.ts",
+      "packages/core/src/lib/foundation-construction.ts",
+      "packages/core/src/lib/deck-framing.ts"
+     ]
+    }
+   ],
+   "capacidad": "Elementos estructurales y entramados de madera; cimentación declarada.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/construction-demo-core.js, js/construction-project-adapter.js, js/masonry-core.js (Evolución 4D)",
+    "nota": "RUBIK usa pilares y vigas en la Evolución; no los edita como elementos del proyecto.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "PARTIAL",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REFERENCE ONLY."
+   },
+   "baseline_files": [],
+   "riesgos": "Nunca presentar como cálculo estructural.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-14",
+   "nombre": "Acabados por estancia: alicatado, zonas húmedas, rodapiés, caras de muro",
+   "alias_g": "G9",
+   "id_maestro": "C1–C4/BC3; B1 visita de obra",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/room-finishes.ts",
+      "packages/core/src/agent-operations/room-tile.ts",
+      "packages/core/src/agent-operations/room-wet.ts",
+      "packages/core/src/agent-operations/wall-skirting.ts",
+      "packages/core/src/agent-operations/wall-face-defaults.ts"
+     ]
+    }
+   ],
+   "capacidad": "Acabados por estancia y cara, zonas húmedas y rodapié.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/finish-takeoff-core.js, js/surface-core.js, js/quantity-core.js (B1 reparto de pared y zonas de ducha en #366)",
+    "nota": "RUBIK va por delante para presupuesto (franjas por cara, reglas económicas). Revisar solo la regla de zona húmeda.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Comparar regla room-wet con B1 (lectura)."
+   },
+   "baseline_files": [
+    "packages/core/src/agent-operations/room-wet.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-15",
+   "nombre": "Pintura por región y cara, cuentagotas y aislamiento de pintura",
+   "alias_g": "G8",
+   "id_maestro": "UX-11 (acabado de pared desde el 3D)",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/material-paint.ts",
+      "packages/editor/src/lib/paint-eyedropper.ts",
+      "packages/editor/src/lib/paint-regions.ts",
+      "packages/editor/src/lib/paint-isolation.ts"
+     ]
+    }
+   ],
+   "capacidad": "Pintar caras/regiones en 3D, copiar material con cuentagotas.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/surface-ui.js, js/surface-core.js",
+    "nota": "Acabado por estancia/pared existe; cuentagotas no.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "UX: cuentagotas sobre UX-11."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-16",
+   "nombre": "Muebles a medida y recetas procedurales (armarios, estantes, encimeras, cocinas)",
+   "alias_g": "G10",
+   "id_maestro": "CAT-03 parcial; R03",
+   "alias_octubre": "P8",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/cabinet",
+      "packages/nodes/src/shelf",
+      "packages/core/src/procedural-items",
+      "wiki/design/kitchen-models.md",
+      "wiki/architecture/item-authoring.md"
+     ]
+    }
+   ],
+   "capacidad": "Muebles paramétricos sin código ejecutable (recetas declarativas).",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/r03-cabinet-core.js, js/r03-cabinet-geometry.js, js/own-furniture-core.js",
+    "nota": "R03 cubre armarios/cocina; las recetas declarativas son referencia para ampliar familias.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno inmediato."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-17",
+   "nombre": "Amueblar estancia y colocar por tipo",
+   "alias_g": "G8",
+   "id_maestro": "UX-12",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/furnish-room.ts",
+      "packages/core/src/agent-operations/place-in-room.ts",
+      "packages/core/src/agent-operations/dress-targets.ts",
+      "packages/core/src/agent-operations/furniture-kind.ts"
+     ]
+    }
+   ],
+   "capacidad": "Amueblado automático por tipo de estancia.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/smart-furnishing-core.js (UX-12/UX-13), js/furniture-placement.js",
+    "nota": "Equivalente funcional en RUBIK.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-18",
+   "nombre": "Convención de partes pintables en GLB (`slot_<parte>`)",
+   "alias_g": "G8",
+   "id_maestro": "CAT-02 / CAT-03",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/slots.ts",
+      "wiki/architecture/item-authoring.md",
+      "wiki/architecture/materials-and-themes.md"
+     ]
+    }
+   ],
+   "capacidad": "Material cuyo nombre empieza por slot_ = parte pintable; id derivado normalizado.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "js/material-tokens-core.js, js/catalog-product-core.js, js/asset-loader.mjs",
+    "nota": "RUBIK no tiene convención de partes pintables en modelos propios.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "DIRECT",
+   "classify": "GENERALISE",
+   "disposicion": "REIMPLEMENT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "SCULPT pequeño: derivar id de slot + prueba sintética con un GLB generado."
+   },
+   "baseline_files": [
+    "packages/core/src/lib/slots.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-19",
+   "nombre": "Biblioteca de materiales PBR nativa",
+   "alias_g": "G8",
+   "id_maestro": "IMG-05/IMG-06; F3",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/material-library.ts"
+     ]
+    }
+   ],
+   "capacidad": "Biblioteca de materiales con categorías.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "docs/technical/surface-material-library.md (50 CC0), js/surface-catalog.js",
+    "nota": "Las texturas de Pascal no tienen licencia registrada.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "DONOR-SPECIFIC",
+   "classify": "REMOVE",
+   "disposicion": "REJECT",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "BLOCKED",
+    "T": "LOW",
+    "L": "HIGH"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REJECT activos."
+   },
+   "baseline_files": [],
+   "riesgos": "Activos sin licencia (ASSETS.md).",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-20",
+   "nombre": "Instalaciones MEP: conductos, tuberías, sifones, equipos, puertos y esquema de montantes, validación DWV",
+   "alias_g": "G5",
+   "id_maestro": "X-03 (descartado con normativa china); sin ID aprobado",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/duct-segment",
+      "packages/nodes/src/pipe-segment",
+      "packages/nodes/src/pipe-trap",
+      "packages/nodes/src/hvac-equipment",
+      "packages/core/src/services/port-links.ts",
+      "packages/core/src/services/riser-diagram.ts",
+      "packages/core/src/services/validate-dwv.ts",
+      "packages/core/src/services/system-graph.ts",
+      "wiki/research/pipeit-routing-ux.md"
+     ]
+    }
+   ],
+   "capacidad": "Trazado de instalaciones con conectividad, montantes y validación de desagüe/ventilación.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "—",
+    "nota": "RUBIK no modela instalaciones. Para reformas de baño/cocina solo tendría sentido un esquema orientativo.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "BLOCKED",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Reapertura expresa de G5; si se abre, solo esquema orientativo sin certificar."
+   },
+   "baseline_files": [
+    "packages/core/src/services/validate-dwv.test.ts"
+   ],
+   "riesgos": "DWV sigue reglas de fontanería estadounidense: no extrapolar al CTE HS-5.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-21",
+   "nombre": "Plugin Bones: rayos X constructivo (entramado, cimentación, cableado, fontanería, conductos)",
+   "alias_g": "G5/G7",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "P10",
+   "source": [
+    {
+     "donor": "plugin-bones",
+     "paths": [
+      "src/framing",
+      "src/engines",
+      "src/jurisdiction",
+      "src/plans",
+      "README.md"
+     ]
+    }
+   ],
+   "capacidad": "Vista «lo que se construye» bajo los acabados, con reglas por jurisdicción.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "bpdp/ (Despiece 3D), js/construction-visual-state.js",
+    "nota": "El Despiece 3D cubre la narrativa visual; Bones añade capas técnicas.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "BLOCKED",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REFERENCE ONLY."
+   },
+   "baseline_files": [],
+   "riesgos": "Reglas de jurisdicción norteamericana.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-22",
+   "nombre": "Terreno editable (campo de alturas, curvas de nivel, pincel de esculpido)",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/terrain-field.ts",
+      "packages/core/src/lib/terrain-contours.ts",
+      "packages/core/src/lib/terrain-brush.ts",
+      "packages/core/src/lib/terrain-codec.ts",
+      "packages/editor/src/lib/terrain-sculpt.ts"
+     ]
+    }
+   ],
+   "capacidad": "Terreno con codificación, curvas y edición por pincel.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/terrain-core.js (8C-D), js/ign-mdt05-terrain-provider.js, js/terrain-site-adapter.js",
+    "nota": "RUBIK usa terreno real del IGN; no permite esculpirlo (ni debe alterar el dato real sin rotularlo).",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER; curvas de nivel quizá útiles para la hoja de emplazamiento."
+   },
+   "baseline_files": [
+    "packages/core/src/lib/terrain-contours.test.ts"
+   ],
+   "riesgos": "Mezclar terreno real y diseñado sin rótulo.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-23",
+   "nombre": "Vegetación y jardinería (árboles, setos, césped, plantación, rocas, flores, praderas)",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/tree",
+      "packages/nodes/src/hedge",
+      "packages/nodes/src/lawn",
+      "packages/nodes/src/planting",
+      "packages/nodes/src/rock"
+     ]
+    },
+    {
+     "donor": "plugin-trees",
+     "paths": [
+      "src/flower-geometry.ts",
+      "src/grass-geometry.ts",
+      "src/geometry.ts"
+     ]
+    },
+    {
+     "donor": "plugin-landscape",
+     "paths": [
+      "src/plant",
+      "src/tree",
+      "src/pathways",
+      "src/pergola",
+      "src/irrigation"
+     ]
+    }
+   ],
+   "capacidad": "Vegetación procedural sin activos externos; caminos, pérgolas y riego.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/exterior-core.js, js/urban-context-core.js",
+    "nota": "Paisaje urbano usa entorno OSM; la jardinería de parcela es escasa.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "SCULPT en laboratorio: seto y césped procedurales para Paisaje (sin activos)."
+   },
+   "baseline_files": [],
+   "riesgos": "Rendimiento móvil (GOV-07).",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-24",
+   "nombre": "Plugin Environment: cubierta vegetal GPU, pintura de suelo, estanques y ríos, alrededores procedurales, atmósfera (cielo, niebla, lluvia, nieve)",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "plugin-environment",
+     "paths": [
+      "src/ground-cover",
+      "src/surface-material",
+      "src/pond",
+      "src/river",
+      "src/surroundings",
+      "src/atmosphere",
+      "README.md"
+     ]
+    }
+   ],
+   "capacidad": "Entorno de presentación: hierba, agua, cielo y clima.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/urban-context-core.js, js/solar-core.js, kit Blender (rodaje)",
+    "nota": "La atmósfera (lluvia, nieve, niebla) no existe en RUBIK; el entorno real sí.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "READY",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REFERENCE ONLY; si se pide, laboratorio de atmósfera sin red."
+   },
+   "baseline_files": [],
+   "riesgos": "Peticiones a Supabase de Pascal, gstatic y jsdelivr; WebGPU/TSL.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-25",
+   "nombre": "Plugin Streetscape: farolas, señales, mobiliario urbano procedural",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "plugin-streetscape",
+     "paths": [
+      "src/cobra-head-light-geometry.ts",
+      "src/catalog-lamp-model.tsx",
+      "src/bollard-light-geometry.ts",
+      "README.md"
+     ]
+    }
+   ],
+   "capacidad": "Mobiliario urbano paramétrico, sin binarios.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "js/osm-urban-provider.js, js/urban-context-core.js",
+    "nota": "El entorno urbano de RUBIK tiene viales y edificios; no tiene farolas ni señales.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "SCULPT en laboratorio: farola y bolardo procedurales en el ZIP de Paisaje."
+   },
+   "baseline_files": [],
+   "riesgos": "Señales de tráfico norteamericanas: sustituir por catálogo español.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-26",
+   "nombre": "Plugin Pool: piscinas con equipos (skimmer, bomba, filtro, escalera)",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "plugin-pool",
+     "paths": [
+      "src/core",
+      "src/design",
+      "src/stair",
+      "src/skimmer"
+     ]
+    }
+   ],
+   "capacidad": "Piscinas paramétricas.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "—",
+    "nota": "Sin equivalente.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "READY",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER (segmento vivienda unifamiliar)."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-27",
+   "nombre": "Plugin Bath-space: sanitarios paramétricos (inodoro, lavabo, ducha, mampara, bañera, grifería)",
+   "alias_g": "G8",
+   "id_maestro": "CAT-03 parcial",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "plugin-bath-space",
+     "paths": [
+      "src/floor-standing-toilet",
+      "src/countertop-basin",
+      "src/bath-shower",
+      "src/bath-screen",
+      "src/bathtub",
+      "src/taps"
+     ]
+    }
+   ],
+   "capacidad": "Aparatos sanitarios procedurales.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/asset-catalog.js, js/generic-catalog.js",
+    "nota": "RUBIK tiene catálogo genérico; sanitarios paramétricos ayudarían en reforma de baño.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "UNVERIFIED",
+   "classify": "OPTIONALISE",
+   "disposicion": "UNRESOLVED",
+   "factores": {
+    "V": "HIGH",
+    "I": "HIGH",
+    "D": "BLOCKED",
+    "T": "MEDIUM",
+    "L": "HIGH"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "HOLD legal: pedir archivo LICENSE en ese commit o un commit con licencia."
+   },
+   "baseline_files": [],
+   "riesgos": "Sin archivo de licencia.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-28",
+   "nombre": "Parcela: retranqueos, límites, vallas y puertas de valla, urbanización",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/setback-envelope.ts",
+      "packages/editor/src/lib/site-boundary.ts",
+      "packages/nodes/src/fence",
+      "packages/core/src/agent-operations/site-works.ts",
+      "packages/core/src/lib/site-flatwork.ts"
+     ]
+    }
+   ],
+   "capacidad": "Envolvente de retranqueos y elementos de parcela.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/parcel-core.js, js/catastro-parcel-provider.js, js/parcel-association-core.js",
+    "nota": "RUBIK conoce la parcela catastral; no dibuja retranqueos.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Laboratorio: envolvente de retranqueo con distancias declaradas por el profesional."
+   },
+   "baseline_files": [
+    "packages/core/src/lib/setback-envelope.test.ts"
+   ],
+   "riesgos": "No presentar como cumplimiento urbanístico.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-29",
+   "nombre": "Paneles solares y elementos de cubierta técnicos",
+   "alias_g": "—",
+   "id_maestro": "UX-21 parcial",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/solar-panel"
+     ]
+    }
+   ],
+   "capacidad": "Paneles en cubierta.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "js/solar-core.js (soleamiento)",
+    "nota": "Solo soleamiento.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "BLOCKED",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER con PSC-11."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-30",
+   "nombre": "Motor de visor WebGPU/TSL (MRT, id-pass, oclusión, nivel de dispositivo, demanda de fotogramas, workers)",
+   "alias_g": "G12",
+   "id_maestro": "GOV-07",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/viewer/src/lib/device-tier.ts",
+      "packages/viewer/src/lib/frame-demand.ts",
+      "packages/viewer/src/lib/occlusion-culler.ts",
+      "packages/viewer/src/lib/geometry-workers.ts",
+      "packages/viewer/src/lib/shadow-cache.ts"
+     ]
+    }
+   ],
+   "capacidad": "Rendimiento por niveles de dispositivo y render bajo demanda.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/view3d-frame-scheduler.mjs, js/gl-quality-core.js (GOV-07), js/asset-loader.mjs",
+    "nota": "RUBIK usa WebGL2 con planificador de fotogramas; el nivel de dispositivo es una idea útil.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "REPLACE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REFERENCE ONLY para GOV-07 (perfiles por dispositivo)."
+   },
+   "baseline_files": [
+    "packages/viewer/src/lib/device-tier.test.ts",
+    "packages/viewer/src/lib/frame-demand.test.ts"
+   ],
+   "riesgos": "WebGPU no disponible en todos los móviles.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-31",
+   "nombre": "Sección, rayos X, aislamiento y capas",
+   "alias_g": "—",
+   "id_maestro": "FT3D-3 sección (integrada)",
+   "alias_octubre": "P10",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/viewer/src/lib/section.ts",
+      "packages/viewer/src/lib/xray.ts",
+      "packages/viewer/src/lib/isolation.ts",
+      "packages/viewer/src/lib/layers.ts",
+      "wiki/architecture/layers.md"
+     ]
+    }
+   ],
+   "capacidad": "Corte, transparencia de lo que tapa y aislamiento de elementos.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/presentation-section-core.js (FT3D-3), bpdp/",
+    "nota": "Sección existe; rayos X no.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Laboratorio: rayos X de muros que tapan la cámara en el recorrido."
+   },
+   "baseline_files": [
+    "packages/viewer/src/lib/xray.test.ts",
+    "packages/viewer/src/lib/section.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-32",
+   "nombre": "Revelado constructivo animado con eventos (caída, asentamiento, polvo, final)",
+   "alias_g": "—",
+   "id_maestro": "VID-01; FT3D-8",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/viewer/src/lib/reveal-schedule.ts",
+      "packages/viewer/src/lib/reveal-pose.ts",
+      "packages/viewer/src/lib/construction-dust.ts",
+      "wiki/architecture/construction-animation.md"
+     ]
+    }
+   ],
+   "capacidad": "Animación de obra con eventos para sonido, tarjetas y cámara.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/construction-visual-state.js, js/masonry-core.js, js/construction-mp4-muxer.js (Evolución, Pieza a pieza)",
+    "nota": "RUBIK tiene Evolución 4D; el contrato de eventos (land/settle/finale) es referencia para sincronizar rótulos.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [
+    "packages/viewer/src/lib/reveal-schedule.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-33",
+   "nombre": "Recorrido: pasos y sonido, interruptor de luces, puertas que se abren, dron, vistas guardadas, SpaceMouse, WebXR",
+   "alias_g": "—",
+   "id_maestro": "ENT-01; UX-22; UX-25",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/walk-audio.ts",
+      "packages/editor/src/lib/house-lights.ts",
+      "packages/editor/src/lib/spacemouse-session.ts",
+      "packages/viewer/src/lib/drone-flight.ts",
+      "packages/editor/src/components/editor/saved-camera-view.ts"
+     ]
+    },
+    {
+     "donor": "plugin-webxr",
+     "paths": [
+      "src/xr",
+      "src/session.tsx"
+     ]
+    }
+   ],
+   "capacidad": "Recorrido inmersivo con audio, luces y periféricos.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/nav3d-core.js, js/nav3d-waypoint.js, js/tour-recorder.js, js/project-views-ui.js, js/plan-sun-drone-core.js",
+    "nota": "RUBIK tiene recorrido, vistas y dron; no audio, luces conmutables, SpaceMouse ni realidad virtual.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER."
+   },
+   "baseline_files": [
+    "packages/viewer/src/lib/drone-flight.test.ts"
+   ],
+   "riesgos": "Audio grabado sin licencia.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-34",
+   "nombre": "Luz diurna, fondos, temas de escena y aristas a tinta",
+   "alias_g": "—",
+   "id_maestro": "UX-21; LUZ-01",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/viewer/src/lib/daylight",
+      "packages/viewer/src/lib/backdrop.ts",
+      "packages/viewer/src/lib/scene-themes.ts",
+      "packages/viewer/src/lib/ink-edges.ts"
+     ]
+    }
+   ],
+   "capacidad": "Estilos de presentación.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/solar-renderer-adapter.js, js/presentation-living-drawing.js, js/render-styles.js",
+    "nota": "Equivalente en RUBIK.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-35",
+   "nombre": "Captura de imagen configurable",
+   "alias_g": "—",
+   "id_maestro": "Fase B (#29)",
+   "alias_octubre": "P4",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/viewer/src/lib/snapshot-pipeline.ts",
+      "packages/editor/src/components/editor/snapshot-capture.ts"
+     ]
+    }
+   ],
+   "capacidad": "Presets de aspecto, área y supermuestreo.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/scene-capture-core.js, docs/technical/capture-3d-phase-b.md",
+    "nota": "Integrado por #29.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-36",
+   "nombre": "Planos PDF vectoriales con cuadros (carpintería, superficies) y marcas coherentes",
+   "alias_g": "G9",
+   "id_maestro": "G-02 (DXF profesional) relacionado; ENT-04; PENDIENTE DE DECISIÓN para PDF",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/floorplan/schedules.ts",
+      "packages/editor/src/lib/floorplan/floorplan-pdfkit-renderer.ts",
+      "packages/editor/src/lib/floorplan/sheet-export.ts",
+      "packages/editor/src/lib/floorplan/annotation-visibility.ts",
+      "packages/editor/src/lib/floorplan/dimension-drive.ts"
+     ]
+    }
+   ],
+   "capacidad": "Hoja PDF vectorial; filas tipadas de cuadros; la marca del plano coincide con la fila.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/sheet-ui.js (hoja SVG), js/site-visit-pdf.js (escritor PDF), js/quantity-schedule-core.js, js/dxf-export.js",
+    "nota": "RUBIK tiene hoja SVG y cuadros de cantidades; falta el cuadro de carpintería con marcas en el plano.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "REIMPLEMENT",
+   "factores": {
+    "V": "HIGH",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "SCULPT: modelo de filas del cuadro de huecos sobre FloorPlanQuantities + marcas en sheet-ui; sin pdfkit."
+   },
+   "baseline_files": [
+    "packages/editor/src/lib/floorplan/schedules.test.ts",
+    "packages/editor/src/lib/floorplan/sheet-export.test.ts"
+   ],
+   "riesgos": "No añadir un segundo escritor PDF.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-37",
+   "nombre": "IFC: exportación e importación de ida y vuelta (GUID deterministas, espacios, forjados, puertas con geometría)",
+   "alias_g": "G9",
+   "id_maestro": "G-04 (IFC a espacio métrico); Fase 5 de codex/mod-06-08",
+   "alias_octubre": "P6 (§8.6)",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/ifc-converter/src/export/guid.ts",
+      "packages/ifc-converter/src/export/scene-to-ifc.ts",
+      "packages/ifc-converter/src/export/door-operation.ts",
+      "packages/ifc-converter/src/storey-semantics.ts",
+      "packages/ifc-converter/src/room-first.ts",
+      "packages/editor/src/lib/ifc-export.ts"
+     ]
+    }
+   ],
+   "capacidad": "GUID estable derivado del id de nodo; IfcSpace, IfcSlab, IfcSite; puertas y ventanas con representación.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/plan-intake.js (importación IFC con web-ifc); js/ifc-export.js solo en la rama codex/mod-06-08 (GUID aleatorio con crypto.randomUUID, sin IfcSite/IfcSpace/IfcSlab, huecos sin geometría)",
+    "nota": "Defecto real en la rama de Fase 5: la identidad IFC cambia en cada exportación.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "DIRECT",
+   "classify": "GENERALISE",
+   "disposicion": "REIMPLEMENT",
+   "factores": {
+    "V": "HIGH",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Relevo a Codex (rama ajena): GUID determinista desde el id RUBIK + IfcSite/IfcSpace; validar con tools/mod-qa/check-ifc.py."
+   },
+   "baseline_files": [
+    "packages/ifc-converter/tests"
+   ],
+   "riesgos": "Fixtures IFC de Pascal sin licencia: no usarlos.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-38",
+   "nombre": "Exportaciones 3D: GLB con metadatos, USDZ, OBJ, STL, 3MF para impresión (compilador de carcasa con manifold)",
+   "alias_g": "—",
+   "id_maestro": "ENT-01 / ENT-05 relacionados; PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/glb-export.ts",
+      "packages/editor/src/lib/usdz-export.ts",
+      "packages/editor/src/lib/print-3mf.ts",
+      "packages/editor/src/lib/print-shell-compiler.ts",
+      "packages/editor/src/lib/model-export.ts"
+     ]
+    }
+   ],
+   "capacidad": "Exportar la maqueta a realidad aumentada (USDZ) o a impresión 3D (3MF).",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/scene-delivery-core.js (scene.glb en el ZIP), js/scene-capture-core.js#toGLB",
+    "nota": "GLB existe; USDZ (AR en iPhone) y 3MF (maqueta impresa) no.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "HIGH",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Decisión comercial: ¿maqueta en AR o impresa como extra de Entregar?"
+   },
+   "baseline_files": [],
+   "riesgos": "manifold-3d es WASM (Apache-2.0); revisar dependencia.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-39",
+   "nombre": "Medición: medida rápida y analizador de cotas escritas",
+   "alias_g": "G3",
+   "id_maestro": "G-06; UX-08",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/quick-measurement.ts",
+      "packages/editor/src/lib/measurement-parser.ts",
+      "packages/core/src/lib/measurement-geometry.ts"
+     ]
+    }
+   ],
+   "capacidad": "Medir con un gesto e interpretar «2,5 m», «250 cm», pies y pulgadas.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/live-dimensions-core.js, js/pdf-measurements-core.js",
+    "nota": "Equivalente; comparar el analizador de cotas para entradas numéricas.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Lectura comparativa del analizador."
+   },
+   "baseline_files": [
+    "packages/editor/src/lib/measurement-parser.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-40",
+   "nombre": "Cantidades por zona y unidad",
+   "alias_g": "G9",
+   "id_maestro": "C1–C4",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/zone-quantities.ts",
+      "packages/core/src/lib/unit-report.ts",
+      "packages/core/src/lib/room-counts.ts"
+     ]
+    }
+   ],
+   "capacidad": "Superficies y recuentos.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/quantity-core.js, js/quantity-schedule-core.js",
+    "nota": "RUBIK más completo (C1–C4/BC3).",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-41",
+   "nombre": "MCP con escritura protegida: lote atómico, guardas de parche, rechazos con código, vista previa, puntos de control",
+   "alias_g": "G11",
+   "id_maestro": "AG-2, AG-3, AG-0",
+   "alias_octubre": "P6, P7",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/mcp/src/tools/apply-patch.ts",
+      "packages/mcp/src/tools/patch-guards.ts",
+      "packages/mcp/src/tools/honest-patch-guard.ts",
+      "packages/mcp/src/tools/level-height-guard.ts",
+      "packages/mcp/src/tools/roof-level-guard.ts",
+      "packages/mcp/src/tools/door-wall-top-guard.ts",
+      "packages/editor/src/lib/node-patch-preview.ts",
+      "packages/core/src/agent-operations/set-checkpoint.ts"
+     ]
+    }
+   ],
+   "capacidad": "Cada cambio del agente pasa por guardas ordenadas que lo rechazan con código y motivo.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "tools/rubik-mcp/src/proposal.cjs (propose_layout, applied:false), tools/rubik-mcp/src/simulation.cjs, js/assistant-proposals-core.js",
+    "nota": "RUBIK propone sin escribir; las guardas con código de rechazo encajan en AG-2/AG-3.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "HIGH",
+    "I": "LOW",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "NORMALIZE: registro de guardas con códigos para propose_layout y AG-3; nunca aplicar sin confirmación."
+   },
+   "baseline_files": [
+    "packages/mcp/src/tools/apply-patch.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-42",
+   "nombre": "Autoría por agente: brief de diseño, author_scene, casa desde brief, variantes, iterar con comentarios",
+   "alias_g": "G11",
+   "id_maestro": "GEN-01; AG-2",
+   "alias_octubre": "P5",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/design-brief.ts",
+      "packages/core/src/agent-operations/author-scene.ts",
+      "packages/core/src/agent-operations/designs.ts",
+      "packages/mcp/src/tools/variants",
+      "packages/core/src/agent-tools/design-brief.ts"
+     ]
+    }
+   ],
+   "capacidad": "Generar o modificar una escena completa desde un brief.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/assistant-proposals-core.js, js/project-variants.js, js/proposal-options-core.js",
+    "nota": "RUBIK propone cambios acotados y variantes locales; no genera viviendas desde cero.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "REFERENCE ONLY",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "PARTIAL",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REFERENCE ONLY; el contrato del brief puede inspirar GEN-01."
+   },
+   "baseline_files": [],
+   "riesgos": "Coste y control humano.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-43",
+   "nombre": "Señalar y preguntar (contexto de punto, chincheta persistente, estados)",
+   "alias_g": "G11",
+   "id_maestro": "AG-1",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/agent-operations/point-context.ts",
+      "packages/core/src/lib/point-ask.ts",
+      "packages/editor/src/components/point-ask",
+      "wiki/architecture/point-and-ask.md"
+     ]
+    }
+   ],
+   "capacidad": "Señalar elementos en 3D y preguntar al agente; respuesta anclada en una chincheta.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "js/assistant-ui.js, js/review-anchors.js, js/review-notes-core.js",
+    "nota": "Asistente y chinchetas existen por separado; falta el contrato que los une.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "REIMPLEMENT",
+   "factores": {
+    "V": "HIGH",
+    "I": "MEDIUM",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "SCULPT: contrato PointContext RUBIK (ids, nivel, punto, gesto) hacia AG-1, sin escritura."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-44",
+   "nombre": "Regla de paridad entre superficies de agente (operación una sola vez)",
+   "alias_g": "G11",
+   "id_maestro": "AG-0",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "wiki/architecture/agent-surfaces.md"
+     ]
+    }
+   ],
+   "capacidad": "Misma operación, mismas reglas y rechazos para chat y MCP.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "js/assistant-domain-tools-core.js, tools/rubik-mcp/src/core.cjs",
+    "nota": "Asistente y MCP evolucionan por separado.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Documento de gobierno en el protocolo multiagente."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-45",
+   "nombre": "Visión: plano en imagen a escena, foto de estancia, reforma desde fotos",
+   "alias_g": "G1/G2",
+   "id_maestro": "FOT-01, FOT-02, G-04; F2",
+   "alias_octubre": "P11",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/mcp/src/tools/vision/analyze-floorplan-image.ts",
+      "packages/mcp/src/tools/vision/analyze-room-photo.ts",
+      "packages/mcp/src/tools/photo-to-scene",
+      "packages/core/src/agent-operations/photo-elevation.ts"
+     ]
+    }
+   ],
+   "capacidad": "Análisis por el modelo del cliente MCP (sampling) con esquema de salida de muros y estancias.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/plan-intake.js, js/photo-reform-core.js, labs (F2/R01)",
+    "nota": "Mismo problema que F2: sin precisión acreditada.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "BLOCKED",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER a F2 (20 planos con referencia)."
+   },
+   "baseline_files": [
+    "packages/mcp/src/tools/vision/analyze-floorplan-image.test.ts"
+   ],
+   "riesgos": "Privacidad y coste (D-08).",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-46",
+   "nombre": "Scripts de geometría generados por IA (three.js y Blender bpy a GLB)",
+   "alias_g": "—",
+   "id_maestro": "X-05 relacionado",
+   "alias_octubre": "P8",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/geometry-script/src",
+      "wiki/blender-geometry-scripts.md"
+     ]
+    }
+   ],
+   "capacidad": "Ejecuta código generado por IA para crear objetos.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "scripts/f3-pipeline (pipeline Blender propio)",
+    "nota": "Ejecución de código arbitrario.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "DONOR-SPECIFIC",
+   "classify": "REMOVE",
+   "disposicion": "REJECT",
+   "factores": {
+    "V": "LOW",
+    "I": "MEDIUM",
+    "D": "BLOCKED",
+    "T": "HIGH",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REJECT."
+   },
+   "baseline_files": [
+    "packages/geometry-script/src"
+   ],
+   "riesgos": "Seguridad (GOV-06a).",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-47",
+   "nombre": "Servicios alojados: Architect, servicios hosted, plugin Mint (generación 3D de pago), chat de plugin",
+   "alias_g": "—",
+   "id_maestro": "AG-5; ECO-01",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "skills/architect/SKILL.md",
+      "packages/mcp/src/tools/hosted-services.ts",
+      "packages/editor/src/lib/plugin-chat.ts"
+     ]
+    },
+    {
+     "donor": "plugin-mint",
+     "paths": [
+      "src/api.ts",
+      "src/polling.ts"
+     ]
+    }
+   ],
+   "capacidad": "Funciones que dependen de cuenta, clave o créditos de terceros.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "—",
+    "nota": "Fuera de la política local.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "DONOR-SPECIFIC",
+   "classify": "REMOVE",
+   "disposicion": "REJECT",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "BLOCKED",
+    "T": "MEDIUM",
+    "L": "HIGH"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REJECT."
+   },
+   "baseline_files": [],
+   "riesgos": "Gasto, cuentas y datos de clientes hacia terceros.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-48",
+   "nombre": "Skills de agente publicadas y evaluaciones",
+   "alias_g": "G11",
+   "id_maestro": "AG-0",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "skills/pascal-3d/SKILL.md",
+      "skills/pascal-3d/evals",
+      "plugin-evals"
+     ]
+    }
+   ],
+   "capacidad": "Guía de uso del MCP para agentes externos con casos de evaluación.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "tools/rubik-mcp/README.md",
+    "nota": "El MCP de RUBIK tiene README; no tiene skill ni evaluaciones.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Skill de solo lectura para rubik-mcp con 5 evaluaciones sintéticas."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-49",
+   "nombre": "Persistencia: almacén con revisiones, artefactos por SHA-256, ciclo de vida de activos locales",
+   "alias_g": "—",
+   "id_maestro": "F0 (persistencia-v1)",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/core/src/lib/artifact-store.ts",
+      "packages/core/src/lib/asset-storage.ts",
+      "packages/core/src/lib/local-asset-lifecycle.ts",
+      "packages/editor/src/lib/hydration-gated-storage.ts"
+     ]
+    }
+   ],
+   "capacidad": "Direccionamiento por contenido y recolección de activos huérfanos.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "js/persistence-store.js, js/storage-persistence.js, docs/contracts/persistencia-v1.md",
+    "nota": "F0 adoptó bloques de openPlan3D. La limpieza de activos huérfanos es referencia.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-50",
+   "nombre": "Lecciones de seguridad recientes: cabecera Host, lecturas anónimas, límites por proxy, lista blanca de activos, URL anidadas en glTF",
+   "alias_g": "—",
+   "id_maestro": "GOV-08; ENT-02; GOV-06a",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "apps/editor/proxy.ts",
+      "apps/editor/app/api/artifacts",
+      "apps/editor/app/api/auth",
+      "packages/editor/src/lib/export-texture-utils.ts",
+      "packages/viewer/src/lib/gltf-nested-urls.ts"
+     ]
+    }
+   ],
+   "capacidad": "Correcciones de seguridad publicadas en el tramo auditado.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "api/_share-auth.js, api/share.js, api/view.js, js/asset-loader.mjs, js/own-furniture-core.js",
+    "nota": "No auditado en RUBIK: convertir cada lección en un caso de prueba.",
+    "evidencia": "L1/L2: sin auditoría en RUBIK"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "HIGH",
+    "I": "LOW",
+    "D": "READY",
+    "T": "MEDIUM",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Revisión de seguridad dirigida (GOV-08) con casos: Host falsificado, lectura anónima, GLB con URL externa anidada."
+   },
+   "baseline_files": [
+    "apps/editor/proxy.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-51",
+   "nombre": "Herramientas de traducción: pseudo-traducción y detector de literales",
+   "alias_g": "—",
+   "id_maestro": "PENDIENTE DE DECISIÓN",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "scripts/i18n-literals.ts",
+      "scripts/i18n-pseudo-audit.ts",
+      "packages/core/src/i18n"
+     ]
+    }
+   ],
+   "capacidad": "Detecta textos sin traducir y desbordes de interfaz.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "tests/no-chinese-display.browser.test.cjs, función tr(es,en,zh) en módulos",
+    "nota": "RUBIK protege contra chino visible; no detecta español sin traducir en EN.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "REIMPLEMENT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Script propio: literal ES fuera de tr() en módulos de interfaz."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-52",
+   "nombre": "Prioridad de gestos táctiles, ayuda contextual y atajos",
+   "alias_g": "—",
+   "id_maestro": "UX-04; GOV-07",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/touch-gesture-priority.ts",
+      "packages/editor/src/lib/contextual-help.ts",
+      "packages/editor/src/lib/tool-shortcuts.ts"
+     ]
+    }
+   ],
+   "capacidad": "Resolución de conflictos entre gestos en móvil.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/guide-core.js, js/app-shell.js, gesture-lab/",
+    "nota": "Gesture Labs cubre parte; comparar la tabla de prioridad.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "GENERALISE",
+   "disposicion": "ADAPT",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Lectura comparativa en Gesture Labs."
+   },
+   "baseline_files": [
+    "packages/editor/src/lib/touch-gesture-priority.test.ts"
+   ],
+   "riesgos": "—",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-53",
+   "nombre": "Referencias escaneadas y nubes de puntos; alineación de guía",
+   "alias_g": "G1",
+   "id_maestro": "G-04; G-08",
+   "alias_octubre": "P4 (§8.6), P11",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/scan",
+      "packages/viewer/src/lib/scan-points.ts",
+      "packages/core/src/capture",
+      "packages/editor/src/lib/floorplan/apply-alignment.ts"
+     ]
+    }
+   ],
+   "capacidad": "Capa de referencia de escaneo y alineación.",
+   "rubik": {
+    "estado": "UNVERIFIED",
+    "rutas": "js/scan-alignment.js (OP-04 openPlan3D), js/tracing-core.js",
+    "nota": "Alineación ya adoptada (OP-04); la nube de puntos no.",
+    "evidencia": "L2: equivalente parcial FOUND en fuente RUBIK; sin comparación controlada (no se adjudica ACTIVE BUT UNDERUSED)"
+   },
+   "tecnica": "PRINCIPLE ONLY",
+   "classify": "OPTIONALISE",
+   "disposicion": "DEFER",
+   "factores": {
+    "V": "MEDIUM",
+    "I": "MEDIUM",
+    "D": "BLOCKED",
+    "T": "HIGH",
+    "L": "MEDIUM"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "DEFER (D-08)."
+   },
+   "baseline_files": [
+    "packages/viewer/src/lib/scan-points.test.ts"
+   ],
+   "riesgos": "Datos personales de escaneos.",
+   "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
+  },
+  {
+   "id": "PSC-54",
+   "nombre": "Sonidos de interfaz",
+   "alias_g": "—",
+   "id_maestro": "—",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/editor/src/lib/sfx-bus.ts",
+      "apps/editor/public/audios"
+     ]
+    }
+   ],
+   "capacidad": "Señales sonoras de interfaz.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "—",
+    "nota": "No es prioridad.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "DONOR-SPECIFIC",
+   "classify": "REMOVE",
+   "disposicion": "REJECT",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "BLOCKED",
+    "T": "LOW",
+    "L": "HIGH"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REJECT."
+   },
+   "baseline_files": [],
+   "riesgos": "Audio grabado sin licencia.",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-55",
+   "nombre": "Robots y puntos de aparición",
+   "alias_g": "—",
+   "id_maestro": "—",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "packages/nodes/src/robot",
+      "packages/nodes/src/spawn"
+     ]
+    }
+   ],
+   "capacidad": "Elementos de demostración.",
+   "rubik": {
+    "estado": "MISSING",
+    "rutas": "—",
+    "nota": "Sin valor para el negocio.",
+    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+   },
+   "tecnica": "DONOR-SPECIFIC",
+   "classify": "REMOVE",
+   "disposicion": "REJECT",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "REJECT."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  },
+  {
+   "id": "PSC-56",
+   "nombre": "Gobierno documental del donante (DECISIONS, design-qa, wiki de arquitectura)",
+   "alias_g": "—",
+   "id_maestro": "GOV-03",
+   "alias_octubre": "—",
+   "source": [
+    {
+     "donor": "pascal",
+     "paths": [
+      "DECISIONS.md",
+      "design-qa.md",
+      "wiki/architecture/README.md"
+     ]
+    }
+   ],
+   "capacidad": "Registro de decisiones y control de calidad de diseño.",
+   "rubik": {
+    "estado": "ALREADY SOLVED",
+    "rutas": "docs/ESTADO-MAESTRO-RUBIK-SOTA.md, docs/agents/",
+    "nota": "Equivalente.",
+    "evidencia": "L2/L5: equivalencia citada (código, PR integrada o prueba existente); no implica aceptación visual universal"
+   },
+   "tecnica": "ALREADY SOLVED",
+   "classify": "KEEP",
+   "disposicion": "KEEP EXISTING",
+   "factores": {
+    "V": "LOW",
+    "I": "LOW",
+    "D": "READY",
+    "T": "LOW",
+    "L": "LOW"
+   },
+   "gate": {
+    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
+    "siguiente": "Ninguno."
+   },
+   "baseline_files": [],
+   "riesgos": "—",
+   "baseline": "NOT_RUN: sin pruebas propias identificadas para esta familia o donante sin baseline (plugins)"
+  }
+ ]
+}
