@@ -119,11 +119,14 @@ Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pe
 | Techos (R02-A) | En el salón, que ya traía lámpara, riel y aire acondicionado, se añade otro de cada, se deshace y rehace, se mueve cada uno, se cuenta en la escena 3D, se quitan los nuevos y se vuelve a EN | 19/19. Referencia 2700 mm a la vista y sin tocar; sin confirmar no se guarda; los 3 nuevos aparecen en 3D y desaparecen al quitarlos; la casa vuelve a su estado | **pasa** |
 | Sin conexión | Con la casa abierta se corta la red: quitar un mueble, deshacer, rehacer, guardar; después se recarga sin red y, con la red de vuelta, otra vez | El editor sigue funcionando y guarda en el navegador (44 → 43 muebles, «✓ Guardado»). Recargar sin red da el error del navegador (no hay service worker: la app no está pensada para abrirse sin red). Con la red, el cambio sigue ahí | **pasa** (observación: no abre sin red) |
 | Dos pestañas | B abre el mismo proyecto; A quita un mueble y guarda; B intenta editar | Sin pérdida de datos: B no sobrescribe y lo explica («No se pudo guardar: otra pestaña de RUBIK ha cambiado este proyecto…»). Pero hasta entonces B sigue diciendo «✓ Guardado» con 44 muebles (H-13). Repetida a solas: igual | **pasa** con H-13 |
+| Muros curvos e inclinados · Preview (función sin activar) | Subir `casa-almendro-curva.json` (por «Subir un plano» y por «Importar JSON»), verlo, medirlo, exportarlo y comprobar el aviso | **No se abre.** Se rechaza al importar y el aviso se contradice: «Importación rechazada… puedes abrir y consultar un proyecto que los tenga». Lo guardado no cambia. Ver, medir y exportar: no ejecutado (no se abre). Repetido a solas en la Preview y en local: igual (H-14) | **falla** (H-14) |
+| Muros curvos e inclinados · local, con la función activada por la prueba | Abrir, 2D, 3D, medir; curvar un muro (flecha 400 mm), inclinar otro (2000 mm al final) y dividir un tercero desde «Forma del muro»; deshacer y rehacer; guardar, recargar, presupuestar y exportar DXF; EN | 16/16. La fachada curva se dibuja en 13 tramos y está en 3D; la útil pasa de 124,42 a 124,40 m² al curvar; todo sigue tras recargar; presupuesto con 69 partidas; el DXF lleva el curvo (4 arcos, polilíneas de hasta 35 vértices) y no lleva chino. La activación solo existe en la página de la prueba, no en el código | **pasa** |
 | Atrás en Android | Diseñar → Analizar → Entregar, y atrás dos veces; con «Legal y uso» abierto, atrás | Atrás recorre las áreas sin salir de la app; con el diálogo abierto, lo cierra y se queda en Entregar; el proyecto sigue intacto | **pasa** |
 
 - La captura del diálogo «Legal y uso» no se publica: muestra datos de contacto del titular.
 - La recarga sin red no tiene captura: la página de error del navegador sale en blanco en modo sin ventana. El error queda en `datos/una-vez/conexion.json`.
-- Pendiente de §6: muros curvos e inclinados (`casa-almendro-curva.json`) y dirección, Catastro y terreno.
+- Muros curvos: guion `curvas.cjs` (`integrado` o `activo`; el modo activo se niega a ejecutarse fuera de 127.0.0.1). Datos en `datos/curvas/`, capturas en `capturas/curvas/` y el DXF en `entregables/curvas/`.
+- Pendiente de §6: dirección, Catastro y terreno.
 
 ## Hallazgos
 
@@ -136,6 +139,7 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-07 · P3 (Android):** en Diseñar no se ve ninguna confirmación de guardado: en pantallas de 760 px o menos se oculta «✓ Guardado». El guardado sí funciona: recargar y reabrir conservan la casa.
 - **H-08 · P2:** con una red lenta, la interfaz en español enseña unos segundos texto chino mientras carga. Se reproduce con `tools/mod-qa/casa-almendro/repro-h08-chino-red-lenta.cjs`.
 - **H-09 a H-12:** DXF reimportado (P2), nombres de planta en IFC (P3), muros blancos en Blender (P2) y licencia con chino en el ZIP (P3).
+- **H-14 · P2:** con la función de muros curvos sin activar (la Preview y Production), un proyecto que los tiene no se puede abrir, y el aviso dice que sí se puede «abrir y consultar».
 - **H-13 · P3:** con dos pestañas, la que queda atrás sigue diciendo «✓ Guardado». No hay pérdida de datos: al editar se niega a guardar y lo explica.
 - **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef.
 
@@ -190,4 +194,4 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **iPhone:** es WebKit en Linux emulando el iPhone, no Safari en un iPhone real; lo que dependa del propio sistema (teclado, gestos del sistema, cámara o micrófono) no queda probado.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
-  - De §6, los muros curvos e inclinados y la dirección, Catastro y terreno; el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.
+  - De §6, la dirección, Catastro y terreno; el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.

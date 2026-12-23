@@ -1,0 +1,88 @@
+[
+ {
+  "n": 1,
+  "que": "Estado de la función: sin activar (como en la Preview)",
+  "estado": "pasa",
+  "dato": {
+   "op07": "integrated",
+   "activo": false
+  }
+ },
+ {
+  "n": 2,
+  "que": "Subir casa-almendro-curva.json: se abre con sus 2 plantas, la fachada curva y el muro inclinado",
+  "estado": "falla",
+  "dato": {
+   "plantas": null,
+   "formato": "1.0.0",
+   "curvo": false,
+   "inclinado": null,
+   "aviso": "Importación rechazada: No se ha guardado: Los muros curvos e inclinados todavía no están activados en RUBIK: puedes abrir y consultar un proyecto que los tenga, pero no crearlos ni guardar cambios en él. Exporta una copia si la necesitas. Lo guardado no ha cambiado."
+  }
+ },
+ {
+  "n": 3,
+  "que": "Lo guardado no cambia al rechazarlo",
+  "estado": "pasa",
+  "dato": {
+   "mismoProyecto": true,
+   "muros": [
+    70,
+    70
+   ],
+   "nombreVisible": "Vivienda de ejemplo (3 dormitorios, 2 salas, 2 baños)"
+  }
+ },
+ {
+  "n": 4,
+  "que": "El aviso es claro y coherente con lo que pasa",
+  "estado": "falla",
+  "dato": {
+   "aviso": "Importación rechazada: No se ha guardado: Los muros curvos e inclinados todavía no están activados en RUBIK: puedes abrir y consultar un proyecto que los tenga, pero no crearlos ni guardar cambios en él. Exporta una copia si la necesitas. Lo guardado no ha cambiado.",
+   "nota": "dice que se puede abrir y consultar, pero el archivo no se ha abierto"
+  }
+ },
+ {
+  "n": 5,
+  "que": "Por «Importar JSON» tampoco se abre (misma respuesta)",
+  "estado": "pasa",
+  "dato": {
+   "aviso": "Importación rechazada: No se ha guardado: Los muros curvos e inclinados todavía no están activados en RUBIK: puedes abrir y consultar un proyecto que los tenga, pero no crearlos ni guardar cambios en él. Exporta una copia si la necesitas. Lo guardado no ha cambiado."
+  }
+ },
+ {
+  "n": 6,
+  "que": "Verlo en 2D y en 3D",
+  "estado": "no ejecutado",
+  "dato": {
+   "motivo": "el archivo no se abre"
+  }
+ },
+ {
+  "n": 7,
+  "que": "Medirlo",
+  "estado": "no ejecutado",
+  "dato": {
+   "motivo": "el archivo no se abre"
+  }
+ },
+ {
+  "n": 8,
+  "que": "Exportarlo",
+  "estado": "no ejecutado",
+  "dato": {
+   "motivo": "el archivo no se abre"
+  }
+ },
+ {
+  "n": 9,
+  "que": "En inglés, sin chino a la vista",
+  "estado": "pasa"
+ },
+ {
+  "n": 10,
+  "que": "Sin errores de página",
+  "estado": "pasa",
+  "dato": []
+ }
+]

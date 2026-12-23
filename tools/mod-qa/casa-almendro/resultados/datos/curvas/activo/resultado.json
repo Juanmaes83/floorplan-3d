@@ -1,0 +1,156 @@
+[
+ {
+  "n": 1,
+  "que": "Estado de la función: activa por la prueba (solo en local)",
+  "estado": "pasa",
+  "dato": {
+   "op07": "active",
+   "activo": true
+  }
+ },
+ {
+  "n": 2,
+  "que": "Subir casa-almendro-curva.json: se abre con sus 2 plantas, la fachada curva y el muro inclinado",
+  "estado": "pasa",
+  "dato": {
+   "plantas": 2,
+   "formato": "2.1.0",
+   "curvo": true,
+   "inclinado": 900,
+   "aviso": "Edificio «Casa Almendro · fachada curva» importado con 2 planta(s)."
+  }
+ },
+ {
+  "n": 3,
+  "que": "Plano 2D: la fachada curva se dibuja como curva",
+  "estado": "pasa",
+  "dato": {
+   "tramos": 13
+  }
+ },
+ {
+  "n": 4,
+  "que": "Medir: el panel da la superficie útil de la planta",
+  "estado": "pasa",
+  "dato": {
+   "util": "124.42"
+  }
+ },
+ {
+  "n": 5,
+  "que": "Escena 3D: el muro curvo y el inclinado están en la escena",
+  "estado": "pasa",
+  "dato": {
+   "curvo": 103,
+   "inclinado": 3
+  }
+ },
+ {
+  "n": 6,
+  "que": "Curvar un muro recto (flecha 400 mm, desde «Forma del muro»)",
+  "estado": "pasa",
+  "dato": {
+   "muro": "wal_almendro-baja-17",
+   "curva": {
+    "control": {
+     "x": 8000,
+     "y": 3750
+    }
+   },
+   "aviso": ""
+  }
+ },
+ {
+  "n": 7,
+  "que": "Inclinar un muro (altura al final 2000 mm)",
+  "estado": "pasa",
+  "dato": {
+   "muro": "wal_almendro-baja-19",
+   "alto": 2700,
+   "altoFinal": 2000
+  }
+ },
+ {
+  "n": 8,
+  "que": "Dividir un muro en dos",
+  "estado": "pasa",
+  "dato": {
+   "antes": 29,
+   "despues": 30,
+   "tramoNuevo": "wal_7e376282de424a4b835cc680a1b6b3de"
+  }
+ },
+ {
+  "n": 9,
+  "que": "Deshacer y rehacer la división",
+  "estado": "pasa",
+  "dato": {
+   "deshacer": 29,
+   "rehacer": 30
+  }
+ },
+ {
+  "n": 10,
+  "que": "Medir tras curvar: la superficie útil se recalcula",
+  "estado": "pasa",
+  "dato": {
+   "antes": "124.42",
+   "despues": "124.40"
+  }
+ },
+ {
+  "n": 11,
+  "que": "Se guarda (aviso «Guardado»)",
+  "estado": "pasa",
+  "dato": {
+   "aviso": "✓ Guardado",
+   "formato": "2.1.0"
+  }
+ },
+ {
+  "n": 12,
+  "que": "Recargar: siguen la curva, la inclinación y la división",
+  "estado": "pasa",
+  "dato": {
+   "curva": true,
+   "inclinado": 2000,
+   "muros": 30,
+   "fachada": true,
+   "arco": 900
+  }
+ },
+ {
+  "n": 13,
+  "que": "Presupuestar: el presupuesto se abre con partidas",
+  "estado": "pasa",
+  "dato": {
+   "partidas": 69,
+   "muros": [
+    "Pintura plástica en paredes (caras netas): 354.65729951018693 m2",
+    "Tabiquería nueva: 70.86913913596388 m2"
+   ]
+  }
+ },
+ {
+  "n": 14,
+  "que": "Exportar DXF: el archivo lleva el muro curvo (polilínea con muchos vértices o arco) y no lleva chino",
+  "estado": "pasa",
+  "dato": {
+   "bytes": 55196,
+   "polilineas": 164,
+   "arcos": 4,
+   "maxVertices": 35
+  }
+ },
+ {
+  "n": 15,
+  "que": "En inglés, sin chino a la vista",
+  "estado": "pasa"
+ },
+ {
+  "n": 16,
+  "que": "Sin errores de página",
+  "estado": "pasa",
+  "dato": []
+ }
+]
