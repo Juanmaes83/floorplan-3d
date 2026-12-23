@@ -1,0 +1,1348 @@
+{
+ "version": 2,
+ "walls": [
+  {
+   "identifier": "wal_almendro-alta-1",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.4,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1.2,
+    1.3,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-2",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    3.8,
+    1.3,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-3",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.6,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    7,
+    1.3,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-4",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    5.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    11.7,
+    1.3,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-5",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    9.8,
+    1.3,
+    2.3,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-6",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.4,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1.2,
+    1.3,
+    2.6,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-7",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    3.8,
+    1.3,
+    2.6,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-8",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    12.7,
+    1.3,
+    3.3,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-9",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    9.8,
+    1.3,
+    5.2,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-10",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    5.2,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    2.6,
+    1.3,
+    6.4,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-11",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    5.6,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    8,
+    1.3,
+    6.4,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-12",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    12.7,
+    1.3,
+    6.4,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-13",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    6.6,
+    1.05,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    3.3,
+    0.525,
+    12,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-14",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.6,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    1.3,
+    1.3,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-15",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    1.3,
+    4.5,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-16",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    5.6,
+    1.05,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0.525,
+    9.2,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-17",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.6,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    2.4,
+    1.3,
+    1.3,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-18",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.6,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    5.2,
+    1.3,
+    1.3,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-19",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.8,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    5.2,
+    1.3,
+    4.5,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-20",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    5.6,
+    1.05,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    6.6,
+    0.525,
+    9.2,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-21",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.3,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    8.8,
+    1.3,
+    1.15,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-22",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    2.9,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    8.8,
+    1.3,
+    3.75,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-23",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    1,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    10.8,
+    1.3,
+    2.8,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-24",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    1.9,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    10.8,
+    1.3,
+    4.25,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-25",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    1.2,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    10.8,
+    1.3,
+    5.8,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-26",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.3,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    14.6,
+    1.3,
+    1.65,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-27",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    3.1,
+    2.6,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    14.6,
+    1.3,
+    4.85,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-baranda-7650-5300",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    4.3,
+    1,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    7.65,
+    0.5,
+    3.15,
+    1
+   ]
+  },
+  {
+   "identifier": "wal_almendro-alta-baranda-7650-1000",
+   "category": {
+    "wall": {}
+   },
+   "dimensions": [
+    1.09,
+    1,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    8.195,
+    0.5,
+    1,
+    1
+   ]
+  }
+ ],
+ "doors": [
+  {
+   "identifier": "opn_almendro-alta-1",
+   "parentIdentifier": "wal_almendro-alta-6",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.78,
+    2.1,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1.29,
+    1.05,
+    2.6,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-2",
+   "parentIdentifier": "wal_almendro-alta-7",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.78,
+    2.1,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    3.39,
+    1.05,
+    2.6,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-3",
+   "parentIdentifier": "wal_almendro-alta-19",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.82,
+    2.1,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    5.2,
+    1.05,
+    5.71,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-4",
+   "parentIdentifier": "wal_almendro-alta-21",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.78,
+    2.1,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    8.8,
+    1.05,
+    0.59,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-5",
+   "parentIdentifier": "wal_almendro-alta-9",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.78,
+    2.1,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    9.79,
+    1.05,
+    5.2,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-6",
+   "parentIdentifier": "wal_almendro-alta-25",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.82,
+    2.1,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    10.8,
+    1.05,
+    5.81,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-7",
+   "parentIdentifier": "wal_almendro-alta-10",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    2.6,
+    2.2,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    2.5,
+    1.1,
+    6.4,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-8",
+   "parentIdentifier": "wal_almendro-alta-11",
+   "category": {
+    "door": {
+     "isOpen": false
+    }
+   },
+   "dimensions": [
+    0.9,
+    2.2,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    5.85,
+    1.1,
+    6.4,
+    1
+   ]
+  }
+ ],
+ "windows": [
+  {
+   "identifier": "opn_almendro-alta-9",
+   "parentIdentifier": "wal_almendro-alta-2",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    1,
+    0.7,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    3.7,
+    1.75,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-10",
+   "parentIdentifier": "wal_almendro-alta-15",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    1.5,
+    1.3,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    1.55,
+    4.35,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-11",
+   "parentIdentifier": "wal_almendro-alta-3",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    1.4,
+    1.6,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    6.7,
+    1.5,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-12",
+   "parentIdentifier": "wal_almendro-alta-4",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    2.2,
+    1.3,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    12.3,
+    1.55,
+    0,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-13",
+   "parentIdentifier": "wal_almendro-alta-26",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    1.3,
+    1.3,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    14.6,
+    1.55,
+    1.55,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-14",
+   "parentIdentifier": "wal_almendro-alta-27",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    1.3,
+    1.3,
+    0
+   ],
+   "transform": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    -1,
+    0,
+    0,
+    0,
+    14.6,
+    1.55,
+    4.85,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-15",
+   "parentIdentifier": "wal_almendro-alta-12",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    2,
+    1.4,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    12.6,
+    1.5,
+    6.4,
+    1
+   ]
+  },
+  {
+   "identifier": "opn_almendro-alta-16",
+   "parentIdentifier": "wal_almendro-alta-11",
+   "category": {
+    "window": {}
+   },
+   "dimensions": [
+    1.8,
+    1.5,
+    0
+   ],
+   "transform": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    8.3,
+    1.45,
+    6.4,
+    1
+   ]
+  }
+ ],
+ "openings": [],
+ "objects": []
+}

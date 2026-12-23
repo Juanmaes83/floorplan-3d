@@ -1,0 +1,81 @@
+{
+ "aviso": "Todo es ficticio. No corresponde a ninguna persona, empresa ni vivienda real.",
+ "estudio": {
+  "nombre": "Taller Almendro",
+  "logo": "logo-taller-almendro.png",
+  "persona": "Alba Ficticia",
+  "telefono": "600 000 000",
+  "correo": "estudio@ejemplo.invalid",
+  "web": "https://ejemplo.invalid"
+ },
+ "cliente": {
+  "nombre": "Familia Prueba",
+  "direccion": "Camino de los Almendros 7, Valdealmendro (ficticia)"
+ },
+ "presupuesto": {
+  "ivaPorcentaje": 10,
+  "nota": "Usar primero los precios de referencia de la plataforma; donde no haya, estos.",
+  "precios": [
+   {
+    "partida": "Suelos de madera y parqué",
+    "unidad": "m2",
+    "eur": 54.9
+   },
+   {
+    "partida": "Suelos cerámicos y terrazo",
+    "unidad": "m2",
+    "eur": 41.5
+   },
+   {
+    "partida": "Suelos de piedra y mármol",
+    "unidad": "m2",
+    "eur": 78
+   },
+   {
+    "partida": "Rodapié",
+    "unidad": "m",
+    "eur": 8.75
+   },
+   {
+    "partida": "Pintura y revestimiento de paredes",
+    "unidad": "m2",
+    "eur": 9.8
+   },
+   {
+    "partida": "Puerta interior",
+    "unidad": "ud",
+    "eur": 345
+   },
+   {
+    "partida": "Puerta de entrada",
+    "unidad": "ud",
+    "eur": 1480
+   },
+   {
+    "partida": "Puerta corredera exterior",
+    "unidad": "ud",
+    "eur": 1920
+   },
+   {
+    "partida": "Ventana",
+    "unidad": "ud",
+    "eur": 610
+   },
+   {
+    "partida": "Escalera",
+    "unidad": "ud",
+    "eur": 6200
+   },
+   {
+    "partida": "Cocina completa con isla",
+    "unidad": "ud",
+    "eur": 11800
+   },
+   {
+    "partida": "Baño completo",
+    "unidad": "ud",
+    "eur": 3900
+   }
+  ]
+ }
+}
