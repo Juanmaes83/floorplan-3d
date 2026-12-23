@@ -1,6 +1,6 @@
 # Examen Casa Almendro · Resultado (ventana 2)
 
-**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android).** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
+**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15).** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
 
 ## Qué se probó y con qué
 
@@ -110,6 +110,32 @@ Todas con el commit 0e99b7ef.
   - El proyecto se conserva al recargar y al cerrar la pestaña y volver a abrir.
   - JSON (143.710 B) y ZIP del edificio (144.098 B) de ida y vuelta, con el mismo recuento.
 
+## Entrada 6 · PDF vectorial con escala (ordenador, Android e iPhone; local y Preview)
+
+Guion: `pdf-vectorial.cjs`. Sube `planos/planta-baja.pdf` por «Subir un plano», elige «Importar muros con medidas», añade `planos/planta-alta.pdf` como segunda planta por «Construir › Plantas… › Crear edificio con planta desde imagen o PDF…» y compara con `casa-almendro.json`. Después sube `planos/no-valido-danado.pdf`. Datos en `datos/e6/`, capturas en `capturas/e6/`.
+
+| Comprobación | Original | Local 0e99b7ef (ordenador, Android e iPhone: igual) | Preview (ordenador) | Con el arreglo H-15 (`claude/examen-arreglos`, ordenador e iPhone) |
+|---|---|---|---|---|
+| Se reconoce como PDF vectorial con escala 1:100 | | pasa | pasa | pasa |
+| Planta baja: muros | 29 | **51** | **33** | 29 |
+| Planta baja: ventanas y correderas | 9 + 2 | **0** | **12** | 11 (las correderas entran como ventanas) |
+| Planta baja: puertas | 4 | **0** | **0** | **3** |
+| Planta baja: pasos sin puerta | 3 | **6** | **12** | 3 |
+| Planta baja: estancias | 8 | **3** (Cocina, Lavandería, Baño) | **3** | **3** |
+| Planta alta: entra como segunda planta | | pasa | pasa | pasa |
+| Planta alta: muros | 29 | **46** | **26** | **28** |
+| Planta alta: ventanas y correderas | 8 + 1 | **0** | **12** | 9 |
+| Planta alta: puertas | 7 | **0** | **0** | **6** |
+| Planta alta: pasos sin puerta | 0 | **6** | **14** | 0 |
+| Planta alta: estancias | 8 | **6** | **6** | **6** |
+| PDF dañado: aviso claro («No se pudo abrir el PDF. Puede estar protegido con contraseña o dañado.») y nada cambia | | pasa | pasa | pasa |
+| Sin chino visible · sin errores de página | | pasa | pasa | pasa |
+| **Total** | | **falla** 7/17 (H-15) | **falla** 7/17 (H-15) | **falla** 12/17 (H-15 parcial) |
+
+- La Preview no sirve el mismo lector de PDF que 0e99b7ef: su `js/plan-intake.js` es el de `28bcc8ac` (sin la lectura de muros por rectángulos ni los huecos anchos con ventana). Por eso da otras cifras, igual de malas. La Preview se repitió: la primera repetición no llegó a cargar (fallaron scripts por la red); la segunda dio exactamente lo mismo.
+- Los pasos 2 a 11 de la matriz no se han ejecutado con esta entrada: la casa que sale no es la casa (faltan puertas y 5 de 8 estancias en la planta baja), así que el resto del recorrido no compararía nada. Estado: **no ejecutado (la entrada no reproduce la casa: H-15)**.
+- En el teléfono, al terminar la importación se abre encima del plano el panel «Plano propio · trazado manual», con los pasos para calibrar una imagen que este PDF no necesita (H-16).
+
 ## Pruebas puntuales de §6 (ordenador y Android)
 
 Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pestanas` en ordenador; `atras` en Pixel 7). Datos en `datos/techos/` y `datos/una-vez/`; capturas en `capturas/techos/` y `capturas/una-vez/`.
@@ -143,8 +169,10 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-08 · P2:** con una red lenta, la interfaz en español enseña unos segundos texto chino mientras carga. Se reproduce con `tools/mod-qa/casa-almendro/repro-h08-chino-red-lenta.cjs`.
 - **H-09 a H-12:** DXF reimportado (P2), nombres de planta en IFC (P3), muros blancos en Blender (P2) y licencia con chino en el ZIP (P3).
 - **H-14 · P2:** con la función de muros curvos sin activar (la Preview y Production), un proyecto que los tiene no se puede abrir, y el aviso dice que sí se puede «abrir y consultar».
+- **H-15 · P2:** el PDF vectorial de la casa no la reproduce: muros de más, ninguna puerta ni ventana y 3 de 8 estancias en la planta baja.
+- **H-16 · P3 (móvil):** tras importar un PDF vectorial, el panel de calcar una imagen se abre encima del plano.
 - **H-13 · P3:** con dos pestañas, la que queda atrás sigue diciendo «✓ Guardado». No hay pérdida de datos: al editar se niega a guardar y lo explica.
-- **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef. También en esa rama: H-09 (`b59f8301`), H-11 (`59f1444e`), H-13 (`2dd628b0`) y el aviso de H-14 (`4b445353`).
+- **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef. También en esa rama: H-09 (`b59f8301`), H-11 (`59f1444e`), H-13 (`2dd628b0`) el aviso de H-14 (`4b445353`, completado en `123d26d0`) y H-15 en parte (`123d26d0`: muros, ventanas y casi todas las puertas; las estancias, no).
 
 ## Entregables
 

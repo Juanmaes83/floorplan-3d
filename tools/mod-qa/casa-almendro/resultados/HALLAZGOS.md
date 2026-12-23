@@ -29,6 +29,8 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-12 | P3 | Escena para Blender · cualquier dispositivo | La licencia que va dentro del ZIP (`LICENCIA-SCRIPTS.txt`) incluye una sección en chino, también para quien trabaja en español o inglés |
 | H-13 | P3 | JSON · ordenador (§6, dos pestañas) | La pestaña que se queda atrás sigue diciendo «✓ Guardado» cuando otra ya ha guardado un cambio del mismo proyecto |
 | H-14 | P2 | Muros curvos · Preview y local sin activar (§6) | Un proyecto con muros curvos o inclinados no se puede abrir; el aviso dice «Importación rechazada» y a la vez «puedes abrir y consultar un proyecto que los tenga» |
+| H-15 | P2 | Entrada 6 · PDF vectorial · todos los dispositivos, local y Preview | La casa que sale del PDF no es la casa: en la planta baja 51 muros (29), ninguna puerta ni ventana y 3 de 8 estancias |
+| H-16 | P3 | Entrada 6 · Android e iPhone | Tras importar un PDF vectorial, se abre encima del plano el panel para calcar una imagen («Añade la imagen · Marca dos puntos · Calibrar»), que no aplica |
 
 No hay P0 ni P1 confirmados.
 
@@ -186,8 +188,28 @@ No hay P0 ni P1 confirmados.
 - **Por qué P2:** §6 del examen pide que el archivo se abra, se vea en 2D y 3D, se mida y se exporte, avisando de que no se puede editar. No se puede hacer nada de eso, y el aviso afirma lo contrario de lo que acaba de pasar. No hay pérdida de datos.
 - **Causa:** el contrato de activación (`js/project-core.js`, OP-07 S8) separa «lectura compatible» de «edición». Pero abrir un archivo es importarlo a la colección del navegador, y la puerta de escritura (`js/persistence-editor.js`, `guarded`) se niega a guardar un proyecto 2.x sin activación. No hay forma de abrir un 2.x sin guardarlo. La lectura compatible solo vale para un 2.x que ya estaba guardado de cuando la función estaba activa. El aviso es el de una edición (`ACTIVATION_PENDING`), no el de una importación.
 - **Con la función activada en la página de la prueba (solo en local):** el mismo archivo se abre y todo funciona (16/16, véase RESULTADO).
-- **Arreglo parcial (rama `claude/examen-arreglos`, 4b445353):** al importar, el aviso dice la verdad: «Este proyecto usa muros curvos o inclinados, que todavía no están activados en RUBIK: por ahora no se puede abrir aquí. No ha cambiado nada de lo que tenías.» (también en inglés y chino). Vale para JSON y para ZIP.
+- **Arreglo parcial (rama `claude/examen-arreglos`, 4b445353; con ZIP completado en 123d26d0):** al importar, el aviso dice la verdad: «Este proyecto usa muros curvos o inclinados, que todavía no están activados en RUBIK: por ahora no se puede abrir aquí. No ha cambiado nada de lo que tenías.» (también en inglés y chino). Vale para JSON y para ZIP.
 - **Lo que queda para decidir (ventana 1 o el propietario):** abrir un 2.x en modo consulta, sin guardarlo en la colección, toca el contrato S7/S8 de escritores protegidos. No se cambia en la rama aparte.
+
+## H-15 · El PDF vectorial no reproduce la casa (P2)
+
+- **Qué pasa:** `planos/planta-baja.pdf` (dibujo vectorial, escala 1:100 detectada) da «51 muros, 0 puertas, 0 ventanas, 6 huecos y 3 estancias»; la planta alta, 46 muros, 0 puertas, 0 ventanas, 6 huecos y 6 estancias. La casa tiene 29 + 29 muros, 4 + 7 puertas, 11 + 9 ventanas y correderas, 3 + 0 pasos y 8 + 8 estancias. Igual en ordenador, Android e iPhone (el resultado lo decide el lector, no el navegador). En la Preview, otras cifras igual de malas (33 muros, 0 puertas, 12 ventanas, 12 huecos en la planta baja), porque sirve un `js/plan-intake.js` anterior (`28bcc8ac`).
+- **Por qué P2:** es una de las entradas del examen y el resultado no sirve sin rehacer la casa a mano. El aviso sí pide revisar el resultado y no se pierde nada de lo que había.
+- **Causa (comprobada con el propio PDF y el lector de la app):**
+  1. Las ventanas del dibujo son un relleno blanco encima del muro negro. El lector (`pdfVectorExtract`) no mira el color y cuenta cada relleno blanco como un muro más.
+  2. Los contornos discontinuos (porche, parcela) llegan como un solo relleno con cientos de trocitos, y también se leen como muro.
+  3. La hoja y el arco de cada puerta llegan como 16 curvas cortas seguidas, y el lector solo reconoce un arco hecho de una sola curva.
+- **Arreglo parcial (rama `claude/examen-arreglos`, 123d26d0):** blanco no es muro (color de relleno RGB, gris o CMYK), discontinua no es muro y arco en cadena es puerta. Resultado: planta baja 29 muros, 11 ventanas y correderas, 3 de 4 puertas y 3 pasos; planta alta 28 de 29 muros, 9 ventanas y correderas, 6 de 7 puertas. Prueba nueva que falla con el código anterior (51 muros) y pasa con el arreglo; regresión: 19 archivos, 163 pruebas, 0 fallos.
+- **Lo que queda sin arreglar:**
+  - Estancias: 3 de 8 y 6 de 8. El lector solo crea una estancia donde los muros cierran un recinto; el porche, el patio y los espacios abiertos entre sí no lo cierran. Hace falta otra regla (por ejemplo, cerrar por las etiquetas o por los pasos), y eso es una decisión de diseño.
+  - Una puerta por planta (junto a un tramo de muro muy corto que el lector descarta). Probé a bajar ese límite y colocaba una puerta de 1000 mm donde no era: no se ha tocado.
+  - Las correderas entran como ventanas, porque el dibujo las pinta igual.
+
+## H-16 · En el móvil, tras importar un PDF vectorial se abre encima el panel de calcar (P3)
+
+- **Qué pasa:** en Android y en iPhone, al terminar «Importar muros con medidas» se abre el cajón «Plano propio · trazado manual» sobre el plano recién importado, con «1. Añade la imagen · 2. Marca dos puntos · 3. Indica la distancia…». El PDF vectorial ya trae la escala y no hay imagen que calibrar. En el ordenador sale el mismo panel a la derecha, sin tapar el plano.
+- **Causa:** `adoptProject` (`js/tracing-ui.js`) muestra el panel de calcar en toda importación que no sea un proyecto RUBIK («para poder seguir calcando escaneos») y, en el móvil, abre el cajón (`drawer('panel',true)`).
+- **No se arregla en la rama aparte:** decidir si el panel debe abrirse tras un PDF vectorial, un DXF o un IFC sin imagen cambia también esos flujos. Propuesta: en el móvil, no abrir el cajón cuando la importación no trae imagen.
 
 ## Observaciones (no son fallos)
 

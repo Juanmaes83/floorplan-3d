@@ -1,0 +1,107 @@
+{
+ "url": "local",
+ "dispositivo": "iphone",
+ "referencia": [
+  {
+   "muros": 29,
+   "puertas": 4,
+   "correderas": 2,
+   "ventanas": 9,
+   "pasos": 3,
+   "estancias": 8
+  },
+  {
+   "muros": 29,
+   "puertas": 7,
+   "correderas": 1,
+   "ventanas": 8,
+   "pasos": 0,
+   "estancias": 8
+  }
+ ],
+ "filas": [
+  {
+   "que": "Planta baja: el PDF se reconoce como vectorial con su escala",
+   "estado": "pasa",
+   "detalle": "PDF con dibujo vectorial La página contiene 864 trazos vectoriales. Puedes importar los muros, puertas, ventanas y estancias con medidas (escala 1:100 detectada"
+  },
+  {
+   "que": "Planta baja: el aviso resume lo importado",
+   "estado": "pasa",
+   "detalle": "PDF vectorial (página 1 de 1, escala 1:100): 29 muros, 3 puertas, 11 ventanas, 3 huecos y 3 estancias. Revisa el resultado."
+  },
+  {
+   "que": "Planta baja: muros",
+   "estado": "pasa",
+   "detalle": "29 (original 29)"
+  },
+  {
+   "que": "Planta baja: ventanas y correderas",
+   "estado": "pasa",
+   "detalle": "11 (original 11)"
+  },
+  {
+   "que": "Planta baja: puertas",
+   "estado": "falla",
+   "detalle": "3 (original 4)"
+  },
+  {
+   "que": "Planta baja: pasos sin puerta",
+   "estado": "pasa",
+   "detalle": "3 (original 3)"
+  },
+  {
+   "que": "Planta baja: estancias",
+   "estado": "falla",
+   "detalle": "3 (original 8): Cocina, Lavandería, Baño"
+  },
+  {
+   "que": "Planta alta: entra como segunda planta del edificio",
+   "estado": "pasa",
+   "detalle": "2 plantas; aviso: PDF vectorial (página 1 de 1, escala 1:100): 28 muros, 6 puertas, 9 ventanas y 6 estancias. Revisa el resultado."
+  },
+  {
+   "que": "Planta alta: muros",
+   "estado": "falla",
+   "detalle": "28 (original 29)"
+  },
+  {
+   "que": "Planta alta: ventanas y correderas",
+   "estado": "pasa",
+   "detalle": "9 (original 9)"
+  },
+  {
+   "que": "Planta alta: puertas",
+   "estado": "falla",
+   "detalle": "6 (original 7)"
+  },
+  {
+   "que": "Planta alta: pasos sin puerta",
+   "estado": "pasa",
+   "detalle": "0 (original 0)"
+  },
+  {
+   "que": "Planta alta: estancias",
+   "estado": "falla",
+   "detalle": "6 (original 8): Vestidor, Baño, Dormitorio norte, Baño, Dormitorio, Terraza"
+  },
+  {
+   "que": "PDF dañado: se rechaza con un aviso",
+   "estado": "pasa",
+   "detalle": "No se pudo abrir el PDF. Puede estar protegido con contraseña o dañado."
+  },
+  {
+   "que": "PDF dañado: el proyecto no cambia",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}
