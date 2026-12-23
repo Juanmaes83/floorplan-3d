@@ -1,6 +1,6 @@
 # Examen Casa Almendro · Resultado (ventana 2)
 
-**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15). Entradas 3 (IFC): pasa; 4, 5, 7 y 9: fallan.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
+**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15). Entradas 3 (IFC): pasa; 4, 5, 7 y 9: fallan. Imágenes 8 y 10–18: fallan solo por H-18.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
 
 ## Qué se probó y con qué
 
@@ -167,6 +167,23 @@ Guion: `formatos.cjs`. Cada archivo se sube con la casa abierta. Datos en `datos
 
 - Total 13/13, sin chino y sin errores de página. En la Preview: **no ejecutado** todavía; la página no terminó de cargar en dos intentos (el servidor sí responde). Se repetirá.
 
+## Entradas de imagen 8 y 10–18 · calibrar y calcar la planta baja (ordenador, local)
+
+Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con «Usar como imagen»); «Calibrar» con la cota de 14600 mm; «Segunda cota» con la de 12000 mm; «Confirmar escala»; después «Muro» (los 29, cada uno con su grosor), «Puerta» y «Ventana» (un toque en el centro de cada hueco) y «Estancia» (los vértices de las 8). Por último, en la ficha del porche y del patio, se quitan de la superficie útil. Los toques salen de las medidas del original pasadas a la imagen: es una persona muy precisa, y no se corrige nada después. Datos en `datos/imagenes/`, capturas en `capturas/imagenes/`.
+
+| Entrada | Calibración y segunda cota | Muros · puertas · ventanas · estancias | Superficie de cada estancia | Útil sin porche ni patio | Porche y patio fuera de la útil | Total |
+|---|---|---|---|---|---|---|
+| 10 PNG, 11 JPG, 12 WebP, 14 TIFF, 15 BMP, 16 GIF, 17 AVIF, 18 HEIC | 12000 frente a 12000 mm (0,0 %) | 29 · 6 · 9 · 8, como el original | iguales (0,00 %) | 120,51 m² | **falla** (H-18): la ficha no tiene cómo; útil 148,04 m² | 15/16 cada una |
+| 13 SVG (lo rasteriza a 4000 × 3659 px) | 11993 frente a 12000 mm (−0,06 %) | 29 · 6 · 9 · 8 | dentro de ±1 % | 120,44 m² | **falla** (H-18) | 15/16 |
+| 8 PDF como imagen | 11989 frente a 12000 mm (−0,09 %) | 29 · 6 · 9 · 8 | dentro de ±1 % | 120,40 m² | **falla** (H-18) | 15/16 |
+| 10 PNG con `claude/examen-arreglos` | 0,0 % | 29 · 6 · 9 · 8 | iguales | 120,51 m² | **pasa**: dos casillas, útil 120,51 m² | **16/16** |
+
+- Estado de cada entrada: **falla** solo por H-18. Todo lo demás pasa: la escala se calibra y se comprueba con la segunda cota, y lo calcado reproduce la casa. Ancho total: 14600 mm. Muros: 88,58 m de longitud total frente a 88,32 (+0,3 %: al unir muros, los extremos se prolongan hasta el eje del otro).
+- Las correderas se trazan con «Puerta»: la herramienta de calcar no tiene corredera ni hueco de paso. Los 3 pasos sin puerta no se trazan.
+- Las estancias se llaman «Estancia»: no se han renombrado.
+- **No ejecutado:** «al menos un mueble por estancia» (el guion no amuebla) y la entrada 19 (`foto-movil-girada.jpg`): en la foto girada y torcida los extremos de las cotas no se pueden sacar de las medidas del original. Hay que hacerla a mano.
+- Solo en ordenador y en local; Android, iPhone y la Preview no se han hecho con estas entradas.
+
 ## Pruebas puntuales de §6 (ordenador y Android)
 
 Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pestanas` en ordenador; `atras` en Pixel 7). Datos en `datos/techos/` y `datos/una-vez/`; capturas en `capturas/techos/` y `capturas/una-vez/`.
@@ -201,6 +218,7 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-09 a H-12:** DXF reimportado (P2), nombres de planta en IFC (P3), muros blancos en Blender (P2) y licencia con chino en el ZIP (P3).
 - **H-14 · P2:** con la función de muros curvos sin activar (la Preview y Production), un proyecto que los tiene no se puede abrir, y el aviso dice que sí se puede «abrir y consultar».
 - **H-15 · P2:** el PDF vectorial de la casa no la reproduce: muros de más, ninguna puerta ni ventana y 3 de 8 estancias en la planta baja.
+- **H-18 · P2:** no hay forma en la interfaz de dejar una estancia fuera de la superficie útil; lo calcado de una imagen cuenta el porche y el patio. Arreglado en `claude/examen-arreglos` (6b8474e0).
 - **H-17 · P3:** al importar sin estancias (DXF externo, RoomPlan, PDF), las estancias abiertas (porche, patio) no se crean y la terraza cerrada computa como superficie útil.
 - **H-16 · P3 (móvil):** tras importar un PDF vectorial, el panel de calcar una imagen se abre encima del plano.
 - **H-13 · P3:** con dos pestañas, la que queda atrás sigue diciendo «✓ Guardado». No hay pérdida de datos: al editar se niega a guardar y lo explica.

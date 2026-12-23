@@ -1,0 +1,86 @@
+{
+ "entrada": "18",
+ "nombre": "HEIC",
+ "url": "local",
+ "filas": [
+  {
+   "que": "Entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "HEIC convertido (1770×1620 px). Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar. · 1770×1620 px"
+  },
+  {
+   "que": "Calibración con la cota de 14600 mm",
+   "estado": "pasa",
+   "detalle": "Calibración guardada. Ahora mide una segunda cota independiente con «Segunda cota». La geometría en mm se conserva; revisa su correspondencia con la imagen."
+  },
+  {
+   "que": "La segunda cota (12000 mm) la confirma",
+   "estado": "pasa",
+   "detalle": "Segunda cota: 12000 mm frente a 12000 mm indicados (error 0,0 %; margen ±2 %). Concuerda: ya puedes pulsar «Confirmar escala»."
+  },
+  {
+   "que": "Escala confirmada",
+   "estado": "pasa",
+   "detalle": "Escala confirmada por la persona. Las medidas siguen siendo orientativas."
+  },
+  {
+   "que": "Muros trazados",
+   "estado": "pasa",
+   "detalle": "29 (original 29)"
+  },
+  {
+   "que": "Longitud total de muros (±0,5 %)",
+   "estado": "pasa",
+   "detalle": "88579 mm (original 88323 mm)"
+  },
+  {
+   "que": "Ancho total de la casa (±50 mm)",
+   "estado": "pasa",
+   "detalle": "14600 mm entre ejes (original 14600 mm)"
+  },
+  {
+   "que": "Puertas (las correderas, como puertas)",
+   "estado": "pasa",
+   "detalle": "6 (original 6)"
+  },
+  {
+   "que": "Ventanas",
+   "estado": "pasa",
+   "detalle": "9 (original 9)"
+  },
+  {
+   "que": "Estancias",
+   "estado": "pasa",
+   "detalle": "8 (original 8)"
+  },
+  {
+   "que": "Superficie de cada estancia (±1 %)",
+   "estado": "pasa",
+   "detalle": "peor diferencia 0.00 %"
+  },
+  {
+   "que": "Superficie útil sin porche ni patio (±1 %)",
+   "estado": "pasa",
+   "detalle": "120.51 m² (original 120.51 m²)"
+  },
+  {
+   "que": "La app deja fuera de la útil el porche y el patio",
+   "estado": "falla",
+   "detalle": "8 de 8 estancias computan; útil total 148.04 m²"
+  },
+  {
+   "que": "Ningún toque se perdió",
+   "estado": "pasa",
+   "detalle": []
+  },
+  {
+   "que": "Sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

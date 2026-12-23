@@ -32,6 +32,7 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-15 | P2 | Entrada 6 · PDF vectorial · todos los dispositivos, local y Preview | La casa que sale del PDF no es la casa: en la planta baja 51 muros (29), ninguna puerta ni ventana y 3 de 8 estancias |
 | H-16 | P3 | Entrada 6 · Android e iPhone | Tras importar un PDF vectorial, se abre encima del plano el panel para calcar una imagen («Añade la imagen · Marca dos puntos · Calibrar»), que no aplica |
 | H-17 | P3 | Entradas 4, 5, 7 y 9 · ordenador | Al importar un archivo que no trae estancias (DXF externo, RoomPlan, PDF), el porche y el patio no salen y la terraza sobre el salón computa como superficie útil (planta alta 119,47 m² en lugar de 84,64) |
+| H-18 | P2 | Entradas de imagen (10–18) · ordenador | No hay forma en la interfaz de dejar una estancia fuera de la superficie útil: la planta baja calcada a mano da 148,04 m² en lugar de 120,51, porque el porche y el patio cuentan |
 
 No hay P0 ni P1 confirmados.
 
@@ -221,6 +222,13 @@ No hay P0 ni P1 confirmados.
   2. Un DXF externo y RoomPlan no dicen qué estancia computa. El nombre «Terraza…» va en el DXF, pero la app no deduce el tipo del nombre: es la decisión que ya se tomó en H-09 (`roomFamilyFromName` es solo una sugerencia que una persona debe aceptar).
 - **Lo que no se puede pedir al archivo:** RoomPlan no trae nombres («Estancia 1…6») ni el grosor de los muros (por eso sus estancias salen algo mayores: 124,94 m² en la planta baja). Las correderas van en la capa de ventanas del DXF y del PDF y como puertas en RoomPlan.
 - **No se arregla en la rama aparte, para decidir (ventana 1):** proponer como sugerencia, tras importar, «¿Marcar "Terraza sobre el salón" como no computable?» cuando el nombre lo sugiere, y avisar de etiquetas de estancia que no han quedado dentro de ninguna («Porche», «Patio del almendro»).
+
+## H-18 · No se puede dejar una estancia fuera de la superficie útil (P2)
+
+- **Qué pasa:** al calcar la planta baja sobre la imagen salen los 29 muros, las 6 puertas, las 9 ventanas y las 8 estancias con su superficie exacta. Pero el porche y el patio cuentan como superficie útil (148,04 m² en lugar de 120,51) y la ficha de la estancia no ofrece nada para cambiarlo: solo tipo y nombre. Pasa con toda estancia trazada a mano o importada sin ese dato.
+- **Por qué P2:** la superficie útil va al dossier, al informe y al presupuesto, y la persona no puede corregirla.
+- **Causa:** el dato existe (`countsTowardArea`, «false para miradores, huecos técnicos, etc.» en el esquema) y la superficie útil, el IFC y las reglas de estancias lo respetan, pero ningún control de la interfaz lo cambia. Solo llega con los datos (JSON, ZIP, IFC y DXF de RUBIK).
+- **Arreglo (rama `claude/examen-arreglos`, 6b8474e0):** casilla «Cuenta en la superficie útil» en «Datos de la estancia», con la ayuda «Desmárcala en porches, patios, terrazas y miradores.» Pasa por el deshacer y el guardado de siempre. Prueba nueva que falla sin el arreglo; regresión: 8 archivos, 74 pruebas, 0 fallos.
 
 ## Observaciones (no son fallos)
 
