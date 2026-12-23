@@ -155,3 +155,13 @@ body.perla.m3d:not(.presenting) #design3dJump{flex-basis:124px;width:124px}
  body.perla.m3d #stage>#fab .name{max-width:76px;padding:0 4px}
  body.perla.m3d #stage>#fab .btn{padding-inline:8px}
 }
+/* CIERRE-19 · Paseo en horizontal, iPhone y Android: el plano sube a la esquina, como en vertical, y la ayuda termina antes de él. */
+@media (max-width:1100px) and (max-height:500px){
+ body.perla.perla-walking #stage #territoryLayers{visibility:hidden}
+ body.perla.perla-walking #stage #nav3dMap{top:8px;right:8px}
+ body.perla.perla-walking #stage #hint3d{left:136px;right:auto;transform:none;margin:0;max-width:calc(100% - 296px)}
+}
+/* En iPhone la barra inferior tapaba medio joystick: va centrada, entre el joystick y «Salir del recorrido». */
+@media (max-width:760px) and (max-height:500px){
+ body.perla.perla-walking #stage>#mobileDock{left:calc(50% - 10px);transform:translateX(-50%)}
+}

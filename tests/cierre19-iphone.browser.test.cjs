@@ -53,6 +53,20 @@ for (const viewport of [{ width: 734, height: 343 }, { width: 667, height: 331 }
     assert.deepEqual(errors, []);
   });
 
+for (const viewport of [{ width: 734, height: 343 }, { width: 667, height: 331 }, { width: 863, height: 360 }])
+  test(`paseo en horizontal ${viewport.width}×${viewport.height}: joystick, salida, ayuda y plano a la vista, sin taparse`, { timeout: 120000 }, async t => {
+    const { page, errors } = await open3d(t, viewport);
+    await page.getByText('Recorrer', { exact: true }).filter({ visible: true }).first().click(); await page.click('#walkStart');
+    await page.waitForFunction(() => document.getElementById('joy')?.style.display === 'block'); await page.waitForTimeout(500);
+    const r = await page.evaluate(() => {
+      const seen = ['#joy', '#walkExit', '#mobileDock', '#hint3d', '#nav3dMap', '#territoryLayers'].filter(s => document.querySelector(s)?.checkVisibility({ visibilityProperty: true })), hits = [];
+      const box = s => document.querySelector(s).getBoundingClientRect();
+      seen.forEach((a, i) => seen.slice(i + 1).forEach(b => { const p = box(a), q = box(b); if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) hits.push(a + b); }));
+      return { seen, hits, fuera: seen.filter(s => box(s).left < -1 || box(s).right > innerWidth + 1) };
+    });
+    assert.deepEqual(r, { seen: ['#joy', '#walkExit', '#mobileDock', '#hint3d', '#nav3dMap'], hits: [], fuera: [] }); assert.deepEqual(errors, []);
+  });
+
 for (const viewport of [{ width: 393, height: 659 }, { width: 320, height: 568 }])
   test(`teléfono en vertical ${viewport.width}×${viewport.height}: la barra de la selección en 3D se ve y se puede pulsar`, { timeout: 120000 }, async t => {
     const { page, errors } = await open3d(t, viewport);
