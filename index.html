@@ -3172,6 +3172,13 @@ if(loadedProject.message){
   toast(loadedProject.saved?L3('Se ha actualizado un diseño anterior. El original se conserva.','A previous design was updated. The original is kept.','已更新旧设计，原始数据已保留。'):L3('No se pudo leer el diseño guardado. El original se conserva en este navegador.','The saved design could not be read. The original is kept in this browser.','无法读取已保存的设计，原始数据已保留。'),6000);
 }
 function switchProject(next){unsaved=false;window.FloorPlanTerritorySession?.clear();window.FloorPlanPresentation?.invalidate();project=next;++importSequence;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;window.FloorPlanBuildingUI?.entryChanged();refreshProject();renderAll();fitView();window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project?.id||null}}));}
+// Renaming the open project is not a change of project: undo and redo stay, and going back never brings the old name.
+function renameActive(next){
+  const named=text=>{const p=JSON.parse(text);p.name=next.name;return JSON.stringify(p);};
+  for(const stack of [undoStack,redoStack])stack.splice(0,stack.length,...stack.map(named));
+  clearRoomPlanJoin();project=next;refreshProject();renderAll();
+  window.dispatchEvent(new CustomEvent('floorplan-project-switched',{detail:{projectId:project.id}}));
+}
 function removeSiteVisitFiles(id){
   window.RubikSculptRevisionStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de las revisiones locales.','Could not confirm removal of local revisions.','Could not confirm removal of local revisions.'),9000));
   window.RubikSiteVisitStore?.removeEntry(id).catch(()=>toast(L3('No se pudo confirmar el borrado de los adjuntos locales de la visita.','Could not confirm removal of local visit files.','无法确认本地附件已删除。'),9000));
@@ -3204,7 +3211,8 @@ for(const [button,action]of [['Open','open'],['Create','create'],['Rename','rena
     try{
       const id=$('#projectList').value,name=$('#projectName').value;
       if(action==='remove'&&!confirmRemoveProject(id))return;
-      switchProject(action==='create'?library.create(name):action==='duplicate'?library.duplicate(id,name):action==='rename'?library.rename(id,name):library[action](id));
+      if(action==='rename'&&id===library.activeId()&&!unsaved)renameActive(library.rename(id,name));
+      else switchProject(action==='create'?library.create(name):action==='duplicate'?library.duplicate(id,name):action==='rename'?library.rename(id,name):library[action](id));
       listProjects();$('#projectError').textContent='';
       if(action==='open')$('#projectsDialog').close();
       if(action==='remove'){removeSiteVisitFiles(id);window.FloorPlanTraceUI?.cleanup();}

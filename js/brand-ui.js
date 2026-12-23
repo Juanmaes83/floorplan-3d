@@ -106,7 +106,9 @@
    note.textContent=d.source==='default'?tx('Marca predeterminada: se aplica sola a todos tus trabajos.','Default brand: applied to all your projects automatically.'):d.profileId&&d.profileId===lib.defaultId?tx('Es tu marca predeterminada.','This is your default brand.'):
     d.source==='project'?tx('Marca elegida para este proyecto.','Brand chosen for this project.'):d.noBrand&&lib.defaultId?tx('Este proyecto va sin marca a propósito.','This project has no brand on purpose.'):'';note.hidden=!note.textContent;};
   fill();sel.onchange=()=>{try{const def=B.readProfiles(store).defaultId;B.setDelivery(store,app.entryId,{profileId:sel.value&&sel.value===def?'default':sel.value||null});fill();onChange?.();}catch(e){say(err(e.message),5000);fill();}};
-  listeners.add(fill);return {element:wrap,select:sel,refresh:fill};
+  // Each visit to the settings builds a new selector: the ones no longer on the page stop listening.
+  for(const old of listeners)if(old.element&&!old.element.isConnected)listeners.delete(old);
+  fill.element=wrap;listeners.add(fill);return {element:wrap,select:sel,refresh:fill};
  }
  // Presentation settings: brand, title and introduction for the client (per project).
  function configFields(parent){

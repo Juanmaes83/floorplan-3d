@@ -122,6 +122,8 @@ Corregido por la ventana 1 en el commit siguiente al del encargo. Confirmarlo en
 2. **Verificar proyecto en la planta alta:** decía «Sin puerta de entrada». Ahora cuenta la escalera.
 3. **Verificar proyecto en estancias en L:** avisaba de «contorno lejos de los muros» con el contorno bien colocado. Corregido.
 
-Sigue igual: ese mismo aviso sale en Porche y Patio, que no tienen muro en todos sus lados.
+Corregido después: ese aviso tampoco sale ya en Porche y Patio.
+
+**Paseo en ordenador:** lanzar Chromium completo (`executablePath`), no el reducido de Playwright, que inventa movimientos de ratón y agota la memoria. Ver `ARREGLOS-EXAMEN.md`.
 
 Si el examen ya había empezado desde el commit del encargo, unir `claude/union-piedras-tanda1` en la rama propia y repetir solo la entrada 5 y el paso 6. Anotar en cada resultado con qué commit se obtuvo.

@@ -21,6 +21,10 @@ test('W2 no se dispara en la esquina entrante de una estancia en L bien dibujada
  for(const l of house.levels){const names=T.warnings(l.project).filter(w=>w.code==='W2').map(w=>l.project.rooms.find(r=>r.id===w.id).name);
   assert.deepEqual(names.filter(n=>!/Porche|Patio/.test(n)),[]);}
 });
+test('W2 no exige muro en los lados abiertos de un porche o un patio',()=>{
+ const p=house.levels[0].project,open=p.rooms.filter(r=>/Porche|Patio/.test(r.name));assert.equal(open.length,2);
+ assert.ok(!T.warnings(p).some(w=>w.code==='W2'&&open.some(r=>r.id===w.id)));
+});
 test('W2 sigue avisando si el contorno se separa del muro',()=>{
  const p=structuredClone(house.levels[1].project),r=p.rooms.find(x=>x.name==='Vestidor');r.polygon=r.polygon.map(q=>({x:q.x+60,y:q.y}));
  assert.ok(T.warnings(p).some(w=>w.code==='W2'&&w.id===r.id));

@@ -106,7 +106,8 @@
   // At a corner the inner face of the room is half of BOTH thicknesses away from the axis end, so the end reaches that diagonal.
   const corner=(w,end)=>active.reduce((m,h)=>h===w||segmentPoint(end,h.start,h.end).distance>2?m:Math.max(m,Math.hypot(w.thicknessMm,Math.min(h.thicknessMm,w.thicknessMm))/2+20),w.thicknessMm/2+20);
   const reach=new Map(active.map(w=>[w,[corner(w,w.start),corner(w,w.end)]]));
-  for(const r of p.rooms){let outside=false;for(let i=0;i<r.polygon.length;i++){
+  // Terraces, porches and balconies are open on one or more sides: no wall there is right.
+  for(const r of p.rooms){if(r.family==='terrace'||r.family==='balcony')continue;let outside=false;for(let i=0;i<r.polygon.length;i++){
     const a=r.polygon[i],b=r.polygon[(i+1)%r.polygon.length],intervals=[];
     for(const w of active){let tolerance;
      const dx=b.x-a.x,dy=b.y-a.y,wx=w.end.x-w.start.x,wy=w.end.y-w.start.y,wl=wx*wx+wy*wy;

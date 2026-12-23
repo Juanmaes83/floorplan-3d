@@ -55,3 +55,18 @@ Repetición de la mitad de la ventana 1 sobre `16ebedba`: 392 archivos; 391 pasa
 | «Contorno lejos de los muros» en estancias en L | En una esquina entrante la distancia al eje es la diagonal del grosor | Se admite esa diagonal solo donde dos muros se tocan | `js/tracing-core.js` |
 
 Prueba nueva: `tests/examen-almendro-correcciones.test.cjs`. La regresión repartida corresponde a `16ebedba`, **antes** de estas correcciones; sobre ellas solo se han pasado las pruebas relacionadas.
+
+## Fallos menores cerrados (23/12/2026)
+
+| Problema | Solución | Archivo |
+|---|---|---|
+| Renombrar el proyecto abierto vaciaba deshacer y rehacer (QA-08) | Renombrar ya no es cambiar de proyecto; el historial se conserva y no devuelve el nombre viejo. En un edificio, los historiales por planta también se conservan | `index.html` |
+| El selector de marca dejaba una escucha por visita (QA-01) | Los selectores que ya no están en la página dejan de escuchar | `js/brand-ui.js` |
+| «Contorno lejos de los muros» en porche, patio, terraza y balcón | No se exige muro en estancias exteriores | `js/tracing-core.js` |
+| Hoja con solo el aviso legal en el PDF económico (QA-06) | El aviso se lleva consigo el bloque anterior. De 42 longitudes probadas, los casos bajan de 3 a 1: queda cuando el último capítulo llena la hoja justa | `css/economic-dossier.css` |
+
+También se incorporan H-02 a H-05 del examen y se cierra H-01: ver `casa-almendro/ARREGLOS-EXAMEN.md`.
+
+Pruebas: `tests/cierre-menores.browser.test.cjs` (dos de las tres fallan con el código anterior) y `tests/examen-almendro-correcciones.test.cjs`. La regresión completa sobre este código se anota aquí al terminar.
+
+Sigue abierto: los hallazgos de «Verificar» y la lista de materiales están solo en español; el mismo proyecto en dos pestañas no se fusiona.
