@@ -1,0 +1,66 @@
+{
+ "url": "local",
+ "filas": [
+  {
+   "que": "El selector de archivos ofrece USDZ",
+   "estado": "pasa",
+   "detalle": ".pdf,.png,.jpg,.jpeg,.jfif,.webp,.heic,.heif,.tif,.tiff,.bmp,.gif,.avif,.svg,.dxf,.dwg,.ifc,.json,.zip,.usdz,application/pdf,image/*,application/json,application/zip"
+  },
+  {
+   "que": "DWG de AutoCAD: se rechaza con un aviso",
+   "estado": "pasa",
+   "detalle": "DWG (AutoCAD 2018 o posterior): este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF: se importarán muros, puertas, ventanas y estancias con sus medidas."
+  },
+  {
+   "que": "DWG de AutoCAD: el proyecto abierto no cambia",
+   "estado": "pasa"
+  },
+  {
+   "que": "PDF dañado: se rechaza con un aviso",
+   "estado": "pasa",
+   "detalle": "No se pudo abrir el PDF. Puede estar protegido con contraseña o dañado."
+  },
+  {
+   "que": "PDF dañado: el proyecto abierto no cambia",
+   "estado": "pasa"
+  },
+  {
+   "que": ".jpeg (copia de planta-baja.jpg): entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar."
+  },
+  {
+   "que": ".jfif (copia de planta-baja.jpg): entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar."
+  },
+  {
+   "que": ".tiff (copia de planta-baja.tif): entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "TIFF convertido (1770×1620 → 1770×1620 px). Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar."
+  },
+  {
+   "que": ".heif (copia de planta-baja.heic): entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "HEIC convertido (1770×1620 px). Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar."
+  },
+  {
+   "que": "USDZ cualquiera: el aviso dice qué pasa",
+   "estado": "pasa",
+   "detalle": "USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo."
+  },
+  {
+   "que": "USDZ cualquiera: el proyecto abierto no cambia",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

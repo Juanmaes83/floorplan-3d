@@ -154,6 +154,19 @@ Las correderas: los DXF y PDF externos del material (`planos.cjs`) las dibujan e
 - Entrada 7, local: en la primera de cuatro ejecuciones la planta baja contó 29 muros en vez de 51 (el resto igual). Repetida dos veces sola: 51 las dos. No se ha podido reproducir; queda anotado.
 - Los pasos 2 a 11 de la matriz no se han ejecutado con estas entradas. En 4, 5, 7 y 9 la casa que sale no es la casa. En la 3 sí lo es, pero el guion de 11 pasos (`examen.cjs`) busca las plantas por los identificadores del JSON, que el IFC no conserva: **no ejecutado (motivo: guion por adaptar)**.
 
+## Formatos: rechazos, extensiones con otro nombre y USDZ (ordenador, local)
+
+Guion: `formatos.cjs`. Cada archivo se sube con la casa abierta. Datos en `datos/formatos/`, capturas en `capturas/formatos/`.
+
+| Archivo | Qué hace la app | Estado |
+|---|---|---|
+| `no-valido-autocad.dwg` | «DWG (AutoCAD 2018 o posterior): este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF…». La casa abierta no cambia | **pasa** |
+| `no-valido-danado.pdf` | «No se pudo abrir el PDF. Puede estar protegido con contraseña o dañado.» La casa no cambia | **pasa** |
+| `.jpeg` y `.jfif` (copias del JPG), `.tiff` (copia del TIF), `.heif` (copia del HEIC) | Entran como imagen para calibrar: «Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar.» (TIFF y HEIF dicen además que se han convertido) | **pasa** |
+| USDZ cualquiera | El selector lo ofrece. Aviso: «USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo.» La casa no cambia. La respuesta es clara | **pasa** |
+
+- Total 13/13, sin chino y sin errores de página. En la Preview: **no ejecutado** todavía; la página no terminó de cargar en dos intentos (el servidor sí responde). Se repetirá.
+
 ## Pruebas puntuales de §6 (ordenador y Android)
 
 Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pestanas` en ordenador; `atras` en Pixel 7). Datos en `datos/techos/` y `datos/una-vez/`; capturas en `capturas/techos/` y `capturas/una-vez/`.
