@@ -30,6 +30,10 @@ test('existing links keep opening: both link builders\' formats answer 200 with 
   const out=await view(p,files);assert.equal(out.statusCode,200,p);assert.equal(out.body,DOC,'the stored document is served unchanged');
   assert.equal(out.headers['content-type'],'text/html; charset=utf-8');assert.equal(out.headers['content-security-policy'],View.csp(HOST));}
 });
+test('PSC-50 · an address with a user, a password or a port is not one of ours: 404 without reading the store',async()=>{
+ const files=new Map([[page(1),DOC]]);
+ for(const bad of [page(1).replace('https://','https://user:pass@'),page(1).replace('https://','https://user@'),page(1).replace(HOST,HOST+':8443')]){files.set(bad,DOC);assert.equal((await view('/api/view?f='+encodeURIComponent(bad),files)).statusCode,404,bad);}
+});
 test('privacy, cache and withdrawal policies are unchanged',async()=>{
  const files=new Map([[page(2),DOC]]),ok=await view('/api/view?f='+encodeURIComponent(page(2)),files);
  assert.deepEqual([ok.headers['cache-control'],ok.headers['x-robots-tag'],ok.headers['referrer-policy'],ok.headers['x-content-type-options']],['no-store','noindex, nofollow','no-referrer','nosniff']);

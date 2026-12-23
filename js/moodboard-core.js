@@ -16,6 +16,8 @@
   for(const r of project.rooms||[]){const m=materials.get(r.floorMaterialId);if(!m)continue;const a=area(r.polygon);const f=floors.get(m.id)||{...swatch(m),areaM2:0,rooms:[]};f.areaM2+=a;f.rooms.push(name(r.name));floors.set(m.id,f);}
   const walls=new Map();
   for(const w of project.walls||[]){if(w.status==='demolished'||!w.surfaceMaterialId)continue;const m=materials.get(w.surfaceMaterialId);if(!m)continue;const x=walls.get(m.id)||{...swatch(m),lengthM:0,count:0};x.lengthM+=length(w);x.count++;walls.set(m.id,x);}
+  // PSC-78: the roof parapet has its own declared finish.
+  const top=project.roofParapet?.enabled?materials.get(project.roofParapet.materialId):null,parapet=top?swatch(top):null;
   const palette=new Map();let furniture=0;
   for(const o of project.objects||[]){const c=hex(o.color);if(!c)continue;furniture++;const a=(o.size?.widthMm||0)*(o.size?.depthMm||0)/1e6;const p=palette.get(c)||{color:c,weightM2:0,count:0,names:new Set()};p.weightM2+=a;p.count++;p.names.add(name(o.name||o.type));palette.set(c,p);}
   const round=n=>Math.round(n*100)/100;
@@ -23,8 +25,8 @@
    floors:[...floors.values()].map(f=>({...f,areaM2:round(f.areaM2)})).sort((a,b)=>b.areaM2-a.areaM2),
    walls:[...walls.values()].map(w=>({...w,lengthM:round(w.lengthM)})).sort((a,b)=>b.lengthM-a.lengthM),
    palette:[...palette.values()].sort((a,b)=>b.weightM2-a.weightM2).slice(0,8).map(p=>({color:p.color,weightM2:round(p.weightM2),count:p.count,names:[...p.names].slice(0,3)})),
-   furniture,
-   empty:!floors.size&&!walls.size&&!palette.size};
+   furniture,...(parapet?{parapet}:{}),
+   empty:!floors.size&&!walls.size&&!palette.size&&!parapet};
  }
  return {derive,area};
 });

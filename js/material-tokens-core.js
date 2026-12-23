@@ -110,6 +110,9 @@
       if (!key(w.id) || !w.surfaceMaterialId) continue;
       assignments.push({ target: { kind: 'wall', id: w.id, slot: 'surface' }, requested: identityOf(mats.get(w.surfaceMaterialId)) });
     }
+    // PSC-78: the declared parapet finish is a project material like any other.
+    if (project.roofParapet?.enabled && project.roofParapet.materialId)
+      assignments.push({ target: { kind: 'roof-parapet', id: 'roof-parapet', slot: 'surface' }, requested: identityOf(mats.get(project.roofParapet.materialId)) });
     for (const o of project.objects || []) {
       if (!o || !key(o.id)) continue;
       // `materialToken` por objeto: el contrato lo admite, pero el esquema del proyecto aún no tiene ese campo (decisión del

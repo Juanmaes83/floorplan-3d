@@ -17,3 +17,9 @@ test('wall finishes and real catalog samples; an empty project says so',()=>{
  assert.equal(d.floors.every(f=>f.sample===null),true,'legacy presets have no sample: colour only');
  assert.equal(M.derive({rooms:[],walls:[],objects:[],materials:[]}).empty,true);
 });
+test('PSC-78 · the declared parapet finish is listed; a disabled parapet or one without finish is not',()=>{
+ const p=structuredClone(project);p.materials.push({id:'mat_mortar',name:'Mortero',category:'wall',appearance:{color:'#c9c0b0'}});p.roofParapet={enabled:true,heightMm:900,materialId:'mat_mortar'};
+ assert.equal(M.derive(p).parapet.materialId,'mat_mortar');assert.equal(M.derive(p).walls.length,0);
+ const doc=require('../js/material-tokens-core.js').materialsDoc;assert.deepEqual(doc({project:p}).assignments.filter(a=>a.target.kind==='roof-parapet').map(a=>a.requested.projectMaterialId),['mat_mortar']);
+ for(const off of [{enabled:false,heightMm:900,materialId:'mat_mortar'},{enabled:true,heightMm:900}]){p.roofParapet=off;assert.ok(!('parapet' in M.derive(p)));assert.ok(!doc({project:p}).assignments.some(a=>a.target.kind==='roof-parapet'));}
+});

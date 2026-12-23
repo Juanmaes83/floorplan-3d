@@ -44,7 +44,7 @@
   if(d.floors.length)await swatches(d.floors.slice(0,8),f=>[`${num(f.areaM2)} m² · ${f.rooms.length} ${f.rooms.length===1?tx('estancia','room','个房间'):tx('estancias','rooms','个房间')}`,f.rooms.join(', ')]);
   else{ctx.fillStyle=MUTED;ctx.font='17px system-ui,sans-serif';ctx.fillText(tx('Sin acabados de suelo asignados.','No floor finishes assigned.','未分配地面材料。'),64,y+24);y+=60;}
   section(tx('Paredes','Walls','墙面'));
-  if(d.walls.length)await swatches(d.walls.slice(0,6),w=>[`${num(w.lengthM)} m ${tx('de pared','of wall','墙长')}`,`${w.count} ${w.count===1?tx('tramo','segment','段'):tx('tramos','segments','段')}`]);
+  if(d.walls.length||d.parapet)await swatches([...d.walls.slice(0,d.parapet?5:6),...(d.parapet?[d.parapet]:[])],w=>w===d.parapet?[tx('Peto de cubierta','Roof parapet','屋顶女儿墙'),'']:[`${num(w.lengthM)} m ${tx('de pared','of wall','墙长')}`,`${w.count} ${w.count===1?tx('tramo','segment','段'):tx('tramos','segments','段')}`]);
   else{ctx.fillStyle=MUTED;ctx.font='17px system-ui,sans-serif';ctx.fillText(tx('Acabado de pared predeterminado (sin asignar).','Default wall finish (not assigned).','默认墙面（未分配）。'),64,y+24);y+=60;}
   // Furniture palette, weighted by footprint.
   section(tx('Mobiliario · paleta','Furniture · palette','家具 · 配色'));

@@ -59,6 +59,15 @@
     return building ? { levels: building.levels, stairs: building.stairs, site: FloorPlanBuildingUI.site } : app.project;
   }
 
+  // PSC-05 · Última comprobación de cada proyecto (solo en memoria), para decir qué ha cambiado desde entonces.
+  const last = new Map();
+  // Lo que impide usar la vivienda, antes que nada: sin entrada, estancias a las que no se llega y puertas que no abren.
+  const NO_ACCESS = ['W_NO_ENTRANCE', 'W_ROOM_UNREACHABLE', 'W_ROOM_DISCONNECTED'], LEAF_MIN_DEG = 30;
+  function stuckDoors(s) {
+    return (s.levels || [{ id: null, project: s }]).flatMap(({ id, project }) => window.FloorPlanLayoutReview.review(project).findings
+      .filter(f => f.code === 'puerta' && f.measurementDeg < LEAF_MIN_DEG).map(f => ({ code: 'LEAF_STUCK', ids: f.objects, levelId: id, degrees: f.measurementDeg })));
+  }
+
   function open(kind, savedDate) {
     if (dialog.open) return;
     opener = document.activeElement;
@@ -96,6 +105,7 @@
     const output = append('div', dialog);
     output.id = 'planAnalysisResults';
     output.setAttribute('aria-live', 'polite');
+    const before = last.get(app.project.id);
 
     function evaluate() {
       const s = source();
@@ -142,6 +152,7 @@
       append('b',output,t('Revisar','Review','待检查')+' · '+pending+'  /  '+t('Faltan datos','Missing data','缺少数据')+' · '+missingCount);
       const filter=append('input',output);filter.type='search';filter.placeholder=t('Filtrar por estancia o puerta','Filter by room or door','按房间或门筛选');filter.setAttribute('aria-label',filter.placeholder);
       filter.oninput=()=>{for(const li of output.querySelectorAll('li,.ana-low'))li.hidden=!li.textContent.toLowerCase().includes(filter.value.trim().toLowerCase());const missing=output.querySelector('#planCheckMissingHeights');if(missing)missing.open=!!filter.value};
+      const firstSec = append('section', output, '', 'plan-check-group'); firstSec.id = 'planCheckFirst'; append('h3', firstSec, t('Lo primero', 'First of all', '首要问题'));
       const doorsSec = section('doors', t('Puertas', 'Doors', '门'));
       const doors = groups.door.filter(r => r.status !== 'pass');
       if (!doors.length) append('p', doorsSec, groups.door.length ? t('Todas las puertas alcanzan la referencia orientativa.', 'All doors reach the indicative reference.', '所有门均达到参考值。') : t('No hay puertas que comprobar.', 'No doors to check.', '没有需要检查的门。'), 'brand-lead');
@@ -258,6 +269,34 @@
         const cSec = ruleSection('circulation-rules', 'circulation', t('Circulación y accesos en el plano', 'Circulation and access on the plan', '平面图中的通行与出入'),
           t('No se han encontrado problemas de circulación ni de accesos.', 'No circulation or access problems found.', '未发现通行或出入问题。'),
           circulationName, circulationGo);
+        // PSC-05 · Resumen inicial: lo que impide usar la vivienda y lo que cambió desde la comprobación anterior.
+        const stuck = stuckDoors(s), grave = [...rules.filter(r => NO_ACCESS.includes(r.code)), ...stuck];
+        const graveName = row => row.code === 'LEAF_STUCK' ? openingName(s, row.ids[0]) : circulationName(row);
+        const graveText = row => row.code === 'LEAF_STUCK' ? t(`solo abre ${row.degrees}°: choca con «${pieceName({ ...row, ids: [row.ids[1]] })}»`, `opens only ${row.degrees}°: it hits «${pieceName({ ...row, ids: [row.ids[1]] })}»`, `只能打开 ${row.degrees}°：碰到「${pieceName({ ...row, ids: [row.ids[1]] })}」`)
+          : Rules.pick(row.message, LANG);
+        if (!grave.length) append('p', firstSec, t('Nada de lo comprobado impide entrar, llegar a cada estancia o abrir las puertas.', 'Nothing checked prevents entering, reaching every room or opening the doors.', '已检查内容中没有妨碍进入、到达各房间或开门的问题。'), 'brand-lead');
+        else {
+          append('p', firstSec, t('Impide usar la vivienda tal como está dibujada:', 'It prevents using the home as drawn:', '按当前图纸会妨碍使用：'));
+          const ul = append('ul', firstSec, '', 'plan-check-list');
+          for (const row of grave) {
+            const li = append('li', ul); li.dataset.first = row.code;
+            append('b', li, graveName(row)); append('span', li, ' · ' + graveText(row) + ' ');
+            const go = append('button', li, t('Ver en el plano', 'View on the plan', '在平面图中查看'), 'btn'); go.type = 'button'; go.onclick = () => row.code === 'LEAF_STUCK' ? locate(row.ids[0]) : circulationGo(row);
+          }
+        }
+        // Un paso estrecho es el mismo aviso mientras lo limite el mismo elemento, aunque cambien las estancias afectadas.
+        const keyOf = r => [r.code || r.kind, r.levelId || '', ...(r.family === 'circulation' ? r.ids.slice(0, 1) : r.ids || [r.id])].join('|');
+        // Cada aviso con la familia (o la referencia) que lo mide, para saber después si se ha podido volver a medir.
+        const now = new Map([...rules, ...stuck, ...result.findings.filter(r => r.status === 'review')].map(r => [keyOf(r), (r.ids || [r.id]).map(id => (r.family || (r.code ? 'openings' : r.kind)) + '|' + id)]));
+        const blind = new Set([...(result.rulesSkipped || []).map(x => (x.family || 'openings') + '|' + x.id), ...result.findings.filter(r => r.status === 'insufficient-data').map(r => r.kind + '|' + r.id)]);
+        if (before) {
+          // «Resuelto» solo si se ha vuelto a medir: lo que ahora no tiene datos o no se puede medir se dice aparte.
+          const added = [...now.keys()].filter(k => !before.now.has(k)).length, gone = [...before.now].filter(([k]) => !now.has(k)), lost = gone.filter(([, by]) => by.some(x => blind.has(x) && !before.blind.has(x))).length, solved = gone.length - lost;
+          append('p', firstSec, t('Desde la comprobación anterior', 'Since the previous check', '自上次检查以来') + ': ' + (added || gone.length
+            ? [t(`${added} ${added === 1 ? 'aviso nuevo' : 'avisos nuevos'}`, `${added} new`, `新增 ${added} 项`), t(`${solved} ${solved === 1 ? 'resuelto' : 'resueltos'}`, `${solved} solved`, `已解决 ${solved} 项`), ...(lost ? [t(`${lost} que ya no se ${lost === 1 ? 'puede' : 'pueden'} medir`, `${lost} no longer measurable`, `${lost} 项无法再测量`)] : [])].join(' · ')
+            : t('sin cambios', 'no changes', '无变化')) + '.', 'brand-lead').id = 'planCheckSince';
+        }
+        last.set(app.project.id, { now, blind });
         if ((result.rulesSkipped || []).some(x => x.family === 'circulation' && x.reason === 'budget'))
           append('p', cSec, t('El plano es demasiado grande para medir anchos de paso, rodeos y suelo libre (más de 400 000 celdas de 50 mm por planta).',
             'The plan is too large to measure passage widths, detours and clear floor (over 400,000 cells of 50 mm per level).', '平面图过大，无法测量通道宽度、绕行和空地（每层超过 400,000 个 50 mm 网格）。'), 'brand-lead');
