@@ -1,0 +1,44 @@
+[
+ {
+  "n": 1,
+  "que": "Abrir el editor",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "01.png"
+ },
+ {
+  "n": 1,
+  "que": "Subir por el botón «Subir un plano»",
+  "estado": "pasa",
+  "dato": "Edificio «Casa Almendro» importado desde ZIP con 0 imagen(es) verificadas.",
+  "s": 3,
+  "captura": "02.png"
+ },
+ {
+  "n": 1,
+  "que": "Comparar con casa-almendro.json",
+  "estado": "pasa",
+  "dato": {
+   "estancias": 16,
+   "puertas": 14,
+   "ventanas": 17,
+   "pasos": 3,
+   "muebles": 73,
+   "muros": 58,
+   "util": [
+    "120.51",
+    "84.64"
+   ]
+  },
+  "s": 2,
+  "captura": "03.png"
+ },
+ {
+  "n": 1,
+  "que": "Arrastrar el archivo a la ventana (pestaña nueva)",
+  "estado": "pasa",
+  "dato": "✓ Guardado / Planta activa: «Planta baja» (1 de 2). Sólo se edita esta planta. / Paso 4 de 5 · Revisar3/4 tareas necesarias\n✓\n✓\n◐\n✓ / 83 resultados / Preparando",
+  "s": 7,
+  "captura": "04.png"
+ }
+]

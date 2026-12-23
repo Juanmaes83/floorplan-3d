@@ -110,6 +110,23 @@ Todas con el commit 0e99b7ef.
   - El proyecto se conserva al recargar y al cerrar la pestaña y volver a abrir.
   - JSON (143.710 B) y ZIP del edificio (144.098 B) de ida y vuelta, con el mismo recuento.
 
+## Entrada 2 · proyecto ZIP, los 11 pasos (ordenador, local)
+
+Guion: `examen.cjs 2 ordenador todos`, el mismo de la entrada 1 abriendo `casa-almendro.zip`. Datos en `datos/e2-ordenador/`, seis capturas de muestra en `capturas/e2-ordenador/`. Los vídeos de paso no se han subido: son como los de la entrada 1.
+
+| Paso | Resultado | Estado |
+|---|---|---|
+| 1 Entrar | 4/4, «Proyecto ZIP importado», 2 plantas, 120,51 m² útiles en la baja | pasa |
+| 2 Diseñar 2D · 3 Escalera y plantas | 12/12 · 4/4 | pasa |
+| 4 3D | 11/11. Techos: no ejecutado (como en la entrada 1) | pasa |
+| 5 Paseo | **falla** con bloqueo del puntero (2/11, «Target crashed», H-01, repetido solo y con la máquina libre). Sin bloqueo: pasa (12/12) | falla (H-01) |
+| 6 Verificar · 7 Analizar · 8 Presupuestar | 6/6 · 16/16 · 23/23 | pasa |
+| 9 Entregar | **falla** 30/31: «Ver como cliente» da el motivo falso (H-02) | falla (H-02) |
+| 10 Guardar · 11 Idioma | 6/6 · 9/9 | pasa |
+
+- El ZIP abre la misma casa que el JSON y se comporta igual en los 11 pasos. Los dos fallos son los de la entrada 1 y tienen las mismas causas.
+- Android, iPhone y la Preview: no ejecutado con esta entrada.
+
 ## Entrada 6 · PDF vectorial con escala (ordenador, Android e iPhone; local y Preview)
 
 Guion: `pdf-vectorial.cjs`. Sube `planos/planta-baja.pdf` por «Subir un plano», elige «Importar muros con medidas», añade `planos/planta-alta.pdf` como segunda planta por «Construir › Plantas… › Crear edificio con planta desde imagen o PDF…» y compara con `casa-almendro.json`. Después sube `planos/no-valido-danado.pdf`. Datos en `datos/e6/`, capturas en `capturas/e6/`.
@@ -165,7 +182,7 @@ Guion: `formatos.cjs`. Cada archivo se sube con la casa abierta. Datos en `datos
 | `.jpeg` y `.jfif` (copias del JPG), `.tiff` (copia del TIF), `.heif` (copia del HEIC) | Entran como imagen para calibrar: «Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar.» (TIFF y HEIF dicen además que se han convertido) | **pasa** |
 | USDZ cualquiera | El selector lo ofrece. Aviso: «USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo.» La casa no cambia. La respuesta es clara | **pasa** |
 
-- Total 13/13, sin chino y sin errores de página. En la Preview: **no ejecutado** todavía; la página no terminó de cargar en dos intentos (el servidor sí responde). Se repetirá.
+- Total 13/13, sin chino y sin errores de página. En la Preview: **no ejecutado** (la página no terminó de cargar en tres intentos; véase «Límites»).
 
 ## Entradas de imagen 8 y 10–18 · calibrar y calcar la planta baja (ordenador, local)
 
@@ -287,4 +304,8 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **iPhone:** es WebKit en Linux emulando el iPhone, no Safari en un iPhone real; lo que dependa del propio sistema (teclado, gestos del sistema, cámara o micrófono) no queda probado.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
-  - De §6, el tramo del edificio público con Catastro (no responde desde aquí); el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.
+  - De §6, el tramo del edificio público con Catastro (no responde desde aquí).
+  - Entradas 3 a 19 en Android e iPhone (salvo la 6, hecha en los tres) y en la Preview (hechas en ella: 3, 4, 5, 6, 7 y 9).
+  - Los pasos 2 a 11 con las entradas 3 a 19 (véanse los motivos en cada sección); la entrada 2 sí los tiene, en ordenador.
+  - Entrada 19 (foto girada y torcida), a mano, y amueblar lo calcado.
+  - Formatos en la Preview: la página no terminó de cargar en tres intentos (los scripts llegan incompletos: «FloorPlanVariantsCompare requiere FloorPlanRevisionCompare», «Cannot read properties of undefined (reading 'CATALOG')»), aunque el servidor responde. Es la red de este contenedor o la Preview; queda **no ejecutado**.

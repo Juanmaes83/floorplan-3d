@@ -1,0 +1,129 @@
+[
+ {
+  "n": 7,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "s": 4,
+  "captura": "01.png"
+ },
+ {
+  "n": 7,
+  "que": "Superficies: la útil coincide con casa-almendro.json",
+  "estado": "pasa",
+  "dato": "útil",
+  "s": 4,
+  "captura": "02.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Ver informe de orientación y emplazamiento (site-report)",
+  "estado": "pasa",
+  "dato": "abre siteReportDialog",
+  "s": 4,
+  "captura": "03.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Revisar superficies (areas)",
+  "estado": "pasa",
+  "dato": "abre surfaceSheetDialog",
+  "s": 4,
+  "captura": "04.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Estancias y pavimentos (floors)",
+  "estado": "pasa",
+  "dato": "lleva al editor (2D)",
+  "s": 5,
+  "captura": "05.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Abrir herramientas de calibración (calibration)",
+  "estado": "pasa",
+  "dato": "lleva al editor (2D)",
+  "s": 4,
+  "captura": "06.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Medir sobre plano PDF (pdf-measurement)",
+  "estado": "pasa",
+  "dato": "abre pdfMeasurementDialog",
+  "s": 4,
+  "captura": "07.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Revisar visita de obra (site-visit)",
+  "estado": "pasa",
+  "dato": "abre siteVisitDialog",
+  "s": 4,
+  "captura": "08.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Comprobar el plano (plan-check)",
+  "estado": "pasa",
+  "dato": "abre planAnalysisDialog",
+  "s": 5,
+  "captura": "09.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Configurar orientación (orientation)",
+  "estado": "pasa",
+  "dato": "abre solarDialog",
+  "s": 4,
+  "captura": "10.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Ver estudio solar (sun)",
+  "estado": "pasa",
+  "dato": "lleva al editor (3D)",
+  "s": 7,
+  "captura": "11.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Sol directo por estancia (room-sun)",
+  "estado": "pasa",
+  "dato": "abre planAnalysisDialog",
+  "s": 4,
+  "captura": "12.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Configurar emplazamiento (territory)",
+  "estado": "pasa",
+  "dato": "abre territoryDialog",
+  "s": 4,
+  "captura": "13.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Revisar exterior 3D (exterior)",
+  "estado": "pasa",
+  "dato": "lleva al editor (3D)",
+  "s": 5,
+  "captura": "14.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Revisar petos y propiedades (parapets)",
+  "estado": "pasa",
+  "dato": "lleva al editor (3D)",
+  "s": 5,
+  "captura": "15.png"
+ },
+ {
+  "n": 7,
+  "que": "analyze · Marcar revisión completada (exterior-review)",
+  "estado": "pasa",
+  "dato": "cambia el estado de la tarjeta",
+  "s": 4,
+  "captura": "16.png"
+ }
+]

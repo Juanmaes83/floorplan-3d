@@ -1,0 +1,89 @@
+[
+ {
+  "n": 5,
+  "que": "Cargar la casa y entrar en 3D",
+  "estado": "pasa",
+  "s": 12,
+  "captura": "01.png"
+ },
+ {
+  "n": 5,
+  "que": "Paseo: entrar por la puerta",
+  "estado": "pasa",
+  "dato": "{\"x\":6425,\"y\":825,\"dx\":-1.2246467991473532e-16,\"dy\":1,\"pitch\":0}",
+  "s": 7,
+  "captura": "02.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Cocina y comedor»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 109,
+  "captura": "03.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Salón»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 0,
+  "captura": "04.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Baño de invitados»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 0,
+  "captura": "05.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Dormitorio de invitados»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 0,
+  "captura": "06.png"
+ },
+ {
+  "n": 5,
+  "que": "Subir a la planta alta con la pestaña de la barra",
+  "estado": "falla",
+  "error": "locator.scrollIntoViewIfNeeded: Target crashed ",
+  "s": 0,
+  "captura": "07.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta alta: ir a «Dormitorio principal»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 0,
+  "captura": "08.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta alta: ir a «Baño principal»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 0,
+  "captura": "09.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta alta: ir a «Dormitorio sur»",
+  "estado": "falla",
+  "error": "page.evaluate: Target crashed ",
+  "s": 0,
+  "captura": "10.png"
+ },
+ {
+  "n": 5,
+  "que": "Salir del paseo",
+  "estado": "falla",
+  "error": "locator.scrollIntoViewIfNeeded: Target crashed ",
+  "s": 0,
+  "captura": "11.png"
+ }
+]
