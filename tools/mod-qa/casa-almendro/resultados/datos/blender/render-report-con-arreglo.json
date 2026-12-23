@@ -1,0 +1,157 @@
+{
+ "format": "rubik-sota.blender-render",
+ "version": "1.1.0",
+ "status": "complete",
+ "profile": "preview",
+ "profileSpec": {
+  "purpose": "fast check of framing and light",
+  "resolution": "640x400",
+  "samples": 16,
+  "fill": "rooms"
+ },
+ "resolution": [
+  640,
+  400
+ ],
+ "samples": 16,
+ "blender": "5.3.1",
+ "renderer": "Cycles CPU, 16 samples, denoise, 640x400, AgX",
+ "threads": 4,
+ "cpuCount": 4,
+ "requestedViews": [
+  "viewer",
+  "axon",
+  "rom_almendro-baja-salon",
+  "rom_almendro-baja-cocina",
+  "rom_almendro-baja-zaguan",
+  "rom_almendro-baja-invitados"
+ ],
+ "runIdentity": "485507010fc4fcec579eb55b593d32579c4272a671014c16408aca38599ab660",
+ "input": {
+  "manifestSha256": "42fe04f9584cc11209e53a2f6a9b797484160122cf4948b68949bc8e711b619c",
+  "preparedBlendSha256": "79ad4bf730f8329c9e244410afefe73dffff0557067c36f7dc7f0941465a79f9",
+  "glbSha256": "d8be2e5b4ed95b804fe7d0a37f48c42e7f77a80f399f5054b9c1844f7dc1bde3",
+  "projectId": "prj_almendro-baja",
+  "observedProjectSha256": "21055ee0e5ff75b9be288928b603073abb39ebc2c763b973295aaf61779a2dab",
+  "materials": "observed",
+  "light": "viewer"
+ },
+ "derived": [
+  "sun and sky: captured from the viewer (see import-report derivedLight)",
+  "room fill: one ceiling area light per room (8), energy 20·√area W (derived)",
+  "exposure -0.4 EV (derived)",
+  "textured floors coloured from their project material (8 meshes; textures never copied)",
+  "textured walls coloured from their project material (67 faces; textures never copied)"
+ ],
+ "views": [
+  {
+   "view": "viewer",
+   "label": "viewer",
+   "camera": "captured viewer pose (C7)",
+   "fovDeg": 45,
+   "resolution": [
+    640,
+    589
+   ],
+   "seconds": 7.57,
+   "png": {
+    "bytes": 565059,
+    "sha256": "0e28e158a14b48e0d1c6ed0935f70c2075992c5154fd3023c3cbabb122a33ba4"
+   }
+  },
+  {
+   "view": "axon",
+   "label": "axon",
+   "world": "studio grey for the axonometry (derived)",
+   "camera": "orthographic axonometry",
+   "ceilings": "ceilings and ceiling fixtures hidden in this view (declared)",
+   "seconds": 3.13,
+   "png": {
+    "bytes": 377103,
+    "sha256": "6356d31b020ca8b380ddce34b2b6bcb96fe11aabe1e9932fba7464504e4266a2"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-salon",
+   "label": "Salón",
+   "camera": "perspective 16.0 mm, eye 1.35 m at plan (601, 6866)",
+   "targetRoomPresence": 0.818,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.0,
+   "bottomCutFurnitureFraction": 0.012,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-29",
+   "score": 1.272,
+   "twoPoint": true,
+   "seconds": 6.0,
+   "png": {
+    "bytes": 337049,
+    "sha256": "ef5a44660aef5d65c0cdbf6a75cb1200727a2c5589017e0bb6da9905d64b5d58"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-cocina",
+   "label": "Cocina y comedor",
+   "camera": "perspective 13.0 mm, eye 1.35 m at plan (4388, 3232)",
+   "targetRoomPresence": 0.799,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.01,
+   "bottomCutFurnitureFraction": 0.006,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-5",
+   "score": 1.222,
+   "twoPoint": true,
+   "seconds": 6.09,
+   "png": {
+    "bytes": 336488,
+    "sha256": "33f8ee0465cf89150145cbcb55c7be705c225f6d3f2ae79afc215b6473b91a4b"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-zaguan",
+   "label": "Zaguán y escalera",
+   "camera": "perspective 22.0 mm, eye 1.35 m at plan (7035, 621)",
+   "targetRoomPresence": 0.858,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.0,
+   "bottomCutFurnitureFraction": 0.0,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-16",
+   "score": 1.292,
+   "twoPoint": true,
+   "seconds": 8.5,
+   "png": {
+    "bytes": 296585,
+    "sha256": "2573fec752ee6c10b978c54ede395cfb6377fd82e86014875074c3971bd8e10f"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-invitados",
+   "label": "Dormitorio de invitados",
+   "camera": "perspective 16.0 mm, eye 1.35 m at plan (13933, 5352)",
+   "targetRoomPresence": 0.807,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.0,
+   "bottomCutFurnitureFraction": 0.0,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-24",
+   "score": 1.261,
+   "twoPoint": true,
+   "seconds": 7.68,
+   "png": {
+    "bytes": 318171,
+    "sha256": "5065053559f7f28867a3930abef4effb2bc07d21ed0d7bc5d2b72d2f5374b906"
+   }
+  }
+ ],
+ "peakRssBytes": 868868096,
+ "rendererScriptSha256": "dfff374623659177eb9dcac1e9d649143431f327265d0a6a73e6e2c95d3c9808",
+ "resumedViews": [],
+ "reviewBlend": {
+  "bytes": 3393663
+ }
+}

@@ -1,0 +1,457 @@
+{
+ "format": "rubik-sota.scene-rooms",
+ "version": "1.3.0",
+ "units": "mm (RUBIK plan)",
+ "wallHeightMm": 2700,
+ "rooms": [
+  {
+   "id": "rom_almendro-baja-cocina",
+   "label": "Cocina y comedor",
+   "polygon": [
+    {
+     "x": 125,
+     "y": 125
+    },
+    {
+     "x": 5140,
+     "y": 125
+    },
+    {
+     "x": 5140,
+     "y": 6340
+    },
+    {
+     "x": 125,
+     "y": 6340
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#876952",
+   "floorMaterialId": "mat_surface-terrazzo-tiles-floor",
+   "floorPreset": "surface-terrazzo-tiles"
+  },
+  {
+   "id": "rom_almendro-baja-zaguan",
+   "label": "Zaguán y escalera",
+   "polygon": [
+    {
+     "x": 5260,
+     "y": 125
+    },
+    {
+     "x": 8740,
+     "y": 125
+    },
+    {
+     "x": 8740,
+     "y": 5260
+    },
+    {
+     "x": 10740,
+     "y": 5260
+    },
+    {
+     "x": 10740,
+     "y": 6275
+    },
+    {
+     "x": 6660,
+     "y": 6275
+    },
+    {
+     "x": 6660,
+     "y": 6340
+    },
+    {
+     "x": 5260,
+     "y": 6340
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#aa9884",
+   "floorMaterialId": "mat_surface-interior-tiles-floor",
+   "floorPreset": "surface-interior-tiles"
+  },
+  {
+   "id": "rom_almendro-baja-lavado",
+   "label": "Lavandería",
+   "polygon": [
+    {
+     "x": 8860,
+     "y": 125
+    },
+    {
+     "x": 10740,
+     "y": 125
+    },
+    {
+     "x": 10740,
+     "y": 2240
+    },
+    {
+     "x": 8860,
+     "y": 2240
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#c6a578",
+   "floorMaterialId": "mat_surface-floor-tiles-04-floor",
+   "floorPreset": "surface-floor-tiles-04"
+  },
+  {
+   "id": "rom_almendro-baja-bano",
+   "label": "Baño de invitados",
+   "polygon": [
+    {
+     "x": 8860,
+     "y": 2360
+    },
+    {
+     "x": 10740,
+     "y": 2360
+    },
+    {
+     "x": 10740,
+     "y": 5140
+    },
+    {
+     "x": 8860,
+     "y": 5140
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#816d5e",
+   "floorMaterialId": "mat_surface-marble-mosaic-tiles-floor",
+   "floorPreset": "surface-marble-mosaic-tiles"
+  },
+  {
+   "id": "rom_almendro-baja-invitados",
+   "label": "Dormitorio de invitados",
+   "polygon": [
+    {
+     "x": 10860,
+     "y": 125
+    },
+    {
+     "x": 14475,
+     "y": 125
+    },
+    {
+     "x": 14475,
+     "y": 6275
+    },
+    {
+     "x": 10860,
+     "y": 6275
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#a56636",
+   "floorMaterialId": "mat_surface-diagonal-parquet-floor",
+   "floorPreset": "surface-diagonal-parquet"
+  },
+  {
+   "id": "rom_almendro-baja-salon",
+   "label": "Salón",
+   "polygon": [
+    {
+     "x": 125,
+     "y": 6460
+    },
+    {
+     "x": 6475,
+     "y": 6460
+    },
+    {
+     "x": 6475,
+     "y": 11875
+    },
+    {
+     "x": 125,
+     "y": 11875
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#93704d",
+   "floorMaterialId": "mat_surface-herringbone-parquet-floor",
+   "floorPreset": "surface-herringbone-parquet"
+  },
+  {
+   "id": "rom_almendro-baja-porche",
+   "label": "Porche",
+   "polygon": [
+    {
+     "x": 6725,
+     "y": 6525
+    },
+    {
+     "x": 12400,
+     "y": 6525
+    },
+    {
+     "x": 12400,
+     "y": 9600
+    },
+    {
+     "x": 6725,
+     "y": 9600
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#6e340d",
+   "floorMaterialId": "mat_surface-wood-floor-deck-floor",
+   "floorPreset": "surface-wood-floor-deck"
+  },
+  {
+   "id": "rom_almendro-baja-patio",
+   "label": "Patio del almendro",
+   "polygon": [
+    {
+     "x": 6725,
+     "y": 9600
+    },
+    {
+     "x": 12400,
+     "y": 9600
+    },
+    {
+     "x": 12291,
+     "y": 10044
+    },
+    {
+     "x": 11968,
+     "y": 10471
+    },
+    {
+     "x": 11444,
+     "y": 10864
+    },
+    {
+     "x": 10738,
+     "y": 11209
+    },
+    {
+     "x": 9878,
+     "y": 11492
+    },
+    {
+     "x": 8897,
+     "y": 11702
+    },
+    {
+     "x": 7832,
+     "y": 11831
+    },
+    {
+     "x": 6725,
+     "y": 11875
+    }
+   ],
+   "counted": true,
+   "levelId": null,
+   "floorColor": "#776649",
+   "floorMaterialId": "mat_surface-stone-floor-floor",
+   "floorPreset": "surface-stone-floor"
+  }
+ ],
+ "objects": [
+  {
+   "id": "obj_almendro-baja-1",
+   "type": "counter"
+  },
+  {
+   "id": "obj_almendro-baja-2",
+   "type": "ksink"
+  },
+  {
+   "id": "obj_almendro-baja-3",
+   "type": "fridge"
+  },
+  {
+   "id": "obj_almendro-baja-4",
+   "type": "ovencol"
+  },
+  {
+   "id": "obj_almendro-baja-5",
+   "type": "island"
+  },
+  {
+   "id": "obj_almendro-baja-6",
+   "type": "stove"
+  },
+  {
+   "id": "obj_almendro-baja-7",
+   "type": "barstool"
+  },
+  {
+   "id": "obj_almendro-baja-8",
+   "type": "barstool"
+  },
+  {
+   "id": "obj_almendro-baja-9",
+   "type": "barstool"
+  },
+  {
+   "id": "obj_almendro-baja-10",
+   "type": "roundtable"
+  },
+  {
+   "id": "obj_almendro-baja-11",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-12",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-13",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-14",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-15",
+   "type": "cabinet"
+  },
+  {
+   "id": "obj_almendro-baja-16",
+   "type": "shoecab"
+  },
+  {
+   "id": "obj_almendro-baja-17",
+   "type": "plant"
+  },
+  {
+   "id": "obj_almendro-baja-18",
+   "type": "washer"
+  },
+  {
+   "id": "obj_almendro-baja-19",
+   "type": "dryer"
+  },
+  {
+   "id": "obj_almendro-baja-20",
+   "type": "cabinet"
+  },
+  {
+   "id": "obj_almendro-baja-21",
+   "type": "shower"
+  },
+  {
+   "id": "obj_almendro-baja-22",
+   "type": "toilet"
+  },
+  {
+   "id": "obj_almendro-baja-23",
+   "type": "vanity"
+  },
+  {
+   "id": "obj_almendro-baja-24",
+   "type": "bed"
+  },
+  {
+   "id": "obj_almendro-baja-25",
+   "type": "nightstand"
+  },
+  {
+   "id": "obj_almendro-baja-26",
+   "type": "desk"
+  },
+  {
+   "id": "obj_almendro-baja-27",
+   "type": "officechair"
+  },
+  {
+   "id": "obj_almendro-baja-28",
+   "type": "wardrobe"
+  },
+  {
+   "id": "obj_almendro-baja-29",
+   "type": "rug"
+  },
+  {
+   "id": "obj_almendro-baja-30",
+   "type": "cornersofa"
+  },
+  {
+   "id": "obj_almendro-baja-31",
+   "type": "coffeetable"
+  },
+  {
+   "id": "obj_almendro-baja-32",
+   "type": "tvstand"
+  },
+  {
+   "id": "obj_almendro-baja-33",
+   "type": "tv"
+  },
+  {
+   "id": "obj_almendro-baja-34",
+   "type": "armchair"
+  },
+  {
+   "id": "obj_almendro-baja-35",
+   "type": "floorlamp"
+  },
+  {
+   "id": "obj_almendro-baja-36",
+   "type": "bookshelf"
+  },
+  {
+   "id": "obj_almendro-baja-37",
+   "type": "plant"
+  },
+  {
+   "id": "obj_almendro-baja-38",
+   "type": "table"
+  },
+  {
+   "id": "obj_almendro-baja-39",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-40",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-41",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-42",
+   "type": "chair"
+  },
+  {
+   "id": "obj_almendro-baja-43",
+   "type": "plant"
+  },
+  {
+   "id": "obj_almendro-baja-44",
+   "type": "plant"
+  }
+ ],
+ "entrance": {
+  "openingId": "opn_almendro-baja-1",
+  "wallId": "wal_almendro-baja-2",
+  "centerMm": {
+   "x": 6425,
+   "y": 0
+  },
+  "outward": {
+   "x": 0,
+   "y": -1
+  },
+  "widthMm": 1050,
+  "heightMm": 2150,
+  "sides": "room inside, outside free"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "status": "PASS",
+ "blender": "5.3.1",
+ "blenderBuildHash": "6dba84d904e6",
+ "python": "3.13.18",
+ "importer": {
+  "kind": "io_import_scene_gltf2 (native)",
+  "script": "f8b1e27802597fc505529e93348b7e112732411c60e1e29eca72872d4040bf51",
+  "materials": "observed",
+  "light": "viewer"
+ },
+ "input": {
+  "glbSha256": "d8be2e5b4ed95b804fe7d0a37f48c42e7f77a80f399f5054b9c1844f7dc1bde3",
+  "manifestProject": "prj_almendro-baja",
+  "observedProjectSha256": "21055ee0e5ff75b9be288928b603073abb39ebc2c763b973295aaf61779a2dab"
+ },
+ "objects": 1458,
+ "expectedMeshes": 1458,
+ "collections": {
+  "ceiling-element": 22,
+  "ceiling": 12,
+  "object": 1293,
+  "opening-leaf": 12,
+  "opening": 97,
+  "room": 18,
+  "camera": 1,
+  "stair": 18,
+  "wall": 103
+ },
+ "camera": "RUBIK_camera",
+ "derivedLight": [
+  "glass: transmission 1.0, roughness 0.05 (Cycles equivalent of the viewer transparent glass)",
+  "single-sided materials: back faces transparent in Cycles, as the viewer culls them (e.g. ceilings seen from above)",
+  "sun from viewer: direction [0.300367, 0.951793, -0.0622], intensity 2.785641 x 1.5 W/m2",
+  "world from viewer hemisphere: #fff8ee x 0.385"
+ ],
+ "issues": [],
+ "importSeconds": 3.55,
+ "outputs": {
+  "scene.blend": {
+   "bytes": 3364606,
+   "sha256": "3047f3a2954804f6da73b33b04f4015983cb90ad889b54436ac4f245342d31ad"
+  },
+  "blender-geometry.json": {
+   "bytes": 12891954,
+   "sha256": "ecc8f493cef1e6ba737a125fdafbb6b586a289a5e29e5a2e144dd822b8da8b6a"
+  }
+ }
+}

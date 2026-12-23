@@ -1,0 +1,19 @@
+{
+ "planta": "Planta baja",
+ "pasos": [
+  {
+   "que": "Preparar escena",
+   "dato": "ready"
+  },
+  {
+   "que": "Descargar ZIP",
+   "dato": "rubik-escena-blender-prj_almendro-baja.zip · 13053371 B"
+  }
+ ],
+ "rutas": "Tres formas de usarla en Blender (no dan el mismo render):\n\nRender y entrega sin código (recomendado): descomprime el ZIP y ejecuta RENDERIZAR-windows.bat (Windows) o «sh renderizar.sh» (macOS/Linux) con Blender instalado. Después vuelve aquí y pulsa «Revisar render…».\nImportación directa del GLB: geometría, colores, identificadores y cámara, con la luz por defecto de Blender.\nPreparación completa con el script incluido: añade el sol, el cielo y las luces del visor. Instrucciones en LEEME.txt.",
+ "estado": "Escena lista. El proyecto no se ha modificado.",
+ "zip": "rubik-escena-blender-prj_almendro-baja.zip",
+ "bytes": 13053371,
+ "estadoTrasDescarga": "Descarga iniciada: rubik-escena-blender-prj_almendro-baja.zip",
+ "errores": []
+}

@@ -1,0 +1,156 @@
+{
+ "format": "rubik-sota.blender-render",
+ "version": "1.1.0",
+ "status": "complete",
+ "profile": "preview",
+ "profileSpec": {
+  "purpose": "fast check of framing and light",
+  "resolution": "640x400",
+  "samples": 16,
+  "fill": "rooms"
+ },
+ "resolution": [
+  640,
+  400
+ ],
+ "samples": 16,
+ "blender": "5.3.1",
+ "renderer": "Cycles CPU, 16 samples, denoise, 640x400, AgX",
+ "threads": 4,
+ "cpuCount": 4,
+ "requestedViews": [
+  "viewer",
+  "axon",
+  "rom_almendro-baja-salon",
+  "rom_almendro-baja-cocina",
+  "rom_almendro-baja-zaguan",
+  "rom_almendro-baja-invitados"
+ ],
+ "runIdentity": "dce9e96887d0847297b35492b6995c88049096a7986a810cd7699f0b52a1e875",
+ "input": {
+  "manifestSha256": "f738c158d9529714519e04d737c61fcab10237bc1f0c520749b951f1e8b330a5",
+  "preparedBlendSha256": "3047f3a2954804f6da73b33b04f4015983cb90ad889b54436ac4f245342d31ad",
+  "glbSha256": "d8be2e5b4ed95b804fe7d0a37f48c42e7f77a80f399f5054b9c1844f7dc1bde3",
+  "projectId": "prj_almendro-baja",
+  "observedProjectSha256": "21055ee0e5ff75b9be288928b603073abb39ebc2c763b973295aaf61779a2dab",
+  "materials": "observed",
+  "light": "viewer"
+ },
+ "derived": [
+  "sun and sky: captured from the viewer (see import-report derivedLight)",
+  "room fill: one ceiling area light per room (8), energy 20·√area W (derived)",
+  "exposure -0.4 EV (derived)",
+  "textured floors coloured from their project material (8 meshes; textures never copied)"
+ ],
+ "views": [
+  {
+   "view": "viewer",
+   "label": "viewer",
+   "camera": "captured viewer pose (C7)",
+   "fovDeg": 45,
+   "resolution": [
+    640,
+    589
+   ],
+   "seconds": 6.21,
+   "png": {
+    "bytes": 557890,
+    "sha256": "92243a3bfb0b1ec097b7c2b822ee1f586448faa5359f7e7335ff29b5bb35c613"
+   }
+  },
+  {
+   "view": "axon",
+   "label": "axon",
+   "world": "studio grey for the axonometry (derived)",
+   "camera": "orthographic axonometry",
+   "ceilings": "ceilings and ceiling fixtures hidden in this view (declared)",
+   "seconds": 2.59,
+   "png": {
+    "bytes": 363928,
+    "sha256": "4c4f0ec3000157f650f8e9b28d1bf95c205c09d893c90a6ec6d66e402ff59f79"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-salon",
+   "label": "Salón",
+   "camera": "perspective 16.0 mm, eye 1.35 m at plan (601, 6866)",
+   "targetRoomPresence": 0.818,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.0,
+   "bottomCutFurnitureFraction": 0.012,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-29",
+   "score": 1.272,
+   "twoPoint": true,
+   "seconds": 7.97,
+   "png": {
+    "bytes": 339551,
+    "sha256": "673ca131fb8e84d83c6fc282b889c7e0ba34aa684955e150065dd07e7c2cefc8"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-cocina",
+   "label": "Cocina y comedor",
+   "camera": "perspective 13.0 mm, eye 1.35 m at plan (4388, 3232)",
+   "targetRoomPresence": 0.799,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.01,
+   "bottomCutFurnitureFraction": 0.006,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-5",
+   "score": 1.222,
+   "twoPoint": true,
+   "seconds": 7.04,
+   "png": {
+    "bytes": 338334,
+    "sha256": "8a790a79da2b8bb2d9ef39507bd3cef1fb90a281a1ee1d1ec4483bedd54f94b1"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-zaguan",
+   "label": "Zaguán y escalera",
+   "camera": "perspective 22.0 mm, eye 1.35 m at plan (7035, 621)",
+   "targetRoomPresence": 0.858,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.0,
+   "bottomCutFurnitureFraction": 0.0,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-16",
+   "score": 1.292,
+   "twoPoint": true,
+   "seconds": 7.91,
+   "png": {
+    "bytes": 293573,
+    "sha256": "c62a2ac3f45bcc1da38b62129a87208a64f76343b741adbcb534901608b1f421"
+   }
+  },
+  {
+   "view": "rom_almendro-baja-invitados",
+   "label": "Dormitorio de invitados",
+   "camera": "perspective 16.0 mm, eye 1.35 m at plan (13933, 5352)",
+   "targetRoomPresence": 0.807,
+   "nearSurfaceFraction": 0.0,
+   "foregroundFurnitureFraction": 0.0,
+   "bottomCutFurnitureFraction": 0.0,
+   "heroInFrame": 1.0,
+   "heroWithMargin": 1.0,
+   "heroObject": "obj_almendro-baja-24",
+   "score": 1.261,
+   "twoPoint": true,
+   "seconds": 10.51,
+   "png": {
+    "bytes": 319126,
+    "sha256": "05ce9084ba7af249754bb8c260c93b4d15870a9fd2d4e228a26efcf14728ef6f"
+   }
+  }
+ ],
+ "peakRssBytes": 866643968,
+ "rendererScriptSha256": "cb2e1a01323b35884cd2bb8c7a58ca185890b913b3152c0fa1a0319d70deb852",
+ "resumedViews": [],
+ "reviewBlend": {
+  "bytes": 3359591
+ }
+}

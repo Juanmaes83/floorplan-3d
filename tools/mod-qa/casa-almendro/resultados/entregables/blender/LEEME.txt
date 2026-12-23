@@ -1,0 +1,31 @@
+RUBIK SOTA · Escena para Blender
+
+C · Render Cycles y entrega, sin escribir código (recomendado):
+   1) Instala Blender (gratuito, blender.org). Probado con Blender 5.2.1 LTS.
+   2) Windows: doble clic en RENDERIZAR-windows.bat. macOS / Linux: en una terminal, desde esta carpeta, «sh renderizar.sh».
+      Por defecto usa el perfil «review» (960×600, revisión arquitectónica). Para el cliente, «delivery» (1600×1000, más lento): «sh renderizar.sh delivery» o «RENDERIZAR-windows.bat delivery». Rápido: «preview».
+   3) Se crean escena-preparada/ y resultados/<perfil>/ con una imagen PNG por vista (vista de RUBIK, axonometría e interiores), review.blend editable y los informes.
+   4) Si se interrumpe (cierre, Ctrl+C, corte de luz), vuelve a lanzarlo: continúa por la vista que faltaba. Nunca borra nada.
+   5) Vuelve a RUBIK › Entregar › Escena para Blender › «Revisar render…» y elige manifest.json del ZIP original. Después elige la carpeta resultados/<perfil>: RUBIK comprueba que es tu proyecto, lo compara con la vista 3D y prepara la entrega (originales limpios y copias con tu marca).
+   Lo añadido para el render (cámaras interiores, luz de relleno por estancia, exposición, fondo de la axonometría) se declara en render-report.json: no es un dato del proyecto.
+   Licencia: los tres scripts .py de Blender se distribuyen bajo GPL-3.0-or-later (LICENCIA-SCRIPTS.txt, COPYING-GPL-3.0.txt). No afecta a RUBIK ni a tu proyecto, imágenes, renders o archivos .blend, que son tuyos.
+
+D · Rodaje en vídeo (entrega recomendada 2560×1440): Windows, doble clic en RODAR-windows.bat; macOS / Linux, «sh rodar.sh entrega1440 interior dia». Revisión rápida a 720p: «revision». 4K opcional: «entrega4k». Reanudable; el informe rodaje-report.json declara acabados, aproximaciones y piezas pendientes.
+
+Hay dos formas de abrir esta escena. NO producen el mismo render:
+
+A · Importación directa (rápida): Blender › Archivo › Importar › glTF 2.0 › scene.glb, opciones por defecto.
+   Trae la geometría en metros, los colores base, los identificadores rubik_* y la cámara RUBIK_camera.
+   No trae el sol, el cielo ni las luces del visor (usa la luz por defecto de Blender); el vidrio llega como transparencia simple y, vista desde arriba, la escena puede mostrar los techos.
+
+B · Preparación completa (como en RUBIK): con Blender instalado, desde esta carpeta, ejecuta en una terminal:
+   blender --background --factory-startup --python rubik_blender_prepare.py -- . escena-preparada
+   Crea escena-preparada/scene.blend con el sol y el cielo del visor, las luminarias si la escena era de noche, vidrio con transmisión, techos ocultos desde arriba como en el visor y colecciones por tipo. Ábrelo después en Blender.
+   El script trabaja sin interfaz y parte de una escena vacía: nunca modifica un archivo que tengas abierto. Probado con Blender 5.2.1 LTS.
+
+Cada objeto lleva rubik_id, rubik_role, rubik_level y rubik_mesh en Propiedades de objeto › Propiedades personalizadas.
+La cámara RUBIK_camera reproduce el punto de vista del visor al preparar la escena.
+
+Contenido: 1458 mallas, 346110 vértices, 186902 caras, 117 elementos identificados.
+Es una observación visual de la vista 3D, no un levantamiento medido. No incluye fotos, texturas ni imágenes: las superficies con textura llegan con su color.
+manifest.json contiene las huellas SHA-256, el marco de coordenadas, los dos caminos y los límites declarados.

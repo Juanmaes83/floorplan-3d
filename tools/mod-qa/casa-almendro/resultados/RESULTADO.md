@@ -154,10 +154,23 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - Es un navegador sin ventana y con GL por software: el 3D va a 0,5–5 fotogramas por segundo y la memoria del paseo no es representativa de un equipo con GPU (H-01).
 - **Paso 9:** las rutas de Entregar se abren y se comprueba lo que hacen. Los archivos principales se abrieron y se revisó su contenido: dossier, HTML del cliente, DXF, presupuestos, plan de obra, lámina, carpintería y materiales. Las imágenes y presentaciones que genera cada ruta no se revisaron una por una.
 - **Android:** los pasos 2, 4 y 10 fallaban al principio por el guion, no por la app. En el móvil el inspector y la paleta son cajones que quedan fuera de la pantalla y la hoja «Navegación» tapa la barra 3D; el guion no los abría como haría una persona. Corregido el guion y repetidos los pasos; el detalle está en el historial de la rama.
-- Hallazgos nuevos de la ida y vuelta: **H-09** (P2, arreglado en rama aparte) y **H-10** (P3, para decidir).
+- **Blender (§5), planta baja, ordenador:** escena descargada desde Entregar › T1 «Preparar escena…» (`tools/mod-qa/casa-almendro/escena-blender.cjs`); ZIP de 13 MB con 1458 mallas. Con `bpy` 5.3.1 instalado con pip:
+
+  | Paso | Resultado | Estado |
+  |---|---|---|
+  | Importar con `scripts/interop/blender-scene-import.py` (idéntico a `rubik_blender_prepare.py` del ZIP) | PASS: 1458 objetos de 1458, cámara RUBIK, 3,6 s | **pasa** |
+  | Render `preview` con `blender-scene-render.py` (640×400, CPU): vista del visor, axonometría y 4 interiores elegidos solos (salón, cocina, zaguán con la escalera, dormitorio de invitados) | 6 vistas en 12 min, también con el lanzador del propio ZIP (`renderizar.sh`) | **pasa** |
+  | Exterior: escena preparada con el 3D en «Exterior» | 1 vista, 1,5 s | **pasa** |
+  | Reabrir la escena en un proceso nuevo | PASS, 9 comprobaciones | **pasa** |
+  | Colores: ¿es esta casa? | Muebles, suelos y vidrio, sí. **Todos los muros con acabado salen blancos**: se pierden la fachada azul, el muro curvo del patio y los alicatados (H-11) | **falla** (H-11) |
+
+  Imágenes en `blender/antes/` (código examinado) y `blender/con-arreglo/` (rama `claude/examen-arreglos`, 59f1444e: 67 caras de muro con su color), con `blender/referencia-rubik.jpg` y `blender/exterior-en-rubik.jpg` para comparar. Informes en `datos/blender/`. En `entregables/blender/`: el GLB, el LEEME, el manifiesto y el archivo de estancias. El ZIP entero no se publica porque su licencia lleva una sección en chino (H-12).
+  - Observación: la axonometría de una escena preparada en «Exterior» sale con la cubierta derivada puesta; la útil es la de la escena normal.
+  - El `blender` del lanzador se sustituyó por un adaptador que llama a `bpy` como módulo, porque aquí no hay Blender instalado; los scripts son los del ZIP, sin tocar. Un Blender real (5.2.1 LTS, el probado por el kit) no se ha usado.
+- Hallazgos nuevos de la ida y vuelta y de Blender: **H-09** y **H-11** (P2, arreglados en rama aparte), **H-10** y **H-12** (P3, para decidir).
 - **Observación del móvil en horizontal (no es fallo):** el paseo funciona en los dos teléfonos, pero la escena se queda en unos 235 px de alto y la barra inferior (Construir, Inspector, Asistente) y el texto de ayuda tapan parte de ella (`capturas/e1-android/p05-horizontal/04.jpg`). En horizontal, Android sí muestra «✓ Guardado» (863 px de ancho), lo que confirma que H-07 depende del ancho.
 - **Observación de idioma:** en una captura en inglés aún se ve el aviso «Edificio … importado con 2 planta(s)» en español. Se emitió al importar, antes de cambiar a inglés, y no vuelve a salir; no se cuenta como fallo.
 - **iPhone:** es WebKit en Linux emulando el iPhone, no Safari en un iPhone real; lo que dependa del propio sistema (teclado, gestos del sistema, cámara o micrófono) no queda probado.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
-  - Las pruebas puntuales de §6, Blender, el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.
+  - Las pruebas puntuales de §6, el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.

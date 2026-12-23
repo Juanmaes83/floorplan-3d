@@ -1,0 +1,68 @@
+{
+ "status": "PASS",
+ "process": "fresh",
+ "blender": "5.3.1",
+ "checks": [
+  {
+   "check": "blend hash equals import report",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "scene metadata links the package",
+   "pass": true,
+   "detail": "prj_almendro-baja"
+  },
+  {
+   "check": "units metric, scale 1",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "transform declared once",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "collections and counts",
+   "pass": true,
+   "detail": {
+    "camera": 1,
+    "ceiling": 12,
+    "ceiling-element": 22,
+    "object": 1293,
+    "opening": 97,
+    "opening-leaf": 12,
+    "room": 18,
+    "stair": 18,
+    "wall": 103
+   }
+  },
+  {
+   "check": "active camera kept",
+   "pass": true,
+   "detail": "RUBIK_camera"
+  },
+  {
+   "check": "mesh count",
+   "pass": true,
+   "detail": 1458
+  },
+  {
+   "check": "every mesh carries rubik_role and rubik_mesh",
+   "pass": true,
+   "detail": null
+  },
+  {
+   "check": "regenerated geometry hash equals the import",
+   "pass": true,
+   "detail": "ecc8f493cef1e6ba"
+  }
+ ],
+ "input": {
+  "preparedBlendSha256": "3047f3a2954804f6da73b33b04f4015983cb90ad889b54436ac4f245342d31ad",
+  "glbSha256": "d8be2e5b4ed95b804fe7d0a37f48c42e7f77a80f399f5054b9c1844f7dc1bde3",
+  "projectId": "prj_almendro-baja",
+  "observedProjectSha256": "21055ee0e5ff75b9be288928b603073abb39ebc2c763b973295aaf61779a2dab"
+ }
+}

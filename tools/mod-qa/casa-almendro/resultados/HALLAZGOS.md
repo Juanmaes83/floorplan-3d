@@ -25,12 +25,14 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-08 | P2 | Cualquier entrada · ordenador y móvil | Con una red lenta, la interfaz en español enseña unos segundos 116 caracteres chinos (barra superior, Construir, Inspector…) hasta que termina de cargar |
 | H-09 | P2 | JSON · ordenador (ida y vuelta) | Al volver a importar el DXF exportado, el porche y el patio pasan a computar: la superficie útil de la planta baja sube de 120,51 a 148,04 m² |
 | H-10 | P3 | JSON · ordenador (ida y vuelta) | Al volver a importar el IFC, las plantas pierden su nombre («Planta baja» → «Cota 0 m») y el proyecto se llama como el archivo |
+| H-11 | P2 | JSON · ordenador (Blender) | En el render de Blender, todos los muros con acabado salen blancos: se pierden la fachada azul, el muro curvo del patio y los alicatados |
+| H-12 | P3 | Escena para Blender · cualquier dispositivo | La licencia que va dentro del ZIP (`LICENCIA-SCRIPTS.txt`) incluye una sección en chino, también para quien trabaja en español o inglés |
 
 No hay P0 ni P1 confirmados.
 
 **Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
-**Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04, H-05 y H-09 están corregidos en `claude/examen-arreglos`, último commit `b59f830149fe448bbad3fd4db5540205a5495e29` (H-02 a H-05 en `d4d1f378a95ca707d9ce77eb72de5aa717387dd8`) (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
+**Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04, H-05, H-09 y H-11 están corregidos en `claude/examen-arreglos`, último commit `59f1444e51d9b3423fbd7eb60faa1e67a7cd1507` (H-02 a H-05 en `d4d1f378a95ca707d9ce77eb72de5aa717387dd8`) (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
 
 ---
 
@@ -155,6 +157,19 @@ No hay P0 ni P1 confirmados.
 - **Qué pasa:** el IFC exportado lleva «Planta baja» y «Planta alta» en `IfcBuildingStorey`. Al volver a importarlo, las plantas se llaman «Cota 0 m» y «Cota 3 m», y el proyecto «RUBIK-muros», el nombre del archivo. La geometría y la superficie útil vuelven iguales.
 - **Causa:** el importador nombra cada planta por su cota (`js/plan-intake-ui.js:389`); `ifcLevels` no recoge el nombre del `IfcBuildingStorey`.
 - **Por qué no se arregla en la rama aparte:** el nombre de la planta se muestra sin pasar por el embudo de nombres (`js/building-ui.js`, líneas 86 a 91). Un IFC de otra herramienta con plantas en chino pondría chino en pantalla, contra la regla del propietario. Hay que decidir antes cómo se muestran los nombres de planta importados (decide la ventana 1).
+
+## H-11 · En Blender, los muros con acabado salen blancos (P2)
+
+- **Por qué P2:** el render es una entrega para el cliente y el color de la fachada es una decisión de proyecto. Sin aviso al usuario: el LEEME del ZIP dice que «las superficies con textura llegan con su color».
+- **Reproducción:** Entregar › Escena para Blender › «Preparar escena…» y descargar; importar y renderizar con `bpy` 5.3.1 (RESULTADO, apartado Blender). Comparar `blender/antes/exterior.jpg` con `blender/exterior-en-rubik.jpg`, y `blender/antes/rom_almendro-baja-invitados.jpg` con `blender/referencia-rubik.jpg`.
+- **Causa:** en el visor, revoco, alicatado o ladrillo son texturas sobre un color base blanco. El ZIP no lleva texturas (`js/scene-capture-core.js`, `material()`) y el GLB guarda ese blanco (`rubik:surface:#ffffff`). El render ya sustituía el color de los suelos texturizados por el de su material del proyecto (`scripts/interop/blender-scene-render.py`, «textured floors coloured from their project material»), pero no hacía lo mismo con los muros, y `rubik-estancias.json` no llevaba el color de los muros.
+- **Arreglo (rama `claude/examen-arreglos`, 59f1444e):** `rubik-estancias.json` 1.4.0 (aditivo) añade `walls` con el color del material de cada muro, y el render colorea con él las caras que eran textura y lo declara. Probado de punta a punta (ZIP de la app, preparación, 6 vistas y reapertura): `blender/con-arreglo/`.
+
+## H-12 · La licencia del ZIP de Blender lleva texto en chino (P3)
+
+- **Qué pasa:** `LICENCIA-SCRIPTS.txt`, dentro del ZIP de la escena, tiene tres secciones: ES, EN y ZH. Quien descarga en español o inglés recibe un entregable con texto en chino, y la regla del propietario dice que nunca se muestra chino en ES o EN, tampoco en entregables.
+- **Causa:** el archivo es fijo (`scripts/interop/blender-kit/LICENCIA-SCRIPTS.txt`) y se copia tal cual, sea cual sea el idioma.
+- **Por qué no se arregla en la rama aparte:** es un texto legal. Quitar la sección o elegirla por idioma lo decide el propietario.
 
 ## Observaciones (no son fallos)
 
