@@ -1,0 +1,77 @@
+[
+ {
+  "n": 1,
+  "que": "La casa trae su ubicación ficticia (latitud, longitud, zona horaria) y el norte",
+  "estado": "pasa",
+  "dato": {
+   "norte": 25,
+   "zona": "Europe/Madrid",
+   "fuente": "Dirección ficticia: Camino de los Almendros 7, Valdealmendro",
+   "parcela": false
+  }
+ },
+ {
+  "n": 2,
+  "que": "Sol con la ubicación de la casa: posición del sol el 21 de junio a las 12:00",
+  "estado": "pasa",
+  "dato": {
+   "fecha": "2026-06-21",
+   "hora": "12:00",
+   "resultado": "Vista previa · Sol desde el este · Azimut 110,3° · Elevación 56,4°"
+  }
+ },
+ {
+  "n": 3,
+  "que": "Emplazamiento se abre y ofrece las fuentes de parcela",
+  "estado": "pasa",
+  "dato": {
+   "fuentes": [
+    "Catastro · INSPIRE CP",
+    "Catastro · consulta por referencia catastral"
+   ]
+  }
+ },
+ {
+  "n": 4,
+  "que": "Sin parcela: ortofoto, terreno y colocación explican qué falta",
+  "estado": "pasa",
+  "dato": {
+   "orto": "Añade primero una parcela territorial.",
+   "terreno": "Añade primero una parcela territorial.",
+   "colocacion": "Añade una parcela territorial."
+  }
+ },
+ {
+  "n": 5,
+  "que": "Edificio público: parcela, foto aérea, relieve, edificios vecinos, colocación y sol",
+  "estado": "no ejecutado",
+  "dato": {
+   "motivo": "no se pudo obtener la referencia catastral del edificio público: el servicio de Catastro no responde desde este equipo"
+  }
+ },
+ {
+  "n": 6,
+  "que": "Dirección ficticia: no hay buscador de direcciones; con una referencia inexistente, qué ve el usuario",
+  "estado": "pasa",
+  "dato": {
+   "loQueVe": "No se ha podido consultar el Catastro ahora. Tu parcela guardada no cambia; inténtalo más tarde o abre el GML descargado de la Sede Electrónica del Catastro.",
+   "servicios": [
+    {
+     "host": "ovc.catastro.meh.es",
+     "error": "net::ERR_FAILED"
+    }
+   ]
+  }
+ },
+ {
+  "n": 7,
+  "que": "En inglés, sin chino a la vista",
+  "estado": "pasa"
+ },
+ {
+  "n": 8,
+  "que": "Sin errores de página",
+  "estado": "pasa",
+  "dato": []
+ }
+]

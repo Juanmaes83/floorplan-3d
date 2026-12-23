@@ -178,7 +178,7 @@ No hay P0 ni P1 confirmados.
 - **Qué pasa:** con la casa abierta en las pestañas A y B, A quita un mueble y guarda. B sigue mostrando 44 muebles y «✓ Guardado». Solo al editar en B aparece «No se pudo guardar: otra pestaña de RUBIK ha cambiado este proyecto. Descarga una copia (JSON) y recarga la página.» Repetida a solas: igual.
 - **Por qué P3:** no se pierde nada, porque la colección se niega a sobrescribir (`js/project-library.js`, `rebase()`). Pero quien trabaja en B cree que lo que ve es lo último y puede seguir trabajando sobre una copia vieja.
 - **Causa:** el aviso de la cabecera (`js/perla-saved.js`) solo conoce «guardado» y «error», y nada le avisa cuando otra pestaña escribe.
-- **Arreglo (rama `claude/examen-arreglos`):** cuando otra pestaña guarda el MISMO proyecto (evento `storage` y la misma regla que ya usaba `rebase()`), el aviso pasa a «Hay una versión más reciente en otra pestaña», en color de aviso, hasta recargar. Si la otra pestaña solo cambia otro proyecto, no avisa, porque esta puede seguir. Prueba en el navegador con dos pestañas (falla con el código del examen) y prueba unitaria de la regla.
+- **Arreglo (rama `claude/examen-arreglos`, 2dd628b0):** cuando otra pestaña guarda el MISMO proyecto (evento `storage` y la misma regla que ya usaba `rebase()`), el aviso pasa a «Hay una versión más reciente en otra pestaña», en color de aviso, hasta recargar. Si la otra pestaña solo cambia otro proyecto, no avisa, porque esta puede seguir. Prueba en el navegador con dos pestañas (falla con el código del examen) y prueba unitaria de la regla.
 
 ## H-14 · Sin activar los muros curvos, un proyecto que los tiene no se abre, y el aviso dice que sí (P2)
 
@@ -186,7 +186,7 @@ No hay P0 ni P1 confirmados.
 - **Por qué P2:** §6 del examen pide que el archivo se abra, se vea en 2D y 3D, se mida y se exporte, avisando de que no se puede editar. No se puede hacer nada de eso, y el aviso afirma lo contrario de lo que acaba de pasar. No hay pérdida de datos.
 - **Causa:** el contrato de activación (`js/project-core.js`, OP-07 S8) separa «lectura compatible» de «edición». Pero abrir un archivo es importarlo a la colección del navegador, y la puerta de escritura (`js/persistence-editor.js`, `guarded`) se niega a guardar un proyecto 2.x sin activación. No hay forma de abrir un 2.x sin guardarlo. La lectura compatible solo vale para un 2.x que ya estaba guardado de cuando la función estaba activa. El aviso es el de una edición (`ACTIVATION_PENDING`), no el de una importación.
 - **Con la función activada en la página de la prueba (solo en local):** el mismo archivo se abre y todo funciona (16/16, véase RESULTADO).
-- **Arreglo parcial (rama `claude/examen-arreglos`):** al importar, el aviso dice la verdad: «Este proyecto usa muros curvos o inclinados, que todavía no están activados en RUBIK: por ahora no se puede abrir aquí. No ha cambiado nada de lo que tenías.» (también en inglés y chino). Vale para JSON y para ZIP.
+- **Arreglo parcial (rama `claude/examen-arreglos`, 4b445353):** al importar, el aviso dice la verdad: «Este proyecto usa muros curvos o inclinados, que todavía no están activados en RUBIK: por ahora no se puede abrir aquí. No ha cambiado nada de lo que tenías.» (también en inglés y chino). Vale para JSON y para ZIP.
 - **Lo que queda para decidir (ventana 1 o el propietario):** abrir un 2.x en modo consulta, sin guardarlo en la colección, toca el contrato S7/S8 de escritores protegidos. No se cambia en la rama aparte.
 
 ## Observaciones (no son fallos)
