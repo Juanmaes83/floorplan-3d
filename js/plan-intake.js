@@ -260,7 +260,11 @@
     const poly=polygon(e);
     if(poly?.length>=3&&Math.abs(signedArea(poly))>0){
      const label=labels.find(label=>label.layer==='ROOMS'&&inside(label.point,poly));
-     rooms.push({polygon:poly,name:label?.text});
+     // H-09 · El DXF de RUBIK marca en la capa SURFACES las estancias que no computan («… m² · No computa», en/zh igual):
+     // se respeta al volver a importarlo para que porches y patios no sumen a la superficie útil.
+     const area=labels.find(l=>l.layer==='SURFACES'&&inside(l.point,poly)&&/m\u00b2/.test(l.text));
+     const excluded=!!area&&/\u00b7\s*(No computa|Excluded|\u4e0d\u8ba1\u5165)\s*$/.test(area.text);
+     rooms.push({polygon:poly,name:label?.text,...(excluded?{counts:false}:{})});
     }
    }
   }

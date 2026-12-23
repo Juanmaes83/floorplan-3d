@@ -1,9 +1,10 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04 y H-05 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05 y H-09 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
 // H-04 Los archivos del presupuesto de una planta se llaman …-casa-almendro-planta-baja, sin la planta repetida.
 // H-05 Al ir a una estancia en el paseo, la vista de llegada no queda pegada a una pared o a un mueble alto.
+// H-09 Al volver a importar el DXF de RUBIK, el porche y el patio siguen sin computar: la superficie útil no cambia.
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -85,3 +86,23 @@ test('H-05 · al ir a cada estancia de las dos plantas, la vista de llegada tien
  assert.deepEqual(errors,[]);
 });
 
+test('H-09 · el DXF exportado vuelve a entrar con el porche y el patio fuera de la superficie útil (es, en y zh)',{timeout:300000},async t=>{
+ const {page,errors}=await casa(t,{downloads:true});
+ await page.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));
+ const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#professionalWorkspace [data-route="export-dxf"]').filter({visible:true}).first().click()]);
+ const file=await d.path();assert.ok(file);
+ // Los otros dos idiomas, con el mismo exportador y el mismo lector que usa la app.
+ const otros=await page.evaluate(async()=>{const s=document.createElement('script');s.src='vendor/dxf-parser/dxf-parser.js';document.head.append(s);await new Promise(r=>s.onload=r);
+  const out={};for(const language of ['en','zh']){const text=await FloorPlanDxfExport.exportLevel(FloorPlanApp.project,{language,levelName:'Planta baja'});
+   const {project}=await FloorPlanIntake.dxfFromText(text,{name:'casa',parse:x=>new window.DxfParser().parseSync(x)});out[language]=project.rooms.filter(r=>r.countsTowardArea===false).map(r=>r.name).sort();}return out;});
+ for(const language of ['en','zh'])assert.equal(otros[language].length,2,language+': dos estancias sin computar');
+ // Español, como lo haría una persona: un editor nuevo y el archivo descargado.
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());
+ const p2=await context.newPage();p2.on('pageerror',e=>errors.push(e.message));await p2.goto(url);await p2.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ const copia=path.join(require('node:os').tmpdir(),'h09-'+process.pid+'.dxf');fs.copyFileSync(file,copia);t.after(()=>fs.rmSync(copia,{force:true}));
+ await p2.setInputFiles('#uploadIn',copia);await p2.waitForFunction(()=>(FloorPlanApp.project.walls?.length||0)>0&&FloorPlanApp.project.rooms.length===8,null,{timeout:60000});
+ const r=await p2.evaluate(()=>({fuera:FloorPlanApp.project.rooms.filter(x=>x.countsTowardArea===false).map(x=>x.name).sort(),util:(document.querySelector('aside.right')?.innerText.match(/Superficie útil\s*([\d.,]+)/)||[])[1]}));
+ assert.deepEqual(r.fuera,['Patio del almendro','Porche']);
+ assert.equal(r.util,'120.51','la misma superficie útil que la casa original');
+ assert.deepEqual(errors,[]);
+});
