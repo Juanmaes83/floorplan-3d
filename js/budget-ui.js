@@ -33,6 +33,10 @@
    text:tx(`Alcance: solo la planta «${lv}» · 1 de ${c.levels} plantas del edificio «${bd}». Las demás plantas no están incluidas.`,`Scope: level «${lv}» only · 1 of ${c.levels} levels of the building «${bd}». The other levels are not included.`,`范围：仅楼层「${lv}」· 建筑「${bd}」共 ${c.levels} 层中的 1 层。其他楼层不包括在内。`),
    file:'-'+String(lv).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,30)};};
  window.FloorPlanBudgetScope=scope;
+ // H-04 (examen Casa Almendro): en un edificio, el nombre del proyecto activo ya lleva la planta («Casa Almendro · planta baja»);
+ // el archivo se nombra con el edificio y la planta una sola vez (…-casa-almendro-planta-baja), no …-planta-baja-planta-baja.
+ const fileBase=sc=>sc?slug(sc.buildingName)+sc.file:slug(local(app.project.name));
+ window.FloorPlanBudgetFileBase=()=>fileBase(scope());
  const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').toLowerCase().slice(0,50)||'proyecto';
  let state=null,returnFocus=null,base=null,baseColumn=0,openRef=null;
  const X=window.FloorPlanBc3Budget,Bridge=window.FloorPlanBudgetCostBridge;
@@ -332,9 +336,9 @@
   const keep=btn(tx('Guardar mis precios en la tarifa del estudio','Save my prices to the studio tariff','保存到工作室价目'),row);keep.id='budgetTariff';
   keep.onclick=()=>{const tariff=read(TARIFF);let n=0;for(const it of state.budget.items)if(it.unitPrice!==null&&state.tariffKeys[it.id]){tariff[state.tariffKeys[it.id]]={unitPrice:it.unitPrice,asOf:new Date().toISOString().slice(0,10)};n++;}write(TARIFF,tariff);say(tx(`${n} precios guardados en tu tarifa: se propondrán (sin revisar) en tus próximos presupuestos.`,`${n} prices saved to your tariff.`,`已保存 ${n} 个价格。`));};
   const csv=btn(tx('Descargar presupuesto (CSV)','Download budget (CSV)','下载预算 (CSV)'),row,'btn primary');csv.id='budgetCsv';
-  csv.onclick=()=>{const sc=scope();download(new Blob([P.toCsv(state.budget,{delimiter:';',decimal:',',bom:true,scope:sc?.text})],{type:'text/csv;charset=utf-8'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}${sc?sc.file:''}.csv`);};
+  csv.onclick=()=>{const sc=scope();download(new Blob([P.toCsv(state.budget,{delimiter:';',decimal:',',bom:true,scope:sc?.text})],{type:'text/csv;charset=utf-8'}),`rubik-sota-presupuesto-${fileBase(sc)}.csv`);};
   const js=btn(tx('Descargar presupuesto (JSON)','Download budget (JSON)','下载预算 (JSON)'),row);js.id='budgetJson';
-  js.onclick=()=>{const sc=scope(),b=sc?{...state.budget,title:`${state.budget.title} · ${sc.short} (1 de ${sc.levels} plantas)`}:state.budget;download(new Blob([B.serializeBudget(b)],{type:'application/json'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}${sc?sc.file:''}.json`);};
+  js.onclick=()=>{const sc=scope(),b=sc?{...state.budget,title:`${state.budget.title} · ${sc.short} (1 de ${sc.levels} plantas)`}:state.budget;download(new Blob([B.serializeBudget(b)],{type:'application/json'}),`rubik-sota-presupuesto-${fileBase(sc)}.json`);};
   // CON-03: the reader of that same JSON. Preview first; the budget only changes on «Importar» (same document, same draft).
   const imp=btn(tx('Importar presupuesto (JSON)…','Import budget (JSON)…','导入预算 (JSON)…'),row);imp.id='budgetImport';const impFile=el('input',undefined,row);impFile.type='file';impFile.id='budgetImportFile';impFile.accept='.json,application/json';impFile.hidden=true;
   imp.onclick=()=>impFile.click();impFile.onchange=()=>{const f=impFile.files[0];impFile.value='';if(f)importFile(f);};
@@ -342,7 +346,7 @@
   try{window.RubikExpedienteBudget?.mount?.({row,dialog,canSave:()=>!identityUnsafe()&&!state.catalogError,say,
    reload:f=>{state=load();if(!state.catalogError&&!identityUnsafe())save();draw(f);}});}catch(e){console.warn('[Presupuesto] expediente:',e?.message||e);}
   if(pendingImport)importPreview();
-  if(X){const bc=btn(tx('Descargar presupuesto (BC3)','Download budget (BC3)','下载预算 (BC3)'),row);bc.id='budgetBc3Export';bc.onclick=()=>{if(!state.budget.items.length)return say(tx('No hay partidas que exportar.','There are no items to export.','没有可导出的分项。'));try{const out=X.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),`rubik-sota-presupuesto-${slug(local(app.project.name))}${scope()?.file||''}.bc3`);say(tx(`BC3 generado: ${out.check.concepts.length} conceptos. Las partidas sin precio van sin precio.`,`BC3 generated: ${out.check.concepts.length} concepts.`,'BC3 已生成。'));}catch(e){say(e.message);}};}
+  if(X){const bc=btn(tx('Descargar presupuesto (BC3)','Download budget (BC3)','\u4e0b\u8f7d\u9884\u7b97 (BC3)'),row);bc.id='budgetBc3Export';bc.onclick=()=>{if(!state.budget.items.length)return say(tx('No hay partidas que exportar.','There are no items to export.','\u6ca1\u6709\u53ef\u5bfc\u51fa\u7684\u5206\u9879\u3002'));try{const out=X.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),`rubik-sota-presupuesto-${fileBase(scope())}.bc3`);say(tx(`BC3 generado: ${out.check.concepts.length} conceptos. Las partidas sin precio van sin precio.`,`BC3 generated: ${out.check.concepts.length} concepts.`,'BC3 \u5df2\u751f\u6210\u3002'));}catch(e){say(e.message);}};}
   const status=el('p','',dialog,'ai-render-status');status.id='budgetStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   if(identityUnsafe())for(const control of dialog.querySelectorAll('button,input,select,textarea'))if(control!==close)control.disabled=true;
   if(unreadable()){const raw=btn(tx('Descargar el presupuesto original','Download the original budget','下载原始预算'),dialog.querySelector('#budgetIdentityBlocked'));raw.id='budgetRawDownload';raw.onclick=()=>download(new Blob([app.storage.getItem(BUDGETS)],{type:'application/json'}),'rubik-sota-presupuesto-original.json');}
