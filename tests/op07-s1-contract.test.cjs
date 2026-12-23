@@ -46,7 +46,7 @@ test('S1 · aberturas: longitud de trayectoria y altura del borde más bajo, sin
 });
 
 test('S1 · edificios: una planta 2.0.0 con muros curvos se valida en el contenedor estricto',()=>{
- assert.ok(Building.PROJECT_VERSIONS.includes('2.0.0')&&!Building.PROJECT_VERSIONS.includes('1.13.0'));
+ assert.ok(Building.PROJECT_VERSIONS.includes('2.0.0')&&!Building.PROJECT_VERSIONS.includes('1.14.0'));
  const {project}=F.curved();Core.validate(project,{strict:true});
 });
 

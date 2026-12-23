@@ -1,5 +1,11 @@
 # Cambios compatibles de FloorPlanProjectV1
 
+## 1.13.0 — marca de carpintería y URL de fuente segura (tanda 1, candidata, NO integrada)
+
+- `openings[].mark` opcional (PSC-36). Proyectos ≤1.12 la rechazan; `setOpeningMarks` eleva a 1.13.0, o de 2.0.0 a 2.1.0.
+- `site.location.source.sourceUrl` solo http(s) desde 1.13.0 (PSC-50). Los documentos anteriores no cambian ni dejan de abrir.
+- `building-core` acepta plantas 1.13.0 y 2.1.0.
+
 ## 2.0.0 — muros curvos e inclinados (OP-07 · S1, preparada, NO integrada)
 
 - `walls[].curve` y `walls[].heightEndMm`, solo en documentos 2.x (D-OP07-4, opción B). Sin ellos, el documento sigue siendo 1.x sin cambios y no hay migración masiva.

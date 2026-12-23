@@ -24,6 +24,7 @@ project.json | building.json + manifest.json
 images/… | levels/<lvl>/images/…
 documents/budget-001.json  un FloorPlanBudgetV1 por proyecto con presupuesto
 documents/review-002.json  observaciones guardadas de un proyecto
+documents/carpentry-marks-003.json  mapa de marcas de carpintería de un proyecto (opcional, desde la tanda 1)
 ```
 
 `expediente.json`:
@@ -35,6 +36,7 @@ documents/review-002.json  observaciones guardadas de un proyecto
 | `subject` | `kind` (`project` o `building`), `id` y `name` |
 | `files[]` | Cada archivo salvo el propio manifiesto: `path`, `bytes`, `sha256` |
 | `documents.budgets[]`, `documents.reviews[]` | `projectId` y `path` de cada documento |
+| `documents.carpentryMarks[]` | Opcional (tanda 1, PSC-36). Solo aparece si algún proyecto tiene marcas guardadas: `projectId` y `path` de cada mapa |
 | `notIncluded[]` | `assistant-log`, `construction-record`, `studio-tariff`, `brand-profiles`, `published-links`, `variant-links` |
 
 **Integridad:** la huella SHA-256 de cada archivo detecta contenido dañado o modificado. **No es una firma**: no prueba quién generó el expediente.
@@ -46,7 +48,8 @@ documents/review-002.json  observaciones guardadas de un proyecto
 - cada archivo listado existe y coincide en tamaño y huella; no hay archivos sin listar;
 - rutas permitidas solo las de las dos disposiciones, más `expediente.json` y `documents/…`; no se admiten duplicados, cifrado, enlaces ni ZIP64, por las reglas de `project-package`;
 - geometría e imágenes, con los validadores existentes;
-- cada presupuesto es un `FloorPlanBudgetV1` válido y apunta a un proyecto del expediente.
+- cada presupuesto es un `FloorPlanBudgetV1` válido y apunta a un proyecto del expediente;
+- cada mapa de marcas de carpintería tiene la forma `rubik-sota.carpentry-marks` v1 (`js/carpentry-marks-core.js`, `checkMap`) y su `projectId` es el del proyecto al que lo asigna el manifiesto.
 
 También acepta los formatos históricos sin documentos: ZIP de proyecto, ZIP de edificio y JSON de proyecto o edificio.
 
@@ -58,7 +61,7 @@ Dos expedientes son el mismo trabajo cuando coinciden tres cosas, sea cual sea e
 |---|---|
 | Geometría y metadatos | El proyecto o edificio completo, quitando el id del proyecto o de cada planta y el del edificio |
 | Recursos | Cada imagen por la huella SHA-256 de sus **bytes reales**: las huellas que ya escriben `project-package` y `building-core`, o los bytes que hay en IndexedDB en el navegador. No se crea otra autoridad de integridad |
-| Documentos | Presupuestos y observaciones de cada planta, con sus referencias al proyecto neutralizadas por posición |
+| Documentos | Presupuestos, observaciones y mapas de marcas de carpintería de cada planta, con sus referencias al proyecto neutralizadas por posición. Sin mapas de marcas la forma normalizada es exactamente la anterior: ningún `contentId` ya calculado cambia |
 
 `contentId` es la huella SHA-256 de esa forma normalizada. Consecuencias:
 - Una imagen distinta con la misma geometría es otro trabajo.
@@ -87,6 +90,21 @@ Esta última es una única escritura atómica de `localStorage` y es el **punto 
 | **Límite conocido** | `localStorage` llega a otras pestañas con retraso y los Web Locks no garantizan esa visibilidad. Dos restauraciones exactamente simultáneas en dos pestañas pueden no detectarse. Es el mismo límite que ya tiene cualquier guardado de la biblioteca actual; lo resuelve F0.2 con transacciones de IndexedDB |
 
 El diario usa una clave por operación (`rubik-expediente-journal-v1:<op>`). Un mapa compartido podía resucitar entradas ya retiradas por otra pestaña; la prueba real de navegador lo detectó. **`recover()` aún no se llama al arrancar:** se conectará en F0.3. Hasta entonces, los restos de una interrupción son invisibles pero ocupan espacio.
+
+## Ampliación de la tanda 1 · mapa de marcas de carpintería (PSC-36, 23/12/2026)
+
+Decisión del propietario D-PSC36-1 (22/12/2026): las marcas de carpintería se guardan **de las dos formas**, como campo
+`mark` de cada hueco (contrato FloorPlanProjectV1 1.13.0) y como mapa en el expediente.
+
+| Punto | Comportamiento |
+|---|---|
+| Almacén local | `rubik-carpentry-marks-v1` = `{projectId: mapa}`. Lo escribe «Archivo → Cuadro de carpintería → Guardar marcas». Un almacén corrupto se rechaza y nunca se sobrescribe, como los presupuestos y las observaciones |
+| Documento | `rubik-sota.carpentry-marks` v1: `projectId`, `mode` (`type`/`instance`), `handConvention`, `updatedAt`, `openings` y `types` (marca por hueco y por tipo). Guarda también las marcas de huecos que ya no existen, para no reutilizarlas |
+| Exportar | `collect()` lo incluye si existe y es válido para ese proyecto; si no es válido, no se genera el expediente (`carpentry-marks-invalid`) |
+| Leer | Mismo control de huella e inventario que el resto de documentos; además forma del mapa y proyecto al que pertenece |
+| Restaurar | Igual que presupuestos y observaciones: un mapa idéntico ya presente se reutiliza, nunca se sobrescribe; si el proyecto se reidentifica, `projectId` sigue al id final; entra en el diario de recuperación |
+| Compatibilidad | Un expediente sin marcas se escribe y se lee exactamente igual que antes (sin la clave `carpentryMarks`). Un expediente **con** marcas no lo puede leer una versión anterior de RUBIK: la rechaza entera por «Ruta no permitida», sin escribir nada. El manifiesto sigue en la versión 1 porque el cambio es aditivo |
+| Límite | En el producto no hay todavía interfaz para exportar o restaurar el expediente: el núcleo está listo y probado (`tests/psc36-carpentry-marks.test.cjs`) |
 
 ## 6. Compatibilidad y completitud verificadas
 

@@ -2,7 +2,7 @@
 // PSC-36 · Cuadro de carpintería: núcleo + recorrido real (Cantidades → cuadro → fijar → insertar → deshacer).
 const { test } = require('node:test'), assert = require('node:assert/strict'), fs = require('fs');
 const { start, editor } = require('./r02a/editor-kit.cjs');
-const C = require('../js/project-core.js'), K = require('../js/carpentry-schedule-core.js'), B = require('../js/building-core.js');
+const C = require('../js/project-core.js'), K = require('../js/carpentry-levels-core.js'), B = require('../js/building-core.js');
 const SHOTS = process.env.PSC36_SHOTS, CJK = /[\u3400-\u9fff]/u, one = p => [{ id: '', project: p }];
 const marks = r => Object.fromEntries(r.rows.map(x => [x.openingId, x.mark]));
 // Ventana nueva en la fachada norte, la primera del recorrido: sin fijar renumeraría.

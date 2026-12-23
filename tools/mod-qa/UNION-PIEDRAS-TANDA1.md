@@ -1,0 +1,34 @@
+# Unión de las piedras de Pascal: `claude/integracion-piedras` + `claude/tanda1-produccion`
+
+23/12/2026. Rama `claude/union-piedras-tanda1`. Las dos ramas de origen, la candidata y la rama protegida no se han tocado. Sin PR, fusión ni despliegue.
+
+## El problema
+Dos sesiones conectaron a la vez PSC-05, PSC-36, PSC-50 y PSC-78, una sobre la candidata (`0519744d`) y otra sobre `master` (`0b4f8252`). Cada una guardaba las marcas de carpintería en un sitio y no leía las de la otra. Al juntarlas habría dos cuadros y dos comprobaciones del plano.
+
+## Cómo queda
+
+| Tema | Resultado |
+|---|---|
+| Base | La rama de piedras, que ya contiene la candidata y las correcciones de teléfono |
+| Contrato | FloorPlanProjectV1 1.13.0, decidido por el propietario en la tanda 1. Un proyecto solo sube de versión al fijar marcas |
+| Cuadro de carpintería | Uno. Se abre desde Archivo y desde Analizar › Cantidades. Un solo cálculo: `carpentry-schedule-core.js`; `carpentry-levels-core.js` junta las plantas |
+| Marcas | «Fijar marcas» escribe, en un paso de deshacer, la marca en cada hueco (`mark`) y el registro de las dos series (`x-rubik-carpentry`); además guarda el mapa del expediente. La lámina las dibuja |
+| Marcas ya fijadas | Se leen las de las dos versiones y conservan su número. Si el hueco y el registro discrepan, manda el hueco y se avisa |
+| Accesos | «Verificar proyecto» usa el cálculo de «Comprobar el plano» (`plan-rules-circulation.js`), que ya reconocía la planta abierta. No pueden contradecirse |
+| «Verificar proyecto» y «Comprobar el plano» | Se quedan los dos, con papeles distintos: informe general con lo que no se ha comprobado, y revisión sobre el plano con «Ver en el plano» |
+| Lista de materiales | La de la tanda 1, por estancia y con CSV. El peto cuenta en ella, en `rubik-materiales.json` y en el moodboard |
+| Seguridad de `api/` | La de la tanda 1: una regla de mismo sitio y freno por cliente |
+
+## Qué se ha dejado fuera
+- El diálogo de carpintería de la tanda 1. Todo lo que hacía está en el que queda.
+- Su cálculo propio de accesos.
+- `.github/workflows/tanda1-produccion.yml`, por la política de costes. Sus pruebas siguen en la batería: la de navegador se ha añadido a `regression-partitions.json`.
+
+## Límites
+- En un edificio, «Fijar marcas» escribe las marcas en los huecos de la planta abierta. Las demás conservan su número, pero su lámina no las dibuja hasta fijarlas en ellas; el cuadro lo dice.
+- Un hueco al que se le cambia la medida después de fijar recibe marca nueva en el cuadro; la lámina enseña la anterior hasta volver a fijar. El cuadro lo avisa.
+- Las versiones de RUBIK anteriores a esta no leen las marcas de los huecos.
+- Los textos de «Verificar proyecto» y las partidas de «Lista de materiales» están en español; en inglés la interfaz lo avisa.
+
+## Pruebas
+Regresión completa en curso; este apartado se completará con el resultado.

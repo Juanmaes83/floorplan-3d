@@ -68,27 +68,38 @@ function intEnv(v,fallback){if(typeof v!=='string'||!/^[0-9]{1,5}$/.test(v))retu
 function limits(env){return {perHour:intEnv(env.RUBIK_RENDER_MAX_PER_HOUR,DEFAULT_LIMITS.perHour),perDay:intEnv(env.RUBIK_RENDER_MAX_PER_DAY,DEFAULT_LIMITS.perDay),tokenFailsPerHour:intEnv(env.RUBIK_RENDER_MAX_TOKEN_FAILS,DEFAULT_LIMITS.tokenFailsPerHour)};}
 const HOUR=3600e3,DAY=24*HOUR;
 // Fixed windows per function instance. A meter is injectable so the tests control time and start clean.
+// PSC-50 (23/12/2026): los códigos falsos se cuentan POR CLIENTE. Antes el contador era común: 20 intentos falsos de
+// cualquiera dejaban sin render a todos durante una hora. Ahora frena a quien falla; un techo común (FAILS_GLOBAL_FACTOR
+// veces el límite por cliente) sigue acotando un ataque repartido. Sin identificador de cliente, todos comparten el
+// mismo cubo (como antes). Los clientes se guardan como resumen, nunca la IP, y la tabla está acotada.
+const FAILS_GLOBAL_FACTOR=10,MAX_CLIENTS=2000;
+const MIN_TOKEN=32;let shortTokenWarned=false;
 function createMeter(){
- const w={hour:{start:-Infinity,count:0},day:{start:-Infinity,count:0},fails:{start:-Infinity,count:0}};
+ const w={hour:{start:-Infinity,count:0},day:{start:-Infinity,count:0},fails:{start:-Infinity,count:0}},clients=new Map();
  const roll=(slot,size,now)=>{if(now-slot.start>=size){slot.start=now;slot.count=0;}return slot;};
+ const client=(key,now)=>{const k=String(key||'');let s=clients.get(k);
+  if(!s){if(clients.size>=MAX_CLIENTS){for(const[ck,cs]of clients)if(now-cs.start>=HOUR)clients.delete(ck);
+    while(clients.size>=MAX_CLIENTS)clients.delete(clients.keys().next().value);}
+   s={start:-Infinity,count:0};clients.set(k,s);}
+  return roll(s,HOUR,now);};
  return {
-  blockedByFails(now,max){return roll(w.fails,HOUR,now).count>=max;},
-  fail(now){roll(w.fails,HOUR,now).count++;},
+  blockedByFails(now,max,key){return roll(w.fails,HOUR,now).count>=max*FAILS_GLOBAL_FACTOR||client(key,now).count>=max;},
+  fail(now,key){roll(w.fails,HOUR,now).count++;client(key,now).count++;},
   // Reserves one provider call when both windows have room; otherwise says how long to wait (seconds).
   reserve(now,{perHour,perDay}){const h=roll(w.hour,HOUR,now),d=roll(w.day,DAY,now);
    if(d.count>=perDay)return {ok:false,retryAfter:Math.ceil((d.start+DAY-now)/1000)};
    if(h.count>=perHour)return {ok:false,retryAfter:Math.ceil((h.start+HOUR-now)/1000)};
    h.count++;d.count++;return {ok:true};},
-  snapshot(){return {hour:{...w.hour},day:{...w.day},fails:{...w.fails}};}};
+  snapshot(){return {hour:{...w.hour},day:{...w.day},fails:{...w.fails},clients:clients.size};}};
 }
 const defaultMeter=createMeter();
-// Same-site check: browsers send Origin on cross-site POSTs. No Origin (server-to-server, old clients) is allowed:
-// the access code still applies. A malformed Origin is refused.
-function sameSite(req){
- const origin=req.headers.origin;if(origin===undefined)return true;
- const host=req.headers['x-forwarded-host']||req.headers.host;
- try{return typeof origin==='string'&&!!host&&new URL(origin).host===String(host).split(',')[0].trim();}catch{return false;}
-}
+// Identificador del cliente para el freno de códigos falsos: x-vercel-forwarded-for, que fija Vercel y no reenvía el que
+// manda el cliente (vercel.com/docs/headers/request-headers). Fuera de Vercel ese encabezado podría inventarse: por eso
+// existe el techo común. Se guarda un resumen SHA-256 recortado, nunca la IP.
+function clientKey(req){const v=req.headers['x-vercel-forwarded-for'];if(typeof v!=='string'||!v.trim())return '';
+ return crypto.createHash('sha256').update(v.split(',')[0].trim()).digest('hex').slice(0,16);}
+// Same-site check: regla única en _same-site.js (PSC-50). Sin Origin se admite y el código de acceso sigue mandando.
+const {sameSite}=require('./_same-site.js');
 // IMG-02: usage from the provider, only known integer fields; anything else is ignored.
 function usageOf(u){
  if(!u||typeof u!=='object')return null;
@@ -144,11 +155,15 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,meter
  if(req.method!=='POST')return send(res,405,{error:'method'});
  if(env.RUBIK_RENDER_ENABLED!=='1')return send(res,503,{error:'disabled'});
  if(!env.OPENAI_API_KEY||!env.RUBIK_RENDER_TOKEN)return send(res,503,{error:'not-configured'});
+ // PSC-50: un código corto se adivina antes. No se bloquea (no se conoce el de producción y apagaría el render);
+ // se avisa una vez por instancia para que el propietario lo cambie por uno aleatorio de 32 o más caracteres.
+ if(env.RUBIK_RENDER_TOKEN.length<MIN_TOKEN&&!shortTokenWarned){shortTokenWarned=true;try{log(JSON.stringify({event:'rubik-render-token-short',min:MIN_TOKEN}));}catch{}}
  if(!sameSite(req))return send(res,403,{error:'origin'});
  const lim=limits(env);
- if(meter.blockedByFails(now(),lim.tokenFailsPerHour)){res.setHeader('Retry-After','3600');return send(res,429,{error:'limit'});}
+ const who=clientKey(req);
+ if(meter.blockedByFails(now(),lim.tokenFailsPerHour,who)){res.setHeader('Retry-After','3600');return send(res,429,{error:'limit'});}
  const token=req.headers['x-rubik-render-token'];
- if(typeof token!=='string'||token.length>200||!same(token,env.RUBIK_RENDER_TOKEN)){meter.fail(now());return send(res,401,{error:'token'});}
+ if(typeof token!=='string'||token.length>200||!same(token,env.RUBIK_RENDER_TOKEN)){meter.fail(now(),who);return send(res,401,{error:'token'});}
  let body=req.body;if(typeof body==='string'){try{body=JSON.parse(body);}catch{return send(res,400,{error:'json'});}}
  const style=CATALOG.canonical(body?.style);if(!style)return send(res,400,{error:'style'});
  const floor=body?.floor??null,walls=body?.walls??null;
@@ -190,5 +205,5 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,meter
 }
 module.exports=(req,res)=>handler(req,res);
 module.exports.handler=handler;module.exports.STYLES=STYLES;module.exports.FLOORS=FLOORS;module.exports.WALLS=WALLS;module.exports.prompt=prompt;module.exports.SCENES=SCENES;
-module.exports.createMeter=createMeter;module.exports.limits=limits;module.exports.DEFAULT_LIMITS=DEFAULT_LIMITS;module.exports.globalQuota=globalQuota;module.exports.imageDims=imageDims;module.exports.MODEL=MODEL;
+module.exports.createMeter=createMeter;module.exports.clientKey=clientKey;module.exports.FAILS_GLOBAL_FACTOR=FAILS_GLOBAL_FACTOR;module.exports.limits=limits;module.exports.DEFAULT_LIMITS=DEFAULT_LIMITS;module.exports.globalQuota=globalQuota;module.exports.imageDims=imageDims;module.exports.MODEL=MODEL;
 module.exports.usageOf=usageOf;module.exports.tariff=tariff;module.exports.costOf=costOf;

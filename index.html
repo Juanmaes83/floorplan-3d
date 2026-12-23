@@ -3296,6 +3296,16 @@ window.FloorPlanApp={importProjectFile,beginFileImport,fileImportCurrent,cancelF
     const saved=commit(snapshot,{requireSave:true});
     renderAll();return saved;
   },
+  // PSC-36 (tanda 1) · Escribe las marcas de carpintería en el campo `mark` de los huecos ({openingId: marca|null}) con
+  // FloorPlanCore.setOpeningMarks: un paso de deshacer, validado y guardado como cualquier otra edición.
+  // `extensions`: el registro de las dos series (js/carpentry-levels-core.js), en el mismo paso de deshacer.
+  applyOpeningMarks(marks,extensions){
+    const before=snap();let next;
+    try{next=Core.setOpeningMarks(project,marks);if(extensions)next.extensions={...(next.extensions||{}),...extensions};}catch(e){return {ok:false,error:e.message};}
+    // requireSave: si no se puede validar o guardar, commit() lo deshace y lo dice; no queda un paso de deshacer a medias.
+    project=next;const saved=commit(before,{requireSave:true});
+    renderAll();return saved?{ok:true,schemaVersion:project.schemaVersion}:{ok:false};
+  },
   applyRoomPlanJoin(next,operation){
     if(!fileImportCurrent(operation)||next.id!==project.id)return false;
     const before=snap(),oldUndo=undoStack.slice(),oldRedo=redoStack.slice();
@@ -7247,7 +7257,7 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <script src="js/palette-reference-ui.js"></script>
 <script src="js/quantity-core.js"></script><script src="js/finish-takeoff-core.js"></script><script src="js/roll-plan-core.js"></script><script src="js/wall-move-core.js"></script><script src="js/wall-move-ui.js"></script><script src="js/room-from-walls-core.js"></script><script src="js/room-from-walls-ui.js"></script>
 <script src="js/quantity-schedule-core.js"></script>
-<script src="js/carpentry-schedule-core.js"></script><script src="js/carpentry-schedule-ui.js"></script><script src="js/quantity-schedule-ui.js"></script>
+<script src="js/carpentry-schedule-core.js"></script><script src="js/carpentry-marks-core.js"></script><script src="js/carpentry-levels-core.js"></script><script src="js/carpentry-schedule-ui.js"></script><script src="js/quantity-schedule-ui.js"></script>
 <script src="js/budget-core.js"></script>
 <script src="js/pdf-measurements-core.js"></script>
 <script src="js/pdf-revision-compare.js"></script>
@@ -7319,6 +7329,11 @@ Object.defineProperty(window.View3D,'renderBudget',{get:()=>{
 <!-- CAT-04: Mis catálogos → Presupuestar (mismo documento y cálculo) → Asistente, y referencias visuales del Estudio
      vinculadas al proyecto (metadatos y huellas, sin importes). Sin red ni proveedores (STOP_GASTO). -->
 <script src="js/catalog-budget-core.js"></script><script src="js/visual-reference-core.js"></script><script src="js/cat04-ui.js"></script>
+<!-- Tanda 1 (PSC-05, PSC-78, PSC-36): «Archivo → Verificar proyecto, Lista de materiales, Cuadro de carpintería». Leen el
+     proyecto; solo «Guardar marcas» escribe el campo `mark` (contrato 1.13.0) por FloorPlanApp.applyOpeningMarks. -->
+<link rel="stylesheet" href="css/project-documents.css">
+<script src="js/material-list-core.js"></script><script src="js/project-verify-core.js"></script>
+<script src="js/project-documents-ui.js"></script>
 <!-- Asistente IA RUBIK V2 (AG-0…AG-5, Draft): consulta guiada SIN modelo de lenguaje sobre el proyecto abierto; las
      propuestas solo se guardan al «Aplicar», en un paso del commit. Nada sale del navegador; proveedor de texto desactivado. -->
 <link rel="stylesheet" href="css/assistant.css">

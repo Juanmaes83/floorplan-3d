@@ -42,13 +42,7 @@ const sameCode=(a,b)=>timingSafeEqual(digest(a),digest(b));
 const sha256=buf=>createHash('sha256').update(buf).digest('hex');
 const isHex64=v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v);
 function send(res,status,body,headers={}){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');for(const[k,v]of Object.entries(headers))res.setHeader(k,v);res.end(JSON.stringify(body));}
-function sameSite(req){
- const origin=req.headers.origin,site=req.headers['sec-fetch-site'];
- if(site!==undefined&&site!=='same-origin')return false;
- if(origin===undefined)return true; // server-to-server: the access code still applies
- const host=req.headers['x-forwarded-host']||req.headers.host;
- try{return typeof origin==='string'&&!!host&&new URL(origin).host===String(host).split(',')[0].trim();}catch{return false;}
-}
+const {sameSite}=require('./_same-site.js'); // regla única de mismo sitio (PSC-50); sin Origin, el código sigue mandando
 function money(v){if(typeof v!=='string'||!/^\d{1,4}(\.\d{1,6})?$/.test(v.trim()))return null;const n=Number(v.trim());return n>0?n:null;}
 // Configuration from the environment. Returns {ok:false,error} with the FIRST missing gate, or the settings.
 function settings(env){

@@ -76,6 +76,18 @@
    const label=text(labels,visible,x,y,size,700);label.setAttribute('text-anchor','middle');label.setAttribute('paint-order','stroke');label.setAttribute('stroke','#ffffff');label.setAttribute('stroke-width','36');svgNode('title',{},label).textContent=name;
    const value=text(labels,`${m2(area(room.poly))} m²`,x,y+size*.95,Math.max(95,size*.72),400,'#5b6266');value.setAttribute('text-anchor','middle');value.setAttribute('paint-order','stroke');value.setAttribute('stroke','#ffffff');value.setAttribute('stroke-width','28');
   }
+  // PSC-36 (tanda 1) · Marcas de carpintería GUARDADAS en el proyecto (campo `mark`, contrato 1.13.0), en la misma
+  // posición que les da el cuadro de carpintería. Un proyecto sin marcas guardadas sale exactamente como antes.
+  const marks=window.FloorPlanCarpentryMarks?.readField(project).openings||{},markIds=Object.keys(marks);
+  if(labels&&markIds.length&&window.FloorPlanCarpentry){
+   let drawn=0;
+   try{
+    const schedule=FloorPlanCarpentry.buildSchedule(project,{geometry,mode:'instance',previousMarks:{openings:marks,types:{}}}),group=svgNode('g',{'data-carpentry-marks':'true'},labels);
+    for(const tag of schedule.tags){const mark=marks[tag.openingId];if(!mark)continue;
+     const node=text(group,mark,tag.x,tag.y,150,700,'#1f5a66');node.setAttribute('text-anchor','middle');node.setAttribute('dominant-baseline','central');node.setAttribute('paint-order','stroke');node.setAttribute('stroke','#ffffff');node.setAttribute('stroke-width','30');node.dataset.openingId=tag.openingId;drawn++;}
+   }catch{drawn=0;}
+   if(drawn)text(sheet,tr(`Carpintería: ${drawn} ${drawn===1?'marca':'marcas'} del cuadro de carpintería`,`Joinery: ${drawn} ${drawn===1?'mark':'marks'} from the joinery schedule`,`Joinery: ${drawn}`),1170,722,15,400,'#5b6266').setAttribute('data-carpentry-note','true');
+  }
   text(sheet,tr('ACABADOS DEL SUELO','FLOOR FINISHES','地面材料'),1170,188,20,700,'#1f5a66');
   const materialIds=[...new Set(project.rooms.map(room=>room.floorMaterialId))].filter(id=>project.materials.some(item=>item.id===id));
   if(!materialIds.length)text(sheet,tr('Sin acabados asignados','No finishes assigned','未指定材料'),1172,227,17,400,'#5b6266');

@@ -10,6 +10,8 @@ on:
   pull_request:
     paths:
       - js/expediente-core.js
+      - js/carpentry-marks-core.js
+      - js/carpentry-schedule-core.js
       - js/project-package.js
       - js/project-library.js
       - js/project-core.js

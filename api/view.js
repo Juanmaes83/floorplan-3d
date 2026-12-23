@@ -37,7 +37,7 @@ function withNotice(html){
 function fail(res,status,text){res.statusCode=status;res.setHeader('Content-Type','text/plain; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(text);}
 function target(raw,host){
  let u;try{u=new URL(String(raw||''));}catch{return null;}
- if(u.protocol!=='https:'||u.hostname!==host||u.username||u.password||u.port||u.search||u.hash)return null;
+ if(u.protocol!=='https:'||u.hostname!==host||u.username||u.password||u.port||u.search||u.hash)return null; // usuario, clave o puerto: fuera (PSC-50, igual que ownFile de unshare)
  return /^\/rubik-share\/[\w-]+\.html$/.test(u.pathname)?u.href:null;
 }
 const EXPIRED='Este enlace ha caducado. Pide al profesional un enlace nuevo.';
@@ -49,7 +49,7 @@ async function handler(req,res,{fetchImpl=globalThis.fetch,env=process.env,now=D
  if(Expiry.isExpired(url,now()))return fail(res,410,EXPIRED); // GOV-08 S3: before any storage read
  let r;try{r=await fetchImpl(url);}catch{return fail(res,502,'No se pudo abrir el documento. Vuelve a intentarlo.');}
  if(!r.ok)return fail(res,404,'Este enlace no existe o ya no está disponible.');
- let html;try{html=await r.text();}catch{return fail(res,502,'No se pudo abrir el documento. Vuelve a intentarlo.');}
+ const html=await r.text();
  res.statusCode=200;res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Content-Security-Policy',csp(host));
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Robots-Tag','noindex, nofollow');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store'); // GOV-08 S2: no cached copy of this response
  res.end(withNotice(html));

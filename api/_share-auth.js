@@ -11,11 +11,7 @@ const {createHash,timingSafeEqual}=require('node:crypto');
 const MIN_CODE=32,MAX_CODE=200;
 const digest=v=>createHash('sha256').update(String(v),'utf8').digest();
 const sameCode=(a,b)=>timingSafeEqual(digest(a),digest(b));
-function sameSite(req){
- const origin=req.headers.origin;if(origin===undefined)return true;
- const host=req.headers['x-forwarded-host']||req.headers.host;
- try{return typeof origin==='string'&&!!host&&new URL(origin).host===String(host).split(',')[0].trim();}catch{return false;}
-}
+const {sameSite}=require('./_same-site.js'); // regla única de mismo sitio (PSC-50)
 // Returns null when the request may proceed, or {status, error} to send back.
 function authorize(req,env){
  const code=env.RUBIK_SHARE_TOKEN;

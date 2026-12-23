@@ -2,6 +2,8 @@
 
 Rama `claude/integracion-piedras`, nacida de la candidata (`668eab2d`). **La candidata y la rama protegida no se han tocado.** Sin PR ni fusión.
 
+> **Actualización 23/12/2026:** unida con la tanda 1 en `claude/union-piedras-tanda1`. Donde este registro diga que PSC-36 no cambia el contrato o que falta decidir `mark`, vale `UNION-PIEDRAS-TANDA1.md`.
+
 Método: SCULPT (tomar el principio y rehacerlo sobre los módulos de RUBIK, sin copiar código del donante) y REA (medir en el proyecto real, decidir con el resultado, repetir). Fuente: laboratorios `labs/sculpt/psc-XX`, leídos en `79c4d5da`; no se han modificado.
 
 ## Resultado

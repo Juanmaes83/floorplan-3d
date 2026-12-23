@@ -11,6 +11,6 @@ test('building accepts current FloorPlanProjectV1 1.6.0 levels and still rejects
  assert.doesNotThrow(()=>B.validate(current));
 
  const future=clone(current);
- future.levels[0].project.schemaVersion='1.13.0';
- assert.throws(()=>B.validate(future),/unsupported level project version 1\.13\.0/);
+ future.levels[0].project.schemaVersion='1.14.0'; // 1.13.0 ya es conocida (tanda 1, 23/12/2026)
+ assert.throws(()=>B.validate(future),/unsupported level project version 1\.14\.0/);
 });

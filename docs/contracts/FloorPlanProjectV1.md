@@ -351,3 +351,18 @@ Un proyecto 1.10 rechaza `site.terrain`; 1.11 lo admite. La validación exige co
 `vertical` es opcional: `{modelZeroElevationM,verticalReference:'orthometric',source}`. Una entrada manual registra `type:'user-entered'`. La acción explícita de alineación al grid usa `type:'derived'`, `derivedFrom:'site.terrain'`, `sourceId` y `retrievedAt` del snapshot utilizado. Actualizar o eliminar el terreno conserva esta decisión y su procedencia. Sin cota vertical, el contexto puede mostrarse plano; no se presenta terreno 3D con una relación vertical inferida.
 
 Project ≤1.11 rechaza placement; escribirlo sube a 1.12. Leer no migra y quitarlo no baja la versión. Quitar norte con placement se bloquea con una explicación. Reemplazar/eliminar parcela elimina conjuntamente placement y sus coberturas dependientes. JSON/ZIP conservan los metadatos; los assets de sesión siguen sin persistirse. La política raster 8C-E admite fuentes `not-applicable` o `verified` con atribución, y omite automáticamente `restricted`/`unknown`.
+
+## Ampliación 1.13.0 — marca de carpintería y URL de fuente segura (tanda 1, candidata, NO integrada)
+
+Versión menor y retrocompatible, propuesta en la tanda 1 de las piedras de Pascal Editor (23/12/2026), con decisión del propietario: PSC-36 (D-PSC36-1, «de las dos formas») y PSC-50 (D-PSC50-4).
+
+- **`openings[].mark`**: opcional, `^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$`.
+  - Es la marca que se dibuja en el plano y encabeza la fila del cuadro de carpintería (P01, PC01, V01, H01…).
+  - En marcas por tipo, varios huecos comparten la marca. Una vez asignada no se reasigna.
+  - Un proyecto ≤1.12 la rechaza, también en estricto. Escribirla con `FloorPlanCore.setOpeningMarks` sube a 1.13.0; un documento 2.0.0 sube a 2.1.0, que es 1.13 más los muros curvos. Leer no migra y quitarla no baja la versión.
+  - La misma marca se guarda también en el expediente (`documents/carpentry-marks-NNN.json`). Si las dos discrepan, manda el campo y la discrepancia se declara.
+- **`site.location.source.sourceUrl`**: desde 1.13.0, solo `http://` o `https://`, sin usuario ni clave.
+  - Las versiones anteriores la conservan tal cual. Ningún proyecto guardado deja de abrir.
+  - Ninguna pantalla la convierte en enlace sin validarla, y una prueba lo vigila.
+- `building-core` acepta plantas 1.13.0 y 2.1.0.
+- El esquema canónico y el embebido siguen siendo iguales; lo comprueba `tests/project.test.cjs`.
