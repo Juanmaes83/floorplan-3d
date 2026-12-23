@@ -31,4 +31,17 @@ Dos sesiones conectaron a la vez PSC-05, PSC-36, PSC-50 y PSC-78, una sobre la c
 - Los textos de «Verificar proyecto» y las partidas de «Lista de materiales» están en español; en inglés la interfaz lo avisa.
 
 ## Pruebas
-Regresión completa en curso; este apartado se completará con el resultado.
+Regresión repartida entre dos ventanas (`tools/mod-qa/reparto/`), sobre `4a2c1f0f`:
+
+| Mitad | Archivos | Resultado |
+|---|---|---|
+| Ventana 1 | 392 | 388 a la primera. Tres del servidor MCP pasan tras instalar sus dependencias. `ferrow-render-capitulos` agotó el tiempo con la máquina cargada y pasa a solas |
+| Ventana 2 | 145 | 144. Falla `ent-qa-paleta-fachada`, también a solas. Detalle en la rama `claude/apoyo-regresion-union`, commit `81b02bf6c5baf5655d75d3021b5d474a837db7d8` |
+
+Corregido después:
+- **`ent-qa-paleta-fachada`:** la regla de mismo sitio rechazaba `http` en `*.localhost`. Se admite, porque siempre es el propio equipo; `localhost.ejemplo.com` y similares siguen rechazados. En Vercel no afectaba, porque se sirve por https.
+- **Lámina:** las marcas no pisan nombres, cotas ni el rótulo de entrada.
+- **Paseo en horizontal:** ver `CIERRE-19-REMOTO.md`.
+- **Carga:** asomaba un instante la cabecera anterior; ahora la interfaz se enseña ya montada (`index.html`, con salida de seguridad a los 4 s).
+
+La repetición sobre el código final se anota aquí al terminar.

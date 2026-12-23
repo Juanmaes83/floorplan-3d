@@ -18,24 +18,25 @@ La primera pasada fue contra la Preview (`a02e5b76`). Tras muchas cargas seguida
 | Baja | En horizontal, «Capas de contexto» tapaba la barra de la selección | iPhone y Android | Se retira mientras hay algo seleccionado |
 | Baja | En pantallas de 320 px, «Listo» quedaba fuera de la barra de la selección | Teléfonos pequeños | `css/movil-ux.css` |
 | Baja | El botón «Imprimir» tapaba el rótulo del informe económico | iPhone y Android | `css/economic-dossier.css` |
+| Media | Paseo en horizontal: la barra inferior tapaba medio joystick (iPhone), y el plano pisaba la ayuda y «Capas de contexto» | iPhone y Android en horizontal | `css/movil-ux.css`: la barra va centrada, el plano sube a la esquina y las capas se retiran al caminar, como en vertical |
 
-Prueba nueva: `tests/cierre19-iphone.browser.test.cjs`. Seis comprobaciones en verde en Chromium y en WebKit. Las cuatro primeras se ejecutaron también con el código anterior, y fallan.
+Prueba nueva: `tests/cierre19-iphone.browser.test.cjs`. Nueve comprobaciones en verde en Chromium y en WebKit.
 
-## Resultados con el código corregido
+## Resultados finales
+Pasada completa sobre la versión unida, commit `8c94bbfae5b1476f24837f0538dc0c2cb25b40f1`, servida en local.
+
 | Recorrido | iPhone (WebKit) | Android (Chromium) |
 |---|---|---|
-| Abrir, etapas, 3D, giro y suelos | 6/7 | 7/7 |
+| Abrir, etapas, 3D, giro y suelos | 7/7 | 7/7 |
 | Paseo | 7/7 | 7/7 |
 | Piedras (puntos 14 a 17) | 6/6 | 6/6 |
 | Blueprint y Despiece | 11/11 | 11/11 |
 | Salidas y guardado | 6/6 | 6/6 |
-| Entregas | Todas | Todas |
+| Entregas | 5/5 | 5/5 |
 | Nota de voz | 1/1, adjuntando audio | 2/2, micrófono sintético |
-| Acciones de Analizar, Presupuestar y Entregar | 14, 14 y 37 | No recorridas una a una |
+| Acciones de Analizar, Presupuestar y Entregar (incluye abrir el ejemplo) | 15/15, 15/15 y 40/40 | No recorridas una a una |
 
-La que falta en iPhone es una falsa alarma del medidor: contaba pocos colores con mucho zoom y lo daba por pantalla negra. Las capturas muestran la escena bien.
-
-**Pendiente:** repetir la grabación completa tras el último ajuste de 320 px y terminar la regresión de 222 archivos relacionados.
+En esta tanda el medidor dio falsos avisos, ya corregidos en `telefonos.cjs`: leía el lienzo fuera del fotograma y lo tomaba por negro (iPhone, al girar; repetido, 7/7), y pulsaba en Entregar antes de que el panel terminara de dibujarse.
 
 ## Lo que esto no demuestra
 - Fluidez, calor y batería: aquí el 3D se dibuja por procesador, no con la gráfica del teléfono.

@@ -19,6 +19,9 @@ test('regla única: https del mismo host, sin Origin o http local; nada más', (
  assert.equal(sameSite(H({...host,origin:'https://rubik.example'})),true);
  assert.equal(sameSite(H({...host,origin:'https://rubik.example','sec-fetch-site':'same-origin'})),true);
  assert.equal(sameSite(H({host:'localhost:3000',origin:'http://localhost:3000'})),true,'desarrollo local');
+ assert.equal(sameSite(H({host:'f0-2b.localhost:3000',origin:'http://f0-2b.localhost:3000'})),true,'*.localhost es el propio equipo');
+ for(const h of ['localhost.ejemplo.com','milocalhost','f0-2b.localhost.ejemplo.com'])assert.equal(sameSite(H({host:h,origin:`http://${h}`})),false,`${h} no es local`);
+ assert.equal(sameSite(H({host:'rubik.example',origin:'http://f0-2b.localhost'})),false,'local, pero de otro sitio');
  assert.equal(sameSite(H({host:'127.0.0.1:9',origin:'http://127.0.0.1:9'})),true,'desarrollo local');
  for(const [why,h] of [
   ['esquema http en un host público',{...host,origin:'http://rubik.example'}],

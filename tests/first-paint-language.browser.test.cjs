@@ -18,3 +18,10 @@ test('while scripts load, no untranslated label is painted; then the page is vis
  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).visibility),'visible');
  assert.deepEqual(await visibleCjk(page),[],'nothing in Chinese once loaded');
 });
+test('al cargar no asoma la cabecera anterior: la interfaz se ve cuando ya está montada',{timeout:60000},async t=>{
+ const page=await browser.newPage({viewport:{width:393,height:659}});t.after(()=>page.close());
+ await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ await page.addInitScript(()=>{window.__antes=0;const f=()=>{const h=document.querySelector('.app>header');if(h&&!document.body.classList.contains('perla')&&h.checkVisibility({visibilityProperty:true}))__antes++;requestAnimationFrame(f)};requestAnimationFrame(f);});
+ await page.goto(url);await page.waitForFunction(()=>document.body.classList.contains('perla'));
+ assert.equal(await page.evaluate(()=>window.__antes),0);assert.equal(await page.evaluate(()=>document.querySelector('.app>header').checkVisibility({visibilityProperty:true})),true);
+});
