@@ -39,6 +39,7 @@
   table(dialog,L.floors,[tx('Pavimento','Floor finish','地面材料'),'m²',L.rooms,L.status],s.floors.map(f=>[f.name?local(f.name):'—',num(f.areaM2),f.rooms.map(local).join(', '),st[f.status]]),'quantityFloors');
   table(dialog,L.walls,[tx('Tipo','Type','类型'),tx('Longitud m','Length m','长度 m'),tx('Tramos','Segments','段'),tx('Cara neta m²','Net face m²','净面 m²'),L.status],s.walls.map(w=>[L.wallStatus(w.lifecycle),num(w.lengthM),String(w.count),num(w.faceNetM2),st[w.status]]),'quantityWalls');
   table(dialog,L.openings,[tx('Tipo','Type','类型'),tx('Ancho × alto','Width × height','宽 × 高'),tx('Unidades','Units','数量')],s.openings.map(o=>[L.kind(o.kind),`${o.widthCm} × ${o.heightCm} cm`,String(o.count)]),'quantityOpenings');
+  if(window.RubikCarpentryUI&&s.openings.length){const c=btn(tx('Cuadro de carpintería con marcas…','Door and window schedule with marks…','带标记的门窗表…'),dialog);c.id='quantityCarpentry';c.onclick=()=>{dialog.close();window.RubikCarpentryUI.open();};}
   table(dialog,L.furniture,[tx('Elemento','Item','项目'),tx('Unidades','Units','数量')],s.furniture.map(f=>[local(f.name),String(f.count)]),'quantityFurniture');
   function linkRows(tableId,items,map){
    dialog.querySelectorAll('#'+tableId+' tbody tr').forEach((row,index)=>{
