@@ -3103,6 +3103,9 @@ async function exportPlanDxf(preserveHeights){
   }
 };
 $('#importJson').onclick = () => {document.querySelector('details.menu').open=false;$('#fileIn').click();};
+// H-14 · un archivo con muros curvos o inclinados, sin la función activada, no se puede abrir (la colección se niega a
+// guardarlo). El aviso genérico de guardado dice «puedes abrir y consultar»: al importar es falso. Aquí se dice lo que pasa.
+window.FloorPlanImportRefusal=err=>String(err?.message||'').includes(Core.ACTIVATION_PENDING)?L3('Este proyecto usa muros curvos o inclinados, que todavía no están activados en RUBIK: por ahora no se puede abrir aquí. No ha cambiado nada de lo que tenías.','This project uses curved or sloped walls, which are not enabled in RUBIK yet: it cannot be opened here for now. Nothing you had has changed.','\u6b64\u9879\u76ee\u4f7f\u7528\u4e86\u5c1a\u672a\u5728 RUBIK \u4e2d\u542f\u7528\u7684\u5f27\u5f62\u6216\u503e\u659c\u5899\u4f53\uff1a\u76ee\u524d\u65e0\u6cd5\u5728\u6b64\u6253\u5f00\u3002\u60a8\u5df2\u6709\u7684\u5185\u5bb9\u6ca1\u6709\u4efb\u4f55\u53d8\u5316\u3002'):null;
 let importSequence=0;
 function beginFileImport(){return {sequence:++importSequence,entryId:library?.activeId(),snapshot:snap(),route:window.FloorPlanGuideUI?.captureImport()};}
 function fileImportCurrent(operation){return !!operation&&operation.sequence===importSequence&&operation.entryId===library?.activeId()&&operation.snapshot===snap()&&(!operation.route||window.FloorPlanGuideUI?.importRouteCurrent(operation.route));}
@@ -3121,7 +3124,7 @@ async function importProjectFile(file,{fromUpload=false,transaction}={}){
     if(!window.FloorPlanTraceUI.adoptProject(next.project,next.project.name||file.name.replace(/\.[^.]*$/,''),{transaction:operation,origin:'project'}))return false;
     toast(tr('方案已导入','Plan imported') + (next.migrated?tr(' — 已迁移旧格式',' — previous format migrated'):'') + (next.project.schemaVersion!=='1.0.0'?tr(' — 已保留 V1 新字段',' — newer V1 fields retained'):''));
     return true;
-  } catch(err){toast(tr('无法导入：','Import rejected: ') + (err instanceof SyntaxError?tr('JSON 文件无效或不完整。','The JSON file is invalid or incomplete.'):/schemaVersion: unsupported version/.test(err.message)?tr('不是 Rubik Sota 项目 JSON。','This is not a Rubik Sota project JSON.'):err.message),6000);return false;}
+  } catch(err){const op07=window.FloorPlanImportRefusal(err);if(op07){toast(op07,9000);return false;}toast(tr('\u65e0\u6cd5\u5bfc\u5165\uff1a','Import rejected: ') + (err instanceof SyntaxError?tr('JSON \u6587\u4ef6\u65e0\u6548\u6216\u4e0d\u5b8c\u6574\u3002','The JSON file is invalid or incomplete.'):/schemaVersion: unsupported version/.test(err.message)?tr('\u4e0d\u662f Rubik Sota \u9879\u76ee JSON\u3002','This is not a Rubik Sota project JSON.'):err.message),6000);return false;}
 }
 $('#reset').onclick = () => { if (confirm(tr('恢复为默认设计方案？（可撤销）', 'Reset to the default design? (undoable)'))){ const b = snap(); project = {...defaultState(),id:project.id,name:project.name,createdAt:project.createdAt}; ui.sel = null; commit(b); renderAll(); } };
 // 横竖屏切换、表头换行等都会改变画布尺寸；尺寸从 0 恢复（如首次布局）时重新适应窗口
