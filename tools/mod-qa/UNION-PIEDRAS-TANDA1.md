@@ -44,7 +44,7 @@ Corregido después:
 - **Paseo en horizontal:** ver `CIERRE-19-REMOTO.md`.
 - **Carga:** asomaba un instante la cabecera anterior; ahora la interfaz se enseña ya montada (`index.html`, con salida de seguridad a los 4 s).
 
-La repetición sobre el código final se anota aquí al terminar.
+Repetición de la mitad de la ventana 1 sobre `16ebedba`: 392 archivos; 391 pasan a la primera. `pelicula-generar.browser` falló en la tanda y en una repetición con la máquina cargada: la película simulada dura 6 s y la recarga tardó más. Con la máquina libre pasa 5 de 5, sin tocar la prueba. La mitad de la ventana 2 no se ha repetido sobre `16ebedba`.
 
 ## Correcciones tras preparar Casa Almendro (23/12/2026)
 
