@@ -184,6 +184,18 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
 - **No ejecutado:** «al menos un mueble por estancia» (el guion no amuebla) y la entrada 19 (`foto-movil-girada.jpg`): en la foto girada y torcida los extremos de las cotas no se pueden sacar de las medidas del original. Hay que hacerla a mano.
 - Solo en ordenador y en local; Android, iPhone y la Preview no se han hecho con estas entradas.
 
+## Montajes de 3 a 5 minutos
+
+Guion: `montaje.cjs <ordenador|movil>`. Se montan con los vídeos de cada paso de la entrada 1, que ya llevan el rótulo de entrada y paso. Portada de 3 s; los pasos largos van acelerados y lo dice una marca arriba a la derecha (×1,5 a ×5); el paseo por las dos plantas va entero y a velocidad real. Sin sonido.
+
+| Vídeo | Formato | Duración | Tamaño | Qué lleva | Estado |
+|---|---|---|---|---|---|
+| `videos/casa-almendro-en-ordenador.mp4` | 1152 × 720 | 4:54 | 14,0 MB | Entrar, Diseñar 2D, escalera y plantas, 3D, paseo por 7 estancias en 2 plantas (sin bloqueo del puntero: con bloqueo, H-01), Verificar, Analizar, Presupuestar, Entregar, Guardar e Idioma | **pasa** |
+| `videos/casa-almendro-en-movil.mp4` | 354 × 720 (Pixel 7, vertical) | 4:55 | 6,5 MB | Lo mismo en Android, con el paseo por el joystick | **pasa** |
+
+- Revisados con hojas de fotogramas cada 20 s y la portada: sin texto chino, sin datos privados, sin la dirección de la Preview (son vídeos de la vuelta local).
+- En el vertical, el rótulo de los vídeos de cada paso queda cortado por la derecha («… · andro…»): viene de los vídeos de paso, que tienen 354 px de ancho.
+
 ## Pruebas puntuales de §6 (ordenador y Android)
 
 Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pestanas` en ordenador; `atras` en Pixel 7). Datos en `datos/techos/` y `datos/una-vez/`; capturas en `capturas/techos/` y `capturas/una-vez/`.
