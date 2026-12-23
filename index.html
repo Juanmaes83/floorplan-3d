@@ -2336,7 +2336,7 @@ function roomPanel(r){
   const familyOptions=Core.roomFamilies.map(value=>`<option value="${value}" ${family===value?'selected':''}>${esc(familyTypeLabel(value))}</option>`).join('');
   return `<div class="panel-view room-panel">${panelHead({title:roomDisplay(source), context:`${L3('Estancia','Room','房间')} · ${fmt(a)} m²${lvl}`, back:backToOverview(), backTitle:backToOverviewTitle()})}<div class="panel-body">
   <details class="panel-group" data-group="room-data" open><summary>${L3('Datos de la estancia','Room data','房间数据')}</summary>
-    <div class="form"><label class="full" for="rFamily">${LANG==='en'?'Room type':LANG==='zh'?'房间类型':'Tipo de estancia'}</label><select id="rFamily">${familyOptions}</select><label class="full" for="rName">${LANG==='en'?'Name':LANG==='zh'?'名称':'Nombre'}</label><input id="rName" maxlength="100" value="${esc(source?.name?roomDisplay(source):'')}"></div>${roomSuggestion(source)}
+    <div class="form"><label class="full" for="rFamily">${LANG==='en'?'Room type':LANG==='zh'?'\u623f\u95f4\u7c7b\u578b':'Tipo de estancia'}</label><select id="rFamily">${familyOptions}</select><label class="full" for="rName">${LANG==='en'?'Name':LANG==='zh'?'\u540d\u79f0':'Nombre'}</label><input id="rName" maxlength="100" value="${esc(source?.name?roomDisplay(source):'')}"><label class="full" style="display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:8px;margin-top:8px;text-align:left"><input id="rCounts" type="checkbox" style="width:auto;margin:0;flex:none"${source?.countsTowardArea!==false?' checked':''}> ${L3('Cuenta en la superficie útil','Counts toward net floor area','\u8ba1\u5165\u4f7f\u7528\u9762\u79ef')}</label><p class="muted full" id="rCountsHelp" style="margin:2px 0 0">${L3('Desmárcala en porches, patios, terrazas y miradores.','Untick it for porches, patios, terraces and bay windows.','\u95e8\u5eca\u3001\u5ead\u9662\u3001\u9732\u53f0\u548c\u98d8\u7a97\u4e0d\u8ba1\u5165\u65f6\u8bf7\u53d6\u6d88\u52fe\u9009\u3002')}</p></div>${roomSuggestion(source)}
     <div class="stats" style="margin-top:10px">
       <div><small>${tr('使用面积','Floor area')}</small><span class="big">${fmt(a)}</span> m²</div>
       <div><small>${tr('周长','Perimeter')}</small><span class="big">${fmt(perim(r.poly),1)}</span> m</div>
@@ -2362,6 +2362,9 @@ function bindRoomPanel(){
   $('#roomAddDoor').onclick=()=>{closeDrawers();FloorPlanOpeningUI.startAdd(id,'door');};$('#roomAddWindow').onclick=()=>{closeDrawers();FloorPlanOpeningUI.startAdd(id,'window');};
   $('#rName').onchange = e => mutate(() => {state.rooms[id].name=e.target.value.trim();Core.raiseVersion(project,'1.6.0');});
   $('#rFamily').onchange = e => mutate(() => {state.rooms[id].family=e.target.value;Core.raiseVersion(project,'1.6.0');});
+  // H-18 · el dato ya existía (countsTowardArea, «false para miradores…») y la superficie útil lo respeta, pero nada en la
+  // interfaz lo cambiaba: un porche o un patio trazados a mano contaban siempre.
+  $('#rCounts').onchange = e => mutate(() => {const room=project.rooms.find(q=>q.id===id);if(room)room.countsTowardArea=e.target.checked;});
   const suggest=$('#rSuggest');if(suggest)suggest.onclick=()=>{const family=suggest.dataset.family;mutate(()=>{state.rooms[id].family=family;Core.raiseVersion(project,'1.6.0');});toast(L3(`Tipo aplicado: ${familyLabel(family)}. Puedes deshacerlo con Ctrl+Z o ↶.`,`Type applied: ${familyLabel(family)}. You can undo it with Ctrl+Z or ↶.`,`已应用类型：${familyLabel(family)}。可用 Ctrl+Z 或 ↶ 撤销。`),4000);};
   const swapWith=$('#rSwapWith'),swap=$('#rSwap');
   if(swapWith){swapWith.onchange=()=>{swap.disabled=!swapWith.value;};

@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14 y H-15 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15 y H-18 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -7,6 +7,7 @@
 // H-09 Al volver a importar el DXF de RUBIK, el porche y el patio siguen sin computar: la superficie útil no cambia.
 // H-13 Con dos pestañas, la que se queda atrás deja de decir «✓ Guardado» y avisa de que hay una versión más reciente.
 // H-14 Sin activar los muros curvos, subir un proyecto que los tiene dice que no se puede abrir (no «puedes abrir y consultar»).
+// H-18 Una estancia trazada a mano (porche, patio) se puede dejar fuera de la superficie útil desde su ficha.
 // H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas).
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
@@ -177,5 +178,24 @@ test('H-15 · PDF vectorial: muros exactos, ventanas y puertas de las dos planta
  const a=await subir('planta-alta.pdf');
  assert.ok(Math.abs(a.muros-alta.muros)<=1,`planta alta: muros ${a.muros} de ${alta.muros}`);assert.equal(a.ventanas,alta.ventanas,'planta alta: ventanas y correderas');
  assert.ok(a.puertas>=alta.puertas-1,`planta alta: puertas ${a.puertas} de ${alta.puertas}`);
+ assert.deepEqual(errors,[]);
+});
+
+test('H-18 · desde la ficha de la estancia se marca si cuenta en la superficie útil (porche y patio fuera), con deshacer y en inglés',{timeout:300000},async t=>{
+ const {page,errors}=await casa(t);
+ const util=()=>page.evaluate(()=>{const m=(document.querySelector('aside.right')?.innerText||'').match(/Superficie útil\s*([\d.,]+)|Net floor area\s*([\d.,]+)/);return m?Number((m[1]||m[2]).replace(',','.')):null;});
+ const ficha=async name=>{await page.evaluate(n=>{const r=FloorPlanApp.project.rooms.find(r=>r.name===n);select({kind:'room',id:r.id});},name);await page.waitForSelector('#rCounts');};
+ const vista=async()=>{await page.keyboard.press('Escape');await page.waitForTimeout(400);};
+ await vista();assert.equal(await util(),120.51,'la casa trae el porche y el patio fuera');
+ await ficha('Porche');assert.equal(await page.isChecked('#rCounts'),false,'el porche aparece sin marcar');
+ await ficha('Salón');assert.equal(await page.isChecked('#rCounts'),true);
+ await page.uncheck('#rCounts');await vista();
+ const salon=await page.evaluate(()=>{const r=FloorPlanApp.project.rooms.find(r=>r.name==='Salón');return r.countsTowardArea;});
+ assert.equal(salon,false,'se guarda en el modelo');assert.ok(Math.abs(await util()-(120.51-34.39))<0.02,'la útil baja lo que mide el salón');
+ await page.keyboard.press('Control+z');await page.waitForTimeout(400);await vista();assert.equal(await util(),120.51,'deshacer lo devuelve');
+ await ficha('Porche');await page.check('#rCounts');await vista();assert.ok(Math.abs(await util()-(120.51+17.45))<0.02,'el porche, si se marca, suma');
+ await page.evaluate(()=>setLang('en'));await page.waitForTimeout(300);await ficha('Porche');
+ assert.match(await page.locator('label:has(#rCounts)').innerText(),/Counts toward net floor area/);
+ assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);
  assert.deepEqual(errors,[]);
 });
