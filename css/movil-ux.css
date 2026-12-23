@@ -34,6 +34,9 @@
  body.perla #stage #nav3d.open>.nav3d-body{padding-top:8px}
  /* Mientras la hoja está abierta, «Capas de contexto» y el aviso no compiten con ella. */
  body.perla #stage:has(#nav3d.open) #territoryLayers{visibility:hidden}
+ /* H-06: con la hoja abierta, la barra de herramientas 3D sube a la parte alta de la maqueta en vez de desaparecer debajo. */
+ body.perla.m3d:not(.perla-walking):not(.presenting) #stage:has(#nav3dToggle[aria-expanded="true"]) .perla-canvas-top{visibility:visible;top:8px!important;bottom:auto!important}
+ body.perla.m3d:not(.perla-walking):not(.presenting) #stage:has(#nav3dToggle[aria-expanded="true"]):has(#modelCut[open]:not([hidden])) .perla-canvas-top{top:178px!important}
  /* «Mobiliario» es un interruptor (se suma a Acabados o Maqueta blanca), no una tercera opción: se dibuja como tal. */
  body.perla #nav3dFurniture{flex-basis:100%!important}
  body.perla #nav3dFurniture[aria-pressed]{background:#fff!important;color:#1f2326!important;border:1px solid var(--line,#d8d2c8)!important;justify-content:flex-start;gap:8px}
@@ -70,9 +73,18 @@ body.perla .perla-left #perlaSaved[data-state="error"]::before{content:"!"}
 body.perla .perla-left>.perla-projwrap{flex:0 1 auto;min-width:0}
 body.perla .perla-left>.perla-projwrap>#projectsBtn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
-/* Móvil: el estado de guardado ya se muestra siempre en la barra inferior («Guardado local», #persistenceStatus); el ✓ de
-   la cabecera lo duplicaba y robaba el ancho del nombre del proyecto. */
-@media (max-width:760px){body.perla .perla-left #perlaSaved{display:none!important}}
+/* Móvil: el estado de guardado va en la barra inferior; el ✓ de la cabecera robaba el ancho del nombre del proyecto.
+   Con la persistencia avanzada activa lo dice #persistenceStatus; sin ella, #perlaSavedFoot (nunca los dos a la vez). */
+#perlaSavedFoot{display:none}
+@media (max-width:760px){
+ body.perla .perla-left #perlaSaved{display:none!important}
+ body.perla footer #persistenceOpen[hidden]~#perlaSavedFoot:not([hidden]){display:inline-flex;flex:none;padding:0;border:0;background:none;min-height:0;font-size:12px}
+ /* El pie entero cabe en 360 px: cede primero la ayuda y luego el rótulo de escala, nunca «Guardado» ni «Legal y uso». */
+ body.perla footer:has(>#persistenceOpen[hidden]){gap:6px}
+ body.perla footer:has(>#persistenceOpen[hidden]) #scaleConfidence{display:block!important;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-inline-end:0}
+ body.perla footer:has(>#persistenceOpen[hidden]) #tip{flex:1 1 0;min-width:0}
+ body.perla footer:has(>#persistenceOpen[hidden])>.spacer{display:none}
+}
 
 /* Revisión móvil · Presentación: la tarjeta compacta de esta revisión queda sustituida por el panel de Presentación 3D
    (cabecera + barra inferior + menús), css/presentation-panel.css, que se carga después de este archivo. */

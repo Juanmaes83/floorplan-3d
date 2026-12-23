@@ -75,3 +75,10 @@ No se ha ejecutado la batería completa del repositorio ni la CI (GitHub Actions
 | `chromium_headless_shell` (el que usa Playwright por defecto), unos 50 s | 18 tras cuatro estancias | 319 → 802 MB |
 
 El navegador reducido emite movimientos de ratón que nadie ha hecho mientras el puntero está capturado; cada uno pide un fotograma y la página no descansa. Para el examen: lanzar Chromium con `executablePath` apuntando al completo y repetir el paso 5. Falta verlo en un ordenador con GPU real. Script: `memoria-paseo.cjs`.
+
+## H-06 y H-07 · móvil (ventana 1, 23/12/2026)
+
+- **H-06 · la hoja «Navegación» quitaba las herramientas 3D.** Una regla ocultaba la barra mientras la hoja estaba abierta. En el teléfono, la barra sube ahora a la parte alta de la maqueta y, con la sección abierta, se coloca debajo de ella. Archivo: `css/movil-ux.css`.
+- **H-07 · Diseñar no decía «Guardado» en el teléfono.** El aviso de la cabecera se ocultaba porque el pie ya lo daba, pero el pie solo lo da con la persistencia avanzada, que no está activa. Sin ella, el pie muestra ahora «✓ Guardado» o «Cambios sin guardar». Primero cede sitio la ayuda y después el rótulo de escala; «Legal y uso» se ve siempre. Archivos: `js/perla-saved.js`, `css/movil-ux.css`.
+- **Prueba:** `tests/cierre-menores.browser.test.cjs`, en 360×740 y 412×839 (Chromium). Falta repetirlo en iPhone (WebKit) dentro del examen.
+

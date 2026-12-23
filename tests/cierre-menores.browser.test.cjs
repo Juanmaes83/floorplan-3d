@@ -21,3 +21,16 @@ test('el selector de marca no acumula escuchas en cada visita',async()=>{const {
   const visit=()=>{document.querySelector('.probe')?.remove();const d=document.createElement('div');d.className='probe';d.append(FloorPlanBrandUI.profileSelect().element);document.body.append(d);};
   visit();count();const one=count();for(let i=0;i<12;i++)visit();return [one,count()];});
  assert.ok(calls[0]>0);assert.equal(calls[1],calls[0]);await c.close();});
+async function phone(width,height){const c=await kit.browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true}),p=await c.newPage();p.errors=[];p.on('pageerror',e=>p.errors.push(e.message));p.setDefaultTimeout(30000);
+ await p.goto(kit.base);await p.waitForSelector('html[data-editor-ready=true]');await p.locator('#welcomeExample').tap();await p.waitForTimeout(500);return {c,p};}
+const box=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||!e.checkVisibility({visibilityProperty:true}))return null;const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};},s);
+for(const [w,h] of [[360,740],[412,839]])test(`H-07 · en Diseñar el teléfono dice «Guardado» sin echar «Legal y uso» del pie (${w}×${h})`,async()=>{const {c,p}=await phone(w,h);
+ const read=async()=>({chip:await box(p,'#perlaSavedFoot'),legal:await box(p,'#legalLink'),scale:await box(p,'#scaleConfidence'),text:await p.locator('#perlaSavedFoot').textContent()});
+ let v=await read();assert.match(v.text,/Guardado/);assert.ok(v.chip&&v.legal&&v.scale,JSON.stringify(v));assert.ok(v.chip.l>=v.scale.r&&v.chip.r<=v.legal.l&&v.legal.r<=w,JSON.stringify(v));
+ assert.equal(await box(p,'.perla-left #perlaSaved'),null,'una sola vez');
+ await p.evaluate(()=>FloorPlanPerlaSaved.fail());v=await read();assert.match(v.text,/Cambios sin guardar/);assert.ok(v.chip.r<=v.legal.l&&v.legal.r<=w,JSON.stringify(v));assert.deepEqual(p.errors,[]);await c.close();});
+test('H-06 · con «Navegación» abierta en el teléfono, las herramientas 3D siguen al alcance, también con la sección',async()=>{const {c,p}=await phone(360,740);
+ await p.locator('#viewSeg button[data-view="3d"]').tap();await p.waitForFunction(()=>document.querySelector('#nav3dToggle')?.checkVisibility()&&document.querySelector('#view3d canvas'));await p.locator('#nav3dToggle').tap();await p.waitForFunction(()=>document.querySelector('#nav3d.open'));
+ const hit=()=>p.evaluate(()=>{const e=document.querySelector('#design3dJump'),r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
+ const clear=async()=>{const bar=await box(p,'.perla-canvas-top'),nav=await box(p,'#nav3d'),cut=await box(p,'#modelCut');assert.ok(bar&&nav&&bar.b<=nav.t,JSON.stringify({bar,nav}));assert.ok(!cut||cut.t>=bar.b||cut.b<=bar.t,JSON.stringify({bar,cut}));assert.equal(await hit(),true);};
+ await clear();await p.locator('#modelCut summary').tap();await p.waitForTimeout(400);await clear();assert.deepEqual(p.errors,[]);await c.close();});

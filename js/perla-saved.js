@@ -19,10 +19,13 @@
  function paint(){const t=text(),title=tx('Se guarda solo en este navegador al hacer cada cambio.','Saved automatically in this browser with every change.','每次更改都会自动保存在此浏览器中。');
   // Sin hora: el aviso es un estado estable («✓ Guardado» / «Cambios sin guardar»), igual tras recargar o cambiar de idioma.
   for(const c of chips){if(!c.isConnected){chips.delete(c);continue;}c.textContent=t;c.dataset.state=state||'';c.hidden=!t;c.title=title;}}
- let editorChip=null;
+ let editorChip=null,footChip=null;
  function place(){
   const left=document.querySelector('.perla-left'),proj=document.querySelector('.perla-project');
   if(left&&proj){if(!editorChip)editorChip=chip();editorChip.id='perlaSaved';if(editorChip.previousElementSibling!==proj)proj.after(editorChip);}
+  // H-07: en el teléfono la cabecera no tiene sitio para el aviso; va al pie, junto a la ayuda (css/movil-ux.css).
+  const tip=document.getElementById('tip');
+  if(tip&&!footChip){footChip=chip();footChip.id='perlaSavedFoot';tip.before(footChip);}
   const head=document.querySelector('#professionalWorkspace .professional-head');
   // En las áreas: junto al nombre del proyecto, encima del título (mismo bloque en escritorio y móvil).
   if(head&&!head.querySelector('.perla-saved')){const c=chip();const ctx=head.querySelector(':scope>div');const small=ctx?.querySelector('small');if(small)small.after(c);else ctx?.prepend(c);}
