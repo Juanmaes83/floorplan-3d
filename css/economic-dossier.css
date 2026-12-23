@@ -39,3 +39,5 @@
 }
 @media print{.econ-print-button{display:none}.econ-print .econ-paper{padding:0}.econ-chapter{break-inside:avoid-page}.econ-table tr,.econ-foot{break-inside:avoid}.econ-table .econ-desc{min-width:42mm}@page{size:A4;margin:14mm}}
 .econ-scope{margin:6px 0 0;padding:4px 8px;border-left:3px solid #184e52;font-weight:600}
+/* Teléfono: el botón va en su propia línea; flotando tapaba el rótulo del documento. */
+@media screen and (max-width:600px){.econ-print .econ-print-button{position:static;display:block;margin:12px 16px 0 auto}}

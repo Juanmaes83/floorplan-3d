@@ -10,6 +10,7 @@
   "tests/psc03-estancias-desde-muros.browser.test.cjs",
   "tests/psc05-comprobar-primero.browser.test.cjs",
   "tests/psc36-carpinteria.browser.test.cjs",
+  "tests/cierre19-iphone.browser.test.cjs",
   "tests/psc37-ifc-identidad.browser.test.cjs",
   "tests/psc59-medida-motriz.browser.test.cjs",
   "tests/ruido-procedural.browser.test.cjs",

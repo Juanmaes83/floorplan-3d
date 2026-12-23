@@ -6,6 +6,8 @@ Dos teléfonos: Safari en iOS y Chrome en Android. Unos 15 minutos por teléfono
 
 **Preview para esta prueba (23/12/2026):** el enlace se entrega aparte · commit `a02e5b767d16ed88b3e4ae4c2fc3eeb042fc8add`, candidata más piedras. Las filas 14 a 17 son de las piedras.
 
+**Ya probado en remoto (23/12/2026):** ver `CIERRE-19-REMOTO.md`. Se corrigieron fallos que la Preview `a02e5b76` todavía tiene; el más grave es que en iPhone no se puede salir del paseo. Conviene hacer esta prueba con una Preview nueva.
+
 Anota: modelo, versión del sistema, versión del navegador, commit y fecha.
 
 | Nº | Qué hacer | Correcto si | iOS | Android |

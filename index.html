@@ -3577,6 +3577,8 @@ function init(){
   orbit.enableDamping = true; orbit.maxPolarAngle = Math.PI*.495; orbit.minDistance = 1.5; orbit.maxDistance = 45;
   orbit.addEventListener('change', requestFrame);
   walkCtl = new PointerLockControls(camera, document.body);
+  // Safari de iPhone no tiene Pointer Lock: sin esto, unlock() lanza un error y no se puede salir del paseo.
+  if (!document.exitPointerLock) walkCtl.unlock = () => {};
   walkCtl.addEventListener('change', requestFrame);
   // Three.js publishes "lock" before its isLocked flag. Check held input on the queued frame.
   walkCtl.addEventListener('lock', () => {
@@ -5332,7 +5334,7 @@ function startTouchWalk(){
   syncHint3d();
 }
 function startWalkInput(){
-  if (COARSE){ startTouchWalk(); return; }
+  if (COARSE || !walkCtl.domElement.requestPointerLock){ startTouchWalk(); return; }
   walkLockRequested = true;
   // requestPointerLock devuelve una promesa en Chromium: sin gesto del usuario (p. ej. la demo de Home, que pulsa «Empezar»
   // por script) se rechaza. El rechazo ya lo atiende «pointerlockerror» (recorrido con joystick); se recoge aquí para que no

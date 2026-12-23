@@ -119,3 +119,39 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
  #presentationConfig>#assistantAccess{position:static!important}
 }
 .pelicula-head h2{min-width:0;flex:1 1 auto}.pelicula-head .btn,:is(#pricesDialog,#planDialog) .cx-head>.btn{flex-shrink:0}
+
+/* CIERRE-19 · iPhone en horizontal (≤760 px de ancho y ≤500 de alto): las reglas del teléfono vertical (barra fija de 52 px,
+   46 px de margen bajo el lienzo) se mezclaban con las de horizontal. Android, con más ancho, no lo mostraba. */
+@media (max-width:760px) and (max-height:500px){
+ body.perla:not(.presenting) .app>main{margin-bottom:0}
+ body.perla #stage>#mobileDock{bottom:8px!important;padding:3px!important}
+ body.perla #stage>#mobileDock :is(button,#assistantOpen){min-height:40px!important;padding:0 6px!important;gap:4px}
+ body.perla #stage>#mobileDock :is(#undo,#redo){min-width:34px;width:34px}
+ body.perla #mobileDock #assistantOpen{flex:none!important}
+ body.perla .perla-utils #actionSearchBtn{min-width:40px!important;width:40px}
+ body.perla .perla-areas>button{padding:0 5px!important}
+ body.perla .perla-left .perla-project{max-width:74px}
+ body.perla #mobileDock #editHistory{flex:none;width:72px;gap:2px;margin:0;padding:0}
+ body.perla.m3d #stage .perla-canvas-top{max-width:calc(100% - 364px)}
+ body.perla #stage>#fab{max-width:calc(100% - 140px)}
+ body.perla .perla-r2>#viewSeg{flex:0 0 auto!important}
+ body.perla .perla-r2>#viewSeg>button[data-view]{font-size:0!important;padding:0 12px!important;min-width:44px}
+ body.perla .perla-r2>#viewSeg>button[data-view="2d"]::after{content:'2D' / '';font-size:14px;font-weight:600}
+ body.perla .perla-r2>#viewSeg>button[data-view="3d"]::after{content:'3D' / '';font-size:14px;font-weight:600}
+}
+/* Horizontal, iPhone y Android: con algo seleccionado, su barra ocupa la franja superior; las capas y el aviso le ceden el sitio. */
+@media (max-width:1100px) and (max-height:500px){
+ body.perla.m3d #stage:has(>#fab.show) :is(#territoryLayers,#hint3d){visibility:hidden}
+}
+/* Safari pinta los desplegables con su propio fondo claro: el rótulo blanco de «Herramientas 3D» no se leía. */
+body.perla #design3dJump{appearance:none;-webkit-appearance:none;padding:0 18px 0 7px;background:#783b4b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='white' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 6px center!important}
+body.perla.m3d:not(.presenting) #design3dJump{flex-basis:124px;width:124px}
+/* Teléfono vertical en 3D: la barra de la selección quedaba tapada por la barra de escena; va justo encima. */
+@media (max-width:760px) and (min-height:501px){
+ body.perla.m3d #stage>#fab{bottom:68px;z-index:20}
+}
+/* Teléfono de 320 px: «Listo» cabe sin deslizar la barra de la selección. */
+@media (max-width:350px){
+ body.perla.m3d #stage>#fab .name{max-width:76px;padding:0 4px}
+ body.perla.m3d #stage>#fab .btn{padding-inline:8px}
+}

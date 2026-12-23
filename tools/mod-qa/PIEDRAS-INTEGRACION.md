@@ -53,7 +53,7 @@ Al publicar la rama, Vercel ya había creado tres Previews por su cuenta (`9209d
 ## Límites
 - PSC-36: las medidas son las del hueco del proyecto, no las de fabricación. No hay material, herrajes ni vidrio porque el proyecto no los guarda. Las marcas fijadas no viajan en la entrega al cliente, que descarta las extensiones.
 - PSC-36: con dos plantas editadas por separado manda la última fijación.
-- Sin probar en teléfono físico ni con proyectos de clientes.
+- Probado en teléfonos emulados (`CIERRE-19-REMOTO.md`). Sin probar en teléfono físico ni con proyectos de clientes.
 
 ## Decisiones del propietario
 1. Incorporar o no esta rama a la candidata.
