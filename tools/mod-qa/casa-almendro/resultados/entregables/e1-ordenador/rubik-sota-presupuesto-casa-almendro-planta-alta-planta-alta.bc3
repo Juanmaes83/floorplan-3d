@@ -1,0 +1,80 @@
+~V||FIEBDC-3/2016\23122026|Rubik Sota||ANSI||2||||||
+~C|RUBIK##||Casa Almendro · planta alta · Planta «Planta alta»||23122026|0|
+~D|RUBIK##|C001#\1\1\C002#\1\1\C003#\1\1\C004#\1\1\|
+~C|C001#||Pavimentos y rodapiés||23122026|0|
+~C|P00001|m2|Pavimento Parqué rectangular|54.9|23122026|0|
+~C|P00002|m2|Pavimento Losas de mármol|78|23122026|0|
+~C|P00003|m2|Pavimento Tablones de roble|54.9|23122026|0|
+~C|P00004|m2|Pavimento Tablón de madera natural|54.9|23122026|0|
+~C|P00005|m2|Pavimento Baldosas de patrón alterno|41.5|23122026|0|
+~C|P00006|m2|Pavimento Madera de veta abierta|54.9|23122026|0|
+~C|P00007|m2|Pavimento Baldosas de gran formato|41.5|23122026|0|
+~C|P00008|m|Rodapié (perímetro de estancias, sin descontar puertas)|8.75|23122026|0|
+~D|C001#|P00001\1\16.681297\P00002\1\6.79581\P00003\1\19.035686\P00004\1\24.6036\P00005\1\5.48772\P00006\1\16.265261\P00007\1\36.5715\P00008\1\129.6855\|
+~C|C002#||Acabados de paredes||23122026|0|
+~C|P00009|m2|Pintura plástica en paredes (caras netas)|9.8|23122026|0|
+~D|C002#|P00009\1\360.668\|
+~C|C003#||Tabiquería||23122026|0|
+~C|P00010|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-1|210|23122026|0|
+~C|P00011|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-1|95|23122026|0|
+~C|P00012|m3|Lana mineral · 80 mm · wal_almendro-alta-1|120|23122026|0|
+~C|P00013|m3|Termoarcilla · 70 mm · wal_almendro-alta-1|110|23122026|0|
+~C|P00014|m3|Mortero de cal · 15 mm · wal_almendro-alta-1|260|23122026|0|
+~C|P00015|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-2|210|23122026|0|
+~C|P00016|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-2|95|23122026|0|
+~C|P00017|m3|Lana mineral · 80 mm · wal_almendro-alta-2|120|23122026|0|
+~C|P00018|m3|Termoarcilla · 70 mm · wal_almendro-alta-2|110|23122026|0|
+~C|P00019|m3|Mortero de cal · 15 mm · wal_almendro-alta-2|260|23122026|0|
+~C|P00020|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-3|210|23122026|0|
+~C|P00021|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-3|95|23122026|0|
+~C|P00022|m3|Lana mineral · 80 mm · wal_almendro-alta-3|120|23122026|0|
+~C|P00023|m3|Termoarcilla · 70 mm · wal_almendro-alta-3|110|23122026|0|
+~C|P00024|m3|Mortero de cal · 15 mm · wal_almendro-alta-3|260|23122026|0|
+~C|P00025|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-4|210|23122026|0|
+~C|P00026|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-4|95|23122026|0|
+~C|P00027|m3|Lana mineral · 80 mm · wal_almendro-alta-4|120|23122026|0|
+~C|P00028|m3|Termoarcilla · 70 mm · wal_almendro-alta-4|110|23122026|0|
+~C|P00029|m3|Mortero de cal · 15 mm · wal_almendro-alta-4|260|23122026|0|
+~C|P00030|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-10|210|23122026|0|
+~C|P00031|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-10|95|23122026|0|
+~C|P00032|m3|Lana mineral · 80 mm · wal_almendro-alta-10|120|23122026|0|
+~C|P00033|m3|Termoarcilla · 70 mm · wal_almendro-alta-10|110|23122026|0|
+~C|P00034|m3|Mortero de cal · 15 mm · wal_almendro-alta-10|260|23122026|0|
+~C|P00035|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-11|210|23122026|0|
+~C|P00036|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-11|95|23122026|0|
+~C|P00037|m3|Lana mineral · 80 mm · wal_almendro-alta-11|120|23122026|0|
+~C|P00038|m3|Termoarcilla · 70 mm · wal_almendro-alta-11|110|23122026|0|
+~C|P00039|m3|Mortero de cal · 15 mm · wal_almendro-alta-11|260|23122026|0|
+~C|P00040|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-12|210|23122026|0|
+~C|P00041|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-12|95|23122026|0|
+~C|P00042|m3|Lana mineral · 80 mm · wal_almendro-alta-12|120|23122026|0|
+~C|P00043|m3|Termoarcilla · 70 mm · wal_almendro-alta-12|110|23122026|0|
+~C|P00044|m3|Mortero de cal · 15 mm · wal_almendro-alta-12|260|23122026|0|
+~C|P00045|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-14|210|23122026|0|
+~C|P00046|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-14|95|23122026|0|
+~C|P00047|m3|Lana mineral · 80 mm · wal_almendro-alta-14|120|23122026|0|
+~C|P00048|m3|Termoarcilla · 70 mm · wal_almendro-alta-14|110|23122026|0|
+~C|P00049|m3|Mortero de cal · 15 mm · wal_almendro-alta-14|260|23122026|0|
+~C|P00050|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-15|210|23122026|0|
+~C|P00051|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-15|95|23122026|0|
+~C|P00052|m3|Lana mineral · 80 mm · wal_almendro-alta-15|120|23122026|0|
+~C|P00053|m3|Termoarcilla · 70 mm · wal_almendro-alta-15|110|23122026|0|
+~C|P00054|m3|Mortero de cal · 15 mm · wal_almendro-alta-15|260|23122026|0|
+~C|P00055|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-26|210|23122026|0|
+~C|P00056|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-26|95|23122026|0|
+~C|P00057|m3|Lana mineral · 80 mm · wal_almendro-alta-26|120|23122026|0|
+~C|P00058|m3|Termoarcilla · 70 mm · wal_almendro-alta-26|110|23122026|0|
+~C|P00059|m3|Mortero de cal · 15 mm · wal_almendro-alta-26|260|23122026|0|
+~C|P00060|m3|Enlucido de yeso · 15 mm · wal_almendro-alta-27|210|23122026|0|
+~C|P00061|m3|Ladrillo hueco · 70 mm · wal_almendro-alta-27|95|23122026|0|
+~C|P00062|m3|Lana mineral · 80 mm · wal_almendro-alta-27|120|23122026|0|
+~C|P00063|m3|Termoarcilla · 70 mm · wal_almendro-alta-27|110|23122026|0|
+~C|P00064|m3|Mortero de cal · 15 mm · wal_almendro-alta-27|260|23122026|0|
+~C|P00065|m2|Tabiquería nueva|9.8|23122026|0|
+~D|C003#|P00010\1\0.0936\P00011\1\0.4368\P00012\1\0.4992\P00013\1\0.4368\P00014\1\0.0936\P00015\1\0.0987\P00016\1\0.4606\P00017\1\0.5264\P00018\1\0.4606\P00019\1\0.0987\P00020\1\0.1068\P00021\1\0.4984\P00022\1\0.5696\P00023\1\0.4984\P00024\1\0.1068\P00025\1\0.1833\P00026\1\0.8554\P00027\1\0.9776\P00028\1\0.8554\P00029\1\0.1833\P00030\1\0.117\P00031\1\0.546\P00032\1\0.624\P00033\1\0.546\P00034\1\0.117\P00035\1\0.1482\P00036\1\0.6916\P00037\1\0.7904\P00038\1\0.6916\P00039\1\0.1482\P00040\1\0.1062\P00041\1\0.4956\P00042\1\0.5664\P00043\1\0.4956\P00044\1\0.1062\P00045\1\0.1014\P00046\1\0.4732\P00047\1\0.52156\P00048\1\0.43953\P00049\1\0.094185\P00050\1\0.11895\P00051\1\0.5551\P00052\1\0.61516\P00053\1\0.52143\P00054\1\0.111735\P00055\1\0.096135\P00056\1\0.44863\P00057\1\0.53196\P00058\1\0.4823\P00059\1\0.10335\P00060\1\0.088335\P00061\1\0.41223\P00062\1\0.49036\P00063\1\0.4459\P00064\1\0.09555\P00065\1\98.32792\|
+~C|C004#||Carpintería||23122026|0|
+~C|P00066|ud|Puerta de paso|345|23122026|0|
+~C|P00067|ud|Puerta corredera|1920|23122026|0|
+~C|P00068|ud|Ventana|610|23122026|0|
+~D|C004#|P00066\1\7\P00067\1\1\P00068\1\8\|
+

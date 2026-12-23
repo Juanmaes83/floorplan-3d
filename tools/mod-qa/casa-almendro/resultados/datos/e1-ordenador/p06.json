@@ -1,0 +1,49 @@
+[
+ {
+  "n": 6,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "s": 4,
+  "captura": "01.png"
+ },
+ {
+  "n": 6,
+  "que": "Planta baja: Verificar proyecto",
+  "estado": "pasa",
+  "dato": "Verificar proyecto · Cerrar · contorno lejos: Porche · Patio del almendro",
+  "s": 3,
+  "captura": "02.png"
+ },
+ {
+  "n": 6,
+  "que": "Planta alta: Verificar proyecto",
+  "estado": "pasa",
+  "dato": "Verificar proyecto · Cerrar",
+  "s": 3,
+  "captura": "03.png"
+ },
+ {
+  "n": 6,
+  "que": "Lista de materiales: abrir y CSV",
+  "estado": "pasa",
+  "dato": "8 estancias · lista-materiales-prj_almendro-baja.csv · 15445 B",
+  "s": 1,
+  "captura": "04.png"
+ },
+ {
+  "n": 6,
+  "que": "Cuadro de carpintería: fijar marcas",
+  "estado": "pasa",
+  "dato": "carpentryDialog · 18 marcas · cuadro-carpinteria.csv · 1059 B · Marcas fijadas: no cambian aunque añadas o quites huecos, y salen en la lámina.",
+  "s": 3,
+  "captura": "05.png"
+ },
+ {
+  "n": 6,
+  "que": "Lámina: las marcas se ven",
+  "estado": "pasa",
+  "dato": "Carpintería: 18 marcas del cuadro de carpintería · 18 etiquetas en el dibujo",
+  "s": 3,
+  "captura": "06.png"
+ }
+]

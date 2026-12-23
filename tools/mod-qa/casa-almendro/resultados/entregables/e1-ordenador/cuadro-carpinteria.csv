@@ -1,0 +1,26 @@
+﻿Marca;Clase;Ancho mm;Alto mm;Antepecho mm;Unidades;Mano;A exterior
+V01;Ventana;2400;1100;1050;1;—;1
+P01;Puerta abatible · Acceso;1050;2150;0;1;1 izquierda;1
+V02;Ventana;900;600;1500;1;—;1
+V03;Ventana;2000;1300;900;1;—;1
+V04;Ventana;1600;1400;800;1;—;1
+PC01;Puerta corredera;2400;2250;0;2;—;1
+V05;Ventana;1800;1200;900;1;—;0
+V06;Ventana;1500;1500;700;1;—;0
+V07;Ventana;4200;2000;300;1;—;1
+V08;Ventana;1200;1500;700;1;—;1
+V09;Ventana;1800;1300;900;1;—;1
+P02;Puerta abatible;780;2100;0;6;2 derecha, 4 izquierda;0
+P03;Puerta abatible;820;2100;0;3;1 derecha, 2 izquierda;0
+H01;Hueco de paso;1000;2300;0;1;—;0
+H02;Hueco de paso;2600;2300;0;1;—;0
+H03;Hueco de paso;1600;2300;0;1;—;0
+V10;Ventana;1400;1600;700;1;—;1
+V11;Ventana;2200;1300;900;1;—;1
+V12;Ventana;1300;1300;900;2;—;2
+V13;Ventana;2000;1400;800;1;—;1
+V14;Ventana;1800;1500;700;1;—;1
+P04;Puerta abatible;900;2200;0;1;1 izquierda;0
+PC02;Puerta corredera;2600;2200;0;1;—;0
+V15;Ventana;1500;1300;900;1;—;1
+V16;Ventana;1000;700;1400;1;—;1

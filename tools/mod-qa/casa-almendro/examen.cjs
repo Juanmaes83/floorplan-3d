@@ -22,7 +22,8 @@ const PASOS={1:'Entrar',2:'Diseñar 2D',3:'Escalera y plantas',4:'3D',5:'Paseo',
  const b=await (ios?pw.webkit.launch({executablePath:process.env.WK}):pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--use-fake-device-for-media-stream']}));
  const lista=PASO==='todos'?Object.keys(PASOS).map(Number):String(PASO).split(',').map(Number);
  for(const n of lista){
-  const dir=path.join(OUT,`e${ENT}-${DEV}`,'p'+String(n).padStart(2,'0'));fs.mkdirSync(dir,{recursive:true});const rf=path.join(dir,'resultado.json');
+  // SINBLOQUEO=1 (solo paso 5): recorrido sin bloqueo del puntero, por el camino del joystick de la app; se guarda aparte en pNN-sin-bloqueo.
+  const dir=path.join(OUT,`e${ENT}-${DEV}`,'p'+String(n).padStart(2,'0')+(process.env.SINBLOQUEO&&n===5?'-sin-bloqueo':''));fs.mkdirSync(dir,{recursive:true});const rf=path.join(dir,'resultado.json');
   if(!process.env.FORZAR&&fs.existsSync(rf)&&JSON.parse(fs.readFileSync(rf,'utf8')).every(r=>r.estado==='pasa')){console.log('YA   ',n);continue;}
   if(!S[n]){fs.writeFileSync(rf,JSON.stringify([{n,paso:PASOS[n],estado:'no ejecutado',motivo:'paso aún no programado en el guion'}],null,1));console.log('NOEJ ',n);continue;}
   const vdir=path.join(dir,'video-crudo');fs.rmSync(vdir,{recursive:true,force:true});
@@ -31,7 +32,7 @@ const PASOS={1:'Entrar',2:'Diseñar 2D',3:'Escalera y plantas',4:'3D',5:'Paseo',
   try{await S[n](X);}catch(e){X.rows.push({n,que:'el paso se interrumpió',estado:'falla',error:e.message.split('\n')[0].slice(0,300)});}
   fs.writeFileSync(rf,JSON.stringify(X.rows,null,1));const vp=p.video();await c.close();
   try{const raw=await vp.path();const mp4=path.join(dir,`e${ENT}-${DEV}-p${String(n).padStart(2,'0')}.mp4`);
-   const label=`Entrada ${ENT} · ${E_.nombre} · ${DEV} · Paso ${n}: ${PASOS[n]}`.replace(/[:']/g,m=>'\\'+m);
+   const label=`Entrada ${ENT} · ${E_.nombre} · ${DEV} · Paso ${n}: ${PASOS[n]}${process.env.SINBLOQUEO&&n===5?' (sin bloqueo del puntero)':''}`.replace(/[:']/g,m=>'\\'+m);
    execFileSync('ffmpeg',['-y','-loglevel','error','-i',raw,'-vf',`scale=-2:720,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='${label}':x=16:y=h-38:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=8`,'-c:v','libx264','-preset','veryfast','-crf','30','-pix_fmt','yuv420p','-an',mp4]);
    fs.rmSync(vdir,{recursive:true,force:true});}catch(e){console.log('VIDEO',n,e.message.slice(0,200));}
  }
@@ -55,7 +56,7 @@ async function abrir(X){await X.p.goto(U,{waitUntil:'domcontentloaded',timeout:6
 const toasts=X=>X.p.evaluate(()=>[...document.querySelectorAll('#toast,[role=status],[role=alert]')].map(e=>e.innerText.trim()).filter(Boolean).join(' / '));
 async function cargada(X){await X.p.waitForFunction(()=>/Almendro/.test(window.FloorPlanApp?.project?.name||''),null,{timeout:60000});await wait(X,2500);}
 async function cargar(X){await abrir(X);await X.p.setInputFiles('#uploadIn',E_.archivo);await cargada(X);}
-const nivel=(X,nombre)=>tap(X,X.p.locator('button',{hasText:new RegExp('^'+nombre+'$')}));
+const nivel=(X,nombre)=>tap(X,X.p.locator(`button[data-level="${nombre==='Planta alta'?'lvl_almendro-alta':'lvl_almendro-baja'}"]`));
 // Recuento de las dos plantas leyendo cada planta en el editor.
 async function recuento(X){const out={estancias:0,puertas:0,ventanas:0,pasos:0,muebles:0,muros:0,util:[]};
  for(const lv of ['Planta baja','Planta alta']){await nivel(X,lv);await wait(X,900);
@@ -69,11 +70,51 @@ async function modelo(X){return X.p.evaluate(()=>JSON.stringify(FloorPlanApp.pro
 async function pix(X,sel='#view3d canvas'){return X.p.evaluate(async s=>{const c=document.querySelector(s);if(!c)return {negro:true,h:0};const leer=()=>{const q=document.createElement('canvas');q.width=64;q.height=40;const x=q.getContext('2d');x.drawImage(c,0,0,64,40);const d=x.getImageData(0,0,64,40).data;let h=0,v=new Set();for(let i=0;i<d.length;i+=4){h=(h*31+d[i]+d[i+1]*3+d[i+2]*7)|0;v.add(d[i]>>4<<8|d[i+1]>>4<<4|d[i+2]>>4);}return {h,colores:v.size,negro:v.size<4}};
  let r;for(let i=0;i<20;i++){r=await new Promise(f=>requestAnimationFrame(()=>f(leer())));if(!r.negro)break;}return r;},sel);}
 async function down(X,fn,ms=90000){const [d]=await Promise.all([X.p.waitForEvent('download',{timeout:ms}),fn()]);const f=path.join(X.dir,d.suggestedFilename());await d.saveAs(f);const n=fs.statSync(f).size;need(n>200,'archivo vacío');return {f,dato:path.basename(f)+' · '+n+' B'};}
-const cerrar=X=>X.p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+// Cierra diálogos abiertos y sale de las vistas a pantalla completa (Evolución 4D, presentaciones) por su botón visible «Volver a RUBIK».
+const cerrar=async X=>{await X.p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ for(let k=0;k<3;k++){const v=X.p.locator('button,a').filter({hasText:/^\s*←?\s*Volver a RUBIK\s*$/}).filter({visible:true}).first();if(!await v.count())break;await v.click().catch(()=>{});await X.p.waitForTimeout(800);}};
+// Vistas a pantalla completa visibles (capas fijas que cubren más del 60 % de la ventana), para contarlas como «abre».
+const pantallas=X=>X.p.evaluate(()=>[...document.body.querySelectorAll('body > *')].filter(e=>{if(!e.checkVisibility()||e.id==='professionalWorkspace'||e.tagName==='DIALOG')return false;const s=getComputedStyle(e),r=e.getBoundingClientRect();return (s.position==='fixed'||s.position==='absolute')&&r.width*r.height>0.6*innerWidth*innerHeight&&+s.zIndex>10;}).map(e=>e.id||e.className.toString().split(' ')[0]).join(','));
 // Abre los menús (details) que contienen el botón y lo pulsa; si sigue oculto, abre «Más» dentro de su menú.
 async function menuArchivo(X,id){await X.p.evaluate(id=>{let n=document.getElementById(id);while(n){if(n.tagName==='DETAILS'&&!n.open)n.querySelector(':scope>summary')?.click();n=n.parentElement;}},id);await wait(X,300);
  if(!await X.p.locator('#'+id).isVisible()){const more=X.p.locator(`details:has(#${id}) button`,{hasText:/^\s*Más/}).filter({visible:true}).first();if(await more.count()){await more.click();await wait(X,300);}}
  await tap(X,'#'+id);}
+
+const FIC=JSON.parse(fs.readFileSync(path.join(DIR,'datos-ficticios.json'),'utf8'));
+// Precio ficticio de una partida sin precio de la plataforma (datos-ficticios.json), por la descripción.
+function precioFicticio(d){const P=n=>FIC.presupuesto.precios.find(x=>x.partida===n)?.eur;d=d.toLowerCase();
+ if(/pavimento/.test(d))return /parqu|madera|tarima|tabl/.test(d)?P('Suelos de madera y parqué'):/m[aá]rmol|piedra/.test(d)&&!/mosaico de m[aá]rmol/.test(d)?P('Suelos de piedra y mármol'):/mosaico de m[aá]rmol/.test(d)?P('Suelos de piedra y mármol'):P('Suelos cerámicos y terrazo');
+ if(/rodapi/.test(d))return P('Rodapié');if(/pintura|revestimiento/.test(d))return P('Pintura y revestimiento de paredes');if(/tabiquer/.test(d))return P('Pintura y revestimiento de paredes');
+ if(/corredera/.test(d))return P('Puerta corredera exterior');if(/entrada/.test(d))return P('Puerta de entrada');if(/puerta/.test(d))return P('Puerta interior');if(/ventana/.test(d))return P('Ventana');
+ if(/escalera/.test(d))return P('Escalera');if(/cocina/.test(d))return P('Cocina completa con isla');if(/ba[nñ]o/.test(d))return P('Baño completo');return null;}
+const eur=s=>Number(String(s).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));
+async function area(X,a){await cerrar(X);await tap(X,'#workArea-'+a);await wait(X,1200);}
+async function ruta(X,a,r){await area(X,a);await tap(X,X.p.locator(`#professionalWorkspace [data-route="${r}"]`));await wait(X,2000);}
+const abierto=X=>X.p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id||d.className).join(','));
+// Prepara el presupuesto de la planta activa como en el paso 8 (precios ficticios donde falten, IVA 10 %), para los pasos que lo necesitan.
+async function presupuestar(X){await ruta(X,'budget','budget-edit');const sin=await X.p.evaluate(()=>FloorPlanBudgetUI.budget.items.filter(i=>i.unitPrice==null).map(i=>[i.id,i.description]));
+ for(const [id,d] of sin){const v=precioFicticio(d);const f=X.p.locator(`#budgetDialog tr[data-item="${id}"] [data-field="price"]`);if(v==null||!await f.count())continue;await f.scrollIntoViewIfNeeded();await f.fill(String(v));await f.blur();await wait(X,120);}
+ const o=await X.p.evaluate(()=>[...document.getElementById('budgetVat').options].find(o=>/10/.test(o.text))?.value);await X.p.selectOption('#budgetVat',o);await wait(X,800);
+ const r=await X.p.evaluate(()=>({sin:FloorPlanBudgetUI.budget.items.filter(i=>i.unitPrice==null).length,iva:FloorPlanBudgetUI.budget.taxRatePercent}));await cerrar(X);return `presupuesto preparado · ${sin.length} precios ficticios · quedan ${r.sin} sin precio · IVA ${r.iva} %`;}
+// Configura la marca ficticia Taller Almendro (datos-ficticios.json) desde Mi estudio.
+async function marca(X){await ruta(X,'deliver','studio');const e=FIC.estudio;for(const [id,v] of [['brand-name',e.nombre],['brand-person',e.persona],['brand-phone',e.telefono],['brand-email',e.correo],['brand-web',e.web]])await X.p.fill('#'+id,v);
+ await X.p.setInputFiles('#brand-logo',path.join(DIR,e.logo));const ev=X.p.locator('#brandEverywhere');if(!await ev.isChecked())await ev.check();await tap(X,'#brandSave');await wait(X,1200);await cerrar(X);}
+// Rutas que trabajan un rato antes de mostrar resultado (en SwiftShader, hasta 60 s más).
+const LENTAS=['prepare-views','render-flow','render-facade','presentation'];
+// Recorre las rutas visibles de un área: abre cada una y apunta qué abre, qué descarga y si hay errores. No genera ni gasta.
+async function recorrerRutas(X,a,saltar=[]){await area(X,a);const rs=await X.p.evaluate(()=>{const s=new Set();return [...document.querySelectorAll('#professionalWorkspace [data-route]')].filter(b=>b.checkVisibility()).map(b=>[b.dataset.route,(b.querySelector('strong,b,h3,h4')?.innerText||b.innerText).replace(/\s+/g,' ').trim().slice(0,50)]).filter(([r])=>!s.has(r)&&s.add(r));});
+ for(const [r,txt] of rs){if(saltar.includes(r)||/^studio-/.test(r))continue;const dl=[];const on=d=>dl.push(d.suggestedFilename());X.p.on('download',on);const pops=[];const op=q=>pops.push(q);X.c.on('page',op);
+  await step(X,`${a} · ${txt} (${r})`,async()=>{await area(X,a);const l=X.p.locator(`#professionalWorkspace [data-route="${r}"]`).filter({visible:true}).first();if(!await l.count())return 'no aplica: la ruta depende del estado y ya no se muestra tras las anteriores';
+   const foto=()=>X.p.evaluate(r=>{const b=[...document.querySelectorAll(`#professionalWorkspace [data-route="${r}"]`)].find(e=>e.checkVisibility());const card=b?.closest('article,section,li,.card,[class*=card]');return {area:document.querySelector('[id^="workArea-"][aria-current="page"],[id^="workArea-"][aria-selected="true"],[id^="workArea-"].active')?.id||'',card:(card||b)?.innerText.replace(/\s+/g,' ').trim()||'',titulo:document.querySelector('#professionalWorkspace h1')?.innerText||''};},r);
+   const antes=await foto(),panA=await pantallas(X);await tap(X,l);await wait(X,2500);let despues=await foto();const panD=await pantallas(X);const pan=panD&&panD!==panA?'abre la vista '+panD:'';
+   if(LENTAS.includes(r))for(let k=0;k<12&&despues.card===antes.card&&!(await abierto(X));k++){await wait(X,5000);despues=await foto();}
+   // Pasa solo si abre un diálogo, descarga, abre una ventana o cambia de verdad de vista (el área de trabajo deja de verse). Un aviso que pide hacer algo antes cuenta como falla.
+   const o=await abierto(X);const st=await X.p.evaluate(()=>{const ws=document.querySelector('#professionalWorkspace');const t=document.getElementById('toast');return {vista:!ws?.checkVisibility(),tres:document.querySelector('[data-view="3d"]')?.getAttribute('aria-pressed')==='true',aviso:t?.classList.contains('show')?t.textContent.trim():''};});
+   const ed=st.vista?'lleva al editor ('+(st.tres?'3D':'2D')+')':(despues.titulo!==antes.titulo||despues.area!==antes.area)?'lleva a «'+despues.titulo+'»':despues.card!==antes.card?'cambia el estado de la tarjeta':'';
+   need(!/necesita|no se pudo|no hay|abre .* y vuelve|primero|antes de/i.test(st.aviso),'aviso: «'+st.aviso+'»');
+   need(o||dl.length||pops.length||ed||pan,'no abre nada visible'+(st.aviso?' · aviso: «'+st.aviso+'»':''));return [o&&'abre '+o,pan,ed,dl.length&&'descarga '+dl.join(','),pops.length&&pops.length+' ventana(s)',st.aviso&&'aviso: «'+st.aviso+'»'].filter(Boolean).join(' · ');});
+  X.p.off('download',on);X.c.off('page',op);for(const q of pops)await q.close().catch(()=>{});await cerrar(X);}
+ return rs;}
 
 const S={
  // 1 · Entrar: por el botón (selector de archivo) y, en ordenador, arrastrando el archivo a la ventana.
@@ -145,10 +186,13 @@ const S={
  // 5 · Paseo: entrar por la puerta, recorrer estancias de las dos plantas y salir. La cámara se lleva con View3D.walkToRoom.
  async 5(X){
   await step(X,'Cargar la casa y entrar en 3D',async()=>{await cargar(X);await tap(X,'[data-view="3d"]');await X.p.waitForFunction(()=>window.View3D&&document.querySelector('#view3d canvas'),null,{timeout:60000});await wait(X,5000);});
+  if(process.env.SINBLOQUEO)await step(X,'Variante sin bloqueo del puntero (camino del joystick de la app)',async()=>{await X.p.evaluate(()=>{Element.prototype.requestPointerLock=undefined;});return 'diagnóstico: el bloqueo del puntero en Chromium sin ventana dispara la memoria; ver HALLAZGOS';});
   await step(X,'Paseo: entrar por la puerta',async()=>{await tap(X,'#nav3dMode-walk');const ws=X.p.locator('#walkStart');if(await ws.isVisible().catch(()=>false))await tap(X,ws);await X.p.waitForFunction(()=>View3D.walking?.(),null,{timeout:30000});await wait(X,2500);const x=await pix(X);need(!x.negro,'negro');return JSON.stringify(await X.p.evaluate(()=>View3D.walkPose()));});
-  for(const [lv,salas] of [['Planta baja',['Cocina','Salón','Baño','Dormitorio']],['Planta alta',['Dormitorio','Baño','Dormitorio sur']]]){
-   if(lv==='Planta alta')await step(X,'Subir a la planta alta',async()=>{await X.p.evaluate(()=>{});await tap(X,'#nav3dLevel-lvl_almendro-alta');await wait(X,3000);});
-   for(const s of salas)await step(X,`${lv}: ir a «${s}»`,async()=>{const id=await X.p.evaluate(s=>FloorPlanApp.project.rooms.find(r=>r.name.includes(s))?.id,s);need(id,'no hay estancia '+s+' en '+(await X.p.evaluate(()=>FloorPlanApp.project.name)));
+  for(const [lv,salas] of [['Planta baja',['Cocina y comedor','Salón','Baño de invitados','Dormitorio de invitados']],['Planta alta',['Dormitorio principal','Baño principal','Dormitorio sur']]]){
+   // Durante el paseo el panel de navegación se pliega: se sube con la pestaña visible «Planta alta» de la barra superior y se comprueba que la planta activa cambia de verdad.
+   if(lv==='Planta alta')await step(X,'Subir a la planta alta con la pestaña de la barra',async()=>{await tap(X,X.p.locator('button[data-level="lvl_almendro-alta"]').filter({visible:true}).first());await X.p.waitForFunction(()=>FloorPlanApp.project.id==='prj_almendro-alta',null,{timeout:30000});await wait(X,3000);
+    return 'planta activa '+await X.p.evaluate(()=>FloorPlanApp.project.id)+' · paseo '+(await X.p.evaluate(()=>View3D.walking?.())?'sigue activo':'se cerró');});
+   for(const s of salas)await step(X,`${lv}: ir a «${s}»`,async()=>{const id=await X.p.evaluate(s=>FloorPlanApp.project.rooms.find(r=>r.name===s)?.id,s);need(id,'no hay estancia '+s+' en '+(await X.p.evaluate(()=>FloorPlanApp.project.name)));
     const a=await X.p.evaluate(()=>View3D.walkPose());await X.p.evaluate(id=>View3D.walkToRoom(id),id);await wait(X,3000);const z=await X.p.evaluate(()=>View3D.walkPose());need(Math.hypot(z.x-a.x,z.y-a.y)>200||s===salas[0],'no se mueve');const x=await pix(X);need(!x.negro,'negro');return Math.round(z.x)+','+Math.round(z.y);});}
   await step(X,'Salir del paseo',async()=>{await tap(X,'#walkExit');await X.p.waitForFunction(()=>!View3D.walking?.(),null,{timeout:15000});});
  },
@@ -166,6 +210,66 @@ const S={
    marcas=await X.p.evaluate(()=>FloorPlanApp.project.openings.filter(o=>o.mark).length);need(marcas>0,'ninguna marca guardada en el proyecto');const csvb=d.locator('#carpentryCsv');let csv='';if(await csvb.count())csv=(await down(X,()=>tap(X,csvb))).dato;await cerrar(X);return id+' · '+marcas+' marcas · '+csv+' · '+t.split('\n').find(l=>/fijad|guardad/i.test(l))||'';});
   await step(X,'Lámina: las marcas se ven',async()=>{await menuArchivo(X,'openSheet');await wait(X,2500);const f=await down(X,()=>tap(X,X.p.locator('#sheetDialog button',{hasText:'Descargar SVG'})));const svg=fs.readFileSync(f.f,'utf8');const g=(svg.match(/<g[^>]*data-carpentry-marks[^>]*>([\s\S]*?)<\/g>/)||['',''])[1];const r={nota:(svg.match(/Carpintería: \d+ marcas[^<]*/)||[''])[0],etiquetas:(g.match(/<text/g)||[]).length,svg:f.dato};need(r.etiquetas>0,'la lámina no dibuja marcas');need(r.etiquetas===marcas,`la lámina dibuja ${r.etiquetas} marcas y el proyecto tiene ${marcas}`);await cerrar(X);return r.nota+' · '+r.etiquetas+' etiquetas en el dibujo';});
  },
+
+ // 7 · Analizar: cada herramienta del área, con comprobaciones de superficies y de «Comprobar el plano».
+ async 7(X){
+  await step(X,'Cargar la casa',()=>cargar(X));
+  await step(X,'Superficies: la útil coincide con casa-almendro.json',async()=>{await ruta(X,'analyze','areas');const t=await X.p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.innerText).join('\n'));const m=t.match(/120[.,]51/);need(m,'no muestra 120,51 m² en la planta baja');return (t.match(/[Úú]til[^\n]{0,60}/)||[''])[0];});
+  await recorrerRutas(X,'analyze');
+ },
+ // 8 · Presupuestar: precios de la plataforma y, donde falten, los ficticios; IVA 10 %; exportar e importar; plan de obra.
+ async 8(X){
+  await step(X,'Cargar la casa',()=>cargar(X));
+  for(const lv of ['Planta baja','Planta alta']){let tot;
+   await step(X,`${lv}: abrir el presupuesto`,async()=>{await area(X,'design');await nivel(X,lv);await wait(X,800);await ruta(X,'budget','budget-edit');const B=await X.p.evaluate(()=>FloorPlanBudgetUI.budget);return `${B.items.length} partidas · ${B.items.filter(i=>i.unitPrice==null).length} sin precio · ámbito ${B.subject?.type}:${B.subject?.id}`;});
+   await step(X,`${lv}: poner precio ficticio donde la plataforma no tiene`,async()=>{const sin=await X.p.evaluate(()=>FloorPlanBudgetUI.budget.items.filter(i=>i.unitPrice==null).map(i=>[i.id,i.description]));const sinMapa=[];
+    for(const [id,d] of sin){const v=precioFicticio(d);if(v==null){sinMapa.push(d);continue;}const f=X.p.locator(`#budgetDialog tr[data-item="${id}"] [data-field="price"]`);if(!await f.count()){sinMapa.push(d+' (sin campo)');continue;}await f.scrollIntoViewIfNeeded();await f.fill(String(v));await f.blur();await wait(X,120);}
+    const quedan=await X.p.evaluate(()=>FloorPlanBudgetUI.budget.items.filter(i=>i.unitPrice==null).map(i=>i.description));need(!quedan.length,'quedan sin precio: '+quedan.slice(0,6).join('; '));return sin.length+' precios ficticios'+(sinMapa.length?' · sin equivalente: '+sinMapa.join('; '):'');});
+   await step(X,`${lv}: IVA 10 % y total recalculado al céntimo`,async()=>{await X.p.selectOption('#budgetVat',{label:/10/}).catch(async()=>{const o=await X.p.evaluate(()=>[...document.getElementById('budgetVat').options].find(o=>/10/.test(o.text))?.value);await X.p.selectOption('#budgetVat',o);});await wait(X,800);
+    const B=await X.p.evaluate(()=>FloorPlanBudgetUI.budget);need(B.taxRatePercent===10,'IVA '+B.taxRatePercent);
+    const base=B.items.reduce((a,i)=>a+(i.quantity?.value||0)*(1+(i.wastePercent||0)/100)*(i.unitPrice||0),0); // recálculo propio: cantidad × (1 + merma) × precio
+    const r2=x=>Math.round(x*100)/100;const lin=B.items.map(i=>({q:(i.quantity?.value||0)*(1+(i.wastePercent||0)/100),p:i.unitPrice||0,q2:r2((i.quantity?.value||0)*(1+(i.wastePercent||0)/100))}));
+    const formas={exacto:base,'redondeo por partida':lin.reduce((a,l)=>a+r2(l.q*l.p),0),'cantidad a 2 decimales':lin.reduce((a,l)=>a+r2(l.q2*l.p),0)};
+    // Regla de la plataforma (js/budget-core.js calculateItem): por partida neto, IVA y bruto redondeados al céntimo; el total suma las partidas.
+    const brutoPartidas=r2(lin.reduce((a,l)=>{const n=r2(l.q*l.p),iva=r2(n*B.taxRatePercent/100);return a+r2(n+iva);},0));
+    const txt=await X.p.locator('#budgetDialog').innerText();const nums=[...new Set(txt.split('\n').filter(l=>/Total/i.test(l)).concat(txt.split('\n').filter((l,i,a)=>/Total/i.test(a[i-1]||''))).flatMap(l=>[...l.matchAll(/([\d.]+,\d{2})[\s\u00a0\u202f]*€/g)].map(m=>eur(m[1]))))];
+    const cuadra=Object.entries(formas).filter(([,b])=>nums.some(n=>Math.abs(n-r2(r2(b)*1.1))<0.005||Math.abs(n-r2(b*1.1))<0.005)).map(([k])=>k);
+    if(nums.some(n=>Math.abs(n-brutoPartidas)<0.005))cuadra.unshift('regla de la plataforma (IVA por partida)');
+    const desc=Object.entries(formas).map(([k,b])=>`${k}: ${r2(b).toFixed(2)} € + IVA = ${r2(b*1.1).toFixed(2)} €`).join(' · ')+` · regla de la plataforma (IVA por partida) ${brutoPartidas.toFixed(2)} € · pantalla ${nums.map(n=>n.toFixed(2)).join(' / ')}`;X.totalUI=nums[0];
+    need(cuadra.length,'no cuadra con ningún recálculo: '+desc+` · regla de la plataforma ${brutoPartidas.toFixed(2)} €`);if(!cuadra.some(k=>/plataforma|exacto/.test(k)))X.rows.push({n:X.n,que:`${lv}: diferencia con el cálculo exacto`,estado:'falla',dato:desc+' · cuadra con: '+cuadra.join(', ')});return desc+' · cuadra con: '+cuadra.join(', ');});
+
+   for(const [id,ext] of [['budgetCsv','csv'],['budgetJson','json'],['budgetBc3Export','bc3']])await step(X,`${lv}: descargar ${ext.toUpperCase()}`,async()=>{const f=await down(X,()=>tap(X,'#'+id));const s=fs.readFileSync(f.f,ext==='bc3'?'latin1':'utf8');need(!CJK.test(s),'chino en el archivo');if(ext==='json')X.budgetJson=f.f;if(ext==='csv'&&X.totalUI){const filas=s.replace(/^\ufeff/,'').trim().split(/\r?\n/).map(l=>l.split(';'));const k=filas[0].indexOf('subtotal_gross_eur');need(k>=0,'el CSV no tiene la columna subtotal_gross_eur');
+     const suma=Math.round(filas.slice(1).reduce((a,r)=>a+Number((r[k]||'0').replace(',','.')),0)*100)/100;need(Math.abs(suma-X.totalUI)<0.005,`la suma de subtotal_gross_eur del CSV es ${suma} y la pantalla dice ${X.totalUI}`);
+     const ruido=filas.slice(1).filter(r=>r.some(c=>/^\d+,\d{9,}$/.test(c))).length;return f.dato+` · suma de partidas con IVA ${suma.toFixed(2)} € = pantalla`+(ruido?` · observación: ${ruido} filas con cantidades de 9+ decimales`:'');}return f.dato;});
+   await step(X,`${lv}: importar el JSON descargado y comparar`,async()=>{const a=await X.p.evaluate(()=>JSON.stringify(FloorPlanBudgetUI.budget.items.map(i=>[i.id,i.unitPrice])));const [fc]=await Promise.all([X.p.waitForEvent('filechooser'),tap(X,'#budgetImport')]);await fc.setFiles(X.budgetJson);await wait(X,1500);
+    const z=await X.p.evaluate(()=>JSON.stringify(FloorPlanBudgetUI.budget.items.map(i=>[i.id,i.unitPrice])));need(a===z,'el presupuesto importado no coincide');});
+   await cerrar(X);}
+  // Plan de obra: crear, añadir una tarea con fechas puestas por el usuario (RUBIK no inventa fechas), guardar y exportar en JSON y Microsoft Project.
+  await step(X,'Plan de obra: crear, añadir una tarea, guardar y exportar',async()=>{await ruta(X,'budget','construction-plan');await X.p.locator('#planDialog').waitFor();if(await X.p.locator('#planCreate').isVisible().catch(()=>false))await tap(X,'#planCreate');await wait(X,1500);
+   await tap(X,'#planAddTask');await wait(X,1000);await X.p.fill('#taskTitle','Solado de la planta baja');await X.p.fill('#taskStart','2027-02-01');await X.p.fill('#taskEnd','2027-02-12');const m=X.p.locator('#taskMilestone');if(await m.isChecked())await m.uncheck();
+   const g=X.p.locator('#planDialog button').filter({hasText:/^(Guardar tarea|Añadir|Aceptar|Guardar)$/}).filter({visible:true}).first();need(await g.count(),'no hay botón para guardar la tarea');await tap(X,g);await wait(X,1200);
+   const n=await X.p.locator('#planTab-tasks').innerText();need(/\(1\)/.test(n),'la tarea no se añadió: '+n);await tap(X,'#planSave');await wait(X,1200);
+   const j=await down(X,()=>tap(X,'#planExport'));const sj=fs.readFileSync(j.f,'utf8');need(sj.includes('Solado de la planta baja')&&sj.includes('2027-02-01'),'el JSON no trae la tarea y su fecha');
+   const x=await down(X,()=>tap(X,'#planExportMspdi'));const sx=fs.readFileSync(x.f,'utf8');need(/<Project[\s>]/.test(sx)&&sx.includes('Solado de la planta baja'),'el XML de Project no trae la tarea');need(!CJK.test(sj+sx),'chino en el plan');
+   return n.trim()+' · '+j.dato+' · '+x.dato;});
+  await recorrerRutas(X,'budget',['budget-edit','construction-plan']);
+ },
+ // 9 · Entregar: marca ficticia, cada ruta del área y los archivos principales abiertos y comprobados.
+ async 9(X){
+  await step(X,'Cargar la casa',()=>cargar(X));
+  await step(X,'Configurar la marca Taller Almendro',()=>marca(X));
+  await step(X,'Preparar el presupuesto de la planta baja (como en el paso 8)',()=>presupuestar(X));
+  await step(X,'Dossier económico: imprimir, CSV y BC3 con nombre y marca',async()=>{await ruta(X,'deliver','economic-dossier');const d=X.p.locator('#economicDossierDialog');await d.waitFor();const [w]=await Promise.all([X.p.waitForEvent('popup'),tap(X,'#econPrint')]);await w.waitForLoadState();await wait(X,1500);const t=await w.evaluate(()=>document.body.innerText);await w.close();
+   need(/Casa Almendro/.test(t),'sin el nombre de la casa');need(/Taller Almendro/.test(t),'sin la marca Taller Almendro');need(!CJK.test(t),'chino');const c=await down(X,()=>tap(X,'#econCsv')),b=await down(X,()=>tap(X,'#econBc3'));return c.dato+' · '+b.dato;});
+  await step(X,'Archivo HTML para el cliente: descargar y abrir sin conexión',async()=>{const f=await down(X,()=>ruta(X,'deliver','client-file'));const q=await X.c.newPage();await q.goto('file://'+f.f);await q.waitForTimeout(5000);const t=await q.evaluate(()=>document.body.innerText);await q.close();
+   need(/Casa Almendro/.test(t),'sin el nombre de la casa');need(/Taller Almendro/.test(t),'sin la marca');need(!CJK.test(t),'chino');return f.dato;});
+  await step(X,'DXF de la planta: exportar y comprobar nombre y contenido',async()=>{const f=await down(X,()=>ruta(X,'deliver','export-dxf'));need(/\.dxf$/i.test(f.f),'el archivo no termina en .dxf: '+path.basename(f.f));const s=fs.readFileSync(f.f,'utf8');need(/LWPOLYLINE|\nLINE/.test(s),'DXF sin geometría');need(!CJK.test(s),'chino en el DXF');
+   const capas=[...new Set([...s.matchAll(/\n\s*8\r?\n([^\r\n]+)/g)].map(m=>m[1].trim()).filter(c=>!/^\d+$/.test(c)))];return f.dato+' · capas: '+capas.slice(0,12).join(', ');});
+  await recorrerRutas(X,'deliver',['studio','economic-dossier','client-file','export-dxf','client-link','villa-linde']);
+  await step(X,'Enlace para el cliente: hasta el código de publicación (pendiente de permiso)',async()=>{await ruta(X,'deliver','client-link');const t=await X.p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.innerText).join(' '));need(/c[oó]digo/i.test(t),'no pide el código de publicación');return 'se detiene en el código; no se publica';});
+  // Va al final porque abre el chalet de ejemplo y sustituye la casa activa.
+  await step(X,'Abrir copia del chalet de ejemplo (villa-linde), al final',async()=>{await ruta(X,'deliver','villa-linde');const n=await X.p.evaluate(()=>FloorPlanApp.project.name);need(/Villa Linde/.test(n),'no carga el ejemplo: '+n);return 'carga «'+n+'» y sustituye la casa activa (por diseño: es una copia de ejemplo)';});
+ },
  // 10 · Guardar, recargar, cerrar y volver a abrir; JSON de ida y vuelta.
  async 10(X){
   await step(X,'Cargar la casa',()=>cargar(X));let m0;
@@ -173,6 +277,8 @@ const S={
   await step(X,'Recargar la página: queda igual',async()=>{await X.p.reload({waitUntil:'domcontentloaded'});await X.p.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await wait(X,2500);const v=await X.p.evaluate(()=>FloorPlanApp.project.name);need(/Almendro/.test(v),'abre otro proyecto: '+v);const d=igual(await recuento(X),{...m0,util:m0.util.map(u=>String(u).replace(',','.'))});need(!d.length,d.join('; '));});
   await step(X,'Cerrar la pestaña y volver a abrir',async()=>{const q=await X.c.newPage();watch(X,q);await X.p.close();X.p=q;await abrir(X);if(await q.locator('#welcomeReturn').isVisible().catch(()=>false))await tap(X,'#welcomeReturn');await wait(X,1500);const v=await X.p.evaluate(()=>FloorPlanApp.project.name);need(/Almendro/.test(v),'abre otro proyecto: '+v);const d=igual(await recuento(X),{...m0,util:m0.util.map(u=>String(u).replace(',','.'))});need(!d.length,d.join('; '));});
   await step(X,'JSON: exportar y volver a importar',async()=>{const f=await down(X,async()=>{await tap(X,'#perlaProjectMenu > summary');await wait(X,300);await tap(X,X.p.locator('#perlaProjectMenu button',{hasText:'Descargar proyecto JSON'}));});const j=JSON.parse(fs.readFileSync(f.f,'utf8'));need((j.levels||[]).length===2,'el JSON no lleva las 2 plantas: '+(j.levels||[]).length);
+   await X.p.setInputFiles('#uploadIn',f.f);await cargada(X);const d=igual(await recuento(X),ref);need(!d.length,d.join('; '));return f.dato;});
+  await step(X,'ZIP del edificio: exportar desde «Plantas…» y volver a subir',async()=>{await area(X,'design');await tap(X,'#paletteLevels');await X.p.locator('#levelsDialog').waitFor();const f=await down(X,()=>tap(X,'#buildingExportZip'));await cerrar(X);
    await X.p.setInputFiles('#uploadIn',f.f);await cargada(X);const d=igual(await recuento(X),ref);need(!d.length,d.join('; '));return f.dato;});
  },
  // 11 · Idioma: ES y EN sin chino visible en las cuatro áreas.
