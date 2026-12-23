@@ -1,6 +1,6 @@
 # Piedras de Pascal · integración en rama aparte
 
-Rama `claude/integracion-piedras`, nacida de la candidata (`668eab2d`). **La candidata y la rama protegida no se han tocado.** Sin PR, fusión ni despliegue.
+Rama `claude/integracion-piedras`, nacida de la candidata (`668eab2d`). **La candidata y la rama protegida no se han tocado.** Sin PR ni fusión.
 
 Método: SCULPT (tomar el principio y rehacerlo sobre los módulos de RUBIK, sin copiar código del donante) y REA (medir en el proyecto real, decidir con el resultado, repetir). Fuente: laboratorios `labs/sculpt/psc-XX`, leídos en `79c4d5da`; no se han modificado.
 
@@ -44,6 +44,11 @@ En local, sin GitHub Actions. Aplicación en `9209d5ec`; después solo ha cambia
 | `bpdp-candidate`, `c2-render-*`, `ferrow-render-capitulos`, `gesture-lab`, `language-build-furnish-properties`, `presentation` | Tardan de 10 a 17 minutos y el tope era de 9 | En verde con más tiempo |
 | `bpdp-routes` | Necesita un servidor en el puerto 43987 | En verde con el servidor |
 | 22 fuera de `tests/` y 10 de Python | No entraban en la primera pasada; 4 del MCP y 7 de Python necesitaban instalar dependencias | En verde |
+
+## Preview
+Juanma aprobó el 23/12/2026 una Preview de esta rama en el commit `a02e5b76`. El enlace se entrega aparte.
+
+Al publicar la rama, Vercel ya había creado tres Previews por su cuenta (`9209d5ec`, `2578012b` y `a02e5b76`), antes de esa aprobación: la rama no estaba excluida en `vercel.json`. Ahora lo está, como la candidata. Producción no se ha tocado.
 
 ## Límites
 - PSC-36: las medidas son las del hueco del proyecto, no las de fabricación. No hay material, herrajes ni vidrio porque el proyecto no los guarda. Las marcas fijadas no viajan en la entrega al cliente, que descarta las extensiones.

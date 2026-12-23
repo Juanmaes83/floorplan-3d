@@ -3,7 +3,8 @@
   "git": {
     "deploymentEnabled": {
       "docs/auditoria-consolidacion-2026-11-16": false,
-      "claude/cierre-14-96936d4": false
+      "claude/cierre-14-96936d4": false,
+      "claude/integracion-piedras": false
     }
   }
 }
