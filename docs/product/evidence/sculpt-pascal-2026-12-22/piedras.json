@@ -2763,7 +2763,7 @@
    "rubik": {
     "estado": "MISSING",
     "rutas": "js/project-core.js (estancias como polígonos)",
-    "nota": "No hay herramienta de dividir ni separador virtual (cocina abierta al salón).",
+    "nota": "No hay herramienta de dividir ni separador virtual (cocina abierta al salón). Laboratorio PSC-58: el rodapié del producto ya descuenta el lado común sin muro; hallazgo, «Desplazar muro» (M08) no conoce el separador guardado en la extensión y lo deja fuera de sitio (el laboratorio lo detecta y lo recoloca), y PSC-41 no escribe extensiones.",
     "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
    },
    "tecnica": "PRINCIPLE ONLY",
@@ -2777,8 +2777,8 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "Decisión: ¿separador virtual como dato del proyecto (contrato) o solo como herramienta que crea dos polígonos?"
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-58, 23/12/2026): una línea de borde a borde parte una estancia sin muro (separador, en cualquier dirección) o con tabique (horizontal o vertical, acometiendo al eje); unir devuelve el plano exacto, convertir en tabique conserva las zonas y el muro absorbe el separador. El separador se guarda en extensions[x-rubik-separadores], válido sin cambiar el contrato y dentro del documento de edificio; revalida con validate estricto, guardSave, W2/W3 y FloorPlanLayoutReview; aplica las colecciones por la escritura protegida de PSC-41. Núcleo (12 pruebas, 26 de 26 mutaciones) y navegador.",
+    "siguiente": "Decisiones D-PSC58-1..5 (separador en extensión, en contrato o sin guardar; muebles a caballo; PSC-41 y extensiones; zona sin puerta; cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [],
    "riesgos": "Cambio de contrato si el separador se persiste.",

@@ -1,0 +1,189 @@
+[
+  {
+    "id": "comedor",
+    "titulo": "Separar el comedor del salón, sin muro",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 4750,
+      "y": 5050
+    },
+    "to": {
+      "x": 4750,
+      "y": 8850
+    },
+    "mode": "separator",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "ok"
+  },
+  {
+    "id": "sofa-a-caballo",
+    "titulo": "Separador que pasa por el sofá",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 4500,
+      "y": 5050
+    },
+    "to": {
+      "x": 4500,
+      "y": 8850
+    },
+    "mode": "separator",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "ok"
+  },
+  {
+    "id": "diagonal",
+    "titulo": "Separador en diagonal",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 150,
+      "y": 5050
+    },
+    "to": {
+      "x": 7450,
+      "y": 8850
+    },
+    "mode": "separator",
+    "name": "Rincón de lectura",
+    "family": "living",
+    "expect": "ok"
+  },
+  {
+    "id": "tabique-comedor",
+    "titulo": "Tabique entre salón y comedor",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 4750,
+      "y": 5050
+    },
+    "to": {
+      "x": 4750,
+      "y": 8850
+    },
+    "mode": "wall",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "ok"
+  },
+  {
+    "id": "vestidor",
+    "titulo": "Vestidor en el Dormitorio 2",
+    "roomId": "rom_dorm2",
+    "from": {
+      "x": 10000,
+      "y": 150
+    },
+    "to": {
+      "x": 10000,
+      "y": 3750
+    },
+    "mode": "wall",
+    "name": "Vestidor",
+    "family": "storage",
+    "expect": "ok"
+  },
+  {
+    "id": "tabique-ventana",
+    "titulo": "Tabique que acaba en la ventana",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 4500,
+      "y": 5050
+    },
+    "to": {
+      "x": 4500,
+      "y": 8850
+    },
+    "mode": "wall",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "wall_meets_opening"
+  },
+  {
+    "id": "tabique-sofa",
+    "titulo": "Tabique que atraviesa el sofá",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 4650,
+      "y": 5050
+    },
+    "to": {
+      "x": 4650,
+      "y": 8850
+    },
+    "mode": "wall",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "furniture_in_the_way"
+  },
+  {
+    "id": "tabique-puerta",
+    "titulo": "Tabique en el pasillo, en una puerta",
+    "roomId": "rom_pasillo",
+    "from": {
+      "x": 9500,
+      "y": 3850
+    },
+    "to": {
+      "x": 9500,
+      "y": 4950
+    },
+    "mode": "wall",
+    "name": "Recibidor",
+    "family": "hallway",
+    "expect": "wall_meets_opening"
+  },
+  {
+    "id": "tabique-oblicuo",
+    "titulo": "Tabique en diagonal",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 150,
+      "y": 5050
+    },
+    "to": {
+      "x": 7450,
+      "y": 8850
+    },
+    "mode": "wall",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "oblique_cut"
+  },
+  {
+    "id": "zona-pequena",
+    "titulo": "Zona de 45 cm",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 600,
+      "y": 5050
+    },
+    "to": {
+      "x": 600,
+      "y": 8850
+    },
+    "mode": "separator",
+    "name": "Rincón",
+    "family": "living",
+    "expect": "part_too_small"
+  },
+  {
+    "id": "fuera",
+    "titulo": "Línea que se sale de la estancia",
+    "roomId": "rom_salon",
+    "from": {
+      "x": 4750,
+      "y": 5050
+    },
+    "to": {
+      "x": 4750,
+      "y": 9500
+    },
+    "mode": "separator",
+    "name": "Comedor",
+    "family": "dining",
+    "expect": "not_on_boundary"
+  }
+]
