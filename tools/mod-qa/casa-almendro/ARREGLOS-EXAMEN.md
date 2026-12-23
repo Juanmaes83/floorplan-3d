@@ -81,4 +81,6 @@ No se ha ejecutado la batería completa del repositorio ni la CI (GitHub Actions
 ## Lo que no se arregla aquí
 
 - **H-01 (P2 provisional), memoria en el paseo con bloqueo del puntero:** solo se ha visto en Chromium sin ventana con GL por software. No se toca sin confirmarlo antes en un Chrome real con GPU.
+- **H-10 (P3), el IFC reimportado pierde el nombre de las plantas:** el nombre de planta se muestra sin pasar por el embudo de nombres (`js/building-ui.js`). Tomarlo del IFC sin más pondría en pantalla los nombres en chino de un IFC de otra herramienta. Hay que decidir antes cómo se muestran.
+- **H-12 (P3), la licencia del ZIP de Blender lleva una sección en chino:** es un texto legal; quitar esa sección o elegirla por idioma lo decide el propietario.
 - **Observación del IVA por partida:** es una decisión de producto. Se deja como está.
