@@ -297,6 +297,12 @@
             : t('sin cambios', 'no changes', '无变化')) + '.', 'brand-lead').id = 'planCheckSince';
         }
         last.set(app.project.id, { now, blind });
+        // PSC-03 · Un muro nuevo o retirado deja estancias por actualizar: se dice aquí y se resuelve en su propuesta.
+        const Walls = window.RubikRoomsFromWallsUI, pending = Walls ? Walls.pending() : [];
+        if (pending.length) {
+          const p = append('p', firstSec, t('Las estancias no siguen a los muros', 'Rooms do not follow the walls', '房间与墙体不一致') + ': ' + pending.slice(0, 3).map(Walls.title).join('; ') + (pending.length > 3 ? '…' : '') + ' '); p.id = 'planCheckRooms';
+          const go = append('button', p, t('Revisar estancias', 'Review rooms', '检查房间'), 'btn'); go.type = 'button'; go.onclick = () => { dialog.close(); Walls.open(); };
+        }
         if ((result.rulesSkipped || []).some(x => x.family === 'circulation' && x.reason === 'budget'))
           append('p', cSec, t('El plano es demasiado grande para medir anchos de paso, rodeos y suelo libre (más de 400 000 celdas de 50 mm por planta).',
             'The plan is too large to measure passage widths, detours and clear floor (over 400,000 cells of 50 mm per level).', '平面图过大，无法测量通道宽度、绕行和空地（每层超过 400,000 个 50 mm 网格）。'), 'brand-lead');
