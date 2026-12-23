@@ -79,5 +79,6 @@ Sigue abierto: los hallazgos de «Verificar» y la lista de materiales están so
   - `browser.test.cjs`, «touch 2D/3D 844x390»: **sigue en rojo a solas**. La prueba espera 300 ms tras girar la pantalla. Medido con dibujo por software, el ajuste tarda de 112 a 534 ms en `16ebedba` y de 98 a 530 ms en `b9423a52`: no ha empeorado y la vista siempre acaba bien. La prueba no se ha tocado. Falta verlo en un equipo con tarjeta gráfica.
 - `b9423a52`: los 195 archivos restantes, todos en verde. En total, 540 de 541 archivos (repartidos entre los dos commits) y uno intermitente, el del giro.
 - `b00c90d0`: la prueba del giro, sola y con la máquina libre, pasa 4 de 4 veces. Depende de la carga; queda verla en un teléfono real.
+- `a361235b`: regresión completa en marcha. Único rojo hasta ahora, la prueba de H-14: usaba `jszip`, que no está en una copia limpia. Ahora usa el empaquetador ZIP del producto, con las mismas comprobaciones; no era un fallo de la app.
 - La regresión entera se repetirá sobre el código final, después del examen.
 

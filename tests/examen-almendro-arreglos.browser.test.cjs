@@ -139,9 +139,10 @@ test('H-13 · con dos pestañas, la que queda atrás avisa en la cabecera de que
 });
 
 test('H-14 · sin activar los muros curvos, subir un proyecto que los tiene (JSON o ZIP) dice la verdad: no se puede abrir',{timeout:300000},async t=>{
- const JSZip=require('jszip'),CURVA=path.join(root,'tools/mod-qa/casa-almendro/casa-almendro-curva.json');
+ const CURVA=path.join(root,'tools/mod-qa/casa-almendro/casa-almendro-curva.json');
  const casa=JSON.parse(fs.readFileSync(CURVA,'utf8'));   // el paquete de edificio de RUBIK: building.json + manifest.json
- const zip=await new JSZip().file('building.json',JSON.stringify(casa)).file('manifest.json',JSON.stringify({format:'rubik-sota.floorplan-building-package',version:1,buildingId:casa.id,images:[]})).generateAsync({type:'nodebuffer'});
+ const enc=o=>new TextEncoder().encode(JSON.stringify(o)),PK=require('../js/project-package.js'),BP=require('../js/building-core.js');
+ const zip=Buffer.from(await PK.zip(new Map([['building.json',enc(casa)],['manifest.json',enc({format:'rubik-sota.floorplan-building-package',version:1,buildingId:casa.id,images:[]})]]),{check:BP.packagePath}).arrayBuffer());
  const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
