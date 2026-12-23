@@ -542,6 +542,7 @@ body.perla .perla-r2>#perlaReturn[hidden]{display:none!important}
 /* UX-312 PERLA · U9 aviso «Guardado»: estado discreto con color + texto (no solo color). */
 .perla-saved{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:#e9f5ee;color:#1d6b3f;border:1px solid #b9dcc6}
 .perla-saved[data-state="error"]{background:#fdecec;color:#a12a2a;border-color:#f0bcbc}
+.perla-saved[data-state="outdated"]{background:#fff4e0;color:#8a5300;border-color:#f0d29a}
 .perla-saved[hidden]{display:none!important}
 body.perla .perla-left>#perlaSaved{order:99}
 #professionalWorkspace .professional-head .perla-saved{margin:2px 0 4px;width:max-content}

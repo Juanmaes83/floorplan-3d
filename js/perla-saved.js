@@ -10,8 +10,11 @@
  let state=null,at=null;const chips=new Set();
  const set=Storage.prototype.setItem;
  Storage.prototype.setItem=function(k,v){if(!KEYS.has(k))return set.call(this,k,v);
-  try{const r=set.call(this,k,v);state='saved';at=new Date();paint();return r;}catch(e){state='error';paint();throw e;}};
- function text(){if(state==='error')return tx('Cambios sin guardar','Unsaved changes','未保存的更改');
+  // H-13 · precedencia: error (no se ha guardado) > desactualizada (otra pestaña guardó) > guardado. Una pestaña
+  // desactualizada no vuelve a decir «Guardado» hasta recargar; un guardado fallido sí se dice siempre.
+  try{const r=set.call(this,k,v);if(state!=='outdated'){state='saved';at=new Date();}paint();return r;}catch(e){state='error';paint();throw e;}};
+ function text(){if(state==='outdated')return tx('Hay una versión más reciente en otra pestaña','A newer version is open in another tab','\u53e6\u4e00\u4e2a\u6807\u7b7e\u9875\u4e2d\u6709\u66f4\u65b0\u7684\u7248\u672c');
+  if(state==='error')return tx('Cambios sin guardar','Unsaved changes','\u672a\u4fdd\u5b58\u7684\u66f4\u6539');
   if(state==='saved'&&!at)return tx('✓ Guardado','✓ Saved','✓ 已保存');
   if(state==='saved')return tx('✓ Guardado','✓ Saved','✓ 已保存');
   return '';}
@@ -34,5 +37,8 @@
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,0));else setTimeout(start,0);
  window.FloorPlanPerlaSaved={get state(){return state;},get at(){return at;},
   // The save was refused before reaching the browser storage (validation, another tab): it must not keep saying «Guardado».
-  fail(){state='error';paint();}};
+  fail(){state='error';paint();},
+  // H-13 · otra pestaña guardó una revisión más nueva (persistence-store la anuncia por BroadcastChannel): esta copia ya
+  // no es la última. El aviso lo dice hasta recargar; antes seguía diciendo «✓ Guardado».
+  outdated(){if(state!=='error')state='outdated';paint();}};
 })();

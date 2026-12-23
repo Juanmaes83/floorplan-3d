@@ -1,10 +1,11 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05 y H-09 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09 y H-13 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
 // H-04 Los archivos del presupuesto de una planta se llaman …-casa-almendro-planta-baja, sin la planta repetida.
 // H-05 Al ir a una estancia en el paseo, la vista de llegada no queda pegada a una pared o a un mueble alto.
 // H-09 Al volver a importar el DXF de RUBIK, el porche y el patio siguen sin computar: la superficie útil no cambia.
+// H-13 Con dos pestañas, la que se queda atrás deja de decir «✓ Guardado» y avisa de que hay una versión más reciente.
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -104,5 +105,30 @@ test('H-09 · el DXF exportado vuelve a entrar con el porche y el patio fuera de
  const r=await p2.evaluate(()=>({fuera:FloorPlanApp.project.rooms.filter(x=>x.countsTowardArea===false).map(x=>x.name).sort(),util:(document.querySelector('aside.right')?.innerText.match(/Superficie útil\s*([\d.,]+)/)||[])[1]}));
  assert.deepEqual(r.fuera,['Patio del almendro','Porche']);
  assert.equal(r.util,'120.51','la misma superficie útil que la casa original');
+ assert.deepEqual(errors,[]);
+});
+
+test('H-13 · con dos pestañas, la que queda atrás avisa en la cabecera de que hay una versión más reciente',{timeout:300000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const errors=[];
+ const abrir=async(page,cargar)=>{page.on('pageerror',e=>errors.push(e.message));await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+  if(cargar){await page.setInputFiles('#uploadIn',CASA);await page.waitForFunction(()=>window.FloorPlanApp?.levelContext?.levels===2,null,{timeout:30000});}
+  await page.waitForTimeout(1200);await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});};
+ const a=await context.newPage();await abrir(a,true);const b=await context.newPage();await abrir(b,false);
+ const chip=p=>p.evaluate(()=>{const c=document.querySelector('#perlaSaved');return {text:c?.innerText.trim(),state:c?.dataset.state};});
+ assert.equal((await chip(b)).text,'✓ Guardado','la segunda pestaña abre la copia guardada');
+ // Pestaña A: quitar un mueble como una persona (pulsarlo en el plano y «Eliminar»).
+ await a.bringToFront();const id=await a.evaluate(()=>FloorPlanApp.project.objects.find(o=>document.querySelector(`#gFurn [data-fid="${o.id}"]`)).id);
+ await a.locator(`#gFurn [data-fid="${id}"]`).first().click({force:true});await a.locator('[data-a="del"]:visible, #aDel:visible').first().click();
+ await a.waitForFunction(()=>document.querySelector('#perlaSaved')?.innerText.includes('Guardado'));
+ await b.bringToFront();await b.waitForFunction(()=>document.querySelector('#perlaSaved')?.dataset.state==='outdated',null,{timeout:15000});
+ assert.deepEqual(await chip(b),{text:'Hay una versión más reciente en otra pestaña',state:'outdated'});
+ assert.equal((await chip(a)).text,'✓ Guardado','la pestaña que guardó sigue diciendo «Guardado»');
+ await b.evaluate(()=>setLang('en'));await b.waitForTimeout(400);
+ assert.equal((await chip(b)).text,'A newer version is open in another tab');assert.doesNotMatch(await b.evaluate(()=>document.body.innerText),CJK);
+ // Si B intenta guardar, el guardado se niega (como antes) y el aviso dice lo más grave: que hay cambios sin guardar.
+ await b.evaluate(()=>setLang('es'));const id2=await b.evaluate(()=>FloorPlanApp.project.objects.find(o=>document.querySelector(`#gFurn [data-fid="${o.id}"]`)).id);
+ await b.locator(`#gFurn [data-fid="${id2}"]`).first().click({force:true});await b.locator('[data-a="del"]:visible, #aDel:visible').first().click();
+ await b.waitForFunction(()=>document.querySelector('#perlaSaved')?.dataset.state==='error',null,{timeout:15000});
+ assert.match(await b.locator('#toast').textContent(),/otra pestaña de RUBIK ha cambiado este proyecto/);
  assert.deepEqual(errors,[]);
 });

@@ -54,3 +54,15 @@ test('B5 creates three independent project and budget drafts from the same exist
  }
  assert.throws(()=>reload.createSculptAlternatives(reload.project()),/changed/);
 });
+test('H-13 · activeChangedElsewhere: avisa solo si otra pestaña cambió el proyecto abierto aquí (sin escribir ni lanzar)',()=>{
+ const {storage,library,map}=fixture();library.save(Core.initial());const first=library.activeId();library.create('Segundo');const second=library.activeId();library.open(first);
+ assert.equal(library.activeChangedElsewhere(),false,'sin cambios fuera, no avisa');
+ // Otra pestaña (otra carga de la misma colección) cambia SOLO el segundo proyecto: esta puede seguir.
+ const other=Library.load(storage,Core.initial());other.open(second);const p2=other.project();p2.objects.pop();other.save(p2);
+ assert.equal(library.activeChangedElsewhere(),false,'otro proyecto cambiado: no hay que avisar');
+ // La otra pestaña cambia el proyecto abierto aquí: ahora sí.
+ const saved=map.get(Library.KEY);other.open(first);const p1=other.project();p1.objects.pop();other.save(p1);
+ assert.equal(library.activeChangedElsewhere(),true,'mismo proyecto cambiado fuera: avisa');
+ assert.notEqual(map.get(Library.KEY),saved);const after=map.get(Library.KEY);library.activeChangedElsewhere();assert.equal(map.get(Library.KEY),after,'preguntar no escribe');
+ map.set(Library.KEY,'{roto');assert.equal(library.activeChangedElsewhere(),true,'colección ilegible: se avisa, no se lanza');
+});

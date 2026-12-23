@@ -1367,6 +1367,8 @@ const STORE = 'rubik-sota-floorplan-project-v1';
 const persistence = window.FloorPlanPersistenceEditor;
 let storage = persistence.storage;
 const {loadedProject,library,libraryError}=persistence.bootstrap;
+// H-13 · otra pestaña guardó este mismo proyecto: el aviso de la cabecera deja de decir «Guardado» (el guardado ya se negaba).
+addEventListener('storage',e=>{if(library&&(e.key===FloorPlanLibrary.KEY||e.key===null)&&library.activeChangedElsewhere())window.FloorPlanPerlaSaved?.outdated?.();});
 let project = library ? library.project() : loadedProject.project;
 const originalStorage=storage;
 if(library?.unreadable().length)queueMicrotask(()=>toast(L3('Hay proyectos que no se pueden abrir en esta versión. Se conservan: míralos en «Proyectos».','Some projects cannot be opened in this version. They are kept: see «Projects».','有项目无法在此版本中打开，已保留：请查看「项目」。'),8000));
