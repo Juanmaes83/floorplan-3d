@@ -16,12 +16,12 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | N.º | Severidad | Formato · dispositivo | Hallazgo |
 |---|---|---|---|
 | H-01 | P2 (provisional) | JSON · ordenador | El paseo con bloqueo del puntero hace crecer la memoria hasta que la página cae. En este contenedor; sin confirmar en un equipo real |
-| H-02 | P2 | JSON · ordenador | «Ver como cliente» da un motivo falso («abre la vista 3D») en un edificio de 2 plantas |
+| H-02 | P2 | JSON · ordenador, Android e iPhone | «Ver como cliente» da un motivo falso («abre la vista 3D») en un edificio de 2 plantas |
 | H-03 | P3 | JSON · ordenador | El CSV del presupuesto escribe cantidades con ruido de coma flotante (`15,886949999999999`) |
 | H-04 | P3 | JSON · ordenador | El nombre de los archivos del presupuesto repite la planta: `…-planta-baja-planta-baja.csv` |
 | H-05 | P3 | JSON · ordenador | La llegada del paseo a algunas estancias encara una pared a muy corta distancia |
 | H-06 | P3 | JSON · Android | En el móvil, la hoja «Navegación» del 3D tapa la barra de herramientas 3D (Sección, Luz solar, Noche, «Herramientas 3D») |
-| H-07 | P3 | JSON · Android | En Diseñar, el móvil no muestra ninguna confirmación de guardado («✓ Guardado» se oculta a 760 px o menos) |
+| H-07 | P3 | JSON · Android e iPhone | En Diseñar, el móvil no muestra ninguna confirmación de guardado («✓ Guardado» se oculta a 760 px o menos) |
 
 No hay P0 ni P1 confirmados.
 
@@ -97,6 +97,7 @@ No hay P0 ni P1 confirmados.
 - **Real:** la cámara llega mirando una pared o un mueble a muy poca distancia. En Dormitorio sur solo se ven pared y suelo.
 - **Capturas:** `capturas/e1-ordenador/p05-sin-bloqueo/09.jpg` y `11.jpg`.
 - **Archivo de código probable:** `index.html`, `walkToRoom` (~línea 5429).
+- **En el móvil se nota más:** con la pantalla en vertical el campo de visión es estrecho, y 1,8 m libres ante una pared ya la llenan (iPhone, Baño principal: `capturas/e1-iphone/p05/09.jpg`).
 - **Medida (las 16 estancias, distancia libre al frente a 1,6 m):** Vestidor 743 mm (armario), Dormitorio sur 1334 mm (armario), Lavandería 1415 mm. Con el arreglo: 1638, 2322 y 1980 mm.
 
 ---

@@ -1,0 +1,36 @@
+[
+ {
+  "n": 1,
+  "que": "Abrir el editor",
+  "estado": "pasa",
+  "s": 3,
+  "captura": "01.png"
+ },
+ {
+  "n": 1,
+  "que": "Subir por el botón «Subir un plano»",
+  "estado": "pasa",
+  "dato": "Edificio «Casa Almendro» importado con 2 planta(s).",
+  "s": 4,
+  "captura": "02.png"
+ },
+ {
+  "n": 1,
+  "que": "Comparar con casa-almendro.json",
+  "estado": "pasa",
+  "dato": {
+   "estancias": 16,
+   "puertas": 14,
+   "ventanas": 17,
+   "pasos": 3,
+   "muebles": 73,
+   "muros": 58,
+   "util": [
+    "120.51",
+    "84.64"
+   ]
+  },
+  "s": 6,
+  "captura": "03.png"
+ }
+]
