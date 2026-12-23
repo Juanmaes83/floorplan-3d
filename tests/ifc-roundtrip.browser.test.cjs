@@ -36,6 +36,9 @@ test('dos plantas: conserva cotas, muros, huecos y estancias',{timeout:120000},a
  assert.equal(await page.locator('#ifcElevation option').count(),2);
  await page.getByText('Importar todas las cotas',{exact:true}).click();await done();
  await page.waitForFunction(()=>FloorPlanBuildingUI.snapshot()?.levels.length===2);
+ // La identidad del archivo se conserva también en un edificio, sin repetirse entre plantas (PSC-37).
+ const guids=await page.evaluate(()=>[...RubikIfcExport(FloorPlanBuildingUI.snapshot().levels).matchAll(/=IFC(?:WALL|DOOR|SPACE|BUILDINGSTOREY)\('([^']+)'/g)].map(m=>m[1]).sort());
+ assert.deepEqual(guids,[...fs.readFileSync(out,'utf8').matchAll(/=IFC(?:WALL|DOOR|SPACE|BUILDINGSTOREY)\('([^']+)'/g)].map(m=>m[1]).sort());assert.equal(new Set(guids).size,guids.length);
  identical([{...ground,offsetMm:{x:0,y:0}},{...ground,elevationMm:3000,offsetMm:{x:500,y:300}}],await shape(page));assert.deepEqual(errors,[]);
 });
 for(const [file,message] of [['arco',/aproximados como muros rectos\. Conserva el IFC original/],['ele',/1 muro omitido por su forma\. Conserva el IFC original/],['hastial',/aproximados como muros rectos/]])

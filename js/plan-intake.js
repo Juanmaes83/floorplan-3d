@@ -174,19 +174,31 @@
   }
   return rooms;
  }
+ // PSC-37 · A leaf read from IFC (its local X, Y up; it opens towards local +Y) as the swing of a wall running along u (Y down).
+ function swingOn(ux,uy,leaf){const along=leaf.x*ux-leaf.y*uy>0;return {hinge:along===leaf.left?'start':'end',side:along?'left':'right'};}
+ // What the file declares about a wall. Only an explicit statement is taken; anything else stays undeclared.
+ function declaredWall(properties,own){
+  const get=(set,name)=>{const v=properties.find(p=>p.set===set&&p.name===name);return v?.values?v.values.length===1?v.values[0].value:undefined:v?.value;},yes=v=>v===true||v==='T',no=v=>v===false||v==='F',out={};
+  const status={NEW:'new',EXISTING:'existing',DEMOLISH:'demolished'}[String(get('Pset_WallCommon','Status')||'').toUpperCase()];if(status)out.status=status;
+  if(own){const s=get('Rubik_Wall','Structure'),from=get('Rubik_Wall','StructureSource');if(['load-bearing','exterior','partition','low','unknown','other'].includes(s))out.structure=s;if(['professional','imported','pending-review'].includes(from))out.structureSource=from;return out;}
+  const bears=get('Pset_WallCommon','LoadBearing');
+  if(yes(bears))Object.assign(out,{structure:'load-bearing',structureSource:'imported'});
+  else if(no(bears)&&no(get('Pset_WallCommon','IsExternal')))Object.assign(out,{structure:'partition',structureSource:'imported'});
+  return out;
+ }
  function buildProject({name,walls,rooms,map,scale,wallStatus='new'}){
-  const p=T.blank(name),ids=[];let skippedOpenings=0;
+  const p=T.blank(name),ids=[],guids={};let skippedOpenings=0;
   for(const w of walls){const a=C.point(map(w.a)),b=C.point(map(w.b));if(len2(a,b)<10){ids.push(null);continue;}const id=C.id('wal');ids.push(id);p.walls.push({id,start:a,end:b,thicknessMm:Math.max(10,Math.min(1500,Math.round(thick(w)))),heightMm:w.height>=100&&w.height<=100000?Math.round(w.height):p.defaults.wallHeightMm,structure:'unknown',status:wallStatus,source:{method:'imported',review:'unreviewed'}});}
-  walls.forEach((w,i)=>{if(!ids[i]){skippedOpenings+=(w.openings||[]).length;return;}for(const o of w.openings||[]){const c=map({x:(o.p1.x+o.p2.x)/2,y:(o.p1.y+o.p2.y)/2}),width=Math.round(len2(o.p1,o.p2));try{const made=T.opening(p,ids[i],c,o.kind,width),wallHeight=p.walls.find(x=>x.id===ids[i]).heightMm,m=o.meta;made.source={method:'imported',review:'unreviewed'};if(m&&m.heightMm>0){const sill=m.sillHeightMm??made.sillHeightMm;if(sill>=0&&m.heightMm+sill<=wallHeight){made.heightMm=m.heightMm;made.sillHeightMm=sill;}}}catch{skippedOpenings++;}}});
+  walls.forEach((w,i)=>{if(!ids[i]){skippedOpenings+=(w.openings||[]).length;return;}for(const o of w.openings||[]){const c=map({x:(o.p1.x+o.p2.x)/2,y:(o.p1.y+o.p2.y)/2}),width=Math.round(len2(o.p1,o.p2));try{const made=T.opening(p,ids[i],c,o.kind,width),wallHeight=p.walls.find(x=>x.id===ids[i]).heightMm,m=o.meta;made.source={method:'imported',review:'unreviewed'};if(m?.guid)guids[made.id]=m.guid;if(m?.leaf&&made.kind==='door'){const v=p.walls.find(x=>x.id===ids[i]);made.swing=swingOn(v.end.x-v.start.x,v.end.y-v.start.y,m.leaf);}if(m&&m.heightMm>0){const sill=m.sillHeightMm??made.sillHeightMm;if(sill>=0&&m.heightMm+sill<=wallHeight){made.heightMm=m.heightMm;made.sillHeightMm=sill;}}}catch{skippedOpenings++;}}});
   const floor=p.materials.find(m=>m.category==='floor').id;let n=0;
-  for(const r of rooms){const polygon=r.polygon.map(q=>C.point(map(q)));const labelAt=C.point({x:polygon.reduce((s,v)=>s+v.x,0)/polygon.length,y:polygon.reduce((s,v)=>s+v.y,0)/polygon.length});p.rooms.push({id:C.id('rom'),name:r.name||`Estancia ${++n}`,family:'unspecified',polygon,labelAt,floorMaterialId:floor,countsTowardArea:true,source:{method:'imported',review:'unreviewed'}});}
+  for(const r of rooms){const polygon=r.polygon.map(q=>C.point(map(q)));const labelAt=C.point({x:polygon.reduce((s,v)=>s+v.x,0)/polygon.length,y:polygon.reduce((s,v)=>s+v.y,0)/polygon.length});const id=C.id('rom');if(r.guid)guids[id]={space:r.guid};p.rooms.push({id,name:r.name||`Estancia ${++n}`,family:r.family||'unspecified',polygon,labelAt,floorMaterialId:floor,countsTowardArea:r.counts!==false,source:{method:'imported',review:'unreviewed'}});}
   // A room outline that the project cannot hold is left out and counted; walls and openings are still imported.
   let skippedRooms=0;
   p.rooms=p.rooms.filter(r=>{try{const only=T.blank(name);only.rooms=[r];C.raiseVersion(only,'1.6.0');C.validate(only);return true;}catch{skippedRooms++;return false;}});
   if(p.rooms.length)C.raiseVersion(p,'1.6.0');
   p.scale=scale;C.validate(p);
   const kinds={door:0,window:0,opening:0};for(const o of p.openings)kinds[o.kind==='sliding-door'?'door':o.kind]++;
-  return {project:p,openings:kinds,skippedOpenings,skippedRooms};
+  return {project:p,openings:kinds,skippedOpenings,skippedRooms,guids};
  }
  function assemble(rawWalls,{hints=[],labels=[]}={}){
   const walls=mergeGaps(cleanWalls(rawWalls)),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
@@ -376,6 +388,20 @@
    }
    const fills=new Map();for(const id of ids(W.IFCRELFILLSELEMENT)){const r=api.GetLine(m,id);fills.set(r.RelatingOpeningElement.value,r.RelatedBuildingElement.value);}
    const kindOf=id=>{if(id===undefined)return 'opening';const type=api.GetLineType(m,id);if((type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE)&&/^SLIDING/.test(String(api.GetLine(m,id)?.OperationType?.value||'')))return 'sliding-door';return type===W.IFCDOOR||type===W.IFCDOORSTANDARDCASE?'door':type===W.IFCWINDOW||type===W.IFCWINDOWSTANDARDCASE?'window':'opening';};
+   const guidOf=id=>id===undefined?null:api.GetLine(m,id)?.GlobalId?.value||null;
+   // Hinges and opening side of a door leaf, from its operation and its placement. Null when the file does not say.
+   const leafOf=id=>{
+    if(id===undefined||kindOf(id)!=='door')return null;
+    const door=api.GetLine(m,id),type=door.OperationType?.value||(typeOf.has(id)?api.GetLine(m,typeOf.get(id))?.OperationType?.value:null),op=/^SINGLE_SWING_(LEFT|RIGHT)$/.exec(String(type||''));
+    if(!op)return null;
+    let x=1,y=0,at=door.ObjectPlacement;
+    for(let n=0;at?.value&&n<16;n++){const pl=api.GetLine(m,at.value),ax=pl?.RelativePlacement?.value?api.GetLine(m,pl.RelativePlacement.value):null,up=ax?.Axis?.value?api.GetLine(m,ax.Axis.value).DirectionRatios.map(v=>v?.value??v):[0,0,1],r=ax?.RefDirection?.value?api.GetLine(m,ax.RefDirection.value).DirectionRatios.map(v=>v?.value??v):[1,0,0],l=Math.hypot(r[0],r[1]);
+     // A leaf placed upside down or lying flat is not a plan reading.
+     if(up[2]<.99*Math.hypot(...up)||l<.5*Math.hypot(...r))return null;
+     [x,y]=[(x*r[0]-y*r[1])/l,(x*r[1]+y*r[0])/l];at=pl.PlacementRelTo;}
+    return {x,y,left:op[1]==='LEFT'};
+   };
+   const typeOf=new Map();for(const id of ids(W.IFCRELDEFINESBYTYPE)){const r=api.GetLine(m,id);for(const o of r.RelatedObjects||[])typeOf.set(o.value,r.RelatingType?.value);}
    // A straight wall whose mesh leaves its rectangular footprint, or whose top is not level, is only an approximation.
    function irregular(verts){
     const f=wallFromPoints(verts),L=len2(f.a,f.b),t=f.thickness,{maxH}=span(verts);
@@ -449,15 +475,16 @@
    }
    for(const id of [...ids(W.IFCWALL),...ids(W.IFCWALLSTANDARDCASE)]){const {verts}=meshOf(id);const src=line(id);const rows=verts.length?stations(src,verts):null,box=mine?ownBox(src):null;if(!verts.length&&!box){lostWalls++;continue;}const incline=rows||box?null:slope(verts),native=quadratic(rows);const pl=src?.ObjectPlacement?.value?line(src.ObjectPlacement.value):null,ax=pl?.RelativePlacement?.value?line(pl.RelativePlacement.value):null,ref=ax?.RefDirection?.value?line(ax.RefDirection.value).DirectionRatios.map(v=>v?.value??v):null;
     walls.push({express:id,tag:src?.Tag?.value||null,dir:ref&&Math.hypot(ref[0],ref[1])>.5?{x:ref[0],y:ref[1]}:null,slope:incline,irregular:!box&&!native&&!incline&&(!!rows||irregular(verts)),native,bim:{guid:src?.GlobalId?.value||null,name:src?.Name?.value||null,properties:props.get(id)||[]},points:verts.map(({x,y})=>({x,y})),...(box?{}:span(verts)),...box});}
-   for(const id of [...ids(W.IFCOPENINGELEMENT),...ids(W.IFCOPENINGSTANDARDCASE)]){const {verts}=meshOf(id);if(!verts.length)lostOpenings++;else openings.push({host:hosts.get(id),ends:stations(line(id),verts),kind:kindOf(fills.get(id)),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   for(const id of [...ids(W.IFCOPENINGELEMENT),...ids(W.IFCOPENINGSTANDARDCASE)]){const {verts}=meshOf(id);if(!verts.length)lostOpenings++;else openings.push({host:hosts.get(id),ends:stations(line(id),verts),kind:kindOf(fills.get(id)),leaf:leafOf(fills.get(id)),undeclared:kindOf(fills.get(id))==='door'&&api.GetLine(m,fills.get(id)).OperationType?.value==='NOTDEFINED',entrance:(props.get(fills.get(id))||[]).some(v=>v.set==='Rubik_Opening'&&v.name==='IsEntrance'&&(v.value===true||v.value==='T')),guid:{hole:guidOf(id),fill:guidOf(fills.get(id))},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
    // A door as wide as its wall leaves only the lintel: the wall still starts where that opening starts.
    for(const o of openings){const w=o.host===undefined?null:walls.find(x=>x.express===o.host);if(w&&o.minH<w.minH-50&&Math.abs(o.maxH-w.minH)<=5)w.lintel=Math.min(w.lintel??Infinity,o.minH);}
    for(const w of walls)if(w.lintel!==undefined){w.minH=w.lintel;delete w.lintel;}
    // RUBIK marks its own files (project name plus one tag per wall): there every wall and host is explicit.
    const own=ids(W.IFCPROJECT).some(id=>line(id)?.Name?.value==='RUBIK')&&walls.length>0&&walls.every(w=>w.tag);
    const hosted=new Set(fills.values());
-   for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(!verts.length)lostOpenings++;else openings.push({kind:kindOf(id),points:verts.map(({x,y})=>({x,y})),...span(verts)});}
-   for(const id of ids(W.IFCSPACE)){const line=api.GetLine(m,id),{verts,tris}=meshOf(id);if(!verts.length){lostSpaces++;continue;}const s=span(verts),polygon=bottomOutline(verts,tris,s.minH);if(!polygon)lostSpaces++;else spaces.push({express:id,name:String(line.LongName?.value||line.Name?.value||'').trim(),polygon,...s});}
+   for(const id of [...ids(W.IFCDOOR),...ids(W.IFCWINDOW)]){if(hosted.has(id))continue;const {verts}=meshOf(id);if(!verts.length)lostOpenings++;else openings.push({kind:kindOf(id),leaf:leafOf(id),guid:{hole:null,fill:guidOf(id)},points:verts.map(({x,y})=>({x,y})),...span(verts)});}
+   const spaceUse=id=>{const of=n=>(props.get(id)||[]).find(v=>v.set==='Rubik_Space'&&v.name===n)?.value,counts=of('CountsTowardArea');return mine?{family:of('Family'),counts:!(counts===false||counts==='F')}:{};};
+   for(const id of ids(W.IFCSPACE)){const line=api.GetLine(m,id),{verts,tris}=meshOf(id);if(!verts.length){lostSpaces++;continue;}const s=span(verts),polygon=bottomOutline(verts,tris,s.minH);if(!polygon)lostSpaces++;else spaces.push({express:id,guid:guidOf(id),...spaceUse(id),name:String(line.LongName?.value||line.Name?.value||'').trim(),polygon,...s});}
    if(own){
     const storey=new Map();
     for(const [type,from,to] of [[W.IFCRELCONTAINEDINSPATIALSTRUCTURE,'RelatingStructure','RelatedElements'],[W.IFCRELAGGREGATES,'RelatingObject','RelatedObjects']])for(const id of ids(type)){
@@ -468,7 +495,8 @@
    }
    const OTHER={slabs:['IFCSLAB','IFCSLABSTANDARDCASE'],roofs:['IFCROOF'],stairs:['IFCSTAIR'],columns:['IFCCOLUMN','IFCCOLUMNSTANDARDCASE'],beams:['IFCBEAM','IFCBEAMSTANDARDCASE'],curtainWalls:['IFCCURTAINWALL'],coverings:['IFCCOVERING'],furniture:['IFCFURNISHINGELEMENT','IFCFURNITURE'],materials:['IFCMATERIAL']};
    const ignored={};for(const [k,types]of Object.entries(OTHER)){const n=types.reduce((sum,t)=>sum+ids(W[t]).length,0);if(n)ignored[k]=n;}
-   return {walls,openings,spaces,lostWalls,lostOpenings,lostSpaces,ignored,own};
+   const levelGuids=new Map(ids(W.IFCBUILDINGSTOREY).map(id=>[line(id)?.Elevation?.value,guidOf(id)]));
+   return {container:{top:guidOf(ids(W.IFCPROJECT)[0]),host:guidOf(ids(W.IFCBUILDING)[0])},levelGuids,walls,openings,spaces,lostWalls,lostOpenings,lostSpaces,ignored,own};
   }finally{api.CloseModel(m);}
  }
  // Outline of the lowest face of a mesh: edges used by exactly one bottom triangle, chained into the longest loop.
@@ -545,8 +573,8 @@
   const curves=new Map(selected.filter(w=>active&&w.native).map(w=>[w.express,w]));
   const own=!!model.own,walls=selected.filter(w=>!curves.has(w.express)).map(w=>({...(own?ownAxis(w):wallFromPoints(w.points)),height:w.maxH-w.minH,express:w.express,ref:w.express})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=(own?10:100));
   if(!walls.length&&!curves.size)throw Error('Los muros del IFC no tienen una planta reconocible.');
-  const hints=model.openings.filter(o=>onLevel(o)&&!curves.has(o.host)).map(o=>({kind:o.kind,wallRef:o.host,points:o.points,strong:o.kind!=='opening',meta:{heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
-  const spaces=model.spaces.filter(onLevel),assembled=own?{walls:walls.map(w=>({...w,openings:[]})),rooms:spaces.length?[]:assemble(walls,{hints}).rooms,evidence:{skipped:0}}:assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null})):assembled.rooms;
+  const hints=model.openings.filter(o=>onLevel(o)&&!curves.has(o.host)).map(o=>({kind:o.kind,wallRef:o.host,points:o.points,strong:o.kind!=='opening',meta:{leaf:o.leaf,guid:o.guid,heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
+  const spaces=model.spaces.filter(onLevel),assembled=own?{walls:walls.map(w=>({...w,openings:[]})),rooms:spaces.length?[]:assemble(walls,{hints}).rooms,evidence:{skipped:0}}:assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null,guid:s.guid,family:s.family,counts:s.counts})):assembled.rooms;
   const nativeIds=new Map();
   for(const [id,{native:w}] of curves){
    nativeIds.set(id,assembled.walls.length);
@@ -561,6 +589,12 @@
   const built=buildProject({name,walls:assembled.walls,rooms,wallStatus:'existing',map,scale:{confidence:'estimated',method:'declared-ratio',note:'Medidas tomadas del modelo IFC (BIM). Revisa el resultado antes de usarlo como medida real.'}});
   const p=built.project,G=root.FloorPlanWallGeometry;
   if(curves.size)C.raiseVersion(p,'2.0.0');
+  const finish=(opening,o,ux,uy)=>{
+   if(o.guid)built.guids[opening.id]=o.guid;
+   if(o.entrance)opening.isEntrance=true;
+   if(o.kind==='door'&&!o.undeclared)opening.swing=o.leaf?swingOn(ux,uy,o.leaf):{hinge:'start',side:'left'};
+  };
+  const declare=(wall,w)=>{const {status,structure,structureSource}=declaredWall(w.bim.properties||[],own);if(status)wall.status=status;if(structure)wall.structure=structure;if(structureSource){wall.structureSource=structureSource;C.raiseVersion(p,'1.5.0');}};
   for(const [id,{native:w,minH}] of curves){
    const wall=p.walls[nativeIds.get(id)];
    if(!wall||len2(wall.start,map(w.start))>1)throw Error('No se pudo reconstruir el eje curvo IFC.');
@@ -583,7 +617,7 @@
     const opening={id:C.id('opn'),wallId:wall.id,kind:o.kind,offsetMm,widthMm,
      sillHeightMm:Math.max(0,Math.round(o.minH-minH)),heightMm:Math.round(o.maxH-o.minH),
      source:{method:'imported',review:'unreviewed'}};
-    if(o.kind==='door')opening.swing={hinge:'start',side:'left'};
+    const e0=o.ends[0],e1=o.ends.at(-1);finish(opening,o,e1.x-e0.x,e0.y-e1.y);
     p.openings.push(opening);
     built.openings[o.kind==='sliding-door'?'door':o.kind]++;
    }
@@ -596,13 +630,13 @@
     const widthMm=Math.min(Math.round(Math.max(...ts)-Math.min(...ts)),Math.floor(length-offsetMm+.01));
     if(!wall||widthMm<1){built.skippedOpenings++;continue;}
     const opening={id:C.id('opn'),wallId:wall.id,kind:o.kind,offsetMm,widthMm,sillHeightMm:Math.max(0,Math.round(o.minH-model.walls.find(x=>x.express===w.express).minH)),heightMm:Math.round(o.maxH-o.minH),source:{method:'imported',review:'unreviewed'}};
-    if(o.kind==='door')opening.swing={hinge:'start',side:'left'};
+    finish(opening,o,wall.end.x-wall.start.x,wall.end.y-wall.start.y);
     p.openings.push(opening);built.openings[o.kind==='sliding-door'?'door':o.kind]++;
    }
   }
   // Ambiguous or split axes stay in the source inventory only.
   const source=model.walls.filter(w=>levelKeyOf(model,w)===level.key&&w.bim).map(w=>{
-   if(curves.has(w.express))return {...w.bim,wallId:p.walls[nativeIds.get(w.express)].id};
+   if(curves.has(w.express)){declare(p.walls[nativeIds.get(w.express)],w);return {...w.bim,wallId:p.walls[nativeIds.get(w.express)].id};}
    const axis=own?ownAxis(w):wallFromPoints(w.points);
    const same=(p,q)=>{
     const dx=p.x-b.minX+LIMITS.margin-q.x,dy=b.maxY-p.y+LIMITS.margin-q.y;
@@ -618,14 +652,15 @@
     v.heightMm=forward?w.slope.h:w.slope.end;
     v.heightEndMm=forward?w.slope.end:w.slope.h;
    }
+   if(hit.length===1)declare(hit[0],w);
    return hit.length===1?{...w.bim,wallId:hit[0].id}:w.bim;
   });
   C.validate(p);
-  if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source}};
+  if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source,fileIds:{...model.container,own:model.levelGuids?.get(base)||null},guids:built.guids}};
   return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:selected.some(w=>w.irregular||!active&&(w.native||w.slope)),tallWalls:own?0:selected.filter(w=>w.maxH>(levels[levels.indexOf(level)+1]?.base??Infinity)+1000).length,omittedWalls:selected.length-curves.size-walls.length,
    // Lost for the whole file, not for this elevation: ifcLosses() counts them once.
    global:{walls:model.lostWalls||0,openings:(model.lostOpenings||0)+model.openings.filter(o=>ifcLevelOf(o,model,levels)===undefined).length,rooms:(model.lostSpaces||0)+model.spaces.filter(s=>ifcLevelOf(s,model,levels)===undefined).length},
-   omittedRooms:built.skippedRooms,ignored:model.ignored||{},walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
+   omittedRooms:built.skippedRooms,unknownSwing:model.openings.filter(o=>onLevel(o)&&o.kind==='door'&&!o.leaf&&!o.undeclared).length,ignored:model.ignored||{},walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};
  }
 
  // ---- Vector PDF: pdf.js operator list → segments in page points (y up). DrawOPS: 0 move, 1 line, 2 cubic, 3 quadratic, 4 close. ----
@@ -758,6 +793,7 @@
   const NAMES={slabs:['forjado','forjados'],roofs:['cubierta','cubiertas'],stairs:['escalera','escaleras'],columns:['pilar','pilares'],beams:['viga','vigas'],curtainWalls:['muro cortina','muros cortina'],coverings:['revestimiento','revestimientos'],furniture:['mueble','muebles'],materials:['material','materiales']};
   const rest=Object.entries(NAMES).filter(([k])=>other[k]).map(([k,v])=>n(other[k],...v));
   if(rest.length)out.push(`No se importan: ${rest.join(', ')}.`);
+  const swing=sum('unknownSwing');if(swing)out.push(`${n(swing,'puerta sin sentido de apertura','puertas sin sentido de apertura')} en el archivo: se ${swing===1?'dibuja':'dibujan'} con uno provisional.`);
   if(out.length)out.push('Conserva el IFC original.');
   return out.join(' ');
  }
@@ -765,7 +801,7 @@
  function ifcSummary(reports){
   const sum=k=>reports.reduce((n,r)=>n+(r[k]||0),0),g=reports[0].global,o=k=>reports.reduce((n,r)=>n+r.openings[k],0);
   return {...reports[0],approximateShapes:reports.some(r=>r.approximateShapes),walls:sum('walls'),rooms:sum('rooms'),roomNames:reports.flatMap(r=>r.roomNames),
-   openings:{door:o('door'),window:o('window'),opening:o('opening')},omittedWalls:sum('omittedWalls')+g.walls,omittedRooms:sum('omittedRooms')+g.rooms,unplaced:sum('unplaced')+g.openings,tallWalls:sum('tallWalls'),
+   openings:{door:o('door'),window:o('window'),opening:o('opening')},omittedWalls:sum('omittedWalls')+g.walls,omittedRooms:sum('omittedRooms')+g.rooms,unknownSwing:sum('unknownSwing'),unplaced:sum('unplaced')+g.openings,tallWalls:sum('tallWalls'),
    global:{walls:0,openings:0,rooms:0},imported:reports.length};
  }
  const api={LIMITS,LABELS,GUIDANCE,sniff,classifyJson,fitRaster,pairFaces,assemble,findRooms,buildProject,dxfToProject,dxfFromText,ifcExtract,ifcLevels,ifcToProject,ifcLosses,ifcSummary,pdfVectorExtract,pdfScaleFromText,pdfToProject,rasterWallBands,dwgVersion,roomPlanToProject};
