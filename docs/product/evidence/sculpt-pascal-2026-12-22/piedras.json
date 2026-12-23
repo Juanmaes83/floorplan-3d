@@ -2980,10 +2980,10 @@
    ],
    "capacidad": "Objetos alojados en paredes, techos o encimeras, con altura relativa al soporte.",
    "rubik": {
-    "estado": "MISSING",
-    "rutas": "js/project-core.js (objetos sin cota de elevación), js/r03-cabinet-geometry.js (armarios propios), js/r02a-ceiling-core.js (puntos de techo)",
-    "nota": "Los objetos genéricos de RUBIK se apoyan en el suelo; cuadros, apliques o espejos no tienen altura propia.",
-    "evidencia": "NOT FOUND IN AUDITED SCOPE (js/, index.html, bpdp/, api/, tools/ de master 74169a16); no es PROVEN ABSENT"
+    "estado": "UNVERIFIED",
+    "rutas": "js/project-schema.js y docs/contracts/FloorPlanProjectV1.md (objects[].elevationMm opcional, 0–10 000 mm), index.html (3D en elevationMm), js/r03-cabinet-geometry.js y js/r02a-ceiling-core.js (leen elevationMm + heightMm), js/layout-review.js (sin altura)",
+    "nota": "Corrección del 23/12/2026: el contrato YA tiene elevationMm opcional en los objetos y el 3D, R03 y R02-A lo leen; lo que falta es colocar sobre un soporte (pared, techo, tapa de un mueble) y comprobar en altura. Ningún control del editor escribe elevationMm. Hallazgos del laboratorio PSC-63: el 3D del televisor y del aire acondicionado suma su altura interna (1,2 m y 2,2 m) a elevationMm; FloorPlanLayoutReview no mira la altura y da por solape un televisor sobre su mueble o una lámpara sobre la mesa, y por eso la escritura protegida de PSC-41 los rechaza; «Desplazar muro» (M08) ya lleva lo colgado con su muro.",
+    "evidencia": "L1/L2: sin auditoría en RUBIK"
    },
    "tecnica": "PRINCIPLE ONLY",
    "classify": "GENERALISE",
@@ -2996,13 +2996,13 @@
     "L": "LOW"
    },
    "gate": {
-    "alcanzado": "SOURCE + ISOLATE (snapshot de lectura fijado)",
-    "siguiente": "Decisión de contrato: ¿altura de montaje opcional en objetos (minor de FloorPlanProjectV1)?"
+    "alcanzado": "SOURCE + ISOLATE + SCULPT en laboratorio aislado (labs/sculpt/psc-63, 23/12/2026): colocar sobre pared (fondo contra la cara, giro hacia la estancia, altura de montaje; sin pasar del muro, tapar huecos ni chocar en altura), techo (descuelgue y holgura sobre muebles o de paso) o la tapa de un mueble de apoyo; el soporte se deduce (hostOf) y se avisa de lo que queda en el aire; revisión con altura de los solapes y barridos de puerta del producto. Núcleo (10 pruebas, 23 de 23 mutaciones) y navegador.",
+    "siguiente": "Decisiones D-PSC63-1..5 (definir elevationMm en el contrato como borde inferior; 3D de tipos con altura propia; revisión con altura en FloorPlanLayoutReview y en PSC-41; guardar o deducir el soporte; cuándo conectar). Conectar exige la orden del propietario."
    },
    "baseline_files": [
     "packages/core/src/services/surface-hosting.test.ts"
    ],
-   "riesgos": "Cambio de contrato.",
+   "riesgos": "Sin cambio de contrato para la altura. El soporte se deduce de la geometría; guardarlo sería decisión de contrato.",
    "tanda": 2,
    "baseline": "PASS: pruebas propias del donante en paquetes terminados con 0 fallos atribuidos (ver baseline.md)"
   },

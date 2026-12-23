@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RUBIK · Colocar sobre superficies (laboratorio PSC-63)</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#f4f2ee;--panel:#fffdf9;--ink:#20242b;--muted:#5c6470;--line:#ddd6ca;--accent:#2f5d8a;--warn:#8a5a00;--bad:#a8261b;--ok:#1d6b3c;--radius:12px}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:clip}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top h1{font-size:17px;margin:0}.banner{font-size:12.5px;font-weight:650;color:#7a1a10;background:#fbe9e6;border-radius:999px;padding:4px 10px}
+.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:550}
+.btn:disabled{opacity:.5;cursor:not-allowed}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.btn:hover:not(:disabled){border-color:var(--accent)}
+.layout{display:grid;gap:14px;padding:14px 16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1100px){.layout{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-width:0}
+.card h2{font-size:15px;margin:0 0 8px}.card h3{font-size:14px;margin:14px 0 6px}.hint{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+svg.plan{width:100%;height:auto;display:block;background:#fff;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+svg.plan:focus{outline:none}svg.plan:focus-visible{box-shadow:0 0 0 3px var(--accent)}svg .room{cursor:grab}svg .room.sel{cursor:move}
+.status{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;margin:8px 0}
+.status .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--accent)}
+.status[data-state=ok] .ic{background:var(--ok)}.status[data-state=refused] .ic{background:var(--bad)}.status[data-state=refused]{border-color:#f0c9c3;background:#fff6f4}
+.status p{margin:0;overflow-wrap:anywhere}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:start}
+.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+label.check{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}label.check input{width:22px;height:22px}
+ul.plain{margin:0;padding-left:18px}ul.plain li{margin:4px 0;overflow-wrap:anywhere}
+ul.reach{list-style:none;margin:0;padding:0}ul.reach li{padding:5px 0;border-top:1px solid #eee7db;overflow-wrap:anywhere}ul.reach b{display:inline-block;min-width:118px}
+ul.cases{list-style:none;margin:0;padding:0;display:grid;gap:6px}ul.cases button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}.chip.ok{background:#e8f4ec;color:var(--ok)}.chip.bad{background:#fbe9e6;color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:middle;margin-right:6px}
+select,input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg label{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;cursor:pointer;background:#fff}
+.seg label+label{border-left:1px solid var(--line)}.seg input{width:18px;height:18px}.seg label:has(input:checked){background:#e7eef6;font-weight:650}
+.field{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}.field>*{color:var(--ink)}
+ul.seps{list-style:none;margin:0;padding:0;display:grid;gap:8px}ul.seps li{display:grid;gap:6px;padding:8px;border:1px solid #eee7db;border-radius:10px}
+[hidden]{display:none!important}
+svg.elev{width:100%;height:auto;display:block;background:#fff;border-radius:8px;margin-top:6px}
+input[type=number]{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;width:9em;max-width:100%}
+ul.objs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}ul.objs .btn[aria-pressed=true]{background:#e7eef6;border-color:var(--accent);font-weight:650}
+ul.objs+h3+.seg,.seg{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header class="top"><h1>RUBIK · Colocar objetos sobre superficies</h1><span class="banner">Laboratorio aislado · no conectado al producto</span></header>
+<main class="layout">
+  <section class="card">
+    <h2>Plano</h2>
+    <svg class="plan" id="plan" tabindex="0" viewBox="-400 -400 12800 9800" role="img" aria-label="Plano del piso de prueba"></svg>
+    <div class="legend"><span><i style="background:#2f5d8a"></i>Objeto elegido</span><span><i style="background:#d8eedd"></i>Así quedaría</span><span><i style="background:#f7d9d4"></i>No se puede</span><span><i style="background:#e9dcc3"></i>Soporte</span></div>
+    <p class="hint">Elige un objeto y su soporte. Pared: toca el plano junto al muro (o escribe la posición) y fija la altura. Techo: toca dónde va y fija el descuelgue. Mueble: toca la mesa o la encimera. Nada cambia hasta que pulsas «Aplicar».</p>
+    <h3 id="elevTitle">Alzado</h3>
+    <svg class="elev" id="elev" viewBox="0 0 1000 340" role="img" aria-label="Alzado de la colocación"></svg>
+  </section>
+  <section class="card" id="side">
+    <h2 id="title">Elige un objeto</h2>
+    <ul class="objs" id="objs"></ul>
+    <h3>Soporte</h3>
+    <div class="seg" role="radiogroup" aria-label="Soporte"><label><input type="radio" name="host" value="wall" checked> Pared</label><label><input type="radio" name="host" value="ceiling"> Techo</label><label><input type="radio" name="host" value="top"> Mueble</label><label><input type="radio" name="host" value="floor"> Suelo</label></div>
+    <div class="row" style="margin-top:8px" id="wallFields">
+      <label class="field">Muro<select id="wall"></select></label>
+      <label class="field">Posición en el muro (mm)<input type="number" id="along" step="50"></label>
+      <label class="field">Altura del borde inferior (mm)<input type="number" id="mount" step="50"></label>
+    </div>
+    <div class="row" style="margin-top:8px" id="ceilingFields" hidden><label class="field">Descuelgue desde el techo (mm)<input type="number" id="drop" step="50" value="700"></label></div>
+    <div class="row" style="margin-top:8px" id="topFields" hidden><label class="field">Mueble de apoyo<select id="support"></select></label></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="try">Probar</button></div>
+    <div class="status" id="status" data-state="idle"><span class="ic">i</span><p id="message">Elige un objeto.</p></div>
+    <div id="changes"></div>
+    <div class="row"><button class="btn primary" id="apply" disabled>Aplicar</button><button class="btn" id="discard" disabled>Descartar</button><button class="btn" id="undo" disabled>Deshacer</button></div>
+    <div class="row" id="forceRow" hidden style="margin-top:8px"><button class="btn" id="force">Aplicar sin la guarda de distribución</button></div>
+    <h3>Revisión con altura</h3><ul class="plain" id="review"></ul>
+    <h3>Casos</h3><ul class="cases" id="cases"></ul>
+  </section>
+</main>
+<script src="../../../js/project-schema.js"></script>
+<script src="../../../js/reference-project.js"></script>
+<script src="../../../js/parcel-core.js"></script>
+<script src="../../../js/orthophoto-core.js"></script>
+<script src="../../../js/terrain-core.js"></script>
+<script src="../../../js/geo-provider.js"></script>
+<script src="../../../js/parcel-site-adapter.js"></script>
+<script src="../../../js/orthophoto-site-adapter.js"></script>
+<script src="../../../js/terrain-site-adapter.js"></script>
+<script src="../../../js/territory-integration-core.js"></script>
+<script src="../../../js/wall-geometry-core.js"></script>
+<script src="../../../js/project-core.js"></script>
+<script src="../../../js/tracing-core.js"></script>
+<script src="../../../js/surface-core.js"></script>
+<script src="../../../js/quantity-core.js"></script>
+<script src="../../../js/finish-takeoff-core.js"></script>
+<script src="../../../js/budget-core.js"></script>
+<script src="../../../js/layout-review.js"></script>
+<script src="../../../js/assistant-contracts.js"></script>
+<script src="../../../js/assistant-domain-tools-core.js"></script>
+<script src="../../../js/proposal-core.js"></script>
+<script src="../../../js/opening-edit.js"></script>
+<script src="../../../js/wall-move-core.js"></script>
+<script src="../psc-41/src/guarded-write-core.js"></script>
+<script src="src/surface-host-core.js"></script>
+<script src="fixtures/fixtures.js"></script>
+<script>
+(() => {
+  'use strict';
+  const H = window.RubikSurfaceHostLab, G = window.RubikGuardedWriteLab, FX = window.RubikPsc63Fixtures, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('plan'), elev = document.getElementById('elev'), $ = id => document.getElementById(id);
+  const S = {project: JSON.parse(JSON.stringify(FX.piso)), obj: null, cand: null, history: [], at: null};
+  const m = v => (v / 1000).toFixed(2).replace('.', ',') + ' m';
+  const el = (tag, attrs = {}, parent = svg, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+  const pts = poly => poly.map(q => q.x + ',' + q.y).join(' ');
+  const center = poly => ({x: poly.reduce((s, q) => s + q.x, 0) / poly.length, y: poly.reduce((s, q) => s + q.y, 0) / poly.length});
+  const at = (w, t) => { const L0 = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y); return {x: w.start.x + (w.end.x - w.start.x) * t / L0, y: w.start.y + (w.end.y - w.start.y) * t / L0}; };
+  const kind = () => document.querySelector('input[name=host]:checked').value;
+  const objOf = (p, id) => p.objects.find(o => o.id === id), roomOfObj = (p, o) => p.rooms.find(r => r.id === o.roomId);
+  const DEFAULT_MOUNT = {tv: 1000, mirror: 1200, painting: 1500};
+  const isHung = o => (o.elevationMm || 0) > 0;
+  function draw() {
+    svg.replaceChildren();
+    const showing = S.cand?.ok ? S.cand.next : S.project, refused = S.cand && !S.cand.ok, supportId = S.cand?.ok && S.cand.report.supportId;
+    for (const r of showing.rooms) { const g = el('polygon', {points: pts(r.polygon), fill: '#f6f3ec', stroke: '#cfc6b6', 'stroke-width': 12, 'data-room': r.id}); g.addEventListener('pointerdown', e => tap(e)); }
+    for (const w of showing.walls.filter(w => w.status !== 'demolished')) el('line', {x1: w.start.x, y1: w.start.y, x2: w.end.x, y2: w.end.y, stroke: S.cand?.ok && S.cand.report.wallId === w.id ? '#2f5d8a' : w.structure === 'exterior' ? '#2b2f36' : '#5a616c', 'stroke-width': w.thicknessMm, 'stroke-linecap': 'square', 'pointer-events': 'none', 'data-wall': w.id});
+    for (const o of showing.openings) { const w = showing.walls.find(x => x.id === o.wallId); if (!w) continue; const a = at(w, o.offsetMm), b = at(w, o.offsetMm + o.widthMm);
+      el('line', {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: o.kind === 'window' ? '#9cc3e6' : '#ffffff', 'stroke-width': w.thicknessMm + 4, 'pointer-events': 'none'});
+      if (o.kind === 'door') el('line', {x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#8a5a00', 'stroke-width': 26, 'stroke-dasharray': '60 40', 'pointer-events': 'none'}); }
+    // Primero lo del suelo, después lo colgado (encima), para que se vea.
+    const order = [...showing.objects].sort((a, b) => (a.elevationMm || 0) - (b.elevationMm || 0));
+    for (const o of order) { const sel = o.id === S.obj, fp = H.footprint(o);
+      const fill = sel ? (S.cand?.ok ? '#d8eedd' : refused ? '#f7d9d4' : '#dbe8f5') : o.id === supportId ? '#e9dcc3' : '#ffffff';
+      const g = el('polygon', {points: pts(fp), fill, stroke: sel ? '#2f5d8a' : '#8f96a1', 'stroke-width': sel ? 36 : 18, 'stroke-dasharray': isHung(o) && !sel ? '70 50' : '', 'data-object': o.id, class: 'obj'});
+      g.addEventListener('pointerdown', e => { e.stopPropagation(); if (kind() === 'top' && S.obj && o.id !== S.obj) { $('support').value = o.id; S.at = center(H.footprint(o)); run(); } else if (!S.obj || o.id !== S.obj) { tap(e); } }); }
+    const k = (svg.clientWidth || 800) / 12800, big = Math.max(380, 12.5 / k);
+    for (const r of showing.rooms) { const c = center(r.polygon), xs = r.polygon.map(q => q.x), wide = Math.max(...xs) - Math.min(...xs), words = r.name.split(' ');
+      const lines = words.length > 1 && r.name.length * 0.56 * big > wide - 150 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [r.name];
+      const label = el('text', {x: c.x, y: c.y - (lines.length - 1) * big * 0.55, 'text-anchor': 'middle', 'font-size': big, 'font-weight': 600, fill: '#5c6470', stroke: '#fff', 'stroke-width': big * 0.24, 'paint-order': 'stroke', 'pointer-events': 'none', 'data-label': r.id});
+      lines.forEach((ln, i) => el('tspan', {x: c.x, dy: i ? big * 1.05 : 0}, label, ln)); }
+    drawElev(showing);
+  }
+  // Alzado: el muro visto de frente (pared) o un corte por el objeto (techo, mueble, suelo), con alturas reales.
+  function drawElev(p) {
+    elev.replaceChildren(); const o = S.obj && objOf(p, S.obj); if (!o) { $('elevTitle').textContent = 'Alzado'; return; }
+    const r = roomOfObj(p, o), ceil = r ? H.ceiling(p, r).heightMm : 2700, ok = S.cand?.ok, bad = S.cand && !S.cand.ok;
+    const fs = Math.max(15, 12.5 / ((elev.clientWidth || 800) / 1000));
+    const host = ok ? S.cand.report : null, wallId = kind() === 'wall' ? $('wall').value : null, w = wallId && p.walls.find(x => x.id === wallId);
+    const top = fs * 1.5 + 6, sx = 900 / (w ? Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y) : 12000), sz = (310 - top) / Math.max(ceil, 2700), X = v => 50 + v * sx, Z = v => 310 - v * sz;
+    el('line', {x1: 40, y1: Z(0), x2: 960, y2: Z(0), stroke: '#2b2f36', 'stroke-width': 3}, elev);
+    el('line', {x1: 40, y1: Z(ceil), x2: 960, y2: Z(ceil), stroke: '#8f96a1', 'stroke-width': 2, 'stroke-dasharray': '8 6'}, elev);
+    let along = q => q.x;
+    if (w) { const L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y), u = {x: (w.end.x - w.start.x) / L, y: (w.end.y - w.start.y) / L}; along = q => (q.x - w.start.x) * u.x + (q.y - w.start.y) * u.y;
+      $('elevTitle').textContent = `Alzado del muro, visto desde ${r?.name || 'la estancia'}`;
+      el('rect', {x: X(0), y: Z(w.heightMm), width: L * sx, height: w.heightMm * sz, fill: '#f6f3ec', stroke: '#cfc6b6'}, elev);
+      for (const op of p.openings.filter(x => x.wallId === w.id)) el('rect', {x: X(op.offsetMm), y: Z((op.sillHeightMm || 0) + op.heightMm), width: op.widthMm * sx, height: op.heightMm * sz, fill: op.kind === 'window' ? '#cfe2f3' : '#fff', stroke: '#8a5a00', 'stroke-width': 2, 'data-elev-opening': op.id}, elev); }
+      if (bad && Number.isInteger(o.size.heightMm)) { const al = +$('along').value, mt = +$('mount').value;
+        el('rect', {x: X(al - o.size.widthMm / 2), y: Z(mt + o.size.heightMm), width: o.size.widthMm * sx, height: o.size.heightMm * sz, fill: '#f7d9d4', 'fill-opacity': .8, stroke: '#a8261b', 'stroke-width': 3, 'stroke-dasharray': '8 5', 'data-elev-ghost': 'refused'}, elev);
+        el('text', {x: X(al), y: Z(mt + o.size.heightMm) - 6, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': 700, fill: '#a8261b'}, elev, `${o.name} · ${m(mt)}–${m(mt + o.size.heightMm)}`); }
+    else $('elevTitle').textContent = 'Corte por el objeto';
+    el('text', {x: 44, y: Z(ceil) - 6, 'font-size': fs, fill: '#5c6470'}, elev, `Techo ${m(ceil)}`);
+    const shown = w ? p.objects.filter(x => x.size.heightMm && x.roomId === o.roomId && H.wallFaces(p, r || p.rooms[0]).some(f => f.wall.id === w.id) && Math.min(...H.footprint(x).map(q => Math.abs((q.x - w.start.x) * -(w.end.y - w.start.y) + (q.y - w.start.y) * (w.end.x - w.start.x)) / Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y))) < w.thicknessMm / 2 + 700)
+      : p.objects.filter(x => x.size.heightMm && Math.abs(x.position.x - o.position.x) < 1500 && Math.abs(x.position.y - o.position.y) < 1500);
+    for (const x of shown) { const xs = H.footprint(x).map(along), lo = Math.min(...xs), hi = Math.max(...xs), e = x.elevationMm || 0, sel = x.id === o.id;
+      el('rect', {x: X(lo), y: Z(e + x.size.heightMm), width: Math.max(2, (hi - lo) * sx), height: x.size.heightMm * sz, fill: sel ? (ok ? '#d8eedd' : bad ? '#f7d9d4' : '#dbe8f5') : '#ffffff', stroke: sel ? '#2f5d8a' : '#8f96a1', 'stroke-width': sel ? 3 : 1.5, 'data-elev-object': x.id}, elev);
+      if (sel || x.id === host?.supportId) el('text', {x: X((lo + hi) / 2), y: Z(e + x.size.heightMm) - 6, 'text-anchor': 'middle', 'font-size': fs, 'font-weight': sel ? 700 : 400, fill: '#20242b'}, elev, sel ? `${o.name} · ${m(e)}–${m(e + x.size.heightMm)}` : x.name); }
+  }
+  function status(state, text, code) { const s = $('status'); s.dataset.state = state; s.dataset.code = code || ''; s.querySelector('.ic').textContent = state === 'ok' ? '✓' : state === 'refused' ? '!' : 'i'; $('message').textContent = text; }
+  const li = (ul, text, attrs = {}) => { const e = document.createElement('li'); e.textContent = text; for (const [k, v] of Object.entries(attrs)) e.dataset[k] = v; ul.append(e); return e; };
+  function hostSpec() {
+    const k = kind();
+    if (k === 'wall') return {kind: k, wallId: $('wall').value, alongMm: Math.round(+$('along').value), mountMm: Math.round(+$('mount').value)};
+    if (k === 'ceiling') return {kind: k, dropMm: Math.round(+$('drop').value), ...(S.at ? {at: S.at} : {})};
+    if (k === 'top') return {kind: k, supportId: $('support').value, ...(S.at ? {at: S.at} : {})};
+    return {kind: 'floor'};
+  }
+  function run() {
+    if (!S.obj) return;
+    const r = H.place(S.project, S.obj, hostSpec()); S.cand = r;
+    const ul = document.createElement('ul'), o = objOf(S.project, S.obj); ul.className = 'plain';
+    if (r.ok) { const t = r.report, n = objOf(r.next, S.obj);
+      const where = t.kind === 'wall' ? `en la pared, de ${m(t.mountMm)} a ${m(t.topMm)} de altura` : t.kind === 'ceiling' ? `del techo (a ${m(t.ceilingMm)}, según los ${t.ceilingSource.replace(/^muros/, 'muros')}), con ${m(t.dropMm)} de descuelgue; el borde inferior queda a ${m(t.bottomMm)}` : t.kind === 'top' ? `sobre ${objOf(S.project, t.supportId).name}, a ${m(t.elevationMm)}` : 'en el suelo';
+      status('ok', `${o.name}: ${where}. Revisa y pulsa «Aplicar».`, 'ok');
+      li(ul, `Altura guardada en el objeto (elevationMm): ${n.elevationMm || 0} mm.`);
+      for (const f of t.planOverlaps) li(ul, f.message, {overlap: f.verdict});
+    } else status('refused', r.message, r.code);
+    $('changes').replaceChildren(...(ul.children.length ? [ul] : []));
+    $('apply').disabled = !r.ok; $('discard').disabled = false; $('forceRow').hidden = true; draw();
+  }
+  function tap(e) {
+    const q = toPlan(e); svg.focus({preventScroll: true});
+    if (!S.obj) return;
+    const k = kind(), o = objOf(S.project, S.obj), room = roomOfObj(S.project, o);
+    if (k === 'wall' && room) { let best = null; for (const f of H.wallFaces(S.project, room)) { const t = (q.x - f.a.x) * f.u.x + (q.y - f.a.y) * f.u.y, p = {x: f.a.x + f.u.x * t, y: f.a.y + f.u.y * t}, d = Math.hypot(p.x - q.x, p.y - q.y);
+        if (!best || d < best.d) best = {d, f, along: Math.round(((q.x - f.wall.start.x) * f.u.x + (q.y - f.wall.start.y) * f.u.y) / 50) * 50}; }
+      if (best) { $('wall').value = best.f.wall.id; $('along').value = best.along; run(); } }
+    else if (k === 'ceiling') { S.at = {x: Math.round(q.x / 50) * 50, y: Math.round(q.y / 50) * 50}; run(); }
+  }
+  const toPlan = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  function fields() { const k = kind(); $('wallFields').hidden = k !== 'wall'; $('ceilingFields').hidden = k !== 'ceiling'; $('topFields').hidden = k !== 'top'; }
+  function select(id, {keepHost = false} = {}) {
+    S.obj = id; S.cand = null; S.at = null; const o = id && objOf(S.project, id), room = o ? roomOfObj(S.project, o) : null;
+    $('title').textContent = o ? o.name : 'Elige un objeto';
+    for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', String(b.dataset.pick === id));
+    const ws = room ? H.wallFaces(S.project, room) : [];
+    $('wall').replaceChildren(...ws.map(f => { const op = document.createElement('option'); op.value = f.wall.id; const dir = Math.abs(f.n.x) > Math.abs(f.n.y) ? (f.n.x > 0 ? 'oeste' : 'este') : (f.n.y > 0 ? 'norte' : 'sur'); op.textContent = `Pared ${dir} de ${room.name}${f.wall.structure === 'exterior' ? ' (fachada)' : ''}`; return op; }));
+    $('support').replaceChildren(...S.project.objects.filter(x => x.id !== id && H.SUPPORT.includes(x.type)).map(x => { const op = document.createElement('option'); op.value = x.id; op.textContent = x.name; return op; }));
+    if (!keepHost) { if (ws.length) { const f = ws[0]; $('along').value = Math.round((f.along[0] + f.along[1]) / 100) * 50; } $('mount').value = DEFAULT_MOUNT[o?.type] ?? 1200; }
+    $('apply').disabled = true; $('discard').disabled = true; $('undo').disabled = !S.history.length; $('changes').replaceChildren(); $('forceRow').hidden = true;
+    const h = o && H.hostOf(S.project, id);
+    status('idle', o ? `${o.name}: ${h.kind === 'unsupported' ? h.message : `ahora ${({wall: 'en la pared', ceiling: 'colgado del techo', top: 'sobre un mueble', floor: 'en el suelo'})[h.kind]}`}. Elige el soporte.` : 'Elige un objeto.', h?.kind === 'unsupported' ? 'unsupported' : '');
+    review(); draw();
+  }
+  function review() {
+    const ul = $('review'); ul.replaceChildren(); const v = H.verticalReview(S.project), a = H.audit(S.project);
+    for (const f of v) li(ul, f.message, {verdict: f.verdict});
+    for (const x of a) li(ul, x.host.message, {verdict: 'en-el-aire'});
+    if (!ul.children.length) li(ul, 'Sin choques en planta ni objetos en el aire.');
+  }
+  for (const r of document.querySelectorAll('input[name=host]')) r.addEventListener('change', () => { fields(); S.cand = null; S.at = null; if (S.obj) { $('changes').replaceChildren(); status('idle', 'Elige dónde va.'); $('apply').disabled = true; } draw(); });
+  for (const id of ['along', 'mount', 'drop', 'wall', 'support']) $(id).addEventListener('change', () => run());
+  $('try').addEventListener('click', () => run());
+  $('discard').addEventListener('click', () => select(S.obj, {keepHost: true}));
+  // Aplicar = la escritura protegida de PSC-41: propuesta, confirmación por una persona y aplicación revalidando.
+  $('apply').addEventListener('click', () => {
+    if (!S.cand?.ok) return;
+    const b = H.toBatch(S.project, S.cand.next, S.obj), prop = G.propose(S.project, b.ops, {actor: 'person', title: `Colocar ${objOf(S.project, S.obj).name}`}), ok = prop.state === 'blocked' ? {ok: false, error: prop.refusal} : G.confirm(prop, {by: 'person'}), res = ok.ok ? G.apply(S.project, ok.proposal) : ok;
+    if (!res.ok) {
+      // La guarda de distribución de PSC-41 usa la revisión del producto, que no mira la altura. Si todo lo que ve es libre en altura, se dice y se ofrece seguir.
+      const e = res.error || {}, v = H.verticalReview(S.cand.next), free = e.code === 'new_conflict' && (e.conflicts || []).length > 0 && e.conflicts.every(c => v.some(f => f.code === c.code && [...f.objects].sort().join() === [...c.objects].sort().join() && f.verdict === 'libre-en-altura'));
+      status('refused', free ? `${e.message} La revisión del producto no mira la altura: en altura no chocan.` : (e.message || 'No se aplica.'), free ? 'height_blind' : e.code);
+      $('forceRow').hidden = !free; return; }
+    S.history.push({ticket: res.undo}); S.project = res.project; select(S.obj, {keepHost: true}); status('ok', 'Aplicado en un solo paso por la escritura protegida.', 'applied');
+  });
+  $('force').addEventListener('click', () => { if (!S.cand?.ok) return; window.FloorPlanCore.validate(S.cand.next, {strict: true});
+    S.history.push({before: S.project}); S.project = S.cand.next; select(S.obj, {keepHost: true}); status('ok', 'Aplicado por el laboratorio, sin la guarda de distribución de PSC-41 (decisión D-PSC63-3).', 'applied_without_guard'); });
+  $('undo').addEventListener('click', () => { const h = S.history.pop(); if (!h) return;
+    if (h.before) S.project = h.before; else { const r = G.undo(S.project, h.ticket); if (!r.ok) { S.history.push(h); status('refused', r.error.message, r.error.code); return; } S.project = r.project; }
+    select(S.obj, {keepHost: true}); status('ok', 'Deshecho: el plano vuelve a como estaba.', 'undone'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.cand) select(S.obj, {keepHost: true}); else if (e.key === 'Enter' && S.cand?.ok && e.target === svg) $('apply').click(); });
+  const objs = $('objs');
+  for (const id of ['obj_tele', 'obj_espejo', 'obj_cuadro', 'obj_lampara', 'obj_lampara-pasillo', 'obj_jarron', 'obj_flotante']) { const o = objOf(S.project, id), e = document.createElement('li'), b = document.createElement('button');
+    b.className = 'btn'; b.dataset.pick = id; b.textContent = o.name; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => select(id)); e.append(b); objs.append(e); }
+  const cases = $('cases');
+  for (const c of FX.colocaciones) { const e = document.createElement('li'), b = document.createElement('button'); b.className = 'btn'; b.dataset.case = c.id;
+    const t = document.createElement('span'); t.textContent = c.titulo; const chip = document.createElement('span'); chip.className = 'chip ' + (c.expect === 'ok' ? 'ok' : 'bad'); chip.textContent = c.expect === 'ok' ? 'Se puede' : 'No se puede';
+    b.append(t, chip); b.addEventListener('click', () => { document.querySelector(`input[name=host][value=${c.host.kind}]`).checked = true; fields(); select(c.objectId, {keepHost: true});
+      if (c.host.kind === 'wall') { $('wall').value = c.host.wallId; $('along').value = c.host.alongMm; $('mount').value = c.host.mountMm; if ($('wall').value !== c.host.wallId) { const op = document.createElement('option'); op.value = c.host.wallId; op.textContent = 'Otro muro'; $('wall').append(op); $('wall').value = c.host.wallId; } }
+      if (c.host.kind === 'ceiling') { $('drop').value = c.host.dropMm; S.at = c.host.at || null; }
+      if (c.host.kind === 'top') { if (![...$('support').options].some(x => x.value === c.host.supportId)) { const op = document.createElement('option'); op.value = c.host.supportId; op.textContent = objOf(S.project, c.host.supportId).name; $('support').append(op); } $('support').value = c.host.supportId; S.at = c.host.at || null; }
+      run(); }); e.append(b); cases.append(e); }
+  addEventListener('resize', () => draw());
+  window.__psc63 = {get project() { return S.project; }, get candidate() { return S.cand; }, base: JSON.parse(JSON.stringify(FX.piso))};
+  fields(); select(null); review();
+})();
+</script>
+</body>
+</html>
