@@ -1,0 +1,65 @@
+[
+ {
+  "n": 11,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "s": 8,
+  "captura": "01.png"
+ },
+ {
+  "n": 11,
+  "que": "EN · design",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "02.png"
+ },
+ {
+  "n": 11,
+  "que": "EN · analyze",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "03.png"
+ },
+ {
+  "n": 11,
+  "que": "EN · budget",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "04.png"
+ },
+ {
+  "n": 11,
+  "que": "EN · deliver",
+  "estado": "pasa",
+  "s": 3,
+  "captura": "05.png"
+ },
+ {
+  "n": 11,
+  "que": "ES · design",
+  "estado": "pasa",
+  "s": 3,
+  "captura": "06.png"
+ },
+ {
+  "n": 11,
+  "que": "ES · analyze",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "07.png"
+ },
+ {
+  "n": 11,
+  "que": "ES · budget",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "08.png"
+ },
+ {
+  "n": 11,
+  "que": "ES · deliver",
+  "estado": "pasa",
+  "s": 3,
+  "captura": "09.png"
+ }
+]

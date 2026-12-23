@@ -1,0 +1,52 @@
+[
+ {
+  "n": 6,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "errores": [
+   "consola: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "s": 8,
+  "captura": "01.png"
+ },
+ {
+  "n": 6,
+  "que": "Planta baja: Verificar proyecto",
+  "estado": "falla",
+  "error": "contorno lejos de los muros en Zaguán y escalera (§11.3)",
+  "s": 3,
+  "captura": "02.png"
+ },
+ {
+  "n": 6,
+  "que": "Planta alta: Verificar proyecto",
+  "estado": "falla",
+  "error": "dice «Sin puerta de entrada» (§11.2); contorno lejos de los muros en Distribuidor y lectura, Dormitorio norte (§11.3)",
+  "s": 3,
+  "captura": "03.png"
+ },
+ {
+  "n": 6,
+  "que": "Lista de materiales: abrir y CSV",
+  "estado": "pasa",
+  "dato": "8 estancias · lista-materiales-prj_almendro-baja.csv · 15445 B",
+  "s": 2,
+  "captura": "04.png"
+ },
+ {
+  "n": 6,
+  "que": "Cuadro de carpintería: fijar marcas",
+  "estado": "pasa",
+  "dato": "carpentryDialog · 18 marcas · cuadro-carpinteria.csv · 1059 B · Marcas fijadas: no cambian aunque añadas o quites huecos, y salen en la lámina.",
+  "s": 3,
+  "captura": "05.png"
+ },
+ {
+  "n": 6,
+  "que": "Lámina: las marcas se ven",
+  "estado": "pasa",
+  "dato": "Carpintería: 18 marcas del cuadro de carpintería · 18 etiquetas en el dibujo",
+  "s": 3,
+  "captura": "06.png"
+ }
+]

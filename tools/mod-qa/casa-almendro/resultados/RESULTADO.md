@@ -1,6 +1,6 @@
 # Examen Casa Almendro · Resultado (ventana 2)
 
-**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone. La vuelta en la Preview, pendiente.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
+**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android).** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
 
 ## Qué se probó y con qué
 
@@ -34,7 +34,28 @@ Estados posibles: **pasa · falla · no ejecutado (motivo) · pendiente de permi
 | 10 Guardar (recargar, reabrir, JSON y ZIP de ida y vuelta) | pasa (6/6) | **falla** (5/6, H-07: no se ve «Guardado» en Diseñar). Recargar, reabrir, JSON y ZIP: pasan | **falla** (5/6, H-07). Recargar, reabrir, JSON y ZIP: pasan |
 | 11 Idioma (EN y ES en las 4 áreas, sin chino) | pasa (9/9) | pasa (9/9) | pasa (9/9) |
 
-**Preview:** entrada 1 en ordenador y en Android, no ejecutado todavía (va después del iPhone). El propietario ya permitió su dirección en el entorno. Sirve el commit 16ebedba, anterior a los arreglos de 0e99b7ef (DXF externo y dos avisos de «Verificar»); esos no se contarán como fallos nuevos. La dirección no se publica.
+## Vuelta en la Preview · entrada 1
+
+La dirección no se publica.
+- **Código que sirve:** commit 16ebedba. Comprobado archivo por archivo: los 4 JS que cambian entre 16ebedba y 0e99b7ef coinciden con 16ebedba, y `index.html` solo añade la barra de comentarios de Vercel.
+- **Lo que no se cuenta como nuevo:** lo que 0e99b7ef ya corrige (DXF externo y dos avisos de «Verificar»).
+- **Pasos que fallaron por la red:** se repitieron a solas con la máquina libre (véase HALLAZGOS, condiciones del entorno). La tabla da el resultado final.
+
+| Paso | Ordenador (Preview) | Android (Preview) |
+|---|---|---|
+| 1 Entrar | pasa (4/4), repetido a solas | pasa (3/3) |
+| 2 Diseñar 2D | pasa (12/12) | pasa (12/12) |
+| 3 Escalera y plantas | pasa (4/4) | pasa (4/4) |
+| 4 3D | pasa (11/11), repetido a solas. Techos: no ejecutado | pasa (11/11). Techos: no ejecutado |
+| 5 Paseo | **falla** (H-01, igual que en local). Sin bloqueo del puntero: pasa (12/12) | pasa (11/11) |
+| 6 Verificar, materiales, carpintería, lámina | 4/6: los dos «Verificar» dan los avisos de §11.2 y §11.3 que 0e99b7ef ya corrige. **No es nuevo** | 4/6, lo mismo. Repetido a solas |
+| 7 Analizar | pasa (16/16) | pasa (16/16), repetido a solas |
+| 8 Presupuestar | pasa (23/23) | pasa (23/23), repetido a solas |
+| 9 Entregar | **falla** (30/31, H-02) | **falla** (30/31, H-02). DXF: pasa al repetirlo a solas |
+| 10 Guardar | pasa (6/6), repetido a solas | **falla** (5/6, H-07) |
+| 11 Idioma | pasa (9/9) | pasa (9/9) |
+
+**H-08** (chino a la vista con red lenta) salió en esta vuelta y se reprodujo en local de forma determinista.
 
 ## Comprobaciones del apartado 11 de EXAMEN.md
 
@@ -91,6 +112,7 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-03 a H-05 · P3:** CSV con ruido de coma flotante, nombre de archivo con la planta repetida y llegada del paseo frente a una pared.
 - **H-06 · P3 (Android):** la hoja «Navegación» del 3D tapa la barra de herramientas 3D; hay que cerrarla para usar Sección, Luz solar o Noche.
 - **H-07 · P3 (Android):** en Diseñar no se ve ninguna confirmación de guardado: en pantallas de 760 px o menos se oculta «✓ Guardado». El guardado sí funciona: recargar y reabrir conservan la casa.
+- **H-08 · P2:** con una red lenta, la interfaz en español enseña unos segundos texto chino mientras carga. Se reproduce con `tools/mod-qa/casa-almendro/repro-h08-chino-red-lenta.cjs`.
 - **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef.
 
 ## Entregables
@@ -113,6 +135,11 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
   - Comprobación automática de chino, desbordamientos y errores de página en cada captura; revisadas a mano las de los fallos, el 3D y el idioma.
   - Los archivos descargados en Android son los mismos que en ordenador y no se han copiado otra vez.
 - **iPhone (`capturas/e1-iphone/`, `videos/e1-iphone/`, `datos/e1-iphone/`):** 132 capturas en JPEG y 11 MP4 (7,4 MB), con las mismas comprobaciones y revisión a mano. Las descargas tampoco se han copiado otra vez.
+- **Preview (`capturas/preview-e1-*`, `videos/preview-e1-*`, `datos/preview-e1-*`):**
+  - 267 capturas en JPEG y 23 MP4.
+  - Solo se copian las capturas de las comprobaciones finales, revisadas sin chino. Las de cargas fallidas por la red se quedan fuera.
+  - Revisado que la dirección no aparece en los datos ni en el diálogo «Enlace para el cliente».
+  - No se copian las descargas de la Preview.
 - **Escaneos antes de publicar:** sin chino y sin datos privados en los archivos de texto ni dentro del ZIP.
 
 ## Límites de esta vuelta
@@ -123,6 +150,7 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **Observación de idioma:** en una captura en inglés aún se ve el aviso «Edificio … importado con 2 planta(s)» en español. Se emitió al importar, antes de cambiar a inglés, y no vuelve a salir; no se cuenta como fallo.
 - **iPhone:** es WebKit en Linux emulando el iPhone, no Safari en un iPhone real; lo que dependa del propio sistema (teclado, gestos del sistema, cámara o micrófono) no queda probado.
 - Pendiente de esta entrada:
-  - La vuelta en la Preview (ordenador y Android).
+  - El paseo con el móvil en horizontal (§4.5).
+  - Reimportar el DXF y el IFC exportados (§5, archivos técnicos; JSON y ZIP ya están hechos).
 - Pendiente del examen:
   - Las pruebas puntuales de §6, Blender, el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.

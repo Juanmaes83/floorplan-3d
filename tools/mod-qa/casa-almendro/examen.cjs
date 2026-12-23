@@ -9,7 +9,9 @@ const [,,ENT,DEV,PASO='todos']=process.argv,OUT=process.env.OUT,U=process.env.UR
 const DIR=path.join(__dirname),PL=path.join(DIR,'planos'),REF=JSON.parse(fs.readFileSync(path.join(DIR,'casa-almendro.json'),'utf8'));
 const CJK=/[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
 const mobile=DEV!=='ordenador',ios=DEV==='iphone';
-const dev=mobile?pw.devices[ios?'iPhone 15':'Pixel 7']:{viewport:{width:1440,height:900},deviceScaleFactor:1};
+// HORIZONTAL=1 (móvil): el teléfono girado; los pasos se guardan aparte en pNN-horizontal.
+const HZ=mobile&&!!process.env.HORIZONTAL;
+const dev=mobile?pw.devices[(ios?'iPhone 15':'Pixel 7')+(HZ?' landscape':'')]:{viewport:{width:1440,height:900},deviceScaleFactor:1};
 // Entradas: cómo se carga la casa para los pasos 2–11. El paso 1 prueba además el botón y el arrastre.
 const ENTRADAS={1:{nombre:'Proyecto JSON',archivo:path.join(DIR,'casa-almendro.json')},2:{nombre:'Proyecto ZIP',archivo:path.join(PL,'casa-almendro.zip')}};
 const E_=ENTRADAS[ENT];if(!E_){console.log('entrada no preparada todavía: '+ENT);process.exit(2);}
@@ -23,7 +25,7 @@ const PASOS={1:'Entrar',2:'Diseñar 2D',3:'Escalera y plantas',4:'3D',5:'Paseo',
  const lista=PASO==='todos'?Object.keys(PASOS).map(Number):String(PASO).split(',').map(Number);
  for(const n of lista){
   // SINBLOQUEO=1 (solo paso 5): recorrido sin bloqueo del puntero, por el camino del joystick de la app; se guarda aparte en pNN-sin-bloqueo.
-  const dir=path.join(OUT,`e${ENT}-${DEV}`,'p'+String(n).padStart(2,'0')+(process.env.SINBLOQUEO&&n===5?'-sin-bloqueo':''));fs.mkdirSync(dir,{recursive:true});const rf=path.join(dir,'resultado.json');
+  const dir=path.join(OUT,`e${ENT}-${DEV}`,'p'+String(n).padStart(2,'0')+(process.env.SINBLOQUEO&&n===5?'-sin-bloqueo':'')+(HZ?'-horizontal':''));fs.mkdirSync(dir,{recursive:true});const rf=path.join(dir,'resultado.json');
   if(!process.env.FORZAR&&fs.existsSync(rf)&&JSON.parse(fs.readFileSync(rf,'utf8')).every(r=>r.estado==='pasa')){console.log('YA   ',n);continue;}
   if(!S[n]){fs.writeFileSync(rf,JSON.stringify([{n,paso:PASOS[n],estado:'no ejecutado',motivo:'paso aún no programado en el guion'}],null,1));console.log('NOEJ ',n);continue;}
   const vdir=path.join(dir,'video-crudo');fs.rmSync(vdir,{recursive:true,force:true});
@@ -31,8 +33,8 @@ const PASOS={1:'Entrar',2:'Diseñar 2D',3:'Escalera y plantas',4:'3D',5:'Paseo',
   const p=await c.newPage();const X={b,c,p,dir,rows:[],E:[],k:0,n};watch(X,p);
   try{await S[n](X);}catch(e){X.rows.push({n,que:'el paso se interrumpió',estado:'falla',error:e.message.split('\n')[0].slice(0,300)});}
   fs.writeFileSync(rf,JSON.stringify(X.rows,null,1));const vp=p.video();await c.close();
-  try{const raw=await vp.path();const mp4=path.join(dir,`e${ENT}-${DEV}-p${String(n).padStart(2,'0')}.mp4`);
-   const label=`Entrada ${ENT} · ${E_.nombre} · ${DEV} · Paso ${n}: ${PASOS[n]}${process.env.SINBLOQUEO&&n===5?' (sin bloqueo del puntero)':''}`.replace(/[:']/g,m=>'\\'+m);
+  try{const raw=await vp.path();const mp4=path.join(dir,`e${ENT}-${DEV}-${path.basename(dir)}.mp4`); // por carpeta: las variantes (sin bloqueo, horizontal) no se pisan
+   const label=`Entrada ${ENT} · ${E_.nombre} · ${DEV} · Paso ${n}: ${PASOS[n]}${process.env.SINBLOQUEO&&n===5?' (sin bloqueo del puntero)':''}${HZ?' (horizontal)':''}`.replace(/[:']/g,m=>'\\'+m);
    execFileSync('ffmpeg',['-y','-loglevel','error','-i',raw,'-vf',`scale=-2:720,drawtext=fontfile=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf:text='${label}':x=16:y=h-38:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.55:boxborderw=8`,'-c:v','libx264','-preset','veryfast','-crf','30','-pix_fmt','yuv420p','-an',mp4]);
    fs.rmSync(vdir,{recursive:true,force:true});}catch(e){console.log('VIDEO',n,e.message.slice(0,200));}
  }

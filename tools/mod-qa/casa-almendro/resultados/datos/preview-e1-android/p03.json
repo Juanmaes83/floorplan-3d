@@ -1,0 +1,36 @@
+[
+ {
+  "n": 3,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "errores": [
+   "consola: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "s": 7,
+  "captura": "01.png"
+ },
+ {
+  "n": 3,
+  "que": "Planta baja: escalera visible en 2D",
+  "estado": "pasa",
+  "dato": "Sube",
+  "s": 1,
+  "captura": "02.png"
+ },
+ {
+  "n": 3,
+  "que": "Planta alta: escalera visible en 2D",
+  "estado": "pasa",
+  "dato": "baja",
+  "s": 1,
+  "captura": "03.png"
+ },
+ {
+  "n": 3,
+  "que": "3D: ver todas las plantas, escalera y hueco",
+  "estado": "pasa",
+  "dato": "{\"levels\":[{\"id\":\"lvl_almendro-alta\",\"order\":1,\"active\":true,\"y\":0,\"slabMeshes\":8},{\"id\":\"lvl_almendro-baja\",\"order\":0,\"active\":false,\"y\":-3,\"walls\":47,\"objects\":44}],\"stairs\":[{\"id\":\"str_almendro-1\",\"steps\":17,\"y\":-3,\"top\":0}],\"voids\":2,\"groundY\":-3.015,\"view\":\"all\",\"children\":3,\"levelGroups\":[{\"id",
+  "s": 12,
+  "captura": "04.png"
+ }
+]

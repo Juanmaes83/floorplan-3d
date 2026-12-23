@@ -1,0 +1,56 @@
+[
+ {
+  "n": 10,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "errores": [
+   "consola: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "s": 8,
+  "captura": "01.png"
+ },
+ {
+  "n": 10,
+  "que": "Guardado confirmado (a la vista)",
+  "estado": "falla",
+  "error": "page.waitForFunction: Timeout 20000ms exceeded.",
+  "s": 20,
+  "captura": "02.png"
+ },
+ {
+  "n": 10,
+  "que": "Recargar la página: queda igual",
+  "estado": "pasa",
+  "errores": [
+   "consola: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "s": 13,
+  "captura": "03.png"
+ },
+ {
+  "n": 10,
+  "que": "Cerrar la pestaña y volver a abrir",
+  "estado": "pasa",
+  "errores": [
+   "consola: Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+  ],
+  "s": 12,
+  "captura": "04.png"
+ },
+ {
+  "n": 10,
+  "que": "JSON: exportar y volver a importar",
+  "estado": "pasa",
+  "dato": "Casa-Almendro.json · 143710 B",
+  "s": 8,
+  "captura": "05.png"
+ },
+ {
+  "n": 10,
+  "que": "ZIP del edificio: exportar desde «Plantas…» y volver a subir",
+  "estado": "pasa",
+  "dato": "Casa-Almendro.zip · 144098 B",
+  "s": 10,
+  "captura": "06.png"
+ }
+]

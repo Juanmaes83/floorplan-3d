@@ -22,8 +22,11 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-05 | P3 | JSON · ordenador | La llegada del paseo a algunas estancias encara una pared a muy corta distancia |
 | H-06 | P3 | JSON · Android | En el móvil, la hoja «Navegación» del 3D tapa la barra de herramientas 3D (Sección, Luz solar, Noche, «Herramientas 3D») |
 | H-07 | P3 | JSON · Android e iPhone | En Diseñar, el móvil no muestra ninguna confirmación de guardado («✓ Guardado» se oculta a 760 px o menos) |
+| H-08 | P2 | Cualquier entrada · ordenador y móvil | Con una red lenta, la interfaz en español enseña unos segundos 116 caracteres chinos (barra superior, Construir, Inspector…) hasta que termina de cargar |
 
 No hay P0 ni P1 confirmados.
+
+**Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
 **Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04 y H-05 están corregidos en `claude/examen-arreglos`, commit `d4d1f378a95ca707d9ce77eb72de5aa717387dd8` (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
 
@@ -127,6 +130,16 @@ No hay P0 ni P1 confirmados.
 
 ---
 
+## H-08 · Con una red lenta, se ve texto chino mientras carga (P2)
+
+- **Por qué P2:** la regla permanente del propietario dice que en español o inglés **nunca** se muestra chino, y una conexión lenta de móvil es un uso normal. No bloquea el uso: el texto se traduce solo cuando termina la carga.
+- **Cómo salió:** en la vuelta en la Preview, una carga lenta del paso 10 dejó chino a la vista (el guion lo detectó en el texto visible). Las capturas con chino no se publican.
+- **Reproducción determinista (local):** `tools/mod-qa/casa-almendro/repro-h08-chino-red-lenta.cjs` retrasa 8 s `js/project-schema.js`, uno de los primeros scripts. Durante 3,5 s se ven 116 caracteres chinos en `uploadPlanBtn`, `roomPlanJoinQuick`, `uploadPlanHelp`, `tgLib`, `tgPanel`, `exportJsonQuick`, «2D Plan», «3D Scene», «Select», «Measure», «Demolish», `fit`… Repetido 3 veces, siempre igual.
+- **Lo que no lo provoca:** si un script falla del todo (bloqueado), no queda chino a la vista (probados 4 archivos). El problema es el tiempo que pasa hasta traducir.
+- **Causa:** el HTML estático de `index.html` trae 79 textos en chino como valor por defecto (con `data-en` / `data-es`). Los traduce `applyStaticLang()` (`index.html:1341`), que está en el script principal, después de más de 200 scripts externos. Hasta entonces el navegador ya ha pintado la barra con el chino.
+- **Arreglos posibles (decide la ventana 1):** que el HTML estático lleve el texto en español y el chino pase a `data-zh`; o aplicar la traducción con un script pequeño justo después de la barra; u ocultar esos textos hasta traducirlos. El primero no depende del orden de carga, pero toca 79 textos de un archivo que comparten varios agentes. No se ha arreglado aquí por eso.
+- **La guarda `tests/no-chinese-display.browser.test.cjs` no lo ve:** mira la interfaz ya cargada.
+
 ## Observaciones (no son fallos)
 
 - **IVA redondeado por partida:**
@@ -144,4 +157,8 @@ No hay P0 ni P1 confirmados.
   - Sin `LANG`, el Chromium de este contenedor guarda como `download` todo archivo cuyo nombre lleve «·» (lo vi con el DXF `Casa Almendro · planta baja - Planta baja.dxf`).
   - Con `LANG=C.UTF-8` se guarda con su nombre, y WebKit lo conserva siempre.
   - Todas las vueltas publicadas se hicieron con `LANG=C.UTF-8`.
+- **Red de esta sesión hacia la Preview:**
+  - En la primera vuelta, 6 cargas de página fallaron con `net::ERR_TUNNEL_CONNECTION_FAILED`: el proxy de la sesión no abrió la conexión. Fue mientras el paseo con bloqueo (H-01) agotaba la memoria de la máquina.
+  - Repetidos a solas, con la máquina libre, todos esos pasos pasan, y 6 cargas seguidas tardan de 3 a 4 s sin fallos.
+  - `vercel.live` (la barra de comentarios que Vercel añade a las Preview) responde 403 porque la red de la sesión no lo permite. No afecta a la app.
 - **Indicio no confirmado (no se cuenta como hallazgo):** al arrastrar en órbita, el contador de oyentes de eventos subió de 1525 a 1775 en 40 s. No he comprobado si vuelve a bajar.

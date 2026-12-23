@@ -1,0 +1,254 @@
+[
+ {
+  "n": 9,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "s": 7,
+  "captura": "01.png"
+ },
+ {
+  "n": 9,
+  "que": "Configurar la marca Taller Almendro",
+  "estado": "pasa",
+  "s": 9,
+  "captura": "02.png"
+ },
+ {
+  "n": 9,
+  "que": "Preparar el presupuesto de la planta baja (como en el paso 8)",
+  "estado": "pasa",
+  "dato": "presupuesto preparado · 14 precios ficticios · quedan 0 sin precio · IVA 10 %",
+  "s": 7,
+  "captura": "03.png"
+ },
+ {
+  "n": 9,
+  "que": "Dossier económico: imprimir, CSV y BC3 con nombre y marca",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-baja-planta-baja.csv · 27694 B · rubik-sota-presupuesto-casa-almendro-planta-baja-planta-baja.bc3 · 6466 B",
+  "s": 10,
+  "captura": "04.png"
+ },
+ {
+  "n": 9,
+  "que": "Archivo HTML para el cliente: descargar y abrir sin conexión",
+  "estado": "pasa",
+  "dato": "rubik-sota-casa-almendro-para-el-cliente.html · 233458 B",
+  "s": 11,
+  "captura": "05.png"
+ },
+ {
+  "n": 9,
+  "que": "DXF de la planta: exportar y comprobar nombre y contenido",
+  "estado": "pasa",
+  "dato": "Casa Almendro · planta baja - Planta baja.dxf · 28630 B · capas: WALLS_NEW, RUBIK_WALL_FOOTPRINT, DOORS, DOORS_HIDDEN, WINDOWS, ROOMS, SURFACES, DIMENSIONS, LEGEND",
+  "s": 4,
+  "captura": "06.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Ver ficha (surface-sheet)",
+  "estado": "pasa",
+  "dato": "abre surfaceSheetDialog",
+  "s": 5,
+  "captura": "07.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Abrir lámina (sheet)",
+  "estado": "pasa",
+  "dato": "abre sheetDialog",
+  "s": 5,
+  "captura": "08.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Revisar presupuesto (budget)",
+  "estado": "pasa",
+  "dato": "lleva a «Presupuestar»",
+  "s": 5,
+  "captura": "09.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Preparar dossier (dossier)",
+  "estado": "pasa",
+  "dato": "abre dossierDialog",
+  "s": 5,
+  "captura": "10.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Preparar presentación (presentation)",
+  "estado": "pasa",
+  "dato": "abre presentationConfig",
+  "s": 5,
+  "captura": "11.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Preparar 5 vistas del proyecto (prepare-views)",
+  "estado": "pasa",
+  "dato": "cambia el estado de la tarjeta",
+  "s": 14,
+  "captura": "12.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Render por vista (render-flow)",
+  "estado": "pasa",
+  "dato": "abre renderFlowDialog",
+  "s": 7,
+  "captura": "13.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Fachada y acceso (render-facade)",
+  "estado": "pasa",
+  "dato": "abre renderFlowDialog",
+  "s": 8,
+  "captura": "14.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Ver material board (moodboard)",
+  "estado": "pasa",
+  "dato": "abre moodboardDialog",
+  "s": 7,
+  "captura": "15.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Crear paleta desde una referencia (moodboard-palette)",
+  "estado": "pasa",
+  "dato": "abre moodboardDialog",
+  "s": 5,
+  "captura": "16.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Elegir efecto (pelicula-efectos)",
+  "estado": "pasa",
+  "dato": "abre peliculaEfectosDialog",
+  "s": 5,
+  "captura": "17.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Ver del mapa al 3D (pelicula-example)",
+  "estado": "pasa",
+  "dato": "abre peliculaEfectosDialog",
+  "s": 5,
+  "captura": "18.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Abrir presentación con gestos (gesture-presentation)",
+  "estado": "pasa",
+  "dato": "abre gestureLab · lleva a «»",
+  "s": 7,
+  "captura": "19.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Crear plan de obra (construction-plan-from-deliver)",
+  "estado": "pasa",
+  "dato": "abre planDialog",
+  "s": 6,
+  "captura": "20.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Preparar alternativas A/B/C (renovation-alternatives)",
+  "estado": "pasa",
+  "dato": "abre moodboardDialog",
+  "s": 5,
+  "captura": "21.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Comparar revisiones (renovation-compare)",
+  "estado": "pasa",
+  "dato": "abre moodboardDialog",
+  "s": 5,
+  "captura": "22.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Crear variante (story-layers)",
+  "estado": "pasa",
+  "dato": "lleva al editor (2D)",
+  "errores": [
+   "consola: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "s": 5,
+  "captura": "23.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Gestionar observaciones (review)",
+  "estado": "pasa",
+  "dato": "abre reviewDialog",
+  "s": 5,
+  "captura": "24.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Ver como cliente (client-view)",
+  "estado": "falla",
+  "error": "aviso: «La vista del cliente necesita el 3D del proyecto: abre la vista 3D y vuelve a intentarlo.»",
+  "s": 5,
+  "captura": "25.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Entregar revisión de reforma (client-renovation)",
+  "estado": "pasa",
+  "dato": "abre renovationDelivery",
+  "s": 5,
+  "captura": "26.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Preparar entregables (e3-entregas)",
+  "estado": "pasa",
+  "dato": "abre e3Entregas",
+  "errores": [
+   "consola: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "s": 5,
+  "captura": "27.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Abrir proyectos (compare-projects)",
+  "estado": "pasa",
+  "dato": "no aplica: la ruta depende del estado y ya no se muestra tras las anteriores",
+  "s": 2,
+  "captura": "28.png"
+ },
+ {
+  "n": 9,
+  "que": "deliver · Exportar proyecto JSON / ZIP (export-project)",
+  "estado": "pasa",
+  "dato": "lleva al editor (2D) · descarga Casa-Almendro-Variante-1.json · aviso: «La copia JSON guarda el plano, no los precios. Descarga el presupuesto (BC3 o CSV) desde Presupuestar.»",
+  "s": 5,
+  "captura": "29.png"
+ },
+ {
+  "n": 9,
+  "que": "Enlace para el cliente: hasta el código de publicación (pendiente de permiso)",
+  "estado": "pasa",
+  "dato": "se detiene en el código; no se publica",
+  "s": 5,
+  "captura": "30.png"
+ },
+ {
+  "n": 9,
+  "que": "Abrir copia del chalet de ejemplo (villa-linde), al final",
+  "estado": "pasa",
+  "dato": "carga «Villa Linde · Planta baja» y sustituye la casa activa (por diseño: es una copia de ejemplo)",
+  "s": 5,
+  "captura": "31.png"
+ }
+]
