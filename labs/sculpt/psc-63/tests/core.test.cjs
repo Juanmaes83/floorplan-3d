@@ -159,5 +159,5 @@ test('aislamiento: el producto no carga el laboratorio y nada fuera de él cambi
     assert.equal(/psc-63|RubikSurfaceHostLab/.test(fs.readFileSync(full, 'utf8')), false, f);
   }
   let base = null; try { base = execFileSync('git', ['merge-base', 'HEAD', '8312370c9a4c9734c13a5a8957b8379faec2e9d9'], {cwd: ROOT, encoding: 'utf8'}).trim(); } catch {}
-  if (base) assert.equal(execFileSync('git', ['diff', '--name-only', base, '--', 'api', 'js', 'index.html', 'tests', '.github', 'docs/contracts', 'labs/sculpt/psc-41', 'labs/sculpt/psc-57', 'labs/sculpt/psc-58'], {cwd: ROOT, encoding: 'utf8'}).trim(), '');
+  if (base) assert.equal(execFileSync('git', ['diff', '--name-only', base, '--', 'api', 'js', 'index.html', 'tests', '.github', 'docs/contracts', 'labs/sculpt/psc-41', 'labs/sculpt/psc-57/src', 'labs/sculpt/psc-58/src'], {cwd: ROOT, encoding: 'utf8'}).trim(), '');
 });

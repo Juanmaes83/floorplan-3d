@@ -79,7 +79,7 @@ En la vivienda de prueba de PSC-36, heredada por PSC-43, el tabique del armario 
 
 PSC-59 lo detectó al calcular las caras: la distancia de la corredera a la cara siguiente salía de 350 mm, medida contra un tabique que la corta. El laboratorio usa su propio proyecto con la corredera en 1000–2600 mm.
 
-**Pendiente:** corregir el dato de PSC-36 y añadir allí un aviso de hueco cortado por un muro. No se ha tocado para no mezclar cortes.
+**Corregido el 23/12/2026** en la rama `claude/sculpt-datos-prueba`: PSC-36 pone la corredera en 1000–2600 mm, igual que aquí, y una prueba de PSC-36 comprueba que ningún muro corta un hueco en sus datos. La corrección propia de este laboratorio queda como está y ya no cambia nada. El aviso de hueco cortado por un muro, como comprobación del producto, sigue pendiente.
 
 ## Estructura
 

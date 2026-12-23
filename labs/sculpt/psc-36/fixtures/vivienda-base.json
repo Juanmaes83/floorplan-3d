@@ -312,7 +312,7 @@
    "id": "opn_corredera",
    "wallId": "wal_oeste-medio",
    "kind": "sliding-door",
-   "offsetMm": 3000,
+   "offsetMm": 1000,
    "widthMm": 1600,
    "heightMm": 2100,
    "sillHeightMm": 0,

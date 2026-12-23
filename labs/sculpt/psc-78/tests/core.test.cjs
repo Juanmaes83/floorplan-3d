@@ -23,6 +23,9 @@ test('R · el proyecto de prueba es válido en estricto, fixtures.js coincide y 
   assert.doesNotThrow(() => Core.validate(p, {strict: true}));
   assert.equal(fs.readFileSync(path.join(__dirname, '../fixtures/fixtures.js'), 'utf8'), F.browserModule());
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(__dirname, '../fixtures/obra.json'), 'utf8')), p);
+  // Corregido el 23/12/2026: el aparador estaba en x = 7000, dentro del barrido de la puerta de entrada (lo vio PSC-05).
+  const LR = require(path.join(ROOT, 'js/layout-review.js'));
+  assert.deepEqual(LR.review(p).findings.filter(f => ['solape', 'puerta', 'escalera'].includes(f.code)), [], 'sin choques de distribución');
   const base = Base.vivienda();
   for (const k of ['openings', 'measurements']) assert.deepEqual(p[k], base[k], k);
   assert.deepEqual(p.walls.map(w => [w.id, w.start, w.end, w.status]), base.walls.map(w => [w.id, w.start, w.end, w.status]));

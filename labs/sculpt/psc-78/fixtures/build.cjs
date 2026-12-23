@@ -42,7 +42,7 @@ function obra() {
   const product = catalog.products.find(x => x.sku === 'QA-LUMEN-160-NG');
   const plan = {representation: 'generic-volume', fallbackReason: 'model-not-validated', asset: null};
   p.objects.push({id: 'obj_aparador', type: 'dresser', name: `${product.displayName} · volumen genérico`,
-    position: {x: 7000, y: 7600}, rotationDeg: 0,
+    position: {x: 5900, y: 7600}, rotationDeg: 0,
     size: {widthMm: product.dimensionsMm.width, depthMm: product.dimensionsMm.depth, heightMm: product.dimensionsMm.height}});
   Placement.attach(p, 'obj_aparador', Placement.linkOf(catalog, product, plan, AT));
   const lamp = catalog.products.find(x => x.sku === 'QA-ORBE-40-AM');

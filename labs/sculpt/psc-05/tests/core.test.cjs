@@ -23,7 +23,10 @@ test('R · proyectos de prueba: válidos (salvo «invalida»), fixtures.js coinc
   assert.equal(fs.readFileSync(path.join(__dirname, '../fixtures/fixtures.js'), 'utf8'), F.browserModule());
   for (const k of NAMES) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(__dirname, `../fixtures/${k}.json`), 'utf8')), F[k](), k);
   const base = Base.obra(), tal = F.tal();
-  assert.deepEqual({...tal, id: base.id, name: base.name}, base, '«tal» es la vivienda de PSC-78 tal cual');
+  // «tal» es la vivienda de PSC-78 con el aparador en su sitio original (PSC-78 ya está corregido); nada más cambia.
+  const orig = Base.obra(); orig.objects.find(o => o.id === 'obj_aparador').position.x = 7000;
+  assert.deepEqual({...tal, id: base.id, name: base.name}, orig, '«tal» es la vivienda de PSC-78 con el aparador original');
+  assert.equal(base.objects.find(o => o.id === 'obj_aparador').position.x, 5900, 'PSC-78 ya está corregido');
   assert.equal(F.corregida().objects.find(o => o.id === 'obj_aparador').position.x, 5900);
   assert.ok(!CJK.test(JSON.stringify(NAMES.map(k => F[k]()))));
 });
@@ -42,8 +45,8 @@ test('D · registro de comprobaciones con orden; registrar de nuevo sustituye; u
   assert.equal(V.checks().length, 7);
 });
 
-test('R · hallazgo: en la vivienda de PSC-78 la puerta de entrada choca con el aparador; apartarlo lo resuelve', () => {
-  const r = V.verify(Base.obra());
+test('R · hallazgo: en la vivienda de PSC-78 tal como se publicó, la puerta de entrada choca con el aparador; apartarlo lo resuelve', () => {
+  const r = V.verify(F.tal());
   assert.equal(r.groups[0].code, 'door-blocked');
   assert.deepEqual(r.findings[0].elements, ['opn_acceso', 'obj_aparador']);
   assert.ok(r.findings[0].measured < V.DOOR_STOPPED_DEG);
@@ -52,6 +55,8 @@ test('R · hallazgo: en la vivienda de PSC-78 la puerta de entrada choca con el 
   assert.deepEqual(s.groups, [{kind: 'objects', label: 'Objetos', created: 0, changed: 1, deleted: 0, ids: {created: [], changed: ['obj_aparador'], deleted: []}}]);
   assert.deepEqual(s.findings.resolved.map(f => f.code), ['door-blocked']);
   assert.deepEqual(s.findings.added, []);
+  // La corrección ya publicada en PSC-78 queda igual que «corregida»: sin aviso de puerta.
+  assert.ok(!V.verify(Base.obra()).findings.some(f => f.code === 'door-blocked'));
 });
 
 test('D · grupos: primero lo que impide usar la casa, las notas al final; las notas no cuentan como avisos', () => {

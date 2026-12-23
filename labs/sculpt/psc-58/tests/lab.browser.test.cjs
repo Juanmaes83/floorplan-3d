@@ -81,7 +81,7 @@ test('laboratorio PSC-58 en Chromium (escritorio y móvil)', async () => {
       assert.deepEqual(await changes(), ['Tabique nuevo en el lugar del separador; Salón 15,93 m² y Comedor 9,28 m².', 'Comedor no tiene puerta: el tabique la deja cerrada.']);
       await page.click('#discard');
       await page.click('[data-act="join"]'); assert.equal(await state(), 'ok'); await page.click('#apply');
-      p = await project(); assert.equal(p.rooms.length, base.rooms.length); assert.equal(p.extensions['x-rubik-separadores'], undefined);
+      p = await project(); assert.equal(p.rooms.length, base.rooms.length); assert.equal((p.extensions || {})['x-rubik-separadores'], undefined);
       await undoAll(); assert.deepEqual(await project(), strip(base), 'todo deshecho');
 
       // Tabique: el segundo punto sigue la recta; un vestidor en el Dormitorio 2.
@@ -91,7 +91,7 @@ test('laboratorio PSC-58 en Chromium (escritorio y móvil)', async () => {
       assert.deepEqual(await changes(), ['Dormitorio 2: 12,24 m².', 'Vestidor: 6,48 m², zona nueva.', 'Pasan a Vestidor: Cama individual.', 'Tabique nuevo de 3,80 m y 100 mm de grueso.', 'Vestidor no tiene puerta: el tabique la deja cerrada.']);
       await checks(); await shot('tabique-propuesta');
       await page.click('#apply'); p = await project();
-      assert.deepEqual(p.walls.at(-1).start, {x: 10000, y: 0}); assert.equal(p.extensions['x-rubik-separadores'], undefined);
+      assert.deepEqual(p.walls.at(-1).start, {x: 10000, y: 0}); assert.equal((p.extensions || {})['x-rubik-separadores'], undefined);
       await undoAll();
 
       // Teclado: recorrer el borde con las flechas y poner los puntos con Intro; una línea por el borde no divide.

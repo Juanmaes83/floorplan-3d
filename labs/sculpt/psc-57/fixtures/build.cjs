@@ -46,6 +46,9 @@ function piso() {
     obj('obj_mesa', 'table', 'Mesa de comedor', 5600, 6600, 1600, 900, 'rom_salon'),
     obj('obj_encimera', 'counter', 'Encimera', 10000, 8550, 3000, 600, 'rom_cocina')];
   p.measurements = [];
+  // El piso base traía enlaces de catálogo de objetos que aquí no existen (el aparador y la lámpara retirada de
+  // PSC-78): se quitan para no dejar enlaces huérfanos en un piso que no los necesita (corregido el 23/12/2026).
+  delete p.extensions;
   return p;
 }
 // Lo que pide la persona (vector en mm, x a la derecha e y hacia abajo en el plano) y lo que debe pasar.

@@ -44,7 +44,7 @@ function base() {
       opn('opn_v-dormitorio', 'wal_oeste', 'window', 1500, 1200, 1200, 900),
       opn('opn_p-salon-cocina', 'wal_eje', 'door', 1500, 800, 2100, 0, {swing: {hinge: 'start', side: 'left'}}),
       opn('opn_p-sin-giro', 'wal_eje', 'door', 5500, 800, 2100, 0),
-      opn('opn_corredera', 'wal_oeste-medio', 'sliding-door', 3000, 1600, 2100, 0),
+      opn('opn_corredera', 'wal_oeste-medio', 'sliding-door', 1000, 1600, 2100, 0),
       opn('opn_hueco-paso', 'wal_este-medio', 'opening', 2000, 1200, 2100, 0),
       opn('opn_p-armario', 'wal_armario', 'door', 500, 700, 2100, 0, {swing: {hinge: 'end', side: 'right'}}),
       opn('opn_p-demolida', 'wal_tabique-viejo', 'door', 500, 800, 2100, 0, {swing: {hinge: 'start', side: 'left'}})

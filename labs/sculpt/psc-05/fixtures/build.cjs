@@ -1,9 +1,10 @@
 /* SCULPT PSC-05 · Proyectos de prueba sintéticos (sin datos reales).
  *   node labs/sculpt/psc-05/fixtures/build.cjs   → escribe los JSON y fixtures.js
  * Cuatro momentos de la misma vivienda, para verificar y comparar:
- *  · tal: la vivienda de PSC-78 tal cual. El verificador encontró en ella un error que se coló al hacer PSC-78:
- *    la puerta de entrada choca con el aparador al abrir unos 2°.
- *  · corregida: el aparador se aparta del barrido de la puerta (x 7000 → 5900).
+ *  · tal: la vivienda de PSC-78 como se publicó al principio. El verificador encontró en ella un error que se coló
+ *    al hacer PSC-78: la puerta de entrada choca con el aparador al abrir unos 2°. PSC-78 ya está corregido
+ *    (23/12/2026); aquí se reproduce el aparador en su sitio original (x = 7000) para seguir comprobando el hallazgo.
+ *  · corregida: el aparador fuera del barrido de la puerta (x = 5900), como está hoy en PSC-78.
  *  · asistente: sobre la corregida, cambios de prueba como los que podría proponer un asistente: se quitan la puerta
  *    salón–cocina y el hueco cocina–comedor (la cocina queda sin acceso), la puerta del armario baja a 600 mm y el sofá
  *    se mete en el tabique.
@@ -12,7 +13,11 @@
 const fs = require('fs'), path = require('path');
 const Base = require('../../psc-78/fixtures/build.cjs');
 const copy = v => JSON.parse(JSON.stringify(v));
-function tal() { const p = Base.obra(); p.id = 'prj_psc05-vivienda'; p.name = 'Vivienda de prueba · verificación'; return p; }
+function tal() {
+  const p = Base.obra(); p.id = 'prj_psc05-vivienda'; p.name = 'Vivienda de prueba · verificación';
+  p.objects.find(o => o.id === 'obj_aparador').position.x = 7000; // el sitio original, dentro del barrido de la puerta
+  return p;
+}
 function corregida() { const p = tal(); p.objects.find(o => o.id === 'obj_aparador').position.x = 5900; return p; }
 function asistente() {
   const p = corregida();

@@ -67,6 +67,13 @@ Donante: `pascalorg/editor@297a880032d408fc8ab6d7320fbe873b73a241b9`, MIT. Se to
 2. **El contrato pone el material del muro en sus dos caras.** El mortero monocapa del muro norte aparece también **dentro** del salón y de la cocina. La lista lo avisa en cada fila («el mismo material va en la otra cara»), pero la solución es de contrato (D-PSC78-1).
 3. **El rodapié no tiene material en el proyecto.** Se mide (metros netos de `finish-takeoff`), pero se lista como «material no declarado».
 
+## Corrección de los datos de prueba (23/12/2026)
+
+PSC-05 encontró que la puerta de entrada chocaba con el aparador al abrir unos 2°: el aparador estaba en x = 7000, dentro de su barrido.
+- **Corrección:** el aparador pasa a x = 5900. La lista no cambia: es el mismo producto, en la misma estancia.
+- **Prueba:** la revisión de distribución del producto no da ningún choque en la vivienda.
+- **PSC-05** sigue reproduciendo el dato antiguo en «Vivienda tal cual» para comprobar su hallazgo.
+
 ## Qué hay en la lista
 
 | Partida | Cantidad | Fuente |

@@ -59,6 +59,13 @@ En un expediente con planos ya entregados, renumerar es un error profesional.
 
 Ninguna de las dos está aplicada en el producto. El validador **estricto** vigente (edificio, entrega al cliente, construcción) rechaza `mark` y el expediente vigente no admite el documento. Lo detalla [la propuesta](contract/PROPUESTA-1.13.0-opening-mark.md).
 
+## Corrección de los datos de prueba (23/12/2026)
+
+PSC-59 encontró que el tabique del armario (x = 3600) arrancaba en mitad de la corredera entre salón y dormitorio, que estaba en 3000–4600 mm. En obra es imposible.
+- **Corrección:** la corredera pasa a 1000–2600 mm, como ya usaba PSC-59. No cambia ninguna marca ni ninguna fila del cuadro: sigue siendo PC01, entre Salón y Dormitorio.
+- **Prueba:** ningún muro corta un hueco en los datos, y la regla detecta el dato antiguo.
+- **Efecto en otros laboratorios:** PSC-43 hereda la vivienda; se regeneran sus datos y sus capturas.
+
 ## Estructura
 
 | Ruta | Contenido |

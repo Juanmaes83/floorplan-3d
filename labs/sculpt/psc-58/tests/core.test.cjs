@@ -39,7 +39,8 @@ test('separador: dos zonas sin muro; la grande conserva la estancia; el separado
   assert.equal(n.objects.find(o => o.id === 'obj_sofa').roomId, 'rom_salon');
   assert.equal(n.walls.length, base.walls.length, 'sin muro nuevo');
   assert.deepEqual(n.extensions['x-rubik-separadores'], {version: 1, items: [{id: 'sep-1', start: {x: 4750, y: 5050}, end: {x: 4750, y: 8850}, rooms: ['rom_salon', 'rom_salon-1']}]});
-  assert.deepEqual(n.extensions['x-cat03-catalog-link'], base.extensions['x-cat03-catalog-link'], 'las demás extensiones se conservan');
+  const otra = F.piso(); otra.extensions = {'x-prueba-otra': {version: 1, valor: 'se conserva'}};
+  assert.deepEqual(run('comedor', otra).next.extensions['x-prueba-otra'], otra.extensions['x-prueba-otra'], 'las demás extensiones se conservan');
   // El producto ve dos estancias con un lado sin muro (W2) y nada más; el separador lo explica.
   const fresh = Tracing.warnings(n).filter(w => !Tracing.warnings(base).some(b => b.code === w.code && b.id === w.id));
   assert.deepEqual(fresh.map(w => w.code + ':' + w.id).sort(), ['W2:rom_salon', 'W2:rom_salon-1']);
@@ -76,7 +77,7 @@ test('tabique: cada zona llega a su cara, el tabique acomete al eje de los muros
   assert.deepEqual(xs(room(n, 'rom_salon')), [150, 4700, 4700, 150]);
   assert.deepEqual(xs(room(n, 'rom_salon-1')), [4800, 7450, 7450, 4800]);
   assert.deepEqual(r.report.areasM2, [17.29, 10.07]);
-  assert.equal(n.extensions['x-rubik-separadores'], undefined);
+  assert.equal(n.extensions, undefined, 'sin bloque de extensiones si no hace falta');
   assert.deepEqual(r.report.notes, ['Comedor no tiene puerta: el tabique la deja cerrada.']);
   for (const id of ['rom_salon', 'rom_salon-1']) assert.equal(Q.room(n, id).wallFaces.associationComplete, true, id);
   assert.deepEqual(Tracing.warnings(n).map(w => w.code), Tracing.warnings(base).map(w => w.code), 'sin avisos nuevos');
@@ -126,7 +127,7 @@ test('unir deshace exactamente; convertir en tabique conserva las dos zonas; un 
   const w = D.toWall(n, 'sep-1');
   assert.equal(w.ok, true, w.message);
   assert.deepEqual(w.next.rooms.filter(r => /salon/.test(r.id)).map(r => [r.id, r.name, r.family, r.polygon[0].x, r.polygon[1].x]), [['rom_salon', 'Salón', 'living', 150, 4700], ['rom_salon-1', 'Comedor', 'dining', 4800, 7450]]);
-  assert.equal(w.next.extensions['x-rubik-separadores'], undefined);
+  assert.equal((w.next.extensions || {})['x-rubik-separadores'], undefined);
   assert.deepEqual(w.next.objects.filter(o => ['obj_sofa', 'obj_mesa'].includes(o.id)).map(o => o.roomId), ['rom_salon', 'rom_salon-1']);
   assert.equal(D.toWall(run('sofa-a-caballo').next, 'sep-1').code, 'wall_meets_opening');
   // Absorción: un muro que cubre parte del separador lo recorta; si lo cubre entero, lo quita.
@@ -135,7 +136,7 @@ test('unir deshace exactamente; convertir en tabique conserva las dos zonas; un 
   const mid = JSON.parse(JSON.stringify(n)); mid.walls.push({...mid.walls.find(x => x.id === 'wal_salon-cocina'), id: 'wal_x', start: {x: 4750, y: 6000}, end: {x: 4750, y: 7000}});
   assert.deepEqual(D.separators(D.absorb(mid).next).map(s => s.id), ['sep-1', 'sep-1-2']);
   const full = JSON.parse(JSON.stringify(n)); full.walls.push({...full.walls.find(x => x.id === 'wal_salon-cocina'), id: 'wal_x', start: {x: 4750, y: 5000}, end: {x: 4750, y: 9000}});
-  assert.deepEqual(D.absorb(full).changed, ['sep-1']); assert.equal(D.absorb(full).next.extensions['x-rubik-separadores'], undefined);
+  assert.deepEqual(D.absorb(full).changed, ['sep-1']); assert.equal((D.absorb(full).next.extensions || {})['x-rubik-separadores'], undefined);
   const demolished = JSON.parse(JSON.stringify(full)); demolished.walls.find(x => x.id === 'wal_x').status = 'demolished';
   assert.deepEqual(D.absorb(demolished).changed, [], 'un muro derribado no absorbe');
 });
@@ -189,5 +190,5 @@ test('aislamiento: el producto no carga el laboratorio y nada fuera de él cambi
     assert.equal(/psc-58|RubikRoomDivideLab|x-rubik-separadores/.test(fs.readFileSync(full, 'utf8')), false, f);
   }
   let base = null; try { base = execFileSync('git', ['merge-base', 'HEAD', '79c4d5da88b1b623eb859c28b922b9df90da082d'], {cwd: ROOT, encoding: 'utf8'}).trim(); } catch {}
-  if (base) assert.equal(execFileSync('git', ['diff', '--name-only', base, '--', 'api', 'js', 'index.html', 'tests', '.github', 'docs/contracts', 'labs/sculpt/psc-41', 'labs/sculpt/psc-57'], {cwd: ROOT, encoding: 'utf8'}).trim(), '');
+  if (base) assert.equal(execFileSync('git', ['diff', '--name-only', base, '--', 'api', 'js', 'index.html', 'tests', '.github', 'docs/contracts', 'labs/sculpt/psc-41', 'labs/sculpt/psc-57/src'], {cwd: ROOT, encoding: 'utf8'}).trim(), '');
 });

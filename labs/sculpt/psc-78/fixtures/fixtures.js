@@ -614,7 +614,7 @@ window.RubikPsc78Fixtures = {
     "type": "dresser",
     "name": "Aparador Lumen 160 nogal · volumen genérico",
     "position": {
-     "x": 7000,
+     "x": 5900,
      "y": 7600
     },
     "rotationDeg": 0,

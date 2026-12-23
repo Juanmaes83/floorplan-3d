@@ -12,7 +12,7 @@ const obj = (id, type, name, x, y, widthMm, depthMm, heightMm, roomId, extra = {
 function piso() {
   const p = Psc58.piso();
   p.id = 'prj_psc63-piso'; p.name = 'Piso de prueba · colocar sobre superficies';
-  delete p.extensions; // el piso base arrastraba dos enlaces de catálogo a muebles que no existen
+  delete p.extensions; // por si el piso base vuelve a traer extensiones: este piso no las necesita
   for (const o of p.objects) o.size.heightMm = H[o.id];
   p.objects.push(
     obj('obj_mueble-tv', 'tvstand', 'Mueble de televisión', 4500, 5275, 1600, 450, 500, 'rom_salon'),

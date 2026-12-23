@@ -36,6 +36,8 @@ Lo que añade este laboratorio son las reglas propias de mover una estancia ente
 
 El piso es sintético: 12 × 9 m, con fachadas, un pasillo de lado a lado y estancias entre tabiques. Al norte están el Dormitorio principal, el Baño y el Dormitorio 2; al sur, el Salón-comedor y la Cocina.
 
+**Corrección del 23/12/2026:** el piso heredaba del de PSC-03 dos enlaces de catálogo a muebles que aquí no existen (el aparador y la lámpara retirada de PSC-78). Se quitan: este piso no tiene extensiones. PSC-58 y PSC-63 lo heredan así.
+
 | Caso | Resultado |
 |---|---|
 | Baño 600 mm a la derecha | **Se puede.** Dormitorio principal 3,80 → 4,40 m; Dormitorio 2 5,30 → 4,70 m; la bañera y el lavabo van con el baño y el armario acompaña a su tabique |

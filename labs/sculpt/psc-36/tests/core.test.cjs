@@ -17,6 +17,29 @@ test('R · los proyectos de prueba son FloorPlanProjectV1 válidos para el valid
   for (const p of [F.base(), F.insertion()]) assert.doesNotThrow(() => Core.validate(p));
 });
 
+test('R · ningún muro corta un hueco en los datos de prueba (corregido el 23/12/2026: el tabique del armario cortaba la corredera)', () => {
+  // Un muro que entra en el tramo de un hueco de otro muro: imposible en obra. Se mira en planta, por los ejes.
+  const cuts = p => {
+    const out = [];
+    for (const o of p.openings) {
+      const w = p.walls.find(x => x.id === o.wallId), L = Math.hypot(w.end.x - w.start.x, w.end.y - w.start.y);
+      const u = {x: (w.end.x - w.start.x) / L, y: (w.end.y - w.start.y) / L};
+      for (const v of p.walls) {
+        if (v.id === w.id || v.status === 'demolished') continue;
+        for (const q of [v.start, v.end]) {
+          const s = (q.x - w.start.x) * u.x + (q.y - w.start.y) * u.y, d = Math.abs((q.x - w.start.x) * u.y - (q.y - w.start.y) * u.x);
+          if (d <= 1 && s > o.offsetMm + 1 && s < o.offsetMm + o.widthMm - 1) out.push(`${v.id} corta ${o.id}`);
+        }
+      }
+    }
+    return out;
+  };
+  for (const p of [F.base(), F.insertion()]) assert.deepEqual(cuts(p), [], p.id);
+  // La regla detecta el dato antiguo (la corredera en 3000–4600 mm y el tabique del armario en x = 3600).
+  const old = F.base(); old.openings.find(o => o.id === 'opn_corredera').offsetMm = 3000;
+  assert.deepEqual(cuts(old), ['wal_armario corta opn_corredera']);
+});
+
 test('R · los archivos de prueba publicados coinciden con el generador', () => {
   const dir = path.join(__dirname, '../fixtures');
   assert.equal(fs.readFileSync(path.join(dir, 'fixtures.js'), 'utf8'), F.browserModule());

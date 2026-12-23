@@ -60,7 +60,7 @@ Donante: `pascalorg/editor@297a880032d408fc8ab6d7320fbe873b73a241b9`, MIT. Se to
 1. **Los datos de prueba de PSC-78 traen un error que se me pasó al hacerlos.** La puerta de entrada choca con el aparador al abrir unos 2°.
    - Lo detecta `layout-review` (que ya existía en RUBIK) en cuanto se usa en el informe único.
    - Aquí es el caso «Vivienda tal cual», y «Corregida» aparta el aparador.
-   - **Pendiente:** corregir el dato en PSC-78; no lo he tocado para no mezclar cortes.
+   - **Corregido el 23/12/2026** en PSC-78 (rama `claude/sculpt-datos-prueba`): el aparador está en x = 5900, como en «Corregida». «Vivienda tal cual» reproduce aquí el aparador en su sitio original (x = 7000) para que el hallazgo siga comprobándose.
 2. **Las comprobaciones del producto se repiten entre sí.** El diagnóstico MCP repite los avisos W1 y W4 del dibujo y la falta de bisagra que señala la revisión de distribución. Además, marca como «sin estancia clara» el sofá que W3 ya da por metido en un muro. Por separado, quien lea los informes ve el mismo problema dos o tres veces.
 3. **La única comprobación de acceso que he encontrado es la de la visita 3D** (`nav3d-waypoint`, ruta hasta un destino). Ninguna dice, para todo el proyecto, qué estancia ha quedado sin puerta. En «Tras el asistente», quitar dos huecos deja la cocina aislada y ninguna otra comprobación lo detecta.
 

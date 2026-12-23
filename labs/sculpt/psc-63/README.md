@@ -82,7 +82,7 @@ Principio del donante: `pascalorg/editor@297a880`, en `core/services/surface-hos
 | Archivo | Qué hace |
 |---|---|
 | `src/surface-host-core.js` | Funciones puras, que no escriben: `place`, `hostOf`, `audit`, `verticalReview`, `wallFaces`, `ceiling` y `toBatch` |
-| `fixtures/build.cjs` | El piso de PSC-58 con la altura de cada mueble y los objetos por colocar. Se quitan los dos enlaces de catálogo huérfanos que arrastraba el piso base |
+| `fixtures/build.cjs` | El piso de PSC-58 con la altura de cada mueble y los objetos por colocar. Sin extensiones (los dos enlaces de catálogo huérfanos que arrastraba el piso base se corrigieron en PSC-57 el 23/12/2026) |
 | `index.html` | Plano, soporte, alzado o corte, cambios, revisión con altura y casos |
 | `tests/core.test.cjs` | 10 pruebas: casos, pared, techo y mueble, mensajes, soporte deducido, hallazgos del producto, M08, PSC-41, datos y aislamiento |
 | `tests/lab.browser.test.cjs` | Chromium de escritorio y móvil: espejo con puntero, aplicar y deshacer; televisor rechazado por PSC-41 y aplicado de forma explícita; lámpara y jarrón; todos los casos |
