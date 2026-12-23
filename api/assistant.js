@@ -32,8 +32,7 @@ const MAX_BYTES=96*1024,MIN_CODE=32,MAX_CODE=200,CONTRACT='rubik-assistant/2',TI
 // Closed list of text providers: id → fixed endpoint and request/response mapping. Adding one is a code change + review.
 const PROVIDERS=Object.freeze({'openai-chat':{endpoint:'https://api.openai.com/v1/chat/completions'}});
 const ROLE=new Set(['user','assistant','tool']);
-function sameSite(req){const origin=req.headers.origin;if(origin===undefined)return true;const host=req.headers['x-forwarded-host']||req.headers.host;
- try{return typeof origin==='string'&&!!host&&new URL(origin).host===String(host).split(',')[0].trim();}catch{return false;}}
+const {sameSite}=require('./_same-site.js'); // regla única de mismo sitio (PSC-50)
 function send(res,status,body,log,extra={}){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');res.end(JSON.stringify(body));log?.(JSON.stringify({fn:'assistant',status,reason:body.error||body.type||'ok',...extra}));}
 async function readBody(req){if(req.body!==undefined)return typeof req.body==='string'?req.body:JSON.stringify(req.body);let size=0;const chunks=[];

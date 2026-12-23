@@ -37,7 +37,7 @@ function withNotice(html){
 function fail(res,status,text){res.statusCode=status;res.setHeader('Content-Type','text/plain; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(text);}
 function target(raw,host){
  let u;try{u=new URL(String(raw||''));}catch{return null;}
- if(u.protocol!=='https:'||u.hostname!==host||u.search||u.hash)return null;
+ if(u.protocol!=='https:'||u.hostname!==host||u.username||u.password||u.port||u.search||u.hash)return null; // usuario, clave o puerto: fuera (PSC-50, igual que ownFile de unshare)
  return /^\/rubik-share\/[\w-]+\.html$/.test(u.pathname)?u.href:null;
 }
 const EXPIRED='Este enlace ha caducado. Pide al profesional un enlace nuevo.';
