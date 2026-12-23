@@ -113,8 +113,14 @@ Estados permitidos: **pasa · falla · no ejecutado (motivo) · pendiente de per
 
 ## 11. Ya visto al preparar los archivos
 
-Comprobado una vez en ordenador: los 19 formatos entran y los dos inválidos se rechazan con aviso. Tres puntos que hay que confirmar y medir:
+Comprobado una vez en ordenador: los 19 formatos se reconocen y los dos inválidos se rechazan con aviso. En IFC y PDF solo se llegó a la ventana donde se elige qué importar.
 
-1. **DXF externo:** se leen los muros y las puertas, pero 0 ventanas y 1 estancia de 8. Las ventanas dibujadas con líneas en la capa `VENTANAS` entran como huecos de paso. El DXF de Rubik sí entra completo.
-2. **Verificar proyecto en la planta alta:** el comprobador dice «Sin puerta de entrada», aunque se llega por la escalera. Falta ver si también sale en pantalla.
-3. **Verificar proyecto en estancias en L:** avisa de «contorno lejos de los muros» en Zaguán, Distribuidor y Dormitorio norte, con el contorno bien colocado.
+Corregido por la ventana 1 en el commit siguiente al del encargo. Confirmarlo en la vuelta:
+
+1. **DXF externo:** daba 0 ventanas y 1 estancia de 8. Ahora: 29 muros por planta, 18 y 16 huecos, y las 14 estancias cerradas. Las correderas entran como ventanas, porque el dibujo no las distingue. Porche y patio no son estancias: están abiertos por un lado.
+2. **Verificar proyecto en la planta alta:** decía «Sin puerta de entrada». Ahora cuenta la escalera.
+3. **Verificar proyecto en estancias en L:** avisaba de «contorno lejos de los muros» con el contorno bien colocado. Corregido.
+
+Sigue igual: ese mismo aviso sale en Porche y Patio, que no tienen muro en todos sus lados.
+
+Si el examen ya había empezado desde el commit del encargo, unir `claude/union-piedras-tanda1` en la rama propia y repetir solo la entrada 5 y el paso 6. Anotar en cada resultado con qué commit se obtuvo.

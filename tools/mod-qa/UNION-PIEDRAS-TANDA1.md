@@ -45,3 +45,13 @@ Corregido después:
 - **Carga:** asomaba un instante la cabecera anterior; ahora la interfaz se enseña ya montada (`index.html`, con salida de seguridad a los 4 s).
 
 La repetición sobre el código final se anota aquí al terminar.
+
+## Correcciones tras preparar Casa Almendro (23/12/2026)
+
+| Problema | Causa | Solución | Archivo |
+|---|---|---|---|
+| Un DXF hecho fuera de Rubik perdía ventanas y estancias | Las caras de cada muro se emparejaban con las del vecino; las ventanas dibujadas con líneas se ignoraban; dos trozos de muro se unían saltándose otro intermedio | Si cada tramo es un rectángulo cerrado se lee tal cual; las líneas de una capa de ventanas marcan ventana; no se une a través de muro macizo | `js/plan-intake.js` |
+| «Sin puerta de entrada» en la planta alta | Se verificaba la planta sin saber que pertenece a un edificio | Se pasa el edificio y se cuenta la escalera | `js/project-verify-core.js`, `js/project-documents-ui.js` |
+| «Contorno lejos de los muros» en estancias en L | En una esquina entrante la distancia al eje es la diagonal del grosor | Se admite esa diagonal solo donde dos muros se tocan | `js/tracing-core.js` |
+
+Prueba nueva: `tests/examen-almendro-correcciones.test.cjs`. La regresión repartida corresponde a `16ebedba`, **antes** de estas correcciones; sobre ellas solo se han pasado las pruebas relacionadas.

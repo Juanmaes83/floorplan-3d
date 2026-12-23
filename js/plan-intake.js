@@ -76,6 +76,22 @@
   for(let i=0;i<n;i++)if(!used[i])walls.push({a:info[i].a,b:info[i].b,thickness:null,paired:false});
   return walls;
  }
+ // Drawings where every wall piece is its own closed rectangle (four consecutive sides): the rectangle already says which two
+ // faces belong together. Only used when nearly the whole wall layer is drawn that way; otherwise null and pairFaces decides.
+ function rectangleWalls(segments){
+  const rects=[],rest=[],near=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)<=2;
+  for(let i=0;i<segments.length;){
+   const q=segments.slice(i,i+4),v=q.map(([a,b])=>({x:b.x-a.x,y:b.y-a.y})),L=v.map(p=>Math.hypot(p.x,p.y));
+   if(q.length===4&&q.every((s,k)=>near(s[1],q[(k+1)%4][0]))&&Math.abs(v[0].x*v[1].x+v[0].y*v[1].y)<=0.0175*L[0]*L[1]&&Math.abs(L[0]-L[2])<=2&&Math.abs(L[1]-L[3])<=2){rects.push({c:q.map(s=>s[0]),L});i+=4;}
+   else rest.push(segments[i++]);
+  }
+  if(rects.length<3||rest.length*4>segments.length)return null;
+  const mid=(p,q)=>({x:(p.x+q.x)/2,y:(p.y+q.y)/2}),axis=({c,L},k)=>({a:mid(c[k],c[(k+3)%4]),b:mid(c[k+1],c[(k+2)%4]),thickness:L[1-k],paired:true}),long=r=>r.L[0]>=r.L[1]?0:1;
+  if(rects.some(r=>Math.min(...r.L)<50||Math.min(...r.L)>600))return null;
+  // A stub shorter than the wall it continues runs along that wall, not across it.
+  const main=rects.map(r=>axis(r,long(r))),walls=rects.map((r,i)=>{const other=axis(r,1-long(r)),fits=w=>main.some((m,j)=>j!==i&&len2(m.a,m.b)>len2(w.a,w.b)&&Math.abs(m.thickness-w.thickness)<=5&&parallel(m,w)&&across(m,w.a)<=5);return other.thickness<=600&&!fits(main[i])&&fits(other)?other:main[i];});
+  return [...walls,...pairFaces(rest)];
+ }
  // ---- Plan assembly shared by DXF, vector PDF and IFC: walls (axis + thickness) → openings → rooms. ----
  const DEFAULT_T=100,len2=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
  const frame=w=>{const L=len2(w.a,w.b)||1;return {L,ux:(w.b.x-w.a.x)/L,uy:(w.b.y-w.a.y)/L};};
@@ -104,8 +120,11 @@
   }
   return walls;
  }
- // Two collinear pieces of similar thickness separated by 0.45–2.7 m are one wall with an opening in the gap.
- function mergeGaps(walls){
+ // Two collinear pieces of similar thickness separated by 0.45–2.7 m are one wall with an opening in the gap. A wider gap
+ // (up to 8 m) only counts when a window drawn on its own layer fills it.
+ function mergeGaps(walls,hints=[]){
+  const drawn=hints.filter(h=>h.kind==='window'&&h.points.length===2);
+  const filled=(v,gap)=>drawn.some(h=>h.points.every(p=>across(v,p)<=thick(v)/2+30)&&Math.min(...h.points.map(p=>along(v,p)))<=gap[0]+60&&Math.max(...h.points.map(p=>along(v,p)))>=gap[1]-60);
   let merged=true;
   while(merged){
    merged=false;
@@ -114,7 +133,9 @@
     if(!parallel(v,w)||across(v,w.a)>30||across(v,w.b)>30||Math.abs(thick(v)-thick(w))>30)continue;
     const L=frame(v).L,ja=along(v,w.a),jb=along(v,w.b),lo=Math.min(ja,jb),hi=Math.max(ja,jb);
     let gap=null;if(lo>L)gap=[L,lo];else if(hi<0)gap=[hi,0];if(!gap)continue;
-    const g=gap[1]-gap[0];if(g<450||g>2700)continue;
+    const g=gap[1]-gap[0];if(g<450||g>8000||g>2700&&!filled(v,gap))continue;
+    // Another piece of the same wall standing inside the gap means these two are not neighbours.
+    if(walls.some(h=>h!==v&&h!==w&&parallel(v,h)&&across(v,h.a)<=30&&across(v,h.b)<=30&&Math.min(gap[1],Math.max(along(v,h.a),along(v,h.b)))-Math.max(gap[0],Math.min(along(v,h.a),along(v,h.b)))>1))continue;
     const start=Math.min(0,lo),end=Math.max(L,hi);
     const next={a:at(v,start),b:at(v,end),thickness:Math.max(thick(v),thick(w)),paired:v.paired||w.paired,height:Math.max(v.height||0,w.height||0)||undefined,openings:[...v.openings,...w.openings,{p1:at(v,gap[0]),p2:at(v,gap[1]),kind:'opening',gap:true}]};
     walls.splice(j,1);walls.splice(i,1,next);merged=true;break outer;
@@ -201,7 +222,7 @@
   return {project:p,openings:kinds,skippedOpenings,skippedRooms,guids};
  }
  function assemble(rawWalls,{hints=[],labels=[]}={}){
-  const walls=mergeGaps(cleanWalls(rawWalls)),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
+  const walls=mergeGaps(cleanWalls(rawWalls),hints),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
   return {walls,rooms,evidence};
  }
  function bounds(walls){const xs=walls.flatMap(w=>[w.a.x,w.b.x]),ys=walls.flatMap(w=>[w.a.y,w.b.y]);return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};}
@@ -284,8 +305,10 @@
   if(!explicit&&!chosen.length)throw Error('No se encontraron líneas de muro (LINE/LWPOLYLINE/POLYLINE) en el DXF.');
   const exact=!!explicit&&holes.length>0&&holes.every(h=>explicit.walls[h.wall]);
   if(exact)hints.length=0;
-  else if(explicit)for(const {layer,seg:points} of all)if(layer==='WINDOWS'||layer==='DOORS_HIDDEN')hints.push({kind:layer==='WINDOWS'?'window':'opening',points});
-  const {walls,rooms,evidence}=explicit?{...explicit,evidence:placeHints(explicit.walls,hints)}:assemble(pairFaces(chosen.map(s=>s.seg)),{hints,labels});
+  else if(explicit){for(const {layer,seg:points} of all)if(layer==='WINDOWS'||layer==='DOORS_HIDDEN')hints.push({kind:layer==='WINDOWS'?'window':'opening',points});}
+  // Foreign CAD: a window drawn with plain lines on a window layer is as good as a block. Its cross ticks are left out.
+  else if(!editedRubik)for(const {layer,seg:points} of all)if(WINDOW.test(layer)&&len2(...points)>=400)hints.push({kind:'window',points,weak:true});
+  const {walls,rooms,evidence}=explicit?{...explicit,evidence:placeHints(explicit.walls,hints)}:assemble(rectangleWalls(chosen.map(s=>s.seg))||pairFaces(chosen.map(s=>s.seg)),{hints,labels});
   const b=walls.length||!explicit?bounds(walls):bounds(rooms.flatMap(r=>r.polygon.map(a=>({a,b:a}))));
   if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error('El dibujo mide más de 200 m: revisa las unidades del DXF o exporta solo la planta.');
   const built=buildProject({name,walls,rooms,map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:`Medidas tomadas del DXF (${UNIT_NAME[units]}). Revisa el resultado antes de usarlo como medida real.`}});

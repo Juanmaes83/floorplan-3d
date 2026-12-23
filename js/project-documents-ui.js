@@ -60,7 +60,7 @@
   const verify = shell('verifyDialog', ['Verificar proyecto', 'Check project']);
   function renderVerify() {
     const {body, actions} = verify, p = app.project; body.replaceChildren(); actions.replaceChildren();
-    const report = Verify.verify(p, {clearanceMm, displayName: show});
+    const report = Verify.verify(p, {clearanceMm, displayName: show, building: window.FloorPlanBuildingUI?.building, levelId: window.FloorPlanBuildingUI?.context?.levelId});
     const box = el('div', null, body, 'pd-verdict'); box.dataset.state = report.verdict.state;
     el('strong', tr(...STATE[report.verdict.state]), box); el('p', report.verdict.text, box);
     el('p', report.disclaimer, body, 'pd-note');

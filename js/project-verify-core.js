@@ -128,7 +128,8 @@
 
   // El mismo cálculo que «Comprobar el plano» (js/plan-rules-circulation.js): los dos informes no pueden contradecirse.
   register({id: 'access', order: 20, label: 'Acceso a cada estancia', source: 'FloorPlanRulesCirculation.check', run(p, ctx) {
-    const rooms = p.rooms.filter(r => Array.isArray(r.polygon) && r.polygon.length >= 3), found = rooms.length ? Circulation.check(p).findings : [];
+    const rooms = p.rooms.filter(r => Array.isArray(r.polygon) && r.polygon.length >= 3), level = ctx.input.levelId, building = ctx.input.building?.levels?.some(l => l.id === level) ? ctx.input.building : null,
+      found = !rooms.length ? [] : (building ? Circulation.checkBuilding(building).get(level) : Circulation.check(p)).findings;   // en un edificio, a una planta también se llega por su escalera
     const findings = [];
     // Sin entrada no se llega a ninguna estancia: se dice todo y la política quita lo repetido.
     const shut = found.some(f => f.code === 'W_NO_ENTRANCE'), cut = shut ? rooms.map(r => r.id) : found.filter(f => f.code === 'W_ROOM_UNREACHABLE' || f.code === 'W_ROOM_DISCONNECTED').map(f => f.ids[0]);

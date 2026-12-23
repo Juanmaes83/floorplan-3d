@@ -103,16 +103,19 @@
  function footprint(o){const angle=o.rotationDeg*Math.PI/180;return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>({x:o.position.x+x*o.size.widthMm/2*Math.cos(angle)-y*o.size.depthMm/2*Math.sin(angle),y:o.position.y+x*o.size.widthMm/2*Math.sin(angle)+y*o.size.depthMm/2*Math.cos(angle)}));}
  function warnings(p){const out=[],active=p.walls.filter(w=>w.status!=='demolished'),add=(code,id,message)=>out.push({code,id,message});
   for(const kind of ['walls','openings','rooms'])for(const e of p[kind])if(e.source?.review==='unreviewed'||e.source?.method==='suggested')add('W1',e.id,e.source?.review==='confirmed'?'Origen experimental sugerido; revisión humana registrada, sin garantía de exactitud.':'Geometría pendiente de revisión humana.');
+  // At a corner the inner face of the room is half of BOTH thicknesses away from the axis end, so the end reaches that diagonal.
+  const corner=(w,end)=>active.reduce((m,h)=>h===w||segmentPoint(end,h.start,h.end).distance>2?m:Math.max(m,Math.hypot(w.thicknessMm,Math.min(h.thicknessMm,w.thicknessMm))/2+20),w.thicknessMm/2+20);
+  const reach=new Map(active.map(w=>[w,[corner(w,w.start),corner(w,w.end)]]));
   for(const r of p.rooms){let outside=false;for(let i=0;i<r.polygon.length;i++){
     const a=r.polygon[i],b=r.polygon[(i+1)%r.polygon.length],intervals=[];
-    for(const w of active){const tolerance=w.thicknessMm/2+20;
+    for(const w of active){let tolerance;
      const dx=b.x-a.x,dy=b.y-a.y,wx=w.end.x-w.start.x,wy=w.end.y-w.start.y,wl=wx*wx+wy*wy;
      const u0=((a.x-w.start.x)*wx+(a.y-w.start.y)*wy)/wl,ud=(dx*wx+dy*wy)/wl,cuts=[0,1];
      if(ud)for(const u of [0,1]){const t=(u-u0)/ud;if(t>0&&t<1)cuts.push(t);}cuts.sort((x,y)=>x-y);
      for(let j=1;j<cuts.length;j++){
       const lo=cuts[j-1],hi=cuts[j],mid=(lo+hi)/2,u=u0+ud*mid;let ax,ay,bx,by;
-      if(u<=0||u>=1){const end=u<=0?w.start:w.end;ax=a.x-end.x;ay=a.y-end.y;bx=dx;by=dy;}
-      else{ax=a.x-w.start.x-u0*wx;ay=a.y-w.start.y-u0*wy;bx=dx-ud*wx;by=dy-ud*wy;}
+      if(u<=0||u>=1){const end=u<=0?w.start:w.end;tolerance=reach.get(w)[u<=0?0:1];ax=a.x-end.x;ay=a.y-end.y;bx=dx;by=dy;}
+      else{tolerance=w.thicknessMm/2+20;ax=a.x-w.start.x-u0*wx;ay=a.y-w.start.y-u0*wy;bx=dx-ud*wx;by=dy-ud*wy;}
       const A=bx*bx+by*by,B=2*(ax*bx+ay*by),Q=ax*ax+ay*ay-tolerance*tolerance;
       if(A<1e-14){if(Q<=1e-7)intervals.push([lo,hi]);}
       else{const discriminant=B*B-4*A*Q;if(discriminant>=0){const root=Math.sqrt(discriminant),left=Math.max(lo,(-B-root)/(2*A)),right=Math.min(hi,(-B+root)/(2*A));if(left<=right)intervals.push([left,right]);}}
