@@ -59,6 +59,10 @@
     'room-overlap': ['Dos estancias quedarían superpuestas.', 'Two rooms would overlap.', '两个房间将重叠。'],
     'wall-into-room': ['El muro entraría en una estancia que no lo tiene como límite.', 'The wall would enter a room it does not bound.', '墙将进入一个不以其为边界的房间。'],
     'opening-out-of-wall': ['Un hueco quedaría fuera de su muro o solapado.', 'An opening would fall outside its wall or overlap another.', '某门窗洞口将超出墙体或重叠。'],
+    'not-drivable': ['La medida de esta estancia no depende sólo de este muro: usa el desplazamiento en milímetros.', 'This room measurement does not depend on this wall alone: use the offset in millimetres.', '该房间的尺寸并非只取决于此墙：请使用毫米位移。'],
+    'bad-measure': ['No se entiende la medida. Ejemplos: 4800, 480 cm, 4,8 m o +20 cm.', 'The measurement is not understood. Examples: 4800, 480 cm, 4.8 m or +20 cm.', '无法识别该尺寸。示例：4800、480 cm、4.8 m 或 +20 cm。'],
+    'same-measure': ['La estancia ya mide eso: no hay nada que mover.', 'The room already measures that: nothing to move.', '房间已是该尺寸，无需移动。'],
+    'measure-not-met': ['El resultado no daría exactamente la medida escrita: no se aplica.', 'The result would not give exactly the measurement you typed: not applied.', '结果无法精确达到所输入的尺寸，未应用。'],
     'invalid-result': ['El resultado no superaría la validación del proyecto.', 'The result would not pass project validation.', '结果无法通过项目校验。'],
   };
   const lang = l => l === 'en' ? 1 : l === 'zh' ? 2 : 0;
@@ -274,5 +278,55 @@
     return { ok: true, next, report: { format: 'rubik-sota.wall-move', version: '1.0.0', wallId, run: r.ids, offsetMm, normal: { x: +r.n.x.toFixed(6), y: +r.n.y.toFixed(6) }, tangentialMm: { A: Math.round(tA), B: Math.round(tB) }, walls, openings, rooms, objects } };
   }
 
-  return Object.freeze({ VERSION: '1.0.0', LIMITS: Object.freeze({ JOINT_MM, MIN_SIN, MIN_WALL_MM, MIN_ROOM_M2, MAX_OFFSET_MM, LEAN_MM }), run, sides, plan, explain, CODES: Object.freeze(Object.keys(TEXT)) });
+  // ── PSC-59 · Cota motriz: la medida libre de la estancia que queda a cada lado del tramo ─────────────────────────
+  // Escribir la medida final mueve el tabique (nunca el rótulo). Sólo se ofrece donde la medida es inequívoca: el
+  // contorno de enfrente está a UNA distancia en todo el tramo. No hay segundo motor: el desplazamiento es el de plan().
+  function clearances(project, wallId, d) {
+    const { Quantities: Q } = deps(d), w0 = project.walls.find(w => w.id === wallId);
+    if (!w0 || w0.status === 'demolished' || curved(w0)) return [];
+    const r = run(project, wallId); if (r.branching || r.walls.some(w => curved(w) || structural(w))) return [];   // no se ofrece lo que plan() rechazaría siempre
+    const out = [], S = p => dot(sub(p, r.A), r.u), N = p => dot(sub(p, r.A), r.n);
+    for (const room of project.rooms) {
+      const poly = room.polygon, k = poly.length, found = [];
+      let sign = 0, ambiguous = false;
+      for (let i = 0; i < k; i++) {
+        const a = poly[i], b = poly[(i + 1) % k];
+        if (!r.walls.some(w => edgeOnFace(a, b, w, Q))) continue;
+        const face = (N(a) + N(b)) / 2, side = Math.sign(face), lo = Math.min(S(a), S(b)), hi = Math.max(S(a), S(b));
+        if (sign && side !== sign) ambiguous = true; sign = side;
+        const cuts = [lo, ...poly.map(S).filter(v => v > lo + 1 && v < hi - 1).sort((x, y) => x - y), hi];
+        for (let j = 0; j + 1 < cuts.length; j++) for (const t of [0.1, 0.9]) {
+          const s = cuts[j] + (cuts[j + 1] - cuts[j]) * t; let best = Infinity;
+          for (let q = 0; q < k; q++) {
+            const c = poly[q], e = poly[(q + 1) % k], sc = S(c), se = S(e); if (q === i || (sc - s) * (se - s) >= 0) continue;
+            const gap = (N(c) + (N(e) - N(c)) * (s - sc) / (se - sc) - face) * side; if (gap > 1 && gap < best) best = gap;
+          }
+          found.push(best);
+        }
+      }
+      if (ambiguous || !found.length || !Number.isFinite(found[0]) || Math.max(...found) - Math.min(...found) > 1) continue;
+      out.push({ roomId: room.id, sign, mm: Math.round(found[0]) });
+    }
+    return out;
+  }
+  // «4800», «480 cm», «4,8 m» o un cambio relativo «+20 cm». Devuelve milímetros enteros o null.
+  function parseMeasure(raw, currentMm) {
+    const m = /^([+-]?)\s*(\d+(?:[.,]\d+)?)\s*(mm|cm|m)?$/.exec(String(raw ?? '').trim().toLowerCase().replace(/−/g, '-')); if (!m) return null;
+    const v = Number(m[2].replace(',', '.')) * ({ mm: 1, cm: 10, m: 1000 }[m[3] || 'mm']), whole = Math.round(v);
+    if (!Number.isFinite(v) || Math.abs(v - whole) > 1e-6) return null;
+    const mm = m[1] ? currentMm + (m[1] === '-' ? -whole : whole) : whole;
+    return mm > 0 ? mm : null;
+  }
+  function drive(project, wallId, roomId, raw, d) {
+    const now = clearances(project, wallId, d).find(c => c.roomId === roomId); if (!now) return fail('not-drivable');
+    const target = parseMeasure(raw, now.mm); if (!target) return fail('bad-measure');
+    if (target === now.mm) return fail('same-measure');
+    const res = plan(project, wallId, (now.mm - target) * now.sign, d); if (!res.ok) return res;
+    // Postcondición: medida de nuevo, la cota da exactamente lo escrito; si no, no se ofrece aplicar.
+    const after = clearances(res.next, wallId, d).find(c => c.roomId === roomId);
+    if (!after || after.mm !== target) return fail('measure-not-met');
+    return { ...res, report: { ...res.report, measure: { roomId, beforeMm: now.mm, afterMm: after.mm } } };
+  }
+
+  return Object.freeze({ VERSION: '1.0.0', LIMITS: Object.freeze({ JOINT_MM, MIN_SIN, MIN_WALL_MM, MIN_ROOM_M2, MAX_OFFSET_MM, LEAN_MM }), run, sides, plan, clearances, parseMeasure, drive, explain, CODES: Object.freeze(Object.keys(TEXT)) });
 });
