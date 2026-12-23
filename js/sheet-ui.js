@@ -69,6 +69,11 @@
   drawing.setAttribute('viewBox',`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);drawing.setAttribute('preserveAspectRatio','xMidYMid meet');
   drawing.setAttribute('style','overflow:hidden');sheet.append(drawing);
   const labels=drawing.querySelector('#gLabels'),taken=[]; // cajas ya ocupadas por texto: {x,y,w,h}, centradas
+  // Las cotas y el rótulo de la entrada ya están dibujados: también ocupan sitio.
+  for(const t of drawing.querySelectorAll('text')){const x=+t.getAttribute('x'),y=+t.getAttribute('y'),f=+t.getAttribute('font-size');if(!Number.isFinite(x+y)||!(f>0))continue;
+   const w=t.textContent.trim().length*f*.6,turned=/rotate\(-90/.test(t.getAttribute('transform')||'');taken.push(turned?{x:x-f*.35,y,w:f,h:w}:{x:t.getAttribute('text-anchor')==='middle'?x:x+w/2,y:y-f*.35,w,h:f});
+   const arrow=t.previousElementSibling,n=arrow?.tagName==='path'&&arrow.getAttribute('fill')==='none'&&arrow.getAttribute('stroke')===t.getAttribute('fill')?arrow.getAttribute('d').match(/-?[\d.]+/g).map(Number):[];
+   if(n.length>3){const xs=n.filter((_,i)=>i%2===0),ys=n.filter((_,i)=>i%2),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);taken.push({x:(a+b)/2,y:(c+d)/2,w:b-a,h:d-c});}}
   for(const room of geometry.rooms){
    if(room.poly.length<3||area(room.poly)<=0)continue;
    const [x,y]=labelPoint(room),name=roomDisplay(project.rooms.find(r=>r.id===room.id)),xs=room.poly.map(p=>p[0]),width=Math.max(...xs)-Math.min(...xs),maxChars=Math.max(16,Math.min(26,Math.floor(width/125))),visible=name.length>maxChars?name.slice(0,maxChars-1)+'…':name;
@@ -87,7 +92,7 @@
     for(const tag of schedule.tags){const mark=marks[tag.openingId];if(!mark)continue;
      // La marca no pisa ni el nombre de una estancia ni otra marca: se acerca a su hueco o se corre a lo largo del muro.
      const dx=tag.x-tag.anchor.x,dy=tag.y-tag.anchor.y,w=mark.length*100,free=p=>!taken.some(t=>Math.abs(t.x-p.x)<(t.w+w)/2&&Math.abs(t.y-p.y)<(t.h+170)/2);
-     const at=[[1,0],[.6,0],[1,.5],[1,-.5],[.6,.6],[.6,-.6],[1.5,0],[0,0]].map(([k,j])=>({x:tag.anchor.x+dx*k-dy*j,y:tag.anchor.y+dy*k+dx*j})).find(free)||tag;taken.push({x:at.x,y:at.y,w,h:170});
+     const at=[[1,0],[.6,0],[1,.5],[1,-.5],[.6,.6],[.6,-.6],[1.5,0],[0,0],[1,1],[1,-1],[1,1.6],[1,-1.6]].map(([k,j])=>({x:tag.anchor.x+dx*k-dy*j,y:tag.anchor.y+dy*k+dx*j})).find(free)||tag;taken.push({x:at.x,y:at.y,w,h:170});
      const node=text(group,mark,at.x,at.y,150,700,'#1f5a66');node.setAttribute('text-anchor','middle');node.setAttribute('dominant-baseline','central');node.setAttribute('paint-order','stroke');node.setAttribute('stroke','#ffffff');node.setAttribute('stroke-width','30');node.dataset.openingId=tag.openingId;drawn++;}
    }catch{drawn=0;}
    if(drawn)text(sheet,tr(`Carpintería: ${drawn} ${drawn===1?'marca':'marcas'} del cuadro de carpintería`,`Openings: ${drawn} ${drawn===1?'mark':'marks'} from the door and window schedule`,`Openings: ${drawn}`),1170,722,15,400,'#5b6266').setAttribute('data-carpentry-note','true');
