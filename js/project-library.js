@@ -92,6 +92,11 @@
     function entry(next,id){const e=next.entries.find(e=>e.id===id);if(!e)throw Error('Proyecto no encontrado');return e;}
     return {
       matchesStorage:()=>storage.getItem(KEY)===stored,
+      // H-13 · ¿otra pestaña ha cambiado el proyecto ABIERTO aquí? La misma regla que rebase() aplica al guardar, sin lanzar
+      // ni cambiar nada: si solo tocó otros proyectos, esta pestaña puede seguir y no hay que avisar.
+      activeChangedElsewhere(){const now=storage.getItem(KEY);if(now===stored||now===null)return false;
+        let fresh=null;try{fresh=read(now);}catch{return true;}
+        const mine=current(),theirs=fresh?.entries.find(e=>e.id===mine.id);return !theirs||JSON.stringify(theirs)!==JSON.stringify(mine);},
       // Entries that could not be read, exactly as stored.
       unreadable:()=>Core.clone(data.unreadable||[]),
       sculptAlternatives(){

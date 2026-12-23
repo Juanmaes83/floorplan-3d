@@ -18,11 +18,17 @@ Ventana 2, por encargo del propietario (23/12/2026). Este documento no sustituye
 | H-03 | P3 | `js/budget-presentation.js` (`toCsv`) | Los números no enteros se escriben con 15 cifras significativas | `15,886949999999999` | `15,88695` |
 | H-04 | P3 | `js/budget-ui.js`, `js/economic-dossier-ui.js` | En un edificio, el nombre es edificio + planta una sola vez (`fileBase`). El dossier usa el mismo nombre que Presupuestar | `…-casa-almendro-planta-baja-planta-baja.csv` | `…-casa-almendro-planta-baja.csv` (también `.json` y `.bc3`) |
 | H-05 | P3 | `index.html` (`walkToRoom`) | Entre los puntos libres (hasta 16 de la misma espiral) y las esquinas de la estancia, se elige la vista con más recorrido libre a 1,6 m. Cuentan muros y muebles visibles; no cuentan vidrio, líneas ni objetos ocultos. Gana la elección original salvo que otra vea 0,5 m más. Usa su propio raycaster | Vestidor 743 mm, Dormitorio sur 1334 mm y Lavandería 1415 mm libres al llegar | 1638, 2322 y 1980 mm; las otras 13 estancias quedan igual |
+| H-09 | P2 | `js/plan-intake.js` (lectura del DXF de RUBIK) | Al volver a importar un DXF de RUBIK se lee la marca «· No computa» (también «Excluded» y la de chino) que el propio DXF escribe en la capa SURFACES, y esas estancias entran sin computar | Porche y patio cuentan: útil 148,04 m² en la planta baja | Útil 120,51 m², igual que la casa original |
+| H-11 | P2 | `js/scene-delivery-core.js` (`roomsDoc`, `rubik-estancias.json` 1.4.0, aditivo), `scripts/interop/blender-scene-render.py` | El ZIP lleva el color del material de acabado de cada muro y el render colorea con él las caras que en el visor eran textura, como ya hacía con los suelos | Todos los muros con acabado salen blancos en Blender (`#ffffff`); la fachada azul del dormitorio se pierde | Fachada azul, muro curvo del patio marrón y alicatados con su color (67 caras en la planta baja) |
+| H-13 | P3 | `js/perla-saved.js`, `js/project-library.js` (`activeChangedElsewhere`), `index.html` (evento `storage`), `js/persistence-editor.js`, `css/perla-editor.css` | Cuando otra pestaña guarda el MISMO proyecto, el aviso de la cabecera pasa a «Hay una versión más reciente en otra pestaña» (color de aviso) hasta recargar. Si la otra pestaña solo cambió otro proyecto, no avisa. Un guardado fallido sigue diciendo «Cambios sin guardar»: el error manda sobre el aviso | La pestaña atrasada dice «✓ Guardado» | «Hay una versión más reciente en otra pestaña»; al intentar guardar, «Cambios sin guardar» y el mensaje de siempre |
 
 **Notas por hallazgo:**
 - **H-03:** quita solo el ruido de coma flotante. No redondea la medición (`16,6812975` se conserva) y el importe no cambia (915,8 € en el ejemplo). Redondear a 2 o 3 decimales habría hecho que «cantidad × precio» del propio CSV dejara de cuadrar con el importe.
 - **H-02:** el motivo real ya existía en la tarjeta de la visita (decisión V07 de Juanmaes83/floorplan-3d#324); la ruta de P7 no lo usaba.
 - **H-05:** la distancia se midió en planta, independiente de la app (script de diagnóstico de la sesión, con las 16 estancias de las dos plantas). La mampara de la ducha (vidrio) y la baranda baja no tapan la vista a 1,6 m.
+- **H-09:** solo afecta a los DXF que lleva el sello de RUBIK. El tipo de cada estancia (cocina, terraza…) sigue sin viajar en el DXF, porque el archivo no lo escribe: tras volver a importar, todas quedan «sin especificar». No se deduce del nombre, porque la regla del núcleo (`roomFamilyFromName`) es solo una sugerencia que una persona debe aceptar. El IFC sí conserva la superficie útil (120,51 y 84,64 m²).
+- **H-11:** en el visor, revoco, alicatado o ladrillo son texturas sobre un color blanco. El ZIP no lleva texturas y el GLB guarda ese blanco. El render ya tomaba el color del material del proyecto para los suelos (`textured floors coloured from their project material`), pero no para los muros. Ahora el ZIP añade `walls` a `rubik-estancias.json` (id, color, clave del material y de su familia, solo identificadores ASCII) y el render lo declara en `render-report.json` (`textured walls coloured from their project material (N faces)`). Un ZIP anterior sin `walls` se renderiza como antes. La prueba de contrato `tests/scene-delivery-kit.test.cjs` pasa de exigir la versión 1.3.0 a 1.4.0 y lleva una prueba nueva para los muros.
+- **H-13:** la regla para decidir si hay que avisar es la misma que ya usaba la colección para negarse a guardar (`rebase()`): ahora también se puede preguntar sin escribir ni lanzar nada (`activeChangedElsewhere`). La línea de «Cambios sin guardar» en `js/perla-saved.js` llevaba el chino escrito literalmente; se ha pasado a escapes `\u`, con el mismo texto en ejecución.
 - **Línea del BC3 en `js/budget-ui.js`:** había que tocarla para el nombre. Su traducción al chino estaba escrita literalmente; se ha pasado a escapes `\u`, con el mismo texto en ejecución, para que las líneas añadidas no lleven caracteres CJK.
 
 ## Pruebas
@@ -35,6 +41,8 @@ Ventana 2, por encargo del propietario (23/12/2026). Este documento no sustituye
 | H-03 · CSV sin ruido | pasa | `QA_ROOT` no le afecta, porque carga el módulo de su propia carpeta. Cargando a mano el módulo anterior con los mismos datos sale `15,886949999999999` |
 | H-04 · nombres de CSV, JSON y BC3 | pasa | falla |
 | H-05 · ≥ 1,5 m libres al llegar a las 16 estancias | pasa | falla (Lavandería, Vestidor, Dormitorio sur) |
+| H-09 · DXF exportado y reimportado: porche y patio sin computar, en es, en y zh | pasa | falla (0 estancias sin computar) |
+| H-13 · dos pestañas: la atrasada avisa (es y en) y, si intenta guardar, dice «Cambios sin guardar» | pasa | falla (sigue «✓ Guardado») |
 
 Regresión de los archivos de pruebas que tocan estos módulos (Chromium de Playwright, GL por software, `LANG=C.UTF-8`, uno tras otro con la máquina libre):
 
@@ -55,11 +63,52 @@ Regresión de los archivos de pruebas que tocan estos módulos (Chromium de Play
 | `tests/no-chinese-display.browser.test.cjs` | 7 | 0 |
 | `tests/examen-almendro-arreglos.browser.test.cjs` | 4 | 0 |
 
+Tras el arreglo de H-09, los archivos de importación (uno tras otro, mismas condiciones): **7 archivos, 42 pruebas, 0 fallos**.
+
+| Archivo | Pasan | Fallan |
+|---|---|---|
+| `tests/g02-dxf.test.cjs` | 6 | 0 |
+| `tests/op07-s6-dxf.test.cjs` | 2 | 0 |
+| `tests/plan-intake.test.cjs` | 15 | 0 |
+| `tests/g02-dxf.browser.test.cjs` | 3 | 0 |
+| `tests/ifc-roundtrip.browser.test.cjs` | 6 | 0 |
+| `tests/psc37-ifc-identidad.browser.test.cjs` | 5 | 0 |
+| `tests/examen-almendro-arreglos.browser.test.cjs` | 5 | 0 |
+
+`tests/g02-dxf-cad.py` no se ha ejecutado.
+
+Tras el arreglo de H-11, los archivos de la escena para Blender: **6 archivos, 35 pruebas, 0 fallos** (`scene-delivery` 7, `scene-delivery-kit` 8, `material-tokens` 4, `blender-review-core` 7, `scene-kit-heads` 1, `scene-export.browser` 8). Comprobado además de punta a punta con bpy 5.3.1: ZIP descargado de la app con el arreglo, preparación (PASS, 1458 objetos), render `preview` de 6 vistas con el lanzador del propio ZIP (`renderizar.sh`, 13 min 42 s en CPU) y verificación de reapertura (PASS, 9 comprobaciones). El informe del render declara 67 caras de muro coloreadas.
+
+Tras el arreglo de H-13, los archivos que tocan la colección, la persistencia y el aviso de guardado (uno tras otro, mismas condiciones): **16 archivos, 169 pruebas, 0 fallos**.
+
+| Archivo | Pasan | Fallan |
+|---|---|---|
+| `tests/library.test.cjs` (con una prueba nueva de `activeChangedElsewhere`) | 9 | 0 |
+| `tests/project-identity.test.cjs` | 6 | 0 |
+| `tests/variants.test.cjs` | 9 | 0 |
+| `tests/persistence.browser.test.cjs` | 21 | 0 |
+| `tests/a0-writer-fence.browser.test.cjs` | 18 | 0 |
+| `tests/qa08-perdidas.browser.test.cjs` | 6 | 0 |
+| `tests/f0-2c-backup.browser.test.cjs` | 6 | 0 |
+| `tests/f0-2c-migration.browser.test.cjs` | 11 | 0 |
+| `tests/f0-3-actions.browser.test.cjs` | 7 | 0 |
+| `tests/perla-done.browser.test.cjs` | 2 | 0 |
+| `tests/movil-revision.browser.test.cjs` | 13 | 0 |
+| `tests/project-identity.browser.test.cjs` | 5 | 0 |
+| `tests/variants.browser.test.cjs` | 4 | 0 |
+| `tests/browser.test.cjs` | 39 | 0 |
+| `tests/no-chinese-display.browser.test.cjs` | 7 | 0 |
+| `tests/examen-almendro-arreglos.browser.test.cjs` | 6 | 0 |
+
+`qa08-perdidas` falló en una primera versión del arreglo, que dejaba el aviso fijo en «versión más reciente» aunque un guardado fallara. Se corrigió para que el error mande, y la prueba nueva lo comprueba.
+
 No se ha ejecutado la batería completa del repositorio ni la CI (GitHub Actions no autorizado). Solo Chromium; Firefox y WebKit no se han probado con estos arreglos.
 
 ## Lo que no se arregla aquí
 
 - **H-01 (P2 provisional), memoria en el paseo con bloqueo del puntero:** solo se ha visto en Chromium sin ventana con GL por software. No se toca sin confirmarlo antes en un Chrome real con GPU.
+- **H-10 (P3), el IFC reimportado pierde el nombre de las plantas:** el nombre de planta se muestra sin pasar por el embudo de nombres (`js/building-ui.js`). Tomarlo del IFC sin más pondría en pantalla los nombres en chino de un IFC de otra herramienta. Hay que decidir antes cómo se muestran.
+- **H-12 (P3), la licencia del ZIP de Blender lleva una sección en chino:** es un texto legal; quitar esa sección o elegirla por idioma lo decide el propietario.
 - **Observación del IVA por partida:** es una decisión de producto. Se deja como está.
 
 ## Revisión de la ventana 1 (23/12/2026)
@@ -89,4 +138,12 @@ El navegador reducido emite movimientos de ratón que nadie ha hecho mientras el
 - **Comprobado:** con la página cargada, los textos en español, inglés y chino son idénticos a los de antes (115 elementos por idioma).
 - **Prueba:** `tests/carga-lenta-sin-chino.browser.test.cjs`.
 - **Límite:** con red muy lenta, quien use inglés o chino verá español unos segundos.
+
+## Unión y decisiones de la ventana 1 (23/12/2026)
+
+- **H-09, H-11 y H-13:** revisados e incorporados. En el pie del móvil, el aviso «Hay una versión más reciente en otra pestaña» se abrevia para no echar «Legal y uso».
+- **H-10, corregido:** el IFC de RUBIK vuelve con el nombre de sus plantas. Si el nombre está en chino, se usa la cota. Los IFC de otros programas siguen usando la cota. El proyecto se llama como el archivo: se deja así, porque el IFC no lleva el nombre del proyecto. Archivos: `js/plan-intake.js`, `js/plan-intake-ui.js`.
+- **H-12, corregido:** la regla del propietario ya lo decide. La licencia del ZIP solo lleva la sección en chino si se trabaja en chino; las secciones en español e inglés no cambian. Archivos: `js/scene-delivery-core.js`, `js/scene-export-ui.js`.
+- **H-14:** falta incorporar el aviso corregido, que aún no está publicado en `claude/examen-arreglos`. Abrir en modo consulta un proyecto con muros curvos queda pendiente de decisión del propietario, junto con la activación de OP-07.
+- **Pruebas:** 12 archivos, 73 pruebas, 0 fallos (Chromium).
 

@@ -28,9 +28,17 @@ for(const [w,h] of [[360,740],[412,839]])test(`H-07 · en Diseñar el teléfono 
  const read=async()=>({chip:await box(p,'#perlaSavedFoot'),legal:await box(p,'#legalLink'),scale:await box(p,'#scaleConfidence'),text:await p.locator('#perlaSavedFoot').textContent()});
  let v=await read();assert.match(v.text,/Guardado/);assert.ok(v.chip&&v.legal&&v.scale,JSON.stringify(v));assert.ok(v.chip.l>=v.scale.r&&v.chip.r<=v.legal.l&&v.legal.r<=w,JSON.stringify(v));
  assert.equal(await box(p,'.perla-left #perlaSaved'),null,'una sola vez');
+ await p.evaluate(()=>FloorPlanPerlaSaved.outdated());v=await read();assert.match(v.text,/versión más reciente/);assert.ok(v.chip.r-v.chip.l>60&&v.chip.r<=v.legal.l&&v.legal.r<=w,JSON.stringify(v));
  await p.evaluate(()=>FloorPlanPerlaSaved.fail());v=await read();assert.match(v.text,/Cambios sin guardar/);assert.ok(v.chip.r<=v.legal.l&&v.legal.r<=w,JSON.stringify(v));assert.deepEqual(p.errors,[]);await c.close();});
 test('H-06 · con «Navegación» abierta en el teléfono, las herramientas 3D siguen al alcance, también con la sección',async()=>{const {c,p}=await phone(360,740);
  await p.locator('#viewSeg button[data-view="3d"]').tap();await p.waitForFunction(()=>document.querySelector('#nav3dToggle')?.checkVisibility()&&document.querySelector('#view3d canvas'));await p.locator('#nav3dToggle').tap();await p.waitForFunction(()=>document.querySelector('#nav3d.open'));
  const hit=()=>p.evaluate(()=>{const e=document.querySelector('#design3dJump'),r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));});
  const clear=async()=>{const bar=await box(p,'.perla-canvas-top'),nav=await box(p,'#nav3d'),cut=await box(p,'#modelCut');assert.ok(bar&&nav&&bar.b<=nav.t,JSON.stringify({bar,nav}));assert.ok(!cut||cut.t>=bar.b||cut.b<=bar.t,JSON.stringify({bar,cut}));assert.equal(await hit(),true);};
  await clear();await p.locator('#modelCut summary').tap();await p.waitForTimeout(400);await clear();assert.deepEqual(p.errors,[]);await c.close();});
+test('H-10 · el IFC de RUBIK vuelve con el nombre de sus plantas; en chino se queda la cota',async()=>{const c=await kit.browser.newContext(),p=await c.newPage();p.on('dialog',d=>d.accept());p.setDefaultTimeout(30000);await p.goto(kit.base);await p.waitForSelector('html[data-editor-ready=true]');
+ const house=JSON.parse(require('node:fs').readFileSync(require('node:path').join(__dirname,'../tools/mod-qa/casa-almendro/casa-almendro.json'),'utf8'));
+ const back=async chinese=>{let ifc=await p.evaluate(levels=>RubikIfcExport(levels),house.levels);
+  if(chinese){let n=0;ifc=ifc.replace(/(IFCBUILDINGSTOREY\('[^']*',(?:#\d+|\$),)'[^']*'/g,(m,a)=>n++?m:a+"'\\X2\\4E00697C\\X0\\'");assert.equal(n,2);}
+  const id=await p.evaluate(()=>FloorPlanApp.project.id);await p.setInputFiles('#uploadIn',{name:'vuelta.ifc',mimeType:'application/x-step',buffer:Buffer.from(ifc)});
+  await p.getByText('Importar todas las cotas',{exact:true}).click();await p.waitForFunction(id=>FloorPlanApp.project.id!==id&&FloorPlanBuildingUI.snapshot()?.levels.length===2,id);return p.evaluate(()=>FloorPlanBuildingUI.snapshot().levels.map(l=>l.name));};
+ assert.deepEqual(await back(false),['Planta baja','Planta alta']);assert.deepEqual(await back(true),['Cota 0 m','Planta alta']);await c.close();});

@@ -386,7 +386,8 @@
      const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
      const total=I.ifcSummary(floors.map(f=>f.report)),losses=I.ifcLosses(total);
      if((total.approximateShapes||total.tallWalls||total.omittedWalls||total.unplaced||total.omittedRooms)&&!window.confirm(losses+' ¿Continuar?'))return;
-     const first=floors[0],label=f=>'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';
+     // H-10: el IFC de RUBIK conserva el nombre de cada planta. Un nombre en chino no se enseña en español ni en inglés: queda la cota.
+     const first=floors[0],label=f=>{const own=levels[floors.indexOf(f)]?.name;return own&&own.length<=120&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(own)?own:'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';};
      let building=B.create(first.project,{name,levelName:label(first)});
      for(const f of floors.slice(1))building=B.addLevel(building,f.project,{
       name:label(f),elevationMm:Math.round(f.report.baseMm-first.report.baseMm),

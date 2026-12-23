@@ -30,6 +30,8 @@
   const SITE = 'rubik-entorno.json', ORTHO = 'rubik-ortofoto.jpg', FILM = 'rubik-pelicula-guion.json'; // «Desde el paisaje» (solo con emplazamiento) y guion del efecto elegido (Entregar → Vídeo)
   const FILES = Object.freeze(['scene.glb', 'manifest.json', 'LEEME.txt', SCRIPT, ROOMS, REFERENCE, MATERIALS, SITE, ORTHO, FILM, ...Object.values(KIT)]);
   const enc = new TextEncoder();
+  // H-12: la licencia lleva una sección en chino al final; solo viaja si la persona trabaja en ese idioma.
+  function licenceFor(bytes, lang) { if (String(lang).startsWith('zh')) return bytes; const t = new TextDecoder().decode(bytes), i = t.search(/\r?\n\r?\nZH\r?\n/); return i < 0 ? bytes : enc.encode(t.slice(0, i) + '\n'); }
   function sortKeys(x) { if (Array.isArray(x)) return x.map(sortKeys); if (x && typeof x === 'object') return Object.fromEntries(Object.keys(x).sort().map(k => [k, sortKeys(x[k])])); return x; }
   const canonical = x => JSON.stringify(sortKeys(x));
   const safeName = s => String(s || 'proyecto').normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'proyecto';
@@ -40,11 +42,11 @@
   function roomsDoc({ project, label }) {
     if (!project || !Array.isArray(project.rooms)) throw Error('roomsDoc: project is required');
     const mats = new Map((project.materials || []).map(m => [m.id, m]));
+    const key = v => typeof v === 'string' && /^[A-Za-z0-9_:.-]{1,60}$/.test(v) ? v : null;
     const rooms = project.rooms.filter(r => Array.isArray(r.polygon) && r.polygon.length >= 3).map(r => {
       const fm = mats.get(r.floorMaterialId) || {}, color = fm.appearance?.color;
       // 1.2.0 (aditivo) · clave del material de suelo y de su familia de catálogo (identificadores ASCII del sistema, nunca
       // texto libre): el rodaje elige el acabado por material y familia, no solo por coincidencia exacta de color.
-      const key = v => typeof v === 'string' && /^[A-Za-z0-9_:.-]{1,60}$/.test(v) ? v : null;
       return { id: r.id, label: String(typeof label === 'function' ? label(r) : r.id).slice(0, 80), polygon: r.polygon.map(p => ({ x: p.x, y: p.y })),
         counted: r.counted !== false, levelId: r.levelId ?? null, floorColor: /^#[0-9a-f]{6}$/i.test(color || '') ? color : null,
         floorMaterialId: key(r.floorMaterialId), floorPreset: key(fm.appearance?.preset) };
@@ -66,7 +68,13 @@
       const clear = !roomAt(cx + nx * d, cy + ny * d) && roomAt(cx - nx * d, cy - ny * d);
       return { openingId: o.id, wallId: w.id, centerMm: { x: Math.round(cx), y: Math.round(cy) }, outward: { x: +nx.toFixed(4), y: +ny.toFixed(4) }, widthMm: o.widthMm || null, heightMm: o.heightMm || null, sides: clear ? 'room inside, outside free' : 'ambiguous' };
     })();
-    return { format: 'rubik-sota.scene-rooms', version: '1.3.0', units: 'mm (RUBIK plan)', wallHeightMm: (project.defaults && project.defaults.wallHeightMm) || 2800, rooms, objects, entrance };
+    // 1.4.0 (aditivo) · H-11 · color del material de acabado de cada muro (revoco, azulejo…). En el visor esos acabados son
+    // texturas y el GLB los lleva en blanco; el render local los colorea con este dato, como ya hacía con los suelos.
+    const walls = (Array.isArray(project.walls) ? project.walls : []).filter(w => w && typeof w.id === 'string').map(w => {
+      const wm = mats.get(w.surfaceMaterialId) || {}, color = wm.appearance?.color;
+      return { id: w.id, surfaceColor: /^#[0-9a-f]{6}$/i.test(color || '') ? color : null, surfaceMaterialId: key(w.surfaceMaterialId), surfacePreset: key(wm.appearance?.preset) };
+    }).filter(w => w.surfaceColor);
+    return { format: 'rubik-sota.scene-rooms', version: '1.4.0', units: 'mm (RUBIK plan)', wallHeightMm: (project.defaults && project.defaults.wallHeightMm) || 2800, rooms, objects, entrance, walls };
   }
 
   /** Manifiesto de la entrega. `capture` = resultado de View3D.captureScene() ({doc, info}). */
@@ -255,5 +263,5 @@
     return { entries, name, bytes: zip(entries, { check: n => { if (!FILES.includes(n)) throw Error('Unexpected file in scene package: ' + n); return n; } }) };
   }
 
-  return Object.freeze({ FORMAT, VERSION, FILES, SCRIPT, KIT, KIT_SOURCES, ROOMS, REFERENCE, MATERIALS, TEXT, canonical, safeName, roomsDoc, manifest, record, readme, packageFiles });
+  return Object.freeze({ FORMAT, VERSION, FILES, SCRIPT, KIT, KIT_SOURCES, ROOMS, REFERENCE, MATERIALS, TEXT, licenceFor, canonical, safeName, roomsDoc, manifest, record, readme, packageFiles });
 });

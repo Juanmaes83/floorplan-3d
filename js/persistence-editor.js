@@ -190,6 +190,7 @@
   let refused='';
   const render=s=>{
    label.textContent=statusText(s);label.dataset.state=s.status;
+   if(s.outdated)window.FloorPlanPerlaSaved?.outdated?.(); // H-13 · el aviso de la cabecera también lo dice
    // S7: a refused save says why at once (same notice as the rest of the editor); once per distinct refusal.
    const why=s.error?.code==='guard-refused'?s.error.message:'';if(why&&why!==refused)notify(why);refused=why;
    const warn=s.pending>0||s.status==='saving'||s.status==='error'||s.error?.code==='conflict-unsaved';

@@ -27,7 +27,7 @@ const project = { id: 'prj_demo', name: 'Demo', defaults: { wallHeightMm: 2700 }
 
 test('M03 · rooms file: geometry, floor colour and the VISIBLE name only (never the stored raw name)', () => {
   const r = D.roomsDoc({ project, label: room => room.id === 'rom_a' ? 'Salón' : 'Baño' });
-  assert.equal(r.format, 'rubik-sota.scene-rooms'); assert.equal(r.wallHeightMm, 2700); assert.equal(r.rooms.length, 2, 'rooms without a polygon are skipped'); assert.equal(r.version, '1.3.0'); assert.ok(Array.isArray(r.objects), 'objetos con su tipo (sin nombres)'); assert.ok('entrance' in r, '1.3.0: entrada (o null)');
+  assert.equal(r.format, 'rubik-sota.scene-rooms'); assert.equal(r.wallHeightMm, 2700); assert.equal(r.rooms.length, 2, 'rooms without a polygon are skipped'); assert.equal(r.version, '1.4.0'); assert.ok(Array.isArray(r.objects), 'objetos con su tipo (sin nombres)'); assert.ok('entrance' in r, '1.3.0: entrada (o null)'); assert.ok(Array.isArray(r.walls), '1.4.0: muros con color de acabado');
   assert.deepEqual(r.rooms.map(x => [x.id, x.label, x.counted, x.floorColor]), [['rom_a', 'Salón', true, '#c8a27a'], ['rom_b', 'Baño', false, null]]);
   assert.doesNotMatch(JSON.stringify(r), CJK); assert.throws(() => D.roomsDoc({}));
   // 1.2.0 · clave del material de suelo y su familia (identificadores ASCII del sistema): el rodaje resuelve el acabado por material
@@ -96,4 +96,19 @@ test('1.3.0 · entrada del modelo: el ejemplo de RUBIK marca opn_door-5; centro 
   const ref = require('../js/reference-project.js'), r = D.roomsDoc({ project: ref, label: x => x.id });
   assert.deepEqual(r.entrance, { openingId: 'opn_door-5', wallId: 'wal_ref-door-5', centerMm: { x: 4700, y: 8755 }, outward: { x: -1, y: 0 }, widthMm: 890, heightMm: 2100, sides: 'room inside, outside free' });
   assert.equal(D.roomsDoc({ project: { ...ref, openings: ref.openings.map(o => ({ ...o, isEntrance: false })) }, label: x => x.id }).entrance, null, 'sin entrada marcada: null');
+});
+
+test('1.4.0 · H-11 · color del acabado de cada muro (texturas del visor que el GLB lleva en blanco), solo claves ASCII', () => {
+  const p = { defaults: { wallHeightMm: 2700 }, rooms: [], objects: [],
+    materials: [{ id: 'mat_azul', appearance: { color: '#7397aa', preset: 'surface-blue-plaster-wall' } }, { id: 'mat_mal', appearance: { color: 'azul' } }],
+    walls: [{ id: 'wal_a', surfaceMaterialId: 'mat_azul' }, { id: 'wal_b' }, { id: 'wal_c', surfaceMaterialId: 'mat_mal' }, { id: 'wal_d', surfaceMaterialId: 'no existe' }] };
+  const r = D.roomsDoc({ project: p, label: x => x.id });
+  assert.deepEqual(r.walls, [{ id: 'wal_a', surfaceColor: '#7397aa', surfaceMaterialId: 'mat_azul', surfacePreset: 'surface-blue-plaster-wall' }], 'solo los muros con un color válido');
+  assert.deepEqual(D.roomsDoc({ project: { rooms: [] } }).walls, [], 'un proyecto sin muros da una lista vacía');
+});
+
+test('H-12 · la licencia del kit solo lleva la sección en chino para quien trabaja en chino',()=>{
+  const b=kitBytes().licence,text=l=>new TextDecoder().decode(D.licenceFor(b,l));
+  for(const l of ['es','en']){assert.doesNotMatch(text(l),CJK);assert.match(text(l),/\nES\n[\s\S]*\nEN\n[\s\S]*state that you did and the date/);}
+  assert.match(text('zh'),CJK);assert.equal(D.licenceFor(b,'zh'),b);
 });

@@ -260,7 +260,11 @@
     const poly=polygon(e);
     if(poly?.length>=3&&Math.abs(signedArea(poly))>0){
      const label=labels.find(label=>label.layer==='ROOMS'&&inside(label.point,poly));
-     rooms.push({polygon:poly,name:label?.text});
+     // H-09 · El DXF de RUBIK marca en la capa SURFACES las estancias que no computan («… m² · No computa», en/zh igual):
+     // se respeta al volver a importarlo para que porches y patios no sumen a la superficie útil.
+     const area=labels.find(l=>l.layer==='SURFACES'&&inside(l.point,poly)&&/m\u00b2/.test(l.text));
+     const excluded=!!area&&/\u00b7\s*(No computa|Excluded|\u4e0d\u8ba1\u5165)\s*$/.test(area.text);
+     rooms.push({polygon:poly,name:label?.text,...(excluded?{counts:false}:{})});
     }
    }
   }
@@ -512,7 +516,7 @@
     const storey=new Map();
     for(const [type,from,to] of [[W.IFCRELCONTAINEDINSPATIALSTRUCTURE,'RelatingStructure','RelatedElements'],[W.IFCRELAGGREGATES,'RelatingObject','RelatedObjects']])for(const id of ids(type)){
      const r=line(id),at=r?.[from]?.value,e=at?line(at):null;
-     if(e?.Elevation!=null)for(const x of r[to]||[])storey.set(x.value,{storey:at,storeyBase:e.Elevation.value});
+     if(e?.Elevation!=null)for(const x of r[to]||[])storey.set(x.value,{storey:at,storeyBase:e.Elevation.value,storeyName:String(e.Name?.value??'').trim()});
     }
     for(const x of [...walls,...spaces])Object.assign(x,storey.get(x.express));
    }
@@ -572,7 +576,7 @@
   const bands=new Map();
   for(const w of model.walls){
    if(!Number.isFinite(w.minH))continue;
-   const key=levelKeyOf(model,w),band=bands.get(key)||{key,base:w.storeyBase??w.minH,count:0};
+   const key=levelKeyOf(model,w),band=bands.get(key)||{key,base:w.storeyBase??w.minH,count:0,...(w.storeyName?{name:w.storeyName}:{})};
    band.base=Math.min(band.base,w.storeyBase??w.minH);band.count++;bands.set(key,band);
   }
   return [...bands.values()].sort((a,b)=>a.base-b.base);

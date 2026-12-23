@@ -70,3 +70,13 @@ También se incorporan H-02 a H-05 del examen y se cierra H-01: ver `casa-almend
 Pruebas: `tests/cierre-menores.browser.test.cjs` (dos de las tres fallan con el código anterior) y `tests/examen-almendro-correcciones.test.cjs`. La regresión completa sobre este código se anota aquí al terminar.
 
 Sigue abierto: los hallazgos de «Verificar» y la lista de materiales están solo en español; el mismo proyecto en dos pestañas no se fusiona.
+
+### Regresión sobre este código (en curso)
+
+- `933ee973`: 347 archivos hechos antes de llegar al límite de dos horas por tarea. 342 pasan a la primera.
+  - `browser-test-coverage`: faltaba apuntar pruebas nuevas en el reparto. Corregido.
+  - `c1-video-cinematografico`, `c2-render-estancia` y `ferrow-render-capitulos`: agotaron su tiempo con la máquina cargada. Repetidas a solas sobre `b9423a52`, pasan.
+  - `browser.test.cjs`, «touch 2D/3D 844x390»: **sigue en rojo a solas**. La prueba espera 300 ms tras girar la pantalla. Medido con dibujo por software, el ajuste tarda de 112 a 534 ms en `16ebedba` y de 98 a 530 ms en `b9423a52`: no ha empeorado y la vista siempre acaba bien. La prueba no se ha tocado. Falta verlo en un equipo con tarjeta gráfica.
+- `b9423a52`: los 195 archivos restantes, en marcha.
+- La regresión entera se repetirá sobre el código final, después del examen.
+

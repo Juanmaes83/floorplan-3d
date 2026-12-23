@@ -108,7 +108,7 @@
    let reference=null;
    const capture=await withActiveViewer(async()=>{const c=await window.View3D.captureScene({signal:abort.signal,onState:s=>{if(stage[s]&&status.textContent!==stage[s])status.textContent=stage[s];}});reference=referenceShot();return c;});
    status.textContent=tx('Empaquetando la escena…','Packaging the scene…','正在打包场景…');await new Promise(r=>setTimeout(r));if(abort.signal.aborted)throw Object.assign(Error('cancelled'),{code:'CANCELLED'});
-   const prepareScript=await script(),kitBytes=await kit();ensureCurrent();
+   const prepareScript=await script(),kitFiles=await kit(),kitBytes=kitFiles&&{...kitFiles,licence:D.licenceFor(kitFiles.licence,typeof LANG==='string'?LANG:'es')};ensureCurrent();
    const rooms=D.roomsDoc?D.roomsDoc({project,label:roomLabel}):null,glb=C.toGLB(capture.doc);
    // Material Tokens 1.0.0: vista derivada del proyecto (identidad pedida por superficie y objeto); si el núcleo no cargó, el ZIP sigue como antes.
    let materials=null;try{materials=window.RubikMaterialTokens?window.RubikMaterialTokens.materialsDoc({project}):null;}catch{materials=null;}

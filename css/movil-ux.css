@@ -79,6 +79,7 @@ body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
 @media (max-width:760px){
  body.perla .perla-left #perlaSaved{display:none!important}
  body.perla footer #persistenceOpen[hidden]~#perlaSavedFoot:not([hidden]){display:inline-flex;flex:none;padding:0;border:0;background:none;min-height:0;font-size:12px}
+ body.perla footer #persistenceOpen[hidden]~#perlaSavedFoot[data-state="outdated"]:not([hidden]){display:block;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:28px}
  /* El pie entero cabe en 360 px: cede primero la ayuda y luego el rótulo de escala, nunca «Guardado» ni «Legal y uso». */
  body.perla footer:has(>#persistenceOpen[hidden]){gap:6px}
  body.perla footer:has(>#persistenceOpen[hidden]) #scaleConfidence{display:block!important;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-inline-end:0}
