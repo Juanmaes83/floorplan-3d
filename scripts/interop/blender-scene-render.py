@@ -70,7 +70,11 @@ def load_rooms(cap, manifest):
                 for r in e["rooms"] if r.get("floorColor")]  # sourceId/preset: rubik-estancias 1.2.0 (aditivo)
         rooms = [{"id": r["id"], "polygon": r["polygon"], "counted": r.get("counted", True), "levelId": r.get("levelId"),
                   "floorMaterialId": ("floor:" + r["id"]) if r.get("floorColor") else None} for r in e["rooms"]]
-        return {"rooms": rooms, "materials": mats, "objects": e.get("objects", []), "defaults": {"wallHeightMm": e.get("wallHeightMm", 2800)}}, {r["id"]: r.get("label") or r["id"] for r in e["rooms"]}
+        # 1.4.0 (aditivo) · H-11 · color del acabado de cada muro; un paquete anterior no lo trae y los muros quedan como antes.
+        walls = [{"id": w["id"], "surfaceMaterialId": "wall:" + w["id"]} for w in e.get("walls", []) if w.get("surfaceColor")]
+        mats += [{"id": "wall:" + w["id"], "appearance": {"color": w["surfaceColor"]}, "sourceId": w.get("surfaceMaterialId"), "preset": w.get("surfacePreset")}
+                 for w in e.get("walls", []) if w.get("surfaceColor")]
+        return {"rooms": rooms, "materials": mats, "walls": walls, "objects": e.get("objects", []), "defaults": {"wallHeightMm": e.get("wallHeightMm", 2800)}}, {r["id"]: r.get("label") or r["id"] for r in e["rooms"]}
     fail("ROOMS_MISSING", "Falta rubik-estancias.json: descarga de nuevo la escena desde RUBIK (Entregar › Escena para Blender)")
 
 def area_m2(poly):
@@ -309,6 +313,28 @@ def render(imp, cap, out):
             next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*lin, 1); o.data.materials[0] = m
             mapped.append({"object": o.name, "room": r["id"], "projectMaterial": pm["id"], "color": pm["appearance"]["color"]})
         declared.append(f"textured floors coloured from their project material ({len(mapped)} meshes; textures never copied)")
+        # H-11 · Muros con textura en el visor (revoco, azulejo…): igual que los suelos, su color sale del material DEL PROYECTO
+        # del muro (wall.surfaceMaterialId → materials[].appearance.color). Solo las caras cuyo material llevaba textura; el resto
+        # del muro conserva su color observado. Sin esto, todos los muros texturizados se renderizaban blancos (#ffffff).
+        walls = {w["id"]: w for w in project.get("walls", [])}; wall_mapped = []; wall_mats = {}
+        for o in bpy.data.objects:
+            if o.type != "MESH" or o.get("rubik_role") != "wall":
+                continue
+            wl = walls.get(o.get("rubik_id")); pm = mats.get(wl.get("surfaceMaterialId")) if wl else None
+            col = (pm.get("appearance") or {}).get("color") if pm else None
+            if not col:
+                continue
+            for i, slot in enumerate(o.data.materials):
+                if not slot or not slot.get("rubik_has_map"):
+                    continue
+                key = (slot.name, pm["id"])
+                if key not in wall_mats:
+                    m = slot.copy(); m.name = "rubik:project-wall:" + pm["id"]; c = col.lstrip("#")
+                    lin = [((int(c[j:j + 2], 16) / 255) / 12.92) if int(c[j:j + 2], 16) / 255 <= 0.04045 else (((int(c[j:j + 2], 16) / 255 + 0.055) / 1.055) ** 2.4) for j in (0, 2, 4)]
+                    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (*lin, 1); wall_mats[key] = m
+                o.data.materials[i] = wall_mats[key]
+                wall_mapped.append({"object": o.name, "wall": wl["id"], "projectMaterial": pm["id"], "color": col})
+        declared.append(f"textured walls coloured from their project material ({len(wall_mapped)} faces; textures never copied)")
     # Techos y ayudas según vista
     ceilings = bpy.data.collections.get("Rubik_ceiling"); fixtures = bpy.data.collections.get("Rubik_fixture")
     out.mkdir(parents=True, exist_ok=True)
