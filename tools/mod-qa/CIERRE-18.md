@@ -40,6 +40,7 @@ Detalle en [QA-01](QA-01.md), [QA-02/03/04/12](QA-02-03-04-12.md), [QA-05/09](QA
 
 - Sin errores de página, desbordes horizontales ni texto en chino en los 288 pasos.
 - 71 de 72 pasos por tamaño. «Comparar proyectos» no se pudo pulsar porque un paso anterior crea una variante y entonces ese botón desaparece. Repetido desde el ejemplo limpio en escritorio y móvil: abre bien.
+- Vídeos y capturas sueltas (77 MB) superan el límite de subida a Drive de esta sesión: allí quedan los mosaicos y los resultados. Se regeneran con el mismo guion.
 - Dos pasos cambian de proyecto a propósito (historia por capas y Villa Linde).
 - Revisión visual de las 288 capturas en mosaico: sin roturas. A ese tamaño no se aprecian detalles finos.
 - El botón «Asistente» flota sobre los diálogos y puede tapar una acción; en los cuatro tamaños se comprobó que siempre se descubre al desplazarse.

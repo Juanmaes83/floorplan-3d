@@ -23,6 +23,8 @@
 ## Qué cambia fuera de la interfaz
 - `api/render.js`: un cobro incierto conserva la reserva. `api/view.js`: error claro si falla el origen. `vercel.json` y `multiformat-import.yml`: cambios ya existentes en la rama, a revisar en la fusión.
 
+- `labs/ruido-procedural`: CIERRE-07 retiró su README y tres imágenes y movió sus pruebas a `tests/`. El laboratorio sigue y lo retirado está en `master`.
+
 ## Decisiones del propietario
 1. Desplegar la Preview de la candidata para los teléfonos.
 2. Aprobar o no la integración.
