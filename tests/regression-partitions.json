@@ -4,6 +4,7 @@
   "tests/qa01-codigo.browser.test.cjs",
   "tests/qa07-dinero.browser.test.cjs",
   "tests/qa08-perdidas.browser.test.cjs",
+  "tests/carga-lenta-sin-chino.browser.test.cjs",
   "tests/cierre-menores.browser.test.cjs",
   "tests/examen-almendro-arreglos.browser.test.cjs",
   "tests/qa09-intercambio.browser.test.cjs",

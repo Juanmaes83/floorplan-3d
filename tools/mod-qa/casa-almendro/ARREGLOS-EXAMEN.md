@@ -82,3 +82,11 @@ El navegador reducido emite movimientos de ratón que nadie ha hecho mientras el
 - **H-07 · Diseñar no decía «Guardado» en el teléfono.** El aviso de la cabecera se ocultaba porque el pie ya lo daba, pero el pie solo lo da con la persistencia avanzada, que no está activa. Sin ella, el pie muestra ahora «✓ Guardado» o «Cambios sin guardar». Primero cede sitio la ayuda y después el rótulo de escala; «Legal y uso» se ve siempre. Archivos: `js/perla-saved.js`, `css/movil-ux.css`.
 - **Prueba:** `tests/cierre-menores.browser.test.cjs`, en 360×740 y 412×839 (Chromium). Falta repetirlo en iPhone (WebKit) dentro del examen.
 
+## H-08 · chino a la vista con red lenta (ventana 1, 23/12/2026)
+
+- **Causa:** los textos de partida de `index.html` estaban en chino y se traducían al final de la carga. Una protección tapaba la página, pero la enseña a los 3 s para no dejarla en blanco si algo falla.
+- **Arreglo:** los 95 textos de partida (78 rótulos y 17 ayudas) y el botón de pantalla completa están ya en español; el chino pasa a `data-zh` y `data-zh-title`. La protección sigue igual y no cambia ningún script.
+- **Comprobado:** con la página cargada, los textos en español, inglés y chino son idénticos a los de antes (115 elementos por idioma).
+- **Prueba:** `tests/carga-lenta-sin-chino.browser.test.cjs`.
+- **Límite:** con red muy lenta, quien use inglés o chino verá español unos segundos.
+

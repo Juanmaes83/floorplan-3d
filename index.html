@@ -600,96 +600,96 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 <body>
 <div class="app">
   <header>
-    <button class="btn primary upload-plan-cta" id="uploadPlanBtn" aria-describedby="uploadPlanHelp" data-en="Upload a floor plan" data-es="Subir plano" title="上传平面图或项目" data-en-title="Upload a floor plan or project" data-es-title="Subir un plano o un proyecto">上传平面图</button>
-    <button type="button" class="btn" id="roomPlanJoinQuick" aria-haspopup="dialog" data-en="Join scan" data-es="Unir escaneo">拼接扫描</button>
-    <button class="btn" id="uploadCancel" hidden data-en="Cancel import" data-es="Cancelar importación">取消导入</button>
+    <button class="btn primary upload-plan-cta" id="uploadPlanBtn" aria-describedby="uploadPlanHelp" data-en="Upload a floor plan" data-es="Subir plano" title="Subir un plano o un proyecto" data-zh-title="上传平面图或项目" data-en-title="Upload a floor plan or project" data-es-title="Subir un plano o un proyecto" data-zh="上传平面图">Subir plano</button>
+    <button type="button" class="btn" id="roomPlanJoinQuick" aria-haspopup="dialog" data-en="Join scan" data-es="Unir escaneo" data-zh="拼接扫描">Unir escaneo</button>
+    <button class="btn" id="uploadCancel" hidden data-en="Cancel import" data-es="Cancelar importación" data-zh="取消导入">Cancelar importación</button>
     <button class="btn" id="newProjectBtn" data-en="New project" data-es="Nuevo proyecto" data-zh="新建项目">Nuevo proyecto</button>
-    <span id="uploadPlanHelp" class="sr-only" data-en="PDF (image or vector drawing), image (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, CAD DXF, BIM IFC, RoomPlan scan (JSON) or Rubik Sota project (JSON/ZIP). You can also drag the file onto the page." data-es="PDF (imagen o dibujo vectorial), imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, CAD DXF, BIM IFC, escaneo RoomPlan (JSON) o proyecto Rubik Sota (JSON/ZIP). También puedes arrastrar el archivo a la página.">PDF（图片或矢量图）、图片 (PNG、JPG、WebP、HEIC、TIFF、BMP、GIF、AVIF)、SVG、CAD DXF、BIM IFC、RoomPlan 扫描 (JSON) 或 Rubik Sota 项目 (JSON/ZIP)。也可以把文件拖到页面上。</span>
+    <span id="uploadPlanHelp" class="sr-only" data-en="PDF (image or vector drawing), image (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, CAD DXF, BIM IFC, RoomPlan scan (JSON) or Rubik Sota project (JSON/ZIP). You can also drag the file onto the page." data-es="PDF (imagen o dibujo vectorial), imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, CAD DXF, BIM IFC, escaneo RoomPlan (JSON) o proyecto Rubik Sota (JSON/ZIP). También puedes arrastrar el archivo a la página." data-zh="PDF（图片或矢量图）、图片 (PNG、JPG、WebP、HEIC、TIFF、BMP、GIF、AVIF)、SVG、CAD DXF、BIM IFC、RoomPlan 扫描 (JSON) 或 Rubik Sota 项目 (JSON/ZIP)。也可以把文件拖到页面上。">PDF (imagen o dibujo vectorial), imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, CAD DXF, BIM IFC, escaneo RoomPlan (JSON) o proyecto Rubik Sota (JSON/ZIP). También puedes arrastrar el archivo a la página.</span>
     <button class="btn" id="newRoomBtn" data-en="+ Room" data-es="+ Estancia" data-zh="+ 房间">+ Estancia</button>
     <button class="btn" id="levelsBtn" aria-haspopup="dialog">Plantas</button>
     <div class="grp" id="levelBar" role="group" aria-label="Planta activa" hidden></div>
     <span id="levelStatus" class="sr-only" role="status" aria-live="polite"></span>
     <div class="grp" id="paneBtns">
-      <button class="btn chip" id="tgLib" data-en="◧ Library">◧ 家具库</button>
-      <button class="btn chip" id="tgPanel" data-en="Properties ◨">属性 ◨</button>
+      <button class="btn chip" id="tgLib" data-en="◧ Library" data-zh="◧ 家具库">◧ Crear y amueblar</button>
+      <button class="btn chip" id="tgPanel" data-en="Properties ◨" data-zh="属性 ◨">Propiedades ◨</button>
     </div>
     <div class="brand"><b>Rubik Sota</b><span id="subtitle">Floor Plan Designer</span></div><span class="plan-meta" data-zh="3 间卧室 · 2 个客厅 · 2 间浴室 · 参考平面图" data-en="3 bedrooms · 2 living rooms · 2 bathrooms · Reference plan" data-es="3 dormitorios · 2 salones · 2 baños · Plano de referencia">3 dormitorios · 2 salones · 2 baños · Plano de referencia</span>
-    <button class="btn" type="button" id="exportJsonQuick" data-en="Save project JSON" data-es="Guardar proyecto JSON" title="下载当前项目的副本" data-en-title="Download a copy of the current project" data-es-title="Descargar una copia del proyecto actual">保存项目 JSON</button>
-    <div class="grp seg" id="viewSeg" title="切换 2D / 3D (T)" data-en-title="Switch 2D / 3D (T)">
+    <button class="btn" type="button" id="exportJsonQuick" data-en="Save project JSON" data-es="Guardar proyecto JSON" title="Descargar una copia del proyecto actual" data-zh-title="下载当前项目的副本" data-en-title="Download a copy of the current project" data-es-title="Descargar una copia del proyecto actual" data-zh="保存项目 JSON">Guardar proyecto JSON</button>
+    <div class="grp seg" id="viewSeg" title="Cambiar entre 2D y 3D (T)" data-zh-title="切换 2D / 3D (T)" data-en-title="Switch 2D / 3D (T)">
       <span class="professional-control-label" data-en="View:" data-es="Vista:" data-zh="视图：">Vista:</span>
       <span class="pill"></span>
-      <button class="btn" data-view="2d" aria-pressed="true" data-en="2D Plan">2D 平面</button>
-      <button class="btn" data-view="3d" aria-pressed="false" data-en="3D Scene">3D 场景</button>
+      <button class="btn" data-view="2d" aria-pressed="true" data-en="2D Plan" data-zh="2D 平面">Plano 2D</button>
+      <button class="btn" data-view="3d" aria-pressed="false" data-en="3D Scene" data-zh="3D 场景">Escena 3D</button>
     </div>
     <div class="grp only2d" id="tools">
-      <button class="btn on" data-tool="select" title="选择 / 移动 (V)" data-en-title="Select / Move (V)" data-en="Select">选择</button>
-      <button class="btn" data-tool="measure" title="测量 (M)" data-en-title="Measure (M)" data-en="Measure">测量</button>
-      <button class="btn" data-tool="demolish" title="拆改非承重墙 (X)" data-en-title="Demolish non-bearing walls (X)" data-en="Demolish">拆改墙体</button>
+      <button class="btn on" data-tool="select" title="Seleccionar / mover (V)" data-zh-title="选择 / 移动 (V)" data-en-title="Select / Move (V)" data-en="Select" data-zh="选择">Seleccionar</button>
+      <button class="btn" data-tool="measure" title="Medir (M)" data-zh-title="测量 (M)" data-en-title="Measure (M)" data-en="Measure" data-zh="测量">Medir</button>
+      <button class="btn" data-tool="demolish" title="Modificar muros sin carga (X)" data-zh-title="拆改非承重墙 (X)" data-en-title="Demolish non-bearing walls (X)" data-en="Demolish" data-zh="拆改墙体">Modificar muros</button>
     </div>
     <div class="grp only2d">
-      <button class="btn" id="zoomOut" title="缩小" data-en-title="Zoom out">−</button>
-      <button class="btn" id="zoomIn" title="放大" data-en-title="Zoom in">+</button>
-      <button class="btn" id="fit" title="适应窗口 (F)" data-en-title="Fit to window (F)" data-en="Fit">适应</button>
-      <button class="btn" id="s60" title="按 1:60 显示（与原图同比例）" data-en-title="Show at 1:60 (same scale as the original plan)">1:60</button>
-      <button class="btn" id="s100" title="按 1:100 显示" data-en-title="Show at 1:100">1:100</button>
+      <button class="btn" id="zoomOut" title="Alejar" data-zh-title="缩小" data-en-title="Zoom out">−</button>
+      <button class="btn" id="zoomIn" title="Acercar" data-zh-title="放大" data-en-title="Zoom in">+</button>
+      <button class="btn" id="fit" title="Ajustar a la ventana (F)" data-zh-title="适应窗口 (F)" data-en-title="Fit to window (F)" data-en="Fit" data-zh="适应">Ajustar</button>
+      <button class="btn" id="s60" title="Mostrar a escala 1:60 (igual que el plano original)" data-zh-title="按 1:60 显示（与原图同比例）" data-en-title="Show at 1:60 (same scale as the original plan)">1:60</button>
+      <button class="btn" id="s100" title="Mostrar a escala 1:100" data-zh-title="按 1:100 显示" data-en-title="Show at 1:100">1:100</button>
     </div>
     <div class="grp only3d" id="modes3d">
       <span class="professional-control-label" data-en="Explore:" data-es="Explorar:" data-zh="浏览：">Explorar:</span>
-      <button class="btn on" data-mode="orbit" data-en="Orbit">鸟瞰</button>
-      <button class="btn" data-mode="walk" data-en="Walk">漫游</button>
+      <button class="btn on" data-mode="orbit" data-en="Orbit" data-zh="鸟瞰">Vista aérea</button>
+      <button class="btn" data-mode="walk" data-en="Walk" data-zh="漫游">Recorrer</button>
     </div>
-    <div class="grp only3d" id="roofGroup"><button class="btn" id="roofToggle" type="button" aria-pressed="false" data-en="Exterior" data-es="Exterior" data-zh="外观" title="显示或隐藏推导出的外观读数" data-en-title="Show or hide the derived exterior reading" data-es-title="Mostrar u ocultar la lectura exterior derivada">Exterior</button></div>
+    <div class="grp only3d" id="roofGroup"><button class="btn" id="roofToggle" type="button" aria-pressed="false" data-en="Exterior" data-es="Exterior" data-zh="外观" title="Mostrar u ocultar la lectura exterior derivada" data-zh-title="显示或隐藏推导出的外观读数" data-en-title="Show or hide the derived exterior reading" data-es-title="Mostrar u ocultar la lectura exterior derivada">Exterior</button></div>
     <div class="grp only3d">
-      <button class="btn" id="vIso" data-en="Iso">斜视</button>
-      <button class="btn" id="vTop" data-en="Top">俯视</button>
+      <button class="btn" id="vIso" data-en="Iso" data-zh="斜视">Isométrica</button>
+      <button class="btn" id="vTop" data-en="Top" data-zh="俯视">Superior</button>
     </div>
     <div class="grp" id="editHistory">
-      <span class="edit-history-scope" data-es="Historial de sesión" data-en="Session history">会话历史</span>
-      <button class="btn" id="undo" aria-describedby="undoReason" title="撤销 (Ctrl+Z)" data-en-title="Undo (Ctrl+Z)" data-en="Undo">撤销</button>
-      <button class="btn" id="redo" aria-describedby="redoReason" title="重做 (Ctrl+Shift+Z)" data-en-title="Redo (Ctrl+Shift+Z)" data-en="Redo">重做</button>
-      <span id="undoReason" class="sr-only" data-es="No hay cambios para deshacer. El historial pertenece a esta sesión de edición." data-en="No changes to undo. History belongs to this editing session.">没有可撤销的更改。历史记录仅在当前编辑会话中可用。</span>
-      <span id="redoReason" class="sr-only" data-es="Rehacer se habilita después de deshacer un cambio en esta sesión." data-en="Redo is available after undoing a change in this session.">在此会话中撤销更改后才能重做。</span>
+      <span class="edit-history-scope" data-es="Historial de sesión" data-en="Session history" data-zh="会话历史">Historial de sesión</span>
+      <button class="btn" id="undo" aria-describedby="undoReason" title="Deshacer (Ctrl+Z)" data-zh-title="撤销 (Ctrl+Z)" data-en-title="Undo (Ctrl+Z)" data-en="Undo" data-zh="撤销">Deshacer</button>
+      <button class="btn" id="redo" aria-describedby="redoReason" title="Rehacer (Ctrl+Mayús+Z)" data-zh-title="重做 (Ctrl+Shift+Z)" data-en-title="Redo (Ctrl+Shift+Z)" data-en="Redo" data-zh="重做">Rehacer</button>
+      <span id="undoReason" class="sr-only" data-es="No hay cambios para deshacer. El historial pertenece a esta sesión de edición." data-en="No changes to undo. History belongs to this editing session." data-zh="没有可撤销的更改。历史记录仅在当前编辑会话中可用。">No hay cambios para deshacer. El historial pertenece a esta sesión de edición.</span>
+      <span id="redoReason" class="sr-only" data-es="Rehacer se habilita después de deshacer un cambio en esta sesión." data-en="Redo is available after undoing a change in this session." data-zh="在此会话中撤销更改后才能重做。">Rehacer se habilita después de deshacer un cambio en esta sesión.</span>
     </div>
     <span class="hdr-break" aria-hidden="true"></span><span class="hdr-break2" aria-hidden="true"></span>
-    <details class="menu-like layers-menu only2d" id="layersMenu"><summary class="btn" data-en="Show ▾" data-es="Mostrar ▾">显示 ▾</summary>
+    <details class="menu-like layers-menu only2d" id="layersMenu"><summary class="btn" data-en="Show ▾" data-es="Mostrar ▾" data-zh="显示 ▾">Mostrar ▾</summary>
       <div class="layers-pop" id="layers">
-        <button class="btn chip on" data-layer="dims" data-en="Dims">尺寸</button>
-        <button class="btn chip on" data-layer="labels" data-en="Rooms">房间</button>
-        <button class="btn chip on" data-layer="furn" data-en="Furniture">家具</button>
-        <button class="btn chip" data-layer="grid" data-en="Grid">网格</button>
-        <button class="btn chip" data-layer="bearing" data-en="Bearing walls">承重墙</button>
-        <button class="btn chip on" data-layer="wallSnap" title="拖动家具时贴墙吸附" data-en-title="Snap furniture to walls while dragging" data-en="Wall snap">贴墙吸附</button>
+        <button class="btn chip on" data-layer="dims" data-en="Dims" data-zh="尺寸">Cotas</button>
+        <button class="btn chip on" data-layer="labels" data-en="Rooms" data-zh="房间">Estancias</button>
+        <button class="btn chip on" data-layer="furn" data-en="Furniture" data-zh="家具">Muebles</button>
+        <button class="btn chip" data-layer="grid" data-en="Grid" data-zh="网格">Cuadrícula</button>
+        <button class="btn chip" data-layer="bearing" data-en="Bearing walls" data-zh="承重墙">Muros de carga</button>
+        <button class="btn chip on" data-layer="wallSnap" title="Ajustar los muebles a los muros al arrastrar" data-zh-title="拖动家具时贴墙吸附" data-en-title="Snap furniture to walls while dragging" data-en="Wall snap" data-zh="贴墙吸附">Ajustar a muros</button>
       </div></details>
     <div class="grp only3d">
-      <button class="btn chip on" data-cut="2.8" data-en="Full walls">全高墙</button>
-      <button class="btn chip" data-cut="1.2" data-en="Cut walls">剖切墙</button>
+      <button class="btn chip on" data-cut="2.8" data-en="Full walls" data-zh="全高墙">Muros completos</button>
+      <button class="btn chip" data-cut="1.2" data-en="Cut walls" data-zh="剖切墙">Muros seccionados</button>
     </div>
     <div class="grp only3d" id="toggles3d">
-      <button class="btn chip on" data-t="furn" data-en="Furniture">家具</button>
-      <button class="btn chip on" data-t="labels" data-en="Labels">房间名</button>
-      <button class="btn chip" data-t="night" data-en="Night">夜景</button>
+      <button class="btn chip on" data-t="furn" data-en="Furniture" data-zh="家具">Muebles</button>
+      <button class="btn chip on" data-t="labels" data-en="Labels" data-zh="房间名">Nombres</button>
+      <button class="btn chip" data-t="night" data-en="Night" data-zh="夜景">Noche</button>
     </div>
-    <div class="grp only3d"><label class="range"><span data-en="Sun">日照</span> <input type="range" id="sun" min="7" max="18" step=".25" value="10" style="width:84px"><span id="sunT">10:00</span></label><label class="range env3d" for="env3d" title="装饰性背景：不代表真实的地形、花园或城市环境" data-en-title="Decorative backdrop: it does not represent real terrain, garden or surroundings" data-es-title="Fondo decorativo: no representa terreno, jardín ni entorno urbano reales"><span data-en="Setting" data-es="Entorno" data-zh="环境">Entorno</span> <select id="env3d" aria-describedby="env3dNote"><option value="studio" data-en="Studio" data-es="Estudio" data-zh="工作室">Estudio</option><option value="garden" data-en="Soft garden" data-es="Jardín suave" data-zh="柔和花园">Jardín suave</option><option value="city" data-en="City" data-es="Ciudad" data-zh="城市">Ciudad</option></select><small class="env3d-note" aria-hidden="true" data-en="decorative" data-es="decorativo" data-zh="装饰性">decorativo</small></label><span id="env3dNote" class="sr-only" data-zh="装饰性背景：不代表真实的地形、花园或城市环境。" data-en="Decorative backdrop: it does not represent real terrain, garden or surroundings." data-es="Fondo decorativo: no representa terreno, jardín ni entorno urbano reales.">Fondo decorativo: no representa terreno, jardín ni entorno urbano reales.</span></div>
+    <div class="grp only3d"><label class="range"><span data-en="Sun" data-zh="日照">Luz solar</span> <input type="range" id="sun" min="7" max="18" step=".25" value="10" style="width:84px"><span id="sunT">10:00</span></label><label class="range env3d" for="env3d" title="Fondo decorativo: no representa terreno, jardín ni entorno urbano reales" data-zh-title="装饰性背景：不代表真实的地形、花园或城市环境" data-en-title="Decorative backdrop: it does not represent real terrain, garden or surroundings" data-es-title="Fondo decorativo: no representa terreno, jardín ni entorno urbano reales"><span data-en="Setting" data-es="Entorno" data-zh="环境">Entorno</span> <select id="env3d" aria-describedby="env3dNote"><option value="studio" data-en="Studio" data-es="Estudio" data-zh="工作室">Estudio</option><option value="garden" data-en="Soft garden" data-es="Jardín suave" data-zh="柔和花园">Jardín suave</option><option value="city" data-en="City" data-es="Ciudad" data-zh="城市">Ciudad</option></select><small class="env3d-note" aria-hidden="true" data-en="decorative" data-es="decorativo" data-zh="装饰性">decorativo</small></label><span id="env3dNote" class="sr-only" data-zh="装饰性背景：不代表真实的地形、花园或城市环境。" data-en="Decorative backdrop: it does not represent real terrain, garden or surroundings." data-es="Fondo decorativo: no representa terreno, jardín ni entorno urbano reales.">Fondo decorativo: no representa terreno, jardín ni entorno urbano reales.</span></div>
     <div class="spacer"></div>
     <button class="btn" id="traceBtn" data-en="Own plan" data-es="Plano propio" data-zh="自有平面图">Plano propio</button><span id="scaleConfidence" style="font-size:11px">Medidas orientativas</span>
     <button class="btn" id="projectsBtn" data-zh="项目" data-en="Projects" data-es="Proyectos">Proyectos</button>
     <button class="btn" id="langBtn" title="Cambiar idioma" aria-label="Cambiar idioma" style="border:1px solid var(--line);background:#fff"><b class="lang-code is-current">ES</b> · <b class="lang-code">EN</b> · <b class="lang-code">ZH</b></button>
-    <button class="btn" id="fullscreen" title="全屏 (Shift+F)" style="border:1px solid var(--line);background:#fff">⛶ 全屏</button>
-    <details class="menu"><summary class="btn" data-en="File ▾">文件 ▾</summary>
+    <button class="btn" id="fullscreen" title="Pantalla completa (Shift+F)" style="border:1px solid var(--line);background:#fff">⛶ Pantalla completa</button>
+    <details class="menu"><summary class="btn" data-en="File ▾" data-zh="文件 ▾">Archivo ▾</summary>
       <div class="menu-pop">
-        <button class="btn" id="exportPng" data-en="Export image">导出图片</button>
+        <button class="btn" id="exportPng" data-en="Export image" data-zh="导出图片">Exportar imagen</button>
         <div class="shot3d only3d" id="shot3dOptions" role="group" aria-labelledby="shot3dTitle">
-          <span id="shot3dTitle" data-en="3D capture" data-es="Captura 3D">3D 截图</span>
-          <label for="shot3dSize"><span data-en="Size" data-es="Tamaño">尺寸</span></label>
+          <span id="shot3dTitle" data-en="3D capture" data-es="Captura 3D" data-zh="3D 截图">Captura 3D</span>
+          <label for="shot3dSize"><span data-en="Size" data-es="Tamaño" data-zh="尺寸">Tamaño</span></label>
           <select id="shot3dSize">
-            <option value="view" data-en="Current view (screen size)" data-es="Vista actual (tamaño de pantalla)">当前视图（屏幕尺寸）</option>
-            <option value="1280" data-en="1280 px long side" data-es="1280 px lado mayor">长边 1280 px</option>
-            <option value="1920" data-en="1920 px long side" data-es="1920 px lado mayor">长边 1920 px</option>
-            <option value="2560" data-en="2560 px long side" data-es="2560 px lado mayor">长边 2560 px</option>
+            <option value="view" data-en="Current view (screen size)" data-es="Vista actual (tamaño de pantalla)" data-zh="当前视图（屏幕尺寸）">Vista actual (tamaño de pantalla)</option>
+            <option value="1280" data-en="1280 px long side" data-es="1280 px lado mayor" data-zh="长边 1280 px">1280 px lado mayor</option>
+            <option value="1920" data-en="1920 px long side" data-es="1920 px lado mayor" data-zh="长边 1920 px">1920 px lado mayor</option>
+            <option value="2560" data-en="2560 px long side" data-es="2560 px lado mayor" data-zh="长边 2560 px">2560 px lado mayor</option>
           </select>
-          <label for="shot3dAspect"><span data-en="Aspect ratio" data-es="Proporción">比例</span></label>
+          <label for="shot3dAspect"><span data-en="Aspect ratio" data-es="Proporción" data-zh="比例">Proporción</span></label>
           <select id="shot3dAspect" disabled>
-            <option value="view" data-en="Same as view" data-es="Igual que la vista">与视图相同</option>
+            <option value="view" data-en="Same as view" data-es="Igual que la vista" data-zh="与视图相同">Igual que la vista</option>
             <option value="16:9">16:9</option>
             <option value="4:3">4:3</option>
             <option value="1:1">1:1</option>
@@ -697,14 +697,14 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
           </select>
           <output id="shot3dDims" aria-live="polite"></output>
         </div>
-        <button class="btn" id="exportJson" data-en="Download project JSON" data-es="Descargar proyecto JSON">下载项目 JSON</button>
-        <button class="btn" type="button" id="exportDxf" data-en="Export active plan DXF" data-es="Exportar planta activa en DXF">导出当前楼层 DXF</button>
-        <button class="btn" id="importJson" data-en="Import project JSON" data-es="Importar proyecto JSON" aria-describedby="importJsonHelp">导入项目 JSON</button>
-        <span id="importJsonHelp" class="import-help" data-en="Creates a new local project and keeps the current one. For other formats use Upload plan." data-es="Crea un proyecto local nuevo y conserva el actual. Para otros formatos usa Subir plano.">创建新的本地项目并保留当前项目。其他格式请使用上传平面图。</span>
-        <button class="btn" id="importImage" data-en="Upload a floor plan or project" data-es="Subir plano o proyecto" aria-describedby="uploadPlanHelp">上传平面图或项目</button>
-        <button class="btn" id="joinRoomPlan" data-en="Join a RoomPlan scan…" data-es="Unir escaneo RoomPlan…">拼接 RoomPlan 扫描…</button>
-        <button class="btn danger" id="clearAll" title="清空所有家具家电（可撤销）" data-en-title="Remove all furniture and appliances (undoable)" data-en="Clear" data-es="Vaciar distribución">清空布置</button>
-        <button class="btn danger" id="reset" data-en="Reset to default">重置为默认方案</button>
+        <button class="btn" id="exportJson" data-en="Download project JSON" data-es="Descargar proyecto JSON" data-zh="下载项目 JSON">Descargar proyecto JSON</button>
+        <button class="btn" type="button" id="exportDxf" data-en="Export active plan DXF" data-es="Exportar planta activa en DXF" data-zh="导出当前楼层 DXF">Exportar planta activa en DXF</button>
+        <button class="btn" id="importJson" data-en="Import project JSON" data-es="Importar proyecto JSON" aria-describedby="importJsonHelp" data-zh="导入项目 JSON">Importar proyecto JSON</button>
+        <span id="importJsonHelp" class="import-help" data-en="Creates a new local project and keeps the current one. For other formats use Upload plan." data-es="Crea un proyecto local nuevo y conserva el actual. Para otros formatos usa Subir plano." data-zh="创建新的本地项目并保留当前项目。其他格式请使用上传平面图。">Crea un proyecto local nuevo y conserva el actual. Para otros formatos usa Subir plano.</span>
+        <button class="btn" id="importImage" data-en="Upload a floor plan or project" data-es="Subir plano o proyecto" aria-describedby="uploadPlanHelp" data-zh="上传平面图或项目">Subir plano o proyecto</button>
+        <button class="btn" id="joinRoomPlan" data-en="Join a RoomPlan scan…" data-es="Unir escaneo RoomPlan…" data-zh="拼接 RoomPlan 扫描…">Unir escaneo RoomPlan…</button>
+        <button class="btn danger" id="clearAll" title="Retirar todos los muebles y electrodomésticos (se puede deshacer)" data-zh-title="清空所有家具家电（可撤销）" data-en-title="Remove all furniture and appliances (undoable)" data-en="Clear" data-es="Vaciar distribución" data-zh="清空布置">Vaciar distribución</button>
+        <button class="btn danger" id="reset" data-en="Reset to default" data-zh="重置为默认方案">Restablecer diseño inicial</button>
       </div></details>
     <input type="file" id="fileIn" aria-label="Proyecto JSON" accept=".json,application/json" hidden>
     <input type="file" id="uploadIn" aria-label="Subir plano" hidden>
@@ -713,7 +713,7 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 
   <aside class="lib">
     <div id="lib3d" class="only3d">
-      <h4 data-en="Rooms · click to fly there">房间 · 点击飞到该房间</h4>
+      <h4 data-en="Rooms · click to fly there" data-zh="房间 · 点击飞到该房间">Estancias · pulsa para ir a ellas</h4>
       <div id="roomList"></div>
     </div>
     <div id="lib"></div>
@@ -740,15 +740,15 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
       <g id="gSel"></g>
     </svg>
     <div id="view3d">
-      <div id="walkOverlay"><div class="walk-card" role="group" aria-labelledby="walkTitle"><h3 id="walkTitle" data-en="Walk mode">漫游模式</h3>
+      <div id="walkOverlay"><div class="walk-card" role="group" aria-labelledby="walkTitle"><h3 id="walkTitle" data-en="Walk mode" data-zh="漫游模式">Recorre la vivienda</h3>
         <p id="wo1" class="walk-what"></p>
         <p id="wo2" class="walk-keys"></p>
         <p id="wo3" class="walk-keys"></p>
-        <button class="btn primary" id="walkStart" type="button" data-en="Start the walk">开始漫游</button>
+        <button class="btn primary" id="walkStart" type="button" data-en="Start the walk" data-zh="开始漫游">Empezar el recorrido</button>
         <p id="wo4" class="walk-note"></p></div></div>
       <div id="cross"></div><p id="walkLockHint" role="status" hidden></p>
       <div id="joy"><i></i></div>
-      <button class="btn primary" id="walkExit" data-en="Exit walk">退出漫游</button>
+      <button class="btn primary" id="walkExit" data-en="Exit walk" data-zh="退出漫游">Salir del recorrido</button>
       <div id="hint3d"></div>
     </div>
     <div id="levelConflicts" class="level-conflicts" role="status" aria-live="polite" hidden></div>
@@ -761,40 +761,40 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 
   <section id="roomPlanJoinResult" aria-labelledby="roomPlanJoinResultTitle" hidden>
     <div>
-      <strong id="roomPlanJoinResultTitle" data-es="Escaneo unido" data-en="Scan joined">扫描已拼接</strong>
-      <span data-es="Medidas estimadas. Contorno discontinuo: estancias añadidas." data-en="Estimated dimensions. Dashed outline: added rooms.">估算尺寸。虚线轮廓：新增房间。</span>
+      <strong id="roomPlanJoinResultTitle" data-es="Escaneo unido" data-en="Scan joined" data-zh="扫描已拼接">Escaneo unido</strong>
+      <span data-es="Medidas estimadas. Contorno discontinuo: estancias añadidas." data-en="Estimated dimensions. Dashed outline: added rooms." data-zh="估算尺寸。虚线轮廓：新增房间。">Medidas estimadas. Contorno discontinuo: estancias añadidas.</span>
     </div>
-    <button type="button" class="btn" id="roomPlanUndoJoin" data-es="Deshacer unión" data-en="Undo join">撤销拼接</button>
+    <button type="button" class="btn" id="roomPlanUndoJoin" data-es="Deshacer unión" data-en="Undo join" data-zh="撤销拼接">Deshacer unión</button>
   </section>
   <footer>
     <span class="only2d">X <b id="cx">—</b></span><span class="only2d">Y <b id="cy">—</b></span>
-    <span class="only2d"><span data-en="Scale">当前比例</span> <b id="ratio">—</b></span>
+    <span class="only2d"><span data-en="Scale" data-zh="当前比例">Escala</span> <b id="ratio">—</b></span>
     <span id="hover" class="only2d"></span>
     <span class="spacer"></span>
     <button class="btn" id="persistenceOpen" type="button" hidden><span id="persistenceStatus" aria-live="polite"></span></button>
     <span id="traceStatus" role="status" aria-live="polite"></span><span id="tip"></span>
-    <a class="legal-link" id="legalLink" href="#legal-y-uso" data-en="Legal & use" data-es="Legal y uso">法律与使用</a>
+    <a class="legal-link" id="legalLink" href="#legal-y-uso" data-en="Legal & use" data-es="Legal y uso" data-zh="法律与使用">Legal y uso</a>
   </footer>
 </div>
 <div id="toast" role="status"></div>
 <span id="roomPlanJoinAnnouncement" class="sr-only" role="status"></span>
 <dialog id="legalDialog" aria-labelledby="legalTitle">
-  <h2 id="legalTitle" data-en="Legal & use" data-es="Legal y uso">法律与使用</h2>
+  <h2 id="legalTitle" data-en="Legal & use" data-es="Legal y uso" data-zh="法律与使用">Legal y uso</h2>
   <!-- UX-312 Home: texto del borrador legal aprobado por el propietario (23/11/2026). Sus datos de identificación personal no se publican aquí. -->
-  <p><strong data-en="Owner and authorship" data-es="Titular y autoría">权利人与作者</strong><br>Juan Manuel Espinosa Galant · Rubik Sota<br><span data-en="Owner and author of RUBIK SOTA." data-es="Titular y autor de RUBIK SOTA.">RUBIK SOTA 的权利人和作者。</span></p>
-  <p><strong data-en="Contact" data-es="Contacto">联系方式</strong><br><a href="tel:+34629554870">629 554 870</a></p>
-  <h3 data-en="Use of the platform" data-es="Uso de la plataforma">平台的使用</h3>
-  <p data-en="Commercial exploitation of RUBIK SOTA is prohibited without the express authorisation of its owner. This includes selling, reselling, sublicensing and commercially redistributing the platform." data-es="Se prohíbe la explotación comercial de RUBIK SOTA sin autorización expresa de su titular. Esto incluye la venta, la reventa, la sublicencia y la redistribución comercial de la plataforma.">未经权利人明确授权，禁止对 RUBIK SOTA 进行商业利用，包括销售、转售、再许可和商业再分发本平台。</p>
-  <p data-en="Professionals may prepare and deliver the results of their projects under the terms of use and the applicable licences. Third-party models, textures, photographs and other resources keep their own licences and attributions." data-es="El profesional puede preparar y entregar resultados de sus proyectos conforme a las condiciones de uso y a las licencias aplicables. Los modelos, texturas, fotografías y demás recursos de terceros conservan sus licencias y atribuciones.">专业人员可按使用条件和适用许可准备并交付其项目成果。第三方模型、纹理、照片及其他资源保留各自的许可和署名。</p>
-  <h3 data-en="Projects, copies and deliveries" data-es="Proyectos, copias y entregas">项目、副本与交付</h3>
-  <p data-en="Your project is stored in this browser. Export a copy to keep it or open it on another device. You decide whether to share the downloaded file or publish a link with the platform's options. External providers and the sending of requests have their own terms." data-es="Tu proyecto se guarda en este navegador. Exporta una copia para conservarlo o abrirlo en otro equipo. Tú decides si compartes el archivo descargado o publicas un enlace con las opciones de la plataforma. Los proveedores externos y el envío de solicitudes tienen sus propias condiciones.">你的项目保存在此浏览器中。导出副本以便保存或在其他设备上打开。由你决定是否分享下载的文件或通过平台选项发布链接。外部服务商和请求的发送有其各自的条件。</p>
-  <p data-en="Measurements and simulations are indicative. Check any data you will use in professional work." data-es="Las mediciones y simulaciones son orientativas. Comprueba los datos que vayas a utilizar en una intervención profesional.">测量和模拟仅供参考。在专业工作中使用数据前请先核实。</p>
-  <div class="actions"><button type="button" class="btn" id="legalClose" data-en="Close" data-es="Cerrar">关闭</button></div>
+  <p><strong data-en="Owner and authorship" data-es="Titular y autoría" data-zh="权利人与作者">Titular y autoría</strong><br>Juan Manuel Espinosa Galant · Rubik Sota<br><span data-en="Owner and author of RUBIK SOTA." data-es="Titular y autor de RUBIK SOTA." data-zh="RUBIK SOTA 的权利人和作者。">Titular y autor de RUBIK SOTA.</span></p>
+  <p><strong data-en="Contact" data-es="Contacto" data-zh="联系方式">Contacto</strong><br><a href="tel:+34629554870">629 554 870</a></p>
+  <h3 data-en="Use of the platform" data-es="Uso de la plataforma" data-zh="平台的使用">Uso de la plataforma</h3>
+  <p data-en="Commercial exploitation of RUBIK SOTA is prohibited without the express authorisation of its owner. This includes selling, reselling, sublicensing and commercially redistributing the platform." data-es="Se prohíbe la explotación comercial de RUBIK SOTA sin autorización expresa de su titular. Esto incluye la venta, la reventa, la sublicencia y la redistribución comercial de la plataforma." data-zh="未经权利人明确授权，禁止对 RUBIK SOTA 进行商业利用，包括销售、转售、再许可和商业再分发本平台。">Se prohíbe la explotación comercial de RUBIK SOTA sin autorización expresa de su titular. Esto incluye la venta, la reventa, la sublicencia y la redistribución comercial de la plataforma.</p>
+  <p data-en="Professionals may prepare and deliver the results of their projects under the terms of use and the applicable licences. Third-party models, textures, photographs and other resources keep their own licences and attributions." data-es="El profesional puede preparar y entregar resultados de sus proyectos conforme a las condiciones de uso y a las licencias aplicables. Los modelos, texturas, fotografías y demás recursos de terceros conservan sus licencias y atribuciones." data-zh="专业人员可按使用条件和适用许可准备并交付其项目成果。第三方模型、纹理、照片及其他资源保留各自的许可和署名。">El profesional puede preparar y entregar resultados de sus proyectos conforme a las condiciones de uso y a las licencias aplicables. Los modelos, texturas, fotografías y demás recursos de terceros conservan sus licencias y atribuciones.</p>
+  <h3 data-en="Projects, copies and deliveries" data-es="Proyectos, copias y entregas" data-zh="项目、副本与交付">Proyectos, copias y entregas</h3>
+  <p data-en="Your project is stored in this browser. Export a copy to keep it or open it on another device. You decide whether to share the downloaded file or publish a link with the platform's options. External providers and the sending of requests have their own terms." data-es="Tu proyecto se guarda en este navegador. Exporta una copia para conservarlo o abrirlo en otro equipo. Tú decides si compartes el archivo descargado o publicas un enlace con las opciones de la plataforma. Los proveedores externos y el envío de solicitudes tienen sus propias condiciones." data-zh="你的项目保存在此浏览器中。导出副本以便保存或在其他设备上打开。由你决定是否分享下载的文件或通过平台选项发布链接。外部服务商和请求的发送有其各自的条件。">Tu proyecto se guarda en este navegador. Exporta una copia para conservarlo o abrirlo en otro equipo. Tú decides si compartes el archivo descargado o publicas un enlace con las opciones de la plataforma. Los proveedores externos y el envío de solicitudes tienen sus propias condiciones.</p>
+  <p data-en="Measurements and simulations are indicative. Check any data you will use in professional work." data-es="Las mediciones y simulaciones son orientativas. Comprueba los datos que vayas a utilizar en una intervención profesional." data-zh="测量和模拟仅供参考。在专业工作中使用数据前请先核实。">Las mediciones y simulaciones son orientativas. Comprueba los datos que vayas a utilizar en una intervención profesional.</p>
+  <div class="actions"><button type="button" class="btn" id="legalClose" data-en="Close" data-es="Cerrar" data-zh="关闭">Cerrar</button></div>
 </dialog>
 <input type="file" id="traceImageFile" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-label="Imagen de plano PNG, JPG o WebP" hidden>
 <input type="file" id="traceZipFile" accept=".zip,application/zip" hidden>
-<div id="dropOverlay" aria-hidden="true"><span data-en="Drop the plan to upload it (PDF, image, DXF, IFC, RoomPlan or project)" data-es="Suelta el plano para subirlo (PDF, imagen, DXF, IFC, RoomPlan o proyecto)">松开以上传平面图 (PDF、图片、DXF、IFC、RoomPlan 或项目)</span></div>
-<dialog id="uploadPdfMode" aria-labelledby="uploadPdfModeTitle"><form method="dialog"><h3 id="uploadPdfModeTitle" data-en="PDF vector drawing" data-es="PDF con dibujo vectorial">PDF 矢量绘图</h3><p id="uploadPdfModeInfo"></p><label>Escala del plano 1: <input type="number" id="uploadPdfScale" min="1" max="1000" step="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate id="uploadPdfCancel" data-en="Cancel" data-es="Cancelar">取消</button> <button class="btn" value="raster" formnovalidate id="uploadPdfRaster" data-en="Use as image" data-es="Usar como imagen">用作图片</button> <button class="btn primary" value="vector" id="uploadPdfVector" data-en="Import measured walls" data-es="Importar muros con medidas">导入带尺寸的墙体</button></p></form></dialog>
+<div id="dropOverlay" aria-hidden="true"><span data-en="Drop the plan to upload it (PDF, image, DXF, IFC, RoomPlan or project)" data-es="Suelta el plano para subirlo (PDF, imagen, DXF, IFC, RoomPlan o proyecto)" data-zh="松开以上传平面图 (PDF、图片、DXF、IFC、RoomPlan 或项目)">Suelta el plano para subirlo (PDF, imagen, DXF, IFC, RoomPlan o proyecto)</span></div>
+<dialog id="uploadPdfMode" aria-labelledby="uploadPdfModeTitle"><form method="dialog"><h3 id="uploadPdfModeTitle" data-en="PDF vector drawing" data-es="PDF con dibujo vectorial" data-zh="PDF 矢量绘图">PDF con dibujo vectorial</h3><p id="uploadPdfModeInfo"></p><label>Escala del plano 1: <input type="number" id="uploadPdfScale" min="1" max="1000" step="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate id="uploadPdfCancel" data-en="Cancel" data-es="Cancelar" data-zh="取消">Cancelar</button> <button class="btn" value="raster" formnovalidate id="uploadPdfRaster" data-en="Use as image" data-es="Usar como imagen" data-zh="用作图片">Usar como imagen</button> <button class="btn primary" value="vector" id="uploadPdfVector" data-en="Import measured walls" data-es="Importar muros con medidas" data-zh="导入带尺寸的墙体">Importar muros con medidas</button></p></form></dialog>
 <dialog id="uploadPdfPage" aria-labelledby="uploadPdfTitle"><form method="dialog"><h3 id="uploadPdfTitle">Elegir página del PDF</h3><p id="uploadPdfInfo"></p><label>Página <input type="number" id="uploadPdfNumber" min="1" value="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate>Cancelar</button> <button class="btn primary" value="ok" id="uploadPdfOk">Usar página</button></p></form></dialog>
 <dialog id="roomPlanJoinDialog" aria-labelledby="roomPlanJoinTitle" aria-describedby="roomPlanJoinFloor roomPlanJoinStatus">
   <form method="dialog">
