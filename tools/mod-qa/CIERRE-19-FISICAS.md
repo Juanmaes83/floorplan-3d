@@ -4,7 +4,7 @@ Dos teléfonos: Safari en iOS y Chrome en Android. Unos 15 minutos por teléfono
 
 **Antes de empezar.** Abre el enlace de la candidata que se te entregue. La Preview de la PR 384 (commit `6dd273d1`) no sirve para esta prueba, porque no contiene CIERRE-11 a 17. No publiques enlaces ni uses datos de clientes.
 
-**Preview para esta prueba (23/12/2026):** el enlace se entrega aparte · commit `4a2c1f0fa3afb33f7f2110e1203b28bbb6dfd6d0`, candidata, piedras y tanda 1 unidas, con las correcciones de `CIERRE-19-REMOTO.md`. Las filas 14 a 17 son de las piedras.
+**Preview para esta prueba (23/12/2026):** el enlace se entrega aparte · commit `16ebedbaad72d022a5e09454453c9e141e83fc3d`, candidata, piedras y tanda 1 unidas, con las correcciones de `CIERRE-19-REMOTO.md`. Las filas 14 a 17 son de las piedras.
 
 Anota: modelo, versión del sistema, versión del navegador, commit y fecha.
 

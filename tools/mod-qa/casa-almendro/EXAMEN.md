@@ -84,6 +84,7 @@ Marcar cada uno: *generado · abierto · correcto · grabado*. Correcto es abrir
 ## 7. Dispositivos y grabación
 
 - Ordenador: Chromium 1440×900. Móvil: Android (Chromium, Pixel 7) y iPhone (WebKit, iPhone 15), vertical y horizontal. Es el motor del teléfono, no el teléfono: así se escribe en el informe.
+- iPhone: `tools/mod-qa/instalar-webkit.sh <carpeta>` instala el motor aparte, sin tocar Chromium, e imprime el valor de `WK` que usa `telefonos.cjs`.
 - Las entradas 1 y 6, completas en los tres. Las demás, completas en ordenador y Android; en iPhone, pasos 1, 2, 4, 9 y 10.
 - Vídeo de cada vuelta, con rótulo de entrada y paso. Al final, dos montajes de 3 a 5 minutos: «Casa Almendro en ordenador» y «Casa Almendro en móvil», con lo mejor de cada área y un paseo entero por las dos plantas.
 - Mirar los vídeos y las capturas antes de darlos por buenos.
