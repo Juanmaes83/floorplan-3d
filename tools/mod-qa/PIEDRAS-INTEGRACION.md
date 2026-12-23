@@ -31,6 +31,20 @@ Método: SCULPT (tomar el principio y rehacerlo sobre los módulos de RUBIK, sin
 | PSC-36 solo trataba una vivienda | Serie única para todas las plantas del edificio; las marcas se leen aunque se fijaran en otra planta |
 | Marcas ilegibles en móvil y encima de los nombres | Plano desplazable en móvil; nombres que se apartan; ninguna marca tapa a otra (probado) |
 
+## Regresión completa (23/12/2026)
+En local, sin GitHub Actions. Aplicación en `9209d5ec`; después solo ha cambiado la lista de pruebas y este registro.
+
+**531 archivos y 3.992 comprobaciones en verde, más 10 archivos de Python.** No todo pasó a la primera:
+
+| Archivos | Causa | Resultado |
+|---|---|---|
+| 499 | En verde a la primera | — |
+| `browser-test-coverage` | Fallo real: las cinco pruebas nuevas no estaban en `regression-partitions.json` | Corregido en `2578012b`; en verde |
+| `r03-clearance-in-rubik` | 54,3 ms con un límite de 50 ms y la máquina cargada | En verde al repetir, sin cambiar el límite. Medida justa, ya conocida |
+| `bpdp-candidate`, `c2-render-*`, `ferrow-render-capitulos`, `gesture-lab`, `language-build-furnish-properties`, `presentation` | Tardan de 10 a 17 minutos y el tope era de 9 | En verde con más tiempo |
+| `bpdp-routes` | Necesita un servidor en el puerto 43987 | En verde con el servidor |
+| 22 fuera de `tests/` y 10 de Python | No entraban en la primera pasada; 4 del MCP y 7 de Python necesitaban instalar dependencias | En verde |
+
 ## Límites
 - PSC-36: las medidas son las del hueco del proyecto, no las de fabricación. No hay material, herrajes ni vidrio porque el proyecto no los guarda. Las marcas fijadas no viajan en la entrega al cliente, que descarta las extensiones.
 - PSC-36: con dos plantas editadas por separado manda la última fijación.
