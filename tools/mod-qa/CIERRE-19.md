@@ -1,11 +1,11 @@
 # CIERRE-19 · Candidata, integración y retirada
 
-**Estado: borrador.** No hay cierre definitivo hasta tener batería completa, pruebas en teléfonos reales y aprobación del propietario.
+**Estado: candidata preparada, pendiente del propietario.** No hay cierre definitivo hasta las pruebas en teléfonos reales y su aprobación.
 
 ## Candidata
-- Rama `claude/cierre-14-96936d4`. **SHA definitivo: pendiente**; se fija al cerrar [CIERRE-18](CIERRE-18.md). La batería corre sobre `7d0ae91d658da72c79a5040a8645d0c6e8d7c818`; después solo hay correcciones de lo que ella encuentra.
+- Rama `claude/cierre-14-96936d4`. **Versión candidata: `ceb450de6a23e14bc4742c69558ae7881914361d`**, árbol `74a5bb12a93e7c7b3ac1ec6d887d9c8656fbe407`. Regresión y recorrido en [CIERRE-18](CIERRE-18.md).
 - Base `master` `74169a16278d45287014cb787bcfa1644cfb5ed1`. La candidata contiene todo `master` y toda la rama protegida `codex/integracion-fase6-9054e52` (`6dd273d1`), que no se ha tocado.
-- Fusión simulada con `git merge-tree` contra ambas: sin conflictos.
+- Fusión simulada con `git merge-tree` contra ambas el 23/12/2026: sin conflictos y 0 commits por detrás de cada una.
 
 ## Integración (requiere aprobación expresa)
 1. Desplegar una Preview de la candidata y pasar [las pruebas en teléfono](CIERRE-19-FISICAS.md).
