@@ -27,6 +27,7 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-10 | P3 | JSON · ordenador (ida y vuelta) | Al volver a importar el IFC, las plantas pierden su nombre («Planta baja» → «Cota 0 m») y el proyecto se llama como el archivo |
 | H-11 | P2 | JSON · ordenador (Blender) | En el render de Blender, todos los muros con acabado salen blancos: se pierden la fachada azul, el muro curvo del patio y los alicatados |
 | H-12 | P3 | Escena para Blender · cualquier dispositivo | La licencia que va dentro del ZIP (`LICENCIA-SCRIPTS.txt`) incluye una sección en chino, también para quien trabaja en español o inglés |
+| H-13 | P3 | JSON · ordenador (§6, dos pestañas) | La pestaña que se queda atrás sigue diciendo «✓ Guardado» cuando otra ya ha guardado un cambio del mismo proyecto |
 
 No hay P0 ni P1 confirmados.
 
@@ -171,6 +172,13 @@ No hay P0 ni P1 confirmados.
 - **Causa:** el archivo es fijo (`scripts/interop/blender-kit/LICENCIA-SCRIPTS.txt`) y se copia tal cual, sea cual sea el idioma.
 - **Por qué no se arregla en la rama aparte:** es un texto legal. Quitar la sección o elegirla por idioma lo decide el propietario.
 
+## H-13 · Con dos pestañas, la que queda atrás sigue diciendo «✓ Guardado» (P3)
+
+- **Qué pasa:** con la casa abierta en las pestañas A y B, A quita un mueble y guarda. B sigue mostrando 44 muebles y «✓ Guardado». Solo al editar en B aparece «No se pudo guardar: otra pestaña de RUBIK ha cambiado este proyecto. Descarga una copia (JSON) y recarga la página.» Repetida a solas: igual.
+- **Por qué P3:** no se pierde nada, porque la colección se niega a sobrescribir (`js/project-library.js`, `rebase()`). Pero quien trabaja en B cree que lo que ve es lo último y puede seguir trabajando sobre una copia vieja.
+- **Causa:** el aviso de la cabecera (`js/perla-saved.js`) solo conoce «guardado» y «error», y nada le avisa cuando otra pestaña escribe.
+- **Arreglo (rama `claude/examen-arreglos`):** cuando otra pestaña guarda el MISMO proyecto (evento `storage` y la misma regla que ya usaba `rebase()`), el aviso pasa a «Hay una versión más reciente en otra pestaña», en color de aviso, hasta recargar. Si la otra pestaña solo cambia otro proyecto, no avisa, porque esta puede seguir. Prueba en el navegador con dos pestañas (falla con el código del examen) y prueba unitaria de la regla.
+
 ## Observaciones (no son fallos)
 
 - **IVA redondeado por partida:**
@@ -180,6 +188,8 @@ No hay P0 ni P1 confirmados.
 - **Cotas exteriores:** la importación del JSON muestra 14.850 × 12.250 mm; los 14.600 × 12.000 del examen son a ejes de muro.
 - **Nombre del proyecto activo:** tras importar, la tarjeta de bienvenida y la cabecera dicen «Casa Almendro · planta baja»: es el nombre de la planta activa, no el del edificio.
 - **«Abrir copia del chalet» (Villa Linde):** sustituye la casa activa sin preguntar. La casa queda guardada y es una copia de ejemplo, por diseño. El guion lo hace al final para no contaminar el resto.
+- **Sin conexión no se abre:** con la casa ya abierta, todo sigue funcionando y se guarda; pero recargar sin red da el error del navegador porque no hay service worker. Es coherente con una app web sin modo sin conexión; si se quiere, sería una mejora, no un arreglo.
+- **Riel de cortina en mitad de la estancia:** el editor de techos acepta un riel lejos de cualquier ventana y lo deja «Revisable». No es un fallo (queda para revisar), pero un aviso de «sin ventana cerca» ayudaría.
 - **Dossier económico:** «Imprimir / Guardar PDF» está desactivado hasta preparar el presupuesto, y el diálogo lo explica. Es correcto.
 
 ## Condiciones del entorno (resueltas; no son fallos de la app)

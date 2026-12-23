@@ -1,0 +1,63 @@
+[
+ {
+  "parte": "Sin conexión",
+  "n": 1,
+  "que": "Sin conexión, el editor abierto sigue funcionando (quitar un mueble)",
+  "estado": "pasa",
+  "dato": {
+   "antes": 44,
+   "despues": 43
+  }
+ },
+ {
+  "parte": "Sin conexión",
+  "n": 2,
+  "que": "Deshacer sin conexión",
+  "estado": "pasa"
+ },
+ {
+  "parte": "Sin conexión",
+  "n": 3,
+  "que": "Sin conexión, el cambio se guarda en el navegador",
+  "estado": "pasa",
+  "dato": {
+   "nombre": "Casa Almendro · planta baja",
+   "muebles": 43,
+   "guardado": "✓ Guardado"
+  }
+ },
+ {
+  "parte": "Sin conexión",
+  "n": 4,
+  "que": "Sin chino a la vista sin conexión",
+  "estado": "pasa"
+ },
+ {
+  "parte": "Sin conexión",
+  "n": 5,
+  "que": "Recargar la página sin conexión",
+  "estado": "observación",
+  "dato": {
+   "resultado": "page.reload: net::ERR_INTERNET_DISCONNECTED",
+   "serviceWorker": null
+  }
+ },
+ {
+  "parte": "Sin conexión",
+  "n": 6,
+  "que": "Al volver la conexión y recargar, el cambio hecho sin red sigue ahí",
+  "estado": "pasa",
+  "dato": {
+   "nombre": "Casa Almendro · planta baja",
+   "muebles": 43,
+   "guardado": "✓ Guardado"
+  }
+ },
+ {
+  "parte": "Sin conexión",
+  "n": 7,
+  "que": "Sin errores de página",
+  "estado": "pasa",
+  "dato": []
+ }
+]

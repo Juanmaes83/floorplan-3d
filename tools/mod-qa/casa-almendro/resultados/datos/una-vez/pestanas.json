@@ -1,0 +1,70 @@
+[
+ {
+  "parte": "Dos pestañas",
+  "n": 1,
+  "que": "La segunda pestaña abre el mismo proyecto guardado",
+  "estado": "pasa",
+  "dato": {
+   "nombre": "Casa Almendro · planta baja",
+   "muebles": 44,
+   "guardado": "✓ Guardado"
+  }
+ },
+ {
+  "parte": "Dos pestañas",
+  "n": 2,
+  "que": "Pestaña A: quitar un mueble y guardarlo",
+  "estado": "pasa",
+  "dato": {
+   "nombre": "Casa Almendro · planta baja",
+   "muebles": 43,
+   "guardado": "✓ Guardado"
+  }
+ },
+ {
+  "parte": "Dos pestañas",
+  "n": 3,
+  "que": "Pestaña B, tras el cambio en A: ¿se entera?",
+  "estado": "observación",
+  "dato": {
+   "muebles": 44,
+   "guardado": "✓ Guardado",
+   "avisos": [
+    "✓ Guardado",
+    "Edificio «Casa Almendro» · planta «Planta baja» (1 de 2)",
+    "Paso 4 de 5 · Revisar3/4 tareas necesarias\n✓\n✓\n◐\n✓",
+    "83 resultados",
+    "Preparando la presentación…",
+    "Añade primero una parcela territorial."
+   ]
+  }
+ },
+ {
+  "parte": "Dos pestañas",
+  "n": 4,
+  "que": "Tras cambiar en las dos, al recargar A no se pierde nada sin aviso",
+  "estado": "pasa",
+  "dato": {
+   "B": {
+    "nombre": "Casa Almendro · planta baja",
+    "muebles": 43,
+    "guardado": "Cambios sin guardar"
+   },
+   "avisosB": [
+    "No se pudo guardar: otra pestaña de RUBIK ha cambiado este proyecto. Descarga una copia (JSON) y recarga la página."
+   ],
+   "A_recargada": {
+    "nombre": "Casa Almendro · planta baja",
+    "muebles": 43,
+    "guardado": "✓ Guardado"
+   }
+  }
+ },
+ {
+  "parte": "Dos pestañas",
+  "n": 5,
+  "que": "Sin errores de página",
+  "estado": "pasa",
+  "dato": []
+ }
+]

@@ -1,0 +1,185 @@
+{
+ "filas": [
+  {
+   "n": 1,
+   "que": "Sección «Techo y elementos altos» con sus límites, sin chino",
+   "estado": "pasa",
+   "dato": "Techo y elementos altos · experimental"
+  },
+  {
+   "n": 2,
+   "que": "Referencia de altura de la planta a la vista",
+   "estado": "pasa",
+   "dato": "2700 mm de altura libre desde suelo acabado · de esta planta · fuente: Proyecto ficticio Casa Almendro"
+  },
+  {
+   "n": 3,
+   "que": "Añadir lámpara de techo (ya había uno; se añade otro)",
+   "estado": "pasa",
+   "dato": {
+    "r": "Revisable",
+    "sinConfirmarNoGuarda": true,
+    "pos": {
+     "x": 579,
+     "y": 6847,
+     "rot": 0,
+     "w": 600
+    }
+   }
+  },
+  {
+   "n": 4,
+   "que": "Añadir riel de cortina (ya había uno; se añade otro)",
+   "estado": "pasa",
+   "dato": {
+    "r": "Revisable",
+    "sinConfirmarNoGuarda": true,
+    "pos": {
+     "x": 1032,
+     "y": 7620,
+     "rot": 0,
+     "w": 1600
+    }
+   }
+  },
+  {
+   "n": 5,
+   "que": "Añadir aire acondicionado (ya había uno; se añade otro)",
+   "estado": "pasa",
+   "dato": {
+    "r": "Revisable",
+    "sinConfirmarNoGuarda": true,
+    "pos": {
+     "x": 579,
+     "y": 8394,
+     "rot": 0,
+     "w": 900
+    }
+   }
+  },
+  {
+   "n": 6,
+   "que": "Seis elementos en el salón (tres que traía y tres nuevos), dibujados en el plano",
+   "estado": "pasa",
+   "dato": {
+    "salon": 6,
+    "plano": 13
+   }
+  },
+  {
+   "n": 7,
+   "que": "Deshacer quita el último y rehacer lo devuelve",
+   "estado": "pasa",
+   "dato": {
+    "antes": 6,
+    "tras": 5
+   }
+  },
+  {
+   "n": 8,
+   "que": "Mover lámpara de techo",
+   "estado": "pasa",
+   "dato": {
+    "de": [
+     579,
+     6847
+    ],
+    "a": [
+     579,
+     9168
+    ],
+    "r": "Revisable"
+   }
+  },
+  {
+   "n": 9,
+   "que": "Mover riel de cortina",
+   "estado": "pasa",
+   "dato": {
+    "de": [
+     1032,
+     7620
+    ],
+    "a": [
+     1486,
+     8781
+    ],
+    "r": "Revisable"
+   }
+  },
+  {
+   "n": 10,
+   "que": "Mover aire acondicionado",
+   "estado": "pasa",
+   "dato": {
+    "de": [
+     579,
+     8394
+    ],
+    "a": [
+     579,
+     6847
+    ],
+    "r": "Revisable"
+   }
+  },
+  {
+   "n": 11,
+   "que": "Vista 3D: los tres nuevos aparecen en la escena",
+   "estado": "pasa",
+   "dato": {
+    "antes": 13,
+    "despues": 17
+   }
+  },
+  {
+   "n": 12,
+   "que": "Quitar lámpara de techo",
+   "estado": "pasa"
+  },
+  {
+   "n": 13,
+   "que": "Quitar riel de cortina",
+   "estado": "pasa"
+  },
+  {
+   "n": 14,
+   "que": "Quitar aire acondicionado",
+   "estado": "pasa"
+  },
+  {
+   "n": 15,
+   "que": "Quedan los tres que traía la casa",
+   "estado": "pasa",
+   "dato": {
+    "salon": 3
+   }
+  },
+  {
+   "n": 16,
+   "que": "Vista 3D: vuelve a la casa de partida",
+   "estado": "pasa",
+   "dato": {
+    "antes": 13,
+    "final": 13
+   }
+  },
+  {
+   "n": 17,
+   "que": "Sección en inglés, sin chino",
+   "estado": "pasa",
+   "dato": "Ceiling and high items"
+  },
+  {
+   "n": 18,
+   "que": "Página en inglés sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "n": 19,
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "dato": []
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+[
+ {
+  "parte": "Botón atrás (Android)",
+  "n": 1,
+  "que": "Atrás desde Entregar vuelve a Analizar, sin salir de la app",
+  "estado": "pasa",
+  "dato": {
+   "secuencia": [
+    "design",
+    "analyze",
+    "deliver"
+   ],
+   "trasAtras": "analyze"
+  }
+ },
+ {
+  "parte": "Botón atrás (Android)",
+  "n": 2,
+  "que": "Atrás otra vez vuelve a Diseñar",
+  "estado": "pasa",
+  "dato": {
+   "trasAtras": "design"
+  }
+ },
+ {
+  "parte": "Botón atrás (Android)",
+  "n": 3,
+  "que": "Con un diálogo abierto, atrás lo cierra y se queda en el área",
+  "estado": "pasa",
+  "dato": {
+   "abierto": [
+    "legalDialog"
+   ],
+   "como": "pie",
+   "trasAtras": [],
+   "area": [
+    "deliver",
+    "deliver"
+   ]
+  }
+ },
+ {
+  "parte": "Botón atrás (Android)",
+  "n": 4,
+  "que": "El proyecto sigue intacto tras usar atrás",
+  "estado": "pasa",
+  "dato": {
+   "nombre": "Casa Almendro · planta baja",
+   "muebles": 44,
+   "guardado": "✓ Guardado"
+  }
+ },
+ {
+  "parte": "Botón atrás (Android)",
+  "n": 5,
+  "que": "Sin errores de página",
+  "estado": "pasa",
+  "dato": []
+ }
+]
