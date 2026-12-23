@@ -3,6 +3,8 @@
 > **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](CIERRE-13.md) y las [tareas de continuidad](CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
 
 
+> **23/12/2026 · Piedras de Pascal.** Integración en rama aparte `claude/integracion-piedras`, con la candidata intacta: [registro por piedra](PIEDRAS-INTEGRACION.md).
+
 > **22/12/2026 · [CIERRE-01 a 10](CIERRE-10.md)**. Rama codex/cierre-01-10-6dd273d. Regresión local 80/80 (995c24c7). La Preview de #384 sigue en 6dd273d. Pendientes Actions, revisión de diferencias y aceptación física de la versión elegida antes de integrar. Los registros siguientes son históricos.
 
 Base 746f65e8454987e25033a3c662da616922009950 en codex/mod-06-08, candidata acumulada de #383. [Historial previo](CONTINUIDAD-MOD.md). Referencias de producto [auditoría](../../docs/auditorias/ui-ux-2026-12-14/INFORME.md) y [G7](../../docs/auditorias/ui-ux-2026-12-14/G7-RECOMPOSICION-378.md).
