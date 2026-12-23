@@ -58,12 +58,19 @@ async function abrirContenedor(X,base){
  // Los controles del elemento seleccionado no existen hasta abrir sus propiedades: botón «Propiedades» de la barra de selección (#fab).
  if(!await base.count()){const pr=X.p.locator('#fab button',{hasText:/^Propiedades$/}).filter({visible:true}).first();if(await pr.count()){await pr.tap();await X.p.waitForTimeout(900);return '#fab Propiedades';}
   if(!(await X.p.evaluate(()=>document.querySelector('aside.right')?.classList.contains('open')))){await X.p.locator('#tgPanel').tap();await X.p.waitForTimeout(900);return '#tgPanel';}return '';}const que=await base.first().evaluate(e=>{
+  // Primero el cajón (inspector o paleta): mientras está cerrado, lo que hay dentro no se ve aunque esté desplegado.
+  const caj=e.closest('aside.right,aside.lib');if(caj&&!caj.classList.contains('open'))return caj.matches('aside.right')?'#tgPanel':'#tgLib';
   for(let a=e;a&&a!==document.body;a=a.parentElement){if(a.matches?.('aside.right')&&!a.classList.contains('open'))return '#tgPanel';if(a.matches?.('aside.lib')&&!a.classList.contains('open'))return '#tgLib';
    if(a.id&&!a.checkVisibility()){const b=[...document.querySelectorAll(`[aria-controls="${a.id}"]`)].find(b=>b.checkVisibility());if(b){b.dataset.qaAbrir='1';return '[data-qa-abrir="1"]';}}
    if(a.tagName==='DETAILS'&&!a.open){const s=a.querySelector(':scope>summary');if(s){s.dataset.qaAbrir='1';return '[data-qa-abrir="1"]';}}}return '';}).catch(()=>'');
  if(!que)return '';const o=X.p.locator(que).filter({visible:true}).first();if(await o.count()){await o.scrollIntoViewIfNeeded();await o.tap();await X.p.waitForTimeout(700);}await X.p.evaluate(()=>document.querySelectorAll('[data-qa-abrir]').forEach(e=>delete e.dataset.qaAbrir));return que;}
+// En el móvil, un cajón cerrado (inspector o paleta) queda desplazado fuera de la pantalla: Playwright lo cuenta como
+// visible, pero una persona no lo ve ni lo puede tocar hasta abrirlo.
+const enCajonCerrado=v=>v.evaluate(e=>{const a=e.closest('aside.right,aside.lib');return !!a&&!a.classList.contains('open');}).catch(()=>false);
 async function tap(X,l){const base=typeof l==='string'?X.p.locator(l):l;let v=base.filter({visible:true}).first();
- if(mobile&&!await v.count())for(let k=0;k<3&&!await v.count();k++){if(!await abrirContenedor(X,base))break;v=base.filter({visible:true}).first();}
+ const falta=async()=>!await v.count()||await enCajonCerrado(v);
+ if(mobile&&await falta())for(let k=0;k<3&&await falta();k++){const q=await abrirContenedor(X,base);if(process.env.TRAZA)console.log('TRAZA abrir',String(l),'→',q||'(nada)');if(!q)break;v=base.filter({visible:true}).first();}
+ if(process.env.TRAZA)console.log('TRAZA tap',String(l),'visibles',await v.count(),'cajón cerrado',await enCajonCerrado(v));
  await v.scrollIntoViewIfNeeded();if(mobile)await v.tap();else await v.click();}
 async function abrir(X){await X.p.goto(U,{waitUntil:'domcontentloaded',timeout:60000});await X.p.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await wait(X,800);}
 const toasts=X=>X.p.evaluate(()=>[...document.querySelectorAll('#toast,[role=status],[role=alert]')].map(e=>e.innerText.trim()).filter(Boolean).join(' / '));
