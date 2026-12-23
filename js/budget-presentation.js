@@ -173,7 +173,10 @@
     if (!['.',','].includes(decimal) || decimal === delimiter) fail('decimal must be a point or a comma, different from the delimiter');
     const report = buildReport(budget);
     // A Spanish spreadsheet reads 125.376 as a thousand: only numbers take the decimal comma, never codes or texts.
-    const cell = value => csvCell(typeof value === 'number' && decimal === ',' ? String(value).replace('.',',') : value,delimiter);
+    // H-03 (examen Casa Almendro): las cantidades calculadas arrastran ruido de coma flotante (15.886949999999999).
+    // Se escriben con 15 cifras significativas, que quitan solo ese ruido (15.88695) sin redondear la medición.
+    const clean = value => typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value) ? Number(value.toPrecision(15)) : value;
+    const cell = raw => {const value = clean(raw);return csvCell(typeof value === 'number' && decimal === ',' ? String(value).replace('.',',') : value,delimiter);};
     if (scope !== null && typeof scope !== 'string') fail('scope must be a string or null');
     const cols = [...csvColumns];
     if(scope)cols.push(['scope',() => scope]);

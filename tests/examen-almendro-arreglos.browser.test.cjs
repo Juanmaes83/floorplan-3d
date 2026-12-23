@@ -1,0 +1,87 @@
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04 y H-05 (tools/mod-qa/casa-almendro/, resultados de
+// la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
+// H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
+// H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
+// H-04 Los archivos del presupuesto de una planta se llaman …-casa-almendro-planta-baja, sin la planta repetida.
+// H-05 Al ir a una estancia en el paseo, la vista de llegada no queda pegada a una pared o a un mueble alto.
+'use strict';
+const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
+const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
+const B=require('../js/budget-core.js'),P=require('../js/budget-presentation.js');
+const root=process.env.QA_ROOT||path.resolve(__dirname,'..'),CASA=path.join(root,'tools/mod-qa/casa-almendro/casa-almendro.json');let server,browser,url;
+const TYPES={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm'};
+before(async()=>{server=createServer((req,res)=>{try{const u=decodeURIComponent(new URL(req.url,'http://l').pathname),file=path.resolve(root,'.'+(u.endsWith('/')?u+'index.html':u));
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);return res.end();}
+  res.writeHead(200,{'content-type':TYPES[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(400);res.end();}});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${server.address().port}/`;
+ browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});});
+after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
+const CJK=/[\u3400-\u9fff\uf900-\ufaff]/;
+
+async function casa(t,{downloads=false}={}){
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES',acceptDownloads:downloads});t.after(()=>context.close());
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.setInputFiles('#uploadIn',CASA);await page.waitForFunction(()=>window.FloorPlanApp?.levelContext?.levels===2&&FloorPlanApp.project.rooms.length===8,null,{timeout:30000});
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});return {page,errors};}
+
+test('H-03 · el CSV escribe las cantidades sin ruido de coma flotante y los importes no cambian',()=>{
+ const q=B.quantityFrom7A({value:15.886949999999999,unit:'m2',status:'measured',complete:true,ref:{scope:'room',id:'room_a',metric:'test.metric'}});
+ const item=B.createItem({id:'itm_a',description:'Pavimento',quantity:q,chapterId:null,wastePercent:5,...B.manualPrice({unitPrice:54.9,label:'Propio',asOf:'2026-12-23'})});
+ const b={...B.createBudget({id:'bud_a',subject:{type:'project',id:'prj_a'},title:'Presupuesto',taxRatePercent:10}),items:[item]};
+ const rows=P.toCsv(b,{delimiter:';',decimal:',',newline:'\n'}).trimEnd().split('\n').map(l=>l.split(';')),h=rows[0],r=rows[1],col=n=>r[h.indexOf(n)];
+ assert.equal(col('quantity_value'),'15,88695','sin 15,886949999999999');
+ assert.equal(col('budget_quantity'),'16,6812975','la cantidad con merma conserva sus cifras reales');
+ const line=P.buildReport(b).lines[0];
+ assert.equal(col('subtotal_net_eur'),String(line.subtotalNet).replace('.',','),'el importe es el mismo que calcula el motor');
+ assert.ok(rows.slice(1).every(row=>row.every(c=>!/^\d+,\d{12,}$/.test(c))),'ninguna celda con 12 o más decimales');
+});
+
+test('H-02 · «Ver como cliente» en una casa de dos plantas da el motivo real y no pide abrir el 3D',{timeout:240000},async t=>{
+ const {page,errors}=await casa(t);
+ await page.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));
+ const route=page.locator('#professionalWorkspace [data-route="client-view"]').filter({visible:true}).first();await route.waitFor();await route.click();
+ await page.waitForFunction(()=>document.getElementById('toast')?.classList.contains('show'),null,{timeout:15000});
+ const aviso=(await page.locator('#toast').textContent()).trim();
+ assert.match(aviso,/una sola planta/,'dice que la prueba privada recorre una sola planta');
+ assert.match(aviso,/P1 Presentación 3D/,'ofrece lo que sí sirve para el edificio');
+ assert.doesNotMatch(aviso,/abre la vista 3D/,'no manda abrir el 3D, que no lo resuelve');
+ assert.ok(!CJK.test(aviso));assert.deepEqual(errors,[]);
+});
+
+test('H-04 · los archivos del presupuesto de una planta nombran edificio y planta una sola vez',{timeout:240000},async t=>{
+ const {page,errors}=await casa(t,{downloads:true});
+ await page.evaluate(()=>FloorPlanProfessionalUI.open('budget'));
+ await page.locator('#professionalWorkspace [data-route="budget-edit"]').filter({visible:true}).first().click();await page.locator('#budgetDialog[open]').waitFor();
+ const names=[];for(const id of ['budgetCsv','budgetJson','budgetBc3Export']){const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#'+id).click()]);names.push(d.suggestedFilename());}
+ assert.deepEqual(names,['rubik-sota-presupuesto-casa-almendro-planta-baja.csv','rubik-sota-presupuesto-casa-almendro-planta-baja.json','rubik-sota-presupuesto-casa-almendro-planta-baja.bc3']);
+ assert.equal(await page.evaluate(()=>window.FloorPlanBudgetFileBase()),'casa-almendro-planta-baja','el dossier económico usa el mismo nombre');
+ assert.deepEqual(errors,[]);
+});
+
+// Distancia libre al frente en planta, independiente de la app, a la altura de los ojos (1,6 m): muros y muebles de más de
+// 1,6 m de alto (rectángulos girados con su grosor) a lo largo de la dirección de la cámara del paseo. Una baranda baja no
+// tapa la vista, y la mampara de la ducha es de vidrio: se ve a través (la app tampoco la cuenta).
+function libre(project,pose){const o=[pose.x,pose.y],d=[pose.dx,pose.dy],n=Math.hypot(...d);d[0]/=n;d[1]/=n;let best=Infinity;
+ const seg=(a,b)=>{const e=[b[0]-a[0],b[1]-a[1]],den=d[0]*e[1]-d[1]*e[0];if(Math.abs(den)<1e-9)return;const w=[a[0]-o[0],a[1]-o[1]],tt=(w[0]*e[1]-w[1]*e[0])/den,u=(w[0]*d[1]-w[1]*d[0])/den;if(tt>1&&u>=0&&u<=1)best=Math.min(best,tt);};
+ const rect=(c,w,h,deg)=>{const r=deg*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r),P=[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([x,y])=>[c[0]+x*cs-y*sn,c[1]+x*sn+y*cs]);for(let i=0;i<4;i++)seg(P[i],P[(i+1)%4]);};
+ for(const w of project.walls){if((w.heightMm??2700)<=1600)continue;const a=[w.start.x,w.start.y],b=[w.end.x,w.end.y],L=Math.hypot(b[0]-a[0],b[1]-a[1]);rect([(a[0]+b[0])/2,(a[1]+b[1])/2],L,w.thicknessMm||100,Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI);}
+ for(const f of project.objects)if((f.size?.heightMm||0)>1600&&f.type!=='shower')rect([f.position.x,f.position.y],f.size.widthMm,f.size.depthMm,f.rotationDeg||0);
+ return best;}
+
+test('H-05 · al ir a cada estancia de las dos plantas, la vista de llegada tiene al menos 1,5 m libres por delante',{timeout:900000},async t=>{
+ const {page,errors}=await casa(t);
+ await page.evaluate(()=>{Element.prototype.requestPointerLock=undefined;}); // paseo por el camino del joystick (sin bloqueo del puntero, H-01)
+ await page.locator('[data-view="3d"]').click();await page.waitForFunction(()=>window.View3D?.renderedFrames>0,null,{timeout:120000});
+ await page.locator('#nav3dMode-walk').click();const ws=page.locator('#walkStart');if(await ws.isVisible().catch(()=>false))await ws.click();
+ await page.waitForFunction(()=>View3D.walking?.(),null,{timeout:60000});const res=[];
+ for(const lv of ['lvl_almendro-baja','lvl_almendro-alta']){
+  if(lv.endsWith('alta')){await page.locator(`button[data-level="${lv}"]`).filter({visible:true}).first().click();await page.waitForFunction(()=>FloorPlanApp.project.id==='prj_almendro-alta',null,{timeout:30000});}
+  for(const s of await page.evaluate(()=>FloorPlanApp.project.rooms.map(r=>r.name))){
+   const r=await page.evaluate(s=>{const room=FloorPlanApp.project.rooms.find(r=>r.name===s);const ok=View3D.walkToRoom(room.id);return {ok,pose:View3D.walkPose(),project:FloorPlanApp.project};},s);
+   assert.ok(r.ok,'llega a '+s);res.push([s,Math.round(libre(r.project,r.pose))]);}}
+ assert.equal(res.length,16,'las 16 estancias');
+ const cortas=res.filter(([,mm])=>mm<1500).map(([s,mm])=>`${s}: ${mm} mm`);assert.deepEqual(cortas,[],'vistas de llegada con menos de 1,5 m libres');
+ assert.deepEqual(errors,[]);
+});
+

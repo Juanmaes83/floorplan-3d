@@ -133,7 +133,7 @@
   [printB,csvB,jsonB].forEach(b=>b.disabled=false);bc3B.hidden=!window.FloorPlanBc3Budget;bc3B.disabled=false;documentFor(paper,state,variant);}
  function open(initial){returnFocus=document.activeElement;if(E.VARIANTS.includes(initial))variant=initial;relang();state=current();status.textContent='';draw();dialog.showModal();vb[variant].focus({preventScroll:true});}
  function download(blob,file){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
- const scope=()=>window.FloorPlanBudgetScope?.()||null,base=()=>`rubik-sota-presupuesto-${slug(local(app.project.name))}${scope()?.file||''}`;
+ const scope=()=>window.FloorPlanBudgetScope?.()||null,base=()=>`rubik-sota-presupuesto-${window.FloorPlanBudgetFileBase?.()||slug(local(app.project.name))+(scope()?.file||'')}`; // H-04: mismo nombre que Presupuestar
  csvB.onclick=()=>download(new Blob([P.toCsv(state.budget,{delimiter:';',decimal:',',bom:true,scope:scope()?.text??null})],{type:'text/csv;charset=utf-8'}),base()+'.csv');
  jsonB.onclick=()=>download(new Blob([P.serializeReport(state.budget)],{type:'application/json'}),base()+'-informe.json');
  bc3B.onclick=()=>{if(!state.budget.items.length){status.textContent=tx('No hay partidas que exportar.','There are no items to export.','没有可导出的分项。');return;}try{const out=window.FloorPlanBc3Budget.exportBudget(state.budget,{title:local(app.project.name)+(scope()?' · '+scope().short:'')});download(new Blob([out.bytes],{type:'application/octet-stream'}),base()+'.bc3');status.textContent=tx('BC3 generado.','BC3 generated.','BC3 已生成。');}catch(e){status.textContent=e.message;}};
