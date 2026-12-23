@@ -2363,7 +2363,9 @@ function bindRoomPanel(){
   $('#roomAddDoor').onclick=()=>{closeDrawers();FloorPlanOpeningUI.startAdd(id,'door');};$('#roomAddWindow').onclick=()=>{closeDrawers();FloorPlanOpeningUI.startAdd(id,'window');};
   $('#rName').onchange = e => mutate(() => {state.rooms[id].name=e.target.value.trim();Core.raiseVersion(project,'1.6.0');});
   $('#rFamily').onchange = e => mutate(() => {state.rooms[id].family=e.target.value;Core.raiseVersion(project,'1.6.0');});
-  $('#rCounts').onchange = e => mutate(() => {project.rooms.find(q=>q.id===id).countsTowardArea=e.target.checked;});
+  // H-18 · el dato ya existía (countsTowardArea, «false para miradores…») y la superficie útil lo respeta, pero nada en la
+  // interfaz lo cambiaba: un porche o un patio trazados a mano contaban siempre.
+  $('#rCounts').onchange = e => mutate(() => {const room=project.rooms.find(q=>q.id===id);if(room)room.countsTowardArea=e.target.checked;});
   const suggest=$('#rSuggest');if(suggest)suggest.onclick=()=>{const family=suggest.dataset.family;mutate(()=>{state.rooms[id].family=family;Core.raiseVersion(project,'1.6.0');});toast(L3(`Tipo aplicado: ${familyLabel(family)}. Puedes deshacerlo con Ctrl+Z o ↶.`,`Type applied: ${familyLabel(family)}. You can undo it with Ctrl+Z or ↶.`,`已应用类型：${familyLabel(family)}。可用 Ctrl+Z 或 ↶ 撤销。`),4000);};
   const swapWith=$('#rSwapWith'),swap=$('#rSwap');
   if(swapWith){swapWith.onchange=()=>{swap.disabled=!swapWith.value;};
