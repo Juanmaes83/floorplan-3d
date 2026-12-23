@@ -51,7 +51,20 @@ async function step(X,que,fn){X.E=[];const t=Date.now();const r={n:X.n,que,estad
  X.rows.push(r);console.log(r.estado==='pasa'?'PASA ':'FALLA',`e${ENT} ${DEV} p${X.n}`,JSON.stringify(r).slice(0,600));return r;}
 const need=(x,m)=>{if(!x)throw Error(m);};
 const wait=(X,ms)=>X.p.waitForTimeout(ms);
-async function tap(X,l){l=(typeof l==='string'?X.p.locator(l):l).filter({visible:true}).first();await l.scrollIntoViewIfNeeded();if(mobile)await l.tap();else await l.click();}
+// En el teléfono los controles viven en contenedores plegados: el inspector en el cajón «Inspector» (#tgPanel, aside.right),
+// la paleta en «Construir» (#tgLib, aside.lib), la navegación 3D tras su botón (aria-controls) y algunos en <details>.
+// Si el control no se ve, se abre su contenedor tocando el botón visible que lo abre, como haría una persona.
+async function abrirContenedor(X,base){
+ // Los controles del elemento seleccionado no existen hasta abrir sus propiedades: botón «Propiedades» de la barra de selección (#fab).
+ if(!await base.count()){const pr=X.p.locator('#fab button',{hasText:/^Propiedades$/}).filter({visible:true}).first();if(await pr.count()){await pr.tap();await X.p.waitForTimeout(900);return '#fab Propiedades';}
+  if(!(await X.p.evaluate(()=>document.querySelector('aside.right')?.classList.contains('open')))){await X.p.locator('#tgPanel').tap();await X.p.waitForTimeout(900);return '#tgPanel';}return '';}const que=await base.first().evaluate(e=>{
+  for(let a=e;a&&a!==document.body;a=a.parentElement){if(a.matches?.('aside.right')&&!a.classList.contains('open'))return '#tgPanel';if(a.matches?.('aside.lib')&&!a.classList.contains('open'))return '#tgLib';
+   if(a.id&&!a.checkVisibility()){const b=[...document.querySelectorAll(`[aria-controls="${a.id}"]`)].find(b=>b.checkVisibility());if(b){b.dataset.qaAbrir='1';return '[data-qa-abrir="1"]';}}
+   if(a.tagName==='DETAILS'&&!a.open){const s=a.querySelector(':scope>summary');if(s){s.dataset.qaAbrir='1';return '[data-qa-abrir="1"]';}}}return '';}).catch(()=>'');
+ if(!que)return '';const o=X.p.locator(que).filter({visible:true}).first();if(await o.count()){await o.scrollIntoViewIfNeeded();await o.tap();await X.p.waitForTimeout(700);}await X.p.evaluate(()=>document.querySelectorAll('[data-qa-abrir]').forEach(e=>delete e.dataset.qaAbrir));return que;}
+async function tap(X,l){const base=typeof l==='string'?X.p.locator(l):l;let v=base.filter({visible:true}).first();
+ if(mobile&&!await v.count())for(let k=0;k<3&&!await v.count();k++){if(!await abrirContenedor(X,base))break;v=base.filter({visible:true}).first();}
+ await v.scrollIntoViewIfNeeded();if(mobile)await v.tap();else await v.click();}
 async function abrir(X){await X.p.goto(U,{waitUntil:'domcontentloaded',timeout:60000});await X.p.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await wait(X,800);}
 const toasts=X=>X.p.evaluate(()=>[...document.querySelectorAll('#toast,[role=status],[role=alert]')].map(e=>e.innerText.trim()).filter(Boolean).join(' / '));
 async function cargada(X){await X.p.waitForFunction(()=>/Almendro/.test(window.FloorPlanApp?.project?.name||''),null,{timeout:60000});await wait(X,2500);}
@@ -60,8 +73,11 @@ const nivel=(X,nombre)=>tap(X,X.p.locator(`button[data-level="${nombre==='Planta
 // Recuento de las dos plantas leyendo cada planta en el editor.
 async function recuento(X){const out={estancias:0,puertas:0,ventanas:0,pasos:0,muebles:0,muros:0,util:[]};
  for(const lv of ['Planta baja','Planta alta']){await nivel(X,lv);await wait(X,900);
+  // En el teléfono la superficie útil se lee abriendo el cajón «Inspector», como la vería el usuario, y se vuelve a cerrar.
+  const cajon=mobile&&!(await X.p.evaluate(()=>document.querySelector('aside.right')?.classList.contains('open')));if(cajon){await X.p.locator('#tgPanel').tap();await wait(X,900);}
   const r=await X.p.evaluate(()=>{const q=FloorPlanApp.project,k=o=>o.kind;const t=document.querySelector('aside.right')?.innerText||'';const m=t.match(/Superficie útil\s*([\d.,]+)/);
    return {estancias:q.rooms.length,puertas:q.openings.filter(o=>k(o)==='door'||k(o)==='sliding-door').length,ventanas:q.openings.filter(o=>k(o)==='window').length,pasos:q.openings.filter(o=>k(o)==='opening').length,muebles:q.objects.length,muros:q.walls.length,util:m?m[1]:null}});
+  if(cajon){await X.p.locator('#tgPanel').tap();await wait(X,500);}
   for(const x of ['estancias','puertas','ventanas','pasos','muebles','muros'])out[x]+=r[x];out.util.push(r.util);}
  await nivel(X,'Planta baja');return out;}
 const igual=(a,b)=>['estancias','puertas','ventanas','pasos','muebles','muros'].filter(k=>a[k]!==b[k]).map(k=>`${k} ${a[k]} (esperado ${b[k]})`).concat(a.util.map(u=>String(u).replace(',','.')).join()!==b.util.join()?[`útil ${a.util} (esperado ${b.util})`]:[]);
