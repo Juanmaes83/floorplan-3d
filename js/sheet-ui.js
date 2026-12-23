@@ -68,13 +68,14 @@
   drawing.setAttribute('x',box.x);drawing.setAttribute('y',box.y);drawing.setAttribute('width',box.w);drawing.setAttribute('height',box.h);
   drawing.setAttribute('viewBox',`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);drawing.setAttribute('preserveAspectRatio','xMidYMid meet');
   drawing.setAttribute('style','overflow:hidden');sheet.append(drawing);
-  const labels=drawing.querySelector('#gLabels');
+  const labels=drawing.querySelector('#gLabels'),taken=[]; // cajas ya ocupadas por texto: {x,y,w,h}, centradas
   for(const room of geometry.rooms){
    if(room.poly.length<3||area(room.poly)<=0)continue;
    const [x,y]=labelPoint(room),name=roomDisplay(project.rooms.find(r=>r.id===room.id)),xs=room.poly.map(p=>p[0]),width=Math.max(...xs)-Math.min(...xs),maxChars=Math.max(16,Math.min(26,Math.floor(width/125))),visible=name.length>maxChars?name.slice(0,maxChars-1)+'…':name;
    const size=Math.max(90,Math.min(220,width/(Math.max(5,visible.length)*.8)));
    const label=text(labels,visible,x,y,size,700);label.setAttribute('text-anchor','middle');label.setAttribute('paint-order','stroke');label.setAttribute('stroke','#ffffff');label.setAttribute('stroke-width','36');svgNode('title',{},label).textContent=name;
    const value=text(labels,`${m2(area(room.poly))} m²`,x,y+size*.95,Math.max(95,size*.72),400,'#5b6266');value.setAttribute('text-anchor','middle');value.setAttribute('paint-order','stroke');value.setAttribute('stroke','#ffffff');value.setAttribute('stroke-width','28');
+   taken.push({x,y:y+size*.15,w:visible.length*size*.6,h:size*2.1});
   }
   // PSC-36 (tanda 1) · Marcas de carpintería GUARDADAS en el proyecto (campo `mark`, contrato 1.13.0), en la misma
   // posición que les da el cuadro de carpintería. Un proyecto sin marcas guardadas sale exactamente como antes.
@@ -84,9 +85,12 @@
    try{
     const schedule=FloorPlanCarpentry.buildSchedule(project,{geometry,mode:'instance',previousMarks:{openings:marks,types:{}}}),group=svgNode('g',{'data-carpentry-marks':'true'},labels);
     for(const tag of schedule.tags){const mark=marks[tag.openingId];if(!mark)continue;
-     const node=text(group,mark,tag.x,tag.y,150,700,'#1f5a66');node.setAttribute('text-anchor','middle');node.setAttribute('dominant-baseline','central');node.setAttribute('paint-order','stroke');node.setAttribute('stroke','#ffffff');node.setAttribute('stroke-width','30');node.dataset.openingId=tag.openingId;drawn++;}
+     // La marca no pisa ni el nombre de una estancia ni otra marca: se acerca a su hueco o se corre a lo largo del muro.
+     const dx=tag.x-tag.anchor.x,dy=tag.y-tag.anchor.y,w=mark.length*100,free=p=>!taken.some(t=>Math.abs(t.x-p.x)<(t.w+w)/2&&Math.abs(t.y-p.y)<(t.h+170)/2);
+     const at=[[1,0],[.6,0],[1,.5],[1,-.5],[.6,.6],[.6,-.6],[1.5,0],[0,0]].map(([k,j])=>({x:tag.anchor.x+dx*k-dy*j,y:tag.anchor.y+dy*k+dx*j})).find(free)||tag;taken.push({x:at.x,y:at.y,w,h:170});
+     const node=text(group,mark,at.x,at.y,150,700,'#1f5a66');node.setAttribute('text-anchor','middle');node.setAttribute('dominant-baseline','central');node.setAttribute('paint-order','stroke');node.setAttribute('stroke','#ffffff');node.setAttribute('stroke-width','30');node.dataset.openingId=tag.openingId;drawn++;}
    }catch{drawn=0;}
-   if(drawn)text(sheet,tr(`Carpintería: ${drawn} ${drawn===1?'marca':'marcas'} del cuadro de carpintería`,`Joinery: ${drawn} ${drawn===1?'mark':'marks'} from the joinery schedule`,`Joinery: ${drawn}`),1170,722,15,400,'#5b6266').setAttribute('data-carpentry-note','true');
+   if(drawn)text(sheet,tr(`Carpintería: ${drawn} ${drawn===1?'marca':'marcas'} del cuadro de carpintería`,`Openings: ${drawn} ${drawn===1?'mark':'marks'} from the door and window schedule`,`Openings: ${drawn}`),1170,722,15,400,'#5b6266').setAttribute('data-carpentry-note','true');
   }
   text(sheet,tr('ACABADOS DEL SUELO','FLOOR FINISHES','地面材料'),1170,188,20,700,'#1f5a66');
   const materialIds=[...new Set(project.rooms.map(room=>room.floorMaterialId))].filter(id=>project.materials.some(item=>item.id===id));

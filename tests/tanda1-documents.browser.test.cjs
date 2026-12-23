@@ -124,6 +124,12 @@ test('Cuadro de carpintería: guardar marcas (campo 1.13.0 + mapa), la lámina l
   const sheet = await page.locator('#sheetPreview').evaluate(async img => { if (!img.complete) await new Promise(r => { img.onload = r; }); return (await fetch(img.src)).text(); });
   const tags = (sheet.match(/data-opening-id="/g) || []).length;
   assert.match(sheet, /data-carpentry-marks="true"/); assert.equal(tags, saved.marks); assert.match(sheet, /del cuadro de carpintería/);
+  // Ninguna marca pisa el nombre de una estancia ni otra marca.
+  const over = await page.evaluate(svg => { const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:1600px;z-index:-1'; host.innerHTML = svg.slice(svg.indexOf('<svg')); document.body.append(host);
+    const g = host.querySelector('[data-carpentry-marks]'), box = e => e.getBoundingClientRect(), marks = [...g.querySelectorAll('text')], names = [...g.parentNode.children].filter(e => e.tagName === 'text' && e.querySelector('title'));
+    const hit = (a, b) => { const p = box(a), q = box(b), m = 1; return p.left + m < q.right - m && q.left + m < p.right - m && p.top + m < q.bottom - m && q.top + m < p.bottom - m; };
+    const out = []; marks.forEach((m, i) => { for (const o of [...names, ...marks.slice(i + 1)]) if (hit(m, o)) out.push(m.textContent + '/' + o.textContent); }); const n = names.length; host.remove(); return {out, n}; }, sheet);
+  assert.ok(over.n > 5); assert.deepEqual(over.out, []);
   await shot(page, 'lamina-con-marcas-es-1440');
   await page.locator('#sheetClose').click();
   // Deshacer quita el campo; la lámina vuelve a salir sin marcas.
