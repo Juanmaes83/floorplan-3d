@@ -1,0 +1,35 @@
+/* Tanda 1 · «Verificar proyecto», «Lista de materiales» y «Cuadro de carpintería» (js/project-documents-ui.js). */
+.pd-dialog{width:min(960px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:0;overflow:hidden;border:1px solid var(--line,#d5d9db);border-radius:10px;background:#fffdf9;color:#1f2326}
+.pd-dialog::backdrop{background:#171a1c9c}
+.pd-dialog[open]{display:flex;flex-direction:column}
+/* El acceso al Asistente va en flujo al final ([data-assistant-inline]), nunca encima de los botones. */
+.pd-dialog>rubik-assistant-access{flex:none;margin:0 16px 10px auto}
+.pd-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fffdf9;border-bottom:1px solid #e3e6e8}
+.pd-head h2{margin:0;font-size:18px}
+.pd-body{flex:1 1 auto;min-height:0;padding:12px 16px;overflow:auto}
+.pd-actions{flex:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:10px 16px;background:#fffdf9;border-top:1px solid #e3e6e8}
+.pd-actions:empty{display:none}
+.pd-section{margin:14px 0}
+.pd-section h3{margin:0 0 6px;font-size:15px;color:#1f5a66}
+.pd-note{margin:6px 0;font-size:13px;color:#5b6266}
+.pd-muted{margin:4px 0;font-size:13px;color:#5b6266}
+.pd-warn{margin:6px 0;padding:6px 8px;border-radius:6px;background:#fff3e0;color:#7a4b00;font-size:13px}
+.pd-field{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;font-size:13px}
+.pd-field input,.pd-field select{min-height:32px;padding:4px 8px;border:1px solid #c4cacd;border-radius:6px;font:inherit}
+.pd-field input{width:110px}
+.pd-verdict{padding:10px 12px;border-radius:8px;border:1px solid #d5d9db;background:#f3f4f4}
+.pd-verdict p{margin:4px 0 0}
+.pd-verdict[data-state="blocked"],.pd-verdict[data-state="findings"]{border-color:#e0b46a;background:#fff6e5}
+.pd-verdict[data-state="clear"]{border-color:#9cc9a6;background:#eef8f0}
+.pd-group{margin:6px 0;padding:8px 10px;border-left:4px solid #9aa3a7;background:#f7f8f8;border-radius:4px}
+.pd-group p{margin:3px 0 0;font-size:13px}
+.pd-group[data-priority="0"]{border-left-color:#b3261e}
+.pd-group[data-priority="1"]{border-left-color:#d08a00}
+.pd-group[data-severity="info"]{border-left-color:#7a8a99}
+.pd-table{width:100%;border-collapse:collapse;font-size:13px}
+.pd-table th,.pd-table td{padding:5px 6px;border-bottom:1px solid #e3e6e8;text-align:left;vertical-align:top}
+.pd-table th{font-weight:600;color:#5b6266;background:#f3f4f4}
+.pd-table td.num{text-align:right;white-space:nowrap}
+.pd-table td.first{font-weight:600}
+.pd-section ul{margin:4px 0;padding-left:18px;font-size:13px}
+@media (max-width:640px){.pd-body{padding:10px}.pd-table{font-size:12px}.pd-table th,.pd-table td{padding:4px}.pd-section{overflow-x:auto}}

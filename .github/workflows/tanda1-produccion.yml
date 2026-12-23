@@ -1,0 +1,68 @@
+name: Tanda 1 - seguridad, contrato 1.13.0 y documentos del proyecto
+# Tanda 1 de las piedras de Pascal (PSC-50, PSC-05, PSC-78, PSC-36): regla única de mismo sitio y freno por cliente en
+# api/, contrato FloorPlanProjectV1 1.13.0 (`mark`, `sourceUrl` http(s)), y «Archivo → Verificar proyecto, Lista de
+# materiales, Cuadro de carpintería» con las marcas en la lámina y en el expediente. Flujo propio: ningún otro cambia.
+# One run per workflow and PR: a newer push cancels the runs of the obsolete SHA (pushes to master are never cancelled).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - api/**
+      - js/project-core.js
+      - js/project-schema.js
+      - js/building-core.js
+      - js/expediente-core.js
+      - js/material-list-core.js
+      - js/project-verify-core.js
+      - js/carpentry-schedule-core.js
+      - js/carpentry-marks-core.js
+      - js/project-documents-ui.js
+      - js/sheet-ui.js
+      - css/project-documents.css
+      - index.html
+      - docs/contracts/FloorPlanProjectV1.schema.json
+      - tests/psc50-security.test.cjs
+      - tests/contract-1-13.test.cjs
+      - tests/psc05-verify.test.cjs
+      - tests/psc78-material-list.test.cjs
+      - tests/psc36-carpentry.test.cjs
+      - tests/psc36-carpentry-marks.test.cjs
+      - tests/tanda1-documents.browser.test.cjs
+      - tests/fixtures/tanda1/**
+      - .github/workflows/tanda1-produccion.yml
+permissions:
+  contents: read
+jobs:
+  tanda1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.13.0'
+      - name: Pure contracts (api security, contract 1.13.0, verify, material list, joinery, expediente, building)
+        run: >-
+          node --test tests/psc50-security.test.cjs tests/contract-1-13.test.cjs tests/project.test.cjs
+          tests/psc05-verify.test.cjs tests/psc78-material-list.test.cjs tests/psc36-carpentry.test.cjs
+          tests/psc36-carpentry-marks.test.cjs tests/expediente.test.cjs tests/building.test.cjs
+          tests/building-project-1-6.test.cjs tests/op07-s1-contract.test.cjs tests/r03-cabinet-contract.test.cjs
+      - name: Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save playwright@1.62.1
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          echo "CHROME=$(NODE_PATH=$RUNNER_TEMP/pw/node_modules node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
+      - name: Documents of the project in a real browser
+        run: TANDA1_ARTIFACTS=qa-results/tanda1 node --test --test-concurrency=1 tests/tanda1-documents.browser.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tanda1-${{ github.event.pull_request.head.sha || github.sha }}
+          path: qa-results/tanda1
+          if-no-files-found: ignore
