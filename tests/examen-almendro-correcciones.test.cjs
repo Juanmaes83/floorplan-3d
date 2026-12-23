@@ -47,3 +47,23 @@ test('H-15 · una línea discontinua impresa como relleno no es un muro',()=>{co
 test('H-15 · un relleno blanco no es un muro; con tramado después del blanco, sí',()=>{
  assert.equal(n(run([8,['#ffffff']],trazo(6,rect(0,0,200,6)))),0);assert.equal(n(run([8,['#ffffff']],trazo(12,rect(0,0,200,6)))),1);
  assert.equal(n(run([8,['#ffffff']],[11,['trama']],trazo(6,rect(0,0,200,6)))),1);assert.equal(n(run(trazo(6,rect(0,0,200,6)))),1);});
+test('H-15 · una puerta dibujada contra la esquina cierra las estancias; el mismo hueco sin puerta no se cierra',()=>{
+ const w=(ax,ay,bx,by)=>({a:{x:ax,y:ay},b:{x:bx,y:by},thickness:100,paired:true});
+ const casa=()=>[w(0,0,8000,0),w(8000,0,8000,4000),w(8000,4000,0,4000),w(0,4000,0,0),w(4000,0,4000,3100)];
+ const puerta={kind:'door',weak:true,points:[{x:4000,y:3950},{x:4000,y:3100},{x:3150,y:3950}]};
+ const con=PdfIntake.assemble(casa(),{hints:[puerta]}),sin=PdfIntake.assemble(casa(),{hints:[]});
+ assert.equal(con.rooms.length,2);assert.equal(con.walls.flatMap(x=>x.openings).filter(x=>x.kind==='door').length,1);
+ assert.equal(sin.rooms.length,1);assert.equal(sin.walls.flatMap(x=>x.openings).length,0);
+});
+test('H-15 · un quiebro de 0,1 mm entre dos muros no hace perder la estancia',()=>{
+ const w=(ax,ay,bx,by)=>({a:{x:ax,y:ay},b:{x:bx,y:by},thickness:250,paired:true});
+ const {rooms}=PdfIntake.assemble([w(0,0,6000,0),w(6000,0,5999.9,120),w(5999.9,120,5999.9,5000),w(5999.9,5000,0,5000),w(0,5000,0,0)]);
+ assert.equal(rooms.length,1);assert.equal(rooms[0].polygon.length,4);
+});
+test('H-17 · un nombre exterior se reconoce por cómo empieza; «Salón con terraza» sigue siendo un salón',()=>{
+ const C=require('../js/project-core.js');
+ assert.equal(C.roomFamilyFromName('Terraza sobre el salón'),'terrace');assert.equal(C.roomFamilyFromName('Balcón del dormitorio'),'balcony');
+ assert.equal(C.roomFamilyFromName('Salón con terraza'),'living');assert.equal(C.roomFamilyFromName('Baño del dormitorio'),'bedroom');
+ for(const n of ['Terraza sobre el salón','Porche','Patio del almendro','Jardín','Balcón','Garden'])assert.equal(C.exteriorName(n),true,n);
+ for(const n of ['Salón con terraza','Dormitorio con balcón','Cocina','Patiño','Estancia 3','',null])assert.equal(C.exteriorName(n),false,String(n));
+});

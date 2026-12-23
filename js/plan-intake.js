@@ -143,6 +143,33 @@
   }
   return walls;
  }
+ // H-15 · A door drawn against a corner leaves no wall piece on its other side: the wall stops at the door and the rooms on
+ // both sides run together. Only a drawn door that fills the space between a loose wall end and the wall facing it closes
+ // that space: the end is carried to the facing wall's axis, with the door in it.
+ function cornerDoors(walls,hints){
+  const doors=hints.filter(h=>h.kind==='door'&&!h.wallRef);if(!doors.length)return walls;
+  const touches=(w,p)=>walls.some(h=>h!==w&&!parallel(h,w)&&across(h,p)<=thick(h)/2+5&&along(h,p)>=-thick(h)&&along(h,p)<=frame(h).L+thick(h));
+  for(const w of walls)for(const end of ['a','b']){
+   if(touches(w,w[end]))continue;
+   const other=end==='a'?'b':'a',axis={a:w[other],b:w[end]},L=frame(axis).L;let best=null;
+   for(const d of doors){
+    const on=d.points.filter(p=>across(axis,p)<=thick(w)/2+150).map(p=>along(axis,p));if(on.length<2)continue;
+    const t0=Math.min(...on),t1=Math.max(...on);if(Math.abs(t0-L)>150||t1-t0<500||t1-t0>1300)continue;
+    for(const h of walls){
+     if(h===w||parallel(h,w))continue;const hit=lineHit(axis,h),tol=thick(h)/2+60;if(!hit||hit.u<-tol||hit.u>frame(h).L+tol)continue;
+     const rest=hit.t-t1;if(rest<-60||rest>thick(h)/2+150)continue;
+     if(!best||hit.t<best.t)best={t:hit.t,point:hit.point,h,from:Math.max(L,t0),to:t1};
+    }
+   }
+   if(!best)continue;
+   // The door never enters the facing wall.
+   const p1=at(axis,best.from),p2=at(axis,Math.min(best.to,best.t-thick(best.h)/2));if(len2(p1,p2)<400)continue;
+   w[end]=best.point;w.openings.push({p1,p2,kind:'door'});
+   // Two pieces of the facing wall that overlap at this junction meet at its axis.
+   for(const h of walls)if(h!==w&&parallel(h,best.h)&&across(best.h,h.a)<=30&&across(best.h,h.b)<=30)for(const e of ['a','b'])if(len2(h[e],best.point)<=thick(w)/2+60&&len2(h[e],best.point)>1)h[e]=best.point;
+  }
+  return walls;
+ }
  // Door/window evidence (CAD blocks, swing arcs, BIM elements) becomes an opening on the wall it sits on.
  function placeHints(walls,hints){
   let placed=0,upgraded=0,skipped=0;
@@ -185,8 +212,8 @@
   const outerSign=Math.sign(faces.reduce((m,f)=>Math.abs(f.area)>Math.abs(m.area)?f:m).area),rooms=[];
   for(const f of faces){
    if(Math.sign(f.area)===outerSign||Math.abs(f.area)<1e6)continue;
-   // Merge collinear consecutive edges, then offset every edge inwards by half its wall thickness.
-   const pts=[],ts=[];for(let i=0;i<f.poly.length;i++){const a=f.poly[(i-1+f.poly.length)%f.poly.length],b=f.poly[i],c=f.poly[(i+1)%f.poly.length],cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);if(Math.abs(cross)>1e-6*len2(a,b)*len2(b,c)){pts.push(b);ts.push(f.thicknesses[i]);}}
+   // Merge collinear consecutive edges (a jog under 1 mm is drawing noise; offset, it would fold the outline), then offset every edge inwards by half its wall thickness.
+   const pts=[],ts=[];for(let i=0;i<f.poly.length;i++){const a=f.poly[(i-1+f.poly.length)%f.poly.length],b=f.poly[i],c=f.poly[(i+1)%f.poly.length],cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);if(Math.abs(cross)>1e-6*len2(a,b)*len2(b,c)&&Math.abs(cross)>len2(a,c)){pts.push(b);ts.push(f.thicknesses[i]);}}
    if(pts.length<3)continue;const ccw=signedArea(pts)>0,lines=pts.map((a,i)=>{const b=pts[(i+1)%pts.length],L=len2(a,b),nx=(ccw?-1:1)*(b.y-a.y)/L,ny=(ccw?1:-1)*(b.x-a.x)/L,d=ts[i]/2;return {a:{x:a.x+nx*d,y:a.y+ny*d},b:{x:b.x+nx*d,y:b.y+ny*d}};});
    const poly=lines.map((l,i)=>{const prev=lines[(i-1+lines.length)%lines.length],hit=lineHit(prev,l);return hit?hit.point:l.a;});
    if(Math.abs(signedArea(poly))<0.5e6||poly.length>200)continue;
@@ -222,10 +249,18 @@
   return {project:p,openings:kinds,skippedOpenings,skippedRooms,guids};
  }
  function assemble(rawWalls,{hints=[],labels=[]}={}){
-  const walls=mergeGaps(cleanWalls(rawWalls),hints),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
+  const walls=cornerDoors(mergeGaps(cleanWalls(rawWalls),hints),hints),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
   return {walls,rooms,evidence};
  }
  function bounds(walls){const xs=walls.flatMap(w=>[w.a.x,w.b.x]),ys=walls.flatMap(w=>[w.a.y,w.b.y]);return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};}
+
+ // H-17 · Imports whose file has no rooms: outdoor names that ended up counting as usable area, and outdoor labels with no
+ // room around them (a porch or a yard is open on one side). Only reported; nothing is decided from a name.
+ function exteriors(project,labels=[]){
+  const latin=t=>!/[\u3400-\u9fff\uf900-\ufaff]/.test(t),names=project.rooms.map(r=>r.name),clean=[...new Set(labels.map(l=>String(l.text||'').trim().slice(0,100)))];
+  return {counted:project.rooms.filter(r=>r.countsTowardArea!==false&&latin(r.name)&&C.exteriorName(r.name)).map(r=>r.name),
+   missing:clean.filter(t=>t.length>=3&&t.length<=40&&latin(t)&&!/\d/.test(t)&&C.exteriorName(t)&&!names.includes(t))};
+ }
 
  // Extent of the swept part only (end points plus the quadrant points inside the sweep), not the full circle.
  function arcPoints(e){
@@ -328,7 +363,7 @@
    }
    C.validate(p);
   }
-  return {project:built.project,report:{units:UNIT_NAME[units],assumedUnits:units===0,layerFilter:onWallLayers.length>0,editedRubik,walls:built.project.walls.length,paired:walls.filter(w=>w.paired).length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),inserts,unplaced:evidence.skipped+built.skippedOpenings,omittedRooms:built.skippedRooms}};
+  return {project:built.project,report:{units:UNIT_NAME[units],assumedUnits:units===0,layerFilter:onWallLayers.length>0,editedRubik,walls:built.project.walls.length,paired:walls.filter(w=>w.paired).length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),inserts,unplaced:evidence.skipped+built.skippedOpenings,omittedRooms:built.skippedRooms,exteriors:exteriors(built.project,labels)}};
  }
 
  // ---- IFC (BIM). web-ifc returns metres with Y up; the plan is (x, -z). ----
@@ -776,7 +811,7 @@
   const b=bounds(walls);
   if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error('Con esa escala el dibujo mide más de 200 m: revisa la escala.');
   const built=buildProject({name,walls,rooms,map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',declaredRatio:`1:${scale}`,note:`Medidas del dibujo vectorial del PDF a escala 1:${scale}. Revisa el resultado antes de usarlo como medida real.`}});
-  return {project:built.project,report:{scale,walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),unplaced:built.skippedOpenings}};
+  return {project:built.project,report:{scale,walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),unplaced:built.skippedOpenings,omittedRooms:built.skippedRooms,exteriors:exteriors(built.project,labels)}};
  }
 
  // ---- Raster plans: walls are dark bands of uniform thickness. Thin strokes (text, furniture, dimensions) are ignored. ----

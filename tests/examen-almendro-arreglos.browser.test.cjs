@@ -7,7 +7,9 @@
 // H-09 Al volver a importar el DXF de RUBIK, el porche y el patio siguen sin computar: la superficie útil no cambia.
 // H-13 Con dos pestañas, la que se queda atrás deja de decir «✓ Guardado» y avisa de que hay una versión más reciente.
 // H-14 Sin activar los muros curvos, subir un proyecto que los tiene dice que no se puede abrir (no «puedes abrir y consultar»).
-// H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas).
+// H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas todas sus puertas y las estancias cerradas (antes: 0 puertas y 0 ventanas).
+// H-16 En el móvil, tras importar un plano sin imagen, el panel de calcar no tapa el plano.
+// H-17 Una terraza importada se puede excluir de la superficie útil desde su panel; la app lo sugiere y no lo decide.
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -165,17 +167,53 @@ test('H-15 · PDF vectorial: muros exactos, ventanas y puertas de las dos planta
  const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
- const casa=JSON.parse(fs.readFileSync(CASA,'utf8')),cuenta=p=>({muros:p.walls.length,puertas:p.openings.filter(o=>o.kind==='door').length,ventanas:p.openings.filter(o=>o.kind==='window'||o.kind==='sliding-door').length,pasos:p.openings.filter(o=>o.kind==='opening').length});
+ const casa=JSON.parse(fs.readFileSync(CASA,'utf8')),cuenta=p=>({muros:p.walls.length,estancias:p.rooms.length,puertas:p.openings.filter(o=>o.kind==='door').length,ventanas:p.openings.filter(o=>o.kind==='window'||o.kind==='sliding-door').length,pasos:p.openings.filter(o=>o.kind==='opening').length});
  const subir=async f=>{await page.evaluate(()=>{document.getElementById('toast').textContent='';});await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos',f));
   await page.waitForSelector('#uploadPdfVector',{state:'visible',timeout:30000});await page.click('#uploadPdfVector');
   await page.waitForFunction(()=>/PDF vectorial/.test(document.getElementById('toast')?.textContent||''),null,{timeout:30000});
-  return page.evaluate(()=>{const p=FloorPlanApp.project;return {muros:p.walls.length,puertas:p.openings.filter(o=>o.kind==='door').length,ventanas:p.openings.filter(o=>o.kind==='window'||o.kind==='sliding-door').length,pasos:p.openings.filter(o=>o.kind==='opening').length};});};
+  return page.evaluate(()=>{const p=FloorPlanApp.project;return {muros:p.walls.length,puertas:p.openings.filter(o=>o.kind==='door').length,ventanas:p.openings.filter(o=>o.kind==='window'||o.kind==='sliding-door').length,pasos:p.openings.filter(o=>o.kind==='opening').length,estancias:p.rooms.length,aviso:document.getElementById('toast').textContent};});};
  const [baja,alta]=casa.levels.map(l=>cuenta(l.project));
  const b=await subir('planta-baja.pdf');
  assert.equal(b.muros,baja.muros,'planta baja: los mismos muros que el original');assert.equal(b.ventanas,baja.ventanas,'planta baja: ventanas y correderas');assert.equal(b.pasos,baja.pasos,'planta baja: pasos');
- assert.ok(b.puertas>=baja.puertas-1,`planta baja: puertas ${b.puertas} de ${baja.puertas}`);
+ assert.equal(b.puertas,baja.puertas,'planta baja: todas las puertas');assert.equal(b.estancias,6,'planta baja: las seis estancias cerradas');
+ assert.match(b.aviso,/Sin crear, porque los muros no lo cierran: «Porche», «Patio»/);
  const a=await subir('planta-alta.pdf');
  assert.ok(Math.abs(a.muros-alta.muros)<=1,`planta alta: muros ${a.muros} de ${alta.muros}`);assert.equal(a.ventanas,alta.ventanas,'planta alta: ventanas y correderas');
- assert.ok(a.puertas>=alta.puertas-1,`planta alta: puertas ${a.puertas} de ${alta.puertas}`);
+ assert.equal(a.puertas,alta.puertas,'planta alta: todas las puertas');assert.equal(a.estancias,alta.estancias,'planta alta: todas las estancias');
+ assert.match(a.aviso,/«Terraza» cuenta como superficie útil/);
+ assert.deepEqual(errors,[]);
+});
+
+test('H-16 · móvil: importar un plano sin imagen deja el plano a la vista; el panel se abre solo cuando se pide',{timeout:120000},async t=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},locale:'es-ES',hasTouch:true,isMobile:true});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-alta.dxf'));
+ await page.waitForFunction(()=>/DXF importado/.test(document.getElementById('toast')?.textContent||''),null,{timeout:30000});await page.waitForTimeout(600);
+ assert.equal(await page.evaluate(()=>document.querySelectorAll('aside.open,.panel.open').length),0,'ningún cajón abierto');
+ assert.equal(await page.evaluate(()=>{const b=document.getElementById('plan').getBoundingClientRect();return !!document.elementFromPoint(b.x+b.width/2,b.y+b.height/3)?.closest('#plan');}),true,'el plano recibe el toque');
+ assert.deepEqual(errors,[]);
+});
+
+test('H-17 · la terraza importada se excluye de la superficie útil desde su panel, se deshace y se conserva al recargar',{timeout:120000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-alta.dxf'));
+ await page.waitForFunction(()=>/DXF importado/.test(document.getElementById('toast')?.textContent||''),null,{timeout:30000});
+ assert.match(await page.locator('#toast').textContent(),/«Terraza sobre el salon» cuenta como superficie útil/);
+ const util=()=>page.evaluate(()=>{const p=FloorPlanApp.project,a=q=>Math.abs(q.reduce((s,v,i)=>{const w=q[(i+1)%q.length];return s+v.x*w.y-w.x*v.y;},0)/2);return p.rooms.filter(r=>r.countsTowardArea!==false).reduce((s,r)=>s+a(r.polygon),0)/1e6;});
+ const con=await util();assert.ok(Math.abs(con-119.47)<0.1,`útil con terraza ${con}`);
+ const ids=await page.evaluate(()=>{const p=FloorPlanApp.project;return {t:p.rooms.find(r=>/Terraza/.test(r.name)).id,d:p.rooms.find(r=>/Dormitorio norte/.test(r.name)).id};});
+ const abrir=id=>page.evaluate(id=>select({kind:'room',id}),id);
+ await abrir(ids.d);assert.equal(await page.locator('#rCountsHint').count(),0,'un dormitorio no lleva sugerencia');
+ await abrir(ids.t);assert.equal(await page.locator('#rCounts').isChecked(),true,'no se decide solo');assert.match(await page.locator('#rCountsHint').textContent(),/espacio exterior/);
+ assert.equal(await page.locator('#tracePanel').isVisible(),false,'el panel de calcar no esconde el de la estancia');
+ await page.locator('#rCounts').uncheck();const sin=await util();assert.ok(Math.abs(sin-84.64)<0.1,`útil sin terraza ${sin}`);
+ assert.equal(await page.locator('#rCounts').isChecked(),false);assert.equal(await page.locator('#rCountsHint').count(),0);
+ await page.evaluate(()=>undo());assert.ok(Math.abs(await util()-con)<0.001,'se deshace');
+ await abrir(ids.t);await page.locator('#rCounts').uncheck();
+ await page.evaluate(()=>setLang('en'));await abrir(ids.t);assert.match(await page.locator('.room-counts').textContent(),/Counts toward net floor area/);assert.doesNotMatch(await page.locator('#panel').innerText(),CJK);
+ await page.waitForTimeout(1500);await page.reload();await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});assert.ok(Math.abs(await util()-sin)<0.001,'se conserva al recargar');
  assert.deepEqual(errors,[]);
 });

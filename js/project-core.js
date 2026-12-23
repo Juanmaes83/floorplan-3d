@@ -161,7 +161,9 @@
   // Orden de los nombres: el primero que encaja gana («Cocina-comedor» → comedor; «Baño del dormitorio» → dormitorio).
   // Toda etiqueta que el propio editor usa (es/en/zh) vuelve a su tipo; las reglas chinas que terminan en 房 van antes de
   // la genérica «…房 → dormitorio».
+  // «Terraza sobre el salón» es una terraza y «Salón con terraza», un salón: si el nombre empieza por terraza o balcón, manda eso.
   const ROOM_NAME_HINTS = Object.freeze([
+    [/^\s*(terraza|terrace)\b/i,'terrace'],[/^\s*(balc[oó]n|balcony)(?![a-záéíóúñ])/i,'balcony'],
     [/sal[oó]n|estar|living|lounge|客厅|起居/i,'living'],[/comedor|dining|餐厅/i,'dining'],[/cocina|kitchen|厨房/i,'kitchen'],
     [/书房/,'office'],[/洗衣房/,'laundry'],
     [/dormitorio|habitaci[oó]n|bedroom|卧|房$/i,'bedroom'],[/ba[ñn]o|bath|浴室/i,'bathroom'],[/aseo|toilet|\bwc\b|卫/i,'toilet'],
@@ -170,6 +172,9 @@
     [/garaje|garage|车库/i,'garage'],[/cuarto t[eé]cnico|utility|设备间/i,'utility']]);
   // among: tipos que entiende quien pregunta; un nombre que encaja con otro tipo se salta (el Dibujo vivo solo distingue 7).
   const roomFamilyFromName = (name, {among} = {}) => (ROOM_NAME_HINTS.find(([re, f]) => (!among || among.includes(f)) && re.test(String(name || ''))) || [])[1] || null;
+  // H-17 · Un nombre de espacio exterior (terraza, balcón, porche, patio, jardín). Sirve para avisar, nunca para decidir:
+  // si computa o no en la superficie útil lo marca una persona.
+  const exteriorName = name => ['terrace', 'balcony'].includes(roomFamilyFromName(name)) || /^\s*(porche|patio|jard[ií]n|azotea|sol[aá]rium|porch|courtyard|garden|deck)(?![a-záéíóúñ])|庭院|花园/i.test(String(name || ''));
   const roomPoly = room => room?.poly || (room?.polygon || []).map(p => [p.x, p.y]);
   const insidePoly = (poly, x, y) => { let hit = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) hit = !hit; } return hit; };
   // Objetos de una estancia: por roomId si el objeto lo lleva; si no, por su centro dentro del polígono.
@@ -721,7 +726,7 @@
   }
   function setRoofParapet(project,parapet){const next=clone(project);if(parapet===undefined)delete next.roofParapet;else next.roofParapet=clone(parapet);if(parapet!==undefined)raiseVersion(next,'1.8.0');validate(next);return next;}
   const validateSite=site=>{check(site,schema.$defs.site,'/site');Geo.validateSite(site);Territory.validate(site);if(site.parcel!==undefined)ParcelSite.fromSiteParcel(site.parcel);if(site.orthophoto!==undefined)OrthophotoSite.fromSiteOrthophoto(site.orthophoto,site.parcel);if(site.terrain!==undefined)TerrainSite.fromSiteTerrain(site.terrain,site.parcel);};
-  const api={clone,id,point,validate,validateSite,setSite,setOpeningMarks,setRoofParapet,initial,migrate,prepare,load,importInto,decorate,object,editing,geometry,wallRect,declareWallStructure,WALL_STRUCTURES,STRUCTURE_SOURCES,roomFamilies,roomFamily,roomName,ROOM_NAME_HINTS,roomFamilyFromName,roomFamilyFromContents,roomObjects,suggestRoomFamily,swapRoomUses};
+  const api={clone,id,point,validate,validateSite,setSite,setOpeningMarks,setRoofParapet,initial,migrate,prepare,load,importInto,decorate,object,editing,geometry,wallRect,declareWallStructure,WALL_STRUCTURES,STRUCTURE_SOURCES,roomFamilies,roomFamily,roomName,ROOM_NAME_HINTS,roomFamilyFromName,exteriorName,roomFamilyFromContents,roomObjects,suggestRoomFamily,swapRoomUses};
   if (typeof module!=='undefined') module.exports=api; else root.FloorPlanCore=api;
   // OP-07 · curved and sloped walls (contract 2.0): the same exported object, extended per cut.
   Object.assign(api,{parseVersion,versionAtLeast,raiseVersion,WALL_PATH,WALL_FEATURES,shapedWall,wallLength,featuresOf:Walls.featuresOf,guardSave});   // OP-07 S1

@@ -161,3 +161,18 @@ El navegador reducido emite movimientos de ratón que nadie ha hecho mientras el
   - Un muro con tramado dibujado después de un relleno blanco se descartaba como blanco.
   - Límite: en un PDF con los muros en blanco, sin contorno, sobre fondo de color, no se reconocen como muros; queda importarlo como imagen y trazarlo.
 - **Pruebas de H-14 y H-15:** 9 archivos, 80 pruebas, 0 fallos (Chromium).
+
+## H-15 completo, H-16 y H-17 (ventana 1, 23/12/2026)
+
+- **H-15 · PDF vectorial.** Dos causas más, en `js/plan-intake.js`:
+  - Una puerta dibujada contra la esquina no deja trozo de muro al otro lado: el muro acababa en la puerta y las dos estancias se juntaban. `cornerDoors` lleva el muro hasta el de enfrente solo si una puerta dibujada llena ese espacio. Un hueco sin puerta no se cierra.
+  - Un quiebro de 0,1 mm entre dos trazos hacía no válido el contorno del salón, que se descartaba sin avisar. Los quiebros de menos de 1 mm se ignoran, y si se omite una estancia el aviso lo dice.
+  - Resultado con la casa: planta baja 29 muros, 4 puertas, 11 ventanas, 3 pasos y 6 estancias; planta alta 28 muros (29), 7 puertas, 9 ventanas y 8 estancias. Coincide con el DXF externo.
+- **H-16.** El panel de calcar ya no se abre al importar un plano sin imagen que calibrar, ni en el móvil ni en el ordenador, donde escondía el panel de la estancia. Sigue en «Plano propio».
+- **H-17.**
+  - No había ningún control para excluir una estancia de la superficie útil: la corrección a mano que describía el hallazgo no era posible. El panel de la estancia tiene ahora «Cuenta en la superficie útil» (se deshace y se guarda).
+  - Si el nombre empieza como un espacio exterior, se sugiere desmarcarlo. La app no lo decide sola.
+  - El aviso de importación dice qué exterior está sumando y qué rótulos exteriores no se han creado porque los muros no los cierran.
+  - «Terraza sobre el salón» se sugería como «Salón»; ahora, como terraza. «Salón con terraza» sigue siendo un salón.
+- **Límites:** el porche y el patio abiertos no se crean solos; RoomPlan no trae nombres ni grosores; un nombre partido en dos líneas en el PDF entra con la primera («Dormitorio»); las correderas dibujadas como ventana entran como ventana.
+

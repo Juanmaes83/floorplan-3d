@@ -328,6 +328,8 @@
  let active=null;
  const cancelButton=$('#uploadCancel');
  function setBusy(value){document.body.classList.toggle('uploading',value);cancelButton.hidden=!value;}
+ // H-17 · lo exterior que cuenta como superficie útil y lo exterior que el archivo rotula pero no cierra con muros.
+ const exteriorNote=x=>{if(!x)return '';const q=l=>l.map(n=>`«${n}»`).join(', ');return (x.counted.length?` ${q(x.counted)} ${x.counted.length===1?'cuenta':'cuentan'} como superficie útil: si no debe, desmárcalo en su panel.`:'')+(x.missing.length?` Sin crear, porque los muros no lo cierran: ${q(x.missing)}.`:'');};
  function cancelDialogs(){active=null;setBusy(false);for(const id of ['uploadPdfPage','uploadPdfMode','roomPlanJoinDialog']){const dialog=$('#'+id);if(dialog.open){dialog.returnValue='cancel';dialog.close();}}}
  function cancel(){app().cancelFileImport();say('Importación cancelada. El proyecto actual se conserva.');}
  async function upload(file,{join=false}={}){
@@ -373,7 +375,7 @@
     window.RubikModInspector?.record('DXF',report);
     const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
     const notice=report.editedRubik?'DXF de RUBIK modificado o sin verificación. Se reconstruyó desde las capas de muros, sin usar la capa auxiliar. ':'';
-    say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}${report.omittedRooms?`; ${report.omittedRooms} estancias omitidas por su contorno`:''}. Revisa el resultado.`,10000);return;
+    say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}${report.omittedRooms?`; ${report.omittedRooms} estancias omitidas por su contorno`:''}.${exteriorNote(report.exteriors)} Revisa el resultado.`,12000);return;
    }
    if(kind==='ifc'){
     say('Procesando IFC (BIM)…',60000);const {W,api}=await webIfc();let model;
@@ -406,7 +408,7 @@
    if(!convert)throw Error(I.GUIDANCE[kind]||I.GUIDANCE.unknown);
    say(`Procesando ${I.LABELS[kind]}…`,60000);
    const out=await convert(bytes,file.name,kind,session);if(!current())return;if(!out){say('Subida cancelada.');return;}
-   if(out.project){if(!adopt(out.project,stem(file.name)))return;const r=out.report,o=r.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;say(`PDF vectorial (página ${out.page} de ${out.pages}, escala 1:${r.scale}): ${plural(r.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(r.rooms,'estancia','estancias')}. Revisa el resultado.`,10000);return;}
+   if(out.project){if(!adopt(out.project,stem(file.name)))return;const r=out.report,o=r.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;say(`PDF vectorial (página ${out.page} de ${out.pages}, escala 1:${r.scale}): ${plural(r.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(r.rooms,'estancia','estancias')}${r.omittedRooms?`; ${plural(r.omittedRooms,'estancia omitida','estancias omitidas')} por su contorno`:''}.${exteriorNote(r.exteriors)} Revisa el resultado.`,12000);return;}
    const image=await traceUI().addImage(out.file,true,stem(file.name),{transaction:session});
    if(image)say(`${out.detail?out.detail+'. ':''}${window.FloorPlanBuildingUI?.takeAdoptedLevel()?'Plano cargado como nueva planta del edificio':'Plano cargado como nuevo proyecto'}. Calibra con una cota conocida antes de trazar.`,9000);
   }catch(err){if(current())say(window.FloorPlanImportRefusal?.(err)||err.message||String(err),9000);}   // H-14: ZIP con muros curvos sin activar

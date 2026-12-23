@@ -354,8 +354,9 @@
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#traceDistance').open&&!rawDialog.open){cancel();editing=null;renderPanel();}});
  // Adopts a project built by an importer (DXF, RoomPlan) as a new library entry; the current one is kept.
  function adoptProject(next,name,{transaction,origin='import'}={}){const session=transaction||FloorPlanApp.beginFileImport();Core.prepare(next);if(!FloorPlanApp.fileImportCurrent(session))return null;if(!library)throw Error('La colección local no está disponible.');project=FloorPlanApp.adoptImported(project,next,name,session);editing=null;ui.sel=null;ui.mA=ui.mCur=null;undoStack.length=redoStack.length=0;cancel();FloorPlanApp.fileImportCompleted(session,origin);refreshProject();
-  // Native projects already have an editable model. Keep tracing available for scans.
-  shown=origin!=='project'||!!project.sourceImages?.length;
+  // H-16 · un plano importado con medidas ya es editable: el panel de calcar solo se abre si hay una imagen que calibrar
+  // (si no, tapa el plano en el móvil y el panel de la estancia en el ordenador). Sigue en «Plano propio».
+  shown=!!project.sourceImages?.length;
   if(!shown){$('#tracePanel').hidden=true;drawer(null);}
   renderAll();fitView();render();if(shown)drawer('panel',true);return project;}
  // 'missing' when a referenced image is not stored in this browser, so the caller can fall back to JSON.
