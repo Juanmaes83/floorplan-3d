@@ -1,6 +1,6 @@
 # Examen Casa Almendro · Resultado (ventana 2)
 
-**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15).** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
+**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15). Entradas 3 (IFC): pasa; 4, 5, 7 y 9: fallan.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
 
 ## Qué se probó y con qué
 
@@ -136,6 +136,24 @@ Guion: `pdf-vectorial.cjs`. Sube `planos/planta-baja.pdf` por «Subir un plano»
 - Los pasos 2 a 11 de la matriz no se han ejecutado con esta entrada: la casa que sale no es la casa (faltan puertas y 5 de 8 estancias en la planta baja), así que el resto del recorrido no compararía nada. Estado: **no ejecutado (la entrada no reproduce la casa: H-15)**.
 - En el teléfono, al terminar la importación se abre encima del plano el panel «Plano propio · trazado manual», con los pasos para calibrar una imagen que este PDF no necesita (H-16).
 
+## Entradas 3, 4, 5, 7 y 9 · importación de las dos plantas (ordenador; local y Preview)
+
+Guion: `entradas.cjs <3|4|5|7|9>`. Carga la planta baja por «Subir un plano» y la alta como segunda planta por «Construir › Plantas…» (el IFC trae las dos con «Importar todas las cotas»; el PDF de dos páginas se usa página 1 y página 2). Compara cada planta con `casa-almendro.json` y lee la superficie útil en el inspector. Datos en `datos/entradas/`, capturas en `capturas/entradas/`.
+
+Las correderas: los DXF y PDF externos del material (`planos.cjs`) las dibujan en la capa de ventanas, igual que una ventana, y RoomPlan las da como puertas. En esas entradas se comparan juntas («ventanas + correderas» o «puertas + correderas») y se dice; no es un fallo de la app.
+
+| Entrada | Local 0e99b7ef | Preview | Con `claude/examen-arreglos` | Qué falla |
+|---|---|---|---|---|
+| 3 · IFC, «Importar todas las cotas» | **pasa** 18/18: mismos muros, puertas, correderas, ventanas, pasos y estancias; útil 120,51 y 84,64 m² | **pasa** 18/18 (la primera vez la Preview no cargó; repetida) | | Las plantas se llaman «Cota 0 m» y «Cota 3 m» (H-10, ya anotado) |
+| 4 · DXF de RUBIK + `planta-alta.dxf` | **falla** 16/18 | **falla** 12/18 | **falla** 17/18 | Baja: útil 148,04 (H-09; con el arreglo, 120,51). Alta (DXF externo): la terraza computa, 119,47 m² (H-17). En la Preview, la planta alta sale con 64 muros y 1 estancia (Preview anterior a 0e99b7ef) |
+| 5 · DXF externo, dos plantas | **falla** 14/17 | **falla** 7/17 | | Baja: faltan porche y patio (6 de 8) y la útil es 120,78 (0,27 m² más). Alta: la terraza computa, 119,47 m² (H-17). En la Preview: 65 muros, 0 ventanas, 1 estancia por planta |
+| 7 · PDF de dos páginas | **falla** 5/17 | **falla** 5/17 | **falla** 10/17 | H-15, igual que la entrada 6: 51 y 46 muros, 0 puertas, 0 ventanas. Con el arreglo: muros, ventanas y pasos bien, 3 de 4 y 6 de 7 puertas; estancias 3 y 6 de 8 |
+| 9 · RoomPlan, dos plantas | **falla** 14/17 | **falla** 10/17 | | Muros, huecos y pasos bien. Faltan porche y patio (6 de 8, «Estancia 1…6»: el archivo no trae nombres). Útil 124,94 y 124,03 m²: la terraza computa (H-17) y los muros de RoomPlan no traen grosor, así que las estancias salen algo mayores |
+
+- **La Preview no es 0e99b7ef en el lector de planos:** su `js/plan-intake.js` es el de `28bcc8ac`, anterior al «DXF externo completo» de 0e99b7ef. Por eso el DXF externo y el RoomPlan dan allí otras cifras, mucho peores. `js/project-core.js`, `js/building-ui.js` y `js/tracing-ui.js` sí coinciden; `index.html` no. Para la ventana 1: antes de dar por buena la Preview, comprobar qué commit sirve.
+- Entrada 7, local: en la primera de cuatro ejecuciones la planta baja contó 29 muros en vez de 51 (el resto igual). Repetida dos veces sola: 51 las dos. No se ha podido reproducir; queda anotado.
+- Los pasos 2 a 11 de la matriz no se han ejecutado con estas entradas. En 4, 5, 7 y 9 la casa que sale no es la casa. En la 3 sí lo es, pero el guion de 11 pasos (`examen.cjs`) busca las plantas por los identificadores del JSON, que el IFC no conserva: **no ejecutado (motivo: guion por adaptar)**.
+
 ## Pruebas puntuales de §6 (ordenador y Android)
 
 Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pestanas` en ordenador; `atras` en Pixel 7). Datos en `datos/techos/` y `datos/una-vez/`; capturas en `capturas/techos/` y `capturas/una-vez/`.
@@ -170,6 +188,7 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-09 a H-12:** DXF reimportado (P2), nombres de planta en IFC (P3), muros blancos en Blender (P2) y licencia con chino en el ZIP (P3).
 - **H-14 · P2:** con la función de muros curvos sin activar (la Preview y Production), un proyecto que los tiene no se puede abrir, y el aviso dice que sí se puede «abrir y consultar».
 - **H-15 · P2:** el PDF vectorial de la casa no la reproduce: muros de más, ninguna puerta ni ventana y 3 de 8 estancias en la planta baja.
+- **H-17 · P3:** al importar sin estancias (DXF externo, RoomPlan, PDF), las estancias abiertas (porche, patio) no se crean y la terraza cerrada computa como superficie útil.
 - **H-16 · P3 (móvil):** tras importar un PDF vectorial, el panel de calcar una imagen se abre encima del plano.
 - **H-13 · P3:** con dos pestañas, la que queda atrás sigue diciendo «✓ Guardado». No hay pérdida de datos: al editar se niega a guardar y lo explica.
 - **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef. También en esa rama: H-09 (`b59f8301`), H-11 (`59f1444e`), H-13 (`2dd628b0`) el aviso de H-14 (`4b445353`, completado en `123d26d0`) y H-15 en parte (`123d26d0`: muros, ventanas y casi todas las puertas; las estancias, no).

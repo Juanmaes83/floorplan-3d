@@ -1,0 +1,116 @@
+{
+ "entrada": "7",
+ "nombre": "PDF de dos páginas",
+ "url": "local",
+ "referencia": {
+  "plantas": [
+   {
+    "muros": 29,
+    "puertas": 4,
+    "correderas": 2,
+    "ventanas": 9,
+    "pasos": 3,
+    "estancias": 8
+   },
+   {
+    "muros": 29,
+    "puertas": 7,
+    "correderas": 1,
+    "ventanas": 8,
+    "pasos": 0,
+    "estancias": 8
+   }
+  ],
+  "util": [
+   "120,51",
+   "84,64"
+  ]
+ },
+ "avisos": [],
+ "filas": [
+  {
+   "que": "Planta baja: se importa con un aviso",
+   "estado": "pasa",
+   "detalle": "PDF vectorial (página 1 de 2, escala 1:100): 29 muros, 3 puertas, 11 ventanas, 3 huecos y 3 estancias. Revisa el resultado."
+  },
+  {
+   "que": "Planta alta: se añade con un aviso",
+   "estado": "pasa",
+   "detalle": "PDF vectorial (página 2 de 2, escala 1:100): 28 muros, 6 puertas, 9 ventanas y 6 estancias. Revisa el resultado."
+  },
+  {
+   "que": "El edificio tiene 2 plantas",
+   "estado": "pasa",
+   "detalle": "Planta baja · Planta primera"
+  },
+  {
+   "que": "Planta baja: muros",
+   "estado": "pasa",
+   "detalle": "29 (original 29)"
+  },
+  {
+   "que": "Planta baja: puertas",
+   "estado": "falla",
+   "detalle": "3 (original 4)"
+  },
+  {
+   "que": "Planta baja: ventanas+correderas",
+   "estado": "pasa",
+   "detalle": "11 (original 11) · el archivo no distingue las correderas"
+  },
+  {
+   "que": "Planta baja: pasos",
+   "estado": "pasa",
+   "detalle": "3 (original 3)"
+  },
+  {
+   "que": "Planta baja: estancias",
+   "estado": "falla",
+   "detalle": "3 (original 8): Cocina, Lavandería, Baño"
+  },
+  {
+   "que": "Planta baja: superficie útil",
+   "estado": "falla",
+   "detalle": "40.37 m² (original 120,51 m²)"
+  },
+  {
+   "que": "Planta alta: muros",
+   "estado": "falla",
+   "detalle": "28 (original 29)"
+  },
+  {
+   "que": "Planta alta: puertas",
+   "estado": "falla",
+   "detalle": "6 (original 7)"
+  },
+  {
+   "que": "Planta alta: ventanas+correderas",
+   "estado": "pasa",
+   "detalle": "9 (original 9) · el archivo no distingue las correderas"
+  },
+  {
+   "que": "Planta alta: pasos",
+   "estado": "pasa",
+   "detalle": "0 (original 0)"
+  },
+  {
+   "que": "Planta alta: estancias",
+   "estado": "falla",
+   "detalle": "6 (original 8): Vestidor, Baño, Dormitorio norte, Baño, Dormitorio, Terraza"
+  },
+  {
+   "que": "Planta alta: superficie útil",
+   "estado": "falla",
+   "detalle": "85.50 m² (original 84,64 m²)"
+  },
+  {
+   "que": "Sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

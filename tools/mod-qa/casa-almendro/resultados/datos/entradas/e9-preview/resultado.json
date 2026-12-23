@@ -1,0 +1,116 @@
+{
+ "entrada": "9",
+ "nombre": "RoomPlan",
+ "url": "Preview",
+ "referencia": {
+  "plantas": [
+   {
+    "muros": 29,
+    "puertas": 4,
+    "correderas": 2,
+    "ventanas": 9,
+    "pasos": 3,
+    "estancias": 8
+   },
+   {
+    "muros": 29,
+    "puertas": 7,
+    "correderas": 1,
+    "ventanas": 8,
+    "pasos": 0,
+    "estancias": 8
+   }
+  ],
+  "util": [
+   "120,51",
+   "84,64"
+  ]
+ },
+ "avisos": [],
+ "filas": [
+  {
+   "que": "Planta baja: se importa con un aviso",
+   "estado": "pasa",
+   "detalle": "Escaneo RoomPlan importado: 27 muros, 20 puertas, ventanas o huecos y 6 estancias. Revisa las medidas."
+  },
+  {
+   "que": "Planta alta: se añade con un aviso",
+   "estado": "pasa",
+   "detalle": "Escaneo RoomPlan importado: 28 muros, 17 puertas, ventanas o huecos y 8 estancias. Revisa las medidas."
+  },
+  {
+   "que": "El edificio tiene 2 plantas",
+   "estado": "pasa",
+   "detalle": "Planta baja · Planta primera"
+  },
+  {
+   "que": "Planta baja: muros",
+   "estado": "falla",
+   "detalle": "27 (original 29)"
+  },
+  {
+   "que": "Planta baja: puertas+correderas",
+   "estado": "pasa",
+   "detalle": "6 (original 6) · el archivo no distingue las correderas"
+  },
+  {
+   "que": "Planta baja: ventanas",
+   "estado": "pasa",
+   "detalle": "9 (original 9)"
+  },
+  {
+   "que": "Planta baja: pasos",
+   "estado": "falla",
+   "detalle": "5 (original 3)"
+  },
+  {
+   "que": "Planta baja: estancias",
+   "estado": "falla",
+   "detalle": "6 (original 8): Estancia 1, Estancia 2, Estancia 3, Estancia 4, Estancia 5, Estancia 6"
+  },
+  {
+   "que": "Planta baja: superficie útil",
+   "estado": "falla",
+   "detalle": "124.94 m² (original 120,51 m²)"
+  },
+  {
+   "que": "Planta alta: muros",
+   "estado": "falla",
+   "detalle": "28 (original 29)"
+  },
+  {
+   "que": "Planta alta: puertas+correderas",
+   "estado": "pasa",
+   "detalle": "8 (original 8) · el archivo no distingue las correderas"
+  },
+  {
+   "que": "Planta alta: ventanas",
+   "estado": "pasa",
+   "detalle": "8 (original 8)"
+  },
+  {
+   "que": "Planta alta: pasos",
+   "estado": "falla",
+   "detalle": "1 (original 0)"
+  },
+  {
+   "que": "Planta alta: estancias",
+   "estado": "pasa",
+   "detalle": "8 (original 8): Estancia 1, Estancia 2, Estancia 3, Estancia 4, Estancia 5, Estancia 6, Estancia 7, Estancia 8"
+  },
+  {
+   "que": "Planta alta: superficie útil",
+   "estado": "falla",
+   "detalle": "124.03 m² (original 84,64 m²)"
+  },
+  {
+   "que": "Sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

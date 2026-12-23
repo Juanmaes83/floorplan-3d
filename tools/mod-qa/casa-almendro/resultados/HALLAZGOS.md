@@ -31,6 +31,7 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-14 | P2 | Muros curvos · Preview y local sin activar (§6) | Un proyecto con muros curvos o inclinados no se puede abrir; el aviso dice «Importación rechazada» y a la vez «puedes abrir y consultar un proyecto que los tenga» |
 | H-15 | P2 | Entrada 6 · PDF vectorial · todos los dispositivos, local y Preview | La casa que sale del PDF no es la casa: en la planta baja 51 muros (29), ninguna puerta ni ventana y 3 de 8 estancias |
 | H-16 | P3 | Entrada 6 · Android e iPhone | Tras importar un PDF vectorial, se abre encima del plano el panel para calcar una imagen («Añade la imagen · Marca dos puntos · Calibrar»), que no aplica |
+| H-17 | P3 | Entradas 4, 5, 7 y 9 · ordenador | Al importar un archivo que no trae estancias (DXF externo, RoomPlan, PDF), el porche y el patio no salen y la terraza sobre el salón computa como superficie útil (planta alta 119,47 m² en lugar de 84,64) |
 
 No hay P0 ni P1 confirmados.
 
@@ -211,6 +212,16 @@ No hay P0 ni P1 confirmados.
 - **Causa:** `adoptProject` (`js/tracing-ui.js`) muestra el panel de calcar en toda importación que no sea un proyecto RUBIK («para poder seguir calcando escaneos») y, en el móvil, abre el cajón (`drawer('panel',true)`).
 - **No se arregla en la rama aparte:** decidir si el panel debe abrirse tras un PDF vectorial, un DXF o un IFC sin imagen cambia también esos flujos. Propuesta: en el móvil, no abrir el cajón cuando la importación no trae imagen.
 
+## H-17 · Sin estancias en el archivo, el porche y el patio no salen y la terraza computa (P3)
+
+- **Qué pasa:** con el DXF externo, el RoomPlan y el PDF vectorial, la app deduce las estancias de los muros. En la planta baja salen 6 de 8: faltan el porche y el patio. En la planta alta salen las 8, pero «Terraza sobre el salón» (34,83 m²) computa: superficie útil 119,47 m² en lugar de 84,64.
+- **Por qué P3:** el proyecto se puede corregir a mano (crear el porche y el patio, marcar la terraza como no computable), y el aviso de importación pide revisar. Pero la superficie útil, que va al dossier y al presupuesto, sale mal sin que nada lo señale.
+- **Causa:**
+  1. El porche y el patio no están cerrados por muros (un lado abierto o una línea discontinua). La regla (`findRooms`) solo crea estancias en recintos cerrados.
+  2. Un DXF externo y RoomPlan no dicen qué estancia computa. El nombre «Terraza…» va en el DXF, pero la app no deduce el tipo del nombre: es la decisión que ya se tomó en H-09 (`roomFamilyFromName` es solo una sugerencia que una persona debe aceptar).
+- **Lo que no se puede pedir al archivo:** RoomPlan no trae nombres («Estancia 1…6») ni el grosor de los muros (por eso sus estancias salen algo mayores: 124,94 m² en la planta baja). Las correderas van en la capa de ventanas del DXF y del PDF y como puertas en RoomPlan.
+- **No se arregla en la rama aparte, para decidir (ventana 1):** proponer como sugerencia, tras importar, «¿Marcar "Terraza sobre el salón" como no computable?» cuando el nombre lo sugiere, y avisar de etiquetas de estancia que no han quedado dentro de ninguna («Porche», «Patio del almendro»).
+
 ## Observaciones (no son fallos)
 
 - **IVA redondeado por partida:**
@@ -225,6 +236,8 @@ No hay P0 ni P1 confirmados.
 - **Dossier económico:** «Imprimir / Guardar PDF» está desactivado hasta preparar el presupuesto, y el diálogo lo explica. Es correcto.
 
 ## Condiciones del entorno (resueltas; no son fallos de la app)
+
+- **Sin resolver · la Preview sirve un lector de planos anterior a 0e99b7ef** (`js/plan-intake.js` de `28bcc8ac`). Con ella, el DXF externo sale con 65 muros y 1 estancia por planta, y el PDF y RoomPlan con otras cifras. No se anota como hallazgo de 0e99b7ef, pero la Preview no sirve para aprobar estas entradas hasta que sirva el commit examinado.
 
 - **Nombres de descarga:**
   - Sin `LANG`, el Chromium de este contenedor guarda como `download` todo archivo cuyo nombre lleve «·» (lo vi con el DXF `Casa Almendro · planta baja - Planta baja.dxf`).
