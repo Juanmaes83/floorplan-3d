@@ -1,0 +1,95 @@
+[
+ {
+  "n": 4,
+  "que": "Cargar la casa y entrar en 3D",
+  "estado": "pasa",
+  "s": 12,
+  "captura": "01.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Exterior",
+  "estado": "pasa",
+  "dato": "62 colores",
+  "s": 4,
+  "captura": "02.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Interior",
+  "estado": "pasa",
+  "dato": "159 colores",
+  "s": 4,
+  "captura": "03.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Ver todas",
+  "estado": "pasa",
+  "dato": "120 colores",
+  "s": 4,
+  "captura": "04.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Sección (muros seccionados)",
+  "estado": "pasa",
+  "dato": "164 colores",
+  "s": 5,
+  "captura": "05.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Luz solar (orientación y sol)",
+  "estado": "pasa",
+  "dato": "149 colores",
+  "s": 4,
+  "captura": "06.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Noche",
+  "estado": "pasa",
+  "dato": "24 colores",
+  "s": 4,
+  "captura": "07.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Maqueta blanca",
+  "estado": "pasa",
+  "dato": "13 colores",
+  "s": 5,
+  "captura": "08.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Volver a acabados",
+  "estado": "pasa",
+  "dato": "24 colores",
+  "s": 4,
+  "captura": "09.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Mobiliario (ocultar)",
+  "estado": "pasa",
+  "dato": "12 colores",
+  "s": 4,
+  "captura": "10.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: Mobiliario (mostrar)",
+  "estado": "pasa",
+  "dato": "24 colores",
+  "s": 4,
+  "captura": "11.png"
+ },
+ {
+  "n": 4,
+  "que": "3D: techos",
+  "estado": "no ejecutado",
+  "motivo": "la escena 3D no ofrece un control de techos; los elementos de techo se editan en el inspector de la estancia y se prueban una vez en §6"
+ }
+]

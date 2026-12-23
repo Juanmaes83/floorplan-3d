@@ -1,6 +1,6 @@
 # Examen Casa Almendro · Resultado (ventana 2)
 
-**Estado: entrada 1 (JSON) terminada en ordenador. Android, iPhone y la vuelta en la Preview, pendientes.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
+**Estado: entrada 1 (JSON) terminada en ordenador y en Android. iPhone y la vuelta en la Preview, pendientes.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
 
 ## Qué se probó y con qué
 
@@ -11,6 +11,7 @@
 | Código de la app probado | `0e99b7efced5504949d14df2d37cf949bcddb25f`. Igual a `274c487b2558034e446f564358eea828f919c0f6`: la unión solo trajo documentación y el instalador de WebKit |
 | Servidor | Local (`python3 -m http.server`), no la Preview |
 | Navegador del ordenador | Chromium de Playwright, ventana 1152×720 (capturas a 1440×900), GL por software (SwiftShader), `LANG=C.UTF-8` |
+| Android | El mismo Chromium emulando un Pixel 7 (412×915, táctil). Capturas reducidas a 540 px de ancho; vídeos de 354×720 |
 | Guion | `tools/mod-qa/casa-almendro/examen.cjs`, que crea un contexto y un vídeo por paso |
 | Fecha | 23/12/2026 |
 
@@ -20,19 +21,19 @@ Estados posibles: **pasa · falla · no ejecutado (motivo) · pendiente de permi
 
 | Paso | Ordenador | Android | iPhone |
 |---|---|---|---|
-| 1 Entrar (botón y arrastrar) | pasa (4/4) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 2 Diseñar 2D (muro, puerta, ventana, mueble, suelo, pared, deshacer/rehacer) | pasa (12/12) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 3 Escalera y plantas | pasa (4/4) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 4 3D (exterior, interior, sección, sol, noche, maqueta blanca, mobiliario) | pasa (11/11). Techos: no ejecutado (la escena 3D no tiene control de techos; se prueban en §6) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 5 Paseo por 7 estancias en 2 plantas | **falla** (H-01, en este contenedor). Sin bloqueo del puntero: pasa (12/12) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 6 Verificar, materiales, carpintería y lámina | pasa (6/6) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 7 Analizar (todas las herramientas) | pasa (16/16) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 8 Presupuestar (precios, IVA 10 %, exportar/importar, plan de obra) | pasa (23/23) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 9 Entregar (marca, dossier, archivo cliente, DXF, todas las rutas) | **falla** (30/31, H-02) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 10 Guardar (recargar, reabrir, JSON y ZIP de ida y vuelta) | pasa (6/6) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
-| 11 Idioma (EN y ES en las 4 áreas, sin chino) | pasa (9/9) | no ejecutado (siguiente vuelta) | no ejecutado (siguiente vuelta) |
+| 1 Entrar (botón y arrastrar) | pasa (4/4) | pasa (3/3). Arrastrar el archivo: no aplica en el móvil | no ejecutado (siguiente vuelta) |
+| 2 Diseñar 2D (muro, puerta, ventana, mueble, suelo, pared, deshacer/rehacer) | pasa (12/12) | pasa (12/12) | no ejecutado (siguiente vuelta) |
+| 3 Escalera y plantas | pasa (4/4) | pasa (4/4) | no ejecutado (siguiente vuelta) |
+| 4 3D (exterior, interior, sección, sol, noche, maqueta blanca, mobiliario) | pasa (11/11). Techos: no ejecutado (la escena 3D no tiene control de techos; se prueban en §6) | pasa (11/11). Techos: no ejecutado (como en ordenador). Véase H-06 | no ejecutado (siguiente vuelta) |
+| 5 Paseo por 7 estancias en 2 plantas | **falla** (H-01, en este contenedor). Sin bloqueo del puntero: pasa (12/12) | pasa (11/11). En el móvil no hay bloqueo del puntero: se usa el joystick | no ejecutado (siguiente vuelta) |
+| 6 Verificar, materiales, carpintería y lámina | pasa (6/6) | pasa (6/6) | no ejecutado (siguiente vuelta) |
+| 7 Analizar (todas las herramientas) | pasa (16/16) | pasa (16/16) | no ejecutado (siguiente vuelta) |
+| 8 Presupuestar (precios, IVA 10 %, exportar/importar, plan de obra) | pasa (23/23) | pasa (23/23) | no ejecutado (siguiente vuelta) |
+| 9 Entregar (marca, dossier, archivo cliente, DXF, todas las rutas) | **falla** (30/31, H-02) | **falla** (30/31, H-02, el mismo que en ordenador) | no ejecutado (siguiente vuelta) |
+| 10 Guardar (recargar, reabrir, JSON y ZIP de ida y vuelta) | pasa (6/6) | **falla** (5/6, H-07: no se ve «Guardado» en Diseñar). Recargar, reabrir, JSON y ZIP: pasan | no ejecutado (siguiente vuelta) |
+| 11 Idioma (EN y ES en las 4 áreas, sin chino) | pasa (9/9) | pasa (9/9) | no ejecutado (siguiente vuelta) |
 
-**Preview:** entrada 1 en ordenador y en Android, pendiente de permiso. El servidor de la Preview no está en la lista de destinos permitidos de esta sesión (lo rechaza el proxy). La dirección no se publica.
+**Preview:** entrada 1 en ordenador y en Android, no ejecutado todavía (va después del iPhone). El propietario ya permitió su dirección en el entorno. Sirve el commit 16ebedba, anterior a los arreglos de 0e99b7ef (DXF externo y dos avisos de «Verificar»); esos no se contarán como fallos nuevos. La dirección no se publica.
 
 ## Comprobaciones del apartado 11 de EXAMEN.md
 
@@ -87,6 +88,9 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-01 · P2 provisional:** el paseo con bloqueo del puntero agota la memoria en este contenedor. Hay que confirmarlo en un equipo real; si se reproduce, sería P1.
 - **H-02 · P2:** «Ver como cliente» da un motivo falso en un edificio de 2 plantas.
 - **H-03 a H-05 · P3:** CSV con ruido de coma flotante, nombre de archivo con la planta repetida y llegada del paseo frente a una pared.
+- **H-06 · P3 (Android):** la hoja «Navegación» del 3D tapa la barra de herramientas 3D; hay que cerrarla para usar Sección, Luz solar o Noche.
+- **H-07 · P3 (Android):** en Diseñar no se ve ninguna confirmación de guardado: en pantallas de 760 px o menos se oculta «✓ Guardado». El guardado sí funciona: recargar y reabrir conservan la casa.
+- **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef.
 
 ## Entregables
 
@@ -103,14 +107,20 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
   - archivo HTML para el cliente;
   - proyecto en JSON y ZIP.
 - **Datos por paso (`datos/e1-ordenador/pNN.json`):** cada comprobación con su estado, dato, tiempo y captura.
+- **Android (`capturas/e1-android/`, `videos/e1-android/`, `datos/e1-android/`):**
+  - 132 capturas en JPEG y 11 MP4 (5,3 MB).
+  - Comprobación automática de chino, desbordamientos y errores de página en cada captura; revisadas a mano las de los fallos, el 3D y el idioma.
+  - Los archivos descargados en Android son los mismos que en ordenador y no se han copiado otra vez.
 - **Escaneos antes de publicar:** sin chino y sin datos privados en los archivos de texto ni dentro del ZIP.
 
 ## Límites de esta vuelta
 
 - Es un navegador sin ventana y con GL por software: el 3D va a 0,5–5 fotogramas por segundo y la memoria del paseo no es representativa de un equipo con GPU (H-01).
 - **Paso 9:** las rutas de Entregar se abren y se comprueba lo que hacen. Los archivos principales se abrieron y se revisó su contenido: dossier, HTML del cliente, DXF, presupuestos, plan de obra, lámina, carpintería y materiales. Las imágenes y presentaciones que genera cada ruta no se revisaron una por una.
+- **Android:** los pasos 2, 4 y 10 fallaban al principio por el guion, no por la app. En el móvil el inspector y la paleta son cajones que quedan fuera de la pantalla y la hoja «Navegación» tapa la barra 3D; el guion no los abría como haría una persona. Corregido el guion y repetidos los pasos; el detalle está en el historial de la rama.
+- **Observación de idioma:** en una captura en inglés aún se ve el aviso «Edificio … importado con 2 planta(s)» en español. Se emitió al importar, antes de cambiar a inglés, y no vuelve a salir; no se cuenta como fallo.
 - Pendiente de esta entrada:
-  - Android (Pixel 7) e iPhone (WebKit 26.6, ya instalado).
-  - La vuelta en la Preview, a falta de permiso.
+  - iPhone (WebKit 26.6, ya instalado).
+  - La vuelta en la Preview (ordenador y Android).
 - Pendiente del examen:
   - Las pruebas puntuales de §6, Blender, el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.

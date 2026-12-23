@@ -1,0 +1,109 @@
+[
+ {
+  "n": 2,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "s": 4,
+  "captura": "01.png"
+ },
+ {
+  "n": 2,
+  "que": "Ver las dos plantas, cotas, estancias y muebles",
+  "estado": "pasa",
+  "dato": [
+   {
+    "nivel": "Casa Almendro · planta alta",
+    "cotas": 12,
+    "estancias": 16
+   },
+   {
+    "nivel": "Casa Almendro · planta baja",
+    "cotas": 12,
+    "estancias": 14
+   }
+  ],
+  "s": 2,
+  "captura": "02.png"
+ },
+ {
+  "n": 2,
+  "que": "Mover un tabique 100 mm con «Desplazar muro» (Ver efecto → Aplicar)",
+  "estado": "pasa",
+  "dato": "wal_almendro-baja-5",
+  "s": 4,
+  "captura": "03.png"
+ },
+ {
+  "n": 2,
+  "que": "Cambiar una puerta (ancho 900 y apertura al otro lado)",
+  "estado": "pasa",
+  "dato": {
+   "ancho": 900,
+   "swing": {
+    "hinge": "end",
+    "side": "right"
+   }
+  },
+  "s": 2,
+  "captura": "04.png"
+ },
+ {
+  "n": 2,
+  "que": "Cambiar una ventana (alto 1200)",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "05.png"
+ },
+ {
+  "n": 2,
+  "que": "Añadir un mueble desde Amueblar (salón)",
+  "estado": "pasa",
+  "dato": "obj_0b20eae5be3a482e9814621bbbe49cff",
+  "s": 3,
+  "captura": "06.png"
+ },
+ {
+  "n": 2,
+  "que": "Girar el mueble 90°",
+  "estado": "pasa",
+  "dato": "0→90",
+  "s": 2,
+  "captura": "07.png"
+ },
+ {
+  "n": 2,
+  "que": "Quitar un mueble existente",
+  "estado": "pasa",
+  "s": 1,
+  "captura": "08.png"
+ },
+ {
+  "n": 2,
+  "que": "Cambiar el suelo de la cocina",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "09.png"
+ },
+ {
+  "n": 2,
+  "que": "Cambiar el acabado de una pared",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "10.png"
+ },
+ {
+  "n": 2,
+  "que": "Deshacer todo (8 cambios)",
+  "estado": "pasa",
+  "s": 5,
+  "captura": "11.png"
+ },
+ {
+  "n": 2,
+  "que": "Rehacer todo",
+  "estado": "pasa",
+  "dato": "8 rehechos",
+  "s": 5,
+  "captura": "12.png"
+ }
+]

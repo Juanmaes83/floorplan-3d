@@ -20,8 +20,12 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-03 | P3 | JSON · ordenador | El CSV del presupuesto escribe cantidades con ruido de coma flotante (`15,886949999999999`) |
 | H-04 | P3 | JSON · ordenador | El nombre de los archivos del presupuesto repite la planta: `…-planta-baja-planta-baja.csv` |
 | H-05 | P3 | JSON · ordenador | La llegada del paseo a algunas estancias encara una pared a muy corta distancia |
+| H-06 | P3 | JSON · Android | En el móvil, la hoja «Navegación» del 3D tapa la barra de herramientas 3D (Sección, Luz solar, Noche, «Herramientas 3D») |
+| H-07 | P3 | JSON · Android | En Diseñar, el móvil no muestra ninguna confirmación de guardado («✓ Guardado» se oculta a 760 px o menos) |
 
 No hay P0 ni P1 confirmados.
+
+**Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04 y H-05 están corregidos en `claude/examen-arreglos`, commit `d4d1f378a95ca707d9ce77eb72de5aa717387dd8` (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
 
 ---
 
@@ -93,6 +97,32 @@ No hay P0 ni P1 confirmados.
 - **Real:** la cámara llega mirando una pared o un mueble a muy poca distancia. En Dormitorio sur solo se ven pared y suelo.
 - **Capturas:** `capturas/e1-ordenador/p05-sin-bloqueo/09.jpg` y `11.jpg`.
 - **Archivo de código probable:** `index.html`, `walkToRoom` (~línea 5429).
+- **Medida (las 16 estancias, distancia libre al frente a 1,6 m):** Vestidor 743 mm (armario), Dormitorio sur 1334 mm (armario), Lavandería 1415 mm. Con el arreglo: 1638, 2322 y 1980 mm.
+
+---
+
+## H-06 · En el móvil, la hoja «Navegación» tapa la barra de herramientas 3D (P3)
+
+- **Dispositivo:** Android (Pixel 7, 412 × 915).
+- **Pasos:** 3D → abrir «Navegación» (necesario para Exterior, Interior, plantas, Maqueta blanca o Mobiliario) → intentar usar Sección, Luz solar, Noche o el selector «Herramientas 3D».
+- **Esperado:** las herramientas de la escena siguen al alcance, o la hoja dice cómo llegar a ellas.
+- **Real:** la hoja ocupa la mitad inferior de la pantalla, justo donde está la barra de herramientas 3D (`.perla-canvas-top`, a unos 710 px de altura). Hay que cerrar la hoja con «×» para llegar a la barra, y volver a abrirla para cambiar de modo. Funciona, pero obliga a ir y volver.
+- **Capturas:** `capturas/e1-android/p04/04.jpg` (hoja abierta; la barra no se ve).
+- **Archivos de código probables:** `js/nav3d-ui.js` (panel `#nav3d`) y `js/perla-editor-ui.js` (barra `.perla-canvas-top` y selector `#design3dJump`).
+- **No arreglado:** cómo convivir hoja y barra es una decisión de diseño (subir la barra sobre la hoja, meter las herramientas en la hoja o plegar la hoja al tocar la barra).
+
+---
+
+## H-07 · En Diseñar, el móvil no confirma que se ha guardado (P3)
+
+- **Dispositivo:** Android (Pixel 7, 412 × 915). Repetido dos veces, una de ellas a solas.
+- **Pasos:** cargar la casa → quedarse en Diseñar → buscar la confirmación de guardado.
+- **Esperado:** como en el ordenador, «✓ Guardado» a la vista mientras se edita.
+- **Real:** no hay ninguna. La regla CSS `(max-width: 760px) body.perla .perla-left #perlaSaved` la oculta. El menú del proyecto solo explica qué significa «Guardado local», sin decir si está guardado. En Analizar, Presupuestar y Entregar sí aparece «✓ Guardado» en la cabecera.
+- **Lo que sí funciona:** guardar. Recargar la página y cerrar y reabrir la pestaña conservan la casa (paso 10, 5 de 6).
+- **Capturas:** `capturas/e1-android/p10/02.jpg` (Diseñar sin confirmación) y `capturas/e1-android/p11/03.jpg` («✓ Saved» en Analizar).
+- **Archivos de código probables:** `css/movil-ux.css:75` (la regla que lo oculta) y `js/persistence-editor.js` (`#persistenceStatus`, que en esta vuelta tampoco tiene texto en ningún dispositivo).
+- **No arreglado:** dónde poner la confirmación en una barra tan estrecha es una decisión de diseño.
 
 ---
 

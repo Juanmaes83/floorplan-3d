@@ -63,7 +63,9 @@ async function abrirContenedor(X,base){
   for(let a=e;a&&a!==document.body;a=a.parentElement){if(a.matches?.('aside.right')&&!a.classList.contains('open'))return '#tgPanel';if(a.matches?.('aside.lib')&&!a.classList.contains('open'))return '#tgLib';
    if(a.id&&!a.checkVisibility()){const b=[...document.querySelectorAll(`[aria-controls="${a.id}"]`)].find(b=>b.checkVisibility());if(b){b.dataset.qaAbrir='1';return '[data-qa-abrir="1"]';}}
    if(a.tagName==='DETAILS'&&!a.open){const s=a.querySelector(':scope>summary');if(s){s.dataset.qaAbrir='1';return '[data-qa-abrir="1"]';}}}return '';}).catch(()=>'');
- if(!que)return '';const o=X.p.locator(que).filter({visible:true}).first();if(await o.count()){await o.scrollIntoViewIfNeeded();await o.tap();await X.p.waitForTimeout(700);}await X.p.evaluate(()=>document.querySelectorAll('[data-qa-abrir]').forEach(e=>delete e.dataset.qaAbrir));return que;}
+ // En el móvil, la hoja «Navegación» tapa la barra de herramientas 3D: si no hay nada que abrir, se cierra la hoja, como haría una persona.
+ if(!que){const nav=X.p.locator('#nav3dToggle[aria-expanded="true"]').filter({visible:true}).first();if(mobile&&await nav.count()&&!await base.first().evaluate(e=>!!e.closest('#nav3dBody')).catch(()=>true)){await nav.tap();await X.p.waitForTimeout(700);return 'cerrar Navegación';}return '';}
+ const o=X.p.locator(que).filter({visible:true}).first();if(await o.count()){await o.scrollIntoViewIfNeeded();await o.tap();await X.p.waitForTimeout(700);}await X.p.evaluate(()=>document.querySelectorAll('[data-qa-abrir]').forEach(e=>delete e.dataset.qaAbrir));return que;}
 // En el móvil, un cajón cerrado (inspector o paleta) queda desplazado fuera de la pantalla: Playwright lo cuenta como
 // visible, pero una persona no lo ve ni lo puede tocar hasta abrirlo.
 const enCajonCerrado=v=>v.evaluate(e=>{const a=e.closest('aside.right,aside.lib');return !!a&&!a.classList.contains('open');}).catch(()=>false);
@@ -196,9 +198,9 @@ const S={
   await t3('Exterior',()=>tap(X,'#nav3dMode-exterior'));
   await t3('Interior',()=>tap(X,'#nav3dMode-interior'));
   await t3('Ver todas',()=>tap(X,'#nav3dLevelAll'));
-  await t3('Sección (muros seccionados)',()=>tap(X,X.p.getByRole('button',{name:'Muros seccionados'})));
+  await t3('Sección (muros seccionados)',()=>tap(X,'[data-cut="1.2"]'));
   await t3('Luz solar (orientación y sol)',async()=>{await tap(X,'#sun');});
-  await t3('Noche',()=>tap(X,X.p.getByRole('button',{name:'Noche',exact:true})));
+  await t3('Noche',()=>tap(X,'#toggles3d [data-t="night"]'));
   await t3('Maqueta blanca',()=>tap(X,'#nav3dWhite'));
   await t3('Volver a acabados',()=>tap(X,'#nav3dFinishes'));
   await t3('Mobiliario (ocultar)',()=>tap(X,'#nav3dFurniture'));
@@ -296,7 +298,9 @@ const S={
  // 10 · Guardar, recargar, cerrar y volver a abrir; JSON de ida y vuelta.
  async 10(X){
   await step(X,'Cargar la casa',()=>cargar(X));let m0;
-  await step(X,'Guardado confirmado',async()=>{await X.p.waitForFunction(()=>/Guardado/.test(document.body.innerText),null,{timeout:20000});m0=await recuento(X);return m0;});
+  // El recuento de referencia se toma aparte: si la confirmación visible falla (H-07 en el móvil), la recarga se sigue comprobando.
+  m0=await recuento(X);
+  await step(X,'Guardado confirmado (a la vista)',async()=>{await X.p.waitForFunction(()=>/Guardado/.test(document.body.innerText),null,{timeout:20000});return m0;});
   await step(X,'Recargar la página: queda igual',async()=>{await X.p.reload({waitUntil:'domcontentloaded'});await X.p.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await wait(X,2500);const v=await X.p.evaluate(()=>FloorPlanApp.project.name);need(/Almendro/.test(v),'abre otro proyecto: '+v);const d=igual(await recuento(X),{...m0,util:m0.util.map(u=>String(u).replace(',','.'))});need(!d.length,d.join('; '));});
   await step(X,'Cerrar la pestaña y volver a abrir',async()=>{const q=await X.c.newPage();watch(X,q);await X.p.close();X.p=q;await abrir(X);if(await q.locator('#welcomeReturn').isVisible().catch(()=>false))await tap(X,'#welcomeReturn');await wait(X,1500);const v=await X.p.evaluate(()=>FloorPlanApp.project.name);need(/Almendro/.test(v),'abre otro proyecto: '+v);const d=igual(await recuento(X),{...m0,util:m0.util.map(u=>String(u).replace(',','.'))});need(!d.length,d.join('; '));});
   await step(X,'JSON: exportar y volver a importar',async()=>{const f=await down(X,async()=>{await tap(X,'#perlaProjectMenu > summary');await wait(X,300);await tap(X,X.p.locator('#perlaProjectMenu button',{hasText:'Descargar proyecto JSON'}));});const j=JSON.parse(fs.readFileSync(f.f,'utf8'));need((j.levels||[]).length===2,'el JSON no lleva las 2 plantas: '+(j.levels||[]).length);

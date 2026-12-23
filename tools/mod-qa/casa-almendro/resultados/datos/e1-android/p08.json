@@ -1,0 +1,183 @@
+[
+ {
+  "n": 8,
+  "que": "Cargar la casa",
+  "estado": "pasa",
+  "s": 4,
+  "captura": "01.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: abrir el presupuesto",
+  "estado": "pasa",
+  "dato": "69 partidas · 14 sin precio · ámbito project:prj_almendro-baja",
+  "s": 6,
+  "captura": "02.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: poner precio ficticio donde la plataforma no tiene",
+  "estado": "pasa",
+  "dato": "14 precios ficticios",
+  "s": 4,
+  "captura": "03.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: IVA 10 % y total recalculado al céntimo",
+  "estado": "pasa",
+  "dato": "exacto: 27501.98 € + IVA = 30252.17 € · redondeo por partida: 27501.98 € + IVA = 30252.18 € · cantidad a 2 decimales: 27498.45 € + IVA = 30248.30 € · regla de la plataforma (IVA por partida) 30252.18 € · pantalla 30252.18 · cuadra con: regla de la plataforma (IVA por partida), exacto, redondeo por partida",
+  "s": 1,
+  "captura": "04.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: descargar CSV",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-baja-planta-baja.csv · 27694 B · suma de partidas con IVA 30252.18 € = pantalla · observación: 19 filas con cantidades de 9+ decimales",
+  "s": 0,
+  "captura": "05.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: descargar JSON",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-baja-planta-baja.json · 36933 B",
+  "s": 0,
+  "captura": "06.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: descargar BC3",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-baja-planta-baja.bc3 · 6466 B",
+  "s": 0,
+  "captura": "07.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta baja: importar el JSON descargado y comparar",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "08.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: abrir el presupuesto",
+  "estado": "pasa",
+  "dato": "68 partidas · 13 sin precio · ámbito project:prj_almendro-alta",
+  "s": 6,
+  "captura": "09.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: poner precio ficticio donde la plataforma no tiene",
+  "estado": "pasa",
+  "dato": "13 precios ficticios",
+  "s": 3,
+  "captura": "10.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: IVA 10 % y total recalculado al céntimo",
+  "estado": "pasa",
+  "dato": "exacto: 23929.15 € + IVA = 26322.06 € · redondeo por partida: 23929.15 € + IVA = 26322.07 € · cantidad a 2 decimales: 23936.83 € + IVA = 26330.51 € · regla de la plataforma (IVA por partida) 26322.15 € · pantalla 26322.15 · cuadra con: regla de la plataforma (IVA por partida)",
+  "s": 1,
+  "captura": "11.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: descargar CSV",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-alta-planta-alta.csv · 27264 B · suma de partidas con IVA 26322.15 € = pantalla · observación: 19 filas con cantidades de 9+ decimales",
+  "s": 0,
+  "captura": "12.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: descargar JSON",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-alta-planta-alta.json · 36403 B",
+  "s": 0,
+  "captura": "13.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: descargar BC3",
+  "estado": "pasa",
+  "dato": "rubik-sota-presupuesto-casa-almendro-planta-alta-planta-alta.bc3 · 6401 B",
+  "s": 0,
+  "captura": "14.png"
+ },
+ {
+  "n": 8,
+  "que": "Planta alta: importar el JSON descargado y comparar",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "15.png"
+ },
+ {
+  "n": 8,
+  "que": "Plan de obra: crear, añadir una tarea, guardar y exportar",
+  "estado": "pasa",
+  "dato": "Tareas (1) · plan-de-obra-casa-almendro.json · 596 B · plan-de-obra-casa-almendro.mspdi.xml · 6567 B",
+  "s": 9,
+  "captura": "16.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Ver cantidades (quantities)",
+  "estado": "pasa",
+  "dato": "abre quantityDialog",
+  "s": 4,
+  "captura": "17.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Consultar superficies del proyecto (budget-surfaces)",
+  "estado": "pasa",
+  "dato": "abre surfaceSheetDialog",
+  "s": 4,
+  "captura": "18.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Revisar partidas y fichas por zona (budget-zone-products)",
+  "estado": "pasa",
+  "dato": "abre siteVisitDialog",
+  "s": 4,
+  "captura": "19.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Solicitar por partidas (budget-rfq)",
+  "estado": "pasa",
+  "dato": "abre budgetDialog",
+  "s": 4,
+  "captura": "20.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Solicitar oferta (budget-site-visit)",
+  "estado": "pasa",
+  "dato": "abre siteVisitDialog",
+  "s": 4,
+  "captura": "21.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Ver evolución (construction-evolution)",
+  "estado": "pasa",
+  "dato": "abre la vista evolutionOverlay",
+  "s": 4,
+  "captura": "22.png"
+ },
+ {
+  "n": 8,
+  "que": "budget · Buscar precios de referencia (reference-prices)",
+  "estado": "pasa",
+  "dato": "abre pricesDialog",
+  "s": 4,
+  "captura": "23.png"
+ }
+]
