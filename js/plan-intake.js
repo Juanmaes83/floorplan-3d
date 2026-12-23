@@ -694,26 +694,36 @@
  function pdfVectorExtract(list,OPS){
   const FILL=new Set([OPS.fill,OPS.eoFill,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke].filter(n=>n!==undefined));
   const STROKE=new Set([OPS.stroke,OPS.closeStroke,OPS.fillStroke,OPS.eoFillStroke,OPS.closeFillStroke,OPS.closeEOFillStroke].filter(n=>n!==undefined));
-  let ctm=[1,0,0,1,0,0],lineWidth=1;const stack=[],paths=[];
+  // H-15 · el color de relleno vigente: un relleno blanco (el hueco de una ventana, el fondo) no es un muro.
+  let ctm=[1,0,0,1,0,0],lineWidth=1,fillLight=false;const stack=[],paths=[];
+  const light01=v=>Number.isFinite(v)&&v>=0.94,lightColor=a=>{if(typeof a?.[0]==='string'){const m=/^#?([0-9a-f]{6})$/i.exec(a[0]);return !!m&&[0,2,4].every(i=>parseInt(m[1].slice(i,i+2),16)>=240);}
+   const v=a?.slice?.(0,3).map(Number)||[];if(v.length<3)return false;const k=v.some(x=>x>1)?255:1;return v.every(x=>light01(x/k));};
   const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
   const tp=(x,y)=>({x:ctm[0]*x+ctm[2]*y+ctm[4],y:ctm[1]*x+ctm[3]*y+ctm[5]});
   for(let i=0;i<list.fnArray.length;i++){
    const fn=list.fnArray[i],args=list.argsArray[i];
-   if(fn===OPS.save)stack.push([ctm,lineWidth]);else if(fn===OPS.restore){const s=stack.pop();if(s)[ctm,lineWidth]=s;}
+   if(fn===OPS.save)stack.push([ctm,lineWidth,fillLight]);else if(fn===OPS.restore){const s=stack.pop();if(s)[ctm,lineWidth,fillLight]=s;}
+   else if(fn===OPS.setFillRGBColor)fillLight=lightColor(args);else if(fn===OPS.setFillGray)fillLight=light01(Number(args?.[0]));
+   else if(fn===OPS.setFillCMYKColor){const v=(args||[]).map(Number),k=v.some(x=>x>1)?255:1;fillLight=v.length===4&&v.every(x=>x/k<=0.06);}
+   else if(OPS.setFillColorN!==undefined&&fn===OPS.setFillColorN)fillLight=false;   // un tramado no es blanco
    else if(fn===OPS.transform)ctm=mul(ctm,args);else if(fn===OPS.setLineWidth)lineWidth=args[0];
    else if(fn===OPS.constructPath){
     const op=args[0],data=args[1]?.[0];if(!data||!data.length||!(FILL.has(op)||STROKE.has(op)))continue;
-    const scale=Math.sqrt(Math.abs(ctm[0]*ctm[3]-ctm[1]*ctm[2]))||1,segs=[],curves=[];let start=null,cur=null;
+    if(FILL.has(op)&&!STROKE.has(op)&&fillLight)continue;   // H-15: relleno blanco, nunca muro
+    const scale=Math.sqrt(Math.abs(ctm[0]*ctm[3]-ctm[1]*ctm[2]))||1,segs=[],curves=[],subs=[];let start=null,cur=null,sub=null;
     for(let k=0;k<data.length;){
      const c=data[k++];
-     if(c===0){cur=start=tp(data[k],data[k+1]);k+=2;}
-     else if(c===1){const p=tp(data[k],data[k+1]);k+=2;if(cur)segs.push([cur,p]);cur=p;}
-     else if(c===2){const p1=tp(data[k],data[k+1]),p2=tp(data[k+2],data[k+3]),p=tp(data[k+4],data[k+5]);k+=6;if(cur)curves.push([cur,p1,p2,p]);cur=p;}
+     if(c===0){cur=start=tp(data[k],data[k+1]);k+=2;sub=[cur];subs.push(sub);}
+     else if(c===1){const p=tp(data[k],data[k+1]);k+=2;if(cur)segs.push([cur,p]);cur=p;sub?.push(p);}
+     else if(c===2){const p1=tp(data[k],data[k+1]),p2=tp(data[k+2],data[k+3]),p=tp(data[k+4],data[k+5]);k+=6;if(cur)curves.push([cur,p1,p2,p]);cur=p;sub?.push(p);}   // H-15: un arco partido en muchas curvas también es una polilínea
      else if(c===3){const p=tp(data[k+2],data[k+3]);k+=4;cur=p;}
      else if(c===4){if(cur&&start&&(cur.x!==start.x||cur.y!==start.y))segs.push([cur,start]);cur=start;}
      else break;
     }
-    paths.push({filled:FILL.has(op),width:lineWidth*scale,segs,curves,closed:segs.length===4&&!curves.length&&segs.every((sg,j)=>len2(sg[1],segs[(j+1)%4][0])<1e-3)});
+    // H-15: un trazo discontinuo impreso como relleno son muchos trocitos cerrados de 4 o 5 vértices; no es un muro. Cada
+    // trocito mide menos de 5 mm en el papel (14,2 puntos): muchos muros agrupados en un solo relleno no lo son.
+    const dashed=FILL.has(op)&&!curves.length&&subs.length>=8&&subs.every(s=>s.length<=6&&Math.hypot(Math.max(...s.map(p=>p.x))-Math.min(...s.map(p=>p.x)),Math.max(...s.map(p=>p.y))-Math.min(...s.map(p=>p.y)))<14.2);
+    paths.push({filled:FILL.has(op)&&!dashed,dashed,width:lineWidth*scale,segs,curves,subs,closed:segs.length===4&&!curves.length&&segs.every((sg,j)=>len2(sg[1],segs[(j+1)%4][0])<1e-3)});
    }
   }
   const strokeWidths=paths.filter(p=>!p.filled).map(p=>p.width),maxStroke=strokeWidths.length?Math.max(...strokeWidths):0;
@@ -721,12 +731,27 @@
   // A filled, closed, elongated rectangle is a wall by itself; it is kept apart from loose face lines.
   const isRect=p=>p.filled&&p.closed&&p.segs.every((sg,j)=>{const n=p.segs[(j+1)%4],a={x:sg[1].x-sg[0].x,y:sg[1].y-sg[0].y},b={x:n[1].x-n[0].x,y:n[1].y-n[0].y};return Math.abs(a.x*b.x+a.y*b.y)<=0.02*Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y);});
   const rects=paths.filter(isRect).map(p=>p.segs.map(sg=>sg[0]));
-  return {rects,heavy:paths.filter(p=>heavy(p)&&!isRect(p)).flatMap(p=>p.segs),light:paths.filter(p=>!heavy(p)).flatMap(p=>p.segs),curves:paths.flatMap(p=>p.curves)};
+  // H-15: el arco de una puerta impreso como polilínea o como una cadena de curvas cortas (sobre una circunferencia, ~90°).
+  const arcs=paths.filter(p=>!p.filled&&!p.dashed).flatMap(p=>p.subs.map(polylineQuarterArc).filter(Boolean));
+  return {rects,heavy:paths.filter(p=>heavy(p)&&!isRect(p)&&!p.dashed).flatMap(p=>p.segs),light:paths.filter(p=>!heavy(p)&&!p.dashed).flatMap(p=>p.segs),curves:paths.flatMap(p=>p.curves),arcs};
  }
  // Drawing scale printed on the sheet ("ESCALA 1:50", "E 1/100"). Several different values are ambiguous.
  function pdfScaleFromText(texts){
   const found=new Set();for(const t of texts){for(const m of String(t).matchAll(/(?:^|[^\d.,])1\s*[:\/]\s*(\d{1,4})(?!\d)/g)){const n=Number(m[1]);if([1,2,5,10,20,25,50,75,100,125,150,200,250,500,1000].includes(n))found.add(n);}}
   return found.size===1?[...found][0]:null;
+ }
+ // H-15 · A polyline that is a quarter circle (a door swing printed as short segments). The door drawing is often the leaf
+ // (hinge → leaf end) followed by the arc: the hinge is then the centre. Otherwise the centre comes from three arc points.
+ function polylineQuarterArc(pts){
+  if(!pts||pts.length<6)return null;
+  const circle=(a,b,c)=>{const d=2*(a.x*(b.y-c.y)+b.x*(c.y-a.y)+c.x*(a.y-b.y));if(Math.abs(d)<1e-12)return null;const s=q=>q.x*q.x+q.y*q.y;
+   return {x:(s(a)*(b.y-c.y)+s(b)*(c.y-a.y)+s(c)*(a.y-b.y))/d,y:(s(a)*(c.x-b.x)+s(b)*(a.x-c.x)+s(c)*(b.x-a.x))/d};};
+  const test=(c,arc)=>{const r=arc.map(q=>len2(c,q)),R=r.reduce((x,y)=>x+y,0)/r.length;if(!(R>0)||r.some(v=>Math.abs(v-R)>0.04*R))return null;
+   const p0=arc[0],p3=arc[arc.length-1],ang=Math.acos(Math.max(-1,Math.min(1,((p0.x-c.x)*(p3.x-c.x)+(p0.y-c.y)*(p3.y-c.y))/(len2(c,p0)*len2(c,p3)))));
+   return Math.abs(ang-Math.PI/2)<0.3?{center:c,p0,p3,radius:R}:null;};
+  // Hoja + arco: el primer punto es la bisagra y el segundo, el extremo de la hoja (radio = hoja).
+  const leaf=pts.length>=7?test(pts[0],pts.slice(1)):null;if(leaf)return leaf;
+  const m=pts[Math.floor(pts.length/2)],c=circle(pts[0],m,pts[pts.length-1]);return c?test(c,pts):null;
  }
  // A cubic that is a quarter circle (door swing): centre where the end normals meet, equal radii, ~90°.
  function quarterArc([p0,p1,p2,p3]){
@@ -744,7 +769,7 @@
   if(segs.length+4*rectWalls.length<4)throw Error('El PDF no contiene suficientes líneas de muro vectoriales.');
   if(segs.length>LIMITS.dxfSegments)throw Error(`El PDF tiene ${segs.length} trazos candidatos (máximo ${LIMITS.dxfSegments}); impórtalo como imagen.`);
   const hints=[];
-  for(const c of vec.curves){const arc=quarterArc(c);if(!arc)continue;const R=arc.radius*k;if(R<500||R>1300)continue;hints.push({kind:'door',points:[mm(arc.center),mm(arc.p0),mm(arc.p3)],weak:true});}
+  for(const arc of [...vec.curves.map(quarterArc),...(vec.arcs||[])]){if(!arc)continue;const R=arc.radius*k;if(R<500||R>1300)continue;hints.push({kind:'door',points:[mm(arc.center),mm(arc.p0),mm(arc.p3)],weak:true});}
   for(const s of vec.light){const a=mm(s[0]),b=mm(s[1]);if(len2(a,b)>=400)hints.push({kind:'window',points:[a,b],weak:true,windowLine:true});}
   const {walls,rooms,evidence}=assemble([...rectWalls,...pairFaces(segs)],{hints,labels:labels.map(l=>({text:l.text,point:mm(l.point)}))});
   if(walls.length<3)throw Error('No se reconocen muros en el dibujo vectorial; impórtalo como imagen.');

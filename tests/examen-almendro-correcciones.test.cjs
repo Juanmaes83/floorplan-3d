@@ -35,3 +35,15 @@ test('Verificar la planta alta de un edificio reconoce la llegada por escalera',
  assert.ok(!codes({building:house,levelId:upper.id}).some(c=>c==='no-entrance'||c==='room-unreachable'));
  assert.ok(codes({building:{...house,stairs:[]},levelId:upper.id}).includes('no-entrance'),'sin escalera se sigue avisando');
 });
+// H-15 · lectura del PDF vectorial.
+const PdfIntake=require('../js/plan-intake.js');
+const OPS={save:1,restore:2,transform:3,setLineWidth:4,constructPath:5,fill:6,stroke:7,setFillRGBColor:8,setFillGray:9,setFillCMYKColor:10,setFillColorN:11,fillStroke:12};
+const rect=(x,y,w,h)=>[0,x,y,1,x+w,y,1,x+w,y+h,1,x,y+h,4];
+const run=(...ops)=>PdfIntake.pdfVectorExtract({fnArray:ops.map(o=>o[0]),argsArray:ops.map(o=>o[1])},OPS);
+const trazo=(op,d)=>[5,[op,[d]]],n=v=>v.rects.length+v.heavy.length;
+const muros=[...Array(10)].flatMap((_,i)=>rect(i*60,(i%3)*90,50,4));
+test('H-15 · diez muros rellenos en un solo trazo no se toman por una línea discontinua',()=>{assert.equal(run([8,['#333333']],trazo(6,muros)).heavy.length,40);});
+test('H-15 · una línea discontinua impresa como relleno no es un muro',()=>{const v=run([8,['#333333']],trazo(6,[...Array(20)].flatMap((_,i)=>rect(i*8,0,5,.4))));assert.equal(n(v),0);});
+test('H-15 · un relleno blanco no es un muro; con tramado después del blanco, sí',()=>{
+ assert.equal(n(run([8,['#ffffff']],trazo(6,rect(0,0,200,6)))),0);assert.equal(n(run([8,['#ffffff']],trazo(12,rect(0,0,200,6)))),1);
+ assert.equal(n(run([8,['#ffffff']],[11,['trama']],trazo(6,rect(0,0,200,6)))),1);assert.equal(n(run(trazo(6,rect(0,0,200,6)))),1);});

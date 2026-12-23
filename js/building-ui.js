@@ -407,7 +407,9 @@
   B.validate(building);if(!FloorPlanApp.fileImportCurrent(operation))return false;
   await I.put(pending);
   try{if(!FloorPlanApp.fileImportCurrent(operation)){await I.remove(pending.map(e=>e[0]));return false;}switchProject(library.importBuilding(project,building,building.name||name));FloorPlanApp.fileImportCompleted(operation,'project');}
-  catch(e){await I.remove(pending.map(e=>e[0]));throw e;}
+  // H-14 · si la colección lo rechaza por los muros curvos sin activar, el aviso verdadero sale en el mismo paso, antes de
+  // esperar al borrado de las imágenes temporales: así no llega a verse el aviso de guardado rechazado («puedes abrir y consultar…»).
+  catch(e){const op07=window.FloorPlanImportRefusal?.(e);if(op07)toast(op07,9000);await I.remove(pending.map(e=>e[0]));throw e;}
   say(`Edificio «${building.name}» importado desde ZIP con ${images.length} imagen(es) verificadas.`,7000);return true;
  }
  $('#levelsBtn').onclick=open;

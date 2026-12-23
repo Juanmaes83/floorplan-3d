@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09 y H-13 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14 y H-15 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -6,6 +6,8 @@
 // H-05 Al ir a una estancia en el paseo, la vista de llegada no queda pegada a una pared o a un mueble alto.
 // H-09 Al volver a importar el DXF de RUBIK, el porche y el patio siguen sin computar: la superficie útil no cambia.
 // H-13 Con dos pestañas, la que se queda atrás deja de decir «✓ Guardado» y avisa de que hay una versión más reciente.
+// H-14 Sin activar los muros curvos, subir un proyecto que los tiene dice que no se puede abrir (no «puedes abrir y consultar»).
+// H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas).
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -130,5 +132,50 @@ test('H-13 · con dos pestañas, la que queda atrás avisa en la cabecera de que
  await b.locator(`#gFurn [data-fid="${id2}"]`).first().click({force:true});await b.locator('[data-a="del"]:visible, #aDel:visible').first().click();
  await b.waitForFunction(()=>document.querySelector('#perlaSaved')?.dataset.state==='error',null,{timeout:15000});
  assert.match(await b.locator('#toast').textContent(),/otra pestaña de RUBIK ha cambiado este proyecto/);
+ assert.deepEqual(errors,[]);
+});
+
+test('H-14 · sin activar los muros curvos, subir un proyecto que los tiene (JSON o ZIP) dice la verdad: no se puede abrir',{timeout:300000},async t=>{
+ const JSZip=require('jszip'),CURVA=path.join(root,'tools/mod-qa/casa-almendro/casa-almendro-curva.json');
+ const casa=JSON.parse(fs.readFileSync(CURVA,'utf8'));   // el paquete de edificio de RUBIK: building.json + manifest.json
+ const zip=await new JSZip().file('building.json',JSON.stringify(casa)).file('manifest.json',JSON.stringify({format:'rubik-sota.floorplan-building-package',version:1,buildingId:casa.id,images:[]})).generateAsync({type:'nodebuffer'});
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ assert.equal(await page.evaluate(()=>FloorPlanCore.op07State()),'integrated');
+ const before=await page.evaluate(()=>({id:FloorPlanApp.project.id,walls:FloorPlanApp.project.walls.length}));
+ const ES='Este proyecto usa muros curvos o inclinados, que todavía no están activados en RUBIK: por ahora no se puede abrir aquí. No ha cambiado nada de lo que tenías.';
+ // Se anotan TODOS los textos que pasan por el aviso (también los de un instante): el de «puedes abrir y consultar» no debe llegar a verse.
+ await page.evaluate(()=>{window.__avisos=[];const el=document.getElementById('toast');new MutationObserver(()=>window.__avisos.push(el.textContent)).observe(el,{childList:true,characterData:true,subtree:true});});
+ const subir=async(file)=>{await page.evaluate(()=>{document.getElementById('toast').textContent='';window.__avisos.length=0;});await page.setInputFiles('#uploadIn',file);
+  await page.waitForFunction(()=>/no se puede abrir|cannot be opened/.test(document.getElementById('toast')?.textContent||''),null,{timeout:20000});await page.waitForTimeout(500);
+  assert.deepEqual(await page.evaluate(()=>window.__avisos.filter(x=>/consultar|view a project/.test(x))),[],'ningún aviso intermedio contradictorio');return page.locator('#toast').textContent();};
+ for(const [tipo,file] of [['JSON',CURVA],['ZIP',{name:'casa-almendro-curva.zip',mimeType:'application/zip',buffer:zip}]]){
+  const msg=(await subir(file)).trim();
+  assert.equal(msg,ES,tipo);assert.doesNotMatch(msg,/puedes abrir y consultar/,tipo);
+  assert.deepEqual(await page.evaluate(()=>({id:FloorPlanApp.project.id,walls:FloorPlanApp.project.walls.length})),before,tipo+': nada cambia');
+ }
+ await page.evaluate(()=>setLang('en'));await page.waitForTimeout(300);
+ assert.equal((await subir(CURVA)).trim(),'This project uses curved or sloped walls, which are not enabled in RUBIK yet: it cannot be opened here for now. Nothing you had has changed.');
+ assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);
+ assert.deepEqual(errors,[]);
+});
+
+test('H-15 · PDF vectorial: muros exactos, ventanas y puertas de las dos plantas (rellenos blancos, discontinuas y arcos en cadena)',{timeout:300000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ const casa=JSON.parse(fs.readFileSync(CASA,'utf8')),cuenta=p=>({muros:p.walls.length,puertas:p.openings.filter(o=>o.kind==='door').length,ventanas:p.openings.filter(o=>o.kind==='window'||o.kind==='sliding-door').length,pasos:p.openings.filter(o=>o.kind==='opening').length});
+ const subir=async f=>{await page.evaluate(()=>{document.getElementById('toast').textContent='';});await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos',f));
+  await page.waitForSelector('#uploadPdfVector',{state:'visible',timeout:30000});await page.click('#uploadPdfVector');
+  await page.waitForFunction(()=>/PDF vectorial/.test(document.getElementById('toast')?.textContent||''),null,{timeout:30000});
+  return page.evaluate(()=>{const p=FloorPlanApp.project;return {muros:p.walls.length,puertas:p.openings.filter(o=>o.kind==='door').length,ventanas:p.openings.filter(o=>o.kind==='window'||o.kind==='sliding-door').length,pasos:p.openings.filter(o=>o.kind==='opening').length};});};
+ const [baja,alta]=casa.levels.map(l=>cuenta(l.project));
+ const b=await subir('planta-baja.pdf');
+ assert.equal(b.muros,baja.muros,'planta baja: los mismos muros que el original');assert.equal(b.ventanas,baja.ventanas,'planta baja: ventanas y correderas');assert.equal(b.pasos,baja.pasos,'planta baja: pasos');
+ assert.ok(b.puertas>=baja.puertas-1,`planta baja: puertas ${b.puertas} de ${baja.puertas}`);
+ const a=await subir('planta-alta.pdf');
+ assert.ok(Math.abs(a.muros-alta.muros)<=1,`planta alta: muros ${a.muros} de ${alta.muros}`);assert.equal(a.ventanas,alta.ventanas,'planta alta: ventanas y correderas');
+ assert.ok(a.puertas>=alta.puertas-1,`planta alta: puertas ${a.puertas} de ${alta.puertas}`);
  assert.deepEqual(errors,[]);
 });
