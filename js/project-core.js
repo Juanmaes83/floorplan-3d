@@ -293,6 +293,10 @@
       }
     }
     if(project.roofParapet!==undefined&&!versionAtLeast(version,'1.8.0'))fail('/roofParapet','requires project 1.8.0');
+    // 1.13.0 (PSC-36): marca de carpintería opcional en cada hueco.
+    for(const o of project.openings||[])if(o&&o.mark!==undefined&&!versionAtLeast(version,'1.13.0'))fail(`/openings/${o.id}/mark`,'requires project 1.13.0');
+    // 1.13.0 (PSC-50): la URL de fuente de la ubicación, solo http(s). Las versiones anteriores la conservan como estaba.
+    if(versionAtLeast(version,'1.13.0')){const u=project.site?.location?.source?.sourceUrl;if(u!==undefined&&!httpUrl(u))fail('/site/location/source/sourceUrl','http(s) only from project 1.13.0');}
     const ids = new Map([[project.id, 'project']]);
     const warnings = [];
     if (future) warnings.push('Newer V1 version: unknown fields are retained; unsupported values are rejected.');
@@ -661,6 +665,14 @@
     raiseVersion(next,'1.5.0');
     validate(next);return next;
   }
+  const httpUrl=u=>{if(typeof u!=='string')return false;try{const x=new URL(u);return (x.protocol==='https:'||x.protocol==='http:')&&!x.username&&!x.password;}catch{return false;}};
+  // PSC-36 · 1.13.0: escribe las marcas de carpintería ({openingId: 'P01' | null}); null las quita. Solo eleva la versión
+  // si queda alguna marca. Un hueco que no existe es un error, nunca se ignora en silencio.
+  function setOpeningMarks(project,marks){const next=clone(project);let any=false;
+    for(const [id,mark] of Object.entries(marks||{})){const o=(next.openings||[]).find(x=>x.id===id);if(!o)throw new Error(`/openings/${id}: unknown opening`);
+      if(mark===null)delete o.mark;else o.mark=mark;}
+    any=(next.openings||[]).some(o=>o.mark!==undefined);if(any)raiseVersion(next,'1.13.0');
+    validate(next);return next;}
   function setSite(project,site){const next=clone(project);if(site===undefined)delete next.site;else next.site=clone(site);raiseVersion(next,site?.buildingPlacement!==undefined?'1.12.0':site?.terrain!==undefined?'1.11.0':site?.orthophoto!==undefined?'1.10.0':site?.parcel!==undefined?'1.9.0':'1.7.0');validate(next);return next;}
   // OP-07 · S5: wall edits as pure operations with the editor's own result shape ({ok, project, explanation, intent}), so
   // the editor applies them through its single path (FloorPlanApp.applyExtension: validation, undo/redo, save) — no second
@@ -709,7 +721,7 @@
   }
   function setRoofParapet(project,parapet){const next=clone(project);if(parapet===undefined)delete next.roofParapet;else next.roofParapet=clone(parapet);if(parapet!==undefined)raiseVersion(next,'1.8.0');validate(next);return next;}
   const validateSite=site=>{check(site,schema.$defs.site,'/site');Geo.validateSite(site);Territory.validate(site);if(site.parcel!==undefined)ParcelSite.fromSiteParcel(site.parcel);if(site.orthophoto!==undefined)OrthophotoSite.fromSiteOrthophoto(site.orthophoto,site.parcel);if(site.terrain!==undefined)TerrainSite.fromSiteTerrain(site.terrain,site.parcel);};
-  const api={clone,id,point,validate,validateSite,setSite,setRoofParapet,initial,migrate,prepare,load,importInto,decorate,object,editing,geometry,wallRect,declareWallStructure,WALL_STRUCTURES,STRUCTURE_SOURCES,roomFamilies,roomFamily,roomName,ROOM_NAME_HINTS,roomFamilyFromName,roomFamilyFromContents,roomObjects,suggestRoomFamily,swapRoomUses};
+  const api={clone,id,point,validate,validateSite,setSite,setOpeningMarks,setRoofParapet,initial,migrate,prepare,load,importInto,decorate,object,editing,geometry,wallRect,declareWallStructure,WALL_STRUCTURES,STRUCTURE_SOURCES,roomFamilies,roomFamily,roomName,ROOM_NAME_HINTS,roomFamilyFromName,roomFamilyFromContents,roomObjects,suggestRoomFamily,swapRoomUses};
   if (typeof module!=='undefined') module.exports=api; else root.FloorPlanCore=api;
   // OP-07 · curved and sloped walls (contract 2.0): the same exported object, extended per cut.
   Object.assign(api,{parseVersion,versionAtLeast,raiseVersion,WALL_PATH,WALL_FEATURES,shapedWall,wallLength,featuresOf:Walls.featuresOf,guardSave});   // OP-07 S1

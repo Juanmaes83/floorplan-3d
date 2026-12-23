@@ -125,7 +125,7 @@
                 "providerId": { "type": "string", "minLength": 1, "maxLength": 80 },
                 "type": { "enum": ["user-entered", "official-source", "derived", "unknown"] },
                 "sourceName": { "type": "string", "maxLength": 200 },
-                "sourceUrl": { "type": "string", "maxLength": 500 },
+                "sourceUrl": { "type": "string", "maxLength": 500, "description": "Desde 1.13.0 solo http:// o https:// (PSC-50); el validador lo comprueba. Las versiones anteriores la conservan tal cual y ninguna pantalla la convierte en enlace sin validarla." },
                 "sourceId": { "type": "string", "maxLength": 200 },
                 "retrievedAt": { "type": "string", "format": "date-time" },
                 "version": { "type": "string", "maxLength": 100 },
@@ -302,6 +302,7 @@
           "properties": { "hinge": { "enum": ["start", "end"] }, "side": { "enum": ["left", "right"] } }
         },
         "isEntrance": { "type": "boolean", "default": false },
+        "mark": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$", "description": "Opcional desde 1.13.0 (PSC-36). Marca de carpintería que se dibuja en el plano y encabeza su fila del cuadro (P01, PC01, V01, H01…). En marcas por tipo, varios huecos comparten la marca. Una vez asignada no se reasigna; un hueco nuevo toma el siguiente número libre." },
         "source": { "$ref": "#/$defs/geometrySource" }
       }
     },

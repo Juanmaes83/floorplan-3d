@@ -221,7 +221,7 @@ test('A1 option 1 measured, not adopted: a field inside objects[] is not a contr
   assert.doesNotThrow(() => Core.validate(q));
   assert.throws(() => Core.validate(q, { strict: true }), /unknown field/, 'a building level (strict) rejects it');
   assert.throws(() => Building.validate(Building.create(q)), /unknown field/);
-  assert.ok(!Building.PROJECT_VERSIONS.includes('1.13.0'), 'a new minor also needs the building list of level versions');
+  assert.ok(!Building.PROJECT_VERSIONS.includes('1.14.0'), 'a new minor also needs the building list of level versions');
   // The in-memory copy of the schema shows what option 1 would have to change.
   const schema = structuredClone(Schema);
   assert.equal(schema.$defs.object.additionalProperties, false);
