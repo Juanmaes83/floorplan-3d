@@ -23,12 +23,14 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-06 | P3 | JSON · Android | En el móvil, la hoja «Navegación» del 3D tapa la barra de herramientas 3D (Sección, Luz solar, Noche, «Herramientas 3D») |
 | H-07 | P3 | JSON · Android e iPhone | En Diseñar, el móvil no muestra ninguna confirmación de guardado («✓ Guardado» se oculta a 760 px o menos) |
 | H-08 | P2 | Cualquier entrada · ordenador y móvil | Con una red lenta, la interfaz en español enseña unos segundos 116 caracteres chinos (barra superior, Construir, Inspector…) hasta que termina de cargar |
+| H-09 | P2 | JSON · ordenador (ida y vuelta) | Al volver a importar el DXF exportado, el porche y el patio pasan a computar: la superficie útil de la planta baja sube de 120,51 a 148,04 m² |
+| H-10 | P3 | JSON · ordenador (ida y vuelta) | Al volver a importar el IFC, las plantas pierden su nombre («Planta baja» → «Cota 0 m») y el proyecto se llama como el archivo |
 
 No hay P0 ni P1 confirmados.
 
 **Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
-**Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04 y H-05 están corregidos en `claude/examen-arreglos`, commit `d4d1f378a95ca707d9ce77eb72de5aa717387dd8` (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
+**Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04, H-05 y H-09 están corregidos en `claude/examen-arreglos`, último commit `b59f830149fe448bbad3fd4db5540205a5495e29` (H-02 a H-05 en `d4d1f378a95ca707d9ce77eb72de5aa717387dd8`) (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
 
 ---
 
@@ -139,6 +141,20 @@ No hay P0 ni P1 confirmados.
 - **Causa:** el HTML estático de `index.html` trae 79 textos en chino como valor por defecto (con `data-en` / `data-es`). Los traduce `applyStaticLang()` (`index.html:1341`), que está en el script principal, después de más de 200 scripts externos. Hasta entonces el navegador ya ha pintado la barra con el chino.
 - **Arreglos posibles (decide la ventana 1):** que el HTML estático lleve el texto en español y el chino pase a `data-zh`; o aplicar la traducción con un script pequeño justo después de la barra; u ocultar esos textos hasta traducirlos. El primero no depende del orden de carga, pero toca 79 textos de un archivo que comparten varios agentes. No se ha arreglado aquí por eso.
 - **La guarda `tests/no-chinese-display.browser.test.cjs` no lo ve:** mira la interfaz ya cargada.
+
+## H-09 · El DXF reimportado cuenta el porche y el patio como superficie útil (P2)
+
+- **Por qué P2:** cambia la superficie útil (+27,53 m², un 23 %), que alimenta mediciones, presupuesto y dossier. El usuario no recibe ningún aviso.
+- **Reproducción:** exportar el DXF de la planta baja en Entregar y abrirlo en un editor limpio (`tools/mod-qa/casa-almendro/ida-vuelta.cjs`). Las 8 estancias vuelven con su nombre, pero todas computan; útil 148,04 m² frente a 120,51 m². Datos: `datos/ida-vuelta/resultado.json`.
+- **Causa:** el propio DXF ya dice qué no computa: en la capa SURFACES escribe «17.45 m² · No computa» (`js/dxf-export.js:135`). El lector del DXF de RUBIK (`js/plan-intake.js`, capa ROOMS) solo lee el nombre y no mira esa marca, y `buildProject` pone entonces `countsTowardArea:true`.
+- **Arreglo (rama `claude/examen-arreglos`, b59f8301):** el lector toma la marca de SURFACES dentro de cada estancia («No computa», «Excluded» o la de chino). Con el arreglo: 120,51 m² (`datos/ida-vuelta/resultado-con-arreglo.json`, `capturas/ida-vuelta/dxf-reimportado-con-arreglo.jpg`). La prueba nueva falla con el código anterior.
+- **Lo que sigue sin viajar:** el tipo de estancia (cocina, terraza…), porque el DXF no lo escribe; tras reimportar, todas quedan «sin especificar». Deducirlo del nombre iría contra la regla del núcleo (`roomFamilyFromName` es una sugerencia que acepta una persona). Si se quiere, el exportador podría escribir el tipo; lo decide la ventana 1.
+
+## H-10 · El IFC reimportado pierde el nombre de las plantas (P3)
+
+- **Qué pasa:** el IFC exportado lleva «Planta baja» y «Planta alta» en `IfcBuildingStorey`. Al volver a importarlo, las plantas se llaman «Cota 0 m» y «Cota 3 m», y el proyecto «RUBIK-muros», el nombre del archivo. La geometría y la superficie útil vuelven iguales.
+- **Causa:** el importador nombra cada planta por su cota (`js/plan-intake-ui.js:389`); `ifcLevels` no recoge el nombre del `IfcBuildingStorey`.
+- **Por qué no se arregla en la rama aparte:** el nombre de la planta se muestra sin pasar por el embudo de nombres (`js/building-ui.js`, líneas 86 a 91). Un IFC de otra herramienta con plantas en chino pondría chino en pantalla, contra la regla del propietario. Hay que decidir antes cómo se muestran los nombres de planta importados (decide la ventana 1).
 
 ## Observaciones (no son fallos)
 

@@ -26,7 +26,7 @@ Estados posibles: **pasa · falla · no ejecutado (motivo) · pendiente de permi
 | 2 Diseñar 2D (muro, puerta, ventana, mueble, suelo, pared, deshacer/rehacer) | pasa (12/12) | pasa (12/12) | pasa (12/12) |
 | 3 Escalera y plantas | pasa (4/4) | pasa (4/4) | pasa (4/4) |
 | 4 3D (exterior, interior, sección, sol, noche, maqueta blanca, mobiliario) | pasa (11/11). Techos: no ejecutado (la escena 3D no tiene control de techos; se prueban en §6) | pasa (11/11). Techos: no ejecutado (como en ordenador). Véase H-06 | pasa (11/11). Techos: no ejecutado |
-| 5 Paseo por 7 estancias en 2 plantas | **falla** (H-01, en este contenedor). Sin bloqueo del puntero: pasa (12/12) | pasa (11/11). En el móvil no hay bloqueo del puntero: se usa el joystick | pasa (11/11), con el joystick |
+| 5 Paseo por 7 estancias en 2 plantas | **falla** (H-01, en este contenedor). Sin bloqueo del puntero: pasa (12/12) | pasa (11/11). En el móvil no hay bloqueo del puntero: se usa el joystick. En horizontal: pasa (11/11) | pasa (11/11), con el joystick. En horizontal: pasa (11/11) |
 | 6 Verificar, materiales, carpintería y lámina | pasa (6/6) | pasa (6/6) | pasa (6/6) |
 | 7 Analizar (todas las herramientas) | pasa (16/16) | pasa (16/16) | pasa (16/16) |
 | 8 Presupuestar (precios, IVA 10 %, exportar/importar, plan de obra) | pasa (23/23) | pasa (23/23) | pasa (23/23) |
@@ -99,6 +99,13 @@ Todas con el commit 0e99b7ef.
   - La marca ficticia «Taller Almendro» sale en el dossier económico impreso y en el archivo HTML para el cliente, que se abre sin conexión.
   - DXF con las capas WALLS_NEW, DOORS, WINDOWS, ROOMS, SURFACES, DIMENSIONS y LEGEND.
   - «Publicar enlace para el cliente» se detiene en el código de publicación; no se publica nada.
+- **Archivos técnicos, ida y vuelta (§5, ordenador)** con `tools/mod-qa/casa-almendro/ida-vuelta.cjs`; datos en `datos/ida-vuelta/`, capturas en `capturas/ida-vuelta/`:
+
+  | Archivo | Exportar | Volver a importar en un editor limpio | Estado |
+  |---|---|---|---|
+  | IFC del edificio (`RUBIK-muros.ifc`, en `entregables/ida-vuelta/`) | 2 plantas, 16 espacios, 58 muros, 14 puertas, 17 ventanas; sin chino | «Importar todas las cotas»: 2 plantas con los mismos muros, puertas, ventanas, pasos y estancias. Superficie útil 120,51 y 84,64 m², igual que el original. Los muebles no viajan (el botón lo avisa). Las plantas vuelven como «Cota 0 m» y «Cota 3 m» (H-10) | **pasa** |
+  | DXF de la planta baja | 9 capas; sin chino | Mismos muros (29), puertas (6), ventanas (9), pasos (3) y estancias (8). Pero el porche y el patio pasan a computar: útil **148,04 m²** en vez de 120,51 (H-09). Con el arreglo de `claude/examen-arreglos`: 120,51 m² | **falla** (H-09) |
+
 - **Guardar:**
   - El proyecto se conserva al recargar y al cerrar la pestaña y volver a abrir.
   - JSON (143.710 B) y ZIP del edificio (144.098 B) de ida y vuelta, con el mismo recuento.
@@ -147,10 +154,10 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - Es un navegador sin ventana y con GL por software: el 3D va a 0,5–5 fotogramas por segundo y la memoria del paseo no es representativa de un equipo con GPU (H-01).
 - **Paso 9:** las rutas de Entregar se abren y se comprueba lo que hacen. Los archivos principales se abrieron y se revisó su contenido: dossier, HTML del cliente, DXF, presupuestos, plan de obra, lámina, carpintería y materiales. Las imágenes y presentaciones que genera cada ruta no se revisaron una por una.
 - **Android:** los pasos 2, 4 y 10 fallaban al principio por el guion, no por la app. En el móvil el inspector y la paleta son cajones que quedan fuera de la pantalla y la hoja «Navegación» tapa la barra 3D; el guion no los abría como haría una persona. Corregido el guion y repetidos los pasos; el detalle está en el historial de la rama.
+- Hallazgos nuevos de la ida y vuelta: **H-09** (P2, arreglado en rama aparte) y **H-10** (P3, para decidir).
+- **Observación del móvil en horizontal (no es fallo):** el paseo funciona en los dos teléfonos, pero la escena se queda en unos 235 px de alto y la barra inferior (Construir, Inspector, Asistente) y el texto de ayuda tapan parte de ella (`capturas/e1-android/p05-horizontal/04.jpg`). En horizontal, Android sí muestra «✓ Guardado» (863 px de ancho), lo que confirma que H-07 depende del ancho.
 - **Observación de idioma:** en una captura en inglés aún se ve el aviso «Edificio … importado con 2 planta(s)» en español. Se emitió al importar, antes de cambiar a inglés, y no vuelve a salir; no se cuenta como fallo.
 - **iPhone:** es WebKit en Linux emulando el iPhone, no Safari en un iPhone real; lo que dependa del propio sistema (teclado, gestos del sistema, cámara o micrófono) no queda probado.
-- Pendiente de esta entrada:
-  - El paseo con el móvil en horizontal (§4.5).
-  - Reimportar el DXF y el IFC exportados (§5, archivos técnicos; JSON y ZIP ya están hechos).
+- Pendiente de esta entrada: nada.
 - Pendiente del examen:
   - Las pruebas puntuales de §6, Blender, el resto de entradas (6, 3, 5, 9, 10 y siguientes) y los dos montajes en vídeo.

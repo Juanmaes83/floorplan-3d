@@ -1,0 +1,184 @@
+{
+ "referencia": [
+  {
+   "nombre": "Planta baja",
+   "estancias": 8,
+   "puertas": 6,
+   "ventanas": 9,
+   "pasos": 3,
+   "muros": 29,
+   "muebles": 44
+  },
+  {
+   "nombre": "Planta alta",
+   "estancias": 8,
+   "puertas": 8,
+   "ventanas": 8,
+   "pasos": 0,
+   "muros": 29,
+   "muebles": 29
+  }
+ ],
+ "filas": [
+  {
+   "que": "IFC: exportar",
+   "estado": "pasa",
+   "archivo": "RUBIK-muros.ifc",
+   "bytes": 121086,
+   "IfcBuildingStorey": 2,
+   "IfcSpace": 16,
+   "IfcWall": 58,
+   "IfcDoor": 14,
+   "IfcWindow": 17
+  },
+  {
+   "que": "DXF de la planta baja: exportar",
+   "estado": "pasa",
+   "archivo": "Casa Almendro · planta baja - Planta baja.dxf",
+   "bytes": 28610
+  },
+  {
+   "que": "IFC: volver a importar (todas las cotas)",
+   "estado": "pasa",
+   "plantas": 2,
+   "niveles": [
+    {
+     "nombre": "Cota 0 m",
+     "estancias": 8,
+     "puertas": 6,
+     "ventanas": 9,
+     "pasos": 3,
+     "muros": 29,
+     "muebles": 0
+    },
+    {
+     "nombre": "Cota 3 m",
+     "estancias": 8,
+     "puertas": 8,
+     "ventanas": 8,
+     "pasos": 0,
+     "muros": 29,
+     "muebles": 0
+    }
+   ],
+   "util": [
+    "120.51",
+    "84.64"
+   ],
+   "diferencias": [
+    [
+     "muebles 0 (original 44)"
+    ],
+    [
+     "muebles 0 (original 29)"
+    ]
+   ]
+  },
+  {
+   "que": "DXF: volver a importar",
+   "estado": "pasa",
+   "proyecto": "Casa Almendro · planta baja - Planta baja",
+   "niveles": [
+    {
+     "nombre": "(proyecto)",
+     "estancias": 8,
+     "puertas": 6,
+     "ventanas": 9,
+     "pasos": 3,
+     "muros": 29,
+     "muebles": 0
+    }
+   ],
+   "util": [
+    "120.51"
+   ],
+   "diferencias": [
+    "muebles 0 (original 44)"
+   ],
+   "estancias": [
+    {
+     "nombre": "Cocina y comedor",
+     "tipo": "unspecified",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Zaguán y escalera",
+     "tipo": "unspecified",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Lavandería",
+     "tipo": "unspecified",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Baño de invitados",
+     "tipo": "unspecified",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Dormitorio de invitados",
+     "tipo": "unspecified",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Salón",
+     "tipo": "unspecified",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Porche",
+     "tipo": "unspecified",
+     "cuentaEnUtil": false
+    },
+    {
+     "nombre": "Patio del almendro",
+     "tipo": "unspecified",
+     "cuentaEnUtil": false
+    }
+   ],
+   "estanciasOriginal": [
+    {
+     "nombre": "Cocina y comedor",
+     "tipo": "kitchen",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Zaguán y escalera",
+     "tipo": "hallway",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Lavandería",
+     "tipo": "laundry",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Baño de invitados",
+     "tipo": "bathroom",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Dormitorio de invitados",
+     "tipo": "bedroom",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Salón",
+     "tipo": "living",
+     "cuentaEnUtil": true
+    },
+    {
+     "nombre": "Porche",
+     "tipo": "terrace",
+     "cuentaEnUtil": false
+    },
+    {
+     "nombre": "Patio del almendro",
+     "tipo": "terrace",
+     "cuentaEnUtil": false
+    }
+   ]
+  }
+ ]
+}
