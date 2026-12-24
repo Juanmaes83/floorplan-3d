@@ -79,6 +79,11 @@ Sigue abierto: los hallazgos de «Verificar» y la lista de materiales están so
   - `browser.test.cjs`, «touch 2D/3D 844x390»: **sigue en rojo a solas**. La prueba espera 300 ms tras girar la pantalla. Medido con dibujo por software, el ajuste tarda de 112 a 534 ms en `16ebedba` y de 98 a 530 ms en `b9423a52`: no ha empeorado y la vista siempre acaba bien. La prueba no se ha tocado. Falta verlo en un equipo con tarjeta gráfica.
 - `b9423a52`: los 195 archivos restantes, todos en verde. En total, 540 de 541 archivos (repartidos entre los dos commits) y uno intermitente, el del giro.
 - `b00c90d0`: la prueba del giro, sola y con la máquina libre, pasa 4 de 4 veces. Depende de la carga; queda verla en un teléfono real.
-- `a361235b`: regresión completa en marcha. Único rojo hasta ahora, la prueba de H-14: usaba `jszip`, que no está en una copia limpia. Ahora usa el empaquetador ZIP del producto, con las mismas comprobaciones; no era un fallo de la app.
-- La regresión entera se repetirá sobre el código final, después del examen.
+- **Regresión completa sobre `a361235b` / `0075ed2d`** (el segundo solo cambia una prueba y este documento): **541 de 541 archivos en verde**. 537 a la primera, con tres a la vez, y 4 al repetirlos:
+  - `examen-almendro-arreglos`: la prueba de H-14 usaba `jszip`, que no está en una copia limpia. Ahora usa el empaquetador ZIP del producto, con las mismas comprobaciones. 11 de 11.
+  - `ferrow-render-capitulos` (agotó su tiempo grabando vídeo), `gesture-lab` (dos pruebas con tiempos medidos) y `pelicula-generar` (la película acabó antes de lo que la prueba espera): pasan a solas, sin cambiar nada.
+  - La prueba del giro del teléfono (`browser.test.cjs`) pasa esta vez dentro de la regresión. Queda verla en un teléfono real.
+  - 4 pruebas sueltas no se han ejecutado, porque se saltan solas: «interoperabilidad: XSD oficial de Microsoft Project y relectura con MPXJ (GanttProject) idéntica —  MSPDI_XSD y MSPDI_MPXJ_CLASSPATH no definidos: verificación externa no ejecutada aquí»; «LIVE (optional, FT3D8_M1_LIVE=1) · real official request from Chromium, outcome recorded —»; «Blender rejects corrupt package before scene import/save —»; «offline pilot end to end in Blender (anchors only) —  set BPY_PYTHON to a Python with bpy 5.2».
+  - Solo Chromium, sin tarjeta gráfica. Firefox y WebKit no se han repetido sobre este código.
+- Si el examen trae más cambios de código, se repetirá sobre el commit final.
 
