@@ -47,3 +47,13 @@ Para una entrega a cálculo hay otro límite: por su código, Stabileo tomaría 
 ## Momento
 
 Después de cerrar el examen de Casa Almendro y la Preview. Primero la exportación de forjados y escalera; luego las ideas 1 y 2, cada una en laboratorio aislado y con baseline.
+
+## En cola · aprobado por el propietario el 26/12/2026
+
+**IFC-FORJADOS-ESCALERA:** añadir forjados y escalera al IFC de RUBIK. **Empieza cuando termine el examen de Casa Almendro**, no antes, para no cambiar el código que se está examinando.
+
+- **Alcance:** `js/ifc-export.js`. Forjado de cada planta superior con su canto (`slabThicknessMm`) y su hueco de escalera; escalera con sus tramos.
+- **Fuera de alcance por ahora:** la cubierta (sin aprobar) y cualquier cálculo estructural.
+- **Antes de tocar nada:** comprobar qué datos de forjado, hueco y escalera guarda el proyecto y quién consume el IFC, incluida nuestra propia importación.
+- **Aceptación:** Casa Almendro exporta su forjado y su escalera en la posición y con las medidas del proyecto; la ida y vuelta conserva muros, huecos, estancias y nombres de planta, sin duplicar nada; un proyecto de una planta no cambia; pruebas de IFC y regresión en verde.
+- **Límites:** sin PR, fusión ni despliegue. Las cuatro ideas de Stabileo siguen siendo propuestas, no están aprobadas.
