@@ -125,7 +125,8 @@ Guion: `examen.cjs 2 ordenador todos`, el mismo de la entrada 1 abriendo `casa-a
 | 10 Guardar · 11 Idioma | 6/6 · 9/9 | pasa |
 
 - El ZIP abre la misma casa que el JSON y se comporta igual en los 11 pasos. Los dos fallos son los de la entrada 1 y tienen las mismas causas.
-- Android, iPhone y la Preview: no ejecutado con esta entrada.
+- **Android e iPhone** (`datos/e2-android/`, `datos/e2-iphone/`): igual que la entrada 1 en el teléfono. Pasa todo salvo «Ver como cliente» (H-02) y la confirmación de guardado a la vista en Diseñar (H-07). El paseo, con el joystick, pasa en los dos (11/11).
+- La Preview: no ejecutado con esta entrada.
 
 ## Entrada 6 · PDF vectorial con escala (ordenador, Android e iPhone; local y Preview)
 
@@ -171,6 +172,21 @@ Las correderas: los DXF y PDF externos del material (`planos.cjs`) las dibujan e
 - Entrada 7, local: en la primera de cuatro ejecuciones la planta baja contó 29 muros en vez de 51 (el resto igual). Repetida dos veces sola: 51 las dos. No se ha podido reproducir; queda anotado.
 - Los pasos 2 a 11 de la matriz no se han ejecutado con estas entradas. En 4, 5, 7 y 9 la casa que sale no es la casa. En la 3 sí lo es, pero el guion de 11 pasos (`examen.cjs`) busca las plantas por los identificadores del JSON, que el IFC no conserva: **no ejecutado (motivo: guion por adaptar)**.
 
+### Las mismas entradas en el teléfono (Android e iPhone, local)
+
+`DISPOSITIVO=android|iphone entradas.cjs <N>`: la segunda planta se añade desde «Construir» y la superficie útil se lee abriendo «Inspector», como en el teléfono. Datos en `datos/entradas/e<N>-android/` y `e<N>-iphone/`.
+
+| Entrada | Android | iPhone |
+|---|---|---|
+| 3 IFC | **pasa** 18/18 | **pasa** 18/18 |
+| 4 DXF de RUBIK | falla 16/18 (H-09 y H-17), igual que en ordenador | falla 16/18, igual |
+| 5 DXF externo | falla 14/17, igual que en ordenador | falla 14/17, igual |
+| 7 PDF de dos páginas | falla 5/17 (H-15), igual que en ordenador | falla 5/17, igual |
+| 9 RoomPlan | falla 14/17, igual que en ordenador | falla 14/17, igual |
+
+- Los datos de cada planta (muros, huecos, estancias y útil) son los mismos que en ordenador, cifra a cifra: el teléfono no cambia nada al importar.
+- Corrección del guion: en el teléfono, después de importar, el cajón se abre con las herramientas de calcar (H-16). «Cerrar herramientas» cierra el cajón entero, y la primera vuelta leía la útil con el cajón cerrado («null»). El guion vuelve a abrir «Inspector», como haría una persona, y se repitieron las cuatro entradas.
+
 ## Formatos: rechazos, extensiones con otro nombre y USDZ (ordenador, local)
 
 Guion: `formatos.cjs`. Cada archivo se sube con la casa abierta. Datos en `datos/formatos/`, capturas en `capturas/formatos/`.
@@ -183,6 +199,7 @@ Guion: `formatos.cjs`. Cada archivo se sube con la casa abierta. Datos en `datos
 | USDZ cualquiera | El selector lo ofrece. Aviso: «USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo.» La casa no cambia. La respuesta es clara | **pasa** |
 
 - Total 13/13, sin chino y sin errores de página. En la Preview: **no ejecutado** (la página no terminó de cargar en tres intentos; véase «Límites»).
+- **Android:** 13/13, pasa. **iPhone:** **falla** 9/13: los cuatro archivos de imagen (.jpeg, .jfif, .tiff, .heif) dan «No se pudo guardar o leer la imagen: revisa el espacio disponible». No es la extensión: con este WebKit ninguna imagen entra, tampoco `planta-baja.png` ni `.jpg` (H-19). Los rechazos (DWG, PDF dañado) y el USDZ pasan.
 
 ## Entradas de imagen 8 y 10–18 · calibrar y calcar la planta baja (ordenador, local)
 
@@ -247,6 +264,8 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-09 a H-12:** DXF reimportado (P2), nombres de planta en IFC (P3), muros blancos en Blender (P2) y licencia con chino en el ZIP (P3).
 - **H-14 · P2:** con la función de muros curvos sin activar (la Preview y Production), un proyecto que los tiene no se puede abrir, y el aviso dice que sí se puede «abrir y consultar».
 - **H-15 · P2:** el PDF vectorial de la casa no la reproduce: muros de más, ninguna puerta ni ventana y 3 de 8 estancias en la planta baja.
+- **H-19 · P2 (provisional, iPhone emulado):** en el WebKit de este contenedor no entra ninguna imagen: el almacén rechaza el archivo y el aviso culpa al espacio. Sin confirmar en un iPhone real.
+- **H-20 · P3:** con «Ajuste» activado, el muro curvo calcado tramo a tramo se deforma (ángulos a 45° y, en el teléfono, saltos de unos 0,4 m).
 - **H-18 · P2:** no hay forma en la interfaz de dejar una estancia fuera de la superficie útil; lo calcado de una imagen cuenta el porche y el patio. Arreglado en `claude/examen-arreglos` (6b8474e0).
 - **H-17 · P3:** al importar sin estancias (DXF externo, RoomPlan, PDF), las estancias abiertas (porche, patio) no se crean y la terraza cerrada computa como superficie útil.
 - **H-16 · P3 (móvil):** tras importar un PDF vectorial, el panel de calcar una imagen se abre encima del plano.

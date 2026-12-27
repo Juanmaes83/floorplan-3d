@@ -33,12 +33,30 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-16 | P3 | Entrada 6 · Android e iPhone | Tras importar un PDF vectorial, se abre encima del plano el panel para calcar una imagen («Añade la imagen · Marca dos puntos · Calibrar»), que no aplica |
 | H-17 | P3 | Entradas 4, 5, 7 y 9 · ordenador | Al importar un archivo que no trae estancias (DXF externo, RoomPlan, PDF), el porche y el patio no salen y la terraza sobre el salón computa como superficie útil (planta alta 119,47 m² en lugar de 84,64) |
 | H-18 | P2 | Entradas de imagen (10–18) · ordenador | No hay forma en la interfaz de dejar una estancia fuera de la superficie útil: la planta baja calcada a mano da 148,04 m² en lugar de 120,51, porque el porche y el patio cuentan |
+| H-19 | P2 (provisional) | Cualquier imagen · iPhone (WebKit emulado) | No entra ninguna imagen: IndexedDB rechaza guardar el archivo como `Blob` y el aviso dice «revisa el espacio disponible», que no es la causa. Sin confirmar en un iPhone real |
+| H-20 | P3 | Entradas de imagen · ordenador y, más, Android | Con «Ajuste» activado, el muro curvo calcado por tramos se deforma: cada tramo se redondea a 45° y, en el teléfono, el ajuste a 10 px de pantalla salta a puntos a unos 0,4 m |
 
 No hay P0 ni P1 confirmados.
 
 **Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
-**Arreglos propuestos (rama aparte, sin fusionar):** H-02, H-03, H-04, H-05, H-09 y H-11 están corregidos en `claude/examen-arreglos`, último commit `59f1444e51d9b3423fbd7eb60faa1e67a7cd1507` (H-02 a H-05 en `d4d1f378a95ca707d9ce77eb72de5aa717387dd8`) (base 0e99b7ef). Lleva una prueba por hallazgo, que falla con el código anterior, y una regresión de 12 archivos (85 pruebas, 0 fallos, solo Chromium). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama. El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
+**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, último commit `6b8474e07f068d641dde816351a5711739c14d94`, base 0e99b7ef.
+
+| Hallazgo | Commit | Alcance |
+|---|---|---|
+| H-02, H-03, H-04, H-05 | `d4d1f378` (código en `912c6eb0`) | completos |
+| H-09 | `b59f8301` | completo |
+| H-11 | `59f1444e` | completo |
+| H-13 | `2dd628b0` | completo |
+| H-14 | `4b445353` y `123d26d0` | solo el aviso: abrir en modo consulta toca OP-07 y lo decide la ventana 1 |
+| H-15 | `123d26d0` | parcial: muros, ventanas y casi todas las puertas; las estancias siguen sin salir bien |
+| H-18 | `6b8474e0` | completo |
+
+- Cada arreglo lleva una prueba en `tests/examen-almendro-arreglos.browser.test.cjs` que falla con el código anterior.
+- Regresión tras H-15: 19 archivos, 163 pruebas, 0 fallos. Tras H-18: 8 archivos, 74 pruebas, 0 fallos. Solo Chromium.
+- Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama.
+- El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
+- Sin arreglo, para decidir: H-01 (necesita un equipo con GPU), H-06, H-07, H-08, H-10, H-12, H-16, H-17, H-19 (formato del almacén de imágenes) y H-20 (ajuste del trazado).
 
 ---
 
@@ -229,6 +247,22 @@ No hay P0 ni P1 confirmados.
 - **Por qué P2:** la superficie útil va al dossier, al informe y al presupuesto, y la persona no puede corregirla.
 - **Causa:** el dato existe (`countsTowardArea`, «false para miradores, huecos técnicos, etc.» en el esquema) y la superficie útil, el IFC y las reglas de estancias lo respetan, pero ningún control de la interfaz lo cambia. Solo llega con los datos (JSON, ZIP, IFC y DXF de RUBIK).
 - **Arreglo (rama `claude/examen-arreglos`, 6b8474e0):** casilla «Cuenta en la superficie útil» en «Datos de la estancia», con la ayuda «Desmárcala en porches, patios, terrazas y miradores.» Pasa por el deshacer y el guardado de siempre. Prueba nueva que falla sin el arreglo; regresión: 8 archivos, 74 pruebas, 0 fallos.
+
+## H-19 · En el iPhone emulado no entra ninguna imagen, y el aviso culpa al espacio (P2 provisional)
+
+- **Dónde:** subir cualquier imagen de plano (PNG, JPG, .jpeg, .jfif, .tiff, .heif) en el WebKit de Playwright emulando el iPhone 15. Formatos 9/13 (`datos/formatos-iphone/`, captura `capturas/formatos-iphone/03-jpeg.jpg`).
+- **Qué se ve:** «No se pudo guardar o leer la imagen: revisa el espacio disponible.» El proyecto no cambia.
+- **Causa comprobada aquí (sonda aparte):** en este WebKit, `IndexedDB.put(new Blob(…))` falla, y la transacción no da ningún error (`tx.error` vacío). `put(ArrayBuffer)` funciona. `js/local-images.js` guarda los bytes como `Blob` (`api.put`), y en `transact()` cualquier fallo de la transacción se presenta como falta de espacio.
+- **Alcance sin confirmar:** el contexto de Playwright es efímero, como la navegación privada de Safari. Un iPhone real en navegación normal probablemente no se ve afectado. Hay que probarlo en un iPhone real, en Safari normal y en privado.
+- **Por qué no se arregla en la rama aparte:** guardar `ArrayBuffer` + tipo en lugar de `Blob` cambia el formato del almacén `rubik-sota-images-v1`. Ese almacén también lo leen la migración a v2 (`js/store-v2-migrate.js`, que distingue `Blob` en su huella), el expediente y el empaquetado ZIP: es una decisión de persistencia para la ventana 1. Mientras tanto, el aviso podría dejar de culpar al espacio cuando la causa no es la cuota.
+- **Repetición:** se repitió a solas con la máquina libre (sonda con PNG, JPG y .jpeg): el mismo aviso las tres veces.
+
+## H-20 · Con «Ajuste», el muro curvo calcado por tramos se deforma (P3)
+
+- **Dónde:** entradas de imagen, al trazar el muro curvo del patio tramo a tramo con «Ajuste» activado. En ordenador, la longitud total de muros sale un +0,3 % (dentro del margen). En Android sale un +0,8 % (fuera del ±0,5 %), y en la captura (`capturas/imagenes/e10-android/03-muros.jpg`) se ve el muro en zigzag.
+- **Causa (código):** `js/tracing-ui.js:259`, la tolerancia del ajuste es `10/view.s`: 10 px de pantalla, que en el teléfono con el plano entero son unos 0,4 m. Además, `js/tracing-core.js:90` (`snap`) redondea la dirección de cada tramo nuevo a múltiplos de 45°.
+- **Comprobación:** la misma vuelta en Android sin «Ajuste» da 88 323 mm, exacto (`datos/imagenes/e10-android-sin-ajuste/`).
+- **Para decidir (ventana 1):** el ajuste a 45° es una ayuda deliberada. Las opciones son avisar de que hay que quitarlo para curvas, no redondear el ángulo cuando el tramo es corto, o dar una tolerancia en mm. No se arregla en la rama aparte: no hay una única corrección evidente.
 
 ## Observaciones (no son fallos)
 

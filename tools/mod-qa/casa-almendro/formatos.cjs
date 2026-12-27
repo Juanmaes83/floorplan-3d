@@ -1,10 +1,10 @@
 // Examen Casa Almendro · formatos (EXAMEN.md, tras la tabla de entradas): rechazos (DWG y PDF dañado), extensiones iguales
 // con otro nombre (.jpeg, .jfif, .tiff, .heif: solo que entren) y USDZ (qué hace con un archivo cualquiera y si lo dice claro).
 // Cada archivo se sube con la casa abierta (casa-almendro.json) y se apunta el aviso, si el proyecto cambió y si sale el diálogo.
-// Uso: URL_=http://127.0.0.1:8123/ OUT=<carpeta> [ETIQUETA=…] node tools/mod-qa/casa-almendro/formatos.cjs
+// Uso: URL_=http://127.0.0.1:8123/ OUT=<carpeta> [ETIQUETA=…] [DISPOSITIVO=ordenador|android|iphone WK=<WebKit>] node tools/mod-qa/casa-almendro/formatos.cjs
 const pw=require('playwright'),fs=require('fs'),path=require('path'),os=require('os');
-const U=process.env.URL_||'http://127.0.0.1:8123/',DIR=__dirname,PL=path.join(DIR,'planos');
-const OUT=path.join(process.env.OUT,'formatos'+(process.env.ETIQUETA?'-'+process.env.ETIQUETA:''));fs.mkdirSync(OUT,{recursive:true});
+const U=process.env.URL_||'http://127.0.0.1:8123/',DIR=__dirname,PL=path.join(DIR,'planos'),DEV=process.env.DISPOSITIVO||'ordenador',mobile=DEV!=='ordenador',ios=DEV==='iphone';
+const OUT=path.join(process.env.OUT,'formatos'+(mobile?'-'+DEV:'')+(process.env.ETIQUETA?'-'+process.env.ETIQUETA:''));fs.mkdirSync(OUT,{recursive:true});
 const CJK=/[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
 // Copias renombradas y un USDZ cualquiera (un ZIP sin modelo dentro), en una carpeta temporal propia.
 const TMP=fs.mkdtempSync(path.join(os.tmpdir(),'formatos-'));
@@ -20,8 +20,8 @@ const CASOS=[
  {que:'USDZ cualquiera',archivo:usdz,espera:'aviso'}];
 const rows=[],E=[];const ok=(que,cond,detalle)=>{rows.push({que,estado:cond?'pasa':'falla',...(detalle===undefined?{}:{detalle})});console.log(cond?'PASA ':'FALLA',que,detalle===undefined?'':JSON.stringify(detalle));};
 (async()=>{
- const b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
- const c=await b.newContext({viewport:{width:1440,height:900},locale:'es-ES'});const p=await c.newPage();p.on('pageerror',e=>E.push(e.message.slice(0,200)));
+ const b=await (ios?pw.webkit.launch({executablePath:process.env.WK}):pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}));
+ const c=await b.newContext({...(mobile?pw.devices[ios?'iPhone 15':'Pixel 7']:{viewport:{width:1440,height:900}}),locale:'es-ES'});const p=await c.newPage();p.on('pageerror',e=>E.push(e.message.slice(0,200)));
  const estado=()=>p.evaluate(()=>{const q=FloorPlanApp.project;return JSON.stringify({id:q.id,w:q.walls.length,o:q.objects.length,img:(q.sourceImages||[]).length});});
  try{
   await p.goto(U,{waitUntil:'domcontentloaded'});await p.waitForSelector('html[data-editor-ready=true]',{timeout:90000});await p.waitForTimeout(1500);
@@ -42,7 +42,7 @@ const rows=[],E=[];const ok=(que,cond,detalle)=>{rows.push({que,estado:cond?'pas
   ok('Sin chino visible',!CJK.test(await p.evaluate(()=>document.body.innerText)));
  }catch(e){rows.push({que:'el recorrido se interrumpió',estado:'falla',error:e.message.split('\n')[0].slice(0,300)});console.log('ERROR',e.message.split('\n')[0]);}
  ok('Sin errores de página',!E.length,E.slice(0,3));
- const json=JSON.stringify({url:/127\.0\.0\.1|localhost/.test(U)?'local':'Preview',filas:rows},null,1);
+ const json=JSON.stringify({dispositivo:DEV,url:/127\.0\.0\.1|localhost/.test(U)?'local':'Preview',filas:rows},null,1);
  if(CJK.test(json))throw Error('el resultado lleva caracteres chinos: no se escribe');
  fs.writeFileSync(path.join(OUT,'resultado.json'),json);await b.close();fs.rmSync(TMP,{recursive:true,force:true});
  console.log(rows.filter(r=>r.estado==='pasa').length+'/'+rows.length);
