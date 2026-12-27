@@ -1,6 +1,6 @@
 # Examen Casa Almendro · Resultado (ventana 2)
 
-**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15). Entradas 3 (IFC): pasa; 4, 5, 7 y 9: fallan. Imágenes 8 y 10–18: fallan solo por H-18.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
+**Estado: entrada 1 (JSON) terminada en ordenador, Android e iPhone, y su vuelta en la Preview (ordenador y Android). Entrada 6 (PDF vectorial): falla (H-15). Entradas 3 (IFC): pasa; 4, 5, 7 y 9: fallan. Imágenes 8 y 10–18: fallan solo por H-18 en ordenador; en Android además por H-20, y en iPhone no entra ninguna imagen (H-19). Entrada 2 (ZIP): igual que la 1 en los tres dispositivos. Las entradas 3 a 9 dan en el teléfono lo mismo que en ordenador.** Este documento se amplía al terminar cada entrada; no se borra lo anterior.
 
 ## Qué se probó y con qué
 
@@ -14,7 +14,7 @@
 | Android | El mismo Chromium emulando un Pixel 7 (412×915, táctil). Capturas reducidas a 540 px de ancho; vídeos de 354×720 |
 | iPhone | WebKit 26.6 de Playwright (motor de Safari) emulando un iPhone 15 (393×659, táctil), con WebGL2. No es Safari en un iPhone real. Capturas a 540 px de ancho; vídeos de 428×720 |
 | Guion | `tools/mod-qa/casa-almendro/examen.cjs`, que crea un contexto y un vídeo por paso |
-| Fecha | 23/12/2026 |
+| Fecha | 23/12/2026 a 27/12/2026 |
 
 Estados posibles: **pasa · falla · no ejecutado (motivo) · pendiente de permiso**.
 
@@ -216,7 +216,9 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
 - Las correderas se trazan con «Puerta»: la herramienta de calcar no tiene corredera ni hueco de paso. Los 3 pasos sin puerta no se trazan.
 - Las estancias se llaman «Estancia»: no se han renombrado.
 - **No ejecutado:** «al menos un mueble por estancia» (el guion no amuebla) y la entrada 19 (`foto-movil-girada.jpg`): en la foto girada y torcida los extremos de las cotas no se pueden sacar de las medidas del original. Hay que hacerla a mano.
-- Solo en ordenador y en local; Android, iPhone y la Preview no se han hecho con estas entradas.
+- **Android** (`DISPOSITIVO=android`, toques de pantalla táctil, el cajón se abre para elegir la herramienta y se cierra para tocar el plano). Las diez entradas dan **14/16**. Calibración exacta; muros, puertas, ventanas, estancias y superficie de cada estancia como en ordenador; útil sin porche ni patio 120,51 m² (8 y 13: 120,40 y 120,44). Fallan H-18 y, solo en el teléfono, la longitud total de muros: +0,8 % (89 043 mm frente a 88 323), por el muro curvo del patio deformado por el ajuste (H-20). Sin ajuste, la longitud es exacta (`datos/imagenes/e10-android-sin-ajuste/`, 15/16).
+- **iPhone:** **falla** en las diez entradas: la imagen no llega a entrar («No se pudo guardar o leer la imagen: revisa el espacio disponible»). Es H-19, y no se puede calibrar ni calcar (`datos/imagenes/e<N>-iphone/`, captura `capturas/imagenes/e10-iphone/99-interrumpido.jpg`).
+- La Preview no se ha hecho con estas entradas.
 
 ## Montajes de 3 a 5 minutos
 
@@ -324,7 +326,8 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
   - De §6, el tramo del edificio público con Catastro (no responde desde aquí).
-  - Entradas 3 a 19 en Android e iPhone (salvo la 6, hecha en los tres) y en la Preview (hechas en ella: 3, 4, 5, 6, 7 y 9).
-  - Los pasos 2 a 11 con las entradas 3 a 19 (véanse los motivos en cada sección); la entrada 2 sí los tiene, en ordenador.
+  - Las entradas 2, 8, 10–18 y los formatos en la Preview (hechas en ella: 1, 3, 4, 5, 6, 7 y 9).
+  - Los pasos 2 a 11 con las entradas 3 a 19: no ejecutado, porque el guion de los 11 pasos parte de un proyecto completo (JSON o ZIP), y lo importado de las demás entradas no lo es (le faltan muebles, materiales y la escalera). La entrada 2 sí los tiene, en los tres dispositivos.
+  - Las imágenes en el iPhone, después de decidir H-19 o en un iPhone real.
   - Entrada 19 (foto girada y torcida), a mano, y amueblar lo calcado.
   - Formatos en la Preview: la página no terminó de cargar en tres intentos (los scripts llegan incompletos: «FloorPlanVariantsCompare requiere FloorPlanRevisionCompare», «Cannot read properties of undefined (reading 'CATALOG')»), aunque el servidor responde. Es la red de este contenedor o la Preview; queda **no ejecutado**.

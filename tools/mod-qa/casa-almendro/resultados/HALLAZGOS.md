@@ -30,7 +30,7 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-13 | P3 | JSON · ordenador (§6, dos pestañas) | La pestaña que se queda atrás sigue diciendo «✓ Guardado» cuando otra ya ha guardado un cambio del mismo proyecto |
 | H-14 | P2 | Muros curvos · Preview y local sin activar (§6) | Un proyecto con muros curvos o inclinados no se puede abrir; el aviso dice «Importación rechazada» y a la vez «puedes abrir y consultar un proyecto que los tenga» |
 | H-15 | P2 | Entrada 6 · PDF vectorial · todos los dispositivos, local y Preview | La casa que sale del PDF no es la casa: en la planta baja 51 muros (29), ninguna puerta ni ventana y 3 de 8 estancias |
-| H-16 | P3 | Entrada 6 · Android e iPhone | Tras importar un PDF vectorial, se abre encima del plano el panel para calcar una imagen («Añade la imagen · Marca dos puntos · Calibrar»), que no aplica |
+| H-16 | P3 | Entradas 4, 5, 6, 7 y 9 · Android e iPhone | Tras importar un plano (PDF vectorial, DXF o RoomPlan), se abre encima del plano el panel para calcar una imagen («Añade la imagen · Marca dos puntos · Calibrar»), que no aplica; «Cerrar herramientas» cierra el cajón entero |
 | H-17 | P3 | Entradas 4, 5, 7 y 9 · ordenador | Al importar un archivo que no trae estancias (DXF externo, RoomPlan, PDF), el porche y el patio no salen y la terraza sobre el salón computa como superficie útil (planta alta 119,47 m² en lugar de 84,64) |
 | H-18 | P2 | Entradas de imagen (10–18) · ordenador | No hay forma en la interfaz de dejar una estancia fuera de la superficie útil: la planta baja calcada a mano da 148,04 m² en lugar de 120,51, porque el porche y el patio cuentan |
 | H-19 | P2 (provisional) | Cualquier imagen · iPhone (WebKit emulado) | No entra ninguna imagen: IndexedDB rechaza guardar el archivo como `Blob` y el aviso dice «revisa el espacio disponible», que no es la causa. Sin confirmar en un iPhone real |
@@ -40,7 +40,7 @@ No hay P0 ni P1 confirmados.
 
 **Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
-**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, último commit `6b8474e07f068d641dde816351a5711739c14d94`, base 0e99b7ef.
+**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, base 0e99b7ef. Último commit de código `6b8474e07f068d641dde816351a5711739c14d94`; después, solo documentación (`daad3aa9ec7e0048ce69853ddb6ce71ef2ba7462`: el motivo de cada hallazgo que no se arregla).
 
 | Hallazgo | Commit | Alcance |
 |---|---|---|
@@ -225,7 +225,9 @@ No hay P0 ni P1 confirmados.
   - Una puerta por planta (junto a un tramo de muro muy corto que el lector descarta). Probé a bajar ese límite y colocaba una puerta de 1000 mm donde no era: no se ha tocado.
   - Las correderas entran como ventanas, porque el dibujo las pinta igual.
 
-## H-16 · En el móvil, tras importar un PDF vectorial se abre encima el panel de calcar (P3)
+## H-16 · En el móvil, tras importar un plano sin imagen se abre encima el panel de calcar (P3)
+
+- **Ampliado (27/12):** también sale tras importar los DXF (entradas 4 y 5), el PDF de dos páginas (7) y RoomPlan (9), en Android e iPhone. Además, «Cerrar herramientas» cierra el cajón entero: para ver la superficie útil hay que volver a tocar «Inspector».
 
 - **Qué pasa:** en Android y en iPhone, al terminar «Importar muros con medidas» se abre el cajón «Plano propio · trazado manual» sobre el plano recién importado, con «1. Añade la imagen · 2. Marca dos puntos · 3. Indica la distancia…». El PDF vectorial ya trae la escala y no hay imagen que calibrar. En el ordenador sale el mismo panel a la derecha, sin tapar el plano.
 - **Causa:** `adoptProject` (`js/tracing-ui.js`) muestra el panel de calcar en toda importación que no sea un proyecto RUBIK («para poder seguir calcando escaneos») y, en el móvil, abre el cajón (`drawer('panel',true)`).

@@ -1,0 +1,18 @@
+{
+ "entrada": "18",
+ "nombre": "HEIC",
+ "dispositivo": "iphone",
+ "url": "local",
+ "filas": [
+  {
+   "que": "el recorrido se interrumpió",
+   "estado": "falla",
+   "error": "page.waitForFunction: Timeout 60000ms exceeded."
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}
