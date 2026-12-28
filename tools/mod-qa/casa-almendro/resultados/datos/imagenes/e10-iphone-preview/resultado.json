@@ -1,0 +1,18 @@
+{
+ "entrada": "10",
+ "nombre": "PNG",
+ "dispositivo": "iphone",
+ "url": "Preview",
+ "filas": [
+  {
+   "que": "el recorrido se interrumpió",
+   "estado": "falla",
+   "error": "page.waitForFunction: Timeout 60000ms exceeded."
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

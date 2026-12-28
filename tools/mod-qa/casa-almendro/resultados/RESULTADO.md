@@ -149,6 +149,10 @@ La dirección no se publica. La Preview sigue sirviendo el mismo código que en 
   - Al volver a cargar contesta todo y la página queda lista en unos 4 s.
   - No es la app: es el servidor o la protección de la Preview ante cargas seguidas desde este contenedor.
   - Lo que falló por esto se repitió después de una carga de calentamiento: imágenes 11 y 14 (ordenador) y 17 (Android), y pasos 4, 5 y 8 de la entrada 2.
+- **iPhone (WebKit emulado) contra la Preview, 28/12:** cada prueba dos veces, con el mismo resultado.
+  - Imagen 10: 1/2. La app carga entera (sin errores de página), pero la imagen no entra y se queda el proyecto de ejemplo (`datos/imagenes/e10-iphone-preview/`).
+  - Formatos: 9/13. Los mismos cuatro que en local (.jpeg, .jfif, .tiff, .heif) dicen «No se pudo guardar o leer la imagen: revisa el espacio disponible.» (`datos/formatos-iphone-preview/`).
+  - Es H-19, igual que en local; el arreglo de H-19 no está en la Preview.
 - La Preview intenta además cargar la barra de Vercel (`vercel.live`), que la red de esta sesión no permite. No es parte de la app.
 
 ## Entrada 6 · PDF vectorial con escala (ordenador, Android e iPhone; local y Preview)
@@ -395,9 +399,9 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **iPhone:** es WebKit en Linux emulando el iPhone, no Safari en un iPhone real; lo que dependa del propio sistema (teclado, gestos del sistema, cámara o micrófono) no queda probado.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
-  - De §6, el tramo del edificio público con Catastro (no responde desde aquí).
-  - En la Preview: hechas todas las entradas de la 1 a la 18 en ordenador y en Android. iPhone no se ha probado contra la Preview.
+  - De §6, el tramo del edificio público con Catastro (no responde desde aquí; cuatro intentos, el último el 28/12).
+  - En la Preview: hechas todas las entradas de la 1 a la 18 en ordenador y en Android. En el iPhone (emulado), solo la imagen 10 y los formatos: los dos fallan por H-19, como en local.
   - Los pasos 2 a 11 con las entradas 3 a 19: no ejecutado, porque el guion de los 11 pasos parte de un proyecto completo (JSON o ZIP), y lo importado de las demás entradas no lo es (le faltan muebles, materiales y la escalera). La entrada 2 sí los tiene, en los tres dispositivos.
   - Las imágenes en el iPhone, después de decidir H-19 o en un iPhone real.
-  - Entrada 19 (foto girada y torcida), a mano, y amueblar lo calcado.
+  - Amueblar lo calcado. La entrada 19 está hecha con el guion; en el iPhone, la superficie depende del toque emulado.
   - Formatos en la Preview: hechos el 27/12 (13/13). La carga fallaba porque la Preview contesta 403 a parte de los archivos en la primera carga; véase la sección de la Preview.
