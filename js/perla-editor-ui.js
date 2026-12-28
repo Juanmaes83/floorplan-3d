@@ -300,9 +300,13 @@
  // H-23 · Un toque en el plano cerca de un control (en el iPhone, la cota inferior queda justo encima de «1:60 · 1:100») dibuja
  // el punto y, además, WebKit lleva su clic al control cercano: se abría el menú de escalas y tapaba el plano. Un clic cuyo
  // toque empezó en el plano no se entrega fuera de él. El ratón no cambia: un clic de ratón cae donde está el puntero.
- let planTouch=-1;
+ // Revisión del PR 385: solo se retiene un clic de puntero (detail > 0). Un clic de teclado (Enter, Espacio) o de una ayuda
+ // técnica llega con detail 0 y pasa siempre, aunque un arrastre en el plano no haya dejado clic que borre la marca. Un toque
+ // cancelado (pointercancel) no produce clic y borra la marca, igual que cualquier tecla.
+ let planTouch=-1;const forget=()=>{planTouch=-1;};
  document.addEventListener('pointerdown',e=>{planTouch=e.pointerType!=='mouse'&&e.target.closest?.('#plan')?e.timeStamp:-1;},true);
- document.addEventListener('click',e=>{const t=planTouch;planTouch=-1;if(t>=0&&e.timeStamp-t<1000&&!e.target.closest?.('#plan')){e.preventDefault();e.stopImmediatePropagation();}},true);
+ document.addEventListener('pointercancel',forget,true);document.addEventListener('keydown',forget,true);
+ document.addEventListener('click',e=>{const t=planTouch;if(!(e.detail>0))return;planTouch=-1;if(t>=0&&e.timeStamp-t<1000&&!e.target.closest?.('#plan')){e.preventDefault();e.stopImmediatePropagation();}},true);
  addEventListener('resize',paneIcons);
  // «Mostrar ▾» en teléfono: sus opciones se abren bajo el botón, dentro de la pantalla y por encima del lienzo.
  const layersMenu=$('#layersMenu'),layersPop=$('#layers');

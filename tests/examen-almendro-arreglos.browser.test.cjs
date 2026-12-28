@@ -11,13 +11,17 @@
 // H-16 En el móvil, tras importar un plano sin imagen, el panel de calcar no tapa el plano.
 // H-17 Una terraza importada se puede excluir de la superficie útil desde su panel; la app lo sugiere y no lo decide.
 // H-18 Una estancia trazada a mano (porche, patio) se puede dejar fuera de la superficie útil desde su ficha.
-// H-19 Si el navegador no guarda un Blob en IndexedDB, la imagen entra igual (se guardan sus bytes) y el aviso no culpa al espacio.
+// H-19 Si el navegador no guarda un Blob en IndexedDB, la imagen entra igual (se guardan sus bytes) y el aviso no culpa al espacio;
+//      sin espacio, una sola escritura y el aviso de espacio.
 // H-20 Al calcar, el ángulo se endereza a 45°/90° solo cerca (imán de 5°) y el punto se engancha al vértice más cercano.
 // H-22 Con una foto girada, tras calibrar se propone enderezar la imagen; la calibración sigue valiendo.
-// H-23 Un toque que empieza en el plano no abre el control de al lado (en el iPhone, el menú de escalas).
+// H-23 Un toque que empieza en el plano no abre el control de al lado (en el iPhone, el menú de escalas); el teclado, las ayudas
+//      técnicas y un toque cancelado no se retienen.
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
-const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
+const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium,webkit}=require('playwright');
+// QA_WEBKIT=<ejecutable de WebKit> pasa el archivo en WebKit; las pruebas que necesitan CDP (solo Chromium) se saltan allí.
+const WEBKIT=process.env.QA_WEBKIT||'',SOLO_CHROMIUM=WEBKIT?'necesita CDP (solo Chromium)':false;
 const B=require('../js/budget-core.js'),P=require('../js/budget-presentation.js');
 const root=process.env.QA_ROOT||path.resolve(__dirname,'..'),CASA=path.join(root,'tools/mod-qa/casa-almendro/casa-almendro.json');let server,browser,url;
 const TYPES={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm'};
@@ -25,7 +29,7 @@ before(async()=>{server=createServer((req,res)=>{try{const u=decodeURIComponent(
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||fs.statSync(file).isDirectory()){res.writeHead(404);return res.end();}
   res.writeHead(200,{'content-type':TYPES[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);}catch{res.writeHead(400);res.end();}});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));url=`http://127.0.0.1:${server.address().port}/`;
- browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});});
+ browser=WEBKIT?await webkit.launch({executablePath:WEBKIT}):await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});});
 after(async()=>{await browser?.close();await new Promise(r=>server?.close(r));});
 const CJK=/[\u3400-\u9fff\uf900-\ufaff]/;
 
@@ -279,6 +283,30 @@ test('H-19 · si no se puede guardar la imagen y no es por espacio, el aviso no 
  assert.match(aviso,/No se pudo guardar o leer la imagen en este navegador/);assert.doesNotMatch(aviso,/espacio/);
 });
 
+// H-19 (revisión del PR 385): con la cuota agotada, Chromium aborta la transacción al confirmar el Blob (sin error de petición).
+// Antes se tomaba por un fallo del navegador: se reintentaba con los bytes (segunda escritura, abortada igual) y el aviso no
+// hablaba del espacio. Ahora: una sola escritura, `quota` y el aviso de espacio, por la API y al subir un plano.
+test('H-19 · sin espacio (cuota de 64 KB): una sola escritura y el aviso habla del espacio',{timeout:240000,skip:SOLO_CHROMIUM},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());
+ await context.addInitScript(()=>{const put=IDBObjectStore.prototype.put;window.__puts=[];
+  IDBObjectStore.prototype.put=function(value,key){if(this.name==='images')window.__puts.push(value instanceof Blob?'blob':'bytes');return put.call(this,value,key);};});
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ const cdp=await context.newCDPSession(page);await cdp.send('Storage.overrideQuotaForOrigin',{origin:new URL(url).origin,quotaSize:65536});
+ const api=await page.evaluate(async()=>{window.__puts.length=0;
+  try{await FloorPlanImages.put([['h19-cuota',new Blob([new Uint8Array(4*1024*1024)],{type:'image/png'})]]);return {ok:true};}
+  catch(e){return {ok:false,message:e.message,quota:e.quota,puts:[...window.__puts]};}});
+ assert.deepEqual(api,{ok:false,message:'No se pudo guardar o leer la imagen: revisa el espacio disponible.',quota:true,puts:['blob']});
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toast').textContent='';window.__puts.length=0;});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-baja.png'));
+ await page.waitForFunction(()=>{const t=document.getElementById('toast')?.textContent||'';return t&&!/^Procesando/.test(t.trim());},null,{timeout:30000});
+ const aviso=(await page.evaluate(()=>document.getElementById('toast').textContent)).trim();
+ assert.match(aviso,/revisa el espacio disponible/,'el aviso al subir el plano: '+aviso);
+ assert.deepEqual(await page.evaluate(()=>window.__puts),['blob'],'una sola escritura de la imagen');
+ assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages?.length||0),0,'el plano no queda a medias');
+ await cdp.send('Storage.overrideQuotaForOrigin',{origin:new URL(url).origin});
+});
+
 test('H-15 · PDF vectorial: estancias con su nombre completo y superficie útil de las dos plantas',{timeout:300000},async t=>{
  const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
@@ -356,19 +384,83 @@ test('H-22 · foto girada: tras calibrar se propone enderezar la imagen; la cota
  assert.deepEqual(errors,[]);
 });
 
-test('H-23 · un toque que empieza en el plano no abre el control de al lado (iPhone: menú de escalas sobre la cota inferior)',{timeout:180000},async t=>{
- const context=await browser.newContext({viewport:{width:393,height:659},isMobile:true,hasTouch:true,locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+// H-23. WebKit, al ajustar un toque, entrega el clic al control cercano aunque el toque haya empezado en el plano. Aquí el toque
+// es real (touchscreen.tap) y su propio clic, un clic de puntero (detail 1), se lleva al resumen del menú de escalas, como hace
+// WebKit. Antes se simulaba con summary.click(), que es un clic de teclado o programático (detail 0) y no un toque.
+async function movil(t){
+ const context=await browser.newContext({viewport:{width:393,height:659},isMobile:!WEBKIT||undefined,hasTouch:true,locale:'es-ES'});t.after(()=>context.close());
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
  await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
- await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
- // WebKit, al ajustar el toque, entrega el clic al control cercano aunque el pointerdown haya caído en el plano: se reproduce así.
- const probar=tipo=>page.evaluate(tipo=>{const dd=document.querySelector('details.perla-scales');dd.open=false;
-  // El pointerdown sale de un elemento provisional dentro del plano y no sigue subiendo: la guarda (en captura, en document) lo
-  // ve, y el trazado de la app no recibe un puntero que no existe.
-  if(tipo){const g=document.createElementNS('http://www.w3.org/2000/svg','g');document.getElementById('plan').append(g);g.addEventListener('pointerdown',e=>e.stopPropagation());
-   g.dispatchEvent(new PointerEvent('pointerdown',{pointerType:tipo,bubbles:true,isPrimary:true}));g.remove();}
-  dd.querySelector('summary').click();const abierto=dd.open;dd.open=false;return abierto;},tipo);
- assert.equal(await probar('touch'),false,'el toque empezó en el plano: el menú de escalas no se abre');
- assert.equal(await probar(null),true,'un toque en el propio control lo sigue abriendo');
- assert.equal(await probar('mouse'),true,'con ratón no cambia nada');
- assert.deepEqual(errors,[]);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('details.perla-scales').open=false;});
+ // Un punto del fondo del plano (sin muro, abertura ni estancia que seleccionar, que abriría su panel encima), el más cercano
+ // al centro y con 140 px de fondo a su derecha para el arrastre. Se busca con elementFromPoint.
+ const punto=await page.evaluate(()=>{const plan=document.getElementById('plan'),r=plan.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const fondo=(x,y)=>{const e=document.elementFromPoint(x,y);return !!e&&e.closest('#plan')===plan&&e.tagName.toLowerCase()==='rect'&&!String(e.className?.baseVal??'').trim();};
+  let best=null;for(let y=r.top+12;y<r.bottom-12;y+=8)for(let x=r.left+12;x<r.right-152;x+=8){if(!fondo(x,y)||!fondo(x+70,y)||!fondo(x+140,y))continue;const d=Math.hypot(x-cx,y-cy);if(!best||d<best.d)best={x:Math.round(x),y:Math.round(y),d};}
+  return best;});
+ assert.ok(punto,'hay un punto de fondo en el plano para tocar y arrastrar');
+ const abierto=()=>page.evaluate(()=>document.querySelector('details.perla-scales').open);
+ const cerrar=()=>page.evaluate(()=>{document.querySelector('details.perla-scales').open=false;});
+ // El siguiente clic de verdad (el del toque) no llega a su sitio: se entrega al resumen del menú de escalas con su detail.
+ // Cuenta los pointerdown de toque reales que caen en el plano: sin ellos la prueba no probaría nada.
+ await page.evaluate(()=>{window.__toques=0;document.addEventListener('pointerdown',e=>{if(e.isTrusted&&e.pointerType==='touch'&&e.target.closest?.('#plan'))window.__toques++;},true);});
+ const toques=()=>page.evaluate(()=>window.__toques);
+ const desviar=()=>page.evaluate(()=>{const s=document.querySelector('details.perla-scales summary');window.__desviado=false;
+  addEventListener('click',function mover(e){if(!e.isTrusted)return;removeEventListener('click',mover,true);e.stopImmediatePropagation();e.preventDefault();window.__desviado=true;
+   s.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:e.detail||1,view:window}));},true);});
+ const clicPuntero=()=>page.evaluate(()=>{document.querySelector('details.perla-scales summary').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,view:window}));});
+ const enter=async()=>{await page.focus('details.perla-scales summary');await page.keyboard.press('Enter');};
+ return {page,errors,punto,abierto,cerrar,desviar,clicPuntero,enter,toques};
+}
+test('H-23 · un toque que empieza en el plano no abre el control de al lado (clic desviado como en WebKit)',{timeout:180000},async t=>{
+ const m=await movil(t);
+ if(!WEBKIT){
+  // Chromium: el toque genera su clic sobre el plano; se desvía al resumen del menú, como hace WebKit al ajustar el toque.
+  await m.desviar();await m.page.touchscreen.tap(m.punto.x,m.punto.y);await m.page.waitForTimeout(150);
+  assert.equal(await m.page.evaluate(()=>window.__desviado),true,'el clic del toque se ha desviado al control');
+ }else{
+  // WebKit de Playwright: el toque da pointerdown y pointerup en el plano pero no genera clic; el clic de puntero desviado llega
+  // después, al control (es lo que hace Safari en el iPhone).
+  await m.page.touchscreen.tap(m.punto.x,m.punto.y);await m.page.waitForTimeout(150);await m.clicPuntero();
+ }
+ assert.equal(await m.toques(),1,'el toque real ha caído en el plano');
+ assert.equal(await m.abierto(),false,'el toque empezó en el plano: el menú de escalas no se abre');
+ await m.cerrar();await m.page.waitForTimeout(1100);await m.clicPuntero();
+ assert.equal(await m.abierto(),true,'un clic de puntero en el propio control lo sigue abriendo');
+ // El pointerdown del toque cierra los menús abiertos (la app los cierra al tocar fuera): se espera a que llegue antes del clic.
+ await m.cerrar();await m.page.touchscreen.tap(m.punto.x,m.punto.y);await m.page.waitForTimeout(150);
+ assert.equal(await m.toques(),2,'el segundo toque también ha caído en el plano');
+ await m.page.evaluate(()=>document.querySelector('details.perla-scales summary').click());
+ assert.equal(await m.abierto(),true,'una activación programática o de una ayuda técnica (detail 0) pasa aunque acabe de tocarse el plano');
+ assert.deepEqual(m.errors,[]);
+});
+test('H-23 · tras arrastrar en el plano, Enter en un botón de fuera funciona a la primera (y tras un toque cancelado)',{timeout:180000},async t=>{
+ const m=await movil(t);
+ if(!WEBKIT){
+  // Toque real con arrastre (CDP): touchStart, touchMove y touchEnd sobre el plano; el arrastre no deja clic que borre la marca.
+  const cdp=await m.page.context().newCDPSession(m.page),y=m.punto.y,x0=m.punto.x,x1=x0+130;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x1,y}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await m.enter();
+  assert.equal(await m.abierto(),true,'el primer Enter abre el menú de escalas');
+  // Toque cancelado (pointercancel): no habrá clic de ese toque; el siguiente clic de puntero en el control no se retiene.
+  await m.cerrar();
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+  await m.clicPuntero();
+  assert.equal(await m.abierto(),true,'tras un toque cancelado, el clic de puntero en el control pasa');
+ }else{
+  // WebKit (sin CDP): la marca la deja un pointerdown de toque dentro del plano, como el de un arrastre; luego Enter.
+  await m.page.evaluate(()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');document.getElementById('plan').append(g);g.addEventListener('pointerdown',e=>e.stopPropagation());
+   g.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,isPrimary:true}));g.remove();});
+  await m.enter();
+  assert.equal(await m.abierto(),true,'el primer Enter abre el menú de escalas');
+  await m.cerrar();
+  await m.page.evaluate(()=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');document.getElementById('plan').append(g);g.addEventListener('pointerdown',e=>e.stopPropagation());
+   g.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,isPrimary:true}));g.dispatchEvent(new PointerEvent('pointercancel',{pointerType:'touch',bubbles:true,isPrimary:true}));g.remove();});
+  await m.clicPuntero();
+  assert.equal(await m.abierto(),true,'tras un toque cancelado, el clic de puntero en el control pasa');
+ }
+ assert.deepEqual(m.errors,[]);
 });
