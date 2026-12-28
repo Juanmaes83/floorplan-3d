@@ -63,6 +63,55 @@ Se añaden las pruebas de lo que se trae: H-15 estancias (2), H-19 (3), H-20 (2)
 - **Prueba:** la de H-22 comprueba ahora el texto nuevo y que no vuelva la frase anterior.
 - **Resultado:** 27 de 27 en la prueba del examen y en la guarda de idioma (`no-chinese-display`).
 
+## Revisión de Codex: H-19 y H-23 (28/12)
+
+Codex reprodujo dos fallos en `ca7e504d`. El propietario bloqueó la fusión hasta corregirlos y validarlos. Están corregidos en `c03989c32c61f6572a7f77e9c9e9cab20fcbc59e`.
+
+- **H-19, cuota (`js/local-images.js`).**
+  - **Fallo:** con la cuota agotada, Chromium aborta la transacción al confirmar el Blob, sin error de petición. Se tomaba por un fallo del navegador: se reintentaba con los bytes (segunda escritura, abortada igual) y el aviso no hablaba del espacio.
+  - **Arreglo:** la cuota se reconoce en el error de la petición, en el aborto de la transacción y en un error síncrono de `put`, y se rechaza una sola vez. Sin espacio: una sola escritura y el aviso «revisa el espacio disponible».
+  - **Se conserva:** el camino de bytes de WebKit, para los fallos de IndexedDB que no son la cuota, y la lectura en la migración a v2.
+- **H-23, teclado (`js/perla-editor-ui.js`).**
+  - **Fallo:** tras arrastrar en el plano (no hay clic que borre la marca), el primer Enter en un botón de fuera se perdía. Lo mismo tras un toque cancelado.
+  - **Arreglo:** solo se retiene un clic de puntero (`detail > 0`). El teclado y las ayudas técnicas llegan con `detail 0` y pasan siempre. `pointercancel` y cualquier tecla borran la marca. Se conserva la protección contra el clic desviado de Safari.
+- **Pruebas nuevas** en `tests/examen-almendro-arreglos.browser.test.cjs`:
+  - H-19 con cuota real: CDP `Storage.overrideQuotaForOrigin` de 64 KB y un Blob de 4 MB, por la API y al subir un plano. Solo en Chromium.
+  - H-23 con toques reales, sin `summary.click()`:
+    - en Chromium, el clic del toque se desvía al control, como hace WebKit, y el arrastre y el toque cancelado se hacen por CDP;
+    - en WebKit, toque real y clic de puntero en el control;
+    - las dos comprueban que el toque cae en el plano, para no pasar sin probar nada.
+  - El archivo acepta `QA_WEBKIT=<ejecutable>` para correr en WebKit.
+
+### Antes y después
+
+| Prueba | `ca7e504d` (antes) | `c03989c3`, Chromium | `c03989c3`, WebKit |
+|---|---|---|---|
+| H-19 sin espacio | falla («Operación de imágenes cancelada») | pasa | se salta (necesita CDP) |
+| H-19 sin Blob (rechazar, abortar) y aviso sin espacio | pasan | pasan | pasan |
+| H-23 clic desviado | Chromium pasa; WebKit falla (retenía la activación con `detail 0`) | pasa | pasa |
+| H-23 arrastre + Enter y toque cancelado | falla en los dos motores | pasa | pasa |
+
+- **Archivo del examen con el arreglo, en Chromium:** 22 de 22.
+- **Archivos que cargan los módulos tocados** (20), con el arreglo: 19 correctos. `browser.test` falló en 1 de 39, la misma prueba que en la batería, y pasa 39 de 39 al repetirlo solo.
+
+## Batería completa (28/12)
+
+- **Ejecución:** los 519 archivos únicos `tests/*.test.cjs`, sobre `ca7e504d` y solo en Chromium. Los 70 primeros, uno tras otro; el resto, en dos mitades en paralelo.
+- **Resultado:** 513 archivos correctos y 3886 pruebas aprobadas. Fallaron 6 archivos.
+- **Reintentos:** cada archivo que falló se repitió solo, con la máquina libre, con el arreglo (`c03989c3`) y en la base (`c553037a`).
+
+| Archivo | Batería | Arreglo | Base |
+|---|---|---|---|
+| `assets.browser` | 28/29 | 29/29 | 29/29 |
+| `browser` | 38/39 | 39/39 | 39/39 |
+| `bpdp-routes.browser` | 0/2 (sin su servidor en el 43987) | 2/2 | 2/2 |
+| `c1-video-cinematografico.browser` | 0/1 | 1/1 | 1/1 |
+| `ferrow-render-capitulos.browser` | 0/1 | 1/1 | 1/1 |
+| `c2-render-estancia.browser` | agotó los 25 min | 8/8 | 8/8 |
+
+- **Conclusión:** ningún fallo es del PR. Fueron la carga de dos mitades en paralelo y, en `bpdp-routes`, la falta de su servidor. Los seis pasan solos, con el arreglo y sin él.
+- **CI:** no se ha ejecutado. El repositorio no lanza Actions desde el 18/12; ni `ca7e504d` ni `c03989c3` tienen checks.
+
 ## Pregunta para la ventana 1
 
 - **H-10:** con la versión de la unión, una planta del IFC con el nombre en chino se toma tal cual. Mi prueba pedía no tomarlo (y usar el genérico), por la regla del idioma visible. Puede que `nm()` ya lo resuelva al mostrarlo; no se ha comprobado aquí. No se cambia nada.
@@ -75,10 +124,10 @@ Con el código de esta rama (`b7801418`), uno tras otro, solo en Chromium:
 - **Regresión:** 81 archivos, **778 pruebas, 0 fallos**.
   - Son todos los archivos de `tests/` que cargan alguno de los módulos tocados o importan planos (78), más `no-chinese-display`, `ui-language`, `first-paint-language` y `movil-revision`.
   - `bpdp-routes.browser` falló al principio (0/2, `ERR_CONNECTION_REFUSED`), igual en `c553037a`. Necesita un servidor en el puerto 43987, que en la CI se arranca aparte. Con el servidor sirviendo esta rama: 2/2.
-- **No ejecutado:**
-  - la batería completa (554 archivos);
+- **No ejecutado entonces:**
+  - la batería completa (hecha después: véase «Batería completa»);
   - la CI;
-  - WebKit;
+  - WebKit (hecho después para H-19 y H-23);
   - la entrada 19 en el teléfono con este código. Se hizo con `claude/examen-arreglos` (véase `RESULTADO.md`).
 
 ## Límites
