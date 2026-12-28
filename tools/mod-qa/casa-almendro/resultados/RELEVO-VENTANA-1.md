@@ -50,7 +50,7 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 
 ## Pendiente del examen
 
-- **Hecho el 27-28/12 en la Preview:** entrada 2 (ordenador y Android, igual que la 1 allí), formatos 13/13 e imágenes 8 y 10–18 (15/16, solo H-18). Faltan formatos e imágenes en la Preview con Android.
+- **Hecho el 27-28/12 en la Preview:** entrada 2 (ordenador y Android, igual que la 1 allí), formatos 13/13 en ordenador y en Android, e imágenes 8 y 10–18 (ordenador 15/16, solo H-18; Android 14/16, H-18 y H-20): lo mismo que en local. iPhone no se ha probado contra la Preview.
 - Entrada 19 (foto girada y torcida), a mano.
 - §6, tramo del edificio público con Catastro: necesita una máquina con acceso.
 - Imágenes en iPhone, cuando se decida H-19 o en un iPhone real.

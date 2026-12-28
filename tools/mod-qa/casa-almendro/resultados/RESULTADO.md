@@ -141,14 +141,14 @@ La dirección no se publica. La Preview sigue sirviendo el mismo código que en 
 | Entrada 2, paso 8 | pasa (23/23), repetido a solas | pasa (23/23) |
 | Entrada 2, paso 9 | **falla** (30/31, H-02) | **falla** (30/31, H-02) |
 | Entrada 2, pasos 10–11 | pasa (6/6, 9/9) | **falla** (5/6, H-07); idioma pasa (9/9) |
-| Formatos | **pasa** 13/13 | no ejecutado |
-| Imágenes 8 y 10–18 | **falla** 15/16 cada una, solo por H-18, como en local. Útil sin porche ni patio: 120,51 m² (8: 120,40; 13: 120,44) | no ejecutado |
+| Formatos | **pasa** 13/13 | **pasa** 13/13 |
+| Imágenes 8 y 10–18 | **falla** 15/16 cada una, solo por H-18, como en local. Útil sin porche ni patio: 120,51 m² (8: 120,40; 13: 120,44) | **falla** 14/16 cada una, por H-18 y H-20, como en Android local |
 
 - **Por qué fallaba la carga de la Preview** (antes, «no ejecutado» en formatos):
   - Con una sonda aparte se ve que, en la primera carga, la Preview contesta **403** a decenas de archivos CSS y JS (45 en la primera prueba), y la app arranca incompleta. De ahí los errores «… is not defined» o «requiere …».
   - Al volver a cargar contesta todo y la página queda lista en unos 4 s.
   - No es la app: es el servidor o la protección de la Preview ante cargas seguidas desde este contenedor.
-  - Lo que falló por esto se repitió después de una carga de calentamiento: imágenes 11 y 14, y pasos 4, 5 y 8 de la entrada 2.
+  - Lo que falló por esto se repitió después de una carga de calentamiento: imágenes 11 y 14 (ordenador) y 17 (Android), y pasos 4, 5 y 8 de la entrada 2.
 - La Preview intenta además cargar la barra de Vercel (`vercel.live`), que la red de esta sesión no permite. No es parte de la app.
 
 ## Entrada 6 · PDF vectorial con escala (ordenador, Android e iPhone; local y Preview)
@@ -349,7 +349,7 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
   - De §6, el tramo del edificio público con Catastro (no responde desde aquí).
-  - En la Preview con Android: los formatos y las imágenes (en ordenador ya están hechas todas las entradas de la 1 a la 18).
+  - En la Preview: hechas todas las entradas de la 1 a la 18 en ordenador y en Android. iPhone no se ha probado contra la Preview.
   - Los pasos 2 a 11 con las entradas 3 a 19: no ejecutado, porque el guion de los 11 pasos parte de un proyecto completo (JSON o ZIP), y lo importado de las demás entradas no lo es (le faltan muebles, materiales y la escalera). La entrada 2 sí los tiene, en los tres dispositivos.
   - Las imágenes en el iPhone, después de decidir H-19 o en un iPhone real.
   - Entrada 19 (foto girada y torcida), a mano, y amueblar lo calcado.
