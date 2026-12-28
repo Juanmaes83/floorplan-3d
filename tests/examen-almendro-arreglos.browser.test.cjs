@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-16, H-17 y H-18 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-16, H-17, H-18, H-19, H-20, H-22 y H-23 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -11,6 +11,10 @@
 // H-16 En el móvil, tras importar un plano sin imagen, el panel de calcar no tapa el plano.
 // H-17 Una terraza importada se puede excluir de la superficie útil desde su panel; la app lo sugiere y no lo decide.
 // H-18 Una estancia trazada a mano (porche, patio) se puede dejar fuera de la superficie útil desde su ficha.
+// H-19 Si el navegador no guarda un Blob en IndexedDB, la imagen entra igual (se guardan sus bytes) y el aviso no culpa al espacio.
+// H-20 Al calcar, el ángulo se endereza a 45°/90° solo cerca (imán de 5°) y el punto se engancha al vértice más cercano.
+// H-22 Con una foto girada, tras calibrar se propone enderezar la imagen; la calibración sigue valiendo.
+// H-23 Un toque que empieza en el plano no abre el control de al lado (en el iPhone, el menú de escalas).
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -182,7 +186,7 @@ test('H-15 · PDF vectorial: muros exactos, ventanas y puertas de las dos planta
  const a=await subir('planta-alta.pdf');
  assert.ok(Math.abs(a.muros-alta.muros)<=1,`planta alta: muros ${a.muros} de ${alta.muros}`);assert.equal(a.ventanas,alta.ventanas,'planta alta: ventanas y correderas');
  assert.equal(a.puertas,alta.puertas,'planta alta: todas las puertas');assert.equal(a.estancias,alta.estancias,'planta alta: todas las estancias');
- assert.match(a.aviso,/«Terraza» cuenta como superficie útil/);
+ assert.match(a.aviso,/«Terraza sobre el salón» cuenta como superficie útil/);assert.doesNotMatch(a.aviso,/Sin crear/,'la terraza está creada: su primera línea no cuenta como «sin crear»');
  assert.deepEqual(errors,[]);
 });
 
@@ -236,5 +240,135 @@ test('H-18 · desde la ficha de la estancia se marca si cuenta en la superficie 
  await page.evaluate(()=>setLang('en'));await page.waitForTimeout(300);await ficha('Porche');
  assert.match(await page.locator('label:has(#rCounts)').innerText(),/Counts toward net floor area/);
  assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);
+ assert.deepEqual(errors,[]);
+});
+
+// Traídos de claude/examen-arreglos (ventana 2): hallazgos que la unión aún no tenía (H-15 estancias, H-19, H-20, H-22 y H-23).
+// H-19 · En el WebKit del examen (contexto efímero, como la navegación privada de Safari) IndexedDB no guarda un Blob y la
+// transacción falla sin decir por qué. Aquí se reproduce en Chromium haciendo que el almacén de imágenes rechace los Blob
+// (de golpe, DataCloneError; o después, abortando la transacción). La imagen debe entrar igual, leerse como Blob con sus
+// bytes, seguir ahí al recargar, y el aviso de un fallo de verdad no debe culpar al espacio si no es la cuota.
+async function sinBlobs(t,modo){
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());
+ await context.addInitScript(modo=>{const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,key){if(this.name==='images'&&(modo==='todo'||value instanceof Blob)){
+   // «todo»: la transacción falla con un error que no es la cuota (como en WebKit, por onerror): add sobre una clave que ya está.
+   if(modo==='todo'){put.call(this,new Uint8Array([0]).buffer,key);return this.add(new Uint8Array([0]).buffer,key);}
+   if(modo==='abortar'){const r=put.call(this,new Uint8Array([0]).buffer,key);const tx=this.transaction;queueMicrotask(()=>{try{tx.abort();}catch{}});return r;}
+   throw new DOMException('Blob en IndexedDB no admitido','DataCloneError');}
+  return put.call(this,value,key);};},modo);
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toast').textContent='';});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-baja.png'));
+ await page.waitForFunction(()=>{const t=document.getElementById('toast')?.textContent||'';return t&&!/^Procesando/.test(t.trim());},null,{timeout:30000});
+ return {page,errors,aviso:(await page.evaluate(()=>document.getElementById('toast').textContent)).trim()};}
+const bytesPng=fs.statSync(path.join(root,'tools/mod-qa/casa-almendro/planos/planta-baja.png')).size;
+for(const modo of ['rechazar','abortar'])test(`H-19 · si el navegador no guarda Blob en IndexedDB (${modo}), la imagen del plano entra, se lee y sigue al recargar`,{timeout:240000},async t=>{
+ const {page,errors,aviso}=await sinBlobs(t,modo);
+ assert.match(aviso,/Calibra/,'entra como imagen para calibrar: '+aviso);
+ const leer=()=>page.evaluate(async()=>{const im=FloorPlanApp.project.sourceImages?.[0];const b=im&&await FloorPlanImages.get(im.storage.ref);return {n:FloorPlanApp.project.sourceImages?.length||0,blob:b instanceof Blob,size:b?.size,type:b?.type};});
+ assert.deepEqual(await leer(),{n:1,blob:true,size:bytesPng,type:'image/png'});
+ await page.waitForTimeout(1500);await page.reload();await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.waitForFunction(()=>FloorPlanApp.project.sourceImages?.length===1,null,{timeout:30000});
+ assert.deepEqual(await leer(),{n:1,blob:true,size:bytesPng,type:'image/png'},'tras recargar');
+ assert.deepEqual(errors,[]);
+});
+test('H-19 · si no se puede guardar la imagen y no es por espacio, el aviso no culpa al espacio',{timeout:240000},async t=>{
+ const {aviso}=await sinBlobs(t,'todo');
+ assert.match(aviso,/No se pudo guardar o leer la imagen en este navegador/);assert.doesNotMatch(aviso,/espacio/);
+});
+
+test('H-15 · PDF vectorial: estancias con su nombre completo y superficie útil de las dos plantas',{timeout:300000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ const area=poly=>{let s=0;for(let i=0;i<poly.length;i++){const a=poly[i],c=poly[(i+1)%poly.length];s+=a.x*c.y-c.x*a.y;}return Math.abs(s/2)/1e6;};
+ const casa=JSON.parse(fs.readFileSync(CASA,'utf8'));
+ const subir=async f=>{await page.evaluate(()=>{document.getElementById('toast').textContent='';});await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos',f));
+  await page.waitForSelector('#uploadPdfVector',{state:'visible',timeout:30000});await page.click('#uploadPdfVector');
+  await page.waitForFunction(()=>/PDF vectorial/.test(document.getElementById('toast')?.textContent||''),null,{timeout:30000});
+  return page.evaluate(()=>{const p=FloorPlanApp.project;return {rooms:p.rooms.map(r=>({name:r.name,polygon:r.polygon,counts:r.countsTowardArea!==false})),puertas:p.openings.filter(o=>o.kind==='door').length};});};
+ for(const [i,f] of [[0,'planta-baja.pdf'],[1,'planta-alta.pdf']]){
+  const original=casa.levels[i].project,got=await subir(f);
+  // Las estancias que cierran muros en el original (el porche y el patio no: los limitan el murete curvo y lados abiertos).
+  const cerradas=original.rooms.filter(r=>!/^(Porche|Patio)/.test(r.name));
+  assert.deepEqual(got.rooms.map(r=>r.name).sort(),cerradas.map(r=>r.name).sort(),`${f}: las estancias cerradas, con el nombre impreso en varias líneas entero`);
+  for(const r of cerradas){const g=got.rooms.find(x=>x.name===r.name),a=area(g.polygon),b=area(r.polygon);assert.ok(Math.abs(a-b)/b<=0.02,`${f} · ${r.name}: ${a.toFixed(2)} m² frente a ${b.toFixed(2)} m²`);}
+  assert.ok(got.puertas>=original.openings.filter(o=>o.kind==='door').length,`${f}: puertas ${got.puertas}`);
+ }
+ // Planta baja: la superficie útil sale como la del original (porche y patio no cuentan en él).
+ const baja=await subir('planta-baja.pdf'),util=baja.rooms.filter(r=>r.counts).reduce((s,r)=>s+area(r.polygon),0),utilOriginal=casa.levels[0].project.rooms.filter(r=>r.countsTowardArea!==false).reduce((s,r)=>s+area(r.polygon),0);
+ assert.ok(Math.abs(util-utilOriginal)/utilOriginal<=0.01,`planta baja: útil ${util.toFixed(2)} m² frente a ${utilOriginal.toFixed(2)} m²`);
+ assert.deepEqual(errors,[]);
+});
+
+test('H-15 · estancia en L: nombre en dos líneas entero y etiqueta donde el plano lo imprime (no en la esquina de la vecina)',()=>{
+ const I=require(path.join(root,'js/plan-intake.js')),w=(ax,ay,bx,by)=>({a:{x:ax,y:ay},b:{x:bx,y:by},thickness:200,openings:[]});
+ const walls=[w(0,0,8000,0),w(8000,0,8000,6000),w(8000,6000,0,6000),w(0,6000,0,0),w(5000,0,5000,3000),w(5000,3000,8000,3000)];
+ // Espacio del PDF: la y crece hacia arriba, la primera línea es la de mayor y.
+ const labels=[{text:'y escalera',point:{x:1400,y:4320}},{text:'Zaguán',point:{x:1500,y:4600}},{text:'Aseo',point:{x:6500,y:1500}}];
+ const rooms=I.findRooms(walls,labels,{joinLines:true}),L=rooms.find(r=>r.name&&r.name.startsWith('Zagu'));
+ assert.equal(L?.name,'Zaguán y escalera');
+ const built=I.buildProject({name:'L',walls,rooms,map:q=>({x:q.x+1000,y:q.y+1000}),scale:{confidence:'estimated',method:'declared-ratio',declaredRatio:'1:100',note:'prueba'}}).project;
+ const room=built.rooms.find(r=>r.name==='Zaguán y escalera');assert.ok(room,'la estancia en L se crea');
+ assert.ok(Math.hypot(room.labelAt.x-2450,room.labelAt.y-5460)<=50,`etiqueta en ${JSON.stringify(room.labelAt)}, donde se imprime el nombre`);
+});
+
+// H-20 · Al calcar, el ángulo se ajusta a 45°/90° solo cerca (5°). Un tramo de la curva de la casa (a 7°–19° de un múltiplo
+// de 45°) se calca como se dibuja; un tramo casi recto (2,3°) sigue enderezándose.
+test('H-20 · calcar: el ajuste de ángulo es un imán de 5°, no fuerza la curva a 45°',()=>{
+ const T=require(path.join(root,'js/tracing-core.js')),casa=JSON.parse(require('node:fs').readFileSync(CASA,'utf8')).levels[0].project;
+ for(const w of casa.walls.filter(w=>/arco/.test(w.id))){
+  const a=w.start,b=w.end,q=T.snap(b,a,[],true,1),grados=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,resto=Math.min(...[...Array(17)].map((_,k)=>Math.abs(grados-(k-8)*45)));
+  if(resto>5)assert.ok(Math.hypot(q.x-b.x,q.y-b.y)<=1,`${w.id} a ${resto.toFixed(1)}° de 45°: se calca donde se pone (movido ${Math.hypot(q.x-b.x,q.y-b.y).toFixed(0)} mm)`);
+  else assert.ok(Math.abs(q.y-a.y)<=1||Math.abs(q.x-a.x)<=1||Math.abs(Math.abs(q.x-a.x)-Math.abs(q.y-a.y))<=1,`${w.id} casi recto: se endereza`);
+ }
+ const q=T.snap({x:1000,y:50},{x:0,y:0},[],true,1);assert.equal(q.y,0,'2,9° se sigue enderezando');
+});
+
+test('H-20 · calcar: con una tolerancia grande (teléfono), el punto se engancha al vértice más cercano, no al primero',()=>{
+ const T=require(path.join(root,'js/tracing-core.js')),casa=JSON.parse(require('node:fs').readFileSync(CASA,'utf8')).levels[0].project;
+ const uno=casa.walls.find(w=>w.id==='wal_almendro-baja-arco-1'),dos=casa.walls.find(w=>w.id==='wal_almendro-baja-arco-2');
+ assert.deepEqual(T.snap(dos.start,null,[uno],true,500),{x:uno.end.x,y:uno.end.y},'arco-2 empieza donde acaba arco-1, no donde empieza (457 mm antes)');
+ const fin=T.snap(dos.end,dos.start,[uno],true,600);assert.ok(Math.hypot(fin.x-dos.start.x,fin.y-dos.start.y)>500,'el final no se engancha a su propio inicio (muro de longitud cero)');
+});
+
+test('H-22 · foto girada: tras calibrar se propone enderezar la imagen; la cota queda horizontal y la calibración sigue valiendo',{timeout:240000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toast').textContent='';});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/foto-movil-girada.jpg'));
+ await page.waitForFunction(()=>/Calibra/.test(document.getElementById('toast')?.textContent||''),null,{timeout:60000});await page.click('#fit');await page.waitForTimeout(500);
+ // Extremos de la cota de 14600 mm, medidos en la foto y pasados a los píxeles guardados (orientación EXIF 6: (yd, 2124 − xd)).
+ const A={x:278.5,y:1777},B={x:237,y:318};
+ const screen=q=>page.evaluate(q=>{const im=FloorPlanApp.project.sourceImages[0],w=FloorPlanTracing.imageToWorld(im,q),svg=document.getElementById('plan'),pt=svg.createSVGPoint();pt.x=w.x;pt.y=w.y;const s=pt.matrixTransform(svg.getScreenCTM());return {x:s.x,y:s.y};},q);
+ assert.equal(await page.locator('#traceStraighten').count(),0,'sin calibrar no hay propuesta');
+ await page.click('#traceCalibrate');for(const q of [A,B]){const s=await screen(q);await page.mouse.click(s.x,s.y);await page.waitForTimeout(80);}
+ await page.waitForSelector('#traceDistance[open]',{timeout:10000});await page.fill('#traceKnown','14600');await page.click('#traceDistanceSave');await page.waitForTimeout(500);
+ const tilt=page.locator('#traceTilt');await tilt.waitFor({state:'visible',timeout:10000});assert.match(await tilt.textContent(),/girada 1,6°/);
+ const before=await page.evaluate(()=>FloorPlanApp.project.scale.calibration);
+ await page.click('#traceStraighten');await page.waitForTimeout(500);
+ const after=await page.evaluate(([A,B])=>{const p=FloorPlanApp.project,im=p.sourceImages[0],a=FloorPlanTracing.imageToWorld(im,A),b=FloorPlanTracing.imageToWorld(im,B);return {rot:im.placement.rotationDeg,dy:b.y-a.y,dx:b.x-a.x,cal:p.scale.calibration,tilt:document.getElementById('traceTilt')?1:0};},[A,B]);
+ assert.ok(Math.abs(after.rot-91.63)<0.05,`giro ${after.rot}°`);assert.ok(Math.abs(after.dy)<1,`la cota queda horizontal (dy ${after.dy.toFixed(2)} mm)`);assert.ok(Math.abs(Math.abs(after.dx)-14600)<2,`y mide 14600 mm (${after.dx.toFixed(1)})`);
+ assert.deepEqual(after.cal.pointA,before.pointA);assert.equal(after.cal.mmPerPixel,before.mmPerPixel);assert.equal(after.tilt,0,'la propuesta desaparece');
+ await page.keyboard.press('Control+z');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages[0].placement.rotationDeg),90,'deshacer lo devuelve');
+ assert.deepEqual(errors,[]);
+});
+
+test('H-23 · un toque que empieza en el plano no abre el control de al lado (iPhone: menú de escalas sobre la cota inferior)',{timeout:180000},async t=>{
+ const context=await browser.newContext({viewport:{width:393,height:659},isMobile:true,hasTouch:true,locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ // WebKit, al ajustar el toque, entrega el clic al control cercano aunque el pointerdown haya caído en el plano: se reproduce así.
+ const probar=tipo=>page.evaluate(tipo=>{const dd=document.querySelector('details.perla-scales');dd.open=false;
+  // El pointerdown sale de un elemento provisional dentro del plano y no sigue subiendo: la guarda (en captura, en document) lo
+  // ve, y el trazado de la app no recibe un puntero que no existe.
+  if(tipo){const g=document.createElementNS('http://www.w3.org/2000/svg','g');document.getElementById('plan').append(g);g.addEventListener('pointerdown',e=>e.stopPropagation());
+   g.dispatchEvent(new PointerEvent('pointerdown',{pointerType:tipo,bubbles:true,isPrimary:true}));g.remove();}
+  dd.querySelector('summary').click();const abierto=dd.open;dd.open=false;return abierto;},tipo);
+ assert.equal(await probar('touch'),false,'el toque empezó en el plano: el menú de escalas no se abre');
+ assert.equal(await probar(null),true,'un toque en el propio control lo sigue abriendo');
+ assert.equal(await probar('mouse'),true,'con ratón no cambia nada');
  assert.deepEqual(errors,[]);
 });
