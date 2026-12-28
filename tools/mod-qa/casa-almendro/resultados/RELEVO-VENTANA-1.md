@@ -28,7 +28,13 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 
 ## Decisiones que se piden
 
-1. **Fusionar o no `claude/examen-arreglos`.**
+1. **Incorporar o no la candidata `claude/examen-arreglos-sobre-union` (`d20b8a84389048c81b44a4a844d98fa0edbe53b6`) a la unión.**
+   - Está preparada sobre `claude/union-piedras-tanda1` en `c553037a`. No sobre master: master (`74169a16`) no contiene la base de los arreglos (174 commits de la unión), y fusionar `claude/examen-arreglos` en master metería la unión entera.
+   - Solo trae lo que la unión aún no tenía: H-15 estancias, H-19, H-20, H-22 y H-23. Se conservan vuestras versiones de H-06, H-07, H-08, H-10, H-16 y H-17, y `cornerDoors` en lugar de mi `closeDoorEnds`.
+   - Cambia una aserción de vuestra prueba de H-15: ahora espera el nombre completo «Terraza sobre el salón». Corrige `exteriors()` para que esa terraza no salga como «sin crear».
+   - Regresión: 81 archivos, 778 pruebas, 0 fallos (Chromium). Detalle en `tools/mod-qa/casa-almendro/CANDIDATA-ARREGLOS-SOBRE-UNION.md` de esa rama.
+   - Pregunta: con vuestro H-10, ¿una planta del IFC con el nombre en chino se muestra en chino en ES/EN, o la cubre `nm()`?
+   - Lo que sigue es el detalle de `claude/examen-arreglos`, la rama de origen:
    - Completos:
      - H-02, H-03, H-04 y H-05;
      - H-07, H-08, H-09, H-11 y H-13;
