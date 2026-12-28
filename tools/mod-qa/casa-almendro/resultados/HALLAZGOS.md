@@ -35,12 +35,15 @@ Ventana 2. Solo se prueba y se anota; no se cambia código de la aplicación.
 | H-18 | P2 | Entradas de imagen (10–18) · ordenador | No hay forma en la interfaz de dejar una estancia fuera de la superficie útil: la planta baja calcada a mano da 148,04 m² en lugar de 120,51, porque el porche y el patio cuentan |
 | H-19 | P2 (provisional) | Cualquier imagen · iPhone (WebKit emulado) | No entra ninguna imagen: IndexedDB rechaza guardar el archivo como `Blob` y el aviso dice «revisa el espacio disponible», que no es la causa. Sin confirmar en un iPhone real |
 | H-20 | P3 | Entradas de imagen · ordenador y, más, Android | Con «Ajuste» activado, el muro curvo calcado por tramos se deforma: cada tramo se redondea a 45° y, en el teléfono, el ajuste a 10 px de pantalla salta a puntos a unos 0,4 m |
+| H-22 | P3 | Entrada 19 · foto de móvil girada · todos los dispositivos | La calibración solo escala: con la foto girada 1,6° y el ajuste a 45°/90°, cada muro sale recto y la casa se separa de la foto (ancho 14 780 mm en lugar de 14 600). La app no avisa, aunque ya conoce el giro |
+| H-23 | P2 (emulado) | Entrada 19 · iPhone (WebKit emulado) | Un toque en el plano a 10 px de «1:60 · 1:100» dibuja el punto **y** abre el menú de escalas (WebKit lleva el clic al control cercano). El menú tapa el plano y el toque siguiente pulsa «1:60»: cambia el zoom y los muros siguientes caen mal |
+| H-24 | P3 | Cualquier entrada · ES | En español, varias superficies salen con punto decimal («Estancia · 10.25 m²»): `toFixed` sin formato del idioma en al menos 15 sitios de 6 módulos |
 
 No hay P0 ni P1 confirmados.
 
 **Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
-**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, base 0e99b7ef. Último commit `14ce1ca93c23f9ee81e3d3c6e83bb9b081f9d733`.
+**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, base 0e99b7ef. Último commit `b5030135585a00b7091bbaf52b4e9ee0b514d82d`.
 
 | Hallazgo | Commit | Alcance |
 |---|---|---|
@@ -55,12 +58,16 @@ No hay P0 ni P1 confirmados.
 | H-15 | `123d26d0` y `14ce1ca9` | muros, ventanas, puertas y las estancias que cierran muros; el porche y el patio, no |
 | H-17 | `de969285` | propuesta en la ficha; decide la persona |
 | H-18 | `6b8474e0` | completo |
+| H-22 | `591afe6c` | propuesta «Enderezar la imagen» tras calibrar; sin muros dibujados |
+| H-23 | `b5030135` | completo (solo comprobado en emulación) |
 
-- Cada arreglo lleva una prueba en `tests/examen-almendro-arreglos.browser.test.cjs` que falla con el código anterior (22 pruebas).
+- Cada arreglo lleva una prueba en `tests/examen-almendro-arreglos.browser.test.cjs` que falla con el código anterior (24 pruebas).
 - Regresiones, una tras cada tanda, solo en Chromium:
   - tras la tanda de c7241b81: 17 archivos, 165 pruebas, 0 fallos;
   - tras H-10 y H-17: 13 archivos, 151 pruebas, 0 fallos;
-  - tras el segundo corte de H-15: 21 archivos, 256 pruebas, 0 fallos.
+  - tras el segundo corte de H-15: 21 archivos, 256 pruebas, 0 fallos;
+  - tras H-22: 11 archivos, 149 pruebas, 0 fallos;
+  - tras H-23: 7 archivos, 129 pruebas, 0 fallos.
 - Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama.
 - El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
 - Sin arreglo, para decidir:
@@ -68,6 +75,7 @@ No hay P0 ni P1 confirmados.
   - H-12: texto legal;
   - H-14 (resto): OP-07;
   - H-21: observación nueva, sugerencia de tipo;
+  - H-24: necesita un formateador de números único (como `nm()` para los nombres), no un parche por pantalla;
   - el IVA por partida: decisión de producto.
 
 ## H-01 · El paseo con bloqueo del puntero agota la memoria (P2 provisional)
@@ -284,6 +292,33 @@ No hay P0 ni P1 confirmados.
 - **Comprobación:** la misma vuelta en Android sin «Ajuste» da 88 323 mm, exacto (`datos/imagenes/e10-android-sin-ajuste/`).
 - **Para decidir (ventana 1):** el ajuste a 45° es una ayuda deliberada. Las opciones son avisar de que hay que quitarlo para curvas, no redondear el ángulo cuando el tramo es corto, o dar una tolerancia en mm. No se arregla en la rama aparte: no hay una única corrección evidente.
 - **Arreglo (rama `claude/examen-arreglos`, c7241b81):** el punto se engancha al vértice más cercano dentro de la tolerancia (no al primero), el final de un muro no se engancha a su propio inicio y el ángulo se endereza a 45°/90° solo cerca (imán de 5°). Entrada 10 con los arreglos: ordenador 16/16 y 88458 mm, Android 16/16 y 88458 mm (+0,15 %), iPhone 16/17 y 88289 mm (−0,04 %). La fila que falla en el iPhone (superficie de una estancia, 3,78 %) sale igual en Android si los toques se redondean a píxeles enteros (2,37 %), como hace WebKit: es la precisión del toque emulado, no del cálculo. No comprobado en un teléfono real (`datos/imagenes/e10-*-arreglos*`).
+
+## H-22 · Con una foto girada, la casa calcada se separa de la foto (P3)
+
+- **Dónde:** entrada 19 (`planos/foto-movil-girada.jpg`, orientación EXIF 6, la casa girada 1,63° en la foto). Ordenador con el código del examen: ancho 14 774 mm (±50 mm: falla). Android: 14 796 mm.
+- **Causa (código):** `calibrate` fija `mmPerPixel` y no toca el giro de la imagen. El ajuste a 45°/90° endereza cada muro respecto al plano, no respecto a la imagen. Así que, cuanto más lejos del primer punto, más se separa (hasta unos 180 mm).
+- **Lo que puede hacer la persona hoy:** escribir el ángulo en «Giro» antes de calibrar. Con el código del examen, así la entrada da 15/17 (falla H-20 en el arco y H-18).
+- **Arreglo (rama `claude/examen-arreglos`, 591afe6c):** tras calibrar, si la cota se aparta del eje entre 0,25° y 15° y aún no hay muros, el panel lo explica y ofrece «Enderezar la imagen». La calibración y la segunda cota siguen valiendo; deshacer lo devuelve. No corrige la perspectiva: esta foto es casi afín (la segunda cota da +0,2 %).
+
+## H-23 · En el iPhone, un toque en el plano junto a la barra de zoom abre el menú de escalas (P2 provisional)
+
+- **Dónde:** entrada 19 en el iPhone emulado, con «Giro». La cota inferior de la casa (muro 11, y = 12 000) queda a unos 7 px de «1:60 · 1:100». El recorrido se interrumpía en el muro 14: el menú abierto tapaba el plano, el toque pulsaba «1:60» y los toques siguientes caían en la cabecera (idioma, 3D).
+- **Comprobación aislada (WebKit, iPhone 15 emulado):**
+  - a 3–6 px del control, sobre la propia barra, el menú se abre, y es lo esperado;
+  - a 10 px, el plano recibe el toque **y** el menú se abre;
+  - a 16 px o más, no se abre.
+  - Es el ajuste del toque de WebKit (lleva el clic al control más cercano).
+- **Arreglo (rama `claude/examen-arreglos`, b5030135):**
+  - un clic cuyo toque empezó en el plano no se entrega fuera de él;
+  - el toque sigue dibujando, y la barra y el ratón no cambian;
+  - con el arreglo, la entrada 19 llega al final en el iPhone.
+  - Sin confirmar en un iPhone físico.
+
+## H-24 · En español, algunas superficies salen con punto decimal (P3)
+
+- **Dónde:** la ficha de una estancia en el móvil dice «Estancia · 10.25 m²», mientras que el resto de la ficha escribe «10,25».
+- **Causa (código):** `toFixed(…)` seguido de «m²», sin formato del idioma, en al menos 15 sitios. Están en `index.html`, `js/presentation-ui.js`, `js/room-layout-ui.js`, `js/room-layout.js`, `js/dxf-export.js` y `js/smart-furnishing-ui.js`; el DXF puede llevar punto a propósito.
+- **No se arregla en la rama aparte:** hace falta un formateador único y decidir dónde se queda el punto (archivos para otras herramientas).
 
 ## Observaciones (no son fallos)
 

@@ -1,0 +1,92 @@
+{
+ "entrada": "19",
+ "nombre": "Foto de móvil girada y torcida",
+ "dispositivo": "android",
+ "url": "local",
+ "filas": [
+  {
+   "que": "Entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar. · 1978×2124 px"
+  },
+  {
+   "que": "Foto enderezada con «Giro»",
+   "estado": "pasa",
+   "detalle": "90° → 91.6° (la cota de 14600 mm mide -1.63° en la foto)"
+  },
+  {
+   "que": "Calibración con la cota de 14600 mm",
+   "estado": "pasa",
+   "detalle": "Calibración guardada. Ahora mide una segunda cota independiente con «Segunda cota». La geometría en mm se conserva; revisa su correspondencia con la imagen."
+  },
+  {
+   "que": "La segunda cota (12000 mm) la confirma",
+   "estado": "pasa",
+   "detalle": "Segunda cota: 12007 mm frente a 12000 mm indicados (error +0,1 %; margen ±2 %). Concuerda: ya puedes pulsar «Confirmar escala»."
+  },
+  {
+   "que": "Escala confirmada",
+   "estado": "pasa",
+   "detalle": "Escala confirmada por la persona. Las medidas siguen siendo orientativas."
+  },
+  {
+   "que": "Muros trazados",
+   "estado": "pasa",
+   "detalle": "29 (original 29)"
+  },
+  {
+   "que": "Longitud total de muros (±0,5 %)",
+   "estado": "pasa",
+   "detalle": "88373 mm (original 88323 mm); más distintos: baja-arco-8 +178 mm, baja-3 -61 mm, baja-5 -61 mm, baja-6 -61 mm"
+  },
+  {
+   "que": "Ancho total de la casa (±50 mm)",
+   "estado": "pasa",
+   "detalle": "14602 mm entre ejes a lo largo de la fachada (original 14600 mm); casa girada 0.00°, 14602 mm en el eje x del plano"
+  },
+  {
+   "que": "Puertas (las correderas, como puertas)",
+   "estado": "pasa",
+   "detalle": "6 (original 6)"
+  },
+  {
+   "que": "Ventanas",
+   "estado": "pasa",
+   "detalle": "9 (original 9)"
+  },
+  {
+   "que": "Estancias",
+   "estado": "pasa",
+   "detalle": "8 (original 8)"
+  },
+  {
+   "que": "Superficie de cada estancia (±1 %)",
+   "estado": "falla",
+   "detalle": "peor diferencia 3.08 %"
+  },
+  {
+   "que": "Superficie útil sin porche ni patio (±1 %)",
+   "estado": "pasa",
+   "detalle": "120.96 m² (original 120.51 m²)"
+  },
+  {
+   "que": "La ficha de la estancia deja fuera de la útil el porche y el patio",
+   "estado": "pasa",
+   "detalle": "6 de 8 estancias computan; útil total 148.46 m²"
+  },
+  {
+   "que": "Ningún toque se perdió",
+   "estado": "pasa",
+   "detalle": []
+  },
+  {
+   "que": "Sin chino visible",
+   "estado": "pasa"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

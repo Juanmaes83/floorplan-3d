@@ -9,7 +9,7 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 | Repositorio | Juanmaes83/floorplan-3d |
 | Código examinado | `0e99b7efced5504949d14df2d37cf949bcddb25f` |
 | Resultados | rama `claude/examen-casa-almendro`, `tools/mod-qa/casa-almendro/resultados/` (`RESULTADO.md`, `HALLAZGOS.md`) |
-| Arreglos propuestos | rama `claude/examen-arreglos`, base 0e99b7ef. Último commit `14ce1ca93c23f9ee81e3d3c6e83bb9b081f9d733`. Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` |
+| Arreglos propuestos | rama `claude/examen-arreglos`, base 0e99b7ef. Último commit `b5030135585a00b7091bbaf52b4e9ee0b514d82d`. Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` |
 
 ## Estado del examen
 
@@ -22,6 +22,7 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
   - ordenador, 15/16 (H-18);
   - Android, 14/16 (H-18 y H-20);
   - iPhone, no entra ninguna (H-19).
+- Entrada 19 (foto de móvil girada): con el código del examen, ordenador 14/16 y Android 13/16 (H-22, H-20 y H-18); iPhone, no entra (H-19). Con los arreglos: ordenador y Android 17/17; iPhone emulado 15/17 con «Giro» (superficie, por el toque en píxeles enteros).
 - Formatos: ordenador 13/13, Android 13/13, iPhone 9/13 (H-19).
 - Montajes en vídeo (4:54 y 4:55) y renders en Blender: hechos.
 
@@ -31,15 +32,17 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
    - Completos:
      - H-02, H-03, H-04 y H-05;
      - H-07, H-08, H-09, H-11 y H-13;
-     - H-16, H-18, H-19 y H-20 (H-19 y H-20, comprobados solo en emulación).
+     - H-16, H-18, H-19 y H-20 (H-19 y H-20, comprobados solo en emulación);
+     - H-23 (nuevo, entrada 19; comprobado solo en emulación).
    - Con límite:
      - H-06: una nota en la hoja; la barra sigue oculta por DIS-07;
      - H-10: los nombres de planta del IFC de RUBIK, pero no el nombre del proyecto;
      - H-14: solo el aviso;
      - H-15: muros, ventanas, puertas y las estancias que cierran muros; el porche y el patio, no;
-     - H-17: una propuesta en la ficha, que decide la persona.
-   - Cada arreglo lleva una prueba que falla con el código anterior (22 en `tests/examen-almendro-arreglos.browser.test.cjs`).
-   - Regresión, una tras cada tanda: 17 archivos y 165 pruebas; 13 y 151; 21 y 256; 0 fallos. Solo Chromium; sin la batería completa ni CI.
+     - H-17: una propuesta en la ficha, que decide la persona;
+     - H-22 (nuevo, entrada 19): la propuesta «Enderezar la imagen» tras calibrar, solo sin muros dibujados.
+   - Cada arreglo lleva una prueba que falla con el código anterior (24 en `tests/examen-almendro-arreglos.browser.test.cjs`).
+   - Regresión, una tras cada tanda: 17 archivos y 165 pruebas; 13 y 151; 21 y 256; 11 y 149; 7 y 129; 0 fallos. Solo Chromium; sin la batería completa ni CI.
    - H-19 cambia el formato del almacén de imágenes solo cuando el navegador rechaza el `Blob`: guarda los bytes, y quien lee recibe siempre un `Blob`. La migración a v2 los lee, pero la v2 inactiva sigue escribiendo `Blob`. Conviene confirmarlo en un iPhone real, en Safari normal y en privado.
 2. **H-06, la barra 3D con «Navegación» abierta en el móvil:** se ha respetado DIS-07, que la oculta. Si se prefiere que la barra se vea con la hoja, es una decisión de diseño.
 3. **Sin arreglo, para decidir:**
@@ -47,6 +50,7 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
    - H-12: texto legal de la licencia;
    - H-14 (resto): OP-07;
    - H-21: observación nueva; la sugerencia de tipo propone «Salón» para «Terraza sobre el salon»;
+   - H-24: el punto decimal en español necesita un formateador único;
    - el IVA por partida.
 4. **La entrada 10 con los arreglos:**
    - ordenador 16/16;
@@ -62,6 +66,6 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 ## Pendiente del examen
 
 - **Hecho el 27-28/12 en la Preview:** entrada 2 (ordenador y Android, igual que la 1 allí), formatos 13/13 en ordenador y en Android, e imágenes 8 y 10–18 (ordenador 15/16, solo H-18; Android 14/16, H-18 y H-20): lo mismo que en local. iPhone no se ha probado contra la Preview.
-- Entrada 19 (foto girada y torcida), a mano.
-- §6, tramo del edificio público con Catastro: necesita una máquina con acceso.
+- Entrada 19: hecha con el guion (homografía desde las marcas de cota); véase RESULTADO.md.
+- §6, tramo del edificio público con Catastro: necesita una máquina con acceso. Cuarto intento el 28/12, igual: `ovc.catastro.meh.es` responde vacío (curl 52) y `www.catastro.hacienda.gob.es` corta la conexión (curl 35).
 - Imágenes en iPhone, cuando se decida H-19 o en un iPhone real.

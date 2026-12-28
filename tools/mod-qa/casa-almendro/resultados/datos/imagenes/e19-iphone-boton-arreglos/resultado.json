@@ -1,0 +1,48 @@
+{
+ "entrada": "19",
+ "nombre": "Foto de móvil girada y torcida",
+ "dispositivo": "iphone",
+ "url": "local",
+ "filas": [
+  {
+   "que": "Entra como imagen para calibrar",
+   "estado": "pasa",
+   "detalle": "Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar. · 1978×2124 px"
+  },
+  {
+   "que": "Cotas a la vista tras alejar el plano",
+   "estado": "pasa",
+   "detalle": "1 vez/veces «−»: un control tapaba un extremo de las cotas"
+  },
+  {
+   "que": "La app propone enderezar la foto y la endereza",
+   "estado": "pasa",
+   "detalle": "«La cota de calibración está girada 1,8° en el plano. Con el ajuste a 45°/90° activado, los muros salen rectos y se separan de la imagen: enderézala antes de trazar.» → giro 91.828°; la cota marcada queda a 0.0000° del eje"
+  },
+  {
+   "que": "Calibración con la cota de 14600 mm",
+   "estado": "pasa",
+   "detalle": "Calibración guardada. Ahora mide una segunda cota independiente con «Segunda cota». La geometría en mm se conserva; revisa su correspondencia con la imagen."
+  },
+  {
+   "que": "La segunda cota (12000 mm) la confirma",
+   "estado": "pasa",
+   "detalle": "Segunda cota: 11971 mm frente a 12000 mm indicados (error −0,2 %; margen ±2 %). Concuerda: ya puedes pulsar «Confirmar escala»."
+  },
+  {
+   "que": "Escala confirmada",
+   "estado": "pasa",
+   "detalle": "Escala confirmada por la persona. Las medidas siguen siendo orientativas."
+  },
+  {
+   "que": "el recorrido se interrumpió",
+   "estado": "falla",
+   "error": "page.evaluate: TypeError: undefined is not an object (evaluating 'FloorPlanApp.project.rooms[i].id')"
+  },
+  {
+   "que": "Sin errores de página",
+   "estado": "pasa",
+   "detalle": []
+  }
+ ]
+}

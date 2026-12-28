@@ -241,7 +241,7 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
 - Estado de cada entrada: **falla** solo por H-18. Todo lo demás pasa: la escala se calibra y se comprueba con la segunda cota, y lo calcado reproduce la casa. Ancho total: 14600 mm. Muros: 88,58 m de longitud total frente a 88,32 (+0,3 %: al unir muros, los extremos se prolongan hasta el eje del otro).
 - Las correderas se trazan con «Puerta»: la herramienta de calcar no tiene corredera ni hueco de paso. Los 3 pasos sin puerta no se trazan.
 - Las estancias se llaman «Estancia»: no se han renombrado.
-- **No ejecutado:** «al menos un mueble por estancia» (el guion no amuebla) y la entrada 19 (`foto-movil-girada.jpg`): en la foto girada y torcida los extremos de las cotas no se pueden sacar de las medidas del original. Hay que hacerla a mano.
+- **No ejecutado:** «al menos un mueble por estancia» (el guion no amuebla). La entrada 19 tiene su propia sección.
 - **Android** (`DISPOSITIVO=android`, toques de pantalla táctil, el cajón se abre para elegir la herramienta y se cierra para tocar el plano). Las diez entradas dan **14/16**. Calibración exacta; muros, puertas, ventanas, estancias y superficie de cada estancia como en ordenador; útil sin porche ni patio 120,51 m² (8 y 13: 120,40 y 120,44). Fallan H-18 y, solo en el teléfono, la longitud total de muros: +0,8 % (89 043 mm frente a 88 323), por el muro curvo del patio deformado por el ajuste (H-20). Sin ajuste, la longitud es exacta (`datos/imagenes/e10-android-sin-ajuste/`, 15/16).
 - **iPhone:** **falla** en las diez entradas: la imagen no llega a entrar («No se pudo guardar o leer la imagen: revisa el espacio disponible»). Es H-19, y no se puede calibrar ni calcar (`datos/imagenes/e<N>-iphone/`, captura `capturas/imagenes/e10-iphone/99-interrumpido.jpg`).
 - En la Preview (ordenador): 15/16 cada una, solo por H-18, como en local (véase la sección de la Preview).
@@ -249,6 +249,43 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
   - En el teléfono, el guion aleja el plano hasta que la hoja no tapa los puntos de la calibración (fila «Cotas a la vista tras alejar el plano»), como haría una persona.
   - La fila que falla en el iPhone es la superficie de una estancia (3,78 %). WebKit entrega los toques en píxeles enteros. Con `REDONDEAR=1`, Android redondea igual y falla la misma fila (2,37 %, `e10-android-arreglos-redondeo/`); sin redondeo, pasa. Es la precisión del toque emulado, no del cálculo. No comprobado en un teléfono real.
   - Solo la entrada 10: las demás imágenes no se han repetido con los arreglos.
+
+## Entrada 19 · foto de móvil girada y torcida (ordenador, Android e iPhone; local)
+
+Guion: `imagenes.cjs 19`, el mismo recorrido que las entradas 10–18. Datos en `datos/imagenes/e19*/`.
+
+**Cómo se sacan los toques.** La foto (`planos/foto-movil-girada.jpg`) tiene orientación EXIF 6. La app la guarda sin girar (1978 × 2124 px) y la gira 90° al colocarla: es correcto. Los puntos de la casa se pasan a la foto con una homografía, calculada con los extremos de las cuatro marcas de cota medidos en la foto. Se ha comprobado en 10 puntos independientes: el error es de unos 1 px (unos 10 mm). En la foto, la cota de 14600 mm mide −1,63°.
+
+Tres maneras de hacerlo:
+
+- **tal cual:** se calibra sin tocar el giro;
+- **«Giro»:** la persona escribe el ángulo (91,6°) antes de calibrar (`ENDEREZAR=1`);
+- **botón:** tras calibrar, la persona pulsa «Enderezar la imagen», que solo existe con H-22 (`ENDEREZAR=boton`).
+
+| Código · dispositivo · manera | Resultado | Lo que falla |
+|---|---|---|
+| examen (0e99b7ef) · ordenador · tal cual | 14/16 | ancho 14 774 mm (H-22); porche y patio (H-18) |
+| examen · ordenador · «Giro» | 15/17 | longitud de muros 88 831 mm, +0,58 % (el arco, H-20); H-18 |
+| examen · Android · tal cual | 13/16 | longitud 89 219 mm (H-20); ancho 14 796 mm (H-22); H-18 |
+| examen · Android · «Giro» | 15/17 | longitud 89 289 mm (H-20); H-18 |
+| examen · iPhone | 1/2 | la imagen no entra (H-19) |
+| arreglos · ordenador · tal cual | 15/16 | ancho 14 780 mm (H-22) |
+| arreglos · ordenador · «Giro» | **17/17** | — |
+| arreglos · ordenador · botón | **17/17** | — (ancho 14 611 mm) |
+| arreglos · Android · «Giro» | **17/17** | — |
+| arreglos · Android · botón | **17/17** | — |
+| arreglos · Android · «Giro», toques en px enteros (`REDONDEAR=1`) | 16/17 | superficie de una estancia, 3,08 % |
+| arreglos · Android · botón, toques en px enteros | 16/17 | superficie de una estancia, 1,59 % |
+| arreglos (b5030135) · iPhone · «Giro» | 15/17 | superficie de las estancias (peor 20,92 %; útil 130,71 m²) |
+| arreglos (b5030135) · iPhone · botón | 7/8 | «Zaguán y escalera» rechazada («el contorno se cruzaría consigo mismo»); el guion se interrumpe al buscarla |
+
+- **H-22, hallazgo nuevo:** la calibración no corrige el giro. Con el ajuste a 45°/90°, la casa sale recta y se separa de la foto (+174 mm de ancho). Se arregla en `591afe6c` con la propuesta «Enderezar la imagen».
+- **H-23, hallazgo nuevo (iPhone emulado):** con «Giro», el recorrido se interrumpía en el muro 14. El toque del muro 11, en la cota inferior y a unos 7 px de «1:60 · 1:100», abría además el menú de escalas; el menú tapaba el plano y el toque siguiente pulsaba «1:60». Se arregla en `b5030135`. Antes de ese arreglo: 6/7. Con «botón» y antes de H-23: 17/18, pero esos datos se han sustituido por los de la vuelta posterior.
+- **Las filas de superficie en el iPhone:**
+  - WebKit entrega los toques en píxeles enteros, y en el teléfono, con la casa entera a la vista, un píxel son unos 80 mm. Android con los toques redondeados falla la misma fila, aunque con menos error. Sin redondear, pasa.
+  - Es compatible con la precisión del toque emulado; en el iPhone no se ha demostrado del todo. Una persona acercaría el plano para marcar los vértices; el guion no lo hace.
+  - Sin comprobar en un iPhone físico.
+- La foto torcida no se corrige en perspectiva. Esta es casi afín: la segunda cota da +0,1–0,2 %.
 
 ## Montajes de 3 a 5 minutos
 
@@ -273,7 +310,7 @@ Guiones: `techos.cjs` (ordenador, 1440 × 900) y `una-vez.cjs` (`conexion` y `pe
 | Dos pestañas | B abre el mismo proyecto; A quita un mueble y guarda; B intenta editar | Sin pérdida de datos: B no sobrescribe y lo explica («No se pudo guardar: otra pestaña de RUBIK ha cambiado este proyecto…»). Pero hasta entonces B sigue diciendo «✓ Guardado» con 44 muebles (H-13). Repetida a solas: igual | **pasa** con H-13 |
 | Muros curvos e inclinados · Preview (función sin activar) | Subir `casa-almendro-curva.json` (por «Subir un plano» y por «Importar JSON»), verlo, medirlo, exportarlo y comprobar el aviso | **No se abre.** Se rechaza al importar y el aviso se contradice: «Importación rechazada… puedes abrir y consultar un proyecto que los tenga». Lo guardado no cambia. Ver, medir y exportar: no ejecutado (no se abre). Repetido a solas en la Preview y en local: igual (H-14) | **falla** (H-14) |
 | Muros curvos e inclinados · local, con la función activada por la prueba | Abrir, 2D, 3D, medir; curvar un muro (flecha 400 mm), inclinar otro (2000 mm al final) y dividir un tercero desde «Forma del muro»; deshacer y rehacer; guardar, recargar, presupuestar y exportar DXF; EN | 16/16. La fachada curva se dibuja en 13 tramos y está en 3D; la útil pasa de 124,42 a 124,40 m² al curvar; todo sigue tras recargar; presupuesto con 69 partidas; el DXF lleva el curvo (4 arcos, polilíneas de hasta 35 vértices) y no lleva chino. La activación solo existe en la página de la prueba, no en el código | **pasa** |
-| Dirección, Catastro y terreno · edificio público en pendiente | Buscar su referencia en Catastro; parcela, ortofoto PNOA, relieve MDT05, edificios vecinos, colocación de la casa y sol | **No ejecutado:** el servicio de Catastro no responde desde este equipo (respuestas vacías en `ovc.catastro.meh.es`, sin respuesta en `www.catastro.hacienda.gob.es`; en el navegador, `net::ERR_FAILED`). Sin referencia ni parcela no se puede seguir: ortofoto, terreno y colocación dicen «Añade primero una parcela territorial». El IGN (ortofoto) y la IDEE (terreno) sí responden. Probado tres veces a lo largo de la tarde | no ejecutado (Catastro no responde) |
+| Dirección, Catastro y terreno · edificio público en pendiente | Buscar su referencia en Catastro; parcela, ortofoto PNOA, relieve MDT05, edificios vecinos, colocación de la casa y sol | **No ejecutado:** el servicio de Catastro no responde desde este equipo (respuestas vacías en `ovc.catastro.meh.es`, sin respuesta en `www.catastro.hacienda.gob.es`; en el navegador, `net::ERR_FAILED`). Sin referencia ni parcela no se puede seguir: ortofoto, terreno y colocación dicen «Añade primero una parcela territorial». El IGN (ortofoto) y la IDEE (terreno) sí responden. Probado tres veces a lo largo de la tarde, y una cuarta el 28/12: `ovc.catastro.meh.es` cierra la conexión tras el TLS sin responder (curl 52, «Empty reply from server»), y `www.catastro.hacienda.gob.es` la corta (curl 35, «Connection reset by peer») | no ejecutado (Catastro no responde) |
 | Dirección, Catastro y terreno · dirección ficticia (Preview y local) | La casa trae su ubicación ficticia; Sol el 21 de junio a las 12:00; Emplazamiento por referencia; idioma | Sol: azimut 110,3°, elevación 56,4° con la ubicación de la casa. La app no busca por dirección: la parcela se elige por referencia catastral o con el GML de la Sede. Con Catastro caído, el aviso es claro: «No se ha podido consultar el Catastro ahora. Tu parcela guardada no cambia; inténtalo más tarde o abre el GML descargado de la Sede Electrónica del Catastro.» Sin chino en EN | **pasa** |
 | Atrás en Android | Diseñar → Analizar → Entregar, y atrás dos veces; con «Legal y uso» abierto, atrás | Atrás recorre las áreas sin salir de la app; con el diálogo abierto, lo cierra y se queda en Entregar; el proyecto sigue intacto | **pasa** |
 
@@ -302,6 +339,9 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - **H-17 · P3:** al importar sin estancias (DXF externo, RoomPlan, PDF), las estancias abiertas (porche, patio) no se crean y la terraza cerrada computa como superficie útil.
 - **H-16 · P3 (móvil):** tras importar un PDF vectorial, el panel de calcar una imagen se abre encima del plano.
 - **H-13 · P3:** con dos pestañas, la que queda atrás sigue diciendo «✓ Guardado». No hay pérdida de datos: al editar se niega a guardar y lo explica.
+- **H-22 · P3 (entrada 19):** la calibración no corrige el giro de una foto: con el ajuste a 45°/90°, la casa sale recta y se separa de la foto. Arreglado en `claude/examen-arreglos` (591afe6c) con la propuesta «Enderezar la imagen».
+- **H-23 · P2 provisional (iPhone emulado, entrada 19):** un toque en el plano junto a «1:60 · 1:100» abre además el menú de escalas, que tapa el plano. Arreglado en `claude/examen-arreglos` (b5030135).
+- **H-24 · P3:** en español, algunas superficies salen con punto decimal («10.25 m²»). Sin arreglar: necesita un formateador único.
 - **Arreglos:** H-02 a H-05 están corregidos en la rama aparte `claude/examen-arreglos` (commit `d4d1f378`), pendientes de decisión de la ventana 1. El examen sigue probando 0e99b7ef. También en esa rama: H-09 (`b59f8301`), H-11 (`59f1444e`), H-13 (`2dd628b0`) el aviso de H-14 (`4b445353`, completado en `123d26d0`) y H-15 en parte (`123d26d0`: muros, ventanas y casi todas las puertas; las estancias, no).
 
 ## Entregables
