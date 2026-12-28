@@ -8,7 +8,8 @@
 // H-13 Con dos pestañas, la que se queda atrás deja de decir «✓ Guardado» y avisa de que hay una versión más reciente.
 // H-14 Sin activar los muros curvos, subir un proyecto que los tiene dice que no se puede abrir (no «puedes abrir y consultar»).
 // H-18 Una estancia trazada a mano (porche, patio) se puede dejar fuera de la superficie útil desde su ficha.
-// H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas).
+// H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas),
+//      y sus estancias cerradas con el nombre entero (antes: 3 de 6 abajo y 6 de 8 arriba, con «Cocina» por «Cocina y comedor»).
 // H-16 En el móvil, un plano importado sin imagen no queda tapado por el cajón de calcar; «← Cerrar herramientas» vuelve al inspector.
 // H-19 Si el navegador no guarda un Blob en IndexedDB (iPhone emulado), la imagen del plano entra igual y sigue al recargar.
 'use strict';
@@ -181,6 +182,42 @@ test('H-15 · PDF vectorial: muros exactos, ventanas y puertas de las dos planta
  assert.ok(Math.abs(a.muros-alta.muros)<=1,`planta alta: muros ${a.muros} de ${alta.muros}`);assert.equal(a.ventanas,alta.ventanas,'planta alta: ventanas y correderas');
  assert.ok(a.puertas>=alta.puertas-1,`planta alta: puertas ${a.puertas} de ${alta.puertas}`);
  assert.deepEqual(errors,[]);
+});
+
+test('H-15 · PDF vectorial: estancias con su nombre completo y superficie útil de las dos plantas',{timeout:300000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ const area=poly=>{let s=0;for(let i=0;i<poly.length;i++){const a=poly[i],c=poly[(i+1)%poly.length];s+=a.x*c.y-c.x*a.y;}return Math.abs(s/2)/1e6;};
+ const casa=JSON.parse(fs.readFileSync(CASA,'utf8'));
+ const subir=async f=>{await page.evaluate(()=>{document.getElementById('toast').textContent='';});await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos',f));
+  await page.waitForSelector('#uploadPdfVector',{state:'visible',timeout:30000});await page.click('#uploadPdfVector');
+  await page.waitForFunction(()=>/PDF vectorial/.test(document.getElementById('toast')?.textContent||''),null,{timeout:30000});
+  return page.evaluate(()=>{const p=FloorPlanApp.project;return {rooms:p.rooms.map(r=>({name:r.name,polygon:r.polygon,counts:r.countsTowardArea!==false})),puertas:p.openings.filter(o=>o.kind==='door').length};});};
+ for(const [i,f] of [[0,'planta-baja.pdf'],[1,'planta-alta.pdf']]){
+  const original=casa.levels[i].project,got=await subir(f);
+  // Las estancias que cierran muros en el original (el porche y el patio no: los limitan el murete curvo y lados abiertos).
+  const cerradas=original.rooms.filter(r=>!/^(Porche|Patio)/.test(r.name));
+  assert.deepEqual(got.rooms.map(r=>r.name).sort(),cerradas.map(r=>r.name).sort(),`${f}: las estancias cerradas, con el nombre impreso en varias líneas entero`);
+  for(const r of cerradas){const g=got.rooms.find(x=>x.name===r.name),a=area(g.polygon),b=area(r.polygon);assert.ok(Math.abs(a-b)/b<=0.02,`${f} · ${r.name}: ${a.toFixed(2)} m² frente a ${b.toFixed(2)} m²`);}
+  assert.ok(got.puertas>=original.openings.filter(o=>o.kind==='door').length,`${f}: puertas ${got.puertas}`);
+ }
+ // Planta baja: la superficie útil sale como la del original (porche y patio no cuentan en él).
+ const baja=await subir('planta-baja.pdf'),util=baja.rooms.filter(r=>r.counts).reduce((s,r)=>s+area(r.polygon),0),utilOriginal=casa.levels[0].project.rooms.filter(r=>r.countsTowardArea!==false).reduce((s,r)=>s+area(r.polygon),0);
+ assert.ok(Math.abs(util-utilOriginal)/utilOriginal<=0.01,`planta baja: útil ${util.toFixed(2)} m² frente a ${utilOriginal.toFixed(2)} m²`);
+ assert.deepEqual(errors,[]);
+});
+
+test('H-15 · estancia en L: nombre en dos líneas entero y etiqueta donde el plano lo imprime (no en la esquina de la vecina)',()=>{
+ const I=require(path.join(root,'js/plan-intake.js')),w=(ax,ay,bx,by)=>({a:{x:ax,y:ay},b:{x:bx,y:by},thickness:200,openings:[]});
+ const walls=[w(0,0,8000,0),w(8000,0,8000,6000),w(8000,6000,0,6000),w(0,6000,0,0),w(5000,0,5000,3000),w(5000,3000,8000,3000)];
+ // Espacio del PDF: la y crece hacia arriba, la primera línea es la de mayor y.
+ const labels=[{text:'y escalera',point:{x:1400,y:4320}},{text:'Zaguán',point:{x:1500,y:4600}},{text:'Aseo',point:{x:6500,y:1500}}];
+ const rooms=I.findRooms(walls,labels,{joinLines:true}),L=rooms.find(r=>r.name&&r.name.startsWith('Zagu'));
+ assert.equal(L?.name,'Zaguán y escalera');
+ const built=I.buildProject({name:'L',walls,rooms,map:q=>({x:q.x+1000,y:q.y+1000}),scale:{confidence:'estimated',method:'declared-ratio',declaredRatio:'1:100',note:'prueba'}}).project;
+ const room=built.rooms.find(r=>r.name==='Zaguán y escalera');assert.ok(room,'la estancia en L se crea');
+ assert.ok(Math.hypot(room.labelAt.x-2450,room.labelAt.y-5460)<=50,`etiqueta en ${JSON.stringify(room.labelAt)}, donde se imprime el nombre`);
 });
 
 test('H-18 · desde la ficha de la estancia se marca si cuenta en la superficie útil (porche y patio fuera), con deshacer y en inglés',{timeout:300000},async t=>{
