@@ -62,4 +62,23 @@ Se añaden las pruebas de lo que se trae: H-15 estancias (2), H-19 (3), H-20 (2)
 
 ## Pruebas
 
-Véase el apartado siguiente, que se completa al terminar la regresión.
+Con el código de esta rama (`b7801418`), uno tras otro, solo en Chromium:
+
+- `tests/examen-almendro-arreglos.browser.test.cjs`: 20 de 20. Eran 11 de la unión y se suman 9.
+- **Regresión:** 81 archivos, **778 pruebas, 0 fallos**.
+  - Son todos los archivos de `tests/` que cargan alguno de los módulos tocados o importan planos (78), más `no-chinese-display`, `ui-language`, `first-paint-language` y `movil-revision`.
+  - `bpdp-routes.browser` falló al principio (0/2, `ERR_CONNECTION_REFUSED`), igual en `c553037a`. Necesita un servidor en el puerto 43987, que en la CI se arranca aparte. Con el servidor sirviendo esta rama: 2/2.
+- **No ejecutado:**
+  - la batería completa (554 archivos);
+  - la CI;
+  - WebKit;
+  - la entrada 19 en el teléfono con este código. Se hizo con `claude/examen-arreglos` (véase `RESULTADO.md`).
+
+## Límites
+
+- H-19, H-20 y H-23 solo se han comprobado en emulación (WebKit de Playwright para el iPhone), no en un teléfono físico.
+- H-22 solo se propone sin muros dibujados y con un giro entre 0,25° y 15°.
+- No es una fusión. Para que llegue a producción:
+  1. la ventana 1 decide si lo incorpora a `claude/union-piedras-tanda1`;
+  2. la unión se autoriza y se fusiona en `master`;
+  3. se despliega, con permiso expreso del propietario.
