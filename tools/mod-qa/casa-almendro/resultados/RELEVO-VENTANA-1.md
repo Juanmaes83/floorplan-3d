@@ -1,4 +1,4 @@
-# Relevo a la ventana 1 · examen Casa Almendro (27 y 28/12/2026)
+# Relevo a la ventana 1 · examen Casa Almendro (27 y 28/12/2026, actualizado con el PR 385)
 
 De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no toca ramas ajenas.
 
@@ -29,6 +29,7 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 ## Decisiones que se piden
 
 1. **Incorporar o no la candidata `claude/examen-arreglos-sobre-union` (`d20b8a84389048c81b44a4a844d98fa0edbe53b6`) a la unión.**
+   - **Abierta para revisión como PR en borrador: https://github.com/Juanmaes83/floorplan-3d/pull/385** (28/12), de esa rama a `claude/union-piedras-tanda1`. Sin conflictos, 2 commits y 9 archivos. Sin revisiones ni comentarios todavía. No se ha lanzado ninguna CI: el repositorio no ejecuta Actions desde el 18/12, así que solo están las pruebas locales. La ventana 2 la vigila; no la fusiona ni la saca de borrador. Si la revisáis, comentad en el PR.
    - Está preparada sobre `claude/union-piedras-tanda1` en `c553037a`. No sobre master: master (`74169a16`) no contiene la base de los arreglos (174 commits de la unión), y fusionar `claude/examen-arreglos` en master metería la unión entera.
    - Solo trae lo que la unión aún no tenía: H-15 estancias, H-19, H-20, H-22 y H-23. Se conservan vuestras versiones de H-06, H-07, H-08, H-10, H-16 y H-17, y `cornerDoors` en lugar de mi `closeDoorEnds`.
    - Cambia una aserción de vuestra prueba de H-15: ahora espera el nombre completo «Terraza sobre el salón». Corrige `exteriors()` para que esa terraza no salga como «sin crear».
