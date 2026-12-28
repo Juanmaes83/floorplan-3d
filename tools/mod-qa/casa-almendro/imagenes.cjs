@@ -33,14 +33,16 @@ const utilRef=REF.rooms.filter(r=>r.countsTowardArea!==false).reduce((s,r)=>s+ar
  const pantalla=(X,Y)=>p.evaluate(([X,Y,VB])=>{const im=FloorPlanApp.project.sourceImages[0];
   const px={x:(X-VB.x)*im.widthPx/VB.w,y:(Y-VB.y)*im.heightPx/VB.h},w=FloorPlanTracing.imageToWorld(im,px),svg=document.getElementById('plan'),pt=svg.createSVGPoint();
   pt.x=w.x;pt.y=w.y;const s=pt.matrixTransform(svg.getScreenCTM());return {x:s.x,y:s.y};},[X,Y,VB]);
- const toque=async(X,Y)=>{const s=await pantalla(X,Y);if(mobile)await p.touchscreen.tap(s.x,s.y);else await p.mouse.click(s.x,s.y);await p.waitForTimeout(60);};
+ const toque=async(X,Y)=>{const s=await pantalla(X,Y);if(process.env.REDONDEAR){s.x=Math.round(s.x);s.y=Math.round(s.y);}if(mobile)await p.touchscreen.tap(s.x,s.y);else await p.mouse.click(s.x,s.y);await p.waitForTimeout(60);};
+ // REDONDEAR=1 (diagnóstico): toques en px enteros, como los entrega WebKit (Playwright) en el iPhone emulado.
  // Móvil: el cajón donde está el control (inspector o paleta), si está cerrado, se abre con su botón; después se cierra.
  const cajon=id=>p.evaluate(id=>{const a=document.getElementById(id)?.closest('aside.right,aside.lib');return a?{t:a.matches('aside.right')?'#tgPanel':'#tgLib',abierto:a.classList.contains('open')}:null;},id);
  const abrirCajon=async id=>{const c=await cajon(id);if(c&&!c.abierto){await p.locator(c.t).tap();await p.waitForTimeout(600);}};
  const cerrarCajones=async()=>{for(const [s,t] of [['aside.right','#tgPanel'],['aside.lib','#tgLib']])if(await p.evaluate(s=>document.querySelector(s)?.classList.contains('open'),s)){await p.locator(t).tap();await p.waitForTimeout(500);}};
  const boton=async id=>{if(mobile)await abrirCajon(id);const l=p.locator('#'+id);await l.scrollIntoViewIfNeeded();if(mobile)await l.tap();else await l.click();await p.waitForTimeout(250);
   if(mobile&&!(await p.locator('dialog[open]').count()))await cerrarCajones();};
- const ajustar=async()=>{if(mobile){await cerrarCajones();await p.locator('#fit').tap();}else await p.locator('#fit').click();await p.waitForTimeout(400);};   // «Ajustar» (tecla F)
+ let menos=0;   // veces «−» tras «Ajustar» en el teléfono (véase la calibración)
+ const ajustar=async()=>{if(mobile){await cerrarCajones();await p.locator('#fit').tap();for(let i=0;i<menos;i++){await p.locator('#zoomOut').tap();await p.waitForTimeout(250);}}else await p.locator('#fit').click();await p.waitForTimeout(400);};   // «Ajustar» (tecla F)
  const errores=[];const estado=async()=>{const t=(await p.evaluate(()=>document.getElementById('traceStatus')?.textContent||'')).trim();return t;};
  try{
   await p.goto(U,{waitUntil:'domcontentloaded'});await p.waitForSelector('html[data-editor-ready=true]',{timeout:90000});await p.waitForTimeout(1500);
@@ -52,6 +54,12 @@ const utilRef=REF.rooms.filter(r=>r.countsTowardArea!==false).reduce((s,r)=>s+ar
   ok('Entra como imagen para calibrar',info.n===1,`${aviso} · ${info.w}×${info.h} px`);
   await ajustar();await foto('01-imagen');
   // 2 · Calibrar y comprobar con la segunda cota.
+  // En el teléfono, si algo de la interfaz tapa un extremo de las cotas (p. ej. «Norte sin configurar» en el iPhone), se aleja
+  // el plano con «−» hasta que se vean, como haría una persona. Se apunta cuántas veces.
+  const tapado=async(X,Y)=>{const s=await pantalla(X,Y);return p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return !(e&&e.closest('#plan'));},[s.x,s.y]);};
+  let alejar=0;if(mobile)for(;alejar<4;alejar++){let algo=false;for(const [X,Y] of [[0,-1100],[14600,-1100],[-1100,0],[-1100,12000]])if(await tapado(X,Y)){algo=true;break;}
+   if(!algo)break;await p.locator('#zoomOut').tap();await p.waitForTimeout(400);}
+  menos=alejar;if(alejar)ok('Cotas a la vista tras alejar el plano',true,`${alejar} vez/veces «−»: un control tapaba un extremo de las cotas`);
   await boton('traceCalibrate');await toque(0,-1100);await toque(14600,-1100);
   await p.waitForSelector('#traceDistance[open]',{timeout:10000});await p.fill('#traceKnown','14600');await p.click('#traceDistanceSave');await p.waitForTimeout(500);
   const cal=await estado();
@@ -88,10 +96,10 @@ const utilRef=REF.rooms.filter(r=>r.countsTowardArea!==false).reduce((s,r)=>s+ar
   const q=await p.evaluate(()=>{const q=FloorPlanApp.project,a=pol=>Math.abs(pol.reduce((s,a,i)=>{const b=pol[(i+1)%pol.length];return s+a.x*b.y-b.x*a.y;},0))/2e6;
    const w=q.walls.map(w=>({L:Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y),t:w.thicknessMm}));
    return {muros:q.walls.length,puertas:q.openings.filter(o=>o.kind==='door').length,ventanas:q.openings.filter(o=>o.kind==='window').length,estancias:q.rooms.length,
-    areas:q.rooms.map(r=>a(r.polygon)),largo:w.reduce((s,x)=>s+x.L,0),xs:q.walls.flatMap(w=>[w.start.x,w.end.x]),computan:q.rooms.filter(r=>r.countsTowardArea!==false).length};});
+    areas:q.rooms.map(r=>a(r.polygon)),largo:w.reduce((s,x)=>s+x.L,0),Ls:w.map(x=>x.L),xs:q.walls.flatMap(w=>[w.start.x,w.end.x]),computan:q.rooms.filter(r=>r.countsTowardArea!==false).length};});
   const largoRef=REF.walls.reduce((s,w)=>s+Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y),0),ancho=Math.max(...q.xs)-Math.min(...q.xs);
   ok('Muros trazados',q.muros===REF.walls.length,`${q.muros} (original ${REF.walls.length})`);
-  ok('Longitud total de muros (±0,5 %)',Math.abs(q.largo-largoRef)/largoRef<=0.005,`${Math.round(q.largo)} mm (original ${Math.round(largoRef)} mm)`);
+  ok('Longitud total de muros (±0,5 %)',Math.abs(q.largo-largoRef)/largoRef<=0.005,`${Math.round(q.largo)} mm (original ${Math.round(largoRef)} mm)`+(q.Ls.length===REF.walls.length?'; más distintos: '+REF.walls.map((w,i)=>[w.id.replace(/^wal_almendro-/,''),Math.round(q.Ls[i]-Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y))]).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,4).map(([n,d])=>`${n} ${d>0?'+':''}${d} mm`).join(', '):''));
   ok('Ancho total de la casa (±50 mm)',Math.abs(ancho-14600)<=50,`${Math.round(ancho)} mm entre ejes (original 14600 mm)`);
   const pRef=REF.openings.filter(o=>['door','sliding-door'].includes(o.kind)).length,vRef=REF.openings.filter(o=>o.kind==='window').length;
   ok('Puertas (las correderas, como puertas)',q.puertas===pRef,`${q.puertas} (original ${pRef})`);ok('Ventanas',q.ventanas===vRef,`${q.ventanas} (original ${vRef})`);

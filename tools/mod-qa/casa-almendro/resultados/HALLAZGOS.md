@@ -40,25 +40,35 @@ No hay P0 ni P1 confirmados.
 
 **Preview (16ebedba), entrada 1:** sin hallazgos nuevos de la app. Se repiten H-01, H-02 y H-07, y los dos avisos de «Verificar» que 0e99b7ef ya corrige (no se cuentan como nuevos). H-08 salió en la Preview y se confirmó en local. Véase RESULTADO.md.
 
-**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, base 0e99b7ef. Último commit de código `6b8474e07f068d641dde816351a5711739c14d94`; después, solo documentación (`daad3aa9ec7e0048ce69853ddb6ce71ef2ba7462`: el motivo de cada hallazgo que no se arregla).
+**Arreglos propuestos (rama aparte, sin fusionar):** en `claude/examen-arreglos`, base 0e99b7ef. Último commit `14ce1ca93c23f9ee81e3d3c6e83bb9b081f9d733`.
 
 | Hallazgo | Commit | Alcance |
 |---|---|---|
 | H-02, H-03, H-04, H-05 | `d4d1f378` (código en `912c6eb0`) | completos |
+| H-06 | `c7241b81` | una nota en la hoja; la barra sigue oculta por DIS-07 |
+| H-07, H-08, H-16, H-19, H-20 | `c7241b81` | completos (H-19 y H-20, solo en emulación) |
 | H-09 | `b59f8301` | completo |
+| H-10 | `de969285` | nombres de planta del IFC de RUBIK; el nombre del proyecto, no |
 | H-11 | `59f1444e` | completo |
 | H-13 | `2dd628b0` | completo |
 | H-14 | `4b445353` y `123d26d0` | solo el aviso: abrir en modo consulta toca OP-07 y lo decide la ventana 1 |
-| H-15 | `123d26d0` | parcial: muros, ventanas y casi todas las puertas; las estancias siguen sin salir bien |
+| H-15 | `123d26d0` y `14ce1ca9` | muros, ventanas, puertas y las estancias que cierran muros; el porche y el patio, no |
+| H-17 | `de969285` | propuesta en la ficha; decide la persona |
 | H-18 | `6b8474e0` | completo |
 
-- Cada arreglo lleva una prueba en `tests/examen-almendro-arreglos.browser.test.cjs` que falla con el código anterior.
-- Regresión tras H-15: 19 archivos, 163 pruebas, 0 fallos. Tras H-18: 8 archivos, 74 pruebas, 0 fallos. Solo Chromium.
+- Cada arreglo lleva una prueba en `tests/examen-almendro-arreglos.browser.test.cjs` que falla con el código anterior (22 pruebas).
+- Regresiones, una tras cada tanda, solo en Chromium:
+  - tras la tanda de c7241b81: 17 archivos, 165 pruebas, 0 fallos;
+  - tras H-10 y H-17: 13 archivos, 151 pruebas, 0 fallos;
+  - tras el segundo corte de H-15: 21 archivos, 256 pruebas, 0 fallos.
 - Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` de esa rama.
 - El examen sigue probando 0e99b7ef: estos hallazgos siguen abiertos aquí hasta que la ventana 1 decida.
-- Sin arreglo, para decidir: H-01 (necesita un equipo con GPU), H-06, H-07, H-08, H-10, H-12, H-16, H-17, H-19 (formato del almacén de imágenes) y H-20 (ajuste del trazado).
-
----
+- Sin arreglo, para decidir:
+  - H-01: necesita un equipo con GPU;
+  - H-12: texto legal;
+  - H-14 (resto): OP-07;
+  - H-21: observación nueva, sugerencia de tipo;
+  - el IVA por partida: decisión de producto.
 
 ## H-01 · El paseo con bloqueo del puntero agota la memoria (P2 provisional)
 
@@ -144,6 +154,7 @@ No hay P0 ni P1 confirmados.
 - **No arreglado:** cómo convivir hoja y barra es una decisión de diseño (subir la barra sobre la hoja, meter las herramientas en la hoja o plegar la hoja al tocar la barra).
 
 ---
+- **Arreglo (rama `claude/examen-arreglos`, c7241b81):** la barra sigue oculta con «Navegación» abierta, por la decisión de diseño DIS-07 («reducir competencia de controles»), que se respeta; la hoja dice arriba, a la vista al abrirla: «“Herramientas 3D”, Luz solar, Noche, Fachadas y Render… están en la barra de abajo: cierra este panel (✕) para usarlas.» (y en inglés). Con el código anterior, 0 de 8 botones de la barra se pueden tocar y nada lo explica. Si se quiere la barra visible con la hoja abierta, es una decisión de diseño.
 
 ## H-07 · En Diseñar, el móvil no confirma que se ha guardado (P3)
 
@@ -157,6 +168,7 @@ No hay P0 ni P1 confirmados.
 - **No arreglado:** dónde poner la confirmación en una barra tan estrecha es una decisión de diseño.
 
 ---
+- **Arreglo (rama `claude/examen-arreglos`, c7241b81):** el ✓ de guardado de la cabecera solo se oculta cuando la barra inferior muestra el estado («Guardado local», que solo existe con el almacén v2, hoy inactivo) y por debajo de 360 px, donde no cabe. Resultado: ✓ a la vista en Diseñar (Pixel 7, iPhone 13, 360 a 412 px). A 360 px, el nombre del proyecto se acorta a «C..».
 
 ## H-08 · Con una red lenta, se ve texto chino mientras carga (P2)
 
@@ -167,6 +179,7 @@ No hay P0 ni P1 confirmados.
 - **Causa:** el HTML estático de `index.html` trae 79 textos en chino como valor por defecto (con `data-en` / `data-es`). Los traduce `applyStaticLang()` (`index.html:1341`), que está en el script principal, después de más de 200 scripts externos. Hasta entonces el navegador ya ha pintado la barra con el chino.
 - **Arreglos posibles (decide la ventana 1):** que el HTML estático lleve el texto en español y el chino pase a `data-zh`; o aplicar la traducción con un script pequeño justo después de la barra; u ocultar esos textos hasta traducirlos. El primero no depende del orden de carga, pero toca 79 textos de un archivo que comparten varios agentes. No se ha arreglado aquí por eso.
 - **La guarda `tests/no-chinese-display.browser.test.cjs` no lo ve:** mira la interfaz ya cargada.
+- **Arreglo (rama `claude/examen-arreglos`, c7241b81):** hasta `lang-ready`, los textos que esperan traducción (`data-en` y `#fullscreen`) siguen ocultos aunque el respaldo de 3 s enseñe la página. Con el script retrasado 8 s: 0 caracteres chinos durante toda la carga (antes, 116 durante unos 3,75 s).
 
 ## H-09 · El DXF reimportado cuenta el porche y el patio como superficie útil (P2)
 
@@ -181,6 +194,7 @@ No hay P0 ni P1 confirmados.
 - **Qué pasa:** el IFC exportado lleva «Planta baja» y «Planta alta» en `IfcBuildingStorey`. Al volver a importarlo, las plantas se llaman «Cota 0 m» y «Cota 3 m», y el proyecto «RUBIK-muros», el nombre del archivo. La geometría y la superficie útil vuelven iguales.
 - **Causa:** el importador nombra cada planta por su cota (`js/plan-intake-ui.js:389`); `ifcLevels` no recoge el nombre del `IfcBuildingStorey`.
 - **Por qué no se arregla en la rama aparte:** el nombre de la planta se muestra sin pasar por el embudo de nombres (`js/building-ui.js`, líneas 86 a 91). Un IFC de otra herramienta con plantas en chino pondría chino en pantalla, contra la regla del propietario. Hay que decidir antes cómo se muestran los nombres de planta importados (decide la ventana 1).
+- **Arreglo (rama `claude/examen-arreglos`, de969285):** al volver a importar el IFC de RUBIK entero, cada planta toma el nombre de su `IfcBuildingStorey` («Planta baja», «Planta alta»); un nombre con caracteres chinos no se toma y esa planta sigue llamándose por su cota. **Límites:** un IFC de otra herramienta sigue nombrando por cotas; el nombre del proyecto sigue saliendo del archivo, porque el exportador escribe `RUBIK` en `IfcProject` e `IfcBuilding` (es la marca con que el lector reconoce sus archivos) y cambiarlo toca la identidad del IFC (PSC-37).
 
 ## H-11 · En Blender, los muros con acabado salen blancos (P2)
 
@@ -224,6 +238,7 @@ No hay P0 ni P1 confirmados.
   - Estancias: 3 de 8 y 6 de 8. El lector solo crea una estancia donde los muros cierran un recinto; el porche, el patio y los espacios abiertos entre sí no lo cierran. Hace falta otra regla (por ejemplo, cerrar por las etiquetas o por los pasos), y eso es una decisión de diseño.
   - Una puerta por planta (junto a un tramo de muro muy corto que el lector descarta). Probé a bajar ese límite y colocaba una puerta de 1000 mm donde no era: no se ha tocado.
   - Las correderas entran como ventanas, porque el dibujo las pinta igual.
+- **Segundo corte (rama `claude/examen-arreglos`, 14ce1ca9):** las estancias. Una puerta pegada a un muro perpendicular cierra su tramo si hay un arco de puerta en el hueco; una estancia que el validador rechazaba por un pico de 5 mm se limpia y se valida otra vez; el nombre impreso en dos líneas se lee entero y la etiqueta va donde el plano lo imprime. Resultado: planta baja 6 estancias (todas las que cierran muros), 4 de 4 puertas y 120,78 m² útiles frente a 120,51 (+0,22 %); planta alta 8 de 8 estancias y 7 de 7 puertas. **Límites:** el porche y el patio no salen (ni en el original los cierran muros); la puerta cerrada mide 875 mm en lugar de 820; la terraza cuenta en la útil de la planta alta (119,47 m² frente a 84,64) y su ficha propone sacarla (H-17).
 
 ## H-16 · En el móvil, tras importar un plano sin imagen se abre encima el panel de calcar (P3)
 
@@ -232,6 +247,7 @@ No hay P0 ni P1 confirmados.
 - **Qué pasa:** en Android y en iPhone, al terminar «Importar muros con medidas» se abre el cajón «Plano propio · trazado manual» sobre el plano recién importado, con «1. Añade la imagen · 2. Marca dos puntos · 3. Indica la distancia…». El PDF vectorial ya trae la escala y no hay imagen que calibrar. En el ordenador sale el mismo panel a la derecha, sin tapar el plano.
 - **Causa:** `adoptProject` (`js/tracing-ui.js`) muestra el panel de calcar en toda importación que no sea un proyecto RUBIK («para poder seguir calcando escaneos») y, en el móvil, abre el cajón (`drawer('panel',true)`).
 - **No se arregla en la rama aparte:** decidir si el panel debe abrirse tras un PDF vectorial, un DXF o un IFC sin imagen cambia también esos flujos. Propuesta: en el móvil, no abrir el cajón cuando la importación no trae imagen.
+- **Arreglo (rama `claude/examen-arreglos`, c7241b81):** tras importar un plano sin imagen, el cajón de calcar ya no se abre solo encima del plano (solo si hay una imagen que calibrar), y «← Cerrar herramientas» vuelve al inspector en lugar de cerrar el cajón entero.
 
 ## H-17 · Sin estancias en el archivo, el porche y el patio no salen y la terraza computa (P3)
 
@@ -242,6 +258,7 @@ No hay P0 ni P1 confirmados.
   2. Un DXF externo y RoomPlan no dicen qué estancia computa. El nombre «Terraza…» va en el DXF, pero la app no deduce el tipo del nombre: es la decisión que ya se tomó en H-09 (`roomFamilyFromName` es solo una sugerencia que una persona debe aceptar).
 - **Lo que no se puede pedir al archivo:** RoomPlan no trae nombres («Estancia 1…6») ni el grosor de los muros (por eso sus estancias salen algo mayores: 124,94 m² en la planta baja). Las correderas van en la capa de ventanas del DXF y del PDF y como puertas en RoomPlan.
 - **No se arregla en la rama aparte, para decidir (ventana 1):** proponer como sugerencia, tras importar, «¿Marcar "Terraza sobre el salón" como no computable?» cuando el nombre lo sugiere, y avisar de etiquetas de estancia que no han quedado dentro de ninguna («Porche», «Patio del almendro»).
+- **Arreglo (rama `claude/examen-arreglos`, de969285):** si una estancia que cuenta es terraza o balcón (por tipo o nombre) o se llama porche o patio, su ficha propone «No contar en la útil», con la frase «Sugerencia: las terrazas, los balcones, los porches y los patios no suelen contar en la superficie útil.». No cambia nada hasta que la persona lo pulsa, y deshacer lo devuelve. El porche y el patio que no se importan (no los cierran muros) siguen sin salir. **Observación nueva H-21 (P3, no se toca):** para «Terraza sobre el salon», la sugerencia de tipo que ya existía propone «Salón», porque la regla de nombres toma la primera palabra que encaja; cambiar su orden afecta a las reglas del plano.
 
 ## H-18 · No se puede dejar una estancia fuera de la superficie útil (P2)
 
@@ -258,6 +275,7 @@ No hay P0 ni P1 confirmados.
 - **Alcance sin confirmar:** el contexto de Playwright es efímero, como la navegación privada de Safari. Un iPhone real en navegación normal probablemente no se ve afectado. Hay que probarlo en un iPhone real, en Safari normal y en privado.
 - **Por qué no se arregla en la rama aparte:** guardar `ArrayBuffer` + tipo en lugar de `Blob` cambia el formato del almacén `rubik-sota-images-v1`. Ese almacén también lo leen la migración a v2 (`js/store-v2-migrate.js`, que distingue `Blob` en su huella), el expediente y el empaquetado ZIP: es una decisión de persistencia para la ventana 1. Mientras tanto, el aviso podría dejar de culpar al espacio cuando la causa no es la cuota.
 - **Repetición:** se repitió a solas con la máquina libre (sonda con PNG, JPG y .jpeg): el mismo aviso las tres veces.
+- **Arreglo (rama `claude/examen-arreglos`, c7241b81):** si el navegador no deja guardar un `Blob` en IndexedDB, la imagen se guarda como sus bytes y se lee como un `Blob` igual; si el error no es de espacio, el aviso ya no culpa al espacio. Resultado en el iPhone emulado: formatos 13 de 13 y la imagen se calca (entrada 10, 16 de 17). No comprobado en un iPhone real.
 
 ## H-20 · Con «Ajuste», el muro curvo calcado por tramos se deforma (P3)
 
@@ -265,6 +283,7 @@ No hay P0 ni P1 confirmados.
 - **Causa (código):** `js/tracing-ui.js:259`, la tolerancia del ajuste es `10/view.s`: 10 px de pantalla, que en el teléfono con el plano entero son unos 0,4 m. Además, `js/tracing-core.js:90` (`snap`) redondea la dirección de cada tramo nuevo a múltiplos de 45°.
 - **Comprobación:** la misma vuelta en Android sin «Ajuste» da 88 323 mm, exacto (`datos/imagenes/e10-android-sin-ajuste/`).
 - **Para decidir (ventana 1):** el ajuste a 45° es una ayuda deliberada. Las opciones son avisar de que hay que quitarlo para curvas, no redondear el ángulo cuando el tramo es corto, o dar una tolerancia en mm. No se arregla en la rama aparte: no hay una única corrección evidente.
+- **Arreglo (rama `claude/examen-arreglos`, c7241b81):** el punto se engancha al vértice más cercano dentro de la tolerancia (no al primero), el final de un muro no se engancha a su propio inicio y el ángulo se endereza a 45°/90° solo cerca (imán de 5°). Entrada 10 con los arreglos: ordenador 16/16 y 88458 mm, Android 16/16 y 88458 mm (+0,15 %), iPhone 16/17 y 88289 mm (−0,04 %). La fila que falla en el iPhone (superficie de una estancia, 3,78 %) sale igual en Android si los toques se redondean a píxeles enteros (2,37 %), como hace WebKit: es la precisión del toque emulado, no del cálculo. No comprobado en un teléfono real (`datos/imagenes/e10-*-arreglos*`).
 
 ## Observaciones (no son fallos)
 

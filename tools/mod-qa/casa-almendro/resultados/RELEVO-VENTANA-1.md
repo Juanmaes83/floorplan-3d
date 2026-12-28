@@ -9,7 +9,7 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 | Repositorio | Juanmaes83/floorplan-3d |
 | Código examinado | `0e99b7efced5504949d14df2d37cf949bcddb25f` |
 | Resultados | rama `claude/examen-casa-almendro`, `tools/mod-qa/casa-almendro/resultados/` (`RESULTADO.md`, `HALLAZGOS.md`) |
-| Arreglos propuestos | rama `claude/examen-arreglos`, base 0e99b7ef. Último código `6b8474e07f068d641dde816351a5711739c14d94`; último commit `daad3aa9ec7e0048ce69853ddb6ce71ef2ba7462` (documentación). Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` |
+| Arreglos propuestos | rama `claude/examen-arreglos`, base 0e99b7ef. Último commit `14ce1ca93c23f9ee81e3d3c6e83bb9b081f9d733`. Detalle en `tools/mod-qa/casa-almendro/ARREGLOS-EXAMEN.md` |
 
 ## Estado del examen
 
@@ -28,22 +28,33 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 ## Decisiones que se piden
 
 1. **Fusionar o no `claude/examen-arreglos`.**
-   - Completos: H-02, H-03, H-04, H-05, H-09, H-11, H-13 y H-18.
-   - Parciales: H-14 (el aviso) y H-15 (muros, ventanas y casi todas las puertas).
-   - Cada arreglo lleva una prueba que falla con el código anterior.
-   - Regresión: 19 archivos y 163 pruebas tras H-15; 8 archivos y 74 pruebas tras H-18; 0 fallos. Solo Chromium; sin la batería completa ni CI.
-2. **H-19 (P2 provisional): en el iPhone emulado no entra ninguna imagen.**
-   - En el WebKit del contenedor, IndexedDB rechaza un `Blob` y acepta un `ArrayBuffer`.
-   - `js/local-images.js` guarda `Blob`, y el aviso culpa al espacio.
-   - Cambiar el formato de `rubik-sota-images-v1` afecta a la migración a v2, al expediente y al ZIP.
-   - Hay que decidir el formato y confirmarlo en un iPhone real (Safari normal y privado).
-   - Mínimo inmediato posible: que el aviso no culpe al espacio si no es la cuota.
-3. **H-20 (P3): con «Ajuste», el muro curvo calcado por tramos se deforma.**
-   - Causas: redondeo a 45° en `js/tracing-core.js:90` y tolerancia de 10 px de pantalla en `js/tracing-ui.js:259` (unos 0,4 m en el teléfono).
-   - Sin ajuste, la longitud es exacta.
-   - Opciones: avisar en curvas, no redondear tramos cortos, o dar una tolerancia en mm.
-4. **H-16 (P3, móvil):** tras importar un plano sin imagen (PDF, DXF, RoomPlan) se abre el panel de calcar. Además, «Cerrar herramientas» cierra el cajón entero.
-5. **Resto sin arreglo**, con el motivo en `ARREGLOS-EXAMEN.md` («Lo que no se arregla aquí»): H-01 (confirmar en Chrome real con GPU), H-06, H-07, H-08, H-10, H-12, H-14 y H-15 (lo que queda), H-17.
+   - Completos:
+     - H-02, H-03, H-04 y H-05;
+     - H-07, H-08, H-09, H-11 y H-13;
+     - H-16, H-18, H-19 y H-20 (H-19 y H-20, comprobados solo en emulación).
+   - Con límite:
+     - H-06: una nota en la hoja; la barra sigue oculta por DIS-07;
+     - H-10: los nombres de planta del IFC de RUBIK, pero no el nombre del proyecto;
+     - H-14: solo el aviso;
+     - H-15: muros, ventanas, puertas y las estancias que cierran muros; el porche y el patio, no;
+     - H-17: una propuesta en la ficha, que decide la persona.
+   - Cada arreglo lleva una prueba que falla con el código anterior (22 en `tests/examen-almendro-arreglos.browser.test.cjs`).
+   - Regresión, una tras cada tanda: 17 archivos y 165 pruebas; 13 y 151; 21 y 256; 0 fallos. Solo Chromium; sin la batería completa ni CI.
+   - H-19 cambia el formato del almacén de imágenes solo cuando el navegador rechaza el `Blob`: guarda los bytes, y quien lee recibe siempre un `Blob`. La migración a v2 los lee, pero la v2 inactiva sigue escribiendo `Blob`. Conviene confirmarlo en un iPhone real, en Safari normal y en privado.
+2. **H-06, la barra 3D con «Navegación» abierta en el móvil:** se ha respetado DIS-07, que la oculta. Si se prefiere que la barra se vea con la hoja, es una decisión de diseño.
+3. **Sin arreglo, para decidir:**
+   - H-01: confirmar en un Chrome real con GPU;
+   - H-12: texto legal de la licencia;
+   - H-14 (resto): OP-07;
+   - H-21: observación nueva; la sugerencia de tipo propone «Salón» para «Terraza sobre el salon»;
+   - el IVA por partida.
+4. **La entrada 10 con los arreglos:**
+   - ordenador 16/16;
+   - Android 16/16;
+   - iPhone emulado 16/17: la superficie de una estancia, por la precisión del toque emulado en píxeles enteros. Android con los toques redondeados falla la misma fila.
+5. **Datos de la entrada 6 con los arreglos (PDF vectorial):**
+   - planta baja: 6 estancias, 4 de 4 puertas y 120,78 m² útiles frente a 120,51;
+   - planta alta: 8 de 8 estancias y 7 de 7 puertas. La terraza cuenta (119,47 m² frente a 84,64), y su ficha propone sacarla.
 6. **La Preview:**
    - No sirve 0e99b7ef: su `js/plan-intake.js` coincide con 28bcc8ac.
    - En la primera carga contesta 403 a decenas de archivos y la app arranca incompleta (de ahí los fallos de carga anteriores).

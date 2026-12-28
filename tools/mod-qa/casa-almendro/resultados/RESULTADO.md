@@ -234,6 +234,9 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
 | 13 SVG (lo rasteriza a 4000 × 3659 px) | 11993 frente a 12000 mm (−0,06 %) | 29 · 6 · 9 · 8 | dentro de ±1 % | 120,44 m² | **falla** (H-18) | 15/16 |
 | 8 PDF como imagen | 11989 frente a 12000 mm (−0,09 %) | 29 · 6 · 9 · 8 | dentro de ±1 % | 120,40 m² | **falla** (H-18) | 15/16 |
 | 10 PNG con `claude/examen-arreglos` | 0,0 % | 29 · 6 · 9 · 8 | iguales | 120,51 m² | **pasa**: dos casillas, útil 120,51 m² | **16/16** |
+| 10 PNG con `claude/examen-arreglos` c7241b81 (H-18, H-19 y H-20), ordenador | 0,0 % | 29 · 6 · 9 · 8 | iguales | 120,51 m² | **pasa** | **16/16**; muros 88 458 mm |
+| ídem, Android | 0,0 % | 29 · 6 · 9 · 8 | iguales | 120,51 m² | **pasa** | **16/16**; muros 88 458 mm (+0,15 %) |
+| ídem, iPhone (emulado, WebKit) | 0,0 % | 29 · 6 · 9 · 8 | **falla**: una estancia a 3,78 % | 120,51 m² | **pasa** | **16/17** (fila nueva: cotas a la vista tras alejar el plano); muros 88 289 mm (−0,04 %) |
 
 - Estado de cada entrada: **falla** solo por H-18. Todo lo demás pasa: la escala se calibra y se comprueba con la segunda cota, y lo calcado reproduce la casa. Ancho total: 14600 mm. Muros: 88,58 m de longitud total frente a 88,32 (+0,3 %: al unir muros, los extremos se prolongan hasta el eje del otro).
 - Las correderas se trazan con «Puerta»: la herramienta de calcar no tiene corredera ni hueco de paso. Los 3 pasos sin puerta no se trazan.
@@ -242,6 +245,10 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
 - **Android** (`DISPOSITIVO=android`, toques de pantalla táctil, el cajón se abre para elegir la herramienta y se cierra para tocar el plano). Las diez entradas dan **14/16**. Calibración exacta; muros, puertas, ventanas, estancias y superficie de cada estancia como en ordenador; útil sin porche ni patio 120,51 m² (8 y 13: 120,40 y 120,44). Fallan H-18 y, solo en el teléfono, la longitud total de muros: +0,8 % (89 043 mm frente a 88 323), por el muro curvo del patio deformado por el ajuste (H-20). Sin ajuste, la longitud es exacta (`datos/imagenes/e10-android-sin-ajuste/`, 15/16).
 - **iPhone:** **falla** en las diez entradas: la imagen no llega a entrar («No se pudo guardar o leer la imagen: revisa el espacio disponible»). Es H-19, y no se puede calibrar ni calcar (`datos/imagenes/e<N>-iphone/`, captura `capturas/imagenes/e10-iphone/99-interrumpido.jpg`).
 - En la Preview (ordenador): 15/16 cada una, solo por H-18, como en local (véase la sección de la Preview).
+- **Con los arreglos de c7241b81** (`datos/imagenes/e10-arreglos-final/`, `e10-android-arreglos-final/`, `e10-iphone-arreglos/`): la imagen entra en el iPhone (H-19) y el muro curvo del patio ya no se deforma con «Ajuste» (H-20).
+  - En el teléfono, el guion aleja el plano hasta que la hoja no tapa los puntos de la calibración (fila «Cotas a la vista tras alejar el plano»), como haría una persona.
+  - La fila que falla en el iPhone es la superficie de una estancia (3,78 %). WebKit entrega los toques en píxeles enteros. Con `REDONDEAR=1`, Android redondea igual y falla la misma fila (2,37 %, `e10-android-arreglos-redondeo/`); sin redondeo, pasa. Es la precisión del toque emulado, no del cálculo. No comprobado en un teléfono real.
+  - Solo la entrada 10: las demás imágenes no se han repetido con los arreglos.
 
 ## Montajes de 3 a 5 minutos
 
