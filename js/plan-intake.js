@@ -516,7 +516,7 @@
     const storey=new Map();
     for(const [type,from,to] of [[W.IFCRELCONTAINEDINSPATIALSTRUCTURE,'RelatingStructure','RelatedElements'],[W.IFCRELAGGREGATES,'RelatingObject','RelatedObjects']])for(const id of ids(type)){
      const r=line(id),at=r?.[from]?.value,e=at?line(at):null;
-     if(e?.Elevation!=null)for(const x of r[to]||[])storey.set(x.value,{storey:at,storeyBase:e.Elevation.value});
+     if(e?.Elevation!=null)for(const x of r[to]||[])storey.set(x.value,{storey:at,storeyBase:e.Elevation.value,storeyName:typeof e.Name?.value==='string'?e.Name.value:undefined});
     }
     for(const x of [...walls,...spaces])Object.assign(x,storey.get(x.express));
    }
@@ -572,12 +572,17 @@
  // RUBIK's own file names the storey of every wall: two storeys closer than a band are still two storeys.
  const storeyed=model=>!!model.own&&model.walls.every(w=>w.storey!==undefined);
  const levelKeyOf=(model,w)=>storeyed(model)?w.storey:Math.round(w.minH/500);
+ // H-10 (examen Casa Almendro): el IFC de RUBIK lleva el nombre de cada planta (IfcBuildingStorey.Name), y se conserva al
+ // volver a importarlo. Los nombres de planta se muestran sin pasar por el embudo de nombres en varios módulos, así que un
+ // nombre con caracteres CJK no se toma (quedaría chino a la vista en ES/EN): esa planta sigue llamándose por su cota.
+ const CJK=/[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
+ const storeyName=v=>{const s=typeof v==='string'?v.trim().slice(0,80):'';return s&&!CJK.test(s)?s:undefined;};
  function ifcLevels(model){
   const bands=new Map();
   for(const w of model.walls){
    if(!Number.isFinite(w.minH))continue;
    const key=levelKeyOf(model,w),band=bands.get(key)||{key,base:w.storeyBase??w.minH,count:0};
-   band.base=Math.min(band.base,w.storeyBase??w.minH);band.count++;bands.set(key,band);
+   band.base=Math.min(band.base,w.storeyBase??w.minH);band.count++;band.name??=storeyName(w.storeyName);bands.set(key,band);
   }
   return [...bands.values()].sort((a,b)=>a.base-b.base);
  }
@@ -684,7 +689,7 @@
   });
   C.validate(p);
   if(source.length)built.project.extensions={...built.project.extensions,'x-rubik-ifc':{version:1,baseMm:base,source,fileIds:{...model.container,own:model.levelGuids?.get(base)||null},guids:built.guids}};
-  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{approximateShapes:selected.some(w=>w.irregular||!active&&(w.native||w.slope)),tallWalls:own?0:selected.filter(w=>w.maxH>(levels[levels.indexOf(level)+1]?.base??Infinity)+1000).length,omittedWalls:selected.length-curves.size-walls.length,
+  return {origin:{x:b.minX,y:-b.maxY},project:built.project,report:{levelName:level.name,approximateShapes:selected.some(w=>w.irregular||!active&&(w.native||w.slope)),tallWalls:own?0:selected.filter(w=>w.maxH>(levels[levels.indexOf(level)+1]?.base??Infinity)+1000).length,omittedWalls:selected.length-curves.size-walls.length,
    // Lost for the whole file, not for this elevation: ifcLosses() counts them once.
    global:{walls:model.lostWalls||0,openings:(model.lostOpenings||0)+model.openings.filter(o=>ifcLevelOf(o,model,levels)===undefined).length,rooms:(model.lostSpaces||0)+model.spaces.filter(s=>ifcLevelOf(s,model,levels)===undefined).length},
    omittedRooms:built.skippedRooms,unknownSwing:model.openings.filter(o=>onLevel(o)&&o.kind==='door'&&!o.leaf&&!o.undeclared).length,ignored:model.ignored||{},walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),roomsFrom:spaces.length?'IfcSpace':'muros',storeys:levels.length,baseMm:base,unplaced:assembled.evidence.skipped+built.skippedOpenings}};

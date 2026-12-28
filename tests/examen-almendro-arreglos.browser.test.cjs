@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-16, H-18, H-19 y H-20 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-10, H-16, H-17, H-18, H-19 y H-20 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -323,4 +323,49 @@ test('H-06 · móvil: con «Navegación» abierta, la hoja dice dónde están la
   assert.equal(r.barraOculta,true,'la barra sigue oculta con la hoja abierta (DIS-07)');
   assert.equal(r.vis,true,`${lang}: la nota está a la vista`);assert.equal(r.dentro,true,`${lang}: sin desplazar la hoja`);
   assert.match(r.txt,lang==='es'?/Herramientas 3D.*cierra este panel/:/3D tools.*close this panel/,lang);assert.doesNotMatch(r.txt,CJK);}
+});
+
+// H-10 · El IFC de RUBIK, exportado y vuelto a importar entero, conserva el nombre de cada planta. Un nombre de planta con
+// caracteres CJK no se toma (los nombres de planta se muestran sin embudo en varios módulos): esa planta va por su cota.
+test('H-10 · IFC ida y vuelta: las plantas vuelven con su nombre; un nombre en chino no se toma',{timeout:300000},async t=>{
+ const nueva=async()=>{const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES',acceptDownloads:true});t.after(()=>context.close());
+  const page=await context.newPage();page.setDefaultTimeout(30000);await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});return page;};
+ let page=await nueva();await page.setInputFiles('#uploadIn',CASA);
+ await page.waitForFunction(()=>window.FloorPlanApp?.levelContext?.levels===2,null,{timeout:30000});await page.waitForTimeout(1500);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ if(!await page.locator('#modIfcExport').count()){await page.getByRole('button',{name:/Abrir el asistente RUBIK/}).filter({visible:true}).first().click();await page.locator('#modIfcExport').waitFor({timeout:15000});}
+ const [d]=await Promise.all([page.waitForEvent('download',{timeout:60000}),page.locator('#modIfcExport').click()]);const ifc=await d.path();
+ page=await nueva();await page.setInputFiles('#uploadIn',{name:'RUBIK-muros.ifc',mimeType:'application/octet-stream',buffer:fs.readFileSync(ifc)});
+ const all=page.getByRole('button',{name:'Importar todas las cotas'});await all.waitFor({timeout:60000});await all.click();
+ await page.waitForFunction(()=>(window.FloorPlanBuildingUI?.snapshot?.()?.levels?.length||0)===2,null,{timeout:60000});await page.waitForTimeout(1000);
+ const r=await page.evaluate(()=>({nombres:FloorPlanBuildingUI.snapshot().levels.map(l=>l.name),barra:[...document.querySelectorAll('#levelBar button[data-level]')].map(b=>b.textContent)}));
+ assert.deepEqual(r.nombres,['Planta baja','Planta alta'],'las plantas conservan su nombre');assert.deepEqual(r.barra,['Planta baja','Planta alta']);
+ const cjk=await page.evaluate(()=>{const I=FloorPlanIntake,w=(n,b)=>({minH:b,storey:b+1,storeyBase:b,storeyName:n});
+  return I.ifcLevels({own:true,walls:[w('\u4e00\u697c',0),w('Planta alta',3000)]}).map(l=>l.name??null);});
+ assert.deepEqual(cjk,[null,'Planta alta'],'el nombre con chino no se toma; el latino sí');
+});
+
+// H-17 · Un DXF externo trae las estancias con nombre pero sin decir qué computa: la terraza entra contando. La ficha lo
+// propone (no lo decide): con «No contar en la útil» sale de la superficie útil, y deshacer la devuelve.
+test('H-17 · DXF externo: la ficha de la terraza propone dejarla fuera de la útil; la persona decide y puede deshacer',{timeout:240000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-alta.dxf'));
+ await page.waitForFunction(()=>FloorPlanApp.project.rooms.some(r=>/terraza/i.test(r.name)),null,{timeout:30000});await page.waitForTimeout(800);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ const util=()=>page.evaluate(()=>FloorPlanApp.project.rooms.filter(r=>r.countsTowardArea!==false).length);
+ const antes=await util();
+ await page.evaluate(()=>{const r=FloorPlanApp.project.rooms.find(r=>/terraza/i.test(r.name));select({kind:'room',id:r.id});});
+ const b=page.locator('#rCountsSuggest');await b.waitFor({timeout:10000});
+ assert.equal(await page.evaluate(()=>FloorPlanApp.project.rooms.find(r=>/terraza/i.test(r.name)).countsTowardArea!==false),true,'mostrar la propuesta no cambia nada');
+ assert.match(await page.locator('.room-suggest',{has:b}).innerText(),/no suelen contar en la superficie útil/);
+ await b.click();await page.waitForTimeout(500);
+ assert.equal(await util(),antes-1,'la terraza deja de contar');assert.equal(await page.locator('#rCountsSuggest').count(),0,'la propuesta desaparece');
+ assert.equal(await page.locator('#rCounts').isChecked(),false,'la casilla de H-18 lo refleja');
+ await page.keyboard.press('Control+z');await page.waitForTimeout(500);assert.equal(await util(),antes,'deshacer la devuelve');
+ await page.evaluate(()=>{const r=FloorPlanApp.project.rooms.find(r=>/dormitorio/i.test(r.name));select({kind:'room',id:r.id});});await page.waitForTimeout(400);
+ assert.equal(await page.locator('#rCountsSuggest').count(),0,'un dormitorio no recibe la propuesta');
+ assert.deepEqual(errors,[]);
 });
