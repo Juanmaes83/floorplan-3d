@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-10, H-16, H-17, H-18, H-19, H-20 y H-22 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-10, H-16, H-17, H-18, H-19, H-20, H-22 y H-23 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -427,5 +427,22 @@ test('H-22 · foto girada: tras calibrar se propone enderezar la imagen; la cota
  assert.ok(Math.abs(after.rot-91.63)<0.05,`giro ${after.rot}°`);assert.ok(Math.abs(after.dy)<1,`la cota queda horizontal (dy ${after.dy.toFixed(2)} mm)`);assert.ok(Math.abs(Math.abs(after.dx)-14600)<2,`y mide 14600 mm (${after.dx.toFixed(1)})`);
  assert.deepEqual(after.cal.pointA,before.pointA);assert.equal(after.cal.mmPerPixel,before.mmPerPixel);assert.equal(after.tilt,0,'la propuesta desaparece');
  await page.keyboard.press('Control+z');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages[0].placement.rotationDeg),90,'deshacer lo devuelve');
+ assert.deepEqual(errors,[]);
+});
+
+test('H-23 · un toque que empieza en el plano no abre el control de al lado (iPhone: menú de escalas sobre la cota inferior)',{timeout:180000},async t=>{
+ const context=await browser.newContext({viewport:{width:393,height:659},isMobile:true,hasTouch:true,locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ // WebKit, al ajustar el toque, entrega el clic al control cercano aunque el pointerdown haya caído en el plano: se reproduce así.
+ const probar=tipo=>page.evaluate(tipo=>{const dd=document.querySelector('details.perla-scales');dd.open=false;
+  // El pointerdown sale de un elemento provisional dentro del plano y no sigue subiendo: la guarda (en captura, en document) lo
+  // ve, y el trazado de la app no recibe un puntero que no existe.
+  if(tipo){const g=document.createElementNS('http://www.w3.org/2000/svg','g');document.getElementById('plan').append(g);g.addEventListener('pointerdown',e=>e.stopPropagation());
+   g.dispatchEvent(new PointerEvent('pointerdown',{pointerType:tipo,bubbles:true,isPrimary:true}));g.remove();}
+  dd.querySelector('summary').click();const abierto=dd.open;dd.open=false;return abierto;},tipo);
+ assert.equal(await probar('touch'),false,'el toque empezó en el plano: el menú de escalas no se abre');
+ assert.equal(await probar(null),true,'un toque en el propio control lo sigue abriendo');
+ assert.equal(await probar('mouse'),true,'con ratón no cambia nada');
  assert.deepEqual(errors,[]);
 });

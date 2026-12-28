@@ -297,6 +297,12 @@
  document.addEventListener('pointerdown',e=>{for(const m of $$('details.perla-dd[open]'))if(!m.contains(e.target))m.open=false;});
  document.addEventListener('click',e=>{const b=e.target.closest?.('details.perla-dd .perla-pop button');if(b)b.closest('details.perla-dd').open=false;});
  document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const m=document.activeElement?.closest?.('details.perla-dd[open]');if(m){m.open=false;m.querySelector('summary')?.focus();}});
+ // H-23 · Un toque en el plano cerca de un control (en el iPhone, la cota inferior queda justo encima de «1:60 · 1:100») dibuja
+ // el punto y, además, WebKit lleva su clic al control cercano: se abría el menú de escalas y tapaba el plano. Un clic cuyo
+ // toque empezó en el plano no se entrega fuera de él. El ratón no cambia: un clic de ratón cae donde está el puntero.
+ let planTouch=-1;
+ document.addEventListener('pointerdown',e=>{planTouch=e.pointerType!=='mouse'&&e.target.closest?.('#plan')?e.timeStamp:-1;},true);
+ document.addEventListener('click',e=>{const t=planTouch;planTouch=-1;if(t>=0&&e.timeStamp-t<1000&&!e.target.closest?.('#plan')){e.preventDefault();e.stopImmediatePropagation();}},true);
  addEventListener('resize',paneIcons);
  // «Mostrar ▾» en teléfono: sus opciones se abren bajo el botón, dentro de la pantalla y por encima del lienzo.
  const layersMenu=$('#layersMenu'),layersPop=$('#layers');
