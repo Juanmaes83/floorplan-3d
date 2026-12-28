@@ -14,7 +14,7 @@
 | Android | El mismo Chromium emulando un Pixel 7 (412×915, táctil). Capturas reducidas a 540 px de ancho; vídeos de 354×720 |
 | iPhone | WebKit 26.6 de Playwright (motor de Safari) emulando un iPhone 15 (393×659, táctil), con WebGL2. No es Safari en un iPhone real. Capturas a 540 px de ancho; vídeos de 428×720 |
 | Guion | `tools/mod-qa/casa-almendro/examen.cjs`, que crea un contexto y un vídeo por paso |
-| Fecha | 23/12/2026 a 27/12/2026 |
+| Fecha | 23/12/2026 a 28/12/2026 |
 
 Estados posibles: **pasa · falla · no ejecutado (motivo) · pendiente de permiso**.
 
@@ -126,7 +126,30 @@ Guion: `examen.cjs 2 ordenador todos`, el mismo de la entrada 1 abriendo `casa-a
 
 - El ZIP abre la misma casa que el JSON y se comporta igual en los 11 pasos. Los dos fallos son los de la entrada 1 y tienen las mismas causas.
 - **Android e iPhone** (`datos/e2-android/`, `datos/e2-iphone/`): igual que la entrada 1 en el teléfono. Pasa todo salvo «Ver como cliente» (H-02) y la confirmación de guardado a la vista en Diseñar (H-07). El paseo, con el joystick, pasa en los dos (11/11).
-- La Preview: no ejecutado con esta entrada.
+- En la Preview (ordenador y Android): igual que la entrada 1 allí (véase la sección de la Preview).
+
+## Vuelta en la Preview · entrada 2, formatos e imágenes (27 y 28/12)
+
+La dirección no se publica. La Preview sigue sirviendo el mismo código que en la entrada 1: su `js/plan-intake.js` es el de 28bcc8ac e `index.html` no es el de 0e99b7ef. `js/local-images.js` y `js/tracing-ui.js` sí coinciden con 0e99b7ef, así que las imágenes se pueden comparar. Datos en `datos/preview-e2-*`, `datos/formatos-preview/` y `datos/imagenes/e<N>-preview/`.
+
+| Prueba | Ordenador (Preview) | Android (Preview) |
+|---|---|---|
+| Entrada 2, pasos 1–3 y 7 | pasa (4/4, 12/12, 4/4, 16/16) | pasa (3/3, 12/12, 4/4, 16/16) |
+| Entrada 2, paso 4 (3D) | pasa (11/11), repetido a solas. Techos: no ejecutado | pasa (11/11). Techos: no ejecutado |
+| Entrada 2, paso 5 (paseo) | **falla** con bloqueo del puntero (6/11): tras 4 estancias de la planta baja la página deja de responder al subir de planta. Es compatible con H-01, pero aquí no se midió la memoria. Sin bloqueo: pasa (12/12) | pasa (11/11), con el joystick |
+| Entrada 2, paso 6 | 4/6: los dos «Verificar» dan los avisos que 0e99b7ef ya corrige. **No es nuevo** | 4/6, lo mismo |
+| Entrada 2, paso 8 | pasa (23/23), repetido a solas | pasa (23/23) |
+| Entrada 2, paso 9 | **falla** (30/31, H-02) | **falla** (30/31, H-02) |
+| Entrada 2, pasos 10–11 | pasa (6/6, 9/9) | **falla** (5/6, H-07); idioma pasa (9/9) |
+| Formatos | **pasa** 13/13 | no ejecutado |
+| Imágenes 8 y 10–18 | **falla** 15/16 cada una, solo por H-18, como en local. Útil sin porche ni patio: 120,51 m² (8: 120,40; 13: 120,44) | no ejecutado |
+
+- **Por qué fallaba la carga de la Preview** (antes, «no ejecutado» en formatos):
+  - Con una sonda aparte se ve que, en la primera carga, la Preview contesta **403** a decenas de archivos CSS y JS (45 en la primera prueba), y la app arranca incompleta. De ahí los errores «… is not defined» o «requiere …».
+  - Al volver a cargar contesta todo y la página queda lista en unos 4 s.
+  - No es la app: es el servidor o la protección de la Preview ante cargas seguidas desde este contenedor.
+  - Lo que falló por esto se repitió después de una carga de calentamiento: imágenes 11 y 14, y pasos 4, 5 y 8 de la entrada 2.
+- La Preview intenta además cargar la barra de Vercel (`vercel.live`), que la red de esta sesión no permite. No es parte de la app.
 
 ## Entrada 6 · PDF vectorial con escala (ordenador, Android e iPhone; local y Preview)
 
@@ -198,7 +221,7 @@ Guion: `formatos.cjs`. Cada archivo se sube con la casa abierta. Datos en `datos
 | `.jpeg` y `.jfif` (copias del JPG), `.tiff` (copia del TIF), `.heif` (copia del HEIC) | Entran como imagen para calibrar: «Plano cargado como nuevo proyecto. Calibra con una cota conocida antes de trazar.» (TIFF y HEIF dicen además que se han convertido) | **pasa** |
 | USDZ cualquiera | El selector lo ofrece. Aviso: «USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo.» La casa no cambia. La respuesta es clara | **pasa** |
 
-- Total 13/13, sin chino y sin errores de página. En la Preview: **no ejecutado** (la página no terminó de cargar en tres intentos; véase «Límites»).
+- Total 13/13, sin chino y sin errores de página. En la Preview: **pasa** 13/13 (27/12).
 - **Android:** 13/13, pasa. **iPhone:** **falla** 9/13: los cuatro archivos de imagen (.jpeg, .jfif, .tiff, .heif) dan «No se pudo guardar o leer la imagen: revisa el espacio disponible». No es la extensión: con este WebKit ninguna imagen entra, tampoco `planta-baja.png` ni `.jpg` (H-19). Los rechazos (DWG, PDF dañado) y el USDZ pasan.
 
 ## Entradas de imagen 8 y 10–18 · calibrar y calcar la planta baja (ordenador, local)
@@ -218,7 +241,7 @@ Guion: `imagenes.cjs <8|10…18>`. Sube `planos/planta-baja.<ext>` (el PDF con �
 - **No ejecutado:** «al menos un mueble por estancia» (el guion no amuebla) y la entrada 19 (`foto-movil-girada.jpg`): en la foto girada y torcida los extremos de las cotas no se pueden sacar de las medidas del original. Hay que hacerla a mano.
 - **Android** (`DISPOSITIVO=android`, toques de pantalla táctil, el cajón se abre para elegir la herramienta y se cierra para tocar el plano). Las diez entradas dan **14/16**. Calibración exacta; muros, puertas, ventanas, estancias y superficie de cada estancia como en ordenador; útil sin porche ni patio 120,51 m² (8 y 13: 120,40 y 120,44). Fallan H-18 y, solo en el teléfono, la longitud total de muros: +0,8 % (89 043 mm frente a 88 323), por el muro curvo del patio deformado por el ajuste (H-20). Sin ajuste, la longitud es exacta (`datos/imagenes/e10-android-sin-ajuste/`, 15/16).
 - **iPhone:** **falla** en las diez entradas: la imagen no llega a entrar («No se pudo guardar o leer la imagen: revisa el espacio disponible»). Es H-19, y no se puede calibrar ni calcar (`datos/imagenes/e<N>-iphone/`, captura `capturas/imagenes/e10-iphone/99-interrumpido.jpg`).
-- La Preview no se ha hecho con estas entradas.
+- En la Preview (ordenador): 15/16 cada una, solo por H-18, como en local (véase la sección de la Preview).
 
 ## Montajes de 3 a 5 minutos
 
@@ -326,8 +349,8 @@ Véase `HALLAZGOS.md`. No hay P0 ni P1 confirmados.
 - Pendiente de esta entrada: nada.
 - Pendiente del examen:
   - De §6, el tramo del edificio público con Catastro (no responde desde aquí).
-  - Las entradas 2, 8, 10–18 y los formatos en la Preview (hechas en ella: 1, 3, 4, 5, 6, 7 y 9).
+  - En la Preview con Android: los formatos y las imágenes (en ordenador ya están hechas todas las entradas de la 1 a la 18).
   - Los pasos 2 a 11 con las entradas 3 a 19: no ejecutado, porque el guion de los 11 pasos parte de un proyecto completo (JSON o ZIP), y lo importado de las demás entradas no lo es (le faltan muebles, materiales y la escalera). La entrada 2 sí los tiene, en los tres dispositivos.
   - Las imágenes en el iPhone, después de decidir H-19 o en un iPhone real.
   - Entrada 19 (foto girada y torcida), a mano, y amueblar lo calcado.
-  - Formatos en la Preview: la página no terminó de cargar en tres intentos (los scripts llegan incompletos: «FloorPlanVariantsCompare requiere FloorPlanRevisionCompare», «Cannot read properties of undefined (reading 'CATALOG')»), aunque el servidor responde. Es la red de este contenedor o la Preview; queda **no ejecutado**.
+  - Formatos en la Preview: hechos el 27/12 (13/13). La carga fallaba porque la Preview contesta 403 a parte de los archivos en la primera carga; véase la sección de la Preview.

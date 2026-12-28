@@ -281,6 +281,7 @@ No hay P0 ni P1 confirmados.
 
 ## Condiciones del entorno (resueltas; no son fallos de la app)
 
+- **Explicado (27/12) · la Preview no terminaba de cargar:** en la primera carga contesta 403 a decenas de archivos CSS y JS, y la app arranca incompleta. Al volver a cargar contesta todo. Es el servidor o su protección, no la app. Las pruebas que fallaron por esto se repitieron tras una carga de calentamiento.
 - **Sin resolver · la Preview sirve un lector de planos anterior a 0e99b7ef** (`js/plan-intake.js` de `28bcc8ac`). Con ella, el DXF externo sale con 65 muros y 1 estancia por planta, y el PDF y RoomPlan con otras cifras. No se anota como hallazgo de 0e99b7ef, pero la Preview no sirve para aprobar estas entradas hasta que sirva el commit examinado.
 
 - **Nombres de descarga:**

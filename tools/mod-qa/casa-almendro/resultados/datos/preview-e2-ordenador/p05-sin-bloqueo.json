@@ -1,0 +1,96 @@
+[
+ {
+  "n": 5,
+  "que": "Cargar la casa y entrar en 3D",
+  "estado": "pasa",
+  "s": 15,
+  "captura": "01.png"
+ },
+ {
+  "n": 5,
+  "que": "Variante sin bloqueo del puntero (camino del joystick de la app)",
+  "estado": "pasa",
+  "dato": "diagnóstico: el bloqueo del puntero en Chromium sin ventana dispara la memoria; ver HALLAZGOS",
+  "s": 0,
+  "captura": "02.png"
+ },
+ {
+  "n": 5,
+  "que": "Paseo: entrar por la puerta",
+  "estado": "pasa",
+  "dato": "{\"x\":6425,\"y\":825,\"dx\":0,\"dy\":1,\"pitch\":0}",
+  "s": 3,
+  "captura": "03.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Cocina y comedor»",
+  "estado": "pasa",
+  "dato": "2633,3233",
+  "s": 3,
+  "captura": "04.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Salón»",
+  "estado": "pasa",
+  "dato": "3300,9168",
+  "s": 3,
+  "captura": "05.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Baño de invitados»",
+  "estado": "pasa",
+  "dato": "9800,3750",
+  "s": 3,
+  "captura": "06.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta baja: ir a «Dormitorio de invitados»",
+  "estado": "pasa",
+  "dato": "12668,3200",
+  "s": 3,
+  "captura": "07.png"
+ },
+ {
+  "n": 5,
+  "que": "Subir a la planta alta con la pestaña de la barra",
+  "estado": "pasa",
+  "dato": "planta activa prj_almendro-alta · paseo sigue activo",
+  "s": 4,
+  "captura": "08.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta alta: ir a «Dormitorio principal»",
+  "estado": "pasa",
+  "dato": "2633,4468",
+  "s": 3,
+  "captura": "09.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta alta: ir a «Baño principal»",
+  "estado": "pasa",
+  "dato": "3800,1333",
+  "s": 3,
+  "captura": "10.png"
+ },
+ {
+  "n": 5,
+  "que": "Planta alta: ir a «Dormitorio sur»",
+  "estado": "pasa",
+  "dato": "12668,4818",
+  "s": 3,
+  "captura": "11.png"
+ },
+ {
+  "n": 5,
+  "que": "Salir del paseo",
+  "estado": "pasa",
+  "s": 2,
+  "captura": "12.png"
+ }
+]

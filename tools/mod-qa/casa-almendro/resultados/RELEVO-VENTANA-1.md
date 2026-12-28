@@ -44,11 +44,13 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
    - Opciones: avisar en curvas, no redondear tramos cortos, o dar una tolerancia en mm.
 4. **H-16 (P3, móvil):** tras importar un plano sin imagen (PDF, DXF, RoomPlan) se abre el panel de calcar. Además, «Cerrar herramientas» cierra el cajón entero.
 5. **Resto sin arreglo**, con el motivo en `ARREGLOS-EXAMEN.md` («Lo que no se arregla aquí»): H-01 (confirmar en Chrome real con GPU), H-06, H-07, H-08, H-10, H-12, H-14 y H-15 (lo que queda), H-17.
-6. **La Preview** no sirve 0e99b7ef: su `js/plan-intake.js` coincide con 28bcc8ac.
+6. **La Preview:**
+   - No sirve 0e99b7ef: su `js/plan-intake.js` coincide con 28bcc8ac.
+   - En la primera carga contesta 403 a decenas de archivos y la app arranca incompleta (de ahí los fallos de carga anteriores).
 
 ## Pendiente del examen
 
-- En la Preview: entradas 2, 8 y 10–18, y los formatos. Los formatos no llegaron a cargar en tres intentos.
+- **Hecho el 27-28/12 en la Preview:** entrada 2 (ordenador y Android, igual que la 1 allí), formatos 13/13 e imágenes 8 y 10–18 (15/16, solo H-18). Faltan formatos e imágenes en la Preview con Android.
 - Entrada 19 (foto girada y torcida), a mano.
 - §6, tramo del edificio público con Catastro: necesita una máquina con acceso.
 - Imágenes en iPhone, cuando se decida H-19 o en un iPhone real.
