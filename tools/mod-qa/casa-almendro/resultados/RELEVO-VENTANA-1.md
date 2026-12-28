@@ -1,4 +1,4 @@
-# Relevo a la ventana 1 · examen Casa Almendro (27/12/2026)
+# Relevo a la ventana 1 · examen Casa Almendro (27 y 28/12/2026)
 
 De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no toca ramas ajenas.
 
