@@ -56,6 +56,13 @@ En `tests/examen-almendro-arreglos.browser.test.cjs`, la prueba «H-15 · PDF ve
 
 Se añaden las pruebas de lo que se trae: H-15 estancias (2), H-19 (3), H-20 (2), H-22 y H-23. Cada una falla con el código de la unión (comprobado en `c553037a`, arriba) y pasa con este.
 
+## Corrección tras la revisión del PR 385 (28/12)
+
+- **Aviso de H-22:** decía que, con el ajuste a 45°/90° activado, los muros salen rectos y se separan de la imagen. Desde H-20, el imán de ángulo solo actúa a menos de 5°, pero el aviso sale entre 0,25° y 15°, y también con el ajuste apagado: con 10° de giro, esa frase era falsa.
+- **Texto nuevo:** «La cota de calibración está girada X° en el plano: la foto no está recta. Enderézala antes de trazar, para que los muros salgan rectos sin separarse de la imagen.» Vale en todos los casos. Hay una versión equivalente en inglés.
+- **Prueba:** la de H-22 comprueba ahora el texto nuevo y que no vuelva la frase anterior.
+- **Resultado:** 27 de 27 en la prueba del examen y en la guarda de idioma (`no-chinese-display`).
+
 ## Pregunta para la ventana 1
 
 - **H-10:** con la versión de la unión, una planta del IFC con el nombre en chino se toma tal cual. Mi prueba pedía no tomarlo (y usar el genérico), por la regla del idioma visible. Puede que `nm()` ya lo resuelva al mostrarlo; no se ha comprobado aquí. No se cambia nada.

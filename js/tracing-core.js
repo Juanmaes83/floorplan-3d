@@ -77,7 +77,8 @@
   image.placement??={originMm:{x:0,y:0},rotationDeg:0,mmPerPixel:ratio};image.placement.mmPerPixel=ratio;C.raiseVersion(p,'1.1.0');p.scale={confidence:'estimated',method:'known-dimension',calibration:{sourceImageId:imageId,pointA:a,pointB:b,knownLengthMm:known,mmPerPixel:ratio,calibratedAt:new Date().toISOString(),confirmedByUser:false}};C.validate(p);return p;
  }
  // H-22 (examen Casa Almendro): una foto de un plano casi nunca sale recta. La calibración solo escala, así que la casa calcada
- // queda girada como la foto y «Ajuste» endereza cada muro a 0°/90°: el plano se separa de la imagen (180 mm en 6,4 m con 1,6°).
+ // queda girada como la foto; con un giro pequeño, el ajuste de ángulo endereza cada muro a 0°/90° y el plano se separa de la imagen
+ // (180 mm en 6,4 m con 1,6°); con uno mayor, los muros salen girados.
  // tilt dice cuánto se aparta la cota de calibración del eje más cercano, en el plano; straighten gira la imagen esa cantidad
  // alrededor del primer punto de la calibración. La calibración y la segunda cota están en píxeles de la imagen: siguen valiendo.
  // El esquema pide el origen en mm enteros: al redondearlo, el punto A se mueve como mucho 0,7 mm.

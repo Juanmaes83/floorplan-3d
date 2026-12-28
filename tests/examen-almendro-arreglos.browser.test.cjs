@@ -346,7 +346,7 @@ test('H-22 · foto girada: tras calibrar se propone enderezar la imagen; la cota
  assert.equal(await page.locator('#traceStraighten').count(),0,'sin calibrar no hay propuesta');
  await page.click('#traceCalibrate');for(const q of [A,B]){const s=await screen(q);await page.mouse.click(s.x,s.y);await page.waitForTimeout(80);}
  await page.waitForSelector('#traceDistance[open]',{timeout:10000});await page.fill('#traceKnown','14600');await page.click('#traceDistanceSave');await page.waitForTimeout(500);
- const tilt=page.locator('#traceTilt');await tilt.waitFor({state:'visible',timeout:10000});assert.match(await tilt.textContent(),/girada 1,6°/);
+ const tilt=page.locator('#traceTilt');await tilt.waitFor({state:'visible',timeout:10000});{const said=await tilt.textContent();assert.match(said,/girada 1,6°/);assert.match(said,/la foto no está recta/);assert.doesNotMatch(said,/ajuste a 45°\/90° activado/);}
  const before=await page.evaluate(()=>FloorPlanApp.project.scale.calibration);
  await page.click('#traceStraighten');await page.waitForTimeout(500);
  const after=await page.evaluate(([A,B])=>{const p=FloorPlanApp.project,im=p.sourceImages[0],a=FloorPlanTracing.imageToWorld(im,A),b=FloorPlanTracing.imageToWorld(im,B);return {rot:im.placement.rotationDeg,dy:b.y-a.y,dx:b.x-a.x,cal:p.scale.calibration,tilt:document.getElementById('traceTilt')?1:0};},[A,B]);
