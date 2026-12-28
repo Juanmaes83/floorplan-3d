@@ -17,6 +17,8 @@
 .nav3d-buttons .btn:focus-visible,.nav3d select:focus-visible,.nav3d-toggle:focus-visible,.nav3d-map-toggle:focus-visible{outline:2px solid #103f9d;outline-offset:2px}
 .nav3d select{width:100%;min-width:0;min-height:36px;font:inherit;border:1px solid var(--line,#d8d2c8);border-radius:8px;background:#fff;padding:4px 6px}
 .nav3d-note{margin:0;font-size:12px;line-height:1.35;color:var(--muted,#6b6257)}
+/* H-06: solo donde la barra de la escena se oculta con el panel abierto (css/perla-editor.css, hasta 1100 px). */
+.nav3d-tools-note{display:none}@media(max-width:1100px){body.perla.m3d .nav3d-tools-note{display:block}}
 .nav3d-status{margin:0;font-size:12px;line-height:1.35;min-height:1.35em;color:#184e52;font-weight:600}
 .nav3d-status:empty{display:none}
 /* Escritorio: el panel queda bajo la barra de ayuda del 3D (#hint3d, arriba, hasta 2 líneas: top 64 px) y por encima de las etiquetas.

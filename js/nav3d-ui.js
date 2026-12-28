@@ -43,6 +43,9 @@
  const doorBtn=btn(doorRow.box,'nav3dDoors');
  const doorInfo=make('p',{id:'nav3dDoorInfo',class:'nav3d-note'},body);
  const collisions=make('p',{id:'nav3dCollisions',class:'nav3d-note'},body);
+ // H-06 (examen Casa Almendro): en el teléfono y la tableta, con este panel abierto la barra de la escena se oculta (DIS-07,
+ // css/perla-editor.css). El panel dice dónde quedan sus herramientas y cómo volver a ellas.
+ const toolsNote=make('p',{id:'nav3dToolsNote',class:'nav3d-note nav3d-tools-note'});body.prepend(toolsNote);   // arriba: a la vista al abrir
  const status=make('p',{id:'nav3dStatus',class:'nav3d-status',role:'status','aria-live':'polite'},body);
  let open=matchMedia('(min-width: 1100px) and (min-height: 600px)').matches,userToggled=false;
 
@@ -399,6 +402,7 @@
   const d=vm.doors;setBtn(doorBtn,c.doors,d.action==='close'?t('Cerrar todas las puertas','Close all doors'):t('Abrir todas las puertas','Open all doors'));
   doorInfo.textContent=d.total?t(`${d.open} de ${d.total} abiertas en esta planta · solo en esta visita, no cambia el proyecto.`,`${d.open} of ${d.total} open on this level · this visit only, the project does not change.`):(c.doors.reason||'');
   collisions.textContent=vm.collisions;
+  toolsNote.textContent=t('«Herramientas 3D», Luz solar, Noche, Fachadas y Render… están en la barra de abajo: cierra este panel (✕) para usarlas.','“3D tools”, Sun, Night, Facades and Render… are on the bottom bar: close this panel (✕) to use them.');
   if(lock)for(const b of body.querySelectorAll('button,select'))b.disabled=true;
  }
 

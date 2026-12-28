@@ -9,7 +9,7 @@
    r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();db=null;upgraded=true;E()?.markOutdated('versionchange');};resolve(d);};
    r.onerror=()=>{db=null;reject(Error('No se pudo abrir el almacenamiento de imágenes.'));};});return db;}
  // A0: la escritura comprueba la época DESPUÉS de esperar la conexión y justo antes de crear la transacción (mismo turno).
- async function transact(mode,fn){const database=await open();if(mode==='readwrite')E()?.check();return new Promise((resolve,reject)=>{const tx=database.transaction('images',mode),store=tx.objectStore('images');let result;try{result=fn(store);}catch(e){tx.abort();reject(e);return;}tx.oncomplete=()=>resolve(result?.result);tx.onerror=()=>reject(Error('No se pudo guardar o leer la imagen: revisa el espacio disponible.'));tx.onabort=()=>reject(Error('Operación de imágenes cancelada; no se ha guardado.'));});}
+ async function transact(mode,fn){const database=await open();if(mode==='readwrite')E()?.check();return new Promise((resolve,reject)=>{const tx=database.transaction('images',mode),store=tx.objectStore('images');let result;try{result=fn(store);}catch(e){tx.abort();reject(e);return;}tx.oncomplete=()=>resolve(result?.result);tx.onerror=()=>{const quota=tx.error?.name==='QuotaExceededError';reject(Object.assign(Error(quota?'No se pudo guardar o leer la imagen: revisa el espacio disponible.':'No se pudo guardar o leer la imagen en este navegador.'),{quota}));};tx.onabort=()=>reject(Error('Operación de imágenes cancelada; no se ha guardado.'));});}
  /* F0.2 · Safe image collection. Deleting «every key this tab cannot see» deleted legitimate images: a tab only knows the
     library it loaded, an image is written BEFORE the project that refers to it is committed (imports, expediente restore,
     another tab) and localStorage reaches other tabs late. Three independent protections:
@@ -92,6 +92,17 @@
   };
   return canLock?lockSafely(locks,GC_LOCK,run):run();
  }
- const api={get:key=>transact('readonly',s=>s.get(key)),put:entries=>transact('readwrite',s=>{for(const [key,blob]of entries)s.put(blob,key);}),remove:keys=>transact('readwrite',s=>{for(const key of keys)s.delete(key);}),keys:()=>transact('readonly',s=>s.getAllKeys()),collect,plan,holdTab,lockSafely,pin,holder,guard,mentioned,GC_KEY,GC_LOCK,GRACE_MS,TAB_LOCK};
+ /* H-19 (examen Casa Almendro): algunos navegadores no guardan un Blob en IndexedDB. Pasa en WebKit con un contexto
+    efímero, como la navegación privada de Safari: la transacción falla sin decir por qué, y un ArrayBuffer sí entra.
+    Si guardar los Blob falla por otra causa que el espacio, se guardan sus bytes ({rubikBytes, type}). Quien lee
+    recibe siempre un Blob (get, y `decode` para quien abre la base directamente, como la migración a v2). */
+ const BYTES='rubikBytes';
+ const decode=v=>v&&typeof v==='object'&&!(typeof Blob==='function'&&v instanceof Blob)&&v[BYTES] instanceof ArrayBuffer?new Blob([v[BYTES]],{type:typeof v.type==='string'?v.type:''}):v;
+ const putAll=entries=>transact('readwrite',s=>{for(const [key,blob]of entries)s.put(blob,key);});
+ async function put(entries){
+  try{return await putAll(entries);}
+  catch(e){if(e?.quota||typeof Blob!=='function'||!entries.some(([,v])=>v instanceof Blob))throw e;
+   return putAll(await Promise.all(entries.map(async([k,v])=>[k,v instanceof Blob?{[BYTES]:await v.arrayBuffer(),type:v.type}:v])));}}
+ const api={get:key=>transact('readonly',s=>s.get(key)).then(decode),put,decode,remove:keys=>transact('readwrite',s=>{for(const key of keys)s.delete(key);}),keys:()=>transact('readonly',s=>s.getAllKeys()),collect,plan,holdTab,lockSafely,pin,holder,guard,mentioned,GC_KEY,GC_LOCK,GRACE_MS,TAB_LOCK};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.FloorPlanImages=api;
 })(globalThis);

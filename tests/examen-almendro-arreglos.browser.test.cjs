@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15 y H-18 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-16, H-18, H-19 y H-20 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -9,6 +9,8 @@
 // H-14 Sin activar los muros curvos, subir un proyecto que los tiene dice que no se puede abrir (no «puedes abrir y consultar»).
 // H-18 Una estancia trazada a mano (porche, patio) se puede dejar fuera de la superficie útil desde su ficha.
 // H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas).
+// H-16 En el móvil, un plano importado sin imagen no queda tapado por el cajón de calcar; «← Cerrar herramientas» vuelve al inspector.
+// H-19 Si el navegador no guarda un Blob en IndexedDB (iPhone emulado), la imagen del plano entra igual y sigue al recargar.
 'use strict';
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const path=require('node:path'),fs=require('node:fs'),{createServer}=require('node:http'),{chromium}=require('playwright');
@@ -198,4 +200,127 @@ test('H-18 · desde la ficha de la estancia se marca si cuenta en la superficie 
  assert.match(await page.locator('label:has(#rCounts)').innerText(),/Counts toward net floor area/);
  assert.doesNotMatch(await page.evaluate(()=>document.body.innerText),CJK);
  assert.deepEqual(errors,[]);
+});
+
+// H-19 · En el WebKit del examen (contexto efímero, como la navegación privada de Safari) IndexedDB no guarda un Blob y la
+// transacción falla sin decir por qué. Aquí se reproduce en Chromium haciendo que el almacén de imágenes rechace los Blob
+// (de golpe, DataCloneError; o después, abortando la transacción). La imagen debe entrar igual, leerse como Blob con sus
+// bytes, seguir ahí al recargar, y el aviso de un fallo de verdad no debe culpar al espacio si no es la cuota.
+async function sinBlobs(t,modo){
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());
+ await context.addInitScript(modo=>{const put=IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put=function(value,key){if(this.name==='images'&&(modo==='todo'||value instanceof Blob)){
+   // «todo»: la transacción falla con un error que no es la cuota (como en WebKit, por onerror): add sobre una clave que ya está.
+   if(modo==='todo'){put.call(this,new Uint8Array([0]).buffer,key);return this.add(new Uint8Array([0]).buffer,key);}
+   if(modo==='abortar'){const r=put.call(this,new Uint8Array([0]).buffer,key);const tx=this.transaction;queueMicrotask(()=>{try{tx.abort();}catch{}});return r;}
+   throw new DOMException('Blob en IndexedDB no admitido','DataCloneError');}
+  return put.call(this,value,key);};},modo);
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toast').textContent='';});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-baja.png'));
+ await page.waitForFunction(()=>{const t=document.getElementById('toast')?.textContent||'';return t&&!/^Procesando/.test(t.trim());},null,{timeout:30000});
+ return {page,errors,aviso:(await page.evaluate(()=>document.getElementById('toast').textContent)).trim()};}
+const bytesPng=fs.statSync(path.join(root,'tools/mod-qa/casa-almendro/planos/planta-baja.png')).size;
+for(const modo of ['rechazar','abortar'])test(`H-19 · si el navegador no guarda Blob en IndexedDB (${modo}), la imagen del plano entra, se lee y sigue al recargar`,{timeout:240000},async t=>{
+ const {page,errors,aviso}=await sinBlobs(t,modo);
+ assert.match(aviso,/Calibra/,'entra como imagen para calibrar: '+aviso);
+ const leer=()=>page.evaluate(async()=>{const im=FloorPlanApp.project.sourceImages?.[0];const b=im&&await FloorPlanImages.get(im.storage.ref);return {n:FloorPlanApp.project.sourceImages?.length||0,blob:b instanceof Blob,size:b?.size,type:b?.type};});
+ assert.deepEqual(await leer(),{n:1,blob:true,size:bytesPng,type:'image/png'});
+ await page.waitForTimeout(1500);await page.reload();await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.waitForFunction(()=>FloorPlanApp.project.sourceImages?.length===1,null,{timeout:30000});
+ assert.deepEqual(await leer(),{n:1,blob:true,size:bytesPng,type:'image/png'},'tras recargar');
+ assert.deepEqual(errors,[]);
+});
+test('H-19 · si no se puede guardar la imagen y no es por espacio, el aviso no culpa al espacio',{timeout:240000},async t=>{
+ const {aviso}=await sinBlobs(t,'todo');
+ assert.match(aviso,/No se pudo guardar o leer la imagen en este navegador/);assert.doesNotMatch(aviso,/espacio/);
+});
+
+// H-16 · En el teléfono, importar un plano sin imagen (DXF, PDF vectorial, RoomPlan) no abre encima el cajón de calcar, y
+// «← Cerrar herramientas» vuelve al inspector como los demás botones «←» del panel, sin cerrar el cajón entero.
+test('H-16 · móvil: el DXF importado se ve sin cajón encima, y «← Cerrar herramientas» vuelve al inspector',{timeout:240000},async t=>{
+ const {devices}=require('playwright');const context=await browser.newContext({...devices['Pixel 7'],locale:'es-ES'});t.after(()=>context.close());
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(30000);
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toast').textContent='';});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/planta-baja.dxf'));
+ await page.waitForFunction(()=>FloorPlanApp.project.walls.length>0,null,{timeout:30000});await page.waitForTimeout(800);
+ const abierto=()=>page.evaluate(()=>document.querySelector('aside.right').classList.contains('open'));
+ assert.equal(await abierto(),false,'el cajón no tapa el plano recién importado');
+ await page.locator('#tgPanel').tap();await page.waitForTimeout(600);assert.equal(await abierto(),true);
+ const cerrar=page.locator('#traceHidePanel');assert.equal(await cerrar.isVisible(),true,'las herramientas de calcar siguen a mano en el inspector');
+ await cerrar.tap();await page.waitForTimeout(600);
+ assert.equal(await abierto(),true,'«← Cerrar herramientas» no cierra el cajón');
+ assert.match(await page.locator('aside.right').innerText(),/Superficie útil/,'vuelve a la vista general del inspector');
+ assert.deepEqual(errors,[]);
+});
+
+// H-20 · Al calcar, el ángulo se ajusta a 45°/90° solo cerca (5°). Un tramo de la curva de la casa (a 7°–19° de un múltiplo
+// de 45°) se calca como se dibuja; un tramo casi recto (2,3°) sigue enderezándose.
+test('H-20 · calcar: el ajuste de ángulo es un imán de 5°, no fuerza la curva a 45°',()=>{
+ const T=require(path.join(root,'js/tracing-core.js')),casa=JSON.parse(require('node:fs').readFileSync(CASA,'utf8')).levels[0].project;
+ for(const w of casa.walls.filter(w=>/arco/.test(w.id))){
+  const a=w.start,b=w.end,q=T.snap(b,a,[],true,1),grados=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,resto=Math.min(...[...Array(17)].map((_,k)=>Math.abs(grados-(k-8)*45)));
+  if(resto>5)assert.ok(Math.hypot(q.x-b.x,q.y-b.y)<=1,`${w.id} a ${resto.toFixed(1)}° de 45°: se calca donde se pone (movido ${Math.hypot(q.x-b.x,q.y-b.y).toFixed(0)} mm)`);
+  else assert.ok(Math.abs(q.y-a.y)<=1||Math.abs(q.x-a.x)<=1||Math.abs(Math.abs(q.x-a.x)-Math.abs(q.y-a.y))<=1,`${w.id} casi recto: se endereza`);
+ }
+ const q=T.snap({x:1000,y:50},{x:0,y:0},[],true,1);assert.equal(q.y,0,'2,9° se sigue enderezando');
+});
+
+test('H-20 · calcar: con una tolerancia grande (teléfono), el punto se engancha al vértice más cercano, no al primero',()=>{
+ const T=require(path.join(root,'js/tracing-core.js')),casa=JSON.parse(require('node:fs').readFileSync(CASA,'utf8')).levels[0].project;
+ const uno=casa.walls.find(w=>w.id==='wal_almendro-baja-arco-1'),dos=casa.walls.find(w=>w.id==='wal_almendro-baja-arco-2');
+ assert.deepEqual(T.snap(dos.start,null,[uno],true,500),{x:uno.end.x,y:uno.end.y},'arco-2 empieza donde acaba arco-1, no donde empieza (457 mm antes)');
+ const fin=T.snap(dos.end,dos.start,[uno],true,600);assert.ok(Math.hypot(fin.x-dos.start.x,fin.y-dos.start.y)>500,'el final no se engancha a su propio inicio (muro de longitud cero)');
+});
+
+// H-08 · Con una red lenta (un script de los primeros tarda 8 s), la interfaz en español no enseña chino en ningún momento:
+// el respaldo de 3 s muestra la página, pero los textos por traducir siguen ocultos hasta que se traducen.
+test('H-08 · red lenta: mientras carga no se ve ningún carácter chino, y al terminar se ve la interfaz en español',{timeout:120000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage();
+ await page.route('**/js/project-schema.js',async r=>{await new Promise(f=>setTimeout(f,8000));await r.continue();});
+ page.goto(url,{waitUntil:'commit'}).catch(()=>{});const vistos=[];let listo=false;
+ for(let k=0;k<60&&!listo;k++){await page.waitForTimeout(250);
+  const r=await page.evaluate(()=>({n:((document.body?.innerText||'').match(/[\u3400-\u9fff\uf900-\ufaff]/g)||[]).length,listo:document.documentElement.dataset.editorReady==='true'})).catch(()=>({n:0,listo:false}));
+  vistos.push(r.n);listo=r.listo;}
+ assert.ok(listo,'la página termina de cargar');assert.ok(vistos.length>20,'se ha mirado durante la espera, también después del respaldo de 3 s');
+ assert.equal(Math.max(...vistos),0,`caracteres chinos visibles cada 0,25 s: ${vistos.join(',')}`);
+ assert.match(await page.evaluate(()=>document.body.innerText),/Diseñar[\s\S]*Construir/,'traducido y a la vista al terminar');
+});
+
+// H-07 · En el teléfono, Diseñar confirma que se ha guardado: el ✓ de la cabecera solo se oculta si la barra inferior muestra
+// el estado (eso pasa con el almacén v2, hoy inactivo), sin pisar el nombre del proyecto ni la lupa.
+test('H-07 · móvil: Diseñar muestra el ✓ de guardado, con su nombre accesible y sin pisar nada',{timeout:240000},async t=>{
+ const {devices}=require('playwright');const context=await browser.newContext({...devices['Pixel 7'],locale:'es-ES'});t.after(()=>context.close());
+ const page=await context.newPage();page.setDefaultTimeout(30000);await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+ await page.setInputFiles('#fileIn',CASA);await page.waitForFunction(()=>FloorPlanApp.project.walls.length>0);await page.waitForTimeout(1500);
+ const r=await page.evaluate(()=>{const s=document.getElementById('perlaSaved'),sb=s?.getBoundingClientRect();
+  return {visible:!!s?.checkVisibility(),estado:s?.dataset.state,barra:!document.getElementById('persistenceOpen').hidden,
+   pisa:s?[...document.querySelectorAll('.perla-left *')].filter(e=>e!==s&&!s.contains(e)&&!e.contains(s)&&e.checkVisibility()).filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left<sb.right-1&&r.right>sb.left+1&&r.top<sb.bottom-1&&r.bottom>sb.top+1;}).map(e=>e.id||e.className):null,
+   nombre:s?.getAttribute('aria-label')||s?.title||''};});
+ assert.equal(r.barra,false,'la barra inferior no muestra el estado (almacén v2 inactivo)');
+ assert.equal(r.visible,true,'el ✓ de guardado está a la vista');assert.equal(r.estado,'saved');
+ assert.deepEqual(r.pisa,[],'no pisa a sus vecinos');assert.match(r.nombre,/guarda/i,'dice qué significa');
+});
+
+// H-06 · En el teléfono, con «Navegación» abierta la barra de la escena se oculta (DIS-07). La hoja dice, a la vista al
+// abrirla y en el idioma de la interfaz, dónde quedan esas herramientas y cómo volver a ellas.
+test('H-06 · móvil: con «Navegación» abierta, la hoja dice dónde están las herramientas de la escena',{timeout:240000},async t=>{
+ const {devices}=require('playwright');
+ for(const lang of ['es','en']){const context=await browser.newContext({...devices['Pixel 7'],locale:'es-ES'});t.after(()=>context.close());
+  await context.addInitScript(l=>{try{localStorage.setItem('rubik-sota-floorplan-lang',l);}catch{}},lang);
+  const page=await context.newPage();page.setDefaultTimeout(30000);await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});
+  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+  await page.setInputFiles('#fileIn',CASA);await page.waitForFunction(()=>FloorPlanApp.project.walls.length>0);await page.waitForTimeout(1500);
+  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
+  await page.locator('#viewSeg button[data-view="3d"]').tap();await page.waitForSelector('#nav3d:not([hidden])');
+  if(!await page.evaluate(()=>document.getElementById('nav3d').classList.contains('open')))await page.locator('#nav3dToggle').tap();
+  await page.waitForFunction(()=>document.getElementById('nav3d').classList.contains('open'));await page.waitForTimeout(500);
+  const r=await page.evaluate(()=>{const n=document.getElementById('nav3dToolsNote'),h=document.getElementById('nav3d').getBoundingClientRect(),b=n?.getBoundingClientRect();
+   return {barraOculta:getComputedStyle(document.querySelector('#stage .perla-canvas-top')).visibility==='hidden',vis:!!n?.checkVisibility(),dentro:!!b&&b.top>=h.top&&b.bottom<=h.bottom,txt:n?.textContent||''};});
+  assert.equal(r.barraOculta,true,'la barra sigue oculta con la hoja abierta (DIS-07)');
+  assert.equal(r.vis,true,`${lang}: la nota está a la vista`);assert.equal(r.dentro,true,`${lang}: sin desplazar la hoja`);
+  assert.match(r.txt,lang==='es'?/Herramientas 3D.*cierra este panel/:/3D tools.*close this panel/,lang);assert.doesNotMatch(r.txt,CJK);}
 });

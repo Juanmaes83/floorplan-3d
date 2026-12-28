@@ -70,9 +70,12 @@ body.perla .perla-left #perlaSaved[data-state="error"]::before{content:"!"}
 body.perla .perla-left>.perla-projwrap{flex:0 1 auto;min-width:0}
 body.perla .perla-left>.perla-projwrap>#projectsBtn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 body.perla .perla-left>.perla-projwrap>:not(#projectsBtn){flex:none}
-/* Móvil: el estado de guardado ya se muestra siempre en la barra inferior («Guardado local», #persistenceStatus); el ✓ de
-   la cabecera lo duplicaba y robaba el ancho del nombre del proyecto. */
-@media (max-width:760px){body.perla .perla-left #perlaSaved{display:none!important}}
+/* Móvil: cuando la barra inferior muestra el estado de guardado («Guardado local», #persistenceStatus), el ✓ de la cabecera
+   lo duplicaba y robaba el ancho del nombre del proyecto. H-07 (examen Casa Almendro): esa barra solo aparece con el
+   almacén v2 (js/persistence-editor.js, attachStatus); sin él, el teléfono no tenía ninguna confirmación. El ✓ se oculta
+   solo si la barra está a la vista, y por debajo de 360 px (no cabe: el ▾ del proyecto se cortaba contra la lupa). */
+@media (max-width:760px){body.perla:has(#persistenceOpen:not([hidden])) .perla-left #perlaSaved{display:none!important}}
+@media (max-width:359px){body.perla .perla-left #perlaSaved{display:none!important}}
 
 /* Revisión móvil · Presentación: la tarjeta compacta de esta revisión queda sustituida por el panel de Presentación 3D
    (cabecera + barra inferior + menús), css/presentation-panel.css, que se carga después de este archivo. */
