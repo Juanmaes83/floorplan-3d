@@ -1,4 +1,4 @@
-// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-10, H-16, H-17, H-18, H-19 y H-20 (tools/mod-qa/casa-almendro/, resultados de
+// Examen Casa Almendro · arreglos de los hallazgos H-02, H-03, H-04, H-05, H-09, H-13, H-14, H-15, H-06, H-07, H-08, H-10, H-16, H-17, H-18, H-19, H-20 y H-22 (tools/mod-qa/casa-almendro/, resultados de
 // la ventana 2 en la rama claude/examen-casa-almendro). Casa ficticia de dos plantas: tools/mod-qa/casa-almendro/casa-almendro.json.
 // H-02 «Ver como cliente» en un edificio de varias plantas da el motivo real (una sola planta, usa P1), no «abre el 3D».
 // H-03 El CSV del presupuesto no arrastra ruido de coma flotante en las cantidades, y los importes siguen cuadrando.
@@ -8,6 +8,7 @@
 // H-13 Con dos pestañas, la que se queda atrás deja de decir «✓ Guardado» y avisa de que hay una versión más reciente.
 // H-14 Sin activar los muros curvos, subir un proyecto que los tiene dice que no se puede abrir (no «puedes abrir y consultar»).
 // H-18 Una estancia trazada a mano (porche, patio) se puede dejar fuera de la superficie útil desde su ficha.
+// H-22 Una foto girada: tras calibrar, la app propone enderezar la imagen antes de trazar (observación nueva de la entrada 19).
 // H-15 El PDF vectorial de la casa da los muros exactos, sus ventanas y casi todas sus puertas (antes: 0 puertas y 0 ventanas),
 //      y sus estancias cerradas con el nombre entero (antes: 3 de 6 abajo y 6 de 8 arriba, con «Cocina» por «Cocina y comedor»).
 // H-16 En el móvil, un plano importado sin imagen no queda tapado por el cajón de calcar; «← Cerrar herramientas» vuelve al inspector.
@@ -404,5 +405,27 @@ test('H-17 · DXF externo: la ficha de la terraza propone dejarla fuera de la ú
  await page.keyboard.press('Control+z');await page.waitForTimeout(500);assert.equal(await util(),antes,'deshacer la devuelve');
  await page.evaluate(()=>{const r=FloorPlanApp.project.rooms.find(r=>/dormitorio/i.test(r.name));select({kind:'room',id:r.id});});await page.waitForTimeout(400);
  assert.equal(await page.locator('#rCountsSuggest').count(),0,'un dormitorio no recibe la propuesta');
+ assert.deepEqual(errors,[]);
+});
+
+test('H-22 · foto girada: tras calibrar se propone enderezar la imagen; la cota queda horizontal y la calibración sigue valiendo',{timeout:240000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(url);await page.waitForSelector('html[data-editor-ready=true]',{timeout:60000});await page.waitForTimeout(1000);
+ await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('toast').textContent='';});
+ await page.setInputFiles('#uploadIn',path.join(root,'tools/mod-qa/casa-almendro/planos/foto-movil-girada.jpg'));
+ await page.waitForFunction(()=>/Calibra/.test(document.getElementById('toast')?.textContent||''),null,{timeout:60000});await page.click('#fit');await page.waitForTimeout(500);
+ // Extremos de la cota de 14600 mm, medidos en la foto y pasados a los píxeles guardados (orientación EXIF 6: (yd, 2124 − xd)).
+ const A={x:278.5,y:1777},B={x:237,y:318};
+ const screen=q=>page.evaluate(q=>{const im=FloorPlanApp.project.sourceImages[0],w=FloorPlanTracing.imageToWorld(im,q),svg=document.getElementById('plan'),pt=svg.createSVGPoint();pt.x=w.x;pt.y=w.y;const s=pt.matrixTransform(svg.getScreenCTM());return {x:s.x,y:s.y};},q);
+ assert.equal(await page.locator('#traceStraighten').count(),0,'sin calibrar no hay propuesta');
+ await page.click('#traceCalibrate');for(const q of [A,B]){const s=await screen(q);await page.mouse.click(s.x,s.y);await page.waitForTimeout(80);}
+ await page.waitForSelector('#traceDistance[open]',{timeout:10000});await page.fill('#traceKnown','14600');await page.click('#traceDistanceSave');await page.waitForTimeout(500);
+ const tilt=page.locator('#traceTilt');await tilt.waitFor({state:'visible',timeout:10000});assert.match(await tilt.textContent(),/girada 1,6°/);
+ const before=await page.evaluate(()=>FloorPlanApp.project.scale.calibration);
+ await page.click('#traceStraighten');await page.waitForTimeout(500);
+ const after=await page.evaluate(([A,B])=>{const p=FloorPlanApp.project,im=p.sourceImages[0],a=FloorPlanTracing.imageToWorld(im,A),b=FloorPlanTracing.imageToWorld(im,B);return {rot:im.placement.rotationDeg,dy:b.y-a.y,dx:b.x-a.x,cal:p.scale.calibration,tilt:document.getElementById('traceTilt')?1:0};},[A,B]);
+ assert.ok(Math.abs(after.rot-91.63)<0.05,`giro ${after.rot}°`);assert.ok(Math.abs(after.dy)<1,`la cota queda horizontal (dy ${after.dy.toFixed(2)} mm)`);assert.ok(Math.abs(Math.abs(after.dx)-14600)<2,`y mide 14600 mm (${after.dx.toFixed(1)})`);
+ assert.deepEqual(after.cal.pointA,before.pointA);assert.equal(after.cal.mmPerPixel,before.mmPerPixel);assert.equal(after.tilt,0,'la propuesta desaparece');
+ await page.keyboard.press('Control+z');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages[0].placement.rotationDeg),90,'deshacer lo devuelve');
  assert.deepEqual(errors,[]);
 });
