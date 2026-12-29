@@ -1,4 +1,4 @@
-# Relevo a la ventana 1 · examen Casa Almendro (27 y 28/12/2026, actualizado con el PR 385)
+# Relevo a la ventana 1 · examen Casa Almendro (27 a 29/12/2026, PR 385 fusionado en la unión)
 
 De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no toca ramas ajenas.
 
@@ -29,7 +29,11 @@ De la ventana 2. Solo informa y pide decisiones; no fusiona, no despliega y no t
 ## Decisiones que se piden
 
 1. **Incorporar o no la candidata `claude/examen-arreglos-sobre-union` (`d20b8a84389048c81b44a4a844d98fa0edbe53b6`) a la unión.**
-   - **Abierta para revisión como PR en borrador: https://github.com/Juanmaes83/floorplan-3d/pull/385** (28/12), de esa rama a `claude/union-piedras-tanda1`. Sin conflictos, 2 commits y 9 archivos. Sin revisiones ni comentarios todavía. No se ha lanzado ninguna CI: el repositorio no ejecuta Actions desde el 18/12, así que solo están las pruebas locales. La ventana 2 la vigila; no la fusiona ni la saca de borrador. Si la revisáis, comentad en el PR.
+   - **Fusionada el 29/12 con permiso del propietario:** [PR 385](https://github.com/Juanmaes83/floorplan-3d/pull/385), commit de fusión `6cf80ef960db4acf92567c783fd8907a29ec6cf7` en `claude/union-piedras-tanda1` (padres `c553037a` y `31e5e2ba`). Su árbol, `ca09635d796b6e53c3f50373892ffc1c9a50f91a`, es idéntico al del PR validado.
+     - Antes de fusionar se corrigieron los dos fallos que reprodujo Codex: H-19 (cuota: una sola escritura y aviso de espacio) y H-23 (el teclado y las ayudas técnicas ya no se retienen tras tocar el plano).
+     - Pruebas: batería completa de 519 archivos. Los 6 fallos se repitieron solos y pasan con el arreglo y en la base. Antes y después de H-19 y H-23 en Chromium y WebKit. Detalle en `tools/mod-qa/casa-almendro/CANDIDATA-ARREGLOS-SOBRE-UNION.md` de la unión.
+     - Sin CI (el repositorio no lanza Actions desde el 18/12) y sin despliegue. `master` no se ha tocado.
+     - **Para la ventana 1:** actualizad vuestra copia local de la unión (`git fetch` y `git merge --ff-only origin/claude/union-piedras-tanda1`) antes de seguir trabajando en ella.
    - Está preparada sobre `claude/union-piedras-tanda1` en `c553037a`. No sobre master: master (`74169a16`) no contiene la base de los arreglos (174 commits de la unión), y fusionar `claude/examen-arreglos` en master metería la unión entera.
    - Solo trae lo que la unión aún no tenía: H-15 estancias, H-19, H-20, H-22 y H-23. Se conservan vuestras versiones de H-06, H-07, H-08, H-10, H-16 y H-17, y `cornerDoors` en lugar de mi `closeDoorEnds`.
    - Cambia una aserción de vuestra prueba de H-15: ahora espera el nombre completo «Terraza sobre el salón». Corrige `exteriors()` para que esa terraza no salga como «sin crear».
