@@ -501,11 +501,17 @@
 
  // Revisión 27/11 · sin tarjetas aisladas: si la última fila de una cuadrícula queda incompleta, sus tarjetas se reparten el
  // ancho de la fila (con auto-fill las columnas dependen del ancho, por eso se mide la cuadrícula real y se recalcula al cambiar).
+ // Solo se mide de nuevo si cambian el ancho o las tarjetas visibles: medir encoge un instante las últimas, y Firefox compensa ese
+ // encogimiento desplazando la página bajo el puntero (el clic caía fuera del botón).
+ const filled=new WeakMap();
  function fillRows(){for(const g of document.querySelectorAll('#professionalWorkspace[data-area=deliver] .cards')){
-   const items=[...g.children].filter(c=>c.getClientRects().length&&getComputedStyle(c).display!=='none');for(const c of items){c.style.gridColumn='';delete c.dataset.perlaFill;}
+   const items=[...g.children].filter(c=>c.getClientRects().length&&getComputedStyle(c).display!=='none'),width=g.getBoundingClientRect().width+(g.closest('.mesa')?'m':''),seen=filled.get(g);
+   if(seen&&seen.width===width&&seen.view===innerWidth&&seen.items.length===items.length&&seen.items.every((c,i)=>c===items[i]&&c.style.gridColumn===seen.spans[i]))continue;
+   for(const c of items){c.style.gridColumn='';delete c.dataset.perlaFill;}
+   const keep=()=>filled.set(g,{width,view:innerWidth,items,spans:items.map(c=>c.style.gridColumn)});keep();
    const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;if(cols<2||!items.length)continue;
    const r=items.length%cols;if(!r)continue;const last=items.slice(-r),base=Math.floor(cols/r);let extra=cols-base*r;
-   for(const c of last){const span=base+(extra>0?1:0);if(extra>0)extra--;c.style.gridColumn='span '+span;c.dataset.perlaFill=String(span);}}}
+   for(const c of last){const span=base+(extra>0?1:0);if(extra>0)extra--;c.style.gridColumn='span '+span;c.dataset.perlaFill=String(span);}keep();}}
  let fillQ=0;const fillSoon=()=>{if(fillQ)return;fillQ=requestAnimationFrame(()=>{fillQ=0;fillRows();});};
  new MutationObserver(fillSoon).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});addEventListener('resize',fillSoon);
 })();
