@@ -1,0 +1,1 @@
+const {mk,P,B}=require('./qa07-nucleos.cjs');const b=mk([{d:'Medida PDF',q:125.376,p:12.5},{d:'Suelo',q:32.56282,p:87.35},{d:'Puertas',q:6,p:250,u:'unit'}]);require('fs').writeFileSync(__dirname+'/presupuesto.csv',P.toCsv(b,{delimiter:';',bom:true}));console.log('REAL neto',B.calculateBudget(b).totals.net.amount);

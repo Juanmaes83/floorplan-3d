@@ -1,5 +1,8 @@
 # CIERRE-19 · Candidata, integración y retirada
 
+> **Actualización del 29/12/2026** · Punto de entrada vigente: [HANDOFF-2026-12-29](HANDOFF-2026-12-29.md). **La candidata a integrar ya no es `ceb450de`, sino `claude/union-piedras-tanda1`**, que la contiene. El procedimiento de integración y retirada sigue valiendo; hay que repetir la fusión simulada y la prueba de retirada sobre el commit final.
+
+
 **Estado: candidata preparada, pendiente del propietario.** No hay cierre definitivo hasta las pruebas en teléfonos reales y su aprobación.
 
 ## Candidata

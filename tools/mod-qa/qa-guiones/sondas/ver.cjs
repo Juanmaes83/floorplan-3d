@@ -1,0 +1,3 @@
+const {plantas}=require(process.cwd()+'/tools/mod-qa/casa-almendro/generar.cjs');const V=require(process.cwd()+'/js/project-verify-core.js'),L=require(process.cwd()+'/js/layout-review.js');
+for(const p of plantas){console.log('##',p.name);const r=V.verify(p);const f=r.findings||r.issues||r;console.log(Object.keys(r));for(const x of (Array.isArray(f)?f:[]))console.log(x.severity||x.level,x.code,JSON.stringify(x).slice(0,330));
+const q=L.review(p);console.log(Object.keys(q));for(const k in q)if(Array.isArray(q[k])&&q[k].length)console.log(k,q[k].length,q[k].slice(0,14).map(x=>JSON.stringify(x).slice(0,260)).join('\n'))}

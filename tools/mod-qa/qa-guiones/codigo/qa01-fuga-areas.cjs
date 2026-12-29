@@ -1,0 +1,15 @@
+/* QA-01: cambia de área N veces, mide nodos y busca el retenedor de los nodos separados en un heap snapshot. uso: node ... <areas,coma> <N> [snap] */
+const kit=require('../../tests/ux07/kit.cjs');const areas=(process.argv[2]||'deliver,design').split(','),N=+(process.argv[3]||10);
+(async()=>{const env=await kit.start();const c=await env.browser.newContext({viewport:{width:1440,height:900}});const p=await c.newPage();
+if(process.env.PARCHE)await p.route('**/bpdp/runtime/entregar.js*',async r=>{const b=require('fs').readFileSync('bpdp/runtime/entregar.js','utf8'),a='container.append(c); tarjetas.set(c, modulo);',o='for (const k of tarjetas.keys()) if (!k.isConnected) tarjetas.delete(k); '+a;if(!b.includes(a))throw 1;await r.fulfill({contentType:'text/javascript',body:b.replace(a,o)});});await p.goto(env.base);await p.click('#welcomeExample');await p.waitForTimeout(3000);const s=await c.newCDPSession(p);await s.send('Performance.enable');
+const m=async l=>{await p.waitForTimeout(1200);await s.send('HeapProfiler.collectGarbage');const x=Object.fromEntries((await s.send('Performance.getMetrics')).metrics.map(m=>[m.name,m.value]));console.log(l,'escuchas',x.JSEventListeners,'nodos',x.Nodes,'heapMB',(x.JSHeapUsedSize/1e6).toFixed(1),'vivos en documento',await p.evaluate(()=>document.querySelectorAll('*').length));};
+const go=async n=>{for(let i=0;i<n;i++)for(const a of areas){await p.evaluate(a=>document.getElementById('workArea-'+a).click(),a);await p.waitForTimeout(150);}};
+await go(2);await m('base');await go(N);await m('+'+N);
+if(process.argv[4]){const ch=[];s.on('HeapProfiler.addHeapSnapshotChunk',e=>ch.push(e.chunk));await s.send('HeapProfiler.takeHeapSnapshot',{reportProgress:false});const h=JSON.parse(ch.join(''));
+ const nf=h.snapshot.meta.node_fields,ef=h.snapshot.meta.edge_fields,nt=h.snapshot.meta.node_types[0],et=h.snapshot.meta.edge_types[0],n=h.nodes,e=h.edges,st=h.strings,NL=nf.length,EL=ef.length,cnt=n.length/NL;
+ const first=new Uint32Array(cnt+1);for(let i=0,o=0;i<cnt;i++){first[i]=o;o+=n[i*NL+nf.indexOf('edge_count')];first[i+1]=o;}
+ const par=new Int32Array(cnt).fill(-1),pe=new Int32Array(cnt);const q=[0];par[0]=0;for(let k=0;k<q.length;k++){const i=q[k];for(let j=first[i];j<first[i+1];j++){const t=et[e[j*EL]];if(t==='weak')continue;const to=e[j*EL+2]/NL;if(par[to]<0){par[to]=i;pe[to]=j;q.push(to);}}}
+ const di=nf.indexOf('detachedness'),name=i=>st[n[i*NL+1]].slice(0,70),en=j=>{const t=et[e[j*EL]];return t==='element'||t==='hidden'?'['+e[j*EL+1]+']':st[e[j*EL+1]];};
+ const paths=new Map();for(let i=0;i<cnt;i++)if(di>=0&&n[i*NL+di]===2&&/^(<|Detached <|HTML)/.test(name(i))){let k=i,top=i;while(k&&k!==par[k]){if(n[k*NL+di]===2)top=k;k=par[k];}const path=[];let z=top;for(let g=0;g<14&&z!==0&&par[z]>=0;g++){path.push(en(pe[z]).slice(0,40)+' <- '+name(par[z]).slice(0,60));z=par[z];}const key=name(top)+'\n   '+path.join('\n   ');paths.set(key,(paths.get(key)||0)+1);}
+ for(const [k,v] of [...paths].sort((a,b)=>b[1]-a[1]).slice(0,7))console.log(v,k);}
+await env.stop();})().catch(e=>{console.error(e);process.exit(1)});

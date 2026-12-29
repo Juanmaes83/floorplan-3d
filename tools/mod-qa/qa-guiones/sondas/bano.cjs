@@ -1,0 +1,1 @@
+const R=require(process.cwd()+'/js/layout-review.js'),C=require(process.cwd()+'/js/project-core.js'),p=C.initial();for(const f of R.review(p).findings.filter(f=>f.code==='puerta'))console.log(f.measurementDeg,JSON.stringify(f.evidence.footprint),JSON.stringify(f.evidence.hinge),f.evidence.radiusMm,JSON.stringify(f.evidence.open),JSON.stringify(f.evidence.closed));

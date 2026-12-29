@@ -1,0 +1,3 @@
+const {run}=require('./lib.cjs'),fs=require('fs');run(async page=>{const [d]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>document.querySelector('#exportDxf').click())]);const s=fs.readFileSync(await d.path(),'utf8');console.log('LANG',await page.evaluate(()=>LANG),d.suggestedFilename(),'CJK:',[...new Set(s.match(/[\u3040-\u9fff]+/g)||[])].join(' '));
+// nombres de muro/planta en IFC en ES
+console.log(await page.evaluate(()=>{const p=structuredClone(FloorPlanApp.project);p.walls[0].name='北墙';const t=RubikIfcExport([Q.lv(p,0,{x:0,y:0},'一层')]);return [t.match(/=IFCWALL\([^\n]{0,80}/)[0],t.match(/=IFCBUILDINGSTOREY\([^\n]{0,80}/)[0]];}));});

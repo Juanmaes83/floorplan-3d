@@ -1,5 +1,8 @@
 # Unión de las piedras de Pascal: `claude/integracion-piedras` + `claude/tanda1-produccion`
 
+> **Actualización del 29/12/2026** · Punto de entrada vigente: [HANDOFF-2026-12-29](HANDOFF-2026-12-29.md). La PR 385 (H-15 estancias, H-19, H-20, H-22 y H-23) está fusionada aquí desde el 29/12.
+
+
 23/12/2026. Rama `claude/union-piedras-tanda1`. Las dos ramas de origen, la candidata y la rama protegida no se han tocado. Sin PR, fusión ni despliegue.
 
 ## El problema
@@ -87,3 +90,7 @@ Sigue abierto: los hallazgos de «Verificar» y la lista de materiales están so
   - Solo Chromium, sin tarjeta gráfica. Firefox y WebKit no se han repetido sobre este código.
 - Si el examen trae más cambios de código, se repetirá sobre el commit final.
 
+## PR 385 y evidencias (29/12/2026)
+- Fusionada por Juanma en `6cf80ef9`. Detalle y pruebas en `casa-almendro/CANDIDATA-ARREGLOS-SOBRE-UNION.md`.
+- Después, `664d2a96` añade 107 evidencias QA locales del 23/12, sin cambiar código. Prueba del examen sobre ese commit: 22 de 22.
+- Responde a la ventana 2 sobre H-10: al importar un IFC de RUBIK, un nombre de planta en chino se sustituye por la cota. Queda abierto que `js/building-ui.js` pinta los nombres de planta sin `nm()`; ver el handoff.

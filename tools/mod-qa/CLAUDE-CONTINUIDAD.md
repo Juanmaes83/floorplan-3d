@@ -1,5 +1,8 @@
 # Prompt de continuidad para Claude Code
 
+> **Actualización del 29/12/2026** · Punto de entrada vigente: [HANDOFF-2026-12-29](HANDOFF-2026-12-29.md). El encargo de abajo (CIERRE-14 en adelante) está hecho salvo las pruebas físicas y la integración.
+
+
 Trabaja en Juanmaes83/floorplan-3d. Tu objetivo es cerrar RUBIK conservando la evidencia válida y los cambios de terceros. Responde en español. Lee AGENTS.md donde exista. Ejecuta git fetch origin codex/cierre-01-10-6dd273d. Comprueba que 66c48883 es ancestro de la punta, registra el SHA exacto y verifica que contiene tools/mod-qa/CIERRE-13.md. Usa un worktree limpio con rama nueva codex/continuidad-cierre-14 desde esa punta. Si ya hay avances posteriores, reconcilia primero sus informes.
 
 Mantén congelada la Preview de #384 y codex/integracion-fase6-9054e52 en 6dd273d12babe85cfe33767e933c0c6fd61ce498. Sin despliegues, promoción, merge, borrado de ramas, cambio de visibilidad, permisos ni activación global de OP-07 sin autorización expresa. Nunca publiques datos privados de soporte ni credenciales.

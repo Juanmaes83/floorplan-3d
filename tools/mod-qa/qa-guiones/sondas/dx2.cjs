@@ -1,0 +1,10 @@
+const R=process.cwd(),I=require(R+'/js/plan-intake.js'),D=require(R+'/vendor/dxf-parser/dxf-parser.js'),fs=require('fs');
+const J=JSON.parse(fs.readFileSync(R+'/tools/mod-qa/casa-almendro/casa-almendro.json'));
+const ar=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a.x*b.y-b.x*a.y},0)/2e6).toFixed(2);
+const find=(o,d=0)=>{if(!o||typeof o!=='object'||d>6)return[];if(Array.isArray(o.walls)&&Array.isArray(o.openings))return[o];return Object.values(o).flatMap(v=>find(v,d+1))};
+const L=find(J);
+['baja','alta'].forEach((n,i)=>{const {project:p,report:r}=I.dxfToProject(new D().parseSync(fs.readFileSync(R+`/tools/mod-qa/casa-almendro/planos/planta-${n}.dxf`,'latin1')));
+const cnt=q=>q.openings.reduce((a,o)=>(a[o.kind]=(a[o.kind]||0)+1,a),{});
+console.log(n,'IMPORT',p.walls.length,cnt(p),r.unplaced,p.rooms.map(q=>q.name+' '+ar(q.polygon)).join(' | '));
+const o=L[i];if(o)console.log(n,'ORIGIN',o.walls.length,cnt(o),o.rooms.map(q=>q.name+' '+ar(q.polygon)).join(' | '));
+for(const o of p.openings){const w=p.walls.find(w=>w.id===o.wallId);const l=Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y);const x=w.start.x+(w.end.x-w.start.x)/l*(o.offsetMm+o.widthMm/2)-500,y=w.start.y+(w.end.y-w.start.y)/l*(o.offsetMm+o.widthMm/2)-500;process.stdout.write(`${o.kind}@${Math.round(x)},${Math.round(y)}w${o.widthMm} `)}console.log()});

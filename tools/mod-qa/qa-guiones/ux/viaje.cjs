@@ -1,0 +1,27 @@
+const [w,h]=(process.argv[2]||'1440x900').split('x').map(Number);
+require('./manual.cjs').run(async(open)=>{
+ const p=await open(w,h,{example:false}),touch=w<1200,L=(...a)=>console.log(w,...a);
+ const go=async(s,t=500)=>{const l=(typeof s==='string'?p.locator(s):s).filter({visible:true}).first();await (touch?l.tap({noWaitAfter:true}):l.click({noWaitAfter:true}));await p.waitForTimeout(t);};
+ const st=()=>p.evaluate(()=>{const j=FloorPlanApp.project;return {n:j.name,r:j.rooms?.length,m:j.walls?.length,f:j.furniture?.length,o:j.openings?.length,h:JSON.stringify(j).length,area:document.querySelector('#professionalWorkspace')?.checkVisibility()?document.querySelector('#professionalWorkspace').dataset.area:(document.body.classList.contains('m3d')?'3d':'2d'),dlg:[...document.querySelectorAll('dialog[open]')].map(d=>d.id).join(),foco:document.activeElement?.id||document.activeElement?.tagName,toast:document.querySelector('#toast.show')?.innerText};});
+ const S=async n=>{L(n,JSON.stringify(await st()),p.errs.length?JSON.stringify(p.errs.splice(0)):'');await p.shot(`v${w}-${n.replace(/\W+/g,'-')}`);};
+ const step=async(n,f)=>{try{await f();}catch(e){L('FALLO',n,e.message.split('\n')[0]);}await S(n);};
+ await step('01 desde cero',()=>go('#welcomeBlank'));
+ await step('02 escape vuelve',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(400);});
+ await step('03 otra vez y crear',async()=>{if(!(await st()).dlg.includes('oom'))await go('#welcomeBlank').catch(()=>go('#paletteNewRoom'));await p.fill('#roomDesignWidth','4200');await p.waitForSelector('#roomDesignConfirm:enabled');await go('#roomDesignConfirm',900);});
+ const one=await st();
+ await step('04 segunda estancia',async()=>{if(!await p.locator('#paletteNewRoom').isVisible()||touch)await go('#tgLib');await go('#paletteNewRoom',700);await p.fill('#roomDesignWidth','3000');await p.waitForSelector('#roomDesignConfirm:enabled');await p.shot(`v${w}-04a-form`);await go('#roomDesignConfirm',900);});
+ await step('05 deshacer',async()=>{await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press('Control+z');await p.waitForTimeout(500);});
+ await step('06 rehacer',async()=>{await p.keyboard.press('Control+Shift+z');await p.waitForTimeout(500);if((await st()).r===one.r){L('Ctrl+Shift+Z no rehace');await p.keyboard.press('Control+y');await p.waitForTimeout(500);}});
+ await step('07 3D',()=>go('[data-view="3d"]',2500));
+ for(const a of ['analyze','budget','deliver'])await step('08 '+a,()=>go('#workArea-'+a,900));
+ await step('09 recargar en Entregar',async()=>{await p.reload();await p.waitForSelector('html[data-editor-ready=true]');await p.waitForTimeout(1500);});
+ await step('10 continuar',async()=>{const c=p.locator('#welcomeReturn,#welcomeContinue');if(await c.filter({visible:true}).count())await go(c,900);});
+ await step('11 volver a Diseñar',()=>go('#workArea-design',700));
+ await step('12 presupuesto editar precio',async()=>{await go('#workArea-budget',700);await go('#professionalWorkspace [data-route="budget-edit"]',1000);const i=p.locator('dialog[open] input[placeholder="sin precio"],dialog[open] input[data-price],dialog[open] td input:nth-of-type(1)').filter({visible:true});L('inputs',await i.count());const q=p.locator('dialog[open] input[placeholder="sin precio"]').filter({visible:true}).first();await q.fill('42.5');await q.press('Tab');await p.waitForTimeout(500);L('valor',await q.inputValue().catch(()=>'?'),(await p.locator('dialog[open]').innerText()).match(/Total[^\n]*/)?.[0]);});
+ await step('13 escape presupuesto',async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(500);});
+ await step('14 entregar tras precio',async()=>{await go('#workArea-deliver',900);L((await p.locator('#professionalWorkspace').innerText()).match(/[^\n]*(precio|Presupuesto)[^\n]*/g)?.slice(0,4));});
+ await step('15 volver boton',()=>go(p.locator('#professionalWorkspace button',{hasText:/Volver a/}),700));
+ await step('16 atras del navegador',async()=>{await p.goBack({timeout:4000}).catch(()=>{});await p.waitForTimeout(800);L('url',p.url());});
+ await step('17 rapido',async()=>{if(!p.url().startsWith('http'))await p.goForward().catch(()=>{});await p.waitForSelector('html[data-editor-ready=true]');for(const s of ['design','analyze','budget','deliver','design','deliver','design'])await p.evaluate(s=>document.querySelector('#workArea-'+s).click(),s);await p.waitForTimeout(700);for(let i=0;i<3;i++)for(const v of ['3d','2d'])await p.evaluate(v=>document.querySelector(`[data-view="${v}"]`).click(),v);await p.waitForTimeout(1500);});
+ await step('18 inicio y volver',async()=>{await go('#welcomeBtn',700);await p.shot(`v${w}-18a-inicio`);await go('#welcomeReturn',700);});
+});

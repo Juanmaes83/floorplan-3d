@@ -1,0 +1,15 @@
+require('./manual.cjs').run(async(open)=>{
+ let p=await open(1440,900);
+ for(const a of ['analyze','budget','deliver']){await p.evaluate(a=>FloorPlanProfessionalUI.open(a),a);await p.waitForTimeout(400);console.log('1440',a,'legalLink',JSON.stringify(await p.hit('#legalLink')));}
+ const vd=p.locator('#professionalWorkspace button',{hasText:/^Ver detalles/}).filter({visible:true});console.log('VerDetalles n',await vd.count());
+ for(let i=0;i<Math.min(await vd.count(),12);i++){const b=vd.nth(i);await b.scrollIntoViewIfNeeded();const r=await b.evaluate(e=>{e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2),c=e.closest('article,section,li');return {aria:e.ariaLabel?.slice(0,60),r:[r.x,r.y,r.width,r.height].map(Math.round),op:getComputedStyle(e).opacity,hit:e.contains(h)||h.outerHTML.slice(0,140),html:e.outerHTML.slice(0,140)};});if(r.hit!==true){console.log(JSON.stringify(r));await p.shot('1440-verdetalles-'+i);}}
+ p=await open(1440,900,{example:false});await p.locator('#welcomeSolutionVisit').evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(500);console.log('visit',JSON.stringify(await p.hit('#welcomeSolutionVisit')),await p.locator('#welcomeSolutionVisit').evaluate(e=>e.parentElement.outerHTML.slice(0,300)));await p.shot('1440-visit');
+ p=await open(320,568);
+ for(const a of ['analyze','deliver']){await p.evaluate(a=>FloorPlanProfessionalUI.open(a),a);await p.waitForTimeout(400);
+  console.log('320',a,JSON.stringify(await p.hit('#workArea-deliver,#perlaMore>summary,#legalLink')),await p.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,visualViewport.width,...['perla-center','perla-right','perla-r1'].map(c=>{const e=document.querySelector('.'+c);return e&&`${c} ${e.scrollWidth}>${e.clientWidth} ${getComputedStyle(e).overflowX} ${Math.round(e.getBoundingClientRect().right)}`})].join(' | ')));await p.shot('320-'+a);}
+ await p.locator('#perlaMore>summary').tap();await p.waitForTimeout(300);await p.shot('320-mas');console.log('mas abierto',await p.evaluate(()=>document.querySelector('#perlaMore').open));
+ // foco fuera de pantalla con Tab
+ for(const [w,h] of [[390,844],[1024,768]]){p=await open(w,h);await p.evaluate(()=>document.querySelector('#perlaPrimary,#workArea-deliver').focus());const seq=[];for(let i=0;i<70;i++){await p.keyboard.press('Tab');seq.push(await p.evaluate(()=>{const e=document.activeElement,r=e.getBoundingClientRect();return (r.right<=0||r.left>=innerWidth||r.bottom<=0||r.top>=innerHeight?'FUERA ':'')+(e.id||e.innerText?.slice(0,18)||e.tagName);}));}
+  console.log(w,'tab fuera:',seq.filter(s=>s.startsWith('FUERA')).length,'de',seq.length,JSON.stringify(seq.slice(0,45)));
+  const cdp=await p.context().newCDPSession(p);for(const s of ['#perlaTasks','#perlaFile>summary']){const {root}=await cdp.send('DOM.getDocument');const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:s});const {nodes}=await cdp.send('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});console.log(w,s,'rol',nodes[0].role?.value,'nombre AX:',JSON.stringify(nodes[0].name?.value));}}
+});

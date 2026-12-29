@@ -1,5 +1,8 @@
 # Plan · Forjados y escalera en el IFC de RUBIK · 27/12/2026
 
+> **29/12/2026:** el examen de Casa Almendro ha terminado, así que esta tarea ya puede empezar. `js/plan-intake.js` cambió después de este estudio (PR 385): reléelo antes.
+
+
 Estudio previo de la tarea **IFC-FORJADOS-ESCALERA** ([encargo](EVALUACION-STABILEO-2026-12-26.md)). Solo lectura del código de `claude/union-piedras-tanda1` @ `3ce09791`; **no se ha programado nada**. Se empieza al terminar el examen de Casa Almendro.
 
 ## Qué guarda el proyecto

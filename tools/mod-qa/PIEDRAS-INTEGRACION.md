@@ -1,5 +1,8 @@
 # Piedras de Pascal · integración en rama aparte
 
+> **Actualización del 29/12/2026** · Punto de entrada vigente: [HANDOFF-2026-12-29](HANDOFF-2026-12-29.md). Los registros de abajo conservan el estado de su fecha.
+
+
 Rama `claude/integracion-piedras`, nacida de la candidata (`668eab2d`). **La candidata y la rama protegida no se han tocado.** Sin PR ni fusión.
 
 > **Actualización 23/12/2026:** unida con la tanda 1 en `claude/union-piedras-tanda1`. Donde este registro diga que PSC-36 no cambia el contrato o que falta decidir `mark`, vale `UNION-PIEDRAS-TANDA1.md`.

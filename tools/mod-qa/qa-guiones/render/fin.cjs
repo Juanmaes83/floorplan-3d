@@ -1,0 +1,19 @@
+/* Restos: BC3 vacío, dossier Cliente con asistente, acabados tras borrar muro/estancia, demolidos en 3D, hora del día, inglés. */
+const {boot,run,OUT,to3D}=require('./lib.cjs');const fs=require('fs');
+run(async()=>{const {page,ctx,w,stop}=await boot({lang:process.argv[2]||'es'});const T=()=>page.evaluate(()=>[...document.querySelectorAll('#toast,.toast,[role=alert]')].map(e=>e.textContent.trim()).filter(Boolean).join(' / ').slice(0,200));
+ // dossier cliente
+ await page.evaluate(()=>FloorPlanDossier.open('client'));await page.waitForTimeout(800);for(let i=0;i<3;i++){const n=page.locator('#dcNext');if(await n.isVisible().catch(()=>false)){await n.click();await page.waitForTimeout(300);}}
+ const pop=ctx.waitForEvent('page',{timeout:15000}).catch(()=>null);await page.evaluate(()=>{window.__p=0;window.print=()=>{__p++};});await page.evaluate(()=>document.getElementById('dossierPrint').click());const pp=await pop;await page.waitForTimeout(1500);
+ console.log('dossier cliente: ventana',!!pp,'print',await page.evaluate(()=>__p),'visible',await page.locator('#dossierPrint').isVisible(),await T());
+ if(pp){await pp.waitForLoadState().catch(()=>{});await pp.waitForTimeout(1200);const t=await pp.evaluate(()=>document.body.innerText);console.log('texto',t.length,'malos',(t.match(/undefined|NaN|null|[\u4e00-\u9fff]/g)||[]).length);await pp.pdf({path:OUT+'/dossier-cliente.pdf',preferCSSPageSize:true,printBackground:true}).catch(e=>console.log(e.message));await pp.close();}
+ await page.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+ // acabados + borrar
+ console.log('borrados',JSON.stringify(await page.evaluate(()=>{const S=FloorPlanSurfaces,o={};const m=S.entries[0].id;const err=f=>{try{return f()}catch(e){return 'E '+e.message}};let b=snap();for(const r of project.rooms)project=S.apply(project,S.get(m),{kind:'floor',id:r.id});o.pared=err(()=>{project=S.apply(project,S.get(m),{kind:'wall',id:project.walls[0].id});return 'ok'});o.techo=err(()=>{project=S.apply(project,S.get(m),{kind:'ceiling',id:project.rooms[0].id});return 'ok'});commit(b);renderAll();const h=JSON.stringify(project);
+  const wid=project.walls[0].id;ui.sel={kind:'wall',id:wid};o.delMuro=err(()=>{deleteSel();return !project.walls.some(w=>w.id===wid)});renderAll();const h2=JSON.stringify(project);undo();o.undoMuro=JSON.stringify(project)===h;redo();o.redoMuro=JSON.stringify(project)===h2;o.materiales=(project.materials||[]).length;return o;})),await T());
+ await to3D(page);console.log('3D superficies',await page.evaluate(()=>JSON.stringify(View3D.surfaceMetrics.map(m=>[m.id||m.materialId,m.state]))));
+ await page.evaluate(()=>{const b=snap();project.walls.filter(w=>w.structure!=='load-bearing').slice(0,6).forEach(w=>w.status='demolished');commit(b);renderAll();});await page.waitForTimeout(2500);await page.screenshot({path:OUT+'/fin-demo3d.png'});
+ console.log('mallas de muros demolidos en 3D',await page.evaluate(()=>typeof View3D.captureScene));
+ // proyecto vacío y BC3
+ await page.evaluate(()=>{setView('2d');switchProject(library.importProject(project,FloorPlanRoomLayout.blank('Vacío'),'Vacío'));});await page.waitForTimeout(800);
+ for(const [abre,id] of [['FloorPlanBudgetUI','budgetBc3Export'],['FloorPlanEconomicDossierUI','econBc3']]){await page.evaluate(a=>window[a].open(),abre).catch(e=>console.log(e.message.slice(0,150)));await page.waitForTimeout(500);const d=page.waitForEvent('download',{timeout:5000}).catch(()=>null);const v=await page.evaluate(id=>{const b=document.getElementById(id);if(!b)return 'no existe';const r=b.disabled+'/'+b.hidden;b.click();return r;},id);await page.waitForTimeout(500);const msg=await T();console.log(id,v,'descarga',!!(await d),'mensaje:',msg);await page.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));}
+ console.log(w);await stop();});

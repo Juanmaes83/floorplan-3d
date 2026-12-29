@@ -1,0 +1,2 @@
+process.chdir(process.env.S+'/union');const V=require(process.cwd()+'/js/project-verify-core.js'),C=require(process.cwd()+'/js/project-core.js'),F=require(process.cwd()+'/tests/fixtures/tanda1/index.cjs');
+console.log(Object.keys(F));for(const [n,p] of [['ejemplo',C.initial()],['base',F.base()]]){const r=V.verify(p);console.log(n,r.verdict.state,r.groups.map(g=>g.code+':'+g.count+':'+g.elements.map(e=>e.id)).join(' | '))}

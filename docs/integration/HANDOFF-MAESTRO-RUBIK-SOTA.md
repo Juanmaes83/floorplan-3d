@@ -1,5 +1,8 @@
 # RUBIK SOTA — HANDOFF MAESTRO DE EJECUCIÓN, RECUPERACIÓN Y CIERRE
 
+> **Actualización del 29/12/2026** · Punto de entrada vigente: [handoff del 29/12/2026](../../tools/mod-qa/HANDOFF-2026-12-29.md). La rama con todo el producto al día es `claude/union-piedras-tanda1`. Lo que sigue es histórico.
+
+
 > **Actualización del 22/12/2026** · Consulta el [estado contrastado con el código](../../tools/mod-qa/CIERRE-13.md) y las [tareas de continuidad](../../tools/mod-qa/CLAUDE-CONTINUIDAD.md). Los registros anteriores conservan el estado de su fecha.
 
 

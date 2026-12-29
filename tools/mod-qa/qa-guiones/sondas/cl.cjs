@@ -1,0 +1,2 @@
+process.chdir(process.argv[2]);const M=require(process.cwd()+'/js/wall-move-core.js'),C=require(process.cwd()+'/js/project-core.js');
+const p=C.initial();let n=0,off=0,dr=0,codes={};for(const w of p.walls){const c=M.clearances(p,w.id);n++;if(c.length)off++;for(const x of c){const r=M.drive(p,w.id,x.roomId,x.mm-50);r.ok?dr++:codes[r.code]=(codes[r.code]||0)+1;if(r.ok)console.log(w.id,w.structure,x)}}console.log(n,'con medida',off,'motrices',dr,codes);

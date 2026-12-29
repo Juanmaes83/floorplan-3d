@@ -1,0 +1,10 @@
+require('./manual.cjs').run(async(open)=>{
+ const p=await open(820,1180);await p.evaluate(()=>FloorPlanProfessionalUI.open('deliver'));await p.waitForTimeout(400);
+ const o=async()=>p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1),h=d.querySelector('header'),b=[...h.querySelectorAll('button')].find(b=>/Cerrar/.test(b.innerText));return JSON.stringify({w:h.scrollWidth+'/'+h.clientWidth,cerrar:Math.round(b.getBoundingClientRect().right),cab:Math.round(h.getBoundingClientRect().right),after:getComputedStyle(h,'::after').content+' '+getComputedStyle(h,'::after').width});});
+ await p.locator('#professionalWorkspace [data-route="pelicula-example"]').filter({visible:true}).first().tap({noWaitAfter:true});await p.waitForTimeout(1200);
+ for(const w of [820,390]){await p.setViewportSize({width:w,height:900});await p.waitForTimeout(300);console.log(w,'antes',await o());}
+ await p.addStyleTag({content:'dialog header::after{content:none}'});for(const w of [820,390]){await p.setViewportSize({width:w,height:900});await p.waitForTimeout(300);console.log(w,'parche',await o());await p.shot('p-peli-'+w);}
+ await p.keyboard.press('Escape');await p.locator('#professionalWorkspace [data-route="client-link"]').filter({visible:true}).first().tap({noWaitAfter:true});await p.waitForTimeout(1200);console.log('client-link',await p.evaluate(()=>{const d=document.querySelector('dialog[open]'),s=[d,...d.querySelectorAll('*')].filter(e=>e.scrollTop>0);return JSON.stringify({scroll:s.map(e=>e.id+e.className+' '+e.scrollTop),foco:document.activeElement.outerHTML.slice(0,140)});}));
+ await p.keyboard.press('Escape');await p.evaluate(()=>FloorPlanProfessionalUI.open('design'));await p.waitForTimeout(300);
+ const cdp=await p.context().newCDPSession(p),{root}=await cdp.send('DOM.getDocument');for(const v of ['2d','3d']){const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:`#viewSeg [data-view="${v}"]`});const {nodes}=await cdp.send('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false});console.log(v,nodes[0].name?.value,JSON.stringify(nodes[0].properties?.map(x=>x.name+'='+x.value.value)));}
+});

@@ -1,0 +1,2 @@
+const K=require('../../tests/ux07/kit.cjs'),fs=require('fs');(async()=>{const e=await K.start();const p=await e.browser.newPage();await p.goto(e.base);await p.locator('#welcomeExample').click();await p.waitForFunction(()=>window.FloorPlanBudgetUI&&FloorPlanApp.project?.rooms?.length);
+fs.writeFileSync(__dirname+'/ejemplo.json',await p.evaluate(()=>JSON.stringify(FloorPlanApp.project)));await e.stop();})();

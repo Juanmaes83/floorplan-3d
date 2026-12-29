@@ -1,0 +1,10 @@
+/* Dossier Cliente impreso (asistente completo) y mensajes del BC3 sin partidas (texto que cambia al pulsar). */
+const {boot,run,OUT}=require('./lib.cjs');
+run(async()=>{const {page,ctx,w,stop}=await boot();await ctx.addInitScript(()=>{window.print=()=>{};});await page.evaluate(()=>{window.print=()=>{};});
+ await page.evaluate(()=>FloorPlanDossier.open('client'));await page.waitForTimeout(800);for(let i=0;i<2;i++){await page.click('#dcNext');await page.waitForTimeout(300);}
+ await page.evaluate(()=>{const o=window.open;window.open=(...a)=>{const x=o.apply(window,a);if(x)x.print=()=>{};return x;};});
+ const [pp]=await Promise.all([page.waitForEvent('popup'),page.click('#dossierPrint')]);await pp.waitForTimeout(2500);console.log((await pp.evaluate(()=>document.body.innerText)).replace(/\n+/g,' | ').slice(0,1200));await pp.pdf({path:OUT+'/dossier-cliente.pdf',preferCSSPageSize:true,printBackground:true});await pp.close();
+ await page.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+ await page.evaluate(()=>switchProject(library.importProject(project,FloorPlanRoomLayout.blank('Vacío'),'Vacío')));await page.waitForTimeout(600);
+ for(const [a,id] of [['FloorPlanBudgetUI','budgetBc3Export'],['FloorPlanEconomicDossierUI','econBc3']]){await page.evaluate(a=>window[a].open(),a);await page.waitForTimeout(500);console.log(id,await page.evaluate(async id=>{const S=()=>new Set([...document.querySelectorAll('body *')].filter(e=>!e.children.length&&e.checkVisibility?.({visibilityProperty:true,opacityProperty:true})).map(e=>e.textContent.trim()).filter(Boolean));const a=S(),b=document.getElementById(id);const vis=b.checkVisibility();b.click();const out=new Set();for(let i=0;i<10;i++){await new Promise(r=>setTimeout(r,60));S().forEach(t=>a.has(t)||out.add(t));}return JSON.stringify({vis,dis:b.disabled,nuevo:[...out],dlg:document.querySelector('dialog[open]')?.innerText.slice(0,350)});},id));await page.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));}
+ console.log(w);await stop();});

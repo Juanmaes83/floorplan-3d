@@ -1,0 +1,10 @@
+const C=require('../../js/project-core.js'),T=require('../../js/tracing-core.js'),Q=require('../../js/quantity-core.js');
+const mk=(walls,ops,rooms)=>{const p=T.blank('q');walls.forEach((w,i)=>p.walls.push({id:'wal_qaqa-'+i,start:{x:w[0],y:w[1]},end:{x:w[2],y:w[3]},thicknessMm:w[4]||100,heightMm:w[5]||2700,structure:'unknown',status:w[6]||'existing',source:{method:'manual',review:'confirmed'}}));ops.forEach((o,i)=>p.openings.push({id:'opn_qaqa-'+i,wallId:'wal_qaqa-'+o[0],kind:o[1],offsetMm:o[2],widthMm:o[3],sillHeightMm:o[4],heightMm:o[5],source:{method:'manual',review:'confirmed'}}));const f=p.materials.find(m=>m.category==='floor').id;rooms.forEach((r,i)=>p.rooms.push({id:'rom_qaqa-'+i,name:'S'+i,family:'unspecified',polygon:r.map(([x,y])=>({x,y})),labelAt:{x:r[0][0],y:r[0][1]},floorMaterialId:f,countsTowardArea:true,source:{method:'manual',review:'confirmed'}}));C.raiseVersion(p,'1.6.0');C.validate(p);return p;};
+const box=[[0,0,6000,0],[6000,0,6000,4000],[6000,4000,0,4000],[0,4000,0,0]];
+const show=(n,p)=>{const l=Q.level(p);console.log(n,'suelo',l.quantities.floor.areaM2,'(',l.rooms.map(r=>r.floor.areaM2+'/'+r.perimeter?.lengthM).join(' '),') muros',JSON.stringify(l.quantities.walls||l.quantities).slice(0,420));};
+show('L',mk(box,[],[[[50,50],[5950,50],[5950,3950],[3000,3950],[3000,2000],[50,2000]]]));
+show('triángulo',mk([[0,0,4000,0],[4000,0,0,3000],[0,3000,0,0]],[],[[[100,100],[3000,100],[100,2000]]]));
+show('demolido con puerta',mk([...box,[3000,0,3000,4000,100,2700,'demolished']],[[4,'window',500,900,900,1200],[0,'window',500,1000,900,1000]],[[[50,50],[5950,50],[5950,3950],[50,3950]]]));
+show('dos estancias solapadas',mk(box,[],[[[50,50],[5950,50],[5950,3950],[50,3950]],[[50,50],[5950,50],[5950,3950],[50,3950]]]));
+show('muro duplicado',mk([...box,[0,0,6000,0]],[],[[[50,50],[5950,50],[5950,3950],[50,3950]]]));
+show('vacío',mk([],[],[]));

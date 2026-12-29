@@ -1,0 +1,3 @@
+(async()=>{const k=await require('/tmp/claude-0/s/600793450675/scratchpad/cierre14/tests/ux07/kit.cjs').start();try{const p=await k.browser.newPage({viewport:{width:1440,height:900},locale:'es-ES'});await p.goto(k.base);await p.click('html[data-editor-ready=true] #welcomeExample');
+for(const a of ['analyze','budget','deliver']){await p.click('#workArea-'+a);await p.waitForTimeout(500);console.log(a,await p.evaluate(()=>[...document.querySelectorAll('#professionalWorkspace button,#professionalWorkspace a')].map(b=>(b.dataset.route||b.id||'?')+(b.offsetParent?'':'(oculto)')+(b.disabled?'(off)':'')+'='+b.textContent.trim().slice(0,28)).join(' | ')));}
+}finally{await k.stop()}})()

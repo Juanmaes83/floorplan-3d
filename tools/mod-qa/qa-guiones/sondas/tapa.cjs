@@ -1,0 +1,11 @@
+(async()=>{const kit=await require(process.cwd()+'/tests/ux07/kit.cjs').start();const sizes={m:[390,844],t:[820,1180],h:[844,390],d:[1440,900]};
+await Promise.all((process.argv[2]||'m,t').split(',').map(async k=>{const [w,h]=sizes[k],t=w<1000,c=await kit.browser.newContext({viewport:{width:w,height:h},isMobile:t,hasTouch:t,locale:'es-ES'}),p=await c.newPage();p.setDefaultTimeout(5000);await p.goto(kit.base);await p.waitForSelector('html[data-editor-ready=true] #welcomeExample');await p.locator('#welcomeExample').click();
+for(const area of ['analyze','budget','deliver']){await p.evaluate(a=>FloorPlanProfessionalUI.open(a),area);await p.waitForTimeout(300);
+const routes=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#professionalWorkspace [data-route]')].filter(b=>b.checkVisibility()&&!b.disabled).map(b=>b.dataset.route))]);
+for(const r of routes){if(/villa|story|export|walk|fachada/.test(r))continue;await p.evaluate(a=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());FloorPlanProfessionalUI.open(a);},area).catch(()=>{});await p.waitForTimeout(80);
+const l=p.locator(`#professionalWorkspace [data-route="${r}"]`).filter({visible:true}).first();try{await (t?l.tap({timeout:3000}):l.click({timeout:3000}));}catch{continue;}await p.waitForTimeout(450);
+const res=await p.evaluate(async()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1);if(!d)return null;const out=[];const pill=[...document.querySelectorAll('button')].filter(b=>/^\W*Asistente\s*$/.test(b.textContent)&&b.checkVisibility());
+for(const b of d.querySelectorAll('button,a[href],select,input')){if(pill.includes(b)||b.disabled||!b.checkVisibility({visibilityProperty:true,opacityProperty:true}))continue;const test=()=>{const q=b.getBoundingClientRect(),e=document.elementFromPoint(q.x+q.width/2,q.y+q.height/2);return pill.find(x=>x===e||x.contains(e));};
+b.scrollIntoView({block:'center'});if(!test())continue;b.scrollIntoView({block:'end'});if(!test())continue;b.scrollIntoView({block:'start'});if(!test())continue;out.push((b.textContent||b.id).trim().slice(0,50));}return {id:d.id||d.className,out};}).catch(()=>null);
+if(res?.out.length)console.log(k,area,r,JSON.stringify(res));}}
+console.log(k,'fin');}));await kit.stop();})();
