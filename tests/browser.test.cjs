@@ -488,7 +488,9 @@ test('room labels and guide selection preserve legacy names and prefer explicit 
  const {page,errors}=await pageFor(t);
  const initial=await page.evaluate(()=>{const p=FloorPlanCore.clone(FloorPlanApp.project);p.schemaVersion='1.6.0';p.rooms[0].name='主卧室';delete p.rooms[0].family;p.rooms[1].name='主卧室';p.rooms[1].family='bedroom';p.rooms[2].name='';p.rooms[2].family='bedroom';p.rooms[3].name='';p.rooms[3].family='unspecified';p.rooms[4].name='';p.rooms[4].family='future-family';p.schemaVersion='1.7.0';FloorPlanApp.importProject(p);return p.rooms.slice(0,5).map(r=>({id:r.id,name:r.name,family:r.family}));});
  const shown=await page.evaluate(ids=>ids.map(({id})=>roomDisplay(FloorPlanApp.project.rooms.find(r=>r.id===id))),initial);
- assert.deepEqual(shown,['Dormitorio principal','主卧室','Dormitorio','Estancia','Estancia']);
+ // Regla de idioma (AGENTS.md): en español ningún nombre se muestra en chino, tampoco con el tipo declarado; el dato no cambia.
+ assert.deepEqual(shown,['Dormitorio principal','Dormitorio principal','Dormitorio','Estancia','Estancia']);
+ assert.doesNotMatch(shown.join(' '),/[\u3400-\u9fff]/);
  assert.deepEqual(await page.evaluate(()=>FloorPlanApp.project.rooms.slice(0,5).map(r=>({id:r.id,name:r.name,family:r.family}))),initial);
  await page.evaluate(()=>FloorPlanPresentation.open());
  const configNames=await page.locator('#presentationConfig .presentation-room-row label span').allTextContents();
