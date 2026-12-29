@@ -117,7 +117,7 @@ test('H-09 · el DXF exportado vuelve a entrar con el porche y el patio fuera de
  await p2.setInputFiles('#uploadIn',copia);await p2.waitForFunction(()=>(FloorPlanApp.project.walls?.length||0)>0&&FloorPlanApp.project.rooms.length===8,null,{timeout:60000});
  const r=await p2.evaluate(()=>({fuera:FloorPlanApp.project.rooms.filter(x=>x.countsTowardArea===false).map(x=>x.name).sort(),util:(document.querySelector('aside.right')?.innerText.match(/Superficie útil\s*([\d.,]+)/)||[])[1]}));
  assert.deepEqual(r.fuera,['Patio del almendro','Porche']);
- assert.equal(r.util,'120.51','la misma superficie útil que la casa original');
+ assert.equal(r.util,'120,51','la misma superficie útil que la casa original');
  assert.deepEqual(errors,[]);
 });
 
