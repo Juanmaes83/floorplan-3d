@@ -335,8 +335,8 @@ test('R2 P16 mixed room name follows the visible language, stays text and leaves
  },P16_MIXED_NAME);
  const stored=await page.evaluate(()=>JSON.stringify(FloorPlanApp.project));
  const names=[
-  {lang:'es',start:'Iniciar presentación',visible:'Nombre sin traducir'},
-  {lang:'en',start:'Start presentation',visible:'Untranslated name'},
+  {lang:'es',start:'Iniciar presentación',visible:'Estancia'},
+  {lang:'en',start:'Start presentation',visible:'Room'},
   {lang:'zh',start:'开始展示',visible:P16_MIXED_NAME}
  ];
  for(const {lang,start,visible} of names){

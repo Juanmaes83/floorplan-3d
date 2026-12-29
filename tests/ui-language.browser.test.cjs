@@ -46,11 +46,14 @@ test(`Spanish UI shows no internal text on the example ${viewport.width}x${viewp
  await page.evaluate(()=>[...document.querySelectorAll('#traceWarnings button')].find(b=>b.dataset.target.startsWith('wal_')).click());await page.waitForTimeout(200);bad.push(...await audit(page,'editar muro'));
  await page.evaluate(()=>document.querySelector('#traceEditBack').click());await page.evaluate(()=>document.querySelector('#traceHidePanel').click());
  assert.equal(await page.evaluate(()=>JSON.stringify(FloorPlanApp.project)),stored,'walking through panels and dialogs changes nothing in the example');
- // A name typed by the person stays as typed, and only that name is exempt.
+ // A name typed in Chinese is kept in the project but never shown in the Spanish UI (owner's rule in AGENTS.md: the room
+ // type stands in for it), with no exemption in the audit; a name in Latin script stays exactly as typed.
  await panel(null);await page.evaluate(()=>document.querySelector('#newRoomBtn').click());await page.locator('#roomDesignName').fill('我的书房');await page.locator('#roomDesignWidth').fill('2500');await page.locator('#roomDesignDepth').fill('2500');
  await page.evaluate(()=>document.querySelector('#roomDesignReview').click());await page.evaluate(()=>document.querySelector('#roomDesignConfirm').click());await page.waitForTimeout(250);
  const own=await page.evaluate(()=>FloorPlanApp.project.rooms.find(r=>r.name==='我的书房')?.id);assert.ok(own,'room created with the typed name');await panel({kind:'room',id:own});
- assert.equal(await page.locator('#panelTitle').textContent(),'我的书房','user content is not translated');bad.push(...await audit(page,'estancia propia',['我的书房']));
+ assert.equal(await page.locator('#panelTitle').textContent(),'Estancia','the room type stands in for the Chinese name');bad.push(...await audit(page,'estancia propia'));
+ assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('aside.right input:not([type=hidden]),aside.right textarea')].filter(e=>e.checkVisibility()&&/[㐀-鿿]/.test(e.value)).map(e=>e.id)),[],'no field shows it either');
+ await page.evaluate(id=>mutate(()=>{project.rooms.find(r=>r.id===id).name='My den Ñ';}),own);await panel({kind:'room',id:own});assert.equal(await page.locator('#panelTitle').textContent(),'My den Ñ','a Latin name is not translated');
  assert.deepEqual(bad,[]);assert.deepEqual(errors,[]);
 });
 
