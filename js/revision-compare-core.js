@@ -44,7 +44,7 @@
     if(change==='removed')return `${label}: quitado`;
     const parts=fields.map(f=>{
       if(f.field==='status')return `estado ${STATUS_ES[f.before]||f.before||'sin indicar'} → ${STATUS_ES[f.after]||f.after||'sin indicar'}`;
-      if(f.field==='polygon')return `contorno cambiado (${f.delta>=0?'+':''}${f.delta} m²)`;
+      if(f.field==='polygon')return `contorno cambiado (${f.delta>=0?'+':''}${String(f.delta).replace('.',',')} m²)`;
       if(f.field==='floorMaterialId'||f.field==='surfaceMaterialId')return 'acabado cambiado';
       if(f.unit==='mm'&&typeof f.before==='number')return `${f.field} ${f.before} → ${f.after} mm`;
       if(f.field==='position')return `movido ${f.distanceMm} mm`;

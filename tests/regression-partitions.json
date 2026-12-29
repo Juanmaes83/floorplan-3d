@@ -62,6 +62,7 @@
   "tests/site-visit.browser.test.cjs",
 "tests/m07-f03v2.browser.test.cjs", 
   "tests/no-chinese-display.browser.test.cjs",
+  "tests/decimal-idioma.browser.test.cjs",
   "tests/r03-clearance-in-rubik.browser.test.cjs",
   "tests/r02a-i18n.browser.test.cjs",
   "tests/r02a-passage-in-editor.browser.test.cjs",

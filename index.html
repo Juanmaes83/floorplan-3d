@@ -1502,7 +1502,10 @@ const area = poly => Math.abs(poly.reduce((a,p,i) => { const q = poly[(i+1)%poly
 const perim = poly => poly.reduce((a,p,i) => { const q = poly[(i+1)%poly.length]; return a + Math.hypot(q[0]-p[0], q[1]-p[1]); }, 0) / 1000;
 const bbox = poly => { const xs = poly.map(p=>p[0]), ys = poly.map(p=>p[1]); return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]; };
 function aabb(f){ const a = f.rot*Math.PI/180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return {hw:f.w/2*c + f.d/2*s, hh:f.w/2*s + f.d/2*c}; }
-const fmt = (n, d=2) => n.toFixed(d);
+// Único formateador de las cifras con decimales que se muestran: coma en español, punto en inglés y chino. El DXF no pasa
+// por aquí (formato de intercambio, con punto). Los módulos lo usan como window.FloorPlanNumber.
+const fmt = (n, d=2) => LANG === 'es' ? n.toFixed(d).replace('.', ',') : n.toFixed(d);
+window.FloorPlanNumber = fmt;
 const norm = a => ((Math.round(a) % 360) + 360) % 360;
 function snapRects(){ return geometry.walls.filter(w => w.status !== 'demolished').concat(geometry.windows); }
 
@@ -2470,7 +2473,7 @@ function placedNote(place, id){
   }
   if (!place.ok || place.unchanged || !(place.distanceMm > 0)) return '';
   if (place.otherRoom) return LANG === 'es' ? ` · en «${nm(place.roomName)}», la estancia con sitio libre más cercana (en «${nm(place.askedRoomName)}» no cabía)` : tr(`，已放到「${place.roomName}」`, ` · in "${nm(place.roomName)}", the nearest room with free space (it did not fit in "${nm(place.askedRoomName)}")`);
-  const d = place.distanceMm >= 1000 ? `${(place.distanceMm/1000).toFixed(1).replace('.', ',')} m` : `${Math.round(place.distanceMm/10)} cm`;
+  const d = place.distanceMm >= 1000 ? `${fmt(place.distanceMm/1000,1)} m` : `${Math.round(place.distanceMm/10)} cm`;
   return LANG === 'es' ? ` · en el sitio libre más cercano de «${nm(place.roomName)}» (a ${d})` : tr(`，已放到「${place.roomName}」最近的空位`, ` · in the nearest free place in "${nm(place.roomName)}" (${d} away)`);
 }
 function pushOut(f){
@@ -4929,12 +4932,12 @@ function buildLabels(){
   labelG.children.slice().forEach(o => { o.element.remove(); labelG.remove(o); });
   geometry.rooms.filter(r => r.at).forEach(r => {
     const el = document.createElement('div'); el.className = 'rlabel';
-    SafeDOM.markup(el, `${esc(roomDisplay(project.rooms.find(q=>q.id===r.id)))}<small>${area(r.poly).toFixed(1)}m²</small>${designDimensions(r.id)?`<small>${designDimensions(r.id)}</small>`:''}`);
+    SafeDOM.markup(el, `${esc(roomDisplay(project.rooms.find(q=>q.id===r.id)))}<small>${fmt(area(r.poly),1)} m²</small>${designDimensions(r.id)?`<small>${designDimensions(r.id)}</small>`:''}`);
     const o = new CSS2DObject(el); o.position.set(wx(r.at[0]), topHeight() + .15, wz(r.at[1])); o.visible = labelG.visible; labelG.add(o);
   });
   const counted = geometry.rooms.filter(r => r.counted !== false);
-  SafeDOM.markup($('#roomList'), counted.map(r => `<button data-room="${esc(r.id)}"><span>${esc(roomDisplay(project.rooms.find(q=>q.id===r.id)))}</span><small>${area(r.poly).toFixed(2)} m²</small></button>`).join('')
-    + `<button data-room="__all"><span>${tr('全屋', 'Whole home')}</span><small>${counted.reduce((a, r) => a + area(r.poly), 0).toFixed(2)} m²</small></button>`);
+  SafeDOM.markup($('#roomList'), counted.map(r => `<button data-room="${esc(r.id)}"><span>${esc(roomDisplay(project.rooms.find(q=>q.id===r.id)))}</span><small>${fmt(area(r.poly))} m²</small></button>`).join('')
+    + `<button data-room="__all"><span>${tr('全屋', 'Whole home')}</span><small>${fmt(counted.reduce((a, r) => a + area(r.poly), 0))} m²</small></button>`);
   document.querySelectorAll('#roomList button').forEach(b => b.onclick = () => {
     document.querySelectorAll('#roomList button').forEach(x => x.classList.toggle('on', x === b));
     if (opt.mode === 'walk') setMode('orbit');
@@ -5281,7 +5284,7 @@ function updateCut(){
  const k=cutAxis.value.toLowerCase(),v=cutBounds.min[k]+(cutBounds.max[k]-cutBounds.min[k])*cutRange.valueAsNumber/100;
  const n=new THREE.Vector3();n[k]=cutSign;
  livePlane=new THREE.Plane(n,-cutSign*v);
- sectionBox.querySelector('output').textContent=({x:'X ↔',y:'Y ↑',z:'Z ↕'})[k]+(cutSign>0?' ≥ ':' ≤ ')+v.toFixed(2)+' m';
+ sectionBox.querySelector('output').textContent=({x:'X ↔',y:'Y ↑',z:'Z ↕'})[k]+(cutSign>0?' ≥ ':' ≤ ')+fmt(v)+' m';
  requestFrame();
 }
 function stopCut(){sectionBox.open=false;livePlane=null;cutBounds=null;requestFrame();}

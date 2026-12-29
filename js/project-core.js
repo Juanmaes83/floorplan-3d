@@ -191,8 +191,13 @@
     if ((o = first('washer'))) return {family: 'laundry', object: o};
     return null;
   }
-  // {family, source:'contents'|'name', object?} o null. No mira el tipo declarado: eso lo decide quien consulta.
+  // {family, source:'contents'|'name', object?} o null. El contenido manda sobre el nombre, salvo en terrazas y balcones. No mira el tipo declarado: eso lo decide quien consulta.
   function suggestRoomFamily(room, objects = [], {among} = {}) {
+    // H-21 · Un sofá en la «Terraza sobre el salón» no la hace un salón: si el nombre empieza por terraza o balcón, manda el nombre.
+    if (/^\s*(terraza|terrace|balc[oó]n|balcony)(?![a-záéíóúñ])/i.test(String(room?.name || ''))) {
+      const named = roomFamilyFromName(room.name, {among});
+      if (['terrace', 'balcony'].includes(named)) return {family: named, source: 'name'};
+    }
     const c = roomFamilyFromContents(objects);
     if (c) return {family: c.family, source: 'contents', object: c.object};
     const f = roomFamilyFromName(room?.name, {among});

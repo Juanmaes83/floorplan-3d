@@ -322,7 +322,7 @@
     for(const row of compare(...saved)){
      const card=el('article',undefined,cards);
      el('h4',local(row.name),card);
-     const quantity=item=>Number.isFinite(item.quantity)?String(Number(item.quantity.toFixed(3)))+' m²':'—';
+     const quantity=item=>Number.isFinite(item.quantity)?num(item.quantity,3)+' m²':'—';
      el('p',saved[0].slot+' '+quantity(row.before)+' · '+saved[1].slot+' '+quantity(row.after),card);
      const delta=row.delta===null?reasons[row.reason]:new Intl.NumberFormat(undefined,{style:'currency',currency:row.currency,signDisplay:'exceptZero'}).format(row.delta)+' '+tx('sin IVA, segunda menos primera','excl. VAT, second minus first','excl. VAT, second minus first');
      el('strong',delta,card);
@@ -340,7 +340,7 @@
       tx('Cara de pared','Wall face','Wall face')+' '+local(ref.wallId)+' · '+ref.face;
      el('h4',local(row.room)+' · '+zone,card);
      for(const [index,entry] of [row.before,row.after].entries()){
-      const amount=entry?(Number.isFinite(entry.area)?String(Number(entry.area.toFixed(3)))+' m²':tx('Medición pendiente','Measurement pending','Measurement pending')):
+      const amount=entry?(Number.isFinite(entry.area)?num(entry.area,3)+' m²':tx('Medición pendiente','Measurement pending','Measurement pending')):
        tx('Zona sin registrar','Area not recorded','Area not recorded');
       const linked=entry?.commercial?[entry.commercial.productId,entry.commercial.variantId].filter(Boolean).map(local).join(' · '):'';
       const label=el('p',[saved[index].slot,amount,linked,entry?.colour].filter(Boolean).join(' · '),card);

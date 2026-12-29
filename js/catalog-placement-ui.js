@@ -38,7 +38,7 @@
   const s=window.RubikCat04?.summary?.();
   if(!s){el('p',{class:'catalog-note'},box,tx('El presupuesto no está disponible en esta página.','The budget is not available on this page.','此页面无法使用预算。'));return null;}
   if(!s.items.length){el('p',{class:'catalog-note'},box,tx('Aún no hay productos del catálogo en el proyecto.','No catalogue products in the project yet.','项目中尚无目录产品。'));return s;}
-  const eur=v=>v===null||v===undefined?'—':`${v.toFixed(2)} €`;
+  const eur=v=>v===null||v===undefined?'—':`${FloorPlanNumber(v)} €`;
   const tbl=el('table',{class:'catalog-sheet',id:'catalogBudgetTable'},box),tb=el('tbody',{},tbl);
   for(const x of s.items){const tr=el('tr',{'data-sku':x.sku||'','data-status':x.state,'data-item':x.itemId},tb);
    el('th',{scope:'row'},tr,`${x.quantity===null?tx('pendiente de medición','pending measurement','待测量'):x.quantity} × ${x.displayName} (${x.sku||''})`);

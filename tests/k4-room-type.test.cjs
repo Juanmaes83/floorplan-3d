@@ -85,6 +85,11 @@ test('sugerencia (UX-24): contenido antes que nombre, con el objeto que la expli
   const master=p.rooms.find(r=>r.id==='rom_master'),s=Core.suggestRoomFamily(master,Core.roomObjects(p,master));
   assert.equal(s.family,'bedroom');assert.equal(s.source,'contents');assert.equal(s.object.type,'bed');
   assert.deepEqual(Core.suggestRoomFamily({name:'Cocina'},[]),{family:'kitchen',source:'name'});
+  // H-21: los muebles de una terraza no la convierten en salón ni en comedor.
+  for(const [name,family] of [['Terraza sobre el salón','terrace'],['Balcón','balcony'],['Terrace','terrace']])
+    assert.deepEqual(Core.suggestRoomFamily({name},[{type:'sofa'},{type:'table'},{type:'chair'},{type:'chair'}]),{family,source:'name'});
+  assert.equal(Core.suggestRoomFamily({name:'Salón con terraza'},[{type:'sofa'}]).family,'living');
+  assert.equal(Core.suggestRoomFamily({name:'Terraza'},[{type:'sofa'}],{among:['living']}).family,'living','quien no distingue terrazas sigue recibiendo lo que contiene');
   assert.equal(Core.suggestRoomFamily({name:'Vestidor'},[]),null,'sin pistas no se inventa nada');
   assert.equal(Core.suggestRoomFamily({name:'Despacho'},[],{among:['bedroom']}),null,'among limita los tipos que entiende quien pregunta');
   assert.equal(JSON.stringify(p),before);

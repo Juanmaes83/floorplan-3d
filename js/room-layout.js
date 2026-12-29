@@ -4,6 +4,7 @@
  const C=typeof module==='object'?require('./project-core.js'):root.FloorPlanCore;
  const T=typeof module==='object'?require('./tracing-core.js'):root.FloorPlanTracing;
  const shown=name=>root.FloorPlanDisplayName?root.FloorPlanDisplayName(name,'room'):name;
+ const m2=mm2=>(mm2/1e6).toFixed(2).replace('.',','); // Mensajes en español; room-layout-ui los pasa a EN/ZH.
  const EPS=0.5,near=(a,b)=>Math.abs(a-b)<EPS,active=w=>w.status!=='demolished';
  const manual=' Usa «Plano propio → Seleccionar/editar» para ajustar los vértices y muros manualmente.';
  // Words shown to people: never the internal side keys or IDs.
@@ -67,7 +68,7 @@
   }
   const r=T.room(next,vertices,name);if(shared&&added.length!==3)fail('La pared compartida no coincide exactamente con sus extremos.');
   protect(p,next,added,r.id);C.validate(next);
-  return {project:next,roomId:r.id,impact:[`Nueva estancia «${name}»: ${width} × ${depth} mm interiores; ${(width*depth/1e6).toFixed(2)} m².`,`${added.length} muros nuevos${shared?'; un muro existente compartido':''}. Las demás entidades se conservan.`],requiresOpenings:false};
+  return {project:next,roomId:r.id,impact:[`Nueva estancia «${name}»: ${width} × ${depth} mm interiores; ${m2(width*depth)} m².`,`${added.length} muros nuevos${shared?'; un muro existente compartido':''}. Las demás entidades se conservan.`],requiresOpenings:false};
  }
  function resize(p,{roomId,axis,value,fixed}){
   const r=p.rooms.find(r=>r.id===roomId),b=rectangle(r);value=dimension(value);
@@ -96,7 +97,7 @@
    if((near(point[coord],moving.at)||near(point[coord],oldAt))&&point[other]>=Math.min(moving.wall.start[other],moving.wall.end[other])&&point[other]<=Math.max(moving.wall.start[other],moving.wall.end[other])||oldInside!==newInside)fail(`Una cota del plano puede quedar desactualizada. Corrígela o elimínala manualmente antes de dimensionar.`);
   }
   protect(p,next,changedIds,r.id);C.validate(next);
-  impact.unshift(`«${shown(r.name)}»: ${axis==='width'?'ancho':'profundidad'} ${b[axis]} → ${value} mm interiores. Lado fijo: ${{left:'izquierdo',right:'derecho',top:'superior',bottom:'inferior'}[fixed]}. Área: ${(rectangle(nr).width*rectangle(nr).depth/1e6).toFixed(2)} m².`,`${changedIds.length} muros ajustados; conservan su identidad en el proyecto. Muebles, cotas, imagen y escala permanecen en sus coordenadas.`);
+  impact.unshift(`«${shown(r.name)}»: ${axis==='width'?'ancho':'profundidad'} ${b[axis]} → ${value} mm interiores. Lado fijo: ${{left:'izquierdo',right:'derecho',top:'superior',bottom:'inferior'}[fixed]}. Área: ${m2(rectangle(nr).width*rectangle(nr).depth)} m².`,`${changedIds.length} muros ajustados; conservan su identidad en el proyecto. Muebles, cotas, imagen y escala permanecen en sus coordenadas.`);
   return {project:next,roomId:r.id,impact,requiresOpenings};
  }
  function blank(name){const p=T.blank(name);p.schemaVersion='1.3.0';C.validate(p);return p;}

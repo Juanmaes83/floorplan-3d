@@ -116,7 +116,6 @@
   const app = () => root.FloorPlanApp;
   const zones = () => root.FloorPlanBuildingUI?.stairZoneList?.() || [];
   const label = r => typeof roomDisplay === 'function' ? roomDisplay(r) : r?.name || '';
-  const fmtArea = v => String(v).replace('.', ',');
 
   // Estilos propios (no se toca la hoja del editor).
   const css = doc.createElement('style');
@@ -187,7 +186,7 @@
     sec.open = keepOpen ?? !!(st.result || st.applied);
     const uses = Object.entries(SF.USES).map(([k, u]) => `<option value="${k}" ${st.use === k ? 'selected' : ''}>${esc(gl(u.label))}</option>`).join('');
     const html = `<summary id="sfSummary">${tx('Amueblar esta estancia', 'Furnish this room', '布置此房间')}</summary>
-      <p class="sf-note">${tx('Estancia', 'Room', '房间')}: <b>${esc(label(room))}</b> · ${fmtArea(area.toFixed(1))} m²</p>
+      <p class="sf-note">${tx('Estancia', 'Room', '房间')}: <b>${esc(label(room))}</b> · ${root.FloorPlanNumber(area, 1)} m²</p>
       <label class="sf-row" for="sfUse">${tx('Uso real declarado', 'Declared real use', '声明的实际用途')}</label><select id="sfUse"><option value="" ${st.use ? '' : 'selected'}>${tx('Elige el uso…', 'Choose the use…', '选择用途…')}</option>${uses}</select>
       <p class="sf-note">${family ? tx('Tomado del tipo de la estancia; puedes cambiarlo para esta propuesta.', 'Taken from the room type; you can change it for this proposal.', '取自房间类型；你可以为此建议更改。') : tx('La estancia no tiene tipo declarado: elige su uso real (no se cambia el tipo de la estancia).', 'The room has no declared type: choose its real use (the room type is not changed).', '该房间没有声明类型：请选择其实际用途（不会更改房间类型）。')}</p>
       <fieldset id="sfDensity"><legend>${tx('Densidad', 'Density', '密度')}</legend>${SF.DENSITIES.map(d => `<label class="sf-seg"><input type="radio" name="sfDensity" value="${d}" ${st.density === d ? 'checked' : ''}>${esc(gl(SF.DENSITY_LABEL[d]))}</label>`).join('')}</fieldset>
