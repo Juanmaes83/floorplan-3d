@@ -372,13 +372,18 @@ test('H-22 · foto girada: tras calibrar se propone enderezar la imagen; la cota
  const A={x:278.5,y:1777},B={x:237,y:318};
  const screen=q=>page.evaluate(q=>{const im=FloorPlanApp.project.sourceImages[0],w=FloorPlanTracing.imageToWorld(im,q),svg=document.getElementById('plan'),pt=svg.createSVGPoint();pt.x=w.x;pt.y=w.y;const s=pt.matrixTransform(svg.getScreenCTM());return {x:s.x,y:s.y};},q);
  assert.equal(await page.locator('#traceStraighten').count(),0,'sin calibrar no hay propuesta');
- await page.click('#traceCalibrate');for(const q of [A,B]){const s=await screen(q);await page.mouse.click(s.x,s.y);await page.waitForTimeout(80);}
+ await page.click('#traceCalibrate');const puesto=[];for(const q of [A,B]){const s=await screen(q);puesto.push(s);await page.mouse.click(s.x,s.y);await page.waitForTimeout(80);}
  await page.waitForSelector('#traceDistance[open]',{timeout:10000});await page.fill('#traceKnown','14600');await page.click('#traceDistanceSave');await page.waitForTimeout(500);
- const tilt=page.locator('#traceTilt');await tilt.waitFor({state:'visible',timeout:10000});{const said=await tilt.textContent();assert.match(said,/girada 1,6°/);assert.match(said,/la foto no está recta/);assert.doesNotMatch(said,/ajuste a 45°\/90° activado/);}
+ // WebKit entrega el ratón en píxeles enteros: la cota marcada no es A-B exacta, y su giro es 1,65° en vez de 1,63°. Allí se
+ // exige el giro de los puntos marcados, que han de estar a menos de un píxel de pantalla de los pedidos en cada eje.
  const before=await page.evaluate(()=>FloorPlanApp.project.scale.calibration);
+ const M=WEBKIT?[before.pointA,before.pointB]:[A,B],pixel=Math.hypot(A.x-B.x,A.y-B.y)/Math.hypot(puesto[0].x-puesto[1].x,puesto[0].y-puesto[1].y);
+ for(const [i,q] of [A,B].entries())assert.ok(Math.max(Math.abs(M[i].x-q.x),Math.abs(M[i].y-q.y))<pixel,`punto ${i+1} a menos de un píxel del pedido`);
+ const giro=Math.atan2(M[0].x-M[1].x,M[0].y-M[1].y)*180/Math.PI,dicho=giro.toFixed(1).replace('.',',');if(!WEBKIT)assert.equal(dicho,'1,6');
+ const tilt=page.locator('#traceTilt');await tilt.waitFor({state:'visible',timeout:10000});{const said=await tilt.textContent();assert.ok(said.includes(`girada ${dicho}°`),`${dicho}: ${said}`);assert.match(said,/la foto no está recta/);assert.doesNotMatch(said,/ajuste a 45°\/90° activado/);}
  await page.click('#traceStraighten');await page.waitForTimeout(500);
- const after=await page.evaluate(([A,B])=>{const p=FloorPlanApp.project,im=p.sourceImages[0],a=FloorPlanTracing.imageToWorld(im,A),b=FloorPlanTracing.imageToWorld(im,B);return {rot:im.placement.rotationDeg,dy:b.y-a.y,dx:b.x-a.x,cal:p.scale.calibration,tilt:document.getElementById('traceTilt')?1:0};},[A,B]);
- assert.ok(Math.abs(after.rot-91.63)<0.05,`giro ${after.rot}°`);assert.ok(Math.abs(after.dy)<1,`la cota queda horizontal (dy ${after.dy.toFixed(2)} mm)`);assert.ok(Math.abs(Math.abs(after.dx)-14600)<2,`y mide 14600 mm (${after.dx.toFixed(1)})`);
+ const after=await page.evaluate(([A,B])=>{const p=FloorPlanApp.project,im=p.sourceImages[0],a=FloorPlanTracing.imageToWorld(im,A),b=FloorPlanTracing.imageToWorld(im,B);return {rot:im.placement.rotationDeg,dy:b.y-a.y,dx:b.x-a.x,cal:p.scale.calibration,tilt:document.getElementById('traceTilt')?1:0};},M);
+ assert.ok(Math.abs(after.rot-(90+giro))<0.05,`giro ${after.rot}°`);assert.ok(Math.abs(after.dy)<1,`la cota queda horizontal (dy ${after.dy.toFixed(2)} mm)`);assert.ok(Math.abs(Math.abs(after.dx)-14600)<2,`y mide 14600 mm (${after.dx.toFixed(1)})`);
  assert.deepEqual(after.cal.pointA,before.pointA);assert.equal(after.cal.mmPerPixel,before.mmPerPixel);assert.equal(after.tilt,0,'la propuesta desaparece');
  await page.keyboard.press('Control+z');await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages[0].placement.rotationDeg),90,'deshacer lo devuelve');
  assert.deepEqual(errors,[]);
