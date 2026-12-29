@@ -40,6 +40,21 @@ Defecto encontrado al grabar la validación, corregido en `6f54f1d7`.
 - **Datos:** no se traduce nada de lo guardado. «Planta baja» o «Estancia 1», que RUBIK escribe al crear o importar, siguen así en el proyecto.
 - **Prueba:** `building-import-en.browser.test.cjs` (4) recorre esas pantallas a 1440 y 390 px con una casa de nombres en inglés y falla ante cualquier frase española.
 
+## 8 · El clic que se perdía en «Entregar» con Firefox
+Defecto encontrado al pasar la batería en Firefox, corregido en `beeeafdd`.
+- **Qué pasaba:** cualquier cambio de clase en la página volvía a medir las tarjetas de «Entregar». Al medirlas encogía un instante las últimas de cada fila. Firefox lo compensaba desplazando la página 119 px bajo el puntero, y el clic podía caer fuera del botón. Chromium no desplaza.
+- **Qué hay ahora:** solo se miden si cambian el ancho o las tarjetas visibles (`js/perla-entregar-ui.js`, `fillRows`).
+- **Prueba:** `entregar-sin-salto.browser.test.cjs` (2). La primera falla sin el arreglo: 240 recolocaciones donde debe haber 0. Con `ENTREGAR_NAVEGADOR=firefox` o `webkit` pasa en esos navegadores.
+
+## 9 · Pruebas antiguas puestas al día
+Ninguna se relaja: contradecían una regla vigente o una corrección ya hecha.
+
+| Archivo | Qué esperaba | Qué exige ahora |
+|---|---|---|
+| `browser`, `presentation`, `ui-language` | El nombre chino visible o «Nombre sin traducir» | El nombre traducido o, si no hay traducción, el tipo de la estancia; el original se guarda intacto |
+| `catalog-placement`, `examen-almendro-arreglos` (H-09), `upload`, `variants`, `visual-studio` | Punto decimal en español | Coma en español |
+| `examen-almendro-arreglos` (H-22) en WebKit | 1,6° exactos | El giro de los puntos marcados, a menos de un píxel de los pedidos: WebKit entrega el ratón en píxeles enteros. En Chromium sigue exigiendo 1,6° |
+
 ## Límites que siguen abiertos
 - **Pantallas solo en español con la interfaz en inglés:** la portada, el territorio, la reforma desde foto, el diálogo de calibrar, Variantes y parte de la presentación y del asistente. Es una traducción aparte, sin empezar.
 - Los errores del validador estricto salen en español dentro de «Verificar» en inglés (la frase que los presenta sí está traducida).
