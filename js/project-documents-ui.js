@@ -3,13 +3,15 @@
  *   · Lista de materiales (PSC-78, js/material-list-core.js): por estancia, exterior, totales, productos y CSV.
  *   · Cuadro de carpintería (PSC-36): el mismo diálogo que abre «Cantidades» (js/carpentry-schedule-ui.js).
  * Texto de interfaz en español o inglés (en chino, inglés: nunca se escribe chino literal en el código). Los textos que
- * generan los núcleos están en español. Todo nombre visible pasa por FloorPlanDisplayName / roomDisplay. */
+ * generan los núcleos están en español; en inglés los traduce js/project-documents-en.js. Todo nombre visible pasa por FloorPlanDisplayName / roomDisplay. */
 (function () {
   'use strict';
   const app = window.FloorPlanApp, Core = window.FloorPlanCore;
   const Verify = window.FloorPlanVerify, List = window.FloorPlanMaterialList;
   if (!app || !Core || !Verify || !List || !window.RubikCarpentryUI) return;
   const tr = (es, en) => (typeof LANG !== 'undefined' && LANG === 'es') ? es : en;
+  // Texto de un núcleo (en español) en el idioma de la interfaz.
+  const core = t => tr(t, window.FloorPlanDocumentsEnglish ? window.FloorPlanDocumentsEnglish.text(t) : t);
   const CJK = /[\u2E80-\u2FFF\u3000-\u303F\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/;
   const GENERIC = new Set(['Elemento', 'Item']);
   // Nombre visible: el embudo del producto; si solo puede dar un genérico, el respaldo concreto del núcleo («Estancia 2»).
@@ -62,9 +64,8 @@
     const {body, actions} = verify, p = app.project; body.replaceChildren(); actions.replaceChildren();
     const report = Verify.verify(p, {clearanceMm, displayName: show, building: window.FloorPlanBuildingUI?.building, levelId: window.FloorPlanBuildingUI?.context?.levelId});
     const box = el('div', null, body, 'pd-verdict'); box.dataset.state = report.verdict.state;
-    el('strong', tr(...STATE[report.verdict.state]), box); el('p', report.verdict.text, box);
-    el('p', report.disclaimer, body, 'pd-note');
-    if (tr('es', 'en') === 'en') el('p', 'The findings below are written in Spanish.', body, 'pd-note');
+    el('strong', tr(...STATE[report.verdict.state]), box); el('p', core(report.verdict.text), box);
+    el('p', core(report.disclaimer), body, 'pd-note');
     // Holgura mínima: sin valor por defecto (D-PSC05-3); al darla, la revisión de holguras se ejecuta.
     const row = el('label', null, body, 'pd-field'); el('span', tr('Holgura mínima entre muebles (mm, opcional)', 'Minimum clearance between furniture (mm, optional)'), row);
     const input = el('input', null, row); input.type = 'number'; input.min = '0'; input.step = '50'; input.id = 'verifyClearance'; input.value = clearanceMm ?? '';
@@ -73,14 +74,14 @@
     if (!report.groups.length) el('p', tr('Ningún hallazgo en lo comprobado.', 'No findings in what was checked.'), g, 'pd-muted');
     for (const grp of report.groups) {
       const item = el('div', null, g, 'pd-group'); item.dataset.priority = grp.priority; item.dataset.severity = grp.severity; item.dataset.code = grp.code;
-      el('strong', `${grp.title} · ${grp.count}`, item); el('p', grp.message, item);
-      if (grp.elements.length) el('p', grp.elements.slice(0, 8).map(e => e.name).join(' · ') + (grp.elements.length > 8 ? ' …' : ''), item, 'pd-muted');
+      el('strong', `${core(grp.title)} · ${grp.count}`, item); el('p', core(grp.message), item);
+      if (grp.elements.length) el('p', grp.elements.slice(0, 8).map(e => core(e.name)).join(' · ') + (grp.elements.length > 8 ? ' …' : ''), item, 'pd-muted');
     }
     const n = el('section', null, body, 'pd-section'); el('h3', tr('No comprobado', 'Not checked'), n);
     const ul = el('ul', null, n);
-    for (const x of report.notChecked) { const li = el('li', null, ul); el('strong', x.what + ': ', li); el('span', x.why, li); }
+    for (const x of report.notChecked) { const li = el('li', null, ul); el('strong', core(x.what) + ': ', li); el('span', core(x.why), li); }
     const c = el('section', null, body, 'pd-section'); el('h3', tr('Comprobaciones', 'Checks'), c);
-    table(c, [tr('Comprobación', 'Check'), tr('Estado', 'Status'), tr('Hallazgos', 'Findings')], report.checks.map(r => [r.label, tr(...(RUN[r.status] || [r.status, r.status])) + (r.reason ? ` · ${r.reason}` : ''), r.count]));
+    table(c, [tr('Comprobación', 'Check'), tr('Estado', 'Status'), tr('Hallazgos', 'Findings')], report.checks.map(r => [core(r.label), tr(...(RUN[r.status] || [r.status, r.status])) + (r.reason ? ` · ${core(r.reason)}` : ''), r.count]));
     const prev = previous.get(p.id);
     if (prev) {
       const d = Verify.since(prev.project, p, {before: prev.report, after: report}), s = el('section', null, body, 'pd-section');
@@ -102,36 +103,35 @@
     const book = List.book(p, {displayName: (name, kind, fallback) => show(name, fallback)});
     el('p', tr('Cantidades del proyecto (las mismas de «Cantidades del proyecto»). Orientativas: verifica in situ antes de pedir material.',
       'Quantities from the project (the same as «Project quantities»). Indicative: verify on site before ordering.'), body, 'pd-note');
-    if (tr('es', 'en') === 'en') el('p', 'Item names and notes are written in Spanish.', body, 'pd-note');
-    const finRow = f => [f.label, f.materialName || f.fallback || '—', f.qty === null ? '—' : `${fmt(f.qty)} ${unit(f.unit)}`, tr(...(STATUS[f.status] || [f.status, f.status])), (f.notes || []).join('; ')];
+    const finRow = f => [core(f.label), core(f.materialName || f.fallback || '—'), f.qty === null ? '—' : `${fmt(f.qty)} ${unit(f.unit)}`, tr(...(STATUS[f.status] || [f.status, f.status])), (f.notes || []).map(core).join('; ')];
     const head = [tr('Partida', 'Item'), tr('Material', 'Material'), tr('Cantidad', 'Quantity'), tr('Estado', 'Status'), tr('Notas', 'Notes')];
     for (const r of book.rooms) {
       const s = el('section', null, body, 'pd-section'); s.dataset.room = r.roomId;
-      el('h3', `${r.name}${r.areaM2 !== null ? ` · ${fmt(r.areaM2)} m²` : ''}`, s);
+      el('h3', `${core(r.name)}${r.areaM2 !== null ? ` · ${fmt(r.areaM2)} m²` : ''}`, s);
       table(s, head, r.finishes.map(finRow));
       if (r.openings.length) el('p', tr(`Carpintería: ${r.openings.length} ${r.openings.length === 1 ? 'hueco' : 'huecos'} (ver «Cuadro de carpintería»).`, `Joinery: ${r.openings.length} ${r.openings.length === 1 ? 'opening' : 'openings'} (see «Door and window schedule»).`), s, 'pd-muted');
-      if (r.items.length) el('p', tr('Mobiliario: ', 'Furniture: ') + r.items.map(i => i.product ? i.product.displayName : i.name).join(' · '), s, 'pd-muted');
+      if (r.items.length) el('p', tr('Mobiliario: ', 'Furniture: ') + r.items.map(i => i.product ? i.product.displayName : core(i.name)).join(' · '), s, 'pd-muted');
     }
     const out = el('section', null, body, 'pd-section'); el('h3', tr('Exterior', 'Exterior'), out);
     const outRows = [...book.outside.finishes, ...(book.outside.parapet ? [book.outside.parapet] : [])].map(finRow);
     if (outRows.length) table(out, head, outRows); else el('p', tr('Sin acabados exteriores.', 'No exterior finishes.'), out, 'pd-muted');
     const tot = el('section', null, body, 'pd-section'); el('h3', tr('Totales por material', 'Totals by material'), tot);
     table(tot, [tr('Material', 'Material'), tr('Categoría', 'Category'), tr('Suelo', 'Floor'), tr('Paredes', 'Walls'), tr('Dónde', 'Where')],
-      book.totals.map(t => [t.name, t.categoryLabel, `${fmt(t.floorM2)} m²`, `${fmt(t.wallM2)} m²`, t.where.join(' · ') || tr('Sin uso', 'Unused')]));
+      book.totals.map(t => [core(t.name), core(t.categoryLabel), `${fmt(t.floorM2)} m²`, `${fmt(t.wallM2)} m²`, t.where.map(core).join(' · ') || tr('Sin uso', 'Unused')]));
     if (book.products.length) {
       const pr = el('section', null, body, 'pd-section'); el('h3', tr('Mobiliario y productos', 'Furniture and products'), pr);
-      table(pr, [tr('Producto', 'Product'), tr('Referencia', 'Reference'), tr('Unidades', 'Units'), tr('Estancias', 'Rooms')], book.products.map(x => [x.label, x.sku || '—', x.count, x.rooms.join(' · ')]));
+      table(pr, [tr('Producto', 'Product'), tr('Referencia', 'Reference'), tr('Unidades', 'Units'), tr('Estancias', 'Rooms')], book.products.map(x => [core(x.label), x.sku || '—', x.count, x.rooms.map(core).join(' · ')]));
     }
     const ch = book.checks, warn = el('section', null, body, 'pd-section'); el('h3', tr('Comprobaciones', 'Checks'), warn);
     const ul = el('ul', null, warn), li = t => el('li', t, ul);
-    if (ch.unused.length) li(tr('Sin uso: ', 'Unused: ') + ch.unused.map(u => u.name).join(', '));
+    if (ch.unused.length) li(tr('Sin uso: ', 'Unused: ') + ch.unused.map(u => core(u.name)).join(', '));
     if (ch.duplicates.length) for (const d of ch.duplicates) li(tr(`Iguales: ${d.dropNames.join(', ')} = ${d.keepName}`, `Identical: ${d.dropNames.join(', ')} = ${d.keepName}`));
     if (ch.broken.length) li(tr(`Referencias a materiales que no existen: ${ch.broken.length}`, `References to missing materials: ${ch.broken.length}`));
     if (ch.orphanLinks.length) li(tr(`Vínculos de catálogo sin objeto: ${ch.orphanLinks.length}`, `Catalogue links without an object: ${ch.orphanLinks.length}`));
     if (book.others.length) li(tr(`Referencias que la lista no sabe medir: ${book.others.map(o => o.materialName || o.materialId).join(', ')}`, `References the list cannot measure: ${book.others.map(o => o.materialName || o.materialId).join(', ')}`));
     li(ch.agree.floor && ch.agree.uses ? tr('La lista concuerda con las cantidades del proyecto.', 'The list agrees with the project quantities.') : tr('Atención: la lista no concuerda con las cantidades del proyecto.', 'Warning: the list does not agree with the project quantities.')).dataset.agree = String(ch.agree.floor && ch.agree.uses);
     const csv = el('button', tr('Descargar CSV', 'Download CSV'), actions, 'btn'); csv.type = 'button'; csv.id = 'materialListCsv';
-    csv.onclick = () => { save(`lista-materiales-${slug()}.csv`, List.toCsv(List.book(app.project, {displayName: (name, kind, fallback) => show(name, fallback)})), 'text/csv;charset=utf-8'); say(tr('Lista de materiales descargada (CSV).', 'Material list downloaded (CSV).')); };
+    csv.onclick = () => { save(`${tr('lista-materiales', 'material-list')}-${slug()}.csv`, List.toCsv(List.book(app.project, {displayName: (name, kind, fallback) => show(name, fallback)}), {text: core, decimal: tr(',', '.')}), 'text/csv;charset=utf-8'); say(tr('Lista de materiales descargada (CSV).', 'Material list downloaded (CSV).')); };
   }
 
   // ── Entradas en «Archivo» ───────────────────────────────────────────────────────────────────────────────────────────

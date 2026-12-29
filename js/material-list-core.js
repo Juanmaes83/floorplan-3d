@@ -339,16 +339,17 @@
 
   // ---- 4 · exportación ---------------------------------------------------------------------------------------------
 
-  const num = n => n === null || n === undefined ? '' : String(round2(n)).replace('.', ',');
   /** Campo CSV seguro: entre comillas y sin fórmulas (una celda que empieza por = + - @ se neutraliza). */
-  const cell = v => { let s = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const csvCell = v => { let s = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const STATUS = {estimated: 'Estimada', measured: 'Medida', unavailable: 'No disponible'};
 
-  /** CSV (separador «;», coma decimal) para abrir en una hoja de cálculo. Una fila por partida. */
-  function toCsv(b) {
+  /** CSV (separador «;», coma decimal) para abrir en una hoja de cálculo. Una fila por partida.
+   *  text: traduce cada celda de texto; decimal: separador decimal. Sin ellos, en español. */
+  function toCsv(b, {text = v => v, decimal = ','} = {}) {
+    const cell = v => csvCell(text(v)), num = n => n === null || n === undefined ? '' : String(round2(n)).replace('.', decimal);
     const head = ['Estancia', 'Partida', 'Material o producto', 'Referencia', 'Cantidad', 'Unidad', 'Estado', 'Notas'];
     const lines = [head.map(cell).join(';')];
-    const fin = (where, f) => lines.push([where, f.label, f.materialName || f.fallback, f.materialId || '', num(f.qty), f.unit === 'm2' ? 'm²' : f.unit, STATUS[f.status] || f.status, (f.notes || []).join('; ')].map(cell).join(';'));
+    const fin = (where, f) => lines.push([where, f.label, f.materialName || f.fallback, f.materialId || '', num(f.qty), f.unit === 'm2' ? 'm²' : f.unit, STATUS[f.status] || f.status, (f.notes || []).map(text).join('; ')].map(cell).join(';'));
     for (const r of b.rooms) {
       for (const f of r.finishes) fin(r.name, f);
       for (const o of r.openings) lines.push([r.name, 'Carpintería', `${o.label} ${o.widthMm}×${o.heightMm} mm`, o.id, '1', 'ud', 'Del proyecto', o.inner ? 'dentro de la estancia' : o.shared ? `compartido con ${o.to}` : 'da al exterior'].map(cell).join(';'));
