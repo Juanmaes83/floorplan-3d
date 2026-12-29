@@ -1,4 +1,5 @@
 'use strict';
+const {hasta}=require('./espera.cjs');
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
 const engine=process.env.VISIT_ENGINE||'chromium';
@@ -131,7 +132,7 @@ test('SC · Home → blank project → two radiators → resume → PDF → proj
   await p.evaluate(()=>document.querySelector('#projectsBtn').click());
   await p.locator('#projectList').selectOption(next[0]);
   p.once('dialog',d=>d.accept());await p.locator('#projectDelete').click();
-  await p.waitForFunction(async key=>!(await RubikSiteVisitStore.has(key)),JSON.stringify(next));
+  await hasta(p,async key=>!(await RubikSiteVisitStore.has(key)),JSON.stringify(next));
   assert.deepEqual(await scope(p),original);
 });
 test('SC · mobile, field validation, source history, unsaved edits and stale writes',async t=>{

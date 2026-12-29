@@ -55,6 +55,13 @@ Ninguna se relaja: contradecían una regla vigente o una corrección ya hecha.
 | `catalog-placement`, `examen-almendro-arreglos` (H-09), `upload`, `variants`, `visual-studio` | Punto decimal en español | Coma en español |
 | `examen-almendro-arreglos` (H-22) en WebKit | 1,6° exactos | El giro de los puntos marcados, a menos de un píxel de los pedidos: WebKit entrega el ratón en píxeles enteros. En Chromium sigue exigiendo 1,6° |
 
+### Esperas que no esperaban
+`persistence` falló en WebKit en la limpieza de imágenes: 4 de 12 repeticiones. **No era la app:** con otra pestaña aún abierta no borra nada, que es lo correcto. La prueba usaba `waitForFunction` con una función asíncrona, y Playwright da por cumplida la promesa sin esperar su resultado (pedidos 700 ms, volvió a los 38).
+
+Había diez esperas así en `browser`, `p0-mue01-gc`, `persistence` y `site-visit`: pasaban sin comprobar lo que decían. Ahora usan `hasta()` (`tests/espera.cjs`), que sí espera y falla si no se cumple. `esperas-asincronas.test.cjs` impide que vuelvan a entrar.
+
+Con la máquina cargada fallaron además dos lecturas a destiempo, sin relación con lo anterior: el estado «pendiente», que dura 250 ms, se lee ahora en el mismo instante del cambio; y el giro del móvil espera a la misma proporción del lienzo en vez de 300 ms fijos.
+
 ## Límites que siguen abiertos
 - **Pantallas solo en español con la interfaz en inglés:** la portada, el territorio, la reforma desde foto, el diálogo de calibrar, Variantes y parte de la presentación y del asistente. Es una traducción aparte, sin empezar.
 - Los errores del validador estricto salen en español dentro de «Verificar» en inglés (la frase que los presenta sí está traducida).

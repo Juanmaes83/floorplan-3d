@@ -1,3 +1,4 @@
+const {hasta}=require('./espera.cjs');
 const {test,before,after}=require('node:test');
 const assert=require('node:assert/strict');
 const {createServer}=require('node:http');
@@ -210,8 +211,9 @@ for(const viewport of [{width:390,height:844},{width:844,height:390}])test(`F1 c
  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.waitForTimeout(400);
  assert.notEqual(await page.evaluate(()=>document.querySelector('#view3d canvas').toDataURL()),prior);
  await page.screenshot({path:`/tmp/f1-mobile-${viewport.width}-orbit.png`});
- const rotated={width:viewport.height,height:viewport.width};await page.setViewportSize(rotated);await page.waitForTimeout(300);
- assert.ok(await page.evaluate(()=>document.querySelector('#view3d canvas').getBoundingClientRect().height/innerHeight>=.6));
+ const rotated={width:viewport.height,height:viewport.width};await page.setViewportSize(rotated);
+ // Con la máquina cargada el lienzo tarda más en seguir el giro: se espera a que cumpla la misma proporción.
+ await page.waitForFunction(w=>innerWidth===w&&document.querySelector('#view3d canvas').getBoundingClientRect().height/innerHeight>=.6,rotated.width,{timeout:15000});
  await page.setViewportSize(viewport);await page.waitForTimeout(300);
  await page.locator('#tgPanel').tap();assert.ok(await page.locator('#panel').isVisible());assert.ok(!(await page.locator('#panel').textContent()).includes('¥'));await page.locator('#tgPanel').tap();
  await page.locator('[data-view="2d"]').tap();await page.waitForFunction(()=>!document.querySelector('#stage').classList.contains('is3d')&&!document.body.classList.contains('busy'));assert.equal(await page.locator('#gFurn .furn').count(),47);assert.deepEqual(errors,[]);
@@ -275,14 +277,14 @@ for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1440
  const roundtrip=await imported.evaluate(()=>FloorPlanApp.project);assert.deepEqual(roundtrip.walls,original.walls);assert.deepEqual(roundtrip.rooms,original.rooms);assert.deepEqual(roundtrip.objects,original.objects);assert.deepEqual(roundtrip.scale,original.scale);assert.equal(roundtrip.sourceImages[0].sha256,original.sourceImages[0].sha256);
  const saved=await imported.evaluate(()=>localStorage.getItem('rubik-sota-project-library-v1'));await imported.locator('#traceZipFile').setInputFiles({name:'corrupt.zip',mimeType:'application/zip',buffer:Buffer.from('bad')});await imported.waitForFunction(()=>document.querySelector('#toast').textContent.includes('ZIP'));assert.equal(await imported.evaluate(()=>localStorage.getItem('rubik-sota-project-library-v1')),saved);
  await imported.reload();await imported.waitForFunction(()=>document.querySelector('#gSource image'));assert.equal(await imported.evaluate(()=>FloorPlanApp.project.objects.length),1);
- await imported.locator('#projectsBtn').click();imported.once('dialog',d=>d.accept());await imported.locator('#projectDelete').click();await imported.waitForFunction(async()=> (await FloorPlanImages.keys()).length===0);assert.equal(await imported.evaluate(()=>FloorPlanApp.project.sourceImages?.length||0),0);
+ await imported.locator('#projectsBtn').click();imported.once('dialog',d=>d.accept());await imported.locator('#projectDelete').click();await hasta(imported,async()=> (await FloorPlanImages.keys()).length===0);assert.equal(await imported.evaluate(()=>FloorPlanApp.project.sourceImages?.length||0),0);
  assert.deepEqual(errors,[]);
 });
 test('F1b storage/image editing and shared-reference deletion stay local and recoverable',async t=>{
  const {page,errors}=await pageFor(t);await (await mostrar(page,'#traceBtn')).click();await page.locator('#traceNew').click();
  const before=await page.evaluate(()=>({project:JSON.stringify(FloorPlanApp.project),library:localStorage.getItem('rubik-sota-project-library-v1')}));
  await page.evaluate(()=>{window.savedSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='rubik-sota-project-library-v1')throw new DOMException('quota','QuotaExceededError');return savedSetItem.call(this,k,v);};});
- await page.locator('#traceImageFile').setInputFiles(path.join(__dirname,'fixtures/manual-plan.png'));await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('quota'));await page.waitForFunction(async()=> (await FloorPlanImages.keys()).length===0);
+ await page.locator('#traceImageFile').setInputFiles(path.join(__dirname,'fixtures/manual-plan.png'));await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('quota'));await hasta(page,async()=> (await FloorPlanImages.keys()).length===0);
  assert.deepEqual(await page.evaluate(()=>({project:JSON.stringify(FloorPlanApp.project),library:localStorage.getItem('rubik-sota-project-library-v1')})),before);
  await page.evaluate(()=>Storage.prototype.setItem=savedSetItem);
  await page.locator('#traceImageFile').setInputFiles(path.join(__dirname,'fixtures/manual-plan-exif6.jpg'));await page.waitForFunction(()=>FloorPlanApp.project.sourceImages?.length===1);await page.waitForFunction(()=>document.querySelector('#gSource image'));
@@ -290,7 +292,7 @@ test('F1b storage/image editing and shared-reference deletion stay local and rec
  await page.locator('#traceOpacity').fill('.3');await page.locator('#traceOpacity').press('Tab');await page.locator('#traceImageX').fill('1000');await page.locator('#traceImageX').press('Tab');await page.locator('#traceVisible').uncheck();assert.equal(await page.locator('#gSource image').count(),0);
  await page.locator('#undo').click();await page.waitForFunction(()=>document.querySelector('#gSource image'));await page.reload();await page.waitForFunction(()=>document.querySelector('#gSource image'));assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages[0].placement.originMm.x),1000);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages[0].opacity),.3);
  await page.locator('#projectsBtn').click();const originalEntry=await page.locator('#projectList').inputValue();await page.locator('#projectName').fill('Copy with image');await page.locator('#projectDuplicate').click();page.once('dialog',d=>d.accept());await page.locator('#projectDelete').click();await page.locator('#projectList').selectOption(originalEntry);await page.locator('#projectOpen').click();await page.waitForTimeout(100);assert.equal(await page.evaluate(async()=> (await FloorPlanImages.keys()).length),1);
- await (await mostrar(page,'#traceBtn')).click();page.once('dialog',d=>d.accept());await page.locator('#traceRemoveImage').click();await page.waitForFunction(async()=> (await FloorPlanImages.keys()).length===0);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages.length),0);assert.deepEqual(errors,[]);
+ await (await mostrar(page,'#traceBtn')).click();page.once('dialog',d=>d.accept());await page.locator('#traceRemoveImage').click();await hasta(page,async()=> (await FloorPlanImages.keys()).length===0);assert.equal(await page.evaluate(()=>FloorPlanApp.project.sourceImages.length),0);assert.deepEqual(errors,[]);
 });
 test('F1b rejects signature-valid but corrupt image payload without changing projects',async t=>{
  const {page,errors}=await pageFor(t);await (await mostrar(page,'#traceBtn')).click();await page.locator('#traceNew').click();const before=await page.evaluate(()=>JSON.stringify(FloorPlanApp.project));const bytes=await readFile(path.join(__dirname,'fixtures/manual-plan.png')),truncated=bytes.subarray(0,40);

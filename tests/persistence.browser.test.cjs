@@ -1,5 +1,6 @@
 // F0.2 · Persistence authority in a REAL browser (Chromium): real IndexedDB, localStorage, Web Locks, BroadcastChannel,
 // real quota (CDP Storage.overrideQuotaForOrigin) and real reloads. Nothing here is simulated in memory.
+const {hasta}=require('./espera.cjs');
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path'),{createServer}=require('node:http'),playwright=require('playwright'),{chromium}=playwright;
 const F=require('./fixtures/building-fixture.cjs'),BUDGET='rubik-budget-v1';
 const root=path.resolve(__dirname,'..');let server,browser,url,origin;
@@ -248,7 +249,7 @@ test('images of conflicts and of other open tabs are never collected; the grace 
  await gc();const withOther=await gc();assert.equal(withOther.sweep,false);assert.deepEqual(withOther.removed,[]);
  await other.close();
  // Closing a tab releases its lock asynchronously.
- await a.waitForFunction(async()=>(await navigator.locks.query()).held.filter(l=>l.name.startsWith(I.TAB_LOCK)).length===1);// The image was already marked by the earlier passes: the first pass alone sweeps it.
+ await hasta(a,async()=>(await navigator.locks.query()).held.filter(l=>l.name.startsWith(I.TAB_LOCK)).length===1);// The image was already marked by the earlier passes: the first pass alone sweeps it.
  const alone=await gc();
  assert.equal(alone.sweep,true);assert.deepEqual(alone.removed,['img_suelta'],'it does sweep once alone, and keeps the conflict image');
  assert.deepEqual(await a.evaluate(()=>I.keys()),['img_conflicto']);
@@ -316,11 +317,12 @@ test('editor F0.2b: five migrated keys, pending vs confirmed, JSON copy, inter-t
   assert.equal(await a.evaluate(()=>FloorPlanApp.storage.getItem('rubik-sota-assistant-test')),'solo preferencia');
   for(const page of [a,b])await require('./editor-fixture.cjs')(page);
   phase('acquire the Web Lock and stage revision A');
-  await a.evaluate(async()=>{
+  // El estado se lee en el mismo instante del cambio: «pendiente» dura lo que tarda el temporizador de guardado (250 ms).
+  assert.equal(await a.evaluate(async()=>{
    await new Promise(resolve=>navigator.locks.request(FloorPlanPersistence.LOCK,()=>new Promise(release=>{window.releaseSave=release;resolve();})));
    FloorPlanApp.applyExtension(project=>{project.name='Revisión A';return {ok:true,project};});
-  });
-  assert.equal(await a.locator('#persistenceStatus').getAttribute('data-state'),'pending');
+   return document.querySelector('#persistenceStatus').dataset.state;
+  }),'pending');
   phase('download project JSON with the transaction blocked');
   const json=await downloadJson(a,'#pmDownloadJson');
   assert.equal(json.name,'Revisión A');

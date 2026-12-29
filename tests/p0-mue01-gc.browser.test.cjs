@@ -3,6 +3,7 @@
    Antes de la corrección, la recogida solo contaba como referencias las imágenes de plano (sourceImages): al quitar el
    trazado, la foto del mueble propio (clave mue01/<sha256> en el mismo almacén) se borraba aunque el proyecto la siguiera
    citando. Navegador REAL (Chromium): IndexedDB, localStorage, Web Locks y recargas reales; fotos sintéticas. */
+const {hasta}=require('./espera.cjs');
 const test=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
 const K=require('./photo-project/kit.cjs');
 const PLAN=path.join(__dirname,'fixtures/manual-plan.png');
@@ -40,7 +41,7 @@ async function removeTrace(page){
   await page.locator('#traceBtn').click();page.once('dialog',d=>d.accept());await page.locator('#traceRemoveImage').click();
   await page.waitForFunction(()=>!(FloorPlanApp.project.sourceImages?.length));
   // La recogida es asíncrona (bajo el Web Lock): se espera a que el almacén deje de tener la imagen de plano.
-  await page.waitForFunction(async()=>!(await FloorPlanImages.keys()).some(k=>!k.startsWith('mue01/')),null,{timeout:15000}).catch(()=>{});
+  await hasta(page,async()=>!(await FloorPlanImages.keys()).some(k=>!k.startsWith('mue01/')),null,{timeout:15000}).catch(()=>{});
   await page.waitForTimeout(300);
 }
 
@@ -72,7 +73,7 @@ test('H-1 · escenario Codex: quitar el trazado con otra pestaña abierta, cerra
     assert.equal(await blobOk(page,key),true,'con otra pestaña abierta solo se marca');
     await second.close();
     // Sin otra pestaña: la recogida ya puede barrer. Se ejecuta explícitamente.
-    await page.waitForFunction(async()=>(await navigator.locks.query()).held.filter(l=>l.name.startsWith(FloorPlanImages.TAB_LOCK)).length===1);
+    await hasta(page,async()=>(await navigator.locks.query()).held.filter(l=>l.name.startsWith(FloorPlanImages.TAB_LOCK)).length===1);
     await page.evaluate(()=>FloorPlanTraceUI.cleanup());
     assert.equal(await blobOk(page,key),true,'tras cerrar la segunda pestaña y recoger, la foto sigue');
     await reopen(page);assert.equal(await blobOk(page,key),true,'y tras recargar');
@@ -189,10 +190,10 @@ test('H-1 · cancelar mientras espera el lock, durante el guardado o con el lock
     await fill('Silla P0 cancelar en cola');
     await page.evaluate(()=>{window.gcHeld=new Promise(r=>{navigator.locks.request(FloorPlanImages.GC_LOCK,()=>new Promise(done=>{window.releaseGc=done;r();}));});return window.gcHeld;});
     await page.locator('#ownFurnCreate').click();
-    await page.waitForFunction(async()=>(await navigator.locks.query()).pending.some(l=>l.name===FloorPlanImages.GC_LOCK));
+    await hasta(page,async()=>(await navigator.locks.query()).pending.some(l=>l.name===FloorPlanImages.GC_LOCK));
     await page.locator('#ownFurnCancel').click();
     await page.evaluate(()=>window.releaseGc());
-    await page.waitForFunction(async()=>!(await navigator.locks.query()).held.some(l=>l.name===FloorPlanImages.GC_LOCK));
+    await hasta(page,async()=>!(await navigator.locks.query()).held.some(l=>l.name===FloorPlanImages.GC_LOCK));
     await page.waitForTimeout(300);
     assert.deepEqual(watch.errors,[],'cancelar en cola no produce errores');
     assert.equal(await objects(),before,'cancelar en cola no añade el mueble');
@@ -204,7 +205,7 @@ test('H-1 · cancelar mientras espera el lock, durante el guardado o con el lock
     await page.waitForFunction(()=>window.putSeen);
     await page.locator('#ownFurnCancel').click();
     await page.evaluate(()=>window.releasePut());
-    await page.waitForFunction(async()=>!(await navigator.locks.query()).held.some(l=>l.name===FloorPlanImages.GC_LOCK));
+    await hasta(page,async()=>!(await navigator.locks.query()).held.some(l=>l.name===FloorPlanImages.GC_LOCK));
     await page.waitForTimeout(300);
     assert.deepEqual(watch.errors,[],'cancelar durante el guardado no produce errores');
     assert.equal(await objects(),before,'cancelar durante el guardado no añade el mueble');
