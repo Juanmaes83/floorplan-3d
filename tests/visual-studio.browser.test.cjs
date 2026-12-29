@@ -47,7 +47,7 @@ test('Estudio de imágenes escritorio: zona dibujada, referencias del catálogo,
   await page.locator('#vsSimulate').click();assert.match(await page.locator('#vsStatus').innerText(),/Falta el consentimiento/);
   await page.locator('#vsConsent').check();await page.locator('#vsScenario').selectOption('ok');await page.locator('#vsSimulate').click();
   await page.waitForFunction(()=>document.querySelector('#visualStudioDialog').dataset.run==='done');assert.equal(await page.locator('#vsAlts .vs-alt').count(),3);
-  assert.match(await page.locator('#vsAuto').innerText(),/Cambios fuera de la zona: 0\.0 % \(tolerancia 1 %\)/);
+  assert.match(await page.locator('#vsAuto').innerText(),/Cambios fuera de la zona: 0,0 % \(tolerancia 1 %\)/);
   assert.equal(await page.locator('#vsVerdict').getAttribute('data-status'),'PENDIENTE');assert.equal(await page.locator('#vsAccept').isDisabled(),true);
   await yes(page,'vsOpenings','yes');await yes(page,'vsGeometry','yes');await page.locator('#vsMatch').selectOption('similar');
   assert.equal(await page.locator('#vsVerdict').getAttribute('data-status'),'ACEPTABLE');
