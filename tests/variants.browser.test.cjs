@@ -44,7 +44,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`var
  assert.equal(await card(page,1).getAttribute('data-active'),'true');
  const n0=JSON.parse(original).objects.length;assert.equal(await metric(page,0,'objects'),String(n0));assert.equal(await metric(page,1,'objects'),String(n0-1));
  const area=await page.evaluate(()=>FloorPlanVariants.netAreaM2(FloorPlanApp.project).toFixed(2)),header=await page.locator('#subtitle').textContent();
- assert.ok(header.includes(area.replace('.',header.includes(',')?',':'.')),`header shows the same net area ${area}: ${header}`);assert.equal(await metric(page,1,'area'),`${area} m²`);
+ assert.ok(header.includes(area.replace('.',header.includes(',')?',':'.')),`header shows the same net area ${area}: ${header}`);assert.equal(await metric(page,1,'area'),`${area.replace('.',',')} m²`);
  assert.equal(await metric(page,0,'holgura'),'evidencia insuficiente · sin umbral indicado');assert.match(await metric(page,0,'status'),/^parcial$/);
  assert.match(await metric(page,0,'puerta'),/^comprobado · \d+ aviso\(s\)$/);
  await page.fill('#variantsClearance','300');await page.locator('#variantsClearance').press('Tab');await page.waitForFunction(()=>document.querySelector('#variantsCards dd[data-metric="holgura"]').textContent.startsWith('comprobado'));
