@@ -207,13 +207,13 @@
  }
  function mount({app,el,btn,tx,chips,closePanel}){
   if(window.RUBIK_DELIVERY)return;
-  const exportIfc=btn(tx('Exportar IFC · muros, huecos y estancias','Export IFC · walls, openings and rooms','导出 IFC · 墙体、洞口和房间'),chips,'chip mod-action');
+  const exportIfc=btn(tx('Exportar IFC · muros, huecos, estancias, forjados y escalera','Export IFC · walls, openings, rooms, slabs and stairs','导出 IFC · 墙体、洞口、房间、楼板和楼梯'),chips,'chip mod-action');
   exportIfc.id='modIfcExport';
-  exportIfc.title=tx('No incluye muebles, materiales, capas, escaleras ni forjados. Conserva también el proyecto de RUBIK.','Furniture, materials, layers, stairs and slabs are not included. Keep the RUBIK project too.','不含家具、材料、构造层、楼梯和楼板。请同时保留 RUBIK 项目。');
+  exportIfc.title=tx('No incluye muebles, materiales ni capas. El forjado es el que se dibuja en 3D, sin valor estructural. Conserva también el proyecto de RUBIK.','Furniture, materials and layers are not included. The slab is the one drawn in 3D, with no structural meaning. Keep the RUBIK project too.','不含家具、材料和构造层。楼板仅为三维示意，无结构含义。请同时保留 RUBIK 项目。');
   exportIfc.onclick=()=>{
    try{
-    const levels=window.FloorPlanBuildingUI?.snapshot?.()?.levels||[{name:'Planta',project:app.project,elevationMm:0,offsetMm:{x:0,y:0}}];
-    const url=URL.createObjectURL(new Blob([window.RubikIfcExport(levels)],{type:'application/x-step'}));
+    const building=window.FloorPlanBuildingUI?.snapshot?.(),levels=building?.levels||[{name:'Planta',project:app.project,elevationMm:0,offsetMm:{x:0,y:0}}];
+    const url=URL.createObjectURL(new Blob([window.RubikIfcExport(levels,building?.stairs)],{type:'application/x-step'}));
     const a=document.createElement('a');a.href=url;a.download='RUBIK-muros.ifc';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
    }catch(e){window.alert(e.message);}
   };

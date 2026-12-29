@@ -8,6 +8,7 @@
   "tests/cierre-menores.browser.test.cjs",
   "tests/examen-almendro-arreglos.browser.test.cjs",
   "tests/qa09-intercambio.browser.test.cjs",
+  "tests/ifc-forjado-escalera.browser.test.cjs",
   "tests/qa-accesos.browser.test.cjs",
   "tests/qa10-render-entregables.browser.test.cjs",
   "tests/psc03-estancias-desde-muros.browser.test.cjs",

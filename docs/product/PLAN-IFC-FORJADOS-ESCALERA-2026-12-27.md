@@ -1,6 +1,6 @@
 # Plan · Forjados y escalera en el IFC de RUBIK · 27/12/2026
 
-> **29/12/2026:** el examen de Casa Almendro ha terminado, así que esta tarea ya puede empezar. `js/plan-intake.js` cambió después de este estudio (PR 385): reléelo antes.
+> **Hecho el 29/12/2026.** Resultado y cambios respecto al plan, en el apartado «Resultado».
 
 
 Estudio previo de la tarea **IFC-FORJADOS-ESCALERA** ([encargo](EVALUACION-STABILEO-2026-12-26.md)). Solo lectura del código de `claude/union-piedras-tanda1` @ `3ce09791`; **no se ha programado nada**. Se empieza al terminar el examen de Casa Almendro.
@@ -47,3 +47,21 @@ La planta baja no tiene forjado (canto 0 obligatorio): no se exportará solera.
 ## Límites
 
 Sin cubierta, solera, cálculo estructural ni importación de estos elementos. Sin PR, fusión ni despliegue.
+
+## Resultado (29/12/2026)
+
+| Aceptación | Resultado |
+|---|---|
+| 1. Forjado y escalera de Casa Almendro | 115,22 m² y 34,57 m³, entre 2700 y 3000; 17 peldaños de 0 a 3000 sobre su huella. Medido con web-ifc y con IfcOpenShell |
+| 2. Se conserva lo anterior | 58 muros, 14 puertas, 17 ventanas, 16 estancias y todos sus identificadores |
+| 3. Proyecto de una planta | Contenido idéntico al anterior, salvo la fecha |
+| 4. Casos | Los ocho del plan, más hueco que se sale del borde y escalera fuera de las estancias |
+| 5. Identificadores e ida y vuelta | Dos exportaciones iguales, sin repetidos ni huecos falsos |
+
+Validación del esquema IFC4 y de sus reglas con IfcOpenShell: sin incidencias. Pruebas: `tests/ifc-forjado-escalera.browser.test.cjs` (14) y `tools/mod-qa/check-ifc-forjado.py`.
+
+**Cambio respecto al plan.** El hueco es un `IFCOPENINGELEMENT` del forjado, no un agujero en el perfil. Un agujero que toca el borde de la estancia o cruza dos da un perfil inválido; el elemento resuelve todos los casos y otros programas lo reconocen como hueco. Para que nuestra importación no lo cuente como «hueco sin colocar», `js/plan-intake.js` ignora los huecos de forjados; el forjado ya figura en el aviso de lo que no se importa. Esto también evita ese aviso falso en archivos de otros programas.
+
+La escalera sigue el dibujo 3D: tantos peldaños como contrahuellas, con el último a ras de la planta superior.
+
+Sin comprobar en Revit ni ArchiCAD.

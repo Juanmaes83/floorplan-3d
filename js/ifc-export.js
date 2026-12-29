@@ -1,5 +1,5 @@
 // IFC4 subset. Local millimetres, relative storeys, drawing Y points down.
-window.RubikIfcExport=function(levels){
+window.RubikIfcExport=function(levels,stairs=[]){
  const rows=[];
  function add(s){const id='#'+(rows.length+1);rows.push(id+'='+s+';');return id;}
  // Identity (PSC-37): every GlobalId is derived from the project ids, so exporting twice gives the same elements and
@@ -139,8 +139,46 @@ window.RubikIfcExport=function(levels){
   const left=h.swing.side==='left';
   return {turn:left?1:-1,type:'.DOOR.,.SINGLE_SWING_'+((h.swing.hinge==='start')===left?'LEFT':'RIGHT')+'.,$'};
  }
+ function prism(points,axis,depth){
+  const loop=add('IFCPOLYLINE(('+[...points,points[0]].join(',')+'))');
+  return add('IFCEXTRUDEDAREASOLID('+add('IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,'+loop+')')+','+axis+','+z+','+mm(depth)+')');
+ }
+ const solids=list=>add('IFCPRODUCTDEFINITIONSHAPE($,$,('+add('IFCSHAPEREPRESENTATION('+ctx+",'Body','SweptSolid',("+list+'))')+'))');
+ const below=h=>add('IFCAXIS2PLACEMENT3D('+point(0,0,-h)+',$,$)');
+ // The slab RUBIK draws under an upper storey: one solid per room and one real opening per arriving stair, so holes
+ // that touch a wall or cross two rooms stay valid. It is a visual thickness, never declared as load-bearing.
+ function slab(level,base,at){
+  const depth=level.slabThicknessMm,rooms=(level.project.rooms||[]).map(r=>r.polygon).filter(q=>q?.length>=3);
+  if(!(depth>0)||!rooms.length)return null;
+  const drop=below(depth),item=add('IFCSLAB('+root('Forjado',at('slab',''))+',$,'+placement(base,0,0,0)+','+solids(rooms.map(q=>prism(q.map(v=>point(v.x,-v.y)),drop,depth)))+','+str(level.id||'slab')+',.FLOOR.)');
+  define(at('slab',''),item,'Rubik_Slab',[property({name:'VisualOnly',type:'IFCBOOLEAN',value:true}),property({name:'Basis',type:'IFCLABEL',value:'Room outlines'}),property({name:'Thickness',type:'IFCPOSITIVELENGTHMEASURE',value:depth})]);
+  const B=window.FloorPlanBuilding,cut=window.FloorPlanLayoutReview.intersection;
+  for(const s of stairs.filter(s=>s.toLevelId===level.id)){
+   const foot=B.toLocal(B.stairFootprint(s),level);
+   if(!rooms.some(q=>{const c=cut(q,foot);return c.length>=3&&Math.abs(c.reduce((n,v,i)=>{const w=c[(i+1)%c.length];return n+v.x*w.y-w.x*v.y;},0))>2;}))continue;
+   const hole=add('IFCOPENINGELEMENT('+root('Hueco de escalera',at('stair-hole',s.id))+',$,'+placement(base,0,0,0)+','+solids([prism(foot.map(v=>point(v.x,-v.y)),below(depth+1),depth+2)])+','+str(s.id)+',.OPENING.)');
+   add('IFCRELVOIDSELEMENT('+gid(at('stair-voids',s.id))+',$,$,$,'+item+','+hole+')');
+  }
+  return item;
+ }
+ // Straight flight as drawn in 3D: as many steps as risers, the last one level with the storey above.
+ function flight(s,level,base,at){
+  const to=levels.find(l=>l.id===s.toLevelId);
+  if(!to)return null;
+  const riser=(to.elevationMm-level.elevationMm)/s.risers,tread=s.runLengthMm/s.risers,a=s.rotationDeg*Math.PI/180;
+  const side=[point(0,0)];
+  for(let i=0;i<s.risers;i++)side.push(point(i*tread,(i+1)*riser),point((i+1)*tread,(i+1)*riser));
+  side.push(point(s.runLengthMm,0));
+  const axis=add('IFCAXIS2PLACEMENT3D('+point(0,s.widthMm/2,0)+','+dir(0,-1,0)+','+dir(1,0,0)+')');
+  const pos=placement(base,s.startMm.x-level.offsetMm.x,level.offsetMm.y-s.startMm.y,0,Math.cos(a),-Math.sin(a));
+  const stair=add('IFCSTAIR('+root('Escalera',at('stair',s.id))+',$,'+pos+',$,'+str(s.id)+',.STRAIGHT_RUN_STAIR.)');
+  const run=add('IFCSTAIRFLIGHT('+root('Tramo',at('flight',s.id))+',$,'+placement(pos,0,0,0)+','+solids([prism(side,axis,s.widthMm)])+','+str(s.id)+','+s.risers+','+s.risers+','+mm(riser)+','+mm(tread)+',.STRAIGHT.)');
+  aggregate(stair,[run],at('stair-parts',s.id));
+  return stair;
+ }
  let count=0;
- const floors=levels.map(({name,project:p,elevationMm:e,offsetMm:o})=>{
+ const floors=levels.map(level=>{
+  const {name,project:p,elevationMm:e,offsetMm:o}=level;
   const ext=p.extensions?.['x-rubik-ifc'],known=ext?.guids||{};
   const at=(kind,id)=>p.id+':'+kind+':'+id;
   const base=placement('$',o.x,-o.y,e);
@@ -208,6 +246,7 @@ window.RubikIfcExport=function(levels){
    return space;
   });
   if(spaces.length)aggregate(floor,spaces,at('storey','spaces'));
+  items.push(...[slab(level,base,at),...stairs.filter(s=>s.fromLevelId===level.id).map(s=>flight(s,level,base,at))].filter(Boolean));
   if(items.length)add('IFCRELCONTAINEDINSPATIALSTRUCTURE('+gid(at('storey','contains'))+',$,$,$,('+items+'),'+floor+')');
   return floor;
  });
