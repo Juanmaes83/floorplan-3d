@@ -59,7 +59,7 @@ test('CAT-03 escritorio: modelo validado / volumen genérico / no colocable, pan
   // counted without confirmation) no longer exists by design (docs/cat-ia/06-cat04-diseno.md §2.5).
   await openFromPalette(page);const row=s=>page.locator(`#catalogBudgetTable tr[data-sku="${s}"]`);
   assert.equal(await row('QA-H60-INOX').getAttribute('data-status'),'unknown-price');assert.equal(await row('QA-LUMEN-160-RB').getAttribute('data-status'),'sheet-price-available');
-  assert.match(await row('QA-LUMEN-160-RB').innerText(),/1 × .*ficha 690\.00 €\/ud .*en Presupuestar: sin importe/);
+  assert.match(await row('QA-LUMEN-160-RB').innerText(),/1 × .*ficha 690,00 €\/ud .*en Presupuestar: sin importe/);
   assert.match(await page.locator('#catalogBudgetTotal').innerText(),/Capítulo «Productos de mi estudio» en Presupuestar: — sin IVA · incompleto: 3 partida\(s\) sin precio aplicado/);
   await page.locator('#catalogBudgetBox').scrollIntoViewIfNeeded();await shot(page,'cat03-02-partidas');
   const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#catalogBudgetJson').click()]);const bj=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
