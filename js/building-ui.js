@@ -60,13 +60,13 @@
   refreshProject();renderAll();applyView();
   if(!presentation)resume(to.id,is3D()?'3d':'2d');
   dispatchEvent(new Event('floorplan-level-switched'));
-  if(!presentation)say(`Planta activa: «${to.name}» (${to.order+1} de ${b.levels.length}). Sólo se edita esta planta.`,3500);
+  if(!presentation)say(`Planta activa: «${B.levelLabel(to)}» (${to.order+1} de ${b.levels.length}). Sólo se edita esta planta.`,3500);
  }
  // Read-only sources for the building presentation: every level's project (the active one as shown on screen), its
  // geometry and revision. Nothing is stored or changed.
  function presentationSources(){
   const b=current();if(!b)return null;
-  return {building:{id:b.id,name:b.name},activeLevelId:library.activeLevelId(),levels:b.levels.map(l=>({levelId:l.id,name:l.name,order:l.order,elevationMm:l.elevationMm,offsetMm:l.offsetMm?{...l.offsetMm}:{x:0,y:0},
+  return {building:{id:b.id,name:nm(b.name)},activeLevelId:library.activeLevelId(),levels:b.levels.map(l=>({levelId:l.id,name:B.levelLabel(l),order:l.order,elevationMm:l.elevationMm,offsetMm:l.offsetMm?{...l.offsetMm}:{x:0,y:0},
    project:Core.clone(l.project),geometry:Core.geometry(l.project),revision:FloorPlanGuide.revision(l.project)}))};
  }
  // Called whenever the open entry changes (open, import, create): histories belong to one entry.
@@ -83,12 +83,12 @@
   if(!b){if(status)status.textContent='';$('#levelsBtn').textContent=L3('Plantas','Levels','楼层');return;}
   const active=activeLevel(b);$('#levelsBtn').textContent=L3('Plantas…','Levels…','楼层…');
   const compact=document.createElement('select');compact.id='modLevel';compact.setAttribute('aria-label',L3('Planta activa','Active level','当前楼层'));
-  for(const l of b.levels)compact.add(new Option(nm(l.name),l.id,false,l.id===active.id));
+  for(const l of b.levels)compact.add(new Option(B.levelLabel(l),l.id,false,l.id===active.id));
   compact.onchange=()=>{selectLevel(compact.value);compact.value=library.activeLevelId();};box.append(compact);
-  for(const l of b.levels){const btn=document.createElement('button');btn.type='button';btn.className='btn chip'+(l.id===active.id?' on':'');btn.dataset.level=l.id;btn.textContent=nm(l.name);btn.setAttribute('aria-pressed',String(l.id===active.id));btn.onclick=()=>selectLevel(l.id);box.append(btn);}
+  for(const l of b.levels){const btn=document.createElement('button');btn.type='button';btn.className='btn chip'+(l.id===active.id?' on':'');btn.dataset.level=l.id;btn.textContent=B.levelLabel(l);btn.setAttribute('aria-pressed',String(l.id===active.id));btn.onclick=()=>selectLevel(l.id);box.append(btn);}
   const all=document.createElement('button');all.type='button';all.id='levelViewAll';all.className='btn chip only3d'+(window.View3D?.levelView==='all'?' on':'');all.textContent='Ver todas';all.title='Ver en 3D todas las plantas o sólo hasta la activa';
   all.setAttribute('aria-pressed',String(window.View3D?.levelView==='all'));all.onclick=()=>{const next=window.View3D?.levelView==='all'?'active':'all';lastContext='';window.View3D?.setLevelContext(context(current()),next);bar(current());};box.append(all);
-  if(status&&!status.textContent.startsWith('Planta activa'))status.textContent=`Edificio «${b.name}» · planta «${active.name}» (${active.order+1} de ${b.levels.length})`;
+  if(status&&!status.textContent.startsWith('Planta activa'))status.textContent=`Edificio «${nm(b.name)}» · planta «${B.levelLabel(active)}» (${active.order+1} de ${b.levels.length})`;
  }
  const pathOf=(poly,dx=0,dy=0)=>poly.map((p,i)=>`${i?'L':'M'}${(Array.isArray(p)?p[0]:p.x)+dx} ${(Array.isArray(p)?p[1]:p.y)+dy}`).join(' ')+' Z';
  function el(name,attrs,parent){const e=document.createElementNS(NS,name);for(const [k,v]of Object.entries(attrs))e.setAttribute(k,v);parent?.append(e);return e;}
@@ -204,7 +204,7 @@
   let d=$('#placementDialog');if(!d){d=document.createElement('dialog');d.id='placementDialog';d.className='conflicts-dialog';d.setAttribute('aria-labelledby','placementTitle');
    d.innerHTML='<h2 id="placementTitle">No se ha añadido el mueble</h2><p id="placementReason"></p><p>Arrástralo desde la biblioteca a otra estancia, o selecciona otra estancia y vuelve a pulsarlo.</p><div class="actions"><button type="button" class="btn primary" id="placementClose">Entendido</button></div>';
    document.body.append(d);d.querySelector('#placementClose').onclick=()=>d.close();}
-  d.querySelector('#placementReason').textContent=result.message||`No hay un sitio libre demostrado para «${name}».`;d.dataset.reason=result.reason||'';
+  d.querySelector('#placementReason').textContent=result.message||`No hay un sitio libre demostrado para «${nm(name)}».`;d.dataset.reason=result.reason||'';
   if(!d.open)d.showModal();d.querySelector('#placementClose').focus();
  }
  /* Presentation outputs (presentation, its captures and image ZIP, sheet, image export): while the distribution is
@@ -221,7 +221,7 @@
   closeConflicts();if(typeof viewMode!=='undefined'&&viewMode!=='2d')await setView('2d');
   if(library.activeLevelId()!==levelId)selectLevel(levelId);
   const b=current(),A=activeLevel(b),before=B.stairConflicts(b,{levelId:A.id}),set=PL.proposeSet(project,ids,{zones:B.stairZonesOf(b,A)});
-  proposal={levelId:A.id,levelName:A.name,sig:snap(),set,resolves:Object.fromEntries(before.map(c=>[c.objectId,c.summary]))};
+  proposal={levelId:A.id,levelName:B.levelLabel(A),sig:snap(),set,resolves:Object.fromEntries(before.map(c=>[c.objectId,c.summary]))};
   render();const polys=set.moves.flatMap(m=>{const o=project.objects.find(x=>x.id===m.id);return [T.footprint(o),T.footprint({...o,position:m.to})];}).flat();
   if(polys.length){frame(polys);const panel=$('#relocationPanel'),stage=$('#stage').getBoundingClientRect(),r=panel?.getBoundingClientRect();
    // The panel sits at the top (phones, desktop) or at the left (short screens) of the plan: the proposal is framed
@@ -248,11 +248,11 @@
    if(undoStack.length>undoDepth)undoStack.pop();project=JSON.parse(before);refreshProject();save();proposal=null;renderAll();
    say(saved?'No se ha aplicado: la comprobación posterior encontró un conflicto. El plano queda como estaba.':'No se ha podido guardar: no se ha aplicado nada y el plano queda como estaba.',9000);return;}
   proposal=null;renderAll();
-  say(`Aplicado: ${set.moves.map(m=>`«${m.name}» ${m.distanceMm} mm`).join(', ')} (medidas nominales). ${status().state==='clear'?'Sin conflictos en el edificio.':status().headline+'.'} «Deshacer» lo revierte en un paso.`,9000);
+  say(`Aplicado: ${set.moves.map(m=>`«${nm(m.name)}» ${m.distanceMm} mm`).join(', ')} (medidas nominales). ${status().state==='clear'?'Sin conflictos en el edificio.':status().headline+'.'} «Deshacer» lo revierte en un paso.`,9000);
  }
  function drawProposal(stairs,A){
   if(!proposal||proposal.levelId!==A.id)return;
-  for(const m of proposal.set.moves){const o=project.objects.find(x=>x.id===m.id);if(!o)continue;const g=el('g',{class:'level-proposal','data-object':m.id,role:'img','aria-label':`Propuesta: «${m.name}» a ${pt(m.to)}`},stairs);
+  for(const m of proposal.set.moves){const o=project.objects.find(x=>x.id===m.id);if(!o)continue;const g=el('g',{class:'level-proposal','data-object':m.id,role:'img','aria-label':`Propuesta: «${nm(m.name)}» a ${pt(m.to)}`},stairs);
    el('path',{d:pathOf(T.footprint({...o,position:m.to})),class:'level-proposal-outline'},g);
    el('line',{x1:m.from.x,y1:m.from.y,x2:m.to.x,y2:m.to.y,class:'level-proposal-arrow','marker-end':'url(#levelArrow)'},g);}
  }
@@ -263,7 +263,7 @@
   // Title and actions stay fixed; only the list scrolls, so neither can scroll out of view on short screens.
   box.hidden=false;box.replaceChildren();const {set}=proposal,h=document.createElement('h3');h.id='relocationTitle';h.tabIndex=-1;h.textContent=`Propuesta en «${proposal.levelName}» · vista previa, sin aplicar`;box.setAttribute('aria-labelledby','relocationTitle');box.append(h);
   const body=document.createElement('div');body.className='relocation-body';body.id='relocationBody';box.append(body);
-  const ul=document.createElement('ul');for(const m of set.moves){const li=document.createElement('li');li.dataset.object=m.id;li.textContent=`«${m.name}»: de ${pt(m.from)} a ${pt(m.to)} · ${m.distanceMm} mm nominales, dentro de «${m.roomName}». Resuelve: ${proposal.resolves[m.id]||'—'}.`;ul.append(li);}
+  const ul=document.createElement('ul');for(const m of set.moves){const li=document.createElement('li');li.dataset.object=m.id;li.textContent=`«${nm(m.name)}»: de ${pt(m.from)} a ${pt(m.to)} · ${m.distanceMm} mm nominales, dentro de «${nm(m.roomName)}». Resuelve: ${proposal.resolves[m.id]||'—'}.`;ul.append(li);}
   for(const f of set.failed){const li=document.createElement('li');li.dataset.failed=f.id;li.textContent=f.message;ul.append(li);}body.append(ul);
   const note=document.createElement('p');note.className='relocation-note';note.textContent=`Comprobado: ${PL.CHECKED.join(', ')}. No comprobado: ${PL.NOT_CHECKED.join(', ')}.`;body.append(note);
   const row=document.createElement('div');row.className='actions';box.append(row);
@@ -300,24 +300,24 @@
    button(row,'Crear edificio con planta desde imagen o PDF…','levelCreateImage',()=>$('#levelImageIn').click());
   }else{
    const A=activeLevel(b);
-   p(`Edificio «${b.name}». Cada planta es un proyecto independiente con su propia imagen y escala; el marco del edificio es el de la planta baja.`);
+   p(`Edificio «${nm(b.name)}». Cada planta es un proyecto independiente con su propia imagen y escala; el marco del edificio es el de la planta baja.`);
    const list=document.createElement('div');list.className='level-list';box.append(list);
    for(const l of b.levels){
-    const card=document.createElement('fieldset');card.className='level-card';card.dataset.level=l.id;const legend=document.createElement('legend');legend.textContent=`${l.order+1}. ${l.name}${l.id===A.id?' — activa':''}`;card.append(legend);list.append(card);
-    const name=field(card,'Nombre',`levelName-${l.order}`,l.name,{type:'text'});name.maxLength=80;
+    const card=document.createElement('fieldset');card.className='level-card';card.dataset.level=l.id;const legend=document.createElement('legend');legend.textContent=`${l.order+1}. ${B.levelLabel(l)}${l.id===A.id?' — activa':''}`;card.append(legend);list.append(card);
+    const name=field(card,'Nombre',`levelName-${l.order}`,B.levelLabel(l),{type:'text'});name.maxLength=80;
     let elev,slab,ox,oy;
     if(l.order>0){elev=field(card,'Elevación del suelo (mm)',`levelElevation-${l.order}`,l.elevationMm,{min:1,max:100000});slab=field(card,'Forjado visual (mm)',`levelSlab-${l.order}`,l.slabThicknessMm,{min:0,max:1000,help:'sin significado estructural'});
      ox=field(card,'Desplazamiento X (mm)',`levelOffsetX-${l.order}`,l.offsetMm.x,{min:-1000000,max:1000000});oy=field(card,'Desplazamiento Y (mm)',`levelOffsetY-${l.order}`,l.offsetMm.y,{min:-1000000,max:1000000});
-     const al=B.alignment(b,l.id);p(`Alineación con «${b.levels[l.order-1].name}»: ${al.supported} de ${al.checked} muros tienen un muro debajo (±grosor/2 + 20 mm). Comprobación visual, no estructural.`,card,'level-alignment').dataset.level=l.id;}
+     const al=B.alignment(b,l.id);p(`Alineación con «${B.levelLabel(b.levels[l.order-1])}»: ${al.supported} de ${al.checked} muros tienen un muro debajo (±grosor/2 + 20 mm). Comprobación visual, no estructural.`,card,'level-alignment').dataset.level=l.id;}
     else p('Define el marco del edificio: elevación 0 y sin desplazamiento.',card);
     const conf=l.project.scale.confidence;p(`Escala: ${conf==='real'?'confirmada':conf==='estimated'?'estimada — medidas orientativas':'pendiente de calibrar — medidas orientativas'}.`,card,'level-scale');
     const row=document.createElement('div');row.className='actions';card.append(row);
-    button(row,'Aplicar','levelApply-'+l.order,()=>{const patch={name:name.value.trim()};if(l.order>0){patch.elevationMm=int(elev.value);patch.slabThicknessMm=int(slab.value);patch.offsetMm={x:int(ox.value),y:int(oy.value)};}
-     persist(B.updateLevel(b,l.id,patch));refreshProject();renderAll();say(`Planta «${patch.name}» actualizada.`);});
+    button(row,'Aplicar','levelApply-'+l.order,()=>{const patch={name:name.value===B.levelLabel(l)?l.name:name.value.trim()};if(l.order>0){patch.elevationMm=int(elev.value);patch.slabThicknessMm=int(slab.value);patch.offsetMm={x:int(ox.value),y:int(oy.value)};}
+     persist(B.updateLevel(b,l.id,patch));refreshProject();renderAll();say(`Planta «${B.levelLabel({...l,...patch})}» actualizada.`);});
     if(l.id!==A.id)button(row,'Editar esta planta','levelOpen-'+l.order,()=>{selectLevel(l.id);fill();});
     button(row,'Exportar esta planta (JSON 1.x)','levelExport-'+l.order,()=>exportLevel(l.id,'json'));
     button(row,'Exportar esta planta (ZIP 1.x)','levelExportZip-'+l.order,()=>exportLevel(l.id,'zip'));
-    if(l.order>0)button(row,'Eliminar planta','levelRemove-'+l.order,()=>{if(!confirm(`¿Eliminar «${l.name}» y su escalera del edificio? No se puede deshacer; exporta antes si la necesitas.`))return;const next=B.removeLevel(b,l.id);if(l.id===A.id){selectLevel(b.levels[0].id);}persist(next,{activeLevelId:next.levels[0].id});project=library.project();refreshProject();renderAll();say(`«${l.name}» eliminada.`);},'btn danger');
+    if(l.order>0)button(row,'Eliminar planta','levelRemove-'+l.order,()=>{if(!confirm(`¿Eliminar «${B.levelLabel(l)}» y su escalera del edificio? No se puede deshacer; exporta antes si la necesitas.`))return;const next=B.removeLevel(b,l.id);if(l.id===A.id){selectLevel(b.levels[0].id);}persist(next,{activeLevelId:next.levels[0].id});project=library.project();refreshProject();renderAll();say(`«${B.levelLabel(l)}» eliminada.`);},'btn danger');
    }
    if(b.levels.length<B.LIMITS.levels){const row=document.createElement('div');row.className='actions';box.append(row);
     button(row,'Añadir planta vacía','levelAddEmpty',()=>addEmpty(),'btn primary');button(row,'Añadir planta desde imagen o PDF…','levelAddImage',()=>$('#levelImageIn').click());}
@@ -333,7 +333,7 @@
  function stairForm(box,b,A){
   const s=b.stairs[0],from=b.levels[0],to=b.levels[1],section=document.createElement('section');section.className='level-stair-form';box.append(section);
   const h=document.createElement('h3');h.textContent='Escalera recta';section.append(h);
-  const intro=document.createElement('p');intro.textContent=`De «${from.name}» a «${to.name}». Coordenadas en el marco del edificio (las de «${from.name}»). El arranque es el centro del primer peldaño; el sentido indica hacia dónde se sube.`;section.append(intro);
+  const intro=document.createElement('p');intro.textContent=`De «${B.levelLabel(from)}» a «${B.levelLabel(to)}». Coordenadas en el marco del edificio (las de «${B.levelLabel(from)}»). El arranque es el centro del primer peldaño; el sentido indica hacia dónde se sube.`;section.append(intro);
   const d=s||{startMm:{x:0,y:0},rotationDeg:0,widthMm:900,runLengthMm:Math.max(500,Math.round((to.elevationMm-from.elevationMm)*.85)),risers:Math.max(2,Math.round((to.elevationMm-from.elevationMm)/180))};
   const x=field(section,'Arranque X (mm)','stairX',d.startMm.x),y=field(section,'Arranque Y (mm)','stairY',d.startMm.y),rot=field(section,'Sentido de subida (°, horario)','stairRotation',d.rotationDeg,{min:0,max:359});
   const w=field(section,'Ancho (mm)','stairWidth',d.widthMm,{min:300,max:5000}),run=field(section,'Longitud en planta (mm)','stairRun',d.runLengthMm,{min:500,max:20000}),n=field(section,'Peldaños (contrahuellas)','stairRisers',d.risers,{min:2,max:40});
@@ -362,7 +362,7 @@
   const entryName=library.list().find(e=>e.id===library.activeId())?.name||project.name,title=`${entryName} · edificio`.slice(0,120);
   let b=B.create(base,{name:title});b=B.addLevel(b,second||blank('Planta primera'),{name:name||'Planta primera'});
   switchProject(library.addBuilding(b,{activeLevelId:b.levels[1].id}));
-  say(`Edificio «${title}» creado con 2 plantas. El proyecto «${entryName}» de una planta no ha cambiado.`,6000);fill();return project;
+  say(`Edificio «${nm(title)}» creado con 2 plantas. El proyecto «${nm(entryName)}» de una planta no ha cambiado.`,6000);fill();return project;
  }
  function addEmpty(){const b=current(),next=B.addLevel(b,blank('Planta primera'));const id=next.levels.at(-1).id;persist(next,{activeLevelId:id});switchLevelAfterAdd(id);}
  function switchLevelAfterAdd(id){histories.set(library.building().levels[0].id,{undo:undoStack.splice(0),redo:redoStack.splice(0)});project=library.setActiveLevel(id);ui.sel=null;refreshProject();renderAll();fitView();say('Planta añadida y abierta. Ajusta su elevación y desplazamiento en «Plantas…».',6000);fill();}
@@ -381,15 +381,15 @@
  }
  /* ---------- exchange ---------- */
  const fileName=(text,ext)=>(text||'edificio').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,80)+'.'+ext;
- function exportBuildingJson(){const b=current();download(fileName(b.name,'json'),new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));say('Edificio exportado en JSON (sin bytes de imágenes; usa el ZIP para incluirlas).'+pendingNote());}
+ function exportBuildingJson(){const b=current();download(fileName(nm(b.name),'json'),new Blob([JSON.stringify(b,null,2)],{type:'application/json'}));say('Edificio exportado en JSON (sin bytes de imágenes; usa el ZIP para incluirlas).'+pendingNote());}
  async function bytesOf(im){const blob=await I.get(im.storage?.ref||im.id);return blob?new Uint8Array(await blob.arrayBuffer()):null;}
  // The open building as an editable ZIP (same layout as «Exportar edificio (ZIP)»), for the presentation batch.
  async function packageBuilding(){const b=current(),{entries,building}=await B.packageEntries(b,im=>bytesOf(im),T.imageInfo);return {archive:P.zip(entries,{check:B.packagePath}),building};}
- async function exportBuildingZip(){try{const b=current(),{entries}=await B.packageEntries(b,im=>bytesOf(im),T.imageInfo);download(fileName(b.name,'zip'),P.zip(entries,{check:B.packagePath}));say('Edificio exportado en ZIP con las imágenes de cada planta.'+pendingNote());}catch(e){dialogError=e.message;fill();toast(e.message,6000);}}
+ async function exportBuildingZip(){try{const b=current(),{entries}=await B.packageEntries(b,im=>bytesOf(im),T.imageInfo);download(fileName(nm(b.name),'zip'),P.zip(entries,{check:B.packagePath}));say('Edificio exportado en ZIP con las imágenes de cada planta.'+pendingNote());}catch(e){dialogError=e.message;fill();toast(e.message,6000);}}
  async function exportLevel(levelId,kind){
   const {project:p,warning}=B.exportLevel(current(),levelId);
-  if(kind==='zip'){for(const im of p.sourceImages||[])if(!await I.get(im.storage?.ref||im.id))throw Error('Falta una imagen local de esta planta; exporta el JSON.');download(fileName(p.name,'zip'),await P.encode(p,I.get));}
-  else download(fileName(p.name,'json'),new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
+  if(kind==='zip'){for(const im of p.sourceImages||[])if(!await I.get(im.storage?.ref||im.id))throw Error('Falta una imagen local de esta planta; exporta el JSON.');download(fileName(nm(p.name),'zip'),await P.encode(p,I.get));}
+  else download(fileName(nm(p.name),'json'),new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));
   dialogError='';const note=$('#levelsError');if(note)note.textContent=warning;toast(warning,8000);
  }
  // JSON import of a building document (menu «Importar» or «Subir plano»): a new entry; the open one is kept.
@@ -398,7 +398,7 @@
   const b=B.prepare(value);if(!FloorPlanApp.fileImportCurrent(operation))return false;
   switchProject(library.importBuilding(project,b,b.name||name));FloorPlanApp.fileImportCompleted(operation,'project');
   const missing=b.levels.reduce((n,l)=>n+(l.project.sourceImages||[]).length,0);
-  say(`Edificio «${library.building().name}» importado con ${b.levels.length} planta(s)${missing?'; las imágenes no viajan en el JSON: usa el ZIP para traerlas':''}.`,7000);return true;
+  say(`Edificio «${nm(library.building().name)}» importado con ${b.levels.length} planta(s)${missing?'; las imágenes no viajan en el JSON: usa el ZIP para traerlas':''}.`,7000);return true;
  }
  async function importZip(buffer,name,operation){
   const entries=await P.unzip(buffer,{check:B.packagePath,required:'building.json',maxEntries:B.MAX_ENTRIES,jsonNames:['building.json','manifest.json']});
@@ -410,14 +410,14 @@
   // H-14 · si la colección lo rechaza por los muros curvos sin activar, el aviso verdadero sale en el mismo paso, antes de
   // esperar al borrado de las imágenes temporales: así no llega a verse el aviso de guardado rechazado («puedes abrir y consultar…»).
   catch(e){const op07=window.FloorPlanImportRefusal?.(e);if(op07)toast(op07,9000);await I.remove(pending.map(e=>e[0]));throw e;}
-  say(`Edificio «${building.name}» importado desde ZIP con ${images.length} imagen(es) verificadas.`,7000);return true;
+  say(`Edificio «${nm(building.name)}» importado desde ZIP con ${images.length} imagen(es) verificadas.`,7000);return true;
  }
  $('#levelsBtn').onclick=open;
  $('#levelsClose').onclick=()=>$('#levelsDialog').close();
  $('#levelImageIn').onchange=e=>{const file=e.target.files[0];e.target.value='';if(!file)return;$('#levelsDialog').close();addFromFile(file).catch(err=>toast(err.message,6000));};
  window.FloorPlanBuildingUI={snapshot:()=>structuredClone(current()),presentationSources,presentLevel:levelId=>selectLevel(levelId,{presentation:true}),packageBuilding,render,propose,applyProposal,cancelProposal,get proposal(){return proposal&&structuredClone(proposal.set.moves);},stairZones,stairZoneList,status,guard,refused,preview,explainPlacement,openConflicts,gate,locate,conflicts(){const b=current();return b?B.stairConflicts(b,{levelId:activeLevel(b).id}):[];},open,takeAdoptedLevel(){const v=adoptedLevel;adoptedLevel=false;return v;},resend(){lastContext='';push3D(current());},selectLevel,entryChanged,adoptImported,importBuilding,importZip,exportBuildingJson,exportBuildingZip,exportLevel,createBuilding,
   get building(){const b=current();return b?{levels:b.levels,stairs:b.stairs}:null;},
-  get context(){const b=current();if(!b)return null;const A=activeLevel(b);return {buildingId:b.id,buildingName:b.name,levelId:A.id,levelName:A.name,order:A.order,levels:b.levels.length,index:[...b.levels].sort((x,y)=>x.order-y.order).findIndex(l=>l.id===A.id)+1};},
+  get context(){const b=current();if(!b)return null;const A=activeLevel(b);return {buildingId:b.id,buildingName:nm(b.name),levelId:A.id,levelName:B.levelLabel(A),order:A.order,levels:b.levels.length,index:[...b.levels].sort((x,y)=>x.order-y.order).findIndex(l=>l.id===A.id)+1};},
   get site(){return isBuilding()?library.building().site:undefined;},setSite,
   get histories(){return histories;}};
  render();

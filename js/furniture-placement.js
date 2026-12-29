@@ -6,6 +6,8 @@
 (function(root){
  const node=typeof module==='object';
  const C=node?require('./project-core.js'):root.FloorPlanCore,T=node?require('./tracing-core.js'):root.FloorPlanTracing,R=node?require('./layout-review.js'):root.FloorPlanLayoutReview;
+ // Messages show names in the visible language; the results keep the stored ones.
+ const shown=(name,type)=>root.FloorPlanDisplayName?root.FloorPlanDisplayName(name,type):name;
  const TOLERANCE_MM=1,STEP_MM=50,MAX_CANDIDATES=4000,NON_BLOCKING=new Set(['rug','acwall']);
  const finite=o=>o&&o.position&&o.size&&[o.position.x,o.position.y,o.size.widthMm,o.size.depthMm,o.rotationDeg].every(Number.isFinite)&&o.size.widthMm>0&&o.size.depthMm>0;
  function inPoly(p,P){let inside=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}return inside;}
@@ -46,13 +48,13 @@
  function problemsIn(sc,object,roomId,tol=TOLERANCE_MM,first=false){
   if(!finite(object))return [{kind:'geometry',detail:'Posición, tamaño o giro no válidos.'}];
   const fp=T.footprint(object),fb=box(fp),out=[],self=object.id,add=p=>{out.push(p);return first;};
-  const room=sc.rooms.find(r=>r.id===roomId);if(!room){if(add({kind:'room',detail:'Sin una estancia atribuible.'}))return out;}else if(!within(fp,room.poly,tol,room.rect)&&add({kind:'room',id:room.id,detail:`Sale de «${room.name}».`}))return out;
+  const room=sc.rooms.find(r=>r.id===roomId);if(!room){if(add({kind:'room',detail:'Sin una estancia atribuible.'}))return out;}else if(!within(fp,room.poly,tol,room.rect)&&add({kind:'room',id:room.id,detail:`Sale de «${shown(room.name,'room')}».`}))return out;
   for(const z of sc.zones)if(hit(fp,fb,z,tol)&&add({kind:'stair',id:z.id,detail:z.kind==='hueco'?'Pisa el hueco de la escalera.':'Pisa los peldaños.'}))return out;
   for(const w of sc.walls)if(hit(fp,fb,w,tol)&&add({kind:'wall',id:w.id,detail:'Atraviesa un muro.'}))return out;
   if(!NON_BLOCKING.has(object.type)){
    for(const d of sc.doors)if(hit(fp,fb,d,tol)&&add({kind:'door',id:d.id,detail:'Invade el barrido de una puerta.'}))return out;
    // Stacking by design (a hob or sink set into a worktop) is not an overlap, exactly as in the layout review.
-   for(const f of sc.furniture)if(f.id!==self&&!R.exclusion(object,f)&&hit(fp,fb,f,tol)&&add({kind:'furniture',id:f.id,detail:`Solapa «${f.name}».`}))return out;
+   for(const f of sc.furniture)if(f.id!==self&&!R.exclusion(object,f)&&hit(fp,fb,f,tol)&&add({kind:'furniture',id:f.id,detail:`Solapa «${shown(f.name)}».`}))return out;
   }
   return out;
  }
@@ -92,7 +94,7 @@
   }
   const main=Object.entries(blockers).filter(([k])=>k!=='room').sort((a,b)=>b[1]-a[1]).map(([k])=>KIND_TEXT[k]).filter(Boolean);
   return {ok:false,reason:'no-space',roomId:room.id,roomName:room.name,tried,blockers,
-   message:`No hay sitio libre para «${object.name||object.type}» en «${room.name}» sin pisar ${main.length?main.slice(0,3).join(', '):'los límites de la estancia'}. Elige otra estancia o haz sitio antes de colocarlo.`};
+   message:`No hay sitio libre para «${shown(object.name||object.type,object.type)}» en «${shown(room.name,'room')}» sin pisar ${main.length?main.slice(0,3).join(', '):'los límites de la estancia'}. Elige otra estancia o haz sitio antes de colocarlo.`};
  }
  /* Same search when the person did NOT choose the place (a tap on a catalogue item, placed at the centre of the
     view): if the room under `near` has no free place, the other rooms are tried from the nearest to `near` (distance
@@ -122,7 +124,7 @@
   const work=C.clone(project),moves=[],failed=[];
   for(const id of ids){const o=(work.objects||[]).find(x=>x.id===id);if(!o){failed.push({id,name:id,reason:'missing',message:'El mueble ya no existe.'});continue;}
    const r=find(work,o,{near:o.position,zones,stepMm,maxCandidates,toleranceMm});
-   if(!r.ok){failed.push({id,name:o.name||o.type,reason:r.reason,message:r.reason==='no-space'?`No se ha encontrado sitio libre para «${o.name||o.type}» en «${r.roomName}» dentro del límite de búsqueda (${r.tried} posiciones). Corrígelo a mano: muévelo a otra estancia, haz sitio o edita la escalera.`:r.message});continue;}
+   if(!r.ok){failed.push({id,name:o.name||o.type,reason:r.reason,message:r.reason==='no-space'?`No se ha encontrado sitio libre para «${shown(o.name||o.type,o.type)}» en «${shown(r.roomName,'room')}» dentro del límite de búsqueda (${r.tried} posiciones). Corrígelo a mano: muévelo a otra estancia, haz sitio o edita la escalera.`:r.message});continue;}
    const from={...o.position};o.position={...r.position};moves.push({id,name:o.name||o.type,from,to:{...r.position},distanceMm:r.distanceMm,roomId:r.roomId,roomName:r.roomName,tried:r.tried});
   }
   const sc=scene(work,{zones}),valid=moves.every(m=>{const o=work.objects.find(x=>x.id===m.id);return problemsIn(sc,o,m.roomId,toleranceMm).length===0;});

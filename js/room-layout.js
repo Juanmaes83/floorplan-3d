@@ -3,6 +3,7 @@
  'use strict';
  const C=typeof module==='object'?require('./project-core.js'):root.FloorPlanCore;
  const T=typeof module==='object'?require('./tracing-core.js'):root.FloorPlanTracing;
+ const shown=name=>root.FloorPlanDisplayName?root.FloorPlanDisplayName(name,'room'):name;
  const EPS=0.5,near=(a,b)=>Math.abs(a-b)<EPS,active=w=>w.status!=='demolished';
  const manual=' Usa «Plano propio → Seleccionar/editar» para ajustar los vértices y muros manualmente.';
  // Words shown to people: never the internal side keys or IDs.
@@ -37,8 +38,8 @@
   const changed=next.walls.filter(w=>changedIds.includes(w.id)),before=p.walls.filter(w=>changedIds.includes(w.id));
   for(const r of p.rooms.filter(r=>r.id!==targetId)){
    const old=p.rooms.find(q=>q.id===targetId),now=next.rooms.find(q=>q.id===targetId);
-   if(now&&overlap(now.polygon,r.polygon)&&(!old||!overlap(old.polygon,r.polygon)))fail(`La distribución invadiría la estancia «${r.name}».`);
-   if(changed.some(w=>overlap(wallPoly(w),r.polygon)&&!before.some(q=>q.id===w.id&&overlap(wallPoly(q),r.polygon))))fail(`Un muro invadiría la estancia «${r.name}».`);
+   if(now&&overlap(now.polygon,r.polygon)&&(!old||!overlap(old.polygon,r.polygon)))fail(`La distribución invadiría la estancia «${shown(r.name)}».`);
+   if(changed.some(w=>overlap(wallPoly(w),r.polygon)&&!before.some(q=>q.id===w.id&&overlap(wallPoly(q),r.polygon))))fail(`Un muro invadiría la estancia «${shown(r.name)}».`);
   }
   for(const o of p.objects){const pts=corners(o),oldRoom=p.rooms.find(r=>r.id===o.roomId||r.id===targetId&&pts.every(t=>inside(r.polygon,t))),newRoom=next.rooms.find(r=>r.id===oldRoom?.id);
    if(newRoom&&pts.every(t=>inside(oldRoom.polygon,t))&&!pts.every(t=>inside(newRoom.polygon,t)))fail(`El mueble «${o.name}» quedaría fuera de su estancia. Muévelo primero.`);
@@ -95,7 +96,7 @@
    if((near(point[coord],moving.at)||near(point[coord],oldAt))&&point[other]>=Math.min(moving.wall.start[other],moving.wall.end[other])&&point[other]<=Math.max(moving.wall.start[other],moving.wall.end[other])||oldInside!==newInside)fail(`Una cota del plano puede quedar desactualizada. Corrígela o elimínala manualmente antes de dimensionar.`);
   }
   protect(p,next,changedIds,r.id);C.validate(next);
-  impact.unshift(`«${r.name}»: ${axis==='width'?'ancho':'profundidad'} ${b[axis]} → ${value} mm interiores. Lado fijo: ${{left:'izquierdo',right:'derecho',top:'superior',bottom:'inferior'}[fixed]}. Área: ${(rectangle(nr).width*rectangle(nr).depth/1e6).toFixed(2)} m².`,`${changedIds.length} muros ajustados; conservan su identidad en el proyecto. Muebles, cotas, imagen y escala permanecen en sus coordenadas.`);
+  impact.unshift(`«${shown(r.name)}»: ${axis==='width'?'ancho':'profundidad'} ${b[axis]} → ${value} mm interiores. Lado fijo: ${{left:'izquierdo',right:'derecho',top:'superior',bottom:'inferior'}[fixed]}. Área: ${(rectangle(nr).width*rectangle(nr).depth/1e6).toFixed(2)} m².`,`${changedIds.length} muros ajustados; conservan su identidad en el proyecto. Muebles, cotas, imagen y escala permanecen en sus coordenadas.`);
   return {project:next,roomId:r.id,impact,requiresOpenings};
  }
  function blank(name){const p=T.blank(name);p.schemaVersion='1.3.0';C.validate(p);return p;}

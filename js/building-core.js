@@ -14,6 +14,9 @@
  const ID={building:/^bld_[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/,level:/^lvl_[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/,stair:/^str_[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/};
  const MULTI_LEVEL_HINT=/level|floor|storey|story|stair|planta|nivel|piso|escalera|building|edificio/i;
  const clone=Core.clone;
+ // Names inside the messages of this module follow the visible language; the building document keeps the stored ones.
+ const shown=(name,type,order)=>root.FloorPlanDisplayName?root.FloorPlanDisplayName(name,type,order):name;
+ const levelLabel=l=>shown(l.name,'level',l.order);
  const fail=(path,message)=>{throw new Error(`${path}: ${message}`);};
  const isInt=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  function dateValid(v){return typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(v)&&Number.isFinite(Date.parse(v));}
@@ -67,7 +70,7 @@
  function stairConflicts(building,{levelId,objects}={}){const {T}=geometryLib(),out=[];
   for(const l of building.levels){if(levelId&&l.id!==levelId)continue;const zones=stairZonesOf(building,l);if(!zones.length)continue;
    for(const o of (objects&&l.id===levelId?objects:l.project.objects||[])){if(!finiteObject(o))continue;const footprint=T.footprint(o);
-    for(const z of zones){const c=zoneConflict(footprint,z.polygon);if(c){const x={levelId:l.id,levelName:l.name,objectId:o.id,objectName:o.name||o.type,stairId:z.stairId,stairIndex:z.index,zone:z.kind,scaleConfidence:l.project.scale?.confidence||'pending',...c,footprint,stairPolygon:z.polygon};x.message=conflictMessage(x);x.summary=conflictSummary(x);out.push(x);}}}}
+    for(const z of zones){const c=zoneConflict(footprint,z.polygon);if(c){const x={levelId:l.id,levelName:levelLabel(l),objectId:o.id,objectName:shown(o.name||o.type,o.type),stairId:z.stairId,stairIndex:z.index,zone:z.kind,scaleConfidence:l.project.scale?.confidence||'pending',...c,footprint,stairPolygon:z.polygon};x.message=conflictMessage(x);x.summary=conflictSummary(x);out.push(x);}}}}
   return out;
  }
  const m2=mm2=>(Math.round(mm2/1e4)/100).toFixed(2).replace('.',',');
@@ -80,7 +83,7 @@
     'insufficient' when there is no conflict but some object could not be evaluated, so «clear» cannot be claimed. */
  function buildingStatus(building){
   const conflicts=stairConflicts(building),unevaluated=[];
-  for(const l of building.levels)if(stairZonesOf(building,l).length)for(const o of l.project.objects||[])if(!finiteObject(o))unevaluated.push({levelId:l.id,levelName:l.name,objectId:o?.id,objectName:o?.name||o?.type||'objeto',reason:'Posición, tamaño o giro no válidos: no se puede evaluar.'});
+  for(const l of building.levels)if(stairZonesOf(building,l).length)for(const o of l.project.objects||[])if(!finiteObject(o))unevaluated.push({levelId:l.id,levelName:levelLabel(l),objectId:o?.id,objectName:shown(o?.name||o?.type||'objeto',o?.type),reason:'Posición, tamaño o giro no válidos: no se puede evaluar.'});
   const levels=new Set(conflicts.map(c=>c.levelId));
   return {state:conflicts.length?'pending':unevaluated.length?'insufficient':'clear',conflicts,unevaluated,conflictLevels:levels.size,
    headline:conflicts.length?`${conflicts.length} ${conflicts.length===1?'conflicto':'conflictos'} en ${levels.size} ${levels.size===1?'planta':'plantas'}: distribución pendiente`:unevaluated.length?`Evidencia insuficiente: ${unevaluated.length} mueble(s) sin evaluar`:'Sin muebles sobre escaleras'};
@@ -178,19 +181,19 @@
   for(const s of building.stairs){
    for(const [key,l] of [['from',level(s.fromLevelId)],['to',level(s.toLevelId)]]){
     const rooms=(l.project.rooms||[]).map(r=>r.polygon),corners=toLocal(stairFootprint(s),l);
-    if(!corners.every(c=>rooms.some(poly=>inPoly(c,poly))))out.push({code:'BW1',path:`/stairs/${s.id}`,level:l.id,message:`La huella de la escalera no queda dentro de las estancias de «${l.name}» (${key==='from'?'salida':'llegada'}).`});
+    if(!corners.every(c=>rooms.some(poly=>inPoly(c,poly))))out.push({code:'BW1',path:`/stairs/${s.id}`,level:l.id,message:`La huella de la escalera no queda dentro de las estancias de «${levelLabel(l)}» (${key==='from'?'salida':'llegada'}).`});
    }
   }
   building.levels.forEach((l,i)=>{
    const above=building.levels[i+1];
    if(above){const clear=above.elevationMm-above.slabThicknessMm-l.elevationMm,tall=(l.project.walls||[]).filter(w=>w.status!=='demolished'&&w.heightMm>clear);
-    if(tall.length)out.push({code:'BW2',path:`/levels/${l.id}`,level:l.id,message:`${tall.length} muro(s) de «${l.name}» superan la altura libre bajo el forjado de «${above.name}» (${clear} mm).`});}
+    if(tall.length)out.push({code:'BW2',path:`/levels/${l.id}`,level:l.id,message:`${tall.length} muro(s) de «${levelLabel(l)}» superan la altura libre bajo el forjado de «${levelLabel(above)}» (${clear} mm).`});}
   });
   const conf=building.levels.map(l=>l.project.scale.confidence),label=c=>c==='real'?'confirmada':c==='estimated'?'estimada':'pendiente';
-  if(new Set(conf).size>1||conf.some(c=>c!=='real'))out.push({code:'BW3',path:'/levels',message:`Escala por planta: ${building.levels.map(l=>`«${l.name}» ${label(l.project.scale.confidence)}`).join(', ')}. ${new Set(conf).size>1?'Las distancias en mm son nominales y su confianza física difiere entre plantas.':'Ninguna escala está confirmada: las medidas de todas las plantas son orientativas.'}`});
+  if(new Set(conf).size>1||conf.some(c=>c!=='real'))out.push({code:'BW3',path:'/levels',message:`Escala por planta: ${building.levels.map(l=>`«${levelLabel(l)}» ${label(l.project.scale.confidence)}`).join(', ')}. ${new Set(conf).size>1?'Las distancias en mm son nominales y su confianza física difiere entre plantas.':'Ninguna escala está confirmada: las medidas de todas las plantas son orientativas.'}`});
   for(const c of stairConflicts(building))out.push({code:'BW5',path:`/levels/${c.levelId}/objects/${c.objectId}`,level:c.levelId,objectId:c.objectId,stairId:c.stairId,message:c.message,
    evidence:{rule:`penetración > ${CONTACT_TOLERANCE_MM} mm entre la huella girada del mueble y la ${c.zone==='hueco'?'del hueco':'de la escalera'} (ejes separadores, marco de la planta)`,zone:c.zone,penetrationMm:c.penetrationMm,overlapAreaMm2:c.overlapAreaMm2,overlap:c.overlap,footprint:c.footprint,stairPolygon:c.stairPolygon}});
-  for(let i=1;i<building.levels.length;i++){const a=alignment(building,building.levels[i].id);if(a.unsupported.length)out.push({code:'BW4',path:`/levels/${building.levels[i].id}`,level:building.levels[i].id,message:`${a.unsupported.length} de ${a.checked} muro(s) de «${building.levels[i].name}» no tienen un muro de la planta inferior debajo. Aviso de coherencia visual, no un dictamen estructural.`});}
+  for(let i=1;i<building.levels.length;i++){const a=alignment(building,building.levels[i].id);if(a.unsupported.length)out.push({code:'BW4',path:`/levels/${building.levels[i].id}`,level:building.levels[i].id,message:`${a.unsupported.length} de ${a.checked} muro(s) de «${levelLabel(building.levels[i])}» no tienen un muro de la planta inferior debajo. Aviso de coherencia visual, no un dictamen estructural.`});}
   return out;
  }
  // Point-to-segment distance in mm.
@@ -209,7 +212,7 @@
  // Openings of the slab under `levelId` (in that level's own frame): the footprint of every stair arriving at it.
  function slabVoids(building,levelId){const l=building.levels.find(x=>x.id===levelId);return building.stairs.filter(s=>s.toLevelId===levelId).map(s=>({stairId:s.id,polygon:toLocal(stairFootprint(s),l)}));}
  function areas(building){
-  const levels=building.levels.map(l=>{const m2=(l.project.rooms||[]).filter(r=>r.countsTowardArea!==false).reduce((a,r)=>a+areaMm2(r.polygon),0)/1e6;return {levelId:l.id,name:l.name,m2};});
+  const levels=building.levels.map(l=>{const m2=(l.project.rooms||[]).filter(r=>r.countsTowardArea!==false).reduce((a,r)=>a+areaMm2(r.polygon),0)/1e6;return {levelId:l.id,name:levelLabel(l),m2};});
   return {levels,totalM2:levels.reduce((a,l)=>a+l.m2,0)};
  }
  // Canonical text: object keys sorted recursively, so hashes do not depend on key order.
@@ -259,9 +262,9 @@
  function exportLevel(building,levelId){
   const l=building.levels.find(x=>x.id===levelId);if(!l)throw Error('Planta no encontrada.');
   const project=building.site===undefined&&!l.project.site?clone(l.project):Core.setSite(l.project,building.site?.buildingPlacement?Territory.rebaseForLevel(building.site,l):building.site);Core.validate(project,{strict:true});
-  const omitted=[`la relación con ${building.levels.length-1} planta(s) más del edificio «${building.name}»`,`la elevación (${l.elevationMm} mm) y el desplazamiento (${l.offsetMm.x}, ${l.offsetMm.y} mm)`];
+  const omitted=[`la relación con ${building.levels.length-1} planta(s) más del edificio «${shown(building.name,'project')}»`,`la elevación (${l.elevationMm} mm) y el desplazamiento (${l.offsetMm.x}, ${l.offsetMm.y} mm)`];
   const stairs=building.stairs.filter(s=>s.fromLevelId===l.id||s.toLevelId===l.id).length;if(stairs)omitted.push(`${stairs} escalera(s) y su hueco`);
-  return {project,warning:`Se exporta sólo «${l.name}» como proyecto de una planta. Omite ${omitted.join('; ')}.`};
+  return {project,warning:`Se exporta sólo «${levelLabel(l)}» como proyecto de una planta. Omite ${omitted.join('; ')}.`};
  }
  function isBuilding(value){return !!value&&typeof value==='object'&&value.schema===SCHEMA;}
  function prepare(text){let value;try{value=typeof text==='string'?JSON.parse(text):text;}catch{throw Error('El archivo no es JSON válido o está incompleto.');}if(!isBuilding(value))throw Error('No es un documento de edificio Rubik.');validate(value);return clone(value);}
@@ -278,7 +281,7 @@
  async function packageEntries(building,getBytes,imageInfo){
   validate(building);const b=clone(building),entries=new Map(),images=[];
   for(const l of b.levels)for(const im of l.project.sourceImages||[]){
-   const bytes=await getBytes(im,l);if(!bytes)throw Error(`Imagen local no disponible en «${l.name}»: ${im.id}`);
+   const bytes=await getBytes(im,l);if(!bytes)throw Error(`Imagen local no disponible en «${levelLabel(l)}»: ${im.id}`);
    const info=imageInfo(bytes,im.mediaType);im.widthPx=info.widthPx;im.heightPx=info.heightPx;im.bytes=bytes.length;im.sha256=await hex(bytes);delete im.originalFileName;
    im.storage={kind:'sidecar-file',ref:`images/${im.id}.${EXT[im.mediaType]}`};const entry=`levels/${l.id}/${im.storage.ref}`;entries.set(entry,bytes);
    images.push({levelId:l.id,sourceImageId:im.id,entry,sha256:im.sha256,bytes:bytes.length,mediaType:im.mediaType});
@@ -297,9 +300,9 @@
   if(manifest?.format!=='rubik-sota.floorplan-building-package'||manifest.version!==1||manifest.buildingId!==building.id||!Array.isArray(manifest.images))throw Error('Manifiesto de edificio no válido o de otro edificio.');
   const expected=[],used=new Set(['building.json','manifest.json']),images=[];
   for(const l of building.levels)for(const im of l.project.sourceImages||[]){
-   if(im.storage.kind!=='sidecar-file'||im.storage.ref!==`images/${im.id}.${EXT[im.mediaType]}`)throw Error(`La imagen ${im.id} de «${l.name}» no tiene la referencia sidecar esperada.`);
+   if(im.storage.kind!=='sidecar-file'||im.storage.ref!==`images/${im.id}.${EXT[im.mediaType]}`)throw Error(`La imagen ${im.id} de «${levelLabel(l)}» no tiene la referencia sidecar esperada.`);
    const entry=`levels/${l.id}/${im.storage.ref}`,m=manifest.images.find(x=>x.entry===entry);
-   if(!m||m.levelId!==l.id||m.sourceImageId!==im.id||m.sha256!==im.sha256||m.bytes!==im.bytes||m.mediaType!==im.mediaType)throw Error(`El manifiesto no coincide con la imagen ${im.id} de «${l.name}».`);
+   if(!m||m.levelId!==l.id||m.sourceImageId!==im.id||m.sha256!==im.sha256||m.bytes!==im.bytes||m.mediaType!==im.mediaType)throw Error(`El manifiesto no coincide con la imagen ${im.id} de «${levelLabel(l)}».`);
    const bytes=entries.get(entry);if(!bytes)throw Error(`Falta la imagen ${entry}.`);if(used.has(entry))throw Error('Imagen referenciada dos veces.');used.add(entry);
    if(bytes.length!==im.bytes||await hex(bytes)!==im.sha256)throw Error(`La imagen ${entry} no coincide con su tamaño o huella SHA-256.`);
    const info=imageInfo(bytes,im.mediaType);if(info.widthPx!==im.widthPx||info.heightPx!==im.heightPx)throw Error(`La imagen ${entry} no coincide con sus dimensiones.`);
@@ -310,6 +313,6 @@
   return {building,images};
  }
  function setSite(building,site){const b=clone(building);if(site===undefined)delete b.site;else b.site=clone(site);if(site?.buildingPlacement!==undefined)b.schemaVersion='1.5.0';else if(site?.terrain!==undefined&&Number(b.schemaVersion.split('.')[1])<4)b.schemaVersion='1.4.0';else if(site?.orthophoto!==undefined&&['1.0.0','1.1.0','1.2.0'].includes(b.schemaVersion))b.schemaVersion='1.3.0';else if(site?.parcel!==undefined&&['1.0.0','1.1.0'].includes(b.schemaVersion))b.schemaVersion='1.2.0';else if(b.schemaVersion==='1.0.0')b.schemaVersion='1.1.0';b.updatedAt=now(b);validate(b);return b;}
- const api={SCHEMA,VERSION,PROJECT_VERSIONS,LIMITS,DEFAULT_SLAB_MM,validate,warnings,alignment,slabVoids,stairFootprint,stairInfo,convexOverlap,labelAnchor,stairLabel,CONTACT_TOLERANCE_MM,zoneConflict,stairZonesOf,stairConflicts,conflictMessage,conflictSummary,buildingStatus,areas,canonical,sha256,create,setSite,addLevel,removeLevel,updateLevel,setProject,setStair,removeStair,duplicate,exportLevel,isBuilding,prepare,nextElevation,toLocal,toBuilding,packagePath,packageEntries,readEntries,MAX_ENTRIES};
+ const api={SCHEMA,VERSION,PROJECT_VERSIONS,LIMITS,DEFAULT_SLAB_MM,validate,warnings,alignment,slabVoids,stairFootprint,stairInfo,convexOverlap,labelAnchor,stairLabel,levelLabel,CONTACT_TOLERANCE_MM,zoneConflict,stairZonesOf,stairConflicts,conflictMessage,conflictSummary,buildingStatus,areas,canonical,sha256,create,setSite,addLevel,removeLevel,updateLevel,setProject,setStair,removeStair,duplicate,exportLevel,isBuilding,prepare,nextElevation,toLocal,toBuilding,packagePath,packageEntries,readEntries,MAX_ENTRIES};
  if(typeof module==='object')module.exports=api;else root.FloorPlanBuilding=api;
 })(typeof globalThis==='object'?globalThis:this);

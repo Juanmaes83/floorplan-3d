@@ -142,3 +142,35 @@ test('FloorPlanDisplayName: traducción, red de seguridad por tipo y genérico; 
  assert.equal(r.zh[1],'不存在的名字','en chino se muestra el original');assert.equal(r.zh[4],'𠀀');
  for(const v of [...r.es,...r.en])assert.doesNotMatch(v,/\p{Script=Han}/u);
 });
+
+// 29/12/2026 · Un edificio con todos sus nombres en chino: «Plantas…», avisos de escalera, propuesta, variantes, áreas y presentación.
+for(const lang of ['es','en'])
+test(`edificio con plantas en chino, sin chino visible en ${lang.toUpperCase()} y sin tocar el modelo`,{timeout:240000},async t=>{
+ const context=await browser.newContext({viewport:{width:1440,height:900},locale:'es-ES'});t.after(()=>context.close());
+ const page=await context.newPage(),errors=[],spoken=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>{spoken.push(d.message());d.dismiss();});await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ await page.goto(url);await require('./editor-fixture.cjs')(page);await page.evaluate(l=>setLang(l),lang);
+ const doc=JSON.parse(await fs.readFile(path.join(root,'tools/mod-qa/casa-almendro/casa-almendro.json'),'utf8'));
+ doc.name='杏树之家';doc.levels.forEach((l,i)=>{l.name=['底层甲','上层乙'][i];l.project.name='项目丙'+i;for(const r of l.project.rooms)r.name='房间丁';for(const o of l.project.objects)o.name='家具戊';});
+ // Un mueble sobre la escalera, para que aparezcan sus avisos.
+ const s=doc.stairs[0],o=doc.levels[0].project.objects[0];o.position={x:s.startMm.x,y:s.startMm.y+1500};
+ await page.evaluate(()=>{const log=window.__say=[],box=document.querySelector('#toast');new MutationObserver(()=>log.push(box.textContent)).observe(box,{childList:true,characterData:true,subtree:true});});
+ await page.setInputFiles('#uploadIn',{name:'edificio.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});
+ await page.waitForFunction(()=>FloorPlanBuildingUI.context?.levels===2);
+ const found=[],scan=async where=>{await page.waitForTimeout(200);for(const f of await page.evaluate(FIND))found.push({at:where,...f});},shut=()=>page.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
+ await scan('editor');
+ await page.evaluate(()=>FloorPlanBuildingUI.open());await page.locator('#levelsDialog[open]').waitFor();await scan('Plantas');
+ const fields=await page.evaluate(()=>[0,1].map(i=>document.querySelector('#levelName-'+i).value));assert.equal(new Set(fields).size,2,'cada planta se distingue: '+fields);
+ // Aplicar sin tocar el nombre conserva el original; escribir uno nuevo lo cambia.
+ await page.locator('#levelApply-1').click();await scan('Aplicar');assert.equal(await page.evaluate(()=>FloorPlanBuildingUI.snapshot().levels[1].name),'上层乙');
+ await page.locator('#levelRemove-1').click();await page.locator('#levelExport-1').click();await scan('Exportar planta');
+ await shut();await page.evaluate(()=>FloorPlanBuildingUI.openConflicts());await page.locator('#conflictsDialog[open] li').first().waitFor();await scan('Muebles sobre la escalera');
+ await page.locator('#conflictsDialog [data-action="propose"]').first().click();await page.locator('#relocationPanel').waitFor();await scan('Propuesta');
+ if(await page.locator('#relocationApply').count())await page.locator('#relocationApply').click();else await page.locator('#relocationCancel').click();await scan('Tras la propuesta');
+ await page.evaluate(()=>{const v=document.querySelector('#variantsDialog');if(v){renderVariants();v.showModal();}});await scan('Variantes');await shut();
+ for(const id of await page.evaluate(()=>[...document.querySelectorAll('[id^="workArea-"]')].map(b=>b.id))){await page.locator('#'+id).click();await scan('área '+id);}
+ await page.locator('#workArea-design').click().catch(()=>{});await shut();
+ await page.evaluate(()=>FloorPlanPresentation.open());await page.waitForTimeout(1200);await scan('Presentar');
+ for(const text of [...spoken,...await page.evaluate(()=>window.__say)])if(/[\u3400-\u9fff]/.test(text))found.push({at:'aviso',where:'say',text});
+ assert.deepEqual(await page.evaluate(()=>FloorPlanBuildingUI.snapshot().levels.map(l=>l.name)),['底层甲','上层乙']);
+ assert.deepEqual([...new Set(found.map(f=>`${f.at} · ${f.where} · «${f.text}»`))],[],'texto chino visible');assert.deepEqual(errors,[]);
+});
