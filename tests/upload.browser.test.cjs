@@ -339,7 +339,7 @@ test('raster, scan and document formats become a new calibratable project',{time
   assert.match(await toastText(page),/Calibra con una cota conocida/,file);
  }
  const pdf=await upload(page,path.join(FX,'plan-one-page.pdf'));assert.deepEqual([pdf.images[0].w,pdf.images[0].h],[2000,1333]);assert.match(await toastText(page),/PDF página 1 de 1 a 300 ppp/);
- const header=await page.locator('#subtitle').textContent();assert.match(header,/^Superficie útil aprox\. 0(\.00)? m² · Unidades: mm$/);assert.equal(await page.locator('.plan-meta').isVisible(),false);
+ const header=await page.locator('#subtitle').textContent();assert.match(header,/^Superficie útil aprox\. 0,00 m² · Unidades: mm$/);assert.equal(await page.locator('.plan-meta').isVisible(),false);
  assert.deepEqual(errors,[]);
 });
 test('multi-page PDF asks for the page and cancelling keeps the current project',{timeout:60000},async t=>{

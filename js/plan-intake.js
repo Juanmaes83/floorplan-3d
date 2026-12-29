@@ -4,6 +4,7 @@
  const T=typeof module==='object'?require('./tracing-core.js'):root.FloorPlanTracing;
  const DxfIntegrity=typeof module==='object'?require('./dxf-integrity.js'):root.FloorPlanDxfIntegrity;
  const LIMITS={uploadBytes:200*1024*1024,rasterSide:T.LIMITS.pixels,rasterPixels:40e6,dxfSegments:6000,margin:1000};
+ const tx=(es,en)=>{const f=root.FloorPlanText;return f?f(es,en):es;};
  const LABELS={pdf:'PDF',png:'PNG',jpeg:'JPEG',webp:'WebP',gif:'GIF',bmp:'BMP',tiff:'TIFF',heic:'HEIC/HEIF',avif:'AVIF',svg:'SVG',dxf:'DXF','dxf-binary':'DXF binario',dwg:'DWG',ifc:'IFC',step:'STEP',zip:'ZIP',usdz:'USDZ',json:'JSON',unknown:'desconocido'};
  const latin=(b,n)=>Array.from(b.subarray(0,Math.min(n,b.length)),c=>String.fromCharCode(c)).join('');
 
@@ -39,7 +40,7 @@
  }
  // Uniform reduction keeping the aspect ratio; the plan is calibrated afterwards, so no scale is lost.
  function fitRaster(width,height,maxSide=LIMITS.rasterSide,maxPixels=LIMITS.rasterPixels){
-  if(!(width>0&&height>0))throw Error('Dimensiones de imagen no válidas.');
+  if(!(width>0&&height>0))throw Error(tx('Dimensiones de imagen no válidas.','Invalid image dimensions.'));
   const factor=Math.min(1,maxSide/Math.max(width,height),Math.sqrt(maxPixels/(width*height)));
   return {factor,width:Math.max(1,Math.floor(width*factor)),height:Math.max(1,Math.floor(height*factor))};
  }
@@ -337,16 +338,16 @@
  function dxfToProject(dxf,options){return convertDxf(dxf,options);}
  async function dxfFromText(text,{parse,name}){
   let dxf;
-  try{dxf=parse(text);}catch{throw Error('No se pudo leer el DXF. Guárdalo como DXF ASCII (R2000 o posterior) y súbelo de nuevo.');}
+  try{dxf=parse(text);}catch{throw Error(tx('No se pudo leer el DXF. Guárdalo como DXF ASCII (R2000 o posterior) y súbelo de nuevo.','The DXF could not be read. Save it as ASCII DXF (R2000 or later) and upload it again.'));}
   const seal=await DxfIntegrity.inspect(text);
   if(seal.verified)seal.heights=Array.from(text.matchAll(/^999\r?\nRUBIK-HEIGHT-MM (\d{3,6})\r?$/gm),m=>Number(m[1]));
   if(seal.verified)seal.holes=Array.from(text.matchAll(/^999\r?\nRUBIK-OPENING (\d+) (door|sliding-door|window|opening) ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) (start|end|-) (left|right|-)\r?$/gm),m=>({wall:+m[1],kind:m[2],offsetMm:+m[3],widthMm:+m[4],sillHeightMm:+m[5],heightMm:+m[6],hinge:m[7],side:m[8]}));
   return convertDxf(dxf,{name},seal);
  }
  function convertDxf(dxf,{name='Plano DXF'}={},{marked=false,verified=false,heights=[],holes=[]}={}){
-  if(!dxf||!Array.isArray(dxf.entities))throw Error('El DXF no contiene entidades legibles.');
+  if(!dxf||!Array.isArray(dxf.entities))throw Error(tx('El DXF no contiene entidades legibles.','The DXF has no readable entities.'));
   const units=dxf.header?.$INSUNITS??0,toMm=units===0?1:UNIT_MM[units];
-  if(!toMm)throw Error(`Unidades DXF no admitidas ($INSUNITS=${units}). Exporta el plano en mm, cm o m.`);
+  if(!toMm)throw Error(tx(`Unidades DXF no admitidas ($INSUNITS=${units}). Exporta el plano en mm, cm o m.`,`DXF units not supported ($INSUNITS=${units}). Export the plan in mm, cm or m.`));
   const all=[],hints=[],labels=[],inserts={doors:0,windows:0};
   const layers=dxf.tables?.layer?.layers||{};
   const hasAuxiliary=Object.keys(layers).some(auxiliaryLayer)||dxf.entities.some(e=>auxiliaryLayer(e.layer));
@@ -361,15 +362,15 @@
   }
   const onWallLayers=all.filter(s=>WALL_LAYER.test(s.layer));
   const chosen=(onWallLayers.length||editedRubik?onWallLayers:all).filter(s=>len2(s.seg[0],s.seg[1])>=50);
-  if(chosen.length>LIMITS.dxfSegments)throw Error(`El DXF tiene ${chosen.length} líneas candidatas (máximo ${LIMITS.dxfSegments}). Exporta solo la planta o la capa de muros.`);
+  if(chosen.length>LIMITS.dxfSegments)throw Error(tx(`El DXF tiene ${chosen.length} líneas candidatas (máximo ${LIMITS.dxfSegments}). Exporta solo la planta o la capa de muros.`,`The DXF has ${chosen.length} candidate lines (maximum ${LIMITS.dxfSegments}). Export only the floor plan or the wall layer.`));
   const explicit=verified?rubikDxfGeometry(dxf,labels):null;
   if(explicit&&heights.length===explicit.walls.length&&heights.every(h=>h>=100&&h<=100000)){
    explicit.walls.forEach((w,i)=>{w.height=heights[i];});
   }
-  if(explicit&&!explicit.walls.length&&!explicit.rooms.length)throw Error('No se encontraron muros activos ni estancias en el DXF de RUBIK.');
-  if(editedRubik&&!chosen.length)throw Error('El DXF de RUBIK está modificado o sin verificación y no tiene muros visibles en capas reconocibles. Revisa las capas de muros en CAD y vuelve a importar.');
-  if(!explicit&&!chosen.length&&units===0&&all.length&&all.every(s=>[...s.seg].every(q=>Math.abs(q.x-all[0].seg[0].x)<500&&Math.abs(q.y-all[0].seg[0].y)<500)))throw Error('El DXF no declara unidades y parece dibujado en metros. Indica las unidades en tu programa CAD (orden UNITS) y vuelve a exportarlo.');
-  if(!explicit&&!chosen.length)throw Error('No se encontraron líneas de muro (LINE/LWPOLYLINE/POLYLINE) en el DXF.');
+  if(explicit&&!explicit.walls.length&&!explicit.rooms.length)throw Error(tx('No se encontraron muros activos ni estancias en el DXF de RUBIK.','No active walls or rooms were found in the RUBIK DXF.'));
+  if(editedRubik&&!chosen.length)throw Error(tx('El DXF de RUBIK está modificado o sin verificación y no tiene muros visibles en capas reconocibles. Revisa las capas de muros en CAD y vuelve a importar.','The RUBIK DXF was modified or is not verified and has no visible walls on recognisable layers. Check the wall layers in CAD and import it again.'));
+  if(!explicit&&!chosen.length&&units===0&&all.length&&all.every(s=>[...s.seg].every(q=>Math.abs(q.x-all[0].seg[0].x)<500&&Math.abs(q.y-all[0].seg[0].y)<500)))throw Error(tx('El DXF no declara unidades y parece dibujado en metros. Indica las unidades en tu programa CAD (orden UNITS) y vuelve a exportarlo.','The DXF does not state its units and seems to be drawn in metres. Set the units in your CAD program (UNITS command) and export it again.'));
+  if(!explicit&&!chosen.length)throw Error(tx('No se encontraron líneas de muro (LINE/LWPOLYLINE/POLYLINE) en el DXF.','No wall lines (LINE/LWPOLYLINE/POLYLINE) were found in the DXF.'));
   const exact=!!explicit&&holes.length>0&&holes.every(h=>explicit.walls[h.wall]);
   if(exact)hints.length=0;
   else if(explicit){for(const {layer,seg:points} of all)if(layer==='WINDOWS'||layer==='DOORS_HIDDEN')hints.push({kind:layer==='WINDOWS'?'window':'opening',points});}
@@ -377,7 +378,7 @@
   else if(!editedRubik)for(const {layer,seg:points} of all)if(WINDOW.test(layer)&&len2(...points)>=400)hints.push({kind:'window',points,weak:true});
   const {walls,rooms,evidence}=explicit?{...explicit,evidence:placeHints(explicit.walls,hints)}:assemble(rectangleWalls(chosen.map(s=>s.seg))||pairFaces(chosen.map(s=>s.seg)),{hints,labels});
   const b=walls.length||!explicit?bounds(walls):bounds(rooms.flatMap(r=>r.polygon.map(a=>({a,b:a}))));
-  if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error('El dibujo mide más de 200 m: revisa las unidades del DXF o exporta solo la planta.');
+  if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error(tx('El dibujo mide más de 200 m: revisa las unidades del DXF o exporta solo la planta.','The drawing is over 200 m long: check the DXF units or export only the floor plan.'));
   const built=buildProject({name,walls,rooms,map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',note:`Medidas tomadas del DXF (${UNIT_NAME[units]}). Revisa el resultado antes de usarlo como medida real.`}});
   if(exact){
    const p=built.project,b0=q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin});
@@ -396,7 +397,7 @@
 
  // ---- IFC (BIM). web-ifc returns metres with Y up; the plan is (x, -z). ----
  function ifcExtract(api,W,data){
-  const m=api.OpenModel(data);if(m<0)throw Error('No se pudo abrir el IFC.');
+  const m=api.OpenModel(data);if(m<0)throw Error(tx('No se pudo abrir el IFC.','The IFC could not be opened.'));
   try{
    const ids=type=>{if(type===undefined)return [];const v=api.GetLineIDsWithType(m,type),out=[];for(let i=0;i<v.size();i++)out.push(v.get(i));return out;};
    const meshOf=id=>{const verts=[],tris=[];const mesh=api.GetFlatMesh(m,id);
@@ -655,16 +656,16 @@
  }
  function ifcToProject(model,{name='Modelo IFC',levelKey}={}){
   const levels=ifcLevels(model);
-  if(!levels.length)throw Error('El IFC no contiene muros (IfcWall) con geometría.');
+  if(!levels.length)throw Error(tx('El IFC no contiene muros (IfcWall) con geometría.','The IFC has no walls (IfcWall) with geometry.'));
   const level=levelKey===undefined?levels.reduce((a,b)=>a.count>=b.count?a:b):levels.find(l=>l.key===levelKey);
-  if(!level)throw Error('Cota IFC desconocida.');
+  if(!level)throw Error(tx('Cota IFC desconocida.','Unknown IFC elevation.'));
   const base=level.base,onLevel=e=>ifcLevelOf(e,model,levels)===level.key;
   // Keep matched curves out of straight-axis snapping and merging.
   const selected=model.walls.filter(w=>levelKeyOf(model,w)===level.key);
   const active=C.wallFeaturesActive();
   const curves=new Map(selected.filter(w=>active&&w.native).map(w=>[w.express,w]));
   const own=!!model.own,walls=selected.filter(w=>!curves.has(w.express)).map(w=>({...(own?ownAxis(w):wallFromPoints(w.points)),height:w.maxH-w.minH,express:w.express,ref:w.express})).filter(w=>w.thickness>=10&&w.thickness<=1500&&len2(w.a,w.b)>=(own?10:100));
-  if(!walls.length&&!curves.size)throw Error('Los muros del IFC no tienen una planta reconocible.');
+  if(!walls.length&&!curves.size)throw Error(tx('Los muros del IFC no tienen una planta reconocible.','The IFC walls have no recognisable floor plan.'));
   const hints=model.openings.filter(o=>onLevel(o)&&!curves.has(o.host)).map(o=>({kind:o.kind,wallRef:o.host,points:o.points,strong:o.kind!=='opening',meta:{leaf:o.leaf,guid:o.guid,heightMm:Math.round(o.maxH-o.minH),sillHeightMm:Math.max(0,Math.round(o.minH-base))}}));
   const spaces=model.spaces.filter(onLevel),assembled=own?{walls:walls.map(w=>({...w,openings:[]})),rooms:spaces.length?[]:assemble(walls,{hints}).rooms,evidence:{skipped:0}}:assemble(walls,{hints}),rooms=spaces.length?spaces.map(s=>({polygon:s.polygon,name:s.name||null,guid:s.guid,family:s.family,counts:s.counts})):assembled.rooms;
   const nativeIds=new Map();
@@ -827,19 +828,19 @@
   return Math.abs(angle-Math.PI/2)<0.3?{center:c,p0,p3,radius:r0}:null;
  }
  function pdfToProject(vec,{name='Plano PDF',scale,labels=[]}={}){
-  if(!(scale>=1))throw Error('Indica la escala del plano (por ejemplo 1:50 o 1:100).');
+  if(!(scale>=1))throw Error(tx('Indica la escala del plano (por ejemplo 1:50 o 1:100).','State the plan scale (for example 1:50 or 1:100).'));
   const k=25.4/72*scale,mm=p=>({x:p.x*k,y:p.y*k});
   const segs=vec.heavy.map(s=>[mm(s[0]),mm(s[1])]).filter(s=>len2(s[0],s[1])>=50);
   const rectWalls=(vec.rects||[]).map(r=>wallFromPoints(r.map(mm))).filter(w=>w.thickness>=50&&w.thickness<=600&&len2(w.a,w.b)>=1.5*w.thickness);
-  if(segs.length+4*rectWalls.length<4)throw Error('El PDF no contiene suficientes líneas de muro vectoriales.');
-  if(segs.length>LIMITS.dxfSegments)throw Error(`El PDF tiene ${segs.length} trazos candidatos (máximo ${LIMITS.dxfSegments}); impórtalo como imagen.`);
+  if(segs.length+4*rectWalls.length<4)throw Error(tx('El PDF no contiene suficientes líneas de muro vectoriales.','The PDF does not have enough vector wall lines.'));
+  if(segs.length>LIMITS.dxfSegments)throw Error(tx(`El PDF tiene ${segs.length} trazos candidatos (máximo ${LIMITS.dxfSegments}); impórtalo como imagen.`,`The PDF has ${segs.length} candidate strokes (maximum ${LIMITS.dxfSegments}); import it as an image.`));
   const hints=[];
   for(const arc of [...vec.curves.map(quarterArc),...(vec.arcs||[])]){if(!arc)continue;const R=arc.radius*k;if(R<500||R>1300)continue;hints.push({kind:'door',points:[mm(arc.center),mm(arc.p0),mm(arc.p3)],weak:true});}
   for(const s of vec.light){const a=mm(s[0]),b=mm(s[1]);if(len2(a,b)>=400)hints.push({kind:'window',points:[a,b],weak:true,windowLine:true});}
   const {walls,rooms,evidence}=assemble([...rectWalls,...pairFaces(segs)],{hints,labels:labels.map(l=>({text:l.text,point:mm(l.point)})),joinLines:true});
-  if(walls.length<3)throw Error('No se reconocen muros en el dibujo vectorial; impórtalo como imagen.');
+  if(walls.length<3)throw Error(tx('No se reconocen muros en el dibujo vectorial; impórtalo como imagen.','No walls are recognised in the vector drawing; import it as an image.'));
   const b=bounds(walls);
-  if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error('Con esa escala el dibujo mide más de 200 m: revisa la escala.');
+  if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error(tx('Con esa escala el dibujo mide más de 200 m: revisa la escala.','At that scale the drawing is over 200 m long: check the scale.'));
   const built=buildProject({name,walls,rooms,map:q=>({x:q.x-b.minX+LIMITS.margin,y:b.maxY-q.y+LIMITS.margin}),scale:{confidence:'estimated',method:'declared-ratio',declaredRatio:`1:${scale}`,note:`Medidas del dibujo vectorial del PDF a escala 1:${scale}. Revisa el resultado antes de usarlo como medida real.`}});
   return {project:built.project,report:{scale,walls:built.project.walls.length,openings:built.openings,rooms:built.project.rooms.length,roomNames:built.project.rooms.map(r=>r.name),unplaced:built.skippedOpenings,omittedRooms:built.skippedRooms,exteriors:exteriors(built.project,labels)}};
  }
@@ -879,7 +880,7 @@
  }
  function roomPlanToProject(room,{name='Escaneo RoomPlan'}={}){
   const walls=rpSurfaces(room.walls).filter(w=>w.width>=50&&Number.isFinite(w.x+w.y)).map(w=>({a:{x:w.x-w.ux*w.width/2,y:w.y-w.uy*w.width/2},b:{x:w.x+w.ux*w.width/2,y:w.y+w.uy*w.width/2},thickness:null,paired:false,height:w.height,ref:w.id}));
-  if(!walls.length)throw Error('El escaneo RoomPlan no contiene muros válidos.');
+  if(!walls.length)throw Error(tx('El escaneo RoomPlan no contiene muros válidos.','The RoomPlan scan has no valid walls.'));
   const floor=Math.min(...rpSurfaces(room.walls).map(w=>w.z-w.height/2));
   const hints=[];for(const [list,kind]of [[room.doors,'door'],[room.windows,'window'],[room.openings,'opening']])for(const s of rpSurfaces(list)){const half=s.width/2;hints.push({kind,strong:true,wallRef:s.parent,points:[{x:s.x-s.ux*half,y:s.y-s.uy*half},{x:s.x+s.ux*half,y:s.y+s.uy*half}],meta:s.height>0?{heightMm:Math.round(s.height),sillHeightMm:Number.isFinite(floor)?Math.max(0,Math.round(s.z-s.height/2-floor)):null}:null});}
   const labels=(Array.isArray(room.sections)?room.sections:[]).filter(x=>Array.isArray(x?.center)&&RP_ROOM[x.label]).map(x=>({text:RP_ROOM[x.label],point:{x:x.center[0]*1000,y:x.center[2]*1000}}));
@@ -891,27 +892,27 @@
  const DWG_VERSIONS={AC1012:'R13',AC1014:'R14',AC1015:'2000–2002',AC1018:'2004–2006',AC1021:'2007–2009',AC1024:'2010–2012',AC1027:'2013–2017',AC1032:'2018 o posterior'};
  function dwgVersion(bytes){const tag=String.fromCharCode(...bytes.subarray(0,6));return DWG_VERSIONS[tag]||null;}
  const GUIDANCE={
-  dwg:'DWG no se puede abrir en el navegador. Expórtalo a DXF (AutoCAD: Guardar como › DXF; o el conversor gratuito ODA File Converter) y súbelo de nuevo.',
-  'dxf-binary':'DXF binario no admitido. Guárdalo como DXF ASCII y súbelo de nuevo.',
-  step:'STEP no es un plano de planta. Exporta la planta a DXF, PDF o imagen.',
-  usdz:'USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo.',
-  geojson:'GeoJSON no es un proyecto de plano. Sube un PDF, imagen, DXF o un proyecto JSON de Rubik Sota.',
-  unknown:'Formato no reconocido. Sube PDF, imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, DXF, IFC, escaneo RoomPlan (JSON) o un proyecto JSON/ZIP de Rubik Sota.'
+  get dwg(){return tx('DWG no se puede abrir en el navegador. Expórtalo a DXF (AutoCAD: Guardar como › DXF; o el conversor gratuito ODA File Converter) y súbelo de nuevo.','DWG cannot be opened in the browser. Export it to DXF (AutoCAD: Save as › DXF; or the free ODA File Converter) and upload it again.');},
+  get 'dxf-binary'(){return tx('DXF binario no admitido. Guárdalo como DXF ASCII y súbelo de nuevo.','Binary DXF is not supported. Save it as ASCII DXF and upload it again.');},
+  get step(){return tx('STEP no es un plano de planta. Exporta la planta a DXF, PDF o imagen.','STEP is not a floor plan. Export the floor to DXF, PDF or an image.');},
+  get usdz(){return tx('USDZ de RoomPlan no se importa directamente. Exporta el escaneo como JSON (CapturedRoom) desde la app y súbelo.','RoomPlan USDZ is not imported directly. Export the scan as JSON (CapturedRoom) from the app and upload it.');},
+  get geojson(){return tx('GeoJSON no es un proyecto de plano. Sube un PDF, imagen, DXF o un proyecto JSON de Rubik Sota.','GeoJSON is not a floor plan project. Upload a PDF, image, DXF or a Rubik Sota JSON project.');},
+  get unknown(){return tx('Formato no reconocido. Sube PDF, imagen (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, DXF, IFC, escaneo RoomPlan (JSON) o un proyecto JSON/ZIP de Rubik Sota.','Format not recognised. Upload a PDF, image (PNG, JPG, WebP, HEIC, TIFF, BMP, GIF, AVIF), SVG, DXF, IFC, RoomPlan scan (JSON) or a Rubik Sota JSON/ZIP project.');}
  };
  // What an IFC import leaves out or simplifies, in the user's words. Empty when nothing was lost.
  function ifcLosses(reports){
-  const list=[].concat(reports),global=list[0]?.global||{},sum=(k,g)=>list.reduce((n,r)=>n+(r[k]||0),global[g]||0),n=(v,one,many)=>`${v} ${v===1?one:many}`,out=[];
-  if(list.some(r=>r.approximateShapes))out.push('Curvas, pendientes o remates aproximados como muros rectos.');
+  const list=[].concat(reports),global=list[0]?.global||{},sum=(k,g)=>list.reduce((n,r)=>n+(r[k]||0),global[g]||0),n=(v,es,en)=>`${v} ${tx(es[v===1?0:1],en[v===1?0:1])}`,out=[];
+  if(list.some(r=>r.approximateShapes))out.push(tx('Curvas, pendientes o remates aproximados como muros rectos.','Curves, slopes or wall ends approximated as straight walls.'));
   const walls=sum('omittedWalls','walls'),rooms=sum('omittedRooms','rooms'),openings=sum('unplaced','openings'),tall=sum('tallWalls'),other=list[0]?.ignored||{};
-  if(walls)out.push(`${n(walls,'muro omitido','muros omitidos')} por su forma.`);
-  if(tall)out.push(`${n(tall,'muro de varias plantas figura','muros de varias plantas figuran')} solo en la planta donde ${tall===1?'arranca':'arrancan'}.`);
-  if(openings)out.push(`${n(openings,'hueco sin colocar','huecos sin colocar')}.`);
-  if(rooms)out.push(`${n(rooms,'estancia omitida','estancias omitidas')} por su contorno.`);
-  const NAMES={slabs:['forjado','forjados'],roofs:['cubierta','cubiertas'],stairs:['escalera','escaleras'],columns:['pilar','pilares'],beams:['viga','vigas'],curtainWalls:['muro cortina','muros cortina'],coverings:['revestimiento','revestimientos'],furniture:['mueble','muebles'],materials:['material','materiales']};
+  if(walls)out.push(`${n(walls,['muro omitido','muros omitidos'],['wall left out','walls left out'])} ${tx('por su forma','because of their shape')}.`);
+  if(tall)out.push(`${n(tall,['muro de varias plantas figura','muros de varias plantas figuran'],['multi-level wall appears','multi-level walls appear'])} ${tx(`solo en la planta donde ${tall===1?'arranca':'arrancan'}`,`only on the level where ${tall===1?'it starts':'they start'}`)}.`);
+  if(openings)out.push(`${n(openings,['hueco sin colocar','huecos sin colocar'],['opening not placed','openings not placed'])}.`);
+  if(rooms)out.push(`${n(rooms,['estancia omitida','estancias omitidas'],['room left out','rooms left out'])} ${tx('por su contorno','because of their outline')}.`);
+  const NAMES={slabs:[['forjado','forjados'],['slab','slabs']],roofs:[['cubierta','cubiertas'],['roof','roofs']],stairs:[['escalera','escaleras'],['stair','stairs']],columns:[['pilar','pilares'],['column','columns']],beams:[['viga','vigas'],['beam','beams']],curtainWalls:[['muro cortina','muros cortina'],['curtain wall','curtain walls']],coverings:[['revestimiento','revestimientos'],['covering','coverings']],furniture:[['mueble','muebles'],['furniture item','furniture items']],materials:[['material','materiales'],['material','materials']]};
   const rest=Object.entries(NAMES).filter(([k])=>other[k]).map(([k,v])=>n(other[k],...v));
-  if(rest.length)out.push(`No se importan: ${rest.join(', ')}.`);
-  const swing=sum('unknownSwing');if(swing)out.push(`${n(swing,'puerta sin sentido de apertura','puertas sin sentido de apertura')} en el archivo: se ${swing===1?'dibuja':'dibujan'} con uno provisional.`);
-  if(out.length)out.push('Conserva el IFC original.');
+  if(rest.length)out.push(`${tx('No se importan','Not imported')}: ${rest.join(', ')}.`);
+  const swing=sum('unknownSwing');if(swing)out.push(`${n(swing,['puerta sin sentido de apertura','puertas sin sentido de apertura'],['door without an opening direction','doors without an opening direction'])} ${tx(`en el archivo: se ${swing===1?'dibuja':'dibujan'} con uno provisional`,`in the file: drawn with a provisional one`)}.`);
+  if(out.length)out.push(tx('Conserva el IFC original.','Keep the original IFC.'));
   return out.join(' ');
  }
  // One report for the whole building: the import report must not show the ground floor alone.

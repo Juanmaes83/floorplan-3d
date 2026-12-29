@@ -2,24 +2,25 @@
    project, ZIP and image flows; other formats are converted locally in the browser. Nothing is uploaded. */
 (function(){
  const I=window.FloorPlanIntake,T=window.FloorPlanTracing,$=s=>document.querySelector(s);
+ const tx=(es,en)=>L3(es,en,en);
  const traceUI=()=>window.FloorPlanTraceUI,app=()=>window.FloorPlanApp;
  const say=(message,ms=6000)=>toast(message,ms);
  const loaded=new Map(),base=document.baseURI;
- const script=src=>{if(!loaded.has(src))loaded.set(src,new Promise((ok,ko)=>{const s=document.createElement('script');s.src=new URL(src,base).href;s.onload=ok;s.onerror=()=>{loaded.delete(src);ko(Error('No se pudo cargar el conversor local ('+src+'). Revisa la conexión y vuelve a intentarlo.'));};document.head.append(s);}));return loaded.get(src);};
+ const script=src=>{if(!loaded.has(src))loaded.set(src,new Promise((ok,ko)=>{const s=document.createElement('script');s.src=new URL(src,base).href;s.onload=ok;s.onerror=()=>{loaded.delete(src);ko(Error(tx('No se pudo cargar el conversor local ('+src+'). Revisa la conexión y vuelve a intentarlo.','The local converter ('+src+') could not be loaded. Check the connection and try again.')));};document.head.append(s);}));return loaded.get(src);};
  function pickIfcLevel(levels){
   return new Promise(resolve=>{
    const d=document.createElement('dialog');
-   d.className='mod-inspector mod-elevation';d.setAttribute('aria-label','Elegir cota IFC');
-   const title=document.createElement('h2');title.textContent='Elegir cota IFC';d.append(title);
+   d.className='mod-inspector mod-elevation';d.setAttribute('aria-label',tx('Elegir cota IFC','Choose IFC elevation'));
+   const title=document.createElement('h2');title.textContent=tx('Elegir cota IFC','Choose IFC elevation');d.append(title);
    const label=document.createElement('label'),select=document.createElement('select');
-   label.textContent='Cotas estimadas de arranque de muros. Elige una o importa el edificio completo. Revisa los huecos.';
+   label.textContent=tx('Cotas estimadas de arranque de muros. Elige una o importa el edificio completo. Revisa los huecos.','Estimated elevations where walls start. Choose one or import the whole building. Review the openings.');
    select.id='ifcElevation';
-   for(const l of levels)select.add(new Option((l.base/1000).toLocaleString('es')+' m · '+l.count+' muros',String(l.key)));
+   for(const l of levels)select.add(new Option((l.base/1000).toLocaleString(tx('es','en'))+' m · '+l.count+tx(' muros',' walls'),String(l.key)));
    select.value=String(levels.reduce((a,b)=>a.count>=b.count?a:b).key);
    label.append(select);d.append(label);
    const max=window.FloorPlanBuilding?.LIMITS?.levels??2,all=levels.length<=max;
-   if(!all){const note=document.createElement('p');note.className='muted';note.textContent=`El archivo tiene ${levels.length} cotas y un edificio admite ${max} plantas. Importa cada cota por separado.`;d.append(note);}
-   for(const [text,value] of [['Cancelar',''],['Importar cota','ok'],...(all?[['Importar todas las cotas','all']]:[])]){
+   if(!all){const note=document.createElement('p');note.className='muted';note.textContent=tx(`El archivo tiene ${levels.length} cotas y un edificio admite ${max} plantas. Importa cada cota por separado.`,`The file has ${levels.length} elevations and a building supports ${max} levels. Import each elevation separately.`);d.append(note);}
+   for(const [text,value] of [[tx('Cancelar','Cancel'),''],[tx('Importar cota','Import elevation'),'ok'],...(all?[[tx('Importar todas las cotas','Import all elevations'),'all']]:[])]){
     const b=document.createElement('button');b.type='button';b.className=value?'btn mod-confirm':'btn';b.textContent=text;
     b.onclick=()=>d.close(value);d.append(b);
    }
@@ -39,44 +40,44 @@
   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,fit.width,fit.height);ctx.drawImage(source,0,0,fit.width,fit.height);
   let blob=await canvasBlob(canvas,'image/png'),type='png';
   for(const quality of [.92,.8,.65]){if(blob&&blob.size<=T.LIMITS.bytes)break;blob=await canvasBlob(canvas,'image/jpeg',quality);type='jpg';}
-  if(!blob||blob.size>T.LIMITS.bytes)throw Error('La imagen convertida sigue superando 15 MiB. Exporta una versión más ligera.');
+  if(!blob||blob.size>T.LIMITS.bytes)throw Error(tx('La imagen convertida sigue superando 15 MiB. Exporta una versión más ligera.','The converted image is still over 15 MiB. Export a lighter version.'));
   return {file:new File([blob],`${stem(name)}.${type}`,{type:blob.type}),fit};
  }
- async function bitmap(blob){try{return await createImageBitmap(blob,{imageOrientation:'from-image'});}catch{throw Error('No se pudo decodificar la imagen. Puede estar dañada o usar una variante no compatible.');}}
+ async function bitmap(blob){try{return await createImageBitmap(blob,{imageOrientation:'from-image'});}catch{throw Error(tx('No se pudo decodificar la imagen. Puede estar dañada o usar una variante no compatible.','The image could not be decoded. It may be damaged or use an unsupported variant.'));}}
  function pickPdfPage(total,name){
-  const dialog=$('#uploadPdfPage'),input=$('#uploadPdfNumber');input.max=total;input.value=1;$('#uploadPdfInfo').textContent=`«${name}» tiene ${total} páginas. Elige la que contiene la planta.`;
+  const dialog=$('#uploadPdfPage'),input=$('#uploadPdfNumber');input.max=total;input.value=1;$('#uploadPdfInfo').textContent=tx(`«${name}» tiene ${total} páginas. Elige la que contiene la planta.`,`«${name}» has ${total} pages. Choose the one with the floor plan.`);
   return new Promise(resolve=>{dialog.addEventListener('close',()=>{const n=Math.round(Number(input.value));resolve(dialog.returnValue==='ok'&&n>=1&&n<=total?n:null);},{once:true});dialog.returnValue='';dialog.showModal();});
  }
 
  function pickPdfMode(detected,count){
   const dialog=$('#uploadPdfMode'),input=$('#uploadPdfScale');input.value=detected||100;
-  $('#uploadPdfModeInfo').textContent=`La página contiene ${count} trazos vectoriales. Puedes importar los muros, puertas, ventanas y estancias con medidas (escala ${detected?`1:${detected} detectada en el plano`:'no indicada en el plano: compruébala'}) o usarla como imagen para calibrar a mano.`;
+  $('#uploadPdfModeInfo').textContent=tx(`La página contiene ${count} trazos vectoriales. Puedes importar los muros, puertas, ventanas y estancias con medidas (escala ${detected?`1:${detected} detectada en el plano`:'no indicada en el plano: compruébala'}) o usarla como imagen para calibrar a mano.`,`The page contains ${count} vector strokes. You can import walls, doors, windows and rooms with dimensions (scale ${detected?`1:${detected} detected on the plan`:'not stated on the plan: check it'}) or use it as an image and calibrate by hand.`);
   return new Promise(resolve=>{dialog.addEventListener('close',()=>{const scale=Math.round(Number(input.value));resolve(dialog.returnValue==='vector'?(scale>=1&&scale<=1000?{mode:'vector',scale}:{mode:'raster'}):dialog.returnValue==='raster'?{mode:'raster'}:null);},{once:true});dialog.returnValue='';dialog.showModal();});
  }
  // The join reader leaves ordinary RoomPlan import unchanged, including its multi-room handling.
  async function readJoinScan(file){
-  if(file.size>I.LIMITS.uploadBytes)throw Error('El archivo supera 200 MB. Exporta una planta más ligera.');
+  if(file.size>I.LIMITS.uploadBytes)throw Error(tx('El archivo supera 200 MB. Exporta una planta más ligera.','The file is over 200 MB. Export a lighter plan.'));
   let bytes;
   try{bytes=new Uint8Array(await file.arrayBuffer());}
-  catch{throw Error('El navegador no ha podido leer el archivo. Guarda una copia en este dispositivo y selecciónala.');}
-  if(I.sniff(bytes,file.name)!=='json')throw Error('Este archivo no es un RoomPlan en JSON.');
+  catch{throw Error(tx('El navegador no ha podido leer el archivo. Guarda una copia en este dispositivo y selecciónala.','The browser could not read the file. Save a copy on this device and select it.'));}
+  if(I.sniff(bytes,file.name)!=='json')throw Error(tx('Este archivo no es un RoomPlan en JSON.','This file is not a RoomPlan JSON.'));
   let value;
-  try{value=JSON.parse(decodeText(bytes));}catch{throw Error('El JSON está incompleto o dañado.');}
-  if(I.classifyJson(value)!=='roomplan')throw Error('El JSON no contiene un escaneo RoomPlan.');
+  try{value=JSON.parse(decodeText(bytes));}catch{throw Error(tx('El JSON está incompleto o dañado.','The JSON is incomplete or damaged.'));}
+  if(I.classifyJson(value)!=='roomplan')throw Error(tx('El JSON no contiene un escaneo RoomPlan.','The JSON does not contain a RoomPlan scan.'));
   const surfaces=['walls','doors','windows','openings'].flatMap(key=>Array.isArray(value[key])?value[key]:[]);
   const stories=new Set(surfaces.map(surface=>surface?.story).filter(story=>story!==undefined));
-  if((Array.isArray(value.rooms)&&value.rooms.length>1)||stories.size>1)throw Error('El archivo contiene varias plantas. Exporta una planta por archivo.');
+  if((Array.isArray(value.rooms)&&value.rooms.length>1)||stories.size>1)throw Error(tx('El archivo contiene varias plantas. Exporta una planta por archivo.','The file contains several levels. Export one level per file.'));
   let converted;
   try{converted=I.roomPlanToProject(value,{name:stem(file.name)});}
-  catch{throw Error('No se pudo reconstruir la planta de este escaneo.');}
+  catch{throw Error(tx('No se pudo reconstruir la planta de este escaneo.','The plan of this scan could not be rebuilt.'));}
   const {project,report}=converted,notes=[];
-  if(Array.isArray(value.objects)&&value.objects.length)notes.push('Los objetos detectados no se importan.');
-  if(report.skippedOpenings)notes.push('Huecos sin muro cercano: '+report.skippedOpenings+'.');
+  if(Array.isArray(value.objects)&&value.objects.length)notes.push(tx('Los objetos detectados no se importan.','Detected objects are not imported.'));
+  if(report.skippedOpenings)notes.push(tx('Huecos sin muro cercano: ','Openings with no wall nearby: ')+report.skippedOpenings+'.');
   return {file,project,notes};
  }
  async function joinSource(file){
   try{return await readJoinScan(file);}
-  catch(error){return {file,error:error.message+' Elige otro archivo RoomPlan en JSON. La planta actual no ha cambiado.'};}
+  catch(error){return {file,error:error.message+tx(' Elige otro archivo RoomPlan en JSON. La planta actual no ha cambiado.',' Choose another RoomPlan JSON file. The current plan has not changed.')};}
  }
  const svgNode=(name,attrs)=>{
   const node=document.createElementNS('http://www.w3.org/2000/svg',name);
@@ -96,7 +97,7 @@
   })));
   draw(fixed,'#344351');draw(addedWalls,'#b24c25');
   const clashes=result.state==='overlap';
-  preview.setAttribute('aria-label',clashes?'Vista previa bloqueada. La trama señala el escaneo en conflicto y el contorno discontinuo los elementos afectados de la planta.':'Vista previa de la planta y del escaneo alineado');
+  preview.setAttribute('aria-label',clashes?tx('Vista previa bloqueada. La trama señala el escaneo en conflicto y el contorno discontinuo los elementos afectados de la planta.','Preview blocked. The hatch marks the conflicting scan and the dashed outline the affected items of the plan.'):tx('Vista previa de la planta y del escaneo alineado','Preview of the plan and the aligned scan'));
   if(clashes){
    // User-space spacing follows the drawing scale, keeping the pattern legible at each zoom.
    const spacing=Math.max(w,h)*.030,stroke=spacing/5;
@@ -128,8 +129,8 @@
   const preview=$('#roomPlanJoinPreview'),status=$('#roomPlanJoinStatus'),apply=$('#roomPlanJoinApply');
   const replace=$('#roomPlanReplace'),independent=$('#roomPlanIndependent'),tryPair=$('#roomPlanTryPair');
   const label=app().levelContext?.levelName||nm(target.name);
-  $('#roomPlanJoinFloor').textContent='Destino: '+label+'. A = plano actual. B = escaneo naranja. Medidas estimadas.';
-  const reason={wall:'Necesita un muro recto y presente en la planta.',interior:'Comunica varias estancias.',unbounded:'No limita con una estancia cerrada.'};
+  $('#roomPlanJoinFloor').textContent=tx('Destino: ','Target: ')+label+tx('. A = plano actual. B = escaneo naranja. Medidas estimadas.','. A = current plan. B = orange scan. Estimated dimensions.');
+  const reason={wall:tx('Necesita un muro recto y presente en la planta.','It needs a straight wall that is present on the plan.'),interior:tx('Comunica varias estancias.','It connects several rooms.'),unbounded:tx('No limita con una estancia cerrada.','It does not border an enclosed room.')};
   let source,review,eligible,selection,suggestion,searchState,generation=0,busy=false,problem=null;
   const pair=()=>({targetId:fixed.value,movingId:moving.value});
   const inspect=(ids,details=true)=>{
@@ -141,41 +142,41 @@
    for(const [i,choice] of choices.entries()){
     const {door,rooms,center}=choice;
     const names=rooms.map(room=>roomDisplay(room)).join(' / ');
-    const text='Puerta '+(i+1)+' · '+(names?names+' · ':'')+door.widthMm+' mm'+(center?' · ('+Math.round(center.x)+', '+Math.round(center.y)+')':'');
-    const option=new Option(text+(choice.reason?' · no elegible':''),door.id);
+    const text=tx('Puerta ','Door ')+(i+1)+' · '+(names?names+' · ':'')+door.widthMm+' mm'+(center?' · ('+Math.round(center.x)+', '+Math.round(center.y)+')':'');
+    const option=new Option(text+(choice.reason?tx(' · no elegible',' · not eligible'):''),door.id);
     option.disabled=!!choice.reason;select.append(option);
     if(choice.reason)labels.push(text+': '+reason[choice.reason]);
    }
    const first=[...select.options].find(option=>!option.disabled);
    if(first)select.value=first.value;
-   else select.prepend(new Option('Sin puertas elegibles','',true,true));
+   else select.prepend(new Option(tx('Sin puertas elegibles','No eligible doors'),'',true,true));
    select.disabled=!first||busy;
    return labels;
   }
   function showStatus(){
    const valid=selection?.state==='compatible'&&!busy&&!problem?.blocks;
    apply.disabled=!valid;apply.classList.toggle('primary',valid);
-   apply.textContent=valid?'Unir a esta planta':'Unión no disponible';
+   apply.textContent=valid?tx('Unir a esta planta','Join to this level'):tx('Unión no disponible','Join not available');
    tryPair.hidden=valid||busy||!suggestion||!!problem?.blocks;
    independent.hidden=valid||busy||!source||!!problem?.blocks;
    replace.disabled=busy;
    let tone='blocked',heading,message;
-   if(busy){tone='info';heading='Leyendo el escaneo';message='La planta actual se conserva.';}
+   if(busy){tone='info';heading=tx('Leyendo el escaneo','Reading the scan');message=tx('La planta actual se conserva.','The current plan is kept.');}
    else if(problem){tone='error';heading=problem.title;message=problem.message;}
-   else if(!selection){heading='No hay puertas elegibles';message='Revisa A y B en «Cómo elegir las puertas». Usa un escaneo con una puerta al borde de una estancia cerrada, o impórtalo por separado. La planta actual no ha cambiado.';}
+   else if(!selection){heading=tx('No hay puertas elegibles','There are no eligible doors');message=tx('Revisa A y B en «Cómo elegir las puertas». Usa un escaneo con una puerta al borde de una estancia cerrada, o impórtalo por separado. La planta actual no ha cambiado.','Check A and B in «How to choose the doors». Use a scan with a door at the edge of an enclosed room, or import it separately. The current plan has not changed.');}
    else if(selection.state==='overlap'){
-    heading='Estas puertas hacen que los planos se solapen';
-    message='Las marcas muestran los muros o estancias afectados. Elige otra pareja o importa el escaneo por separado. La planta actual no ha cambiado.';
-    if(searchState==='running')message+=' Estamos comprobando las otras parejas.';
-    if(searchState==='none'){heading='Ninguna pareja compatible';message='Las puertas disponibles producen solapamiento al intentar unir estos planos. La vista previa marca el solapamiento. Prueba otro escaneo o impórtalo por separado. La planta actual no ha cambiado.';}
-    if(searchState==='unconfirmed')message+=' Algunas parejas no se pudieron comprobar.';
+    heading=tx('Estas puertas hacen que los planos se solapen','These doors make the plans overlap');
+    message=tx('Las marcas muestran los muros o estancias afectados. Elige otra pareja o importa el escaneo por separado. La planta actual no ha cambiado.','The marks show the affected walls or rooms. Choose another pair or import the scan separately. The current plan has not changed.');
+    if(searchState==='running')message+=tx(' Estamos comprobando las otras parejas.',' Checking the other pairs.');
+    if(searchState==='none'){heading=tx('Ninguna pareja compatible','No compatible pair');message=tx('Las puertas disponibles producen solapamiento al intentar unir estos planos. La vista previa marca el solapamiento. Prueba otro escaneo o impórtalo por separado. La planta actual no ha cambiado.','The available doors cause an overlap when joining these plans. The preview marks the overlap. Try another scan or import it separately. The current plan has not changed.');}
+    if(searchState==='unconfirmed')message+=tx(' Algunas parejas no se pudieron comprobar.',' Some pairs could not be checked.');
    }else if(selection.state==='scale'){
-    heading='La escala del destino impide unir esta planta';message='Añadir medidas estimadas cambiaría el estado de la escala. Importa el escaneo por separado para conservar las medidas actuales. La planta no ha cambiado.';
+    heading=tx('La escala del destino impide unir esta planta','The target scale prevents joining this plan');message=tx('Añadir medidas estimadas cambiaría el estado de la escala. Importa el escaneo por separado para conservar las medidas actuales. La planta no ha cambiado.','Adding estimated dimensions would change the scale status. Import the scan separately to keep the current dimensions. The plan has not changed.');
    }else if(valid){
-    tone='info';heading='Pareja compatible';message='Distancia entre ejes de muro: '+selection.view.gapMm+' mm. Diferencia de ancho entre puertas: '+selection.view.widthDifferenceMm+' mm. Revisa la vista previa antes de unir.';
+    tone='info';heading=tx('Pareja compatible','Compatible pair');message=tx('Distancia entre ejes de muro: ','Distance between wall axes: ')+selection.view.gapMm+tx(' mm. Diferencia de ancho entre puertas: ',' mm. Width difference between doors: ')+selection.view.widthDifferenceMm+tx(' mm. Revisa la vista previa antes de unir.',' mm. Check the preview before joining.');
    }else{
-    heading=['none','unconfirmed'].includes(searchState)?'Ninguna pareja se pudo confirmar':'Esta pareja no se pudo comprobar';
-    message='Prueba otra pareja, elige otro escaneo o impórtalo por separado. La planta actual no ha cambiado.';
+    heading=['none','unconfirmed'].includes(searchState)?tx('Ninguna pareja se pudo confirmar','No pair could be confirmed'):tx('Esta pareja no se pudo comprobar','This pair could not be checked');
+    message=tx('Prueba otra pareja, elige otro escaneo o impórtalo por separado. La planta actual no ha cambiado.','Try another pair, choose another scan or import it separately. The current plan has not changed.');
    }
    status.dataset.tone=tone;
    $('#roomPlanJoinState').textContent=heading;$('#roomPlanJoinMessage').textContent=message;
@@ -213,10 +214,10 @@
   function showSource(next){
    source=next?.project?next:null;
    review=null;
-   problem=next?.error?{title:'No se pudo leer el escaneo',message:next.error}:null;
+   problem=next?.error?{title:tx('No se pudo leer el escaneo','The scan could not be read'),message:next.error}:null;
    if(source){
     try{review=A.review(target,source.project);}
-    catch{problem={title:'No se pudo comprobar la planta',message:'Prueba otro escaneo o impórtalo por separado. La planta actual no ha cambiado.'};}
+    catch{problem={title:tx('No se pudo comprobar la planta','The plan could not be checked'),message:tx('Prueba otro escaneo o impórtalo por separado. La planta actual no ha cambiado.','Try another scan or import it separately. The current plan has not changed.')};}
    }
    suggestion=null;searchState=null;
    const count=choices=>choices.filter(choice=>!choice.reason).map(choice=>choice.door.id);
@@ -224,8 +225,8 @@
    const rejected=[...doorOptions(fixed,review?.targetDoors||[]).map(text=>'A · '+text),...doorOptions(moving,review?.scanDoors||[]).map(text=>'B · '+text)];
    const list=$('#roomPlanRejectedDoors');
    list.replaceChildren(...rejected.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));list.hidden=!rejected.length;
-   $('#roomPlanDoorEligibility').textContent=review?'Puertas elegibles: A '+eligible.target.length+' de '+review.targetDoors.length+' · B '+eligible.scan.length+' de '+review.scanDoors.length+'.':'Selecciona un escaneo RoomPlan para comprobar sus puertas.';
-   $('#roomPlanJoinFile').textContent=source?('Escaneo: '+source.file.name+'. '+source.notes.join(' ')):('Archivo: '+(next?.file?.name||'sin seleccionar'));
+   $('#roomPlanDoorEligibility').textContent=review?tx('Puertas elegibles: A ','Eligible doors: A ')+eligible.target.length+tx(' de ',' of ')+review.targetDoors.length+' · B '+eligible.scan.length+tx(' de ',' of ')+review.scanDoors.length+'.':tx('Selecciona un escaneo RoomPlan para comprobar sus puertas.','Select a RoomPlan scan to check its doors.');
+   $('#roomPlanJoinFile').textContent=source?(tx('Escaneo: ','Scan: ')+source.file.name+'. '+source.notes.join(' ')):(tx('Archivo: ','File: ')+(next?.file?.name||tx('sin seleccionar','not selected')));
    update();
   }
   replaceJoinScan=async file=>{
@@ -237,7 +238,7 @@
    busy=false;
    if(next.error&&source){
     fixed.disabled=!eligible.target.length;moving.disabled=!eligible.scan.length;
-    problem={title:'El archivo nuevo no se pudo abrir',message:next.error+' Puedes seguir con el escaneo anterior, que sigue seleccionado.'};
+    problem={title:tx('El archivo nuevo no se pudo abrir','The new file could not be opened'),message:next.error+tx(' Puedes seguir con el escaneo anterior, que sigue seleccionado.',' You can continue with the previous scan, which is still selected.')};
     searchState=null;showStatus();search();return;
    }
    showSource(next);search();
@@ -251,7 +252,7 @@
   function finish(kind){
    if(busy||!source||problem?.blocks)return;
    if(!app().fileImportCurrent(session)){
-    problem={title:'Cambió la planta abierta',message:'Cancela y abre de nuevo la unión en la planta correcta. La unión no ha cambiado tus datos.',blocks:true};showStatus();return;
+    problem={title:tx('Cambió la planta abierta','The open level changed'),message:tx('Cancela y abre de nuevo la unión en la planta correcta. La unión no ha cambiado tus datos.','Cancel and open the join again on the right level. The join has not changed your data.'),blocks:true};showStatus();return;
    }
    try{
     if(kind==='join'&&selection?.state==='compatible'){
@@ -259,7 +260,7 @@
      if(next.canApply&&actions.join(next.project)){dialog.close('join');return;}
     }else if(kind==='independent'&&actions.independent(source)){dialog.close('independent');return;}
    }catch{ /* Keep the scan and let the user retry through the same action. */ }
-   problem={title:'No se pudo guardar',message:'Comprueba el espacio del navegador y vuelve a intentarlo, o cancela. El escaneo sigue seleccionado.'};
+   problem={title:tx('No se pudo guardar','It could not be saved'),message:tx('Comprueba el espacio del navegador y vuelve a intentarlo, o cancela. El escaneo sigue seleccionado.','Check the browser storage and try again, or cancel. The scan is still selected.')};
    showStatus();
   }
   apply.onclick=()=>finish('join');independent.onclick=()=>finish('independent');
@@ -274,7 +275,7 @@
  }
  const converters={
   async pdf(bytes,name,kind,session){
-   const lib=await pdfjs(),task=lib.getDocument({data:bytes.slice(),isEvalSupported:false});let doc;try{doc=await task.promise;}catch{await task.destroy();throw Error('No se pudo abrir el PDF. Puede estar protegido con contraseña o dañado.');}
+   const lib=await pdfjs(),task=lib.getDocument({data:bytes.slice(),isEvalSupported:false});let doc;try{doc=await task.promise;}catch{await task.destroy();throw Error(tx('No se pudo abrir el PDF. Puede estar protegido con contraseña o dañado.','The PDF could not be opened. It may be password-protected or damaged.'));}
    try{
     if(!app().fileImportCurrent(session))return null;
     const number=doc.numPages>1?await pickPdfPage(doc.numPages,name):1;if(!number)return null;
@@ -284,33 +285,33 @@
      const text=await page.getTextContent();if(!app().fileImportCurrent(session))return null;
      const labels=text.items.filter(t=>t.str&&t.str.trim()).map(t=>({text:t.str,point:{x:t.transform[4],y:t.transform[5]}})),choice=await pickPdfMode(I.pdfScaleFromText(labels.map(l=>l.text)),count);
      if(!choice)return null;
-     if(choice.mode==='vector'){try{return {...I.pdfToProject(vec,{name:stem(name),scale:choice.scale,labels}),page:number,pages:doc.numPages};}catch(e){say(`${e.message} Se importa como imagen.`,8000);}}
+     if(choice.mode==='vector'){try{return {...I.pdfToProject(vec,{name:stem(name),scale:choice.scale,labels}),page:number,pages:doc.numPages};}catch(e){say(`${e.message} ${tx('Se importa como imagen.','It is imported as an image.')}`,8000);}}
     }
     const unit=page.getViewport({scale:1}),dpi=300,fit=I.fitRaster(unit.width*dpi/72,unit.height*dpi/72),scale=dpi/72*fit.factor,viewport=page.getViewport({scale});
     const canvas=document.createElement('canvas');canvas.width=Math.floor(viewport.width);canvas.height=Math.floor(viewport.height);const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
     await page.render({canvasContext:ctx,viewport,background:'#ffffff'}).promise;
     const out=await rasterFile(canvas,canvas.width,canvas.height,name);
-    return {...out,detail:`PDF página ${number} de ${doc.numPages} a ${Math.round(dpi*fit.factor)} ppp (${canvas.width}×${canvas.height} px)`};
+    return {...out,detail:tx(`PDF página ${number} de ${doc.numPages} a ${Math.round(dpi*fit.factor)} ppp (${canvas.width}×${canvas.height} px)`,`PDF page ${number} of ${doc.numPages} at ${Math.round(dpi*fit.factor)} dpi (${canvas.width}×${canvas.height} px)`)};
    }finally{await task.destroy();}
   },
   async heic(bytes,name){
    await script('vendor/heic2any/heic2any.min.js');let out;
-   try{out=await window.heic2any({blob:new Blob([bytes],{type:'image/heic'}),toType:'image/png'});}catch{throw Error('No se pudo decodificar el HEIC/HEIF. Exporta una copia JPG desde el dispositivo.');}
-   const image=await bitmap(Array.isArray(out)?out[0]:out);try{const r=await rasterFile(image,image.width,image.height,name);return {...r,detail:`HEIC convertido (${r.fit.width}×${r.fit.height} px)`};}finally{image.close();}
+   try{out=await window.heic2any({blob:new Blob([bytes],{type:'image/heic'}),toType:'image/png'});}catch{throw Error(tx('No se pudo decodificar el HEIC/HEIF. Exporta una copia JPG desde el dispositivo.','The HEIC/HEIF could not be decoded. Export a JPG copy from the device.'));}
+   const image=await bitmap(Array.isArray(out)?out[0]:out);try{const r=await rasterFile(image,image.width,image.height,name);return {...r,detail:`${tx('HEIC convertido','HEIC converted')} (${r.fit.width}×${r.fit.height} px)`};}finally{image.close();}
   },
   async tiff(bytes,name){
    await script('vendor/pako/pako.min.js');await script('vendor/utif/UTIF.js');
-   const U=window.UTIF,buffer=bytes.slice().buffer,ifds=U.decode(buffer).filter(f=>f.t256&&f.t257);if(!ifds.length)throw Error('TIFF sin imagen legible.');
-   const ifd=ifds[0];if(ifd.t256[0]*ifd.t257[0]>150e6)throw Error('TIFF demasiado grande para convertirlo en el navegador (más de 150 megapíxeles).');
+   const U=window.UTIF,buffer=bytes.slice().buffer,ifds=U.decode(buffer).filter(f=>f.t256&&f.t257);if(!ifds.length)throw Error(tx('TIFF sin imagen legible.','TIFF without a readable image.'));
+   const ifd=ifds[0];if(ifd.t256[0]*ifd.t257[0]>150e6)throw Error(tx('TIFF demasiado grande para convertirlo en el navegador (más de 150 megapíxeles).','TIFF too large to convert in the browser (over 150 megapixels).'));
    U.decodeImage(buffer,ifd);const rgba=U.toRGBA8(ifd),w=ifd.width,h=ifd.height,full=document.createElement('canvas');full.width=w;full.height=h;full.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer,rgba.byteOffset,w*h*4),w,h),0,0);
-   const r=await rasterFile(full,w,h,name);return {...r,detail:`TIFF convertido (${w}×${h} → ${r.fit.width}×${r.fit.height} px)`};
+   const r=await rasterFile(full,w,h,name);return {...r,detail:`${tx('TIFF convertido','TIFF converted')} (${w}×${h} → ${r.fit.width}×${r.fit.height} px)`};
   },
   async svg(bytes,name){
    const url=URL.createObjectURL(new Blob([bytes],{type:'image/svg+xml'}));
    try{
-    const img=new Image();img.decoding='async';img.src=url;try{await img.decode();}catch{throw Error('SVG no válido o con referencias externas no admitidas.');}
+    const img=new Image();img.decoding='async';img.src=url;try{await img.decode();}catch{throw Error(tx('SVG no válido o con referencias externas no admitidas.','Invalid SVG or with external references that are not supported.'));}
     const w=img.naturalWidth||2000,h=img.naturalHeight||Math.round(2000*.75),k=4000/Math.max(w,h),r=await rasterFile(img,Math.round(w*k),Math.round(h*k),name);
-    return {...r,detail:`SVG rasterizado (${r.fit.width}×${r.fit.height} px)`};
+    return {...r,detail:`${tx('SVG rasterizado','SVG rasterised')} (${r.fit.width}×${r.fit.height} px)`};
    }finally{URL.revokeObjectURL(url);}
   },
   // Native PNG/JPEG/WebP keep their original bytes when the existing validation accepts them as they are.
@@ -321,21 +322,25 @@
     catch(e){if(!/8000 px|15 MiB|EXIF|Orientación/.test(e.message))throw e;}
    }
    const image=await bitmap(new Blob([bytes],{type:mediaType}));
-   try{const r=await rasterFile(image,image.width,image.height,name),reduced=r.fit.factor<1;return {...r,detail:reduced?`${I.LABELS[kind]} reducido de ${image.width}×${image.height} a ${r.fit.width}×${r.fit.height} px`:`${I.LABELS[kind]} normalizado a ${r.file.type==='image/png'?'PNG':'JPG'} (orientación aplicada)`};}finally{image.close();}
+   try{const r=await rasterFile(image,image.width,image.height,name),reduced=r.fit.factor<1;return {...r,detail:reduced?`${I.LABELS[kind]} ${tx('reducido de','reduced from')} ${image.width}×${image.height} ${tx('a','to')} ${r.fit.width}×${r.fit.height} px`:`${I.LABELS[kind]} ${tx('normalizado a','normalised to')} ${r.file.type==='image/png'?'PNG':'JPG'} (${tx('orientación aplicada','orientation applied')})`};}finally{image.close();}
   }
  };
 
+ // «29 muros, 1 puerta, 2 ventanas y 8 estancias», en el idioma visible.
+ const plural=(n,es,en)=>`${n} ${tx(es[n===1?0:1],en[n===1?0:1])}`;
+ const counts=(o,walls,rooms,note='')=>`${plural(walls,['muro','muros'],['wall','walls'])}${note}, ${plural(o.door,['puerta','puertas'],['door','doors'])}, ${plural(o.window,['ventana','ventanas'],['window','windows'])}${o.opening?`, ${plural(o.opening,['hueco','huecos'],['opening','openings'])}`:''} ${tx('y','and')} ${plural(rooms,['estancia','estancias'],['room','rooms'])}`;
+ const review=()=>tx(' Revisa el resultado.',' Review the result.');
  let active=null;
  const cancelButton=$('#uploadCancel');
  function setBusy(value){document.body.classList.toggle('uploading',value);cancelButton.hidden=!value;}
  // H-17 · lo exterior que cuenta como superficie útil y lo exterior que el archivo rotula pero no cierra con muros.
- const exteriorNote=x=>{if(!x)return '';const q=l=>l.map(n=>`«${n}»`).join(', ');return (x.counted.length?` ${q(x.counted)} ${x.counted.length===1?'cuenta':'cuentan'} como superficie útil: si no debe, desmárcalo en su panel.`:'')+(x.missing.length?` Sin crear, porque los muros no lo cierran: ${q(x.missing)}.`:'');};
+ const exteriorNote=x=>{if(!x)return '';const q=l=>l.map(n=>`«${n}»`).join(', ');return (x.counted.length?tx(` ${q(x.counted)} ${x.counted.length===1?'cuenta':'cuentan'} como superficie útil: si no debe, desmárcalo en su panel.`,` ${q(x.counted)} ${x.counted.length===1?'counts':'count'} as usable area: if it should not, untick it in its panel.`):'')+(x.missing.length?tx(` Sin crear, porque los muros no lo cierran: ${q(x.missing)}.`,` Not created, because no walls enclose it: ${q(x.missing)}.`):'');};
  function cancelDialogs(){active=null;setBusy(false);for(const id of ['uploadPdfPage','uploadPdfMode','roomPlanJoinDialog']){const dialog=$('#'+id);if(dialog.open){dialog.returnValue='cancel';dialog.close();}}}
- function cancel(){app().cancelFileImport();say('Importación cancelada. El proyecto actual se conserva.');}
+ function cancel(){app().cancelFileImport();say(tx('Importación cancelada. El proyecto actual se conserva.','Import cancelled. The current project is kept.'));}
  async function upload(file,{join=false}={}){
-  if(active&&app().fileImportCurrent(active)){say('Ya se está procesando un plano. Puedes cancelar la importación.');return;}
+  if(active&&app().fileImportCurrent(active)){say(tx('Ya se está procesando un plano. Puedes cancelar la importación.','A plan is already being processed. You can cancel the import.'));return;}
   if(!file)return;
-  if(!join&&file.size>Math.max(I.LIMITS.uploadBytes,T.LIMITS.packageBytes)){say('El archivo supera el límite de importación. Exporta una versión más ligera.');return;}
+  if(!join&&file.size>Math.max(I.LIMITS.uploadBytes,T.LIMITS.packageBytes)){say(tx('El archivo supera el límite de importación. Exporta una versión más ligera.','The file is over the import limit. Export a lighter version.'));return;}
   const session=app().beginFileImport(),current=()=>app().fileImportCurrent(session);active=session;setBusy(true);
   const adopt=(project,name)=>traceUI().adoptProject(project,name,{transaction:session,origin:'import'});
   try{
@@ -349,9 +354,9 @@
     if(result==='join'){
      const previous=$('#toast');previous.classList.remove('show');previous.textContent='';
      $('#roomPlanUndoJoin').focus({preventScroll:true});
-    }else if(result==='independent')say('Escaneo importado como proyecto independiente. La planta original se conserva.',9000);
+    }else if(result==='independent')say(tx('Escaneo importado como proyecto independiente. La planta original se conserva.','Scan imported as a separate project. The original plan is kept.'),9000);
     else if(current()){
-     say('Unión cancelada. El proyecto no ha cambiado.');
+     say(tx('Unión cancelada. El proyecto no ha cambiado.','Join cancelled. The project has not changed.'));
      const join = $('#roomPlanJoinQuick');
      (join.closest('details:not([open])')?.querySelector(':scope > summary') || join).focus();
     }
@@ -359,12 +364,12 @@
    }
    const bytes=new Uint8Array(await file.arrayBuffer()),kind=I.sniff(bytes,file.name);
    if(!current())return;
-   if(kind==='zip'){if(await traceUI().importZip(file,{transaction:session}))say('Proyecto ZIP importado.');return;}
-   if(file.size>I.LIMITS.uploadBytes)throw Error('El archivo supera 200 MB. Exporta una versión más ligera del plano.');
+   if(kind==='zip'){if(await traceUI().importZip(file,{transaction:session}))say(tx('Proyecto ZIP importado.','ZIP project imported.'));return;}
+   if(file.size>I.LIMITS.uploadBytes)throw Error(tx('El archivo supera 200 MB. Exporta una versión más ligera del plano.','The file is over 200 MB. Export a lighter version of the plan.'));
    if(kind==='json'){
-    let value;try{value=JSON.parse(decodeText(bytes));}catch{throw Error('El archivo JSON no es válido o está incompleto.');}
+    let value;try{value=JSON.parse(decodeText(bytes));}catch{throw Error(tx('El archivo JSON no es válido o está incompleto.','The JSON file is not valid or is incomplete.'));}
     const type=I.classifyJson(value);
-    if(type==='roomplan'){const {project,report}=I.roomPlanToProject(value,{name:stem(file.name)});if(adopt(project,stem(file.name)))say(`Escaneo RoomPlan importado: ${report.walls} muros, ${report.openings} puertas, ventanas o huecos y ${report.rooms} ${report.rooms===1?'estancia':'estancias'}${report.skippedOpenings?`; ${report.skippedOpenings} huecos sin muro cercano`:''}. Revisa las medidas.`,9000);return;}
+    if(type==='roomplan'){const {project,report}=I.roomPlanToProject(value,{name:stem(file.name)});if(adopt(project,stem(file.name)))say(tx(`Escaneo RoomPlan importado: ${report.walls} muros, ${report.openings} puertas, ventanas o huecos y ${report.rooms} ${report.rooms===1?'estancia':'estancias'}${report.skippedOpenings?`; ${report.skippedOpenings} huecos sin muro cercano`:''}. Revisa las medidas.`,`RoomPlan scan imported: ${report.walls} walls, ${report.openings} doors, windows or openings and ${report.rooms} ${report.rooms===1?'room':'rooms'}${report.skippedOpenings?`; ${report.skippedOpenings} openings with no wall nearby`:''}. Review the dimensions.`),9000);return;}
     if(type==='geojson')throw Error(I.GUIDANCE.geojson);
     await app().importProjectFile(file,{fromUpload:true,transaction:session});return;
    }
@@ -373,21 +378,21 @@
     const {project,report}=await I.dxfFromText(decodeText(bytes),{name:stem(file.name),parse:text=>new window.DxfParser().parseSync(text)});
     if(!current()||!adopt(project,stem(file.name)))return;
     window.RubikModInspector?.record('DXF',report);
-    const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
-    const notice=report.editedRubik?'DXF de RUBIK modificado o sin verificación. Se reconstruyó desde las capas de muros, sin usar la capa auxiliar. ':'';
-    say(notice+`DXF importado en ${report.units}${report.assumedUnits?' (el archivo no declara unidades)':''}: ${plural(report.walls,'muro','muros')} (${report.paired} con grosor medido), ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')}${report.layerFilter?'':'; no hay capa de muros, se usaron todas las líneas'}${report.unplaced?`; ${report.unplaced} elementos sin muro cercano`:''}${report.omittedRooms?`; ${report.omittedRooms} estancias omitidas por su contorno`:''}.${exteriorNote(report.exteriors)} Revisa el resultado.`,12000);return;
+    const o=report.openings;
+    const notice=report.editedRubik?tx('DXF de RUBIK modificado o sin verificación. Se reconstruyó desde las capas de muros, sin usar la capa auxiliar. ','RUBIK DXF modified or not verified. It was rebuilt from the wall layers, without using the auxiliary layer. '):'';
+    say(notice+`${tx('DXF importado en','DXF imported in')} ${report.units}${report.assumedUnits?tx(' (el archivo no declara unidades)',' (the file does not state its units)'):''}: ${counts(o,report.walls,report.rooms,tx(` (${report.paired} con grosor medido)`,` (${report.paired} with measured thickness)`))}${report.layerFilter?'':tx('; no hay capa de muros, se usaron todas las líneas','; there is no wall layer, all lines were used')}${report.unplaced?tx(`; ${report.unplaced} elementos sin muro cercano`,`; ${report.unplaced} items with no wall nearby`):''}${report.omittedRooms?tx(`; ${report.omittedRooms} estancias omitidas por su contorno`,`; ${report.omittedRooms} rooms left out because of their outline`):''}.${exteriorNote(report.exteriors)}${review()}`,12000);return;
    }
    if(kind==='ifc'){
-    say('Procesando IFC (BIM)…',60000);const {W,api}=await webIfc();let model;
-    try{if(!current())return;model=I.ifcExtract(api,W,bytes);}catch(e){throw Error('No se pudo leer el IFC'+(e?.message?`: ${e.message}`:'')+'. Exporta IFC2x3 o IFC4 desde tu programa BIM.');}finally{api.Dispose?.();}
+    say(tx('Procesando IFC (BIM)…','Processing IFC (BIM)…'),60000);const {W,api}=await webIfc();let model;
+    try{if(!current())return;model=I.ifcExtract(api,W,bytes);}catch(e){throw Error(tx('No se pudo leer el IFC','The IFC could not be read')+(e?.message?`: ${e.message}`:'')+tx('. Exporta IFC2x3 o IFC4 desde tu programa BIM.','. Export IFC2x3 or IFC4 from your BIM program.'));}finally{api.Dispose?.();}
     const levels=I.ifcLevels(model);
     const levelKey=levels.length>1?await pickIfcLevel(levels):undefined;
-    if(levelKey===null||!current()){if(current())say('Importación cancelada.');return;}
+    if(levelKey===null||!current()){if(current())say(tx('Importación cancelada.','Import cancelled.'));return;}
     if(levelKey==='all'){
      const B=window.FloorPlanBuilding,name=stem(file.name);
      const floors=levels.map(l=>I.ifcToProject(model,{name,levelKey:l.key}));
      const total=I.ifcSummary(floors.map(f=>f.report)),losses=I.ifcLosses(total);
-     if((total.approximateShapes||total.tallWalls||total.omittedWalls||total.unplaced||total.omittedRooms)&&!window.confirm(losses+' ¿Continuar?'))return;
+     if((total.approximateShapes||total.tallWalls||total.omittedWalls||total.unplaced||total.omittedRooms)&&!window.confirm(losses+tx(' ¿Continuar?',' Continue?')))return;
      // H-10: el IFC de RUBIK conserva el nombre de cada planta. Un nombre en chino no se enseña en español ni en inglés: queda la cota.
      const first=floors[0],label=f=>{const own=levels[floors.indexOf(f)]?.name;return own&&own.length<=120&&!/[\u3400-\u9fff\uf900-\ufaff]/.test(own)?own:'Cota '+(f.report.baseMm/1000).toLocaleString('es')+' m';};
      let building=B.create(first.project,{name,levelName:label(first)});
@@ -395,22 +400,22 @@
       name:label(f),elevationMm:Math.round(f.report.baseMm-first.report.baseMm),
       offsetMm:{x:f.origin.x-first.origin.x,y:f.origin.y-first.origin.y}
      });
-     if(current()&&window.FloorPlanBuildingUI.importBuilding(building,name,session)){window.RubikModInspector?.record('IFC',total);if(losses)say(`IFC importado: ${floors.length} plantas. ${losses} Revisa el resultado.`,10000);}
+     if(current()&&window.FloorPlanBuildingUI.importBuilding(building,name,session)){window.RubikModInspector?.record('IFC',total);if(losses)say(`${tx('IFC importado','IFC imported')}: ${floors.length} ${tx('plantas','levels')}. ${losses}${review()}`,10000);}
      return;
     }
     const {project,report}=I.ifcToProject(model,{name:stem(file.name),levelKey});if(!adopt(project,stem(file.name)))return;
     window.RubikModInspector?.record('IFC',I.ifcSummary([report]));
-    const o=report.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;
-    const losses=I.ifcLosses(report);say(`IFC importado: ${plural(report.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(report.rooms,'estancia','estancias')} (${report.roomsFrom==='IfcSpace'?'de los espacios IfcSpace':'deducidas de los muros'})${report.storeys>1?`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`:''}. ${losses?losses+' ':''}Revisa el resultado.`,10000);return;
+    const o=report.openings;
+    const losses=I.ifcLosses(report);say(`${tx('IFC importado','IFC imported')}: ${counts(o,report.walls,report.rooms)} (${report.roomsFrom==='IfcSpace'?tx('de los espacios IfcSpace','from the IfcSpace spaces'):tx('deducidas de los muros','worked out from the walls')})${report.storeys>1?tx(`. Cota importada ${report.baseMm/1000} m de ${report.storeys} cotas estimadas`,`. Elevation imported: ${report.baseMm/1000} m, one of ${report.storeys} estimated elevations`):''}.${losses?' '+losses:''}${review()}`,10000);return;
    }
    const convert=kind==='pdf'?converters.pdf:kind==='heic'?converters.heic:kind==='tiff'?converters.tiff:kind==='svg'?converters.svg:['png','jpeg','webp','gif','bmp','avif'].includes(kind)?converters.raster:null;
-   if(kind==='dwg'){const v=I.dwgVersion(bytes);throw Error(`DWG${v?` (AutoCAD ${v})`:''}: este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF: se importarán muros, puertas, ventanas y estancias con sus medidas.`);}
+   if(kind==='dwg'){const v=I.dwgVersion(bytes);throw Error(`DWG${v?` (AutoCAD ${v})`:''}: ${tx('este formato cerrado no se puede abrir en el navegador. En AutoCAD usa «Guardar como › DXF» (o el conversor gratuito ODA File Converter) y sube el DXF: se importarán muros, puertas, ventanas y estancias con sus medidas.','this closed format cannot be opened in the browser. In AutoCAD use «Save as › DXF» (or the free ODA File Converter) and upload the DXF: walls, doors, windows and rooms will be imported with their dimensions.')}`);}
    if(!convert)throw Error(I.GUIDANCE[kind]||I.GUIDANCE.unknown);
-   say(`Procesando ${I.LABELS[kind]}…`,60000);
-   const out=await convert(bytes,file.name,kind,session);if(!current())return;if(!out){say('Subida cancelada.');return;}
-   if(out.project){if(!adopt(out.project,stem(file.name)))return;const r=out.report,o=r.openings,plural=(n,one,many)=>`${n} ${n===1?one:many}`;say(`PDF vectorial (página ${out.page} de ${out.pages}, escala 1:${r.scale}): ${plural(r.walls,'muro','muros')}, ${plural(o.door,'puerta','puertas')}, ${plural(o.window,'ventana','ventanas')}${o.opening?`, ${plural(o.opening,'hueco','huecos')}`:''} y ${plural(r.rooms,'estancia','estancias')}${r.omittedRooms?`; ${plural(r.omittedRooms,'estancia omitida','estancias omitidas')} por su contorno`:''}.${exteriorNote(r.exteriors)} Revisa el resultado.`,12000);return;}
+   say(`${tx('Procesando','Processing')} ${I.LABELS[kind]}…`,60000);
+   const out=await convert(bytes,file.name,kind,session);if(!current())return;if(!out){say(tx('Subida cancelada.','Upload cancelled.'));return;}
+   if(out.project){if(!adopt(out.project,stem(file.name)))return;const r=out.report,o=r.openings;say(`${tx(`PDF vectorial (página ${out.page} de ${out.pages}, escala 1:${r.scale})`,`Vector PDF (page ${out.page} of ${out.pages}, scale 1:${r.scale})`)}: ${counts(o,r.walls,r.rooms)}${r.omittedRooms?`; ${plural(r.omittedRooms,['estancia omitida','estancias omitidas'],['room','rooms'])} ${tx('por su contorno','left out because of the outline')}`:''}.${exteriorNote(r.exteriors)}${review()}`,12000);return;}
    const image=await traceUI().addImage(out.file,true,stem(file.name),{transaction:session});
-   if(image)say(`${out.detail?out.detail+'. ':''}${window.FloorPlanBuildingUI?.takeAdoptedLevel()?'Plano cargado como nueva planta del edificio':'Plano cargado como nuevo proyecto'}. Calibra con una cota conocida antes de trazar.`,9000);
+   if(image)say(`${out.detail?out.detail+'. ':''}${window.FloorPlanBuildingUI?.takeAdoptedLevel()?tx('Plano cargado como nueva planta del edificio','Plan loaded as a new building level'):tx('Plano cargado como nuevo proyecto','Plan loaded as a new project')}. ${tx('Calibra con una cota conocida antes de trazar.','Calibrate with a known dimension before tracing.')}`,9000);
   }catch(err){if(current())say(window.FloorPlanImportRefusal?.(err)||err.message||String(err),9000);}   // H-14: ZIP con muros curvos sin activar
   finally{if(active===session){active=null;setBusy(false);}}
  }
@@ -433,7 +438,7 @@
  addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();depth++;overlay.classList.add('show');});
  addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';});
  addEventListener('dragleave',e=>{if(!hasFiles(e))return;depth=Math.max(0,depth-1);if(!depth)overlay.classList.remove('show');});
- addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();depth=0;overlay.classList.remove('show');const files=[...e.dataTransfer.files];if(files.length>1)say('Se sube un plano cada vez: se usará el primer archivo.');upload(files[0]);});
+ addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();depth=0;overlay.classList.remove('show');const files=[...e.dataTransfer.files];if(files.length>1)say(tx('Se sube un plano cada vez: se usará el primer archivo.','One plan is uploaded at a time: the first file will be used.'));upload(files[0]);});
 
  addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&!$('#uploadPdfMode').open&&!$('#uploadPdfPage').open&&!$('#roomPlanJoinDialog').open)cancel();});
  window.FloorPlanUpload={upload,pick,pickJoin,cancel,cancelDialogs};

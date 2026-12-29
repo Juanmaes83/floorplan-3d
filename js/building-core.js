@@ -17,6 +17,7 @@
  // Names inside the messages of this module follow the visible language; the building document keeps the stored ones.
  const shown=(name,type,order)=>root.FloorPlanDisplayName?root.FloorPlanDisplayName(name,type,order):name;
  const levelLabel=l=>shown(l.name,'level',l.order);
+ const tx=(es,en)=>{const f=root.FloorPlanText;return f?f(es,en):es;};
  const fail=(path,message)=>{throw new Error(`${path}: ${message}`);};
  const isInt=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
  function dateValid(v){return typeof v==='string'&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(v)&&Number.isFinite(Date.parse(v));}
@@ -73,20 +74,21 @@
     for(const z of zones){const c=zoneConflict(footprint,z.polygon);if(c){const x={levelId:l.id,levelName:levelLabel(l),objectId:o.id,objectName:shown(o.name||o.type,o.type),stairId:z.stairId,stairIndex:z.index,zone:z.kind,scaleConfidence:l.project.scale?.confidence||'pending',...c,footprint,stairPolygon:z.polygon};x.message=conflictMessage(x);x.summary=conflictSummary(x);out.push(x);}}}}
   return out;
  }
- const m2=mm2=>(Math.round(mm2/1e4)/100).toFixed(2).replace('.',',');
- function conflictMessage(c){return `«${c.objectName}» de «${c.levelName}» pisa ${c.zone==='hueco'?'el hueco':'la huella'} de la escalera ${c.stairIndex}: ${String(c.penetrationMm).replace('.',',')} mm de penetración y ${m2(c.overlapAreaMm2)} m² compartidos en planta. Aviso de coherencia del dibujo; no es una comprobación normativa ni bloquea nada.`;}
- const SCALE_LABEL={real:'escala confirmada',estimated:'escala estimada: medida nominal',pending:'escala pendiente: medida nominal'};
+ const dec=v=>tx(String(v).replace('.',','),String(v)),m2=mm2=>dec((Math.round(mm2/1e4)/100).toFixed(2));
+ function conflictMessage(c){return tx(`«${c.objectName}» de «${c.levelName}» pisa ${c.zone==='hueco'?'el hueco':'la huella'} de la escalera ${c.stairIndex}: ${String(c.penetrationMm).replace('.',',')} mm de penetración y ${m2(c.overlapAreaMm2)} m² compartidos en planta. Aviso de coherencia del dibujo; no es una comprobación normativa ni bloquea nada.`,
+  `«${c.objectName}» in «${c.levelName}» is over the ${c.zone==='hueco'?'opening':'footprint'} of stair ${c.stairIndex}: ${c.penetrationMm} mm of overlap depth and ${m2(c.overlapAreaMm2)} m² shared in plan. Drawing consistency notice; it is not a regulatory check and blocks nothing.`);}
+ const SCALE_LABEL={real:['escala confirmada','confirmed scale'],estimated:['escala estimada: medida nominal','estimated scale: nominal dimension'],pending:['escala pendiente: medida nominal','pending scale: nominal dimension']};
  // Short, plain wording for lists: «Planta baja: «Sofá» sobre los peldaños».
- function conflictSummary(c){return `${c.levelName}: «${c.objectName}» sobre ${c.zone==='hueco'?'el hueco de la escalera':'los peldaños'} ${c.stairIndex} · ${String(c.penetrationMm).replace('.',',')} mm (${SCALE_LABEL[c.scaleConfidence]||SCALE_LABEL.pending})`;}
+ function conflictSummary(c){const scale=tx(...(SCALE_LABEL[c.scaleConfidence]||SCALE_LABEL.pending));return `${c.levelName}: «${c.objectName}» ${c.zone==='hueco'?tx('sobre el hueco de la escalera','over the opening of stair'):tx('sobre los peldaños','over the steps of stair')} ${c.stairIndex} · ${dec(c.penetrationMm)} mm (${scale})`;}
  /* Derived distribution state of the whole building (every level), never stored: 'clear' when every object of every
     level with stairs could be evaluated and none conflicts; 'pending' when at least one BW5 conflict exists;
     'insufficient' when there is no conflict but some object could not be evaluated, so «clear» cannot be claimed. */
  function buildingStatus(building){
   const conflicts=stairConflicts(building),unevaluated=[];
-  for(const l of building.levels)if(stairZonesOf(building,l).length)for(const o of l.project.objects||[])if(!finiteObject(o))unevaluated.push({levelId:l.id,levelName:levelLabel(l),objectId:o?.id,objectName:shown(o?.name||o?.type||'objeto',o?.type),reason:'Posición, tamaño o giro no válidos: no se puede evaluar.'});
+  for(const l of building.levels)if(stairZonesOf(building,l).length)for(const o of l.project.objects||[])if(!finiteObject(o))unevaluated.push({levelId:l.id,levelName:levelLabel(l),objectId:o?.id,objectName:shown(o?.name||o?.type||'objeto',o?.type),reason:tx('Posición, tamaño o giro no válidos: no se puede evaluar.','Invalid position, size or rotation: it cannot be evaluated.')});
   const levels=new Set(conflicts.map(c=>c.levelId));
   return {state:conflicts.length?'pending':unevaluated.length?'insufficient':'clear',conflicts,unevaluated,conflictLevels:levels.size,
-   headline:conflicts.length?`${conflicts.length} ${conflicts.length===1?'conflicto':'conflictos'} en ${levels.size} ${levels.size===1?'planta':'plantas'}: distribución pendiente`:unevaluated.length?`Evidencia insuficiente: ${unevaluated.length} mueble(s) sin evaluar`:'Sin muebles sobre escaleras'};
+   headline:conflicts.length?tx(`${conflicts.length} ${conflicts.length===1?'conflicto':'conflictos'} en ${levels.size} ${levels.size===1?'planta':'plantas'}: distribución pendiente`,`${conflicts.length} ${conflicts.length===1?'conflict':'conflicts'} on ${levels.size} ${levels.size===1?'level':'levels'}: layout pending`):unevaluated.length?tx(`Evidencia insuficiente: ${unevaluated.length} mueble(s) sin evaluar`,`Not enough evidence: ${unevaluated.length} item(s) not evaluated`):tx('Sin muebles sobre escaleras','No furniture over the stairs')};
  }
  // 2D labels. Display only: neither function changes the document, and room.labelAt keeps its stored value.
  // Convex polygons overlap unless an edge normal of one of them separates both (touching does not count).
@@ -181,19 +183,19 @@
   for(const s of building.stairs){
    for(const [key,l] of [['from',level(s.fromLevelId)],['to',level(s.toLevelId)]]){
     const rooms=(l.project.rooms||[]).map(r=>r.polygon),corners=toLocal(stairFootprint(s),l);
-    if(!corners.every(c=>rooms.some(poly=>inPoly(c,poly))))out.push({code:'BW1',path:`/stairs/${s.id}`,level:l.id,message:`La huella de la escalera no queda dentro de las estancias de «${levelLabel(l)}» (${key==='from'?'salida':'llegada'}).`});
+    if(!corners.every(c=>rooms.some(poly=>inPoly(c,poly))))out.push({code:'BW1',path:`/stairs/${s.id}`,level:l.id,message:tx(`La huella de la escalera no queda dentro de las estancias de «${levelLabel(l)}» (${key==='from'?'salida':'llegada'}).`,`The stair footprint is not inside the rooms of «${levelLabel(l)}» (${key==='from'?'departure':'arrival'}).`)});
    }
   }
   building.levels.forEach((l,i)=>{
    const above=building.levels[i+1];
    if(above){const clear=above.elevationMm-above.slabThicknessMm-l.elevationMm,tall=(l.project.walls||[]).filter(w=>w.status!=='demolished'&&w.heightMm>clear);
-    if(tall.length)out.push({code:'BW2',path:`/levels/${l.id}`,level:l.id,message:`${tall.length} muro(s) de «${levelLabel(l)}» superan la altura libre bajo el forjado de «${levelLabel(above)}» (${clear} mm).`});}
+    if(tall.length)out.push({code:'BW2',path:`/levels/${l.id}`,level:l.id,message:tx(`${tall.length} muro(s) de «${levelLabel(l)}» superan la altura libre bajo el forjado de «${levelLabel(above)}» (${clear} mm).`,`${tall.length} wall(s) of «${levelLabel(l)}» exceed the clear height under the slab of «${levelLabel(above)}» (${clear} mm).`)});}
   });
-  const conf=building.levels.map(l=>l.project.scale.confidence),label=c=>c==='real'?'confirmada':c==='estimated'?'estimada':'pendiente';
-  if(new Set(conf).size>1||conf.some(c=>c!=='real'))out.push({code:'BW3',path:'/levels',message:`Escala por planta: ${building.levels.map(l=>`«${levelLabel(l)}» ${label(l.project.scale.confidence)}`).join(', ')}. ${new Set(conf).size>1?'Las distancias en mm son nominales y su confianza física difiere entre plantas.':'Ninguna escala está confirmada: las medidas de todas las plantas son orientativas.'}`});
+  const conf=building.levels.map(l=>l.project.scale.confidence),label=c=>c==='real'?tx('confirmada','confirmed'):c==='estimated'?tx('estimada','estimated'):tx('pendiente','pending');
+  if(new Set(conf).size>1||conf.some(c=>c!=='real'))out.push({code:'BW3',path:'/levels',message:`${tx('Escala por planta','Scale by level')}: ${building.levels.map(l=>`«${levelLabel(l)}» ${label(l.project.scale.confidence)}`).join(', ')}. ${new Set(conf).size>1?tx('Las distancias en mm son nominales y su confianza física difiere entre plantas.','Distances in mm are nominal and their physical confidence differs between levels.'):tx('Ninguna escala está confirmada: las medidas de todas las plantas son orientativas.','No scale is confirmed: the dimensions of every level are indicative.')}`});
   for(const c of stairConflicts(building))out.push({code:'BW5',path:`/levels/${c.levelId}/objects/${c.objectId}`,level:c.levelId,objectId:c.objectId,stairId:c.stairId,message:c.message,
    evidence:{rule:`penetración > ${CONTACT_TOLERANCE_MM} mm entre la huella girada del mueble y la ${c.zone==='hueco'?'del hueco':'de la escalera'} (ejes separadores, marco de la planta)`,zone:c.zone,penetrationMm:c.penetrationMm,overlapAreaMm2:c.overlapAreaMm2,overlap:c.overlap,footprint:c.footprint,stairPolygon:c.stairPolygon}});
-  for(let i=1;i<building.levels.length;i++){const a=alignment(building,building.levels[i].id);if(a.unsupported.length)out.push({code:'BW4',path:`/levels/${building.levels[i].id}`,level:building.levels[i].id,message:`${a.unsupported.length} de ${a.checked} muro(s) de «${levelLabel(building.levels[i])}» no tienen un muro de la planta inferior debajo. Aviso de coherencia visual, no un dictamen estructural.`});}
+  for(let i=1;i<building.levels.length;i++){const a=alignment(building,building.levels[i].id);if(a.unsupported.length)out.push({code:'BW4',path:`/levels/${building.levels[i].id}`,level:building.levels[i].id,message:tx(`${a.unsupported.length} de ${a.checked} muro(s) de «${levelLabel(building.levels[i])}» no tienen un muro de la planta inferior debajo. Aviso de coherencia visual, no un dictamen estructural.`,`${a.unsupported.length} of ${a.checked} wall(s) of «${levelLabel(building.levels[i])}» have no wall of the level below under them. Visual consistency notice, not a structural assessment.`)});}
   return out;
  }
  // Point-to-segment distance in mm.
@@ -230,7 +232,7 @@
  const DEFAULT_SLAB_MM=300;
  function nextElevation(building){const top=building.levels.at(-1),walls=(top.project.walls||[]).filter(w=>w.status!=='demolished');return top.elevationMm+Math.max(top.project.defaults.wallHeightMm,...walls.map(w=>w.heightMm))+DEFAULT_SLAB_MM;}
  function addLevel(building,project,{name,elevationMm,slabThicknessMm=DEFAULT_SLAB_MM,offsetMm={x:0,y:0}}={}){
-  if(building.levels.length>=LIMITS.levels)throw Error(`Este corte admite ${LIMITS.levels} plantas como máximo.`);
+  if(building.levels.length>=LIMITS.levels)throw Error(tx(`Este corte admite ${LIMITS.levels} plantas como máximo.`,`This version supports up to ${LIMITS.levels} levels.`));
   const b=clone(building),order=b.levels.length;
   const p=clone(project);if(b.levels.some(l=>l.project.id===p.id))p.id=Core.id('prj');
   if(p.site){delete p.site.parcel;delete p.site.orthophoto;delete p.site.terrain;delete p.site.buildingPlacement;}
@@ -239,16 +241,16 @@
  }
  // Removing a level also removes the stairs that reference it.
  function removeLevel(building,levelId){
-  const b=clone(building),i=b.levels.findIndex(l=>l.id===levelId);if(i<0)throw Error('Planta no encontrada.');if(i===0)throw Error('La planta baja define el marco del edificio y no se puede eliminar.');
+  const b=clone(building),i=b.levels.findIndex(l=>l.id===levelId);if(i<0)throw Error(tx('Planta no encontrada.','Level not found.'));if(i===0)throw Error(tx('La planta baja define el marco del edificio y no se puede eliminar.','The ground floor defines the building frame and cannot be removed.'));
   b.levels.splice(i,1);b.levels.forEach((l,k)=>l.order=k);b.stairs=b.stairs.filter(s=>s.fromLevelId!==levelId&&s.toLevelId!==levelId);b.updatedAt=now(b);validate(b);return b;
  }
  function updateLevel(building,levelId,patch){
-  const b=clone(building),l=b.levels.find(x=>x.id===levelId);if(!l)throw Error('Planta no encontrada.');
+  const b=clone(building),l=b.levels.find(x=>x.id===levelId);if(!l)throw Error(tx('Planta no encontrada.','Level not found.'));
   for(const k of ['name','elevationMm','slabThicknessMm','offsetMm'])if(patch[k]!==undefined)l[k]=clone(patch[k]);
   b.updatedAt=now(b);validate(b);return b;
  }
  // Storing an unchanged level is a no-op (no updatedAt bump), so saving on load or on a level switch writes nothing new.
- function setProject(building,levelId,project){const b=clone(building),l=b.levels.find(x=>x.id===levelId);if(!l)throw Error('Planta no encontrada.');if(canonical(l.project)===canonical(project))return b;l.project=clone(project);b.updatedAt=now(b);validate(b);return b;}
+ function setProject(building,levelId,project){const b=clone(building),l=b.levels.find(x=>x.id===levelId);if(!l)throw Error(tx('Planta no encontrada.','Level not found.'));if(canonical(l.project)===canonical(project))return b;l.project=clone(project);b.updatedAt=now(b);validate(b);return b;}
  function setStair(building,stair){
   const b=clone(building),s={id:stair.id||Core.id('str'),kind:'straight',fromLevelId:stair.fromLevelId,toLevelId:stair.toLevelId,startMm:{x:Math.round(stair.startMm.x),y:Math.round(stair.startMm.y)},rotationDeg:((Math.round(stair.rotationDeg)%360)+360)%360,widthMm:Math.round(stair.widthMm),runLengthMm:Math.round(stair.runLengthMm),risers:Math.round(stair.risers)};
   const i=b.stairs.findIndex(x=>x.id===s.id);if(i<0)b.stairs.push(s);else b.stairs[i]=s;b.updatedAt=now(b);validate(b);return b;
@@ -260,14 +262,14 @@
   for(const s of b.stairs){s.id=Core.id('str');s.fromLevelId=map.get(s.fromLevelId);s.toLevelId=map.get(s.toLevelId);}validate(b);return b;}
  // «Exportar esta planta»: the level's own 1.x project, unchanged and strictly valid, plus what it leaves out.
  function exportLevel(building,levelId){
-  const l=building.levels.find(x=>x.id===levelId);if(!l)throw Error('Planta no encontrada.');
+  const l=building.levels.find(x=>x.id===levelId);if(!l)throw Error(tx('Planta no encontrada.','Level not found.'));
   const project=building.site===undefined&&!l.project.site?clone(l.project):Core.setSite(l.project,building.site?.buildingPlacement?Territory.rebaseForLevel(building.site,l):building.site);Core.validate(project,{strict:true});
-  const omitted=[`la relación con ${building.levels.length-1} planta(s) más del edificio «${shown(building.name,'project')}»`,`la elevación (${l.elevationMm} mm) y el desplazamiento (${l.offsetMm.x}, ${l.offsetMm.y} mm)`];
-  const stairs=building.stairs.filter(s=>s.fromLevelId===l.id||s.toLevelId===l.id).length;if(stairs)omitted.push(`${stairs} escalera(s) y su hueco`);
-  return {project,warning:`Se exporta sólo «${levelLabel(l)}» como proyecto de una planta. Omite ${omitted.join('; ')}.`};
+  const omitted=[tx(`la relación con ${building.levels.length-1} planta(s) más del edificio «${shown(building.name,'project')}»`,`the link to ${building.levels.length-1} more level(s) of the building «${shown(building.name,'project')}»`),tx(`la elevación (${l.elevationMm} mm) y el desplazamiento (${l.offsetMm.x}, ${l.offsetMm.y} mm)`,`the elevation (${l.elevationMm} mm) and the offset (${l.offsetMm.x}, ${l.offsetMm.y} mm)`)];
+  const stairs=building.stairs.filter(s=>s.fromLevelId===l.id||s.toLevelId===l.id).length;if(stairs)omitted.push(tx(`${stairs} escalera(s) y su hueco`,`${stairs} stair(s) and the opening`));
+  return {project,warning:tx(`Se exporta sólo «${levelLabel(l)}» como proyecto de una planta. Omite ${omitted.join('; ')}.`,`Only «${levelLabel(l)}» is exported, as a single-level project. It leaves out ${omitted.join('; ')}.`)};
  }
  function isBuilding(value){return !!value&&typeof value==='object'&&value.schema===SCHEMA;}
- function prepare(text){let value;try{value=typeof text==='string'?JSON.parse(text):text;}catch{throw Error('El archivo no es JSON válido o está incompleto.');}if(!isBuilding(value))throw Error('No es un documento de edificio Rubik.');validate(value);return clone(value);}
+ function prepare(text){let value;try{value=typeof text==='string'?JSON.parse(text):text;}catch{throw Error(tx('El archivo no es JSON válido o está incompleto.','The file is not valid JSON or is incomplete.'));}if(!isBuilding(value))throw Error(tx('No es un documento de edificio Rubik.','This is not a Rubik building document.'));validate(value);return clone(value);}
 
  /* Building ZIP: building.json, manifest.json and levels/<levelId>/images/<imageId>.<ext>. Each level keeps the 1.x
     sidecar reference images/<imageId>.<ext>; the entry path is that reference prefixed by the level, so two levels

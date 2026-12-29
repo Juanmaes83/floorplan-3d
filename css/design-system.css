@@ -120,6 +120,7 @@ body.has-rooms:not(.distribution-pending) .presentation-entry{background:var(--a
 body.has-rooms:not(.distribution-pending) .presentation-entry:hover{background:var(--action-hover)}
 body.distribution-pending .presentation-entry{border-style:dashed;border-color:var(--warn);color:var(--warn)}
 body.distribution-pending .presentation-entry::after{content:' · pendiente';font-weight:500}
+html[lang=en] body.distribution-pending .presentation-entry::after{content:' · pending'}html[lang^=zh] body.distribution-pending .presentation-entry::after{content:' · 待处理'}
 #guideResume{border-color:var(--line-strong);color:var(--ink)}
 #actionSearchBtn{background:var(--surface-sunken);color:var(--ink-muted)}
 

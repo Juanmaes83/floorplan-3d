@@ -794,28 +794,28 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 <input type="file" id="traceImageFile" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" aria-label="Imagen de plano PNG, JPG o WebP" hidden>
 <input type="file" id="traceZipFile" accept=".zip,application/zip" hidden>
 <div id="dropOverlay" aria-hidden="true"><span data-en="Drop the plan to upload it (PDF, image, DXF, IFC, RoomPlan or project)" data-es="Suelta el plano para subirlo (PDF, imagen, DXF, IFC, RoomPlan o proyecto)" data-zh="松开以上传平面图 (PDF、图片、DXF、IFC、RoomPlan 或项目)">Suelta el plano para subirlo (PDF, imagen, DXF, IFC, RoomPlan o proyecto)</span></div>
-<dialog id="uploadPdfMode" aria-labelledby="uploadPdfModeTitle"><form method="dialog"><h3 id="uploadPdfModeTitle" data-en="PDF vector drawing" data-es="PDF con dibujo vectorial" data-zh="PDF 矢量绘图">PDF con dibujo vectorial</h3><p id="uploadPdfModeInfo"></p><label>Escala del plano 1: <input type="number" id="uploadPdfScale" min="1" max="1000" step="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate id="uploadPdfCancel" data-en="Cancel" data-es="Cancelar" data-zh="取消">Cancelar</button> <button class="btn" value="raster" formnovalidate id="uploadPdfRaster" data-en="Use as image" data-es="Usar como imagen" data-zh="用作图片">Usar como imagen</button> <button class="btn primary" value="vector" id="uploadPdfVector" data-en="Import measured walls" data-es="Importar muros con medidas" data-zh="导入带尺寸的墙体">Importar muros con medidas</button></p></form></dialog>
-<dialog id="uploadPdfPage" aria-labelledby="uploadPdfTitle"><form method="dialog"><h3 id="uploadPdfTitle">Elegir página del PDF</h3><p id="uploadPdfInfo"></p><label>Página <input type="number" id="uploadPdfNumber" min="1" value="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate>Cancelar</button> <button class="btn primary" value="ok" id="uploadPdfOk">Usar página</button></p></form></dialog>
+<dialog id="uploadPdfMode" aria-labelledby="uploadPdfModeTitle"><form method="dialog"><h3 id="uploadPdfModeTitle" data-en="PDF vector drawing" data-es="PDF con dibujo vectorial" data-zh="PDF 矢量绘图">PDF con dibujo vectorial</h3><p id="uploadPdfModeInfo"></p><label><span data-es="Escala del plano 1:" data-en="Plan scale 1:" data-zh="平面图比例 1:">Escala del plano 1:</span> <input type="number" id="uploadPdfScale" min="1" max="1000" step="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate id="uploadPdfCancel" data-en="Cancel" data-es="Cancelar" data-zh="取消">Cancelar</button> <button class="btn" value="raster" formnovalidate id="uploadPdfRaster" data-en="Use as image" data-es="Usar como imagen" data-zh="用作图片">Usar como imagen</button> <button class="btn primary" value="vector" id="uploadPdfVector" data-en="Import measured walls" data-es="Importar muros con medidas" data-zh="导入带尺寸的墙体">Importar muros con medidas</button></p></form></dialog>
+<dialog id="uploadPdfPage" aria-labelledby="uploadPdfTitle"><form method="dialog"><h3 id="uploadPdfTitle" data-es="Elegir página del PDF" data-en="Choose the PDF page" data-zh="选择 PDF 页面">Elegir página del PDF</h3><p id="uploadPdfInfo"></p><label><span data-es="Página" data-en="Page" data-zh="页码">Página</span> <input type="number" id="uploadPdfNumber" min="1" value="1" required></label><p class="actions"><button class="btn" value="cancel" formnovalidate data-es="Cancelar" data-en="Cancel" data-zh="取消">Cancelar</button> <button class="btn primary" value="ok" id="uploadPdfOk" data-es="Usar página" data-en="Use page" data-zh="使用此页">Usar página</button></p></form></dialog>
 <dialog id="roomPlanJoinDialog" aria-labelledby="roomPlanJoinTitle" aria-describedby="roomPlanJoinFloor roomPlanJoinStatus">
   <form method="dialog">
-    <h3 id="roomPlanJoinTitle">Unir escaneo RoomPlan</h3>
+    <h3 id="roomPlanJoinTitle" data-es="Unir escaneo RoomPlan" data-en="Join RoomPlan scan" data-zh="合并 RoomPlan 扫描">Unir escaneo RoomPlan</h3>
     <p id="roomPlanJoinFloor"></p>
     <p id="roomPlanJoinFile"></p>
-    <p><label for="roomPlanFixedDoor">A · Puerta del plano actual</label> <select id="roomPlanFixedDoor" aria-describedby="roomPlanDoorEligibility" autofocus></select></p>
-    <p><label for="roomPlanMovingDoor">B · La misma puerta en el escaneo</label> <select id="roomPlanMovingDoor" aria-describedby="roomPlanDoorEligibility"></select></p>
+    <p><label for="roomPlanFixedDoor" data-es="A · Puerta del plano actual" data-en="A · Door on the current plan" data-zh="A · 当前平面图的门">A · Puerta del plano actual</label> <select id="roomPlanFixedDoor" aria-describedby="roomPlanDoorEligibility" autofocus></select></p>
+    <p><label for="roomPlanMovingDoor" data-es="B · La misma puerta en el escaneo" data-en="B · The same door in the scan" data-zh="B · 扫描中的同一扇门">B · La misma puerta en el escaneo</label> <select id="roomPlanMovingDoor" aria-describedby="roomPlanDoorEligibility"></select></p>
     <p id="roomPlanDoorEligibility"></p>
-    <details><summary>Cómo elegir las puertas</summary><p>Selecciona la misma abertura en ambos planos. Una puerta al borde de una sola estancia cerrada puede servir de referencia. La pareja se comprueba por separado.</p><ul id="roomPlanRejectedDoors" hidden></ul></details>
+    <details><summary data-es="Cómo elegir las puertas" data-en="How to choose the doors" data-zh="如何选择门">Cómo elegir las puertas</summary><p data-es="Selecciona la misma abertura en ambos planos. Una puerta al borde de una sola estancia cerrada puede servir de referencia. La pareja se comprueba por separado." data-en="Select the same opening on both plans. A door at the edge of a single enclosed room can be used as a reference. The pair is checked separately." data-zh="在两张平面图中选择同一开口。位于单个封闭房间边缘的门可作为参考。门的配对会单独检查。">Selecciona la misma abertura en ambos planos. Una puerta al borde de una sola estancia cerrada puede servir de referencia. La pareja se comprueba por separado.</p><ul id="roomPlanRejectedDoors" hidden></ul></details>
     <div class="perla-notice" id="roomPlanJoinStatus" role="status" aria-atomic="true">
       <strong id="roomPlanJoinState"></strong><p id="roomPlanJoinMessage"></p>
     </div>
     <div class="actions">
-      <button type="button" class="btn" id="roomPlanTryPair" hidden>Ver pareja compatible</button>
-      <button type="button" class="btn" id="roomPlanReplace">Elegir otro escaneo</button>
-      <button type="button" class="btn" id="roomPlanIndependent" hidden>Importar como proyecto independiente</button>
+      <button type="button" class="btn" id="roomPlanTryPair" hidden data-es="Ver pareja compatible" data-en="View compatible pair" data-zh="查看兼容配对">Ver pareja compatible</button>
+      <button type="button" class="btn" id="roomPlanReplace" data-es="Elegir otro escaneo" data-en="Choose another scan" data-zh="选择其他扫描">Elegir otro escaneo</button>
+      <button type="button" class="btn" id="roomPlanIndependent" hidden data-es="Importar como proyecto independiente" data-en="Import as a separate project" data-zh="作为独立项目导入">Importar como proyecto independiente</button>
     </div>
     <svg id="roomPlanJoinPreview" role="img" aria-label="Vista previa de la planta y del escaneo alineado" width="510" height="260" hidden></svg>
-    <p id="roomPlanConflictLegend" hidden>Trama: elementos del escaneo en conflicto. Contorno discontinuo: muros o estancias del plano afectados.</p>
-    <p class="actions"><button class="btn" value="cancel">Cancelar</button> <button type="button" class="btn" id="roomPlanJoinApply" aria-describedby="roomPlanJoinStatus" disabled>Unión no disponible</button></p>
+    <p id="roomPlanConflictLegend" hidden data-es="Trama: elementos del escaneo en conflicto. Contorno discontinuo: muros o estancias del plano afectados." data-en="Hatch: conflicting scan items. Dashed outline: affected walls or rooms of the plan." data-zh="阴影：扫描中有冲突的元素。虚线轮廓：平面图中受影响的墙体或房间。">Trama: elementos del escaneo en conflicto. Contorno discontinuo: muros o estancias del plano afectados.</p>
+    <p class="actions"><button class="btn" value="cancel" data-es="Cancelar" data-en="Cancel" data-zh="取消">Cancelar</button> <button type="button" class="btn" id="roomPlanJoinApply" aria-describedby="roomPlanJoinStatus" disabled>Unión no disponible</button></p>
   </form>
 </dialog>
 <dialog id="traceDistance" aria-labelledby="traceDistanceTitle"><h2 id="traceDistanceTitle">Distancia conocida</h2><p id="tracePoints"></p><label>Distancia real en milímetros <input id="traceKnown" type="number" min="1" max="100000" step="1" required></label><p>Medidas orientativas. La segunda cota usa un aviso provisional del 2 %.</p><button id="traceDistanceSave" class="btn primary">Guardar cota</button><button id="traceDistanceCancel" class="btn">Cancelar</button><p id="traceDistanceError" role="alert"></p></dialog>
@@ -827,7 +827,7 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 <section id="projectVariants" aria-labelledby="projectVariantsTitle"><h3 id="projectVariantsTitle" data-es="Variantes" data-en="Variants" data-zh="变体">Variantes</h3>
 <p data-es="Crea una copia independiente del proyecto abierto, tal como lo ves ahora, para probar otra distribución sin tocar el original (hasta 2 variantes por original). El vínculo entre original y variantes se guarda solo en este navegador: al exportar el JSON se exporta un proyecto normal, sin ese vínculo." data-en="Create an independent copy of the open project, as you see it now, to try another layout without touching the original (up to 2 variants per original). The link between original and variants is stored only in this browser: exporting the JSON exports a normal project, without that link." data-zh="创建当前打开项目的独立副本（保持你现在看到的样子），用于尝试另一种布局而不改动原项目（每个原项目最多 2 个变体）。原项目与变体之间的关联仅保存在此浏览器中：导出 JSON 时导出的是普通项目，不含该关联。">Crea una copia independiente del proyecto abierto, tal como lo ves ahora, para probar otra distribución sin tocar el original (hasta 2 variantes por original). El vínculo entre original y variantes se guarda solo en este navegador: al exportar el JSON se exporta un proyecto normal, sin ese vínculo.</p>
 <div class="actions"><button id="projectVariant" class="btn" data-es="Crear variante del proyecto abierto" data-en="Create a variant of the open project" data-zh="创建当前项目的变体">Crear variante del proyecto abierto</button><button id="projectCompare" class="btn" data-es="Comparar distribuciones" data-en="Compare layouts" data-zh="比较布局">Comparar distribuciones</button></div></section></dialog>
-<dialog id="levelsDialog" aria-labelledby="levelsTitle"><h2 id="levelsTitle">Plantas del edificio</h2><div id="levelsBody"></div><p id="levelsError" role="alert"></p><div class="actions"><button id="levelsClose" class="btn">Cerrar</button></div></dialog>
+<dialog id="levelsDialog" aria-labelledby="levelsTitle"><h2 id="levelsTitle" data-es="Plantas del edificio" data-en="Building levels" data-zh="建筑楼层">Plantas del edificio</h2><div id="levelsBody"></div><p id="levelsError" role="alert"></p><div class="actions"><button id="levelsClose" class="btn" data-es="Cerrar" data-en="Close" data-zh="关闭">Cerrar</button></div></dialog>
 <input type="file" id="levelImageIn" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.tif,.tiff,.bmp,.gif,.avif,.svg,.dxf,.ifc,application/pdf,image/*" aria-label="Plano de la nueva planta: PDF, imagen o DXF">
 <dialog id="variantsDialog" aria-labelledby="variantsTitle"><h2 id="variantsTitle">Comparar distribuciones</h2>
 <p>Original y variantes guardados en este navegador. Las plantas usan el mismo marco y escala; beige: estancias y muebles, gris: muros, azul: puertas. Los avisos son geométricos y orientativos (revisión de distribución en planta); no certifican normativa ni accesibilidad.</p>
@@ -1353,9 +1353,9 @@ function applyStaticLang(){
     el.dataset.zhTitle ??= el.title;
     el.title = LANG === 'zh' ? el.dataset.zhTitle : LANG === 'es' ? (el.dataset.esTitle || ES_TEXT[el.dataset.enTitle] || el.dataset.enTitle) : el.dataset.enTitle;
   });
-  for(const [id,labels] of [['fileIn',{es:'Proyecto JSON',en:'Project JSON',zh:'项目 JSON'}],['uploadIn',{es:'Subir plano: PDF, imagen, DXF, IFC, RoomPlan o proyecto',en:'Upload plan: PDF, image, DXF, IFC, RoomPlan or project',zh:'上传平面图：PDF、图片、DXF、IFC、RoomPlan 或项目'}],['traceImageFile',{es:'Imagen de plano PNG, JPG o WebP',en:'Floor plan image PNG, JPG or WebP',zh:'平面图图片 PNG、JPG 或 WebP'}]])document.getElementById(id)?.setAttribute('aria-label',labels[LANG]);
+  for(const [id,labels] of [['fileIn',{es:'Proyecto JSON',en:'Project JSON',zh:'项目 JSON'}],['uploadIn',{es:'Subir plano: PDF, imagen, DXF, IFC, RoomPlan o proyecto',en:'Upload plan: PDF, image, DXF, IFC, RoomPlan or project',zh:'上传平面图：PDF、图片、DXF、IFC、RoomPlan 或项目'}],['levelImageIn',{es:'Añadir planta desde imagen o PDF',en:'Add level from an image or PDF',zh:'从图片或 PDF 添加楼层'}],['traceImageFile',{es:'Imagen de plano PNG, JPG o WebP',en:'Floor plan image PNG, JPG or WebP',zh:'平面图图片 PNG、JPG 或 WebP'}]])document.getElementById(id)?.setAttribute('aria-label',labels[LANG]);
   // Accessible names of two plan overlays (SVG groups cannot use the data-* text mechanism).
-  for(const [id,t] of [['gAssist',L3('Sugerencias experimentales sin confirmar','Unconfirmed experimental suggestions','未确认的实验性建议')],['gReview',L3('Resaltado de la revisión de distribución (solo lectura)','Layout review highlight (read-only)','布局审查高亮（只读）')]])document.getElementById(id)?.setAttribute('aria-label',t);
+  for(const [id,t] of [['gAssist',L3('Sugerencias experimentales sin confirmar','Unconfirmed experimental suggestions','未确认的实验性建议')],['levelBar',L3('Planta activa','Active level','当前楼层')],['gReview',L3('Resaltado de la revisión de distribución (solo lectura)','Layout review highlight (read-only)','布局审查高亮（只读）')]])document.getElementById(id)?.setAttribute('aria-label',t);
   const langBtn = document.getElementById('langBtn');
   // Selector ES / EN / ZH con códigos latinos: en las sesiones española e inglesa no aparece ningún carácter chino
   // (regla del propietario). El chino sigue disponible. Un clic pasa al siguiente idioma (es → en → zh → es).
@@ -1696,7 +1696,7 @@ function renderWalls(){
     let ex = k==='low' ? 'stroke="#8f897d" stroke-width="1" vector-effect="non-scaling-stroke"' : '';
     const surfaceId=project.walls.find(x=>x.id===id)?.surfaceMaterialId;if(surfaceId&&!dem){ex+=' stroke="'+esc(project.materials.find(m=>m.id===surfaceId).appearance.color)+'" stroke-width="3" vector-effect="non-scaling-stroke"';}
     if (dem){ fill = 'rgba(198,91,58,.12)'; ex = 'stroke="#c65b3a" stroke-width="1.2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"'; }
-    const facade=exteriorStatus.get(id), label=facade==='facade'?'Fachada derivada':facade==='interior'?'Muro interior':'Exterior no disponible: geometría insuficiente';
+    const facade=exteriorStatus.get(id), label=facade==='facade'?FloorPlanText('Fachada derivada','Derived façade'):facade==='interior'?FloorPlanText('Muro interior','Interior wall'):FloorPlanText('Exterior no disponible: geometría insuficiente','Exterior not available: not enough geometry');
     return `<polygon class="wall" data-wall="${esc(id)}" points="${w.poly.map(p=>p.join(',')).join(' ')}" fill="${fill}" ${ex}><title>${label}</title></polygon>`;
   }).join(''));
   window.RubikViews?.markWalls();
@@ -1728,7 +1728,7 @@ function renderOpenings(){
   }
   // Hit targets for «Seleccionar»: 44 CSS px across the wall at any zoom, over the drawn opening.
   for(const o of project.openings){const w=project.walls.find(x=>x.id===o.wallId);if(!w||w.status==='demolished')continue;const L=Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y),ux=(w.end.x-w.start.x)/L,uy=(w.end.y-w.start.y)/L;
-    s+=`<line class="opening-hit" data-opening="${esc(o.id)}" x1="${w.start.x+ux*o.offsetMm}" y1="${w.start.y+uy*o.offsetMm}" x2="${w.start.x+ux*(o.offsetMm+o.widthMm)}" y2="${w.start.y+uy*(o.offsetMm+o.widthMm)}" stroke="transparent" stroke-width="44" stroke-linecap="square" vector-effect="non-scaling-stroke" pointer-events="stroke"><title>${esc(FloorPlanOpenings.LABEL[o.kind])} · pulsa para editar</title></line>`;}
+    s+=`<line class="opening-hit" data-opening="${esc(o.id)}" x1="${w.start.x+ux*o.offsetMm}" y1="${w.start.y+uy*o.offsetMm}" x2="${w.start.x+ux*(o.offsetMm+o.widthMm)}" y2="${w.start.y+uy*(o.offsetMm+o.widthMm)}" stroke="transparent" stroke-width="44" stroke-linecap="square" vector-effect="non-scaling-stroke" pointer-events="stroke"><title>${esc(FloorPlanText(FloorPlanOpenings.LABEL[o.kind],({door:'Hinged door','sliding-door':'Sliding door',window:'Window',opening:'Passage opening'})[o.kind]||'Opening'))} · ${FloorPlanText('pulsa para editar','click to edit')}</title></line>`;}
   SafeDOM.markup($('#gOpen'), s);
 }
 
@@ -2304,6 +2304,8 @@ function roomSwapGroup(source){
 const L3=(es,en,zh)=>LANG==='en'?en:LANG==='zh'?zh:es;
 // Presentation-only labels shared by the panels, the selection bar and the palette; the contract keeps its own labels.
 const L3a=a=>L3(a[0],a[1],a[2]);
+// Mensajes de los núcleos y módulos cargados antes o después: español, o inglés con la interfaz en inglés o en chino.
+window.FloorPlanText=(es,en)=>L3(es,en,en);
 const OPENING_LABELS={door:['Puerta abatible','Hinged door','平开门'],'sliding-door':['Puerta corredera','Sliding door','推拉门'],window:['Ventana','Window','窗'],opening:['Hueco de paso','Passage opening','过道洞口']};
 const openingLabel=kind=>OPENING_LABELS[kind]?L3a(OPENING_LABELS[kind]):FloorPlanOpenings.LABEL[kind];
 const backToOverview=()=>L3('← Vista general','← Overview','← 总览'),backToOverviewTitle=()=>L3('Volver a la vista general del plano','Back to the plan overview','返回平面图总览');
@@ -2950,7 +2952,7 @@ function inlinePlanStyles(source,clone){
 }
 window.FloorPlanInlinePlanStyles=inlinePlanStyles;
 function exportPNG(){
-  if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Exportar imagen')) return;
+  if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate(FloorPlanText('Exportar imagen','Export image'))) return;
   const owner=project.id,revision=FloorPlanGuide.revision(project);
   const ready=(filename=tr('户型装修方案', 'floor-plan-design')+'.png')=>window.dispatchEvent(new CustomEvent('floorplan-export-ready',{detail:{projectId:owner,revision,filename}}));
   if (is3D()) { try { window.View3D.shot(shot3dOptions()); ready('rubik-sota-floor-plan-3D.png'); } catch (e) { toast(e.message || String(e), 6000); } return; }
@@ -5922,7 +5924,7 @@ function renderView(cam){
 }
 function shot(opts = {}){
   syncRoofVisibility();
-  if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Captura 3D')) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
+  if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate(FloorPlanText('Captura 3D','3D capture'))) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
   const name = tr('户型装修方案', 'floor-plan-design') + '-3D.png', size = shotSize(opts);
   const lensWas=suspendPresentationLens();
   const territoryCapture=territoryRenderer?.capture();renderView(camera);
@@ -5956,7 +5958,7 @@ function shot(opts = {}){
 // the working view, camera and canvas are restored before the browser paints, exactly as in shot().
 function deliveryShot({width, height, margin = .03, frame = true} = {}){
   syncRoofVisibility();
-  if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate('Captura 3D')) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
+  if (window.FloorPlanBuildingUI && !window.FloorPlanBuildingUI.gate(FloorPlanText('Captura 3D','3D capture'))) throw Error('Distribución pendiente: corrige los muebles sobre escaleras antes de generar imágenes.');
   const w = Math.round(width), h = Math.round(height);
   if (!(w > 0 && h > 0) || w*h > SHOT_MAX_PIXELS || Math.max(w, h) > shotLimit()) throw Error(tr('截图选项无效。', 'Invalid capture option.'));
   const box = new THREE.Box3();

@@ -6,6 +6,9 @@ const [,,ESC,LANG,DEV]=process.argv,U=process.env.URL_,DIR=path.join(process.env
 const mobile=DEV!=='ordenador',ios=DEV==='iphone',es=LANG==='es',dev=mobile?pw.devices[ios?'iPhone 15':'Pixel 7']:{viewport:{width:1440,height:900}};
 const CJK=/[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/,MAL=es?/\d\.\d{1,2}\s*(m²|m\b|€|%)/:/\d,\d{1,2}\s*(m²|m\b|€|%)/;
 const ESP=/[áéíóúñ¿¡]|(?<![a-z])(el|la|los|las|de|del|en|con|sin|una?|por|muro|puerta|hueco|estancia|suelo|paredes|avisos?|hallazgos)(?![a-z])/i;
+// En inglés: texto de los diálogos abiertos, la barra de plantas y los avisos, sin los nombres que escribió el usuario.
+const sinEspanol=async()=>{if(es)return;const r=await p.evaluate(()=>{const b=FloorPlanBuildingUI.snapshot?.(),ps=b?b.levels.map(l=>l.project):[FloorPlanApp.project],names=[b?.name,...(b?.levels||[]).map(l=>l.name),...ps.flatMap(q=>[q.name,...['rooms','objects','materials'].flatMap(k=>(q[k]||[]).map(o=>o.name))])].filter(Boolean).sort((a,b)=>b.length-a.length);
+  let t=[...document.querySelectorAll('dialog[open],#levelBar,#levelConflicts,#relocationPanel,#toast')].map(e=>e.innerText).join('\n');for(const n of names)t=t.split(n).join('·');return t.split('\n');});const bad=r.filter(l=>ESP.test(l.replace(/«[^»]*»/g,'·')));need(!bad.length,'español: '+bad.slice(0,3).join(' | '));};
 const rows=[],E=[],need=(x,m)=>{if(!x)throw Error(m);};let p,k=0;
 async function step(que,fn){E.length=0;const r={que,estado:'pasa'};try{const d=await fn();if(d!==undefined)r.dato=d;}catch(e){r.estado='falla';r.error=e.message.split('\n')[0].slice(0,300);}
  await p.waitForTimeout(700);const g=await p.evaluate(()=>({ancho:document.documentElement.scrollWidth-innerWidth,txt:document.body.innerText}));
@@ -30,8 +33,8 @@ const S={
  async chino(){const d=casa();d.name='杏树之家';d.levels.forEach((l,i)=>{l.name=['底层甲','上层乙'][i];l.project.name='项目丙'+i;for(const r of l.project.rooms)r.name='房间丁';for(const o of l.project.objects)o.name='家具戊';});
   const s=d.stairs[0];d.levels[0].project.objects[0].position={x:s.startMm.x,y:s.startMm.y+1500};
   await step('Edificio con todos los nombres en chino',()=>subir(d));
-  await step('Diálogo de plantas',async()=>{await p.evaluate(()=>FloorPlanBuildingUI.open());await wait(500);return p.evaluate(()=>[0,1].map(i=>document.querySelector('#levelName-'+i).value));});await shut();
-  await step('Muebles sobre la escalera',async()=>{await p.evaluate(()=>FloorPlanBuildingUI.openConflicts());await p.locator('#conflictsDialog[open] li').first().waitFor();});await shut();
+  await step('Diálogo de plantas',async()=>{await p.evaluate(()=>FloorPlanBuildingUI.open());await wait(500);await sinEspanol();await lento('#levelsDialog');return p.evaluate(()=>[0,1].map(i=>document.querySelector('#levelName-'+i).value));});await shut();
+  await step('Muebles sobre la escalera',async()=>{await p.evaluate(()=>FloorPlanBuildingUI.openConflicts());await p.locator('#conflictsDialog[open] li').first().waitFor();await sinEspanol();});await shut();
   await nivel(1);await panel(true);await step('Panel de la planta alta',()=>{});await panel(false);
   for(const a of ['analyze','budget','deliver'])await step('Área '+a,async()=>{await press('#workArea-'+a);await wait(900);});
   await step('El proyecto conserva los nombres originales',async()=>need(await p.evaluate(()=>FloorPlanBuildingUI.snapshot().levels.map(l=>l.name).join())===d.levels.map(l=>l.name).join(),'cambiados'));},
@@ -45,7 +48,10 @@ const S={
    await shut();}},
  async ifc(){let file;await step('Casa abierta',()=>subir(casa()));
   await step('Exportar IFC con el botón',async()=>{await p.evaluate(()=>RubikAssistantUI.open());await wait(600);const [f]=await Promise.all([p.waitForEvent('download'),press('#modIfcExport')]);file=path.join(DIR,f.suggestedFilename());await f.saveAs(file);const t=fs.readFileSync(file,'utf8');const n=x=>(t.match(new RegExp('='+x+'\\(','g'))||[]).length;const r={forjados:n('IFCSLAB'),escaleras:n('IFCSTAIR'),muros:n('IFCWALL')+n('IFCWALLSTANDARDCASE')};need(r.forjados===1&&r.escaleras===1,JSON.stringify(r));return r;});
-  await step('Volver a abrir ese IFC en RUBIK',async()=>{await p.reload();await p.waitForSelector('html[data-editor-ready=true]');await p.evaluate(l=>setLang(l),LANG);await p.setInputFiles('#uploadIn',file);await wait(9000);const t=await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.innerText).join(' ').slice(0,400));return t||await p.evaluate(()=>FloorPlanApp.project.walls.length+' muros');});}
+  await step('Volver a abrir ese IFC en RUBIK',async()=>{await p.reload();await p.waitForSelector('html[data-editor-ready=true]');await p.evaluate(l=>setLang(l),LANG);await p.setInputFiles('#uploadIn',file);const d=p.locator('dialog[open]').filter({hasText:es?'Elegir cota IFC':'Choose IFC elevation'});await d.waitFor({timeout:40000});await sinEspanol();return (await d.innerText()).slice(0,400);});
+  await step('Importar todas las cotas',async()=>{await press(p.getByRole('button',{name:es?'Importar todas las cotas':'Import all elevations'}));await p.waitForFunction(()=>FloorPlanBuildingUI.context?.levels===2,null,{timeout:40000});await wait(1200);await sinEspanol();
+   const r=await p.evaluate(()=>({plantas:FloorPlanBuildingUI.snapshot().levels.map(l=>[l.project.walls.length,l.project.openings.length,l.project.rooms.length].join('/')),aviso:document.querySelector('#toast').innerText}));const w=casa().levels.map(l=>[l.project.walls.length,l.project.openings.length,l.project.rooms.length].join('/'));need(r.plantas.join()===w.join(),JSON.stringify(r)+' ≠ '+w);return r;});
+  await nivel(1);await step('La planta alta importada',()=>{});}
 };
 (async()=>{fs.mkdirSync(DIR,{recursive:true});const b=await(ios?pw.webkit.launch({executablePath:process.env.WK}):pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}));
  const size=mobile?dev.viewport:{width:1440,height:900},raw=path.join(DIR,'crudo'),c=await b.newContext({...dev,locale:es?'es-ES':'en-GB',acceptDownloads:true,recordVideo:{dir:raw,size}});p=await c.newPage();

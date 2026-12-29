@@ -8,6 +8,7 @@
  const C=node?require('./project-core.js'):root.FloorPlanCore,T=node?require('./tracing-core.js'):root.FloorPlanTracing,R=node?require('./layout-review.js'):root.FloorPlanLayoutReview;
  // Messages show names in the visible language; the results keep the stored ones.
  const shown=(name,type)=>root.FloorPlanDisplayName?root.FloorPlanDisplayName(name,type):name;
+ const tx=(es,en)=>{const f=root.FloorPlanText;return f?f(es,en):es;};
  const TOLERANCE_MM=1,STEP_MM=50,MAX_CANDIDATES=4000,NON_BLOCKING=new Set(['rug','acwall']);
  const finite=o=>o&&o.position&&o.size&&[o.position.x,o.position.y,o.size.widthMm,o.size.depthMm,o.rotationDeg].every(Number.isFinite)&&o.size.widthMm>0&&o.size.depthMm>0;
  function inPoly(p,P){let inside=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}return inside;}
@@ -72,15 +73,15 @@
    yield* ring;
   }
  }
- const KIND_TEXT={stair:'la escalera o su hueco',wall:'los muros',door:'el barrido de las puertas',furniture:'otros muebles',room:'los límites de la estancia'};
+ const KIND_TEXT={stair:['la escalera o su hueco','the stairs or their opening'],wall:['los muros','the walls'],door:['el barrido de las puertas','the door swings'],furniture:['otros muebles','other furniture'],room:['los límites de la estancia','the room limits']};
  /* Nearest valid pose for `object` (same size, rotation and id) in the single room containing `near`. Returns
     {ok:true,position,roomId,distanceMm,tried} or {ok:false,reason,message,tried,blockers}; reasons: 'geometry',
     'no-room', 'ambiguous-room', 'no-space'. Positions are integer mm, as the 1.x contract requires. */
  function find(project,object,{near=object.position,zones=[],ignoreIds=[],stepMm=STEP_MM,maxCandidates=MAX_CANDIDATES,toleranceMm=TOLERANCE_MM}={}){
-  if(!finite(object))return {ok:false,reason:'geometry',message:'El mueble no tiene posición, tamaño o giro válidos.',tried:0,blockers:{}};
+  if(!finite(object))return {ok:false,reason:'geometry',message:tx('El mueble no tiene posición, tamaño o giro válidos.','The item has no valid position, size or rotation.'),tried:0,blockers:{}};
   const sc=scene(project,{zones,ignoreIds:[...ignoreIds,object.id]}),rooms=roomsAt(sc,near);
-  if(!rooms.length)return {ok:false,reason:'no-room',message:'El punto elegido no está dentro de ninguna estancia.',tried:0,blockers:{}};
-  if(rooms.length>1)return {ok:false,reason:'ambiguous-room',message:'El punto elegido pertenece a más de una estancia: no se puede atribuir el mueble con certeza.',tried:0,blockers:{}};
+  if(!rooms.length)return {ok:false,reason:'no-room',message:tx('El punto elegido no está dentro de ninguna estancia.','The chosen point is not inside any room.'),tried:0,blockers:{}};
+  if(rooms.length>1)return {ok:false,reason:'ambiguous-room',message:tx('El punto elegido pertenece a más de una estancia: no se puede atribuir el mueble con certeza.','The chosen point belongs to more than one room: the item cannot be assigned with certainty.'),tried:0,blockers:{}};
   const room=rooms[0],xs=room.poly.map(p=>p.x),ys=room.poly.map(p=>p.y),maxRadius=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
   // A centre can only be valid when the footprint's bounding box fits the room's: other candidates are not counted.
   const fp0=T.footprint({...object,position:{x:0,y:0}}),hx=Math.max(...fp0.map(p=>Math.abs(p.x))),hy=Math.max(...fp0.map(p=>Math.abs(p.y)));
@@ -92,9 +93,9 @@
    if(!list.length)return {ok:true,position:pose.position,roomId:room.id,roomName:room.name,distanceMm:Math.round(Math.hypot(pose.position.x-object.position.x,pose.position.y-object.position.y)),tried};
    for(const p of list)blockers[p.kind]=(blockers[p.kind]||0)+1;
   }
-  const main=Object.entries(blockers).filter(([k])=>k!=='room').sort((a,b)=>b[1]-a[1]).map(([k])=>KIND_TEXT[k]).filter(Boolean);
+  const main=Object.entries(blockers).filter(([k])=>k!=='room').sort((a,b)=>b[1]-a[1]).filter(([k])=>KIND_TEXT[k]).map(([k])=>tx(...KIND_TEXT[k]));
   return {ok:false,reason:'no-space',roomId:room.id,roomName:room.name,tried,blockers,
-   message:`No hay sitio libre para «${shown(object.name||object.type,object.type)}» en «${shown(room.name,'room')}» sin pisar ${main.length?main.slice(0,3).join(', '):'los límites de la estancia'}. Elige otra estancia o haz sitio antes de colocarlo.`};
+   message:tx(`No hay sitio libre para «${shown(object.name||object.type,object.type)}» en «${shown(room.name,'room')}» sin pisar ${main.length?main.slice(0,3).join(', '):'los límites de la estancia'}. Elige otra estancia o haz sitio antes de colocarlo.`,`There is no free space for «${shown(object.name||object.type,object.type)}» in «${shown(room.name,'room')}» without overlapping ${main.length?main.slice(0,3).join(', '):'the room limits'}. Choose another room or make space before placing it.`)};
  }
  /* Same search when the person did NOT choose the place (a tap on a catalogue item, placed at the centre of the
     view): if the room under `near` has no free place, the other rooms are tried from the nearest to `near` (distance
@@ -122,9 +123,9 @@
     copy with the moves applied (the caller decides whether to apply it). */
  function proposeSet(project,ids,{zones=[],stepMm=STEP_MM,maxCandidates=MAX_CANDIDATES,toleranceMm=TOLERANCE_MM}={}){
   const work=C.clone(project),moves=[],failed=[];
-  for(const id of ids){const o=(work.objects||[]).find(x=>x.id===id);if(!o){failed.push({id,name:id,reason:'missing',message:'El mueble ya no existe.'});continue;}
+  for(const id of ids){const o=(work.objects||[]).find(x=>x.id===id);if(!o){failed.push({id,name:id,reason:'missing',message:tx('El mueble ya no existe.','The item no longer exists.')});continue;}
    const r=find(work,o,{near:o.position,zones,stepMm,maxCandidates,toleranceMm});
-   if(!r.ok){failed.push({id,name:o.name||o.type,reason:r.reason,message:r.reason==='no-space'?`No se ha encontrado sitio libre para «${shown(o.name||o.type,o.type)}» en «${shown(r.roomName,'room')}» dentro del límite de búsqueda (${r.tried} posiciones). Corrígelo a mano: muévelo a otra estancia, haz sitio o edita la escalera.`:r.message});continue;}
+   if(!r.ok){failed.push({id,name:o.name||o.type,reason:r.reason,message:r.reason==='no-space'?tx(`No se ha encontrado sitio libre para «${shown(o.name||o.type,o.type)}» en «${shown(r.roomName,'room')}» dentro del límite de búsqueda (${r.tried} posiciones). Corrígelo a mano: muévelo a otra estancia, haz sitio o edita la escalera.`,`No free space was found for «${shown(o.name||o.type,o.type)}» in «${shown(r.roomName,'room')}» within the search limit (${r.tried} positions). Fix it by hand: move it to another room, make space or edit the stairs.`):r.message});continue;}
    const from={...o.position};o.position={...r.position};moves.push({id,name:o.name||o.type,from,to:{...r.position},distanceMm:r.distanceMm,roomId:r.roomId,roomName:r.roomName,tried:r.tried});
   }
   const sc=scene(work,{zones}),valid=moves.every(m=>{const o=work.objects.find(x=>x.id===m.id);return problemsIn(sc,o,m.roomId,toleranceMm).length===0;});

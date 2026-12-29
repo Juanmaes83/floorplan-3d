@@ -1277,7 +1277,7 @@
  function open(opener=document.activeElement){
   if(active||pendingStart){closeButton.focus();return;}
   // A building with a pending distribution is not presented as a finished proposal (see FloorPlanBuildingUI.gate).
-  if(window.FloorPlanBuildingUI&&!window.FloorPlanBuildingUI.gate('Presentar mi vivienda'))return;
+  if(window.FloorPlanBuildingUI&&!window.FloorPlanBuildingUI.gate(FloorPlanText('Presentar mi vivienda','Present my home')))return;
   returnFocus=opener;
   resetTemplates();config.replaceChildren();buildingConfig=null;roomList=null;startButton=null;sectionLevels=new Map();elevationDescriptor=null;axonDescriptor=null;
   const heading=el('h2',tx('Presentar mi vivienda','Present my home','展示我的住宅'),config);heading.id='presentationConfigTitle';
