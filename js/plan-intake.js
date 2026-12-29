@@ -193,7 +193,15 @@
  function signedArea(poly){let s=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];s+=a.x*b.y-b.x*a.y;}return s/2;}
  function inside(p,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)c=!c;}return c;}
  // Rooms are the bounded faces of the wall-axis graph, shrunk by half of each bounding wall's thickness.
- function findRooms(walls,labels=[]){
+ // H-15 (examen Casa Almendro): el PDF imprime un nombre largo en varias líneas, cada una un texto suelto. Se juntan las líneas
+ // apiladas dentro de la misma estancia (a menos de 700 mm en vertical y 1500 mm en horizontal de otra del grupo), de arriba
+ // abajo (en el espacio del PDF la y crece hacia arriba: la primera línea es la de mayor y). Solo lo pide el lector de PDF: en DXF y RoomPlan cada estancia trae su nombre en un texto.
+ function stackedName(words,first){
+  const group=[first];for(let added=true;added;){added=false;for(const w of words)if(!group.includes(w)&&group.some(g=>Math.abs(g.point.y-w.point.y)<=700&&Math.abs(g.point.x-w.point.x)<=1500)){group.push(w);added=true;}}
+  group.sort((a,b)=>b.point.y-a.point.y);
+  return {name:group.map(w=>w.text.trim()).join(' '),at:{x:group.reduce((s,w)=>s+w.point.x,0)/group.length,y:group.reduce((s,w)=>s+w.point.y,0)/group.length}};
+ }
+ function findRooms(walls,labels=[],{joinLines=false}={}){
   const cuts=walls.map(w=>[0,frame(w).L]);
   for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const hit=lineHit(walls[i],walls[j]);if(!hit)continue;const Li=frame(walls[i]).L,Lj=frame(walls[j]).L;if(hit.t>=-2&&hit.t<=Li+2&&hit.u>=-2&&hit.u<=Lj+2){cuts[i].push(Math.max(0,Math.min(Li,hit.t)));cuts[j].push(Math.max(0,Math.min(Lj,hit.u)));}}
   const nodes=[],key=p=>{let n=nodes.findIndex(q=>len2(q,p)<=5);if(n<0){nodes.push({x:p.x,y:p.y});n=nodes.length-1;}return n;},edges=new Map();
@@ -217,8 +225,11 @@
    if(pts.length<3)continue;const ccw=signedArea(pts)>0,lines=pts.map((a,i)=>{const b=pts[(i+1)%pts.length],L=len2(a,b),nx=(ccw?-1:1)*(b.y-a.y)/L,ny=(ccw?1:-1)*(b.x-a.x)/L,d=ts[i]/2;return {a:{x:a.x+nx*d,y:a.y+ny*d},b:{x:b.x+nx*d,y:b.y+ny*d}};});
    const poly=lines.map((l,i)=>{const prev=lines[(i-1+lines.length)%lines.length],hit=lineHit(prev,l);return hit?hit.point:l.a;});
    if(Math.abs(signedArea(poly))<0.5e6||poly.length>200)continue;
-   const label=labels.find(l=>inside(l.point,poly)&&!/\d/.test(l.text)&&l.text.trim());
-   rooms.push({polygon:poly,name:label?label.text.trim().slice(0,100):null});
+   const words=labels.filter(l=>inside(l.point,poly)&&!/\d/.test(l.text)&&l.text.trim()),label=words[0];
+   // Con joinLines (PDF), la etiqueta va donde el plano imprime el nombre: en una estancia en L la media de los vértices puede
+   // caer junto a otra estancia y las etiquetas se pisan.
+   const stacked=label&&joinLines?stackedName(words,label):null;
+   rooms.push({polygon:poly,name:label?(stacked?stacked.name:label.text.trim()).slice(0,100):null,...(stacked?{at:stacked.at}:{})});
   }
   return rooms;
  }
@@ -234,32 +245,49 @@
   else if(no(bears)&&no(get('Pset_WallCommon','IsExternal')))Object.assign(out,{structure:'partition',structureSource:'imported'});
   return out;
  }
+ function tidyOutline(points){
+  let q=points.slice();
+  for(let changed=true;changed&&q.length>3;){changed=false;
+   for(let i=0;i<q.length&&q.length>3;i++){const a=q[(i-1+q.length)%q.length],b=q[i],c=q[(i+1)%q.length],ab=len2(a,b),bc=len2(b,c),cross=(b.x-a.x)*(c.y-b.y)-(b.y-a.y)*(c.x-b.x);
+    if(ab<20||Math.abs(cross)<=1e-3*ab*bc){q.splice(i,1);changed=true;i--;}}
+  }
+  return q;
+ }
  function buildProject({name,walls,rooms,map,scale,wallStatus='new'}){
   const p=T.blank(name),ids=[],guids={};let skippedOpenings=0;
   for(const w of walls){const a=C.point(map(w.a)),b=C.point(map(w.b));if(len2(a,b)<10){ids.push(null);continue;}const id=C.id('wal');ids.push(id);p.walls.push({id,start:a,end:b,thicknessMm:Math.max(10,Math.min(1500,Math.round(thick(w)))),heightMm:w.height>=100&&w.height<=100000?Math.round(w.height):p.defaults.wallHeightMm,structure:'unknown',status:wallStatus,source:{method:'imported',review:'unreviewed'}});}
   walls.forEach((w,i)=>{if(!ids[i]){skippedOpenings+=(w.openings||[]).length;return;}for(const o of w.openings||[]){const c=map({x:(o.p1.x+o.p2.x)/2,y:(o.p1.y+o.p2.y)/2}),width=Math.round(len2(o.p1,o.p2));try{const made=T.opening(p,ids[i],c,o.kind,width),wallHeight=p.walls.find(x=>x.id===ids[i]).heightMm,m=o.meta;made.source={method:'imported',review:'unreviewed'};if(m?.guid)guids[made.id]=m.guid;if(m?.leaf&&made.kind==='door'){const v=p.walls.find(x=>x.id===ids[i]);made.swing=swingOn(v.end.x-v.start.x,v.end.y-v.start.y,m.leaf);}if(m&&m.heightMm>0){const sill=m.sillHeightMm??made.sillHeightMm;if(sill>=0&&m.heightMm+sill<=wallHeight){made.heightMm=m.heightMm;made.sillHeightMm=sill;}}}catch{skippedOpenings++;}}});
   const floor=p.materials.find(m=>m.category==='floor').id;let n=0;
-  for(const r of rooms){const polygon=r.polygon.map(q=>C.point(map(q)));const labelAt=C.point({x:polygon.reduce((s,v)=>s+v.x,0)/polygon.length,y:polygon.reduce((s,v)=>s+v.y,0)/polygon.length});const id=C.id('rom');if(r.guid)guids[id]={space:r.guid};p.rooms.push({id,name:r.name||`Estancia ${++n}`,family:r.family||'unspecified',polygon,labelAt,floorMaterialId:floor,countsTowardArea:r.counts!==false,source:{method:'imported',review:'unreviewed'}});}
+  for(const r of rooms){const polygon=r.polygon.map(q=>C.point(map(q)));const printed=r.at?C.point(map(r.at)):null,labelAt=printed&&inside(printed,polygon)?printed:C.point({x:polygon.reduce((s,v)=>s+v.x,0)/polygon.length,y:polygon.reduce((s,v)=>s+v.y,0)/polygon.length});const id=C.id('rom');if(r.guid)guids[id]={space:r.guid};p.rooms.push({id,name:r.name||`Estancia ${++n}`,family:r.family||'unspecified',polygon,labelAt,floorMaterialId:floor,countsTowardArea:r.counts!==false,source:{method:'imported',review:'unreviewed'}});}
   // A room outline that the project cannot hold is left out and counted; walls and openings are still imported.
   let skippedRooms=0;
-  p.rooms=p.rooms.filter(r=>{try{const only=T.blank(name);only.rooms=[r];C.raiseVersion(only,'1.6.0');C.validate(only);return true;}catch{skippedRooms++;return false;}});
+  // H-15 (examen Casa Almendro): donde se juntan muros de grosores distintos, el contorno desplazado hacia dentro puede dejar un
+  // pico de pocos milímetros que vuelve sobre sí mismo; el validador lo rechaza como autointersección y la estancia se perdía
+  // (el salón del PDF). Solo si la estancia no valida, se quitan los vértices repetidos (< 20 mm) y los alineados o de ida y
+  // vuelta, y se valida otra vez. Lo que ya validaba no cambia.
+  const fits=r=>{try{const only=T.blank(name);only.rooms=[r];C.raiseVersion(only,'1.6.0');C.validate(only);return true;}catch{return false;}};
+  p.rooms=p.rooms.filter(r=>{if(fits(r))return true;const polygon=tidyOutline(r.polygon);if(polygon.length>=3&&polygon.length<r.polygon.length&&fits({...r,polygon})){r.polygon=polygon;return true;}skippedRooms++;return false;});
   if(p.rooms.length)C.raiseVersion(p,'1.6.0');
   p.scale=scale;C.validate(p);
   const kinds={door:0,window:0,opening:0};for(const o of p.openings)kinds[o.kind==='sliding-door'?'door':o.kind]++;
   return {project:p,openings:kinds,skippedOpenings,skippedRooms,guids};
  }
- function assemble(rawWalls,{hints=[],labels=[]}={}){
-  const walls=cornerDoors(mergeGaps(cleanWalls(rawWalls),hints),hints),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels);
+ // H-15 (examen Casa Almendro), estancias: con joinLines, el nombre impreso en varias líneas se une entero (stackedName).
+ // Las puertas junto a un muro perpendicular ya las cierra cornerDoors; closeDoorEnds de claude/examen-arreglos no se trae.
+ function assemble(rawWalls,{hints=[],labels=[],joinLines=false}={}){
+  const walls=cornerDoors(mergeGaps(cleanWalls(rawWalls),hints),hints),evidence=placeHints(walls,hints),rooms=findRooms(walls,labels,{joinLines});
   return {walls,rooms,evidence};
  }
  function bounds(walls){const xs=walls.flatMap(w=>[w.a.x,w.b.x]),ys=walls.flatMap(w=>[w.a.y,w.b.y]);return {minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys)};}
 
  // H-17 · Imports whose file has no rooms: outdoor names that ended up counting as usable area, and outdoor labels with no
  // room around them (a porch or a yard is open on one side). Only reported; nothing is decided from a name.
+ // With joined multi-line names (PDF), a printed line that starts a room's full name («Terraza» of «Terraza sobre el salón»)
+ // belongs to that room: it is not missing.
  function exteriors(project,labels=[]){
   const latin=t=>!/[\u3400-\u9fff\uf900-\ufaff]/.test(t),names=project.rooms.map(r=>r.name),clean=[...new Set(labels.map(l=>String(l.text||'').trim().slice(0,100)))];
   return {counted:project.rooms.filter(r=>r.countsTowardArea!==false&&latin(r.name)&&C.exteriorName(r.name)).map(r=>r.name),
-   missing:clean.filter(t=>t.length>=3&&t.length<=40&&latin(t)&&!/\d/.test(t)&&C.exteriorName(t)&&!names.includes(t))};
+   missing:clean.filter(t=>t.length>=3&&t.length<=40&&latin(t)&&!/\d/.test(t)&&C.exteriorName(t)&&!names.some(n=>n===t||n.startsWith(t+' ')))};
  }
 
  // Extent of the swept part only (end points plus the quadrant points inside the sweep), not the full circle.
@@ -806,7 +834,7 @@
   const hints=[];
   for(const arc of [...vec.curves.map(quarterArc),...(vec.arcs||[])]){if(!arc)continue;const R=arc.radius*k;if(R<500||R>1300)continue;hints.push({kind:'door',points:[mm(arc.center),mm(arc.p0),mm(arc.p3)],weak:true});}
   for(const s of vec.light){const a=mm(s[0]),b=mm(s[1]);if(len2(a,b)>=400)hints.push({kind:'window',points:[a,b],weak:true,windowLine:true});}
-  const {walls,rooms,evidence}=assemble([...rectWalls,...pairFaces(segs)],{hints,labels:labels.map(l=>({text:l.text,point:mm(l.point)}))});
+  const {walls,rooms,evidence}=assemble([...rectWalls,...pairFaces(segs)],{hints,labels:labels.map(l=>({text:l.text,point:mm(l.point)})),joinLines:true});
   if(walls.length<3)throw Error('No se reconocen muros en el dibujo vectorial; impórtalo como imagen.');
   const b=bounds(walls);
   if(b.maxX-b.minX>200000||b.maxY-b.minY>200000)throw Error('Con esa escala el dibujo mide más de 200 m: revisa la escala.');
