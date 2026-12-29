@@ -33,7 +33,14 @@ No se ha repetido en iPhone emulado.
 - **Pruebas:** `project-documents-en.test.cjs` (4) busca español en casas completas y en casos rotos. `project-documents-en.browser.test.cjs` (2) lo hace en la interfaz, a 1440 y 390 px.
 - **Retención de nodos:** con el proyecto de ejemplo, 10 aperturas de Presentar y de Entregar dejan 0 nodos y 0 escuchas de más. No se ha medido con un edificio ni tras generar capturas.
 
+## 7 · Plantas, escalera, conflictos e importación en inglés
+Defecto encontrado al grabar la validación, corregido en `6f54f1d7`.
+- **Qué pasaba:** con la interfaz en inglés seguían en español el diálogo de plantas, el de muebles sobre la escalera, la propuesta de sitio libre, la elección de cota IFC, la unión de escaneos RoomPlan y los avisos de importación.
+- **Qué hay ahora:** todo eso sale en inglés. El español no cambia. En chino, estos textos salen en inglés, salvo los rótulos fijos.
+- **Datos:** no se traduce nada de lo guardado. «Planta baja» o «Estancia 1», que RUBIK escribe al crear o importar, siguen así en el proyecto.
+- **Prueba:** `building-import-en.browser.test.cjs` (4) recorre esas pantallas a 1440 y 390 px con una casa de nombres en inglés y falla ante cualquier frase española.
+
 ## Límites que siguen abiertos
-- El diálogo «Plantas…» está solo en español.
+- **Pantallas solo en español con la interfaz en inglés:** la portada, el territorio, la reforma desde foto, el diálogo de calibrar, Variantes y parte de la presentación y del asistente. Es una traducción aparte, sin empezar.
 - Los errores del validador estricto salen en español dentro de «Verificar» en inglés (la frase que los presenta sí está traducida).
 - Una frase nueva en los núcleos sin su traducción se vería en español. La prueba la detecta si aparece en sus casos.
