@@ -22,6 +22,7 @@
  class MigrationError extends Error{constructor(code,message,extra={}){super(message);this.name='MigrationError';this.code=code;Object.assign(this,extra);}}
  const enc=new TextEncoder();
  const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ const decodeImage=v=>v&&typeof v==='object'&&!(v instanceof Blob)&&v.rubikBytes instanceof ArrayBuffer?new Blob([v.rubikBytes],{type:typeof v.type==='string'?v.type:''}):v;
  const shaText=t=>sha(enc.encode(t)),shaBlob=async b=>sha(new Uint8Array(await b.arrayBuffer()));
  const exists=async(idb,name)=>typeof idb.databases!=='function'||(await idb.databases()).some(d=>d.name===name);
  const openRaw=(idb,name)=>new Promise((res,rej)=>{const r=idb.open(name);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onupgradeneeded=()=>{r.transaction.abort();};});
@@ -33,7 +34,8 @@
    const docs={},resources={},journal=[],conflicts=[];
    if(await exists(idb,persistence)){const db=await openRaw(idb,persistence);try{for(const [k,v] of await getAll(db,'docs'))docs[k]=v;for(const [k,v] of await getAll(db,'conflicts'))conflicts.push([k,v]);}finally{db.close();}}
    else for(const k of KEYS){const v=storage.getItem(k);if(v!==null)docs[k]=v;}
-   if(await exists(idb,images)){const db=await openRaw(idb,images);try{for(const [k,v] of await getAll(db,'images'))resources[k]=v;}finally{db.close();}}
+   // H-19: un recurso guardado como bytes ({rubikBytes, type}) se lee como el Blob que era (FloorPlanImages.decode).
+   if(await exists(idb,images)){const db=await openRaw(idb,images);try{for(const [k,v] of await getAll(db,'images'))resources[k]=decodeImage(v);}finally{db.close();}}
    for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k?.startsWith(JOURNAL))try{journal.push([k.slice(JOURNAL.length),JSON.parse(storage.getItem(k))]);}catch{journal.push([k.slice(JOURNAL.length),{unreadable:storage.getItem(k)}]);}}
    return {docs,resources,journal,conflicts};
   }

@@ -76,6 +76,17 @@
   // Recalibration changes the reference only. Existing mm geometry is retained for explicit review.
   image.placement??={originMm:{x:0,y:0},rotationDeg:0,mmPerPixel:ratio};image.placement.mmPerPixel=ratio;C.raiseVersion(p,'1.1.0');p.scale={confidence:'estimated',method:'known-dimension',calibration:{sourceImageId:imageId,pointA:a,pointB:b,knownLengthMm:known,mmPerPixel:ratio,calibratedAt:new Date().toISOString(),confirmedByUser:false}};C.validate(p);return p;
  }
+ // H-22 (examen Casa Almendro): una foto de un plano casi nunca sale recta. La calibración solo escala, así que la casa calcada
+ // queda girada como la foto; con un giro pequeño, el ajuste de ángulo endereza cada muro a 0°/90° y el plano se separa de la imagen
+ // (180 mm en 6,4 m con 1,6°); con uno mayor, los muros salen girados.
+ // tilt dice cuánto se aparta la cota de calibración del eje más cercano, en el plano; straighten gira la imagen esa cantidad
+ // alrededor del primer punto de la calibración. La calibración y la segunda cota están en píxeles de la imagen: siguen valiendo.
+ // El esquema pide el origen en mm enteros: al redondearlo, el punto A se mueve como mucho 0,7 mm.
+ function tilt(p){const c=p.scale?.calibration,image=c&&p.sourceImages.find(i=>i.id===c.sourceImageId);if(!image?.placement)return null;
+  const phi=image.placement.rotationDeg+Math.atan2(c.pointB.y-c.pointA.y,c.pointB.x-c.pointA.x)*180/Math.PI,dev=phi-Math.round(phi/90)*90;return {deg:dev,imageId:image.id};}
+ function straighten(p){const t=tilt(p);if(!t)throw Error('Calibra la imagen antes de enderezarla.');const image=p.sourceImages.find(i=>i.id===t.imageId),A=p.scale.calibration.pointA,fixed=imageToWorld(image,A);
+  let r=image.placement.rotationDeg-t.deg;if(r>180)r-=360;if(r<-180)r+=360;image.placement.rotationDeg=Math.round(r*1e4)/1e4;
+  const moved=imageToWorld(image,A);image.placement.originMm={x:Math.round(image.placement.originMm.x+fixed.x-moved.x),y:Math.round(image.placement.originMm.y+fixed.y-moved.y)};C.validate(p);return p;}
  function verify(p,a,b,known){const c=p.scale.calibration;if(!c)throw Error('Calibra la imagen antes de verificar.');const image=p.sourceImages.find(i=>i.id===c.sourceImageId);a=bounded(image,a);b=bounded(image,b);known=length(known);if(!distance(a,b))throw Error('Los dos puntos deben ser distintos.');
   const same=(u,v)=>distance(u,v)<1e-7;if((same(a,c.pointA)&&same(b,c.pointB))||(same(a,c.pointB)&&same(b,c.pointA)))throw Error('Usa una segunda cota independiente, no los puntos de calibración.');
   const measuredLengthMm=Math.round(distance(a,b)*c.mmPerPixel),errorPercent=(measuredLengthMm-known)/known*100;
@@ -87,7 +98,13 @@
   if(v.status!=='consistent')throw Error(`La segunda cota no concuerda: con la calibración actual mide ${v.measuredLengthMm} mm y has indicado ${v.knownLengthMm} mm (${verificationText(v)}). La escala no se confirma. Repite la segunda cota ampliando el plano y tocando sus extremos exactos; si vuelve a fallar, recalibra con «Calibrar» usando la medida conocida más larga.`);p.scale.calibration.confirmedByUser=true;p.scale.confidence='real';C.validate(p);return p;}
  // Error of the second dimension in words: signed percentage with a decimal comma and the provisional margin.
  function verificationText(v){const e=v.errorPercent;return `error ${e>0?'+':e<0?'−':''}${Math.abs(e).toFixed(1).replace('.',',')} %; margen ±${v.thresholdPercent} %`;}
- function snap(p,anchor,walls,enabled,tolerance){if(!enabled)return C.point(p);let q={x:p.x,y:p.y};for(const v of walls.flatMap(w=>[w.start,w.end]))if(distance(p,v)<=tolerance)return {...v};if(anchor){const d=distance(anchor,p),angle=Math.round(Math.atan2(p.y-anchor.y,p.x-anchor.x)/(Math.PI/4))*Math.PI/4;q={x:anchor.x+d*Math.cos(angle),y:anchor.y+d*Math.sin(angle)};}return C.point(q);}
+ function snap(p,anchor,walls,enabled,tolerance){if(!enabled)return C.point(p);let q={x:p.x,y:p.y},near=null;for(const v of walls.flatMap(w=>[w.start,w.end])){if(anchor&&distance(anchor,v)<.5)continue;const d=distance(p,v);if(d<=tolerance&&(!near||d<near.d))near={v,d};}if(near)return {...near.v};if(anchor){const d=distance(anchor,p),raw=Math.atan2(p.y-anchor.y,p.x-anchor.x),angle=Math.round(raw/(Math.PI/4))*Math.PI/4;if(Math.abs(raw-angle)<=SNAP_ANGLE)q={x:anchor.x+d*Math.cos(angle),y:anchor.y+d*Math.sin(angle)};}return C.point(q);}
+ // H-20 (examen Casa Almendro), dos ajustes que deformaban un muro curvo calcado por tramos:
+ // · se engancha al vértice MÁS CERCANO dentro de la tolerancia; antes, al primero de la lista (en el teléfono 10 px son unos
+ //   450 mm, y un tramo de 535 mm empezaba en el vértice anterior); y el final no se engancha a su propio inicio (muro de
+ //   longitud cero, «Longitud inválida», cuando la tolerancia supera el tramo);
+ // · el ángulo se ajusta a 45°/90° solo cerca (imán de 5°); antes se forzaba siempre, también a 7°, 13° o 19°.
+ const SNAP_ANGLE=5*Math.PI/180;
  function segmentPoint(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));return {point:{x:a.x+t*dx,y:a.y+t*dy},t,distance:distance(p,{x:a.x+t*dx,y:a.y+t*dy})};}
  function wall(p,a,b){const w={id:C.id('wal'),start:C.point(a),end:C.point(b),thicknessMm:p.defaults.wallThicknessMm,heightMm:p.defaults.wallHeightMm,structure:'unknown',status:'new',source:{method:'manual',review:'unreviewed'}};p.walls.push(w);C.validate(p);return w;}
  function opening(p,wallId,point,kind,width=800){const w=p.walls.find(w=>w.id===wallId);if(!w||w.status==='demolished')throw Error('Selecciona un muro activo.');const L=distance(w.start,w.end);width=length(width);if(width>L)throw Error('El hueco es más ancho que el muro.');const offset=Math.max(0,Math.min(Math.floor(L-width),Math.round(segmentPoint(point,w.start,w.end).t*L-width/2)));
@@ -132,5 +149,5 @@
   }
   if(p.scale.confidence!=='real')add('W4',p.id,'Medidas orientativas: escala pendiente o no confirmada.');return out;
  }
- const api={LIMITS,verificationText,imageInfo,renderBytes,orientationAngle,blank,imageToWorld,worldToImage,calibrate,verify,confirm,snap,segmentPoint,wall,opening,room,remove,footprint,warnings};if(typeof module==='object')module.exports=api;else root.FloorPlanTracing=api;
+ const api={LIMITS,verificationText,imageInfo,renderBytes,orientationAngle,blank,imageToWorld,worldToImage,calibrate,tilt,straighten,verify,confirm,snap,segmentPoint,wall,opening,room,remove,footprint,warnings};if(typeof module==='object')module.exports=api;else root.FloorPlanTracing=api;
 })(globalThis);
