@@ -4,7 +4,7 @@ Dos teléfonos: Safari en iOS y Chrome en Android. Unos 15 minutos por teléfono
 
 **Antes de empezar.** Abre el enlace de la candidata que se te entregue. La Preview de la PR 384 (commit `6dd273d1`) no sirve para esta prueba, porque no contiene CIERRE-11 a 17. No publiques enlaces ni uses datos de clientes.
 
-**Preview para esta prueba (23/12/2026):** el enlace se entrega aparte · commit `16ebedbaad72d022a5e09454453c9e141e83fc3d`, candidata, piedras y tanda 1 unidas, con las correcciones de `CIERRE-19-REMOTO.md`. Las filas 14 a 17 son de las piedras.
+**Preview para esta prueba (30/12/2026):** el enlace se entrega aparte · commit `8c65e71d49e8805e30ef939f238ccdd4de3b80dc`. Contiene las piedras, los arreglos del examen (PR 385) y las tareas 1 a 7 del handoff. La del 23/12 (`16ebedba`) ya no sirve: es anterior a esos arreglos.
 
 Anota: modelo, versión del sistema, versión del navegador, commit y fecha.
 
