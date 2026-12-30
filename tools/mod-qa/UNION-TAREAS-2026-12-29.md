@@ -1,6 +1,6 @@
-# Unión · Tareas 1 a 6 del handoff del 29/12/2026
+# Unión · Tareas 1 a 7 del handoff del 29/12/2026
 
-Rama `claude/union-piedras-tanda1`. Todo en local, con Chromium y sin tarjeta gráfica. Sin PR, sin despliegue y sin GitHub Actions.
+Rama `claude/union-piedras-tanda1`. Todo en local y sin tarjeta gráfica: Chromium, y lo indicado con Firefox y WebKit. Sin PR, sin despliegue y sin GitHub Actions.
 
 | Nº | Tarea | Commit | Resultado |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Rama `claude/union-piedras-tanda1`. Todo en local, con Chromium y sin tarjeta gr
 | 4 | H-21, «Terraza sobre el salón» | `549fccc8` | Sugiere «Terraza» |
 | 5 | Entradas 6, 10 y 19 del examen | Sin cambios de código | Véase la tabla de abajo |
 | 6 | P3 de QA | El commit que añade este documento | «Verificar» y la lista de materiales, en inglés. La retención de nodos no se reproduce |
+| 7 | Batería completa, Firefox y WebKit | `beeeafdd`, `b74feeb8` | En verde; cifras en `HANDOFF-2026-12-29.md` §3. Un fallo real corregido (§8) |
 
 ## 2 · Plantas con nombre en chino
 - Se veía en más sitios de los señalados: «Plantas…», avisos de escalera, ficha de estancia, Variantes y nombres de los archivos descargados.
