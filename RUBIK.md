@@ -35,7 +35,7 @@ Se coge la primera sin cerrar. Cada fila se actualiza en el mismo avance (§9.1)
 | Orden | Tarea | Rama | Estado |
 |---|---|---|---|
 | 0 | Fallos que traiga Juanma de los teléfonos (§2.1) | la unión | Ninguno por ahora |
-| 1 | Pantallas en inglés, bloques 1 a 6 (§2.2) | `claude/ingles-pantallas` | 1 y 2 subidos (`70c29e5a`, `7ee733d5`); 3 y 5 en curso |
+| 1 | Pantallas en inglés, bloques 1 a 6 (§2.2) | `claude/ingles-pantallas` | 1 a 5 subidos; falta el 6 |
 | 2 | Batería completa, Firefox, WebKit y vídeos; fusionar en la unión (§2.4) | la misma | Pendiente |
 | 3 | Paso a `master`: nota de cambios, Preview, comprobación y fusión (§2.3) | la unión | Pendiente |
 | 4 | Conectar lo escrito y suelto: calidad 3D adaptable, coste por imagen, guardado nuevo (§6.5) | una por pieza | Pendiente |
@@ -45,6 +45,7 @@ Se coge la primera sin cerrar. Cada fila se actualiza en el mismo avance (§9.1)
 | 8 | Dividir estancias, objetos en pared, señalar y preguntar, tipos de muro (decisión 8) | una por pieza | Pendiente |
 | 9 | Selección múltiple, plantillas de vivienda, dos vistas a la vez (§6.2 y §6.3) | una por pieza | Pendiente |
 | 10 | Comprobaciones del plano con norma citada (§6.1) y escaneos (§6.4) | una por pieza | Pendiente |
+| 11 | Botones de los diálogos: unos llevan borde y otros parecen texto suelto (p. ej. territorio, calibrar, Mis proyectos). Unificar con el sistema de diseño y revisar cada diálogo en captura | una | Pendiente |
 
 ### 2.1 Fallos que traiga Juanma de los teléfonos (van antes que todo)
 
@@ -57,16 +58,27 @@ Se coge la primera sin cerrar. Cada fila se actualiza en el mismo avance (§9.1)
 
 Rama nueva `claude/ingles-pantallas`, desde la punta de la unión. **Primer commit:** añadirla con `false` a `git.deploymentEnabled` en `vercel.json`; si no, cada subida crea una Preview.
 
-| Nº | Pantalla | Textos vistos | Archivos |
+| Nº | Pantalla | Estado | Prueba |
 |---|---|---|---|
-| 1 | Plan de obra, recorrido de obra y precios de referencia | 21 en Presupuestar, 12 repetidos en Entregar | `js/construction-plan-ui.js`, `js/construction-context.js`, `js/professional-workspace-ui.js` |
-| 2 | Reformar desde fotografía | 31 | `js/photo-reform-ui.js` |
-| 3 | Exportar sugerencias para evaluación | 11 | `js/tracing-ui.js` (`rawExportDialog`) |
-| 4 | Territorio y colocación | 9 | `js/territory-ui.js`, `js/territory-placement-ui.js` |
-| 5 | Calibrar, variantes, corregir muro y unir escaneo | 11 | `index.html`, `js/tracing-ui.js`, `js/plan-intake-ui.js` |
-| 6 | Blueprint 3D y Despiece 3D | Sin medir; están enteros en español | `bpdp/runtime/` |
+| 1 | Plan de obra, recorrido de obra y precios de referencia | Hecho (`70c29e5a`) | `tests/ingles-obra-precios.browser.test.cjs` |
+| 2 | Reformar desde fotografía | Hecho (`7ee733d5`) | `tests/ingles-foto.browser.test.cjs` |
+| 3 y 5 | Panel «Plano propio» entero (calibrar, calcar, sugerencias, exportarlas, revisión de distribución, ZIP), comparar variantes y unir escaneo | Hecho (`d298010a`) | `tests/ingles-plano.browser.test.cjs`, `tests/layout-review-en.test.cjs` |
+| 4 | Territorio: fuentes, colocación del edificio y capas | Hecho (commit siguiente a `d298010a`) | `tests/ingles-territorio.browser.test.cjs` |
+| 6 | Blueprint 3D y Despiece 3D | Pendiente; enteros en español | `bpdp/runtime/` |
 
-- El número es un mínimo: falta lo que sale al usar cada pantalla y los avisos. Se mide con `node tools/mod-qa/ingles-pendiente.cjs salida.json`.
+**Errores encontrados y corregidos por el camino:**
+
+- El aviso de error de una tarea de obra enseñaba su identificador interno.
+- Lo resaltado en la revisión de distribución se nombraba con identificadores (`obj_…`); ahora, igual que en la lista.
+- En inglés, las estancias detectadas o cerradas a mano se guardaban como «Estancia» y las variantes como «Variante 1». Los nombres ya guardados no se tocan.
+- «Contexto territorial» no mostraba «Explorar entorno», «Cómo llegar» ni «Ver calle» la primera vez que se abría un proyecto guardado.
+- Al cambiar de idioma, un botón ya hecho decía al lector de pantalla «✓ Configuración guardada de nuevo».
+- El botón del Asistente tapaba las fichas al comparar variantes en el teléfono.
+- La segunda cota podía mostrar «error −0,0 %».
+
+**Límites:** `js/wall-assist.js` no se traduce porque su huella identifica la versión del detector. Los motivos de la revisión se guardan en español y se traducen al mostrarlos (`js/project-documents-en.js`). La página `evolucion/` sigue en español. Pueden quedar mensajes de error internos poco frecuentes sin traducir.
+
+- Lo que quede se mide con `node tools/mod-qa/ingles-pendiente.cjs salida.json`.
 - Patrón: `FloorPlanText(es, en)`. Ejemplo: `tests/building-import-en.browser.test.cjs`, a 1440 y 390 px.
 - **Cada bloque está hecho cuando:** una prueba recorre la pantalla en inglés y falla ante cualquier frase española; otra confirma que el español no cambia; no hay chino visible; no cambia ningún cálculo; está publicado, un commit por bloque.
 - No se traducen los datos guardados, los nombres del usuario ni los de organismos oficiales.
