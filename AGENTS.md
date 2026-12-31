@@ -1,6 +1,6 @@
 # Instrucciones de arranque · RUBIK SOTA
 
-**Lee [RUBIK.md](RUBIK.md) entero antes de tocar nada.** Es el único documento de estado: qué hay hecho, qué falta, qué toca ahora, cómo probar y qué necesita permiso. Si algo no coincide con el código, manda el código y se corrige ese documento.
+**Lee [RUBIK.md](RUBIK.md) entero antes de tocar nada.** Es el único documento de estado: qué hay hecho, qué falta, qué toca ahora, cómo probar y cómo se trabaja: en bucle y con autonomía (§9.1). Si algo no coincide con el código, manda el código y se corrige ese documento.
 
 Si tu rama no tiene `RUBIK.md`, léelo así:
 
