@@ -21,6 +21,7 @@ Rama donde vive: `claude/union-piedras-tanda1`, en `Juanmaes83/floorplan-3d` (re
 | Producción | `master`, `74169a16278d45287014cb787bcfa1644cfb5ed1`. La unión lo contiene entero. **Nada de la unión está en producción** |
 | Lo que Juanma prueba en los teléfonos | `8c65e71d49e8805e30ef939f238ccdd4de3b80dc`, en la única Preview autorizada. El enlace lo tiene Juanma; nunca se escribe aquí |
 | Pruebas automáticas | 549 archivos en Chromium sobre `6f54f1d7`: 545 en verde y 4 pruebas anticuadas, corregidas después. Tras el último cambio, los 164 archivos afectados en verde (1.082 pruebas). Guardado, entrega, exportación y presentación, también en Firefox y WebKit |
+| Tras borrar los documentos | 256 archivos de prueba, 2.490 pruebas, 0 fallos, sobre `104b91ae`: todas las que no abren navegador, el recorrido general y la guarda de idioma |
 | Sin comprobar | Teléfonos reales, ordenador con tarjeta gráfica y programas de escritorio. Cuatro pruebas se saltan solas: dos piden Blender, una un servicio oficial y otra el validador de MS Project |
 
 **La unión está congelada** mientras duran las pruebas de teléfono: solo recibe arreglos de esos fallos y documentación. Lo nuevo va en otra rama.
