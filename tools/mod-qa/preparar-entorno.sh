@@ -7,7 +7,7 @@ set -u; cd "$(git rev-parse --show-toplevel)" || exit 1
 D=${RUBIK_QA:-$HOME/.cache/rubik-qa}; B=$D/navegadores; MODO=${1:-todo}; mkdir -p "$B" "$D/log"
 export NODE_PATH=${NODE_PATH:-/opt/node-tools/node_modules}
 PWV=$(node -p "require('playwright/package.json').version" 2>/dev/null) || { echo "FALTA Playwright: indica NODE_PATH=<node_modules que lo tenga>"; exit 1; }
-rev(){ node -p "require(require('path').join(require('path').dirname(require.resolve('playwright-core/package.json')),'browsers.json')).browsers.find(b=>b.name==='$1').revision"; }
+rev(){ node -p "require(require('path').join(require('path').dirname(require.resolve('playwright-core/package.json',{paths:[require('path').dirname(require.resolve('playwright/package.json'))]})),'browsers.json')).browsers.find(b=>b.name==='$1').revision"; }
 for d in /opt/pw-browsers/*; do [ -e "$d" ] && ln -sfn "$d" "$B/$(basename "$d")"; done
 CH=${CHROME:-$(ls -d /opt/pw-browsers/chromium-*/chrome-linux*/chrome 2>/dev/null | tail -1)}
 cat > "$D/env.sh" <<X

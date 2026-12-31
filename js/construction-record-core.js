@@ -13,6 +13,7 @@
   if(typeof module==='object'&&module.exports)module.exports=api;else root.FloorPlanConstructionRecord=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(Schedule){
   'use strict';
+ const T=(es,en)=>typeof FloorPlanText==='function'?FloorPlanText(es,en):es;
   const KEY='rubik-construction-v1',SCHEMA='rubik-sota.construction-record',VERSION='0.1.0';
   const LIMITS=Object.freeze({plans:6,planHistory:40,priceHistory:200,deliveries:40,storeBytes:4*1024*1024});
   const RESULTS=Object.freeze(['match','mismatch','obsolete','absent','unverifiable']);
@@ -22,12 +23,12 @@
   const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
   const SHA=/^[0-9a-f]{64}$/;
   const MESSAGES=Object.freeze({
-    'record-version-unsupported':'Los datos de obra de este navegador tienen una versión que esta versión de RUBIK no sabe leer. No se ha cambiado nada.',
-    'record-invalid':'Los datos de obra guardados en este navegador no son válidos. No se ha cambiado nada.',
-    'schedule-other-project':'El plan pertenece a otro proyecto: no se guarda aquí.',
-    'subject-required':'Abre un proyecto de tu biblioteca para trabajar con su plan de obra.',
-    'storage-full':'No hay espacio en este navegador para guardar el plan. Libera espacio (por ejemplo, imágenes de proyectos que no uses) y vuelve a intentarlo.',
-    'storage-unavailable':'Este navegador no permite guardar datos. El plan no se ha guardado.'});
+    get 'record-version-unsupported'(){return T('Los datos de obra de este navegador tienen una versión que esta versión de RUBIK no sabe leer. No se ha cambiado nada.','The works data in this browser has a version that this version of RUBIK cannot read. Nothing has been changed.');},
+    get 'record-invalid'(){return T('Los datos de obra guardados en este navegador no son válidos. No se ha cambiado nada.','The works data stored in this browser is not valid. Nothing has been changed.');},
+    get 'schedule-other-project'(){return T('El plan pertenece a otro proyecto: no se guarda aquí.','The plan belongs to another project: it is not saved here.');},
+    get 'subject-required'(){return T('Abre un proyecto de tu biblioteca para trabajar con su plan de obra.','Open a project from your library to work on its construction plan.');},
+    get 'storage-full'(){return T('No hay espacio en este navegador para guardar el plan. Libera espacio (por ejemplo, imágenes de proyectos que no uses) y vuelve a intentarlo.','There is no space in this browser to save the plan. Free up space (for example, images from projects you do not use) and try again.');},
+    get 'storage-unavailable'(){return T('Este navegador no permite guardar datos. El plan no se ha guardado.','This browser does not allow data to be stored. The plan has not been saved.');}});
   const human=e=>e&&MESSAGES[e.code]||e?.message||String(e);
 
   /* ---------- identity ---------- */
@@ -61,7 +62,7 @@
     if(!isObj(r)||r.key!==key||typeof r.entryId!=='string'||!isObj(r.subject)||keyOf(r.entryId,r.subject)!==key)fail('record-invalid');
     if(!Array.isArray(r.plans)||r.plans.length>LIMITS.plans)fail('record-invalid');
     const ids=new Set();
-    for(const p of r.plans){try{Schedule.validate(p);}catch(e){fail('record-invalid','Plan guardado no válido: '+e.message);}
+    for(const p of r.plans){try{Schedule.validate(p);}catch(e){fail('record-invalid',T('Plan guardado no válido: ','Saved plan not valid: ')+e.message);}
       if(p.projectRef.type!==r.subject.type||p.projectRef.id!==r.subject.id||ids.has(p.id))fail('record-invalid');ids.add(p.id);}
     if(r.selectedScheduleId!==null&&!ids.has(r.selectedScheduleId))fail('record-invalid');
     // `schedule` is the explicitly selected plan (derived, kept for readers); never a guess among several.
@@ -95,26 +96,26 @@
     return withRecord(store,entryId,subject,r=>{
       // The previous review binding is kept: its fingerprints make it `obsolete` (visible), never silently dropped.
       const i=r.plans.findIndex(p=>p.id===s.id);
-      if(i>=0)r.plans[i]=s;else{if(r.plans.length>=LIMITS.plans)fail('plans-limit','Cada proyecto guarda hasta '+LIMITS.plans+' planes. Elimina uno antes de crear otro.');r.plans.push(s);}
+      if(i>=0)r.plans[i]=s;else{if(r.plans.length>=LIMITS.plans)fail('plans-limit',T('Cada proyecto guarda hasta ','Each project stores up to ')+LIMITS.plans+T(' planes. Elimina uno antes de crear otro.',' plans. Delete one before creating another.'));r.plans.push(s);}
       if(select||!r.selectedScheduleId)r.selectedScheduleId=s.id;r.planHistory=bounded([...r.planHistory,{at,action,scheduleId:s.id,tasks:s.tasks.length,revision:s.projectRef.revision,review:s.review.status}],LIMITS.planHistory);
     },at);
   }
   function removeSchedule(store,entryId,subject,scheduleId,{at}){
-    return withRecord(store,entryId,subject,r=>{const p=r.plans.find(x=>x.id===scheduleId);if(!p)fail('record-invalid','Plan no encontrado');
+    return withRecord(store,entryId,subject,r=>{const p=r.plans.find(x=>x.id===scheduleId);if(!p)fail('record-invalid',T('Plan no encontrado','Plan not found'));
       r.planHistory=bounded([...r.planHistory,{at,action:'remove',scheduleId:p.id,tasks:p.tasks.length,revision:p.projectRef.revision,review:p.review.status}],LIMITS.planHistory);
       r.plans=r.plans.filter(x=>x.id!==scheduleId);if(r.binding?.scheduleId===scheduleId)r.binding=null;
       // Removing the selected plan never selects another one silently.
       if(r.selectedScheduleId===scheduleId)r.selectedScheduleId=null;},at);
   }
   function selectSchedule(store,entryId,subject,scheduleId,{at}){
-    return withRecord(store,entryId,subject,r=>{if(scheduleId!==null&&!r.plans.some(p=>p.id===scheduleId))fail('record-invalid','Plan no encontrado');r.selectedScheduleId=scheduleId;
+    return withRecord(store,entryId,subject,r=>{if(scheduleId!==null&&!r.plans.some(p=>p.id===scheduleId))fail('record-invalid',T('Plan no encontrado','Plan not found'));r.selectedScheduleId=scheduleId;
       r.planHistory=bounded([...r.planHistory,{at,action:'select',scheduleId}],LIMITS.planHistory);},at);
   }
   // A copy is a new draft plan (new id, review reset); the original stays saved and selected until the professional chooses.
   function duplicateSchedule(schedule,{id,title}={}){const s=Schedule.validate(schedule);
-    return Schedule.create({id,projectRef:{...s.projectRef},source:title||s.source+' (copia)',tasks:JSON.parse(JSON.stringify(s.tasks)),review:{status:'draft',by:null,at:null}});}
+    return Schedule.create({id,projectRef:{...s.projectRef},source:title||s.source+T(' (copia)',' (copy)'),tasks:JSON.parse(JSON.stringify(s.tasks)),review:{status:'draft',by:null,at:null}});}
   function putBinding(store,entryId,subject,binding,{at}){
-    return withRecord(store,entryId,subject,r=>{if(!r.schedule||binding.scheduleId!==r.schedule.id)fail('record-invalid','El vínculo no corresponde al plan guardado');r.binding=clone(binding);},at);
+    return withRecord(store,entryId,subject,r=>{if(!r.schedule||binding.scheduleId!==r.schedule.id)fail('record-invalid',T('El vínculo no corresponde al plan guardado','The link does not match the saved plan'));r.binding=clone(binding);},at);
   }
   function addPriceChange(store,entryId,subject,budgetSubjectId,change,{at}){
     if(typeof budgetSubjectId!=='string'||!budgetSubjectId)fail('record-invalid');

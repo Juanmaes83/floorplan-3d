@@ -11,6 +11,7 @@
      module ships no download, hosting or redistribution operation. */
 (function(root){
   'use strict';
+ const T=(es,en)=>typeof FloorPlanText==='function'?FloorPlanText(es,en):es;
   const node=typeof module==='object'&&module.exports;
   const Cost=node?require('./cost-provider.js'):root.FloorPlanCostProvider;
   const Budget=node?require('./budget-core.js'):root.FloorPlanBudget;
@@ -21,7 +22,7 @@
 
   const VERSION='1.0.0';
   const KINDS=Object.freeze(['bcca','bc3','tariff']);
-  const KIND_LABEL=Object.freeze({bcca:'BCCA · Base de Costes de la Construcción de Andalucía',bc3:'BC3 aportado por el profesional',tariff:'Tarifa propia del estudio'});
+  const KIND_LABEL=Object.freeze({get bcca(){return T('BCCA · Base de Costes de la Construcción de Andalucía','BCCA · Andalusia Construction Cost Base');},get bc3(){return T('BC3 aportado por el profesional','BC3 supplied by the professional');},get tariff(){return T('Tarifa propia del estudio','The studio’s own price list');}});
   const LIMITS=Object.freeze({fileBytes:30*1024*1024,concepts:200000,searchLimit:100,queryMinChars:2,cacheEntries:64,staleAfterDays:365});
   // Legal record of the managed catalogue (docs/legal/bcca-es-reuse-gate-2026-10-27.md + M1 addendum 2026-11-05).
   const MANAGED_GATE=Object.freeze({status:'UNKNOWN',record:'docs/legal/bcca-es-reuse-gate-2026-10-27.md',
@@ -33,19 +34,19 @@
 
   /* ---------- states in plain language (FT8-S2-08) ---------- */
   const STATES=Object.freeze({
-    found:{tone:'ok',title:'Referencia encontrada',detail:'Precio de referencia de la fuente indicada. Es una referencia, no una oferta ni un coste ejecutado.'},
-    'no-price':{tone:'warn',title:'Sin precio',detail:'La partida existe en la fuente pero no tiene precio utilizable. Se mantiene como desconocido; nunca se cuenta como 0 €.'},
-    'selector-required':{tone:'warn',title:'Elige la columna de precios',detail:'Esta fuente tiene varias columnas (zonas o variantes). Elige cuál usar; no se elige por ti.'},
-    stale:{tone:'warn',title:'Precio desactualizado',detail:'La fecha de la referencia es antigua o existe una edición más reciente cargada. Revísalo antes de usarlo.'},
-    'unit-incompatible':{tone:'bad',title:'Unidad incompatible',detail:'La unidad de la referencia no coincide con la de la partida. RUBIK no convierte unidades: elige otra referencia o corrige la medición.'},
-    'currency-mismatch':{tone:'bad',title:'Moneda distinta',detail:'La referencia no está en euros. No se aplica.'},
-    'not-found':{tone:'neutral',title:'No encontrada',detail:'No hay ninguna partida con ese código o texto en esta fuente.'},
-    'catalog-unavailable':{tone:'bad',title:'Catálogo no disponible',detail:'La fuente no se ha podido leer o validar. Tus datos no han cambiado; vuelve a cargarla o usa otra fuente.'},
-    unauthorized:{tone:'bad',title:'Fuente no autorizada',detail:'El uso de esta fuente no está autorizado documentalmente para este modo. Puedes seguir usando un BC3 que aportes tú.'},
-    partial:{tone:'warn',title:'Presupuesto parcial',detail:'Hay partidas sin precio o sin cantidad. El importe conocido no es el coste completo de la obra.'},
-    'pending-review':{tone:'warn',title:'Pendiente de revisión',detail:'Se aplicó un precio de referencia que todavía no has revisado como profesional.'},
-    'update-available':{tone:'info',title:'Actualización disponible',detail:'Hay una edición distinta de la fuente con cambios. Revisa la comparación; nada cambia hasta que lo confirmes.'},
-    'reviewed-price':{tone:'warn',title:'Precio ya revisado',detail:'Esta partida tiene un precio revisado por ti. Sustituirlo requiere tu consentimiento expreso.'}
+    found:{tone:'ok',get title(){return T('Referencia encontrada','Reference found');},get detail(){return T('Precio de referencia de la fuente indicada. Es una referencia, no una oferta ni un coste ejecutado.','Reference price from the source stated. It is a reference, not an offer or an actual cost.');}},
+    'no-price':{tone:'warn',get title(){return T('Sin precio','No price');},get detail(){return T('La partida existe en la fuente pero no tiene precio utilizable. Se mantiene como desconocido; nunca se cuenta como 0 €.','The item exists in the source but has no usable price. It is kept as unknown; it is never counted as €0.');}},
+    'selector-required':{tone:'warn',get title(){return T('Elige la columna de precios','Choose the price column');},get detail(){return T('Esta fuente tiene varias columnas (zonas o variantes). Elige cuál usar; no se elige por ti.','This source has several columns (zones or variants). Choose which one to use; it is not chosen for you.');}},
+    stale:{tone:'warn',get title(){return T('Precio desactualizado','Price out of date');},get detail(){return T('La fecha de la referencia es antigua o existe una edición más reciente cargada. Revísalo antes de usarlo.','The reference date is old or a more recent edition is loaded. Check it before using it.');}},
+    'unit-incompatible':{tone:'bad',get title(){return T('Unidad incompatible','Incompatible unit');},get detail(){return T('La unidad de la referencia no coincide con la de la partida. RUBIK no convierte unidades: elige otra referencia o corrige la medición.','The reference’s unit does not match the item’s. RUBIK does not convert units: choose another reference or correct the measurement.');}},
+    'currency-mismatch':{tone:'bad',get title(){return T('Moneda distinta','Different currency');},get detail(){return T('La referencia no está en euros. No se aplica.','The reference is not in euros. It is not applied.');}},
+    'not-found':{tone:'neutral',get title(){return T('No encontrada','Not found');},get detail(){return T('No hay ninguna partida con ese código o texto en esta fuente.','There is no item with that code or text in this source.');}},
+    'catalog-unavailable':{tone:'bad',get title(){return T('Catálogo no disponible','Catalogue not available');},get detail(){return T('La fuente no se ha podido leer o validar. Tus datos no han cambiado; vuelve a cargarla o usa otra fuente.','The source could not be read or validated. Your data has not changed; load it again or use another source.');}},
+    unauthorized:{tone:'bad',get title(){return T('Fuente no autorizada','Source not authorised');},get detail(){return T('El uso de esta fuente no está autorizado documentalmente para este modo. Puedes seguir usando un BC3 que aportes tú.','There is no documented authorisation to use this source in this mode. You can still use a BC3 that you supply.');}},
+    partial:{tone:'warn',get title(){return T('Presupuesto parcial','Partial budget');},get detail(){return T('Hay partidas sin precio o sin cantidad. El importe conocido no es el coste completo de la obra.','Some items have no price or no quantity. The known amount is not the full cost of the works.');}},
+    'pending-review':{tone:'warn',get title(){return T('Pendiente de revisión','Pending review');},get detail(){return T('Se aplicó un precio de referencia que todavía no has revisado como profesional.','A reference price was applied that you have not yet reviewed as a professional.');}},
+    'update-available':{tone:'info',get title(){return T('Actualización disponible','Update available');},get detail(){return T('Hay una edición distinta de la fuente con cambios. Revisa la comparación; nada cambia hasta que lo confirmes.','There is a different edition of the source with changes. Check the comparison; nothing changes until you confirm it.');}},
+    'reviewed-price':{tone:'warn',get title(){return T('Precio ya revisado','Price already reviewed');},get detail(){return T('Esta partida tiene un precio revisado por ti. Sustituirlo requiere tu consentimiento expreso.','This item has a price you have reviewed. Replacing it needs your express consent.');}}
   });
   function describe(state,extra={}){const s=STATES[state];if(!s)fail(`unknown state ${state}`);return Object.freeze({state,...s,...extra});}
 
@@ -185,7 +186,7 @@
     const states=[];if(!t.net.complete)states.push('partial');if(t.unreviewedPriceItemIds.length)states.push('pending-review');
     return {netKnown:t.net.amount,netComplete:t.net.complete,grossKnown:t.gross.amount,grossComplete:t.gross.complete,unpriced:t.unpricedItemIds,
       unavailableQuantity:t.unavailableQuantityItemIds,unreviewed:t.unreviewedPriceItemIds,states,
-      label:t.net.complete?'Importe sin IVA de todas las partidas':'Importe sin IVA conocido (presupuesto parcial, no es el coste total)'};
+      label:t.net.complete?T('Importe sin IVA de todas las partidas','Amount excl. VAT of all items'):T('Importe sin IVA conocido (presupuesto parcial, no es el coste total)','Known amount excl. VAT (partial budget, not the total cost)')};
   }
 
   /* ---------- compare without applying (FT8-S2-03) ---------- */
