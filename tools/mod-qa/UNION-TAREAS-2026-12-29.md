@@ -64,6 +64,6 @@ Había diez esperas así en `browser`, `p0-mue01-gc`, `persistence` y `site-visi
 Con la máquina cargada fallaron además dos lecturas a destiempo, sin relación con lo anterior: el estado «pendiente», que dura 250 ms, se lee ahora en el mismo instante del cambio; y el giro del móvil espera a la misma proporción del lienzo en vez de 300 ms fijos.
 
 ## Límites que siguen abiertos
-- **Pantallas solo en español con la interfaz en inglés:** la portada, el territorio, la reforma desde foto, el diálogo de calibrar, Variantes y parte de la presentación y del asistente. Es una traducción aparte, sin empezar.
+- **Pantallas solo en español con la interfaz en inglés:** el territorio, la reforma desde foto, el diálogo de calibrar, Variantes, el plan y el recorrido de obra y los precios de referencia. Es una traducción aparte, sin empezar. Corrección del 31/12: la portada **sí** está en inglés (medido con `ingles-pendiente.cjs`); lista en `HANDOFF-2026-12-31.md` §3.
 - Los errores del validador estricto salen en español dentro de «Verificar» en inglés (la frase que los presenta sí está traducida).
 - Una frase nueva en los núcleos sin su traducción se vería en español. La prueba la detecta si aparece en sus casos.

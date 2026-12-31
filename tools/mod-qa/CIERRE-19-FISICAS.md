@@ -28,4 +28,12 @@ Anota: modelo, versión del sistema, versión del navegador, commit y fecha.
 | 16 | Tocar un tabique, moverlo escribiendo la medida libre (por ejemplo 3,5 m) y deshacer | La estancia queda con esa medida y deshacer la devuelve | | |
 | 17 | Analizar → Comprobar el plano | «Lo primero» encabeza la lista y no se corta ningún texto | | |
 
+Tres más, de arreglos que solo se han visto en teléfonos simulados:
+
+| Nº | Qué hacer | Correcto si | iOS | Android |
+|---|---|---|---|---|
+| A (H-19) | Plano propio: subir la foto de un plano que no sea de un cliente y recargar | La imagen entra y sigue ahí al recargar | | |
+| B (H-20) | Calcar sobre esa imagen un muro inclinado o una curva | El trazo sigue el dedo y no salta a 45° | | |
+| C (H-23) | Arrastrar el plano terminando cerca de un botón y pulsar otro | No se abre nada por error y el botón responde a la primera | | |
+
 Marca **OK** o **FALLO**. En cada fallo: captura, orientación y qué pulsaste antes.
