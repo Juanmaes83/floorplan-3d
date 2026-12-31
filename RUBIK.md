@@ -24,16 +24,34 @@ Rama donde vive: `claude/union-piedras-tanda1`, en `Juanmaes83/floorplan-3d` (re
 | Tras borrar los documentos | 256 archivos de prueba, 2.490 pruebas, 0 fallos, sobre `104b91ae`: todas las que no abren navegador, el recorrido general y la guarda de idioma |
 | Sin comprobar | Teléfonos reales, ordenador con tarjeta gráfica y programas de escritorio. Cuatro pruebas se saltan solas: dos piden Blender, una un servicio oficial y otra el validador de MS Project |
 
-**La unión está congelada** mientras duran las pruebas de teléfono: solo recibe arreglos de esos fallos y documentación. Lo nuevo va en otra rama.
+**La unión solo recibe trabajo ya validado.** Lo nuevo se hace en su propia rama y se fusiona cuando pasa todas las pruebas (§9.1).
 
 ## 2. Qué hacer ahora, en este orden
+
+### 2.0 Cola de trabajo
+
+Se coge la primera sin cerrar. Cada fila se actualiza en el mismo avance (§9.1).
+
+| Orden | Tarea | Rama | Estado |
+|---|---|---|---|
+| 0 | Fallos que traiga Juanma de los teléfonos (§2.1) | la unión | Ninguno por ahora |
+| 1 | Pantallas en inglés, bloques 1 a 6 (§2.2) | `claude/ingles-pantallas` | 1 y 2 subidos (`70c29e5a`, `7ee733d5`); 3 y 5 en curso |
+| 2 | Batería completa, Firefox, WebKit y vídeos; fusionar en la unión (§2.4) | la misma | Pendiente |
+| 3 | Paso a `master`: nota de cambios, Preview, comprobación y fusión (§2.3) | la unión | Pendiente |
+| 4 | Conectar lo escrito y suelto: calidad 3D adaptable, coste por imagen, guardado nuevo (§6.5) | una por pieza | Pendiente |
+| 5 | Cerrar lo que está a medias en el editor y las entregas: UX-10, UX-11, UX-05, CAM-01, ENT-05, IMG-12, LUZ-01, OBR-04, PAN-02 (§5) | una por pieza | Pendiente |
+| 6 | Suelos, paredes, techos, luz y calidad del render desde el catálogo del editor: IMG-03, IMG-05 a IMG-07, IMG-22 (§5) | una por pieza | Pendiente |
+| 7 | Límites conocidos (§6.6) y decisiones menores 11 a 13 (§4) | una por pieza | Pendiente |
+| 8 | Dividir estancias, objetos en pared, señalar y preguntar, tipos de muro (decisión 8) | una por pieza | Pendiente |
+| 9 | Selección múltiple, plantillas de vivienda, dos vistas a la vez (§6.2 y §6.3) | una por pieza | Pendiente |
+| 10 | Comprobaciones del plano con norma citada (§6.1) y escaneos (§6.4) | una por pieza | Pendiente |
 
 ### 2.1 Fallos que traiga Juanma de los teléfonos (van antes que todo)
 
 1. Reproducir el fallo aquí: WebKit para iPhone, Chromium móvil para Android. Escribir una prueba que falle.
 2. Corregirlo en la unión, pasar lo afectado, publicar y anotarlo en §3.1.
 3. Si no se reproduce, decirlo. No darlo por corregido.
-4. Volver a probar en el teléfono exige otra Preview: pedir permiso, juntando varios arreglos.
+4. Volver a probar en el teléfono exige otra Preview: juntar varios arreglos en una.
 
 ### 2.2 Pantallas que siguen en español al usar la app en inglés
 
@@ -53,7 +71,7 @@ Rama nueva `claude/ingles-pantallas`, desde la punta de la unión. **Primer comm
 - **Cada bloque está hecho cuando:** una prueba recorre la pantalla en inglés y falla ante cualquier frase española; otra confirma que el español no cambia; no hay chino visible; no cambia ningún cálculo; está publicado, un commit por bloque.
 - No se traducen los datos guardados, los nombres del usuario ni los de organismos oficiales.
 
-### 2.3 Preparar el paso a `master`, sin abrir la PR
+### 2.3 Preparar el paso a `master`
 
 Añadir a este documento una sección con: qué cambia para el usuario, qué va apagado, riesgos, vuelta atrás y texto de la PR. Hoy son 135 archivos de la aplicación.
 
@@ -61,7 +79,7 @@ Vuelta atrás ya comprobada: `git revert -m 1` de la fusión y volver a promover
 
 ### 2.4 Cierre
 
-Batería completa en `claude/ingles-pantallas`, Firefox y WebKit en lo tocado, y vídeo en ordenador, Android e iPhone simulados. Después, avisar a Juanma y parar: unir, otra Preview y `master` son permisos suyos, uno por uno.
+Batería completa en `claude/ingles-pantallas`, Firefox y WebKit en lo tocado, y vídeo en ordenador, Android e iPhone simulados. Después se fusiona en la unión y se sigue con la cola (§2.0).
 
 ## 3. Lo que depende de fuera
 
@@ -445,10 +463,27 @@ tools/mod-qa/bateria-local.sh tests/documento-unico.test.cjs tests/no-chinese-di
 
 ## 9. Reglas
 
-**Necesitan permiso expreso de Juanma, uno por uno:** PR, fusión, `master`, despliegue, Preview, activar funciones, migraciones, gasto, permisos, visibilidad y borrar ramas o archivos. Un permiso no arrastra otro.
+### 9.1 Mandato de Juanma (31/12/2026): trabajo en bucle y con autonomía
+
+Quien trabaje aquí está al mando y **no pide permiso**: Juanma ha autorizado GitHub, Vercel, Supabase y Stripe para avanzar, y fusionar lo que esté validado. Sustituye a la regla anterior de pedir permiso uno por uno.
+
+El bucle, siempre igual:
+
+1. Leer §1 y §2 y contrastarlos con el código y el remoto. Coger la primera tarea abierta de §2.
+2. Buscar si ya existe. Hacerla en una rama propia, nunca directamente en `master`.
+3. Probarla: pruebas automáticas, y usarla en un navegador de verdad con fotos o vídeo en ordenador, Android e iPhone simulados. Mirar las imágenes: diseño, marca, navegación, facilidad de uso, sin textos cortados ni chino.
+4. Si aparece un error, corregirlo con su prueba y anotarlo. Si algo se bloquea, anotar motivo y qué lo desbloquea en §3, y **pasar a la siguiente**.
+5. Validado: subir, fusionar en la unión, comprobar el remoto y actualizar este documento en el mismo avance: qué se hizo, por qué, cómo, commit, pruebas y siguiente paso.
+6. Volver al punto 1.
+
+`master` es producción: solo recibe la unión con la batería completa en verde, revisada antes en una Preview y con la vuelta atrás de §2.3 preparada. Después se comprueba la web real; si falla algo, se vuelve atrás y se anota.
+
+**Lo que la autorización no cubre y no se hace:** borrar ramas, archivos o datos de otros; escribir en ramas ajenas o en la protegida; publicar claves o datos de clientes; inventar precios, textos legales o consentimientos; abrir a clientes las funciones que esperan la revisión jurídica (GOV-05). Se anotan en §3 o §4 y se sigue. Un gasto nuevo o recurrente se anota antes con su importe.
+
+### 9.2 Normas de siempre
 
 - Responder a Juanma en español y sin tecnicismos.
-- No lanzar GitHub Actions. No generar imágenes con IA: está encendida en las Previews y cuesta dinero.
+- No generar imágenes con IA en las pruebas: está encendida en las Previews y cuesta dinero. GitHub Actions, solo si hace falta: hoy todo se prueba en local.
 - **Nunca en el repositorio:** enlaces de Preview, correos, claves, referencias catastrales, direcciones, coordenadas ni datos de clientes.
 - Nunca chino visible en español o inglés. Los nombres pasan por `nm()`.
 - No rebajar una prueba para que pase ni dar por hecho lo no ejecutado.
