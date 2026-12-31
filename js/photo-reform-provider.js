@@ -17,17 +17,18 @@
    clave no activan photo-reform/1. */
 (function(root){
  'use strict';
+ const T=(es,en)=>typeof FloorPlanText==='function'?FloorPlanText(es,en):es;
  const CONTRACT_VERSION=1;
  const MEDIA=['image/jpeg','image/png','image/webp'];
  const MAX_IMAGE_BYTES=10*1024*1024;
  const ID_RE=/^[a-z0-9][a-z0-9-]{1,39}$/;
  const STATUS={400:'bad-request',401:'unauthorized',403:'unauthorized',402:'payment',413:'too-large',429:'limit',503:'disabled'};
  const MESSAGES={
-  'bad-request':'El proveedor ha rechazado la solicitud.','unauthorized':'El proveedor no reconoce la autorización de RUBIK.',
-  'payment':'El proveedor ha rechazado la solicitud por saldo o facturación: no se ha generado nada.','too-large':'La imagen es demasiado grande para el proveedor.',
-  'limit':'Se ha alcanzado el límite de uso: no se ha generado nada.','disabled':'El servicio de reforma desde fotografía está desactivado en el servidor.',
-  'provider-error':'El proveedor ha devuelto un error: no se ha generado ninguna imagen.','network':'No se ha podido contactar con el proveedor.',
-  'invalid-response':'La respuesta del proveedor no cumple el contrato: se descarta y no se muestra nada.'};
+  get 'bad-request'(){return T('El proveedor ha rechazado la solicitud.','The provider has rejected the request.');},get 'unauthorized'(){return T('El proveedor no reconoce la autorización de RUBIK.','The provider does not recognise RUBIK\'s authorisation.');},
+  get 'payment'(){return T('El proveedor ha rechazado la solicitud por saldo o facturación: no se ha generado nada.','The provider has rejected the request because of balance or billing: nothing has been generated.');},get 'too-large'(){return T('La imagen es demasiado grande para el proveedor.','The image is too large for the provider.');},
+  get 'limit'(){return T('Se ha alcanzado el límite de uso: no se ha generado nada.','The usage limit has been reached: nothing has been generated.');},get 'disabled'(){return T('El servicio de reforma desde fotografía está desactivado en el servidor.','The photo renovation service is turned off on the server.');},
+  get 'provider-error'(){return T('El proveedor ha devuelto un error: no se ha generado ninguna imagen.','The provider has returned an error: no image has been generated.');},get 'network'(){return T('No se ha podido contactar con el proveedor.','The provider could not be reached.');},
+  get 'invalid-response'(){return T('La respuesta del proveedor no cumple el contrato: se descarta y no se muestra nada.','The provider\'s response does not meet the contract: it is discarded and nothing is shown.');}};
 
  // Configuración de ESTE despliegue: no hay proveedor. Cambiarla exige una decisión humana (ver docs/photo-project).
  function config(){return Object.freeze({configured:false,authorized:false,endpoint:null,providerId:null,governance:Object.freeze({gov05:false,img04:false})});}
@@ -73,14 +74,14 @@
  // que no hay servicio configurado.
  const ENDPOINT='/api/photo-reform';
  const SERVER_STATUS={400:'bad-request',401:'unauthorized',403:'unauthorized',402:'budget',409:'confirmation',413:'too-large',429:'limit',503:'disabled'};
- Object.assign(MESSAGES,{budget:'El servidor ha rechazado la solicitud por el tope de gasto o de imágenes: no se ha generado nada.',confirmation:'La confirmación de gasto no es válida, ha caducado o ya se usó: no se ha generado nada.',
-  'not-confirmed':'No se ha confirmado el gasto estimado: no se ha enviado nada al proveedor.'});
+ Object.defineProperties(MESSAGES,Object.getOwnPropertyDescriptors({get budget(){return T('El servidor ha rechazado la solicitud por el tope de gasto o de imágenes: no se ha generado nada.','The server has rejected the request because of the spending or image cap: nothing has been generated.');},get confirmation(){return T('La confirmación de gasto no es válida, ha caducado o ya se usó: no se ha generado nada.','The spending confirmation is not valid, has expired or was already used: nothing has been generated.');},
+  get 'not-confirmed'(){return T('No se ha confirmado el gasto estimado: no se ha enviado nada al proveedor.','The estimated spending has not been confirmed: nothing has been sent to the provider.');}}));
  const hex=buf=>Array.from(new Uint8Array(buf),b=>b.toString(16).padStart(2,'0')).join('');
  function randomKey(){const a=new Uint8Array(18);(root.crypto||globalThis.crypto).getRandomValues(a);let s='';for(const b of a)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
  async function toDataUrl(bytes,type){let bin='';for(let i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return `data:${type};base64,${btoa(bin)}`;}
  function serverAdapter({accessCode,confirm,fetch:fetchImpl,origin}={}){
-  if(typeof accessCode!=='string'||accessCode.length<32||accessCode.length>200)throw Error('Falta el código de acceso del servicio.');
-  if(typeof confirm!=='function')throw Error('Falta la confirmación de gasto.');
+  if(typeof accessCode!=='string'||accessCode.length<32||accessCode.length>200)throw Error(T('Falta el código de acceso del servicio.','The service access code is missing.'));
+  if(typeof confirm!=='function')throw Error(T('Falta la confirmación de gasto.','The spending confirmation is missing.'));
   const doFetch=fetchImpl||(typeof fetch==='function'?fetch.bind(root):null);if(!doFetch)throw Error('Sin fetch.');
   const base=origin||root.location?.origin;if(!base)throw Error('Sin origen.');
   const url=new URL(ENDPOINT,base).href; // siempre este mismo sitio: no admite otro destino
@@ -103,7 +104,7 @@
     try{quote=await res.json();}catch{return fail('invalid-response');}
     if(!quote||quote.contract!=='photo-reform/1'||typeof quote.confirmationId!=='string'||!quote.estimate||!Number.isFinite(quote.estimate.amount))return fail('invalid-response');
     if(!(await confirm(Object.freeze({estimate:{...quote.estimate},budget:{...quote.budget},provider:{...quote.provider},model:quote.model,expiresAt:quote.expiresAt}))))return fail('not-confirmed');
-    if(signal?.aborted)throw new DOMException('Cancelado','AbortError');
+    if(signal?.aborted)throw new DOMException(T('Cancelado','Cancelled'),'AbortError');
     const gen={action:'generate',confirmationId:quote.confirmationId,idempotencyKey:randomKey(),request:req,image:await toDataUrl(bytes,image.type)};
     if(catalog)gen.references=await Promise.all(refBytes.map(r=>toDataUrl(r.b,r.type)));
     try{res=await post(gen,signal);}
@@ -124,11 +125,11 @@
   const input=doc.createElement('input'),check=doc.createElement('button'),output=doc.createElement('output');
   const t=(es,en,zh)=>({en,zh}[doc.documentElement.lang]||es);
   details.dataset.photoBetaAccess='';
-  summary.textContent=t('Acceso a beta privada','Private beta access','私测访问');
-  label.textContent=t('Código personal de prueba ','Personal tester code ','个人测试码 ');
+  const labelText=label.appendChild(doc.createTextNode(''));
+  const relabel=()=>{summary.textContent=t('Acceso a beta privada','Private beta access','\u79c1\u6d4b\u8bbf\u95ee');labelText.data=t('Código personal de prueba ','Personal tester code ','\u4e2a\u4eba\u6d4b\u8bd5\u7801 ');check.textContent=t('Verificar','Verify','\u9a8c\u8bc1');};
   input.type='password';input.autocomplete='off';input.maxLength=200;input.minLength=32;
   label.append(input);
-  check.type='button';check.className='btn';check.textContent=t('Verificar','Verify','验证');
+  check.type='button';check.className='btn';relabel();doc.addEventListener?.('rubik:languagechange',relabel);
   output.setAttribute('aria-live','polite');details.append(summary,label,check,output);parent.append(details);
   let code=null,epoch=0,controller;
   const reset=()=>{epoch++;controller?.abort();code=null;input.value='';output.textContent='';check.disabled=false;onChange();};
@@ -165,7 +166,7 @@
   ctx.fillStyle='#fff';ctx.font=font+'px sans-serif';
   ctx.fillText('RUBIK · Propuesta visual ilustrativa / Illustrative visual proposal',font/2,canvas.height-font*.65,canvas.width-font);
   const labelled=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!labelled)throw Error('No se pudo preparar la descarga.');
+  if(!labelled)throw Error(T('No se pudo preparar la descarga.','The download could not be prepared.'));
   const url=URL.createObjectURL(labelled),link=document.createElement('a');link.href=url;link.download=name+'.png';
   document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }

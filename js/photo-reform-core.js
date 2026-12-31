@@ -10,15 +10,16 @@
    · el proyecto geométrico es la autoridad: nada de aquí lo modifica. */
 (function(root){
  'use strict';
+ const T=(es,en)=>typeof FloorPlanText==='function'?FloorPlanText(es,en):es;
  const VERSION=1;
  const LIMITS=Object.freeze({maxBytes:10*1024*1024,minSide:320,maxSide:8000,workSide:1600,alternatives:[1,3]});
  // Intenciones cerradas (no texto libre): lo que la persona quiere ver, no lo que se va a construir.
  const INTENTS=Object.freeze([
-  {id:'floor',label:'Cambiar el suelo',finishes:[['light-oak','Roble claro'],['walnut','Nogal'],['microcement','Microcemento'],['grey-porcelain','Porcelánico gris']]},
-  {id:'walls',label:'Pintar las paredes',finishes:[['white','Blanco mate'],['warm-white','Blanco cálido'],['sage','Verde salvia'],['sand','Arena']]},
-  {id:'light',label:'Más luz y orden',finishes:[]},
-  {id:'warm',label:'Ambiente cálido',finishes:[]}
- ].map(i=>Object.freeze({...i,finishes:Object.freeze(i.finishes.map(f=>Object.freeze({id:f[0],label:f[1]})))})));
+  {id:'floor',label:['Cambiar el suelo','Change the floor'],finishes:[['light-oak',['Roble claro','Light oak']],['walnut',['Nogal','Walnut']],['microcement',['Microcemento','Microcement']],['grey-porcelain',['Porcelánico gris','Grey porcelain']]]},
+  {id:'walls',label:['Pintar las paredes','Paint the walls'],finishes:[['white',['Blanco mate','Matt white']],['warm-white',['Blanco cálido','Warm white']],['sage',['Verde salvia','Sage green']],['sand',['Arena','Sand']]]},
+  {id:'light',label:['Más luz y orden','More light and order'],finishes:[]},
+  {id:'warm',label:['Ambiente cálido','Warm atmosphere'],finishes:[]}
+ ].map(i=>Object.freeze({id:i.id,get label(){return T(...i.label);},finishes:Object.freeze(i.finishes.map(f=>Object.freeze({id:f[0],get label(){return T(...f[1]);}})))})));
 
  function sniff(bytes){
   const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes||[]);
@@ -28,15 +29,15 @@
   return null;
  }
  function checkFile({size,head}){
-  if(!Number.isFinite(size)||size<=0)return {ok:false,reason:'empty',message:'El archivo está vacío.'};
-  if(size>LIMITS.maxBytes)return {ok:false,reason:'too-large',message:`La foto pesa demasiado (máximo ${LIMITS.maxBytes/1024/1024} MB).`};
-  const type=sniff(head);if(!type)return {ok:false,reason:'format',message:'Formato no admitido: usa una foto JPEG, PNG o WebP.'};
+  if(!Number.isFinite(size)||size<=0)return {ok:false,reason:'empty',message:T('El archivo está vacío.','The file is empty.')};
+  if(size>LIMITS.maxBytes)return {ok:false,reason:'too-large',message:T(`La foto pesa demasiado (máximo ${LIMITS.maxBytes/1024/1024} MB).`,`The photo is too heavy (maximum ${LIMITS.maxBytes/1024/1024} MB).`)};
+  const type=sniff(head);if(!type)return {ok:false,reason:'format',message:T('Formato no admitido: usa una foto JPEG, PNG o WebP.','Format not supported: use a JPEG, PNG or WebP photo.')};
   return {ok:true,mediaType:type};
  }
  function checkDimensions(w,h){
-  if(!(Number.isFinite(w)&&Number.isFinite(h))||w<=0||h<=0)return {ok:false,reason:'corrupt',message:'No se ha podido leer la imagen: el archivo parece dañado.'};
-  if(Math.min(w,h)<LIMITS.minSide)return {ok:false,reason:'too-small',message:`La foto es demasiado pequeña (mínimo ${LIMITS.minSide} px de lado).`};
-  if(Math.max(w,h)>LIMITS.maxSide)return {ok:false,reason:'too-big',message:`La foto es demasiado grande (máximo ${LIMITS.maxSide} px de lado).`};
+  if(!(Number.isFinite(w)&&Number.isFinite(h))||w<=0||h<=0)return {ok:false,reason:'corrupt',message:T('No se ha podido leer la imagen: el archivo parece dañado.','The image could not be read: the file seems to be damaged.')};
+  if(Math.min(w,h)<LIMITS.minSide)return {ok:false,reason:'too-small',message:T(`La foto es demasiado pequeña (mínimo ${LIMITS.minSide} px de lado).`,`The photo is too small (minimum ${LIMITS.minSide} px per side).`)};
+  if(Math.max(w,h)>LIMITS.maxSide)return {ok:false,reason:'too-big',message:T(`La foto es demasiado grande (máximo ${LIMITS.maxSide} px de lado).`,`The photo is too large (maximum ${LIMITS.maxSide} px per side).`)};
   const k=Math.min(1,LIMITS.workSide/Math.max(w,h));return {ok:true,work:{w:Math.round(w*k),h:Math.round(h*k)}};
  }
  function intentOf(id,finish){const i=INTENTS.find(x=>x.id===id);if(!i)return null;if(i.finishes.length){const f=i.finishes.find(x=>x.id===finish);if(!f)return null;return {intent:i.id,finish:f.id,label:`${i.label}: ${f.label}`};}return finish?null:{intent:i.id,finish:null,label:i.label};}
@@ -44,12 +45,12 @@
  // La solicitud que recibiría un proveedor: SOLO la imagen recomprimida y claves cerradas. Nunca el proyecto, el nombre
  // del archivo, sus metadatos, la ubicación ni texto libre.
  function request({image,intent,finish,alternatives}){
-  const it=intentOf(intent,finish);if(!it)return {ok:false,message:'Elige una intención de reforma de la lista.'};
-  const n=Number(alternatives);if(!Number.isInteger(n)||n<LIMITS.alternatives[0]||n>LIMITS.alternatives[1])return {ok:false,message:'Elige entre 1 y 3 alternativas.'};
-  if(!image||image.mediaType!=='image/jpeg'||!(image.width>0&&image.height>0&&image.bytes>0))return {ok:false,message:'Primero elige una foto válida.'};
+  const it=intentOf(intent,finish);if(!it)return {ok:false,message:T('Elige una intención de reforma de la lista.','Choose a renovation intent from the list.')};
+  const n=Number(alternatives);if(!Number.isInteger(n)||n<LIMITS.alternatives[0]||n>LIMITS.alternatives[1])return {ok:false,message:T('Elige entre 1 y 3 alternativas.','Choose between 1 and 3 alternatives.')};
+  if(!image||image.mediaType!=='image/jpeg'||!(image.width>0&&image.height>0&&image.bytes>0))return {ok:false,message:T('Primero elige una foto válida.','Choose a valid photo first.')};
   return {ok:true,request:{version:VERSION,image:{mediaType:'image/jpeg',width:image.width,height:image.height,bytes:image.bytes,metadata:'eliminados'},intent:it.intent,finish:it.finish,alternatives:n},
-   summary:{sends:[`La foto recomprimida (${image.width}×${image.height} px, JPEG, sin metadatos EXIF ni ubicación)`,`La intención: ${it.label}`,`Número de alternativas: ${n}`],
-    never:['El proyecto, sus planos, medidas o datos','El nombre del archivo','Los metadatos de la foto (EXIF, GPS, cámara)','Texto libre']}};
+   summary:{sends:[T(`La foto recomprimida (${image.width}×${image.height} px, JPEG, sin metadatos EXIF ni ubicación)`,`The recompressed photo (${image.width}×${image.height} px, JPEG, without EXIF metadata or location)`),T(`La intención: ${it.label}`,`The intent: ${it.label}`),T(`Número de alternativas: ${n}`,`Number of alternatives: ${n}`)],
+    never:[T('El proyecto, sus planos, medidas o datos','The project, its plans, measurements or data'),T('El nombre del archivo','The file name'),T('Los metadatos de la foto (EXIF, GPS, cámara)','The photo metadata (EXIF, GPS, camera)'),T('Texto libre','Free text')]}};
  }
 
  // ¿Se puede generar? El modo real exige proveedor configurado y autorizado, GOV-05 y los controles de IMG-04: hoy,
@@ -57,12 +58,12 @@
  function gate({mode,consent,provider={},governance={}}={}){
   const reasons=[];
   if(mode==='real'){
-   if(!provider.configured)reasons.push('No hay un proveedor real configurado en este servidor.');
-   if(!provider.authorized)reasons.push('El propietario no ha autorizado un proveedor para fotografías de clientes.');
-   if(!governance.gov05)reasons.push('GOV-05 (revisión legal y de privacidad de imágenes y personas) sigue pendiente.');
-   if(!governance.img04)reasons.push('Los controles de gasto de IMG-04 (confirmación previa y tope global) no están acreditados.');
-  }else if(mode!=='simulated')reasons.push('Modo desconocido.');
-  if(!consent)reasons.push('Falta tu consentimiento para procesar esta foto.');
+   if(!provider.configured)reasons.push(T('No hay un proveedor real configurado en este servidor.','There is no real provider set up on this server.'));
+   if(!provider.authorized)reasons.push(T('El propietario no ha autorizado un proveedor para fotografías de clientes.','The owner has not authorised a provider for client photographs.'));
+   if(!governance.gov05)reasons.push(T('GOV-05 (revisión legal y de privacidad de imágenes y personas) sigue pendiente.','GOV-05 (legal and privacy review of images and people) is still pending.'));
+   if(!governance.img04)reasons.push(T('Los controles de gasto de IMG-04 (confirmación previa y tope global) no están acreditados.','The IMG-04 spending controls (prior confirmation and overall cap) are not accredited.'));
+  }else if(mode!=='simulated')reasons.push(T('Modo desconocido.','Unknown mode.'));
+  if(!consent)reasons.push(T('Falta tu consentimiento para procesar esta foto.','Your consent to process this photo is missing.'));
   return {allowed:reasons.length===0,mode,reasons};
  }
 
@@ -73,7 +74,7 @@
  function itemDone(st,i,result){if(st.status!=='running'||st.items[i]?.status!=='running')return st;
   const items=st.items.map((x,k)=>k===i?{...x,status:'done',result:label(result)}:k===i+1?{...x,status:'running'}:x);
   return next(st,{items,status:items.every(x=>x.status==='done')?'done':'running'});}
- function itemError(st,i,message){if(st.status!=='running')return st;return next(st,{status:'error',error:message||'Error del proveedor.',items:st.items.map((x,k)=>k===i?{...x,status:'error'}:x.status==='pending'?{...x,status:'skipped'}:x)});}
+ function itemError(st,i,message){if(st.status!=='running')return st;return next(st,{status:'error',error:message||T('Error del proveedor.','Provider error.'),items:st.items.map((x,k)=>k===i?{...x,status:'error'}:x.status==='pending'?{...x,status:'skipped'}:x)});}
  function cancel(st){if(st.status!=='running')return st;return next(st,{status:'cancelled',items:st.items.map(x=>x.status==='done'?x:{...x,status:'cancelled'})});}
 
  // Etiqueta obligatoria de cada resultado. Un resultado simulado nunca se presenta como generado; el coste se desconoce.
@@ -82,9 +83,9 @@
   // Coste: número (compatibilidad) o {amount,currency} tal como lo informa el proveedor. Sin cifra, «desconocido».
   const c=Number.isFinite(result.cost)?{amount:result.cost,currency:null}:result.cost&&Number.isFinite(result.cost.amount)?{amount:result.cost.amount,currency:result.cost.currency||null}:null;
   return {kind:simulated?'simulated':'generated',
-   badge:simulated?'SIMULACIÓN · no generada por IA':`Imagen generada por IA${name?` (${name})`:''} · ilustrativa, no medible`,
+   badge:simulated?T('SIMULACIÓN · no generada por IA','SIMULATION · not AI-generated'):T(`Imagen generada por IA${name?` (${name})`:''} · ilustrativa, no medible`,`AI-generated image${name?` (${name})`:''} · illustrative, not measurable`),
    cost:simulated?null:(c?(c.currency?c:c.amount):null),
-   costText:simulated?'Coste: no aplica (no se ha llamado a ningún proveedor).':c?`Coste informado por el proveedor: ${c.amount}${c.currency?' '+c.currency:''}.`:'Coste: desconocido (el proveedor no lo ha informado).',
+   costText:simulated?T('Coste: no aplica (no se ha llamado a ningún proveedor).','Cost: not applicable (no provider has been called).'):c?T(`Coste informado por el proveedor: ${c.amount}${c.currency?' '+c.currency:''}.`,`Cost reported by the provider: ${c.amount}${c.currency?' '+c.currency:''}.`):T('Coste: desconocido (el proveedor no lo ha informado).','Cost: unknown (the provider has not reported it).'),
    downloadable:!simulated,illustrative:true};
  }
 

@@ -65,6 +65,7 @@
   "tests/decimal-idioma.browser.test.cjs",
   "tests/building-import-en.browser.test.cjs",
   "tests/ingles-obra-precios.browser.test.cjs",
+  "tests/ingles-foto.browser.test.cjs",
   "tests/entregar-sin-salto.browser.test.cjs",
   "tests/project-documents-en.browser.test.cjs",
   "tests/r03-clearance-in-rubik.browser.test.cjs",
