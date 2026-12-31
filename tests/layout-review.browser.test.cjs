@@ -38,7 +38,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`lay
  await door.click();await page.waitForFunction(()=>document.querySelector('#gReview').dataset.finding==='puerta:opn_door-3+obj_template-016');
  assert.equal(await page.locator('#layoutReviewFindings button[data-code="puerta"]').getAttribute('aria-pressed'),'true');
  for(const cls of ['review-door-sweep','review-door-blocked','review-door-leaf','review-footprint'])assert.equal(await page.locator(`#gReview .${cls}`).count(),1,cls);
- assert.equal(await page.locator('#gReview text').count(),0,'no text drawn over plan labels');assert.match(await page.locator('#layoutReviewActive').textContent(),/la hoja alcanza obj_template-016 a ≈6° de 90°/);assert.match(await page.locator('#gReview > title').textContent(),/≈6° de 90°/);
+ assert.equal(await page.locator('#gReview text').count(),0,'no text drawn over plan labels');assert.match(await page.locator('#layoutReviewActive').textContent(),/^Resaltado en el plano · Puerta abatible de 785 mm: la hoja alcanza «Mueble de baño» a ≈6° de 90°$/);assert.match(await page.locator('#gReview > title').textContent(),/≈6° de 90°/);
  assert.ok(await aligned(page,'#gReview .review-door-leaf','door')<3);
  await page.locator('#zoomIn').click();assert.ok(await aligned(page,'#gReview .review-door-leaf','door')<3,'aligned after zoom');
  assert.deepEqual(await state(page),initial);await shot(page,mobile,`${name}-door`);
@@ -71,7 +71,7 @@ for(const viewport of [{width:1440,height:900},{width:390,height:844}])test(`lay
  assert.equal(await page.locator('#gReview > *').count(),0,'project change clears the highlight');
  await openPanel(page);const overlap=page.locator('#layoutReviewFindings button[data-code="solape"]');assert.equal(await overlap.count(),1);
  const before=await state(page);await overlap.click();await page.waitForFunction(()=>document.querySelector('#gReview .review-overlap'));
- assert.equal(await page.locator('#gReview .review-footprint').count(),2);assert.match(await page.locator('#layoutReviewActive').textContent(),/Solape de huellas: \d+(\.\d)? mm de penetración \(obj_template-\d+ \+ obj_review-armchair\)/);
+ assert.equal(await page.locator('#gReview .review-footprint').count(),2);assert.match(await page.locator('#layoutReviewActive').textContent(),/Solape de huellas: \d+(\.\d)? mm de penetración \(«[^»]+» \+ «[^»]+»\)/);
  assert.ok(await aligned(page,'#gReview .review-overlap','overlap')<3);
  assert.deepEqual(await state(page),before);await shot(page,mobile,`${name}-overlap`);
  // Closing the tools removes the highlight.

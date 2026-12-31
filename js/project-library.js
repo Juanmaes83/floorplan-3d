@@ -182,7 +182,7 @@
       // For buildings each card compares the level with the same order as the requested entry's active level.
       group(id){const e=data.entries.find(x=>x.id===id);if(!e)throw Error('Proyecto no encontrado');const root=rootOf(data,e)||e.id,order=e.kind==='building'?levelOf(e).order:0;return [root,...variantsOf(data,root).map(v=>v.id)].map(x=>{const y=data.entries.find(z=>z.id===x),level=y.kind==='building'?(y.building.levels[order]||y.building.levels[0]):null;return {id:y.id,name:y.name,variantOf:x===root?undefined:root,project:Core.clone(level?level.project:y.project),...(level?{levelName:level.name,building:Core.clone(y.building)}:{})};});},
       variantName(id){const e=data.entries.find(x=>x.id===id);if(!e)throw Error('Proyecto no encontrado');const root=data.entries.find(x=>x.id===(rootOf(data,e)||e.id)),names=new Set(data.entries.map(x=>x.name));
-        for(let i=1;;i++){const suffix=` · Variante ${i}`,candidate=root.name.slice(0,NAME_MAX-suffix.length).trimEnd()+suffix;if(!names.has(candidate))return candidate;}},
+        for(let i=1;;i++){const suffix=` · ${typeof FloorPlanText==='function'?FloorPlanText('Variante','Variant'):'Variante'} ${i}`,candidate=root.name.slice(0,NAME_MAX-suffix.length).trimEnd()+suffix;if(!names.has(candidate))return candidate;}},
       // Creates a variant from the project the person is seeing (`visible`), which may be ahead of the stored copy.
       // One storage write: the active entry stores `visible` and the new variant entry is added and opened. On any
       // failure (e.g. QuotaExceededError) nothing is written and the in-memory collection is unchanged.

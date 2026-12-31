@@ -815,10 +815,10 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
     </div>
     <svg id="roomPlanJoinPreview" role="img" aria-label="Vista previa de la planta y del escaneo alineado" width="510" height="260" hidden></svg>
     <p id="roomPlanConflictLegend" hidden data-es="Trama: elementos del escaneo en conflicto. Contorno discontinuo: muros o estancias del plano afectados." data-en="Hatch: conflicting scan items. Dashed outline: affected walls or rooms of the plan." data-zh="阴影：扫描中有冲突的元素。虚线轮廓：平面图中受影响的墙体或房间。">Trama: elementos del escaneo en conflicto. Contorno discontinuo: muros o estancias del plano afectados.</p>
-    <p class="actions"><button class="btn" value="cancel" data-es="Cancelar" data-en="Cancel" data-zh="取消">Cancelar</button> <button type="button" class="btn" id="roomPlanJoinApply" aria-describedby="roomPlanJoinStatus" disabled>Unión no disponible</button></p>
+    <p class="actions"><button class="btn" value="cancel" data-es="Cancelar" data-en="Cancel" data-zh="取消">Cancelar</button> <button type="button" class="btn" id="roomPlanJoinApply" aria-describedby="roomPlanJoinStatus" disabled data-es="Unión no disponible" data-en="Join not available" data-zh="Join not available">Unión no disponible</button></p>
   </form>
 </dialog>
-<dialog id="traceDistance" aria-labelledby="traceDistanceTitle"><h2 id="traceDistanceTitle">Distancia conocida</h2><p id="tracePoints"></p><label>Distancia real en milímetros <input id="traceKnown" type="number" min="1" max="100000" step="1" required></label><p>Medidas orientativas. La segunda cota usa un aviso provisional del 2 %.</p><button id="traceDistanceSave" class="btn primary">Guardar cota</button><button id="traceDistanceCancel" class="btn">Cancelar</button><p id="traceDistanceError" role="alert"></p></dialog>
+<dialog id="traceDistance" aria-labelledby="traceDistanceTitle"><h2 id="traceDistanceTitle" data-es="Distancia conocida" data-en="Known distance" data-zh="Known distance">Distancia conocida</h2><p id="tracePoints"></p><label><span data-es="Distancia real en milímetros" data-en="Real distance in millimetres" data-zh="Real distance in millimetres">Distancia real en milímetros</span> <input id="traceKnown" type="number" min="1" max="100000" step="1" required></label><p data-es="Medidas orientativas. La segunda cota usa un aviso provisional del 2 %." data-en="Indicative dimensions. The second dimension uses a provisional 2% warning." data-zh="Indicative dimensions. The second dimension uses a provisional 2% warning.">Medidas orientativas. La segunda cota usa un aviso provisional del 2 %.</p><button id="traceDistanceSave" class="btn primary" data-es="Guardar cota" data-en="Save dimension" data-zh="Save dimension">Guardar cota</button><button id="traceDistanceCancel" class="btn" data-es="Cancelar" data-en="Cancel" data-zh="Cancel">Cancelar</button><p id="traceDistanceError" role="alert"></p></dialog>
 <dialog id="projectsDialog" aria-labelledby="projectsTitle" closedby="any"><div class="dlg-head"><button type="button" id="projectClose" class="btn dlg-back" data-es="Volver" data-en="Back" data-zh="返回">Volver</button><h2 id="projectsTitle" data-es="Proyectos locales" data-en="Local projects" data-zh="本地项目">Proyectos locales</h2></div>
 <p data-es="Se guardan en este navegador. Exporta el JSON para conservar una copia." data-en="They are saved in this browser. Export the JSON to keep a copy." data-zh="项目保存在此浏览器中。导出 JSON 可保留副本。">Se guardan en este navegador. Exporta el JSON para conservar una copia.</p>
 <label><span data-es="Proyecto" data-en="Project" data-zh="项目">Proyecto</span> <select id="projectList"></select></label>
@@ -829,11 +829,11 @@ body.m3d:not(.presenting):not(:has(#deliveryWalk)) #stage.is3d #modelCut:not([hi
 <div class="actions"><button id="projectVariant" class="btn" data-es="Crear variante del proyecto abierto" data-en="Create a variant of the open project" data-zh="创建当前项目的变体">Crear variante del proyecto abierto</button><button id="projectCompare" class="btn" data-es="Comparar distribuciones" data-en="Compare layouts" data-zh="比较布局">Comparar distribuciones</button></div></section></dialog>
 <dialog id="levelsDialog" aria-labelledby="levelsTitle"><h2 id="levelsTitle" data-es="Plantas del edificio" data-en="Building levels" data-zh="建筑楼层">Plantas del edificio</h2><div id="levelsBody"></div><p id="levelsError" role="alert"></p><div class="actions"><button id="levelsClose" class="btn" data-es="Cerrar" data-en="Close" data-zh="关闭">Cerrar</button></div></dialog>
 <input type="file" id="levelImageIn" hidden accept=".pdf,.png,.jpg,.jpeg,.webp,.heic,.tif,.tiff,.bmp,.gif,.avif,.svg,.dxf,.ifc,application/pdf,image/*" aria-label="Plano de la nueva planta: PDF, imagen o DXF">
-<dialog id="variantsDialog" aria-labelledby="variantsTitle"><h2 id="variantsTitle">Comparar distribuciones</h2>
-<p>Original y variantes guardados en este navegador. Las plantas usan el mismo marco y escala; beige: estancias y muebles, gris: muros, azul: puertas. Los avisos son geométricos y orientativos (revisión de distribución en planta); no certifican normativa ni accesibilidad.</p>
-<label>Holgura mínima entre muebles (mm, opcional) <input id="variantsClearance" type="number" min="1" step="1" inputmode="numeric"></label>
+<dialog id="variantsDialog" data-assistant-inline aria-labelledby="variantsTitle"><h2 id="variantsTitle" data-es="Comparar distribuciones" data-en="Compare layouts" data-zh="Compare layouts">Comparar distribuciones</h2>
+<p data-es="Original y variantes guardados en este navegador. Las plantas usan el mismo marco y escala; beige: estancias y muebles, gris: muros, azul: puertas. Los avisos son geométricos y orientativos (revisión de distribución en planta); no certifican normativa ni accesibilidad." data-en="Original and variants saved in this browser. The plans share the same frame and scale; beige: rooms and furniture, grey: walls, blue: doors. The warnings are geometric and indicative (layout review in plan); they do not certify regulations or accessibility." data-zh="Original and variants saved in this browser. The plans share the same frame and scale; beige: rooms and furniture, grey: walls, blue: doors. The warnings are geometric and indicative (layout review in plan); they do not certify regulations or accessibility.">Original y variantes guardados en este navegador. Las plantas usan el mismo marco y escala; beige: estancias y muebles, gris: muros, azul: puertas. Los avisos son geométricos y orientativos (revisión de distribución en planta); no certifican normativa ni accesibilidad.</p>
+<label><span data-es="Holgura mínima entre muebles (mm, opcional)" data-en="Minimum clearance between pieces of furniture (mm, optional)" data-zh="Minimum clearance between pieces of furniture (mm, optional)">Holgura mínima entre muebles (mm, opcional)</span> <input id="variantsClearance" type="number" min="1" step="1" inputmode="numeric"></label>
 <div id="variantsCards" class="variants-cards"></div>
-<div class="actions"><button id="variantsClose" class="btn">Cerrar</button></div><p id="variantsError" role="alert"></p></dialog>
+<div class="actions"><button id="variantsClose" class="btn" data-es="Cerrar" data-en="Close" data-zh="Close">Cerrar</button></div><p id="variantsError" role="alert"></p></dialog>
 
 <script src="js/project-schema.js"></script>
 <script src="js/reference-project.js"></script>
@@ -1355,7 +1355,7 @@ function applyStaticLang(){
   });
   for(const [id,labels] of [['fileIn',{es:'Proyecto JSON',en:'Project JSON',zh:'项目 JSON'}],['uploadIn',{es:'Subir plano: PDF, imagen, DXF, IFC, RoomPlan o proyecto',en:'Upload plan: PDF, image, DXF, IFC, RoomPlan or project',zh:'上传平面图：PDF、图片、DXF、IFC、RoomPlan 或项目'}],['levelImageIn',{es:'Añadir planta desde imagen o PDF',en:'Add level from an image or PDF',zh:'从图片或 PDF 添加楼层'}],['traceImageFile',{es:'Imagen de plano PNG, JPG o WebP',en:'Floor plan image PNG, JPG or WebP',zh:'平面图图片 PNG、JPG 或 WebP'}]])document.getElementById(id)?.setAttribute('aria-label',labels[LANG]);
   // Accessible names of two plan overlays (SVG groups cannot use the data-* text mechanism).
-  for(const [id,t] of [['gAssist',L3('Sugerencias experimentales sin confirmar','Unconfirmed experimental suggestions','未确认的实验性建议')],['levelBar',L3('Planta activa','Active level','当前楼层')],['gReview',L3('Resaltado de la revisión de distribución (solo lectura)','Layout review highlight (read-only)','布局审查高亮（只读）')]])document.getElementById(id)?.setAttribute('aria-label',t);
+  for(const [id,t] of [['roomPlanJoinPreview',FloorPlanText('Vista previa de la planta y del escaneo alineado','Preview of the plan and the aligned scan')],['gAssist',L3('Sugerencias experimentales sin confirmar','Unconfirmed experimental suggestions','未确认的实验性建议')],['levelBar',L3('Planta activa','Active level','当前楼层')],['gReview',L3('Resaltado de la revisión de distribución (solo lectura)','Layout review highlight (read-only)','布局审查高亮（只读）')]])document.getElementById(id)?.setAttribute('aria-label',t);
   const langBtn = document.getElementById('langBtn');
   // Selector ES / EN / ZH con códigos latinos: en las sesiones española e inglesa no aparece ningún carácter chino
   // (regla del propietario). El chino sigue disponible. Un clic pasa al siguiente idioma (es → en → zh → es).
@@ -3250,11 +3250,11 @@ $('#projectVariant').onclick=async event=>{
 };
 // Comparison: stored projects for each distribution, except the open one, which uses the state on screen.
 let variantsClearance=null;
-const reviewState={checked:'comprobado',partial:'parcial',insufficient_evidence:'evidencia insuficiente'};
+const reviewState={get checked(){return FloorPlanText('comprobado','checked');},get partial(){return FloorPlanText('parcial','partial');},get insufficient_evidence(){return FloorPlanText('evidencia insuficiente','insufficient evidence');}};
 function variantPlan(scene,viewBox,name){
   const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
   svg.classList.add('variant-plan');svg.setAttribute('viewBox',viewBox.join(' '));svg.dataset.viewBox=viewBox.join(' ');
-  svg.setAttribute('role','img');svg.setAttribute('aria-label',`Planta de ${nm(name)}; mismo marco y escala que las demás distribuciones`);
+  svg.setAttribute('role','img');svg.setAttribute('aria-label',FloorPlanText(`Planta de ${nm(name)}; mismo marco y escala que las demás distribuciones`,`Plan of ${nm(name)}; same frame and scale as the other layouts`));
   for(const [kind,items] of [['room',scene.rooms],['wall',scene.walls],['door',scene.doors],['object',scene.objects]]){
     const layer=document.createElementNS(ns,'g');layer.setAttribute('class',kind+'-layer');
     for(const item of items){const path=document.createElementNS(ns,'path');path.setAttribute('class',kind);
@@ -3272,31 +3272,31 @@ function renderVariants(){
     const data=g.id===library.activeId()?project:g.project;let m;
     try{m=FloorPlanVariants.metrics(data,{clearanceMm:variantsClearance});}catch(e){$('#variantsError').textContent=e.message;continue;}
     const card=document.createElement('article');card.className='variant-card';card.dataset.id=g.id;card.dataset.active=String(g.id===library.activeId());
-    const role=document.createElement('span');role.className='role';role.textContent=g.variantOf?'Variante':'Original';const h=document.createElement('h3');h.textContent=nm(g.name)+(g.levelName?` · ${displayName(g.levelName,'level')}`:'')+(g.id===library.activeId()?' (abierto)':'');
+    const role=document.createElement('span');role.className='role';role.textContent=g.variantOf?FloorPlanText('Variante','Variant'):'Original';const h=document.createElement('h3');h.textContent=nm(g.name)+(g.levelName?` · ${displayName(g.levelName,'level')}`:'')+(g.id===library.activeId()?FloorPlanText(' (abierto)',' (open)'):'');
     const dl=document.createElement('dl');const c=m.review.checks,row=(k,v,key)=>{const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;if(key)dd.dataset.metric=key;dl.append(dt,dd);};
-    row('Superficie útil',`${fmt(m.netAreaM2)} m²`,'area');row('Muebles',String(m.objects),'objects');
-    row('Revisión de distribución',reviewState[m.review.status],'status');
-    row('Solapes de huellas',`${reviewState[c.solapes.status]} · ${m.review.counts.solape} aviso(s)`,'solape');
-    row('Holgura',c.holgura.status==='insufficient_evidence'&&variantsClearance===null?'evidencia insuficiente · sin umbral indicado':`${reviewState[c.holgura.status]} · ${m.review.counts.holgura} aviso(s)`,'holgura');
-    row('Barrido de puertas',`${reviewState[c.puertas.status]} · ${m.review.counts.puerta} aviso(s)`,'puerta');
-    if(m.review.skipped)row('Elementos sin evaluar',String(m.review.skipped),'skipped');
+    row(FloorPlanText('Superficie útil','Usable area'),`${fmt(m.netAreaM2)} m²`,'area');row(FloorPlanText('Muebles','Furniture'),String(m.objects),'objects');
+    row(FloorPlanText('Revisión de distribución','Layout review'),reviewState[m.review.status],'status');
+    row(FloorPlanText('Solapes de huellas','Footprint overlaps'),`${reviewState[c.solapes.status]} · ${m.review.counts.solape} ${FloorPlanText('aviso(s)','warning(s)')}`,'solape');
+    row(FloorPlanText('Holgura','Clearance'),c.holgura.status==='insufficient_evidence'&&variantsClearance===null?FloorPlanText('evidencia insuficiente · sin umbral indicado','insufficient evidence · no threshold given'):`${reviewState[c.holgura.status]} · ${m.review.counts.holgura} ${FloorPlanText('aviso(s)','warning(s)')}`,'holgura');
+    row(FloorPlanText('Barrido de puertas','Door swings'),`${reviewState[c.puertas.status]} · ${m.review.counts.puerta} ${FloorPlanText('aviso(s)','warning(s)')}`,'puerta');
+    if(m.review.skipped)row(FloorPlanText('Elementos sin evaluar','Items not assessed'),String(m.review.skipped),'skipped');
     // Buildings: the derived furniture–stair state of the whole building (the open one with the on-screen level).
     const building=g.id===library.activeId()?(window.FloorPlanBuildingUI?.status()||null):g.building?FloorPlanBuilding.buildingStatus(g.building):null;
-    if(building)row('Muebles sobre escaleras (BW5)',building.state==='clear'?'ninguno':building.headline,'bw5');
-    if(m.review.scaleConfidence!=='real')row('Escala','no confirmada: medidas orientativas','scale');
+    if(building)row(FloorPlanText('Muebles sobre escaleras (BW5)','Furniture over stairs (BW5)'),building.state==='clear'?FloorPlanText('ninguno','none'):building.headline,'bw5');
+    if(m.review.scaleConfidence!=='real')row(FloorPlanText('Escala','Scale'),FloorPlanText('no confirmada: medidas orientativas','not confirmed: indicative dimensions'),'scale');
     const actions=document.createElement('div');actions.className='actions';
-    if(g.id!==library.activeId()){const open=document.createElement('button');open.className='btn';open.dataset.action='open';open.textContent='Abrir';open.onclick=()=>{try{switchProject(library.open(g.id));$('#variantsDialog').close();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(open);}
+    if(g.id!==library.activeId()){const open=document.createElement('button');open.className='btn';open.dataset.action='open';open.textContent=FloorPlanText('Abrir','Open');open.onclick=()=>{try{switchProject(library.open(g.id));$('#variantsDialog').close();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(open);}
     /* UX-07 · «Comparar con el original» (propuesta de activación): abre el comparador de solo lectura en una pestaña nueva
        del MISMO origen (comparte la biblioteca de este navegador). En la dirección solo van identificadores de la biblioteca.
        No guarda nada al pulsar: el editor ya guarda cada cambio, y el comparador dice que compara lo guardado. */
-    if(g.variantOf&&window.FloorPlanVariantsCompare){const cmp=document.createElement('button');cmp.className='btn';cmp.dataset.action='compare';cmp.textContent='Comparar con el original';
+    if(g.variantOf&&window.FloorPlanVariantsCompare){const cmp=document.createElement('button');cmp.className='btn';cmp.dataset.action='compare';cmp.textContent=FloorPlanText('Comparar con el original','Compare with the original');
       cmp.onclick=()=>persistence.openComparison('comparar/?'+FloorPlanVariantsCompare.handoff({beforeId:group[0].id,afterId:g.id})+'&anchor='+encodeURIComponent(library.activeId()));actions.append(cmp);}
-    if(g.variantOf){const del=document.createElement('button');del.className='btn danger';del.dataset.action='remove';del.textContent='Eliminar variante';del.onclick=()=>{
+    if(g.variantOf){const del=document.createElement('button');del.className='btn danger';del.dataset.action='remove';del.textContent=FloorPlanText('Eliminar variante','Delete variant');del.onclick=()=>{
       const original=nm(group[0].name),variant=nm(g.name);if(!confirm(L3(`¿Eliminar la variante «${variant}»? Se borrarán esta copia local, sus fichas y sus adjuntos de visita. El original «${original}» no cambia. No se puede deshacer.`,`Delete the variant "${variant}"? This local copy and its visit records and attachments will be removed. The original "${original}" does not change. This cannot be undone.`,`删除变体「${variant}」？仅删除此本地副本；原项目「${original}」不变。此操作无法撤销。`)))return;
       try{const wasActive=g.id===library.activeId(),next=library.remove(g.id);removeSiteVisitFiles(g.id);if(wasActive)switchProject(next);window.FloorPlanTraceUI?.cleanup();renderVariants();}catch(e){$('#variantsError').textContent=e.message;}};actions.append(del);}
     card.append(role,h,variantPlan(comparison.scenes[index],comparison.viewBox,g.name),dl,actions);box.append(card);
   }
-  if(group.length===1){const p=document.createElement('p');p.id='variantsEmpty';p.style.gridColumn='1 / -1';p.textContent='Este proyecto aún no tiene variantes. Usa «Crear variante del proyecto abierto» en «Proyectos».';box.append(p);}
+  if(group.length===1){const p=document.createElement('p');p.id='variantsEmpty';p.style.gridColumn='1 / -1';p.textContent=FloorPlanText('Este proyecto aún no tiene variantes. Usa «Crear variante del proyecto abierto» en «Proyectos».','This project has no variants yet. Use «Create a variant of the open project» in «Projects».');box.append(p);}
 }
 $('#projectCompare').onclick=()=>{$('#projectsDialog').close();$('#variantsClearance').value=variantsClearance??'';renderVariants();$('#variantsDialog').showModal();};
 $('#variantsClose').onclick=()=>$('#variantsDialog').close();

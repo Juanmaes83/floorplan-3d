@@ -1,21 +1,22 @@
 /* IndexedDB stores original bytes only. No uploads, remote refs or data URLs in project JSON. */
 (function(root){
+ const TL=(es,en)=>typeof FloorPlanText==='function'?FloorPlanText(es,en):es;
  let db;
  // A0: si otra pestaña sube la versión de esta base, se cierra la conexión (en lugar de bloquearla) y la pestaña queda
  // desactualizada: no vuelve a abrirla, porque una versión anterior no debe escribir en el formato nuevo.
  const E=()=>root.FloorPlanSchemaEpoch;let upgraded=false;
- function open(){if(upgraded)return Promise.reject(Error('Otra pestaña está actualizando el almacenamiento de imágenes. Recarga RUBIK.'));
+ function open(){if(upgraded)return Promise.reject(Error(TL('Otra pestaña está actualizando el almacenamiento de imágenes. Recarga RUBIK.','Another tab is updating the image storage. Reload RUBIK.')));
   if(!db)db=new Promise((resolve,reject)=>{const r=indexedDB.open('rubik-sota-images-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('images');
    r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();db=null;upgraded=true;E()?.markOutdated('versionchange');};resolve(d);};
-   r.onerror=()=>{db=null;reject(Error('No se pudo abrir el almacenamiento de imágenes.'));};});return db;}
+   r.onerror=()=>{db=null;reject(Error(TL('No se pudo abrir el almacenamiento de imágenes.','The image storage could not be opened.')));};});return db;}
  // A0: la escritura comprueba la época DESPUÉS de esperar la conexión y justo antes de crear la transacción (mismo turno).
  /* H-19 (revisión del PR 385): la cuota llega por cuatro caminos y todos se reconocen: el error de la petición (que sube a
     tx.onerror antes de que tx.error exista), el aborto de la transacción (Chromium aborta al confirmar un Blob que no cabe, sin
     error de petición), y un error síncrono de put. Se rechaza una sola vez, cuando la transacción termina. Los errores llevan
     `idb` (vienen de IndexedDB, no de la época) y `quota`. */
- const SPACE='No se pudo guardar o leer la imagen: revisa el espacio disponible.',FAILED='No se pudo guardar o leer la imagen en este navegador.',CANCELLED='Operación de imágenes cancelada; no se ha guardado.';
+ const SPACE=()=>TL('No se pudo guardar o leer la imagen: revisa el espacio disponible.','The image could not be saved or read: check the available space.'),FAILED=()=>TL('No se pudo guardar o leer la imagen en este navegador.','The image could not be saved or read in this browser.'),CANCELLED=()=>TL('Operación de imágenes cancelada; no se ha guardado.','Image operation cancelled; nothing has been saved.');
  const isQuota=e=>e?.name==='QuotaExceededError';
- const idbError=(cause,cancelled)=>{const quota=isQuota(cause);return Object.assign(Error(quota?SPACE:cancelled?CANCELLED:FAILED),{quota,idb:true,cause});};
+ const idbError=(cause,cancelled)=>{const quota=isQuota(cause);return Object.assign(Error(quota?SPACE():cancelled?CANCELLED():FAILED()),{quota,idb:true,cause});};
  async function transact(mode,fn){const database=await open();if(mode==='readwrite')E()?.check();return new Promise((resolve,reject)=>{const tx=database.transaction('images',mode),store=tx.objectStore('images');let result,failure=null;
   try{result=fn(store);}catch(e){try{tx.abort();}catch{}reject(Object.assign(isQuota(e)?idbError(e):e,{idb:true,quota:isQuota(e)}));return;}
   tx.oncomplete=()=>resolve(result?.result);

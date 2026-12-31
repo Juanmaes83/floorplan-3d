@@ -245,5 +245,5 @@
  function selected(sel){if(!(sel?.kind==='opening'&&sel.id===draft?.id)){draft=null;error='';pending=null;}if(!(sel?.kind==='opening'&&sel.id===ui.sel?.id)){applied='';groups={id:null,open:{}};}if(sel){pick=null;banner();}}
  // The «add to a room» banner is not part of the panel: it is redrawn in the new language while it is shown.
  document.addEventListener('rubik:languagechange',()=>{if(pick)banner();});
- window.FloorPlanOpeningUI={panel,overlay,startAdd,pickAt,cancel,cancelPick,selected,applyDraft,discard,picking:()=>!!pick,pickError:()=>pick?.error||'',draft:()=>draft,ready:()=>!!draft?.project&&!error};
+ window.FloorPlanOpeningUI={loc,panel,overlay,startAdd,pickAt,cancel,cancelPick,selected,applyDraft,discard,picking:()=>!!pick,pickError:()=>pick?.error||'',draft:()=>draft,ready:()=>!!draft?.project&&!error};
 })();
