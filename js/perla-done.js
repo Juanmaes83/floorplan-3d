@@ -33,7 +33,9 @@
  function orig(el){return el.dataset.perlaOrig||el.textContent.trim();}
  function apply(el,rule){const isDone=!!rule.done(el);
   if(isDone){
-   if(rule.label){if(!el.dataset.perlaOrig)el.dataset.perlaOrig=el.textContent.trim();const t='✓ '+L(rule.label);if(el.textContent!==t)el.textContent=t;
+   if(rule.label){const t='✓ '+L(rule.label),now=el.textContent.trim();
+    // La acción original es lo que escribe el producto (también al cambiar de idioma), nunca nuestro propio texto «hecho».
+    if(!rule.label.some(x=>now==='✓ '+x))el.dataset.perlaOrig=now;if(el.textContent!==t)el.textContent=t;
     const name=`${L(rule.label)}. ${el.dataset.perlaOrig} ${L(AGAIN)}`;if(el.getAttribute('aria-label')!==name)el.setAttribute('aria-label',name);}
    // Sin etiqueta propia (el producto ya escribe el texto hecho): solo color y ✓ visual por CSS; el texto no se toca.
    if(el.dataset.perlaDone!=='1')el.dataset.perlaDone='1';}
@@ -49,7 +51,7 @@
  function start(){new MutationObserver(m=>{if(m.some(x=>x.type==='childList'||x.target.nodeType===1))schedule();}).observe(document.body,{childList:true,subtree:true});
   // El proyecto cambia sin tocar el DOM de los botones: comprobación ligera periódica.
   let last=null;setInterval(()=>{if(!clickDone&&!document.querySelector('[data-perla-done]'))return;const r=rev();if(r!==last){last=r;scan();}},700);
-  document.addEventListener('rubik:languagechange',()=>setTimeout(()=>{for(const el of document.querySelectorAll('[data-perla-done]')){delete el.dataset.perlaDone;if(el.dataset.perlaOrig){delete el.dataset.perlaOrig;el.removeAttribute('aria-label');}}scan();},0));
+  document.addEventListener('rubik:languagechange',()=>setTimeout(scan,0));
   scan();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
  window.FloorPlanPerlaDone={scan,rules:RULES.length};

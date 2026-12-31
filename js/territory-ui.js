@@ -4,6 +4,10 @@
  const app=window.FloorPlanApp,Geo=window.FloorPlanGeoProvider,Parcel=window.FloorPlanParcelCore,Adapter=window.FloorPlanParcelSiteAdapter,Ortho=window.FloorPlanOrthophotoCore,OrthoAdapter=window.FloorPlanOrthophotoSiteAdapter,Terrain=window.FloorPlanTerrainCore,TerrainAdapter=window.FloorPlanTerrainSiteAdapter;
  const registry=Geo.createDefaultRegistry();
  const t=(es,en,zh)=>({es,en,zh})[LANG]||es;
+ // Descripciones que los proveedores redactan en español. Los nombres oficiales (organismos, productos, licencias) no se traducen.
+ const PLAIN={'consulta por referencia catastral':'search by cadastral reference','servicio de visualización':'viewing service','primera cobertura':'first coverage',
+  'Uso propio permitido; difusión de información original sin transformación no autorizada.':'Own use permitted; distribution of the original information without transformation is not authorised.'};
+ const shown=text=>typeof LANG==='string'&&LANG!=='es'?Object.entries(PLAIN).reduce((s,[es,en])=>s.split(es).join(en),String(text??'')):text;
  const el=(tag,parent,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;parent?.append(node);return node;};
  let territoryStylesLoaded=false;
  function ensureTerritoryStyles(){
@@ -113,7 +117,9 @@
   if(!saved)return;
   Promise.all([import('./territory-map-adapter.mjs'), import('./territory-context-links.mjs'),import('./territory-context-query.mjs')]).then(async ([adapter,links,queries])=>{
    const projection=await adapter.loadProjection();
-   if(sequence!==contextSequence||!dialog.open)return;
+   if(sequence!==contextSequence)return;
+   // Preparado con el diálogo cerrado (al abrir un proyecto): no se dibuja, pero se vuelve a preparar cuando la persona lo abra.
+   if(!dialog.open){focusedParcel=null;return;}
    const {originX,originY}=saved.frame;
    const point=adapter.parcelPoint(saved.sourceCrs,[originX,originY],projection);
    for(const [kind,href] of Object.entries(links.googleContextLinks(point))){
@@ -153,9 +159,9 @@
   const id=list.length===1?list[0].providerId:providerChoice.value;
   return registry.inspect(id);
  }
- function line(label,value){const dt=el('dt',metadata,label),dd=el('dd',metadata,String(value));return [dt,dd];}
- function orthoLine(label,value){el('dt',orthoMetadata,label);el('dd',orthoMetadata,String(value));}
- function terrainLine(label,value){el('dt',terrainMetadata,label);el('dd',terrainMetadata,String(value));}
+ function line(label,value){const dt=el('dt',metadata,label),dd=el('dd',metadata,shown(String(value)));return [dt,dd];}
+ function orthoLine(label,value){el('dt',orthoMetadata,label);el('dd',orthoMetadata,shown(String(value)));}
+ function terrainLine(label,value){el('dt',terrainMetadata,label);el('dd',terrainMetadata,shown(String(value)));}
  function renderPreview(parcel){
   preview.replaceChildren();
   if(loaded&&(loaded.orthophoto.sourceCrs!==parcel.sourceCrs||!['minX','minY','maxX','maxY'].every(key=>loaded.orthophoto.extent[key]===Ortho.extentFromParcel(parcel)[key])))releaseRaster();
@@ -180,8 +186,8 @@
   intro.textContent=t('Parcela fuente para contexto. No posiciona ni modifica la vivienda.','Source parcel for context. It does not position or change the home.','地块仅作背景，不定位或修改住宅。');
   providerLabel.textContent=t('Fuente','Source','来源');
   providerChoice.replaceChildren();
-  if(list.length>1){for(const d of list){const option=el('option',providerChoice,d.label);option.value=d.providerId;}if(selected)providerChoice.value=selected.providerId;}
-  else providerLabel.textContent+=list[0]?' · '+list[0].label:' · '+t('No disponible','Unavailable','不可用');
+  if(list.length>1){for(const d of list){const option=el('option',providerChoice,shown(d.label));option.value=d.providerId;}if(selected)providerChoice.value=selected.providerId;}
+  else providerLabel.textContent+=list[0]?' · '+shown(list[0].label):' · '+t('No disponible','Unavailable','不可用');
   providerChoice.hidden=list.length<=1;
   const modes=selected?.parcelInputModes||[];
   documentSection.hidden=!modes.includes('document');referenceSection.hidden=!modes.includes('reference');
@@ -204,8 +210,8 @@
   const orthoCurrent=pendingOrtho||site()?.orthophoto,orthoList=orthoProviders(),orthoSelected=orthoDescriptor();
   orthoTitle.textContent=t('Ortofoto','Orthophoto','正射影像');orthoIntro.textContent=t('Contexto PNOA en el marco de la parcela. La imagen no se guarda en el proyecto ni sitúa la vivienda. Fecha de vuelo no disponible para esta solicitud.','PNOA context in the parcel frame. Image pixels are not saved or used to position the home. Flight date is unavailable for this request.','正射影像使用地块坐标系；图像像素不保存，也不定位住宅。此请求无航拍日期。');
   orthoProviderLabel.textContent=t('Fuente','Source','来源');orthoProviderChoice.replaceChildren();
-  if(orthoList.length>1){for(const d of orthoList){const option=el('option',orthoProviderChoice,d.label);option.value=d.providerId;}if(orthoSelected)orthoProviderChoice.value=orthoSelected.providerId;}
-  else orthoProviderLabel.textContent+=' · '+(orthoList[0]?.label||t('No disponible','Unavailable','不可用'));
+  if(orthoList.length>1){for(const d of orthoList){const option=el('option',orthoProviderChoice,shown(d.label));option.value=d.providerId;}if(orthoSelected)orthoProviderChoice.value=orthoSelected.providerId;}
+  else orthoProviderLabel.textContent+=' · '+(shown(orthoList[0]?.label)||t('No disponible','Unavailable','不可用'));
   orthoProviderChoice.hidden=orthoList.length<=1;
   orthoStatus.textContent=!site()?.parcel?t('Añade primero una parcela territorial.','Add a territorial parcel first.','请先添加地块。'):orthoBusy?t('Cargando ortofoto…','Loading orthophoto…','正在加载正射影像…'):orthoError||(!orthoSelected&&orthoCurrent)?orthoError||t('La fuente guardada no está disponible en esta sesión.','The saved source is unavailable in this session.','保存的来源在本次会话不可用。'):loaded?t('Disponible en esta sesión; guarda los metadatos si deseas conservar la configuración.','Available in this session; save metadata to retain the configuration.','本次会话可用；保存元数据以保留配置。'):orthoCurrent?t('Ortofoto configurada; imagen no cargada en esta sesión.','Orthophoto configured; image not loaded in this session.','已配置正射影像；本次会话未加载图像。'):t('Ortofoto no configurada.','Orthophoto not configured.','未配置正射影像。');
   orthoMetadata.replaceChildren();if(orthoCurrent){orthoLine('CRS',orthoCurrent.sourceCrs);orthoLine(t('Fuente','Source','来源'),orthoCurrent.source.sourceName||orthoCurrent.source.providerId);orthoLine(t('Recuperada','Retrieved','获取时间'),orthoCurrent.source.retrievedAt);orthoLine(t('Atribución','Attribution','署名'),orthoCurrent.source.attribution);orthoLine(t('Licencia','License','许可'),[orthoCurrent.source.license?.name,orthoCurrent.source.license?.status].filter(Boolean).join(' · '));if(orthoCurrent.source.license?.url){el('dt',orthoMetadata,t('Condiciones','Terms','条款'));const dd=el('dd',orthoMetadata),a=el('a',dd,t('Ver licencia','View license','查看许可'));a.href=orthoCurrent.source.license.url;a.target='_blank';a.rel='noopener noreferrer';}}
