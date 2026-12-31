@@ -1,6 +1,6 @@
 # SCULPT · ArchLang: comprobaciones, perfiles normativos, encargo, edición bloqueada y MCP
 
-**Fecha:** 15/12/2026. **Responsable de la cartera:** Claude Code, por encargo del propietario. **Método:** [cartera canónica SCULPT](sculpt-metodologia-y-cartera-2026-11-10.md), con sus gates del §6 y los campos del §7. **Autoridad de producto:** [catálogo maestro](rubik-catalogo-maestro-mejoras-2026-11-09.md) (fila F13) y Documento Maestro (`docs/ESTADO-MAESTRO-RUBIK-SOTA.md`, vigente en la PR de Codex [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339)).
+**Fecha:** 15/12/2026. **Responsable de la cartera:** Claude Code, por encargo del propietario. **Método:** [cartera canónica SCULPT](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/product/sculpt-metodologia-y-cartera-2026-11-10.md), con sus gates del §6 y los campos del §7. **Autoridad de producto:** [catálogo maestro](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/product/rubik-catalogo-maestro-mejoras-2026-11-09.md) (fila F13) y Documento Maestro (`docs/ESTADO-MAESTRO-RUBIK-SOTA.md`, vigente en la PR de Codex [#339](https://github.com/Juanmaes83/floorplan-3d/pull/339)).
 **Base de RUBIK consultada:** `master@74169a160dda` (fusión de [#376](https://github.com/Juanmaes83/floorplan-3d/pull/376)).
 
 > **Este anexo no autoriza implementación, fusión, publicación ni gasto.** Documenta la cartera y define los cortes. Cada corte pide la orden del propietario sobre su SHA, como en el resto de SCULPT.

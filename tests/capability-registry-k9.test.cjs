@@ -3,12 +3,12 @@
    · cada estado que ven la Home y el Asistente se deriva del nivel y su evidencia; nada se anuncia sin ella;
    · no hay declaraciones duplicadas ni contradictorias (Render IA es una sola capacidad; el Asistente no decide estados);
    · los desarrollos pendientes (K4, cadena F0) están registrados y nunca se anuncian;
-   · cada entrada es compatible con su fila de docs/product/MATRIZ-TRAZABILIDAD-v1.12.md, y los bloqueos de los servicios
+   · cada entrada es compatible con su fila de RUBIK.md (§5), y los bloqueos de los servicios
      IA se conservan. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process');
 const R=require('../js/capability-registry.js'),RT=require('../js/assistant-runtime-core.js'),root=path.resolve(__dirname,'..');
 
-const MATRIX=(()=>{const rows={};for(const l of fs.readFileSync(path.join(root,'docs/product/MATRIZ-TRAZABILIDAD-v1.12.md'),'utf8').split('\n')){
+const MATRIX=(()=>{const rows={};for(const l of fs.readFileSync(path.join(root,'RUBIK.md'),'utf8').split('\n')){
   const c=l.split('|').map(x=>x.trim());if(c.length>5&&/^[A-Z0-9]+-[0-9A-Za-z]+$/.test(c[1])&&/^`[A-Z]{2}`$/.test(c[4]))rows[c[1]]=c[4].slice(1,3);}return rows;})();
 // Qué códigos de la matriz son compatibles con cada nivel del registro (la matriz manda en lo documental; el registro no
 // puede anunciar más que ella).

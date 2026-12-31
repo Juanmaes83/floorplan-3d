@@ -21,7 +21,7 @@ Objetivo: capturar fielmente la vivienda que se ve y edita en RUBIK, abrirla en 
 | `tests/stability.browser.cjs` | Transiciones reales de escena |
 | `tools/measure.py`, `tools/contact-sheet.cjs` | Tiempo/memoria de procesos y hojas comparativas |
 | `run.cjs` | Ejecución completa reproducible (sin render) |
-| `docs/`, `evidence/`, `HANDOFF.md` | Informes, evidencias y traspaso |
+| `docs/`, `evidence/` | Informes y evidencias |
 
 ## Reproducir
 

@@ -50,7 +50,7 @@
 - WebP animado/con EXIF, PDF y HEIC/HEIF quedan excluidos del importador.
 - No cambian calibración ni verificación; proyectos sin WebP conservan su versión.
 - V1.0/V1.1 siguen funcionando; lectores con el enum antiguo pueden rechazar WebP.
-- [Decisión y pruebas de formatos](../technical/image-formats.md).
+- [Decisión y pruebas de formatos](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/technical/image-formats.md).
 
 ## 1.1.0 — F1b (integrada por PR #6, 30-09-2026)
 

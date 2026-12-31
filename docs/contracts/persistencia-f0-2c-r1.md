@@ -4,7 +4,7 @@
 
 **Completa, no sustituye:**
 - [persistencia-v1.md](persistencia-v1.md): la autoridad F0.2, sus conflictos, la migración de documentos, la vuelta a una versión anterior y la recogida de imágenes. En especial §6, «F0.2c llevará las imágenes y el diario a la misma base».
-- [ADR de persistencia](../product/ADR-PERSISTENCIA-CONTINUIDAD-PROYECTO.md), §16 y §17. El diseño de §17 se mantiene; R1 lo concreta.
+- [ADR de persistencia](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/product/ADR-PERSISTENCIA-CONTINUIDAD-PROYECTO.md), §16 y §17. El diseño de §17 se mantiene; R1 lo concreta.
 
 **Estado:** frente arquitectónico R1 **cerrado** (19/11/2026). R1-D1–D11 decididas (§2); requisitos obligatorios de implementación en §6 bis. Solo diseño: NO-GO para A0, implementación y migraciones sin autorización específica. **NO-GO** para implementar A0, F0.2c o cualquier migración de IndexedDB sin autorización específica.
 

@@ -64,7 +64,7 @@ El ejemplo procede del muro compartido del fixture sintético `fixtures/spatial-
 
 El filtro `roomId` de `list_project_elements` devuelve una estancia solo cuando coincide con **su propio ID**. Para muebles, muros y huecos, incluye los que tengan ese ID en `relation.roomIds`; un elemento compartido o ambiguo aparece en todas las estancias implicadas con el mismo ID original. Un ID inexistente devuelve `total:0`. Búsqueda y estancia se combinan antes de `offset`/`limit`; el máximo sigue en 100 elementos por página y la respuesta en 750 KiB. No se usa solo el centro del mueble ni se atribuye un hueco por todo el muro si su subtramo no llega a esa estancia.
 
-Las reglas, tolerancias numéricas y límites están en [relaciones espaciales](../../docs/technical/local-mcp-spatial-relations.md).
+Las reglas, tolerancias numéricas y límites están en [relaciones espaciales](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/technical/local-mcp-spatial-relations.md).
 
 ### Diagnóstico y medidas (v0.1.2, segundo corte de Etapa 1)
 
@@ -78,7 +78,7 @@ El diagnóstico permite arrancar con JSON mal formado o contrato inválido para 
 
 `reference_points` usa el centro guardado de cada mueble o el punto medio del eje de cada muro/hueco. No ofrece centro de estancia. `regions` mide la mínima distancia euclídea entre huellas giradas, bandas de muros, subtramos de huecos y polígonos de estancias; contacto o solape da 0 mm. Ambas salidas incluyen `pointA`, `pointB`, `units:mm`, `plane:2d`, `scaleConfidence`, estado de relación por estancia y SHA-256 del archivo. Si la relación espacial es ambigua, la medida geométrica sigue visible con `status:spatial_relation_uncertain`. IDs ausentes, geometría degenerada y combinaciones no soportadas dan error explícito. Ningún modo calcula holgura transitable, altura ni 3D.
 
-La [semántica completa, ejemplos y límites](../../docs/technical/local-mcp-diagnostics-measures.md) distingue esas medidas de una holgura utilizable.
+La [semántica completa, ejemplos y límites](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/technical/local-mcp-diagnostics-measures.md) distingue esas medidas de una holgura utilizable.
 
 ### Obstáculos y puertas documentadas (tercer corte parcial de Etapa 1)
 
@@ -86,7 +86,7 @@ La [semántica completa, ejemplos y límites](../../docs/technical/local-mcp-dia
 inspect_pair_clearance({"idA":"obj_rect","idB":"obj_next","clearanceMm":600})
 ```
 
-La consulta usa la huella de dos muebles, identifica bandas sólidas, subtramos de hueco y otros muebles que cruzan el segmento mínimo, y registra una cadena de puertas entre las estancias derivadas. Una cadena documentada o un segmento sin obstáculos **no acredita una ruta ni su anchura**. [Reglas y pendientes](../../docs/technical/local-mcp-clearance-connectivity.md).
+La consulta usa la huella de dos muebles, identifica bandas sólidas, subtramos de hueco y otros muebles que cruzan el segmento mínimo, y registra una cadena de puertas entre las estancias derivadas. Una cadena documentada o un segmento sin obstáculos **no acredita una ruta ni su anchura**. [Reglas y pendientes](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/technical/local-mcp-clearance-connectivity.md).
 
 ### Recorrido 2D con desvíos y anchura (cuarto corte de Etapa 1, v0.1.4)
 
@@ -108,7 +108,7 @@ Estados:
 
 Ningún estado acredita accesibilidad, evacuación, normativa, altura libre ni transitabilidad real. La anchura de un hueco es la nominal: no descuenta hoja ni marco. Con escala `estimated` o `pending` la respuesta lo indica en `limits`.
 
-[Contrato, garantías, presupuestos y límites](../../docs/technical/local-mcp-route-2d.md).
+[Contrato, garantías, presupuestos y límites](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/docs/technical/local-mcp-route-2d.md).
 
 ### Propuestas explicables (Etapa 2, laboratorio)
 
@@ -165,7 +165,7 @@ Las pruebas comprueban validación, consultas y paginación, relaciones espacial
 
 El `package-lock.json` fija las dependencias de esta entrega. Se actualizó el SDK MCP a `1.32.1` tras detectar la alerta [GHSA-6qxp-vccf-f47h](https://github.com/advisories/GHSA-6qxp-vccf-f47h) en la versión anterior; el servidor usa stdio y no el cliente OAuth afectado. En aquel momento, `npm audit` no reportaba vulnerabilidades para el lock.
 
-El corte de integración actualiza Zod y las dependencias transitivas afectadas. La evidencia y el alcance de la validación con el proyecto autorizado están en [Validación Beta 01](validation/real-beta01.md).
+El corte de integración actualiza Zod y las dependencias transitivas afectadas. La evidencia y el alcance de la validación con el proyecto autorizado están en [Validación Beta 01](https://github.com/Juanmaes83/floorplan-3d/blob/1b41eadf92944b83520e97df1caedc0f9753a35a/tools/rubik-mcp/validation/real-beta01.md).
 
 ### Simular y revisar una variante (etapas 3 y 4)
 

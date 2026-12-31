@@ -48,7 +48,7 @@ for name in ['schema','f2_readiness','f2_wall_evaluation','f2_raw_export']:
     run('python-'+name,[sys.executable,'scripts/interop/run-python-tests.py','tests/'+name+'.test.py'])
 for name in ['pipeline.mjs','integrate.mjs']:
     run('syntax-'+name,[args.node,'--check','scripts/f3-pipeline/'+name])
-run('markdown',[sys.executable,'scripts/check-documents.py','README.md','docs/ROADMAP.md','docs/ROADMAP-2-proposal.md','docs/contracts/FloorPlanProjectV1.md','docs/technical/F3-asset-lab-next.md'])
+run('markdown',[sys.executable,'scripts/check-documents.py','README.md','RUBIK.md','docs/contracts/FloorPlanProjectV1.md'])
 run('diff-check',['git','diff','--check'])
 summary = dict(status='PASS' if all(r['exitCode']==0 for r in results) else 'FAIL', results=results, approvedContent='PASS', humanApproval='PRESERVED_ONLY_IF_NO_VISIBLE_CHANGE', node=subprocess.check_output([args.node,'--version'],text=True).strip(),python=sys.version,chrome=env.get('CHROME'),nodePath=env.get('NODE_PATH'))
 (out/'validation.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
