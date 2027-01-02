@@ -35,8 +35,8 @@ Se coge la primera sin cerrar. Cada fila se actualiza en el mismo avance (§9.1)
 | Orden | Tarea | Rama | Estado |
 |---|---|---|---|
 | 0 | Fallos que traiga Juanma de los teléfonos (§2.1) | la unión | Ninguno por ahora |
-| 1 | Pantallas en inglés, bloques 1 a 6 (§2.2) | `claude/ingles-pantallas` | 1 a 5 subidos; falta el 6 |
-| 2 | Batería completa, Firefox, WebKit y vídeos; fusionar en la unión (§2.4) | la misma | Pendiente |
+| 1 | Pantallas en inglés, bloques 1 a 6 (§2.2) | `claude/ingles-pantallas` | **Hecho**, los 6 bloques |
+| 2 | Batería completa, Firefox, WebKit y vídeos; fusionar en la unión (§2.4) | la misma | En curso: batería completa sobre `0a5aaa6c` |
 | 3 | Paso a `master`: nota de cambios, Preview, comprobación y fusión (§2.3) | la unión | Pendiente |
 | 4 | Conectar lo escrito y suelto: calidad 3D adaptable, coste por imagen, guardado nuevo (§6.5) | una por pieza | Pendiente |
 | 5 | Cerrar lo que está a medias en el editor y las entregas: UX-10, UX-11, UX-05, CAM-01, ENT-05, IMG-12, LUZ-01, OBR-04, PAN-02 (§5) | una por pieza | Pendiente |
@@ -64,7 +64,7 @@ Rama nueva `claude/ingles-pantallas`, desde la punta de la unión. **Primer comm
 | 2 | Reformar desde fotografía | Hecho (`7ee733d5`) | `tests/ingles-foto.browser.test.cjs` |
 | 3 y 5 | Panel «Plano propio» entero (calibrar, calcar, sugerencias, exportarlas, revisión de distribución, ZIP), comparar variantes y unir escaneo | Hecho (`d298010a`) | `tests/ingles-plano.browser.test.cjs`, `tests/layout-review-en.test.cjs` |
 | 4 | Territorio: fuentes, colocación del edificio y capas | Hecho (commit siguiente a `d298010a`) | `tests/ingles-territorio.browser.test.cjs` |
-| 6 | Blueprint 3D y Despiece 3D | Pendiente; enteros en español | `bpdp/runtime/` |
+| 6 | Blueprint 3D y Despiece 3D: tarjetas, visores, fichas, firma, láminas, rótulos del vídeo y las demostraciones de la Home | Hecho (`0a5aaa6c`) | `tests/ingles-blueprint.browser.test.cjs` |
 
 **Errores encontrados y corregidos por el camino:**
 
@@ -75,8 +75,11 @@ Rama nueva `claude/ingles-pantallas`, desde la punta de la unión. **Primer comm
 - Al cambiar de idioma, un botón ya hecho decía al lector de pantalla «✓ Configuración guardada de nuevo».
 - El botón del Asistente tapaba las fichas al comparar variantes en el teléfono.
 - La segunda cota podía mostrar «error −0,0 %».
+- Blueprint y Despiece decían «El proyecto de ejemplo no tiene cubierta modelada» también en el proyecto de un cliente.
+- En los dos visores, los botones de la cabecera y la «✕» de los paneles no quedaban a la derecha: los descolocaba la cabecera del editor.
+- La última lámina o vídeo se guardaba sin tener en cuenta el idioma: al pasar a inglés se ofrecía como vigente la española.
 
-**Límites:** `js/wall-assist.js` no se traduce porque su huella identifica la versión del detector. Los motivos de la revisión se guardan en español y se traducen al mostrarlos (`js/project-documents-en.js`). La página `evolucion/` sigue en español. Pueden quedar mensajes de error internos poco frecuentes sin traducir.
+**Límites:** El vídeo de Blueprint y Despiece en inglés no se ha grabado entero: se han comprobado sus textos en el código y los rótulos en pantalla. `js/wall-assist.js` no se traduce porque su huella identifica la versión del detector. Los motivos de la revisión se guardan en español y se traducen al mostrarlos (`js/project-documents-en.js`). La página `evolucion/` sigue en español. Pueden quedar mensajes de error internos poco frecuentes sin traducir.
 
 - Lo que quede se mide con `node tools/mod-qa/ingles-pendiente.cjs salida.json`.
 - Patrón: `FloorPlanText(es, en)`. Ejemplo: `tests/building-import-en.browser.test.cjs`, a 1440 y 390 px.
