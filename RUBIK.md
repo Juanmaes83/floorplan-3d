@@ -18,7 +18,8 @@ Rama donde vive: `claude/union-piedras-tanda1`, en `Juanmaes83/floorplan-3d` (re
 | | |
 |---|---|
 | Producto al día | `claude/union-piedras-tanda1`. Último cambio de la aplicación: `beeeafdd6c9b80be3c8a5464d5fc497e706e1861`; lo posterior son pruebas y documentos |
-| Producción | `master`, `74169a16278d45287014cb787bcfa1644cfb5ed1`. La unión lo contiene entero. **Nada de la unión está en producción** |
+| `master` | `74169a16278d45287014cb787bcfa1644cfb5ed1`. La unión lo contiene entero |
+| Producción (lo que ve el público) | **No es `master`**: es `b7ed3e42` (PR 347, 11/12/2026), cuatro fusiones por detrás. Los despliegues posteriores figuran cancelados por la regla *Ignored Build Step* de Vercel. Comprobado el 02/01/2027: la portada publicada coincide con ese commit. **Nada de la unión está en producción** |
 | Lo que Juanma prueba en los teléfonos | `8c65e71d49e8805e30ef939f238ccdd4de3b80dc`, en la única Preview autorizada. El enlace lo tiene Juanma; nunca se escribe aquí |
 | Pruebas automáticas | 549 archivos en Chromium sobre `6f54f1d7`: 545 en verde y 4 pruebas anticuadas, corregidas después. Tras el último cambio, los 164 archivos afectados en verde (1.082 pruebas). Guardado, entrega, exportación y presentación, también en Firefox y WebKit |
 | Tras borrar los documentos | 256 archivos de prueba, 2.490 pruebas, 0 fallos, sobre `104b91ae`: todas las que no abren navegador, el recorrido general y la guarda de idioma |
@@ -36,8 +37,8 @@ Se coge la primera sin cerrar. Cada fila se actualiza en el mismo avance (§9.1)
 |---|---|---|---|
 | 0 | Fallos que traiga Juanma de los teléfonos (§2.1) | la unión | Ninguno por ahora |
 | 1 | Pantallas en inglés, bloques 1 a 6 (§2.2) | `claude/ingles-pantallas` | **Hecho**, los 6 bloques |
-| 2 | Batería completa, Firefox, WebKit y vídeos; fusionar en la unión (§2.4) | la misma | En curso: batería completa sobre `0a5aaa6c` |
-| 3 | Paso a `master`: nota de cambios, Preview, comprobación y fusión (§2.3) | la unión | Pendiente |
+| 2 | Batería completa, Firefox, WebKit y vídeos; fusionar en la unión (§2.4) | la misma | **Parada el 02/01/2027 por orden de Juanma.** Batería completa sobre `0a5aaa6c`: 47 de unos 558 archivos terminados, los 47 en verde. Faltan el resto, Firefox, WebKit y vídeos. No fusionada en la unión |
+| 3 | Paso a `master`: nota de cambios, Preview, comprobación y fusión (§2.3) | la unión | Empezado: vuelta atrás ensayada y estado real de producción aclarado (§2.3). Falta todo lo demás |
 | 4 | Conectar lo escrito y suelto: calidad 3D adaptable, coste por imagen, guardado nuevo (§6.5) | una por pieza | Pendiente |
 | 5 | Cerrar lo que está a medias en el editor y las entregas: UX-10, UX-11, UX-05, CAM-01, ENT-05, IMG-12, LUZ-01, OBR-04, PAN-02 (§5) | una por pieza | Pendiente |
 | 6 | Suelos, paredes, techos, luz y calidad del render desde el catálogo del editor: IMG-03, IMG-05 a IMG-07, IMG-22 (§5) | una por pieza | Pendiente |
@@ -88,13 +89,31 @@ Rama nueva `claude/ingles-pantallas`, desde la punta de la unión. **Primer comm
 
 ### 2.3 Preparar el paso a `master`
 
-Añadir a este documento una sección con: qué cambia para el usuario, qué va apagado, riesgos, vuelta atrás y texto de la PR. Hoy son 135 archivos de la aplicación.
+Por escribir aquí: qué cambia para el usuario, riesgos y texto de la PR. Frente a `master` cambian 191 archivos de la aplicación (117 en `js`, 20 en `bpdp`, 19 en `labs`, 16 en `css`, 6 en `api` y el resto sueltos), sin conflictos: la rama está 239 commits por delante y 0 por detrás.
 
-Vuelta atrás ya comprobada: `git revert -m 1` de la fusión y volver a promover el despliegue anterior. No hay migraciones; un proyecto guardado con la versión nueva se abrió y se editó en `master`. Sin probar con edificios de varias plantas.
+**Apagado o sin conectar:** muros curvos e inclinados (decisión 2), asistente con IA, foto real y lo de §6.5.
+
+**Publicar en producción.** Fusionar no basta: Vercel cancela los despliegues de `master` por el *Ignored Build Step*. Antes de publicar hay que leer esa regla en los ajustes del proyecto y decidir si se cambia. No se ha tocado. El público recibiría también las cuatro fusiones pendientes (PR 351, 354, 358 y 376).
+
+**Vuelta atrás.** No hay migraciones. Volver a promover el despliegue anterior (`b7ed3e42`) y, en `master`, `git revert -m 1`. Ensayo del 02/01/2027 con un edificio de dos plantas, versión nueva → `master` → nueva, en Chromium de ordenador:
+
+| Caso | Resultado |
+|---|---|
+| Edificio **con** marcas de carpintería fijadas | `master` no abre la colección: sale un aviso y el proyecto de ejemplo. Los datos siguen guardados y vuelven enteros con la versión nueva |
+| El mismo, con `tools/mod-qa/vuelta-atras-1.13.patch` aplicado a `master` | Se abre, conserva la marca y no avisa de nada |
+| Edificio sin marcas; editar tras retroceder; ensayo contra `b7ed3e42` | No ejecutado. El parche sí se aplica sobre `b7ed3e42` |
+
+Por eso, si hay que retroceder y alguien ya ha fijado marcas, se publica la versión anterior **con ese parche**, no tal cual. Las pruebas del propio parche quedaron sin terminar. El ensayo se repite así:
+
+```bash
+node tools/mod-qa/vuelta-atras.cjs <carpeta con la versión anterior>
+```
 
 ### 2.4 Cierre
 
 Batería completa en `claude/ingles-pantallas`, Firefox y WebKit en lo tocado, y vídeo en ordenador, Android e iPhone simulados. Después se fusiona en la unión y se sigue con la cola (§2.0).
+
+Parada tras 47 archivos, sin fallos. Los resultados estaban solo en la máquina temporal: **al retomar, lanzar la batería desde el principio**.
 
 ## 3. Lo que depende de fuera
 
@@ -190,7 +209,7 @@ iPhone con Safari y Android con Chrome. Anotar modelo, versión y fecha.
 | GOV-05 | Revisión jurídica y privacidad | No hay dictamen | `DX` | Contratar asesor. Bloquea fotos de clientes y beta comercial |
 | GOV-06a | Cuentas y cuotas por profesional | `api/_beta-controls.js`: identidad por persona de prueba, solo en Preview | `PA` | Cuentas, sesiones y roles reales |
 | GOV-06b | Equipos y organizaciones | Sin código | `ND` | Después de GOV-06a |
-| GOV-07 | Resistencia del 3D en equipos reales | Recuperación del 3D en el editor. `js/gl-quality-core.js` existe, pero ninguna pantalla lo carga | `PA` | Teléfonos reales y ordenador con gráfica; conectar o retirar ese módulo |
+| GOV-07 | Resistencia del 3D en equipos reales | Recuperación del 3D en el editor. `js/gl-quality-core.js` solo lo carga Evolución de obra (`evolucion/gl-guard.js`) | `PA` | Teléfonos reales y ordenador con gráfica; conectarlo al editor |
 | GOV-08 | Publicación segura de enlaces | Caducidad, retirada y aislamiento: `api/share.js`, `api/unshare.js`, `api/view.js` | `RL` | Almacén privado con enlaces opacos y cuotas |
 
 ### B · Portada
@@ -410,7 +429,7 @@ La aplicación no carga estos archivos. No contarlos como hechos:
 | Qué | Archivos |
 |---|---|
 | Guardado nuevo, con copia y recuperación | `js/store-v2.js`, `js/store-v2-backup.js`, `js/store-v2-migrate.js`, `js/persistence-actions.js`, `js/persistence-status-ui.js`. El guardado que se usa es `js/persistence-store.js` |
-| Calidad 3D adaptable | `js/gl-quality-core.js` |
+| Calidad 3D adaptable | `js/gl-quality-core.js`. Solo lo usa la página de Evolución de obra (`evolucion/gl-guard.js`); el editor, no |
 | Coste por imagen | `js/render-cost-core.js` |
 | Precios manuales | `js/cost-provider-manual.js` |
 
