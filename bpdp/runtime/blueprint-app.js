@@ -8,10 +8,11 @@ import { exportMp4, videoModal, sheetModal, titleBlock, pngConDensidad, escalaQu
 import * as HERO from './hero-firma.js';
 import * as REV from './revision.js';
 import { montarAlcance, nombreEstancia, rotuloAlcance, sufijoArchivo } from './alcance.js';
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = () => window.RubikBpdpEvidence;
-const INTENTS = [['clean', 'Visual limpio'], ['spaces', 'Espacios'], ['measure', 'Medición'], ['inspect', 'Inspeccionar'], ['present', 'Presentar']];
-const VIEWS = [['plan', 'Planta'], ['axon', 'Axonometría'], ['section', 'Sección'], ['elev', 'Alzados']];
+const INTENTS = () => [['clean', tx('Visual limpio', 'Clean view')], ['spaces', tx('Espacios', 'Spaces')], ['measure', tx('Medición', 'Measure')], ['inspect', tx('Inspeccionar', 'Inspect')], ['present', tx('Presentar', 'Present')]];
+const VIEWS = () => [['plan', tx('Planta', 'Plan')], ['axon', tx('Axonometría', 'Axonometric')], ['section', tx('Sección', 'Section')], ['elev', tx('Alzados', 'Elevations')]];
 const FILM = 12.5; // guion técnico; después, la fase de firma del HERO FINAL común (RubikFinalCore.DURACIONES.firma)
 
 export function mountBlueprint(shell, S, { onBack }) {
@@ -20,8 +21,8 @@ export function mountBlueprint(shell, S, { onBack }) {
   const NOMBRE = HERO.nombreProyecto(pkg);
   const siteNorth = P.site?.northOffsetDeg;
   const northDeg = Number.isFinite(siteNorth) && siteNorth >= 0 && siteNorth < 360 ? siteNorth : null;
-  const escenario = synthetic ? 'Escena SINTÉTICA de demostración' : pkg.source?.live ? 'Proyecto activo de RUBIK' : 'Vivienda de ejemplo de RUBIK';
-  const levels = synthetic ? P.levels : [{ id: null, name: 'Planta', elevationMm: 0 }];
+  const escenario = synthetic ? tx('Escena SINTÉTICA de demostración', 'SYNTHETIC demo scene') : pkg.source?.live ? tx('Proyecto activo de RUBIK', 'Active RUBIK project') : tx('Vivienda de ejemplo de RUBIK', 'RUBIK example home');
+  const levels = synthetic ? P.levels : [{ id: null, name: tx('Planta', 'Plan'), elevationMm: 0 }];
   const elevOf = id => (levels.find(l => l.id === id) || levels[0]).elevationMm / 1000;
   const origin = pkg.frame.originPlanMm, W = (x, y, e) => [(x - origin.x) / 1000, e, (y - origin.y) / 1000];
   // Núcleo técnico G1 sobre el mismo proyecto (cotas, fichas, certeza). Shim de FloorPlanCore con datos del paquete.
@@ -37,9 +38,9 @@ export function mountBlueprint(shell, S, { onBack }) {
   let exporting = false;
   let FIRMA = HERO.firma(pkg, 'blueprint', { synthetic }); const titles = HERO.capa(shell.stage, () => shell.stage.getBoundingClientRect().bottom - shell.dock.getBoundingClientRect().top + 12, { app: shell.app, arriba: () => shell.top.getBoundingClientRect().bottom - shell.stage.getBoundingClientRect().top + 8 });
   // ── marco: barra superior, dock, cajón ──
-  shell.top.innerHTML = `<div class="mark">BLUEPRINT 3D <small>${esc(NOMBRE)}</small></div><span class="badge ${synthetic ? 'syn' : 'real'}">${synthetic ? 'ESCENA SINTÉTICA' : 'PROYECTO RUBIK · DATOS REALES'}</span>
-   <span class="spacer"></span><div class="acts" role="group" aria-label="Acciones"><button type="button" class="btn" data-a="layers" aria-pressed="false">Capas</button><button type="button" class="btn" data-a="firma">Firma</button><button type="button" class="btn" data-a="video">Vídeo</button><button type="button" class="btn" data-a="sheet">Lámina</button><button type="button" class="btn" data-a="back" aria-label="Volver al paso anterior">Volver</button></div>`;
-  shell.dock.innerHTML = `<div class="ctx" data-ctx></div><div class="seg" role="tablist" aria-label="¿Qué quieres mostrar?">${INTENTS.map(([k, l]) => `<button type="button" class="btn" role="tab" data-intent="${k}" aria-pressed="${k === st.intent}">${l}</button>`).join('')}</div>`;
+  shell.top.innerHTML = `<div class="mark">BLUEPRINT 3D <small>${esc(NOMBRE)}</small></div><span class="badge ${synthetic ? 'syn' : 'real'}">${synthetic ? tx('ESCENA SINTÉTICA', 'SYNTHETIC SCENE') : tx('PROYECTO RUBIK · DATOS REALES', 'RUBIK PROJECT · REAL DATA')}</span>
+   <span class="spacer"></span><div class="acts" role="group" aria-label="${tx('Acciones', 'Actions')}"><button type="button" class="btn" data-a="layers" aria-pressed="false">${tx('Capas', 'Layers')}</button><button type="button" class="btn" data-a="firma">${tx('Firma', 'Signature')}</button><button type="button" class="btn" data-a="video">${tx('Vídeo', 'Video')}</button><button type="button" class="btn" data-a="sheet">${tx('Lámina', 'Sheet')}</button><button type="button" class="btn" data-a="back" aria-label="${tx('Volver al paso anterior', 'Back to the previous step')}">${tx('Volver', 'Back')}</button></div>`;
+  shell.dock.innerHTML = `<div class="ctx" data-ctx></div><div class="seg" role="tablist" aria-label="${tx('¿Qué quieres mostrar?', 'What do you want to show?')}">${INTENTS().map(([k, l]) => `<button type="button" class="btn" role="tab" data-intent="${k}" aria-pressed="${k === st.intent}">${l}</button>`).join('')}</div>`;
   shell.mobileControls?.();
   const ctx = shell.dock.querySelector('[data-ctx]');
   // ── alcance: proyecto completo o una estancia (piezas, cotas, rótulos, encuadre, lámina y vídeo de la estancia elegida) ──
@@ -89,7 +90,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     if (showRooms) for (const r of (P.rooms || []).filter(r => (!synthetic || r.levelId === st.level) && (!st.scope || r.id === st.scope.roomId)).sort((x, y) => area(y.polygon) - area(x.polygon))) {
       const at = r.labelAt || r.polygon[0], p = project(W(at.x, at.y, elevOf(st.level) + .05)), nm = nombreEstancia(pkg, r, (P.rooms || []).indexOf(r)), w = Math.max(70, nm.length * 7.4 + 14, 136), rr = { x: p.x - w / 2, y: p.y - 18, w, h: 36 };
       if (!fits(rr)) continue; accepted.push(rr);
-      html += `<div class="lbl" style="left:${p.x}px;top:${p.y}px">${esc(nm)}<small>${area(r.polygon).toFixed(1).replace('.', ',')} m² · estimado</small></div>`;
+      html += `<div class="lbl" style="left:${p.x}px;top:${p.y}px">${esc(nm)}<small>${area(r.polygon).toFixed(1).replace('.', ',')} ${tx('m² · estimado', 'm² · estimated')}</small></div>`;
     }
     if (target) return { svg: s, html, count: accepted.filter(a => !a.ui).length };
     svg.innerHTML = `<style>.dim line{stroke:#26328a;stroke-width:1.1}.dt{font:600 11.5px ui-monospace,Consolas,monospace;fill:#26328a;paint-order:stroke;stroke:#eef0f7;stroke-width:3px}</style>${s}`;
@@ -116,13 +117,13 @@ export function mountBlueprint(shell, S, { onBack }) {
   }
   // ── barra contextual por intención/vista ──
   function renderCtx() {
-    const vbtn = VIEWS.map(([k, l]) => `<button type="button" class="btn" data-view="${k}" aria-pressed="${st.view === k}">${l}</button>`).join('');
+    const vbtn = VIEWS().map(([k, l]) => `<button type="button" class="btn" data-view="${k}" aria-pressed="${st.view === k}">${l}</button>`).join('');
     let extra = '';
     if (synthetic && ['plan', 'measure', 'spaces'].some(x => x === st.view || x === st.intent)) extra += `<span>·</span>${P.levels.map(l => `<button type="button" class="btn" data-level="${l.id}" aria-pressed="${st.level === l.id}">${esc(l.name)}</button>`).join('')}`;
-    if (st.view === 'section') extra += `<span>·</span><button type="button" class="btn" data-sec="z" aria-pressed="${st.secAxis === 'z'}">A-A</button><button type="button" class="btn" data-sec="x" aria-pressed="${st.secAxis === 'x'}">B-B</button><label>Plano<input type="range" data-secpos min="0" max="1000" value="${secValue()}" aria-label="Posición del plano de sección"></label>`;
-    if (st.view === 'elev') extra += `<span>·</span>${[['elev-s', 'Sur'], ['elev-n', 'Norte'], ['elev-e', 'Este'], ['elev-w', 'Oeste']].map(([k, l]) => `<button type="button" class="btn" data-elev="${k}" aria-pressed="${st.elev === k}">${l}</button>`).join('')}`;
-    if (st.intent === 'measure') extra += `<span>·</span><button type="button" class="btn" data-meas="perimeter" aria-pressed="${st.measure === 'perimeter'}">Perímetro</button><button type="button" class="btn" data-meas="all" aria-pressed="${st.measure === 'all'}">Todos los muros ≥ 0,6 m</button>`;
-    if (st.intent === 'present') { ctx.innerHTML = `<button type="button" class="btn primary" data-film="play">${st.film?.playing ? 'Pausa' : 'Reproducir'}</button><button type="button" class="btn" data-film="restart">Desde el inicio</button><label>Tiempo<input type="range" data-filmt min="0" max="${Math.round(TOTAL * 100)}" value="${Math.round((st.film?.t || 0) * 100)}" aria-label="Posición en la presentación"></label><button type="button" class="btn" data-film="video">Preparar vídeo</button>`; return; }
+    if (st.view === 'section') extra += `<span>·</span><button type="button" class="btn" data-sec="z" aria-pressed="${st.secAxis === 'z'}">A-A</button><button type="button" class="btn" data-sec="x" aria-pressed="${st.secAxis === 'x'}">B-B</button><label>${tx('Plano', 'Plane')}<input type="range" data-secpos min="0" max="1000" value="${secValue()}" aria-label="${tx('Posición del plano de sección', 'Section plane position')}"></label>`;
+    if (st.view === 'elev') extra += `<span>·</span>${[['elev-s', tx('Sur', 'South')], ['elev-n', tx('Norte', 'North')], ['elev-e', tx('Este', 'East')], ['elev-w', tx('Oeste', 'West')]].map(([k, l]) => `<button type="button" class="btn" data-elev="${k}" aria-pressed="${st.elev === k}">${l}</button>`).join('')}`;
+    if (st.intent === 'measure') extra += `<span>·</span><button type="button" class="btn" data-meas="perimeter" aria-pressed="${st.measure === 'perimeter'}">${tx('Perímetro', 'Perimeter')}</button><button type="button" class="btn" data-meas="all" aria-pressed="${st.measure === 'all'}">${tx('Todos los muros ≥ 0,6 m', 'All walls ≥ 0.6 m')}</button>`;
+    if (st.intent === 'present') { ctx.innerHTML = `<button type="button" class="btn primary" data-film="play">${st.film?.playing ? tx('Pausa', 'Pause') : tx('Reproducir', 'Play')}</button><button type="button" class="btn" data-film="restart">${tx('Desde el inicio', 'From the start')}</button><label>${tx('Tiempo', 'Time')}<input type="range" data-filmt min="0" max="${Math.round(TOTAL * 100)}" value="${Math.round((st.film?.t || 0) * 100)}" aria-label="${tx('Posición en la presentación', 'Position in the presentation')}"></label><button type="button" class="btn" data-film="video">${tx('Preparar vídeo', 'Prepare video')}</button>`; return; }
     ctx.innerHTML = vbtn + extra;
   }
   const secValue = () => { const b = S.activeBox, lo = st.secAxis === 'z' ? b.min.z : b.min.x, hi = st.secAxis === 'z' ? b.max.z : b.max.x; return Math.round((st.secPos - lo) / (hi - lo) * 1000); };
@@ -132,7 +133,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     st.intent = k; shell.dock.querySelectorAll('[data-intent]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.intent === k)));
     catcher.hidden = k !== 'inspect'; if (k !== 'inspect') { S.setSelected(null); if (st.panel === 'inspect') closePanel(); if (!st.film) shell.caption.textContent = ''; }
     // La ficha se abre al tocar un elemento, no antes: en móvil un cajón vacío tapaba la vivienda que hay que tocar.
-    else if (st.selected) openPanel('inspect'); else { if (st.panel) closePanel(); shell.caption.textContent = 'Toca un elemento para ver su ficha'; }
+    else if (st.selected) openPanel('inspect'); else { if (st.panel) closePanel(); shell.caption.textContent = tx('Toca un elemento para ver su ficha', 'Tap an element to see its details'); }
     if (k === 'measure' && !['plan', 'section', 'axon'].includes(st.view)) st.view = 'plan';
     if (k === 'spaces' && !['plan', 'axon'].includes(st.view)) st.view = 'plan';
     if (k === 'present') startFilm(); else applyView();
@@ -147,30 +148,30 @@ export function mountBlueprint(shell, S, { onBack }) {
   function renderPanel() {
     const D = shell.drawer;
     if (st.panel === 'layers') {
-      D.innerHTML = `<header><h2>Capas</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar capas">✕</button></header><div class="body">
-       ${st.scope ? `<p class="scope-note">Piezas de ${esc(rotuloAlcance(st.scope))}. Elige «Proyecto completo» para ver todas.</p>` : ''}${sistemas().map(s => `<div class="layer"><input type="checkbox" id="ly-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="ly-${s.id}">${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''}</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.type === 'system' && S.state.isolate.id === s.id}">Aislar</button></div>`).join('')}
-       <h3>No modelado</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`;
+      D.innerHTML = `<header><h2>${tx('Capas', 'Layers')}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="${tx('Cerrar capas', 'Close layers')}">✕</button></header><div class="body">
+       ${st.scope ? `<p class="scope-note">${tx('Piezas de ', 'Pieces in ')}${esc(rotuloAlcance(st.scope))}${tx('. Elige «Proyecto completo» para ver todas.', '. Choose “Whole project” to see them all.')}</p>` : ''}${sistemas().map(s => `<div class="layer"><input type="checkbox" id="ly-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="ly-${s.id}">${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''}</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.type === 'system' && S.state.isolate.id === s.id}">${tx('Aislar', 'Isolate')}</button></div>`).join('')}
+       <h3>${tx('No modelado', 'Not modelled')}</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`;
       return;
     }
     const c = st.selected && M.byKey.get(st.selected);
-    if (!c) { D.innerHTML = `<header><h2>Inspeccionar</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar inspector">✕</button></header><div class="body"><p>Toca un elemento de la vivienda para ver sus datos, su procedencia y la certeza de cada afirmación.</p></div>`; return; }
+    if (!c) { D.innerHTML = `<header><h2>${tx('Inspeccionar', 'Inspect')}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="${tx('Cerrar inspector', 'Close inspector')}">✕</button></header><div class="body"><p>${tx('Toca un elemento de la vivienda para ver sus datos, su procedencia y la certeza de cada afirmación.', 'Tap an element of the home to see its data, where it comes from and how certain each statement is.')}</p></div>`; return; }
     const it = c.entityId && itemById.get(c.entityId), meta = c.meta;
     const claims = it ? it.claims : synthClaims(c);
-    D.innerHTML = `<header><h2>${esc(c.name)}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar inspector">✕</button></header><div class="body">
-     <h3>Registro del modelo</h3><dl class="rows"><dt>Sistema</dt><dd>${esc(M.systems.find(s => s.id === c.system)?.label)}</dd><dt>Identificador</dt><dd style="font-family:var(--mono);font-size:12px">${esc(c.entityId || '—')}</dd>
-      ${c.level ? `<dt>Nivel</dt><dd>${esc((levels.find(l => l.id === c.level) || { name: c.level === 'roof' ? 'Cubierta' : c.level }).name)}</dd>` : ''}${meta?.material ? `<dt>Material</dt><dd>${esc(meta.material.name)}</dd>` : ''}${meta?.dims ? `<dt>Dimensiones</dt><dd>${esc(meta.dims)}</dd>` : ''}<dt>Mallas visuales</dt><dd>${c.meshIdx.length}</dd></dl>
-     ${it ? `<h3>Revisión del elemento</h3><p>${esc(it.review.text)}</p>` : ''}
-     <h3>Afirmaciones</h3>${claims.map(cl => `<div class="claim"><div class="h"><span>${esc(cl.claim)}</span><span class="v">${esc(cl.value)} <span class="chip" data-c="${cl.certainty}">${E().label(cl.certainty)}</span></span></div><p>${esc(cl.justification.join(' '))}</p></div>`).join('')}
-     <h3>Revisión del proyecto</h3><p style="font:12px var(--mono);color:var(--muted)">${esc(pkg.revision.slice(0, 24))}…</p></div>`;
+    D.innerHTML = `<header><h2>${esc(c.name)}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="${tx('Cerrar inspector', 'Close inspector')}">✕</button></header><div class="body">
+     <h3>${tx('Registro del modelo', 'Model record')}</h3><dl class="rows"><dt>${tx('Sistema', 'System')}</dt><dd>${esc(M.systems.find(s => s.id === c.system)?.label)}</dd><dt>${tx('Identificador', 'Identifier')}</dt><dd style="font-family:var(--mono);font-size:12px">${esc(c.entityId || '—')}</dd>
+      ${c.level ? `<dt>${tx('Nivel', 'Level')}</dt><dd>${esc((levels.find(l => l.id === c.level) || { name: c.level === 'roof' ? tx('Cubierta', 'Roof') : c.level }).name)}</dd>` : ''}${meta?.material ? `<dt>Material</dt><dd>${esc(meta.material.name)}</dd>` : ''}${meta?.dims ? `<dt>${tx('Dimensiones', 'Dimensions')}</dt><dd>${esc(meta.dims)}</dd>` : ''}<dt>${tx('Mallas visuales', 'Visual meshes')}</dt><dd>${c.meshIdx.length}</dd></dl>
+     ${it ? `<h3>${tx('Revisión del elemento', 'Element review')}</h3><p>${esc(it.review.text)}</p>` : ''}
+     <h3>${tx('Afirmaciones', 'Statements')}</h3>${claims.map(cl => `<div class="claim"><div class="h"><span>${esc(cl.claim)}</span><span class="v">${esc(cl.value)} <span class="chip" data-c="${cl.certainty}">${E().label(cl.certainty)}</span></span></div><p>${esc(cl.justification.join(' '))}</p></div>`).join('')}
+     <h3>${tx('Revisión del proyecto', 'Project revision')}</h3><p style="font:12px var(--mono);color:var(--muted)">${esc(pkg.revision.slice(0, 24))}…</p></div>`;
   }
   function synthClaims(c) {
     const m = c.meta || {}, A = E().assess, key = `syn:${c.entityId}:`;
-    return [A({ key: key + 'dims', label: 'Dimensiones', value: m.dims || null, kind: 'declaration', declaredBy: 'synthetic-fixture' }),
+    return [A({ key: key + 'dims', label: tx('Dimensiones', 'Dimensions'), value: m.dims || null, kind: 'declaration', declaredBy: 'synthetic-fixture' }),
       A({ key: key + 'material', label: 'Material', value: m.material?.name || null, kind: 'declaration', declaredBy: 'synthetic-fixture' }),
-      A({ key: key + 'real', label: 'Existencia física', value: null, kind: 'declaration' })];
+      A({ key: key + 'real', label: tx('Existencia física', 'Physical existence'), value: null, kind: 'declaration' })];
   }
   // ── película Blueprint: Planta → Volumen técnico 3D → Axonometría → Sección → Presentación final ──
-  const PHASES = [[0, 2.2, 'Planta'], [2.2, 5.2, 'Volumen técnico 3D'], [5.2, 8, 'Axonometría'], [8, 10.6, 'Sección'], [10.6, FILM, 'Presentación'], [FILM, Infinity, 'Firma']];
+  const PHASES = [[0, 2.2, tx('Planta', 'Plan')], [2.2, 5.2, tx('Volumen técnico 3D', '3D technical volume')], [5.2, 8, tx('Axonometría', 'Axonometric')], [8, 10.6, tx('Sección', 'Section')], [10.6, FILM, tx('Presentación', 'Presentation')], [FILM, Infinity, tx('Firma', 'Signature')]];
   const sm = x => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
   function filmPoses() {
     const plan = S.poseFor('plan', { ui: false, margin: 1.25 }), axon = S.poseFor('axon', { ui: false, margin: 1.2 }), rot = { ...axon, dir: axon.dir.clone().applyAxisAngle({ x: 0, y: 1, z: 0, isVector3: true }, 0.7) };
@@ -213,8 +214,8 @@ export function mountBlueprint(shell, S, { onBack }) {
     const fp = firmaAt(t); ctx2.globalAlpha = Math.max(0, 1 - fp * 8);
     ctx2.fillStyle = '#26328a'; ctx2.font = `600 ${Math.round(22 * k)}px ui-monospace,Consolas,monospace`; ctx2.textAlign = 'left'; ctx2.fillText(phaseAt(Math.min(t, FILM - 1e-6)).toUpperCase(), 64 * k, h - 64 * k);
     ctx2.font = `500 ${Math.round(16 * k)}px ui-monospace,Consolas,monospace`; ctx2.fillStyle = '#5d6480';
-    ctx2.fillText(`${(NOMBRE).toUpperCase()}${st.scope ? ' · ' + rotuloAlcance(st.scope).toUpperCase() : ''} · REV ${pkg.revision.slice(0, 10)} · ${synthetic ? 'ESCENA SINTÉTICA' : 'DATOS REALES DE RUBIK'}`, 64 * k, h - 34 * k);
-    ctx2.textAlign = 'right'; ctx2.fillText('Cotas calculadas de la geometría del modelo · Estimado', w - 64 * k, h - 34 * k);
+    ctx2.fillText(`${(NOMBRE).toUpperCase()}${st.scope ? ' · ' + rotuloAlcance(st.scope).toUpperCase() : ''} · REV ${pkg.revision.slice(0, 10)} · ${synthetic ? tx('ESCENA SINTÉTICA', 'SYNTHETIC SCENE') : tx('DATOS REALES DE RUBIK', 'REAL RUBIK DATA')}`, 64 * k, h - 34 * k);
+    ctx2.textAlign = 'right'; ctx2.fillText(tx('Cotas calculadas de la geometría del modelo · Estimado', 'Dimensions calculated from the model geometry · Estimated'), w - 64 * k, h - 34 * k);
     ctx2.restore(); if (fp > 0) HERO.pintar(ctx2, w, h, FIRMA, fp);
   }
   function startFilm() {
@@ -223,12 +224,12 @@ export function mountBlueprint(shell, S, { onBack }) {
     st.film = { t: 0, playing: true, last: performance.now() }; FP = null; heroAspect = (S.canvas.clientWidth || 16) / (S.canvas.clientHeight || 9); filmApply(0); renderCtx();
     st.film.off = S.onFrame(now => { const f = st.film; if (!f) return; if (f.playing) { f.t = Math.min(TOTAL, f.t + (now - f.last) / 1000); if (f.t >= TOTAL) f.playing = false; } f.last = now;
       if (f.playing || f.applied !== f.t) { f.applied = f.t; filmApply(f.t); titles.draw(FIRMA, firmaAt(f.t)); }
-      shell.caption.textContent = firmaAt(f.t) > 0 ? '' : phaseAt(f.t); const r = ctx.querySelector('[data-filmt]'); if (r) r.value = String(Math.round(f.t * 100)); const pb = ctx.querySelector('[data-film="play"]'); if (pb) pb.textContent = f.playing ? 'Pausa' : 'Reproducir'; });
+      shell.caption.textContent = firmaAt(f.t) > 0 ? '' : phaseAt(f.t); const r = ctx.querySelector('[data-filmt]'); if (r) r.value = String(Math.round(f.t * 100)); const pb = ctx.querySelector('[data-film="play"]'); if (pb) pb.textContent = f.playing ? tx('Pausa', 'Pause') : tx('Reproducir', 'Play'); });
   }
   function stopFilm(restore) { if (!st.film) return; st.film.off?.(); st.film = null; shell.caption.textContent = ''; titles.draw(null, 0); if (restore) { S.setGrowth(1); applyView(false); } }
   // Vigencia: salida asociada a la revisión del paquete; se comprueba al terminar, al reabrir y al descargar.
   const validez = rev => REV.vigencia(pkg, rev);
-  const staleGuard = async () => { const v = await validez(pkg.revision); if (!v.vigente) throw Object.assign(Error('El proyecto ha cambiado desde que se abrió esta experiencia. Ciérrala y vuelve a abrirla para preparar la revisión vigente.'), { code: 'STALE', vigencia: v }); };
+  const staleGuard = async () => { const v = await validez(pkg.revision); if (!v.vigente) throw Object.assign(Error(tx('El proyecto ha cambiado desde que se abrió esta experiencia. Ciérrala y vuelve a abrirla para preparar la revisión vigente.', 'The project has changed since this view was opened. Close it and open it again to prepare the current revision.')), { code: 'STALE', vigencia: v }); };
   /** Generador del vídeo (sin diálogo): lo usan el visor y el catálogo de Entregar. Cancelable con `signal`. */
   async function buildVideo({ signal, onProgress } = {}) { await staleGuard(); const restoreSize = () => S.renderAt(S.canvas.clientWidth || 1, S.canvas.clientHeight || 1).restore();
       FP = null; heroAspect = 16 / 9; FIRMA = await HERO.preparar(HERO.firma(pkg, 'blueprint', { synthetic }));
@@ -239,7 +240,7 @@ export function mountBlueprint(shell, S, { onBack }) {
   async function makeVideo({ fresh = false, opener = document.activeElement } = {}) {
     const wasFilm = !!st.film; if (st.film) st.film.playing = false;
     const restoreSize = () => S.renderAt(S.canvas.clientWidth || 1, S.canvas.clientHeight || 1).restore();
-    const vm = videoModal(shell.app, { cached: fresh ? null : REV.ultima(pkg, modKey(), 'video'), validez, opener, onResult: r => REV.recordar(pkg, modKey(), 'video', r), title: st.scope ? `Vídeo Blueprint · ${rotuloAlcance(st.scope)}` : 'Vídeo Blueprint', filename: `blueprint-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.mp4`, run: buildVideo });
+    const vm = videoModal(shell.app, { cached: fresh ? null : REV.ultima(pkg, modKey(), 'video'), validez, opener, onResult: r => REV.recordar(pkg, modKey(), 'video', r), title: st.scope ? `${tx('Vídeo Blueprint', 'Blueprint video')} · ${rotuloAlcance(st.scope)}` : tx('Vídeo Blueprint', 'Blueprint video'), filename: `blueprint-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.mp4`, run: buildVideo });
     vm.done.finally(() => { restoreSize(); if (!wasFilm) { S.setGrowth(1); applyView(false); } }).catch(() => {});
     return vm;
   }
@@ -263,13 +264,13 @@ export function mountBlueprint(shell, S, { onBack }) {
       setup(); const pose = S.currentPose(); let esc = null;
       if (escalada && pose.kind === 'ortho') { esc = escalaQueCabe(ext[0], ext[1], dw, dh, DPI, 100); pose.half = dh / 2 / esc.ppm; S.applyPose(pose); }
       const { canvas } = S.renderAt(dw, dh); g.drawImage(canvas, dx, dy, dw, dh); g.strokeStyle = '#26328a'; g.lineWidth = 1.5; g.strokeRect(x, y, w, h);
-      titulo(x, y, w, `${nombre} · ${esc ? `E 1:${esc.escala}${esc.escala !== 100 ? ' (no cabe a 1:100)' : ''}` : 'VISTA ILUSTRATIVA · SIN ESCALA'}`);
+      titulo(x, y, w, `${nombre} · ${esc ? `${tx('E 1:', 'Scale 1:')}${esc.escala}${esc.escala !== 100 ? tx(' (no cabe a 1:100)', ' (does not fit at 1:100)') : ''}` : tx('VISTA ILUSTRATIVA · SIN ESCALA', 'ILLUSTRATIVE VIEW · NOT TO SCALE')}`);
       const v = { id, nombre, celda: [x, y, w, h], dibujo: [dx, dy, dw, dh], escala: esc?.escala ?? null, ppm: esc?.ppm ?? null, ilustrativa: !esc, noCabe: !!esc?.noCabe }; vistas.push(v);
       return { v, proj: p => { const q = S.projectTo(p, dw, dh); return { x: dx + q.x, y: dy + q.y }; } };
     };
     const lv0 = synthetic ? (st.scope?.levelId || 'L0') : null, lb = levelBox(), sz = lb.getSize(new lb.min.constructor()), all = S.activeBox.getSize(new lb.min.constructor());
     const [px, py, pw, ph] = opts.celdaPlanta || [90, 90, 1600, 1250];
-    const P1 = vista({ id: 'planta', nombre: (synthetic ? (lv0 === 'L1' ? 'PLANTA PRIMERA' : 'PLANTA BAJA') : 'PLANTA') + (st.scope ? ' · ' + st.scope.nombre.toUpperCase() : ''), x: px, y: py, w: pw, h: ph, barra: true, ext: [sz.x + 2.5, sz.z + 2.5], // 1,25 m por lado: separación de la cota (0,65 m) + medio muro + rótulo
+    const P1 = vista({ id: 'planta', nombre: (synthetic ? (lv0 === 'L1' ? tx('PLANTA PRIMERA', 'FIRST FLOOR PLAN') : tx('PLANTA BAJA', 'GROUND FLOOR PLAN')) : tx('PLANTA', 'PLAN')) + (st.scope ? ' · ' + st.scope.nombre.toUpperCase() : ''), x: px, y: py, w: pw, h: ph, barra: true, ext: [sz.x + 2.5, sz.z + 2.5], // 1,25 m por lado: separación de la cota (0,65 m) + medio muro + rótulo
       setup: () => { st.level = lv0; S.setIsolate(synthetic ? { type: 'level', id: lv0 } : null); S.setGrowth(1); S.setClip({ plan: elevOf(lv0) + 1.2 }); S.applyPose(S.poseFor('plan', { box: lb, ui: false })); } });
     // ── cotas exteriores sin solapes ──
     const [dx, dy, dw, dh] = P1.v.dibujo, aceptadas = [], cotas = []; let omitidas = 0, control = null;
@@ -295,7 +296,7 @@ export function mountBlueprint(shell, S, { onBack }) {
     for (let i = 0; i < 5; i += 2) g.fillRect(bx + i * P1.v.ppm, by - 4, P1.v.ppm, 8);
     g.font = '600 24px ui-monospace,Consolas,monospace'; g.textAlign = 'center'; g.fillText('0', bx, by + 36); g.fillText('5 m', bx + L, by + 36);
     // Nota de escala: junto a la barra si cabe; si no, encima, reduciendo el cuerpo. Nunca sale de la vista.
-    const nX = px + pw - 70, nY = py + ph - 66, nota = `E 1:${E} · 5 m = ${(5000 / E).toFixed(0)} mm en A3 impreso al 100 %`; g.textAlign = 'left';
+    const nX = px + pw - 70, nY = py + ph - 66, nota = `${tx('E 1:', 'Scale 1:')}${E} · 5 m = ${(5000 / E).toFixed(0)} ${tx('mm en A3 impreso al 100 %', 'mm on A3 printed at 100%')}`; g.textAlign = 'left';
     let fsN = 22, notaX = bx + L + 60, notaY = by + 8, libre = nX - 50 - notaX; const fit = w => { g.font = `500 ${fsN}px ui-monospace,Consolas,monospace`; return g.measureText(nota).width <= w; };
     if (!fit(libre)) { notaX = bx; notaY = by - 26; libre = nX - 50 - bx; while (fsN > 14 && !fit(libre)) fsN--; }
     g.font = `500 ${fsN}px ui-monospace,Consolas,monospace`; g.fillText(nota, notaX, notaY); const notaW = g.measureText(nota).width;
@@ -310,15 +311,15 @@ export function mountBlueprint(shell, S, { onBack }) {
     }
     const barra = { x0: bx, y: by, px: L, mmEnA3: L / DPI * 25.4, mmEsperados: 5000 / E, cabe: notaX + notaW <= nX - 40 && bx + L + 30 < px + pw && by + 40 <= py + ph, rotulos: [bx - 10, bx + L + 30], nota: { x: notaX, y: notaY, w: notaW, cuerpo: fsN } };
     g.restore();
-    vista({ id: 'axonometria', nombre: 'AXONOMETRÍA', x: 1720, y: 90, w: 1497, h: 1250, escalada: false, setup: () => { S.setIsolate(null); S.setClip({}); S.applyPose(S.poseFor('axon', { margin: 1.05, ui: false })); } });
-    vista({ id: 'alzado-s', nombre: 'ALZADO · LADO INFERIOR DEL PLANO', x: 90, y: 1370, w: 1050, h: 780, ext: [all.x + 1, all.y + 1], setup: () => { S.setClip({}); S.applyPose(S.poseFor('elev-s', { ui: false })); } });
-    vista({ id: 'seccion-aa', nombre: 'SECCIÓN A-A', x: 1160, y: 1370, w: 1050, h: 780, ext: [all.x + 1, all.y + 1], setup: () => { S.setClip({ section: { axis: 'z', pos: secDefault('z') } }); S.applyPose(S.poseFor('elev-s', { ui: false })); } });
+    vista({ id: 'axonometria', nombre: tx('AXONOMETRÍA', 'AXONOMETRIC'), x: 1720, y: 90, w: 1497, h: 1250, escalada: false, setup: () => { S.setIsolate(null); S.setClip({}); S.applyPose(S.poseFor('axon', { margin: 1.05, ui: false })); } });
+    vista({ id: 'alzado-s', nombre: tx('ALZADO · LADO INFERIOR DEL PLANO', 'ELEVATION · BOTTOM SIDE OF THE PLAN'), x: 90, y: 1370, w: 1050, h: 780, ext: [all.x + 1, all.y + 1], setup: () => { S.setClip({}); S.applyPose(S.poseFor('elev-s', { ui: false })); } });
+    vista({ id: 'seccion-aa', nombre: tx('SECCIÓN A-A', 'SECTION A-A'), x: 1160, y: 1370, w: 1050, h: 780, ext: [all.x + 1, all.y + 1], setup: () => { S.setClip({ section: { axis: 'z', pos: secDefault('z') } }); S.applyPose(S.poseFor('elev-s', { ui: false })); } });
     S.renderAt(1, 1).restore();
-    const grupos = {}; for (const v of vistas.filter(v => v.escala)) (grupos['1:' + v.escala] = grupos['1:' + v.escala] || []).push({ planta: 'planta', 'alzado-s': 'alzado', 'seccion-aa': 'sección' }[v.id]);
-    const escalas = Object.entries(grupos).map(([e, vs]) => `${vs.join(' y ').replace(/^./, c => c.toUpperCase())} ${e}`).join(' · ') + ' · Axonometría sin escala';
-    titleBlock(g, 2230, 1370, 987, 870, [['Proyecto', NOMBRE, true], ['Alcance', rotuloAlcance(st.scope)], ['Escenario', escenario], ['Revisión', pkg.revision.slice(0, 20)],
-      ['Formato', 'A3 apaisado · 420 × 297 mm · 200 ppp'], ['Escalas', escalas], ['Norte', northDeg === null ? 'Sin configurar' : `${northDeg}° desde arriba del plano`], ['Imprimir', 'Al 100 %, sin «Ajustar a página»'], ['Certeza', 'Cotas calculadas de la geometría · Estimado'],
-      ['Fecha', new Date().toISOString().slice(0, 10)], HERO.firma(pkg, 'blueprint', { synthetic })?.estudio ? ['Profesional', HERO.firma(pkg, 'blueprint', { synthetic }).estudio, true] : ['Generado con', 'RUBIK · Blueprint 3D']]);
+    const grupos = {}; for (const v of vistas.filter(v => v.escala)) (grupos['1:' + v.escala] = grupos['1:' + v.escala] || []).push({ planta: tx('planta', 'plan'), 'alzado-s': tx('alzado', 'elevation'), 'seccion-aa': tx('sección', 'section') }[v.id]);
+    const escalas = Object.entries(grupos).map(([e, vs]) => `${vs.join(tx(' y ', ' and ')).replace(/^./, c => c.toUpperCase())} ${e}`).join(' · ') + tx(' · Axonometría sin escala', ' · Axonometric not to scale');
+    titleBlock(g, 2230, 1370, 987, 870, [[tx('Proyecto', 'Project'), NOMBRE, true], [tx('Alcance', 'Scope'), rotuloAlcance(st.scope)], [tx('Escenario', 'Scene'), escenario], [tx('Revisión', 'Revision'), pkg.revision.slice(0, 20)],
+      [tx('Formato', 'Format'), tx('A3 apaisado · 420 × 297 mm · 200 ppp', 'A3 landscape · 420 × 297 mm · 200 ppi')], [tx('Escalas', 'Scales'), escalas], [tx('Norte', 'North'), northDeg === null ? tx('Sin configurar', 'Not set') : `${northDeg}${tx('° desde arriba del plano', '° from the top of the plan')}`], [tx('Imprimir', 'Printing'), tx('Al 100 %, sin «Ajustar a página»', 'At 100%, without “Fit to page”')], [tx('Certeza', 'Certainty'), tx('Cotas calculadas de la geometría · Estimado', 'Dimensions calculated from the geometry · Estimated')],
+      [tx('Fecha', 'Date'), new Date().toISOString().slice(0, 10)], HERO.firma(pkg, 'blueprint', { synthetic })?.estudio ? [tx('Profesional', 'Professional'), HERO.firma(pkg, 'blueprint', { synthetic }).estudio, true] : [tx('Generado con', 'Made with'), 'RUBIK · Blueprint 3D']]);
     st.level = save.level; S.setClip({}); applyView(false); S.applyPose(save.pose);
     const blob = await pngConDensidad(await new Promise(r => cv.toBlob(r, 'image/png')), DPI);
     const meta = { alcance: st.scope ? { roomId: st.scope.roomId, nombre: st.scope.nombre, planta: st.scope.planta, piezas: st.scope.keys.length } : null, formato: 'A3 apaisado', mm: [+(Wp / DPI * 25.4).toFixed(2), +(Hp / DPI * 25.4).toFixed(2)], px: [Wp, Hp], dpi: DPI, vistas, barra, cotas, omitidas, control, revision: pkg.revision, impresionFisica: 'PENDIENTE' };
@@ -326,8 +327,8 @@ export function mountBlueprint(shell, S, { onBack }) {
   }
   async function makeSheet(opts = {}) {
     const r = await buildSheet(opts); REV.recordar(pkg, modKey(), 'sheet', r); const m = r.meta, pl = m.vistas.find(v => v.id === 'planta');
-    sheetModal(shell.app, { revision: pkg.revision, validez, opener: opts.opener ?? shell.top.querySelector('[data-a="sheet"]'), title: st.scope ? `Lámina técnica Blueprint (A3) · ${rotuloAlcance(st.scope)}` : 'Lámina técnica Blueprint (A3)', filename: `lamina-blueprint-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.png`, blob: r.blob,
-      meta: `PNG · A3 apaisado 420 × 297 mm · 200 ppp · planta E 1:${pl.escala}${pl.escala !== 100 ? ' (no cabe a 1:100)' : ''} · axonometría ilustrativa · revisión ${pkg.revision.slice(0, 12)} · firma: ${HERO.firma(pkg, 'blueprint', { synthetic })?.estudio || 'sin firma'}` });
+    sheetModal(shell.app, { revision: pkg.revision, validez, opener: opts.opener ?? shell.top.querySelector('[data-a="sheet"]'), title: st.scope ? `${tx('Lámina técnica Blueprint (A3)', 'Blueprint technical sheet (A3)')} · ${rotuloAlcance(st.scope)}` : tx('Lámina técnica Blueprint (A3)', 'Blueprint technical sheet (A3)'), filename: `lamina-blueprint-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.png`, blob: r.blob,
+      meta: `${tx('PNG · A3 apaisado 420 × 297 mm · 200 ppp', 'PNG · A3 landscape 420 × 297 mm · 200 ppi')} · ${tx('planta E 1:', 'plan at scale 1:')}${pl.escala}${pl.escala !== 100 ? tx(' (no cabe a 1:100)', ' (does not fit at 1:100)') : ''} · ${tx('axonometría ilustrativa · revisión', 'illustrative axonometric · revision')} ${pkg.revision.slice(0, 12)} ${tx('· firma:', '· signature:')} ${HERO.firma(pkg, 'blueprint', { synthetic })?.estudio || tx('sin firma', 'no signature')}` });
     return r;
   }
   // ── eventos ──

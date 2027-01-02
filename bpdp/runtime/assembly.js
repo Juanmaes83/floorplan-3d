@@ -9,15 +9,16 @@
  */
 (function (root, factory) { const api = factory(); if (typeof module === 'object' && module.exports) module.exports = api; else root.BpdpAssembly = api; })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+  const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const smooth = x => { const u = clamp(x); return u * u * u * (u * (u * 6 - 15) + 10); };
   // Fases del guion (anexo 8): reparto de sistemas en el eje A.
   const PHASES = [
-    { id: 'exploded', label: 'La casa separada', t: [0, 3] },
-    { id: 'structure', label: 'Montaje estructural', t: [3, 7], a: [0, 0.42] },
-    { id: 'fusion', label: 'Fusión arquitectónica', t: [7, 11], a: [0.42, 0.76] },
-    { id: 'final', label: 'Montaje final', t: [11, 14], a: [0.76, 1] },
-    { id: 'hero', label: 'Vivienda completa', t: [14, 15] }];
+    { id: 'exploded', get label() { return tx('La casa separada', 'The home taken apart'); }, t: [0, 3] },
+    { id: 'structure', get label() { return tx('Montaje estructural', 'Structural assembly'); }, t: [3, 7], a: [0, 0.42] },
+    { id: 'fusion', get label() { return tx('Fusión arquitectónica', 'Architectural assembly'); }, t: [7, 11], a: [0.42, 0.76] },
+    { id: 'final', get label() { return tx('Montaje final', 'Final assembly'); }, t: [11, 14], a: [0.76, 1] },
+    { id: 'hero', get label() { return tx('Vivienda completa', 'Complete home'); }, t: [14, 15] }];
   const DURATION = 15;
   // Sistema → fase y posición separada (separación vertical por estratos + empuje exterior de las fachadas).
   const PLAN = {
@@ -78,18 +79,18 @@
     }
     // RÓTULOS FIELES AL PROYECTO: cada fase se nombra por los sistemas que REALMENTE llegan en ella. «Montaje estructural»
     // solo existe si hay estructura modelada; una fase sin piezas lo dice. Mismo rótulo en visor, lámina y vídeo.
-    const NOMBRES = { foundation: 'cimentación', floors: 'suelos', slab: 'soleras y forjados', stairs: 'escaleras', structure: 'pilares y vigas', walls: 'muros', envelope: 'cerramientos', partitions: 'particiones',
-      openings: 'puertas y ventanas', ceilings: 'techos', fixtures: 'luminarias', 'roof-structure': 'estructura de cubierta', roof: 'faldones', 'roof-finish': 'cobertura', finishes: 'pavimentos', furniture: 'mobiliario' };
-    const lista = xs => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
+    const NOMBRES = { foundation: tx('cimentación', 'foundations'), floors: tx('suelos', 'floors'), slab: tx('soleras y forjados', 'ground and floor slabs'), stairs: tx('escaleras', 'stairs'), structure: tx('pilares y vigas', 'columns and beams'), walls: tx('muros', 'walls'), envelope: tx('cerramientos', 'envelope'), partitions: tx('particiones', 'partitions'),
+      openings: tx('puertas y ventanas', 'doors and windows'), ceilings: tx('techos', 'ceilings'), fixtures: tx('luminarias', 'light fittings'), 'roof-structure': tx('estructura de cubierta', 'roof structure'), roof: tx('faldones', 'roof slopes'), 'roof-finish': tx('cobertura', 'roof covering'), finishes: tx('pavimentos', 'floor finishes'), furniture: tx('mobiliario', 'furniture') };
+    const lista = xs => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + tx(' y ', ' and ') + xs[xs.length - 1];
     const sysIn = ph => [...new Set(items.filter(it => it.phase === ph && !it.fixed).map(it => it.system))].sort((x, y) => (model.systems.find(s => s.id === x)?.order ?? 99) - (model.systems.find(s => s.id === y)?.order ?? 99));
     const moving = ph => items.some(it => it.phase === ph && !it.fixed);
     const labelOf = p => {
       if (!p.a) return p.label; const sys = sysIn(p.id), techo = ['roof-structure', 'roof', 'roof-finish'];
-      const nombres = [...new Set(sys.map(x => techo.includes(x) ? 'cubierta' : NOMBRES[x] || x))];
-      if (!moving(p.id)) return `${p.label} · sin piezas en este proyecto`;
-      if (p.id === 'structure') return sys.includes('structure') ? 'Montaje estructural' : 'Montaje de ' + lista(nombres);
-      if (p.id === 'fusion') return sys.includes('envelope') ? 'Fusión arquitectónica' : 'Montaje de ' + lista(nombres);
-      return 'Montaje final · ' + lista(nombres);
+      const nombres = [...new Set(sys.map(x => techo.includes(x) ? tx('cubierta', 'roof') : NOMBRES[x] || x))];
+      if (!moving(p.id)) return `${p.label} ${tx('· sin piezas en este proyecto', '· no pieces in this project')}`;
+      if (p.id === 'structure') return sys.includes('structure') ? tx('Montaje estructural', 'Structural assembly') : tx('Montaje de ', 'Assembling ') + lista(nombres);
+      if (p.id === 'fusion') return sys.includes('envelope') ? tx('Fusión arquitectónica', 'Architectural assembly') : tx('Montaje de ', 'Assembling ') + lista(nombres);
+      return tx('Montaje final · ', 'Final assembly · ') + lista(nombres);
     };
     const phases = PHASES.map(p => Object.freeze({ ...p, label: labelOf(p), sistemas: p.a ? sysIn(p.id) : [] }));
     const byKey = new Map(items.map(it => [it.key, it]));

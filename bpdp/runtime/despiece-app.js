@@ -6,10 +6,11 @@ import { exportMp4, videoModal, sheetModal, titleBlock, pngConDensidad } from '.
 import * as HERO from './hero-firma.js';
 import * as REV from './revision.js';
 import { montarAlcance, rotuloAlcance, sufijoArchivo } from './alcance.js';
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const E = () => window.RubikBpdpEvidence;
 const SW = { foundation: '#a7a29a', floors: '#d8ccb9', slab: '#bdb8b0', stairs: '#c9b79c', structure: '#8f8a82', walls: '#ebe5da', envelope: '#e2d8c8', partitions: '#f4f2ee', openings: '#2f3338', ceilings: '#f3f0ea', fixtures: '#e5d4a8', 'roof-structure': '#c59b6b', roof: '#d9d4cb', 'roof-finish': '#9c4f3b', finishes: '#c8a57c', furniture: '#bfae95' };
-const INTENTS = [['explore', 'Explorar'], ['film', 'Montaje cinematográfico']];
+const INTENTS = () => [['explore', tx('Explorar', 'Explore')], ['film', tx('Montaje cinematográfico', 'Cinematic assembly')]];
 
 export function mountDespiece(shell, S, { onBack }) {
   const { pkg } = S, M = S.model, AS = S.assembly, synthetic = pkg.scenario === 'synthetic', P = pkg.project;
@@ -24,9 +25,9 @@ export function mountDespiece(shell, S, { onBack }) {
   let exporting = false;
   let FIRMA = HERO.firma(pkg, 'despiece', { synthetic }), heroAspect = 16 / 9; const titles = HERO.capa(shell.stage, () => shell.stage.getBoundingClientRect().bottom - shell.dock.getBoundingClientRect().top + 12, { app: shell.app, arriba: () => shell.top.getBoundingClientRect().bottom - shell.stage.getBoundingClientRect().top + 8 });
   const firmaAt = t => t <= DUR || !FIRMA ? 0 : HERO.epilogo(t - DUR, { reduced: reduced() }).firma;
-  shell.top.innerHTML = `<div class="mark">DESPIECE 3D <small>${esc(NOMBRE)}</small></div><span class="badge ${synthetic ? 'syn' : 'real'}">${synthetic ? 'ESCENA SINTÉTICA' : 'PROYECTO RUBIK · DATOS REALES'}</span>
-   <span class="spacer"></span><div class="acts" role="group" aria-label="Acciones"><button type="button" class="btn" data-a="style" aria-pressed="false">Dibujo técnico</button><button type="button" class="btn" data-a="layers" aria-pressed="false">Capas</button><button type="button" class="btn" data-a="firma">Firma</button><button type="button" class="btn" data-a="video">Vídeo</button><button type="button" class="btn" data-a="sheet">Lámina</button><button type="button" class="btn" data-a="back" aria-label="Volver al paso anterior">Volver</button></div>`;
-  shell.dock.innerHTML = `<div class="ctx" data-ctx></div><div class="seg" role="tablist" aria-label="Modo">${INTENTS.map(([k, l]) => `<button type="button" class="btn" role="tab" data-intent="${k}" aria-pressed="${k === st.intent}">${l}</button>`).join('')}</div>`;
+  shell.top.innerHTML = `<div class="mark">${tx('DESPIECE 3D', 'EXPLODED 3D')} <small>${esc(NOMBRE)}</small></div><span class="badge ${synthetic ? 'syn' : 'real'}">${synthetic ? tx('ESCENA SINTÉTICA', 'SYNTHETIC SCENE') : tx('PROYECTO RUBIK · DATOS REALES', 'RUBIK PROJECT · REAL DATA')}</span>
+   <span class="spacer"></span><div class="acts" role="group" aria-label="${tx('Acciones', 'Actions')}"><button type="button" class="btn" data-a="style" aria-pressed="false">${tx('Dibujo técnico', 'Technical drawing')}</button><button type="button" class="btn" data-a="layers" aria-pressed="false">${tx('Capas', 'Layers')}</button><button type="button" class="btn" data-a="firma">${tx('Firma', 'Signature')}</button><button type="button" class="btn" data-a="video">${tx('Vídeo', 'Video')}</button><button type="button" class="btn" data-a="sheet">${tx('Lámina', 'Sheet')}</button><button type="button" class="btn" data-a="back" aria-label="${tx('Volver al paso anterior', 'Back to the previous step')}">${tx('Volver', 'Back')}</button></div>`;
+  shell.dock.innerHTML = `<div class="ctx" data-ctx></div><div class="seg" role="tablist" aria-label="${tx('Modo', 'Mode')}">${INTENTS().map(([k, l]) => `<button type="button" class="btn" role="tab" data-intent="${k}" aria-pressed="${k === st.intent}">${l}</button>`).join('')}</div>`;
   shell.mobileControls?.();
   const ctx = shell.dock.querySelector('[data-ctx]');
   // ── alcance: proyecto completo o una estancia (piezas, leyenda, encuadre, lámina y vídeo de la estancia elegida) ──
@@ -36,14 +37,14 @@ export function mountDespiece(shell, S, { onBack }) {
     markSmall.textContent = a ? `${NOMBRE} · ${rotuloAlcance(a)}` : NOMBRE; if (st.panel === 'layers') renderPanel(); EXP = null; CAM = null; st.autoFrame = true; st.frameDirty = true; renderLegend(); renderCtx();
     if (st.film) startFilm(); else if (!st.playing) frameExplore(); } });
   // Leyenda de sistemas (selección / foco) + ausencias declaradas.
-  const legend = document.createElement('nav'); legend.className = 'legend'; legend.setAttribute('aria-label', 'Sistemas constructivos'); shell.stage.appendChild(legend);
+  const legend = document.createElement('nav'); legend.className = 'legend'; legend.setAttribute('aria-label', tx('Sistemas constructivos', 'Building systems')); shell.stage.appendChild(legend);
   // Sistemas y recuentos del alcance (todo el proyecto o solo la estancia elegida).
   const sistemas = () => st.scope ? M.systems.map(s => { const ks = s.components.filter(k => S.inScope(k)), cs = ks.map(k => M.byKey.get(k));
     return { ...s, components: ks, count: cs.filter(c => c.canonical).length, auxiliary: cs.filter(c => c.auxiliary).length, meshes: cs.reduce((n, c) => n + c.meshIdx.length, 0) }; }).filter(s => s.components.length) : M.systems;
   function renderLegend() {
     const moving = new Set(AS.movingAt(st.A).filter(k => S.inScope(k)).map(k => M.byKey.get(k)?.system));
     legend.innerHTML = sistemas().map(s => `<button type="button" class="it ${st.sys && st.sys !== s.id ? 'dim' : ''} ${moving.has(s.id) ? 'moving' : ''}" data-sys="${s.id}" aria-pressed="${st.sys === s.id}"><span class="sw" style="background:${SW[s.id]}"></span>${esc(s.label)} <small style="color:var(--muted)">${s.count || ''}${s.auxiliary ? `${s.count ? ' + ' : ''}${s.auxiliary} aux.` : ''}</small></button>`).join('')
-      + `<p class="note">${synthetic ? 'Escena sintética: no describe ninguna vivienda real.' : `Este proyecto no modela: ${M.notModelled.map(x => x.label.toLowerCase()).join(', ')}.`}</p>`;
+      + `<p class="note">${synthetic ? tx('Escena sintética: no describe ninguna vivienda real.', 'Synthetic scene: it does not describe any real home.') : `${tx('Este proyecto no modela:', 'This project does not model:')} ${M.notModelled.map(x => x.label.toLowerCase()).join(', ')}.`}</p>`;
   }
   // ── estado A: separación interactiva (tiempo de pared, invertible en cualquier instante) ──
   const sm = x => { const u = Math.min(1, Math.max(0, x)); return u * u * u * (u * (u * 6 - 15) + 10); };
@@ -87,40 +88,40 @@ export function mountDespiece(shell, S, { onBack }) {
     // En pausa y sin cambios no se vuelve a componer nada (la escena queda quieta y no gasta GPU).
     const key = `${f.t}|${st.freeCam}|${st.rate}|${st.dir}`; if (f.playing || f.applied !== key) { f.applied = key; filmApply(f.t); const fp = firmaAt(f.t); titles.draw(FIRMA, fp); }
     shell.caption.textContent = firmaAt(f.t) > 0 ? '' : AS.phaseAt(Math.min(f.t, DUR - 1e-6)).label; const r = ctx.querySelector('[data-filmt]'); if (r) r.value = String(Math.round(f.t * 100));
-    const pb = ctx.querySelector('[data-film="play"]'); if (pb) pb.textContent = f.playing ? 'Pausa' : 'Reproducir'; renderLegendThrottled(); }
+    const pb = ctx.querySelector('[data-film="play"]'); if (pb) pb.textContent = f.playing ? tx('Pausa', 'Pause') : tx('Reproducir', 'Play'); renderLegendThrottled(); }
   function stopFilm() { if (!st.film) return; st.film = null; shell.caption.textContent = ''; titles.draw(null, 0); S.setHighlight([]); }
   // El usuario puede orbitar durante la película: pasa a cámara libre sin perder el estado de montaje.
   S.controls.addEventListener('start', () => { if (st.film) { st.freeCam = true; renderCtx(); } });
   // ── barra contextual ──
   function renderCtx() {
-    if (st.intent === 'film') { ctx.innerHTML = `<button type="button" class="btn" data-film="back5" aria-label="Retroceder un segundo">−1 s</button><button type="button" class="btn primary" data-film="play">${st.film?.playing ? 'Pausa' : 'Reproducir'}</button><button type="button" class="btn" data-film="fwd5" aria-label="Avanzar un segundo">+1 s</button>
-      <button type="button" class="btn" data-film="reverse" aria-pressed="${st.dir < 0}">Invertir</button><button type="button" class="btn" data-film="rate" aria-label="Velocidad">${st.rate}×</button>
-      <label>Tiempo<input type="range" data-filmt min="0" max="${Math.round(TOTAL * 100)}" value="${Math.round((st.film?.t || 0) * 100)}" aria-label="Posición del montaje"></label>
-      ${st.freeCam ? '<button type="button" class="btn" data-film="cam">Cámara del guion</button>' : ''}<button type="button" class="btn" data-film="restart">Reiniciar</button>`; return; }
-    ctx.innerHTML = `<button type="button" class="btn primary" data-sepgo="${st.target > .5 ? 0 : 1}">${st.playing ? 'Pausa' : st.A > .5 ? 'Separar' : 'Ensamblar'}</button>
-     <label>Separación<input type="range" data-sep min="0" max="1000" value="${Math.round((1 - st.A) * 1000)}" aria-label="Grado de separación"></label>
-     <button type="button" class="btn" data-sepgo="reverse">Invertir</button><button type="button" class="btn" data-sepgo="reset">Restablecer</button>${st.sys ? `<button type="button" class="btn" data-a="isolate" aria-pressed="${S.state.isolate?.id === st.sys}">Aislar ${esc(M.systems.find(s => s.id === st.sys).label.toLowerCase())}</button>` : ''}`;
+    if (st.intent === 'film') { ctx.innerHTML = `<button type="button" class="btn" data-film="back5" aria-label="${tx('Retroceder un segundo', 'Back one second')}">−1 s</button><button type="button" class="btn primary" data-film="play">${st.film?.playing ? tx('Pausa', 'Pause') : tx('Reproducir', 'Play')}</button><button type="button" class="btn" data-film="fwd5" aria-label="${tx('Avanzar un segundo', 'Forward one second')}">+1 s</button>
+      <button type="button" class="btn" data-film="reverse" aria-pressed="${st.dir < 0}">${tx('Invertir', 'Reverse')}</button><button type="button" class="btn" data-film="rate" aria-label="${tx('Velocidad', 'Speed')}">${st.rate}×</button>
+      <label>${tx('Tiempo', 'Time')}<input type="range" data-filmt min="0" max="${Math.round(TOTAL * 100)}" value="${Math.round((st.film?.t || 0) * 100)}" aria-label="${tx('Posición del montaje', 'Position in the assembly')}"></label>
+      ${st.freeCam ? '<button type="button" class="btn" data-film="cam">' + tx('Cámara del guion', 'Script camera') + '</button>' : ''}<button type="button" class="btn" data-film="restart">${tx('Reiniciar', 'Restart')}</button>`; return; }
+    ctx.innerHTML = `<button type="button" class="btn primary" data-sepgo="${st.target > .5 ? 0 : 1}">${st.playing ? tx('Pausa', 'Pause') : st.A > .5 ? tx('Separar', 'Take apart') : tx('Ensamblar', 'Assemble')}</button>
+     <label>${tx('Separación', 'Separation')}<input type="range" data-sep min="0" max="1000" value="${Math.round((1 - st.A) * 1000)}" aria-label="${tx('Grado de separación', 'Degree of separation')}"></label>
+     <button type="button" class="btn" data-sepgo="reverse">${tx('Invertir', 'Reverse')}</button><button type="button" class="btn" data-sepgo="reset">${tx('Restablecer', 'Reset')}</button>${st.sys ? `<button type="button" class="btn" data-a="isolate" aria-pressed="${S.state.isolate?.id === st.sys}">${tx('Aislar', 'Isolate')} ${esc(M.systems.find(s => s.id === st.sys).label.toLowerCase())}</button>` : ''}`;
   }
   // ── cajón: capas e inspector ──
   function openPanel(kind) { st.panel = kind; shell.drawer.hidden = false; shell.top.querySelector('[data-a="layers"]').setAttribute('aria-pressed', String(kind === 'layers')); renderPanel(); }
   function closePanel() { st.panel = null; shell.drawer.hidden = true; shell.top.querySelector('[data-a="layers"]').setAttribute('aria-pressed', 'false'); }
   function renderPanel() {
     const D = shell.drawer;
-    if (st.panel === 'layers') { D.innerHTML = `<header><h2>Capas</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar capas">✕</button></header><div class="body">
-      ${st.scope ? `<p class="scope-note">Piezas de ${esc(rotuloAlcance(st.scope))}. Elige «Proyecto completo» para ver todas.</p>` : ''}${sistemas().map(s => `<div class="layer"><input type="checkbox" id="dl-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="dl-${s.id}"><span class="sw" style="display:inline-block;background:${SW[s.id]};width:10px;height:10px;border-radius:2px;margin-right:6px"></span>${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''} · ${s.meshes} mallas</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.id === s.id}">Aislar</button></div>`).join('')}
-      <h3>Recuento honesto</h3><dl class="rows"><dt>Elementos del proyecto</dt><dd>${M.summary.canonicalEntities}</dd><dt>Piezas del despiece</dt><dd>${M.summary.components}</dd><dt>Piezas auxiliares (sin entidad)</dt><dd>${M.summary.auxiliary}</dd><dt>Mallas visuales</dt><dd>${M.summary.visualMeshes}</dd></dl>
-      <h3>No modelado</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`; return; }
+    if (st.panel === 'layers') { D.innerHTML = `<header><h2>${tx('Capas', 'Layers')}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="${tx('Cerrar capas', 'Close layers')}">✕</button></header><div class="body">
+      ${st.scope ? `<p class="scope-note">${tx('Piezas de ', 'Pieces in ')}${esc(rotuloAlcance(st.scope))}${tx('. Elige «Proyecto completo» para ver todas.', '. Choose “Whole project” to see them all.')}</p>` : ''}${sistemas().map(s => `<div class="layer"><input type="checkbox" id="dl-${s.id}" data-layer="${s.id}" ${S.state.visible[s.id] !== false ? 'checked' : ''}><label for="dl-${s.id}"><span class="sw" style="display:inline-block;background:${SW[s.id]};width:10px;height:10px;border-radius:2px;margin-right:6px"></span>${esc(s.label)}</label><span class="n">${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''} · ${s.meshes} ${tx('mallas', 'meshes')}</span><button type="button" class="btn ghost" data-solo="${s.id}" aria-pressed="${S.state.isolate?.id === s.id}">${tx('Aislar', 'Isolate')}</button></div>`).join('')}
+      <h3>${tx('Recuento honesto', 'Honest count')}</h3><dl class="rows"><dt>${tx('Elementos del proyecto', 'Project elements')}</dt><dd>${M.summary.canonicalEntities}</dd><dt>${tx('Piezas del despiece', 'Exploded pieces')}</dt><dd>${M.summary.components}</dd><dt>${tx('Piezas auxiliares (sin entidad)', 'Auxiliary pieces (no entity)')}</dt><dd>${M.summary.auxiliary}</dd><dt>${tx('Mallas visuales', 'Visual meshes')}</dt><dd>${M.summary.visualMeshes}</dd></dl>
+      <h3>${tx('No modelado', 'Not modelled')}</h3><ul class="missing">${M.notModelled.map(x => `<li><b>${esc(x.label)}</b>: ${esc(x.reason)}</li>`).join('')}</ul></div>`; return; }
     const c = st.selected && M.byKey.get(st.selected); if (!c) { closePanel(); return; }
     const it = AS.items.find(i => i.key === c.key), sys = M.systems.find(s => s.id === c.system), meta = c.meta;
     const host = meta?.host && M.components.find(x => x.entityId === meta.host);
-    const claims = synthetic ? [E().assess({ key: `syn:${c.entityId}:dims`, label: 'Dimensiones', value: meta?.dims || null, kind: 'declaration', declaredBy: 'synthetic-fixture' }), E().assess({ key: `syn:${c.entityId}:mat`, label: 'Material', value: meta?.material?.name || null, kind: 'declaration', declaredBy: 'synthetic-fixture' })]
-      : [E().assess({ key: `dp:${c.key}:exists`, label: 'Existencia física', value: c.entity ? 'Existe' : null, kind: 'declaration', declaredBy: c.entity?.source?.review === 'confirmed' ? 'reviewer' : c.entity?.source?.method === 'manual' ? 'user' : null }),
-         E().assess({ key: `dp:${c.key}:structure`, label: 'Función estructural', value: null, kind: 'declaration' })];
-    D.innerHTML = `<header><h2>${esc(c.name)}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="Cerrar ficha">✕</button></header><div class="body">
-      <dl class="rows"><dt>Sistema</dt><dd>${esc(sys.label)}</dd><dt>Identificador</dt><dd style="font:12px var(--mono)">${esc(c.entityId || '— (generado por el visor)')}</dd>${c.level ? `<dt>Nivel</dt><dd>${esc(c.level === 'roof' ? 'Cubierta' : (P.levels || []).find(l => l.id === c.level)?.name || c.level)}</dd>` : ''}
-      ${meta?.material ? `<dt>Material</dt><dd>${esc(meta.material.name)}</dd>` : ''}${host ? `<dt>Alojado en</dt><dd>${esc(host.name)}</dd>` : ''}<dt>Llega en</dt><dd>${esc(AS.PHASES.find(p => p.id === it?.phase)?.label || 'Referencia fija')}</dd><dt>Mallas visuales</dt><dd>${c.meshIdx.length}</dd></dl>
-      <h3>Afirmaciones</h3>${claims.map(cl => `<div class="claim"><div class="h"><span>${esc(cl.claim)}</span><span class="v">${esc(cl.value)} <span class="chip" data-c="${cl.certainty}">${E().label(cl.certainty)}</span></span></div><p>${esc(cl.justification.join(' '))}</p></div>`).join('')}
-      <p><button type="button" class="btn" data-a="isolate-sel">Aislar esta pieza</button></p></div>`;
+    const claims = synthetic ? [E().assess({ key: `syn:${c.entityId}:dims`, label: tx('Dimensiones', 'Dimensions'), value: meta?.dims || null, kind: 'declaration', declaredBy: 'synthetic-fixture' }), E().assess({ key: `syn:${c.entityId}:mat`, label: 'Material', value: meta?.material?.name || null, kind: 'declaration', declaredBy: 'synthetic-fixture' })]
+      : [E().assess({ key: `dp:${c.key}:exists`, label: tx('Existencia física', 'Physical existence'), value: c.entity ? tx('Existe', 'Exists') : null, kind: 'declaration', declaredBy: c.entity?.source?.review === 'confirmed' ? 'reviewer' : c.entity?.source?.method === 'manual' ? 'user' : null }),
+         E().assess({ key: `dp:${c.key}:structure`, label: tx('Función estructural', 'Structural role'), value: null, kind: 'declaration' })];
+    D.innerHTML = `<header><h2>${esc(c.name)}</h2><span class="spacer"></span><button type="button" class="btn ghost" data-a="close-panel" aria-label="${tx('Cerrar ficha', 'Close details')}">✕</button></header><div class="body">
+      <dl class="rows"><dt>${tx('Sistema', 'System')}</dt><dd>${esc(sys.label)}</dd><dt>${tx('Identificador', 'Identifier')}</dt><dd style="font:12px var(--mono)">${esc(c.entityId || tx('— (generado por el visor)', '— (generated by the viewer)'))}</dd>${c.level ? `<dt>${tx('Nivel', 'Level')}</dt><dd>${esc(c.level === 'roof' ? tx('Cubierta', 'Roof') : (P.levels || []).find(l => l.id === c.level)?.name || c.level)}</dd>` : ''}
+      ${meta?.material ? `<dt>Material</dt><dd>${esc(meta.material.name)}</dd>` : ''}${host ? `<dt>${tx('Alojado en', 'Hosted in')}</dt><dd>${esc(host.name)}</dd>` : ''}<dt>${tx('Llega en', 'Arrives in')}</dt><dd>${esc(AS.PHASES.find(p => p.id === it?.phase)?.label || tx('Referencia fija', 'Fixed reference'))}</dd><dt>${tx('Mallas visuales', 'Visual meshes')}</dt><dd>${c.meshIdx.length}</dd></dl>
+      <h3>${tx('Afirmaciones', 'Statements')}</h3>${claims.map(cl => `<div class="claim"><div class="h"><span>${esc(cl.claim)}</span><span class="v">${esc(cl.value)} <span class="chip" data-c="${cl.certainty}">${E().label(cl.certainty)}</span></span></div><p>${esc(cl.justification.join(' '))}</p></div>`).join('')}
+      <p><button type="button" class="btn" data-a="isolate-sel">${tx('Aislar esta pieza', 'Isolate this piece')}</button></p></div>`;
   }
   // ── selección por pulsación (sin arrastre) ──
   let down = null; S.canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
@@ -128,7 +129,7 @@ export function mountDespiece(shell, S, { onBack }) {
   // ── vídeo y lámina ──
   // Vigencia: salida asociada a la revisión del paquete; se comprueba al terminar, al reabrir y al descargar.
   const validez = rev => REV.vigencia(pkg, rev);
-  const staleGuard = async () => { const v = await validez(pkg.revision); if (!v.vigente) throw Object.assign(Error('El proyecto ha cambiado desde que se abrió esta experiencia. Ciérrala y vuelve a abrirla para preparar la revisión vigente.'), { code: 'STALE', vigencia: v }); };
+  const staleGuard = async () => { const v = await validez(pkg.revision); if (!v.vigente) throw Object.assign(Error(tx('El proyecto ha cambiado desde que se abrió esta experiencia. Ciérrala y vuelve a abrirla para preparar la revisión vigente.', 'The project has changed since this view was opened. Close it and open it again to prepare the current revision.')), { code: 'STALE', vigencia: v }); };
   /** Generador del vídeo (sin diálogo): lo usan el visor y el catálogo de Entregar. Cancelable con `signal`. */
   async function buildVideo({ signal, onProgress } = {}) { await staleGuard();
       heroAspect = 16 / 9; FIRMA = await HERO.preparar(HERO.firma(pkg, 'despiece', { synthetic }));
@@ -139,12 +140,12 @@ export function mountDespiece(shell, S, { onBack }) {
   async function makeVideo({ fresh = false, opener = document.activeElement } = {}) {
     if (st.film) st.film.playing = false; const save = { A: st.A, pose: S.currentPose(), free: st.freeCam }; st.freeCam = false; CAM = null;
     const restore = () => { S.renderAt(1, 1).restore(); S.setAssembly(save.A); S.applyPose(save.pose); st.freeCam = save.free; S.setHighlight([]); };
-    const vm = videoModal(shell.app, { cached: fresh ? null : REV.ultima(pkg, modKey(), 'video'), validez, opener, onResult: r => REV.recordar(pkg, modKey(), 'video', r), title: st.scope ? `Vídeo Despiece · ${rotuloAlcance(st.scope)}` : 'Vídeo Despiece · Exploded View Assembly', filename: `despiece-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.mp4`, run: buildVideo });
+    const vm = videoModal(shell.app, { cached: fresh ? null : REV.ultima(pkg, modKey(), 'video'), validez, opener, onResult: r => REV.recordar(pkg, modKey(), 'video', r), title: st.scope ? `${tx('Vídeo Despiece', 'Exploded video')} · ${rotuloAlcance(st.scope)}` : tx('Vídeo Despiece · Exploded View Assembly', 'Exploded video · Exploded View Assembly'), filename: `despiece-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.mp4`, run: buildVideo });
     vm.done.finally(restore).catch(() => {}); return vm;
   }
   function overlay(c2, t, w, h) { const k = w / 1920, fp = firmaAt(t); c2.save(); c2.globalAlpha = Math.max(0, 1 - fp * 8); c2.fillStyle = '#1f2328'; c2.font = `600 ${Math.round(22 * k)}px ui-monospace,Consolas,monospace`; c2.fillText(AS.phaseAt(Math.min(t, DUR - 1e-6)).label.toUpperCase(), 64 * k, h - 64 * k);
-    c2.font = `500 ${Math.round(16 * k)}px ui-monospace,Consolas,monospace`; c2.fillStyle = '#5d6480'; c2.fillText(`${(NOMBRE).toUpperCase()}${st.scope ? ' · ' + rotuloAlcance(st.scope).toUpperCase() : ''} · REV ${pkg.revision.slice(0, 10)} · ${synthetic ? 'ESCENA SINTÉTICA · NO ES UNA VIVIENDA REAL' : 'DATOS REALES DE RUBIK · ESTRUCTURA NO MODELADA'}`, 64 * k, h - 34 * k);
-    c2.textAlign = 'right'; c2.fillText('Explicación visual del montaje · no certifica el procedimiento constructivo', w - 64 * k, h - 34 * k); c2.restore(); if (fp > 0) HERO.pintar(c2, w, h, FIRMA, fp); }
+    c2.font = `500 ${Math.round(16 * k)}px ui-monospace,Consolas,monospace`; c2.fillStyle = '#5d6480'; c2.fillText(`${(NOMBRE).toUpperCase()}${st.scope ? ' · ' + rotuloAlcance(st.scope).toUpperCase() : ''} · REV ${pkg.revision.slice(0, 10)} · ${synthetic ? tx('ESCENA SINTÉTICA · NO ES UNA VIVIENDA REAL', 'SYNTHETIC SCENE · NOT A REAL HOME') : tx('DATOS REALES DE RUBIK · ESTRUCTURA NO MODELADA', 'REAL RUBIK DATA · STRUCTURE NOT MODELLED')}`, 64 * k, h - 34 * k);
+    c2.textAlign = 'right'; c2.fillText(tx('Explicación visual del montaje · no certifica el procedimiento constructivo', 'Visual explanation of the assembly · it does not certify the construction procedure'), w - 64 * k, h - 34 * k); c2.restore(); if (fp > 0) HERO.pintar(c2, w, h, FIRMA, fp); }
   /** Lámina A3 de despiece (420 × 297 mm · 200 ppp, densidad declarada). Todas sus vistas son ilustrativas (perspectiva). */
   async function buildSheet() {
     const Wp = 3307, Hp = 2339, cv = document.createElement('canvas'); cv.width = Wp; cv.height = Hp; const g = cv.getContext('2d'); g.fillStyle = '#f6f4f0'; g.fillRect(0, 0, Wp, Hp);
@@ -157,24 +158,24 @@ export function mountDespiece(shell, S, { onBack }) {
       const words = title.split(' '), lines = [''];
       for (const wd of words) { const tryL = (lines[lines.length - 1] + ' ' + wd).trim(); if (g.measureText(tryL).width <= w - 36 || !lines[lines.length - 1]) lines[lines.length - 1] = tryL; else lines.push(wd); }
       g.fillStyle = 'rgba(246,244,240,.88)'; g.fillRect(x + 1, y + 1, w - 2, 18 + lines.length * (fs + 8)); g.fillStyle = '#1f2328'; lines.forEach((l, i) => g.fillText(l, x + 18, y + 14 + fs + i * (fs + 8))); };
-    shot(0, 90, 90, 2180, 1500, st.scope ? `${st.scope.nombre.toUpperCase()} SEPARADA · SISTEMAS CONSTRUCTIVOS` : 'VIVIENDA SEPARADA · SISTEMAS CONSTRUCTIVOS');
+    shot(0, 90, 90, 2180, 1500, st.scope ? `${st.scope.nombre.toUpperCase()} ${tx('SEPARADA · SISTEMAS CONSTRUCTIVOS', 'TAKEN APART · BUILDING SYSTEMS')}` : tx('VIVIENDA SEPARADA · SISTEMAS CONSTRUCTIVOS', 'HOME TAKEN APART · BUILDING SYSTEMS'));
     // Los mismos rótulos que el visor y el vídeo (BpdpAssembly, por sistemas presentes); recortados al ancho de la viñeta.
     const ph = id => AS.PHASES.find(p => p.id === id).label.toUpperCase();
     [[.21, ph('structure')], [.6, ph('fusion')], [.88, ph('final')], [1, ph('hero')]].forEach(([A, t], i) => shot(A, 90 + i * 545, 1620, 525, 420, t));
     S.renderAt(1, 1).restore(); S.setAssembly(save.A); S.applyPose(save.pose);
     // leyenda de sistemas con recuentos honestos
-    g.font = '600 34px Bahnschrift,system-ui'; g.fillStyle = '#1f2328'; g.fillText('Sistemas', 2320, 140); g.font = '500 28px Bahnschrift,system-ui';
+    g.font = '600 34px Bahnschrift,system-ui'; g.fillStyle = '#1f2328'; g.fillText(tx('Sistemas', 'Systems'), 2320, 140); g.font = '500 28px Bahnschrift,system-ui';
     const SIS = sistemas(); SIS.forEach((s, i) => { const y = 200 + i * 62; g.fillStyle = SW[s.id]; g.fillRect(2320, y - 26, 34, 34); g.strokeStyle = '#1f2328'; g.lineWidth = 1; g.strokeRect(2320, y - 26, 34, 34); g.fillStyle = '#1f2328'; g.fillText(`${s.label} · ${s.count}${s.auxiliary ? ` + ${s.auxiliary} aux.` : ''}`, 2372, y); });
-    let y0 = 220 + SIS.length * 62; g.font = '600 26px ui-monospace,Consolas,monospace'; g.fillText('NO MODELADO', 2320, y0); g.font = '500 24px Bahnschrift,system-ui'; M.notModelled.forEach((x, i) => g.fillText(`· ${x.label}`, 2320, y0 + 40 + i * 34));
-    titleBlock(g, 2320, 1620, 897, 620, [['Proyecto', NOMBRE, true], ['Alcance', rotuloAlcance(st.scope)], ['Escenario', synthetic ? 'Escena SINTÉTICA de demostración' : 'Proyecto real de RUBIK'], ['Revisión', pkg.revision.slice(0, 20)], ['Piezas', st.scope ? `${st.scope.keys.length} piezas de la estancia` : `${M.summary.components} piezas · ${M.summary.canonicalEntities} elementos · ${M.summary.visualMeshes} mallas`], ['Formato', 'A3 apaisado · 420 × 297 mm · 200 ppp'], ['Vistas', 'Ilustrativas en perspectiva · sin escala'], ['Aviso', 'Explicación visual; no certifica el procedimiento'], ['Fecha', new Date().toISOString().slice(0, 10)], ...(HERO.firma(pkg, 'despiece', { synthetic })?.estudio ? [['Profesional', HERO.firma(pkg, 'despiece', { synthetic }).estudio, true]] : [])], { ink: '#1f2328' });
+    let y0 = 220 + SIS.length * 62; g.font = '600 26px ui-monospace,Consolas,monospace'; g.fillText(tx('NO MODELADO', 'NOT MODELLED'), 2320, y0); g.font = '500 24px Bahnschrift,system-ui'; M.notModelled.forEach((x, i) => g.fillText(`· ${x.label}`, 2320, y0 + 40 + i * 34));
+    titleBlock(g, 2320, 1620, 897, 620, [[tx('Proyecto', 'Project'), NOMBRE, true], [tx('Alcance', 'Scope'), rotuloAlcance(st.scope)], [tx('Escenario', 'Scene'), synthetic ? tx('Escena SINTÉTICA de demostración', 'SYNTHETIC demo scene') : tx('Proyecto real de RUBIK', 'Real RUBIK project')], [tx('Revisión', 'Revision'), pkg.revision.slice(0, 20)], [tx('Piezas', 'Pieces'), st.scope ? `${st.scope.keys.length} ${tx('piezas de la estancia', 'pieces in the room')}` : `${M.summary.components} ${tx('piezas', 'pieces')} · ${M.summary.canonicalEntities} ${tx('elementos', 'elements')} · ${M.summary.visualMeshes} ${tx('mallas', 'meshes')}`], [tx('Formato', 'Format'), tx('A3 apaisado · 420 × 297 mm · 200 ppp', 'A3 landscape · 420 × 297 mm · 200 ppi')], [tx('Vistas', 'Views'), tx('Ilustrativas en perspectiva · sin escala', 'Illustrative, in perspective · not to scale')], [tx('Aviso', 'Notice'), tx('Explicación visual; no certifica el procedimiento', 'Visual explanation; it does not certify the procedure')], [tx('Fecha', 'Date'), new Date().toISOString().slice(0, 10)], ...(HERO.firma(pkg, 'despiece', { synthetic })?.estudio ? [[tx('Profesional', 'Professional'), HERO.firma(pkg, 'despiece', { synthetic }).estudio, true]] : [])], { ink: '#1f2328' });
     const blob = await pngConDensidad(await new Promise(r => cv.toBlob(r, 'image/png')), 200);
     const meta = { alcance: st.scope ? { roomId: st.scope.roomId, nombre: st.scope.nombre, planta: st.scope.planta, piezas: st.scope.keys.length } : null, sistemas: SIS.map(s => [s.id, s.count]), formato: 'A3 apaisado', mm: [420, 297], px: [Wp, Hp], dpi: 200, vistas: 'ilustrativas (perspectiva, sin escala)', fases: AS.PHASES.map(p => p.label), revision: pkg.revision };
     window.__bpdpLastSheetMeta = meta; return { blob, meta, revision: pkg.revision, sha256: [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map(b => b.toString(16).padStart(2, '0')).join('') };
   }
   async function makeSheet(opts = {}) {
     const r = await buildSheet(); REV.recordar(pkg, modKey(), 'sheet', r);
-    sheetModal(shell.app, { revision: pkg.revision, validez, opener: opts.opener ?? shell.top.querySelector('[data-a="sheet"]'), title: st.scope ? `Lámina de despiece (A3) · ${rotuloAlcance(st.scope)}` : 'Lámina de despiece (A3)', filename: `lamina-despiece-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.png`, blob: r.blob,
-      meta: `PNG · A3 apaisado 420 × 297 mm · 200 ppp · vistas ilustrativas, sin escala · revisión ${pkg.revision.slice(0, 12)} · firma: ${HERO.firma(pkg, 'despiece', { synthetic })?.estudio || 'sin firma'}` });
+    sheetModal(shell.app, { revision: pkg.revision, validez, opener: opts.opener ?? shell.top.querySelector('[data-a="sheet"]'), title: st.scope ? `${tx('Lámina de despiece (A3)', 'Exploded sheet (A3)')} · ${rotuloAlcance(st.scope)}` : tx('Lámina de despiece (A3)', 'Exploded sheet (A3)'), filename: `lamina-despiece-${pkg.projectId}${sufijoArchivo(st.scope)}-${pkg.revision.slice(0, 8)}.png`, blob: r.blob,
+      meta: `${tx('PNG · A3 apaisado 420 × 297 mm · 200 ppp', 'PNG · A3 landscape 420 × 297 mm · 200 ppi')} · ${tx('vistas ilustrativas, sin escala · revisión', 'illustrative views, not to scale · revision')} ${pkg.revision.slice(0, 12)} ${tx('· firma:', '· signature:')} ${HERO.firma(pkg, 'despiece', { synthetic })?.estudio || tx('sin firma', 'no signature')}` });
     return r;
   }
   // ── eventos ──

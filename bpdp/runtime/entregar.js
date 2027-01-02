@@ -18,6 +18,7 @@ import { livePackage } from './rubik-bridge.js';
 import { MARKUP, shellFor } from './shell.js';
 import * as REV from './revision.js';
 import * as HERO from './hero-firma.js';
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 
 const RUNTIME = new URL('./', import.meta.url).href;
 const MOD = {
@@ -42,8 +43,8 @@ let abierta = null;
 // Núcleos clásicos del runtime (UMD): se cargan al abrir por primera vez, nunca con la Home.
 const DEPS = [['RubikBpdpEvidence', 'g1/evidence-core.js'], ['RubikBlueprintCore', 'g1/blueprint-core.js'], ['BpdpModel', 'model.js'], ['BpdpAssembly', 'assembly.js']];
 async function deps() {
-  for (const [g, f] of DEPS) if (!window[g]) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = RUNTIME + f; s.onload = ok; s.onerror = () => ko(Error('No se pudo cargar ' + f)); document.head.appendChild(s); });
-  for (const g of ['RubikShotTimeline', 'FloorPlanConstructionMp4', 'RubikFinalCore', 'RubikFinalTitulos', 'FloorPlanBrand']) if (!window[g]) throw Error('Falta ' + g + ' en RUBIK');
+  for (const [g, f] of DEPS) if (!window[g]) await new Promise((ok, ko) => { const s = document.createElement('script'); s.src = RUNTIME + f; s.onload = ok; s.onerror = () => ko(Error(tx('No se pudo cargar ', 'Could not load ') + f)); document.head.appendChild(s); });
+  for (const g of ['RubikShotTimeline', 'FloorPlanConstructionMp4', 'RubikFinalCore', 'RubikFinalTitulos', 'FloorPlanBrand']) if (!window[g]) throw Error(tx('Falta ', 'Missing in RUBIK: ') + g + tx(' en RUBIK', ''));
 }
 function css() { if (document.getElementById('bpdpScopedCss')) return; const l = document.createElement('link'); l.id = 'bpdpScopedCss'; l.rel = 'stylesheet'; l.href = RUNTIME + 'ui.scoped.css'; document.head.appendChild(l); }
 // Con Entregar abierto View3D está suspendido: basta con que el editor esté en 3D (la captura reactiva el visor, como scene-export).
@@ -52,7 +53,7 @@ const es3d = () => !!window.View3D && (window.FloorPlanApp?.viewMode === '3d' ||
 async function conVisor(run) { const v = window.View3D; if (!v?.suspended) return run(); v.setSuspended(false); try { return await run(); } finally { v.setSuspended(true); } }
 async function activar3D() {
   if (!es3d()) await conVisor(() => window.setView?.('3d'));
-  if (!es3d()) throw Object.assign(Error('La vista 3D no está disponible en este navegador.'), { code: 'NO3D' });
+  if (!es3d()) throw Object.assign(Error(tx('La vista 3D no está disponible en este navegador.', 'The 3D view is not available in this browser.')), { code: 'NO3D' });
 }
 
 function montar(host, data, modulo, onBack) {
@@ -103,7 +104,7 @@ function restaurarOrigen(o) {
 export async function abrir(modulo, { origen = document.activeElement, accion = null } = {}) {
   if (!MOD[modulo]) throw Error('Módulo desconocido: ' + modulo);
   if (abierta) return abierta.promesa;
-  if (!es3d()) throw Object.assign(Error('Necesitas la vista 3D abierta: la escena se toma de lo que se ve allí.'), { code: 'NO3D' });
+  if (!es3d()) throw Object.assign(Error(tx('Necesitas la vista 3D abierta: la escena se toma de lo que se ve allí.', 'You need the 3D view open: the scene is taken from what is shown there.')), { code: 'NO3D' });
   // El origen se fija ANTES de cualquier espera: durante la carga una tarjeta repintada dejaría el botón desconectado.
   const o = capturarOrigen(origen); css(); await deps(); const t0 = performance.now();
   const data = await conVisor(() => livePackage());
@@ -144,9 +145,9 @@ export async function abrir(modulo, { origen = document.activeElement, accion = 
  */
 export async function preparar(modulo, tipo, { signal, onProgress } = {}) {
   if (!MOD[modulo] || !['lamina', 'video'].includes(tipo)) throw Error('Salida desconocida: ' + modulo + '/' + tipo);
-  if (!es3d()) throw Object.assign(Error('Necesitas la vista 3D abierta: la escena se toma de lo que se ve allí.'), { code: 'NO3D' });
+  if (!es3d()) throw Object.assign(Error(tx('Necesitas la vista 3D abierta: la escena se toma de lo que se ve allí.', 'You need the 3D view open: the scene is taken from what is shown there.')), { code: 'NO3D' });
   const comprobarCancelacion = () => {
-    if (signal?.aborted) throw Object.assign(Error('Preparación cancelada: no se ha generado nada.'), { code: 'CANCELLED' });
+    if (signal?.aborted) throw Object.assign(Error(tx('Preparación cancelada: no se ha generado nada.', 'Preparation cancelled: nothing was generated.')), { code: 'CANCELLED' });
   };
   comprobarCancelacion();
   css();
@@ -163,7 +164,7 @@ export async function preparar(modulo, tipo, { signal, onProgress } = {}) {
     const v = await REV.vigencia(data.pkg, r.revision);
     comprobarCancelacion();
     REV.recordar(data.pkg, modulo, tipo === 'video' ? 'video' : 'sheet', r);
-    return Object.freeze({ modulo, tipo, formato: tipo === 'lamina' ? 'PNG · A3 apaisado 420 × 297 mm · 200 ppp' : 'MP4 · H.264 · 1920 × 1080 · 30 fps', mime: tipo === 'lamina' ? 'image/png' : 'video/mp4',
+    return Object.freeze({ modulo, tipo, formato: tipo === 'lamina' ? tx('PNG · A3 apaisado 420 × 297 mm · 200 ppp', 'PNG · A3 landscape 420 × 297 mm · 200 ppi') : 'MP4 · H.264 · 1920 × 1080 · 30 fps', mime: tipo === 'lamina' ? 'image/png' : 'video/mp4',
       blob: r.blob, sha256: r.sha256, revision: r.revision, firma: r.firma?.estudio ?? HERO.firma(data.pkg, modulo)?.estudio ?? null, meta: r.meta || null, vigente: v.vigente,
       nombre: `${modulo === 'blueprint' ? (tipo === 'lamina' ? 'lamina-blueprint' : 'blueprint') : (tipo === 'lamina' ? 'lamina-despiece' : 'despiece')}-${data.pkg.projectId}-${r.revision.slice(0, 8)}.${tipo === 'lamina' ? 'png' : 'mp4'}` });
   } finally { liberar(); window.BPDP = BPDP0 || null; }
@@ -175,7 +176,7 @@ export async function estado(modulo, tipo) {
 }
 /** Descarga una salida SOLO si sigue vigente (si el proyecto cambió, se rechaza y hay que prepararla de nuevo). */
 export async function descargar(salida) {
-  const v = await REV.vigencia({ source: { live: true } }, salida.revision); if (!v.vigente) throw Object.assign(Error('La salida es obsoleta: el proyecto ha cambiado. Prepárala de nuevo.'), { code: 'STALE', vigencia: v });
+  const v = await REV.vigencia({ source: { live: true } }, salida.revision); if (!v.vigente) throw Object.assign(Error(tx('La salida es obsoleta: el proyecto ha cambiado. Prepárala de nuevo.', 'The output is out of date: the project has changed. Prepare it again.')), { code: 'STALE', vigencia: v });
   const { download } = await import('./outputs.js'); download(salida.blob, salida.nombre); return true;
 }
 
@@ -184,7 +185,7 @@ async function revisionActual() { const p = window.FloorPlanApp?.project; if (!p
 function estadoSalidas(modulo, rev) {
   const pkg = { projectId: window.FloorPlanApp?.project?.id };
   return ['lamina', 'video'].map(t => { const r = REV.ultima(pkg, modulo, t === 'video' ? 'video' : 'sheet'); if (!r) return null;
-    return `${t === 'video' ? 'Último vídeo' : 'Última lámina'}: ${r.revision === rev ? 'vigente' : 'OBSOLETA (el proyecto cambió)'} · revisión ${r.revision.slice(0, 8)}`; }).filter(Boolean);
+    return `${t === 'video' ? tx('Último vídeo', 'Last video') : tx('Última lámina', 'Last sheet')}: ${r.revision === rev ? tx('vigente', 'current') : tx('OBSOLETA (el proyecto cambió)', 'OUT OF DATE (the project changed)')} ${tx('· revisión', '· revision')} ${r.revision.slice(0, 8)}`; }).filter(Boolean);
 }
 const tarjetas = new Map();
 function pintarTarjeta(c, modulo) {

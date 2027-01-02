@@ -11,6 +11,7 @@
  * imagen en la herramienta y en el MP4.
  */
 import * as THREE from 'three';
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 const C = () => window.RubikFinalCore, T = () => window.RubikFinalTitulos, B = () => window.FloorPlanBrand;
 export const available = () => !!(C() && T() && B());
 /** Duración de la fase de firma (s), la del núcleo común. */
@@ -19,14 +20,14 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), suave = x => { x
 
 // Avisos honestos propios de cada experiencia (sustituyen al aviso de obra de la Evolución, que aquí no aplica).
 const AVISOS = {
-  blueprint: { completada: 'Representación técnica del proyecto', aviso: 'Cotas calculadas del modelo · estimado · no sustituye al proyecto de ejecución' },
-  despiece: { completada: 'Despiece explicativo del montaje', aviso: 'Explicación visual · no certifica el procedimiento constructivo' } };
+  blueprint: { get completada() { return tx('Representación técnica del proyecto', 'Technical representation of the project'); }, get aviso() { return tx('Cotas calculadas del modelo · estimado · no sustituye al proyecto de ejecución', 'Dimensions calculated from the model · estimated · it does not replace the construction documents'); } },
+  despiece: { get completada() { return tx('Despiece explicativo del montaje', 'Exploded explanation of the assembly'); }, get aviso() { return tx('Explicación visual · no certifica el procedimiento constructivo', 'Visual explanation · it does not certify the construction procedure'); } } };
 const LAB_PREFIX = 'bpdp-lab:';
 
 function storage() { try { return window.FloorPlanBrandUI?.store || window.localStorage; } catch { return null; } }
 /** Entrada de entrega: en RUBIK (puente) la del proyecto abierto; en el laboratorio, una propia por proyecto. */
 export function entryOf(pkg) { return pkg?.source?.live && window.FloorPlanApp?.entryId ? window.FloorPlanApp.entryId : LAB_PREFIX + (pkg?.projectId || 'sin-id'); }
-export function nombreProyecto(pkg) { const n = pkg?.project?.name || pkg?.label || ''; return C() ? C().textoVisible(n, 'es') : n; }
+export function nombreProyecto(pkg) { const n = pkg?.project?.name || pkg?.label || ''; return C() ? C().textoVisible(n, tx('es', 'en')) : n; }
 
 /** Estado desde la autoridad (FloorPlanBrand): mismo cálculo que studio-hero-ui.leer(). */
 export function leer(pkg) {
@@ -43,8 +44,8 @@ export function firma(pkg, modulo, { synthetic = false } = {}) { return firmaDes
 /** Misma composición desde cualquier estado: el almacén (salidas) o el borrador del diálogo (solo vista previa). */
 export function firmaDesde(st, pkg, modulo, { synthetic = false } = {}) {
   if (!available()) return null;
-  const f = C().firma({ marca: marca(st), proyecto: st?.titulo || nombreProyecto(pkg), lang: 'es' }), a = AVISOS[modulo];
-  return Object.freeze({ ...f, estado: modulo, completada: a.completada, aviso: synthetic ? a.aviso + ' · escena sintética, no es una vivienda real' : a.aviso,
+  const f = C().firma({ marca: marca(st), proyecto: st?.titulo || nombreProyecto(pkg), lang: tx('es', 'en') }), a = AVISOS[modulo];
+  return Object.freeze({ ...f, estado: modulo, completada: a.completada, aviso: synthetic ? a.aviso + tx(' · escena sintética, no es una vivienda real', ' · synthetic scene, not a real home') : a.aviso,
     perfil: st?.perfil ? { id: st.perfil.id, name: st.perfil.name } : null, entryId: st?.entryId || null });
 }
 
@@ -102,16 +103,16 @@ function logoEjemplo() {
   const c = document.createElement('canvas'); c.width = 480; c.height = 120; const g = c.getContext('2d');
   g.fillStyle = '#1f3a5f'; g.beginPath(); g.roundRect ? g.roundRect(0, 6, 108, 108, 18) : g.rect(0, 6, 108, 108); g.fill();
   g.fillStyle = '#f3d9a8'; g.font = '700 64px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('EA', 54, 62);
-  g.fillStyle = '#1f3a5f'; g.textAlign = 'left'; g.font = '700 40px Inter, Arial, sans-serif'; g.fillText('ESTUDIO', 130, 44); g.font = '400 34px Inter, Arial, sans-serif'; g.fillText('de ejemplo', 130, 88);
+  g.fillStyle = '#1f3a5f'; g.textAlign = 'left'; g.font = '700 40px Inter, Arial, sans-serif'; g.fillText(tx('ESTUDIO', 'EXAMPLE'), 130, 44); g.font = '400 34px Inter, Arial, sans-serif'; g.fillText(tx('de ejemplo', 'studio'), 130, 88);
   return c.toDataURL('image/png');
 }
-const EJEMPLO = () => ({ name: 'Estudio de ejemplo', tagline: 'Arquitectura que se entiende antes de construirse', cta: 'Pide tu propuesta', web: 'https://estudio-ejemplo.es', logo: logoEjemplo() });
-const HERO_EJEMPLO = { cliente: 'Familia García', clienteAutorizado: true, cierre: 'Gracias por confiar en nosotros. Seguimos contigo en cada fase.', estilo: 'cine', incluirWeb: true };
+const EJEMPLO = () => ({ name: tx('Estudio de ejemplo', 'Example studio'), tagline: tx('Arquitectura que se entiende antes de construirse', 'Architecture you understand before it is built'), cta: tx('Pide tu propuesta', 'Ask for your proposal'), web: 'https://estudio-ejemplo.es', logo: logoEjemplo() });
+const HERO_EJEMPLO = () => ({ cliente: tx('Familia García', 'The García family'), clienteAutorizado: true, cierre: tx('Gracias por confiar en nosotros. Seguimos contigo en cada fase.', 'Thank you for trusting us. We stay with you at every stage.'), estilo: 'cine', incluirWeb: true });
 export function crearEjemplo(pkg) {
-  const s = storage(), id = entryOf(pkg); if (!B() || !s) throw Error('No hay almacenamiento local disponible.');
-  const lib = B().readProfiles(s), prev = lib.profiles.find(p => p.name === 'Estudio de ejemplo');
+  const s = storage(), id = entryOf(pkg); if (!B() || !s) throw Error(tx('No hay almacenamiento local disponible.', 'Local storage is not available.'));
+  const lib = B().readProfiles(s), prev = lib.profiles.find(p => p.name === EJEMPLO().name);
   const p = prev || B().saveProfile(s, EJEMPLO());
-  return B().setDelivery(s, id, { profileId: p.id, title: B().delivery(s, id).title || nombreProyecto(pkg), hero: { ...HERO_EJEMPLO } });
+  return B().setDelivery(s, id, { profileId: p.id, title: B().delivery(s, id).title || nombreProyecto(pkg), hero: { ...HERO_EJEMPLO() } });
 }
 
 /**
@@ -141,21 +142,21 @@ export function abrirPanel(root, pkg, { modulo, synthetic, fondo, onChange, open
   };
   const render = () => {
     const h = draft.hero, ps = perfiles();
-    m.innerHTML = `<div class="sheet firma"><h2 id="firmaTitulo">Firma profesional del cierre</h2>
-      <p class="sub">El vídeo y la película terminan con el HERO FINAL de RUBIK. Los cambios son un borrador hasta que pulses «Aplicar»; «Cancelar» o Escape los descartan.</p>
-      <canvas class="firma-prev" width="960" height="540" role="img" aria-label="Vista previa del cierre con el borrador de la firma"></canvas>
-      ${!available() ? '<p class="status">No se ha cargado el motor común del HERO FINAL.</p>' : `
+    m.innerHTML = `<div class="sheet firma"><h2 id="firmaTitulo">${tx('Firma profesional del cierre', 'Professional closing signature')}</h2>
+      <p class="sub">${tx('El vídeo y la película terminan con el HERO FINAL de RUBIK. Los cambios son un borrador hasta que pulses «Aplicar»; «Cancelar» o Escape los descartan.', 'The video and the film end with the RUBIK FINAL HERO. Changes are a draft until you press “Apply”; “Cancel” or Escape discards them.')}</p>
+      <canvas class="firma-prev" width="960" height="540" role="img" aria-label="${tx('Vista previa del cierre con el borrador de la firma', 'Preview of the closing shot with the draft signature')}"></canvas>
+      ${!available() ? '<p class="status">' + tx('No se ha cargado el motor común del HERO FINAL.', 'The shared FINAL HERO engine has not loaded.') + '</p>' : `
       <div class="firma-form">
-       <label>Firmar con<select data-f="perfil"><option value="">Sin firma (solo título y atribución)</option>${ps.map(p => `<option value="${esc(p.id)}" ${draft.profileId === p.id ? 'selected' : ''}>${esc(p.name)}${p.id === draft.pendiente?.id ? ' (ejemplo, se crea al aplicar)' : ''}</option>`).join('')}</select></label>
-       <label>Título del proyecto<input data-f="titulo" maxlength="120" value="${esc(draft.titulo)}"></label>
-       <label>Cliente<input data-f="cliente" maxlength="80" value="${esc(h.cliente)}" placeholder="Solo se muestra con autorización"></label>
-       <label class="chk"><input type="checkbox" data-f="autorizado" ${h.clienteAutorizado ? 'checked' : ''}> El cliente ha autorizado aparecer en el vídeo</label>
-       <label>Mensaje de cierre<input data-f="cierre" maxlength="160" value="${esc(h.cierre)}"></label>
-       <label>Estilo<select data-f="estilo"><option value="cine" ${h.estilo !== 'editorial' ? 'selected' : ''}>Cinematográfico</option><option value="editorial" ${h.estilo === 'editorial' ? 'selected' : ''}>Editorial</option></select></label>
-       <label class="chk"><input type="checkbox" data-f="web" ${h.incluirWeb ? 'checked' : ''}> Mostrar la web en esta entrega</label>
+       <label>${tx('Firmar con', 'Sign with')}<select data-f="perfil"><option value="">${tx('Sin firma (solo título y atribución)', 'No signature (title and attribution only)')}</option>${ps.map(p => `<option value="${esc(p.id)}" ${draft.profileId === p.id ? 'selected' : ''}>${esc(p.name)}${p.id === draft.pendiente?.id ? tx(' (ejemplo, se crea al aplicar)', ' (example, created when you apply)') : ''}</option>`).join('')}</select></label>
+       <label>${tx('Título del proyecto', 'Project title')}<input data-f="titulo" maxlength="120" value="${esc(draft.titulo)}"></label>
+       <label>${tx('Cliente', 'Client')}<input data-f="cliente" maxlength="80" value="${esc(h.cliente)}" placeholder="${tx('Solo se muestra con autorización', 'Only shown with authorisation')}"></label>
+       <label class="chk"><input type="checkbox" data-f="autorizado" ${h.clienteAutorizado ? 'checked' : ''}> ${tx('El cliente ha autorizado aparecer en el vídeo', 'The client has authorised appearing in the video')}</label>
+       <label>${tx('Mensaje de cierre', 'Closing message')}<input data-f="cierre" maxlength="160" value="${esc(h.cierre)}"></label>
+       <label>${tx('Estilo', 'Style')}<select data-f="estilo"><option value="cine" ${h.estilo !== 'editorial' ? 'selected' : ''}>${tx('Cinematográfico', 'Cinematic')}</option><option value="editorial" ${h.estilo === 'editorial' ? 'selected' : ''}>Editorial</option></select></label>
+       <label class="chk"><input type="checkbox" data-f="web" ${h.incluirWeb ? 'checked' : ''}> ${tx('Mostrar la web en esta entrega', 'Show the website in this delivery')}</label>
       </div>
-      <p class="fine">${ps.length ? '' : 'No hay perfiles de «Mi estudio» en este navegador. '}${pkg?.source?.live ? 'Se usan los perfiles de RUBIK.' : 'En el laboratorio puedes probar un perfil de ejemplo (claramente identificado).'}</p>`}
-      <div class="actions">${available() && !pkg?.source?.live ? '<button type="button" class="btn" data-a="ejemplo">Usar firma de ejemplo</button>' : ''}<span class="spacer"></span><button type="button" class="btn" data-a="cancel">Cancelar</button><button type="button" class="btn primary" data-a="apply">Aplicar</button></div></div>`;
+      <p class="fine">${ps.length ? '' : tx('No hay perfiles de «Mi estudio» en este navegador. ', 'There are no “My studio” profiles in this browser. ')}${pkg?.source?.live ? tx('Se usan los perfiles de RUBIK.', 'RUBIK profiles are used.') : tx('En el laboratorio puedes probar un perfil de ejemplo (claramente identificado).', 'Here you can try an example profile (clearly identified).')}</p>`}
+      <div class="actions">${available() && !pkg?.source?.live ? '<button type="button" class="btn" data-a="ejemplo">' + tx('Usar firma de ejemplo', 'Use example signature') + '</button>' : ''}<span class="spacer"></span><button type="button" class="btn" data-a="cancel">${tx('Cancelar', 'Cancel')}</button><button type="button" class="btn primary" data-a="apply">${tx('Aplicar', 'Apply')}</button></div></div>`;
     preview();
   };
   const preview = async () => {

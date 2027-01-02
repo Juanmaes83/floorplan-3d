@@ -21,7 +21,7 @@ button{font:inherit;color:inherit}
 .mark small{opacity:.78;font-weight:400;letter-spacing:.02em}
 .badge{font:600 11px/1 var(--mono);letter-spacing:.06em;padding:6px 8px;border-radius:2px;border:1px solid currentColor;background:var(--surface)}
 .badge.syn{color:var(--warn)}.badge.real{color:var(--ok)}
-.spacer{flex:1}
+.spacer{display:block;flex:1;order:0}
 .btn{min-height:40px;min-width:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .btn:hover{border-color:var(--ink-soft)}.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}

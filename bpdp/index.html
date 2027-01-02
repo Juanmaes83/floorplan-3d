@@ -7,6 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="runtime/ui.css">
 <script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script src="runtime/lang.js"></script>
 <script src="../js/construction-mp4-muxer.js"></script>
 <script src="../js/shot-timeline-core.js"></script>
 <!-- HERO FINAL universal de RUBIK (SCULPT, bytes exactos): firma del profesional al cierre del vídeo -->
@@ -29,15 +30,15 @@
  <div class="dock" id="dock"></div>
  <section class="launch" id="launch" aria-labelledby="launchTitle">
   <div class="box">
-   <h1 id="launchTitle">¿Qué quieres mostrar?</h1>
-   <p class="lead">Dos maneras profesionales de contar la misma vivienda. Elige la experiencia y la escena; Blueprint y Despiece usan la misma geometría y la misma revisión en cada escena.</p>
+   <h1 id="launchTitle" data-en="What do you want to show?">¿Qué quieres mostrar?</h1>
+   <p class="lead" data-en="Two professional ways to present the same home. Choose the view and the scene; Blueprint and Exploded use the same geometry and the same revision in each scene.">Dos maneras profesionales de contar la misma vivienda. Elige la experiencia y la escena; Blueprint y Despiece usan la misma geometría y la misma revisión en cada escena.</p>
    <div class="cards">
-    <article class="card"><span class="k">Blueprint 3D</span><h2>Explicar el diseño</h2><p>Planta ortográfica, axonometría, secciones y alzados; cotas y espacios a demanda; ficha técnica con certeza; presentación, vídeo y lámina.</p>
-     <div class="opts"><button type="button" class="btn primary" data-open="blueprint:synthetic">Vivienda sintética</button><button type="button" class="btn" data-open="blueprint:rubik-real">Proyecto RUBIK real</button></div></article>
-    <article class="card"><span class="k">Despiece 3D</span><h2>Explicar el montaje</h2><p>Sistemas constructivos que se separan y se ensamblan; selección, aislamiento, ficha; montaje cinematográfico de 15 s, vídeo y lámina.</p>
-     <div class="opts"><button type="button" class="btn primary" data-open="despiece:synthetic">Vivienda sintética</button><button type="button" class="btn" data-open="despiece:rubik-real">Proyecto RUBIK real</button></div></article>
+    <article class="card"><span class="k">Blueprint 3D</span><h2 data-en="Explain the design">Explicar el diseño</h2><p data-en="Orthographic plan, axonometric, sections and elevations; dimensions and spaces on demand; technical data with certainty; presentation, video and sheet.">Planta ortográfica, axonometría, secciones y alzados; cotas y espacios a demanda; ficha técnica con certeza; presentación, vídeo y lámina.</p>
+     <div class="opts"><button type="button" class="btn primary" data-open="blueprint:synthetic" data-en="Synthetic home">Vivienda sintética</button><button type="button" class="btn" data-open="blueprint:rubik-real" data-en="Real RUBIK project">Proyecto RUBIK real</button></div></article>
+    <article class="card"><span class="k" data-en="Exploded 3D">Despiece 3D</span><h2 data-en="Explain the assembly">Explicar el montaje</h2><p data-en="Building systems that come apart and go back together; selection, isolation, details; 15 s cinematic assembly, video and sheet.">Sistemas constructivos que se separan y se ensamblan; selección, aislamiento, ficha; montaje cinematográfico de 15 s, vídeo y lámina.</p>
+     <div class="opts"><button type="button" class="btn primary" data-open="despiece:synthetic" data-en="Synthetic home">Vivienda sintética</button><button type="button" class="btn" data-open="despiece:rubik-real" data-en="Real RUBIK project">Proyecto RUBIK real</button></div></article>
    </div>
-   <p class="fine">Blueprint 3D y Despiece 3D · candidata de integración (no activada en la Home ni en Entregar). «Vivienda sintética» es una escena de demostración identificada como tal; «Proyecto RUBIK real» usa únicamente las entidades y la geometría del ejemplo de RUBIK (master 6ca70a5) y declara lo que no está modelado.</p>
+   <p class="fine" data-en="Blueprint 3D and Exploded 3D. “Synthetic home” is a demo scene, labelled as such; “Real RUBIK project” only uses the elements and geometry of the RUBIK example and states what is not modelled.">Blueprint 3D y Despiece 3D · candidata de integración (no activada en la Home ni en Entregar). «Vivienda sintética» es una escena de demostración identificada como tal; «Proyecto RUBIK real» usa únicamente las entidades y la geometría del ejemplo de RUBIK (master 6ca70a5) y declara lo que no está modelado.</p>
   </div>
  </section>
 </main>

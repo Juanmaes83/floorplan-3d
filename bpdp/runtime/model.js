@@ -9,44 +9,45 @@
  */
 (function (root, factory) { const api = factory(); if (typeof module === 'object' && module.exports) module.exports = api; else root.BpdpModel = api; })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+  const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
   // Sistemas en orden constructivo (abajo → arriba, estructura → acabados). `fixed`: referencia del montaje.
   const SYSTEMS = [
-    { id: 'foundation', label: 'Cimentación', fixed: true },
-    { id: 'floors', label: 'Suelos de estancias', fixed: true },
-    { id: 'slab', label: 'Soleras y forjados' },
-    { id: 'stairs', label: 'Escaleras' },
-    { id: 'structure', label: 'Estructura (pilares y vigas)' },
-    { id: 'walls', label: 'Muros' },
-    { id: 'envelope', label: 'Cerramientos' },
-    { id: 'partitions', label: 'Particiones' },
-    { id: 'openings', label: 'Carpinterías y huecos' },
-    { id: 'ceilings', label: 'Techos' },
-    { id: 'fixtures', label: 'Luminarias' },
-    { id: 'roof-structure', label: 'Estructura de cubierta' },
-    { id: 'roof', label: 'Faldones de cubierta' },
-    { id: 'roof-finish', label: 'Cobertura de cubierta' },
-    { id: 'finishes', label: 'Acabados de suelo' },
-    { id: 'furniture', label: 'Mobiliario' }];
-  const SYS = Object.fromEntries(SYSTEMS.map((s, i) => [s.id, { ...s, order: i }]));
+    { id: 'foundation', get label() { return tx('Cimentación', 'Foundations'); }, fixed: true },
+    { id: 'floors', get label() { return tx('Suelos de estancias', 'Room floors'); }, fixed: true },
+    { id: 'slab', get label() { return tx('Soleras y forjados', 'Ground and floor slabs'); } },
+    { id: 'stairs', get label() { return tx('Escaleras', 'Stairs'); } },
+    { id: 'structure', get label() { return tx('Estructura (pilares y vigas)', 'Structure (columns and beams)'); } },
+    { id: 'walls', get label() { return tx('Muros', 'Walls'); } },
+    { id: 'envelope', get label() { return tx('Cerramientos', 'Envelope'); } },
+    { id: 'partitions', get label() { return tx('Particiones', 'Partitions'); } },
+    { id: 'openings', get label() { return tx('Carpinterías y huecos', 'Doors and windows'); } },
+    { id: 'ceilings', get label() { return tx('Techos', 'Ceilings'); } },
+    { id: 'fixtures', get label() { return tx('Luminarias', 'Lights'); } },
+    { id: 'roof-structure', get label() { return tx('Estructura de cubierta', 'Roof structure'); } },
+    { id: 'roof', get label() { return tx('Faldones de cubierta', 'Roof slopes'); } },
+    { id: 'roof-finish', get label() { return tx('Cobertura de cubierta', 'Roof covering'); } },
+    { id: 'finishes', get label() { return tx('Acabados de suelo', 'Floor finishes'); } },
+    { id: 'furniture', get label() { return tx('Mobiliario', 'Furniture'); } }];
+  const SYS = Object.fromEntries(SYSTEMS.map((s, i) => [s.id, Object.assign(s, { order: i })]));
   // Lo que un proyecto de RUBIK no modela hoy: se declara Desconocido / No modelado.
   const NOT_MODELLED_REAL = [
-    { id: 'foundation', label: 'Cimentación', reason: 'El proyecto de RUBIK no modela cimentación.' },
-    { id: 'structure', label: 'Pilares y vigas', reason: 'No hay elementos estructurales modelados; el tipo de muro es un dato de plantilla sin declarar.' },
-    { id: 'slab', label: 'Forjados y soleras', reason: 'No hay forjados modelados; los «suelos» son superficies de estancia.' },
-    { id: 'roof', label: 'Cubierta', reason: 'El proyecto de ejemplo no tiene cubierta modelada.' },
-    { id: 'services', label: 'Instalaciones', reason: 'No hay instalaciones modeladas.' },
-    { id: 'layers', label: 'Capas de muro', reason: 'Los muros son volúmenes con espesor, sin capas constructivas.' }];
+    { id: 'foundation', get label() { return tx('Cimentación', 'Foundations'); }, get reason() { return tx('El proyecto de RUBIK no modela cimentación.', 'The RUBIK project does not model foundations.'); } },
+    { id: 'structure', get label() { return tx('Pilares y vigas', 'Columns and beams'); }, get reason() { return tx('No hay elementos estructurales modelados; el tipo de muro es un dato de plantilla sin declarar.', 'No structural elements are modelled; the wall type is an undeclared template value.'); } },
+    { id: 'slab', get label() { return tx('Forjados y soleras', 'Floor and ground slabs'); }, get reason() { return tx('No hay forjados modelados; los «suelos» son superficies de estancia.', 'No slabs are modelled; the “floors” are room surfaces.'); } },
+    { id: 'roof', get label() { return tx('Cubierta', 'Roof'); }, get reason() { return tx('El proyecto no tiene cubierta modelada.', 'The project has no modelled roof.'); } },
+    { id: 'services', get label() { return tx('Instalaciones', 'Building services'); }, get reason() { return tx('No hay instalaciones modeladas.', 'No building services are modelled.'); } },
+    { id: 'layers', get label() { return tx('Capas de muro', 'Wall layers'); }, get reason() { return tx('Los muros son volúmenes con espesor, sin capas constructivas.', 'Walls are volumes with thickness, without construction layers.'); } }];
   const NOT_MODELLED_SYN = [
-    { id: 'stairs', label: 'Escalera', reason: 'La escena sintética no incluye escalera.' },
-    { id: 'services', label: 'Instalaciones', reason: 'La escena sintética no incluye instalaciones.' },
-    { id: 'layers', label: 'Capas de cerramiento', reason: 'Los cerramientos sintéticos son volúmenes monolíticos.' }];
+    { id: 'stairs', get label() { return tx('Escalera', 'Staircase'); }, get reason() { return tx('La escena sintética no incluye escalera.', 'The synthetic scene does not include a staircase.'); } },
+    { id: 'services', get label() { return tx('Instalaciones', 'Building services'); }, get reason() { return tx('La escena sintética no incluye instalaciones.', 'The synthetic scene does not include building services.'); } },
+    { id: 'layers', get label() { return tx('Capas de cerramiento', 'Envelope layers'); }, get reason() { return tx('Los cerramientos sintéticos son volúmenes monolíticos.', 'The synthetic envelope is made of solid volumes.'); } }];
   const ROLE_SYS_REAL = { room: 'floors', stair: 'stairs', wall: 'walls', opening: 'openings', 'opening-leaf': 'openings', ceiling: 'ceilings', fixture: 'fixtures', object: 'furniture' };
-  const OPENING = { door: 'Puerta', 'sliding-door': 'Puerta corredera', window: 'Ventana', void: 'Hueco de paso' };
+  const OPENING = { get door() { return tx('Puerta', 'Door'); }, get 'sliding-door'() { return tx('Puerta corredera', 'Sliding door'); }, get window() { return tx('Ventana', 'Window'); }, get void() { return tx('Hueco de paso', 'Doorway'); } };
   const union = (a, b) => { for (let i = 0; i < 3; i++) { a.min[i] = Math.min(a.min[i], b.min[i]); a.max[i] = Math.max(a.max[i], b.max[i]); } return a; };
   const empty = () => ({ min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] });
 
   function build(pkg) {
-    if (!pkg || !Array.isArray(pkg.meshes) || !pkg.project) throw Error('model: paquete de escena inválido');
+    if (!pkg || !Array.isArray(pkg.meshes) || !pkg.project) throw Error(tx('model: paquete de escena inválido', 'model: invalid scene package'));
     const synthetic = pkg.scenario === 'synthetic';
     const P = pkg.project, byId = new Map();
     for (const k of ['walls', 'openings', 'rooms', 'objects']) for (const e of P[k] || []) byId.set(e.id, { ...e, _kind: k });
@@ -71,7 +72,7 @@
       .sort((a, b) => SYS[a.system].order - SYS[b.system].order || a.key.localeCompare(b.key));
     const systems = SYSTEMS.map(s => { const cs = list.filter(c => c.system === s.id); return { ...s, order: SYS[s.id].order, available: cs.length > 0, count: cs.filter(c => c.canonical).length,
       auxiliary: cs.filter(c => c.auxiliary).length, meshes: cs.reduce((n, c) => n + c.meshIdx.length, 0), components: cs.map(c => c.key) }; }).filter(s => s.available);
-    const levels = synthetic ? (P.levels || []).map(l => ({ id: l.id, name: l.name })).concat([{ id: 'roof', name: 'Cubierta' }]) : [{ id: null, name: 'Planta única' }];
+    const levels = synthetic ? (P.levels || []).map(l => ({ id: l.id, name: l.name })).concat([{ id: 'roof', name: tx('Cubierta', 'Roof') }]) : [{ id: null, name: tx('Planta única', 'Single level') }];
     return Object.freeze({ scenario: pkg.scenario, synthetic, label: pkg.label, notice: pkg.notice || null, revision: pkg.revision, projectId: pkg.projectId || P.id,
       components: list, byKey: new Map(list.map(c => [c.key, c])), systems, levels, unclassifiedMeshes: unclassified.length,
       notModelled: synthetic ? NOT_MODELLED_SYN : NOT_MODELLED_REAL,
@@ -80,11 +81,11 @@
 
     function nameOf(c, names) {
       const e = c.entity;
-      if (c.system === 'walls' && e) { const L = Math.hypot(e.end.x - e.start.x, e.end.y - e.start.y); return `Muro de ${(L / 1000).toFixed(2)} m`; }
-      if (c.system === 'openings' && e) return `${OPENING[e.kind] || 'Hueco'} de ${(e.widthMm / 1000).toFixed(2)} m`;
-      if ((c.system === 'floors' || c.system === 'ceilings') && e) return `${c.system === 'floors' ? 'Suelo' : 'Techo'} · ${names[e.id] || 'Estancia'}`;
-      if (c.system === 'furniture' && e) return names[e.id] || 'Mueble';
-      if (c.system === 'fixtures') return 'Luminaria (generada por el visor)';
+      if (c.system === 'walls' && e) { const L = Math.hypot(e.end.x - e.start.x, e.end.y - e.start.y); return `${tx('Muro de ', 'Wall · ')}${(L / 1000).toFixed(2)} m`; }
+      if (c.system === 'openings' && e) return `${OPENING[e.kind] || tx('Hueco', 'Opening')}${tx(' de ', ' · ')}${(e.widthMm / 1000).toFixed(2)} m`;
+      if ((c.system === 'floors' || c.system === 'ceilings') && e) return `${c.system === 'floors' ? tx('Suelo', 'Floor') : tx('Techo', 'Ceiling')} · ${names[e.id] || tx('Estancia', 'Room')}`;
+      if (c.system === 'furniture' && e) return names[e.id] || tx('Mueble', 'Furniture');
+      if (c.system === 'fixtures') return tx('Luminaria (generada por el visor)', 'Light fitting (generated by the viewer)');
       return SYS[c.system].label;
     }
   }

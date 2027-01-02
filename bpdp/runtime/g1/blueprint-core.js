@@ -13,10 +13,11 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.RubikBlueprintCore=api;
 })(typeof self!=='undefined'?self:this,function(E){
  'use strict';
+ const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
  const MIN_DIMENSION_MM=600,DIM_OFFSET_M=.45;
- const OPENING={door:'Puerta','sliding-door':'Puerta corredera',window:'Ventana',void:'Hueco de paso'};
- const STRUCT={'load-bearing':'Portante',partition:'Tabique',exterior:'Cerramiento exterior (dato anterior)',low:'Murete (dato anterior)',other:'Otro'};
- const STATUS={existing:'Existente',new:'Nuevo',demolished:'A demoler'};
+ const OPENING={get door() { return tx('Puerta', 'Door'); },get 'sliding-door'() { return tx('Puerta corredera', 'Sliding door'); },get window() { return tx('Ventana', 'Window'); },get void() { return tx('Hueco de paso', 'Doorway'); }};
+ const STRUCT={get 'load-bearing'() { return tx('Portante', 'Load-bearing'); },get partition() { return tx('Tabique', 'Partition'); },get exterior() { return tx('Cerramiento exterior (dato anterior)', 'Exterior wall (earlier data)'); },get low() { return tx('Murete (dato anterior)', 'Low wall (earlier data)'); },get other() { return tx('Otro', 'Other'); }};
+ const STATUS={get existing() { return tx('Existente', 'Existing'); },get new() { return tx('Nuevo', 'New'); },get demolished() { return tx('A demoler', 'To demolish'); }};
  const area=poly=>{let a=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];a+=p.x*q.y-q.x*p.y;}return Math.abs(a)/2;};
  /** structureSource (contrato 1.5.0) → actor que declara. Ausente: nadie lo declaró (la plantilla no es un actor). */
  const STRUCT_ACTOR={professional:'professional',imported:'imported','pending-review':'pending-review'};
@@ -33,14 +34,14 @@
   for(const w of project.walls||[]){
    if(w.status==='demolished')continue;
    const len=Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y),h=w.heightMm||defH,rect=Core.wallRect?Core.wallRect(w):null,k=`wall:${w.id}:`;
-   const claims=[M(k+'length','Longitud (eje)',len,'m'),M(k+'thickness','Espesor',w.thicknessMm),
-    M(k+'height',w.heightMm?'Altura':'Altura (valor por defecto del proyecto)',h,'m'),
-    E.assess({key:k+'structure',label:'Tipo estructural',value:w.structure==null||w.structure==='unknown'?null:w.structure,display:STRUCT[w.structure]||w.structure,
+   const claims=[M(k+'length',tx('Longitud (eje)', 'Length (axis)'),len,'m'),M(k+'thickness',tx('Espesor', 'Thickness'),w.thicknessMm),
+    M(k+'height',w.heightMm?tx('Altura', 'Height'):tx('Altura (valor por defecto del proyecto)', 'Height (project default)'),h,'m'),
+    E.assess({key:k+'structure',label:tx('Tipo estructural', 'Structural type'),value:w.structure==null||w.structure==='unknown'?null:w.structure,display:STRUCT[w.structure]||w.structure,
      kind:'declaration',declaredBy:STRUCT_ACTOR[w.structureSource]||null,...ctx}),
     E.existenceAssessment(w,k+'exists',sources,audience),
-    E.assess({key:k+'hidden-structure',label:'Estructura oculta en su interior',kind:'not-modelled'})];
-   items.push({id:w.id,role:'wall',kind:'wall',label:`Muro · ${(len/1000).toFixed(2)} m`,anchor:W((w.start.x+w.end.x)/2,(w.start.y+w.end.y)/2,h),
-    record:{id:w.id,element:'Muro',status:STATUS[w.status]||w.status||'Sin estado',structureDeclared:!!(rect&&rect.declared)},review:E.reviewOf(w),claims,
+    E.assess({key:k+'hidden-structure',label:tx('Estructura oculta en su interior', 'Structure hidden inside'),kind:'not-modelled'})];
+   items.push({id:w.id,role:'wall',kind:'wall',label:`${tx('Muro', 'Wall')} · ${(len/1000).toFixed(2)} m`,anchor:W((w.start.x+w.end.x)/2,(w.start.y+w.end.y)/2,h),
+    record:{id:w.id,element:tx('Muro', 'Wall'),status:STATUS[w.status]||w.status||tx('Sin estado', 'No status'),structureDeclared:!!(rect&&rect.declared)},review:E.reviewOf(w),claims,
     deps:withSourceDeps([`entity:${w.id}`,'global:scale','global:defaults'],claims),revision});
    if(len>=MIN_DIMENSION_MM){
     const ux=(w.end.x-w.start.x)/len,uy=(w.end.y-w.start.y)/len,nx=-uy,ny=ux,off=w.thicknessMm/2+DIM_OFFSET_M*1000;
@@ -53,24 +54,24 @@
   for(const o of project.openings||[]){
    const w=wallById.get(o.wallId);if(!w)continue;const len=Math.hypot(w.end.x-w.start.x,w.end.y-w.start.y)||1,t=(o.offsetMm+o.widthMm/2)/len,k=`opening:${o.id}:`;
    const px=w.start.x+(w.end.x-w.start.x)*t,py=w.start.y+(w.end.y-w.start.y)*t;
-   const claims=[M(k+'width','Ancho',o.widthMm),M(k+'height','Alto',o.heightMm),M(k+'sill','Antepecho',o.sillHeightMm||0),E.existenceAssessment(o,k+'exists',sources,audience)];
-   items.push({id:o.id,role:'opening',kind:o.kind,label:`${OPENING[o.kind]||'Hueco'} · ${(o.widthMm/1000).toFixed(2)} m`,anchor:W(px,py,(o.sillHeightMm||0)+o.heightMm),
-    record:{id:o.id,element:OPENING[o.kind]||'Hueco',hostWall:o.wallId},review:E.reviewOf(o),claims,
+   const claims=[M(k+'width',tx('Ancho', 'Width'),o.widthMm),M(k+'height',tx('Alto', 'Height'),o.heightMm),M(k+'sill',tx('Antepecho', 'Sill'),o.sillHeightMm||0),E.existenceAssessment(o,k+'exists',sources,audience)];
+   items.push({id:o.id,role:'opening',kind:o.kind,label:`${OPENING[o.kind]||tx('Hueco', 'Opening')} · ${(o.widthMm/1000).toFixed(2)} m`,anchor:W(px,py,(o.sillHeightMm||0)+o.heightMm),
+    record:{id:o.id,element:OPENING[o.kind]||tx('Hueco', 'Opening'),hostWall:o.wallId},review:E.reviewOf(o),claims,
     deps:withSourceDeps([`entity:${o.id}`,`entity:${o.wallId}`,'global:scale'],claims),revision});
   }
   for(const r of project.rooms||[]){
    if(!(r.polygon&&r.polygon.length>=3))continue;const a=area(r.polygon),at=r.labelAt||r.polygon[0],k=`room:${r.id}:`;
-   const claims=[M(k+'area','Superficie del polígono',a,'m2'),E.existenceAssessment(r,k+'exists',sources,audience)];
+   const claims=[M(k+'area',tx('Superficie del polígono', 'Polygon area'),a,'m2'),E.existenceAssessment(r,k+'exists',sources,audience)];
    items.push({id:r.id,role:'room',kind:'room',label:displayName(r.name,'room'),anchor:W(at.x,at.y,0),
-    record:{id:r.id,element:'Estancia',countsTowardArea:r.countsTowardArea===false?'No':'Sí'},review:E.reviewOf(r),claims,
+    record:{id:r.id,element:tx('Estancia', 'Room'),countsTowardArea:r.countsTowardArea===false?'No':tx('Sí', 'Yes')},review:E.reviewOf(r),claims,
     deps:withSourceDeps([`entity:${r.id}`,'global:scale'],claims),revision});
   }
   for(const o of project.objects||[]){
    const s=o.size||{},k=`object:${o.id}:`;
-   const claims=[M(k+'width','Ancho',s.widthMm),M(k+'depth','Fondo',s.depthMm),
-    s.heightMm?M(k+'height','Alto',s.heightMm):E.assess({key:k+'height',label:'Alto',value:null,kind:'declaration'}),E.existenceAssessment(o,k+'exists',sources,audience)];
+   const claims=[M(k+'width',tx('Ancho', 'Width'),s.widthMm),M(k+'depth',tx('Fondo', 'Depth'),s.depthMm),
+    s.heightMm?M(k+'height',tx('Alto', 'Height'),s.heightMm):E.assess({key:k+'height',label:tx('Alto', 'Height'),value:null,kind:'declaration'}),E.existenceAssessment(o,k+'exists',sources,audience)];
    items.push({id:o.id,role:'object',kind:o.type,label:displayName(o.name,o.type),anchor:W(o.position.x,o.position.y,(o.elevationMm||0)+(s.heightMm||800)),
-    record:{id:o.id,element:'Objeto',type:o.type},review:E.reviewOf(o),claims,deps:withSourceDeps([`entity:${o.id}`,'global:scale'],claims),revision});
+    record:{id:o.id,element:tx('Objeto', 'Object'),type:o.type},review:E.reviewOf(o),claims,deps:withSourceDeps([`entity:${o.id}`,'global:scale'],claims),revision});
   }
   const env=g.envelope,ext={w:env.w/1000,d:env.h/1000,h:defH/1000};
   const documented=items.reduce((n,i)=>n+i.claims.filter(c=>c.certainty==='documented').length,0);

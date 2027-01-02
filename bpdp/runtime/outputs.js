@@ -5,6 +5,7 @@
  * fichero se inspecciona (inspect) antes de ofrecerse; se muestra en un <video> real y se descarga con sus bytes.
  * Lámina: composición en lienzo 2D de vistas renderizadas por el mismo runtime, con cajetín, revisión y escala.
  */
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 // Tasa ajustada a la duración: a 1080p, 8 Mbps como máximo y nunca más de ~14 MB por vídeo (se puede compartir y adjuntar).
 export async function h264Config(width, height, fps, duration = 15) {
   if (typeof VideoEncoder === 'undefined' || !window.FloorPlanConstructionMp4) return null;
@@ -40,14 +41,14 @@ function normalizarAvcC(data) {
  */
 export async function exportMp4({ duration, fps = 30, width = 1920, height = 1080, apply, draw, onProgress, signal }) {
   const cfg = await h264Config(width, height, fps, duration);
-  if (!cfg) throw Object.assign(Error('Este navegador no puede codificar H.264 con WebCodecs; no se genera ningún vídeo.'), { code: 'NO_H264' });
+  if (!cfg) throw Object.assign(Error(tx('Este navegador no puede codificar H.264 con WebCodecs; no se genera ningún vídeo.', 'This browser cannot encode H.264 with WebCodecs; no video is generated.')), { code: 'NO_H264' });
   const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height; const ctx = canvas.getContext('2d');
   const n = Math.round(duration * fps) + 1, samples = []; let avcC = null, failure = null; const t0 = performance.now();
   const enc = new VideoEncoder({ output: (chunk, meta) => { if (meta?.decoderConfig?.description && !avcC) avcC = new Uint8Array(meta.decoderConfig.description); const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); samples.push({ data: d, key: chunk.type === 'key', ts: chunk.timestamp }); }, error: e => { failure = e; } });
   enc.configure(cfg);
   try {
     for (let i = 0; i < n; i++) {
-      if (signal?.aborted) throw Object.assign(Error('Preparación cancelada: no se ha generado nada.'), { code: 'CANCELLED' }); if (failure) throw failure;
+      if (signal?.aborted) throw Object.assign(Error(tx('Preparación cancelada: no se ha generado nada.', 'Preparation cancelled: nothing was generated.')), { code: 'CANCELLED' }); if (failure) throw failure;
       const t = Math.min(duration, i / fps); apply(t); draw(ctx, t, width, height);
       const vf = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       try { enc.encode(vf, { keyFrame: i % fps === 0 }); } finally { vf.close(); }
@@ -56,7 +57,7 @@ export async function exportMp4({ duration, fps = 30, width = 1920, height = 108
     }
     await enc.flush(); if (failure) throw failure;
   } finally { if (enc.state !== 'closed') enc.close(); }
-  if (!avcC || samples.length !== n) throw Error('El codificador no devolvió todos los fotogramas: no se ha guardado nada.');
+  if (!avcC || samples.length !== n) throw Error(tx('El codificador no devolvió todos los fotogramas: no se ha guardado nada.', 'The encoder did not return every frame: nothing was saved.'));
   samples.sort((a, b) => a.ts - b.ts);
   const bytes = window.FloorPlanConstructionMp4.mux({ width, height, fps, samples, avcC: normalizarAvcC(avcC) });
   const info = window.FloorPlanConstructionMp4.inspect ? window.FloorPlanConstructionMp4.inspect(bytes) : null;
@@ -105,8 +106,8 @@ export function dialogo(root, { label, opener = document.activeElement, onClose 
   return { m, close, get cerrado() { return cerrado; } };
 }
 
-const vigenciaHTML = v => v.vigente ? `<span class="vig ok">Vigente · revisión ${v.preparada.slice(0, 12)}</span>`
-  : `<span class="vig obs">Obsoleta · preparada con la revisión ${v.preparada.slice(0, 12)}; el proyecto está ahora en ${String(v.actual).slice(0, 12)}. Prepárala de nuevo.</span>`;
+const vigenciaHTML = v => v.vigente ? `<span class="vig ok">${tx('Vigente · revisión', 'Current · revision')} ${v.preparada.slice(0, 12)}</span>`
+  : `<span class="vig obs">${tx('Obsoleta · preparada con la revisión', 'Out of date · prepared with revision')} ${v.preparada.slice(0, 12)}${tx('; el proyecto está ahora en', '; the project is now at')} ${String(v.actual).slice(0, 12)}${tx('. Prepárala de nuevo.', '. Prepare it again.')}</span>`;
 
 /**
  * Modal de vídeo: Preparar → progreso → reproductor real + metadatos + Descargar.
@@ -117,10 +118,10 @@ export function videoModal(root, { title, filename, run, cached = null, validez,
   const D = dialogo(root, { label: title, opener, onClose: () => ac?.abort() }), m = D.m; let ac = null;
   const prepare = () => {
     ac = new AbortController();
-    m.innerHTML = `<div class="sheet"><h2>${title}</h2><p class="sub">Preparando el vídeo fotograma a fotograma (1920 × 1080 · 30 fps · H.264). La escena es la misma que ves en la herramienta.</p>
-     <div class="progress"><i></i></div><p class="status" aria-live="polite">Preparando…</p><div class="actions"><button type="button" class="btn" data-a="cancel">Cancelar</button></div></div>`;
+    m.innerHTML = `<div class="sheet"><h2>${title}</h2><p class="sub">${tx('Preparando el vídeo fotograma a fotograma (1920 × 1080 · 30 fps · H.264). La escena es la misma que ves en la herramienta.', 'Preparing the video frame by frame (1920 × 1080 · 30 fps · H.264). The scene is the same one you see in the tool.')}</p>
+     <div class="progress"><i></i></div><p class="status" aria-live="polite">${tx('Preparando…', 'Preparing…')}</p><div class="actions"><button type="button" class="btn" data-a="cancel">${tx('Cancelar', 'Cancel')}</button></div></div>`;
     const bar = m.querySelector('.progress i'), status = m.querySelector('.status'); m.querySelector('[data-a="cancel"]').focus();
-    return run({ signal: ac.signal, onProgress: p => { bar.style.width = (p * 100).toFixed(1) + '%'; status.textContent = `Fotograma ${Math.round(p * 100)} %`; } })
+    return run({ signal: ac.signal, onProgress: p => { bar.style.width = (p * 100).toFixed(1) + '%'; status.textContent = `${tx('Fotograma', 'Frame')} ${Math.round(p * 100)} %`; } })
       .then(r => { if (D.cerrado) return r; onResult?.(r); return show(r, false); })
       .catch(e => { if (e.code === 'CANCELLED' || D.cerrado) return null; status.textContent = e.message; bar.style.background = 'var(--accent)'; throw e; });
   };
@@ -128,12 +129,12 @@ export function videoModal(root, { title, filename, run, cached = null, validez,
     const v = validez ? await validez(r.revision) : { vigente: true, preparada: r.revision || '', actual: r.revision || '' };
     if (D.cerrado) return r;
     const url = r.url || (r.url = URL.createObjectURL(r.blob));
-    m.innerHTML = `<div class="sheet"><h2>${title}</h2><p class="sub">${reabierta ? 'Última versión preparada.' : 'Vídeo listo.'} Se reproduce aquí y se descarga con los mismos bytes.</p>
+    m.innerHTML = `<div class="sheet"><h2>${title}</h2><p class="sub">${reabierta ? tx('Última versión preparada.', 'Last prepared version.') : tx('Vídeo listo.', 'Video ready.')} ${tx('Se reproduce aquí y se descarga con los mismos bytes.', 'It plays here and downloads as the very same file.')}</p>
      <p class="vigencia" aria-live="polite">${vigenciaHTML(v)}</p>
      <div class="player"><video controls playsinline preload="metadata" src="${url}"></video>
-     <div class="meta"><div><b>Duración</b><span>${r.duration.toFixed(2)} s</span></div><div><b>Resolución</b><span>${r.width} × ${r.height}</span></div><div><b>Fotogramas</b><span>${r.frames} · ${r.fps} fps</span></div>
-     <div><b>Formato</b><span>MP4 · H.264 (${r.codec})</span></div><div><b>Tamaño</b><span>${(r.bytes / 1e6).toFixed(2)} MB</span></div><div><b>SHA-256</b><span>${r.sha256.slice(0, 16)}…</span></div><div><b>Revisión</b><span>${r.revision ? r.revision.slice(0, 12) : '—'}</span></div><div><b>Firma</b><span>${r.firma?.estudio ? r.firma.estudio : 'Sin firma (solo título)'}</span></div></div></div>
-     <div class="actions"><button type="button" class="btn primary" data-a="dl" ${v.vigente ? '' : 'disabled aria-disabled="true"'}>${v.vigente ? 'Descargar MP4' : 'No vigente'}</button><button type="button" class="btn" data-a="again">Preparar de nuevo</button><button type="button" class="btn" data-a="close">Cerrar</button></div></div>`;
+     <div class="meta"><div><b>${tx('Duración', 'Duration')}</b><span>${r.duration.toFixed(2)} s</span></div><div><b>${tx('Resolución', 'Resolution')}</b><span>${r.width} × ${r.height}</span></div><div><b>${tx('Fotogramas', 'Frames')}</b><span>${r.frames} · ${r.fps} fps</span></div>
+     <div><b>${tx('Formato', 'Format')}</b><span>MP4 · H.264 (${r.codec})</span></div><div><b>${tx('Tamaño', 'Size')}</b><span>${(r.bytes / 1e6).toFixed(2)} MB</span></div><div><b>SHA-256</b><span>${r.sha256.slice(0, 16)}…</span></div><div><b>${tx('Revisión', 'Revision')}</b><span>${r.revision ? r.revision.slice(0, 12) : '—'}</span></div><div><b>${tx('Firma', 'Signature')}</b><span>${r.firma?.estudio ? r.firma.estudio : tx('Sin firma (solo título)', 'No signature (title only)')}</span></div></div></div>
+     <div class="actions"><button type="button" class="btn primary" data-a="dl" ${v.vigente ? '' : 'disabled aria-disabled="true"'}>${v.vigente ? tx('Descargar MP4', 'Download MP4') : tx('No vigente', 'Out of date')}</button><button type="button" class="btn" data-a="again">${tx('Preparar de nuevo', 'Prepare again')}</button><button type="button" class="btn" data-a="close">${tx('Cerrar', 'Close')}</button></div></div>`;
     m.dataset.vigente = String(v.vigente); window.__bpdpLastVideo = r; window.__bpdpLastVideoVigencia = v;
     (m.querySelector('[data-a="dl"]:not([disabled])') || m.querySelector('[data-a="again"]')).focus({ preventScroll: true });
     return r;
@@ -142,7 +143,7 @@ export function videoModal(root, { title, filename, run, cached = null, validez,
     if (a === 'cancel' || a === 'close') D.close();
     if (a === 'again') prepare().catch(() => { });
     if (a === 'dl') { const r = window.__bpdpLastVideo, v = validez ? await validez(r.revision) : { vigente: true };
-      if (!v.vigente) { m.querySelector('.vigencia').innerHTML = vigenciaHTML(v); const b = m.querySelector('[data-a="dl"]'); b.disabled = true; b.textContent = 'No vigente'; m.dataset.vigente = 'false'; m.querySelector('[data-a="again"]')?.focus({ preventScroll: true }); return; }
+      if (!v.vigente) { m.querySelector('.vigencia').innerHTML = vigenciaHTML(v); const b = m.querySelector('[data-a="dl"]'); b.disabled = true; b.textContent = tx('No vigente', 'Out of date'); m.dataset.vigente = 'false'; m.querySelector('[data-a="again"]')?.focus({ preventScroll: true }); return; }
       download(r.blob, filename); } });
   const done = cached ? show(cached, true) : prepare();
   return { modal: m, done, close: D.close };
@@ -151,9 +152,9 @@ export function videoModal(root, { title, filename, run, cached = null, validez,
 /** Modal de lámina: vista previa real + descarga PNG, con la misma vigencia que el vídeo. */
 export function sheetModal(root, { title, filename, blob, meta, revision, validez, opener }) {
   const D = dialogo(root, { label: title, opener }), m = D.m, url = URL.createObjectURL(blob);
-  m.innerHTML = `<div class="sheet"><h2>${title}</h2><p class="sub">${meta}</p><p class="vigencia" aria-live="polite"></p><img alt="${title}" src="${url}"><div class="actions"><button type="button" class="btn primary" data-a="dl">Descargar PNG</button><button type="button" class="btn" data-a="close">Cerrar</button></div></div>`;
+  m.innerHTML = `<div class="sheet"><h2>${title}</h2><p class="sub">${meta}</p><p class="vigencia" aria-live="polite"></p><img alt="${title}" src="${url}"><div class="actions"><button type="button" class="btn primary" data-a="dl">${tx('Descargar PNG', 'Download PNG')}</button><button type="button" class="btn" data-a="close">${tx('Cerrar', 'Close')}</button></div></div>`;
   const check = async () => { const v = validez ? await validez(revision) : { vigente: true, preparada: revision || '', actual: revision || '' }; if (D.cerrado) return v;
-    m.querySelector('.vigencia').innerHTML = vigenciaHTML(v); m.dataset.vigente = String(v.vigente); const b = m.querySelector('[data-a="dl"]'); const tenia = document.activeElement === b; b.disabled = !v.vigente; b.textContent = v.vigente ? 'Descargar PNG' : 'No vigente'; if (tenia && b.disabled) m.querySelector('[data-a="close"]')?.focus({ preventScroll: true }); return v; };
+    m.querySelector('.vigencia').innerHTML = vigenciaHTML(v); m.dataset.vigente = String(v.vigente); const b = m.querySelector('[data-a="dl"]'); const tenia = document.activeElement === b; b.disabled = !v.vigente; b.textContent = v.vigente ? tx('Descargar PNG', 'Download PNG') : tx('No vigente', 'Out of date'); if (tenia && b.disabled) m.querySelector('[data-a="close"]')?.focus({ preventScroll: true }); return v; };
   m.addEventListener('click', async e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'close') { URL.revokeObjectURL(url); D.close(); } if (a === 'dl' && (await check()).vigente) download(blob, filename); });
   check(); m.querySelector('[data-a="dl"]').focus(); window.__bpdpLastSheet = { bytes: blob.size, type: blob.type, revision }; return m;
 }

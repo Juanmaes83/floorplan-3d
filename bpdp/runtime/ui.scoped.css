@@ -27,7 +27,7 @@
 .bpdp-host .badge{font:600 11px/1 var(--mono);letter-spacing:.06em;padding:6px 8px;border-radius:2px;border:1px solid currentColor;background:var(--surface)}
 .bpdp-host .badge.syn{color:var(--warn)}
 .bpdp-host .badge.real{color:var(--ok)}
-.bpdp-host .spacer{flex:1}
+.bpdp-host .spacer{display:block;flex:1;order:0}
 .bpdp-host .btn{min-height:40px;min-width:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .bpdp-host .btn:hover{border-color:var(--ink-soft)}
 .bpdp-host .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

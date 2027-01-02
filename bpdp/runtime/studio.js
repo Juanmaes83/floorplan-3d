@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 
 const POCHE_SYS = new Set(['foundation', 'slab', 'structure', 'walls', 'envelope', 'partitions', 'roof-structure', 'roof', 'roof-finish', 'finishes']);
 const INK = new THREE.Color('#3a4fc8'), PAPER = new THREE.Color('#eef0f7');
@@ -28,7 +29,7 @@ export async function loadPackage(dir) {
   const res = await fetch(`${dir}/${pkg.geometry.file}`);
   const buf = pkg.geometry.encoding === 'base64' ? Uint8Array.from(atob((await res.text()).trim()), c => c.charCodeAt(0)).buffer : await res.arrayBuffer();
   const sha = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('');
-  if (sha !== pkg.geometry.sha256) throw Object.assign(Error('La geometría del paquete no coincide con su huella: no se abre.'), { code: 'GEOMETRY_HASH' });
+  if (sha !== pkg.geometry.sha256) throw Object.assign(Error(tx('La geometría del paquete no coincide con su huella: no se abre.', 'The package geometry does not match its fingerprint: it is not opened.')), { code: 'GEOMETRY_HASH' });
   return { pkg, pos: new Float32Array(buf, pkg.geometry.positions.offset, pkg.geometry.positions.count), idx: new Uint32Array(buf, pkg.geometry.indices.offset, pkg.geometry.indices.count), dir };
 }
 
@@ -43,7 +44,7 @@ export function createStudio(host, data, { style = 'blueprint', pixelRatio } = {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
   } catch (cause) {
     canvas.remove();
-    throw Object.assign(new Error('No se pudo iniciar WebGL. Comprueba que el navegador admite la vista 3D y vuelve a intentarlo.', { cause }), { code: 'WEBGL_UNAVAILABLE' });
+    throw Object.assign(new Error(tx('No se pudo iniciar WebGL. Comprueba que el navegador admite la vista 3D y vuelve a intentarlo.', 'WebGL could not start. Check that the browser supports the 3D view and try again.'), { cause }), { code: 'WEBGL_UNAVAILABLE' });
   }
   renderer.setPixelRatio(pixelRatio || Math.min(2, window.devicePixelRatio || 1)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.localClippingEnabled = true; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;

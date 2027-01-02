@@ -5,6 +5,7 @@
  *    cálculo que fija la revisión del paquete;
  *  - en el laboratorio: la revisión del paquete (no hay editor que lo cambie), salvo que una prueba sustituya la sonda.
  * Si difieren, la salida se identifica como OBSOLETA y no se ofrece como vigente. */
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sortKeys(v[k])])) : v;
 export const hashProject = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export function snapshotLiveProject() {
@@ -24,6 +25,8 @@ export async function vigencia(pkg, revision) {
 }
 // Últimas salidas por proyecto y experiencia (sobreviven a cerrar y reabrir la experiencia en la misma página).
 const store = new Map();
-export const recordar = (pkg, modulo, tipo, r) => store.set(`${pkg.projectId}|${modulo}|${tipo}`, r);
-export const ultima = (pkg, modulo, tipo) => store.get(`${pkg.projectId}|${modulo}|${tipo}`) || null;
-export const olvidar = (pkg, modulo, tipo) => store.delete(`${pkg.projectId}|${modulo}|${tipo}`);
+// El vídeo y la lámina llevan rótulos: una salida en español no se ofrece como la última al trabajar en inglés, ni al revés.
+const clave = (pkg, modulo, tipo) => `${pkg.projectId}|${modulo}|${tipo}|${tx('es', 'en')}`;
+export const recordar = (pkg, modulo, tipo, r) => store.set(clave(pkg, modulo, tipo), r);
+export const ultima = (pkg, modulo, tipo) => store.get(clave(pkg, modulo, tipo)) || null;
+export const olvidar = (pkg, modulo, tipo) => store.delete(clave(pkg, modulo, tipo));

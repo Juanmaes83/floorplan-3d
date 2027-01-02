@@ -2,6 +2,7 @@
  * Reservas de interfaz MEDIDAS (no supuestas): alto real de la barra superior y del dock → --top-h y --dock-h. Todo lo que
  * flota (cajón, rótulo de fase, leyenda, títulos HERO) se coloca ENTRE ambas, así nada se solapa aunque los botones pasen
  * a dos filas en móvil. El encuadre del modelo usa las mismas medidas (shell.reserves). */
+const tx = (es, en) => typeof FloorPlanText === 'function' ? FloorPlanText(es, en) : es;
 export const MARKUP = `<div class="stage"></div><div class="annot"></div><div class="caption" aria-live="polite"></div><header class="top"></header><section class="drawer" hidden aria-live="polite"></section><div class="dock"></div>`;
 export function shellFor(host) {
   const q = s => host.querySelector(s);
@@ -44,7 +45,7 @@ export function shellFor(host) {
     function set(open) {
       host.classList.toggle('bp-folded', !open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? 'Ocultar controles' : 'Mostrar controles';
+      toggle.textContent = open ? tx('Ocultar controles', 'Hide controls') : tx('Mostrar controles', 'Show controls');
       sync();
     }
     const reset = () => set(!mobile.matches);
