@@ -1,0 +1,47 @@
+diff --git a/js/building-core.js b/js/building-core.js
+index b0c3e644..ad833043 100644
+--- a/js/building-core.js
++++ b/js/building-core.js
+@@ -9,7 +9,7 @@
+  const SCHEMA='rubik-sota.floorplan-building',VERSION='1.0.0';
+  // Embedded projects must use a 1.x version this reader knows, validated strictly (no unknown fields).
+  const Territory=typeof module==='object'&&module.exports?require('./territory-integration-core.js'):root.FloorPlanTerritoryIntegration;
+- const PROJECT_VERSIONS=['1.0.0','1.1.0','1.2.0','1.3.0','1.4.0','1.5.0','1.6.0','1.7.0','1.8.0','1.9.0','1.10.0','1.11.0','1.12.0','2.0.0'];
++ const PROJECT_VERSIONS=['1.0.0','1.1.0','1.2.0','1.3.0','1.4.0','1.5.0','1.6.0','1.7.0','1.8.0','1.9.0','1.10.0','1.11.0','1.12.0','1.13.0','2.0.0'];
+  const LIMITS={levels:2,stairs:4,coordMm:1000000,elevationMm:100000,slabMm:1000,nameMax:200,levelNameMax:80};
+  const ID={building:/^bld_[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/,level:/^lvl_[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/,stair:/^str_[A-Za-z0-9][A-Za-z0-9_-]{2,63}$/};
+  const MULTI_LEVEL_HINT=/level|floor|storey|story|stair|planta|nivel|piso|escalera|building|edificio/i;
+diff --git a/js/project-schema.js b/js/project-schema.js
+index 818f7cee..8d3806c8 100644
+--- a/js/project-schema.js
++++ b/js/project-schema.js
+@@ -126,7 +126,7 @@
+                 "providerId": { "type": "string", "minLength": 1, "maxLength": 80 },
+                 "type": { "enum": ["user-entered", "official-source", "derived", "unknown"] },
+                 "sourceName": { "type": "string", "maxLength": 200 },
+-                "sourceUrl": { "type": "string", "maxLength": 500 },
++                "sourceUrl": { "type": "string", "maxLength": 500, "description": "Desde 1.13.0 solo http:// o https:// (PSC-50); el validador lo comprueba. Las versiones anteriores la conservan tal cual y ninguna pantalla la convierte en enlace sin validarla." },
+                 "sourceId": { "type": "string", "maxLength": 200 },
+                 "retrievedAt": { "type": "string", "format": "date-time" },
+                 "version": { "type": "string", "maxLength": 100 },
+@@ -303,6 +303,7 @@
+           "properties": { "hinge": { "enum": ["start", "end"] }, "side": { "enum": ["left", "right"] } }
+         },
+         "isEntrance": { "type": "boolean", "default": false },
++        "mark": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,15}$", "description": "Opcional desde 1.13.0 (PSC-36). Marca de carpintería que se dibuja en el plano y encabeza su fila del cuadro (P01, PC01, V01, H01…). En marcas por tipo, varios huecos comparten la marca. Una vez asignada no se reasigna; un hueco nuevo toma el siguiente número libre." },
+         "source": { "$ref": "#/$defs/geometrySource" }
+       }
+     },
+diff --git a/tests/op07-s1-contract.test.cjs b/tests/op07-s1-contract.test.cjs
+index bff3ac01..c854cf06 100644
+--- a/tests/op07-s1-contract.test.cjs
++++ b/tests/op07-s1-contract.test.cjs
+@@ -46,7 +46,7 @@ test('S1 · aberturas: longitud de trayectoria y altura del borde más bajo, sin
+ });
+ 
+ test('S1 · edificios: una planta 2.0.0 con muros curvos se valida en el contenedor estricto',()=>{
+- assert.ok(Building.PROJECT_VERSIONS.includes('2.0.0')&&!Building.PROJECT_VERSIONS.includes('1.13.0'));
++ assert.ok(Building.PROJECT_VERSIONS.includes('2.0.0')&&Building.PROJECT_VERSIONS.includes('1.13.0'));
+  const {project}=F.curved();Core.validate(project,{strict:true});
+ });
+ 
